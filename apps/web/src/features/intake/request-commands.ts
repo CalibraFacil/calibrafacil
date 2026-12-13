@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
 import type { PermissionCheck } from '@calibra-facil/auth/access'
 import { CALIBRATION_REQUEST_MACHINE } from '@calibra-facil/schemas/machines'
 
@@ -71,27 +74,28 @@ export function buildConversionPlan(
   if (services === undefined)
     return {
       ready: false,
-      reason: 'Carregando os serviços compatíveis…',
+      reason: t`Carregando os serviços compatíveis…`,
     }
   const pending = request.items.filter((item) => item.convertedJobId === null)
   if (pending.length === 0)
     return {
       ready: false,
-      reason: 'Todos os instrumentos desta solicitação já foram convertidos.',
+      reason: t`Todos os instrumentos desta solicitação já foram convertidos.`,
     }
   const lines: ConversionLine[] = []
   for (const item of pending) {
     const options = compatibleServices(services, item)
+    const assetName = item.assetName
     if (options.length === 0)
       return {
         ready: false,
-        reason: `${item.assetName} não tem serviço compatível publicado. Ajuste os serviços antes de converter.`,
+        reason: t`${assetName} não tem serviço compatível publicado. Ajuste os serviços antes de converter.`,
       }
     const [only] = options
     if (options.length > 1 || !only)
       return {
         ready: false,
-        reason: `${item.assetName} tem mais de um serviço compatível: escolha na página da solicitação.`,
+        reason: t`${assetName} tem mais de um serviço compatível: escolha na página da solicitação.`,
       }
     lines.push({ itemId: item.id, serviceId: only.id })
   }
@@ -112,13 +116,12 @@ export type RequestCommandState = {
   disabledReason?: string
 }
 
-const ROLE_REASON: Record<IntakeRequestCommand, string> = {
-  review: 'Seu papel não permite triar solicitações.',
-  reject: 'Seu papel não permite recusar solicitações.',
-  approve: 'Seu papel não permite aprovar solicitações.',
-  convert: 'Seu papel não permite converter solicitações em calibrações.',
-  approveAndConvert:
-    'Seu papel não permite aprovar e converter solicitações em calibrações.',
+const ROLE_REASON: Record<IntakeRequestCommand, MessageDescriptor> = {
+  review: msg`Seu papel não permite triar solicitações.`,
+  reject: msg`Seu papel não permite recusar solicitações.`,
+  approve: msg`Seu papel não permite aprovar solicitações.`,
+  convert: msg`Seu papel não permite converter solicitações em calibrações.`,
+  approveAndConvert: msg`Seu papel não permite aprovar e converter solicitações em calibrações.`,
 }
 
 export function requestCommands(
@@ -140,7 +143,7 @@ export function requestCommands(
 
   return legal.map((command) => {
     if (!can(REQUEST_COMMAND_PERMISSION[command]))
-      return { command, disabledReason: ROLE_REASON[command] }
+      return { command, disabledReason: i18n._(ROLE_REASON[command]) }
     if (
       (command === 'convert' || command === 'approveAndConvert') &&
       !plan.ready

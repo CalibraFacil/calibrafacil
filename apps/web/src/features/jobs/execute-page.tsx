@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { t } from '@lingui/core/macro'
 import { apiRouteParam } from '@/lib/route-identifiers'
 import { Spinner } from '@calibra-facil/ui/spinner'
 import { createMethodCalculationEngine } from '@/features/methods/runtime/math-runtime'
@@ -71,11 +72,12 @@ export function ExecuteJobPage({
   const envLimits = envLimitsData?.limits ?? null
 
   if (jobError) {
+    const message = jobError.message
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-6">
           <p className="text-destructive-foreground">
-            Erro ao carregar job: {jobError.message}
+            {t`Erro ao carregar job: ${message}`}
           </p>
         </div>
       </div>

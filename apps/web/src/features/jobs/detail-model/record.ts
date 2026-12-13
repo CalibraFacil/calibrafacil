@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+
 import type { JobDetail } from '@calibra-facil/contracts'
 import type { CertificateLifecycleStatus } from '@calibra-facil/schemas'
 import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
@@ -19,25 +22,24 @@ import type { JobStatus } from './types'
 
 export type JobStageValue = 'execution' | 'review' | 'certificate'
 
-const STAGE_LABEL: Record<JobStageValue, string> = {
-  execution: 'Execução',
-  review: 'Revisão',
-  certificate: 'Certificado',
+const STAGE_LABEL: Record<JobStageValue, MessageDescriptor> = {
+  execution: msg`Execução`,
+  review: msg`Revisão`,
+  certificate: msg`Certificado`,
 }
 
 /** The caption of a stage the job has not reached: when it opens. */
-const LOCKED_CAPTION: Record<JobStageValue, string> = {
-  execution: 'Bloqueada',
-  review: 'Após o envio',
-  certificate: 'Após a aprovação',
+const LOCKED_CAPTION: Record<JobStageValue, MessageDescriptor> = {
+  execution: msg`Bloqueada`,
+  review: msg`Após o envio`,
+  certificate: msg`Após a aprovação`,
 }
 
 /** What unlocks a stage the job has not reached. */
-const UNLOCK_REASON: Record<JobStageValue, string> = {
-  execution: 'A execução é o início do fluxo desta calibração.',
-  review: 'Disponível quando a execução for enviada para revisão.',
-  certificate:
-    'Disponível depois da aprovação, quando o certificado é emitido.',
+const UNLOCK_REASON: Record<JobStageValue, MessageDescriptor> = {
+  execution: msg`A execução é o início do fluxo desta calibração.`,
+  review: msg`Disponível quando a execução for enviada para revisão.`,
+  certificate: msg`Disponível depois da aprovação, quando o certificado é emitido.`,
 }
 
 const STAGE_ORDER: readonly JobStageValue[] = [
@@ -69,27 +71,33 @@ export function jobStageOf(status: JobStatus): JobStageValue | null {
 function currentCaption(job: StageInput): string {
   switch (job.status) {
     case 'DRAFT':
-      return 'Não iniciada'
+      return t`Não iniciada`
     case 'IN_PROGRESS':
       return job.pointsRecorded
-        ? `Em andamento · ${job.pointsRecorded === 1 ? '1 ponto' : `${job.pointsRecorded} pontos`}`
-        : 'Em andamento'
+        ? plural(
+            { count: job.pointsRecorded },
+            {
+              one: 'Em andamento · # ponto',
+              other: 'Em andamento · # pontos',
+            },
+          )
+        : t`Em andamento`
     case 'REJECTED':
-      return 'Devolvida ao técnico'
+      return t`Devolvida ao técnico`
     case 'REVIEW':
-      return 'Aguardando aprovação'
+      return t`Aguardando aprovação`
     case 'GENERATING_PDF':
-      return 'Emitindo'
+      return t`Emitindo`
     case 'RENDER_FAILED':
-      return 'Falha na emissão'
+      return t`Falha na emissão`
     case 'APPROVED':
       return job.certificateLifecycle?.status === 'WITHDRAWN'
-        ? 'Retirado'
-        : 'Emitido'
+        ? t`Retirado`
+        : t`Emitido`
     case 'SUPERSEDED':
-      return 'Substituído'
+      return t`Substituído`
     case 'CANCELED':
-      return 'Cancelada'
+      return t`Cancelada`
   }
 }
 
@@ -111,21 +119,21 @@ export function buildJobStageTabs(job: StageInput): StageTab<JobStageValue>[] {
   if (stage === null) {
     return STAGE_ORDER.map((value) => ({
       value,
-      label: STAGE_LABEL[value],
+      label: i18n._(STAGE_LABEL[value]),
       state: 'skipped',
-      caption: value === 'execution' ? 'Cancelada' : 'Não realizada',
+      caption: value === 'execution' ? t`Cancelada` : t`Não realizada`,
       current: value === 'execution',
     }))
   }
   const currentIndex = STAGE_ORDER.indexOf(stage)
   const issued = job.status === 'APPROVED' || job.status === 'SUPERSEDED'
   return STAGE_ORDER.map((value, index) => {
-    const base = { value, label: STAGE_LABEL[value] }
+    const base = { value, label: i18n._(STAGE_LABEL[value]) }
     if (index < currentIndex) {
       return {
         ...base,
         state: 'done',
-        caption: value === 'review' ? 'Aprovada' : 'Concluída',
+        caption: value === 'review' ? t`Aprovada` : t`Concluída`,
         current: false,
       }
     }
@@ -133,9 +141,9 @@ export function buildJobStageTabs(job: StageInput): StageTab<JobStageValue>[] {
       return {
         ...base,
         state: 'blocked',
-        caption: LOCKED_CAPTION[value],
+        caption: i18n._(LOCKED_CAPTION[value]),
         current: false,
-        reason: UNLOCK_REASON[value],
+        reason: i18n._(UNLOCK_REASON[value]),
       }
     }
     return {
@@ -181,7 +189,7 @@ export function jobRecordEvents(job: EventInput): TimelineEvent[] {
     events.push({
       id: 'amendment',
       type: 'edited',
-      title: `Retificação v${job.amendmentNumber || 1} aberta`,
+      title: amendmentOpenedTitle(job.amendmentNumber || 1),
       meta: job.amendmentReason ?? undefined,
       at: job.createdAt,
     })
@@ -191,7 +199,7 @@ export function jobRecordEvents(job: EventInput): TimelineEvent[] {
     events.push({
       id: 'withdrawn',
       type: 'alert',
-      title: 'Certificado retirado',
+      title: t`Certificado retirado`,
       meta: lifecycle.reason ?? undefined,
       at: lifecycle.changedAt,
       tone: 'critical',
@@ -201,7 +209,7 @@ export function jobRecordEvents(job: EventInput): TimelineEvent[] {
     events.push({
       id: 'canceled',
       type: 'status',
-      title: 'Calibração cancelada',
+      title: t`Calibração cancelada`,
       at: job.updatedAt,
       tone: 'critical',
     })
@@ -209,6 +217,10 @@ export function jobRecordEvents(job: EventInput): TimelineEvent[] {
   return events.sort(
     (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
   )
+}
+
+function amendmentOpenedTitle(version: number) {
+  return t`Retificação v${version} aberta`
 }
 
 /**

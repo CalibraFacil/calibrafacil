@@ -2,6 +2,9 @@ import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CheckIcon, ChevronRightIcon } from 'lucide-react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { CALIBRATION_REQUEST_STATUS } from '@calibra-facil/schemas/machines'
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
@@ -59,19 +62,19 @@ import { STATUS_HELP } from '@/lib/status-help'
 
 const DELIVERY_LABEL: Record<
   CalibrationRequestDetail['deliveryMethod'],
-  string
+  MessageDescriptor
 > = {
-  carrier: 'Transportadora',
-  onsite: 'No local do cliente',
-  dropoff: 'Levar ao laboratório',
+  carrier: msg`Transportadora`,
+  onsite: msg`No local do cliente`,
+  dropoff: msg`Levar ao laboratório`,
 }
 
-const COMMAND_LABEL: Record<IntakeRequestCommand, string> = {
-  review: 'Marcar em análise',
-  approve: 'Aprovar',
-  approveAndConvert: 'Aprovar e converter',
-  convert: 'Converter em calibrações',
-  reject: 'Recusar',
+const COMMAND_LABEL: Record<IntakeRequestCommand, MessageDescriptor> = {
+  review: msg`Marcar em análise`,
+  approve: msg`Aprovar`,
+  approveAndConvert: msg`Aprovar e converter`,
+  convert: msg`Converter em calibrações`,
+  reject: msg`Recusar`,
 }
 
 /** Which enabled command is the pane's primary, in order of preference. */
@@ -142,7 +145,7 @@ export function IntakeRequestDetail({
     return (
       <DetailError
         back={back}
-        title="Não foi possível carregar a solicitação"
+        title={t`Não foi possível carregar a solicitação`}
         error={detail.error}
         onRetry={() => void detail.refetch()}
       />
@@ -217,7 +220,7 @@ function RequestDetailBody({
       }),
     onSuccess: async () => {
       await refresh()
-      toast.success('Solicitação marcada em análise')
+      toast.success(t`Solicitação marcada em análise`)
     },
     onError: (error) => toast.error(error.message),
   })
@@ -229,7 +232,7 @@ function RequestDetailBody({
       }),
     onSuccess: async () => {
       await refresh()
-      toast.success('Solicitação aprovada')
+      toast.success(t`Solicitação aprovada`)
     },
     onError: (error) => toast.error(error.message),
   })
@@ -239,7 +242,7 @@ function RequestDetailBody({
     onSuccess: async () => {
       setRejectOpen(false)
       await refresh()
-      toast.success('Solicitação recusada')
+      toast.success(t`Solicitação recusada`)
     },
   })
   const convertBody = () => {
@@ -256,7 +259,13 @@ function RequestDetailBody({
       setConvertOpen(null)
       await refresh()
       toast.success(
-        `${result.jobs.length} ${result.jobs.length === 1 ? 'calibração criada' : 'calibrações criadas'}`,
+        plural(
+          { count: result.jobs.length },
+          {
+            one: '# calibração criada',
+            other: '# calibrações criadas',
+          },
+        ),
       )
     },
   })
@@ -279,12 +288,18 @@ function RequestDetailBody({
       if (result.outcome === 'approvedOnly') {
         onPartialFailure(result.error.message)
         await refresh()
-        toast.warning('Aprovada, mas a conversão falhou')
+        toast.warning(t`Aprovada, mas a conversão falhou`)
         return
       }
       await refresh()
       toast.success(
-        `Solicitação aprovada e convertida em ${result.jobCodes.length} ${result.jobCodes.length === 1 ? 'calibração' : 'calibrações'}`,
+        plural(
+          { count: result.jobCodes.length },
+          {
+            one: 'Solicitação aprovada e convertida em # calibração',
+            other: 'Solicitação aprovada e convertida em # calibrações',
+          },
+        ),
       )
     },
   })
@@ -332,13 +347,15 @@ function RequestDetailBody({
   const pendingItems = request.items.filter(
     (item) => item.convertedJobId === null,
   ).length
+  const convertedItems = items - pendingItems
+  const requestId = request.id
 
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6">
       <IntakeDetailHeader
         back={back}
-        kindLabel="Solicitação"
-        openLabel="Abrir solicitação"
+        kindLabel={t`Solicitação`}
+        openLabel={t`Abrir solicitação`}
         open={
           <Link
             to="/dashboard/requests/$id"
@@ -347,7 +364,7 @@ function RequestDetailBody({
         }
       />
       <DataPlate
-        label="Dados da solicitação"
+        label={t`Dados da solicitação`}
         variant="plain"
         icon={<CalibrationRequestIcon />}
         title={<span className="font-mono">#{request.id}</span>}
@@ -361,29 +378,29 @@ function RequestDetailBody({
         }
         columns={3}
       >
-        <DataPlateField label="Cliente" span={2}>
+        <DataPlateField label={t`Cliente`} span={2}>
           {request.customerName}
         </DataPlateField>
-        <DataPlateField label="Instrumentos" mono>
+        <DataPlateField label={t`Instrumentos`} mono>
           {String(items)}
         </DataPlateField>
-        <DataPlateField label="Enviada em">
+        <DataPlateField label={t`Enviada em`}>
           {formatInstant(request.submittedAt, 'date')}
         </DataPlateField>
-        <DataPlateField label="Prazo pedido">
+        <DataPlateField label={t`Prazo pedido`}>
           {request.requestedDueDate
             ? formatCalendarDate(request.requestedDueDate, 'date')
             : null}
         </DataPlateField>
-        <DataPlateField label="Envio">
-          {DELIVERY_LABEL[request.deliveryMethod]}
+        <DataPlateField label={t`Envio`}>
+          {i18n._(DELIVERY_LABEL[request.deliveryMethod])}
         </DataPlateField>
-        <DataPlateField label="Solicitado por">
+        <DataPlateField label={t`Solicitado por`}>
           {request.submittedByName}
         </DataPlateField>
         {request.observations?.trim() ? (
           <DataPlateField
-            label="Observações do cliente"
+            label={t`Observações do cliente`}
             // The whole row at every width (a phone's plate has 2 columns).
             className="col-span-full"
             wrap
@@ -394,7 +411,7 @@ function RequestDetailBody({
       </DataPlate>
 
       <StageBlock
-        label="Etapas da solicitação"
+        label={t`Etapas da solicitação`}
         stages={requestStages(request)}
         next={nextSentence}
       />
@@ -408,24 +425,30 @@ function RequestDetailBody({
 
       {partialFailure ? (
         <Alert variant="warning">
-          <AlertTitle>Aprovada, mas a conversão falhou</AlertTitle>
+          <AlertTitle>
+            <Trans>Aprovada, mas a conversão falhou</Trans>
+          </AlertTitle>
           <AlertDescription>
-            A solicitação foi aprovada e continua aprovada, em “Pronto para a
-            bancada”. Nenhuma calibração foi criada: {partialFailure}. Tente
-            converter de novo ou ajuste a conversão na página da solicitação.
+            <Trans>
+              A solicitação foi aprovada e continua aprovada, em “Pronto para a
+              bancada”. Nenhuma calibração foi criada: {partialFailure}. Tente
+              converter de novo ou ajuste a conversão na página da solicitação.
+            </Trans>
           </AlertDescription>
         </Alert>
       ) : null}
 
       {request.status === 'REJECTED' ? (
         <Alert variant="error">
-          <AlertTitle>Solicitação recusada</AlertTitle>
+          <AlertTitle>
+            <Trans>Solicitação recusada</Trans>
+          </AlertTitle>
           <AlertDescription>
-            {request.rejectionReason ?? 'Sem motivo registrado.'}
+            {request.rejectionReason ?? t`Sem motivo registrado.`}
             {request.rejectedAt ? (
               <>
                 {' '}
-                · {request.rejectedByName ?? 'Laboratório'},{' '}
+                · {request.rejectedByName ?? t`Laboratório`},{' '}
                 {formatInstant(request.rejectedAt, 'date-time')}
               </>
             ) : null}
@@ -434,7 +457,7 @@ function RequestDetailBody({
       ) : null}
 
       {commands.length > 0 ? (
-        <DetailSection title="Ações">
+        <DetailSection title={t`Ações`}>
           <div className="flex flex-wrap gap-2">
             {ordered.map((state) => (
               <Button
@@ -457,7 +480,7 @@ function RequestDetailBody({
                 state.command === 'approveAndConvert' ? (
                   <CheckIcon />
                 ) : null}
-                {COMMAND_LABEL[state.command]}
+                {i18n._(COMMAND_LABEL[state.command])}
               </Button>
             ))}
           </div>
@@ -470,18 +493,13 @@ function RequestDetailBody({
               !state.disabledReason,
           ) ? (
             <p className="text-muted-foreground text-xs">
-              A conversão usa o serviço compatível de cada instrumento, sem
-              técnico atribuído
-              {plan.dueDate
-                ? `, com prazo em ${formatCalendarDate(plan.dueDate, 'date')}`
-                : ''}
-              . Para escolher outro técnico ou prazo, abra a solicitação.
+              {conversionNote(plan.dueDate)}
             </p>
           ) : null}
         </DetailSection>
       ) : null}
 
-      <DetailSection title={`Instrumentos (${items})`}>
+      <DetailSection title={t`Instrumentos (${items})`}>
         {/* Rows under hairlines, not a box inside the pane's card. */}
         <ul className="flex flex-col divide-y border-y">
           {request.items.map((item) => (
@@ -506,14 +524,16 @@ function RequestDetailBody({
         </ul>
         {pendingItems < items && pendingItems > 0 ? (
           <p className="text-muted-foreground text-xs">
-            {items - pendingItems} de {items} já convertidos.
+            <Trans>
+              {convertedItems} de {items} já convertidos.
+            </Trans>
           </p>
         ) : null}
       </DetailSection>
 
-      <DetailSection title="Histórico">
+      <DetailSection title={t`Histórico`}>
         <Timeline
-          label="Histórico da solicitação"
+          label={t`Histórico da solicitação`}
           events={requestPeekEvents(request)}
         />
       </DetailSection>
@@ -524,17 +544,13 @@ function RequestDetailBody({
           setRejectOpen(open)
           if (!open) reject.reset()
         }}
-        title={`Recusar a solicitação #${request.id}?`}
-        description={
-          <>
-            {items === 1
-              ? 'O instrumento não será convertido'
-              : `Os ${items} instrumentos não serão convertidos`}{' '}
-            em calibração. A recusa é definitiva e fica visível para o cliente
-            com o motivo, quem recusou e quando.
-          </>
-        }
-        confirmLabel="Recusar solicitação"
+        title={t`Recusar a solicitação #${requestId}?`}
+        description={plural(items, {
+          one: 'O instrumento não será convertido em calibração. A recusa é definitiva e fica visível para o cliente com o motivo, quem recusou e quando.',
+          other:
+            'Os # instrumentos não serão convertidos em calibração. A recusa é definitiva e fica visível para o cliente com o motivo, quem recusou e quando.',
+        })}
+        confirmLabel={t`Recusar solicitação`}
         destructive
         pending={reject.isPending}
         error={reject.error?.message}
@@ -548,8 +564,8 @@ function RequestDetailBody({
         }}
       >
         <Field
-          label="Motivo da recusa"
-          description="Obrigatório. Fica registrado no histórico."
+          label={t`Motivo da recusa`}
+          description={t`Obrigatório. Fica registrado no histórico.`}
           error={reasonError}
         >
           <Textarea
@@ -558,7 +574,7 @@ function RequestDetailBody({
               setReason(event.target.value)
               if (reasonError) setReasonError(undefined)
             }}
-            placeholder="Ex.: instrumento fora do escopo do laboratório."
+            placeholder={t`Ex.: instrumento fora do escopo do laboratório.`}
           />
         </Field>
       </ConfirmActionDialog>
@@ -570,31 +586,19 @@ function RequestDetailBody({
         }}
         title={
           convertOpen === 'approveAndConvert'
-            ? `Aprovar e converter a solicitação #${request.id}?`
-            : `Converter a solicitação #${request.id}?`
+            ? t`Aprovar e converter a solicitação #${requestId}?`
+            : t`Converter a solicitação #${requestId}?`
         }
-        description={
-          <>
-            {convertOpen === 'approveAndConvert'
-              ? 'A solicitação é aprovada e, em seguida, '
-              : ''}
-            {pendingItems === 1
-              ? '1 calibração será criada'
-              : `${pendingItems} calibrações serão criadas`}{' '}
-            para {request.customerName}
-            {request.deliveryMethod === 'onsite'
-              ? ', agrupadas em uma visita'
-              : ''}
-            .
-            {convertOpen === 'approveAndConvert'
-              ? ' Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.'
-              : ''}
-          </>
-        }
+        description={convertDescription({
+          approveFirst: convertOpen === 'approveAndConvert',
+          count: pendingItems,
+          customer: request.customerName,
+          onsite: request.deliveryMethod === 'onsite',
+        })}
         confirmLabel={
           convertOpen === 'approveAndConvert'
-            ? 'Aprovar e converter'
-            : 'Converter'
+            ? t`Aprovar e converter`
+            : t`Converter`
         }
         pending={convert.isPending || approveAndConvert.isPending}
         error={(convert.error ?? approveAndConvert.error)?.message}
@@ -605,6 +609,49 @@ function RequestDetailBody({
       />
     </div>
   )
+}
+
+/** What the conversion sends, under the commands. */
+function conversionNote(dueDate: string | undefined) {
+  if (!dueDate) {
+    return t`A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído. Para escolher outro técnico ou prazo, abra a solicitação.`
+  }
+  const date = formatCalendarDate(dueDate, 'date')
+  return t`A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em ${date}. Para escolher outro técnico ou prazo, abra a solicitação.`
+}
+
+/** The conversion dialog's sentence: what is created, for whom, and how. */
+function convertDescription({
+  approveFirst,
+  count,
+  customer,
+  onsite,
+}: {
+  approveFirst: boolean
+  count: number
+  customer: string
+  onsite: boolean
+}) {
+  if (approveFirst) {
+    return onsite
+      ? plural(count, {
+          one: `A solicitação é aprovada e, em seguida, # calibração será criada para ${customer}, agrupadas em uma visita. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
+          other: `A solicitação é aprovada e, em seguida, # calibrações serão criadas para ${customer}, agrupadas em uma visita. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
+        })
+      : plural(count, {
+          one: `A solicitação é aprovada e, em seguida, # calibração será criada para ${customer}. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
+          other: `A solicitação é aprovada e, em seguida, # calibrações serão criadas para ${customer}. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
+        })
+  }
+  return onsite
+    ? plural(count, {
+        one: `# calibração será criada para ${customer}, agrupadas em uma visita.`,
+        other: `# calibrações serão criadas para ${customer}, agrupadas em uma visita.`,
+      })
+    : plural(count, {
+        one: `# calibração será criada para ${customer}.`,
+        other: `# calibrações serão criadas para ${customer}.`,
+      })
 }
 
 /** Why a listed command cannot run now, one line each (never a silent disable). */
@@ -625,7 +672,7 @@ function CommandReasons({
           <span>
             {blocked
               .filter((state) => state.disabledReason === reason)
-              .map((state) => COMMAND_LABEL[state.command])
+              .map((state) => i18n._(COMMAND_LABEL[state.command]))
               .join(', ')}
             : {reason}
           </span>

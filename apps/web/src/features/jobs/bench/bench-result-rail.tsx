@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { DecisionPill, Readout } from '@calibra-facil/ui/readout'
 import {
@@ -29,7 +31,9 @@ export type BenchStandardInUse = {
   problem: string | null
 }
 
-const PREVIEW_NOTE = 'Prévia: o resultado oficial é recalculado no envio.'
+function previewNote() {
+  return t`Prévia: o resultado oficial é recalculado no envio.`
+}
 
 function RailSection({
   title,
@@ -75,14 +79,28 @@ function criterionStatus(result: ValidationResult): {
   tone: SignalTone
   label: string
 } {
-  if (result.error) return { tone: 'warning', label: 'Não avaliado' }
-  if (result.passed === true) return { tone: 'ok', label: 'Atendido' }
+  if (result.error) return { tone: 'warning', label: t`Não avaliado` }
+  if (result.passed === true) return { tone: 'ok', label: t`Atendido` }
   if (result.passed === false) {
     return result.severity === 'error'
-      ? { tone: 'critical', label: 'Não atendido' }
-      : { tone: 'warning', label: 'Aviso' }
+      ? { tone: 'critical', label: t`Não atendido` }
+      : { tone: 'warning', label: t`Aviso` }
   }
-  return { tone: 'neutral', label: 'Aguardando' }
+  return { tone: 'neutral', label: t`Aguardando` }
+}
+
+/** "Válido até …", led by "Não aceito no envio" when the submit refuses it. */
+function standardValidityText(standard: BenchStandardInUse) {
+  const validThrough = standard.validThrough
+  if (validThrough) {
+    const date = formatCalendarDate(validThrough)
+    return standard.problem
+      ? t`Não aceito no envio · válido até ${date}`
+      : t`Válido até ${date}`
+  }
+  return standard.problem
+    ? t`Não aceito no envio · validade não informada`
+    : t`Validade não informada`
 }
 
 /**
@@ -103,11 +121,14 @@ function PointResult({
   if (!readout) {
     return (
       <p className="text-muted-foreground text-sm">
-        Escolha uma linha de leituras para ver o resultado do ponto.
+        <Trans>
+          Escolha uma linha de leituras para ver o resultado do ponto.
+        </Trans>
       </p>
     )
   }
-  const label = `${readout.title} · prévia`
+  const title = readout.title
+  const label = t`${title} · prévia`
   const decision = readout.decision
     ? {
         tone: readout.decision.tone,
@@ -156,8 +177,8 @@ function PointResult({
             {decision ? null : (
               <p className="text-sm">
                 {readout.waiting
-                  ? 'Aguardando as leituras deste ponto.'
-                  : 'O método não calcula um resultado por ponto.'}
+                  ? t`Aguardando as leituras deste ponto.`
+                  : t`O método não calcula um resultado por ponto.`}
               </p>
             )}
             {readout.uncertainty ? (
@@ -189,13 +210,18 @@ function PointResult({
       )}
       {readout.value && !decision ? (
         <p className="text-muted-foreground text-xs">
-          O método não define a conformidade por ponto; os critérios de
-          aceitação abaixo valem para a calibração.
+          <Trans>
+            O método não define a conformidade por ponto; os critérios de
+            aceitação abaixo valem para a calibração.
+          </Trans>
         </p>
       ) : null}
-      <p className="text-muted-foreground text-xs">{PREVIEW_NOTE}</p>
+      <p className="text-muted-foreground text-xs">{previewNote()}</p>
       <p className="text-muted-foreground text-xs tabular-nums">
-        {pointCount} {pointCount === 1 ? 'ponto' : 'pontos'} nesta tabela
+        {plural(pointCount, {
+          one: '# ponto nesta tabela',
+          other: '# pontos nesta tabela',
+        })}
       </p>
       {readout.budget.length > 0 ? (
         <>
@@ -204,14 +230,16 @@ function PointResult({
             className="self-start rounded-sm text-link text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => setBudgetOpen(true)}
           >
-            Ver orçamento de incerteza
+            <Trans>Ver orçamento de incerteza</Trans>
           </button>
           <Sheet open={budgetOpen} onOpenChange={setBudgetOpen}>
             <SheetPopup side="right">
               <SheetHeader>
-                <SheetTitle>Orçamento de incerteza</SheetTitle>
+                <SheetTitle>
+                  <Trans>Orçamento de incerteza</Trans>
+                </SheetTitle>
                 <SheetDescription>
-                  {readout.title} · prévia calculada na bancada
+                  {t`${title} · prévia calculada na bancada`}
                 </SheetDescription>
               </SheetHeader>
               <div className="min-h-0 overflow-y-auto px-6 pt-1 pb-6">
@@ -234,7 +262,7 @@ function PointResult({
                   ))}
                 </dl>
                 <p className="mt-4 text-muted-foreground text-xs">
-                  {PREVIEW_NOTE}
+                  {previewNote()}
                 </p>
               </div>
             </SheetPopup>
@@ -273,7 +301,7 @@ export function BenchResultRail({
   return (
     <div className="flex flex-col gap-5">
       {hasPoints ? (
-        <RailSection title="Resultado do ponto">
+        <RailSection title={t`Resultado do ponto`}>
           <PointResult
             readout={readout}
             pointCount={pointCount}
@@ -283,7 +311,7 @@ export function BenchResultRail({
       ) : null}
 
       {criteria.length > 0 || (decisionRule && !ruleShownWithPoint) ? (
-        <RailSection title="Regra de decisão e critérios">
+        <RailSection title={t`Regra de decisão e critérios`}>
           {decisionRule && !ruleShownWithPoint ? (
             <p className="text-pretty text-sm">{decisionRule}</p>
           ) : null}
@@ -308,15 +336,15 @@ export function BenchResultRail({
             </ul>
           ) : null}
           {!hasPoints ? (
-            <p className="text-muted-foreground text-xs">{PREVIEW_NOTE}</p>
+            <p className="text-muted-foreground text-xs">{previewNote()}</p>
           ) : null}
         </RailSection>
       ) : null}
 
-      <RailSection title="Padrões em uso">
+      <RailSection title={t`Padrões em uso`}>
         {standards.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Nenhum padrão selecionado.
+            <Trans>Nenhum padrão selecionado.</Trans>
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -336,14 +364,7 @@ export function BenchResultRail({
                       : 'text-muted-foreground',
                   )}
                 >
-                  {[
-                    standard.problem ? 'Não aceito no envio' : null,
-                    standard.validThrough
-                      ? `${standard.problem ? 'válido' : 'Válido'} até ${formatCalendarDate(standard.validThrough)}`
-                      : `${standard.problem ? 'validade' : 'Validade'} não informada`,
-                  ]
-                    .filter((part): part is string => part !== null)
-                    .join(' · ')}
+                  {standardValidityText(standard)}
                 </span>
               </li>
             ))}
@@ -351,10 +372,12 @@ export function BenchResultRail({
         )}
       </RailSection>
 
-      <RailSection title="Condições ambientais">
+      <RailSection title={t`Condições ambientais`}>
         <p className="text-sm tabular-nums">
           {environment.summary ?? (
-            <span className="text-muted-foreground">Não registradas</span>
+            <span className="text-muted-foreground">
+              <Trans>Não registradas</Trans>
+            </span>
           )}
         </p>
         {environment.warnings.map((warning) => (

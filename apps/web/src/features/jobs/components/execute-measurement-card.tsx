@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { ExecuteSection } from './execute-section'
 import { EccentricityIndicator } from '@/components/eccentricity-indicator'
 import {
@@ -38,10 +39,10 @@ export function ExecuteMeasurementCard({
       complete={complete}
       open={open}
       onOpenChange={onOpenChange}
-      title="Leituras"
+      title={t`Leituras`}
       status={
         <span className="text-muted-foreground text-sm tabular-nums">
-          {manualFieldCount} {manualFieldCount === 1 ? 'campo' : 'campos'}
+          {plural(manualFieldCount, { one: '# campo', other: '# campos' })}
         </span>
       }
       description={`${job.methodSnapshot.methodName} v${job.methodSnapshot.methodVersion}`}

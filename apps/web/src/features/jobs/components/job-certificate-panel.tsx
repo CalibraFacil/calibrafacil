@@ -1,6 +1,9 @@
 import { Link } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { accreditationSealWithheldMessage } from '@calibra-facil/shared'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { Card, CardContent } from '@calibra-facil/ui/card'
 import { CalibrationCertificateIcon } from '@calibra-facil/ui/metrology-icons'
 import { Spinner } from '@calibra-facil/ui/spinner'
@@ -34,10 +37,12 @@ export function JobCertificatePanel({
     actions.isGeneratingLabel ||
     actions.isDownloadingLabel ||
     actions.labelPending
-  const withheld = accreditationSealWithheldMessage(seal.withheldReason)
+  const withheldMessage = accreditationSealWithheldMessage(seal.withheldReason)
+  const withheld = withheldMessage ? translateUiText(withheldMessage) : null
+  const code = job.jobId
 
   return (
-    <Card render={<section aria-label="Documento do certificado" />}>
+    <Card render={<section aria-label={t`Documento do certificado`} />}>
       <CardContent className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3 py-4">
         <span
           aria-hidden
@@ -52,7 +57,7 @@ export function JobCertificatePanel({
               params={{ id: jobRouteId(job) }}
               className="rounded-sm text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {job.certificateName ?? `Certificado ${job.jobId}`}
+              {job.certificateName ?? t`Certificado ${code}`}
             </Link>
           </h2>
           {/* One line; why the seal is withheld is its tooltip (the
@@ -63,14 +68,14 @@ export function JobCertificatePanel({
               seal.accredited
                 ? undefined
                 : (withheld ??
-                  'A acreditação do laboratório não está ativa nas configurações.')
+                  t`A acreditação do laboratório não está ativa nas configurações.`)
             }
           >
             {certificatePdfLabel(job)}
             {' · '}
             {seal.accredited
-              ? 'com o símbolo de acreditação'
-              : 'sem o símbolo de acreditação'}
+              ? t`com o símbolo de acreditação`
+              : t`sem o símbolo de acreditação`}
           </p>
         </div>
         {/* On a phone the action wraps to its own row, full width. */}
@@ -80,15 +85,15 @@ export function JobCertificatePanel({
             className="max-sm:w-full"
             pdf={{
               label: actions.labelPending
-                ? 'Gerando o PDF…'
+                ? t`Gerando o PDF…`
                 : job.labelUrl
-                  ? 'Baixar PDF com QR'
-                  : 'Gerar PDF com QR',
+                  ? t`Baixar PDF com QR`
+                  : t`Gerar PDF com QR`,
               onSelect: job.labelUrl
                 ? actions.handleDownloadLabel
                 : actions.handleGenerateLabel,
               ...(labelBusy
-                ? { disabledReason: 'A etiqueta está sendo gerada.' }
+                ? { disabledReason: t`A etiqueta está sendo gerada.` }
                 : {}),
             }}
           />
@@ -104,10 +109,14 @@ export function JobCertificateRendering() {
     <Card>
       <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
         <Spinner className="size-6 text-muted-foreground" />
-        <p className="font-medium text-sm">Gerando o certificado</p>
+        <p className="font-medium text-sm">
+          <Trans>Gerando o certificado</Trans>
+        </p>
         <p className="max-w-md text-pretty text-muted-foreground text-sm">
-          A aprovação foi registrada e os dados estão congelados. O certificado
-          aparece aqui quando o PDF ficar pronto.
+          <Trans>
+            A aprovação foi registrada e os dados estão congelados. O
+            certificado aparece aqui quando o PDF ficar pronto.
+          </Trans>
         </p>
       </CardContent>
     </Card>
@@ -122,7 +131,7 @@ export function JobCertificateRendering() {
 export function certificatePdfLabel(
   job: Pick<ApprovedJobRecordData, 'certificateUrl' | 'certificateSigned'>,
 ): string {
-  if (!job.certificateUrl) return 'PDF ainda não disponível'
-  if (job.certificateSigned === undefined) return 'PDF emitido'
-  return job.certificateSigned ? 'PDF assinado' : 'PDF sem assinatura digital'
+  if (!job.certificateUrl) return t`PDF ainda não disponível`
+  if (job.certificateSigned === undefined) return t`PDF emitido`
+  return job.certificateSigned ? t`PDF assinado` : t`PDF sem assinatura digital`
 }

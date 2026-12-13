@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import { isMassCompositionValue } from '@/features/methods/runtime/mass-composition-utils'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -11,9 +14,21 @@ import {
 import { parseNumericValue } from '@calibra-facil/shared/units'
 import { type ReviewFormula, type ReviewMethodColumn } from './types'
 
-export const PHASE_DISPLAY_LABELS: Record<'before' | 'after', string> = {
-  before: 'Antes do ajuste',
-  after: 'Após o ajuste',
+const PHASE_LABEL_MESSAGES = {
+  before: msg`Antes do ajuste`,
+  after: msg`Após o ajuste`,
+}
+
+/** The phase labels, read in the active language each time. */
+export const PHASE_DISPLAY_LABELS: Readonly<
+  Record<'before' | 'after', string>
+> = {
+  get before() {
+    return i18n._(PHASE_LABEL_MESSAGES.before)
+  },
+  get after() {
+    return i18n._(PHASE_LABEL_MESSAGES.after)
+  },
 }
 
 /**

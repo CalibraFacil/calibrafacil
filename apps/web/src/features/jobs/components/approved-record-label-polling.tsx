@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 
@@ -22,11 +23,11 @@ export function PendingLabelPoller({
   useMountEffect(() => {
     const interval = window.setInterval(onRefresh, 2000)
     const warningTimeout = window.setTimeout(() => {
-      toast.warning('A geração está demorando mais que o esperado...')
+      toast.warning(t`A geração está demorando mais que o esperado...`)
     }, 30000)
     const giveUpTimeout = window.setTimeout(() => {
       toast.info(
-        'A etiqueta continua sendo gerada. Atualize a página em instantes para baixá-la.',
+        t`A etiqueta continua sendo gerada. Atualize a página em instantes para baixá-la.`,
       )
       onGiveUp()
     }, LABEL_POLL_LIMIT_MS)

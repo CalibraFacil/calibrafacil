@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
 import { formatAddressLine } from '@calibra-facil/shared/address'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Input } from '@calibra-facil/ui/input'
@@ -40,17 +43,21 @@ export function ExecuteLocationCard({
       complete={complete}
       open={open}
       onOpenChange={onOpenChange}
-      title="Local da calibração"
+      title={t`Local da calibração`}
       status={
         calibrationLocation.addressText.trim() ? (
-          <Badge variant="secondary">Registrado</Badge>
+          <Badge variant="secondary">
+            <Trans>Registrado</Trans>
+          </Badge>
         ) : null
       }
-      description="No cliente, no laboratório ou em outro local. O endereço é congelado no certificado."
+      description={t`No cliente, no laboratório ou em outro local. O endereço é congelado no certificado.`}
       contentClassName="grid gap-4 md:grid-cols-[240px_minmax(0,1fr)]"
     >
       <Field>
-        <FieldLabel>Tipo</FieldLabel>
+        <FieldLabel>
+          <Trans>Tipo</Trans>
+        </FieldLabel>
         <Select
           value={calibrationLocation.type}
           onValueChange={(value) => {
@@ -69,24 +76,32 @@ export function ExecuteLocationCard({
             }))
           }}
         >
-          <SelectTrigger aria-label="Local da calibração" className="w-full">
+          <SelectTrigger aria-label={t`Local da calibração`} className="w-full">
             <span>
               {calibrationLocation.type === 'customer_site'
-                ? 'No cliente'
+                ? t`No cliente`
                 : calibrationLocation.type === 'lab'
-                  ? 'No laboratório'
-                  : 'Outro'}
+                  ? t`No laboratório`
+                  : t`Outro`}
             </span>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="customer_site">No cliente</SelectItem>
-            <SelectItem value="lab">No laboratório</SelectItem>
-            <SelectItem value="other">Outro</SelectItem>
+            <SelectItem value="customer_site">
+              <Trans>No cliente</Trans>
+            </SelectItem>
+            <SelectItem value="lab">
+              <Trans>No laboratório</Trans>
+            </SelectItem>
+            <SelectItem value="other">
+              <Trans>Outro</Trans>
+            </SelectItem>
           </SelectContent>
         </Select>
       </Field>
       <Field>
-        <FieldLabel>Endereço/local</FieldLabel>
+        <FieldLabel>
+          <Trans>Endereço/local</Trans>
+        </FieldLabel>
         <Input
           value={calibrationLocation.addressText}
           onChange={(event) =>
@@ -95,7 +110,7 @@ export function ExecuteLocationCard({
               addressText: event.target.value,
             }))
           }
-          placeholder="Endereço ou descrição do local"
+          placeholder={t`Endereço ou descrição do local`}
         />
       </Field>
     </ExecuteSection>

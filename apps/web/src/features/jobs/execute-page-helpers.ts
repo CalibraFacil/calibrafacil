@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+
 import { formatAddressLine } from '@calibra-facil/shared/address'
 import { denormalizeMethodDataForDisplay } from '@calibra-facil/shared/units'
 import { type DatePickerPreset } from '@calibra-facil/ui/date-picker'
@@ -41,17 +44,24 @@ export function formatDateForInput(date: Date): string {
   return `${year}-${month}-${day}`
 }
 
+/** A preset whose label is read in the active language each time. */
+function datePreset(
+  label: MessageDescriptor,
+  getDate: () => Date,
+): DatePickerPreset {
+  return {
+    get label() {
+      return i18n._(label)
+    },
+    getDate,
+  }
+}
+
 export const PERFORMED_AT_PRESETS: readonly DatePickerPreset[] = [
-  { label: 'Hoje', getDate: () => new Date() },
-  { label: 'Ontem', getDate: () => new Date(Date.now() - MS_PER_DAY) },
-  {
-    label: 'Há 3 dias',
-    getDate: () => new Date(Date.now() - 3 * MS_PER_DAY),
-  },
-  {
-    label: 'Há uma semana',
-    getDate: () => new Date(Date.now() - 7 * MS_PER_DAY),
-  },
+  datePreset(msg`Hoje`, () => new Date()),
+  datePreset(msg`Ontem`, () => new Date(Date.now() - MS_PER_DAY)),
+  datePreset(msg`Há 3 dias`, () => new Date(Date.now() - 3 * MS_PER_DAY)),
+  datePreset(msg`Há uma semana`, () => new Date(Date.now() - 7 * MS_PER_DAY)),
 ]
 
 export function toAssetSpecificationFieldDefinition(
@@ -257,21 +267,24 @@ export function executionSubmitGate({
     readings.requiredFields.length - readings.completedRequiredFields.length
 
   const blockedReason = !performedAt
-    ? 'informe a data da calibração.'
+    ? t`informe a data da calibração.`
     : performedAtField === 'performedAt'
-      ? 'corrija a data da calibração.'
+      ? t`corrija a data da calibração.`
       : performedAtField === 'backdateReason'
-        ? 'explique o registro retroativo.'
+        ? t`explique o registro retroativo.`
         : missingAssetSpecFields.length > 0
-          ? 'complete as especificações do instrumento.'
+          ? t`complete as especificações do instrumento.`
           : !locationDone
-            ? 'informe o local da calibração.'
+            ? t`informe o local da calibração.`
             : missingNotPerformedPhaseReasons.length > 0
-              ? 'justifique as fases não executadas.'
+              ? t`justifique as fases não executadas.`
               : missingReadings > 0
-                ? `preencha ${missingReadings === 1 ? 'a leitura obrigatória que falta' : `as ${missingReadings} leituras obrigatórias que faltam`}.`
+                ? plural(missingReadings, {
+                    one: 'preencha a leitura obrigatória que falta.',
+                    other: 'preencha as # leituras obrigatórias que faltam.',
+                  })
                 : !meetsExecutionRequirements
-                  ? 'preencha as leituras obrigatórias.'
+                  ? t`preencha as leituras obrigatórias.`
                   : null
 
   return {
@@ -367,15 +380,15 @@ export function getEnvironmentStatus(
   environment: ExecutionFormValues['environment'],
   envLimits?: EffectiveLimits | null,
 ) {
-  if (envWarningCount > 0) return 'Fora do limite'
+  if (envWarningCount > 0) return t`Fora do limite`
   if (isEnvironmentStepComplete({ environment, envLimits, envWarningCount })) {
-    return 'Registrado'
+    return t`Registrado`
   }
   return ENVIRONMENT_QUANTITIES.some(
     (quantity) => environment[quantity] != null,
   )
-    ? 'Incompleto'
-    : 'Pendente'
+    ? t`Incompleto`
+    : t`Pendente`
 }
 
 export function buildAssetSpecSummaryItems({

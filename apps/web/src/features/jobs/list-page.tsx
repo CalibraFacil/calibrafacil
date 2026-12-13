@@ -8,6 +8,9 @@ import {
   useQueryState,
 } from 'nuqs'
 import { PlusIcon } from 'lucide-react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
@@ -56,7 +59,7 @@ import { useJobsAttention } from '@/features/jobs/use-jobs-attention'
 import { jobDueSignal } from '@/features/jobs/due-signal'
 import { jobsColumns } from '@/features/jobs/components/columns'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
-import { formatCalendarDate, pluralize } from '@calibra-facil/shared/format'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { useSession } from '@calibra-facil/auth/client'
 import {
   technicianIdForScope,
@@ -108,9 +111,9 @@ const SECONDARY_STATUSES = JOBS_LIST_STATUSES.filter(
   (status) => !PRIMARY_STATUSES.some((primary) => primary === status),
 )
 
-const DUE_LABEL: Record<JobsListDue, string> = {
-  overdue: 'Atrasadas',
-  soon: 'Vencem em 7 dias',
+const DUE_LABEL: Record<JobsListDue, MessageDescriptor> = {
+  overdue: msg`Atrasadas`,
+  soon: msg`Vencem em 7 dias`,
 }
 
 type StatusFilterValue = JobsListStatus | 'all'
@@ -120,15 +123,15 @@ type StatusFilterValue = JobsListStatus | 'all'
  * ("Aprovada"): both feminine, agreeing with the noun. The views panel uses
  * the same words (REJECTED is "Devolvidas" there and here).
  */
-const FILTER_LABEL: Record<JobsListStatus, string> = {
-  DRAFT: 'Rascunhos',
-  IN_PROGRESS: 'Em execução',
-  REVIEW: 'Em revisão',
-  GENERATING_PDF: 'Gerando PDF',
-  RENDER_FAILED: 'Falha na emissão',
-  APPROVED: 'Aprovadas',
-  REJECTED: 'Devolvidas',
-  CANCELED: 'Canceladas',
+const FILTER_LABEL: Record<JobsListStatus, MessageDescriptor> = {
+  DRAFT: msg`Rascunhos`,
+  IN_PROGRESS: msg`Em execução`,
+  REVIEW: msg`Em revisão`,
+  GENERATING_PDF: msg`Gerando PDF`,
+  RENDER_FAILED: msg`Falha na emissão`,
+  APPROVED: msg`Aprovadas`,
+  REJECTED: msg`Devolvidas`,
+  CANCELED: msg`Canceladas`,
 }
 
 /**
@@ -304,7 +307,7 @@ function JobsList({
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows,
     getId: jobRouteId,
-    label: 'Calibrações',
+    label: t`Calibrações`,
     onOpenRecord: openJob,
     prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
   })
@@ -321,11 +324,13 @@ function JobsList({
     count: counts[value],
   })
   const views: SavedView<StatusFilterValue>[] = [
-    view('all', 'Todas'),
-    ...PRIMARY_STATUSES.map((status) => view(status, FILTER_LABEL[status])),
+    view('all', t`Todas`),
+    ...PRIMARY_STATUSES.map((status) =>
+      view(status, i18n._(FILTER_LABEL[status])),
+    ),
   ]
   const moreViews: SavedView<StatusFilterValue>[] = SECONDARY_STATUSES.map(
-    (status) => view(status, FILTER_LABEL[status]),
+    (status) => view(status, i18n._(FILTER_LABEL[status])),
   )
 
   // The applied filters beyond the view and the search, each removable.
@@ -333,16 +338,16 @@ function JobsList({
   if (technician) {
     chips.push({
       id: 'technician',
-      label: 'Atribuídas a mim',
-      text: 'Atribuídas a mim',
+      label: t`Atribuídas a mim`,
+      text: t`Atribuídas a mim`,
       onRemove: clearTechnician,
     })
   }
   if (due) {
     chips.push({
       id: 'due',
-      label: DUE_LABEL[due],
-      text: DUE_LABEL[due],
+      label: i18n._(DUE_LABEL[due]),
+      text: i18n._(DUE_LABEL[due]),
       onRemove: () => changeDue(''),
     })
   }
@@ -356,49 +361,57 @@ function JobsList({
       facts.push({
         id: 'overdue',
         tone: 'critical',
-        label: pluralize(attention.overdue, 'atrasada', 'atrasadas'),
+        label: plural(
+          { count: attention.overdue },
+          {
+            one: '# atrasada',
+            other: '# atrasadas',
+          },
+        ),
         onSelect: () => showOnly({ due: 'overdue' }),
       })
     }
     if (attention.inReview > 0) {
+      const inReview = attention.inReview
       facts.push({
         id: 'review',
         tone: 'warning',
-        label: `${attention.inReview} aguardando revisão`,
+        label: t`${inReview} aguardando revisão`,
         onSelect: () => showOnly({ status: 'REVIEW' }),
       })
     }
     if (attention.renderFailed > 0) {
+      const renderFailed = attention.renderFailed
       facts.push({
         id: 'render-failed',
         tone: 'critical',
-        label: `${attention.renderFailed} com falha na emissão`,
+        label: t`${renderFailed} com falha na emissão`,
         onSelect: () => showOnly({ status: 'RENDER_FAILED' }),
       })
     }
     if (facts.length === 0) {
       facts.push({
         id: 'clear',
-        label: 'Nada atrasado nem aguardando revisão',
+        label: t`Nada atrasado nem aguardando revisão`,
       })
     }
   }
 
   const header = (
     <ListHeader
-      title="Calibrações"
+      title={t`Calibrações`}
       media={<IconTile icon={CalibrationIcon} />}
       facts={facts}
       updatedAt={settled ? dataUpdatedAt : undefined}
       description={
         technician
-          ? 'Calibrações atribuídas a você.'
-          : 'Da execução à emissão do certificado.'
+          ? t`Calibrações atribuídas a você.`
+          : t`Da execução à emissão do certificado.`
       }
       primaryAction={
         <Button render={<Link to="/dashboard/jobs/new" />}>
           <PlusIcon />
-          Nova calibração
+          <Trans>Nova calibração</Trans>
         </Button>
       }
     />
@@ -406,12 +419,16 @@ function JobsList({
 
   const filterMenu = (
     <MenuGroup>
-      <MenuGroupLabel>Prazo</MenuGroupLabel>
+      <MenuGroupLabel>
+        <Trans>Prazo</Trans>
+      </MenuGroupLabel>
       <MenuRadioGroup value={due} onValueChange={changeDue}>
-        <MenuRadioItem value="">Qualquer prazo</MenuRadioItem>
+        <MenuRadioItem value="">
+          <Trans>Qualquer prazo</Trans>
+        </MenuRadioItem>
         {JOBS_LIST_DUE_FILTERS.map((option) => (
           <MenuRadioItem key={option} value={option}>
-            {DUE_LABEL[option]}
+            {i18n._(DUE_LABEL[option])}
           </MenuRadioItem>
         ))}
       </MenuRadioGroup>
@@ -438,13 +455,13 @@ function JobsList({
             onValueChange={searchBox.onChange}
             placeholder={
               desktop
-                ? 'Buscar por número, cliente, instrumento ou nº de série…'
-                : 'Nº ou certificado…'
+                ? t`Buscar por número, cliente, instrumento ou nº de série…`
+                : t`Nº ou certificado…`
             }
             aria-label={
               desktop
-                ? 'Buscar por número, cliente, instrumento ou nº de série'
-                : 'Buscar por número ou certificado'
+                ? t`Buscar por número, cliente, instrumento ou nº de série`
+                : t`Buscar por número ou certificado`
             }
             className="sm:w-44"
           />
@@ -454,7 +471,7 @@ function JobsList({
             views={views}
             moreViews={moreViews}
             onMoreOpen={() => setFiltersMenuOpened(true)}
-            label="Filtrar por status"
+            label={t`Filtrar por status`}
             personal={personalViews}
           />
           <JobsViewSwitch value="list" onValueChange={onViewChange} />
@@ -476,7 +493,7 @@ function JobsList({
 
         {error && !isContextSwitching ? (
           <ListErrorState
-            title="Não foi possível carregar as calibrações"
+            title={t`Não foi possível carregar as calibrações`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -486,11 +503,11 @@ function JobsList({
               <EmptyState
                 size="sm"
                 icon={CalibrationIcon}
-                title="Nenhum resultado"
-                description="Nenhuma calibração combina com a busca e os filtros aplicados."
+                title={t`Nenhum resultado`}
+                description={t`Nenhuma calibração combina com a busca e os filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    <Trans>Limpar filtros</Trans>
                   </Button>
                 }
               />
@@ -498,12 +515,12 @@ function JobsList({
               <EmptyState
                 size="sm"
                 icon={CalibrationIcon}
-                title="Nenhuma calibração ainda"
-                description="Abra uma calibração para um instrumento de cliente; ela segue da execução à emissão do certificado."
+                title={t`Nenhuma calibração ainda`}
+                description={t`Abra uma calibração para um instrumento de cliente; ela segue da execução à emissão do certificado.`}
                 actions={
                   <Button render={<Link to="/dashboard/jobs/new" />}>
                     <PlusIcon />
-                    Nova calibração
+                    <Trans>Nova calibração</Trans>
                   </Button>
                 }
               />
@@ -518,14 +535,17 @@ function JobsList({
                 isLoading={loading}
                 density="rich"
                 getRowProps={getRowProps}
-                itemName="calibrações"
+                itemName={t`calibrações`}
               />
             </div>
             <div className="md:hidden">
               {loading ? (
-                <StackedRowsSkeleton rows={5} label="Carregando calibrações" />
+                <StackedRowsSkeleton
+                  rows={5}
+                  label={t`Carregando calibrações`}
+                />
               ) : (
-                <StackedRows label="Calibrações">
+                <StackedRows label={t`Calibrações`}>
                   {rows.map((job) => (
                     <JobStackedRow key={job.id} job={job} />
                   ))}
@@ -539,9 +559,9 @@ function JobsList({
                   pageSize={JOBS_PAGE_SIZE}
                   total={total}
                   onPageChange={(next) => void setPage(next)}
-                  itemLabel="calibrações"
-                  order="mais recentes primeiro"
-                  label="Paginação de calibrações"
+                  itemLabel={t`calibrações`}
+                  order={t`mais recentes primeiro`}
+                  label={t`Paginação de calibrações`}
                 />
               </ListFooter>
             ) : null}
@@ -555,6 +575,11 @@ function JobsList({
       />
     </PageContainer>
   )
+}
+
+function dueDateText(dueDate: string) {
+  const date = formatCalendarDate(dueDate, 'date')
+  return t`Prazo ${date}`
 }
 
 /** One job on a phone: number and status, instrument, customer, due date. */
@@ -575,7 +600,7 @@ function JobStackedRow({ job }: { job: Job }) {
         </span>
       }
       badge={<JobStatusBadge status={job.status} />}
-      subtitle={job.assetName || 'Instrumento sem nome'}
+      subtitle={job.assetName || t`Instrumento sem nome`}
       facts={[
         // The tag is an identifier: its own fact, never cut with the name.
         job.assetTag ? (
@@ -583,12 +608,10 @@ function JobStackedRow({ job }: { job: Job }) {
             {job.assetTag}
           </span>
         ) : null,
-        job.customerName || 'Cliente não informado',
-        job.technicianName ?? 'Sem técnico',
+        job.customerName || t`Cliente não informado`,
+        job.technicianName ?? t`Sem técnico`,
         <>
-          {job.dueDate
-            ? `Prazo ${formatCalendarDate(job.dueDate, 'date')}`
-            : 'Sem prazo'}
+          {job.dueDate ? dueDateText(job.dueDate) : t`Sem prazo`}
           {signal ? (
             <span
               className={cn(

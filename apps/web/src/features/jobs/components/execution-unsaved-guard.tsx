@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -140,18 +142,21 @@ function ExecutionLeaveDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Sair sem salvar?</AlertDialogTitle>
+          <AlertDialogTitle>
+            <Trans>Sair sem salvar?</Trans>
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Há leituras não salvas nesta calibração.
             {draftKept
-              ? ' Um rascunho local será mantido neste dispositivo e poderá ser restaurado ao reabrir a execução.'
-              : ' Elas serão perdidas se você sair agora.'}
+              ? t`Há leituras não salvas nesta calibração. Um rascunho local será mantido neste dispositivo e poderá ser restaurado ao reabrir a execução.`
+              : t`Há leituras não salvas nesta calibração. Elas serão perdidas se você sair agora.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Continuar editando</AlertDialogCancel>
+          <AlertDialogCancel>
+            <Trans>Continuar editando</Trans>
+          </AlertDialogCancel>
           <AlertDialogAction onClick={onLeave} variant="destructive">
-            Sair sem salvar
+            <Trans>Sair sem salvar</Trans>
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -178,15 +183,23 @@ export function ExecutionDraftRestoreDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Restaurar rascunho não salvo?</AlertDialogTitle>
+          <AlertDialogTitle>
+            <Trans>Restaurar rascunho não salvo?</Trans>
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Encontramos leituras digitadas neste dispositivo que não chegaram a
-            ser salvas e são mais recentes que os dados do servidor.
+            <Trans>
+              Encontramos leituras digitadas neste dispositivo que não chegaram
+              a ser salvas e são mais recentes que os dados do servidor.
+            </Trans>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onDiscard}>Descartar</AlertDialogCancel>
-          <AlertDialogAction onClick={onRestore}>Restaurar</AlertDialogAction>
+          <AlertDialogCancel onClick={onDiscard}>
+            <Trans>Descartar</Trans>
+          </AlertDialogCancel>
+          <AlertDialogAction onClick={onRestore}>
+            <Trans>Restaurar</Trans>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

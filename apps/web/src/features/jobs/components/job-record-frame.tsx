@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BuildingIcon } from 'lucide-react'
+import { i18n } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { FINANCIAL_STATUS } from '@calibra-facil/shared'
 import {
@@ -24,9 +27,9 @@ import type { JobDetailData } from '../job-detail-types'
 const LINK_CLASS = 'text-link hover:underline'
 
 const LOCATION_LABEL = {
-  lab: 'Laboratório',
-  customer_site: 'No cliente',
-  other: 'Outro local',
+  lab: msg`Laboratório`,
+  customer_site: msg`No cliente`,
+  other: msg`Outro local`,
 } as const
 
 /**
@@ -50,6 +53,9 @@ export function JobRecordHeader({
   primaryId?: string
 }) {
   const identity: Array<{ key: string; node: ReactNode }> = []
+  const instrument = job.assetTag ?? job.assetName
+  const serialNumber = job.assetSerialNumber
+  const version = job.amendmentNumber || 1
   if (job.customerName) {
     identity.push({
       key: 'customer',
@@ -84,9 +90,11 @@ export function JobRecordHeader({
               : String(job.assetId),
           }}
           className="font-mono text-[0.8125rem] tabular-nums hover:text-foreground hover:underline"
-          aria-label={`Instrumento ${job.assetTag ?? job.assetName ?? ''}`.trim()}
+          aria-label={
+            instrument ? t`Instrumento ${instrument}` : t`Instrumento`
+          }
         >
-          {job.assetTag ?? 'Abrir instrumento'}
+          {job.assetTag ?? t`Abrir instrumento`}
         </Link>
       ),
     })
@@ -96,10 +104,12 @@ export function JobRecordHeader({
       key: 'serial',
       node: (
         <span>
-          série{' '}
-          <span className="font-mono text-[0.8125rem] tabular-nums">
-            {job.assetSerialNumber}
-          </span>
+          <Trans>
+            série{' '}
+            <span className="font-mono text-[0.8125rem] tabular-nums">
+              {serialNumber}
+            </span>
+          </Trans>
         </span>
       ),
     })
@@ -107,8 +117,8 @@ export function JobRecordHeader({
 
   return (
     <RecordHeader
-      label="Dados da calibração"
-      back={{ label: 'Calibrações', render: <Link to="/dashboard/jobs" /> }}
+      label={t`Dados da calibração`}
+      back={{ label: t`Calibrações`, render: <Link to="/dashboard/jobs" /> }}
       title={job.assetName ?? job.jobId}
       titleMono={!job.assetName}
       code={job.assetName ? job.jobId : null}
@@ -118,7 +128,7 @@ export function JobRecordHeader({
           <>
             {job.supersedesId ? (
               <Badge variant="outline">
-                Retificação v{job.amendmentNumber || 1}
+                <Trans>Retificação v{version}</Trans>
               </Badge>
             ) : null}
             {badges}
@@ -127,7 +137,7 @@ export function JobRecordHeader({
       }
       identity={identity}
       actions={actions}
-      actionsLabel="Ações da calibração"
+      actionsLabel={t`Ações da calibração`}
       primaryId={primaryId}
     />
   )
@@ -138,7 +148,7 @@ function deliveryNote(job: JobDetailData): string | null {
   if (!job.dueDate || !job.approvedAt) return null
   const due = calendarDateKey(new Date(job.dueDate))
   const approved = labCalendarDayKey(new Date(job.approvedAt))
-  return approved <= due ? 'entregue no prazo' : 'entregue com atraso'
+  return approved <= due ? t`entregue no prazo` : t`entregue com atraso`
 }
 
 /**
@@ -154,11 +164,15 @@ export function JobProperties({ job }: { job: JobDetailData }) {
   const method = job.methodSnapshot
   const location = job.calibrationLocationSnapshot
   const financial = toFinancialStatus(job.financialStatus)
+  const engineVersion = method.engineVersion
+  const methodName = method.methodName
+  const methodVersion = method.methodVersion
+  const methodRevision = t`${methodName}, rev. ${methodVersion}`
 
   return (
     <PropertiesList>
       <Property
-        label="Prazo"
+        label={t`Prazo`}
         detail={
           issued
             ? deliveryNote(job)
@@ -167,7 +181,7 @@ export function JobProperties({ job }: { job: JobDetailData }) {
               : null
         }
         detailTone={signal?.tone}
-        empty="Sem prazo"
+        empty={t`Sem prazo`}
       >
         {job.dueDate ? (
           <span className="tabular-nums">
@@ -175,14 +189,12 @@ export function JobProperties({ job }: { job: JobDetailData }) {
           </span>
         ) : null}
       </Property>
-      <Property label="Técnico" empty="Sem técnico">
+      <Property label={t`Técnico`} empty={t`Sem técnico`}>
         {job.technicianName}
       </Property>
       <Property
-        label="Método"
-        detail={
-          method.engineVersion ? `Motor GUM ${method.engineVersion}` : null
-        }
+        label={t`Método`}
+        detail={engineVersion ? t`Motor GUM ${engineVersion}` : null}
       >
         {method.methodName ? (
           <Link
@@ -194,30 +206,30 @@ export function JobProperties({ job }: { job: JobDetailData }) {
               }),
             }}
             className={`${LINK_CLASS} line-clamp-2`}
-            title={`${method.methodName}, rev. ${method.methodVersion}`}
+            title={methodRevision}
           >
-            {`${method.methodName}, rev. ${method.methodVersion}`}
+            {methodRevision}
           </Link>
         ) : null}
       </Property>
-      <Property label="Serviço">{job.serviceName}</Property>
-      <Property label="Tipo">{job.assetTypeName}</Property>
+      <Property label={t`Serviço`}>{job.serviceName}</Property>
+      <Property label={t`Tipo`}>{job.assetTypeName}</Property>
       <Property
-        label="Local"
+        label={t`Local`}
         detail={
           location && location.type !== 'lab' ? location.addressText : null
         }
       >
-        {location ? LOCATION_LABEL[location.type] : null}
+        {location ? i18n._(LOCATION_LABEL[location.type]) : null}
       </Property>
       <Property
-        label="Faturamento"
+        label={t`Faturamento`}
         detail={
           job.invoiceDocumentNumber
             ? job.invoiceDocumentNumber
             : job.invoiceEligibility
-              ? 'elegível para cobrança'
-              : 'não elegível para cobrança'
+              ? t`elegível para cobrança`
+              : t`não elegível para cobrança`
         }
       >
         {FINANCIAL_STATUS.label(financial)}

@@ -1,10 +1,13 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+
 import {
   JOB_TRANSITIONS,
   type JobCommand,
 } from '@calibra-facil/schemas/job-transitions'
 import type { JobStatus } from '@calibra-facil/schemas'
 
-import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { formatCalendarDate, formatLocale } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import type { PeekCan } from '@/components/list/peek-access'
@@ -45,17 +48,28 @@ export type BoardColumn = {
  * collapsed. CANCELED and SUPERSEDED have no column: they live in the list.
  */
 export const BOARD_COLUMNS: readonly BoardColumn[] = [
-  { id: 'draft', label: 'Rascunho', statuses: ['DRAFT'] },
-  { id: 'in_progress', label: 'Em execução', statuses: ['IN_PROGRESS'] },
-  { id: 'review', label: 'Em revisão', statuses: ['REVIEW'] },
-  { id: 'returned', label: 'Devolvidas', statuses: ['REJECTED'] },
-  {
-    id: 'issuing',
-    label: 'Emitindo',
-    statuses: ['RENDER_FAILED', 'GENERATING_PDF'],
-  },
-  { id: 'approved', label: 'Aprovadas · 7 dias', statuses: ['APPROVED'] },
+  boardColumnOf('draft', msg`Rascunho`, ['DRAFT']),
+  boardColumnOf('in_progress', msg`Em execução`, ['IN_PROGRESS']),
+  boardColumnOf('review', msg`Em revisão`, ['REVIEW']),
+  boardColumnOf('returned', msg`Devolvidas`, ['REJECTED']),
+  boardColumnOf('issuing', msg`Emitindo`, ['RENDER_FAILED', 'GENERATING_PDF']),
+  boardColumnOf('approved', msg`Aprovadas · 7 dias`, ['APPROVED']),
 ]
+
+/** A column whose label is read in the active language each time. */
+function boardColumnOf(
+  id: BoardColumnId,
+  label: MessageDescriptor,
+  statuses: readonly JobStatus[],
+): BoardColumn {
+  return {
+    id,
+    get label() {
+      return i18n._(label)
+    },
+    statuses,
+  }
+}
 
 /** Every status the board reads, one `jobs.list` call each. */
 export const BOARD_STATUSES: readonly JobStatus[] = BOARD_COLUMNS.flatMap(
@@ -187,32 +201,35 @@ export type BoardMove =
   | { kind: 'refused'; message: string }
 
 /** How the commands are called on the calibration page (the buttons' words). */
-const COMMAND_LABEL: Partial<Record<JobCommand, string>> = {
-  execute: 'Iniciar execução',
-  submit: 'Enviar para revisão',
-  approve: 'Aprovar e assinar',
-  reject: 'Devolver com motivo',
-  retry_render: 'Tentar emitir de novo',
+const COMMAND_LABEL: Partial<Record<JobCommand, MessageDescriptor>> = {
+  execute: msg`Iniciar execução`,
+  submit: msg`Enviar para revisão`,
+  approve: msg`Aprovar e assinar`,
+  reject: msg`Devolver com motivo`,
+  retry_render: msg`Tentar emitir de novo`,
 }
 
 /**
  * Commands only the system runs (the render worker, a failed dispatch), each
  * with the moment it runs.
  */
-const SYSTEM_COMMAND_MESSAGE: Partial<Record<JobCommand, string>> = {
-  complete_render:
-    'Esta mudança é feita pelo sistema quando o certificado termina de ser gerado.',
-  fail_render:
-    'Esta mudança é feita pelo sistema quando a geração do certificado falha.',
-  revert_approval:
-    'Esta mudança é feita só pelo sistema, quando a emissão não consegue começar logo depois da aprovação.',
+const SYSTEM_COMMAND_MESSAGE: Partial<Record<JobCommand, MessageDescriptor>> = {
+  complete_render: msg`Esta mudança é feita pelo sistema quando o certificado termina de ser gerado.`,
+  fail_render: msg`Esta mudança é feita pelo sistema quando a geração do certificado falha.`,
+  revert_approval: msg`Esta mudança é feita só pelo sistema, quando a emissão não consegue começar logo depois da aprovação.`,
 }
 
 /** The statuses the board may submit from (spec §3.2: DRAFT/IN_PROGRESS). */
 const BOARD_SUBMIT_FROM: readonly JobStatus[] = ['DRAFT', 'IN_PROGRESS']
 
+/** The refusal's pt-BR source text (tests compare the message against it). */
 export const SUBMIT_PERMISSION_REFUSED =
+  // oxlint-disable-next-line calibra/no-unlocalized-strings -- the pt-BR source of submitPermissionRefused(), kept for tests
   'Seu papel não permite enviar calibrações para revisão.'
+
+function submitPermissionRefused() {
+  return t`Seu papel não permite enviar calibrações para revisão.`
+}
 
 /** The machine command that takes `from` into one of `to`'s statuses, if any. */
 function edgeCommand(from: JobStatus, to: BoardColumn): JobCommand | null {
@@ -227,11 +244,14 @@ function edgeCommand(from: JobStatus, to: BoardColumn): JobCommand | null {
 }
 
 function requiresCommandMessage(command: JobCommand, from: JobStatus): string {
+  const descriptor = COMMAND_LABEL[command]
   const label =
     command === 'submit' && from === 'REJECTED'
-      ? 'Reenviar para revisão'
-      : (COMMAND_LABEL[command] ?? command)
-  return `Esta mudança exige ${label} na página da calibração.`
+      ? t`Reenviar para revisão`
+      : descriptor
+        ? i18n._(descriptor)
+        : command
+  return t`Esta mudança exige ${label} na página da calibração.`
 }
 
 /**
@@ -266,26 +286,28 @@ export function boardMove({
     BOARD_SUBMIT_FROM.some((status) => status === from)
   ) {
     if (!can({ calibration: ['submit'] })) {
-      return { kind: 'refused', message: SUBMIT_PERMISSION_REFUSED }
+      return { kind: 'refused', message: submitPermissionRefused() }
     }
     if (!submitAvailable) {
       return {
         kind: 'refused',
         message:
           submitUnavailableReason ??
-          'O envio para revisão não está disponível agora.',
+          t`O envio para revisão não está disponível agora.`,
       }
     }
     return { kind: 'submit' }
   }
   const systemMessage = command ? SYSTEM_COMMAND_MESSAGE[command] : undefined
-  if (systemMessage) return { kind: 'refused', message: systemMessage }
+  if (systemMessage) {
+    return { kind: 'refused', message: i18n._(systemMessage) }
+  }
   if (command) {
     return { kind: 'refused', message: requiresCommandMessage(command, from) }
   }
   return {
     kind: 'refused',
-    message: 'Esta mudança não existe no fluxo da calibração.',
+    message: t`Esta mudança não existe no fluxo da calibração.`,
   }
 }
 
@@ -333,20 +355,20 @@ export function cardCommand(
   const canApprove = can({ calibration: ['approve'] })
   switch (job.status) {
     case 'DRAFT':
-      return canExecute ? { kind: 'execute', label: 'Iniciar' } : null
+      return canExecute ? { kind: 'execute', label: t`Iniciar` } : null
     case 'IN_PROGRESS':
-      return canExecute ? { kind: 'execute', label: 'Continuar' } : null
+      return canExecute ? { kind: 'execute', label: t`Continuar` } : null
     case 'REJECTED':
-      return canExecute ? { kind: 'execute', label: 'Corrigir' } : null
+      return canExecute ? { kind: 'execute', label: t`Corrigir` } : null
     case 'REVIEW':
       return canApprove &&
         reviewAvailable &&
         (!userId || job.technicianId !== userId)
-        ? { kind: 'record', label: 'Revisar' }
+        ? { kind: 'record', label: t`Revisar` }
         : null
     case 'RENDER_FAILED':
       return canApprove && retryAvailable
-        ? { kind: 'retry_render', label: 'Tentar emitir de novo' }
+        ? { kind: 'retry_render', label: t`Tentar emitir de novo` }
         : null
     default:
       return null
@@ -364,11 +386,12 @@ export function stageAge(
   const at = Date.parse(since)
   if (!Number.isFinite(at)) return null
   const minutes = Math.max(0, Math.floor((now.getTime() - at) / 60_000))
-  if (minutes < 1) return 'agora'
-  if (minutes < 60) return `há ${minutes} min`
+  if (minutes < 1) return t`agora`
+  if (minutes < 60) return t`há ${minutes} min`
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `há ${hours} h`
-  return `há ${Math.floor(hours / 24)} d`
+  if (hours < 24) return t`há ${hours} h`
+  const days = Math.floor(hours / 24)
+  return t`há ${days} d`
 }
 
 /**
@@ -383,22 +406,30 @@ export function boardDueLabel(
   const date = job.dueDate ? formatCalendarDate(job.dueDate, 'date') : null
   if (!signal) {
     return date
-      ? { label: date, tone: 'neutral', title: `Prazo ${date}` }
+      ? { label: date, tone: 'neutral', title: t`Prazo ${date}` }
       : null
   }
   const remaining = job.daysUntilDue
   const label = job.isOverdue
     ? remaining != null && remaining < 0
-      ? `${-remaining} d atraso`
-      : 'Atrasada'
+      ? lateDaysLabel(-remaining)
+      : t`Atrasada`
     : remaining === 0
-      ? 'Vence hoje'
-      : `${remaining === 1 ? 'Falta' : 'Faltam'} ${remaining} d`
+      ? t`Vence hoje`
+      : plural(
+          { remaining: remaining ?? 0 },
+          { one: 'Falta # d', other: 'Faltam # d' },
+        )
+  const signalLabel = signal.label
   return {
     label,
     tone: signal.tone,
-    title: date ? `${signal.label} · prazo ${date}` : signal.label,
+    title: date ? t`${signalLabel} · prazo ${date}` : signalLabel,
   }
+}
+
+function lateDaysLabel(days: number) {
+  return t`${days} d atraso`
 }
 
 /** Up to two initials of a person's name ("Tina Técnica" → "TT"). */
@@ -421,8 +452,6 @@ export type TechnicianLane = {
   open: number
 }
 
-const UNASSIGNED_LABEL = 'Sem técnico'
-
 /**
  * The board's jobs by technician (the swimlanes) with each one's open count
  * (the capacity strip: counts only, there is no capacity model). Lanes by
@@ -437,8 +466,8 @@ export function technicianLanes(jobs: readonly Job[]): TechnicianLane[] {
       lane = {
         id: job.technicianId,
         name: job.technicianId
-          ? job.technicianName || 'Técnico sem nome'
-          : UNASSIGNED_LABEL,
+          ? job.technicianName || t`Técnico sem nome`
+          : t`Sem técnico`,
         jobs: [],
         open: 0,
       }
@@ -452,7 +481,7 @@ export function technicianLanes(jobs: readonly Job[]): TechnicianLane[] {
   return [...lanes.values()].sort((a, b) => {
     if (a.id === null) return 1
     if (b.id === null) return -1
-    return a.name.localeCompare(b.name, 'pt-BR')
+    return a.name.localeCompare(b.name, formatLocale())
   })
 }
 

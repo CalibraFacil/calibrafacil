@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
 import { navViewHref } from '@/app/router/route-meta'
 import { NavAnchor } from '@/app/shell/nav-anchor'
 import { useListNavigation } from '@calibra-facil/ui/split-view'
@@ -55,9 +58,10 @@ export function ReviewQueueList({
     )
   }
   if (failed && items.length === 0) {
+    const message = failed.error?.message ?? ''
     return (
       <p className="p-4 text-pretty text-muted-foreground text-sm">
-        Não foi possível carregar a fila: {failed.error?.message}
+        {t`Não foi possível carregar a fila: ${message}`}
       </p>
     )
   }
@@ -105,17 +109,24 @@ export function ReviewQueueList({
       </div>
       {overflow.length > 0 ? (
         <ul className="flex flex-col gap-1 px-4 py-3 text-muted-foreground text-xs">
-          {overflow.map((source) => (
-            <li key={source.sourceId}>
-              {source.group}: mostrando {source.items.length} de {source.total}.{' '}
-              <NavAnchor
-                href={navViewHref(source.link)}
-                className="text-link underline-offset-2 hover:underline"
-              >
-                Ver na lista
-              </NavAnchor>
-            </li>
-          ))}
+          {overflow.map((source) => {
+            const group = source.group
+            const shownCount = source.items.length
+            const total = source.total
+            return (
+              <li key={source.sourceId}>
+                <Trans>
+                  {group}: mostrando {shownCount} de {total}.{' '}
+                  <NavAnchor
+                    href={navViewHref(source.link)}
+                    className="text-link underline-offset-2 hover:underline"
+                  >
+                    Ver na lista
+                  </NavAnchor>
+                </Trans>
+              </li>
+            )
+          })}
         </ul>
       ) : null}
     </div>

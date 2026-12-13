@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import {
   CALIBRATION_REQUEST_STATUS,
   type CalibrationRequestStatus,
@@ -55,11 +57,11 @@ function requestStageSince(row: CalibrationRequestListItem): {
 } {
   switch (row.status) {
     case 'UNDER_REVIEW':
-      return { at: row.reviewedAt ?? row.submittedAt, label: 'Em análise' }
+      return { at: row.reviewedAt ?? row.submittedAt, label: t`Em análise` }
     case 'APPROVED':
-      return { at: row.approvedAt ?? row.submittedAt, label: 'Aprovada' }
+      return { at: row.approvedAt ?? row.submittedAt, label: t`Aprovada` }
     default:
-      return { at: row.submittedAt, label: 'Enviada' }
+      return { at: row.submittedAt, label: t`Enviada` }
   }
 }
 
@@ -76,15 +78,15 @@ function serviceOrderStageSince(row: ServiceOrderListItem): {
     case 'awaiting_quote_approval':
     case 'quote_rejected':
       return row.quotedAt
-        ? { at: row.quotedAt, label: 'Orçada' }
-        : { at: row.openedAt, label: 'Aberta' }
+        ? { at: row.quotedAt, label: t`Orçada` }
+        : { at: row.openedAt, label: t`Aberta` }
     case 'quote_approved':
     case 'awaiting_calibration':
       return row.approvedAt
-        ? { at: row.approvedAt, label: 'Aprovada' }
-        : { at: row.openedAt, label: 'Aberta' }
+        ? { at: row.approvedAt, label: t`Aprovada` }
+        : { at: row.openedAt, label: t`Aberta` }
     default:
-      return { at: row.openedAt, label: 'Aberta' }
+      return { at: row.openedAt, label: t`Aberta` }
   }
 }
 
@@ -110,7 +112,13 @@ export function requestToRow(
     kind: 'request',
     code: `#${row.id}`,
     customer: row.customerName,
-    instruments: `${row.itemCount} ${row.itemCount === 1 ? 'instrumento' : 'instrumentos'}`,
+    instruments: plural(
+      { itemCount: row.itemCount },
+      {
+        one: '# instrumento',
+        other: '# instrumentos',
+      },
+    ),
     owner: null,
     status: row.status,
     statusLabel: CALIBRATION_REQUEST_STATUS.label(row.status),
@@ -157,8 +165,8 @@ function daysSince(iso: string, now: Date = new Date()): number | null {
 /** "há 3 dias", "hoje". */
 function formatAgeDays(days: number | null): string {
   if (days === null) return ''
-  if (days === 0) return 'hoje'
-  return `há ${days} ${days === 1 ? 'dia' : 'dias'}`
+  if (days === 0) return t`hoje`
+  return plural(days, { one: 'há # dia', other: 'há # dias' })
 }
 
 /** The row's age line: "Enviada há 3 dias". */

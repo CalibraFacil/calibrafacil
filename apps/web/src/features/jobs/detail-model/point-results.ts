@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import {
   formatCoverageFactorValue,
@@ -275,12 +276,12 @@ function buildPointResultsRaw(
     undefined
 
   const outColumns: PointResultColumn[] = [
-    { key: 'point', label: 'Ponto', numeric: false },
+    { key: 'point', label: t`Ponto`, numeric: false },
   ]
   if (reference) {
     outColumns.push({
       key: 'reference',
-      label: reference.key === 'm_ref' ? 'Massa de referência' : 'Referência',
+      label: reference.key === 'm_ref' ? t`Massa de referência` : t`Referência`,
       unit: input.displayUnitFor(reference.unit),
       numeric: true,
     })
@@ -288,7 +289,7 @@ function buildPointResultsRaw(
   if (indication) {
     outColumns.push({
       key: 'indication',
-      label: 'Indicação',
+      label: t`Indicação`,
       unit: input.displayUnitFor(indication.unit),
       numeric: true,
     })
@@ -296,7 +297,7 @@ function buildPointResultsRaw(
   if (errorKey) {
     outColumns.push({
       key: 'error',
-      label: 'Erro E',
+      label: t`Erro E`,
       unit: formulaUnit(errorKey),
       numeric: true,
     })
@@ -304,7 +305,7 @@ function buildPointResultsRaw(
   if (uncertainty) {
     outColumns.push({
       key: 'uncertainty',
-      label: 'Incerteza U',
+      label: t`Incerteza U`,
       unit: formulaUnit(uncertainty.u),
       numeric: true,
     })
@@ -356,20 +357,20 @@ function adjustmentPointResults(
   const unit = input.displayUnitFor('g')
   const hasAfter = input.adjustmentRows.some((row) => row.afterError != null)
   const columns: PointResultColumn[] = [
-    { key: 'point', label: 'Ponto', unit, numeric: true },
-    { key: 'before', label: 'Erro antes', unit, numeric: true },
+    { key: 'point', label: t`Ponto`, unit, numeric: true },
+    { key: 'before', label: t`Erro antes`, unit, numeric: true },
   ]
   if (hasAfter) {
-    columns.push({ key: 'after', label: 'Erro após', unit, numeric: true })
+    columns.push({ key: 'after', label: t`Erro após`, unit, numeric: true })
   }
   columns.push({
     key: 'uncertainty',
-    label: 'Incerteza U',
+    label: t`Incerteza U`,
     unit,
     numeric: true,
   })
   if (decisions.size > 0) {
-    columns.push({ key: 'decision', label: 'Veredito', numeric: false })
+    columns.push({ key: 'decision', label: t`Veredito`, numeric: false })
   }
   return {
     columns,

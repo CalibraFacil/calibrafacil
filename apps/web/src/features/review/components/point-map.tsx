@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import {
   Tooltip,
@@ -37,6 +40,7 @@ export function PointMap({
   const exceptions = map.points.filter(
     (point) => point.judged && point.tone !== 'ok',
   )
+  const moreExceptions = exceptions.length - LISTED_EXCEPTIONS
   return (
     <section
       aria-labelledby="review-point-map"
@@ -47,7 +51,7 @@ export function PointMap({
           id="review-point-map"
           className="font-medium text-muted-foreground text-sm"
         >
-          Pontos de medição
+          <Trans>Pontos de medição</Trans>
         </h3>
         <p className="text-sm tabular-nums">
           {summary.total}
@@ -68,7 +72,7 @@ export function PointMap({
           ))}
         </p>
       </div>
-      <ol aria-label="Veredito por ponto" className="flex min-w-0 gap-1">
+      <ol aria-label={t`Veredito por ponto`} className="flex min-w-0 gap-1">
         {map.points.map((point) => (
           <li key={point.key} className="min-w-1 flex-1">
             <Tooltip>
@@ -92,10 +96,12 @@ export function PointMap({
       </ol>
       {map.judged === 0 ? (
         <p className="text-muted-foreground text-xs">
-          Sem tolerância por ponto: nenhum ponto tem veredito próprio. Se o
-          método define critérios de aceitação, eles valem para a calibração
-          inteira; o erro e a incerteza de cada ponto estão nos resultados
-          calculados.
+          <Trans>
+            Sem tolerância por ponto: nenhum ponto tem veredito próprio. Se o
+            método define critérios de aceitação, eles valem para a calibração
+            inteira; o erro e a incerteza de cada ponto estão nos resultados
+            calculados.
+          </Trans>
         </p>
       ) : null}
       {exceptions.length > 0 ? (
@@ -127,8 +133,7 @@ export function PointMap({
           ))}
           {exceptions.length > LISTED_EXCEPTIONS ? (
             <li className="text-muted-foreground text-xs">
-              E mais {exceptions.length - LISTED_EXCEPTIONS} nas leituras
-              abaixo.
+              <Trans>E mais {moreExceptions} nas leituras abaixo.</Trans>
             </li>
           ) : null}
         </ul>

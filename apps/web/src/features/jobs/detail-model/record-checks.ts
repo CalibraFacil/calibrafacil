@@ -1,8 +1,10 @@
+import { plural, t } from '@lingui/core/macro'
+
 import {
   calendarDaysBetween,
   labDaysUntil,
 } from '@calibra-facil/shared/calendar-date'
-import { formatCalendarDate, pluralize } from '@calibra-facil/shared/format'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import type { AcceptanceItem, ReviewStandardSnapshot } from './types'
@@ -36,34 +38,38 @@ export function standardValidity(
 ): StandardValidity {
   const next = toDate(standard.nextCalibrationDate)
   if (!next) {
-    return { label: 'sem validade registrada', tone: 'neutral', valid: false }
+    return { label: t`sem validade registrada`, tone: 'neutral', valid: false }
   }
   const until = formatCalendarDate(next)
   const performed = toDate(options.performedAt)
   if (performed) {
     const margin = calendarDaysBetween(performed, next)
     return margin >= 0
-      ? { label: `válido até ${until}`, tone: 'neutral', valid: true }
+      ? { label: t`válido até ${until}`, tone: 'neutral', valid: true }
       : {
-          label: `vencido na data da execução (${until})`,
+          label: t`vencido na data da execução (${until})`,
           tone: 'critical',
           valid: false,
         }
   }
   const left = labDaysUntil(next, options.now)
   if (left < 0) {
-    return { label: `vencido em ${until}`, tone: 'critical', valid: false }
+    return { label: t`vencido em ${until}`, tone: 'critical', valid: false }
   }
   if (left <= STANDARD_EXPIRY_WARNING_DAYS) {
-    const when = left === 0 ? 'hoje' : pluralize(left, 'dia', 'dias')
     return {
       label:
-        left === 0 ? `vence hoje (${until})` : `vence em ${until} (${when})`,
+        left === 0
+          ? t`vence hoje (${until})`
+          : plural(left, {
+              one: `vence em ${until} (# dia)`,
+              other: `vence em ${until} (# dias)`,
+            }),
       tone: 'warning',
       valid: true,
     }
   }
-  return { label: `válido até ${until}`, tone: 'neutral', valid: true }
+  return { label: t`válido até ${until}`, tone: 'neutral', valid: true }
 }
 
 export type RecordCheck = {
@@ -98,31 +104,31 @@ export function buildRecordChecks(input: {
   const checks: RecordCheck[] = []
   checks.push({
     id: 'readings',
-    label: input.hasData ? 'Leituras registradas' : 'Leituras faltando',
+    label: input.hasData ? t`Leituras registradas` : t`Leituras faltando`,
     detail: input.hasData
       ? input.pointsCount > 0
-        ? pluralize(input.pointsCount, 'ponto', 'pontos')
-        : 'Tabelas do método preenchidas'
-      : 'Nenhuma leitura foi registrada.',
+        ? plural(
+            { count: input.pointsCount },
+            { one: '# ponto', other: '# pontos' },
+          )
+        : t`Tabelas do método preenchidas`
+      : t`Nenhuma leitura foi registrada.`,
     tone: input.hasData ? 'ok' : 'critical',
   })
-  const engine = input.engineVersion
-    ? ` · Motor GUM ${input.engineVersion}`
-    : ''
   checks.push({
     id: 'results',
     label: !input.hasResults
-      ? 'Resultados faltando'
+      ? t`Resultados faltando`
       : input.diagnosticsCount > 0
-        ? 'Resultados com diagnósticos'
-        : 'Resultados calculados',
+        ? t`Resultados com diagnósticos`
+        : t`Resultados calculados`,
     detail: input.hasResults
-      ? `${pluralize(input.formulasCount, 'fórmula', 'fórmulas')}${engine} · ${
-          input.diagnosticsCount > 0
-            ? pluralize(input.diagnosticsCount, 'diagnóstico', 'diagnósticos')
-            : 'sem diagnósticos'
-        }`
-      : 'Nenhum resultado foi armazenado.',
+      ? resultsDetail(
+          input.formulasCount,
+          input.engineVersion,
+          input.diagnosticsCount,
+        )
+      : t`Nenhum resultado foi armazenado.`,
     tone: !input.hasResults
       ? 'critical'
       : input.diagnosticsCount > 0
@@ -138,15 +144,15 @@ export function buildRecordChecks(input: {
     id: 'standards',
     label:
       input.standards.length === 0
-        ? 'Nenhum padrão rastreável'
+        ? t`Nenhum padrão rastreável`
         : invalid.length > 0
-          ? 'Padrão fora da validade'
+          ? t`Padrão fora da validade`
           : input.standards.length === 1
-            ? 'Padrão rastreável'
-            : 'Padrões rastreáveis',
+            ? t`Padrão rastreável`
+            : t`Padrões rastreáveis`,
     detail:
       input.standards.length === 0
-        ? 'A calibração não tem padrão vinculado.'
+        ? t`A calibração não tem padrão vinculado.`
         : validities
             .map(
               ({ standard, validity }) =>
@@ -160,11 +166,11 @@ export function buildRecordChecks(input: {
     id: 'environment',
     label:
       input.environment === 'within'
-        ? 'Ambiente dentro dos limites'
+        ? t`Ambiente dentro dos limites`
         : input.environment === 'out'
-          ? 'Ambiente fora dos limites'
-          : 'Ambiente não registrado',
-    detail: input.environmentText ?? 'Sem leituras de ambiente.',
+          ? t`Ambiente fora dos limites`
+          : t`Ambiente não registrado`,
+    detail: input.environmentText ?? t`Sem leituras de ambiente.`,
     tone:
       input.environment === 'within'
         ? 'ok'
@@ -183,10 +189,10 @@ export function buildRecordChecks(input: {
       id: 'criteria',
       label:
         failed.length > 0
-          ? 'Critério de aceitação reprovado'
+          ? t`Critério de aceitação reprovado`
           : warned.length > 0
-            ? 'Critérios de aceitação com avisos'
-            : 'Critérios de aceitação atendidos',
+            ? t`Critérios de aceitação com avisos`
+            : t`Critérios de aceitação atendidos`,
       detail: (failed.length > 0
         ? failed
         : warned.length > 0
@@ -202,12 +208,34 @@ export function buildRecordChecks(input: {
   if (input.scopeWarnings.length > 0) {
     checks.push({
       id: 'scope',
-      label: 'Escopo acreditado (CMC)',
+      label: t`Escopo acreditado (CMC)`,
       detail: input.scopeWarnings.map((item) => item.message).join(' · '),
       tone: 'warning',
     })
   }
   return checks
+}
+
+/** "3 fórmulas · Motor GUM 2.1.0 · sem diagnósticos". */
+function resultsDetail(
+  formulasCount: number,
+  engineVersion: string | null | undefined,
+  diagnosticsCount: number,
+) {
+  const formulas = plural(formulasCount, {
+    one: '# fórmula',
+    other: '# fórmulas',
+  })
+  const diagnostics =
+    diagnosticsCount > 0
+      ? plural(diagnosticsCount, {
+          one: '# diagnóstico',
+          other: '# diagnósticos',
+        })
+      : t`sem diagnósticos`
+  return engineVersion
+    ? t`${formulas} · Motor GUM ${engineVersion} · ${diagnostics}`
+    : `${formulas} · ${diagnostics}`
 }
 
 /** Where the engine stores its compiled run (diagnostics included) in the results. */

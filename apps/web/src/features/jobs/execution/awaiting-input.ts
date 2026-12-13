@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { FormulaResult } from '@/features/methods/runtime/types'
 
 /**
@@ -139,11 +140,12 @@ export function classifyMissingIdentifier({
         : PREVIEW_UNAVAILABLE_ERROR_CODE,
     }
   }
+  const names = unexplained.map((name) => `“${name}”`).join(', ')
   return {
     error:
       unexplained.length > 0
-        ? `A fórmula usa ${unexplained.map((name) => `“${name}”`).join(', ')}, que não vem de nenhuma entrada nem de um resultado anterior do método.`
-        : 'A fórmula usa um valor que o método não fornece.',
+        ? t`A fórmula usa ${names}, que não vem de nenhuma entrada nem de um resultado anterior do método.`
+        : t`A fórmula usa um valor que o método não fornece.`,
     errorCode: result.errorCode,
   }
 }

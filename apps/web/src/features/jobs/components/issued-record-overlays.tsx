@@ -1,4 +1,5 @@
 import { FileDownIcon, PencilIcon, TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import {
   CalibrationLabelIcon,
@@ -39,7 +40,7 @@ export function IssuedRecordOverlays({
         <LabelReadyNotifier
           onReady={() => {
             actions.finishLabelFlow()
-            toast.success('Etiqueta gerada com sucesso!')
+            toast.success(t`Etiqueta gerada com sucesso!`)
           }}
         />
       ) : null}
@@ -103,14 +104,14 @@ export function issuedRecordPanelActions(
   if (options.download) {
     list.push({
       id: 'download',
-      label: 'Baixar certificado',
+      label: t`Baixar certificado`,
       icon: <FileDownIcon />,
-      section: 'Documentos',
+      section: t`Documentos`,
       onSelect: actions.handleDownloadCertificate,
       ...(job.certificateUrl
         ? {}
         : {
-            disabledReason: 'O PDF do certificado ainda não está disponível.',
+            disabledReason: t`O PDF do certificado ainda não está disponível.`,
           }),
     })
   }
@@ -118,23 +119,25 @@ export function issuedRecordPanelActions(
     list.push({
       id: 'label',
       label: actions.labelPending
-        ? 'Gerando etiqueta…'
+        ? t`Gerando etiqueta…`
         : job.labelUrl
-          ? 'Baixar etiqueta QR'
-          : 'Gerar etiqueta QR',
+          ? t`Baixar etiqueta QR`
+          : t`Gerar etiqueta QR`,
       icon: <CalibrationLabelIcon />,
-      section: 'Documentos',
+      section: t`Documentos`,
       onSelect: job.labelUrl
         ? actions.handleDownloadLabel
         : actions.handleGenerateLabel,
-      ...(labelBusy ? { disabledReason: 'A etiqueta está sendo gerada.' } : {}),
+      ...(labelBusy
+        ? { disabledReason: t`A etiqueta está sendo gerada.` }
+        : {}),
     })
   if (actions.canFlagOutOfTolerance) {
     list.push({
       id: 'oot',
-      label: 'Registrar NC 7.10',
+      label: t`Registrar NC 7.10`,
       icon: <OutOfToleranceIcon />,
-      section: 'Qualidade',
+      section: t`Qualidade`,
       onSelect: () => actions.setIsOotDialogOpen(true),
       ...(actions.flagOutOfToleranceAvailability.available
         ? {}
@@ -144,16 +147,16 @@ export function issuedRecordPanelActions(
   if (options.amend && actions.canAmend) {
     list.push({
       id: 'amend',
-      label: 'Retificar certificado',
+      label: t`Retificar certificado`,
       icon: <PencilIcon />,
-      section: 'Qualidade',
+      section: t`Qualidade`,
       onSelect: () => actions.setIsAmendDialogOpen(true),
     })
   }
   if (actions.canWithdraw) {
     list.push({
       id: 'withdraw',
-      label: 'Retirar certificado',
+      label: t`Retirar certificado`,
       icon: <TriangleAlertIcon />,
       destructive: true,
       onSelect: () => actions.setIsWithdrawDialogOpen(true),

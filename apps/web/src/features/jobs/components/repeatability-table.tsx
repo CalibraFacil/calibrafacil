@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
 import {
   TableBody,
   TableCell,
@@ -49,7 +52,10 @@ function isAfterColumn(column: ReviewMethodColumn): boolean {
  */
 function readingLabel(rawLabel: string, index: number): string {
   const match = rawLabel.match(READING_TOKEN)
-  if (!match) return `Leitura ${index + 1}`
+  if (!match) {
+    const reading = index + 1
+    return t`Leitura ${reading}`
+  }
   const token = match[0].toLowerCase().replace(/\s+/g, ' ')
   return token.charAt(0).toUpperCase() + token.slice(1)
 }
@@ -142,9 +148,10 @@ export function RepeatabilityTable({
   return (
     <div className="flex flex-col gap-4">
       {groups.map((group, groupIndex) => {
+        const repetition = groupIndex + 1
         const title = group.condition
-          ? `${group.conditionLabel ?? 'Condição'} ${group.condition}`
-          : `Repetibilidade ${groupIndex + 1}`
+          ? `${group.conditionLabel ?? t`Condição`} ${group.condition}`
+          : t`Repetibilidade ${repetition}`
         return (
           <div key={groupIndex} className="flex flex-col gap-2">
             {group.condition && (
@@ -162,7 +169,9 @@ export function RepeatabilityTable({
             <TableFrame label={title} headerTint>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Leitura</TableHead>
+                  <TableHead>
+                    <Trans>Leitura</Trans>
+                  </TableHead>
                   <TableHead numeric>{withUnit(beforeHeader)}</TableHead>
                   {hasAfter && (
                     <TableHead numeric>{withUnit(afterHeader)}</TableHead>

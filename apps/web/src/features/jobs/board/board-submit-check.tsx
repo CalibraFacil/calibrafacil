@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react'
+import { i18n } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CircleCheckIcon,
@@ -153,23 +156,29 @@ export function BoardSubmitCheck({
     >
       <DialogPopup closeProps={{ disabled: pending }}>
         <DialogHeader>
-          <DialogTitle>Enviar para revisão</DialogTitle>
+          <DialogTitle>
+            <Trans>Enviar para revisão</Trans>
+          </DialogTitle>
           <DialogDescription>
-            <span className="font-mono tabular-nums">{jobCode}</span> passa a
-            aguardar a revisão técnica de um aprovador.
+            <Trans>
+              <span className="font-mono tabular-nums">{jobCode}</span> passa a
+              aguardar a revisão técnica de um aprovador.
+            </Trans>
           </DialogDescription>
         </DialogHeader>
         {error ? (
           <>
             <DialogPanel>
               <Alert variant="error">
-                <AlertTitle>Não foi possível verificar a calibração</AlertTitle>
+                <AlertTitle>
+                  <Trans>Não foi possível verificar a calibração</Trans>
+                </AlertTitle>
                 <AlertDescription>{error.message}</AlertDescription>
               </Alert>
             </DialogPanel>
             <DialogFooter>
               <DialogClose render={<Button variant="ghost" />}>
-                Fechar
+                <Trans>Fechar</Trans>
               </DialogClose>
             </DialogFooter>
           </>
@@ -181,12 +190,12 @@ export function BoardSubmitCheck({
                 className="flex items-center gap-2 text-muted-foreground text-sm"
               >
                 <Spinner className="size-4" />
-                Verificando o que a bancada exige para enviar…
+                <Trans>Verificando o que a bancada exige para enviar…</Trans>
               </p>
             </DialogPanel>
             <DialogFooter>
               <DialogClose render={<Button variant="ghost" />}>
-                Cancelar
+                <Trans>Cancelar</Trans>
               </DialogClose>
             </DialogFooter>
           </>
@@ -385,19 +394,27 @@ function SubmitCheckBody({
     },
   })
 
-  const benchButton = <Button onClick={onOpenBench}>Abrir na bancada</Button>
+  const benchButton = (
+    <Button onClick={onOpenBench}>
+      <Trans>Abrir na bancada</Trans>
+    </Button>
+  )
 
   if (!isExecutionEditable(job.status) || job.status === 'REJECTED') {
     return (
       <>
         <DialogPanel>
           <p className="text-sm">
-            Esta calibração não está mais em execução. Atualize o quadro para
-            ver onde ela está.
+            <Trans>
+              Esta calibração não está mais em execução. Atualize o quadro para
+              ver onde ela está.
+            </Trans>
           </p>
         </DialogPanel>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>Fechar</DialogClose>
+          <DialogClose render={<Button variant="ghost" />}>
+            <Trans>Fechar</Trans>
+          </DialogClose>
         </DialogFooter>
       </>
     )
@@ -408,16 +425,20 @@ function SubmitCheckBody({
       <>
         <DialogPanel>
           <Alert variant="warning">
-            <AlertTitle>Há leituras não salvas neste dispositivo</AlertTitle>
+            <AlertTitle>
+              <Trans>Há leituras não salvas neste dispositivo</Trans>
+            </AlertTitle>
             <AlertDescription>
-              Abra a bancada para revisar e salvar essas leituras antes de
-              enviar. O quadro só envia o que já está salvo.
+              <Trans>
+                Abra a bancada para revisar e salvar essas leituras antes de
+                enviar. O quadro só envia o que já está salvo.
+              </Trans>
             </AlertDescription>
           </Alert>
         </DialogPanel>
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>
-            Cancelar
+            <Trans>Cancelar</Trans>
           </DialogClose>
           {benchButton}
         </DialogFooter>
@@ -426,22 +447,26 @@ function SubmitCheckBody({
   }
 
   if (!gate.canSubmit) {
+    const gaps = gate.blockedReason ?? t`preencha as leituras obrigatórias.`
     return (
       <>
         <DialogPanel className="flex flex-col gap-3">
-          <SubmitChecklist summary="Ainda não dá para enviar" checks={checks} />
-          <p className="text-pretty text-sm">
-            Falta: {gate.blockedReason ?? 'preencha as leituras obrigatórias.'}
-          </p>
+          <SubmitChecklist
+            summary={t`Ainda não dá para enviar`}
+            checks={checks}
+          />
+          <p className="text-pretty text-sm">{t`Falta: ${gaps}`}</p>
           <TechnicalDetails warnings={warnings} />
           <p className="text-muted-foreground text-sm">
-            A calibração continua onde estava. Complete o que falta na bancada e
-            envie de lá.
+            <Trans>
+              A calibração continua onde estava. Complete o que falta na bancada
+              e envie de lá.
+            </Trans>
           </p>
         </DialogPanel>
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>
-            Cancelar
+            <Trans>Cancelar</Trans>
           </DialogClose>
           {benchButton}
         </DialogFooter>
@@ -466,18 +491,20 @@ function SubmitCheckBody({
       <>
         <DialogPanel className="flex flex-col gap-3">
           <SubmitChecklist
-            summary={
-              warnings.length === 1
-                ? '1 alerta na bancada'
-                : `${warnings.length} alertas na bancada`
-            }
+            summary={plural(
+              { count: warnings.length },
+              {
+                one: '# alerta na bancada',
+                other: '# alertas na bancada',
+              },
+            )}
             checks={checks}
           />
           <TechnicalDetails warnings={warnings} />
           <p className="text-pretty text-muted-foreground text-sm">
             {submitRefused
-              ? 'O servidor recusa o envio enquanto houver um padrão que não vale mais. Substitua-o na bancada e envie de lá.'
-              : 'A bancada permite enviar com estes alertas, e o revisor os verá. Confira-os na bancada antes de enviar.'}
+              ? t`O servidor recusa o envio enquanto houver um padrão que não vale mais. Substitua-o na bancada e envie de lá.`
+              : t`A bancada permite enviar com estes alertas, e o revisor os verá. Confira-os na bancada antes de enviar.`}
           </p>
         </DialogPanel>
         <DialogFooter>
@@ -485,22 +512,25 @@ function SubmitCheckBody({
             disabled={submit.isPending}
             render={<Button variant="ghost" />}
           >
-            Cancelar
+            <Trans>Cancelar</Trans>
           </DialogClose>
-          {submitRefused ? null : sendButton('outline', 'Enviar mesmo assim')}
+          {submitRefused ? null : sendButton('outline', t`Enviar mesmo assim`)}
           {benchButton}
         </DialogFooter>
       </>
     )
   }
 
+  const code = job.jobId
   return (
     <>
       <DialogPanel className="flex flex-col gap-3">
-        <SubmitChecklist summary="Pronto para enviar" checks={checks} />
+        <SubmitChecklist summary={t`Pronto para enviar`} checks={checks} />
         <p className="text-muted-foreground text-sm">
-          Envia o que está salvo. O servidor recalcula os resultados e confere
-          padrões e condições antes de aceitar.
+          <Trans>
+            Envia o que está salvo. O servidor recalcula os resultados e confere
+            padrões e condições antes de aceitar.
+          </Trans>
         </p>
       </DialogPanel>
       <DialogFooter>
@@ -508,30 +538,30 @@ function SubmitCheckBody({
           disabled={submit.isPending}
           render={<Button variant="ghost" />}
         >
-          Cancelar
+          <Trans>Cancelar</Trans>
         </DialogClose>
-        {sendButton('default', `Enviar para revisão ${job.jobId}`)}
+        {sendButton('default', t`Enviar para revisão ${code}`)}
       </DialogFooter>
     </>
   )
 }
 
 const CHECK_ICON = {
-  ok: { icon: CircleCheckIcon, tone: STATUS_TONE.ok.text, label: 'ok' },
+  ok: { icon: CircleCheckIcon, tone: STATUS_TONE.ok.text, label: msg`ok` },
   warning: {
     icon: TriangleAlertIcon,
     tone: STATUS_TONE.warning.text,
-    label: 'alerta',
+    label: msg`alerta`,
   },
   blocked: {
     icon: CircleXIcon,
     tone: STATUS_TONE.critical.text,
-    label: 'impede o envio',
+    label: msg`impede o envio`,
   },
   neutral: {
     icon: CircleMinusIcon,
     tone: 'text-muted-foreground',
-    label: 'não se aplica',
+    label: msg`não se aplica`,
   },
 } as const
 
@@ -548,7 +578,10 @@ function SubmitChecklist({
   checks: readonly SubmitCheck[]
 }) {
   return (
-    <section aria-label="Verificação de envio" className="flex flex-col gap-1">
+    <section
+      aria-label={t`Verificação de envio`}
+      className="flex flex-col gap-1"
+    >
       <p className="font-medium text-sm">{summary}</p>
       <ul className="flex flex-col">
         {checks.map((check) => {
@@ -566,7 +599,7 @@ function SubmitChecklist({
               />
               <span className="min-w-0 flex-1 truncate">
                 {check.label}
-                <span className="sr-only">: {state.label}</span>
+                <span className="sr-only">: {i18n._(state.label)}</span>
               </span>
               <span
                 className={cn(
@@ -592,10 +625,11 @@ function SubmitChecklist({
  */
 function TechnicalDetails({ warnings }: { warnings: readonly BenchWarning[] }) {
   if (warnings.length === 0) return null
+  const count = warnings.length
   return (
     <details className="group rounded-lg border px-3 py-2 text-sm">
       <summary className="cursor-pointer select-none rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-        Detalhes técnicos ({warnings.length})
+        {t`Detalhes técnicos (${count})`}
       </summary>
       <ul className="mt-2 flex list-disc flex-col gap-1 ps-4">
         {warnings.map((warning) => (

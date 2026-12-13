@@ -3,6 +3,8 @@ import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { EllipsisIcon, EyeIcon, PlayIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { Button } from '@calibra-facil/ui/button'
 import { SyncStateBadge } from '@/components/sync-state-badge'
@@ -33,9 +35,9 @@ function jobExecutePath(job: Job) {
 
 /** The execution entry a row offers, by status (none once it left the bench). */
 export function jobExecutionEntry(status: Job['status']) {
-  if (status === 'DRAFT') return 'Iniciar execução'
+  if (status === 'DRAFT') return t`Iniciar execução`
   if (status === 'IN_PROGRESS' || status === 'REJECTED') {
-    return 'Continuar execução'
+    return t`Continuar execução`
   }
   return null
 }
@@ -140,6 +142,7 @@ function JobBillingLine({ job }: { job: Job }) {
 /** The row menu: open the record, or go straight to the bench. */
 export function JobRowActions({ job }: { job: Job }) {
   const executionEntry = jobExecutionEntry(job.status)
+  const code = job.jobId
   return (
     <Menu>
       <MenuTrigger
@@ -148,7 +151,7 @@ export function JobRowActions({ job }: { job: Job }) {
             variant="ghost"
             size="icon-sm"
             className={ROW_ACTIONS_TRIGGER_CLASS}
-            aria-label={`Ações de ${job.jobId}`}
+            aria-label={t`Ações de ${code}`}
           />
         }
       >
@@ -164,7 +167,7 @@ export function JobRowActions({ job }: { job: Job }) {
               className={props.className}
             >
               <EyeIcon />
-              Abrir calibração
+              <Trans>Abrir calibração</Trans>
             </JobDropdownLink>
           )}
         />
@@ -191,14 +194,14 @@ export function JobRowActions({ job }: { job: Job }) {
 export const jobsColumns: ColumnDef<Job>[] = [
   {
     accessorKey: 'jobId',
-    header: 'Calibração',
+    header: () => t`Calibração`,
     cell: ({ row }) => <JobDetailLink job={row.original} />,
   },
   {
     // The flexible column: it takes the width the others leave, so the name
     // (with its model) shows in full when there is room and truncates first.
     accessorKey: 'assetName',
-    header: 'Instrumento e cliente',
+    header: () => t`Instrumento e cliente`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -206,7 +209,7 @@ export const jobsColumns: ColumnDef<Job>[] = [
           <span className={FLEX_FILL}>
             <span className="flex min-w-0 items-baseline gap-1.5">
               <TruncatedText className="max-w-none font-medium">
-                {row.original.assetName || 'Instrumento sem nome'}
+                {row.original.assetName || t`Instrumento sem nome`}
               </TruncatedText>
               {row.original.assetTag ? (
                 <span className="shrink-0 font-mono text-muted-foreground text-xs">
@@ -218,7 +221,7 @@ export const jobsColumns: ColumnDef<Job>[] = [
         }
         secondary={
           <TruncatedText className={FLEX_FILL}>
-            {row.original.customerName || 'Cliente não informado'}
+            {row.original.customerName || t`Cliente não informado`}
           </TruncatedText>
         }
       />
@@ -226,7 +229,7 @@ export const jobsColumns: ColumnDef<Job>[] = [
   },
   {
     accessorKey: 'serviceName',
-    header: 'Serviço',
+    header: () => t`Serviço`,
     meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -242,13 +245,13 @@ export const jobsColumns: ColumnDef<Job>[] = [
   },
   {
     accessorKey: 'technicianName',
-    header: 'Técnico',
+    header: () => t`Técnico`,
     meta: { truncate: 'xs', ...columnFit({ showFrom: '2xl' }) },
     cell: ({ row }) => row.original.technicianName || <EmptyValue />,
   },
   {
     accessorKey: 'dueDate',
-    header: 'Prazo',
+    header: () => t`Prazo`,
     cell: ({ row }) => <JobDueCell job={row.original} />,
   },
   {
@@ -256,7 +259,7 @@ export const jobsColumns: ColumnDef<Job>[] = [
     // below 1536 px the technician, stay in the peek: the table fits 1024 and
     // 1280 px with the views panel open, no sideways scroll.
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => (
       <TwoLineCell
         primary={

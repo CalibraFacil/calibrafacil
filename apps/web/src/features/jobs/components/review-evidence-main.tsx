@@ -1,3 +1,6 @@
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
 import {
   TableBody,
   TableCell,
@@ -69,8 +72,8 @@ export function ReviewEvidenceMain({
         <JobSection
           surface={surface}
           icon={MeasuringInstrumentIcon}
-          title="Especificações do instrumento"
-          description="Congeladas na abertura; o certificado as reproduz."
+          title={t`Especificações do instrumento`}
+          description={t`Congeladas na abertura; o certificado as reproduz.`}
         >
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
             {reviewContextItems.map((item) => (
@@ -91,17 +94,23 @@ export function ReviewEvidenceMain({
         <JobSection
           surface={surface}
           icon={InToleranceIcon}
-          title="Antes e depois do ajuste"
-          description="Erro e margem de conformidade por ponto, nas duas fases."
+          title={t`Antes e depois do ajuste`}
+          description={t`Erro e margem de conformidade por ponto, nas duas fases.`}
           adornment={
             <span className="text-muted-foreground text-sm tabular-nums">
-              {adjustmentSummaryRows.length} pontos
+              {plural(
+                { count: adjustmentSummaryRows.length },
+                {
+                  one: '# ponto',
+                  other: '# pontos',
+                },
+              )}
             </span>
           }
         >
           {adjustmentSummaryRows.length > 0 ? (
             <TableFrame
-              label="Antes e depois do ajuste"
+              label={t`Antes e depois do ajuste`}
               headerTint
               pinFirstColumn
             >
@@ -117,17 +126,17 @@ export function ReviewEvidenceMain({
                   </TableHead>
                 </TableRow>
                 <TableRow>
-                  <TableHead numeric>{withUnit('Ponto')}</TableHead>
+                  <TableHead numeric>{withUnit(t`Ponto`)}</TableHead>
                   <TableHead numeric className="ps-8">
-                    {withUnit('Leituras')}
+                    {withUnit(t`Leituras`)}
                   </TableHead>
-                  <TableHead numeric>{withUnit('Erro')}</TableHead>
-                  <TableHead numeric>{withUnit('Margem')}</TableHead>
+                  <TableHead numeric>{withUnit(t`Erro`)}</TableHead>
+                  <TableHead numeric>{withUnit(t`Margem`)}</TableHead>
                   <TableHead numeric className="ps-8">
-                    {withUnit('Leituras')}
+                    {withUnit(t`Leituras`)}
                   </TableHead>
-                  <TableHead numeric>{withUnit('Erro')}</TableHead>
-                  <TableHead numeric>{withUnit('Margem')}</TableHead>
+                  <TableHead numeric>{withUnit(t`Erro`)}</TableHead>
+                  <TableHead numeric>{withUnit(t`Margem`)}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -166,7 +175,7 @@ export function ReviewEvidenceMain({
             </TableFrame>
           ) : (
             <p className="text-muted-foreground text-sm">
-              Não há pontos de indicação para resumir.
+              <Trans>Não há pontos de indicação para resumir.</Trans>
             </p>
           )}
         </JobSection>
@@ -175,8 +184,8 @@ export function ReviewEvidenceMain({
       <JobSection
         surface={surface}
         icon={CalibrationIcon}
-        title="Leituras registradas"
-        description="As tabelas do método, como foram capturadas na execução."
+        title={t`Leituras registradas`}
+        description={t`As tabelas do método, como foram capturadas na execução.`}
       >
         {criticalReviewFields.length > 0 ? (
           <div className="space-y-5">
@@ -196,7 +205,7 @@ export function ReviewEvidenceMain({
           </div>
         ) : (
           <p className="text-muted-foreground text-sm">
-            Nenhuma leitura foi registrada para esta calibração.
+            <Trans>Nenhuma leitura foi registrada para esta calibração.</Trans>
           </p>
         )}
       </JobSection>
@@ -213,10 +222,10 @@ export function ReviewEvidenceMain({
             <AccordionTrigger className="min-h-10 py-0 hover:no-underline">
               <div className="min-w-0">
                 <h2 className="text-balance font-semibold text-[0.9375rem]">
-                  Resultados calculados
+                  <Trans>Resultados calculados</Trans>
                 </h2>
                 <p className="text-pretty text-sm font-normal text-muted-foreground">
-                  Fórmulas e valores detalhados para auditoria.
+                  <Trans>Fórmulas e valores detalhados para auditoria.</Trans>
                 </p>
               </div>
             </AccordionTrigger>
@@ -234,7 +243,7 @@ export function ReviewEvidenceMain({
                 </ul>
               ) : (
                 <p className="text-muted-foreground text-sm">
-                  Nenhum resultado calculado foi armazenado.
+                  <Trans>Nenhum resultado calculado foi armazenado.</Trans>
                 </p>
               )}
             </AccordionContent>
@@ -248,15 +257,17 @@ export function ReviewEvidenceMain({
           icon={TraceabilityChainIcon}
           title={
             <span className="inline-flex items-center gap-1.5">
-              Padrões utilizados
-              <InfoHint label="Sobre rastreabilidade metrológica">
-                Cada medição se liga a referências reconhecidas por uma cadeia
-                contínua e documentada de calibrações, e cada elo contribui para
-                a incerteza do resultado.
+              <Trans>Padrões utilizados</Trans>
+              <InfoHint label={t`Sobre rastreabilidade metrológica`}>
+                <Trans>
+                  Cada medição se liga a referências reconhecidas por uma cadeia
+                  contínua e documentada de calibrações, e cada elo contribui
+                  para a incerteza do resultado.
+                </Trans>
               </InfoHint>
             </span>
           }
-          description="Cada padrão traz certificado e incerteza próprios, que entram no orçamento de incerteza."
+          description={t`Cada padrão traz certificado e incerteza próprios, que entram no orçamento de incerteza.`}
           adornment={
             <span className="text-muted-foreground text-sm tabular-nums">
               {reviewStandards.length}
@@ -264,52 +275,59 @@ export function ReviewEvidenceMain({
           }
         >
           <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5">
-            {reviewStandards.map((standard) => (
-              <li key={standard.id} className="p-3">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-balance">
-                      {standard.name}
-                    </p>
-                    {standard.type && (
-                      <p className="text-xs text-muted-foreground">
-                        {standard.type}
+            {reviewStandards.map((standard) => {
+              const certificateNumber = standard.certificateNumber
+              return (
+                <li key={standard.id} className="p-3">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-balance">
+                        {standard.name}
                       </p>
-                    )}
-                    <p className="inline-flex flex-wrap items-center gap-1 break-all text-sm text-muted-foreground">
-                      Certificado: {standard.certificateNumber}
-                      <InfoHint label="Sobre o certificado do padrão">
-                        Número do certificado de calibração do padrão, que
-                        comprova documentalmente a rastreabilidade.
-                      </InfoHint>
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-left text-sm sm:text-right">
-                    <p className="tabular-nums">
-                      {formatStandardDate(standard.calibrationDate)}
-                    </p>
-                    {standard.uncertainty != null && (
-                      <p className="inline-flex flex-wrap items-center gap-1 tabular-nums text-muted-foreground sm:justify-end">
-                        U = {formatCalibrationValue(standard.uncertainty)}{' '}
-                        {standard.uncertaintyUnit || ''} (k=
-                        {standard.coverageFactor})
-                        <InfoHint
-                          label="Sobre incerteza e fator de abrangência"
-                          side="left"
-                        >
-                          <span className="font-medium">U</span>: incerteza
-                          expandida do padrão.{' '}
-                          <span className="font-medium">k</span>: fator de
-                          abrangência; k = 2 corresponde a cerca de 95% de
-                          confiança. Soma-se ao orçamento de incerteza desta
-                          calibração.
+                      {standard.type && (
+                        <p className="text-xs text-muted-foreground">
+                          {standard.type}
+                        </p>
+                      )}
+                      <p className="inline-flex flex-wrap items-center gap-1 break-all text-sm text-muted-foreground">
+                        <Trans>Certificado: {certificateNumber}</Trans>
+                        <InfoHint label={t`Sobre o certificado do padrão`}>
+                          <Trans>
+                            Número do certificado de calibração do padrão, que
+                            comprova documentalmente a rastreabilidade.
+                          </Trans>
                         </InfoHint>
                       </p>
-                    )}
+                    </div>
+                    <div className="shrink-0 text-left text-sm sm:text-right">
+                      <p className="tabular-nums">
+                        {formatStandardDate(standard.calibrationDate)}
+                      </p>
+                      {standard.uncertainty != null && (
+                        <p className="inline-flex flex-wrap items-center gap-1 tabular-nums text-muted-foreground sm:justify-end">
+                          U = {formatCalibrationValue(standard.uncertainty)}{' '}
+                          {standard.uncertaintyUnit || ''} (k=
+                          {standard.coverageFactor})
+                          <InfoHint
+                            label={t`Sobre incerteza e fator de abrangência`}
+                            side="left"
+                          >
+                            <Trans>
+                              <span className="font-medium">U</span>: incerteza
+                              expandida do padrão.{' '}
+                              <span className="font-medium">k</span>: fator de
+                              abrangência; k = 2 corresponde a cerca de 95% de
+                              confiança. Soma-se ao orçamento de incerteza desta
+                              calibração.
+                            </Trans>
+                          </InfoHint>
+                        </p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              )
+            })}
           </ul>
         </JobSection>
       )}

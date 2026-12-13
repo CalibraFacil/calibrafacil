@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useRef } from 'react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { FileDownIcon } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -18,11 +20,52 @@ import { apiRouteParam } from '@/lib/route-identifiers'
 import { DECISION_RECEIPT_ID, jobPageId } from '../review-model'
 import type { ReviewDecision } from './calibration-decision'
 
-export const OUTCOME_TITLE = {
-  approved: 'aprovada',
-  returned: 'devolvida ao técnico',
-  retried: 'enviada para emitir de novo',
-} as const
+/** "CAL-2026-0117 aprovada.": what the decision did, for the announcer. */
+export function outcomeSentence(
+  code: string,
+  outcome: ReviewDecision['outcome'],
+): string {
+  switch (outcome) {
+    case 'approved':
+      return t`${code} aprovada.`
+    case 'returned':
+      return t`${code} devolvida ao técnico.`
+    case 'retried':
+      return t`${code} enviada para emitir de novo.`
+  }
+}
+
+/** The receipt's title: the code in mono, then what the decision did. */
+function OutcomeTitle({
+  code,
+  outcome,
+}: {
+  code: string
+  outcome: ReviewDecision['outcome']
+}) {
+  switch (outcome) {
+    case 'approved':
+      return (
+        <Trans>
+          <span className="font-mono tabular-nums">{code}</span> aprovada
+        </Trans>
+      )
+    case 'returned':
+      return (
+        <Trans>
+          <span className="font-mono tabular-nums">{code}</span> devolvida ao
+          técnico
+        </Trans>
+      )
+    case 'retried':
+      return (
+        <Trans>
+          <span className="font-mono tabular-nums">{code}</span> enviada para
+          emitir de novo
+        </Trans>
+      )
+  }
+}
 
 /**
  * The last decision, as the server has it now (spec §3.4 "after a decision"):
@@ -91,14 +134,13 @@ export function DecisionReceipt({
       id={DECISION_RECEIPT_ID}
       tabIndex={-1}
       role="region"
-      aria-label="Última decisão"
+      aria-label={t`Última decisão`}
       variant={failed ? 'error' : issued ? 'success' : 'info'}
       className="rounded-none border-x-0 border-t-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <AlertTitle className="flex flex-wrap items-center gap-2">
         <span>
-          <span className="font-mono tabular-nums">{decision.code}</span>{' '}
-          {OUTCOME_TITLE[decision.outcome]}
+          <OutcomeTitle code={decision.code} outcome={decision.outcome} />
         </span>
         <JobStatusBadge status={status} />
       </AlertTitle>
@@ -121,28 +163,36 @@ export function DecisionReceipt({
           {rendering ? (
             <>
               <span className="flex items-center gap-2">
-                <Spinner aria-label="Emitindo o certificado" />
-                Aprovação registrada. O certificado está sendo gerado e
-                assinado; este aviso muda quando o servidor confirmar.
+                <Spinner aria-label={t`Emitindo o certificado`} />
+                <Trans>
+                  Aprovação registrada. O certificado está sendo gerado e
+                  assinado; este aviso muda quando o servidor confirmar.
+                </Trans>
               </span>
               <span className="text-muted-foreground">
-                Você pode seguir para a próxima ou sair: o certificado fica na
-                calibração assim que ficar pronto.
+                <Trans>
+                  Você pode seguir para a próxima ou sair: o certificado fica na
+                  calibração assim que ficar pronto.
+                </Trans>
               </span>
             </>
           ) : issued ? (
             <span>
               {certificateUrl
-                ? 'Certificado pronto: emitido e assinado.'
-                : 'Certificado emitido e assinado.'}
+                ? t`Certificado pronto: emitido e assinado.`
+                : t`Certificado emitido e assinado.`}
             </span>
           ) : failed ? (
             <span>
-              A emissão falhou. A calibração aparece no grupo “Falha na
-              emissão”.
+              <Trans>
+                A emissão falhou. A calibração aparece no grupo “Falha na
+                emissão”.
+              </Trans>
             </span>
           ) : decision.outcome === 'returned' ? (
-            <span>O motivo ficou no histórico da calibração.</span>
+            <span>
+              <Trans>O motivo ficou no histórico da calibração.</Trans>
+            </span>
           ) : null}
           <span className="flex flex-wrap gap-2">
             {showPdf ? (
@@ -157,7 +207,7 @@ export function DecisionReceipt({
                 }
               >
                 <FileDownIcon aria-hidden />
-                Baixar PDF
+                <Trans>Baixar PDF</Trans>
               </Button>
             ) : null}
             <Button
@@ -165,10 +215,10 @@ export function DecisionReceipt({
               variant="outline"
               render={<Link to="/dashboard/jobs/$id" params={{ id: pageId }} />}
             >
-              Abrir calibração
+              <Trans>Abrir calibração</Trans>
             </Button>
             <Button size="xs" variant="ghost" onClick={onDismiss}>
-              Fechar aviso
+              <Trans>Fechar aviso</Trans>
             </Button>
           </span>
         </div>

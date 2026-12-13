@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   denormalizeMethodDataForDisplay,
   denormalizeMethodResultsForDisplay,
@@ -43,8 +44,7 @@ export function buildScopeComplianceWarnings(
     return [
       {
         key: 'scope-compliance-not-evaluated',
-        message:
-          'O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar.',
+        message: t`O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar.`,
         severity: 'warning',
         status: 'warning',
       },
@@ -57,8 +57,7 @@ export function buildScopeComplianceWarnings(
     return [
       {
         key: 'scope-compliance-no-scope-lines',
-        message:
-          'A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação.',
+        message: t`A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação.`,
         severity: 'warning',
         status: 'warning',
       },
@@ -74,8 +73,7 @@ export function buildScopeComplianceWarnings(
       ? [
           {
             key: 'scope-compliance-partial',
-            message:
-              'Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação.',
+            message: t`Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação.`,
             severity: 'warning' as const,
             status: 'warning' as const,
           },
@@ -111,8 +109,8 @@ export function buildScopeComplianceWarnings(
       key: 'scope-compliance',
       message:
         status === 'OUT_OF_SCOPE'
-          ? 'Ponto calibrado fora do escopo acreditado (CMC).'
-          : 'Incerteza reportada menor que a CMC do escopo acreditado.',
+          ? t`Ponto calibrado fora do escopo acreditado (CMC).`
+          : t`Incerteza reportada menor que a CMC do escopo acreditado.`,
       severity: 'warning',
       status: 'warning',
     },
@@ -237,7 +235,7 @@ export function buildJobReviewModel(
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
       ? {
           key: 'environmental-limits',
-          message: 'Condições ambientais fora dos limites do método.',
+          message: t`Condições ambientais fora dos limites do método.`,
           severity: 'warning' as const,
           status: 'warning' as const,
         }

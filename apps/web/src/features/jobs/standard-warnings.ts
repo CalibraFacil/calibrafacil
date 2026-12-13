@@ -1,15 +1,18 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
 import type { JobExecutionWarning } from '@calibra-facil/contracts'
 
 const REASON_LABELS = {
-  standard_expired: 'certificado vencido',
-  standard_inactive: 'padrão inativo',
-  standard_deleted: 'padrão excluído',
-} satisfies Record<JobExecutionWarning['reason'], string>
+  standard_expired: msg`certificado vencido`,
+  standard_inactive: msg`padrão inativo`,
+  standard_deleted: msg`padrão excluído`,
+} satisfies Record<JobExecutionWarning['reason'], MessageDescriptor>
 
 export type StandardWarningItem = {
   standardId: number
   name: string
-  /** The pt-BR line shown to the technician. */
+  /** The line shown to the technician. */
   message: string
 }
 
@@ -30,10 +33,11 @@ export function standardWarningItems(
     warning.standardIds.forEach((standardId, index) => {
       if (!selected.has(standardId)) return
       const name = warning.standardNames[index] ?? `#${standardId}`
+      const reason = i18n._(REASON_LABELS[warning.reason])
       items.push({
         standardId,
         name,
-        message: `Padrão ${name} não está mais válido (${REASON_LABELS[warning.reason]}); a submissão será bloqueada até substituí-lo.`,
+        message: t`Padrão ${name} não está mais válido (${reason}); a submissão será bloqueada até substituí-lo.`,
       })
     })
   }

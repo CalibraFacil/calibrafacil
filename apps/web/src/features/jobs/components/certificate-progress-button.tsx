@@ -10,11 +10,12 @@ import {
   SendIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import { cn } from '@calibra-facil/ui/utils'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 
-import { APPROVE_COMMAND } from '@/features/jobs/approve-command'
+import { approveCommandLabel } from '@/features/jobs/approve-command'
 
 type ProgressStatus = 'idle' | 'running' | 'done'
 type ProgressStep = { label: string; icon: LucideIcon }
@@ -31,12 +32,14 @@ const spring: Transition = {
  * sub-progress (status goes straight GENERATING_PDF → APPROVED), so these only
  * reassure the user; real completion is driven by the `status` prop.
  */
-const DEFAULT_STEPS: ProgressStep[] = [
-  { label: 'Aprovando', icon: CircleCheckIcon },
-  { label: 'Gerando certificado', icon: FileBadgeIcon },
-  { label: 'Renderizando PDF', icon: FileTextIcon },
-  { label: 'Finalizando', icon: SendIcon },
-]
+function defaultSteps(): ProgressStep[] {
+  return [
+    { label: t`Aprovando`, icon: CircleCheckIcon },
+    { label: t`Gerando certificado`, icon: FileBadgeIcon },
+    { label: t`Renderizando PDF`, icon: FileTextIcon },
+    { label: t`Finalizando`, icon: SendIcon },
+  ]
+}
 
 /** Per-character spring reveal, used for the rotating step labels. */
 function AnimatedText({
@@ -147,10 +150,10 @@ function CertificateProgressButton({
   status,
   onApprove,
   disabled = false,
-  idleLabel = APPROVE_COMMAND,
+  idleLabel = approveCommandLabel(),
   idleObject,
-  doneLabel = 'Certificado pronto',
-  steps = DEFAULT_STEPS,
+  doneLabel = t`Certificado pronto`,
+  steps = defaultSteps(),
   stepIntervalMs = 1500,
   className,
 }: CertificateProgressButtonProps) {

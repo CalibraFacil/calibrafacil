@@ -1,4 +1,6 @@
 import { CircleCheckIcon, TriangleAlertIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import {
   DetailsItem,
   DetailsList,
@@ -40,29 +42,35 @@ export function ReviewEvidenceAside({ review }: { review: JobReviewModel }) {
 
   return (
     <>
-      <DetailsSection title="Antes de aprovar">
+      <DetailsSection title={t`Antes de aprovar`}>
         <DetailsList>
-          <DetailsItem label="Leituras">
+          <DetailsItem label={t`Leituras`}>
             <CheckValue ok={reviewHasData}>
-              {reviewHasData ? 'Registradas' : 'Faltando'}
+              {reviewHasData ? t`Registradas` : t`Faltando`}
             </CheckValue>
           </DetailsItem>
-          <DetailsItem label="Resultados">
+          <DetailsItem label={t`Resultados`}>
             <CheckValue ok={reviewHasResults}>
-              {reviewHasResults ? 'Calculados' : 'Faltando'}
+              {reviewHasResults ? t`Calculados` : t`Faltando`}
             </CheckValue>
           </DetailsItem>
-          <DetailsItem label="Padrões">
+          <DetailsItem label={t`Padrões`}>
             <CheckValue ok={reviewStandards.length > 0}>
               {reviewStandards.length > 0
-                ? `${reviewStandards.length} vinculado${reviewStandards.length === 1 ? '' : 's'}`
-                : 'Nenhum'}
+                ? plural(
+                    { count: reviewStandards.length },
+                    {
+                      one: '# vinculado',
+                      other: '# vinculados',
+                    },
+                  )
+                : t`Nenhum`}
             </CheckValue>
           </DetailsItem>
         </DetailsList>
       </DetailsSection>
 
-      <DetailsSection title="Critérios de aceitação">
+      <DetailsSection title={t`Critérios de aceitação`}>
         {quickAlertItems.length > 0 ? (
           <ul className="flex flex-col divide-y rounded-xl border bg-card shadow-xs/5 not-dark:bg-clip-padding">
             {quickAlertItems.map((item) => (
@@ -79,7 +87,7 @@ export function ReviewEvidenceAside({ review }: { review: JobReviewModel }) {
           </ul>
         ) : (
           <p className="px-0.5 text-pretty text-muted-foreground text-sm">
-            O método não define critérios de aceitação.
+            <Trans>O método não define critérios de aceitação.</Trans>
           </p>
         )}
       </DetailsSection>

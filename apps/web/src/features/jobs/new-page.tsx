@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { InfoIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { CreateJobInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -113,7 +115,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
   const selectedTechnicianName = useMemo(() => {
     if (!formData.technicianId || !techniciansData?.data) return ''
     const tech = techniciansData.data.find(
-      (t) => t.id === formData.technicianId,
+      (candidate) => candidate.id === formData.technicianId,
     )
     return tech?.name || ''
   }, [formData.technicianId, techniciansData])
@@ -123,7 +125,8 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
       calibraApi.jobs.create({ body: data }),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
-      toast.success(`Ordem ${data.jobId} criada com sucesso!`)
+      const code = data.jobId
+      toast.success(t`Ordem ${code} criada com sucesso!`)
       navigate({ to: '/dashboard/jobs' })
     },
     onError: (error) => {
@@ -186,29 +189,35 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
 
   const orderSummary = [
     {
-      label: 'Cliente',
-      value: selectedCustomer?.name || 'Pendente',
+      label: t`Cliente`,
+      value: selectedCustomer?.name || t`Pendente`,
       complete: Boolean(formData.customerId),
     },
     {
-      label: 'Instrumento',
+      label: t`Instrumento`,
       value: selectedAsset
         ? `${selectedAsset.name} (${selectedAsset.tag})`
-        : 'Pendente',
+        : t`Pendente`,
       complete: Boolean(formData.assetId),
     },
     {
-      label: 'Serviço',
-      value: selectedService?.name || 'Pendente',
+      label: t`Serviço`,
+      value: selectedService?.name || t`Pendente`,
       complete: Boolean(formData.serviceId),
     },
     {
-      label: 'Prazo',
+      label: t`Prazo`,
       value: formData.dueDate
         ? formatLocalDay(formData.dueDate)
         : selectedService?.tat
-          ? `${selectedService.tat} dias sugeridos`
-          : 'Opcional',
+          ? plural(
+              { days: selectedService.tat },
+              {
+                one: '# dia sugerido',
+                other: '# dias sugeridos',
+              },
+            )
+          : t`Opcional`,
       complete: Boolean(formData.dueDate),
     },
   ]
@@ -216,9 +225,9 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
   return (
     <PageContainer>
       <PageHeader
-        back={{ label: 'Calibrações', render: <Link to="/dashboard/jobs" /> }}
-        title="Nova calibração"
-        description="Cliente, instrumento e serviço publicado. Prazo e técnico podem ficar para depois."
+        back={{ label: t`Calibrações`, render: <Link to="/dashboard/jobs" /> }}
+        title={t`Nova calibração`}
+        description={t`Cliente, instrumento e serviço publicado. Prazo e técnico podem ficar para depois.`}
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -226,12 +235,14 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
           <Panel className="space-y-6 p-5 sm:p-6">
             <FormSection
               step={1}
-              title="Origem"
-              description="Cliente qualificado e instrumento que será calibrado."
+              title={t`Origem`}
+              description={t`Cliente qualificado e instrumento que será calibrado.`}
             >
               <div className="grid gap-5 md:grid-cols-2">
                 <Field>
-                  <FieldLabel htmlFor="customer">Cliente *</FieldLabel>
+                  <FieldLabel htmlFor="customer">
+                    <Trans>Cliente *</Trans>
+                  </FieldLabel>
                   <Combobox
                     value={
                       formData.customerId ? String(formData.customerId) : ''
@@ -249,7 +260,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     <ComboboxInput
                       id="customer"
                       name="customerId"
-                      placeholder="Selecionar cliente..."
+                      placeholder={t`Selecionar cliente...`}
                       value={customerInputValue}
                       onChange={(e) => {
                         setCustomerSearch(e.target.value)
@@ -264,8 +275,8 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       <ComboboxList>
                         <ComboboxEmpty>
                           {customersLoading
-                            ? 'Carregando...'
-                            : 'Nenhum cliente encontrado'}
+                            ? t`Carregando...`
+                            : t`Nenhum cliente encontrado`}
                         </ComboboxEmpty>
                         {customersData?.data?.map((customer) => (
                           <ComboboxItem
@@ -286,21 +297,27 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     </ComboboxContent>
                   </Combobox>
                   <FieldDescription>
-                    A ordem só pode avançar com cliente selecionado.
+                    <Trans>
+                      A ordem só pode avançar com cliente selecionado.
+                    </Trans>
                   </FieldDescription>
                   {errors.customerId && (
                     <FieldError>{errors.customerId}</FieldError>
                   )}
                   {selectedCustomerIsSuspended && (
                     <FieldError>
-                      Cliente suspenso. Reative a qualificação em Conformidade
-                      antes de criar novas ordens de serviço.
+                      <Trans>
+                        Cliente suspenso. Reative a qualificação em Conformidade
+                        antes de criar novas ordens de serviço.
+                      </Trans>
                     </FieldError>
                   )}
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="asset">Instrumento *</FieldLabel>
+                  <FieldLabel htmlFor="asset">
+                    <Trans>Instrumento *</Trans>
+                  </FieldLabel>
                   <Combobox
                     value={formData.assetId ? String(formData.assetId) : ''}
                     onValueChange={(value) =>
@@ -313,8 +330,8 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       name="assetId"
                       placeholder={
                         formData.customerId
-                          ? 'Selecionar instrumento...'
-                          : 'Selecione um cliente primeiro'
+                          ? t`Selecionar instrumento...`
+                          : t`Selecione um cliente primeiro`
                       }
                       value={selectedAssetDisplayName}
                       autoComplete="off"
@@ -324,8 +341,8 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       <ComboboxList>
                         <ComboboxEmpty>
                           {assetsLoading
-                            ? 'Carregando...'
-                            : 'Nenhum instrumento encontrado para este cliente'}
+                            ? t`Carregando...`
+                            : t`Nenhum instrumento encontrado para este cliente`}
                         </ComboboxEmpty>
                         {assetsData?.data?.map((asset) => (
                           <ComboboxItem key={asset.id} value={String(asset.id)}>
@@ -348,7 +365,9 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     </ComboboxContent>
                   </Combobox>
                   <FieldDescription>
-                    A seleção do instrumento filtra os serviços compatíveis.
+                    <Trans>
+                      A seleção do instrumento filtra os serviços compatíveis.
+                    </Trans>
                   </FieldDescription>
                   {errors.assetId && <FieldError>{errors.assetId}</FieldError>}
                 </Field>
@@ -357,11 +376,13 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
 
             <FormSection
               step={2}
-              title="Serviço"
-              description="Catálogo comercial, método vinculado, preço e prazo previsto."
+              title={t`Serviço`}
+              description={t`Catálogo comercial, método vinculado, preço e prazo previsto.`}
             >
               <Field>
-                <FieldLabel htmlFor="service">Serviço *</FieldLabel>
+                <FieldLabel htmlFor="service">
+                  <Trans>Serviço *</Trans>
+                </FieldLabel>
                 <Combobox
                   value={formData.serviceId ? String(formData.serviceId) : ''}
                   onValueChange={(value) =>
@@ -374,8 +395,8 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     name="serviceId"
                     placeholder={
                       formData.assetId
-                        ? 'Selecionar serviço...'
-                        : 'Selecione um instrumento primeiro'
+                        ? t`Selecionar serviço...`
+                        : t`Selecione um instrumento primeiro`
                     }
                     value={selectedServiceName}
                     autoComplete="off"
@@ -385,10 +406,10 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     <ComboboxList>
                       <ComboboxEmpty>
                         {servicesLoading
-                          ? 'Carregando...'
+                          ? t`Carregando...`
                           : selectedAsset?.assetTypeId
-                            ? 'Nenhum serviço encontrado para este tipo de instrumento'
-                            : 'Nenhum serviço encontrado'}
+                            ? t`Nenhum serviço encontrado para este tipo de instrumento`
+                            : t`Nenhum serviço encontrado`}
                       </ComboboxEmpty>
                       {servicesData?.data?.map((service) => (
                         <ComboboxItem
@@ -409,7 +430,8 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                             </div>
                             <span className="text-xs text-muted-foreground">
                               {formatPrice(service.price, service.currency)}
-                              {service.tat && ` | ${service.tat} dias`}
+                              {service.tat &&
+                                ` | ${plural({ days: service.tat }, { one: '# dia', other: '# dias' })}`}
                             </span>
                           </div>
                         </ComboboxItem>
@@ -418,7 +440,9 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                   </ComboboxContent>
                 </Combobox>
                 <FieldDescription>
-                  Apenas serviços ativos e compatíveis são exibidos.
+                  <Trans>
+                    Apenas serviços ativos e compatíveis são exibidos.
+                  </Trans>
                 </FieldDescription>
                 {errors.serviceId && (
                   <FieldError>{errors.serviceId}</FieldError>
@@ -428,7 +452,9 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
               {selectedService && (
                 <dl className="mt-5 grid gap-4 border-t pt-5 text-sm md:grid-cols-3">
                   <div className="space-y-1">
-                    <dt className="text-muted-foreground text-xs">Preço</dt>
+                    <dt className="text-muted-foreground text-xs">
+                      <Trans>Preço</Trans>
+                    </dt>
                     <dd className="tabular-nums">
                       {formatPrice(
                         selectedService.price,
@@ -437,17 +463,27 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     </dd>
                   </div>
                   <div className="space-y-1">
-                    <dt className="text-muted-foreground text-xs">Prazo</dt>
+                    <dt className="text-muted-foreground text-xs">
+                      <Trans>Prazo</Trans>
+                    </dt>
                     <dd className="tabular-nums">
                       {selectedService.tat
-                        ? `${selectedService.tat} dias`
-                        : 'Não definido'}
+                        ? plural(
+                            { days: selectedService.tat },
+                            {
+                              one: '# dia',
+                              other: '# dias',
+                            },
+                          )
+                        : t`Não definido`}
                     </dd>
                   </div>
                   <div className="space-y-1">
-                    <dt className="text-muted-foreground text-xs">Método</dt>
+                    <dt className="text-muted-foreground text-xs">
+                      <Trans>Método</Trans>
+                    </dt>
                     <dd className="truncate">
-                      {selectedService.methodName || 'Não vinculado'}
+                      {selectedService.methodName || t`Não vinculado`}
                     </dd>
                   </div>
                 </dl>
@@ -456,12 +492,14 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
 
             <FormSection
               step={3}
-              title="Planejamento"
-              description="Responsável técnico e data esperada para conclusão."
+              title={t`Planejamento`}
+              description={t`Responsável técnico e data esperada para conclusão.`}
             >
               <div className="grid gap-5 md:grid-cols-2">
                 <Field>
-                  <FieldLabel htmlFor="technician">Técnico</FieldLabel>
+                  <FieldLabel htmlFor="technician">
+                    <Trans>Técnico</Trans>
+                  </FieldLabel>
                   <Combobox
                     value={formData.technicianId || ''}
                     onValueChange={(value) =>
@@ -472,7 +510,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     <ComboboxInput
                       id="technician"
                       name="technicianId"
-                      placeholder="Atribuir técnico..."
+                      placeholder={t`Atribuir técnico...`}
                       value={selectedTechnicianName}
                       autoComplete="off"
                       showClear={Boolean(formData.technicianId)}
@@ -481,8 +519,8 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       <ComboboxList>
                         <ComboboxEmpty>
                           {techniciansLoading
-                            ? 'Carregando...'
-                            : 'Nenhum técnico encontrado'}
+                            ? t`Carregando...`
+                            : t`Nenhum técnico encontrado`}
                         </ComboboxEmpty>
                         {techniciansData?.data?.map((tech) => (
                           <ComboboxItem key={tech.id} value={tech.id}>
@@ -498,12 +536,14 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     </ComboboxContent>
                   </Combobox>
                   <FieldDescription>
-                    Pode ser atribuído posteriormente.
+                    <Trans>Pode ser atribuído posteriormente.</Trans>
                   </FieldDescription>
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="dueDate">Prazo</FieldLabel>
+                  <FieldLabel htmlFor="dueDate">
+                    <Trans>Prazo</Trans>
+                  </FieldLabel>
                   <DatePicker
                     id="dueDate"
                     name="dueDate"
@@ -514,10 +554,14 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                   {selectedService?.tat && (
                     <FieldDescription>
                       <InfoIcon className="mr-1 inline size-3" />
-                      Sugerido com base no TAT do serviço ({
-                        selectedService.tat
-                      }{' '}
-                      dias).
+                      {plural(
+                        { days: selectedService.tat },
+                        {
+                          one: 'Sugerido com base no TAT do serviço (# dia).',
+                          other:
+                            'Sugerido com base no TAT do serviço (# dias).',
+                        },
+                      )}
                     </FieldDescription>
                   )}
                 </Field>
@@ -528,7 +572,9 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
 
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <Panel className="p-5">
-            <h2 className="font-semibold text-[0.9375rem]">Resumo</h2>
+            <h2 className="font-semibold text-[0.9375rem]">
+              <Trans>Resumo</Trans>
+            </h2>
 
             <dl className="mt-4 space-y-2.5">
               {orderSummary.map((item) => (
@@ -560,7 +606,9 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
             {selectedService && (
               <div className="mt-4 grid grid-cols-2 gap-3 border-t pt-4">
                 <div className="space-y-1">
-                  <dt className="text-muted-foreground text-xs">Preço</dt>
+                  <dt className="text-muted-foreground text-xs">
+                    <Trans>Preço</Trans>
+                  </dt>
                   <dd className="font-mono text-sm tabular-nums">
                     {formatPrice(
                       selectedService.price,
@@ -570,15 +618,25 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                 </div>
                 <div className="space-y-1">
                   <dt className="text-muted-foreground text-xs">
-                    Prazo de entrega
+                    <Trans>Prazo de entrega</Trans>
                   </dt>
                   <dd className="text-sm tabular-nums">
-                    {selectedService.tat ? `${selectedService.tat} dias` : '—'}
+                    {selectedService.tat
+                      ? plural(
+                          { days: selectedService.tat },
+                          {
+                            one: '# dia',
+                            other: '# dias',
+                          },
+                        )
+                      : '—'}
                   </dd>
                 </div>
                 {selectedService.methodName && (
                   <div className="col-span-2 space-y-1">
-                    <dt className="text-muted-foreground text-xs">Método</dt>
+                    <dt className="text-muted-foreground text-xs">
+                      <Trans>Método</Trans>
+                    </dt>
                     <dd className="truncate text-sm">
                       {selectedService.methodName}
                     </dd>
@@ -600,7 +658,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                   !formData.serviceId
                 }
               >
-                Criar calibração
+                <Trans>Criar calibração</Trans>
               </Button>
               <Button
                 type="button"
@@ -609,13 +667,15 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                 onClick={() => navigate({ to: '/dashboard/jobs' })}
                 disabled={createMutation.isPending}
               >
-                Cancelar
+                <Trans>Cancelar</Trans>
               </Button>
             </div>
 
             <p className="mt-4 text-pretty text-xs leading-5 text-muted-foreground">
-              A calibração nasce em rascunho e segue para execução, revisão e
-              emissão do certificado.
+              <Trans>
+                A calibração nasce em rascunho e segue para execução, revisão e
+                emissão do certificado.
+              </Trans>
             </p>
           </Panel>
         </aside>

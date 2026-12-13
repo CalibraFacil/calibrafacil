@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { formatCalibrationValue } from '@calibra-facil/shared'
-import { pluralize } from '@calibra-facil/shared/format'
 import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import {
   Accordion,
@@ -96,7 +97,7 @@ export function JobVerdictSummary({
     : null
   const at = largestUncertaintyPoint(pointResults)
   const caption = [
-    `Maior incerteza expandida${at ? ` (${at})` : ''}`,
+    at ? t`Maior incerteza expandida (${at})` : t`Maior incerteza expandida`,
     verdict.coverageFactor,
   ]
     .filter(Boolean)
@@ -104,7 +105,7 @@ export function JobVerdictSummary({
 
   return (
     <section
-      aria-label="Veredito de conformidade"
+      aria-label={t`Veredito de conformidade`}
       className="@container min-w-0"
       data-slot="job-verdict"
     >
@@ -120,7 +121,7 @@ export function JobVerdictSummary({
         {uncertainty ? (
           <Readout
             className="shrink-0 @2xl:items-end @2xl:text-end"
-            label="Maior incerteza expandida"
+            label={t`Maior incerteza expandida`}
             showLabel={false}
             size="md"
             value={uncertainty.value}
@@ -145,12 +146,12 @@ function verdictSentence(
   if (level === 'incompleto') return description
   if (level === 'nao_avaliado') {
     return rule
-      ? `O método não define tolerância nem critérios de aceitação: o certificado declara erro e incerteza, sem declaração de conformidade. Regra de decisão: ${rule}.`
-      : 'O método não define tolerância nem critérios de aceitação. Vale a aceitação simples: o certificado declara erro e incerteza, sem declaração de conformidade.'
+      ? t`O método não define tolerância nem critérios de aceitação: o certificado declara erro e incerteza, sem declaração de conformidade. Regra de decisão: ${rule}.`
+      : t`O método não define tolerância nem critérios de aceitação. Vale a aceitação simples: o certificado declara erro e incerteza, sem declaração de conformidade.`
   }
   return rule
-    ? `${description} Regra de decisão: ${rule}.`
-    : `${description} O método não declara regra de decisão: vale a aceitação simples.`
+    ? t`${description} Regra de decisão: ${rule}.`
+    : t`${description} O método não declara regra de decisão: vale a aceitação simples.`
 }
 
 /**
@@ -163,8 +164,8 @@ function verdictSentence(
 export function JobPointResults({
   review,
   table,
-  title = 'Resultados por ponto',
-  fallbackTitle = 'Leituras registradas',
+  title = t`Resultados por ponto`,
+  fallbackTitle = t`Leituras registradas`,
   description,
 }: {
   review: JobReviewModel
@@ -180,7 +181,7 @@ export function JobPointResults({
       <RecordSection
         title={fallbackTitle}
         description={
-          description ?? 'As tabelas do método, como foram capturadas.'
+          description ?? t`As tabelas do método, como foram capturadas.`
         }
       >
         {review.criticalReviewFields.length > 0 ? (
@@ -196,7 +197,7 @@ export function JobPointResults({
           </div>
         ) : (
           <p className="text-muted-foreground text-sm">
-            Nenhuma leitura foi registrada ainda.
+            <Trans>Nenhuma leitura foi registrada ainda.</Trans>
           </p>
         )}
         {review.reviewHasResults ? raw : null}
@@ -278,11 +279,24 @@ function RawEvidence({
 }) {
   const formulas = review.orderedReviewFormulas
   const title = includeReadings
-    ? 'Leituras brutas e orçamento de incerteza'
-    : 'Resultados calculados e orçamento de incerteza'
+    ? t`Leituras brutas e orçamento de incerteza`
+    : t`Resultados calculados e orçamento de incerteza`
   const detail = includeReadings
-    ? `As tabelas do método como foram capturadas e ${pluralize(formulas.length, 'fórmula', 'fórmulas')}, como o motor calculou`
-    : `${pluralize(formulas.length, 'fórmula', 'fórmulas')}, como o motor calculou`
+    ? plural(
+        { count: formulas.length },
+        {
+          one: 'As tabelas do método como foram capturadas e # fórmula, como o motor calculou',
+          other:
+            'As tabelas do método como foram capturadas e # fórmulas, como o motor calculou',
+        },
+      )
+    : plural(
+        { count: formulas.length },
+        {
+          one: '# fórmula, como o motor calculou',
+          other: '# fórmulas, como o motor calculou',
+        },
+      )
 
   return (
     <Accordion className="rounded-xl border bg-card px-4 shadow-xs/5 not-dark:bg-clip-padding">
@@ -310,7 +324,7 @@ function RawEvidence({
             {review.supportContextItems.length > 0 ? (
               <div className="flex min-w-0 flex-col gap-2">
                 <h3 className="font-medium text-muted-foreground text-sm">
-                  Dados complementares
+                  <Trans>Dados complementares</Trans>
                 </h3>
                 <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
                   {review.supportContextItems.map((item) => (
@@ -329,7 +343,7 @@ function RawEvidence({
             {formulas.length > 0 ? (
               <div className="flex min-w-0 flex-col gap-2">
                 <h3 className="font-medium text-muted-foreground text-sm">
-                  Resultados calculados
+                  <Trans>Resultados calculados</Trans>
                 </h3>
                 {review.reviewHasResults ? (
                   <ul className="divide-y">
@@ -344,7 +358,7 @@ function RawEvidence({
                   </ul>
                 ) : (
                   <p className="text-muted-foreground text-sm">
-                    Nenhum resultado calculado foi armazenado.
+                    <Trans>Nenhum resultado calculado foi armazenado.</Trans>
                   </p>
                 )}
               </div>
@@ -378,24 +392,24 @@ export function JobTraceability({
   const criteria = review.reviewValidations
 
   return (
-    <RecordSection title="Rastreabilidade">
-      <RecordItemList label="Rastreabilidade">
+    <RecordSection title={t`Rastreabilidade`}>
+      <RecordItemList label={t`Rastreabilidade`}>
         {review.reviewStandards.length === 0 ? (
           <RecordItem
             icon={<ReferenceStandardIcon />}
             title={
               performed ? (
                 <span className={STATUS_TONE.critical.text}>
-                  Nenhum padrão vinculado
+                  <Trans>Nenhum padrão vinculado</Trans>
                 </span>
               ) : (
-                'Nenhum padrão vinculado ainda'
+                t`Nenhum padrão vinculado ainda`
               )
             }
             detail={
               performed
-                ? 'A calibração foi executada sem padrão: não tem rastreabilidade.'
-                : 'Os padrões são vinculados na execução: sem eles não há rastreabilidade.'
+                ? t`A calibração foi executada sem padrão: não tem rastreabilidade.`
+                : t`Os padrões são vinculados na execução: sem eles não há rastreabilidade.`
             }
           />
         ) : (
@@ -403,6 +417,7 @@ export function JobTraceability({
             const validity = standardValidity(standard, {
               performedAt: performed,
             })
+            const certificateNumber = standard.certificateNumber
             return (
               <RecordItem
                 key={standard.id}
@@ -418,10 +433,12 @@ export function JobTraceability({
                 }
                 detail={
                   <>
-                    Certificado{' '}
-                    <span className="font-mono tabular-nums">
-                      {standard.certificateNumber}
-                    </span>
+                    <Trans>
+                      Certificado{' '}
+                      <span className="font-mono tabular-nums">
+                        {certificateNumber}
+                      </span>
+                    </Trans>
                     {standard.uncertainty != null
                       ? ` · U = ${formatCalibrationValue(standard.uncertainty)}${standard.uncertaintyUnit ? ` ${standard.uncertaintyUnit}` : ''} (k = ${standard.coverageFactor})`
                       : ''}
@@ -446,40 +463,40 @@ export function JobTraceability({
           title={
             withinLimits === false ? (
               <span className={STATUS_TONE.warning.text}>
-                Ambiente fora dos limites
+                <Trans>Ambiente fora dos limites</Trans>
               </span>
             ) : withinLimits === true && performed ? (
-              'Ambiente dentro dos limites'
+              t`Ambiente dentro dos limites`
             ) : environment ? (
-              'Ambiente registrado'
+              t`Ambiente registrado`
             ) : (
-              'Ambiente não registrado'
+              t`Ambiente não registrado`
             )
           }
           detail={
             environment ??
-            'As condições ambientais são registradas na execução.'
+            t`As condições ambientais são registradas na execução.`
           }
         />
         <RecordItem
           icon={<MeasuringInstrumentIcon />}
-          title="Especificações do instrumento"
+          title={t`Especificações do instrumento`}
           detail={
             review.equipmentSpecItems.length > 0
               ? review.equipmentSpecItems
                   .map((item) => `${item.label}: ${item.value}`)
                   .join(' · ')
-              : 'Nenhuma especificação técnica foi congelada nesta calibração.'
+              : t`Nenhuma especificação técnica foi congelada nesta calibração.`
           }
         />
         {showCriteria ? (
           <RecordItem
             icon={<CalibrationMethodIcon />}
-            title="Critérios de aceitação do método"
+            title={t`Critérios de aceitação do método`}
             detail={
               criteria.length > 0
                 ? criteria.map((criterion) => criterion.message).join(' · ')
-                : 'O método não define critérios de aceitação.'
+                : t`O método não define critérios de aceitação.`
             }
           />
         ) : null}

@@ -1,10 +1,34 @@
 import { CircleCheckIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Badge } from '@calibra-facil/ui/badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { ExecuteSection } from './execute-section'
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import { type ReferenceStandard } from '@/features/jobs/execution'
 import type { useAssetUnitConversion } from '../use-asset-unit-conversion'
+
+function missingCertificatePdfText(standards: ReferenceStandard[]) {
+  const name = standards[0]?.name
+  return standards.length === 1
+    ? t`O padrão ${name} ainda não possui PDF do certificado original.`
+    : plural(
+        { count: standards.length },
+        {
+          one: '# padrão selecionado ainda não possui PDF do certificado original.',
+          other:
+            '# padrões selecionados ainda não possuem PDF do certificado original.',
+        },
+      )
+}
+
+function certificateNumberText(certificateNumber: string) {
+  return t`Cert: ${certificateNumber}`
+}
+
+function expiresInDaysText(days: number) {
+  return t`Vence em ${days}d`
+}
 
 export function ExecuteStandardsCard({
   open,
@@ -39,28 +63,31 @@ export function ExecuteStandardsCard({
       complete={complete}
       open={open}
       onOpenChange={onOpenChange}
-      title="Padrões de referência"
+      title={t`Padrões de referência`}
       status={
         selectedStandardIds.length > 0 ? (
           <Badge variant="secondary" className="tabular-nums">
-            {selectedStandardIds.length}{' '}
-            {selectedStandardIds.length === 1 ? 'selecionado' : 'selecionados'}
+            {plural(
+              { count: selectedStandardIds.length },
+              {
+                one: '# selecionado',
+                other: '# selecionados',
+              },
+            )}
           </Badge>
         ) : null
       }
       description={
         hasMassCompositionColumns
-          ? 'Padrões usados fora da composição de pesos (estação meteorológica, termohigrômetro, barômetro). Os pesos escolhidos na composição entram no certificado sozinhos.'
-          : 'Toque nos padrões usados nesta calibração; eles formam a cadeia de rastreabilidade do certificado.'
+          ? t`Padrões usados fora da composição de pesos (estação meteorológica, termohigrômetro, barômetro). Os pesos escolhidos na composição entram no certificado sozinhos.`
+          : t`Toque nos padrões usados nesta calibração; eles formam a cadeia de rastreabilidade do certificado.`
       }
     >
       {selectedStandardsMissingCertificatePdf.length > 0 && (
         <div
           className={`rounded-lg border px-4 py-3 text-sm ${STATUS_TONE.warning.alert}`}
         >
-          {selectedStandardsMissingCertificatePdf.length === 1
-            ? `O padrão ${selectedStandardsMissingCertificatePdf[0]?.name} ainda não possui PDF do certificado original.`
-            : `${selectedStandardsMissingCertificatePdf.length} padrões selecionados ainda não possuem PDF do certificado original.`}
+          {missingCertificatePdfText(selectedStandardsMissingCertificatePdf)}
         </div>
       )}
       <div className="grid gap-2 lg:grid-cols-2">
@@ -81,8 +108,8 @@ export function ExecuteStandardsCard({
               <div className="min-w-0">
                 <span className="block truncate font-medium">{std.name}</span>
                 <p className="mt-1 truncate text-xs text-muted-foreground tabular-nums">
-                  Cert: {std.certificateNumber}
-                  {!std.certificateDocument && ' | PDF pendente'}
+                  {certificateNumberText(std.certificateNumber)}
+                  {!std.certificateDocument && ` | ${t`PDF pendente`}`}
                   {std.uncertainty != null &&
                     ` | U: ${formatCalibrationValue(
                       convertValueToDisplayUnit(
@@ -94,10 +121,12 @@ export function ExecuteStandardsCard({
               </div>
               <div className="flex items-center gap-2">
                 {std.isExpired ? (
-                  <Badge variant="error">Vencido</Badge>
+                  <Badge variant="error">
+                    <Trans>Vencido</Trans>
+                  </Badge>
                 ) : std.daysUntilExpiry <= 30 ? (
                   <Badge variant="warning">
-                    Vence em {std.daysUntilExpiry}d
+                    {expiresInDaysText(std.daysUntilExpiry)}
                   </Badge>
                 ) : null}
                 {selectedStandardIds.includes(std.id) && (

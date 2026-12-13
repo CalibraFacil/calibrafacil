@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { MassCompositionProfileDto } from '@calibra-facil/client-runtime'
 import { type CertifiedValueOption } from '@/features/methods/runtime/table-input-renderer'
 import { type MassCompositionOption } from '@/features/methods/runtime/mass-composition-utils'
@@ -192,8 +193,8 @@ export function buildMassCompositionOptions({
         profileOptions.set(key, {
           standardId: standardIds[0] ?? standard.id,
           standardIds,
-          standardName: 'Perfil de composição',
-          certificateNumber: 'Rastreabilidade via padrões selecionados',
+          standardName: t`Perfil de composição`,
+          certificateNumber: t`Rastreabilidade via padrões selecionados`,
           certifiedValueIndex,
           nominal: certifiedValue.nominal,
           authentication: certifiedValue.authentication,
@@ -217,7 +218,7 @@ export function buildMassCompositionOptions({
           profileClass: certifiedValue.profileClass ?? null,
           profileQuantityAvailable:
             certifiedValue.profileQuantityAvailable ?? null,
-          optionLabel: `${profileKey} - perfil de composição`,
+          optionLabel: t`${profileKey} - perfil de composição`,
         })
         return
       }

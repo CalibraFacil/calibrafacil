@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { JobExecutionWarning } from '@calibra-facil/contracts'
 import { useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -118,7 +119,7 @@ export function useExecutionSubmission({
       setSavedValues(saved)
       setStandardWarnings(data.warnings ?? [])
       queryClient.invalidateQueries({ queryKey: jobKeys.detail(jobId) })
-      toast.success('Dados salvos com sucesso!')
+      toast.success(t`Dados salvos com sucesso!`)
       if (shouldReturnToSyncConflicts(conflictReturn)) {
         allowLeave()
         navigate({ to: '/dashboard/sync/conflicts' })
@@ -133,11 +134,13 @@ export function useExecutionSubmission({
     mutationFn: async (_submitted: ExecutionFormValues) => {
       if (missingNotPerformedPhaseReasons.length > 0) {
         throw new Error(
-          'Informe o motivo dos blocos marcados como não executados.',
+          t`Informe o motivo dos blocos marcados como não executados.`,
         )
       }
       if (!performedAtState.payload) {
-        throw new Error(performedAtState.message ?? 'Data de execução inválida')
+        throw new Error(
+          performedAtState.message ?? t`Data de execução inválida`,
+        )
       }
       return calibraApi.jobs.submitExecution({
         params: { id: apiRouteParam(jobId) },
@@ -158,7 +161,7 @@ export function useExecutionSubmission({
       allowLeave()
       if (scope) clearExecutionDraft(scope)
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
-      toast.success('Calibração enviada para revisão')
+      toast.success(t`Calibração enviada para revisão`)
       if (shouldReturnToSyncConflicts(conflictReturn)) {
         navigate({ to: '/dashboard/sync/conflicts' })
         return
