@@ -47,15 +47,15 @@ function joinParts(...parts: ReadonlyArray<string | null | undefined>) {
     .join(' · ')
 }
 
-function statusText(
+function statusText<S extends string>(
   vocabulary: {
-    parse: (value: unknown) => string | null
-    presentation: Readonly<Record<string, { label: string }>>
+    parse: (value: unknown) => S | null
+    label: (state: S) => string
   },
   raw: string,
 ): string {
   const state = vocabulary.parse(raw)
-  return state === null ? raw : (vocabulary.presentation[state]?.label ?? raw)
+  return state === null ? raw : vocabulary.label(state)
 }
 
 const ISSUED_STATUSES: readonly string[] = CERTIFICATE_ISSUED_JOB_STATUSES

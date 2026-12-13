@@ -25,6 +25,7 @@
     "./record": "./src/record.ts",
     "./route-identifiers": "./src/route-identifiers.ts",
     "./text": "./src/text.ts",
+    "./ui-text": "./src/ui-text.ts",
     "./storage-keys": "./src/storage-keys.ts",
     "./storage-endpoint": "./src/storage-endpoint.ts",
     "./telemetry": "./src/telemetry/index.ts",

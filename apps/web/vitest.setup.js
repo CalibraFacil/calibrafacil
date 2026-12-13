@@ -1,5 +1,6 @@
 import { configure } from '@testing-library/react'
 import { afterAll } from 'vitest'
+import { i18n } from '@lingui/core'
 
 // Shared vitest setup (jsdom + node suites).
 //
@@ -87,3 +88,8 @@ if (typeof window !== 'undefined') {
         )
   afterAll(() => settle(realNow() + 1_500))
 }
+
+// Lingui: every suite renders in pt-BR, the source locale. No catalog is
+// loaded: outside a production build the macros keep the pt-BR text next to
+// the ID, so a message renders as written (docs/architecture/i18n.md).
+i18n.loadAndActivate({ locale: 'pt-BR', messages: {} })

@@ -25,11 +25,15 @@ export const SIGNAL_TONES = [
   "neutral",
 ] as const satisfies readonly SignalTone[];
 
+import { translateUiText } from "./ui-text.js";
+
 export type StatusPresentation = { label: string; tone: SignalTone };
 
 export type StatusVocabulary<S extends string> = {
   readonly states: readonly S[];
+  /** The declared pt-BR presentation. Read labels through `label()`, which translates. */
   readonly presentation: Readonly<Record<S, StatusPresentation>>;
+  /** The state's label in the active locale (pt-BR on the server). */
   label(state: S): string;
   tone(state: S): SignalTone;
   /** The state a raw value names, or null (URL params, select values, untyped rows). */
@@ -54,7 +58,7 @@ export function defineStatusVocabulary<S extends string>(
   return {
     states,
     presentation,
-    label: (state) => presentation[state].label,
+    label: (state) => translateUiText(presentation[state].label),
     tone: (state) => presentation[state].tone,
     parse: (value) => (is(value) ? value : null),
     require: (value) => {
@@ -62,10 +66,13 @@ export function defineStatusVocabulary<S extends string>(
       throw new Error(`Unknown status: ${String(value)}`);
     },
     is,
-    options: states.map((value) => ({
-      value,
-      label: presentation[value].label,
-    })),
+    // A getter, so each read is in the active locale (see ui-text.ts).
+    get options() {
+      return states.map((value) => ({
+        value,
+        label: translateUiText(presentation[value].label),
+      }));
+    },
   };
 }
 

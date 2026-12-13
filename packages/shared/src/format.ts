@@ -1,5 +1,5 @@
 /**
- * The one formatting layer for dates, times, money and numbers (pt-BR).
+ * The one formatting layer for dates, times, money and numbers.
  *
  * Every screen, email, PDF and notification formats through these functions, so
  * a value reads the same everywhere and never depends on the zone of the
@@ -22,7 +22,31 @@
  */
 import { LAB_TIME_ZONE, getDateOnlyDay } from "./calendar-date.js";
 
-const LOCALE = "pt-BR";
+/**
+ * The locale every formatter writes in. pt-BR unless a browser app activated
+ * another (`@calibra-facil/i18n` calls {@link setFormatLocale}); the server
+ * never does, so PDFs, e-mails and API text always read pt-BR.
+ */
+const DEFAULT_LOCALE = "pt-BR";
+
+let activeLocale = DEFAULT_LOCALE;
+
+/** Switches every formatter to `locale` (a BCP 47 tag the runtime supports). */
+export function setFormatLocale(locale: string): void {
+  activeLocale = locale;
+}
+
+/** The locale the formatters currently write in. */
+export function formatLocale(): string {
+  return activeLocale;
+}
+
+/** The decimal separator of the active locale: "," in pt-BR, "." in en. */
+export function decimalSeparator(): string {
+  return numberFormat("decimal", { decimals: 1, grouping: false })
+    .format(1.5)
+    .charAt(1);
+}
 
 /** Rendered for an absent or unreadable value. */
 const EMPTY = "—";
@@ -117,10 +141,10 @@ function dateTimeFormat(
   style: InstantStyle,
   timeZone: string,
 ): Intl.DateTimeFormat {
-  const key = `${style}|${timeZone}`;
+  const key = `${activeLocale}|${style}|${timeZone}`;
   const cached = dateTimeFormats.get(key);
   if (cached) return cached;
-  const created = new Intl.DateTimeFormat(LOCALE, {
+  const created = new Intl.DateTimeFormat(activeLocale, {
     ...STYLE_OPTIONS[style],
     timeZone,
   });
@@ -226,10 +250,10 @@ function numberFormat(
 ): Intl.NumberFormat {
   const { min, max } = fractionDigits(options);
   const grouping = options.grouping ?? true;
-  const key = `${kind}|${min ?? ""}|${max ?? ""}|${grouping}`;
+  const key = `${activeLocale}|${kind}|${min ?? ""}|${max ?? ""}|${grouping}`;
   const cached = numberFormats.get(key);
   if (cached) return cached;
-  const created = new Intl.NumberFormat(LOCALE, {
+  const created = new Intl.NumberFormat(activeLocale, {
     style: kind,
     useGrouping: grouping,
     // Intl rejects a minimum above the maximum; a lone `minDecimals` lifts the
@@ -292,13 +316,14 @@ export function formatPercentPoints(
 const currencyFormats = new Map<string, Intl.NumberFormat>();
 
 function currencyFormat(currency: string): Intl.NumberFormat {
-  const cached = currencyFormats.get(currency);
+  const key = `${activeLocale}|${currency}`;
+  const cached = currencyFormats.get(key);
   if (cached) return cached;
-  const created = new Intl.NumberFormat(LOCALE, {
+  const created = new Intl.NumberFormat(activeLocale, {
     style: "currency",
     currency,
   });
-  currencyFormats.set(currency, created);
+  currencyFormats.set(key, created);
   return created;
 }
 

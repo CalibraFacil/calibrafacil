@@ -27,6 +27,7 @@ import noFeaturesImportFromLowLayers from "./rules/no-features-import-from-low-l
 import noLiteralQueryKeys from "./rules/no-literal-query-keys.ts";
 import noApiDomainBoundaryViolations from "./rules/no-api-domain-boundary-violations.ts";
 import noConsoleErrorOnServer from "./rules/no-console-error-on-server.ts";
+import noUnlocalizedStrings from "./rules/no-unlocalized-strings.ts";
 
 export default {
   meta: {
@@ -50,5 +51,6 @@ export default {
     "no-literal-query-keys": noLiteralQueryKeys,
     "no-api-domain-boundary-violations": noApiDomainBoundaryViolations,
     "no-console-error-on-server": noConsoleErrorOnServer,
+    "no-unlocalized-strings": noUnlocalizedStrings,
   },
 };

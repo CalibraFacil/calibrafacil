@@ -19,3 +19,9 @@ export const PORTAL_ORG_KEY = "portal-active-org";
  * this key.
  */
 export const THEME_STORAGE_KEY = "theme";
+
+/**
+ * Language the person chose (`pt-BR` | `en`), one key for both apps. Absent
+ * means "follow the browser" (`@calibra-facil/i18n` resolves it at load).
+ */
+export const LOCALE_STORAGE_KEY = "locale";

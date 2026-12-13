@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
 
 import { portalSignOut, usePortalSession } from "@calibra-facil/auth/client";
@@ -18,6 +19,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@calibra-facil/ui/sidebar";
+import { LanguageMenuGroup } from "@calibra-facil/ui/language-menu";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
 
 export function PortalNavUser() {
@@ -107,9 +109,11 @@ export function PortalNavUser() {
               </MenuGroupLabel>
             </MenuGroup>
             <MenuSeparator />
+            <LanguageMenuGroup />
+            <MenuSeparator />
             <MenuItem onClick={handleSignOut}>
               <LogOutIcon />
-              Sair
+              {t`Sair`}
             </MenuItem>
           </MenuPopup>
         </Menu>

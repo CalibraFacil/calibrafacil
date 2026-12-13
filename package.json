@@ -21,6 +21,7 @@
     "test:ci-local": "node scripts/ci-local.test.mjs",
     "check:blocked-deps": "node scripts/check-blocked-deps.mjs",
     "check:cycles": "node scripts/check-import-cycles.mjs",
+    "i18n:extract": "pnpm --filter @calibra-facil/i18n gen:ui-text && lingui extract --clean",
     "knip": "knip --no-progress",
     "ci:local": "node scripts/ci-local.mjs",
     "dev": "turbo run dev --filter=@calibra-facil/api --filter=@calibra-facil/web --filter=@calibra-facil/portal",
@@ -51,6 +52,8 @@
     "check-types:tsc": "node scripts/typecheck.mjs --turbo"
   },
   "devDependencies": {
+    "@lingui/cli": "6.12.0",
+    "@lingui/format-po": "6.12.0",
     "@shadcn/lint": "^0.2.0",
     "better-sqlite3": "^12.11.1",
     "knip": "^6.42.1",
