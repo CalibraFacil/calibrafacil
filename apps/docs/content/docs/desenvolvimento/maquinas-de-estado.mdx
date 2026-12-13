@@ -3,4 +3,133 @@ title: "Máquinas de estado"
 description: "Cada ciclo de vida é uma máquina de estado: como definir, mudar e proteger no banco."
 ---
 
-{/* TODO(D2): write this page (docs/docs-rewrite-plan.md, desenvolvimento/maquinas-de-estado). */}
+Toda coluna de status do produto (calibração, ordem de serviço, orçamento, visita, não
+conformidade, cobrança, webhook...) pertence a uma máquina de estado declarada como dados e
+garantida em três camadas: o código que escreve, a API e o Postgres. A referência é
+[`docs/architecture/state-machines.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/state-machines.md),
+com o inventário completo das colunas.
+
+## A máquina é dados
+
+Uma máquina é declarada com `defineStateMachine` (`packages/schemas/src/state-machine.ts`)
+em `packages/schemas/src/machines/`: os estados, os comandos e as linhas
+`{ from, command, to }`. `from: null` é a criação.
+
+```ts title="packages/schemas/src/machines/service-order-quote.ts"
+export const SERVICE_ORDER_QUOTE_MACHINE = defineStateMachine({
+  name: "service order quote",
+  states: SERVICE_ORDER_QUOTE_STATUSES,
+  commands: SERVICE_ORDER_QUOTE_COMMANDS,
+  transitions: [
+    { from: null, command: "create", to: "draft" },
+    { from: "draft", command: "edit", to: "draft" },
+    { from: "draft", command: "send", to: "sent" },
+    { from: "sent", command: "approve", to: "approved" },
+    { from: "sent", command: "reject", to: "rejected" },
+  ],
+});
+```
+
+A definição é validada quando o módulo carrega: estado ou comando desconhecido, linha
+duplicada, comando sem linha e **estado que nada alcança** lançam erro. Um valor morto não
+fica no vocabulário.
+
+Um comando pode ter mais de um destino a partir do mesmo estado quando o destino depende de
+dados (uma avaliação que precisa de orçamento ou não). Nesse caso quem chama calcula o destino
+e o nomeia: `requireTransition(from, command, to)`.
+
+## Quem escreve nomeia um comando
+
+Rotas, worker, banco do desktop e interface perguntam à máquina em vez de manter listas de
+status próprias:
+
+| Função                             | Para que serve                                                     |
+| :--------------------------------- | :----------------------------------------------------------------- |
+| `canTransition(from, cmd, to?)`    | o comando é permitido a partir deste estado?                       |
+| `allowedFrom(cmd)`                 | os estados de onde o comando parte: a cláusula `WHERE` da gravação |
+| `targetOf(from, cmd)`              | onde o comando leva (lança erro se houver mais de um destino)      |
+| `requireTransition(from, cmd, to)` | confere a tripla e devolve `to`, ou lança erro                     |
+| `commandsFrom(from)`               | os comandos possíveis agora (as ações que a tela oferece)          |
+| `creationStates()`                 | os estados em que uma linha pode nascer                            |
+
+A gravação é um **compare-and-set** sobre o status que foi conferido
+(`UPDATE ... WHERE status = <o lido>`), ou a linha é lida com `FOR UPDATE` antes quando outras
+escritas vêm primeiro. Perder a corrida é um 409 `status_transition_conflict`, lançado como
+`DomainError` para que a transação inteira seja desfeita.
+
+## O banco recusa o resto
+
+`packages/db/src/status-machines.ts` lista cada coluna protegida e a sua máquina.
+`status-guard-sql.ts` gera, para cada uma, um gatilho `BEFORE INSERT OR UPDATE OF <coluna>`:
+um INSERT precisa usar um estado de criação, e um UPDATE precisa ser um movimento da tabela
+(regravar o mesmo valor é sempre permitido). Uma escrita recusada levanta o SQLSTATE **`CF001`**,
+que a API transforma em 409 `status_transition_conflict` e registra como defeito.
+
+O `calibration_job.status` tem gerador próprio (`job-transitions-sql.ts`), a partir de
+`JOB_TRANSITIONS`. O banco SQLite do desktop segue o mesmo padrão com gatilhos SQLite
+(`packages/local-db/src/state-machines.ts`).
+
+Há duas válvulas, só para o dono das tabelas:
+`calibra.allow_status_repair` (um reparo auditado feito por um operador) e
+`calibra.allow_audit_rewrite` (seed e expurgo). A aplicação, que conecta como `calibra_app`,
+não consegue abri-las.
+
+## Mudar uma máquina
+
+<Steps>
+
+1. Edite a máquina em `packages/schemas/src/machines/` (ou acrescente a coluna em
+   `packages/db/src/status-machines.ts`, se for nova).
+
+2. Gere o SQL do gatilho:
+
+   ```bash title="Terminal"
+   pnpm --filter @calibra-facil/db gen:status-guards-sql
+   ```
+
+3. Cole a saída numa **migração nova** (`packages/db/drizzle/NNNN_nome.sql`, com a entrada em
+   `drizzle/meta/_journal.json`) e na região gerada de `packages/db/sql/schema-extras.sql`, de
+   onde os bancos novos são criados.
+
+4. Rode os testes de `packages/db`. O `status-guard-sql.test.ts` falha até que a migração e o
+   `schema-extras.sql` tragam exatamente o que a máquina gera, e confere que o valor padrão
+   de cada coluna é um estado de criação.
+
+5. Para o desktop, gere o SQL com `sqliteStatusGuardsSql()` numa migração local nova.
+
+</Steps>
+
+Mudar uma máquina muda o que o produto permite. Diga no pull request qual movimento passou a
+ser aceito ou recusado e por quê.
+
+## Testes que precisam de uma linha no meio do ciclo
+
+Um teste de integração que precisa de uma ordem já entregue ou de um método já publicado não
+caminha comando por comando: usa `withStatusRepair`
+(`apps/api/test/integration/state-fixtures.ts`). Ele abre uma transação na conexão do dono com
+`SET LOCAL calibra.allow_status_repair = 'on'`, exatamente como um reparo de operador. As
+requisições do teste continuam rodando como `calibra_app`, onde a válvula não abre.
+
+## As máquinas
+
+Os arquivos de `packages/schemas/src/machines/` agrupam as máquinas por área:
+
+| Arquivo                                      | Colunas                                                                            |
+| :------------------------------------------- | :--------------------------------------------------------------------------------- |
+| `service-order.ts`, `service-order-quote.ts` | ordem de serviço e orçamento                                                       |
+| `visits.ts`, `calibration-request.ts`        | visita, pedido de reagendamento e solicitação de calibração                        |
+| `calibration-method.ts`                      | método de calibração                                                               |
+| `inventory.ts`                               | instrumento, padrão de referência, perfil de composição de massas                  |
+| `quality.ts`                                 | CAPA, não conformidade, recall de padrão, avisos e eventos fora de tolerância      |
+| `people.ts`                                  | competência, treinamento, signatário autorizado                                    |
+| `derived.ts`                                 | ensaio de proficiência, carta de controle, liberação de certificado                |
+| `billing.ts`                                 | acordo comercial, documento de cobrança e sua exportação, parcela a receber        |
+| `integrations.ts`, `webhooks.ts`             | integrações com ERP, execuções de sincronização, assinaturas e entregas de webhook |
+| `tenancy.ts`                                 | organização, unidade, domínio de e-mail, notificação                               |
+| `background.ts`                              | fila de trabalhos, recibos da fila, exportações do portal, execuções de cron       |
+
+A calibração (`JOB_TRANSITIONS`) fica em `packages/schemas/src/job-transitions.ts`. O status
+do convite é documentado em `tenancy.ts`, mas não tem gatilho, porque quem o escreve é o
+Better Auth.
+O inventário com cada coluna e as exceções está no
+[documento de arquitetura](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/state-machines.md#inventory).

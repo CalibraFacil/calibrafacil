@@ -1,6 +1,187 @@
 ---
 title: "API changelog"
-description: "The public API's change history, release by release."
+description: "Dated record of public API v2 behavior changes that integrations need to know about."
 ---
 
-{/* TODO(D2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, integracoes/api/mudancas). */}
+This page records the **behavior** changes in public API v2 that can make a call that used to
+pass be refused, or change what it returns. New fields in a response are not listed here: the
+API adds fields without notice, and an integration should ignore what it doesn't know
+([API concepts](./conceitos.mdx)).
+
+Each entry gives the date of the change and the first Calibra Fácil release that contains it
+(versions and full release notes are in
+[`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md) and the
+[releases](https://github.com/CalibraFacil/calibrafacil/releases)). Since each lab runs its own
+instance, what applies to your integration is the version installed there. Newest first.
+
+Error messages (`error.message`) are in Portuguese. Branch on `error.code`.
+
+## 2026-11-08 (v0.5.0): `POST /jobs` returns refusals with the right code
+
+Some calibration-creation refusals used to be recognized by their message text, and answered
+500 when the text was not on the list. Each refusal now keeps the status and the `error.code`
+of the rule that caused it, as in the app. An unexpected failure answers 500 with a fixed
+message, without the text of the query that failed.
+
+## 2026-10-27 (v0.4.0): approval, request limits and body limits
+
+### `POST /jobs/{id}/approve`
+
+- **Separation of duties covers the submitter too.** On top of whoever ran and whoever
+  created the calibration, whoever submitted it for review cannot approve it, API key or not:
+  403 `self_approval_blocked`.
+- **Accredited lab with no signatories.** If the lab is accredited and has no active
+  authorized signatory, nobody can approve: 403 `approval_requires_signatory`.
+- **Standards re-judged at approval.** The calibration's reference standards are judged again
+  on the performed date. A standard that is deleted, recalled or was already expired on that
+  date refuses the approval: 422 with the standard's code (`standard_expired`,
+  `standard_deleted`...) and `error.details.standardIds`. Replace the standard and submit
+  again.
+
+### The whole API
+
+- **Rate limit:** 600 requests per minute per API key by default (the operator sets it with
+  `API_RATE_LIMIT_PER_MINUTE`). Above that, 429 with `Retry-After`.
+- **Body limit:** 25 MiB by default (`API_MAX_BODY_BYTES`). Above that, 413.
+
+## 2026-10-26 (v0.4.0): webhooks delivered through a queue, with retries
+
+- **Webhook address.** `targetUrl` must be `https` (in production), carry no credentials and
+  not be an IP literal in a private, loopback or link-local range. A host name is checked again
+  at delivery time, and a name that has come to point inside the network is refused then.
+- **Queued delivery.** The delivery is written in the same transaction as the event that
+  raised it: a rolled-back change sends nothing. The worker delivers with retries and growing
+  intervals, up to 5 attempts per delivery, and records every attempt on the delivery.
+- **Automatic switch-off.** After 10 deliveries in a row that use up their attempts, the
+  subscription is switched off (`disabledAt`, with the reason `consecutive_failures`).
+  `PATCH /webhooks/{id}` with `status: "ACTIVE"` switches it back on.
+- **Subscriber response.** Only the first 512 bytes of the response are kept and returned with
+  the deliveries.
+
+Details in [Webhooks](./webhooks.mdx).
+
+## 2026-10-24 (v0.3.0): stricter `Idempotency-Key`; consolidated reports
+
+- **Two concurrent calls with the same key:** the second gets 409 `idempotency_in_progress`
+  instead of running the change a second time.
+- **A replay returns the stored status.** A stored 404 or 409 response used to be replayed
+  as 200.
+- **A 5xx failure is not stored:** the key is released, and a retry with the same key runs the
+  change again.
+- **Change and record together.** The idempotency record is written in the same transaction as
+  the change: a failure in between leaves neither the change nor the record.
+- `GET /reports/consolidated/executive-overview` and `GET /reports/consolidated/comparison`
+  answered 500 on every call. They now answer, with the same shape as before.
+
+## 2026-10-22 (v0.3.0): `POST /jobs/{id}/results` no longer loses data when a saved standard stops being valid
+
+A reference standard that was valid when it was picked can expire, be deactivated or be
+deleted while the calibration is under way. Every save that cited it in `selectedStandardIds`
+used to be refused (`standard_expired`, `standard_inactive` or `standard_deleted`), and the
+readings sent were lost.
+
+- **A standard the calibration already saved.** If `POST /jobs/{id}/results` sends back,
+  unchanged, a standard that is already in the calibration's standards snapshot and has
+  stopped being valid, the save is **accepted**: data and results are stored and the standard
+  stays frozen in the snapshot as it was.
+- **A `warnings` field in the response.** The response carries `warnings`, a list (empty when
+  there is nothing to report) with one item per reason:
+
+  ```json title="Response"
+  {
+    "data": { "...": "..." },
+    "warnings": [
+      {
+        "code": "standard_no_longer_valid",
+        "reason": "standard_expired",
+        "standardIds": [11],
+        "standardNames": ["Massa Padrão 10 g"]
+      }
+    ]
+  }
+  ```
+
+  `reason` is `standard_expired` (expired certificate), `standard_inactive` or
+  `standard_deleted`. `standardNames` follows the order of `standardIds`. The warning is also
+  written to the save's audit trail.
+
+- **A new standard is still refused.** A standard the save **adds** to the calibration (or
+  that replaces a saved one) and that is expired, inactive or deleted is still refused with the
+  same `error.code`, and nothing is stored. A standard that doesn't exist or belongs to another
+  organization is refused too (`standard_not_found`).
+- **`POST /jobs/{id}/submit` did not change.** Submitting still refuses any invalid standard,
+  including one the save accepted with a warning. Replace the standard (send
+  `selectedStandardIds` without it) before you submit.
+
+## 2026-10-22 (v0.3.0): `PATCH /jobs/{id}`, `POST /jobs/{id}/reject` and `DELETE /jobs/{id}` follow the app's rules
+
+Editing, rejecting and canceling a calibration through the API go through the same commands as
+the app.
+
+- **Responsible technician.** `PATCH /jobs/{id}` with `technicianId` requires the person to
+  hold a technician (or unit admin) assignment in the calibration's unit, or to be an
+  organization admin; and, when the lab tracks competences, an active competence for the
+  instrument type.
+- **An edit that changes nothing writes nothing.** A `PATCH` that changes no field (including
+  a due date on the same day at another time) answers with the calibration and creates no
+  audit entry.
+- **Per-field audit.** The audit entry of a `PATCH` lists only the changed fields
+  (`{ technicianId: { old, new }, dueDate: { old, new } }`) and the key used, instead of the
+  whole calibration before and after.
+- **Concurrency.** If the calibration's status changes between the read and the write, the
+  call answers 409 `job_status_conflict` instead of writing.
+- **Technician assignment** is refused for canceled calibrations and for those whose
+  certificate is being generated (`job_not_assignable`), on top of approved and superseded
+  ones.
+
+| Status | `error.code`                    | When                                                                                       |
+| :----- | :------------------------------ | :----------------------------------------------------------------------------------------- |
+| 400    | `technician_not_found`          | `technicianId` with no assignment in the calibration's unit, of another org, or not found |
+| 422    | `technician_competence_missing` | the technician has no active competence for the instrument type                            |
+| 409    | `job_status_conflict`           | the calibration's status changed during the call                                           |
+
+## 2026-10-21 (v0.3.0): `POST /jobs/{id}/results` and `POST /jobs/{id}/submit` follow the app's rules
+
+Saving results and submitting a calibration for review go through the same logic as the web
+app and the desktop app. The API used to store what it received, without recalculating or
+validating, which could leave `results` out of step with `data` on a calibration in review.
+
+- **The server computes `results`.** The `results` sent in the body is ignored: the server
+  recomputes the results from `data` with the compiled method frozen on the calibration. The
+  response's `results` includes the `__compiledExecution` block (method and engine version,
+  input and result fingerprints, formula and measurement-model results). The value you sent
+  is kept only in the audit trail.
+- **A rejected calibration stays rejected when saved.** `POST /jobs/{id}/results` on a
+  `REJECTED` calibration keeps it `REJECTED`; it used to move to `IN_PROGRESS`. Only
+  `POST /jobs/{id}/submit` moves it on, to `REVIEW`.
+- **`data` is normalized.** Values are converted to the instrument's base unit, and keys that
+  come from the instrument's specification are not stored in `data`, as in the app.
+- **Fields now honored.** On both endpoints: `selectedStandardIds`, `environment`,
+  `calibrationLocation`, `calibrationPhases` and `performedAt`. On `results`, also
+  `methodDeviations`; on `submit`, also `backdateReason`. They used to be accepted and
+  ignored. On `submit`, without `performedAt` the work is recorded as performed at the time of
+  the call.
+- **Reference standards** are judged on the performed date: expired, inactive, deleted or
+  outside the organization is refused. A standard that is only valid because the date was
+  backdated requires `backdateReason`.
+- **Competence.** When the lab tracks competences, the responsible technician needs an active
+  competence for the instrument type on the performed date to submit.
+- **Accredited scope (CMC).** The classification is computed and stored on the calibration at
+  submit time, without blocking.
+- **Audit.** The trail records the key's creator (as the responsible person) and the key used.
+
+| Status | `error.code`                                                                                                           | When                                                                                                                              |
+| :----- | :--------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | `performed_at_invalid`                                                                                                 | `performedAt` is not a valid date                                                                                                 |
+| 400    | `performed_at_future`                                                                                                  | `performedAt` is in the future                                                                                                    |
+| 400    | `backdate_reason_required`                                                                                             | `performedAt` more than 7 days back without `backdateReason`                                                                      |
+| 400    | `calibration_record_incomplete`                                                                                        | `submit` with no calibration location, or a "not performed" phase block with no reason                                            |
+| 400    | `asset_specification_missing`                                                                                          | the instrument lacks a specification the method requires                                                                          |
+| 409    | `job_not_submittable` / `job_not_executable`                                                                           | the calibration's status does not accept the operation (already existed)                                                          |
+| 409    | `job_status_conflict`                                                                                                  | the calibration's status changed during the operation (already existed)                                                           |
+| 422    | `official_execution_failed`                                                                                            | the calibration has no usable compiled method, or (on `submit`) the official calculation failed; `error.details.diagnostics` says why |
+| 422    | `technician_competence_missing`                                                                                        | the responsible technician has no active competence for the instrument                                                            |
+| 422    | `standard_expired`, `standard_inactive`, `standard_deleted`, `standard_not_found`, `standard_backdate_reason_required` | reference standard refused                                                                                                        |
+
+To keep working, send the method's data in `data` and the `calibrationLocation` on `submit`,
+and don't rely on a client-sent `results`.

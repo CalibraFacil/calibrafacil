@@ -3,4 +3,168 @@ title: "Per-laboratory isolation (RLS)"
 description: "How each laboratory sees only its own data: database roles, org-scoped transactions and the owner path."
 ---
 
-{/* TODO(D2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, desenvolvimento/isolamento-por-laboratorio). */}
+One instance can serve several laboratories, and each one sees only its own data. That is
+enforced twice: the code puts the organization predicate in every query, and PostgreSQL
+row-level security (RLS) refuses any row of another laboratory. This page is for people who
+write code that touches the database. For the operator's side (roles, passwords, upgrading an
+installation), see [Database and roles](../auto-hospedagem/banco-de-dados.mdx).
+
+References in the repository:
+[`docs/architecture/org-bound-db.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/org-bound-db.md),
+[`docs/architecture/tenancy.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/tenancy.md)
+and [`docs/operations/row-level-security.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/row-level-security.md).
+
+## Tenant tables and global tables
+
+Every table is either a tenant table or a global one (`packages/db/src/tenancy.ts`):
+
+- **Tenant:** it has `organization_id` (or `lab_organization_id` on the older tables:
+  `asset`, `customer`, `customer_group`, `asset_oot_event`, `portal_export_job`), `NOT NULL`. A
+  child table points at its parent through the (id, organization) pair, with a composite
+  foreign key, so it cannot point at another laboratory's parent.
+- **Global:** it has no organization column and an entry with its reason in `GLOBAL_TABLES`
+  (identity, platform plumbing, global catalogs such as `asset_type`).
+
+A new table that is neither fails `tenancy.test.ts`.
+
+## The policies and the two roles
+
+Every tenant table has RLS enabled and the `tenant_isolation` policy, addressed to the
+`calibra_app` role:
+
+```sql title="The policy (generated from tenancy.ts)"
+USING      (organization_id = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+WITH CHECK (organization_id = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+```
+
+The API, the worker and the CLI use two connections:
+
+| Variable             | Role                                                                             |
+| :------------------- | :------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | `calibra_app`, the application. The policies bind it.                            |
+| `DATABASE_OWNER_URL` | the table owner: the system path, migrations and the CLI. RLS does not bind it.  |
+
+The tables are deliberately **not** `FORCE ROW LEVEL SECURITY`: the owner has to read with no
+laboratory set (Better Auth's adapter before an organization is chosen, the lookups that
+learn the laboratory, cross-laboratory sweeps, migrations). The risk of the application
+connecting as the owner by mistake is closed at start-up (below).
+
+## The organization-bound handle
+
+A route never queries through the global `db`. It uses the handle bound to the organization:
+
+```ts title="apps/api"
+const o = orgDb(labId); // forOrg(db, labId)
+
+await o.transaction(async (tx) => {
+  await tx.select({ id: asset.id }).from(asset).where(eq(asset.id, id));
+  // ... AND lab_organization_id = $lab, and the policy checks it again
+});
+```
+
+- `orgDb(lab).transaction(...)` starts with
+  `select set_config('calibra.organization_id', $lab, true)`. The setting is
+  transaction-local, so it never leaks to the next transaction on a pooled connection.
+- The handle adds the organization predicate to the `WHERE` of reads, updates and deletes, and
+  to the `ON` of joins with tenant tables. An insert for another organization throws; one with
+  no organization gets the handle's.
+- **Fail closed.** Shapes it cannot scope (a subquery in `from`, raw `sql` as a source,
+  `right`/`full`/`cross` joins, `update ... from`, `insert ... select`, `union`) throw instead
+  of running unscoped. A query outside a transaction carries the predicate but not the
+  setting: as `calibra_app` it sees no row.
+- **Raw `sql` is not scoped.** A `sql` fragment inside the selected fields or the `where`
+  reaches Postgres as written. It must be correlated to the scoped parent row, or built from
+  the handle's builders. Reviewers check it.
+- `orgSetDb(ids)` reads across a set of laboratories (a portal user linked to customers of
+  more than one laboratory). It is read-only, in the type and at run time.
+
+### The write door
+
+Every write goes through `withOrg(org, actor, (ctx) => ...)` (`apps/api/src/lib/org-context.ts`),
+which opens the RLS transaction and hands the work an `OrgContext`: `ctx.o` (the handle),
+`ctx.tx` (the raw transaction, for advisory locks and raw SQL), `ctx.audit`, `ctx.emit` (a
+background job written in the same transaction) and `ctx.afterCommit`. Work with no signed-in
+user (a sweep, a purge) passes `SYSTEM_ACTOR`. A library that writes takes the `OrgContext`; a
+library that reads takes the handle. No library looks for a connection on its own.
+
+## The system path
+
+What crosses laboratories by design runs on the **system path**: `systemDb` /
+`getSystemDb()` from `@calibra-facil/db`, the owner's connection. That covers the lookups that
+learn the laboratory of a session or a portal host, public-token lookups, notification fan-out
+and the cron and queue sweeps.
+
+- It lives in `lib/` modules, each with a comment saying why the statement cannot name an
+  organization yet, and an entry in `apps/api/test/integration/tenant-sql-allowlist.ts`.
+- Keep it small: the statement that learns the laboratory runs on it, and everything after
+  that runs on `orgDb(thatLaboratory).transaction(...)`. The portal does exactly this.
+- The `calibra/no-raw-db-in-routes` lint rule forbids `db`, `getDb`, `systemDb` and
+  `getSystemDb` in `apps/api/src/domains/*/routes/**`. A route that needs to leave the
+  organization calls a named library function.
+
+## `DATABASE_RLS_MODE`
+
+| Value                | Behavior                                                                      |
+| :------------------- | :---------------------------------------------------------------------------- |
+| `enforced` (default) | the application must connect with a role RLS binds                            |
+| `shadow`             | diagnosis only: the application connects as the owner, with no wall          |
+
+At start-up the API and the worker query the catalog and refuse to run, naming the variable,
+when in `enforced` mode: `DATABASE_OWNER_URL` is missing; `DATABASE_URL` is the owner, a
+superuser, a `BYPASSRLS` role or a member of an owner; or `DATABASE_OWNER_URL` is a role RLS
+binds. In `shadow` mode, a `DATABASE_URL` that RLS binds is refused.
+
+## In the tests
+
+The integration tier (`pnpm --dir apps/api test:integration`) runs every HTTP request of a
+spec as `calibra_app`, under the real policies
+([`apps/api/test/integration/app-role-mode.ts`](https://github.com/CalibraFacil/calibrafacil/blob/main/apps/api/test/integration/app-role-mode.ts)).
+The spec's own seeding and assertions, and `systemDb`, stay on the owner. A query that forgets
+its organization sees no row and the spec fails; a write for another laboratory is refused by
+`WITH CHECK`.
+
+- `CALIBRA_API_DB_ROLE=owner` runs the requests as the owner, to tell an RLS refusal from an
+  ordinary bug. In the worker, `CALIBRA_WORKER_DB_ROLE=owner`.
+- The integration tier also runs the **tenant SQL guard** (`tenant-sql-guard.ts`): every
+  application statement against a tenant table must carry the organization predicate. A
+  legitimately unscoped access needs an entry with its reason in `tenant-sql-allowlist.ts`.
+  `TENANT_SQL_GUARD=report` or `=off` help when debugging.
+
+## A new tenant table
+
+<Steps>
+
+1. Declare the table in its area's file under `packages/db/src/schema/`, with the
+   organization column `NOT NULL` and a foreign key to `organization`. A child table also gets
+   the composite (id, organization) key to its parent.
+
+2. Write the migration by hand (`packages/db/drizzle/NNNN_name.sql` and its entry in
+   `drizzle/meta/_journal.json`).
+
+3. Generate the RLS block and paste it into the migration and into
+   `packages/db/sql/schema-extras.sql`:
+
+   ```bash title="Terminal"
+   pnpm --filter @calibra-facil/db gen:rls-sql
+   ```
+
+   `rls-sql.test.ts` fails until both carry the block, so no table reaches `calibra_app`
+   without its policy.
+
+4. Refresh the classification in `docs/architecture/tenancy.md`:
+   `pnpm --dir packages/db tenancy:doc` (`tenancy.test.ts` fails when it is stale).
+
+5. Write the code with `withOrg` or `orgDb(lab).transaction(...)` and cover the route with an
+   integration test, including the other-laboratory case.
+
+</Steps>
+
+## The unscoped-statement report
+
+`pnpm --filter @calibra-facil/api rls:shadow-report` (needs Docker) runs the API integration
+specs and lists, per spec and per module, every statement that reached a tenant table with no
+organization set. A normal test run stops at the first one; the report shows them all at
+once. Use `--group <prefix>` for a slice of specs (a full run takes a long time). The
+[`rls-shadow-baseline.json`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/rls-shadow-baseline.json)
+holds the measurement the RLS cutover was made against: zero unscoped statements and zero
+tests breaking as `calibra_app`. `--json <file>` writes a summary you can compare with it.

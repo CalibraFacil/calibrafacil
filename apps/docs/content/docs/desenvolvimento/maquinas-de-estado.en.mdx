@@ -3,4 +3,133 @@ title: "State machines"
 description: "Every lifecycle is a state machine: how to define one, change it and guard it in the database."
 ---
 
-{/* TODO(D2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, desenvolvimento/maquinas-de-estado). */}
+Every status column in the product (calibration, service order, quote, visit, nonconformity,
+billing document, webhook...) belongs to a state machine declared as data and enforced at
+three layers: the code that writes, the API and Postgres. The reference is
+[`docs/architecture/state-machines.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/state-machines.md),
+with the full inventory of columns.
+
+## The machine is data
+
+A machine is declared with `defineStateMachine` (`packages/schemas/src/state-machine.ts`) in
+`packages/schemas/src/machines/`: the states, the commands and the `{ from, command, to }`
+rows. `from: null` is creation.
+
+```ts title="packages/schemas/src/machines/service-order-quote.ts"
+export const SERVICE_ORDER_QUOTE_MACHINE = defineStateMachine({
+  name: "service order quote",
+  states: SERVICE_ORDER_QUOTE_STATUSES,
+  commands: SERVICE_ORDER_QUOTE_COMMANDS,
+  transitions: [
+    { from: null, command: "create", to: "draft" },
+    { from: "draft", command: "edit", to: "draft" },
+    { from: "draft", command: "send", to: "sent" },
+    { from: "sent", command: "approve", to: "approved" },
+    { from: "sent", command: "reject", to: "rejected" },
+  ],
+});
+```
+
+The definition is validated when the module loads: an unknown state or command, a duplicate
+row, a command with no rows and **a state nothing can reach** all throw. A dead value cannot
+stay in the vocabulary.
+
+A command may lead to more than one state from the same state when the target depends on data
+(an evaluation that needs a quote or not). The caller then computes the target and names it:
+`requireTransition(from, command, to)`.
+
+## Every writer names a command
+
+Routes, the worker, the desktop store and the UI ask the machine instead of keeping their own
+status lists:
+
+| Function                           | What it answers                                                 |
+| :--------------------------------- | :-------------------------------------------------------------- |
+| `canTransition(from, cmd, to?)`    | is the command legal from this state?                           |
+| `allowedFrom(cmd)`                 | the states the command may start from: the write's `WHERE`      |
+| `targetOf(from, cmd)`              | where the command lands (throws when it has several targets)    |
+| `requireTransition(from, cmd, to)` | checks the triple and returns `to`, or throws                   |
+| `commandsFrom(from)`               | the commands legal now (the actions a screen offers)            |
+| `creationStates()`                 | the states a row may be created in                              |
+
+The write is a **compare-and-set** on the status it was checked from
+(`UPDATE ... WHERE status = <the one read>`), or the row is read `FOR UPDATE` first when
+other writes come before it. Losing the race is a 409 `status_transition_conflict`, thrown as
+a `DomainError` so the whole transaction rolls back.
+
+## The database refuses everything else
+
+`packages/db/src/status-machines.ts` lists every guarded column and its machine.
+`status-guard-sql.ts` generates one `BEFORE INSERT OR UPDATE OF <column>` trigger per column:
+an INSERT must use a creation state, and an UPDATE must be a move in the table (rewriting the
+same value is always allowed). A refused write raises SQLSTATE **`CF001`**, which the API maps
+to 409 `status_transition_conflict` and reports as a defect.
+
+`calibration_job.status` has its own generator (`job-transitions-sql.ts`), from
+`JOB_TRANSITIONS`. The desktop's SQLite store follows the same pattern with SQLite triggers
+(`packages/local-db/src/state-machines.ts`).
+
+There are two hatches, for the table owner only:
+`calibra.allow_status_repair` (an audited repair by an operator) and
+`calibra.allow_audit_rewrite` (seed and purge). The application, which connects as
+`calibra_app`, cannot open them.
+
+## Changing a machine
+
+<Steps>
+
+1. Edit the machine in `packages/schemas/src/machines/` (or add the column to
+   `packages/db/src/status-machines.ts`, if it is new).
+
+2. Generate the trigger SQL:
+
+   ```bash title="Terminal"
+   pnpm --filter @calibra-facil/db gen:status-guards-sql
+   ```
+
+3. Paste the output into a **new migration** (`packages/db/drizzle/NNNN_name.sql`, with its
+   entry in `drizzle/meta/_journal.json`) and into the generated region of
+   `packages/db/sql/schema-extras.sql`, which new databases are built from.
+
+4. Run the `packages/db` tests. `status-guard-sql.test.ts` fails until both the migration and
+   `schema-extras.sql` carry exactly what the machine generates, and it checks that each
+   column's default is a creation state.
+
+5. For the desktop, generate the SQL with `sqliteStatusGuardsSql()` into a new local
+   migration.
+
+</Steps>
+
+Changing a machine changes what the product allows. Say in the pull request which move is now
+accepted or refused, and why.
+
+## Tests that need a row mid-lifecycle
+
+An integration test that needs an order already delivered or a method already published does
+not walk the machine command by command: it uses `withStatusRepair`
+(`apps/api/test/integration/state-fixtures.ts`). It opens a transaction on the owner
+connection with `SET LOCAL calibra.allow_status_repair = 'on'`, exactly like an operator's
+repair. The test's requests still run as `calibra_app`, where the hatch does not open.
+
+## The machines
+
+The files in `packages/schemas/src/machines/` group the machines by area:
+
+| File                                         | Columns                                                                     |
+| :------------------------------------------- | :-------------------------------------------------------------------------- |
+| `service-order.ts`, `service-order-quote.ts` | service order and quote                                                     |
+| `visits.ts`, `calibration-request.ts`        | visit, reschedule request and calibration request                           |
+| `calibration-method.ts`                      | calibration method                                                          |
+| `inventory.ts`                               | instrument, reference standard, mass composition profile                    |
+| `quality.ts`                                 | CAPA, nonconformity, standard recall, out-of-tolerance notices and events   |
+| `people.ts`                                  | competence, training, authorized signatory                                  |
+| `derived.ts`                                 | proficiency test, control chart, certificate release                        |
+| `billing.ts`                                 | commercial agreement, billing document and its export, receivable           |
+| `integrations.ts`, `webhooks.ts`             | ERP integrations, sync runs and items, webhook subscriptions and deliveries |
+| `tenancy.ts`                                 | organization, unit, email domain, notification                              |
+| `background.ts`                              | job queue, queue receipts, portal exports, cron runs                        |
+
+The calibration (`JOB_TRANSITIONS`) lives in `packages/schemas/src/job-transitions.ts`. The
+invitation status is documented in `tenancy.ts` but has no trigger, because Better Auth
+writes it. The inventory with every column and the exceptions is in the
+[architecture document](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/state-machines.md#inventory).

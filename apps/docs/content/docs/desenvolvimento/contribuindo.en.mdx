@@ -3,4 +3,204 @@ title: "Contributing"
 description: "How to propose a change: expectations, commits, review, dependencies, sensitive areas and these docs."
 ---
 
-{/* TODO(D2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, desenvolvimento/contribuindo). */}
+Calibra Fácil is an open-source project (MIT license) maintained by volunteers in their spare
+time. Contributions of every kind are welcome: bug reports, fixes, calibration methods,
+documentation, translations. This page summarizes the repository's
+[`CONTRIBUTING.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CONTRIBUTING.md) and
+[`AGENTS.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/AGENTS.md), which apply to
+people and coding agents alike.
+
+## Expectations
+
+- **Best effort, no SLA.** Issues and pull requests are reviewed when maintainers have time.
+  There is no commercial support and no help with individual deployments.
+- **Questions go to
+  [Discussions](https://github.com/CalibraFacil/calibrafacil/discussions)**, not issues.
+  Issues are for reproducible bugs and concrete proposals.
+- **Security problems** are reported privately, as
+  [`SECURITY.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/SECURITY.md) explains.
+- **Language.** Code, comments, commit messages and the repository's technical docs are in
+  English. New UI text is written in Brazilian Portuguese, the source language, and translated
+  from it ([Translating](./traduzindo.mdx)). Issues and discussions may be in Portuguese or
+  English.
+
+## Making a change
+
+Set up your machine as in [Development environment](./ambiente-local.mdx), or open the
+repository in GitHub Codespaces. Before your first change, read
+[`CLAUDE.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CLAUDE.md) and
+`AGENTS.md`: several architecture rules are enforced by lint.
+
+<Steps>
+
+1. Fork the repository and create a branch from `main`.
+
+2. Keep the change focused: one fix or feature per pull request. Don't mix broad rewrites with
+   feature work.
+
+3. Add or update tests. Never weaken an existing test to make a change pass.
+
+4. Run the checks:
+
+   ```bash title="Terminal"
+   pnpm lint
+   pnpm check-types
+   TZ=UTC pnpm turbo test --filter="[origin/main...HEAD]"
+   ```
+
+5. Write commits as [Conventional Commits](https://www.conventionalcommits.org/):
+   `type(scope): subject`, in the imperative, for example `fix(portal): …` or
+   `feat(math-engine): …`.
+
+6. Open the pull request saying **what** changed, **why**, and **how you tested it**. For UI
+   changes in `apps/web` or `apps/portal`, include screenshots in light and dark mode.
+
+</Steps>
+
+CI runs lint, types and the unit tests on every pull request. The **Safety net** workflow adds
+the checks only a running system can fail, each one when the pull request touches what it
+covers: the real-Postgres integration tests (`apps/api` and `apps/worker`), the development
+stack with the demo lab driven in a browser, the self-hosted stack built from the Dockerfiles,
+the packaged desktop app, the web e2e suite and the site build. Dependency, lockfile,
+toolchain and workflow changes run all of them, and so do pushes to `main` and a nightly run.
+
+## Releases
+
+`release-please` keeps a release pull request open on `main` with the next version and its
+changelog, built from the commit messages: `feat` and `fix` commits (and `!` for a breaking
+change) decide the version and go into
+[`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md). Merging
+it tags `vX.Y.Z`, publishes the Docker images to GHCR (amd64 and arm64) and attaches the
+desktop app's Windows installer to the GitHub release.
+
+## Dependencies
+
+- Dependabot keeps GitHub Actions, the Dockerfiles' base images, the Compose services and the
+  dev container current, and opens a pull request when a security advisory affects an npm
+  package. Patch, minor and security updates merge themselves once CI, the dependency review
+  and the Safety net pass; major versions wait for a maintainer.
+- npm package versions are upgraded by hand, in a focused pull request (`pnpm outdated -r`
+  lists what is behind). pnpm refuses anything published in the last 24 hours.
+- A pull request that adds a dependency with a high or critical advisory fails the
+  dependency review.
+- Some versions are held on purpose: the `overrides` in `pnpm-workspace.yaml`, with the
+  reason next to each. [`scripts/check-blocked-deps.mjs`](https://github.com/CalibraFacil/calibrafacil/blob/main/scripts/check-blocked-deps.mjs)
+  fails the build if a version blocked after a supply-chain incident (TanStack, axios) comes
+  back into the lockfile. Don't loosen these; lift a hold in its own pull request.
+
+## The repository rules
+
+The linter is **oxlint** (`.oxlintrc.json`), not ESLint; the `correctness` category is an
+error.
+
+- **No `useEffect`.** Importing `useEffect` from `react`, or using `React.useEffect`, is an
+  error. Use derived state, event handlers, data hooks, keyed remounts or `useMountEffect` from
+  `@calibra-facil/ui/use-mount-effect`, the only file allowed to import the raw `useEffect`.
+- **No `as` assertions.** `consistent-type-assertions` is set to `never`. Use type guards,
+  `satisfies` or schema parsing.
+- **Apps never import other apps** (`scripts/check-app-boundaries.mjs`): shared code becomes a
+  package.
+- **No third-party error tracking**, no session replay, no default personal-data collection.
+
+The architecture rules come from the
+[`packages/oxlint-plugin-calibra`](https://github.com/CalibraFacil/calibrafacil/tree/main/packages/oxlint-plugin-calibra)
+plugin. Some carry a per-file baseline of older cases: a file can never gain a new one, and an
+entry that allows more than the file has fails too.
+
+| Rule                                      | What it refuses                                                                         |
+| :---------------------------------------- | :-------------------------------------------------------------------------------------- |
+| `no-api-import-in-frontend`               | importing `@calibra-facil/api` or `apps/api/*` in the frontends                         |
+| `no-api-domain-boundary-violations`       | deep imports into another domain (only via `domains/<d>/index.ts`) and layer violations |
+| `no-raw-db-in-routes`                     | `db`, `getDb`, `systemDb` in API routes: use the organization-bound handle              |
+| `no-json-error-body-in-routes`            | `c.json({ error })` in routes: throw a `DomainError`                                    |
+| `no-error-response-in-transaction`        | returning an error response from inside a transaction (it would commit partial writes)  |
+| `no-calibration-job-update-outside-owner` | `update(calibrationJob)` outside the calibration jobs module                             |
+| `no-job-audit-insert-outside-owner`       | inserts into `job_audit_log` outside `appendJobEvent`                                    |
+| `no-console-error-on-server`              | `console.error`/`console.warn` on the server: use the logger or the reporter            |
+| `no-process-env`                          | reading `process.env` outside `packages/config`                                         |
+| `no-raw-locale-formatting`                | `toLocale*String` and `Intl.*Format` outside `@calibra-facil/shared/format`             |
+| `no-unlocalized-strings`                  | Portuguese text outside Lingui in the frontends ([Translating](./traduzindo.mdx))       |
+| `no-router-coupling-in-features`          | `createFileRoute`, `useParams`, `useSearch` in `apps/web/src/features`                  |
+| `no-features-import-from-low-layers`      | `components`, `lib`, `utils`, `hooks` importing `features/*`                            |
+| `no-literal-query-keys`                   | literal query keys: use the key factories                                               |
+| `no-app-ui-primitive-recreation`          | re-creating in an app a component `@calibra-facil/ui` already has                       |
+| `no-raw-palette-color-classes`            | raw Tailwind palette classes (`text-red-500`) in features: use `status-tone`            |
+| `no-unparsed-portal-fetch`                | `fetch` and `.json()` in the portal outside its transport module                        |
+
+Beyond the linter, `pnpm knip` refuses unused files and dependencies, and
+`pnpm check:cycles` refuses import cycles.
+
+## Areas that need extra care
+
+Calibra Fácil produces regulated records. Changes in these areas get a stricter review:
+
+- **Math engine** (`packages/math-engine`): any code change needs a new `ENGINE_VERSION` and
+  a new dossier directory ([Math engine: versions and dossiers](./motor-matematico.mdx)).
+- **Calibration methods** (`packages/method-templates`): cite the guide or standard each model
+  and uncertainty component comes from.
+- **Approval, signing and certificates**: approved records are immutable; corrections go
+  through the amendment flow, never through in-place edits.
+- **Access control and tenancy**: preserve organization and unit scoping and the permission
+  layer in `packages/auth` ([Per-laboratory isolation](./isolamento-por-laboratorio.mdx)).
+- **Lifecycles**: a status change goes through the state machine and a migration with the
+  regenerated trigger ([State machines](./maquinas-de-estado.mdx)).
+
+### Database migrations
+
+- `drizzle-kit generate` does not produce usable migrations: write the SQL by hand in
+  `packages/db/drizzle/NNNN_name.sql` and append the entry to `drizzle/meta/_journal.json`.
+  Each entry's `when` must be larger than every entry before it and its `idx` continues the
+  sequence (`migration-journal.test.ts` checks it; renumber yours when you rebase over another
+  migration).
+- Keep `src/schema.ts` (and the per-area files in `src/schema/`) in sync: new databases are
+  built from it, not from the migration chain. A file in `src/schema/` imports only the files
+  listed before it in `schema.ts`.
+- What `schema.ts` cannot express (an extension, a function, a partial or expression index, a
+  CHECK constraint, a trigger, an RLS policy) also goes into `packages/db/sql/schema-extras.sql`.
+- Migrations are forward-only and must be safe on existing data.
+
+### Public API changes
+
+A behavior change in public API v2 that can make a call that used to pass be refused, or
+change what it returns, gets a dated entry in [API changelog](../integracoes/api/mudancas.mdx),
+in both languages, in the same pull request.
+
+## AI-assisted contributions
+
+Using coding assistants is fine. You are responsible for every line you submit: understand
+it, test it and be ready to explain it during review.
+
+## These docs
+
+The documentation is the `apps/docs` app (Fumadocs on Next.js). Pages live in
+`apps/docs/content/docs/`, one folder per section.
+
+- **Two languages, two files.** `page.mdx` is Portuguese (no URL prefix) and `page.en.mdx` is
+  English (under `/docs/en/...`, with the same slug). A page is done when both files exist and
+  say the same things. The sidebar order is in `meta.json` and `meta.en.json`. See
+  [Translating](./traduzindo.mdx#translating-these-docs).
+- **Only what the code does today.** Read the code before you write. Nothing "coming soon".
+  Use the exact on-screen labels in each language, in bold: Portuguese from the code, English
+  from the `en.po` catalogs.
+- **No hosted-service wording.** No plans, no "our servers", no support desk: each lab runs
+  its own instance.
+- **Relative file links**, such as `[State machines](./maquinas-de-estado.mdx)`; the same path
+  works in both languages. Links to the repository are full GitHub URLs on `main`.
+- **Components:** `<Aside>`, `<Steps>`, `<CardGrid>` with `<Card>`, `<EngineVersion />`,
+  `<EngineDossierLink>`, GFM tables, code blocks with a `title` and KaTeX math. Escape `<` and
+  `{` in prose.
+- Prettier does not run on MDX: keep lines and tables tidy by hand.
+- Before you send a change: `pnpm --filter @calibra-facil/docs build` and
+  `pnpm --dir apps/docs test`, and look at the pages in both languages with `pnpm dev:docs`.
+
+## Historical references
+
+Code comments sometimes cite issue or pull-request numbers (for example `#423`) or internal
+design notes. They refer to the project's tracker before it was open-sourced and do not match
+issues in this repository.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the
+[MIT License](https://github.com/CalibraFacil/calibrafacil/blob/main/LICENSE), the same
+license as the project.
