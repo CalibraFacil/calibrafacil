@@ -1,11 +1,12 @@
 ---
 title: "Certificate language"
-description: Which language a certificate is issued in (Portuguese, English, Canadian French or Spanish), where to choose it, when it is decided and what stays the same in all of them.
+description: Which language a certificate is issued in (Portuguese, English, Canadian French, Spanish, Mexican Spanish, or French and English together), where to choose it, when it is decided and what stays the same in all of them.
 ---
 
-A calibration certificate can be issued in **Brazilian Portuguese**, **English**, **Canadian French** or
-**Spanish**. Portuguese stays the default: a laboratory that never chooses keeps issuing exactly the
-certificate it always did.
+A calibration certificate can be issued in **Brazilian Portuguese**, **English**, **Canadian French**,
+**Spanish**, **Mexican Spanish**, or in **French and English** on the same certificate (bilingual, for
+Canada). Portuguese stays the default: a laboratory that never chooses keeps issuing the certificate it
+always did.
 
 ## Where to choose
 
@@ -59,12 +60,24 @@ change is recorded in the calibration's history.
 | English | `1,013.3` | `2026-06-26` |
 | Français (Canada) | `1 013,3` | `2026-06-26` |
 | Español | `1.013,3` | `26/06/2026` |
+| Español (México) | `1,013.3` | `26/06/2026` |
+| Français / English (Canada) | `1 013,3` | `2026-06-26` |
 
 English and Canadian French print the date in ISO format (year-month-day), which nobody reads with the
 month swapped. Spanish uses the decimal comma, as the Spanish VIM and the metrology institutes of Spain
-and most of South America do.
+and most of South America do. **Mexican Spanish** has the same text as Spanish and writes numbers with
+a decimal point, as Mexico and Central America do; the dates are the same.
 
-### The same certificate in the four languages
+### Sentences Cgcre prescribes in Portuguese
+
+On a certificate with the Cgcre mark, two sentences have the wording NIE-Cgcre-009 gives: the running
+header of the continuation pages ("Laboratório de Calibração acreditado pela Cgcre…") and the ILAC
+Mutual Recognition Arrangement statement. In every other language they print **in Portuguese, exactly
+as on a Portuguese certificate**, with the translation right under them, in italic and marked as a
+translation (**Translation:**, **Traduction :**, **Traducción:**). The other sentences are only
+translated.
+
+### The same certificate in each language
 
 The top of page 1 of one (fictitious) calibration, from the masthead to the results table. The numbers
 are the same; the text, the decimal separator and the dates change. The customer, item and method names
@@ -78,12 +91,16 @@ are what the laboratory typed.
 
 ![Page 1 of the certificate in Spanish: Certificado de Calibración, dates 25/06/2026, results with a decimal comma (200,0120) and k = 2,00](./certificate-es.webp)
 
+![Page 1 of the certificate in Mexican Spanish: the same text as Spanish, with a decimal point (200.0120, 1,012.4 hPa) and k = 2.00](./certificate-es-MX.webp)
+
 ## What stays the same
 
 - **The numbers.** Rounding is the same in every language: expanded uncertainty with at most two
   significant figures, the value on the last digit of the uncertainty, k with two decimals and ν(eff)
   truncated. Only the decimal separator changes.
-- **Units and symbols** (SI): U, k, ν(eff), g, °C, hPa, %.
+- **Units and symbols** (SI): U, k, ν(eff), g, °C, hPa, %. Degrees Celsius print with the degree
+  sign (°C). Portuguese certificates approved before this version printed "ºC" (with the ordinal
+  indicator); they keep printing as they were issued.
 - **What the laboratory wrote**: the method name, the item description, the condition on receipt, the
   deviations, the amendment reason, the signatory's title and the remarks print as typed. For an English
   certificate, write them in English.
@@ -98,7 +115,23 @@ are what the laboratory typed.
 
 The e-mails that notify the customer stay in Portuguese.
 
-## Bilingual certificates
+## Bilingual certificate (French and English)
 
-There is no bilingual certificate yet (for example, French and English on the same page). Each
-certificate is issued in one language.
+**Français / English (Canada)** issues one certificate in both languages, for laboratories and
+customers in Canada. French comes first, as Quebec's Charter of the French Language asks, and that order
+is accepted throughout Canada.
+
+- Every label and sentence prints in French, with the English right under it, smaller and grey.
+  Section titles stay on one line, with the English after a slash: **1. Client / Customer**. The
+  footer reads **Page 1 de 2 / Page 1 of 2**.
+- Numbers print **once, in the French format** (decimal comma, ISO dates), in the English sentences
+  too: the certificate never writes the same value two ways. Dates in words and lists follow each
+  language ("le 26 juin 2026" / "June 26, 2026").
+- The sentences Cgcre prescribes print in Portuguese, with the French and the English translation.
+- What the laboratory types prints as typed: write what you need in both languages
+  ("Balance de précision / Precision balance").
+- With the labels doubled, the identity page takes the whole first page; a certificate with every
+  section filled in continues on the second.
+
+![Page 1 of the bilingual certificate: Certificat d'étalonnage with Calibration Certificate under it, every label in French with the English under it, sections such as 1. Client / Customer, numbers with a decimal comma, and the running header with the Cgcre sentence in Portuguese and its French and English translations](./certificate-fr-CA-en.webp)
+

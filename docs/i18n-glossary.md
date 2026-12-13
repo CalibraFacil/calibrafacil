@@ -549,7 +549,8 @@ America wins; prefer the word Mexico, Colombia and Chile share.
 
 ## Certificate terms
 
-The words of the issued certificate in its four languages (pt-BR, en, fr-CA, es). The PDF is
+The words of the issued certificate in its text languages (pt-BR, en, fr-CA, es; es-MX and the
+bilingual fr-CA+en certificate reuse them). The PDF is
 not translated by Lingui: its text lives in typed catalogs
 (`packages/documents/src/certificate/messages/`), and these are the terms they use. Sources:
 the VIM (JCGM 200:2012) and the GUM (JCGM 100:2008) in English, their official French versions,
@@ -588,7 +589,14 @@ stays as it is; this table governs the certificate. Decisions:
 | Verificação de autenticidade        | Authenticity verification            | Vérification d'authenticité            | Verificación de autenticidad         |
 | Página X de Y                       | Page X of Y                          | Page X de Y                            | Página X de Y                        |
 
+| Tradução: (sentença prescrita) | Translation: | Traduction : | Traducción: |
+| Número de série | Serial number | Numéro de série | N.º de serie |
+
 Kept as written in every language: U, k, ν(eff), ∞, SI and unit symbols; Cgcre, Inmetro, RBC,
-CNPJ, ILAC; ABNT NBR ISO/IEC 17025 and every standard or document name; the Cgcre seal.
+CNPJ, ILAC; ABNT NBR ISO/IEC 17025 and every standard or document name; the Cgcre seal. Cgcre's
+two prescribed sentences (NIE-Cgcre-009 §11.5.2 and §11.5.8.1) print in pt-BR on every
+certificate, followed by the "Translation:" line. es-MX uses the es column (only the numbers
+differ); the bilingual certificate (fr-CA+en) prints the fr-CA and the en column, French first.
+French spells "Numéro de série": "N°" would print the degree sign as a superscript o.
 Typography: fr-CA puts a non-breaking space before `:` and `%` (OQLF); numbers and dates are
 formatted by the code (decimal comma in pt-BR, fr-CA and es; point in en).

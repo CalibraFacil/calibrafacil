@@ -1,7 +1,8 @@
 # Certificate languages
 
 A calibration certificate can be issued in **Brazilian Portuguese (pt-BR, the default), English
-(en), Canadian French (fr-CA) or Spanish (es)**. The certificate is regulated output (ISO/IEC
+(en), Canadian French (fr-CA), Spanish (es), Mexican Spanish (es-MX) or bilingual French/English
+(fr-CA+en)**. The certificate is regulated output (ISO/IEC
 17025 §7.8): its language is decided once, frozen with the rest of the certificate input, and
 never re-decided. This page records the decisions; the code paths are named at the end.
 
@@ -46,21 +47,39 @@ set it on the jobs it creates.
   changed.
 - `render_metadata.certificateInput.language` records the language of every issued snapshot.
 
-## Bilingual certificates (fr-CA/en): later
+## The bilingual certificate (fr-CA+en)
 
-Quebec's Charter of the French Language requires French in commercial documents, and many
-Canadian labs issue bilingual (English/French) certificates. We issue **one language per
-certificate now**, and a bilingual layout later, because:
+Many Canadian labs issue bilingual certificates. `fr-CA+en` ("Français / English (Canada)") is a
+certificate language of its own, chosen and frozen like the others.
 
-- a monolingual fr-CA certificate already satisfies the French requirement, and an English one
-  serves the customers who ask for English;
-- a bilingual layout is a different document, not a translation: every label doubled (stacked or
-  side by side), the statements twice, and the page budget of the identity page broken. It needs
-  its own layout version, its own golden files and a reviewer who reads both columns;
-- the frozen-language mechanism extends to it without change (a fifth value such as
-  `fr-CA+en`), so nothing built now is thrown away.
-
-Open question for the owner: whether ATEK (or another Canadian lab) needs bilingual now.
+- **French first.** Quebec's Charter of the French Language wants French at least as prominent
+  as any other language; French first is accepted everywhere in Canada (federal documents and the
+  other provinces included), so one order serves every Canadian lab. The language model is a
+  (first, second) pair (`certificateLanguageParts`), so an `en+fr-CA` certificate is one more
+  entry if a lab outside Quebec asks for English first.
+- **Layout.** Every fixed label and sentence prints in French with its English directly under it,
+  smaller and grey (`.l2`): field labels, table headers, the title, the statements, the
+  declarations, the verification block, the diagram's caption. Section titles and the end mark
+  keep one line, the English after a slash ("1. Client / Customer"), so the rule-topped bands do
+  not double in height. The running footer reads "Page 1 de 2 / Page 1 of 2".
+- **One number format, the first language's (fr-CA).** Decimal comma, narrow space for
+  thousands, ISO dates, in the English sentences too ("k = 2,00"): the table and the sentence
+  cannot print the same quantity two ways, and ISO 80000-1 accepts the comma in English text.
+  What is written in words follows each language: the month of the place and date ("le 26 juin
+  2026" / "June 26, 2026") and a list's conjunction ("et" / "and").
+- **Page 1.** Doubled labels make the identity page taller. The bilingual rules (in the
+  stylesheet only non-pt-BR certificates include) use a slightly smaller body (7.8 pt), a tighter
+  second line under each label and tighter rows, and let the closing statements split between
+  items. Rendered and checked: a certificate with every block filled keeps the identity page
+  through the standards and traceability on page one, the results and statements on page two; a
+  short one fits the results on page one.
+- The texts the layout data builds (results table titles, the coverage and traceability
+  sentences, the amendment line, place and date) are built again in English into
+  `data.secondary`; the template takes the fixed labels from both catalogs (`certificateText`,
+  `packages/documents/src/certificate/certificate-text.tsx`). On a one-language certificate the
+  helper returns the catalog string itself, so no other certificate's bytes change.
+- What the lab types prints as typed: a bilingual lab types its method name, item description
+  and signatory title in both languages ("Balance de précision / Precision balance").
 
 ## Numbers, dates, units
 
@@ -71,12 +90,14 @@ date follow the language. The layout builds the certificate inside one synchrono
 `withFormatLocale` scope (`packages/shared/src/format.ts`), so every number and date goes through
 the same formatters as before, in the certificate's language (`CERTIFICATE_FORMAT_LOCALES`):
 
-| Language | Number    | Date         | Place and date                   |
-| -------- | --------- | ------------ | -------------------------------- |
-| pt-BR    | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junho de 2026` |
-| en       | `1,013.3` | `2026-06-26` | `Canoas/RS, June 26, 2026`       |
-| fr-CA    | `1 013,3` | `2026-06-26` | `Canoas/RS, le 26 juin 2026`     |
-| es       | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026` |
+| Language | Number    | Date         | Place and date                                            |
+| -------- | --------- | ------------ | --------------------------------------------------------- |
+| pt-BR    | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junho de 2026`                          |
+| en       | `1,013.3` | `2026-06-26` | `Canoas/RS, June 26, 2026`                                |
+| fr-CA    | `1 013,3` | `2026-06-26` | `Canoas/RS, le 26 juin 2026`                              |
+| es       | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026`                          |
+| es-MX    | `1,013.3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026`                          |
+| fr-CA+en | `1 013,3` | `2026-06-26` | `Canoas/RS, le 26 juin 2026` / `Canoas/RS, June 26, 2026` |
 
 - **en**: decimal point; dates in ISO 8601 (the `en-CA` numeric date) so no reader takes 06/07
   for the wrong month, whatever English-speaking country they are in.
@@ -86,11 +107,21 @@ the same formatters as before, in the certificate's language (`CERTIFICATE_FORMA
   use it, and so do the national metrology institutes and legal units of Spain, Argentina,
   Chile, Colombia, Peru, Uruguay and most of South America. Mexico, Central America and the
   Caribbean write a point (CLDR's `es-419` follows them), and the RAE's 2010 Ortografía
-  recommends the point while accepting the comma. One Spanish certificate with the comma now; an
-  `es-MX` variant with the point is a one-line addition when a lab asks.
-- Units and symbols are SI and do not change: U, k, ν(eff), ∞, g, °C, hPa, %. pt-BR keeps
-  printing "ºC" with the ordinal indicator (U+00BA) it always printed, byte for byte; the other
-  languages print the SI degree sign "°C" (U+00B0). Fixing pt-BR needs a layout version.
+  recommends the point while accepting the comma.
+- **es-MX** ("Español (México)"): the same Spanish text as es, with Mexico's number format
+  (decimal point, comma for thousands: `1,013.3`, `k = 2.00`), as Mexico and Central America
+  write numbers. Mexican dates are day/month/year, as in es, so only the numbers differ; a golden
+  test requires every word of es-MX to equal es.
+- Units and symbols are SI and do not change: U, k, ν(eff), ∞, g, °C, hPa, %.
+- **The degree sign (layout 1.2.0).** pt-BR certificates printed "ºC" with the masculine ordinal
+  indicator (U+00BA). From layout 1.2.0 every certificate prints the degree sign "°C" (U+00B0).
+  An input frozen under an earlier layout re-renders the bytes it was issued with: the render
+  reads the typography from the frozen layout version (`certificateTypographyFor`) and records
+  the revision it actually produced (`renderedLayoutVersionFor`: 1.2.0; 1.1.0 for an input
+  frozen under 1.1; 1.0.0 for a re-render of a pre-1.1 certificate). The template's other
+  look-alikes were checked: "Nº de série" keeps the ordinal indicator (the correct Portuguese
+  abbreviation of número); the French catalog's "N° de série", which used the degree sign as a
+  superscript o, spells "Numéro de série".
 - Lists ("A, B e C", "A, B and C", "A, B et C", "A, B y C", "A e Inés") use `Intl.ListFormat`
   through `formatList`.
 - **Time zone**: dates are written in the lab's zone, as before. The lab time zone is becoming a
@@ -102,14 +133,15 @@ the same formatters as before, in the certificate's language (`CERTIFICATE_FORMA
 The certificate renders in the worker under Bun, with no Lingui macro transform. We use **typed
 dictionaries per language**, not Lingui's runtime:
 
-- `packages/documents/src/certificate/messages/{pt-BR,en,fr-CA,es}.ts`: one object per language,
+- `packages/documents/src/certificate/messages/{pt-BR,en,fr-CA,es}.ts`: one object per text
+  language (es-MX reads es; the bilingual certificate reads fr-CA and en),
   keyed by meaning (`coverageStudentDof`, `fieldConditionOnReceipt`, …). pt-BR is the source and
   is exactly what certificates printed before languages existed.
 - A translation is typed `Record<CertificateMessageKey, string>`: a missing key does not compile.
   `messages.spec.ts` fails when a language lacks a string, leaves one empty, changes the
   `{placeholders}`, drops a symbol that must stay (k, ν(eff), SI, Cgcre, ABNT NBR ISO/IEC 17025)
   or is a copy of the pt-BR source.
-- A translator reviews four files side by side, each sentence whole: the coverage statement is
+- A translator reviews the four files side by side, each sentence whole: the coverage statement is
   eight complete sentences per language, not fragments glued together. `{probability}` is the
   only noun phrase slotted into a sentence.
 - Why not Lingui: the certificate's text is regulated output reviewed as a document, not UI
@@ -132,32 +164,44 @@ Golden files written from the tree before this change pin the full HTML Gotenber
 page, the running header and footer) for an amendment under the current rules, a k = 2
 unaccredited certificate, the eccentricity diagram and a legacy re-render
 (`packages/jobs-core/src/certificate/__golden__/pt-BR`), plus the template with every optional
-block (`packages/documents/src/certificate/__golden__/pt-BR`). They still match. A pt-BR
+block (`packages/documents/src/certificate/__golden__/pt-BR`). They still match under the
+typography of the inputs frozen before layout 1.2.0: every re-render of an issued pt-BR
+certificate prints what was issued. `__golden__/pt-BR@1.2.0` pins a pt-BR certificate frozen
+now, and a test requires it to be the older file with exactly "ºC" replaced by "°C". A pt-BR
 certificate's layout data carries no `language` key, so `layoutDataSha256` of a re-render is
-unchanged. The other languages have their own golden files beside them.
+unchanged. Rules only other languages use live in a second stylesheet a pt-BR certificate does
+not include. The other languages have their own golden files beside them.
 
 ## The accreditation seal
 
-The Cgcre seal artwork is a mark, not text: it is the same in every language. The running header
-(NIE-Cgcre-009 §11.5.2), the ILAC MRA sentence (§11.5.8.1) and the "not covered by the
-accreditation" sentence are translated; the standard's designation (ABNT NBR ISO/IEC 17025) and
-the body's name stay as written. Open question for the owner: whether Cgcre accepts its
-§11.5.8.1 sentence translated on a foreign-language certificate (the norm gives the pt-BR
-wording only). The per-body seal (other accreditation bodies) is separate work; its fixed text
-goes through the same catalog.
+The Cgcre seal artwork is a mark, not text: it is the same in every language.
+
+NIE-Cgcre-009 prescribes two sentences in Portuguese: the running header of continuation pages
+(§11.5.2) and the ILAC MRA declaration (§11.5.8.1). Whether Cgcre accepts them translated is
+unconfirmed, so a Cgcre-accredited certificate in any other language prints each one **in pt-BR,
+exactly as the pt-BR certificate does**, then its translation on the next line, in italic and
+slightly smaller, marked as a translation ("Translation:", "Traduction :", "Traducción:"; the
+bilingual certificate prints the French and the English one). A golden test takes both sentences
+from the pt-BR golden and requires the same bytes in every language. The "not covered by the
+accreditation" sentence, which the norm does not prescribe, is translated only; so are the other
+statements. The standard's designation (ABNT NBR ISO/IEC 17025) and the body's name stay as
+written. The per-body seal (other accreditation bodies) is separate work: its blocks are not
+prescribed by Cgcre and are not affected; their fixed text goes through the same catalog.
 
 ## Code
 
-| What                         | Where                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| Languages, formats, the rule | `packages/shared/src/certificate-language.ts`                            |
-| Scoped formatting, lists     | `withFormatLocale`, `formatList` in `packages/shared/src/format.ts`      |
-| Certificate text             | `packages/documents/src/certificate/messages/`                           |
-| Frozen field                 | `CertificateInput.language` (`packages/certificate-data`)                |
-| Freeze at approval           | `freezeCertificateInput` (`packages/jobs-core/src/certificate`)          |
-| Layout in a language         | `buildCertificateLayoutData(job, { language })`                          |
-| Render                       | `processJob` (`packages/jobs-core/src/certificate-render.ts`)            |
-| Columns                      | migration `0147_certificate_language.sql`                                |
-| Lab default endpoint         | `GET/PUT /api/certificate-language`                                      |
-| Amendment                    | `amendJob` (`apps/api/src/domains/jobs/commands/amend-job.ts`)           |
-| Shown on                     | job record and approval screen, customer form, portal, verification page |
+| What                         | Where                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| Languages, formats, the rule | `packages/shared/src/certificate-language.ts`                                        |
+| Both languages in the layout | `certificateText` (`packages/documents/src/certificate/certificate-text.tsx`)        |
+| Typography by layout version | `certificateTypographyFor`, `renderedLayoutVersionFor` (`packages/certificate-data`) |
+| Scoped formatting, lists     | `withFormatLocale`, `formatList` in `packages/shared/src/format.ts`                  |
+| Certificate text             | `packages/documents/src/certificate/messages/`                                       |
+| Frozen field                 | `CertificateInput.language` (`packages/certificate-data`)                            |
+| Freeze at approval           | `freezeCertificateInput` (`packages/jobs-core/src/certificate`)                      |
+| Layout in a language         | `buildCertificateLayoutData(job, { language })`                                      |
+| Render                       | `processJob` (`packages/jobs-core/src/certificate-render.ts`)                        |
+| Columns                      | migration `0147_certificate_language.sql`                                            |
+| Lab default endpoint         | `GET/PUT /api/certificate-language`                                                  |
+| Amendment                    | `amendJob` (`apps/api/src/domains/jobs/commands/amend-job.ts`)                       |
+| Shown on                     | job record and approval screen, customer form, portal, verification page             |

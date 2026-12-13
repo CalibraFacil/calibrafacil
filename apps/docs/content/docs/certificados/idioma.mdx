@@ -1,11 +1,12 @@
 ---
 title: "Idioma do certificado"
-description: Em que idioma o certificado é emitido (português, inglês, francês canadense ou espanhol), onde escolher, quando o idioma é decidido e o que fica igual em todos.
+description: Em que idioma o certificado é emitido (português, inglês, francês canadense, espanhol, espanhol do México ou francês e inglês juntos), onde escolher, quando o idioma é decidido e o que fica igual em todos.
 ---
 
 O certificado de calibração pode ser emitido em **português do Brasil**, **inglês**, **francês
-canadense** ou **espanhol**. O português continua sendo o padrão: um laboratório que não escolhe nada
-emite exatamente o certificado de sempre.
+canadense**, **espanhol**, **espanhol do México** ou em **francês e inglês** no mesmo certificado
+(bilíngue, para o Canadá). O português continua sendo o padrão: um laboratório que não escolhe nada
+emite o mesmo certificado de sempre.
 
 ## Onde escolher
 
@@ -58,12 +59,24 @@ histórico da calibração.
 | English | `1,013.3` | `2026-06-26` |
 | Français (Canada) | `1 013,3` | `2026-06-26` |
 | Español | `1.013,3` | `26/06/2026` |
+| Español (México) | `1,013.3` | `26/06/2026` |
+| Français / English (Canada) | `1 013,3` | `2026-06-26` |
 
 Em inglês e em francês canadense a data sai no formato ISO (ano-mês-dia), que ninguém lê com o mês
 trocado. O espanhol usa a vírgula decimal, como o VIM em espanhol e os institutos de metrologia da
-Espanha e da maior parte da América do Sul.
+Espanha e da maior parte da América do Sul. O **espanhol do México** tem o mesmo texto do espanhol e
+escreve os números com ponto decimal, como se escreve no México e na América Central; as datas são
+iguais.
 
-### O mesmo certificado nos quatro idiomas
+### Frases que a Cgcre prescreve em português
+
+Num certificado com o símbolo da Cgcre, duas frases têm a redação dada pela NIE-Cgcre-009: a do
+cabeçalho das páginas de continuação ("Laboratório de Calibração acreditado pela Cgcre…") e a do Acordo
+de Reconhecimento Mútuo da ILAC. Em qualquer outro idioma, elas saem **em português, como no
+certificado em português**, e logo abaixo a tradução, em itálico e marcada como tradução
+(**Translation:**, **Traduction :**, **Traducción:**). As demais frases saem só traduzidas.
+
+### O mesmo certificado em cada idioma
 
 O início da primeira página de uma mesma calibração (fictícia), do cabeçalho à tabela de resultados.
 Os números são os mesmos; mudam os textos, o separador decimal e as datas. O nome do cliente, do item e
@@ -77,12 +90,16 @@ do método são os que o laboratório digitou.
 
 ![Primeira página do certificado em espanhol: Certificado de Calibración, datas 25/06/2026, resultados com vírgula decimal (200,0120) e k = 2,00](./certificate-es.webp)
 
+![Primeira página do certificado em espanhol do México: o mesmo texto do espanhol, com ponto decimal (200.0120, 1,012.4 hPa) e k = 2.00](./certificate-es-MX.webp)
+
 ## O que não muda
 
 - **Os números.** O arredondamento é o mesmo em todos os idiomas: a incerteza expandida com no máximo
   dois algarismos significativos, o valor no último algarismo da incerteza, k com duas casas e ν(eff)
   truncado. Só o separador decimal muda.
-- **Unidades e símbolos** (SI): U, k, ν(eff), g, °C, hPa, %.
+- **Unidades e símbolos** (SI): U, k, ν(eff), g, °C, hPa, %. O grau Celsius sai com o sinal de grau
+  (°C). Certificados em português aprovados antes desta versão imprimiam "ºC" (com o indicador
+  ordinal); eles continuam saindo como foram emitidos.
 - **O que o laboratório escreveu**: nome do método, descrição do item, estado na entrada, desvios, motivo
   da retificação, cargo do signatário e observações saem como foram digitados. Para um certificado em
   inglês, escreva-os em inglês.
@@ -97,7 +114,22 @@ do método são os que o laboratório digitou.
 
 Os e-mails que avisam o cliente continuam em português.
 
-## Certificado bilíngue
+## Certificado bilíngue (francês e inglês)
 
-Ainda não há certificado bilíngue (por exemplo, francês e inglês na mesma página). Cada certificado sai
-em um idioma.
+**Français / English (Canada)** emite um só certificado nas duas línguas, para laboratórios e clientes
+do Canadá. O francês vem primeiro, como pede a Carta da Língua Francesa do Quebec, e é aceito assim em
+todo o Canadá.
+
+- Cada rótulo e cada frase saem em francês, com o inglês logo abaixo, menor e em cinza. Os títulos das
+  seções ficam numa linha só, com o inglês depois de uma barra: **1. Client / Customer**. O rodapé diz
+  **Page 1 de 2 / Page 1 of 2**.
+- Os números saem **uma vez só, no formato do francês** (vírgula decimal, datas ISO), inclusive nas
+  frases em inglês: o certificado nunca escreve o mesmo valor de dois jeitos. Datas por extenso e listas
+  seguem cada língua ("le 26 juin 2026" / "June 26, 2026").
+- As frases que a Cgcre prescreve saem em português, com a tradução em francês e em inglês.
+- O que o laboratório digita sai como foi digitado: escreva nas duas línguas o que precisar
+  ("Balance de précision / Precision balance").
+- Com os rótulos dobrados, a página de identificação ocupa a primeira página inteira; um certificado
+  com todas as seções preenchidas continua na segunda.
+
+![Primeira página do certificado bilíngue: Certificat d'étalonnage com Calibration Certificate abaixo, cada rótulo em francês com o inglês embaixo, seções como 1. Client / Customer, números com vírgula decimal e o cabeçalho com a frase da Cgcre em português e as traduções em francês e inglês](./certificate-fr-CA-en.webp)
