@@ -7494,6 +7494,11 @@ msgstr "CMC"
 msgid "CMC(x) = a + b·x, com x em {formRangeUnit} e o resultado em {formCmcUnit}, ou seja, b em {formCmcUnit} por {formRangeUnit}."
 msgstr "CMC(x) = a + b·x, com x em {formRangeUnit} e o resultado em {formCmcUnit}, ou seja, b em {formCmcUnit} por {formRangeUnit}."
 
+#. placeholder {0}: formatCnpj(config.connectedCompanyCnpj)
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "CNPJ {0}"
+msgstr "CNPJ {0}"
+
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "CNPJ copiado"
 msgstr "CNPJ copiado"

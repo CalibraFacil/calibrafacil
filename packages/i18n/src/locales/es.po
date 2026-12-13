@@ -1576,6 +1576,10 @@ msgid "Falha ao carregar catálogo da Conta Azul"
 msgstr "No se pudo cargar el catálogo de Conta Azul"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar catálogo do Omie"
+msgstr "Error al cargar el catálogo de Omie"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar certificado"
 msgstr "No se pudo cargar el certificado"
 
@@ -1772,6 +1776,10 @@ msgid "Falha ao carregar o painel"
 msgstr "No se pudo cargar el panel"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o provedor de identidade"
+msgstr "Error al cargar el proveedor de identidad"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o relatório"
 msgstr "No se pudo cargar el informe"
 
@@ -1904,6 +1912,10 @@ msgid "Falha ao concluir acesso"
 msgstr "No se pudo completar el acceso"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao conectar o Omie"
+msgstr "Error al conectar Omie"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao consultar contas a pagar da Conta Azul"
 msgstr "No se pudieron consultar las cuentas por pagar de Conta Azul"
 
@@ -1922,6 +1934,10 @@ msgstr "No se pudieron consultar los pagos de Conta Azul"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao consultar protocolos da Conta Azul"
 msgstr "No se pudieron consultar los protocolos de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar recebimentos do Omie"
+msgstr "Error al consultar los cobros en Omie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao criar API key"
@@ -1946,6 +1962,10 @@ msgstr "No se pudo descartar el evento rechazado"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao desconectar Conta Azul"
 msgstr "No se pudo desconectar Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao desconectar o Omie"
+msgstr "Error al desconectar Omie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao encerrar sessao"
@@ -2134,6 +2154,10 @@ msgstr "No se pudieron guardar las preferencias de notificación"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar configuração da Conta Azul"
 msgstr "No se pudo guardar la configuración de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar configuração do Omie"
+msgstr "Error al guardar la configuración de Omie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar domínio"
