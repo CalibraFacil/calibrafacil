@@ -1,100 +1,158 @@
 ---
 title: "Notificações"
-description: Eventos notificáveis do laboratório, canais disponíveis e preferências de entrega.
+description: "O sino e os avisos, quais eventos notificam quem, as preferências de cada usuário e como as notificações chegam por e-mail e no aplicativo desktop."
 ---
 
-{/* TODO(U1): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, plataforma/notificacoes). */}
-As preferências de notificação ficam em **Configurações → Notificações** (`/dashboard/settings/notifications`). Cada usuário controla seus próprios canais, evento por evento.
+O sistema avisa a equipe sobre o que acontece no laboratório: uma calibração enviada para
+revisão, um padrão perto do vencimento, uma solicitação nova do portal. Cada aviso pode chegar
+**no aplicativo**, no sino, e **por e-mail**. Cada usuário escolhe, por evento, o que quer
+receber.
 
-## Canais
+## Onde os avisos aparecem
 
-No topo da página, duas chaves valem para todos os eventos:
+### O sino
 
-| Chave                               | O que faz                                                                            |
-| :---------------------------------- | :----------------------------------------------------------------------------------- |
-| **Receber notificações por email**  | Desligada, nenhum email de notificação é enviado, nem os que você ativou por evento. |
-| **Notificar minhas próprias ações** | Avisa você quando você mesmo atribui uma calibração a si. Padrão: desligada.         |
+O sino fica ao pé da barra de módulos, acima do menu da conta. Quando há avisos não lidos, ele
+mostra um ponto (a contagem fica no nome do botão e na dica ao passar o mouse). Em um celular,
+o sino fica na barra do topo e mostra o número. A contagem se atualiza a cada 30 segundos,
+mais ou menos.
 
-Abaixo, cada evento tem duas chaves: **No app** (o sino do cabeçalho) e **Email**. Por padrão as duas começam ligadas, exceto o email de **Calibração atribuída**, de **Visita no local agendada** e de **Cliente confirmou presença**, que começa desligado.
+Ao clicar, abre o painel **Notificações** ("Acompanhe o que acontece no laboratório"):
 
-## Eventos notificáveis
+- as abas **Todas** e **Não lidas**, a segunda com a contagem;
+- cada aviso mostra um título, a mensagem, há quanto tempo chegou e, se for **Urgente**, uma
+  etiqueta. Os não lidos têm um ponto e aparecem em destaque;
+- clicar em um aviso abre a página a que ele se refere e o marca como lido;
+- **Marcar todas como lidas** marca de uma vez;
+- a engrenagem (**Preferências de notificação**) abre as preferências, descritas abaixo;
+- a paginação mostra o intervalo ("1–5 de 5") e leva às páginas anteriores.
 
-Os nomes abaixo são os da tela de configurações, agrupados como nela.
+Quando não há nada, o painel diz **Nenhuma notificação por aqui** (ou **Tudo em dia**, na aba
+**Não lidas**).
 
-### Operacionais
+O que o sino mostra é sempre o que o seu usuário recebeu, na organização ativa: trocar de
+laboratório troca a lista.
 
-| Evento                                | Quando avisa                                                        |
-| :------------------------------------ | :------------------------------------------------------------------ |
-| Calibração submetida para revisão     | Quando uma calibração é enviada para aprovação                      |
-| Calibração aprovada                   | Quando sua calibração é aprovada                                    |
-| Calibração rejeitada                  | Quando sua calibração é rejeitada                                   |
-| Calibração atribuída                  | Quando uma calibração é atribuída a você                            |
-| Certificado disponível                | Quando um certificado está pronto para download                     |
-| Certificado retificado                | Quando um certificado é retificado                                  |
-| Solicitação de calibração enviada     | Quando um cliente envia uma nova solicitação pelo portal            |
-| Solicitação em análise                | Quando o laboratório começa a analisar uma solicitação              |
-| Solicitação aprovada                  | Quando uma solicitação de calibração é aprovada                     |
-| Solicitação recusada                  | Quando uma solicitação de calibração é recusada                     |
-| Solicitação convertida em calibrações | Quando uma solicitação vira calibrações (uma por item)              |
-| Visita no local agendada              | Quando uma visita de calibração in loco é atribuída a você          |
-| Visita no local confirmada            | Quando o laboratório confirma uma visita de calibração in loco      |
-| Visita no local reagendada            | Quando a data de uma visita de calibração in loco muda              |
-| Visita no local cancelada             | Quando uma visita de calibração in loco é cancelada                 |
-| Lembrete de visita no local           | Lembrete antes de uma visita de calibração in loco agendada         |
-| Cliente confirmou presença            | Quando o cliente confirma pelo portal que receberá a visita in loco |
-| Cliente solicitou reagendamento       | Quando o cliente pede pelo portal para mudar a data de uma visita   |
+### Avisos em Meu trabalho
 
-### Conformidade
+A coluna lateral de [Meu trabalho](../primeiros-passos/meu-trabalho.mdx) tem uma seção
+**Avisos** com os cinco mais recentes. Abrir um aviso o expande, mostra o botão **Abrir**
+(ou "Este aviso não tem página vinculada.") e o marca como lido. **Ver todos no sino** abre o
+histórico.
 
-| Evento                        | Quando avisa                                              |
-| :---------------------------- | :-------------------------------------------------------- |
-| Ativo vencendo calibração     | Quando um ativo do cliente está próximo da recalibração   |
-| Padrão de referência vencendo | Quando um padrão de referência está próximo do vencimento |
-| Padrão de referência vencido  | Quando um padrão de referência passa do vencimento        |
-| Calibração atrasada           | Quando uma calibração passa da data de entrega            |
-| Competência solicitada        | Quando uma nova solicitação de competência é criada       |
-| Competência aprovada          | Quando uma competência é aprovada                         |
-| Competência expirando         | Quando uma competência está próxima da expiração          |
-| Competência expirada          | Quando uma competência expira                             |
+<Aside type="note" title="O texto dos avisos é sempre em português">
+  Os títulos e as mensagens dos avisos, e os e-mails, são escritos pelo servidor em
+  português, qualquer que seja o idioma da interface
+  ([Idioma e preferências](../primeiros-passos/idioma-e-preferencias.mdx)).
+</Aside>
 
-### Qualidade
+## As preferências
 
-| Evento                      | Quando avisa                                 |
-| :-------------------------- | :------------------------------------------- |
-| Não conformidade registrada | Quando uma nova NC é registrada no sistema   |
-| NC escalada para CAPA       | Quando uma NC é escalada para ação corretiva |
+Cada usuário controla os seus avisos em **Configurações → Notificações**, no grupo **Conta**
+(ou pela engrenagem do sino, ou pelo menu da conta: **Preferências de notificação**). As
+mudanças valem na hora, sem botão de salvar.
 
-## Solicitações de calibração
+### Canais
 
-Os avisos das [solicitações](/operacao/solicitacoes) vão em duas direções: o cliente que envia pelo portal avisa a equipe, e o laboratório responde ao cliente. O aviso ao cliente não sai quando foi o próprio cliente quem fez a ação.
+No alto da página, duas chaves valem para todos os eventos:
 
-| Evento                                                         | Quem recebe                            | Canais        |
-| :------------------------------------------------------------- | :------------------------------------- | :------------ |
-| Solicitação de calibração enviada                              | Proprietário, Administrador e Operador | No app, Email |
-| Solicitação em análise                                         | O cliente que enviou a solicitação     | No app, Email |
-| Solicitação aprovada                                           | O cliente que enviou a solicitação     | No app, Email |
-| Solicitação recusada (com o motivo)                            | O cliente que enviou a solicitação     | No app, Email |
-| Solicitação convertida em calibrações (com os códigos gerados) | O cliente que enviou a solicitação     | No app, Email |
+| Chave                                 | O que faz                                                                                          |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------- |
+| **Receber notificações por email**    | Desligada, nenhum e-mail de notificação é enviado, nem os que você ativou por evento. Ligada por padrão. |
+| **Notificar minhas próprias ações**   | Avisa você quando você mesmo atribui a si uma calibração ou uma visita. Desligada por padrão.      |
 
-Ao converter, o técnico indicado em cada calibração recebe também o aviso de **Calibração atribuída**.
+### Por evento
 
-## Visitas no local
+Abaixo, cada evento tem duas chaves: **No app** (o sino) e **Email**. Por padrão as duas
+começam ligadas, menos o e-mail de **Calibração atribuída**, de **Visita no local agendada** e
+de **Cliente confirmou presença**, que começa desligado. O e-mail só chega com a chave geral
+ligada.
 
-Quando uma solicitação **No local** é convertida, nasce uma [visita](/operacao/visitas), com os próprios avisos para o técnico, para o cliente e para a equipe do laboratório.
+Os eventos aparecem em três grupos, com o nome que a tela usa. A coluna **Quem recebe** diz
+quem é avisado e, em vários eventos, quem fez a ação não recebe o próprio aviso. Na atribuição
+de uma calibração ou visita a si mesmo, o aviso só chega com a chave **Notificar minhas
+próprias ações**.
 
-| Evento                          | Quem recebe                                                                                       | Canais                                    |
-| :------------------------------ | :------------------------------------------------------------------------------------------------ | :---------------------------------------- |
-| Visita no local agendada        | O técnico atribuído                                                                               | No app                                    |
-| Visita no local confirmada      | O cliente que enviou a solicitação                                                                | No app, Email                             |
-| Visita no local reagendada      | O técnico e o cliente, exceto quem fez a mudança                                                  | No app (técnico); No app, Email (cliente) |
-| Visita no local cancelada       | O técnico e o cliente, exceto quem cancelou                                                       | No app (técnico); No app, Email (cliente) |
-| Lembrete de visita no local     | O técnico e o cliente, uma vez por janela de 3 dias, quando a visita confirmada está a até 3 dias | No app (técnico); No app, Email (cliente) |
-| Cliente confirmou presença      | Proprietário, Administrador e Operador                                                            | No app                                    |
-| Cliente solicitou reagendamento | Proprietário, Administrador e Operador                                                            | No app                                    |
-| Reagendamento não foi possível  | O cliente que pediu o reagendamento                                                               | No app, Email                             |
+#### Operacionais
 
-**Reagendamento não foi possível** é um aviso só do cliente: não aparece na lista de configurações do laboratório. O cliente o liga ou desliga nas preferências de notificação do próprio portal, onde ele se chama **Reagendamento não atendido**.
+| Evento                                    | Quando avisa                                                           | Quem recebe                                                      |
+| :---------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| **Calibração submetida para revisão**     | Quando uma calibração é enviada para aprovação                         | Proprietários e administradores, menos quem a enviou             |
+| **Calibração aprovada**                   | Quando a sua calibração é aprovada                                     | O técnico atribuído (ou quem a criou), menos quem aprovou        |
+| **Calibração rejeitada**                  | Quando a sua calibração é rejeitada (devolvida)                        | O técnico atribuído (ou quem a criou), menos quem a devolveu     |
+| **Calibração atribuída**                  | Quando uma calibração é atribuída a você                               | O técnico atribuído                                              |
+| **Certificado disponível**                | Quando um certificado está pronto para download                        | Os usuários do cliente, no portal                                |
+| **Certificado retificado**                | Quando um certificado é retificado                                     | Os usuários do cliente, no portal, e os proprietários e administradores |
+| **Solicitação de calibração enviada**     | Quando um cliente envia uma nova solicitação pelo portal               | Proprietários, administradores e operadores                      |
+| **Solicitação em análise**                | Quando o laboratório começa a analisar uma solicitação                 | O cliente que enviou a solicitação                               |
+| **Solicitação aprovada**                  | Quando uma solicitação é aprovada                                      | O cliente que enviou a solicitação                               |
+| **Solicitação recusada**                  | Quando uma solicitação é recusada, com o motivo                        | O cliente que enviou a solicitação                               |
+| **Solicitação convertida em calibrações** | Quando uma solicitação vira calibrações, uma por item                  | O cliente que enviou a solicitação                               |
+| **Visita no local agendada**              | Quando uma visita in loco é atribuída a você                           | O técnico atribuído                                              |
+| **Visita no local confirmada**            | Quando o laboratório confirma uma visita in loco                       | O cliente que enviou a solicitação                               |
+| **Visita no local reagendada**            | Quando a data de uma visita muda                                       | O técnico e o cliente, menos quem fez a mudança                  |
+| **Visita no local cancelada**             | Quando uma visita é cancelada                                          | O técnico e o cliente, menos quem cancelou                       |
+| **Lembrete de visita no local**           | Antes de uma visita in loco agendada                                   | O técnico e o cliente                                            |
+| **Cliente confirmou presença**            | Quando o cliente confirma pelo portal que receberá a visita            | Proprietários, administradores e operadores                      |
+| **Cliente solicitou reagendamento**       | Quando o cliente pede pelo portal para mudar a data de uma visita      | Proprietários, administradores e operadores                      |
 
-## Preferências no portal do cliente
+Os eventos de solicitação e de visita que avisam o cliente aparecem nesta lista para toda a
+equipe, mas a equipe do laboratório não os recebe: o cliente os controla nas preferências do
+portal. Veja [Solicitações de calibração](../operacao/solicitacoes.mdx) e
+[Visitas](../operacao/visitas.mdx) para o que o cliente vê em cada passo.
 
-O cliente tem as próprias preferências no portal, só para os avisos que recebe (certificados, solicitações, visitas e o aviso de fora de tolerância). Lá, além das chaves por evento e da chave de email, há o **Resumo de vencimentos** por email: desativado, diário (todos os dias pela manhã) ou semanal (às segundas-feiras). Esse resumo é uma opção do portal, não aparece na configuração do laboratório.
+#### Conformidade
+
+| Evento                              | Quando avisa                                                | Quem recebe                                      |
+| :---------------------------------- | :---------------------------------------------------------- | :----------------------------------------------- |
+| **Instrumento vencendo calibração** | Quando um instrumento do cliente está perto da recalibração | Proprietários e administradores                  |
+| **Padrão de referência vencendo**   | Quando um padrão está perto do vencimento                   | Proprietários e administradores                  |
+| **Padrão de referência vencido**    | Quando um padrão passa do vencimento                        | Proprietários e administradores                  |
+| **Calibração atrasada**             | Quando uma calibração passa da data de entrega              | O técnico, quem a criou, proprietários e administradores |
+| **Competência solicitada**          | Quando uma nova solicitação de competência é criada         | Proprietários e administradores, menos quem a pediu |
+| **Competência aprovada**            | Quando uma competência é aprovada                           | A pessoa cuja competência foi aprovada           |
+| **Competência expirando**           | Quando uma competência está perto de expirar                | Proprietários e administradores                  |
+| **Competência expirada**            | Quando uma competência expira                               | Proprietários e administradores                  |
+
+#### Qualidade
+
+| Evento                          | Quando avisa                                 | Quem recebe                                         |
+| :------------------------------ | :------------------------------------------- | :-------------------------------------------------- |
+| **Não conformidade registrada** | Quando uma nova NC é registrada              | Proprietários e administradores, menos quem a registrou |
+| **NC escalada para CAPA**       | Quando uma NC é escalada para ação corretiva | Proprietários e administradores, menos quem a escalou |
+
+Outros avisos do sistema não têm chave própria nesta página. Eles chegam aos proprietários e
+administradores no sino (e por e-mail, quando o aviso tem e-mail, enquanto a chave geral de
+e-mail estiver ligada): o certificado de assinatura perto do vencimento ou vencido (sem ele
+a emissão fica bloqueada), a acreditação e as linhas do escopo acreditado perto do
+vencimento, o plano de ensaios de proficiência com prazo, a verificação metrológica legal
+de instrumentos, a confirmação do cliente de um aviso de fora de tolerância e a quebra da
+cadeia de auditoria.
+
+## Por e-mail
+
+Os e-mails de notificação saem pelo servidor de e-mail do próprio laboratório, o mesmo que
+envia os códigos de acesso e os convites, com o nome e a marca do laboratório. Eles seguem as
+mesmas chaves: **No app** e **Email** por evento, mais a chave geral. Quem hospeda o sistema
+configura o envio em [Referência de configuração](../auto-hospedagem/configuracao.mdx); o
+domínio de e-mail do laboratório é uma configuração da organização
+([Organização e membros](./organizacao-e-membros.mdx)).
+
+O portal do cliente tem as suas próprias preferências, só para os avisos que o cliente
+recebe (certificados, solicitações, visitas e o aviso de instrumento fora de tolerância), com
+a chave de e-mail e o **Resumo de vencimentos** (instrumentos vencidos ou a vencer nos
+próximos 30 dias). Veja [O portal visto pelo cliente](../portal-do-cliente/visao-geral.mdx).
+
+## No aplicativo desktop
+
+O [aplicativo desktop](./aplicativo-desktop.mdx) mostra os mesmos avisos e acrescenta duas
+coisas, ambas só com conexão com a nuvem:
+
+- **Notificações nativas** do sistema operacional, para os avisos não lidos que chegam
+  enquanto a janela do aplicativo **não** está em foco. Cada aviso é anunciado uma vez só,
+  e os que já estavam não lidos ao abrir o aplicativo (ou ao trocar de laboratório) não são
+  anunciados de uma vez: só entram os novos. Se a janela está em foco, o aviso aparece só no
+  sino. Clicar na notificação abre a página do aviso;
+- um **indicador de não lidas** no ícone do aplicativo: um número no Linux e no macOS e, no
+  Windows, uma marca sobre o ícone da barra de tarefas (o número vai na descrição acessível,
+  porque o Windows não mostra contagem).

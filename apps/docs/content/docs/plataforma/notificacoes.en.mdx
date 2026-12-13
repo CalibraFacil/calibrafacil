@@ -1,6 +1,156 @@
 ---
 title: "Notifications"
-description: "In-app, email and desktop notifications, and how to choose which ones you get."
+description: "The bell and the notices, which events notify whom, each user's preferences, and how notifications arrive by email and in the desktop app."
 ---
 
-{/* TODO(U1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, plataforma/notificacoes). */}
+The system tells the team what happens in the laboratory: a calibration sent for review, a
+standard close to its due date, a new request from the portal. Each notice can arrive **in the
+app**, at the bell, and **by email**. Each user chooses, event by event, what they want to
+receive.
+
+## Where notices appear
+
+### The bell
+
+The bell sits at the foot of the module rail, above the account menu. When there are unread
+notices it shows a dot (the count is in the button's name and in the hint when you hover). On
+a phone, the bell is in the top bar and shows the number. The count refreshes about every 30
+seconds.
+
+Clicking it opens the **Notifications** panel ("Follow what happens in the laboratory"):
+
+- the **All** and **Unread** tabs, the second with its count;
+- each notice shows a title, the message, how long ago it arrived and, if it is **Urgent**, a
+  badge. Unread ones have a dot and stand out;
+- clicking a notice opens the page it refers to and marks it as read;
+- **Mark all as read** marks everything at once;
+- the gear (**Notification preferences**) opens the preferences, described below;
+- pagination shows the range ("1–5 of 5") and moves between pages.
+
+When there is nothing, the panel says **No notifications here** (or **All caught up**, on the
+**Unread** tab).
+
+What the bell shows is always what your user received, in the active organization: switching
+laboratory switches the list.
+
+### Notices on My work
+
+The side column of [My work](../primeiros-passos/meu-trabalho.mdx) has a **Notices** section
+with the five most recent. Opening a notice expands it, shows the **Open** button (or "This
+notice has no linked page.") and marks it as read. **View all in the bell** opens the history.
+
+<Aside type="note" title="Notice text is always in Portuguese">
+  The titles and messages of notices, and the emails, are written by the server in Portuguese,
+  whichever language the interface is in
+  ([Language and preferences](../primeiros-passos/idioma-e-preferencias.mdx)).
+</Aside>
+
+## Preferences
+
+Each user controls their own notices in **Settings → Notifications**, in the **Account**
+group (or through the bell's gear, or the account menu: **Notification preferences**).
+Changes take effect right away, with no save button.
+
+### Channels
+
+At the top of the page, two switches apply to every event:
+
+| Switch                                | What it does                                                                                       |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------- |
+| **Receive email notifications**       | When off, no notification email is sent, not even the ones you turned on per event. On by default. |
+| **Notify me about my own actions**    | Notifies you when you assign a calibration or visit to yourself. Off by default.                   |
+
+### By event
+
+Below, each event has two switches: **In the app** (the bell) and **Email**. By default both
+start on, except the email for **Calibration assigned**, **On-site visit scheduled** and
+**Customer confirmed attendance**, which starts off. Email only arrives with the general
+switch on.
+
+The events appear in three groups, under the names the screen uses. The **Who receives it**
+column says who is notified and, for several events, whoever performed the action does not get
+their own notice. When you assign a calibration or visit to yourself, the notice arrives only
+with **Notify me about my own actions** on.
+
+#### Operational
+
+| Event                                     | When it notifies                                                       | Who receives it                                                  |
+| :---------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| **Calibration submitted for review**      | When a calibration is sent for approval                                | Owners and administrators, except whoever sent it                |
+| **Calibration approved**                  | When your calibration is approved                                      | The assigned technician (or whoever created it), except whoever approved it |
+| **Calibration rejected**                  | When your calibration is rejected (returned)                           | The assigned technician (or whoever created it), except whoever returned it |
+| **Calibration assigned**                  | When a calibration is assigned to you                                  | The assigned technician                                          |
+| **Certificate available**                 | When a certificate is ready to download                                | The customer's users, in the portal                              |
+| **Certificate amended**                   | When a certificate is amended                                          | The customer's users, in the portal, and the owners and administrators |
+| **Calibration request submitted**         | When a customer submits a new request through the portal               | Owners, administrators and operators                             |
+| **Request under review**                  | When the laboratory starts reviewing a request                         | The customer who submitted the request                           |
+| **Request approved**                      | When a request is approved                                             | The customer who submitted the request                           |
+| **Request rejected**                      | When a request is declined, with the reason                            | The customer who submitted the request                           |
+| **Request converted into calibrations**   | When a request becomes calibrations, one per item                      | The customer who submitted the request                           |
+| **On-site visit scheduled**               | When an on-site visit is assigned to you                               | The assigned technician                                          |
+| **On-site visit confirmed**               | When the laboratory confirms an on-site visit                          | The customer who submitted the request                           |
+| **On-site visit rescheduled**             | When a visit's date changes                                            | The technician and the customer, except whoever made the change  |
+| **On-site visit canceled**                | When a visit is canceled                                               | The technician and the customer, except whoever canceled it      |
+| **On-site visit reminder**                | Before a scheduled on-site visit                                       | The technician and the customer                                  |
+| **Customer confirmed attendance**         | When the customer confirms in the portal that they will receive the visit | Owners, administrators and operators                          |
+| **Customer requested rescheduling**       | When the customer asks in the portal to change a visit's date          | Owners, administrators and operators                             |
+
+The request and visit events that notify the customer appear in this list for the whole team,
+but laboratory staff do not receive them: the customer controls them in the portal's
+preferences. See [Calibration requests](../operacao/solicitacoes.mdx) and
+[On-site visits](../operacao/visitas.mdx) for what the customer sees at each step.
+
+#### Compliance
+
+| Event                                 | When it notifies                                             | Who receives it                                  |
+| :------------------------------------ | :----------------------------------------------------------- | :----------------------------------------------- |
+| **Instrument calibration coming due** | When a customer's instrument is close to recalibration       | Owners and administrators                        |
+| **Reference standard coming due**     | When a reference standard is close to its due date           | Owners and administrators                        |
+| **Reference standard overdue**        | When a reference standard goes past its due date             | Owners and administrators                        |
+| **Calibration overdue**               | When a calibration goes past its delivery date               | The technician, whoever created it, owners and administrators |
+| **Competence requested**              | When a new competence request is created                    | Owners and administrators, except whoever asked  |
+| **Competence approved**               | When a competence is approved                                | The person whose competence was approved         |
+| **Competence expiring**               | When a competence is close to expiring                       | Owners and administrators                        |
+| **Competence expired**                | When a competence expires                                    | Owners and administrators                        |
+
+#### Quality
+
+| Event                          | When it notifies                             | Who receives it                                          |
+| :----------------------------- | :------------------------------------------- | :------------------------------------------------------- |
+| **Nonconformity recorded**     | When a new NC is recorded                    | Owners and administrators, except whoever recorded it    |
+| **NC escalated to CAPA**       | When an NC is escalated to corrective action | Owners and administrators, except whoever escalated it   |
+
+Other system notices have no switch of their own on this page. They reach owners and
+administrators at the bell (and by email, when the notice has an email, while the general
+email switch is on): a signing certificate close to expiring or expired (without it, issuing
+is blocked), accreditation and accredited-scope lines close to expiring, a proficiency-test
+plan that is due, legal metrological verification of instruments, a customer's
+acknowledgment of an out-of-tolerance notice, and a break in the audit chain.
+
+## By email
+
+Notification emails go out through the laboratory's own mail server, the same one that sends
+sign-in codes and invitations, with the laboratory's name and branding. They follow the same
+switches: **In the app** and **Email** per event, plus the general switch. Whoever hosts the
+system sets up sending in [Configuration reference](../auto-hospedagem/configuracao.mdx); the
+laboratory's email domain is an organization setting
+([Organization and members](./organizacao-e-membros.mdx)).
+
+The customer portal has its own preferences, only for the notices customers receive
+(certificates, requests, visits and the out-of-tolerance notice), with the **Email notifications**
+switch and the **Due-date digest** (instruments overdue or due in the next 30 days). See
+[The portal as customers see it](../portal-do-cliente/visao-geral.mdx).
+
+## In the desktop app
+
+The [desktop app](./aplicativo-desktop.mdx) shows the same notices and adds two things, both
+only with a connection to the cloud:
+
+- **Native notifications** from the operating system, for unread notices that arrive while the
+  app's window is **not** in focus. Each notice is announced only once, and those that were
+  already unread when you opened the app (or switched laboratory) are not announced all at
+  once: only new ones come through. If the window is in focus, the notice shows only at the
+  bell. Clicking the notification opens the notice's page;
+- an **unread indicator** on the app's icon: a number on Linux and macOS and, on Windows, a
+  mark over the taskbar icon (the number goes in its accessible description, because Windows
+  does not show a count).

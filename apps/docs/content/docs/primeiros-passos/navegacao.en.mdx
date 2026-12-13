@@ -3,4 +3,173 @@ title: "Navigation: modules, queues and records"
 description: "How the app is laid out: the module rail, the views panel, the lists and each record's page with its stage tabs."
 ---
 
-{/* TODO(U1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, primeiros-passos/navegacao). */}
+The lab app has two navigation strips on the left and the page on the right, with no bar at
+the top. Once you understand those strips and the two kinds of page (the **list** and the
+**record**), you can find your way around any module. Each domain page describes its own
+records.
+
+```text title="Diagram: the app screen"
+┌─────────┬─────────────────┬──────────────────────────────────┐
+│ Module  │ Views panel     │ Page                             │
+│ rail    │                 │                                  │
+│         │                 │   list → preview → record        │
+│         │ Search     New  │                                  │
+│ My work │ Queues (n)      │   record: stage tabs             │
+│ Operat. │ Records         │                                  │
+│ ...     │ Pinned          │                                  │
+│ Settings│ Recent          │                                  │
+│         │ Laboratory ·    │                                  │
+│         │ Unit            │                                  │
+└─────────┴─────────────────┴──────────────────────────────────┘
+```
+
+On a phone, the two strips move into a drawer opened from a slim bar at the top.
+
+## The module rail
+
+The leftmost column has one button per module, with the icon and the name under it: **My
+work**, **Operations**, **Records**, **Laboratory**, **Quality**, **Finance** and **Reports**,
+depending on your role ([Overview](./visao-geral.mdx) says who sees each one). At the foot are
+**Settings**, the notification bell and the account menu.
+
+- The open module has a colored bar beside it. Hovering a button shows the name and its
+  shortcut (for example "Operations · G O"); the shortcuts are in
+  [Command palette and shortcuts](./paleta-de-comandos.mdx).
+- A **red dot** on a button means something late or blocked is waiting on you in that
+  module. It is a signal, never a number: the numbers live in the views panel.
+- The **Settings** module has no views panel: the settings page carries its own list of
+  pages.
+
+## The views panel
+
+Next to the rail, the panel shows the active module. From top to bottom:
+
+1. **Search** (with the **Ctrl K** shortcut, or **⌘K**) opens the
+   [command palette](./paleta-de-comandos.mdx), and the **+** button (**New**) opens the
+   [create menu](#the-new-menu).
+2. **Home** or **Overview**, when the module has an opening page.
+3. **Queues** (**My queues** for a technician in My work): lists already filtered by what
+   needs attention, such as **In review**, **Overdue** or **Ready for pickup**. Each queue
+   shows its count beside it.
+4. **Records**: the module's full lists (**All calibrations**, **Customers**,
+   **Standards**...).
+5. **Pinned** and **Recent**, described below.
+6. At the foot, the **Setup** card (owners and administrators, until the laboratory has
+   issued its first certificate), the suggestion to create a passkey, on the desktop the data
+   source indicator and the sync button, and the laboratory and unit switcher.
+
+The **Collapse panel** button (or the **[** key) hides the panel to give the page more room;
+the same key brings it back. Your choice is remembered in this browser. While the panel is
+hidden, **Search** and **New** appear on the module rail.
+
+### The counts
+
+A queue's count is the total of the list it opens, under the same filter: the number and the
+rows never differ. A zero is not shown. The color tells the urgency: **red** for what is late
+or blocked today, **amber** for what needs attention without being late, neutral for the rest.
+Each person sees the queues for their role; the ones in **My work** are described in
+[My work](./meu-trabalho.mdx).
+
+### The views of each module
+
+| Module         | Queues                                                                                                                                                | Records                                                                                         |
+| :------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
+| **My work**    | The ones for your role ([My work](./meu-trabalho.mdx))                                                                                                |                                                                                                 |
+| **Operations** | **Intake · triage**, **Awaiting evaluation**, **Awaiting customer**, **In progress**, **In review**, **Returned**, **Issuance failed**, **Ready for pickup**, **Overdue** | **Calibration pipeline**, **All calibrations**, **All SOs**, **All requests**, **Certificates**, **On-site visits** |
+| **Records**    |                                                                                                                                                       | **Customers**, **Groups**, **Instruments**, **Services**, **Materials**                         |
+| **Laboratory** | **Standards due soon**, **Standards out of tolerance**, **Methods awaiting approval**, **Competences to evaluate**                                    | **Standards**, **Composition profiles**, **Methods**, **Personnel and competences**, **Accredited scope** |
+| **Quality**    | **NCs without disposition**, **Overdue CAPAs**, **CAPAs in verification**, **PT plan**                                                                | **Overview**, **Nonconformities**, **CAPA**, **Proficiency**, **SPC charts**                    |
+| **Finance**    | **Ready to bill**                                                                                                                                     | **Overview**, **Receivables**, **Contracts**, **Analytics**, **ERP**                            |
+| **Reports**    |                                                                                                                                                       | **Reports**                                                                                     |
+
+### Pinned and Recent
+
+When you open a record (a customer, instrument, method, calibration, service, service order,
+standard, nonconformity, CAPA or competence), it goes into **Recent**. To keep a record, hover
+over it and use **Pin**: it moves to **Pinned** (**Unpin** removes it; on a touch screen the
+button is always visible). Each list keeps up to five records.
+
+The memory is per user and per laboratory, **in this browser**: it does not follow you to
+another computer. It is erased when you sign out, so customer and instrument names are not
+left behind on a shared computer.
+
+### The laboratory and unit switcher
+
+The button at the foot of the panel shows the laboratory and unit you are in. Everything the
+lists show applies to that scope. It opens a menu with:
+
+- **Laboratories**: switch laboratory if your account belongs to more than one (the command
+  palette has the same thing as the **Switch laboratory** command);
+- **Head offices and units**, when the organization has more than one unit: pick a unit, or
+  **All units** (the consolidated view) if your role allows it;
+- **Manage organization and units**, which opens **Settings → Organization**.
+
+See [Units and governance](../plataforma/unidades.mdx).
+
+### The New menu
+
+The **+** button (**New**), or the **C** key, lists what your role can create:
+**Service order**, **Standalone calibration**, **Customer**, **Instrument**,
+**Nonconformity**, **CAPA**, **Standard** and **Method**. Each item opens the record's
+creation page. A type you have no permission for is not shown.
+
+## Lists
+
+A list (**All calibrations**, **Customers** and so on) always has the same structure:
+
+- a **search** field and **status** tabs, which filter the rows, plus further filters;
+- the table and, below it, pagination (for example "1–25 of 134") with **Previous page** and
+  **Next page**;
+- **filters live in the URL**: copying the address shares the list exactly as you see it,
+  and reloading the page loses nothing. The queues in the views panel are links to these same
+  lists, already filtered;
+- **List views**: when you filter beyond the tabs, **Save view** keeps the search and
+  filters as a new tab of the list. The view is yours alone and stays in this browser; you
+  can rename and delete it.
+
+The **/** key moves focus to the list's search field.
+
+### The preview
+
+Clicking a row (or pressing **Space**) opens the record's **Preview** in a drawer beside the
+list, without leaving it: data, stages, related records and the latest events. **J** and
+**K** move the selection, and the preview follows. **Enter**, or **Open** in the preview,
+opens the record's page. **Esc** (or **Close preview**) closes the drawer. The preview is also
+in the URL (`?peek=`), so the browser's Back button closes it and the link can be shared.
+
+## A record's page
+
+A record's page (a service order, a calibration, a nonconformity...) shows **one focus per
+state**: what matters for the point the record has reached, with the main action prominent at
+the top and the others under **More actions**. The same facts are not repeated in several
+places on the page.
+
+### Stage tabs
+
+A record that goes through a workflow has **stage tabs**: each tab is a stage of the
+workflow, with a caption under its name saying where it stands.
+
+- Stages already done show a check and the caption **Completed** (or **Approved**, for the
+  review).
+- The current stage is the tab that is open when you arrive, with a caption such as **In
+  progress** or **Awaiting diagnosis**.
+- Future stages are **blocked**, dimmed, with a caption saying when they open (**After
+  evaluation**, **After approval**, **When ready**). Tapping one tells you what unlocks it,
+  for example "Available after the quote is approved".
+- A stage the record never needed shows **Not needed**.
+
+That is why there is no separate progress tracker: the tabs are the progress. A calibration
+has the stages **Execution**, **Review** and **Certificate**; a service order has
+**Evaluation**, **Quote**, **Execution** and **Delivery**
+([Calibrations](../calibracoes/visao-geral.mdx), [Service orders](../operacao/ordens-de-servico.mdx)).
+A status sentence under the tabs sums up the current state.
+
+## In the desktop app, offline
+
+Without a connection, the panel marks what does not work offline: views and modules are
+dimmed, with **Available online** as their hint, and the **New** menu items that need the
+cloud show **Online**. A module's button takes you to its first screen that works offline; if
+none does, the module is dimmed and the **G** shortcut does nothing. The list of what works
+offline is in [Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx). The
+desktop app also goes back and forward in history with **Alt+←** and **Alt+→** (**⌘[** and
+**⌘]** on a Mac).

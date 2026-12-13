@@ -1,9 +1,16 @@
 ---
-title: Bem-vindo ao CalibraFácil
+title: "Bem-vindo ao CalibraFácil"
 description: "Documentação do CalibraFácil, software de código aberto para laboratórios de calibração conforme a ISO/IEC 17025."
 ---
 
-Seu laboratório gerencia todo o ciclo de calibração — desde o recebimento do instrumento até a emissão do certificado com assinatura digital — em uma única plataforma, alinhada à **ISO/IEC 17025:2017** e aos requisitos da **RBC/Inmetro**.
+O CalibraFácil é um sistema de gestão para laboratórios de calibração que trabalham sob a
+**ISO/IEC 17025:2017**. Ele cobre o caminho do instrumento do pedido do cliente ao
+certificado assinado: solicitação, ordem de serviço, calibração com incerteza pelo GUM,
+revisão, certificado e entrega.
+
+O código é aberto (licença MIT) e cada laboratório roda a própria instalação, ou alguém
+a roda por ele. Não há serviço hospedado nem empresa por trás: o projeto vive no
+[GitHub](https://github.com/CalibraFacil/calibrafacil).
 
 ## Escolha seu caminho
 
@@ -41,92 +48,64 @@ Seu laboratório gerencia todo o ciclo de calibração — desde o recebimento d
   </Card>
 </CardGrid>
 
-{/* TODO(U1): keep the "Escolha seu caminho" heading and its four cards (lib/landing-cards.ts reads them for the search; lib/landing-cards.test.ts checks them); rewrite everything below for today's app (docs/docs-rewrite-plan.md, index). */}
+## O caminho de um instrumento
 
-## O que você pode fazer
+```text title="Diagrama: do pedido ao certificado"
+Solicitação  →  Ordem de serviço  →  Calibração  →  Revisão e  →  Certificado  →  Entrega e
+(portal ou      (avaliação,          (bancada,       aprovação      (PDF, assinatura   faturamento
+ balcão)         orçamento)           incerteza)      (outra pessoa) ICP-Brasil, QR)
+```
 
-<CardGrid>
-  <Card
-    title="Ordens de serviço"
-    icon="clipboard-list"
-    href="/operacao/ordens-de-servico"
-  >
-    Receba, acompanhe e gerencie instrumentos para calibração com
-    rastreabilidade completa em cada etapa.
-  </Card>
-  <Card
-    title="Calibração com incerteza"
-    icon="calculator"
-    href="/incerteza/motor-matematico"
-  >
-    Execute calibrações com cálculos de incerteza automáticos conforme o GUM
-    (JCGM 100:2008).
-  </Card>
-  <Card
-    title="Certificados digitais"
-    icon="file-badge"
-    href="/certificados/visao-geral"
-  >
-    Gere certificados de calibração em PDF com assinatura digital por
-    certificado ICP-Brasil A1 e verificação pública por QR code.
-  </Card>
-  <Card
-    title="Gestão da qualidade"
-    icon="shield-alert"
-    href="/qualidade/nao-conformidades"
-  >
-    Registre não conformidades (NC) e ações corretivas (CAPA) com fluxos de
-    trabalho integrados.
-  </Card>
-  <Card
-    title="Competências do pessoal"
-    icon="user-check"
-    href="/laboratorio/pessoal-e-competencias"
-  >
-    Controle de qualificação técnica por tipo de instrumento, com histórico e
-    validade (ISO 17025 §6.2.3).
-  </Card>
-  <Card
-    title="Governança e multiunidade"
-    icon="building"
-    href="/plataforma/unidades"
-  >
-    Organize filiais, unidades operacionais, escopo de acesso e visão
-    consolidada da operação.
-  </Card>
-  <Card title="API e integrações" icon="plug" href="/integracoes/api/conceitos">
-    Conecte ERP, sistemas externos e automações com API, webhooks e conectores
-    corporativos.
-  </Card>
-  <Card
-    title="Autenticação corporativa"
-    icon="key-round"
-    href="/primeiros-passos/acesso"
-  >
-    SSO corporativo via OIDC para centralizar identidade e revogação de acesso.
-  </Card>
-</CardGrid>
+1. O cliente pede pelo [portal](./portal-do-cliente/visao-geral.mdx), ou o laboratório
+   recebe o instrumento no balcão: [entrada e triagem](./operacao/entrada-e-triagem.mdx) e
+   [solicitações](./operacao/solicitacoes.mdx).
+2. A [ordem de serviço](./operacao/ordens-de-servico.mdx) reúne a avaliação técnica, o
+   orçamento e a aprovação do cliente. Uma calibração também pode existir sem ordem de
+   serviço: a [calibração avulsa](./conceitos/calibracao-vs-ordem-de-servico.mdx).
+3. O técnico [executa a calibração](./calibracoes/execucao.mdx) e o sistema calcula a
+   [incerteza](./incerteza/motor-matematico.mdx) com o
+   [método](./metodos/visao-geral.mdx) escolhido.
+4. Outra pessoa faz a [revisão e a aprovação](./calibracoes/revisao-e-aprovacao.mdx).
+   Quem executou não aprova a própria calibração.
+5. A aprovação gera o [certificado](./certificados/visao-geral.mdx), com
+   [assinatura digital](./certificados/assinatura-digital.mdx) e
+   [verificação pública](./certificados/verificacao-publica.mdx).
+6. O certificado segue para o cliente na [liberação](./certificados/liberacao-e-envio.mdx),
+   e a ordem de serviço fica [pronta para faturar](./financeiro/pronto-para-faturar.mdx).
 
-## Para quem é esta documentação?
+## O que há no guia
 
-- **Técnicos de calibração** que executam medições e preenchem calibrações
-- **Responsáveis técnicos** que aprovam certificados e configuram métodos de calibração
-- **Gerentes da qualidade** que acompanham NCs, CAPAs e indicadores
-- **Clientes** que acessam o portal para consultar certificados e acompanhar serviços
+| Seção                                                        | O que você encontra                                                                  |
+| :----------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| [Primeiros passos](./primeiros-passos/visao-geral.mdx)       | Entrar, Meu trabalho, navegação, paleta de comandos, idioma e preferências           |
+| [Conceitos](./conceitos/glossario.mdx)                       | Glossário, ISO/IEC 17025, rastreabilidade, snapshots e imutabilidade                 |
+| [Operação](./operacao/ordens-de-servico.mdx)                 | Entrada, solicitações, ordens de serviço e visitas                                   |
+| [Calibrações](./calibracoes/visao-geral.mdx)                 | A lista, a execução na bancada, a revisão e a aprovação                              |
+| [Certificados](./certificados/visao-geral.mdx)               | Emissão, assinatura, liberação ao cliente, retificação, verificação, numeração       |
+| [Cadastros](./cadastros/clientes.mdx)                        | Clientes, instrumentos, serviços e materiais                                         |
+| [Laboratório](./laboratorio/padroes.mdx)                     | Padrões de referência, condições ambientais, pessoal e escopo acreditado             |
+| [Métodos](./metodos/visao-geral.mdx)                         | Criar e manter métodos de calibração                                                 |
+| [Incerteza de medição](./incerteza/motor-matematico.mdx)     | O motor de cálculo e sua validação                                                   |
+| [Qualidade](./qualidade/nao-conformidades.mdx)               | Não conformidades, CAPA, ensaios de proficiência e cartas de controle                |
+| [Financeiro](./financeiro/visao-geral.mdx)                   | Pronto para faturar, cobranças, recebíveis e contratos                               |
+| [Portal do cliente](./portal-do-cliente/visao-geral.mdx)     | O que o cliente vê e como dar acesso                                                 |
+| [Administração](./plataforma/organizacao-e-membros.mdx)      | Organização, membros, papéis, unidades, notificações, relatórios e aplicativo desktop |
+| [Integrações](./integracoes/api/conceitos.mdx)               | API pública, webhooks, Conta Azul e conector HTTP genérico                           |
 
-## Mapa da documentação
+## Para quem é
 
-| Seção                                                  | Conteúdo                                                                                    |
-| :----------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| [Visão geral da plataforma](/primeiros-passos/visao-geral)              | Conheça os módulos e funcionalidades do CalibraFácil                                        |
-| [Primeiros passos](/primeiros-passos/meu-trabalho)           | Painel inicial, acesso, SSO corporativo e chaves de API                                     |
-| [Conceitos](/conceitos/calibracao-vs-ordem-de-servico) | Calibração vs. ordem de serviço, snapshots, separação de responsabilidades, rastreabilidade |
-| [Métodos de calibração](/metodos/visao-geral)          | Como criar e gerenciar métodos: campos, fórmulas, critérios e incerteza                     |
-| [Operação comercial](/operacao/solicitacoes) | Solicitações, ordens de serviço, clientes e catálogo de serviços                            |
-| [Calibração](/cadastros/instrumentos)                       | Ativos, padrões, ambiente e ordens de calibração                                            |
-| [Qualidade](/laboratorio/pessoal-e-competencias)                   | Competências, não conformidades e CAPA                                                      |
-| [Certificados](/certificados/visao-geral)              | Emissão, assinatura digital, retificação, verificação pública                               |
-| [Incerteza de medição](/incerteza/motor-matematico)    | Motor matemático, validação GUM e referências normativas                                    |
-| [Plataforma](/portal-do-cliente/visao-geral)            | Portal do cliente, multiunidade, permissões e notificações                                  |
-| [Integrações](/integracoes/api/conceitos)                | API, webhooks e conectores ERP                                                              |
-| [Conformidade ISO 17025](/conceitos/iso-17025)         | Como o CalibraFácil apoia a conformidade com a norma                                        |
+- **Técnicos e operadores** usam o guia de uso, em especial
+  [Meu trabalho](./primeiros-passos/meu-trabalho.mdx), as seções de operação e calibrações
+  e o [aplicativo desktop](./plataforma/aplicativo-desktop.mdx).
+- **Proprietários e administradores** decidem revisões, publicam métodos, cuidam da
+  qualidade, do financeiro e das configurações.
+- **Clientes do laboratório** usam o [portal](./portal-do-cliente/visao-geral.mdx).
+- **Quem instala e mantém o sistema** vai direto para
+  [Hospedagem própria](./auto-hospedagem/inicio-rapido.mdx); **quem muda o código ou
+  traduz** vai para [Desenvolvimento](./desenvolvimento/ambiente-local.mdx).
+
+## Idiomas
+
+A interface do laboratório e a do portal existem em português (Brasil) e em inglês, e esta
+documentação também. O certificado em PDF e os e-mails são sempre em português, qualquer
+que seja o idioma escolhido. Veja [Idioma e preferências](./primeiros-passos/idioma-e-preferencias.mdx).

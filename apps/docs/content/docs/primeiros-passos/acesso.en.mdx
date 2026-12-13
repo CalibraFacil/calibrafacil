@@ -1,6 +1,146 @@
 ---
 title: "Signing in"
-description: "How to sign in to the lab app: email magic link, passkeys, invitations and what happens when the session expires."
+description: "How to sign in to the lab app without a password, accept an invitation, create a passkey and end a session."
 ---
 
-{/* TODO(U1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, primeiros-passos/acesso). */}
+The lab app has no passwords. You sign in with a **code sent by email**, an **access link**
+sent to your email, or a **passkey** on your device. There is also **corporate SSO**, when the
+laboratory's owner has set it up. The system does not open accounts by itself: only people
+who were invited get in.
+
+<Aside type="note" title="Email is part of access">
+  The code and the link arrive by email, sent by the laboratory's own server. If the mail
+  server is not configured, neither can be received. Whoever installs the system will find
+  this in [Self-hosting](../auto-hospedagem/inicio-rapido.mdx).
+</Aside>
+
+## First access
+
+There are two paths, depending on your role.
+
+### The laboratory's first administrator
+
+Whoever installs the system creates the laboratory from the command line (`create-lab`) and
+gets a setup link, which is also emailed to the administrator. The link works once and
+expires. Opening it shows the **Set up access** page, which says which laboratory prepared the
+account and offers:
+
+- **Create passkey and sign in**, the recommended path;
+- **Get code** and **Get an access link**, when the browser does not offer passkeys.
+
+If the laboratory still needs its contact details, the app opens the **Complete the
+laboratory** page: fill in **Laboratory email**, **Phone** and the CNPJ, then use **Finish and
+open the dashboard**. The address, accreditation and technical manager are in
+**Settings → Organization**.
+
+### Anyone who receives an invitation
+
+The owner or an administrator invites new people in **Settings → Members and invitations**
+([Organization and members](../plataforma/organizacao-e-membros.mdx)). The invitation arrives
+by email with a link to the **Invitation to** the laboratory's name page.
+
+<Steps>
+
+### Open the invitation link
+
+The page shows the **Laboratory**, the **Role** (owner, administrator, operator, technician or
+member) and who sent it (**Invited by**).
+
+### Sign in
+
+Without a session, use **Sign in** (then a code, a link or a passkey, as below) or
+**Send link**, which sends an access link to the invited email. The account's email has to be
+the one that received the invitation.
+
+### Accept
+
+With a session open, use **Accept invitation**. The laboratory then appears in your account
+with the role shown. **Decline** discards the invitation. An invitation already accepted or
+declined shows **Invitation already used**.
+
+</Steps>
+
+## The sign-in page
+
+On **Sign in to CalibraFácil**, type your email and choose how to continue.
+
+### Code by email
+
+1. Type your email and use **Get code**.
+2. Type the 6-digit code that arrived. It expires in 10 minutes and is checked as soon as you
+   type the last digit.
+3. If it did not arrive, use **Resend code** after the countdown (30 seconds). To fix the
+   address, use **Use another email**.
+
+A wrong or expired code is cleared: ask for a new one. The page answers the same way when the
+email has no access to the laboratory, so it never says whether an address exists.
+
+### Access link
+
+**Get an access link** sends a single-use link, valid for 10 minutes. Opening it shows
+**Welcome back** and asks you to confirm it was you to finish signing in. The link works only
+once.
+
+### Passkey
+
+**Sign in with passkey** uses Face ID, Touch ID, Windows Hello or your password manager, with
+no code. In browsers that offer passkey autofill, the email field already suggests the ones
+you have saved.
+
+### Corporate SSO
+
+**Sign in with corporate SSO** opens the **Corporate SSO** screen: enter the **Organization
+slug** (the identifier shown in **Settings → Organization**) and, optionally, your corporate
+email, then use **Sign in with SSO**. You are taken to the laboratory's identity provider and
+come back signed in. **Back to passkey or email** returns to the previous screen.
+
+SSO exists only for organizations of the laboratory type, and only people who already have an
+account in the laboratory can use it: it does not create users.
+
+## Creating a passkey
+
+After signing in, **Settings → Passkeys** lists your passkeys, each with its name, the date
+(**Added on**) and whether it is **Synced** or stays **On this device**.
+
+1. Use **Add passkey** (or **Create passkey**, if there is none yet).
+2. Confirm with biometrics or your password manager.
+3. If you like, use **Rename** to give it a name that identifies the device.
+
+**Remove** deletes the passkey, and you will no longer be able to sign in with it: first make
+sure you have another way in. Passkeys need an up-to-date browser and a secure (HTTPS)
+connection; without them the page says **Passkeys unavailable in this browser**.
+
+The foot of the views panel may also suggest a passkey (**Sign in faster with a passkey, no
+email code.**). Use **Create passkey** or **Not now**.
+
+## Sessions
+
+- A session lasts 7 days and is renewed when you use the system. After that, or if it is
+  ended, the app shows **Session expired** with an action to sign in again and return to the
+  screen you were on. Unsaved readings of a calibration can be kept as a draft before you
+  leave.
+- **Settings → Security** lists the **Active sessions** of your account, with browser, system,
+  date and IP. Use **End** on a session you do not recognize, or **End other sessions** to
+  sign out of every other device and keep only the current one.
+
+### Signing out
+
+In the account menu (your initials, at the foot of the module rail), use **Sign out**. The app
+forgets the pinned and recent records of this browser and clears cached data, so the next
+person on a shared computer does not see customer and instrument names. In the desktop app, if
+there are changes not sent yet, it warns you before signing out: they stay saved in this
+account's data on this computer
+([Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx)).
+
+## What belongs to the laboratory, not to your account
+
+**Settings → Authentication** shows your account's **Sign-in methods** (**Email and code**,
+**Passkeys**) and, for owners and administrators, **Corporate SSO** and **API keys**.
+
+- **Corporate SSO** uses the OIDC protocol. Only the organization's owner registers, verifies
+  or removes the provider: they enter the issuer, the Client ID and the Client secret, publish
+  the verification TXT record in the domain's DNS and use **Verify domain**. Removing the
+  provider blocks new SSO sign-ins immediately; members keep signing in with email and code or
+  a passkey.
+- **API keys** for integrating outside systems are in
+  [API authentication](../integracoes/api/autenticacao.mdx).

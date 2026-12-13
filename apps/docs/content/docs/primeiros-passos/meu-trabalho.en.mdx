@@ -1,6 +1,136 @@
 ---
 title: "My work"
-description: "The home page: what needs your attention today and the queues for your role."
+description: "The app's home screen, what it shows for each role, and the queues of the My work module."
 ---
 
-{/* TODO(U1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, primeiros-passos/meu-trabalho). */}
+**My work** is the first screen after you sign in. It answers one question: what is waiting
+on me right now? What it shows depends on your role: a technician sees their own
+calibrations, an operator sees intake, and owners and administrators see what needs a
+decision. It is also the first module on the module rail (shortcut **G M**).
+
+## The page
+
+At the top: a greeting (**Good morning**, **Good afternoon** or **Good evening**, with your
+first name), the date and the time of the last update. **Refresh** reloads everything at
+once; otherwise the page refreshes itself about once a minute.
+
+Below come three parts:
+
+1. **The main number**, with the figures that make it up. Each figure that leads to a list is
+   a link to that list.
+2. **The queues**, in sections: each shows its title, how many items there are, the first few
+   items and **View all**. An empty section collapses into a single line ("nothing waiting for
+   you"). Each item has one button with the next step (**Fix**, **Continue**, **Start**,
+   **Review**, **Triage**, **Record evaluation**, **View quote**, **Record delivery**, **Bill**
+   or **Open**); the button only opens the page where the step happens. Nothing is approved or
+   released from here.
+3. **The side column**, with the day's context and **Notices**: the five most recent
+   notifications, with **View all in the bell** for the full history
+   ([Notifications](../plataforma/notificacoes.mdx)).
+
+<Aside type="note" title="A number always equals its rows">
+  Every count comes from the same list that **View all** opens, under the same filter. If a
+  section says 3, the list it opens has 3 rows. The numbers in the views panel on the left
+  follow the same rule, so the panel and the page never disagree.
+</Aside>
+
+## What each role sees
+
+### Technician
+
+The main number is **On your bench**: your **Returned**, **In progress** and **Drafts**
+calibrations, plus **SO evaluations**. If any is overdue, the page says so ("1 overdue:
+CAL-…" or "N overdue").
+
+The primary button at the top takes you to the most urgent item: first a returned
+calibration (**Fix**), then the one in progress with the nearest due date (**Continue**), then
+the oldest draft (**Start**). It opens the [Run](../calibracoes/execucao.mdx) page.
+
+Sections: **Returned for correction**, **In progress**, **Drafts assigned to you** and **SO
+technical evaluations**. On the side: **Today's schedule** (your visits for the day) and
+**Standards due in 30 days**.
+
+### Operator
+
+The main number is **At intake**: **Requests** to triage, **Open SOs**, **Awaiting customer**
+and **Ready**. The button at the top is **New SO**.
+
+Sections: **Requests to triage**, **Open SOs without evaluation**, **Awaiting customer** and
+**Ready for pickup**. On the side: **Today's visits**, the unit's.
+
+### Owner and administrator
+
+A **Lens** picks the point of view: **Review**, **Operations**, **Finance** (only when finance
+is available), **Quality** and **Management**. The lens only changes what the page shows,
+never what you can do. Your choice is remembered per user in this browser; without one, the
+page opens on **Review**.
+
+| Lens           | Main number                                                                       | Sections and links                                                                                                                              |
+| :------------- | :-------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Review**     | **Awaiting your decision**: the sum of all the decision queues                    | **Calibrations in review**, **Issuance failures**; links under **Other decisions**: **NCs without disposition**, **Methods awaiting approval**, **CAPAs in verification**, **Competences to evaluate** |
+| **Operations** | **In progress**, with the **Open by stage** bar and **Open board**                | **Requests to triage**, **Awaiting technical evaluation**, **Awaiting customer**, **Ready for pickup**, **Overdue calibrations**               |
+| **Finance**    | **Ready to bill**, in money, with **Ready SOs**, **Receivable**, **Overdue charges** and **Pending ERP exports** | **Ready to bill** ([Finance](../financeiro/visao-geral.mdx))                                                                |
+| **Quality**    | **Pending quality decisions**: **NCs without disposition**, **Overdue CAPAs**, **Charts with a signal** and **PT plan overdue** | **Standards out of tolerance**, **Standards due soon**; **Quality queue**                                                      |
+| **Management** | **Overdue**, with **Due today**, **Next 7 days**, **Open**, **Approved this month** and **Approval this month** | **Overdue**; the **Open by stage** panel and the pace of review decisions (30 or 90 days); **Quality and traceability**                         |
+
+In the **Review** lens the number also adds the calibrations you ran or sent for review
+yourself: they count, but need another approver.
+
+### Member
+
+The page is read-only: the main number is **Open calibrations**, with **In review**,
+**Overdue** and **Approved this month**; the **In progress in the laboratory** section; and
+**Pinned and recent**, with a **Search** button that opens the
+[command palette](./paleta-de-comandos.mdx).
+
+## The module's queues
+
+The views panel of **My work** lists, under **Queues** (for a technician, **My queues**), the
+queues for your role. Each queue is an already filtered list with its count beside it. A queue
+with no items shows no number, and the number turns red only when something is late or
+blocked. When something like that waits on you, the module rail shows a dot on the module.
+
+| Queue                          | Who sees it                | What it opens                                                    |
+| :----------------------------- | :------------------------- | :--------------------------------------------------------------- |
+| **Home**                       | Everyone                   | This page                                                        |
+| **Decisions**                  | Owner and administrator    | The **Decisions** page, described below                          |
+| **Calibrations in review**     | Owner and administrator    | Calibrations with the **In review** status                       |
+| **Issuance failures**          | Owner and administrator    | Calibrations whose certificate was not generated (in red)        |
+| **Methods awaiting approval**  | Owner and administrator    | Methods waiting for approval                                     |
+| **NCs without disposition**    | Owner and administrator    | Open nonconformities                                             |
+| **CAPAs in verification**      | Owner and administrator    | Corrective actions in verification                               |
+| **Competences to evaluate**    | Owner and administrator    | Personnel competences waiting for evaluation                     |
+| **Returned**                   | Technician                 | Your calibrations returned for correction (in red)               |
+| **In progress**                | Technician                 | Your calibrations in progress                                    |
+| **Drafts**                     | Technician                 | Your drafts                                                      |
+| **SO evaluations**             | Technician                 | Service orders waiting for your technical evaluation             |
+| **Standards due soon**         | Technician                 | Reference standards close to their due date                      |
+| **Requests to triage**         | Operator                   | Pending requests                                                 |
+| **Open SOs**                   | Operator                   | Open service orders                                              |
+| **Awaiting customer**          | Operator                   | Service orders whose quote is waiting for the customer           |
+| **Ready for pickup**           | Operator                   | Service orders ready for pickup                                  |
+
+A technician's queues use the "assigned to me" filter: the count and the list show only what
+is yours. The other roles' queues are the laboratory's. The other modules have their own
+queues ([Navigation](./navegacao.mdx)).
+
+## Decisions
+
+**Decisions** is the approver's queue. The page has one tab per kind of decision
+(**Calibrations**, **Methods**, **NC**, **CAPA** and **Competences**) with its count, and each
+tab appears only for people who hold the permission for that kind. It splits into three: the
+list, the evidence of the selected item and the decision panel. **J** and **K** move the
+selection, and after a decision the next item opens on its own. Calibrations are decided
+here, with the same dialogs as the calibration page; methods, NCs, CAPAs and competences show
+a summary of the evidence and lead to the record, where the decision happens. Someone with
+nothing to decide sees **Nothing for you to decide here**. The details are in
+[Review and approval](../calibracoes/revisao-e-aprovacao.mdx).
+
+## In the desktop app, offline
+
+Without a connection to the cloud, **My work** shows the calibrations (and, for the operator,
+the service orders) that are on this computer, for the whole team: offline, the ones assigned
+to you cannot be told apart. The titles say "on this device". What needs the cloud (the
+decision queues, **Notices**, requests, visits and finance) is listed under **Available
+online**. What you save here syncs when you reconnect
+([Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx)).

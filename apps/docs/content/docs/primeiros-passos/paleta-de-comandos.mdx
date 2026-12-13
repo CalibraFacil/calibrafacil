@@ -1,6 +1,142 @@
 ---
 title: "Paleta de comandos e atalhos"
-description: "Abrir qualquer registro ou ação pelo teclado: a paleta de comandos, a busca e os atalhos (incluindo os acordes G)."
+description: "Buscar registros e ir a qualquer página com Ctrl+K, a página de resultados da busca e todos os atalhos de teclado."
 ---
 
-{/* TODO(U1): write this page (docs/docs-rewrite-plan.md, primeiros-passos/paleta-de-comandos). */}
+A **Paleta de comandos** é uma caixa única que faz três coisas: busca registros em todos os
+módulos, leva você a uma página e cria algo novo. Abra com **Ctrl+K** (**⌘K** no Mac), de
+qualquer tela, ou com o botão **Buscar** do painel de visões.
+
+<Aside type="note" title="A paleta navega, não decide">
+  Nada que a paleta executa aprova, libera, assina, cancela ou exclui. Cada comando só leva a
+  uma página ou copia um texto: a decisão sempre acontece no registro, com a sua confirmação.
+</Aside>
+
+## O que ela mostra
+
+Com a caixa vazia, a paleta lista:
+
+- **Fixados** e **Recentes**: os registros que você fixou ou abriu por último
+  ([Navegação](./navegacao.mdx#fixados-e-recentes));
+- **Ações desta página**: o que a página aberta oferece, quando oferece algo;
+- **Criar**: **Nova calibração**, **Nova ordem de serviço**, **Registrar instrumento** e
+  **Registrar não conformidade**, os que o seu papel pode criar;
+- **Ir para**: um comando por módulo (**Meu trabalho**, **Operação**, **Cadastros**...);
+- **Conta**: **Trocar de laboratório**, que abre uma segunda página com a lista dos seus
+  laboratórios (**Voltar** retorna), e **Sair**.
+
+## Buscar
+
+Digite pelo menos 2 caracteres. A paleta busca nos registros que o seu papel pode ler, e
+mostra os resultados em grupos, cada um com o seu título:
+
+| Grupo                 | Como cada resultado aparece                                          |
+| :-------------------- | :------------------------------------------------------------------- |
+| **Calibrações**       | O código (CAL-…), com cliente, instrumento e status                   |
+| **Ordens de serviço** | O número da OS, com cliente, instrumento e status                     |
+| **Solicitações**      | "Solicitação #n", com cliente, instrumentos e status; "SOL-12" e "#12" também a acham |
+| **Instrumentos**      | O nome e a tag, com cliente e número de série                         |
+| **Clientes**          | O nome, com CNPJ e e-mail                                             |
+| **Padrões**           | O nome e a série, com fabricante e status                             |
+| **Métodos**           | O nome e a versão, com tipo de instrumento e status                   |
+| **Certificados**      | O número do certificado, com a calibração e o cliente                 |
+| **Não conformidades** | O número, com status e descrição                                      |
+| **CAPA**              | O título e o número, com o status                                     |
+
+Os certificados são achados entre as calibrações lidas, por isso a contagem pode aparecer
+como "n+": há pelo menos esse número.
+
+- Cada grupo mostra até 5 resultados e **Ver todos (n)**, que abre a lista do registro com
+  a mesma busca. Um código exato, como **CAL-2026-0125**, aparece primeiro em **Melhor
+  resultado**. Se você colar um código e confirmar com **Enter** antes de a busca terminar, a
+  paleta abre o registro assim que ele aparece.
+- Os comandos que combinam com o texto também aparecem (até cinco): páginas de cada módulo,
+  como **Calibrações em revisão** (com o nome do módulo ao lado), e ações de criar.
+- Quando há resultados de mais de um tipo, uma linha de filtros (**Filtrar por tipo**:
+  **Tudo**, **Calibrações**, **Clientes**...) mostra a contagem de cada um. **Tab** e
+  **Shift+Tab** passam de um tipo ao outro, e **Backspace** com a caixa vazia sai do filtro.
+- A busca não corrige erros de digitação. Sem resultados, a paleta sugere o código completo, o
+  número de série ou parte do nome.
+- Se um tipo de registro não responde, a paleta diz em quais não conseguiu buscar e oferece
+  **Tentar de novo**.
+
+### Ações de um resultado
+
+Selecione um resultado e use o botão **Ações**, **Ctrl+Enter** (**⌘+Enter** no Mac) ou a seta
+**→** no fim da caixa. A paleta troca para uma segunda página com as ações daquele registro:
+
+- **Abrir** o registro (por exemplo, **Abrir calibração**);
+- o **próximo passo** do registro, como **Abrir para revisão**, **Continuar a execução** ou
+  **Abrir para triagem**. Ele só leva ao registro, onde o passo tem a sua própria
+  confirmação. Se o seu papel não pode dar o passo, a ação continua na lista, esmaecida, com o
+  motivo ("Exige perfil de aprovador");
+- **Ver prévia na lista**, **Abrir em nova aba** e **Copiar número** (**Copiar número do
+  certificado**, para certificados).
+
+**Buscar ações…** filtra as ações. **Voltar**, **Backspace** (com o filtro vazio) ou **Esc**
+retornam aos resultados.
+
+## A página de resultados da busca
+
+**Ver todos os resultados de “…”**, no fim da lista, abre a página **Resultados da busca**
+(`/dashboard/search`): os mesmos registros, a mesma ordem e as mesmas ações, com uma aba por
+tipo (**Tudo**, **Calibrações**...) e a contagem de cada uma. A busca e a aba ficam na URL,
+então um resultado pode ser compartilhado ou recarregado. Em cada linha, o botão de
+reticências abre as mesmas ações; numa aba de um tipo com mais resultados do que os mostrados, **Ver todos na lista de …**
+leva à lista completa do registro.
+
+## Atalhos de teclado
+
+A tecla **?**, ou o item **Atalhos de teclado** do menu da conta, abre a folha
+**Atalhos de teclado**. Ela lista tudo o que o aplicativo responde:
+
+| Atalho              | O que faz                                          |
+| :------------------ | :------------------------------------------------- |
+| **Ctrl K** (**⌘K**) | **Buscar ou ir para…** (a paleta de comandos)      |
+| **C**               | **Criar (menu Novo)**                              |
+| **/**               | **Filtrar a lista**                                |
+| **[**               | **Recolher ou abrir o painel de visões**           |
+| **?**               | **Mostrar os atalhos**                             |
+| **Esc**             | **Fechar**                                         |
+
+Em **Ir para**, a folha lista um atalho por módulo que você vê:
+
+| Atalho | Módulo              |
+| :----: | :------------------ |
+| G M    | **Meu trabalho**    |
+| G O    | **Operação**        |
+| G C    | **Cadastros**       |
+| G L    | **Laboratório**     |
+| G Q    | **Qualidade**       |
+| G F    | **Financeiro**      |
+| G R    | **Relatórios**      |
+| G S    | **Configurações**   |
+
+Os atalhos **G** são uma sequência: pressione **G**, solte e, em até um segundo e meio,
+pressione a letra do módulo. Nenhum atalho de uma tecla funciona enquanto você digita em um
+campo ou mantém **Ctrl**, **Alt** ou **⌘** apertada.
+
+<Aside type="tip" title="Atalhos de uma tecla">
+  Os atalhos de uma tecla (**G**, **C**, **/**, **[** e **?**) só navegam: nenhum aprova,
+  libera, assina, cancela ou exclui. Quem usa entrada por voz ou digita sem querer pode
+  desligá-los com a chave **Atalhos de uma tecla**, no alto da folha. A busca (**Ctrl K** ou
+  **⌘K**) e os atalhos com modificador continuam ativos. A chave também desliga **J** e **K** na
+  página **Decisões**. A escolha vale para este navegador.
+</Aside>
+
+### Outras teclas
+
+Estas não aparecem na folha, mas valem nas telas indicadas:
+
+- Em listas, **J** e **K** movem a seleção, **Espaço** abre a **Prévia** e **Enter** abre o
+  registro ([Navegação](./navegacao.mdx#a-prévia)). Na página **Decisões**, **J** e **K**
+  percorrem a fila.
+- No aplicativo desktop, **Alt+←** e **Alt+→** voltam e avançam no histórico (**⌘[** e
+  **⌘]** no Mac), como um navegador; também funcionam os botões laterais do mouse e o gesto
+  de deslizar no trackpad. A tecla é ignorada enquanto você digita em um campo.
+
+## No aplicativo desktop, sem conexão
+
+Sem conexão, a paleta busca só o que está no computador e avisa no topo: "Busca offline:
+… no dispositivo. Não pesquisáveis sem conexão: …". Os comandos que dependem da nuvem somem
+da lista. Veja [Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx).

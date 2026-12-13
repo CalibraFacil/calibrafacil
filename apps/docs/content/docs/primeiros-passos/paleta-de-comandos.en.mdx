@@ -1,6 +1,146 @@
 ---
 title: "Command palette and shortcuts"
-description: "Open any record or action from the keyboard: the command palette, search and shortcuts (including the G chords)."
+description: "Find records and jump to any page with Ctrl+K, the search results page, and every keyboard shortcut."
 ---
 
-{/* TODO(U1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, primeiros-passos/paleta-de-comandos). */}
+The **Command palette** is a single box that does three things: it searches records across
+every module, takes you to a page, and creates something new. Open it with **Ctrl+K**
+(**⌘K** on a Mac) from any screen, or with the **Search** button in the views panel.
+
+<Aside type="note" title="The palette navigates, it does not decide">
+  Nothing the palette runs approves, releases, signs, cancels or deletes. Each command only
+  takes you to a page or copies some text: the decision always happens on the record, with
+  your confirmation.
+</Aside>
+
+## What it shows
+
+With an empty box, the palette lists:
+
+- **Pinned** and **Recent**: the records you pinned or opened last
+  ([Navigation](./navegacao.mdx#pinned-and-recent));
+- **Actions on this page**: what the open page offers, when it offers anything;
+- **Create**: **New calibration**, **New service order**, **Register instrument** and
+  **Record nonconformity**, whichever your role can create;
+- **Go to**: one command per module (**My work**, **Operations**, **Records**...);
+- **Account**: **Switch laboratory**, which opens a second page listing your laboratories
+  (**Back** returns), and **Sign out**.
+
+## Searching
+
+Type at least 2 characters. The palette searches the records your role can read and shows the
+results in groups, each with its heading:
+
+| Group                 | How each result appears                                               |
+| :-------------------- | :-------------------------------------------------------------------- |
+| **Calibrations**      | The code (CAL-…), with customer, instrument and status                |
+| **Service orders**    | The SO number, with customer, instrument and status                   |
+| **Requests**          | "Request #n", with customer, instruments and status; "SOL-12" and "#12" find it too |
+| **Instruments**       | The name and tag, with customer and serial number                     |
+| **Customers**         | The name, with CNPJ and email                                         |
+| **Standards**         | The name and serial number, with manufacturer and status              |
+| **Methods**           | The name and version, with instrument type and status                 |
+| **Certificates**      | The certificate number, with the calibration and customer             |
+| **Nonconformities**   | The number, with status and description                               |
+| **CAPA**              | The title and number, with the status                                 |
+
+Certificates are found among the calibrations that were read, so their count can appear as
+"n+": there are at least that many.
+
+- Each group shows up to 5 results and **See all (n)**, which opens the record's list with
+  the same search. An exact code, such as **CAL-2026-0125**, comes first under **Best
+  result**. If you paste a code and confirm with **Enter** before the search finishes, the
+  palette opens the record as soon as it arrives.
+- Commands that match the text show up too (up to five): pages of each module, such as
+  **Calibrations in review** (with the module's name beside it), and create actions.
+- When there are results of more than one type, a row of filters (**Filter by type**:
+  **All**, **Calibrations**, **Customers**...) shows the count of each. **Tab** and
+  **Shift+Tab** move from one type to the next, and **Backspace** in an empty box leaves the
+  filter.
+- Search does not correct typos. With no results, the palette suggests the full code, the
+  serial number or part of the name.
+- If a type of record does not answer, the palette says which ones it could not search and
+  offers **Try again**.
+
+### A result's actions
+
+Select a result and use the **Actions** button, **Ctrl+Enter** (**⌘+Enter** on a Mac) or the
+**→** arrow at the end of the box. The palette switches to a second page with that record's
+actions:
+
+- **Open** the record (for example, **Open calibration**);
+- the record's **next step**, such as **Open for review**, **Continue the run** or **Open
+  for triage**. It only takes you to the record, where the step has its own confirmation. If
+  your role cannot take the step, the action stays in the list, dimmed, with the reason
+  ("Requires an approver role");
+- **Preview in list**, **Open in new tab** and **Copy number** (**Copy certificate number**,
+  for certificates).
+
+**Search actions…** filters the actions. **Back**, **Backspace** (with an empty filter) or
+**Esc** return to the results.
+
+## The search results page
+
+**See all results for “…”**, at the end of the list, opens the **Search results** page
+(`/dashboard/search`): the same records, in the same order and with the same actions, with a
+tab per type (**All**, **Calibrations**...) and the count of each. The search and the tab are
+in the URL, so a result can be shared or reloaded. On each row, the ellipsis button opens the
+same actions; on a type's tab with more results than shown, **See all in the … list** leads
+to the record's full list.
+
+## Keyboard shortcuts
+
+The **?** key, or the **Keyboard shortcuts** item in the account menu, opens the **Keyboard
+shortcuts** sheet. It lists everything the app answers to:
+
+| Shortcut            | What it does                                       |
+| :------------------ | :------------------------------------------------- |
+| **Ctrl K** (**⌘K**) | **Search or go to…** (the command palette)         |
+| **C**               | **Create (New menu)**                              |
+| **/**               | **Filter the list**                                |
+| **[**               | **Collapse or open the views panel**               |
+| **?**               | **Show shortcuts**                                 |
+| **Esc**             | **Close**                                          |
+
+Under **Go to**, the sheet lists one shortcut per module you can see:
+
+| Shortcut | Module            |
+| :------: | :---------------- |
+| G M      | **My work**       |
+| G O      | **Operations**    |
+| G C      | **Records**       |
+| G L      | **Laboratory**    |
+| G Q      | **Quality**       |
+| G F      | **Finance**       |
+| G R      | **Reports**       |
+| G S      | **Settings**      |
+
+The **G** shortcuts are a sequence: press **G**, release it and, within a second and a half,
+press the module's letter. No single-key shortcut works while you type in a field or hold
+**Ctrl**, **Alt** or **⌘**.
+
+<Aside type="tip" title="Single-key shortcuts">
+  The single-key shortcuts (**G**, **C**, **/**, **[** and **?**) only navigate: none approves,
+  releases, signs, cancels or deletes. If you use voice input or type by accident, you can
+  turn them off with the **Single-key shortcuts** switch at the top of the sheet. Search
+  (**Ctrl K** or **⌘K**) and shortcuts with a modifier key stay active. The switch also turns
+  off **J** and **K** on the **Decisions** page. The choice applies to this browser.
+</Aside>
+
+### Other keys
+
+These are not on the sheet, but work on the screens named:
+
+- In lists, **J** and **K** move the selection, **Space** opens the **Preview** and **Enter**
+  opens the record ([Navigation](./navegacao.mdx#the-preview)). On the **Decisions** page,
+  **J** and **K** move through the queue.
+- In the desktop app, **Alt+←** and **Alt+→** go back and forward in history (**⌘[** and
+  **⌘]** on a Mac), like a browser; the mouse side buttons and the trackpad swipe also work.
+  The key is ignored while you type in a field.
+
+## In the desktop app, offline
+
+Without a connection, the palette searches only what is on the computer and says so at the
+top: "Offline search: … on the device. Not searchable without a connection: …". Commands that
+need the cloud disappear from the list. See
+[Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx).
