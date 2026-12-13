@@ -17,6 +17,11 @@ const mocks = vi.hoisted(() => ({
   removeDocument: vi.fn(),
   getDocumentFile: vi.fn(),
   importDocument: vi.fn(),
+  checkIssue: vi.fn(),
+  prepareIssue: vi.fn(),
+  confirmIssue: vi.fn(),
+  resendIssue: vi.fn(),
+  cancelDocument: vi.fn(),
 }))
 
 const toasts = vi.hoisted(() => ({
@@ -63,6 +68,9 @@ function note(overrides: Record<string, unknown> = {}) {
     canceledAt: null,
     consultUrl: `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=${KEY}`,
     lines: [],
+    draft: null,
+    sendAttempts: 0,
+    lastError: null,
     createdAt: '2026-12-10T18:00:00.000Z',
     ...overrides,
   }

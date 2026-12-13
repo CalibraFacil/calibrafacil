@@ -17,6 +17,7 @@ import { calendarDate } from "../calendar-date";
 import type {
   NfseDocumentSource,
   NfseDocumentStatus,
+  NfseDpsDraft,
   NfseEnvironment,
   NfseIssRetention,
   NfseSimplesOption,
@@ -173,9 +174,6 @@ export const serviceFiscalCode = pgTable(
 // NFS-e DOCUMENT - one service invoice of the laboratory
 // =============================================================================
 
-/** The DPS a draft will become, kept so what is sent is what was previewed. */
-export type NfseDpsDraft = Record<string, unknown>;
-
 /** One rejection message of the national system (`Codigo` + `Descricao`). */
 export type NfseRejection = { code: string; message: string };
 
@@ -236,7 +234,10 @@ export const nfseDocument = pgTable(
     issAmountCents: integer("iss_amount_cents"),
     customerTaxId: text("customer_tax_id"),
     customerName: text("customer_name"),
-    /** The draft's DPS data, frozen when the draft is prepared. */
+    /**
+     * The draft's DPS data, frozen when the draft is prepared, so what is sent
+     * is what was previewed. Read through `NfseDpsDraftSchema`.
+     */
     dpsDraft: jsonb("dps_draft").$type<NfseDpsDraft>(),
     /** The signed DPS, exactly as transmitted (and re-transmitted on a retry). */
     dpsXml: text("dps_xml"),

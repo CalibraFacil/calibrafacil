@@ -100,6 +100,26 @@ const WebhookDeliveryJobMessageSchema = z.object({
   organizationId: z.string(),
 });
 
+/**
+ * Transmission of one NFS-e declaration (DPS) to the national system. The
+ * signed DPS lives on the `nfse_document` row; the message points at it, and
+ * every delivery sends that same document, so a retry can never create a
+ * second note. The laboratory is named so the handler binds its transaction
+ * to it (row-level security).
+ */
+const NfseIssueJobMessageSchema = z.object({
+  type: z.literal("NFSE_ISSUE"),
+  nfseDocumentId: id,
+  organizationId: z.string(),
+  /** Who confirmed the note; the audit entries of the outcome name them. */
+  userId,
+});
+
+/**
+ * Portal audit pack: bulk export of released certificates +
+ * fleet-status report requested by a portal user. All request parameters live
+ * on the `portal_export_job` row; the message only points at it.
+ */
 const AuditPackJobMessageSchema = z.object({
   type: z.literal("AUDIT_PACK"),
   exportId: id,
@@ -135,6 +155,7 @@ export const QueueMessageSchema = z.discriminatedUnion("type", [
   IntegrationSyncJobMessageSchema,
   AuditPackJobMessageSchema,
   WebhookDeliveryJobMessageSchema,
+  NfseIssueJobMessageSchema,
   SpcRecomputeJobMessageSchema,
   EmailDomainHealthJobMessageSchema,
 ]);
@@ -167,6 +188,9 @@ export type AuditPackBackgroundJobMessage = z.infer<
 >;
 export type WebhookDeliveryBackgroundJobMessage = z.infer<
   typeof WebhookDeliveryJobMessageSchema
+>;
+export type NfseIssueBackgroundJobMessage = z.infer<
+  typeof NfseIssueJobMessageSchema
 >;
 export type QueueMessage = z.infer<typeof QueueMessageSchema>;
 export type BackgroundJobMessage = z.infer<typeof BackgroundJobMessageSchema>;
@@ -208,6 +232,7 @@ const BACKGROUND_JOB_TYPES = {
   INTEGRATION_SYNC: { queue: true, retry: INTERNAL_RETRY },
   AUDIT_PACK: { queue: true, retry: INTERNAL_RETRY },
   WEBHOOK_DELIVERY: { queue: true, retry: OUTSIDE_SYSTEM_RETRY },
+  NFSE_ISSUE: { queue: true, retry: OUTSIDE_SYSTEM_RETRY },
   SPC_RECOMPUTE: { queue: true, retry: INTERNAL_RETRY },
   EMAIL_DOMAIN_HEALTH: { queue: true, retry: INTERNAL_RETRY },
   SCHEDULED_NOTIFICATIONS: { queue: false },

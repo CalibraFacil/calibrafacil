@@ -4,12 +4,24 @@ import type {
   NfseLinkWarning,
 } from '@calibra-facil/contracts'
 import {
+  NFSE_CANCEL_TEXT_MAX,
+  NFSE_CANCEL_TEXT_MIN,
+  NFSE_ISS_RETENTION_LABELS,
   NFSE_PDF_UPLOAD_MAX_BYTES,
+  NFSE_SERVICE_PLACE_LABELS,
+  NFSE_SIMPLES_OPTION_LABELS,
   NFSE_XML_UPLOAD_MAX_BYTES,
   isNfseAccessKey,
+  lc116ItemOf,
   normalizeNfseAccessKey,
+  type CancelNfseInput,
   type LinkNfseInput,
+  type NfseCancelReason,
+  type NfseDpsDraft,
+  type NfseServicePlace,
+  type PrepareNfseInput,
 } from '@calibra-facil/schemas'
+import { formatCnpj } from '@calibra-facil/shared/cnpj'
 
 /** What a person fills in to link a note issued elsewhere. */
 export type LinkNfseForm = {
@@ -109,4 +121,221 @@ export function importResultText(result: NfseImportResponse['result']): string {
 /** The 50 characters of a key in groups of four, as the DANFSe prints them. */
 export function formatAccessKey(accessKey: string): string {
   return accessKey.replace(/(.{4})(?=.)/g, '$1 ')
+}
+
+// ---------------------------------------------------------------------------
+// Issuing
+// ---------------------------------------------------------------------------
+
+/** What a person states before the drafts are prepared. Nothing is preselected. */
+export type IssueNfseForm = {
+  servicePlace: NfseServicePlace | ''
+  /** `AAAA-MM-DD`, as a date input gives it. */
+  competenceDate: string
+}
+
+export type IssueNfseErrors = Partial<Record<keyof IssueNfseForm, string>>
+
+export const EMPTY_ISSUE_FORM: IssueNfseForm = {
+  servicePlace: '',
+  competenceDate: '',
+}
+
+/** `today` is the civil day (`AAAA-MM-DD`): the service cannot be in the future. */
+export function validateIssueForm(
+  form: IssueNfseForm,
+  today: string,
+): IssueNfseErrors {
+  const errors: IssueNfseErrors = {}
+  if (form.servicePlace === '') {
+    errors.servicePlace = t`Informe onde o serviço foi prestado`
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.competenceDate)) {
+    errors.competenceDate = t`Informe a data em que o serviço foi concluído`
+  } else if (form.competenceDate > today) {
+    errors.competenceDate = t`A data do serviço não pode ser futura`
+  }
+  return errors
+}
+
+/** The prepare payload of a form that passed {@link validateIssueForm}. */
+export function buildPreparePayload(
+  billingDocumentId: number,
+  form: IssueNfseForm,
+): PrepareNfseInput | null {
+  if (form.servicePlace === '') return null
+  return {
+    billingDocumentId,
+    servicePlace: form.servicePlace,
+    competenceDate: form.competenceDate,
+  }
+}
+
+export type CancelNfseForm = { reason: NfseCancelReason | ''; text: string }
+
+export type CancelNfseErrors = Partial<Record<keyof CancelNfseForm, string>>
+
+export const EMPTY_CANCEL_FORM: CancelNfseForm = { reason: '', text: '' }
+
+export function validateCancelForm(form: CancelNfseForm): CancelNfseErrors {
+  const errors: CancelNfseErrors = {}
+  if (form.reason === '') errors.reason = t`Escolha o motivo do cancelamento`
+  const length = form.text.trim().length
+  if (length < NFSE_CANCEL_TEXT_MIN) {
+    errors.text = t`Explique o motivo com pelo menos 15 caracteres`
+  } else if (length > NFSE_CANCEL_TEXT_MAX) {
+    errors.text = t`A explicação tem no máximo 255 caracteres`
+  }
+  return errors
+}
+
+export function buildCancelPayload(
+  form: CancelNfseForm,
+): CancelNfseInput | null {
+  if (form.reason === '') return null
+  return { reason: form.reason, text: form.text.trim() }
+}
+
+/** `AAAA-MM-DD` as `DD/MM/AAAA`. */
+function formatDay(day: string): string {
+  const [year, month, date] = day.split('-')
+  return year && month && date ? `${date}/${month}/${year}` : day
+}
+
+/** Basis points as a percentage with two decimals (`200` → `2,00%`). */
+export function formatBps(bps: number): string {
+  return `${(bps / 100).toFixed(2).replace('.', ',')}%`
+}
+
+function formatTaxId(taxId: string): string {
+  const digits = taxId.replace(/\D/g, '')
+  if (digits.length === 11) {
+    return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')
+  }
+  return formatCnpj(taxId)
+}
+
+export type DraftPreviewSection = {
+  title: string
+  rows: Array<{ label: string; value: string }>
+}
+
+/**
+ * The declaration of a draft as the person reads it before confirming: every
+ * value that will be in the DPS, grouped as the note groups them. A value the
+ * declaration leaves out is said to be left out, not hidden.
+ */
+export function draftPreview(
+  draft: NfseDpsDraft,
+  formatMoney: (cents: number) => string,
+): DraftPreviewSection[] {
+  const { provider, customer, service, amounts, iss } = draft
+  const address = customer.address
+  const net = amounts.serviceCents - amounts.unconditionalDiscountCents
+  const code = service.nationalTaxCode
+  const lc116 = lc116ItemOf(code)
+
+  return [
+    {
+      title: t`Prestador`,
+      rows: [
+        { label: t`CNPJ`, value: formatCnpj(provider.cnpj) },
+        ...(provider.legalName
+          ? [{ label: t`Razão social`, value: provider.legalName }]
+          : []),
+        {
+          label: t`Município`,
+          value: provider.municipalityName ?? provider.municipalityCode,
+        },
+        {
+          label: t`Inscrição municipal`,
+          value: provider.municipalRegistration ?? t`Não informada na nota`,
+        },
+        {
+          label: t`Simples Nacional`,
+          value: NFSE_SIMPLES_OPTION_LABELS[provider.simplesOption],
+        },
+      ],
+    },
+    {
+      title: t`Tomador`,
+      rows: [
+        { label: t`CNPJ ou CPF`, value: formatTaxId(customer.taxId) },
+        { label: t`Nome`, value: customer.name },
+        {
+          label: t`Endereço`,
+          value: address
+            ? [
+                `${address.street}, ${address.number}`,
+                address.complement,
+                address.neighbourhood,
+                address.municipalityName ?? address.municipalityCode,
+                address.cep,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            : t`Não informado na nota (o cadastro do cliente está incompleto)`,
+        },
+      ],
+    },
+    {
+      title: t`Serviço`,
+      rows: [
+        {
+          label: t`Local da prestação`,
+          value: `${NFSE_SERVICE_PLACE_LABELS[draft.servicePlace]} · ${
+            service.placeMunicipalityName ?? service.placeMunicipalityCode
+          }`,
+        },
+        { label: t`Data do serviço`, value: formatDay(draft.competenceDate) },
+        {
+          label: t`Código de tributação nacional`,
+          value: lc116 ? t`${code} (item ${lc116} da LC 116)` : code,
+        },
+        ...(service.municipalTaxCode
+          ? [
+              {
+                label: t`Código de tributação municipal`,
+                value: service.municipalTaxCode,
+              },
+            ]
+          : []),
+        ...(service.nbsCode ? [{ label: t`NBS`, value: service.nbsCode }] : []),
+        { label: t`Descrição`, value: service.description },
+      ],
+    },
+    {
+      title: t`Valores`,
+      rows: [
+        {
+          label: t`Valor do serviço`,
+          value: formatMoney(amounts.serviceCents),
+        },
+        ...(amounts.unconditionalDiscountCents > 0
+          ? [
+              {
+                label: t`Desconto incondicionado`,
+                value: formatMoney(amounts.unconditionalDiscountCents),
+              },
+              { label: t`Valor líquido`, value: formatMoney(net) },
+            ]
+          : []),
+        {
+          label: t`ISS`,
+          value:
+            iss.rateBps !== null && iss.retention === 'retained_by_customer'
+              ? `${NFSE_ISS_RETENTION_LABELS[iss.retention]} · ${formatBps(iss.rateBps)}`
+              : NFSE_ISS_RETENTION_LABELS[iss.retention],
+        },
+        {
+          label: t`Tributos aproximados`,
+          value:
+            draft.approximateTaxBps !== null &&
+            provider.simplesOption === 'me_epp'
+              ? formatBps(draft.approximateTaxBps)
+              : t`Não informados na nota`,
+        },
+      ],
+    },
+  ]
 }

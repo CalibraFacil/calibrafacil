@@ -53,3 +53,51 @@ export type {
   TlsIdentity,
 } from "./national/client";
 export { NATIONAL_BASE_URLS } from "./national/wire";
+
+export {
+  DPS_APPLICATION_VERSION,
+  DPS_LAYOUT_VERSION,
+  DPS_PROBLEMS,
+  DPS_PROBLEM_MESSAGES,
+  buildSignedDps,
+  customerRegistration,
+  dpsIdOf,
+  findDpsProblems,
+  verifyDpsSignature,
+} from "./dps";
+export type {
+  DpsCustomerAddress,
+  DpsInput,
+  DpsProblem,
+  SignedDps,
+} from "./dps";
+export {
+  NFSE_CANCEL_EVENT,
+  buildSignedCancelEvent,
+  cancelEventIdOf,
+  findCancelEventProblems,
+} from "./event";
+export type {
+  CancelEventInput,
+  CancelEventProblem,
+  SignedEvent,
+} from "./event";
+export {
+  findMunicipalityByCode,
+  findMunicipalityByName,
+} from "./municipalities";
+export type { Municipality } from "./municipalities";
+export {
+  NFSE_PLAN_BLOCKERS,
+  NFSE_PLAN_BLOCKER_MESSAGES,
+  planNfse,
+} from "./plan";
+export type {
+  NfseBillingLine,
+  NfsePlan,
+  NfsePlanBlocker,
+  NfsePlanBlockerCode,
+  NfseServiceCodes,
+  PlannedNfse,
+} from "./plan";
+export { DPS_SIGNATURE_PROFILE } from "./signature";

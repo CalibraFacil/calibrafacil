@@ -568,3 +568,175 @@ export const LinkNfseInputSchema = z
     message: uiText("Informe a chave de acesso ou envie o XML da NFS-e"),
   });
 export type LinkNfseInput = z.infer<typeof LinkNfseInputSchema>;
+
+// ---------------------------------------------------------------------------
+// Issuing: the draft a person confirms, and the cancellation
+// ---------------------------------------------------------------------------
+
+/**
+ * Where the service was rendered (`cLocPrestacao`): at the laboratory, or at
+ * the customer's site. It is a fact of the job, asked of the person on every
+ * note; it is never assumed.
+ */
+export const NFSE_SERVICE_PLACES = ["provider", "customer"] as const;
+export type NfseServicePlace = (typeof NFSE_SERVICE_PLACES)[number];
+
+export const NFSE_SERVICE_PLACE_LABELS: Record<NfseServicePlace, string> =
+  uiTextRecord({
+    provider: uiText("No laboratório"),
+    customer: uiText("Nas instalações do cliente"),
+  });
+
+const calendarDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Informe a data no formato AAAA-MM-DD");
+
+/** What a person states to prepare the NFS-e of a billing document. */
+export const PrepareNfseInputSchema = z.object({
+  billingDocumentId: z.number().int().positive(),
+  servicePlace: z.enum(NFSE_SERVICE_PLACES),
+  /** `dCompet`: the day the service was concluded. */
+  competenceDate: calendarDay,
+});
+export type PrepareNfseInput = z.infer<typeof PrepareNfseInputSchema>;
+
+/**
+ * The DPS of a draft, frozen when it is prepared: everything the declaration
+ * will say except its number and its issue instant, which it gets when the
+ * person confirms. What is confirmed is what was shown.
+ */
+export type NfseDpsDraft = {
+  environment: NfseEnvironment;
+  /** `AAAA-MM-DD`. */
+  competenceDate: string;
+  servicePlace: NfseServicePlace;
+  provider: {
+    cnpj: string;
+    legalName: string | null;
+    municipalityCode: string;
+    municipalityName: string | null;
+    municipalRegistration: string | null;
+    simplesOption: NfseSimplesOption;
+    simplesTaxRegime: NfseSimplesTaxRegime | null;
+    specialTaxRegime: NfseSpecialTaxRegime;
+    phone: string | null;
+    email: string | null;
+  };
+  customer: {
+    taxId: string;
+    name: string;
+    address: {
+      municipalityCode: string;
+      municipalityName: string | null;
+      cep: string;
+      street: string;
+      number: string;
+      complement: string | null;
+      neighbourhood: string;
+    } | null;
+    email: string | null;
+  };
+  service: {
+    placeMunicipalityCode: string;
+    placeMunicipalityName: string | null;
+    nationalTaxCode: string;
+    municipalTaxCode: string | null;
+    nbsCode: string | null;
+    description: string;
+  };
+  amounts: { serviceCents: number; unconditionalDiscountCents: number };
+  iss: { retention: NfseIssRetention; rateBps: number | null };
+  approximateTaxBps: number | null;
+};
+
+/**
+ * The schema of {@link NfseDpsDraft}. Annotated with the named type on
+ * purpose: it is part of the NFS-e record on every endpoint that returns one,
+ * and an inferred type of this size, repeated there, is more than the
+ * compiler will write out for the endpoint registry.
+ */
+export const NfseDpsDraftSchema: z.ZodType<NfseDpsDraft> = z.object({
+  environment: z.enum(NFSE_ENVIRONMENTS),
+  competenceDate: calendarDay,
+  servicePlace: z.enum(NFSE_SERVICE_PLACES),
+  provider: z.object({
+    cnpj: z.string(),
+    legalName: z.string().nullable(),
+    municipalityCode: z.string(),
+    municipalityName: z.string().nullable(),
+    municipalRegistration: z.string().nullable(),
+    simplesOption: z.enum(NFSE_SIMPLES_OPTIONS),
+    simplesTaxRegime: z.enum(NFSE_SIMPLES_TAX_REGIMES).nullable(),
+    specialTaxRegime: z.enum(NFSE_SPECIAL_TAX_REGIMES),
+    phone: z.string().nullable(),
+    email: z.string().nullable(),
+  }),
+  customer: z.object({
+    taxId: z.string(),
+    name: z.string(),
+    address: z
+      .object({
+        municipalityCode: z.string(),
+        municipalityName: z.string().nullable(),
+        cep: z.string(),
+        street: z.string(),
+        number: z.string(),
+        complement: z.string().nullable(),
+        neighbourhood: z.string(),
+      })
+      .nullable(),
+    email: z.string().nullable(),
+  }),
+  service: z.object({
+    placeMunicipalityCode: z.string(),
+    placeMunicipalityName: z.string().nullable(),
+    nationalTaxCode: z.string(),
+    municipalTaxCode: z.string().nullable(),
+    nbsCode: z.string().nullable(),
+    description: z.string(),
+  }),
+  amounts: z.object({
+    serviceCents: z.number().int(),
+    unconditionalDiscountCents: z.number().int(),
+  }),
+  iss: z.object({
+    retention: z.enum(NFSE_ISS_RETENTIONS),
+    rateBps: z.number().int().nullable(),
+  }),
+  approximateTaxBps: z.number().int().nullable(),
+});
+
+/** `cMotivo` of a cancellation: the three reasons the layout has. */
+export const NFSE_CANCEL_REASONS = [
+  "issuance_error",
+  "service_not_rendered",
+  "other",
+] as const;
+export type NfseCancelReason = (typeof NFSE_CANCEL_REASONS)[number];
+
+export const NFSE_CANCEL_REASON_LABELS: Record<NfseCancelReason, string> =
+  uiTextRecord({
+    issuance_error: uiText("Erro na emissão"),
+    service_not_rendered: uiText("Serviço não prestado"),
+    other: uiText("Outros"),
+  });
+
+/** The explanation of a cancellation (`xMotivo`) has 15 to 255 characters. */
+export const NFSE_CANCEL_TEXT_MIN = 15;
+export const NFSE_CANCEL_TEXT_MAX = 255;
+
+export const CancelNfseInputSchema = z.object({
+  reason: z.enum(NFSE_CANCEL_REASONS),
+  text: z
+    .string()
+    .trim()
+    .min(
+      NFSE_CANCEL_TEXT_MIN,
+      "Explique o motivo do cancelamento com pelo menos 15 caracteres",
+    )
+    .max(
+      NFSE_CANCEL_TEXT_MAX,
+      "A explicação do cancelamento tem no máximo 255 caracteres",
+    ),
+});
+export type CancelNfseInput = z.infer<typeof CancelNfseInputSchema>;

@@ -32108,7 +32108,6 @@ msgstr "Link invoice"
 msgid "XML da NFS-e"
 msgstr "NFS-e XML"
 
-
 #: apps/web/src/features/nfse/forms.ts
 msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
 msgstr "{changed} The note's events could not be read; check that it was not canceled."
@@ -32136,3 +32135,275 @@ msgstr "The national system reports that this NFS-e was canceled. The record was
 #: apps/web/src/features/nfse/forms.ts
 msgid "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."
 msgstr "The national system reports that this NFS-e was replaced by another. The record was updated."
+
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "{code} (item {lc116} da LC 116)"
+msgstr "{code} (item {lc116} of LC 116)"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A data do serviço não pode ser futura"
+msgstr "The service date cannot be in the future"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A explicação tem no máximo 255 caracteres"
+msgstr "The explanation has at most 255 characters"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A nota ainda não foi autorizada"
+msgstr "The note has not been authorized yet"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A nota foi emitida no ambiente de testes e não tem valor fiscal. O registro sai deste documento e as linhas ficam livres para a nota de verdade."
+msgstr "The note was issued in the test environment and has no fiscal value. The record leaves this document and its lines become free for the real note."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "A unidade está no ambiente de testes do sistema nacional: a nota não tem valor fiscal."
+msgstr "The branch is in the national system's test environment: the note has no fiscal value."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Aguardando a resposta do sistema nacional."
+msgstr "Waiting for the national system's answer."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Ambiente de testes do sistema nacional: a nota não tem valor fiscal."
+msgstr "The national system's test environment: the note has no fiscal value."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "As notas desta unidade são emitidas em produção e têm valor fiscal."
+msgstr "This branch's notes are issued in production and have fiscal value."
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Cancelar a NFS-e nº {number}"
+msgstr "Cancel NFS-e no. {number}"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Cancelar a nota"
+msgstr "Cancel the note"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Cancelar nota"
+msgstr "Cancel note"
+
+#. placeholder {0}: formatCnpj(config.connectedCompanyCnpj)
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "CNPJ {0}"
+msgstr "CNPJ {0}"
+#: apps/web/src/features/nfse/forms.ts
+msgid "CNPJ"
+msgstr "CNPJ"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "CNPJ ou CPF"
+msgstr "CNPJ or CPF"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir e enviar"
+msgstr "Review and send"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Conferir e enviar a NFS-e"
+msgstr "Review and send the NFS-e"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Confirmar e emitir a nota"
+msgstr "Confirm and issue the note"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Confirmar e enviar a nota de teste"
+msgstr "Confirm and send the test note"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Data do serviço"
+msgstr "Service date"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Data em que o serviço foi concluído"
+msgstr "Date the service was completed"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "De 15 a 255 caracteres. Vai no registro do cancelamento."
+msgstr "15 to 255 characters. It goes on the cancellation record."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Define o município do local da prestação na nota."
+msgstr "Sets the municipality of the place of service on the note."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Descartar este rascunho?"
+msgstr "Discard this draft?"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Desconto incondicionado"
+msgstr "Unconditional discount"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "É a data de competência da nota."
+msgstr "It is the note's competence date."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitir NFS-e"
+msgstr "Issue NFS-e"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Enviar de novo"
+msgstr "Send again"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Enviar de novo manda a mesma declaração e nunca cria uma segunda nota."
+msgstr "Sending again transmits the same declaration and never creates a second note."
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+#: apps/web/src/features/nfse/forms.ts
+msgid "Escolha o motivo do cancelamento"
+msgstr "Choose the reason for the cancellation"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Esta é a declaração que será assinada com o certificado do laboratório e enviada ao sistema nacional. Confira cada valor: depois de autorizada, uma nota só é corrigida com cancelamento."
+msgstr "This is the declaration that will be signed with the laboratory's certificate and sent to the national system. Check every value: once authorized, a note can only be corrected by cancelling it."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Esta nota ainda não pode ser emitida"
+msgstr "This note cannot be issued yet"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Esta nota tem valor fiscal: ao confirmar, ela é emitida de verdade."
+msgstr "This note has fiscal value: confirming issues it for real."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Este documento tem serviços com códigos fiscais diferentes e vira {noteCount} notas, uma por código. Cada uma é conferida e confirmada à parte."
+msgstr "This document has services with different fiscal codes and becomes {noteCount} notes, one per code. Each is reviewed and confirmed on its own."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
+msgstr "This draft can no longer be sent. Discard it and prepare the NFS-e again."
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Explicação"
+msgstr "Explanation"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Explique o motivo com pelo menos 15 caracteres"
+msgstr "Explain the reason in at least 15 characters"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Informe a data em que o serviço foi concluído"
+msgstr "Enter the date the service was completed"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Informe onde o serviço foi prestado"
+msgstr "Say where the service was rendered"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "ISS"
+msgstr "ISS"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Local da prestação"
+msgstr "Place of service"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nada foi enviado ainda. Confira a declaração e confirme para emitir."
+msgstr "Nothing has been sent yet. Review the declaration and confirm to issue."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nada foi enviado ao sistema nacional. As linhas do documento ficam livres para uma nova nota."
+msgstr "Nothing was sent to the national system. The document's lines become free for a new note."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informada na nota"
+msgstr "Not stated on the note"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informado na nota (o cadastro do cliente está incompleto)"
+msgstr "Not stated on the note (the customer's record is incomplete)"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informados na nota"
+msgstr "Not stated on the note"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NBS"
+msgstr "NBS"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nenhuma NFS-e para este documento. Emita a nota por aqui, ou vincule uma nota emitida fora do sistema para guardá-la e entregá-la ao cliente pelo portal."
+msgstr "No NFS-e for this document. Issue the note here, or link one issued outside the system to keep it and deliver it to the customer through the portal."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e cancelada"
+msgstr "NFS-e canceled"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e em rascunho"
+msgstr "Draft NFS-e"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e enviada ao sistema nacional"
+msgstr "NFS-e sent to the national system"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e enviada de novo ao sistema nacional"
+msgstr "NFS-e sent to the national system again"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nota de teste removida"
+msgstr "Test note removed"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "O pedido de cancelamento é assinado e enviado ao sistema nacional. O prazo e as condições são do município da nota: se ele não permitir mais o cancelamento, a resposta do sistema nacional aparece aqui e nada muda."
+msgstr "The cancellation request is signed and sent to the national system. The deadline and the conditions are set by the note's municipality: if it no longer allows the cancellation, the national system's answer appears here and nothing changes."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "O sistema prepara a nota a partir deste documento e mostra tudo o que será declarado. Nada é enviado antes de você conferir e confirmar."
+msgstr "The system prepares the note from this document and shows everything that will be declared. Nothing is sent before you review and confirm."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Onde o serviço foi prestado?"
+msgstr "Where was the service rendered?"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Preparar nota"
+msgstr "Prepare note"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Prestador"
+msgstr "Provider"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Rascunho descartado"
+msgstr "Draft discarded"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Remover esta nota de teste?"
+msgstr "Remove this test note?"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Remover nota de teste"
+msgstr "Remove test note"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Simples Nacional"
+msgstr "Simples Nacional"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Tomador"
+msgstr "Customer"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Tributos aproximados"
+msgstr "Approximate taxes"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valor do serviço"
+msgstr "Service amount"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valor líquido"
+msgstr "Net amount"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valores"
+msgstr "Amounts"

@@ -1,13 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  EMPTY_CANCEL_FORM,
+  EMPTY_ISSUE_FORM,
   EMPTY_LINK_FORM,
+  buildCancelPayload,
   buildLinkPayload,
+  buildPreparePayload,
+  draftPreview,
   formatAccessKey,
+  formatBps,
   importResultText,
   linkWarningText,
+  validateCancelForm,
+  validateIssueForm,
   validateLinkForm,
 } from './forms'
+import { draftFixture } from './test-fixtures'
 
 const KEY = '3550308221122233300018100000000000122612000015A7K3'
 
@@ -107,5 +116,107 @@ describe('link NFS-e form', () => {
     expect(
       importResultText({ ...base, remoteState: null, updatedFields: [] }),
     ).toContain('confira se ela não foi cancelada')
+  })
+})
+
+describe('issue NFS-e form', () => {
+  const TODAY = '2026-12-13'
+
+  it('preselects nothing: the place and the day of the service are asked', () => {
+    expect(EMPTY_ISSUE_FORM).toEqual({ servicePlace: '', competenceDate: '' })
+    expect(validateIssueForm(EMPTY_ISSUE_FORM, TODAY)).toEqual({
+      servicePlace: 'Informe onde o serviço foi prestado',
+      competenceDate: 'Informe a data em que o serviço foi concluído',
+    })
+    expect(buildPreparePayload(7, EMPTY_ISSUE_FORM)).toBeNull()
+  })
+
+  it('refuses a service in the future and accepts today', () => {
+    expect(
+      validateIssueForm(
+        { servicePlace: 'provider', competenceDate: '2026-12-14' },
+        TODAY,
+      ),
+    ).toEqual({ competenceDate: 'A data do serviço não pode ser futura' })
+    const form = { servicePlace: 'customer', competenceDate: TODAY } as const
+    expect(validateIssueForm(form, TODAY)).toEqual({})
+    expect(buildPreparePayload(7, form)).toEqual({
+      billingDocumentId: 7,
+      servicePlace: 'customer',
+      competenceDate: TODAY,
+    })
+  })
+})
+
+describe('cancel NFS-e form', () => {
+  it('asks for a reason and an explanation of 15 to 255 characters', () => {
+    expect(validateCancelForm(EMPTY_CANCEL_FORM)).toEqual({
+      reason: 'Escolha o motivo do cancelamento',
+      text: 'Explique o motivo com pelo menos 15 caracteres',
+    })
+    expect(
+      validateCancelForm({ reason: 'other', text: 'x'.repeat(256) }),
+    ).toEqual({ text: 'A explicação tem no máximo 255 caracteres' })
+    expect(buildCancelPayload(EMPTY_CANCEL_FORM)).toBeNull()
+    expect(
+      buildCancelPayload({
+        reason: 'issuance_error',
+        text: '  Valor informado errado.  ',
+      }),
+    ).toEqual({ reason: 'issuance_error', text: 'Valor informado errado.' })
+  })
+})
+
+describe('the preview of a draft', () => {
+  const money = (cents: number) => `R$ ${(cents / 100).toFixed(2)}`
+  const valueOf = (sections: ReturnType<typeof draftPreview>, label: string) =>
+    sections
+      .flatMap((section) => section.rows)
+      .find((row) => row.label === label)?.value
+
+  it('shows every value of the declaration, grouped as the note groups them', () => {
+    const sections = draftPreview(draftFixture(), money)
+    expect(sections.map((section) => section.title)).toEqual([
+      'Prestador',
+      'Tomador',
+      'Serviço',
+      'Valores',
+    ])
+    expect(valueOf(sections, 'CNPJ')).toBe('11.222.333/0001-81')
+    expect(valueOf(sections, 'CNPJ ou CPF')).toBe('45.997.418/0001-53')
+    expect(valueOf(sections, 'Local da prestação')).toBe(
+      'No laboratório · São Paulo/SP',
+    )
+    expect(valueOf(sections, 'Data do serviço')).toBe('09/12/2026')
+    expect(valueOf(sections, 'Código de tributação nacional')).toBe(
+      '170901 (item 17.09 da LC 116)',
+    )
+    expect(valueOf(sections, 'Valor do serviço')).toBe('R$ 450.00')
+    expect(valueOf(sections, 'ISS')).toBe(
+      'Não retido: o laboratório recolhe o ISS',
+    )
+    // No discount: no discount rows.
+    expect(valueOf(sections, 'Desconto incondicionado')).toBeUndefined()
+  })
+
+  it('says what the declaration leaves out, and states a retained ISS with its rate', () => {
+    const base = draftFixture()
+    const sections = draftPreview(
+      {
+        ...base,
+        customer: { ...base.customer, taxId: '52998224725', address: null },
+        amounts: { serviceCents: 45_000, unconditionalDiscountCents: 5_000 },
+        iss: { retention: 'retained_by_customer', rateBps: 200 },
+        approximateTaxBps: 600,
+      },
+      money,
+    )
+    expect(valueOf(sections, 'CNPJ ou CPF')).toBe('529.982.247-25')
+    expect(valueOf(sections, 'Endereço')).toContain('Não informado na nota')
+    expect(valueOf(sections, 'Desconto incondicionado')).toBe('R$ 50.00')
+    expect(valueOf(sections, 'Valor líquido')).toBe('R$ 400.00')
+    expect(valueOf(sections, 'ISS')).toContain('2,00%')
+    expect(valueOf(sections, 'Tributos aproximados')).toBe('6,00%')
+    expect(formatBps(25)).toBe('0,25%')
   })
 })

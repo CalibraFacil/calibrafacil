@@ -824,6 +824,9 @@ importers:
         specifier: ^8.21.0
         version: 8.21.0
     devDependencies:
+      '@calibra-facil/nfse':
+        specifier: workspace:^
+        version: link:../../packages/nfse
       '@types/node':
         specifier: ^24.13.0
         version: 24.13.0
@@ -1223,6 +1226,9 @@ importers:
       '@calibra-facil/interval-analysis':
         specifier: workspace:^
         version: link:../interval-analysis
+      '@calibra-facil/nfse':
+        specifier: workspace:^
+        version: link:../nfse
       '@calibra-facil/notifications':
         specifier: workspace:^
         version: link:../notifications
