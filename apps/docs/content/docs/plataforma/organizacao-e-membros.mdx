@@ -51,8 +51,17 @@ cobranças que o laboratório cria. O padrão é **Real brasileiro (BRL)**. A li
 americano, dólar canadense, euro, libra esterlina e os pesos mexicano, argentino, chileno e
 colombiano; pela API, qualquer outro código ISO 4217 é aceito.
 
-Escolha a moeda e selecione **Salvar moeda**. O sistema pede confirmação (**Mudar moeda**), porque a
-mudança vale só para o que for criado depois dela:
+![Seção Moeda em Configurações → Organização com a lista aberta: Real brasileiro (BRL) marcado, depois Dólar americano, Dólar canadense, Euro, Libra esterlina e Peso mexicano](./moeda-select.webp)
+
+Ao escolher outra moeda, a seção mostra como um valor vai aparecer e, se a moeda não for o real,
+avisa que a Conta Azul recebe só reais.
+
+![Seção Moeda com Dólar canadense (CAD) escolhido: o exemplo CA$ 1.234,56, o aviso sobre a Conta Azul e o botão Salvar moeda](./moeda-cad.webp)
+
+Selecione **Salvar moeda**. O sistema pede confirmação (**Mudar moeda**), porque a mudança vale só
+para o que for criado depois dela:
+
+![Confirmação Mudar a moeda para Dólar canadense (CAD)?, que lembra que nenhum valor é convertido, com os botões Cancelar e Mudar moeda](./moeda-confirm.webp)
 
 - serviços, materiais, contratos comerciais e ordens de serviço novos ficam na nova moeda;
 - o que já existe continua na moeda em que foi criado. **Nenhum valor é convertido**;
@@ -64,6 +73,8 @@ Cada valor aparece com o símbolo da própria moeda, no formato do idioma de que
 `US$ 1.234,56` e `CA$ 1.234,56` em português; `R$1,234.56`, `$1,234.56` e `CA$1,234.56` em inglês.
 O símbolo sempre distingue um dólar do outro. Os campos de valor mostram o símbolo da moeda do
 registro (a do laboratório, num registro novo).
+
+![Formulário de novo serviço num laboratório em CAD: o campo Preço com o símbolo CA$ e o valor 1250,00](./moeda-input.webp)
 
 <Aside type="caution">
   A Conta Azul recebe valores só em reais. Em outra moeda, os documentos não são enviados a ela: o

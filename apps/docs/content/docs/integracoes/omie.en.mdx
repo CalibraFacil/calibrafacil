@@ -214,4 +214,10 @@ The messages come from the server in Portuguese; the English below is what they 
 | _Desative a integração … antes de conectar o Omie_ (disable the other integration first)              | Another financial ERP is active. Disable it and connect Omie.                                                                                           |
 | _O Omie recebe valores em reais (BRL), e este registro está em CAD_ (Omie takes reais; this record is in CAD) | The service or document is in another currency (see [Currency](../plataforma/organizacao-e-membros.mdx#currency)). It was not sent and no amount is converted: enter it in Omie by hand. |
 
+A document in another currency shows on the **Activity** tab as a failed item, with the code
+`erp_currency_unsupported` and the reason (in Portuguese, like every server message); the documents
+in reais of the same run go through as usual.
+
+![The Omie card's Activity tab: a Partial run of financial documents in which billing_document:64 failed with erp_currency_unsupported (it is in CAD) and documents 63 and 62 completed](./omie-moeda.en.webp)
+
 CalibraFácil paces its calls to Omie (one at a time per app), within the limits Omie publishes.
