@@ -281,6 +281,10 @@ msgstr "Guía de alojamiento"
 msgid "Hospedagem"
 msgstr "Alojamiento"
 
+#: apps/site/src/components/landing/language-link.tsx
+msgid "Idioma: {name}"
+msgstr "Idioma: {name}"
+
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Incerteza"
 msgstr "Incertidumbre"
@@ -404,6 +408,10 @@ msgstr "Órdenes de servicio"
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Os mesmos <0>k</0>, até a terceira casa, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>. A cada versão, o motor também roda os exemplos resolvidos do <5>EA-4/02</5>."
 msgstr "Los mismos <0>k</0>, hasta el tercer decimal, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>. En cada versión, el motor también ejecuta los ejemplos resueltos del <5>EA-4/02</5>."
+
+#: apps/site/src/components/landing/language-link.tsx
+msgid "Outros idiomas"
+msgstr "Otros idiomas"
 
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Padrões (certificado)"

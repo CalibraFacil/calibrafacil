@@ -48,6 +48,20 @@ describe('numberRefusalMessage', () => {
     )
   })
 
+  it('in fr-CA names the comma, offers the French readings and the space', () => {
+    setFormatLocale('fr-CA')
+    expect(message('1.000')).toBe(
+      '“1.000” é ambíguo: quis dizer 1,000 ou 1\u00a0000? Use a vírgula como separador decimal',
+    )
+    expect(message('1.234,5')).toBe(
+      '“1.234,5” é ambíguo: quis dizer 1\u00a0234,5? Use a vírgula como separador decimal',
+    )
+    expect(message('1.23,4')).toBe(
+      '“1.23,4” é ambíguo: use a vírgula como separador decimal e o espaço só para milhares',
+    )
+    expect(message('1 234,5')).toBeNull()
+  })
+
   it('is null for a number, blank text or plain garbage', () => {
     expect(numberRefusalMessage('1,5', readNumberInput('1,5'))).toBeNull()
     expect(numberRefusalMessage('', readNumberInput(''))).toBeNull()

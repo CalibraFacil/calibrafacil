@@ -7,12 +7,14 @@ import { defineConfig, type Plugin } from "vite";
 
 import { SITE_URL } from "./scripts/site-url.mjs";
 
-// The home page in each language, and the language each one is in. The
-// sitemap lists both, each with its alternates (hreflang), as Google reads
-// them from a sitemap.
+// The home page in each language, and the language each one is offered to
+// (src/i18n.ts, HREFLANGS). The sitemap lists every one, each with its
+// alternates (hreflang), as Google reads them from a sitemap.
 const PAGES = [
-  { path: "/", hreflang: "pt-BR" },
-  { path: "/en/", hreflang: "en" },
+  { path: "/", hreflang: "pt-BR", locale: "pt-BR" },
+  { path: "/en/", hreflang: "en", locale: "en" },
+  { path: "/fr/", hreflang: "fr", locale: "fr-CA" },
+  { path: "/es/", hreflang: "es", locale: "es" },
 ];
 
 function sitemap(): string {
@@ -55,9 +57,9 @@ function siteUrl(): Plugin {
 
 /**
  * The dev server's stand-in for scripts/prerender.mjs: writes the localized
- * <head> tags (src/head.ts) and the page's language into index.html, English
- * under /en/, so the dev page reads as the built one. The body still renders
- * in the browser.
+ * <head> tags (src/head.ts) and the page's language into index.html (English
+ * under /en/, French under /fr/, Spanish under /es/), so the dev page reads as
+ * the built one. The body still renders in the browser.
  */
 function devHead(): Plugin {
   return {
@@ -66,7 +68,10 @@ function devHead(): Plugin {
     async transformIndexHtml(html, context) {
       const server = context.server;
       if (!server) return html;
-      const locale = context.originalUrl?.startsWith("/en") ? "en" : "pt-BR";
+      const url = context.originalUrl ?? "/";
+      const locale =
+        PAGES.find((page) => page.path !== "/" && url.startsWith(page.path))
+          ?.locale ?? "pt-BR";
       const entry = await server.ssrLoadModule("/src/entry-server.tsx");
       const head: unknown = await entry.renderHead?.("home", locale, SITE_URL);
       return html

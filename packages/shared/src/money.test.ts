@@ -345,3 +345,95 @@ describe("parseMoneyToCents in en: the same rules with the separators swapped", 
     }
   });
 });
+
+describe("parseMoneyToCents in fr-CA: the comma is the mark, a space groups", () => {
+  const NBSP = "\u00a0";
+  const NNBSP = "\u202f";
+  const fr = (input: string) => parseMoneyToCents(input, { locale: "fr-CA" });
+
+  it.each([
+    ["1234", 123400],
+    ["1234,56", 123456],
+    ["1 234,56", 123456],
+    [`1${NBSP}234,56`, 123456],
+    [`1${NNBSP}234${NNBSP}567,89`, 123456789],
+    ["1 234", 123400],
+    ["0,29", 29],
+    ["12,5", 1250],
+    [`1${NBSP}234,56${NBSP}R$`, 123456],
+    ["R$ 12,50", 1250],
+    ["12.50", 1250],
+    ["12.5", 1250],
+  ])("%j is %d cents", (input, expected) => {
+    expect(fr(input)).toEqual(ok(expected));
+  });
+
+  it.each([
+    ["1.234,56", "ambiguous"],
+    ["1,234.56", "ambiguous"],
+    ["1.234", "ambiguous"],
+    ["12 50", "ambiguous"],
+    ["1 23,45", "ambiguous"],
+    ["1,234,56", "ambiguous"],
+    ["12,345", "malformed"],
+    ["abc", "malformed"],
+    ["", "empty"],
+  ] as const)("%j is %s", (input, reason) => {
+    expect(fr(input)).toEqual(bad(reason));
+  });
+
+  it("writes the format example in the French way", () => {
+    expect(moneyParseFailureMessage("malformed", "fr-CA")).toBe(
+      "Valor inválido. Use o formato 1 234,56",
+    );
+    expect(moneyParseFailureMessage("ambiguous", "fr-CA")).toBe(
+      "Valor ambíguo. Use o formato 1 234,56",
+    );
+    expect(formatCentsForEditing(123456, "fr-CA")).toBe("1234,56");
+  });
+
+  it("round-trips what the formatters print in fr-CA", () => {
+    setFormatLocale("fr-CA");
+    try {
+      for (const value of sampleCents(500)) {
+        expect(cents(formatMoney(value))).toEqual(ok(value));
+        expect(cents(formatNumber(value / 100, { decimals: 2 }))).toEqual(
+          ok(value),
+        );
+        expect(cents(formatCentsForEditing(-value), true)).toEqual(
+          ok(value === 0 ? 0 : -value),
+        );
+      }
+    } finally {
+      setFormatLocale("pt-BR");
+    }
+  });
+});
+
+describe("parseMoneyToCents in Spanish follows the region's separators", () => {
+  it("reads es-CO as pt-BR and es-MX as en", () => {
+    for (const [input, expected] of [
+      ["1.234,56", 123456],
+      ["12,50", 1250],
+    ] as const) {
+      expect(parseMoneyToCents(input, { locale: "es-CO" })).toEqual(
+        ok(expected),
+      );
+    }
+    expect(parseMoneyToCents("1,234.56", { locale: "es-CO" })).toEqual(
+      bad("ambiguous"),
+    );
+    expect(parseMoneyToCents("1,234.56", { locale: "es-MX" })).toEqual(
+      ok(123456),
+    );
+    expect(parseMoneyToCents("1.234,56", { locale: "es-419" })).toEqual(
+      bad("ambiguous"),
+    );
+    expect(moneyParseFailureMessage("malformed", "es-MX")).toBe(
+      "Valor inválido. Use o formato 1,234.56",
+    );
+    expect(moneyParseFailureMessage("malformed", "es-CL")).toBe(
+      "Valor inválido. Use o formato 1.234,56",
+    );
+  });
+});

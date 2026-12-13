@@ -3,6 +3,7 @@ import { t } from '@lingui/core/macro'
 import { formatNumber } from '@calibra-facil/shared/format'
 import {
   isSeparatorRefusal,
+  numberConvention,
   readNumberInput,
   usesDecimalComma,
   type NumberInputOptions,
@@ -37,6 +38,9 @@ export function numberRefusalMessage(
       return comma
         ? t`“${typed}” é ambíguo: quis dizer ${first}? Use a vírgula como separador decimal`
         : t`“${typed}” é ambíguo: quis dizer ${first}? Use o ponto como separador decimal`
+    }
+    if (numberConvention(options.locale) === 'comma-space') {
+      return t`“${typed}” é ambíguo: use a vírgula como separador decimal e o espaço só para milhares`
     }
     return comma
       ? t`“${typed}” é ambíguo: use a vírgula como separador decimal e o ponto só para milhares`

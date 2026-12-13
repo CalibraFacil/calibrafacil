@@ -73,7 +73,10 @@ try {
   console.log(`  with uncovered profiles (SKIPPED):  ${uncovered.length}`);
   for (const u of uncovered) {
     const list = u.missing
-      .map((m) => `${m.profileKey}(${m.profileClass}/${toGrams(m.value, m.unit)}g)`)
+      .map(
+        (m) =>
+          `${m.profileKey}(${m.profileClass}/${toGrams(m.value, m.unit)}g)`,
+      )
       .join(", ");
     console.log(`   ⚠ standard ${u.standard}: ${list}`);
   }

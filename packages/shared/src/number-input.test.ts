@@ -11,6 +11,7 @@ import {
   formatNumberInput,
   isPartialNumberInput,
   isSeparatorRefusal,
+  numberConvention,
   parseNumberInput,
   readNumberInput,
   usesDecimalComma,
@@ -243,5 +244,197 @@ describe("formatNumberInput: an editable value that reads back the same", () => 
     expect(formatNumberInput(undefined)).toBe("");
     expect(formatNumberInput(Number.NaN)).toBe("");
     expect(formatNumberInput(Number.POSITIVE_INFINITY)).toBe("");
+  });
+});
+
+const NNBSP = "\u202f";
+const THIN = "\u2009";
+
+describe("numberConvention", () => {
+  it.each([
+    ["pt-BR", "comma-point"],
+    ["es-CO", "comma-point"],
+    ["es-CL", "comma-point"],
+    ["es-AR", "comma-point"],
+    ["es-ES", "comma-point"],
+    ["en", "point-comma"],
+    ["es-419", "point-comma"],
+    ["es-MX", "point-comma"],
+    ["fr-CA", "comma-space"],
+    ["fr", "comma-space"],
+  ])("%s writes %s", (locale, convention) => {
+    expect(numberConvention(locale)).toBe(convention);
+  });
+});
+
+describe("readNumberInput in fr-CA, no grouping: one comma or one point", () => {
+  const fr = (text: string) => readNumberInput(text, { locale: "fr-CA" });
+
+  it.each([
+    ["1,5", 1.5],
+    ["1.5", 1.5],
+    [",5", 0.5],
+    ["-0,25", -0.25],
+    ["1,5e-3", 0.0015],
+    ["1.000", 1],
+    [`${NBSP}12,5${NBSP}`, 12.5],
+  ])("%j is %d, as in pt-BR", (text, value) => {
+    expect(fr(text)).toEqual(ok(value));
+    expect(readNumberInput(text)).toEqual(ok(value));
+  });
+
+  it.each(["1 234,5", `1${NBSP}234`, "1.234,5", "1,2,3", "abc"])(
+    "%j is not a number (a reading has no grouping)",
+    (text) => {
+      expect(fr(text)).toEqual(refused("invalid"));
+    },
+  );
+});
+
+describe("readNumberInput in fr-CA with grouping: spaces group, the comma is the decimal", () => {
+  const fr = (text: string) =>
+    readNumberInput(text, { locale: "fr-CA", grouping: true });
+
+  it.each([
+    ["1 234,5", 1234.5],
+    [`1${NBSP}234,5`, 1234.5],
+    [`1${NNBSP}234${NNBSP}567,25`, 1234567.25],
+    [`1${THIN}000`, 1000],
+    ["1 000 000", 1000000],
+    ["100,003", 100.003],
+    ["1234,5", 1234.5],
+    [",5", 0.5],
+    ["-1 234,5", -1234.5],
+    ["1 234,5e3", 1234500],
+    ["12.5", 12.5],
+    ["0.123", 0.123],
+    ["1000.02", 1000.02],
+    ["100.0001", 100.0001],
+  ])("%j is %d", (text, value) => {
+    expect(fr(text)).toEqual(ok(value));
+  });
+
+  it("refuses a point that could be grouping, offering the readings in French", () => {
+    expect(fr("1.000")).toEqual(refused("ambiguous", [`1,000`, `1${NBSP}000`]));
+    expect(fr("-12.500")).toEqual(
+      refused("ambiguous", [`-12,500`, `-12${NBSP}500`]),
+    );
+    expect(fr("1.000.000")).toEqual(
+      refused("ambiguous", [`1${NBSP}000${NBSP}000`]),
+    );
+    expect(fr("1.234,5")).toEqual(refused("ambiguous", [`1${NBSP}234,5`]));
+    expect(fr("1,234.5")).toEqual(refused("ambiguous", [`1${NBSP}234,5`]));
+    expect(fr("1 234.5")).toEqual(refused("ambiguous", [`1${NBSP}234,5`]));
+    expect(fr("1.2.3")).toEqual(refused("invalid"));
+    expect(fr("1.23,4")).toEqual(refused("ambiguous"));
+    expect(isSeparatorRefusal(fr("1.000"))).toBe(true);
+  });
+
+  it.each([
+    "1 23,5",
+    "12 3456",
+    "0 123",
+    "1  234",
+    "1 234,5 6",
+    "1,2,3",
+    "abc",
+    "1e",
+  ])("%j is not a number", (text) => {
+    expect(fr(text)).toEqual(refused("invalid"));
+  });
+
+  it("follows the active locale", () => {
+    setFormatLocale("fr-CA");
+    expect(readNumberInput("1 234,5", { grouping: true })).toEqual(ok(1234.5));
+    expect(readNumberInput("1,5")).toEqual(ok(1.5));
+  });
+});
+
+describe("readNumberInput in Spanish follows the region", () => {
+  it("reads es-CO, es-CL and es-AR exactly as pt-BR", () => {
+    for (const locale of ["es-CO", "es-CL", "es-AR"]) {
+      for (const [text, grouping] of [
+        ["1.000,0011", true],
+        ["1.000", true],
+        ["1,000.5", true],
+        ["0.123", true],
+        ["1,5", false],
+        ["1.5", false],
+        ["1.234,5", false],
+      ] as const) {
+        expect(readNumberInput(text, { locale, grouping })).toEqual(
+          readNumberInput(text, { locale: "pt-BR", grouping }),
+        );
+      }
+    }
+  });
+
+  it("reads es-MX and es-419 exactly as en", () => {
+    for (const locale of ["es-MX", "es-419"]) {
+      for (const [text, grouping] of [
+        ["1,234.5", true],
+        ["1,000", true],
+        ["1.000,5", true],
+        ["0,5", true],
+        ["1.5", false],
+        ["1,5", false],
+      ] as const) {
+        expect(readNumberInput(text, { locale, grouping })).toEqual(
+          readNumberInput(text, { locale: "en", grouping }),
+        );
+      }
+    }
+    expect(readNumberInput("1,5", { locale: "es-MX" })).toEqual(
+      refused("separator"),
+    );
+  });
+});
+
+describe("isPartialNumberInput in fr-CA", () => {
+  const partial = (text: string, grouping = false) =>
+    isPartialNumberInput(text, { locale: "fr-CA", grouping });
+
+  it("keeps spaces and points on screen with grouping, for the reader to judge", () => {
+    for (const text of [
+      "",
+      "-",
+      "1 ",
+      `1${NBSP}23`,
+      "1 234,",
+      "1 234,5",
+      "1.0",
+      "1,5e-",
+      "1 234,5e3",
+    ]) {
+      expect(partial(text, true)).toBe(true);
+    }
+    for (const text of ["1,2,3", "1x", "1,5 ", "e3"]) {
+      expect(partial(text, true)).toBe(false);
+    }
+  });
+
+  it("is the pt-BR reading filter without grouping", () => {
+    expect(partial("1,5")).toBe(true);
+    expect(partial("1.5")).toBe(true);
+    expect(partial("1 2")).toBe(false);
+  });
+});
+
+describe("formatNumberInput in fr-CA and Spanish", () => {
+  it.each([1.5, -0.25, 1234.5, 1e-7, 12345678901234])(
+    "%d round-trips",
+    (value) => {
+      for (const locale of ["fr-CA", "es-CO", "es-MX", "es-419"]) {
+        const text = formatNumberInput(value, locale);
+        expect(parseNumberInput(text, { locale })).toBe(value);
+        expect(parseNumberInput(text, { locale, grouping: true })).toBe(value);
+      }
+    },
+  );
+
+  it("writes the region's separator", () => {
+    expect(formatNumberInput(1234.5, "fr-CA")).toBe("1234,5");
+    expect(formatNumberInput(1234.5, "es-CO")).toBe("1234,5");
+    expect(formatNumberInput(1234.5, "es-MX")).toBe("1234.5");
   });
 });

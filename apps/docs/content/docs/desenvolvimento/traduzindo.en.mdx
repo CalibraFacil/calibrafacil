@@ -13,27 +13,32 @@ translating a new language) and for developers who write UI text. The technical 
 - **Brazilian Portuguese is the source, the default and the fallback.** The code carries the
   Portuguese text, and Lingui extracts it as the message. A message a language has not
   translated yet shows in Portuguese, never as an ID.
-- **Languages:** `pt-BR` and `en` (`packages/i18n/src/locales.ts`).
+- **Languages:** `pt-BR`, `en`, `fr-CA` (Canadian French) and `es` (Latin American Spanish)
+  (`packages/i18n/src/locales.ts`).
 - **Choosing a language.** People pick one under **Language** (in the account menu and on the
   sign-in page). The choice is stored in the browser and the page reloads in the new
   language. With no choice stored, the first browser language the app offers wins (`en-US`
-  and `en-CA` count as `en`); with none, Portuguese. See
+  and `en-CA` count as `en`, any French as `fr-CA`, any Spanish as `es`); with none,
+  Portuguese. See
   [Language and preferences](../primeiros-passos/idioma-e-preferencias.mdx).
-- **Dates and numbers** follow the language: `1,234.5` in English, `1.234,5` in Portuguese.
+- **Dates and numbers** follow the language: `1,234.5` in English, `1.234,5` in Portuguese,
+  `1 234,5` in French. Spanish follows the browser's country (`1.234,5` in Colombia, `1,234.5`
+  in Mexico and by default).
 - **Not translated:** the PDF certificate and the emails, which are rendered on the server and
   always come out in Portuguese, and the API's error messages, which are still in Portuguese.
 
 ## The catalogs
 
-Each package keeps its catalogs in `src/locales/`: `pt-BR.po` (the source) and `en.po` (the
-translation). Translators edit only `en.po` (or the new language's file).
+Each package keeps its catalogs in `src/locales/`: `pt-BR.po` (the source) and one file per
+translation, `en.po`, `fr-CA.po` and `es.po`. Translators edit only the translations. The table
+names the English files; the French and Spanish ones sit next to them.
 
-| Catalog                                | What it holds                                                              |
-| :------------------------------------- | :------------------------------------------------------------------------- |
-| `apps/web/src/locales/en.po`           | the lab app                                                                |
-| `apps/portal/src/locales/en.po`        | the customer portal                                                        |
-| `packages/ui/src/locales/en.po`        | the shared components (tables, dialogs, the language menu...)              |
-| `packages/i18n/src/locales/en.po`      | the shared vocabulary: statuses, roles, units and validation messages      |
+| Catalog                           | What it holds                                                         |
+| :-------------------------------- | :-------------------------------------------------------------------- |
+| `apps/web/src/locales/en.po`      | the lab app                                                           |
+| `apps/portal/src/locales/en.po`   | the customer portal                                                   |
+| `packages/ui/src/locales/en.po`   | the shared components (tables, dialogs, the language menu...)         |
+| `packages/i18n/src/locales/en.po` | the shared vocabulary: statuses, roles, units and validation messages |
 
 Each entry has the Portuguese text (`msgid`) and the translation (`msgstr`). A `#:` line names
 the file the message appears in, a `#.` line explains a placeholder, and `msgctxt`, when
@@ -88,9 +93,10 @@ There is no compile step: the `.po` files are compiled when the app imports them
 ## The glossary and the style
 
 [`docs/i18n-glossary.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/i18n-glossary.md)
-fixes the English terms of the domain, so a word reads the same on every screen (Service
-order, Reference standard, Calibration request, Customer portal, Amendment, Ready to bill...).
-The metrology terms follow the VIM (JCGM 200), the GUM (JCGM 100) and ISO/IEC 17025:2017. A
+fixes the terms of the domain in English, Canadian French and Spanish, so a word reads the same
+on every screen (Service order / Bon de travail / Orden de servicio, Reference standard / Étalon /
+Patrón...). The metrology terms follow the VIM (JCGM 200), the GUM (JCGM 100) and ISO/IEC
+17025:2017, in their official French and Spanish translations. A
 new term, or a change of term, goes into the glossary in the same pull request.
 
 - US English, sentence case in titles ("Service orders"), short sentences, no exclamation
@@ -129,7 +135,7 @@ plural(count, { 0: '0 instrumentos', one: '# instrumento', other: '# instrumento
 - **Never `t` at module level.** A module-level constant runs once, before any language is
   active, and freezes the Portuguese. Declare it with `msg` and translate where it renders
   (`i18n._(LABELS[status])`), or make the constant a function. A module-level Zod schema takes
-  the message as a function: `` { error: () => t`Informe o nome` } ``.
+  the message as a function: ``{ error: () => t`Informe o nome` }``.
 - **Whole sentences.** Never glue translated fragments together: word order differs between
   languages. One message per sentence, with placeholders.
 - **Same text, different meaning:** add a context,
@@ -156,8 +162,10 @@ emails come out in Portuguese.
 pnpm i18n:extract   # gen:ui-text + lingui extract: refreshes every catalog from the code
 ```
 
-New Portuguese text ships with its translation: run `pnpm i18n:extract`, fill the new
-`msgstr` entries in `en.po` and commit both.
+New Portuguese text ships with its translations: run `pnpm i18n:extract`, fill the new
+`msgstr` entries in `en.po`, `fr-CA.po` and `es.po` and commit them. For many new strings at
+once, `pnpm --filter @calibra-facil/i18n translations` exports them in batches and merges the
+translated batches back (see `docs/architecture/i18n.md`, "Topping up many strings at once").
 
 ## How it is enforced
 
@@ -168,8 +176,8 @@ New Portuguese text ships with its translation: run `pnpm i18n:extract`, fill th
   the product name pass. Anything that must stay as written takes an
   `oxlint-disable-next-line calibra/no-unlocalized-strings` comment with the reason.
 - `packages/i18n/scripts/catalogs.test.ts` fails when a translated catalog is stale or misses
-  a message, when a translation is empty, is not valid ICU or changes the placeholders, and
-  when a Portuguese plural lacks its exact 0 form.
+  a message, when a translation is empty, is not valid ICU or changes the placeholders, when
+  a Portuguese plural lacks its exact 0 form, and when a French or Spanish plural drops it.
 - A test fails when `ui-text.generated.ts` is stale.
 - The `calibra/no-raw-locale-formatting` lint rule refuses `toLocale*String` and
   `Intl.*Format` outside the formatting module.
@@ -181,32 +189,38 @@ text next to the ID. In tests, assert on the Portuguese text.
 
 A new language is a large pull request. Open a
 [discussion](https://github.com/CalibraFacil/calibrafacil/discussions) first, to agree on the
-language code and on who reviews the translations. The steps, with `fr-CA` as the example:
+language code and on who reviews the translations. The steps, with German (`de`) as the
+example:
 
 <Steps>
 
 1. **Declare the language** in `packages/i18n/src/locales.ts`: add it to `LOCALES` and to
-   `LOCALE_NAMES`, with the language's name written in itself (`"Français (Canada)"`), so that
+   `LOCALE_NAMES`, with the language's name written in itself (`"Deutsch"`), so that
    someone who can't read the current language still finds their own in the menu.
 
 2. **Add it to `lingui.config.ts`**, in the `locales` list.
 
-3. **Wire the loaders** of the four catalogs: `packages/i18n/src/locales/index.ts`,
-   `packages/ui/src/locales/index.ts`, `apps/web/src/app/i18n.ts` and
-   `apps/portal/src/lib/i18n.ts`. Each one is a `Record<Locale, ...>`, so `pnpm check-types`
-   points at what is missing.
+3. **Wire the loaders** of the five catalogs: `packages/i18n/src/locales/index.ts`,
+   `packages/ui/src/locales/index.ts`, `apps/web/src/app/i18n.ts`,
+   `apps/portal/src/lib/i18n.ts` and `apps/site/src/i18n.ts` (with the landing page's path and
+   `hreflang`). Each one is a `Record<Locale, ...>`, so `pnpm check-types` points at what is
+   missing. Add the date-fns locale in `packages/ui/src/lib/date-fns-locale.ts`.
 
 4. **Generate the catalogs** with `pnpm i18n:extract`, which creates the language's `.po` file
    in each package.
 
-5. **Translate** every `msgstr`, with a glossary for the language (in the format of
-   `docs/i18n-glossary.md`).
+5. **Translate** every `msgstr`, with a glossary for the language (a section of
+   `docs/i18n-glossary.md`). `pnpm --filter @calibra-facil/i18n translations export de <dir>`
+   writes the messages in batches to translate, and `translations merge` brings them back.
 
 6. **Turn on the test**: add the language to `TRANSLATED_LOCALES` in
    `packages/i18n/scripts/catalogs.test.ts`. From then on, an untranslated message fails CI.
 
 7. **Check it on screen**: dates and numbers now use the language's format, and a browser set
-   to that language opens in it.
+   to that language opens in it. If the language writes numbers in a way none of the three
+   conventions of `@calibra-facil/shared/number-input` covers (decimal comma with point or
+   space grouping, decimal point with comma grouping), give typed numbers rules of their own
+   first.
 
 </Steps>
 

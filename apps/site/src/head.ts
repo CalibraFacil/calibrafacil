@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 
 import { LOCALES, type Locale } from "@calibra-facil/i18n/locales";
 
-import { HOME_PATHS } from "@/i18n";
+import { HOME_PATHS, HREFLANGS } from "@/i18n";
 import { REPOSITORY_URL } from "@/lib/site";
 
 /*
@@ -12,7 +12,7 @@ import { REPOSITORY_URL } from "@/lib/site";
  * language (the icon, the theme colours, the Open Graph image and its size)
  * stay in index.html.
  *
- * Each language's page names its own canonical URL and both alternates, with
+ * Each language's page names its own canonical URL and every alternate, with
  * pt-BR, the site's default, as x-default. Runs after the page's locale is
  * active (entry-server.tsx).
  */
@@ -21,6 +21,8 @@ import { REPOSITORY_URL } from "@/lib/site";
 const OG_LOCALES = {
   "pt-BR": "pt_BR",
   en: "en_US",
+  "fr-CA": "fr_CA",
+  es: "es_LA",
 } as const satisfies Record<Locale, string>;
 
 const ENTITIES: Record<string, string> = {
@@ -65,7 +67,7 @@ export function headTags(
     tags.push(`<link rel="canonical" href="${url}" />`);
     for (const alternate of LOCALES) {
       tags.push(
-        `<link rel="alternate" hreflang="${alternate}" href="${siteUrl}${HOME_PATHS[alternate]}" />`,
+        `<link rel="alternate" hreflang="${HREFLANGS[alternate]}" href="${siteUrl}${HOME_PATHS[alternate]}" />`,
       );
     }
     tags.push(

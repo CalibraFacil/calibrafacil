@@ -11,11 +11,38 @@ import { Container, EXTERNAL, PROOF_LINK } from "./section";
 
 /*
  * The one 404 page. Cloudflare serves /404.html for every missing path
- * (wrangler.jsonc, not_found_handling), English ones under /en/ included, and
+ * (wrangler.jsonc, not_found_handling), the ones under /en/, /fr/ and /es/
+ * included, and
  * a static page cannot tell which language the reader came from. So it is the
- * pt-BR page, the site's default, with one line in English under it that
- * leads to the English home page; it never guesses from the browser.
+ * pt-BR page, the site's default, with one line in each other language under
+ * it that leads to that language's home page; it never guesses from the
+ * browser.
  */
+
+// Written in each language itself, as the page cannot activate three at once.
+const OTHER_LANGUAGES = [
+  {
+    lang: "en",
+    hreflang: "en",
+    href: HOME_PATHS.en,
+    notFound: "Page not found: this address does not exist or has moved.",
+    link: "Go to the English page",
+  },
+  {
+    lang: "fr-CA",
+    hreflang: "fr",
+    href: HOME_PATHS["fr-CA"],
+    notFound: "Page introuvable\u00a0: cette adresse n’existe pas ou a changé.",
+    link: "Aller à la page en français",
+  },
+  {
+    lang: "es",
+    hreflang: "es",
+    href: HOME_PATHS.es,
+    notFound: "Página no encontrada: esta dirección no existe o cambió.",
+    link: "Ir a la página en español",
+  },
+] as const;
 export function NotFound() {
   return (
     <section aria-labelledby="nao-encontrada-title">
@@ -55,22 +82,23 @@ export function NotFound() {
               <ArrowUpRightIcon />
             </Button>
           </div>
-          <div
-            lang="en"
-            className="mt-12 max-w-[44ch] border-t border-line pt-6 text-[0.9375rem] leading-[1.6] text-tx-2"
-          >
-            <p>Page not found: this address does not exist or has moved.</p>
-            <a
-              href={HOME_PATHS.en}
-              hrefLang="en"
-              className={cn(PROOF_LINK, "mt-2")}
-            >
-              Go to the English page
-              <ArrowRightIcon
-                aria-hidden
-                className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-              />
-            </a>
+          <div className="mt-12 max-w-[44ch] space-y-5 border-t border-line pt-6 text-[0.9375rem] leading-[1.6] text-tx-2">
+            {OTHER_LANGUAGES.map((language) => (
+              <div key={language.lang} lang={language.lang}>
+                <p>{language.notFound}</p>
+                <a
+                  href={language.href}
+                  hrefLang={language.hreflang}
+                  className={cn(PROOF_LINK, "mt-2")}
+                >
+                  {language.link}
+                  <ArrowRightIcon
+                    aria-hidden
+                    className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+                  />
+                </a>
+              </div>
+            ))}
           </div>
         </div>
       </Container>

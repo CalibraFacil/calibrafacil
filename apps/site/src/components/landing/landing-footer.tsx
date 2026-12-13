@@ -14,7 +14,7 @@ import {
 } from "@/lib/site";
 
 import { BrandLockup } from "./brand";
-import { LanguageLink } from "./language-link";
+import { LanguageLinks } from "./language-link";
 import { Container, EXTERNAL } from "./section";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -58,7 +58,7 @@ export function LandingFooter() {
             </ul>
           </nav>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <LanguageLink className="min-h-9 text-[0.8125rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11" />
+            <LanguageLinks className="min-h-9 text-[0.8125rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11" />
             <ThemeSwitch />
           </div>
         </div>

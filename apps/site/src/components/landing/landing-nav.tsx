@@ -12,7 +12,7 @@ import { homePath } from "@/i18n";
 import { docsUrl, REPOSITORY_URL, runLocallyUrl } from "@/lib/site";
 
 import { BrandLockup } from "./brand";
-import { LanguageLink } from "./language-link";
+import { LanguageListItems, LanguageMenu } from "./language-link";
 import { EXTERNAL } from "./section";
 import { GithubIcon } from "./github-icon";
 
@@ -131,7 +131,9 @@ export function LandingNav() {
 
         {/* The bar's one action goes where the hero's does. */}
         <div className="flex items-center gap-1.5">
-          <LanguageLink className="min-h-10 rounded-md px-2 text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx max-lg:hidden" />
+          <div className="max-lg:hidden">
+            <LanguageMenu className="min-h-10 rounded-md px-2 text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx" />
+          </div>
           <a
             href={REPOSITORY_URL}
             {...EXTERNAL}
@@ -194,12 +196,10 @@ export function LandingNav() {
                   </a>
                 </li>
               ))}
-              <li>
-                <LanguageLink
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-12 w-full rounded-md px-2 text-base text-tx transition-colors duration-150 ease-out hover:bg-s2 [&_svg]:text-tx-2"
-                />
-              </li>
+              <LanguageListItems
+                onClick={() => setOpen(false)}
+                className="min-h-12 w-full rounded-md px-2 text-base text-tx transition-colors duration-150 ease-out hover:bg-s2"
+              />
             </ul>
             <div className="mt-3 border-t border-line pt-4">
               <Button

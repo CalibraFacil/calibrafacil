@@ -24,9 +24,10 @@ export const CODESPACES_URL = REPOSITORY_URL.replace(
 // (scripts/build-docs.mjs), pt-BR at /docs/ and English at /docs/en/.
 export const DOCS_URL = "/docs/";
 
-/** The docs in the page's language. */
+/** The docs in the page's language: pt-BR, else English (the docs have no
+    French or Spanish yet). */
 export function docsUrl(): string {
-  return pageLocale() === "en" ? "/docs/en/" : DOCS_URL;
+  return pageLocale() === "pt-BR" ? DOCS_URL : "/docs/en/";
 }
 
 // Validation dossiers of the uncertainty engine, one per released version.
