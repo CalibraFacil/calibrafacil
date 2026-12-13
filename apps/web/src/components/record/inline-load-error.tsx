@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 
 /**
@@ -18,7 +20,7 @@ export function InlineLoadError({
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-1 text-muted-foreground text-xs">
       <span className={STATUS_TONE.warning.text}>
-        {what ? `Não foi possível carregar ${what}` : 'não carregou'}
+        {what ? t`Não foi possível carregar ${what}` : t`não carregou`}
       </span>
       <span aria-hidden>·</span>
       <button
@@ -30,7 +32,7 @@ export function InlineLoadError({
           onRetry()
         }}
       >
-        tentar de novo
+        {t`tentar de novo`}
       </button>
     </span>
   )

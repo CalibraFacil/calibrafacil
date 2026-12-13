@@ -2,6 +2,8 @@ import { useId, type ReactNode } from 'react'
 
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { t } from '@lingui/core/macro'
+
 import { cn } from '@calibra-facil/ui/utils'
 
 /**
@@ -12,7 +14,7 @@ import { cn } from '@calibra-facil/ui/utils'
  * in the header, the evidence or a relations card.
  */
 export function PropertiesList({
-  title = 'Propriedades',
+  title,
   hideTitle = false,
   children,
   className,
@@ -37,7 +39,7 @@ export function PropertiesList({
           hideTitle && 'sr-only',
         )}
       >
-        {title}
+        {title ?? t`Propriedades`}
       </h2>
       <dl className="grid min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 text-sm">
         {children}

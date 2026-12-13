@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useRef, useState, type RefObject } from 'react'
 import { CheckIcon, CopyIcon } from 'lucide-react'
 
@@ -49,10 +50,10 @@ export function CopyButton({
     const target = selectOnFailure?.current
     if (target) {
       window.getSelection()?.selectAllChildren(target)
-      toast.info('Texto selecionado. Copie com Ctrl+C.')
+      toast.info(t`Texto selecionado. Copie com Ctrl+C.`)
       return
     }
-    toast.error('Não foi possível copiar. Selecione o texto e copie à mão.')
+    toast.error(t`Não foi possível copiar. Selecione o texto e copie à mão.`)
   }
 
   const copy = async () => {
@@ -78,7 +79,7 @@ export function CopyButton({
         type="button"
         variant="ghost"
         size={text ? 'xs' : 'icon-xs'}
-        aria-label={`Copiar ${subject}`}
+        aria-label={t`Copiar ${subject}`}
         className={className}
         onClick={() => void copy()}
       >
@@ -90,7 +91,7 @@ export function CopyButton({
         {text ? (copied ? text.done : text.idle) : null}
       </Button>
       <span role="status" aria-live="polite" className="sr-only">
-        {copied ? `Copiado: ${subject}` : ''}
+        {copied ? t`Copiado: ${subject}` : ''}
       </span>
     </>
   )

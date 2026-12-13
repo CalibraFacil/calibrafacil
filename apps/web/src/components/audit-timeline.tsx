@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import {
   ArchiveIcon,
   CircleAlertIcon,
@@ -184,12 +186,13 @@ function mapAuditEventsToTimelineItems(
   return events.map((event) => {
     const config = eventConfig[event.type]
 
+    const actor = event.actor
     return {
       id: event.id,
       title: event.label,
       timestamp: event.timestamp,
       description: event.details,
-      actor: event.actor ? `por ${event.actor}` : null,
+      actor: actor ? t`por ${actor}` : null,
       icon: event.icon || config.icon,
       dotClassName: `${config.bgColor} border-transparent ${config.iconColor}`,
       status: 'completed',
@@ -199,13 +202,13 @@ function mapAuditEventsToTimelineItems(
 
 export function AuditTimeline({
   events,
-  title = 'Histórico',
+  title,
   showCard = true,
 }: AuditTimelineProps) {
   return (
     <EventTimeline
       items={mapAuditEventsToTimelineItems(events)}
-      title={title}
+      title={title ?? t`Histórico`}
       showCard={showCard}
     />
   )
@@ -214,38 +217,38 @@ export function AuditTimeline({
 /**
  * Action label mappings for audit logs (Portuguese)
  */
-const actionLabels: Record<string, string> = {
-  create: 'Criado',
-  update: 'Atualizado',
-  delete: 'Excluído',
-  status_change: 'Status alterado',
-  assign_training: 'Treinamento atribuído',
-  start_training: 'Treinamento iniciado',
-  complete_training: 'Treinamento concluído',
-  renew: 'Certificado renovado',
-  expire: 'Expirado',
-  publish: 'Publicado',
-  request_approval: 'Solicitou aprovação',
-  technical_review: 'Revisão técnica',
-  quality_approve: 'Aprovado (Qualidade)',
-  return_to_draft: 'Retornou para rascunho',
-  archive: 'Arquivado',
-  new_version: 'Nova versão criada',
-  deactivate: 'Desativado',
-  suspend: 'Suspenso',
-  assign: 'Atribuído',
-  submit: 'Enviado para revisão',
-  approve: 'Aprovado',
-  reject: 'Rejeitado',
-  cancel: 'Cancelado',
-  execute: 'Executado',
-  supersede: 'Certificado retificado',
-  create_amendment: 'Retificação criada',
-  amendment_started: 'Retificação iniciada (o certificado segue válido)',
-  amendment_canceled: 'Retificação cancelada (o certificado segue válido)',
-  certificate_withdrawn: 'Certificado retirado',
-  certificate_error: 'Falha na emissão do certificado',
-  render_retried: 'Emissão do certificado reenviada',
+const actionLabels: Record<string, MessageDescriptor> = {
+  create: msg`Criado`,
+  update: msg`Atualizado`,
+  delete: msg`Excluído`,
+  status_change: msg`Status alterado`,
+  assign_training: msg`Treinamento atribuído`,
+  start_training: msg`Treinamento iniciado`,
+  complete_training: msg`Treinamento concluído`,
+  renew: msg`Certificado renovado`,
+  expire: msg`Expirado`,
+  publish: msg`Publicado`,
+  request_approval: msg`Solicitou aprovação`,
+  technical_review: msg`Revisão técnica`,
+  quality_approve: msg`Aprovado (Qualidade)`,
+  return_to_draft: msg`Retornou para rascunho`,
+  archive: msg`Arquivado`,
+  new_version: msg`Nova versão criada`,
+  deactivate: msg`Desativado`,
+  suspend: msg`Suspenso`,
+  assign: msg`Atribuído`,
+  submit: msg`Enviado para revisão`,
+  approve: msg`Aprovado`,
+  reject: msg`Rejeitado`,
+  cancel: msg`Cancelado`,
+  execute: msg`Executado`,
+  supersede: msg`Certificado retificado`,
+  create_amendment: msg`Retificação criada`,
+  amendment_started: msg`Retificação iniciada (o certificado segue válido)`,
+  amendment_canceled: msg`Retificação cancelada (o certificado segue válido)`,
+  certificate_withdrawn: msg`Certificado retirado`,
+  certificate_error: msg`Falha na emissão do certificado`,
+  render_retried: msg`Emissão do certificado reenviada`,
 }
 
 /**
@@ -316,7 +319,7 @@ function describeAuditChanges(log: AuditLogRecord): string | undefined {
   const fromTemplate = changes.fromTemplate
   if (typeof fromTemplate !== 'string') return undefined
 
-  const parts: string[] = [`Criado a partir do modelo “${fromTemplate}”`]
+  const parts: string[] = [t`Criado a partir do modelo “${fromTemplate}”`]
   if (typeof changes.templateVersion === 'number') {
     parts.push(`v${changes.templateVersion}`)
   }
@@ -329,8 +332,8 @@ function describeAuditChanges(log: AuditLogRecord): string | undefined {
         : 0
     parts.push(
       accepted > 0
-        ? `reconhecimentos registrados (${accepted} ref. [VERIFICAR])`
-        : 'reconhecimentos registrados',
+        ? t`reconhecimentos registrados (${accepted} ref. [VERIFICAR])`
+        : t`reconhecimentos registrados`,
     )
   }
   const snapshot = changes.governanceSnapshot
@@ -340,7 +343,8 @@ function describeAuditChanges(log: AuditLogRecord): string | undefined {
     'sources' in snapshot &&
     Array.isArray(snapshot.sources)
   ) {
-    parts.push(`${snapshot.sources.length} fonte(s) congelada(s)`)
+    const sourceCount = snapshot.sources.length
+    parts.push(t`${sourceCount} fonte(s) congelada(s)`)
   }
   return parts.join(' · ')
 }
@@ -352,12 +356,15 @@ function describeAuditChanges(log: AuditLogRecord): string | undefined {
 export function buildAuditTimelineEvents(
   logs: AuditLogRecord[],
 ): TimelineEvent[] {
-  return logs.map((log) => ({
-    id: String(log.id),
-    type: mapActionToEventType(log.action),
-    label: actionLabels[log.action] || log.action,
-    timestamp: log.performedAt,
-    actor: log.performerName ?? log.performedByName ?? log.performedBy,
-    details: describeAuditChanges(log) ?? (log.reason || undefined),
-  }))
+  return logs.map((log) => {
+    const actionLabel = actionLabels[log.action]
+    return {
+      id: String(log.id),
+      type: mapActionToEventType(log.action),
+      label: actionLabel ? i18n._(actionLabel) : log.action,
+      timestamp: log.performedAt,
+      actor: log.performerName ?? log.performedByName ?? log.performedBy,
+      details: describeAuditChanges(log) ?? (log.reason || undefined),
+    }
+  })
 }

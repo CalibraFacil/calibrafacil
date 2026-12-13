@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { Ref } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ChevronLeftIcon, CircleCheckIcon, RefreshCwIcon } from 'lucide-react'
@@ -56,6 +57,7 @@ export function SignInCodeStep({
   const isVerified = status === 'verified'
   const isLocked = isValidating || isVerified
   const canResend = resendSecondsLeft === 0 && !isResending && !isLocked
+  const codeLength = OTP_CODE_LENGTH
 
   return (
     <motion.div
@@ -69,7 +71,7 @@ export function SignInCodeStep({
       <motion.div variants={item}>
         <Field data-invalid={error ? true : undefined}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="sign-in-otp">Código recebido</FieldLabel>
+            <FieldLabel htmlFor="sign-in-otp">{t`Código recebido`}</FieldLabel>
             <Button
               type="button"
               variant="ghost"
@@ -87,10 +89,10 @@ export function SignInCodeStep({
               )}
               {resendSecondsLeft > 0 ? (
                 <span className="tabular-nums">
-                  Reenviar em {resendSecondsLeft}s
+                  {t`Reenviar em ${resendSecondsLeft}s`}
                 </span>
               ) : (
-                'Reenviar código'
+                t`Reenviar código`
               )}
             </Button>
           </div>
@@ -108,7 +110,7 @@ export function SignInCodeStep({
               invalid={error ? true : undefined}
               success={isVerified}
               autoFocus
-              aria-label="Código recebido"
+              aria-label={t`Código recebido`}
             />
           </div>
 
@@ -125,14 +127,14 @@ export function SignInCodeStep({
           >
             {error ??
               (isVerified
-                ? 'Código verificado. Entrando...'
+                ? t`Código verificado. Entrando...`
                 : isValidating
-                  ? 'Validando código...'
+                  ? t`Validando código...`
                   : null)}
           </div>
 
           <FieldDescription className="text-center">
-            O código tem {OTP_CODE_LENGTH} dígitos e expira em 10 minutos.
+            {t`O código tem ${codeLength} dígitos e expira em 10 minutos.`}
           </FieldDescription>
         </Field>
       </motion.div>
@@ -148,15 +150,15 @@ export function SignInCodeStep({
           {isValidating ? (
             <>
               <Spinner className="mr-2" />
-              Validando...
+              {t`Validando...`}
             </>
           ) : isVerified ? (
             <>
               <CircleCheckIcon className="mr-2 size-4" />
-              Código verificado
+              {t`Código verificado`}
             </>
           ) : (
-            'Entrar com código'
+            t`Entrar com código`
           )}
         </Button>
         <Button
@@ -166,7 +168,7 @@ export function SignInCodeStep({
           onClick={onChangeEmail}
         >
           <ChevronLeftIcon className="size-4" />
-          Usar outro email
+          {t`Usar outro email`}
         </Button>
       </motion.div>
     </motion.div>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useCallback, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { isValidCnpj, normalizeCnpj } from '@calibra-facil/shared/cnpj'
@@ -122,13 +123,13 @@ export function useCnpjLookup({
 function getCnpjStatusMessage(status: CnpjLookupStatus): string | null {
   switch (status) {
     case 'loading':
-      return 'Consultando CNPJ na Receita Federal...'
+      return t`Consultando CNPJ na Receita Federal...`
     case 'success':
-      return 'Dados preenchidos pela Receita Federal. Revise antes de salvar.'
+      return t`Dados preenchidos pela Receita Federal. Revise antes de salvar.`
     case 'not-found':
-      return 'CNPJ não encontrado na Receita Federal. Preencha manualmente.'
+      return t`CNPJ não encontrado na Receita Federal. Preencha manualmente.`
     case 'error':
-      return 'Não foi possível consultar o CNPJ. Preencha manualmente.'
+      return t`Não foi possível consultar o CNPJ. Preencha manualmente.`
     default:
       return null
   }

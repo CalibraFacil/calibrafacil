@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { z } from 'zod'
 
 import {
@@ -7,6 +8,7 @@ import {
 import { formatInstant } from '@calibra-facil/shared/format'
 
 export const PASSKEY_NAME_MAX_LENGTH = 64
+const maxLength = PASSKEY_NAME_MAX_LENGTH
 
 type PasskeyNameField = 'name'
 const PASSKEY_NAME_FIELDS: readonly PasskeyNameField[] = ['name']
@@ -15,11 +17,10 @@ const passkeyNameSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Informe um nome para a passkey')
-    .max(
-      PASSKEY_NAME_MAX_LENGTH,
-      `Use no máximo ${PASSKEY_NAME_MAX_LENGTH} caracteres`,
-    ),
+    .min(1, { error: () => t`Informe um nome para a passkey` })
+    .max(PASSKEY_NAME_MAX_LENGTH, {
+      error: () => t`Use no máximo ${maxLength} caracteres`,
+    }),
 })
 
 export interface PasskeyNamePayload {

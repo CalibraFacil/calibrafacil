@@ -1,3 +1,5 @@
+import { formatLocale } from '@calibra-facil/shared/format'
+
 import { SEARCH_TYPES, type SearchHit, type SearchType } from './types'
 
 /**
@@ -184,6 +186,6 @@ export function rankHits(
         a.score.tier - b.score.tier ||
         a.score.extra - b.score.extra ||
         typeOrder(a.hit.type) - typeOrder(b.hit.type) ||
-        a.hit.title.localeCompare(b.hit.title, 'pt-BR'),
+        a.hit.title.localeCompare(b.hit.title, formatLocale()),
     )
 }

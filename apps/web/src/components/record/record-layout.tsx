@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState, type ReactNode } from 'react'
 
 import { PageContainer } from '@calibra-facil/ui/page-container'
@@ -32,7 +33,7 @@ export function RecordLayout({
   notices,
   children,
   rail,
-  railLabel = 'Próximo passo e propriedades',
+  railLabel: railLabelProp,
   phoneBar = false,
 }: {
   header: ReactNode
@@ -45,6 +46,7 @@ export function RecordLayout({
   /** The next-action card pins its commands to the bottom on a phone. */
   phoneBar?: boolean
 }) {
+  const railLabel = railLabelProp ?? t`Próximo passo e propriedades`
   return (
     <PageContainer
       width="wide"

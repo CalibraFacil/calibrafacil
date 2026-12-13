@@ -1,5 +1,6 @@
 'use client'
 
+import { t } from '@lingui/core/macro'
 import { ComponentProps, useState } from 'react'
 import { format, isValid, parse } from 'date-fns'
 import { CalendarIcon } from 'lucide-react'
@@ -96,13 +97,13 @@ function DateInput({
         <InputGroupAddon align="inline-start">
           <PopoverTrigger
             disabled={disabled}
-            aria-label="Abrir calendário"
+            aria-label={t`Abrir calendário`}
             render={
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Abrir calendário"
+                aria-label={t`Abrir calendário`}
                 disabled={disabled}
               />
             }
@@ -118,7 +119,7 @@ function DateInput({
           max={max}
           disabled={disabled}
           onChange={handleInputChange}
-          aria-label="Data"
+          aria-label={t`Data`}
           className="[&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
         />
       </InputGroup>

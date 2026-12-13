@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import type { DashboardModuleId } from '@/app/router/route-meta'
 import { isKeyOwningTarget } from '@/lib/keyboard-targets'
 
@@ -91,18 +93,18 @@ export function shortcutSheetGroups(
 ): ShortcutSheetGroup[] {
   return [
     {
-      label: 'Geral',
+      label: t`Geral`,
       items: [
-        { keys: [isMac ? '⌘' : 'Ctrl', 'K'], label: 'Buscar ou ir para…' },
-        { keys: ['C'], label: 'Criar (menu Novo)' },
-        { keys: ['/'], label: 'Filtrar a lista' },
-        { keys: ['['], label: 'Recolher ou abrir o painel de visões' },
-        { keys: ['?'], label: 'Mostrar os atalhos' },
-        { keys: ['Esc'], label: 'Fechar' },
+        { keys: [isMac ? '⌘' : 'Ctrl', 'K'], label: t`Buscar ou ir para…` },
+        { keys: ['C'], label: t`Criar (menu Novo)` },
+        { keys: ['/'], label: t`Filtrar a lista` },
+        { keys: ['['], label: t`Recolher ou abrir o painel de visões` },
+        { keys: ['?'], label: t`Mostrar os atalhos` },
+        { keys: ['Esc'], label: t`Fechar` },
       ],
     },
     {
-      label: 'Ir para',
+      label: t`Ir para`,
       items: modules.map((module) => ({
         keys: ['G', module.chord.toUpperCase()],
         label: module.label,

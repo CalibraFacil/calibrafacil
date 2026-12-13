@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { CircleCheckIcon, CircleIcon, TriangleAlertIcon } from 'lucide-react'
 
@@ -55,12 +56,17 @@ function ChecksSummary({ checks }: { checks: ReadonlyArray<NextActionCheck> }) {
       ? 'warning'
       : 'ok'
   const [open, setOpen] = useState(attention.length > 0)
+  const attentionCount = attention.length
   const summary =
-    attention.length === 0
-      ? `${checks.length} ${checks.length === 1 ? 'verificação ok' : 'verificações ok'}`
-      : `${attention.length} de ${checks.length} ${
-          checks.length === 1 ? 'verificação pede' : 'verificações pedem'
-        } atenção`
+    attentionCount === 0
+      ? plural(checks.length, {
+          one: '# verificação ok',
+          other: '# verificações ok',
+        })
+      : plural(checks.length, {
+          one: `${attentionCount} de # verificação pede atenção`,
+          other: `${attentionCount} de # verificações pedem atenção`,
+        })
 
   return (
     <Collapsible
@@ -79,8 +85,8 @@ function ChecksSummary({ checks }: { checks: ReadonlyArray<NextActionCheck> }) {
           {summary}
         </span>
         <CollapsibleTrigger className="shrink-0 rounded-sm text-link text-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-          {open ? 'Ocultar' : 'Ver'}
-          <span className="sr-only"> verificações</span>
+          {open ? t`Ocultar` : t`Ver`}
+          <span className="sr-only"> {t`verificações`}</span>
         </CollapsibleTrigger>
       </div>
       <CollapsiblePanel>

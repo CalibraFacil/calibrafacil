@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   queryOptions,
   useMutation,
@@ -6,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { labPasskey } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import { type UserPasskey } from './types'
 import { passkeyKeys } from './keys'
@@ -23,7 +25,7 @@ export class PasskeyRequestError extends Error {
   readonly code: string | undefined
 
   constructor(cause: unknown, fallback: string) {
-    super(authClientErrorMessage(cause, fallback))
+    super(translateUiText(authClientErrorMessage(cause, fallback)))
     this.name = 'PasskeyRequestError'
     const read = (key: string): unknown =>
       typeof cause === 'object' && cause !== null
@@ -65,7 +67,7 @@ function toIsoString(value: unknown): string | null {
 async function fetchUserPasskeys(): Promise<UserPasskey[]> {
   const result = await passkeyCall(
     () => labPasskey.listUserPasskeys(),
-    'Não foi possível carregar suas passkeys.',
+    t`Não foi possível carregar suas passkeys.`,
   )
 
   return (result.data ?? []).map((passkey) => ({
@@ -99,7 +101,7 @@ export function useAddPasskey() {
     mutationFn: async (name: string) => {
       const result = await passkeyCall(
         () => labPasskey.addPasskey({ name }),
-        'Não foi possível criar a passkey.',
+        t`Não foi possível criar a passkey.`,
       )
       return result?.data ?? null
     },
@@ -115,7 +117,7 @@ export function useRenamePasskey() {
     mutationFn: async (input: { id: string; name: string }) => {
       const result = await passkeyCall(
         () => labPasskey.updatePasskey({ id: input.id, name: input.name }),
-        'Não foi possível renomear a passkey.',
+        t`Não foi possível renomear a passkey.`,
       )
       return result.data
     },
@@ -131,7 +133,7 @@ export function useDeletePasskey() {
     mutationFn: async (id: string) => {
       const result = await passkeyCall(
         () => labPasskey.deletePasskey({ id }),
-        'Não foi possível remover a passkey.',
+        t`Não foi possível remover a passkey.`,
       )
       return result.data
     },

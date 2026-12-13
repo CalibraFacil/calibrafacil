@@ -1,7 +1,9 @@
+import { t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { labAuthClient, useSession } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { CircleCheckIcon, MailIcon, TriangleAlertIcon } from 'lucide-react'
 import { Button } from '@calibra-facil/ui/button'
 import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
@@ -33,16 +35,18 @@ export function AcceptInvitationPage({ id }: { id: string }) {
 
     if (acceptError) {
       toast.error(
-        translateAuthErrorMessage(
-          acceptError.message,
-          'Erro ao aceitar o convite.',
+        translateUiText(
+          translateAuthErrorMessage(
+            acceptError.message,
+            t`Erro ao aceitar o convite.`,
+          ),
         ),
       )
       setIsAccepting(false)
       return
     }
 
-    toast.success('Convite aceito com sucesso!')
+    toast.success(t`Convite aceito com sucesso!`)
     navigate({ to: '/dashboard' })
   }
 
@@ -55,16 +59,18 @@ export function AcceptInvitationPage({ id }: { id: string }) {
 
     if (rejectError) {
       toast.error(
-        translateAuthErrorMessage(
-          rejectError.message,
-          'Erro ao rejeitar o convite.',
+        translateUiText(
+          translateAuthErrorMessage(
+            rejectError.message,
+            t`Erro ao rejeitar o convite.`,
+          ),
         ),
       )
       setIsRejecting(false)
       return
     }
 
-    toast.success('Convite rejeitado.')
+    toast.success(t`Convite rejeitado.`)
     navigate({ to: '/' })
   }
 
@@ -75,10 +81,10 @@ export function AcceptInvitationPage({ id }: { id: string }) {
       await calibraApi.publicInvitations.requestSetupLink({
         params: { id: id },
       })
-      toast.success('Enviamos um link de acesso para o email convidado.')
+      toast.success(t`Enviamos um link de acesso para o email convidado.`)
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : 'Erro ao enviar link de acesso.',
+        err instanceof Error ? err.message : t`Erro ao enviar link de acesso.`,
       )
     } finally {
       setIsRequestingSetupLink(false)
@@ -86,20 +92,24 @@ export function AcceptInvitationPage({ id }: { id: string }) {
   }
 
   const roleLabels: Record<string, string> = {
-    owner: 'Proprietário',
-    admin: 'Administrador',
-    operator: 'Operador',
-    technician: 'Técnico',
-    member: 'Membro',
+    owner: t`Proprietário`,
+    admin: t`Administrador`,
+    operator: t`Operador`,
+    technician: t`Técnico`,
+    member: t`Membro`,
   }
+  const invitedOrganization = invitation?.organizationName
+  const invitationTitle = invitedOrganization
+    ? t`Convite para ${invitedOrganization}`
+    : t`Convite para um laboratório`
 
   if (isSessionLoading || invitationQuery.isPending) {
     return (
       <AuthShell>
         <AuthStatusCard
           icon={MailIcon}
-          title="Verificando o convite…"
-          description="Um instante enquanto conferimos o link."
+          title={t`Verificando o convite…`}
+          description={t`Um instante enquanto conferimos o link.`}
         >
           <Spinner className="mx-auto" />
         </AuthStatusCard>
@@ -113,10 +123,12 @@ export function AcceptInvitationPage({ id }: { id: string }) {
         <AuthStatusCard
           icon={TriangleAlertIcon}
           tone="critical"
-          title="Convite inválido"
+          title={t`Convite inválido`}
           description={error}
         >
-          <Button render={<Link to="/sign-in" />}>Ir para a entrada</Button>
+          <Button
+            render={<Link to="/sign-in" />}
+          >{t`Ir para a entrada`}</Button>
         </AuthStatusCard>
       </AuthShell>
     )
@@ -124,13 +136,13 @@ export function AcceptInvitationPage({ id }: { id: string }) {
 
   const details = invitation ? (
     <DetailsList className="text-left">
-      <DetailsItem label="Laboratório">
+      <DetailsItem label={t`Laboratório`}>
         {invitation.organizationName}
       </DetailsItem>
-      <DetailsItem label="Função">
+      <DetailsItem label={t`Função`}>
         {roleLabels[invitation.role] || invitation.role}
       </DetailsItem>
-      <DetailsItem label="Convidado por">
+      <DetailsItem label={t`Convidado por`}>
         <span className="break-all">{invitation.inviterEmail}</span>
       </DetailsItem>
     </DetailsList>
@@ -142,8 +154,8 @@ export function AcceptInvitationPage({ id }: { id: string }) {
         <AuthStatusCard
           icon={MailIcon}
           tone="info"
-          title={`Convite para ${invitation?.organizationName ?? 'um laboratório'}`}
-          description="Entre com o email convidado ou receba um link para definir o seu acesso."
+          title={invitationTitle}
+          description={t`Entre com o email convidado ou receba um link para definir o seu acesso.`}
         >
           {details}
           <div className="mt-2 flex flex-col gap-2">
@@ -155,7 +167,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
                 />
               }
             >
-              Entrar
+              {t`Entrar`}
             </Button>
             <Button
               type="button"
@@ -163,7 +175,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
               loading={isRequestingSetupLink}
               onClick={handleRequestSetupLink}
             >
-              Enviar link
+              {t`Enviar link`}
             </Button>
           </div>
         </AuthStatusCard>
@@ -176,10 +188,16 @@ export function AcceptInvitationPage({ id }: { id: string }) {
       <AuthShell>
         <AuthStatusCard
           icon={CircleCheckIcon}
-          title="Convite já utilizado"
-          description={`Este convite já foi ${invitation?.status === 'accepted' ? 'aceito' : 'rejeitado'}.`}
+          title={t`Convite já utilizado`}
+          description={
+            invitation?.status === 'accepted'
+              ? t`Este convite já foi aceito.`
+              : t`Este convite já foi rejeitado.`
+          }
         >
-          <Button render={<Link to="/dashboard" />}>Ir para o painel</Button>
+          <Button
+            render={<Link to="/dashboard" />}
+          >{t`Ir para o painel`}</Button>
         </AuthStatusCard>
       </AuthShell>
     )
@@ -190,8 +208,8 @@ export function AcceptInvitationPage({ id }: { id: string }) {
       <AuthStatusCard
         icon={MailIcon}
         tone="info"
-        title={`Convite para ${invitation.organizationName}`}
-        description="Ao aceitar, o laboratório aparece na sua conta com a função abaixo."
+        title={invitationTitle}
+        description={t`Ao aceitar, o laboratório aparece na sua conta com a função abaixo.`}
       >
         {details}
         <div className="mt-2 flex flex-col gap-2">
@@ -200,7 +218,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
             loading={isAccepting}
             disabled={isRejecting}
           >
-            Aceitar convite
+            {t`Aceitar convite`}
           </Button>
           <Button
             onClick={handleReject}
@@ -208,7 +226,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
             disabled={isAccepting}
             variant="ghost"
           >
-            Recusar
+            {t`Recusar`}
           </Button>
         </div>
       </AuthStatusCard>

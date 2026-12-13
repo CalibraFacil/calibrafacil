@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   ReactNode,
   createContext,
@@ -9,9 +10,15 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { labAuthClient, useSession } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import { calibraApi } from '@/utils/api'
 import { accountKeys } from '@/features/settings/keys'
+
+/** An auth client failure as text for the person, in the active language. */
+function authMessage(error: unknown, fallback: string): string {
+  return translateUiText(authClientErrorMessage(error, fallback))
+}
 
 // =============================================================================
 // TYPES
@@ -64,7 +71,7 @@ interface SettingsContextValue {
 /** The auth client answered the session list with an error (carries the HTTP status, like `CalibraApiError`). */
 class SessionsLoadError extends Error {
   constructor(public readonly status: number | undefined) {
-    super('Falha ao carregar as sessões')
+    super(t`Falha ao carregar as sessões`)
     this.name = 'SessionsLoadError'
   }
 }
@@ -142,12 +149,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         const result = await labAuthClient.updateUser(data)
         if (result.error) {
           throw new Error(
-            authClientErrorMessage(result.error, 'Falha ao atualizar perfil'),
+            authMessage(result.error, t`Falha ao atualizar perfil`),
           )
         }
         // Session will auto-refresh from useSession
       } catch (err) {
-        const message = authClientErrorMessage(err, 'Falha ao atualizar perfil')
+        const message = authMessage(err, t`Falha ao atualizar perfil`)
         setError(message)
         throw new Error(message, { cause: err })
       } finally {
@@ -170,7 +177,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         await calibraApi.sessions.revoke({ body: { sessionId: sessionId } })
         await refreshSessions()
       } catch (err) {
-        const message = authClientErrorMessage(err, 'Falha ao encerrar sessão')
+        const message = authMessage(err, t`Falha ao encerrar sessão`)
         setError(message)
         // Refresh sessions to restore correct state
         await refreshSessions()
@@ -188,14 +195,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     try {
       const result = await labAuthClient.revokeOtherSessions()
       if (result.error) {
-        throw new Error(
-          authClientErrorMessage(result.error, 'Falha ao encerrar sessões'),
-        )
+        throw new Error(authMessage(result.error, t`Falha ao encerrar sessões`))
       }
       // Refresh sessions to show only current session
       await refreshSessions()
     } catch (err) {
-      const message = authClientErrorMessage(err, 'Falha ao encerrar sessões')
+      const message = authMessage(err, t`Falha ao encerrar sessões`)
       setError(message)
       throw new Error(message, { cause: err })
     } finally {
@@ -210,17 +215,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       const result = await labAuthClient.revokeSessions()
       if (result.error) {
         throw new Error(
-          authClientErrorMessage(
-            result.error,
-            'Falha ao sair de todos os dispositivos',
-          ),
+          authMessage(result.error, t`Falha ao sair de todos os dispositivos`),
         )
       }
       // Will redirect to sign-in, so no need to update state
     } catch (err) {
-      const message = authClientErrorMessage(
+      const message = authMessage(
         err,
-        'Falha ao sair de todos os dispositivos',
+        t`Falha ao sair de todos os dispositivos`,
       )
       setError(message)
       throw new Error(message, { cause: err })

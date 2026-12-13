@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -38,13 +39,13 @@ export function DeadEventsSection() {
     onSuccess: async () => {
       setConfirmingEventId(null)
       await Promise.all([deadEventsQuery.refetch(), sync.refresh()])
-      toast.success('Alteração descartada. O descarte ficou registrado.')
+      toast.success(t`Alteração descartada. O descarte ficou registrado.`)
     },
     onError: (error) => {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao descartar a alteração recusada.',
+          : t`Falha ao descartar a alteração recusada.`,
       )
     },
   })
@@ -53,13 +54,13 @@ export function DeadEventsSection() {
     mutationFn: (eventId: string) => calibraApi.sync.requeueDeadEvent(eventId),
     onSuccess: async () => {
       await Promise.all([deadEventsQuery.refetch(), sync.refresh()])
-      toast.success('Alteração colocada de volta na fila de envio.')
+      toast.success(t`Alteração colocada de volta na fila de envio.`)
     },
     onError: (error) => {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao reenviar a alteração recusada.',
+          : t`Falha ao reenviar a alteração recusada.`,
       )
     },
   })
@@ -74,16 +75,14 @@ export function DeadEventsSection() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h2 className="text-balance text-xl font-semibold tracking-tight">
-            Alterações recusadas pela nuvem
+            {t`Alterações recusadas pela nuvem`}
           </h2>
           <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            A nuvem não aceitará estas alterações como estão, então elas saíram
-            da fila de envio. Corrija o problema e tente novamente, ou descarte
-            a alteração.
+            {t`A nuvem não aceitará estas alterações como estão, então elas saíram da fila de envio. Corrija o problema e tente novamente, ou descarte a alteração.`}
           </p>
         </div>
         <Badge variant="error" className="shrink-0">
-          {events.length} recusada{events.length === 1 ? '' : 's'}
+          {plural(events.length, { one: '# recusada', other: '# recusadas' })}
         </Badge>
       </div>
 
@@ -122,6 +121,9 @@ function DeadEventCard({
 }) {
   const description = describeDeadEvent(event)
   const warning = getDeadEventDiscardWarning(event)
+  const entityId = event.entityId
+  const occurredAt = formatInstant(event.occurredAt, 'date-time')
+  const cloudDetail = description.detail ?? ''
 
   return (
     <Card>
@@ -130,12 +132,11 @@ function DeadEventCard({
           <div className="min-w-0">
             <CardTitle className="text-base">{description.title}</CardTitle>
             <CardDescription>
-              {event.entityId} · registrado em{' '}
-              {formatInstant(event.occurredAt, 'date-time')}
+              {t`${entityId} · registrado em ${occurredAt}`}
             </CardDescription>
           </div>
           {event.regulated ? (
-            <Badge variant="outline">Leituras de calibração</Badge>
+            <Badge variant="outline">{t`Leituras de calibração`}</Badge>
           ) : null}
         </div>
       </CardHeader>
@@ -143,7 +144,7 @@ function DeadEventCard({
         <p className="text-sm">{description.reason}</p>
         {description.detail ? (
           <p className="break-words text-xs text-muted-foreground">
-            Resposta da nuvem: {description.detail}
+            {t`Resposta da nuvem: ${cloudDetail}`}
           </p>
         ) : null}
 
@@ -158,7 +159,7 @@ function DeadEventCard({
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" onClick={onCancelDiscard}>
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button
                 variant="destructive"
@@ -172,10 +173,10 @@ function DeadEventCard({
         ) : (
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={onAskDiscard} disabled={busy}>
-              Descartar
+              {t`Descartar`}
             </Button>
             <Button onClick={onRequeue} disabled={busy}>
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </div>
         )}

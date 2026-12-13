@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { isValidElement, type ReactNode } from 'react'
 import { ChevronRightIcon, type LucideIcon } from 'lucide-react'
 
@@ -132,7 +133,7 @@ export function StackedRow({
 /** Placeholder rows while a phone list loads. */
 export function StackedRowsSkeleton({
   rows = 4,
-  label = 'Carregando',
+  label,
 }: {
   rows?: number
   /** Accessible name of the loading list ("Carregando clientes"). */
@@ -142,7 +143,7 @@ export function StackedRowsSkeleton({
     <div
       role="status"
       aria-busy="true"
-      aria-label={label}
+      aria-label={label ?? t`Carregando`}
       className="divide-y overflow-hidden rounded-xl border bg-card"
     >
       {/* Placeholders have no identity and never reorder: a slot name is the key. */}

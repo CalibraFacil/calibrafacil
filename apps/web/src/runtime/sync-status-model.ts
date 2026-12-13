@@ -1,5 +1,6 @@
+import { plural, t } from '@lingui/core/macro'
+
 import {
-  desktopUpdateRequiredMessage,
   type SyncActionResult,
   type SyncState,
   type SyncStatusSnapshot,
@@ -44,6 +45,14 @@ export type DesktopManualSyncBridge = {
   startSync(): Promise<SyncActionResult>
 }
 
+/**
+ * What to say when the cloud refuses this build's pushes until the app is
+ * updated (the cloud's own message, `desktopUpdateRequiredMessage`, is pt-BR).
+ */
+export function updateRequiredMessage(minimumVersion: string): string {
+  return t`Esta versão do Calibra Fácil Desktop não pode mais sincronizar. Atualize para a versão ${minimumVersion} ou posterior. Suas alterações pendentes foram mantidas e serão enviadas depois da atualização.`
+}
+
 export function isDesktopCloudOnlyUnavailableSnapshot(
   sync: DesktopSyncAvailabilitySnapshot,
   options: { isBrowserOnline?: boolean } = {},
@@ -64,11 +73,12 @@ export function getDataSourceIndicatorModel(
   sync: DataSourceIndicatorSnapshot,
 ): DataSourceIndicatorModel {
   // First of all: nothing syncs until the app is updated, whatever else is true.
-  if (sync.updateRequiredVersion) {
+  const updateRequiredVersion = sync.updateRequiredVersion
+  if (updateRequiredVersion) {
     return {
-      label: 'Atualização necessária',
-      title: 'Atualize o aplicativo para sincronizar',
-      description: desktopUpdateRequiredMessage(sync.updateRequiredVersion),
+      label: t`Atualização necessária`,
+      title: t`Atualize o aplicativo para sincronizar`,
+      description: updateRequiredMessage(updateRequiredVersion),
       variant: 'error',
       dotClassName: 'bg-destructive',
     }
@@ -77,10 +87,9 @@ export function getDataSourceIndicatorModel(
   // The cloud refused the session: retrying will not help.
   if (sync.state === 'auth_required') {
     return {
-      label: 'Entre novamente',
-      title: 'Sessão expirada',
-      description:
-        'A nuvem recusou a sessão deste computador. Entre novamente para voltar a sincronizar; as alterações locais continuam guardadas.',
+      label: t`Entre novamente`,
+      title: t`Sessão expirada`,
+      description: t`A nuvem recusou a sessão deste computador. Entre novamente para voltar a sincronizar; as alterações locais continuam guardadas.`,
       variant: 'error',
       dotClassName: 'bg-destructive',
     }
@@ -88,10 +97,9 @@ export function getDataSourceIndicatorModel(
 
   if (sync.conflictCount > 0 || sync.state === 'conflict') {
     return {
-      label: 'Conflitos',
-      title: 'Conflitos de sincronização',
-      description:
-        'Há alterações locais que precisam de revisão antes de sincronizar com segurança.',
+      label: t`Conflitos`,
+      title: t`Conflitos de sincronização`,
+      description: t`Há alterações locais que precisam de revisão antes de sincronizar com segurança.`,
       variant: 'error',
       dotClassName: 'bg-destructive',
     }
@@ -99,10 +107,9 @@ export function getDataSourceIndicatorModel(
 
   if (sync.state === 'syncing') {
     return {
-      label: 'Sincronizando',
-      title: 'Sincronização em andamento',
-      description:
-        'O desktop está atualizando o cache local com os dados da nuvem.',
+      label: t`Sincronizando`,
+      title: t`Sincronização em andamento`,
+      description: t`O desktop está atualizando o cache local com os dados da nuvem.`,
       variant: 'secondary',
       className: 'text-blue-700 dark:text-blue-300',
       dotClassName: 'bg-blue-500',
@@ -112,9 +119,9 @@ export function getDataSourceIndicatorModel(
   const deadLabel = getDeadEventsBannerLabel(sync.deadOutboxCount)
   if (deadLabel) {
     return {
-      label: 'Recusadas',
-      title: 'Alterações recusadas pela nuvem',
-      description: `${deadLabel} Revise-as em Conflitos de sincronização: descarte ou tente novamente.`,
+      label: t`Recusadas`,
+      title: t`Alterações recusadas pela nuvem`,
+      description: t`${deadLabel} Revise-as em Conflitos de sincronização: descarte ou tente novamente.`,
       variant: 'error',
       dotClassName: 'bg-destructive',
     }
@@ -124,9 +131,9 @@ export function getDataSourceIndicatorModel(
   const blockedLabel = getBlockedEventsBannerLabel(sync.blockedOutboxCount)
   if (blockedLabel) {
     return {
-      label: 'Aguardando decisão',
-      title: 'Alterações aguardando outra alteração',
-      description: `${blockedLabel} Revise-as em Conflitos de sincronização.`,
+      label: t`Aguardando decisão`,
+      title: t`Alterações aguardando outra alteração`,
+      description: t`${blockedLabel} Revise-as em Conflitos de sincronização.`,
       variant: 'outline',
       className: 'text-amber-700 dark:text-amber-300',
       dotClassName: 'bg-amber-500',
@@ -144,32 +151,35 @@ export function getDataSourceIndicatorModel(
 
     if (own === 0) {
       return {
-        label: 'Pendente',
-        title: 'Alterações de outro usuário',
-        description:
-          forOtherUser === 1
-            ? '1 alteração de outro usuário aguarda esse usuário entrar para ser enviada.'
-            : `${forOtherUser} alterações de outro usuário aguardam esse usuário entrar para serem enviadas.`,
+        label: t`Pendente`,
+        title: t`Alterações de outro usuário`,
+        description: plural(forOtherUser, {
+          one: '# alteração de outro usuário aguarda esse usuário entrar para ser enviada.',
+          other:
+            '# alterações de outro usuário aguardam esse usuário entrar para serem enviadas.',
+        }),
         variant: 'outline',
         className: 'text-amber-700 dark:text-amber-300',
         dotClassName: 'bg-amber-500',
       }
     }
 
-    const ownDescription =
-      own === 1
-        ? '1 alteração aguardando envio para a nuvem.'
-        : `${own} alterações aguardando envio para a nuvem.`
+    const ownDescription = plural(own, {
+      one: '# alteração aguardando envio para a nuvem.',
+      other: '# alterações aguardando envio para a nuvem.',
+    })
     const otherDescription =
       forOtherUser === 0
         ? ''
-        : forOtherUser === 1
-          ? ' Mais 1 alteração de outro usuário aguarda esse usuário entrar.'
-          : ` Mais ${forOtherUser} alterações de outro usuário aguardam esse usuário entrar.`
+        : ` ${plural(forOtherUser, {
+            one: 'Mais # alteração de outro usuário aguarda esse usuário entrar.',
+            other:
+              'Mais # alterações de outro usuário aguardam esse usuário entrar.',
+          })}`
 
     return {
-      label: 'Pendente',
-      title: 'Alterações locais pendentes',
+      label: t`Pendente`,
+      title: t`Alterações locais pendentes`,
       description: `${ownDescription}${otherDescription}`,
       variant: 'outline',
       className: 'text-amber-700 dark:text-amber-300',
@@ -179,13 +189,13 @@ export function getDataSourceIndicatorModel(
 
   if (sync.state === 'offline') {
     return {
-      label: sync.lastSyncedAt ? 'Cache offline' : 'Cache indisponível',
+      label: sync.lastSyncedAt ? t`Cache offline` : t`Cache indisponível`,
       title: sync.lastSyncedAt
-        ? 'Usando cache local'
-        : 'Dados offline ainda não estão prontos',
+        ? t`Usando cache local`
+        : t`Dados offline ainda não estão prontos`,
       description: sync.lastSyncedAt
-        ? 'A nuvem não está disponível; telas compatíveis usam dados sincronizados localmente.'
-        : 'Conecte à internet e sincronize antes de depender do modo offline.',
+        ? t`A nuvem não está disponível; telas compatíveis usam dados sincronizados localmente.`
+        : t`Conecte à internet e sincronize antes de depender do modo offline.`,
       variant: sync.lastSyncedAt ? 'outline' : 'error',
       className: sync.lastSyncedAt
         ? 'text-amber-700 dark:text-amber-300'
@@ -196,11 +206,11 @@ export function getDataSourceIndicatorModel(
 
   if (sync.state === 'error') {
     return {
-      label: sync.lastSyncedAt ? 'Atenção' : 'Cache não pronto',
-      title: 'Sincronização precisa de atenção',
+      label: sync.lastSyncedAt ? t`Atenção` : t`Cache não pronto`,
+      title: t`Sincronização precisa de atenção`,
       description: sync.lastSyncedAt
-        ? 'Telas operacionais seguem usando o cache local mais recente; telas cloud-only podem exigir conexão.'
-        : 'O cache local ainda não tem bootstrap completo para fallback offline.',
+        ? t`Telas operacionais seguem usando o cache local mais recente; telas cloud-only podem exigir conexão.`
+        : t`O cache local ainda não tem bootstrap completo para fallback offline.`,
       variant: 'error',
       dotClassName: 'bg-destructive',
     }
@@ -208,10 +218,9 @@ export function getDataSourceIndicatorModel(
 
   if (sync.isDesktop && sync.lastSyncedAt) {
     return {
-      label: 'Cache local',
-      title: 'Fonte de dados: cache local',
-      description:
-        'Telas operacionais usam dados locais sincronizados e atualizam a nuvem em segundo plano.',
+      label: t`Cache local`,
+      title: t`Fonte de dados: cache local`,
+      description: t`Telas operacionais usam dados locais sincronizados e atualizam a nuvem em segundo plano.`,
       variant: 'secondary',
       className: 'text-emerald-700 dark:text-emerald-300',
       dotClassName: 'bg-emerald-500',
@@ -219,10 +228,9 @@ export function getDataSourceIndicatorModel(
   }
 
   return {
-    label: 'Nuvem',
-    title: 'Fonte de dados: nuvem',
-    description:
-      'O desktop está usando a API da nuvem para manter paridade com o web app.',
+    label: t`Nuvem`,
+    title: t`Fonte de dados: nuvem`,
+    description: t`O desktop está usando a API da nuvem para manter paridade com o web app.`,
     variant: 'secondary',
     className: 'text-emerald-700 dark:text-emerald-300',
     dotClassName: 'bg-emerald-500',
@@ -237,7 +245,7 @@ export async function runDesktopManualSync(
   await refresh()
 
   if (!result.ok) {
-    throw new Error(result.message ?? 'Falha ao sincronizar cache local.')
+    throw new Error(result.message ?? t`Falha ao sincronizar cache local.`)
   }
 }
 

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useState } from 'react'
 import { ChevronLeftIcon } from 'lucide-react'
 import { calibraApi } from '@/utils/api'
@@ -46,7 +48,7 @@ export function SsoSignInForm({
       if (!data.url) {
         setAuthStatus({
           tone: 'error',
-          title: 'Falha ao iniciar login via SSO',
+          title: t`Falha ao iniciar login via SSO`,
         })
         return
       }
@@ -56,7 +58,7 @@ export function SsoSignInForm({
     } catch {
       setAuthStatus({
         tone: 'error',
-        title: 'Falha ao iniciar login via SSO',
+        title: t`Falha ao iniciar login via SSO`,
       })
     } finally {
       setIsSsoLoading(false)
@@ -72,37 +74,39 @@ export function SsoSignInForm({
       <FieldGroup>
         <div className="flex flex-col items-center gap-3 text-center">
           <BrandMark className="size-12" />
-          <h1 className="text-2xl font-bold text-balance">SSO corporativo</h1>
+          <h1 className="text-2xl font-bold text-balance">{t`SSO corporativo`}</h1>
           <p className="text-muted-foreground text-sm text-balance">
-            Entre com o provedor de identidade da sua organização
+            {t`Entre com o provedor de identidade da sua organização`}
           </p>
         </div>
         {authStatus ? <AuthStatusMessage status={authStatus} /> : null}
         <Field>
           <FieldLabel htmlFor="organizationSlug">
-            Slug da organização
+            {t`Slug da organização`}
           </FieldLabel>
           <Input
             id="organizationSlug"
             value={organizationSlug}
             onChange={(e) => setOrganizationSlug(e.target.value)}
-            placeholder="laboratorio-acreditado"
+            placeholder={t`laboratorio-acreditado`}
             required
           />
         </Field>
         <Field>
           <FieldLabel htmlFor="ssoEmail">
-            Email corporativo{' '}
-            <span className="text-muted-foreground font-normal">
-              (opcional)
-            </span>
+            <Trans>
+              Email corporativo{' '}
+              <span className="text-muted-foreground font-normal">
+                (opcional)
+              </span>
+            </Trans>
           </FieldLabel>
           <Input
             id="ssoEmail"
             type="email"
             value={ssoEmail}
             onChange={(e) => setSsoEmail(e.target.value)}
-            placeholder="voce@empresa.com.br"
+            placeholder={t`voce@empresa.com.br`}
             required={false}
           />
         </Field>
@@ -114,10 +118,10 @@ export function SsoSignInForm({
             {isSsoLoading ? (
               <>
                 <Spinner className="mr-2" />
-                Redirecionando...
+                {t`Redirecionando...`}
               </>
             ) : (
-              'Entrar com SSO'
+              t`Entrar com SSO`
             )}
           </Button>
         </Field>
@@ -125,7 +129,7 @@ export function SsoSignInForm({
           <Field>
             <Button type="button" variant="ghost" onClick={onBack}>
               <ChevronLeftIcon className="size-4" />
-              Voltar para passkey ou email
+              {t`Voltar para passkey ou email`}
             </Button>
           </Field>
         ) : null}

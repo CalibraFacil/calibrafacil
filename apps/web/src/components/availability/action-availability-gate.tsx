@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 import { RefreshCwIcon } from 'lucide-react'
 import type { OperationAvailability } from '@calibra-facil/client-runtime'
@@ -93,7 +94,7 @@ function ManualSyncHint({ sync }: { sync: SyncStatusContextValue }) {
       <RefreshCwIcon
         className={cn('size-4', syncAction.disabled && 'animate-spin')}
       />
-      Sincronizar agora
+      {t`Sincronizar agora`}
     </Button>
   )
 }

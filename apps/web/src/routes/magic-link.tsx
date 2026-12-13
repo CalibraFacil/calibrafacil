@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { MagicLinkConfirmPage } from '@/features/auth/magic-link-confirm-page'
 
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/magic-link')({
       typeof search.callbackURL === 'string' ? search.callbackURL : undefined,
   }),
   head: () => ({
-    meta: [{ title: 'Entrar | CalibraFácil' }],
+    meta: [{ title: t`Entrar | CalibraFácil` }],
   }),
   component: MagicLinkRoute,
 })

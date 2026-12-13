@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useEffectEvent, useState, type ReactNode } from 'react'
 import { MenuIcon, SearchIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -355,12 +356,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       // A technician's queues in Meu trabalho are their own (technician=me).
       label:
         activeModuleId === 'work' && access.audience === 'technician'
-          ? 'Minhas filas'
-          : 'Filas',
+          ? t`Minhas filas`
+          : t`Filas`,
       items: moduleViews.filter((view) => view.kind === 'queue').map(toItem),
     },
     {
-      label: 'Registros',
+      label: t`Registros`,
       items: moduleViews.filter((view) => view.kind === 'register').map(toItem),
     },
   ]
@@ -479,7 +480,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:ring-2 focus:ring-ring"
       >
-        Pular para o conteúdo
+        {t`Pular para o conteúdo`}
       </a>
       {singleKeyShortcuts ? (
         <ShellKeyboard
@@ -513,7 +514,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               showCloseButton={false}
               className="w-auto max-w-none flex-row overflow-hidden border-e-0 p-0"
             >
-              <SheetTitle className="sr-only">Navegação</SheetTitle>
+              <SheetTitle className="sr-only">{t`Navegação`}</SheetTitle>
               {rail}
               {panelShown ? panel : null}
             </SheetPopup>
@@ -531,7 +532,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                aria-label="Abrir navegação"
+                aria-label={t`Abrir navegação`}
                 aria-expanded={drawerOpen}
                 className="grid size-9 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -549,7 +550,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={openSearch}
-                aria-label="Buscar"
+                aria-label={t`Buscar`}
                 data-tour="search"
                 className="grid size-9 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >

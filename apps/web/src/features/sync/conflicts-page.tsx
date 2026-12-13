@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
@@ -60,31 +61,31 @@ export function SyncConflictsPage() {
       await Promise.all([conflictsQuery.refetch(), sync.refresh()])
       toast.success(
         variables.status === 'discarded_by_user'
-          ? 'Alteração local descartada. O descarte ficou registrado e ela não será reenviada.'
-          : 'Alteração local liberada para nova tentativa.',
+          ? t`Alteração local descartada. O descarte ficou registrado e ela não será reenviada.`
+          : t`Alteração local liberada para nova tentativa.`,
       )
     },
     onError: (error) => {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao resolver conflito de sincronização.',
+          : t`Falha ao resolver conflito de sincronização.`,
       )
     },
   })
 
-  const description =
-    'Alterações feitas offline que a nuvem recusou ou que outra pessoa mudou ao mesmo tempo. Cada uma espera a sua decisão antes de a sincronização voltar ao normal.'
+  const description = t`Alterações feitas offline que a nuvem recusou ou que outra pessoa mudou ao mesmo tempo. Cada uma espera a sua decisão antes de a sincronização voltar ao normal.`
+  const title = t`Conflitos de sincronização`
 
   if (!sync.isDesktop) {
     return (
       <PageContainer width="narrow">
-        <PageHeader title="Conflitos de sincronização" />
+        <PageHeader title={title} />
         <Card>
           <EmptyState
             icon={CloudIcon}
-            title="Disponível no aplicativo desktop"
-            description="Esta fila guarda as alterações feitas offline no computador do laboratório. No navegador, tudo vai direto para a nuvem e não há conflitos a resolver."
+            title={t`Disponível no aplicativo desktop`}
+            description={t`Esta fila guarda as alterações feitas offline no computador do laboratório. No navegador, tudo vai direto para a nuvem e não há conflitos a resolver.`}
           />
         </Card>
       </PageContainer>
@@ -94,10 +95,7 @@ export function SyncConflictsPage() {
   if (conflictsQuery.isLoading) {
     return (
       <PageContainer aria-busy="true">
-        <PageHeader
-          title="Conflitos de sincronização"
-          description={description}
-        />
+        <PageHeader title={title} description={description} />
         <Skeleton className="h-48 w-full rounded-2xl" />
         <Skeleton className="h-48 w-full rounded-2xl" />
       </PageContainer>
@@ -107,15 +105,10 @@ export function SyncConflictsPage() {
   if (conflictsQuery.error) {
     return (
       <PageContainer>
-        <PageHeader
-          title="Conflitos de sincronização"
-          description={description}
-        />
+        <PageHeader title={title} description={description} />
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>
-            Não foi possível carregar os conflitos locais.
-          </AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar os conflitos locais.`}</AlertTitle>
           <AlertDescription>
             {conflictsQuery.error.message}
             <Button
@@ -125,7 +118,7 @@ export function SyncConflictsPage() {
               loading={conflictsQuery.isFetching}
               onClick={() => void conflictsQuery.refetch()}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </AlertDescription>
         </Alert>
@@ -138,10 +131,10 @@ export function SyncConflictsPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Conflitos de sincronização"
+        title={title}
         titleAdornment={
           <StatusBadge tone={conflicts.length > 0 ? 'critical' : 'ok'}>
-            {conflicts.length} aberto{conflicts.length === 1 ? '' : 's'}
+            {plural(conflicts.length, { one: '# aberto', other: '# abertos' })}
           </StatusBadge>
         }
         description={description}
@@ -152,13 +145,17 @@ export function SyncConflictsPage() {
           <EmptyState
             size="sm"
             icon={CircleCheckIcon}
-            title="Nenhum conflito aberto no banco local."
-            description="Tudo o que foi feito offline já chegou à nuvem ou aguarda o próximo envio."
+            title={t`Nenhum conflito aberto no banco local.`}
+            description={t`Tudo o que foi feito offline já chegou à nuvem ou aguarda o próximo envio.`}
           />
         </Card>
       ) : (
         conflicts.map((conflict) => {
           const editTarget = getSyncConflictEditTarget(conflict)
+          const entity = entityLabel(conflict.entityType)
+          const entityId = conflict.entityId
+          const conflictType = conflictTypeLabel(conflict.conflictType)
+          const createdAt = formatInstant(conflict.createdAt, 'date-time')
 
           return (
             <Card key={conflict.id}>
@@ -166,11 +163,10 @@ export function SyncConflictsPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <CardTitle className="text-base">
-                      {entityLabel(conflict.entityType)} · {conflict.entityId}
+                      {t`${entity} · ${entityId}`}
                     </CardTitle>
                     <CardDescription>
-                      {conflictTypeLabel(conflict.conflictType)} · criado em{' '}
-                      {formatInstant(conflict.createdAt, 'date-time')}
+                      {t`${conflictType} · criado em ${createdAt}`}
                     </CardDescription>
                   </div>
                   <StatusBadge tone="warning" className="shrink-0">
@@ -181,8 +177,14 @@ export function SyncConflictsPage() {
               <CardContent className="space-y-4">
                 <ConflictSummary conflict={conflict} />
                 <div className="grid gap-4 md:grid-cols-2">
-                  <PayloadPanel title="Local" value={conflict.localPayload} />
-                  <PayloadPanel title="Nuvem" value={conflict.remotePayload} />
+                  <PayloadPanel
+                    title={t`Local`}
+                    value={conflict.localPayload}
+                  />
+                  <PayloadPanel
+                    title={t`Nuvem`}
+                    value={conflict.remotePayload}
+                  />
                 </div>
                 {discarding?.id === conflict.id ? (
                   <DiscardConflictForm
@@ -216,7 +218,7 @@ export function SyncConflictsPage() {
                       }
                       disabled={resolveMutation.isPending}
                     >
-                      Descartar minha alteração
+                      {t`Descartar minha alteração`}
                     </Button>
                     <Button
                       onClick={() =>
@@ -227,7 +229,7 @@ export function SyncConflictsPage() {
                       }
                       disabled={resolveMutation.isPending}
                     >
-                      Tentar novamente com local
+                      {t`Tentar novamente com local`}
                     </Button>
                   </div>
                 )}
@@ -281,7 +283,7 @@ function DiscardConflictForm({
       </label>
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="outline" onClick={onCancel}>
-          Cancelar
+          {t`Cancelar`}
         </Button>
         <Button
           variant="destructive"
@@ -317,7 +319,7 @@ function ConflictEditButton({
             />
           }
         >
-          Editar antes de tentar
+          {t`Editar antes de tentar`}
         </Button>
       )
     case 'calibration_job':
@@ -332,7 +334,7 @@ function ConflictEditButton({
             />
           }
         >
-          Editar antes de tentar
+          {t`Editar antes de tentar`}
         </Button>
       )
     case 'customer':
@@ -347,7 +349,7 @@ function ConflictEditButton({
             />
           }
         >
-          Editar antes de tentar
+          {t`Editar antes de tentar`}
         </Button>
       )
     case 'service_order':
@@ -362,7 +364,7 @@ function ConflictEditButton({
             />
           }
         >
-          Editar antes de tentar
+          {t`Editar antes de tentar`}
         </Button>
       )
   }
@@ -385,10 +387,10 @@ function ConflictSummary({
   return (
     <div className="overflow-x-auto rounded-xl border">
       <div className="grid min-w-[36rem] grid-cols-[minmax(7rem,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] gap-3 border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground">
-        <span>Campo</span>
-        <span>Alteração local</span>
-        <span>Estado na nuvem</span>
-        <span>Diferença</span>
+        <span>{t`Campo`}</span>
+        <span>{t`Alteração local`}</span>
+        <span>{t`Estado na nuvem`}</span>
+        <span>{t`Diferença`}</span>
       </div>
       <div className="min-w-[36rem] divide-y">
         {diffs.map((diff) => (
@@ -422,7 +424,7 @@ function PayloadPanel({ title, value }: { title: string; value: unknown }) {
   return (
     <details className="rounded-xl border bg-muted/30 p-3">
       <summary className="cursor-pointer text-sm font-medium">
-        Payload bruto · {title}
+        {t`Payload bruto · ${title}`}
       </summary>
       <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap break-words text-xs text-muted-foreground">
         {JSON.stringify(value, null, 2)}
@@ -433,11 +435,11 @@ function PayloadPanel({ title, value }: { title: string; value: unknown }) {
 
 function entityLabel(value: string) {
   const labels: Record<string, string> = {
-    asset: 'Instrumento',
-    attachment: 'Anexo',
-    calibration_job: 'Calibração',
-    customer: 'Cliente',
-    service_order: 'Ordem de serviço',
+    asset: t`Instrumento`,
+    attachment: t`Anexo`,
+    calibration_job: t`Calibração`,
+    customer: t`Cliente`,
+    service_order: t`Ordem de serviço`,
   }
 
   return labels[value] ?? value
@@ -445,11 +447,11 @@ function entityLabel(value: string) {
 
 function conflictTypeLabel(value: string) {
   const labels: Record<string, string> = {
-    concurrent_update: 'Atualização concorrente',
-    deleted_remotely: 'Removido na nuvem',
-    missing_remote_dependency: 'Dependência ausente na nuvem',
-    status_transition: 'Transição de status',
-    validation_failed: 'Validação recusada',
+    concurrent_update: t`Atualização concorrente`,
+    deleted_remotely: t`Removido na nuvem`,
+    missing_remote_dependency: t`Dependência ausente na nuvem`,
+    status_transition: t`Transição de status`,
+    validation_failed: t`Validação recusada`,
   }
 
   return labels[value] ?? value
@@ -457,10 +459,10 @@ function conflictTypeLabel(value: string) {
 
 function diffStateLabel(value: SyncConflictFieldDiff['state']) {
   const labels: Record<SyncConflictFieldDiff['state'], string> = {
-    changed: 'Diferente',
-    local_only: 'Só local',
-    remote_only: 'Só nuvem',
-    same: 'Igual',
+    changed: t`Diferente`,
+    local_only: t`Só local`,
+    remote_only: t`Só nuvem`,
+    same: t`Igual`,
   }
 
   return labels[value]

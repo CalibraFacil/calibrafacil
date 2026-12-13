@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { formatInstant } from '@calibra-facil/shared/format'
 import { isRecord } from '@calibra-facil/shared/record'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -73,7 +75,7 @@ function displayValue(
   if (typeof value === 'string' && ISO_INSTANT.test(value)) {
     return formatInstant(value, 'date-time')
   }
-  if (typeof value === 'boolean') return value ? 'Sim' : 'Não'
+  if (typeof value === 'boolean') return value ? t`Sim` : t`Não`
   return String(value)
 }
 

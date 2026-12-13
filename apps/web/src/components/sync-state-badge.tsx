@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { LOCAL_RECORD_SYNC_STATE } from '@calibra-facil/schemas'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
@@ -19,7 +21,7 @@ export function SyncStateBadge({ syncState }: SyncStateBadgeProps) {
     <StatusBadge
       tone={LOCAL_RECORD_SYNC_STATE.tone(known)}
       className="w-fit"
-      title="Alteração local aguardando sincronização"
+      title={t`Alteração local aguardando sincronização`}
     >
       {LOCAL_RECORD_SYNC_STATE.label(known)}
     </StatusBadge>

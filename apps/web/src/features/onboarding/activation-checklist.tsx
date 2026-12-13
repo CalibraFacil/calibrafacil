@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
@@ -82,22 +83,24 @@ export function ActivationChecklist({
   }
 
   const remainingCount = view.totalCount - view.completedCount
+  const completedCount = view.completedCount
+  const totalCount = view.totalCount
 
   return (
     <Panel className="p-4 sm:p-5" data-tour="activation-checklist">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-balance text-sm font-semibold">
-            O que falta para emitir a primeira calibração
+            {t`O que falta para emitir a primeira calibração`}
           </h2>
           <div className="mt-2 flex items-center gap-3">
             <Progress
               className="w-32 sm:w-40"
               value={(view.completedCount / view.totalCount) * 100}
-              aria-label={`${view.completedCount} de ${view.totalCount} etapas concluídas`}
+              aria-label={t`${completedCount} de ${totalCount} etapas concluídas`}
             />
             <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
-              {view.completedCount} de {view.totalCount} etapas
+              {t`${completedCount} de ${totalCount} etapas`}
             </p>
           </div>
         </div>
@@ -112,13 +115,13 @@ export function ActivationChecklist({
             className="text-muted-foreground max-sm:hidden"
           >
             <CompassIcon />
-            Conhecer o sistema
+            {t`Conhecer o sistema`}
           </Button>
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={dismiss}
-            aria-label="Ocultar"
+            aria-label={t`Ocultar`}
             className="text-muted-foreground"
           >
             <XIcon />
@@ -127,7 +130,10 @@ export function ActivationChecklist({
       </div>
 
       <ul
-        aria-label={`${remainingCount} ${remainingCount === 1 ? 'etapa pendente' : 'etapas pendentes'}`}
+        aria-label={plural(remainingCount, {
+          one: '# etapa pendente',
+          other: '# etapas pendentes',
+        })}
         className={cn(
           'mt-4 grid gap-2',
           // A laboratory on day one has all six open; stacking those full
@@ -147,8 +153,10 @@ export function ActivationChecklist({
               aria-hidden="true"
               className={cn('size-3.5', STATUS_TONE.ok.icon)}
             />
-            {view.completed.length}{' '}
-            {view.completed.length === 1 ? 'concluída' : 'concluídas'}
+            {plural(view.completed.length, {
+              one: '# concluída',
+              other: '# concluídas',
+            })}
             <ChevronDownIcon
               aria-hidden="true"
               className="size-3.5 transition-transform group-data-panel-open:rotate-180 motion-reduce:transition-none"
@@ -172,6 +180,7 @@ const OPEN_STEP_CLASS =
   'flex h-full min-h-11 items-start gap-3 rounded-lg border px-3 py-2.5'
 
 function OpenStep({ step }: { step: ActivationStepView }) {
+  const blockedBy = step.blockedBy.join(', ')
   const marker = (
     <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
       {step.locked ? (
@@ -196,7 +205,7 @@ function OpenStep({ step }: { step: ActivationStepView }) {
           step.locked ? 'text-muted-foreground/80' : 'text-muted-foreground',
         )}
       >
-        {step.locked ? `Antes disso: ${step.blockedBy.join(', ')}.` : step.help}
+        {step.locked ? t`Antes disso: ${blockedBy}.` : step.help}
       </span>
     </span>
   )

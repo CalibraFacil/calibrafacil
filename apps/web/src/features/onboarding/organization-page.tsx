@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -7,6 +8,7 @@ import {
   useListOrganizations,
 } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { AuthShell } from '@/components/auth-shell'
 import { Button } from '@calibra-facil/ui/button'
 import {
@@ -71,9 +73,11 @@ export function OrganizationOnboardingPage({
 
       if (activeResult.error) {
         setError(
-          translateAuthErrorMessage(
-            activeResult.error.message,
-            'Falha ao ativar laboratório',
+          translateUiText(
+            translateAuthErrorMessage(
+              activeResult.error.message,
+              t`Falha ao ativar laboratório`,
+            ),
           ),
         )
         return
@@ -93,7 +97,7 @@ export function OrganizationOnboardingPage({
       navigate({ to: redirectTo || '/dashboard' })
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Falha ao concluir onboarding',
+        err instanceof Error ? err.message : t`Falha ao concluir onboarding`,
       )
     } finally {
       setIsSubmitting(false)
@@ -105,11 +109,10 @@ export function OrganizationOnboardingPage({
       <Card className="w-full max-w-lg">
         <CardHeader>
           <CardTitle role="heading" aria-level={1} className="text-lg">
-            Complete o laboratório
+            {t`Complete o laboratório`}
           </CardTitle>
           <CardDescription>
-            O laboratório já foi criado pela equipe CalibraFácil e vinculado à
-            sua conta. Confira os contatos para concluir.
+            {t`O laboratório já foi criado pela equipe CalibraFácil e vinculado à sua conta. Confira os contatos para concluir.`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -124,10 +127,9 @@ export function OrganizationOnboardingPage({
             <div className="flex flex-col gap-4">
               <Alert variant="warning">
                 <TriangleAlertIcon />
-                <AlertTitle>Conta ainda sem laboratório</AlertTitle>
+                <AlertTitle>{t`Conta ainda sem laboratório`}</AlertTitle>
                 <AlertDescription>
-                  Peça ao responsável pelo provisionamento para concluir a
-                  criação da organização e enviar o link de setup.
+                  {t`Peça ao responsável pelo provisionamento para concluir a criação da organização e enviar o link de setup.`}
                 </AlertDescription>
               </Alert>
               <Button
@@ -135,7 +137,7 @@ export function OrganizationOnboardingPage({
                 variant="outline"
                 onClick={() => navigate({ to: '/sign-in' })}
               >
-                Voltar para login
+                {t`Voltar para login`}
               </Button>
             </div>
           ) : (
@@ -164,20 +166,20 @@ export function OrganizationOnboardingPage({
 
                 <Field>
                   <FieldLabel htmlFor="org-email">
-                    Email do laboratório
+                    {t`Email do laboratório`}
                   </FieldLabel>
                   <Input
                     id="org-email"
                     name="email"
                     type="email"
                     defaultValue={labOrganization.email ?? ''}
-                    placeholder="contato@laboratorio.com"
+                    placeholder={t`contato@laboratorio.com`}
                   />
                 </Field>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel htmlFor="org-phone">Telefone</FieldLabel>
+                    <FieldLabel htmlFor="org-phone">{t`Telefone`}</FieldLabel>
                     <MaskedInput
                       id="org-phone"
                       name="phone"
@@ -201,12 +203,11 @@ export function OrganizationOnboardingPage({
                   </Field>
                 </div>
                 <p className="text-sm text-muted-foreground text-pretty">
-                  Endereço, acreditação e responsável técnico ficam em
-                  Configurações; o CNPJ preenche esses campos por lá.
+                  {t`Endereço, acreditação e responsável técnico ficam em Configurações; o CNPJ preenche esses campos por lá.`}
                 </p>
 
                 <Button type="submit" size="lg" loading={isSubmitting}>
-                  Concluir e abrir o painel
+                  {t`Concluir e abrir o painel`}
                 </Button>
               </FieldGroup>
             </form>

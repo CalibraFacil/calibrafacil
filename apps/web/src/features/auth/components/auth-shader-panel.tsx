@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { MeshGradient } from '@paper-design/shaders-react'
 import { useReducedMotion } from 'motion/react'
 
@@ -33,11 +34,10 @@ export function AuthShaderPanel() {
 
       <div className="relative z-10 flex flex-col gap-4 p-10 text-white">
         <h2 className="max-w-md text-3xl font-semibold leading-tight text-balance">
-          Calibração sem complicação.
+          {t`Calibração sem complicação.`}
         </h2>
         <p className="max-w-md text-sm text-white/80 text-pretty">
-          Fluxos de calibração, cálculo de incertezas e emissão de certificados
-          ISO/IEC 17025 em uma única plataforma.
+          {t`Fluxos de calibração, cálculo de incertezas e emissão de certificados ISO/IEC 17025 em uma única plataforma.`}
         </p>
       </div>
     </div>

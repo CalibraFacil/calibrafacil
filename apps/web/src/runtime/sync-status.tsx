@@ -7,12 +7,13 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 import { useQuery } from '@tanstack/react-query'
 import { RefreshCwIcon } from 'lucide-react'
 import {
-  desktopUpdateRequiredMessage,
   type SyncState,
   type SyncStatusSnapshot,
 } from '@calibra-facil/contracts'
@@ -34,6 +35,7 @@ import {
   isDesktopCloudOnlyUnavailableSnapshot,
   runDesktopManualSync,
   syncCompletionClearedBlockers,
+  updateRequiredMessage,
 } from '@/runtime/sync-status-model'
 import { useQueryClient } from '@tanstack/react-query'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -260,42 +262,47 @@ export function useDesktopCloudOnlyUnavailable() {
  * user who landed on an online-only screen.
  */
 const OFFLINE_AREAS = [
-  { to: '/dashboard/jobs', label: 'Calibrações' },
-  { to: '/dashboard/service-orders', label: 'Ordens de serviço' },
-  { to: '/dashboard/assets', label: 'Instrumentos' },
-  { to: '/dashboard/clients', label: 'Clientes' },
-] as const
+  { to: '/dashboard/jobs', label: msg`Calibrações` },
+  { to: '/dashboard/service-orders', label: msg`Ordens de serviço` },
+  { to: '/dashboard/assets', label: msg`Instrumentos` },
+  { to: '/dashboard/clients', label: msg`Clientes` },
+] as const satisfies ReadonlyArray<{ to: string; label: MessageDescriptor }>
 
 export function CloudOnlyOfflineState({
   title,
-  description = 'Esta área precisa da conexão com a nuvem. Conecte-se à internet para usá-la. Sem conexão, o desktop permite executar calibrações atribuídas, abrir ordens de serviço e cadastrar instrumentos, além de consultar clientes, instrumentos, padrões e métodos.',
+  description,
 }: {
   title: string
   description?: string
 }) {
   const sync = useSyncStatus()
   const syncAction = useDesktopManualSyncAction(sync)
+  const lastSynced = sync.lastSyncedAt
+    ? formatSyncTimestamp(sync.lastSyncedAt)
+    : ''
 
   return (
     <div className="rounded-lg border bg-card p-8">
       <div className="mx-auto flex max-w-xl flex-col items-center gap-3 text-center">
-        <Badge variant="outline">Disponível apenas online</Badge>
+        <Badge variant="outline">{t`Disponível apenas online`}</Badge>
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-sm text-muted-foreground">
+            {description ??
+              t`Esta área precisa da conexão com a nuvem. Conecte-se à internet para usá-la. Sem conexão, o desktop permite executar calibrações atribuídas, abrir ordens de serviço e cadastrar instrumentos, além de consultar clientes, instrumentos, padrões e métodos.`}
+          </p>
         </div>
         {sync.lastSyncedAt ? (
           <p className="text-xs text-muted-foreground">
-            Última sincronização local: {formatSyncTimestamp(sync.lastSyncedAt)}
+            {t`Última sincronização local: ${lastSynced}`}
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            O cache local ainda não foi baixado. Sincronize ao menos uma vez com
-            conexão para usar o modo offline.
+            {t`O cache local ainda não foi baixado. Sincronize ao menos uma vez com conexão para usar o modo offline.`}
           </p>
         )}
         <nav
-          aria-label="Disponível offline"
+          aria-label={t`Disponível offline`}
           className="flex flex-wrap justify-center gap-2"
         >
           {OFFLINE_AREAS.map((area) => (
@@ -304,7 +311,7 @@ export function CloudOnlyOfflineState({
               to={area.to}
               className="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted"
             >
-              {area.label}
+              {i18n._(area.label)}
             </Link>
           ))}
         </nav>
@@ -319,7 +326,7 @@ export function CloudOnlyOfflineState({
             <RefreshCwIcon
               className={cn('size-4', syncAction.disabled && 'animate-spin')}
             />
-            Tentar sincronizar
+            {t`Tentar sincronizar`}
           </Button>
         ) : null}
       </div>
@@ -336,7 +343,7 @@ export function OfflineBanner() {
   const deadLabel = getDeadEventsBannerLabel(sync.deadOutboxCount)
 
   const updateRequired = sync.updateRequiredVersion
-    ? desktopUpdateRequiredMessage(sync.updateRequiredVersion)
+    ? updateRequiredMessage(sync.updateRequiredVersion)
     : null
 
   if (!sync.isDesktop || (!showState && !deadLabel && !updateRequired)) {
@@ -354,7 +361,7 @@ export function OfflineBanner() {
               to="/dashboard/sync/conflicts"
               className="underline underline-offset-4"
             >
-              Revisar conflitos
+              {t`Revisar conflitos`}
             </Link>
           ) : null}
         </div>
@@ -366,7 +373,7 @@ export function OfflineBanner() {
             to="/dashboard/sync/conflicts"
             className="underline underline-offset-4"
           >
-            Revisar
+            {t`Revisar`}
           </Link>
         </div>
       ) : null}
@@ -380,6 +387,9 @@ export function DesktopDataSourceIndicator() {
   if (!sync.isDesktop) return null
 
   const model = getDataSourceIndicatorModel(sync)
+  const lastSynced = sync.lastSyncedAt
+    ? formatSyncTimestamp(sync.lastSyncedAt)
+    : ''
 
   return (
     <Tooltip>
@@ -403,7 +413,7 @@ export function DesktopDataSourceIndicator() {
           <p className="text-muted-foreground">{model.description}</p>
           {sync.lastSyncedAt ? (
             <p className="text-muted-foreground">
-              Última sincronização: {formatSyncTimestamp(sync.lastSyncedAt)}
+              {t`Última sincronização: ${lastSynced}`}
             </p>
           ) : null}
         </div>
@@ -428,7 +438,7 @@ export function DesktopSyncButton() {
             type="button"
             variant="outline"
             size="icon-sm"
-            aria-label="Sincronizar cache local"
+            aria-label={t`Sincronizar cache local`}
             disabled={syncAction.disabled}
             onClick={syncAction.run}
           >
@@ -439,7 +449,7 @@ export function DesktopSyncButton() {
         }
       />
       <TooltipContent side="bottom" align="end">
-        Sincronizar cache local
+        {t`Sincronizar cache local`}
       </TooltipContent>
     </Tooltip>
   )
@@ -464,12 +474,12 @@ export function useDesktopManualSyncAction(sync: SyncStatusContextValue) {
     setIsSyncing(true)
     try {
       await runDesktopManualSync(window.calibraBridge, sync.refresh)
-      toast.success('Cache local sincronizado.')
+      toast.success(t`Cache local sincronizado.`)
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao sincronizar cache local.',
+          : t`Falha ao sincronizar cache local.`,
       )
     } finally {
       setIsSyncing(false)
@@ -486,15 +496,15 @@ export function useDesktopManualSyncAction(sync: SyncStatusContextValue) {
 function getSyncStatusLabel(state: SyncState) {
   switch (state) {
     case 'offline':
-      return 'Modo offline. Alterações locais serão sincronizadas quando a conexão voltar.'
+      return t`Modo offline. Alterações locais serão sincronizadas quando a conexão voltar.`
     case 'error':
-      return 'A sincronização precisa de atenção.'
+      return t`A sincronização precisa de atenção.`
     case 'conflict':
-      return 'Há conflitos de sincronização pendentes.'
+      return t`Há conflitos de sincronização pendentes.`
     case 'syncing':
-      return 'Sincronizando alterações locais.'
+      return t`Sincronizando alterações locais.`
     case 'idle':
-      return 'Sincronização em dia.'
+      return t`Sincronização em dia.`
   }
 }
 

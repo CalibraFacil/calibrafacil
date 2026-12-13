@@ -13,7 +13,7 @@ import {
 import { cn } from '@calibra-facil/ui/utils'
 
 import { Highlight } from './highlight'
-import { SEARCH_TYPE_META, type SearchHit, type SearchType } from './types'
+import { searchTypeSingular, type SearchHit, type SearchType } from './types'
 
 const SEARCH_TYPE_ICONS: Record<SearchType, LucideIcon> = {
   job: CalibrationIcon,
@@ -68,7 +68,7 @@ export function SearchResultContent({
       </span>
       {showType ? (
         <span className="shrink-0 text-muted-foreground text-xs">
-          {SEARCH_TYPE_META[hit.type].singular}
+          {searchTypeSingular(hit.type)}
         </span>
       ) : null}
     </>

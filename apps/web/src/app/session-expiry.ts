@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 /**
  * Global handling of an expired session in the cloud web app: a 401 from any
  * query or mutation is not that screen's generic error, nor retried three times.
@@ -49,8 +51,8 @@ export type SessionExpiryDeps = {
 /** The text of the notice; the desktop also says what happens to local work. */
 export function sessionExpiredDescription(isDesktop: boolean) {
   return isDesktop
-    ? 'Entre novamente para continuar e sincronizar. Leituras não salvas podem ser mantidas como rascunho e as alterações locais continuam guardadas.'
-    : 'Entre novamente para continuar. Leituras não salvas podem ser mantidas como rascunho.'
+    ? t`Entre novamente para continuar e sincronizar. Leituras não salvas podem ser mantidas como rascunho e as alterações locais continuam guardadas.`
+    : t`Entre novamente para continuar. Leituras não salvas podem ser mantidas como rascunho.`
 }
 
 /** The `onError` of the query and mutation caches. */

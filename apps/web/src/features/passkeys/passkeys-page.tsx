@@ -1,6 +1,8 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { FingerprintPatternIcon, PlusIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -43,7 +45,8 @@ function formatCreatedAt(value: string | null): string | null {
   return text || null
 }
 
-const messageOf = authClientErrorMessage
+const messageOf = (error: unknown, fallback: string) =>
+  translateUiText(authClientErrorMessage(error, fallback))
 
 export function PasskeysSettingsPage() {
   const webAuthnSupported = isWebAuthnSupported()
@@ -59,13 +62,16 @@ export function PasskeysSettingsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false)
 
   const passkeys = passkeysQuery.data ?? []
+  const deleteName = deleteTarget
+    ? deleteTarget.name?.trim() || passkeyProviderLabel(deleteTarget.aaguid)
+    : t`esta passkey`
 
   async function handleAdd() {
     try {
       await addPasskey.mutateAsync(defaultPasskeyName(new Date()))
-      toast.success('Passkey criada com sucesso.')
+      toast.success(t`Passkey criada com sucesso.`)
     } catch (error) {
-      toast.error(messageOf(error, 'Não foi possível criar a passkey.'))
+      toast.error(messageOf(error, t`Não foi possível criar a passkey.`))
     }
   }
 
@@ -90,10 +96,10 @@ export function PasskeysSettingsPage() {
         id: renameTarget.id,
         name: parsed.data.name,
       })
-      toast.success('Passkey renomeada.')
+      toast.success(t`Passkey renomeada.`)
       setRenameTarget(null)
     } catch (error) {
-      setRenameError(messageOf(error, 'Não foi possível renomear a passkey.'))
+      setRenameError(messageOf(error, t`Não foi possível renomear a passkey.`))
     }
   }
 
@@ -101,16 +107,16 @@ export function PasskeysSettingsPage() {
     try {
       await deletePasskey.mutateAsync(id)
       setDeleteOpen(false)
-      toast.success('Passkey removida.')
+      toast.success(t`Passkey removida.`)
     } catch (error) {
-      toast.error(messageOf(error, 'Não foi possível remover a passkey.'))
+      toast.error(messageOf(error, t`Não foi possível remover a passkey.`))
     }
   }
 
   return (
     <SettingsPage
-      title="Passkeys"
-      description="Entre sem senha usando Face ID, Touch ID, Windows Hello ou o gerenciador de senhas. As passkeys ficam no seu dispositivo ou no seu gerenciador, nunca nos nossos servidores."
+      title={t`Passkeys`}
+      description={t`Entre sem senha usando Face ID, Touch ID, Windows Hello ou o gerenciador de senhas. As passkeys ficam no seu dispositivo ou no seu gerenciador, nunca nos nossos servidores.`}
       // The empty state carries its own call to action; one per screen.
       primaryAction={
         passkeys.length > 0 ? (
@@ -121,7 +127,7 @@ export function PasskeysSettingsPage() {
             loading={addPasskey.isPending}
           >
             <PlusIcon />
-            Adicionar passkey
+            {t`Adicionar passkey`}
           </Button>
         ) : undefined
       }
@@ -129,10 +135,9 @@ export function PasskeysSettingsPage() {
       <div className="space-y-4">
         {!webAuthnSupported ? (
           <Alert>
-            <AlertTitle>Passkeys indisponíveis neste navegador</AlertTitle>
+            <AlertTitle>{t`Passkeys indisponíveis neste navegador`}</AlertTitle>
             <AlertDescription>
-              Abra o CalibraFácil em um navegador atualizado e em uma conexão
-              segura (HTTPS) para criar e usar passkeys.
+              {t`Abra o CalibraFácil em um navegador atualizado e em uma conexão segura (HTTPS) para criar e usar passkeys.`}
             </AlertDescription>
           </Alert>
         ) : null}
@@ -145,15 +150,15 @@ export function PasskeysSettingsPage() {
         ) : passkeysQuery.isError ? (
           <SettingsLoadError
             error={passkeysQuery.error}
-            what="suas passkeys"
+            what={t`suas passkeys`}
             onRetry={() => void passkeysQuery.refetch()}
             retrying={passkeysQuery.isFetching}
           />
         ) : passkeys.length === 0 ? (
           <SettingsEmpty
             icon={FingerprintPatternIcon}
-            title="Nenhuma passkey ainda"
-            description="Crie uma passkey para entrar mais rápido e com mais segurança, sem precisar de senha ou código por email."
+            title={t`Nenhuma passkey ainda`}
+            description={t`Crie uma passkey para entrar mais rápido e com mais segurança, sem precisar de senha ou código por email.`}
             actions={
               <Button
                 type="button"
@@ -161,12 +166,12 @@ export function PasskeysSettingsPage() {
                 disabled={!webAuthnSupported}
                 loading={addPasskey.isPending}
               >
-                Criar passkey
+                {t`Criar passkey`}
               </Button>
             }
           />
         ) : (
-          <RowList aria-label="Passkeys">
+          <RowList aria-label={t`Passkeys`}>
             {passkeys.map((passkey) => {
               const provider = passkeyProviderLabel(passkey.aaguid)
               const displayName = passkey.name?.trim() || provider
@@ -188,11 +193,11 @@ export function PasskeysSettingsPage() {
                         <Badge variant="secondary">{provider}</Badge>
                         <Badge variant="outline">
                           {passkey.backedUp
-                            ? 'Sincronizada'
-                            : 'Neste dispositivo'}
+                            ? t`Sincronizada`
+                            : t`Neste dispositivo`}
                         </Badge>
                         {createdAt ? (
-                          <span>Adicionada em {createdAt}</span>
+                          <span>{t`Adicionada em ${createdAt}`}</span>
                         ) : null}
                       </div>
                     </div>
@@ -202,23 +207,23 @@ export function PasskeysSettingsPage() {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      aria-label={`Renomear a passkey ${displayName}`}
+                      aria-label={t`Renomear a passkey ${displayName}`}
                       onClick={() => openRename(passkey)}
                     >
-                      Renomear
+                      {t`Renomear`}
                     </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       className="text-destructive-foreground hover:text-destructive-foreground"
-                      aria-label={`Remover a passkey ${displayName}`}
+                      aria-label={t`Remover a passkey ${displayName}`}
                       onClick={() => {
                         setDeleteTarget(passkey)
                         setDeleteOpen(true)
                       }}
                     >
-                      Remover
+                      {t`Remover`}
                     </Button>
                   </div>
                 </li>
@@ -237,14 +242,13 @@ export function PasskeysSettingsPage() {
         <DialogContent>
           <form onSubmit={handleRenameSubmit}>
             <DialogHeader>
-              <DialogTitle>Renomear passkey</DialogTitle>
+              <DialogTitle>{t`Renomear passkey`}</DialogTitle>
               <DialogDescription>
-                Dê um nome que ajude a reconhecer este dispositivo ou
-                gerenciador.
+                {t`Dê um nome que ajude a reconhecer este dispositivo ou gerenciador.`}
               </DialogDescription>
             </DialogHeader>
             <Field className="my-4">
-              <FieldLabel htmlFor="passkey-name">Nome</FieldLabel>
+              <FieldLabel htmlFor="passkey-name">{t`Nome`}</FieldLabel>
               <Input
                 id="passkey-name"
                 value={renameValue}
@@ -262,10 +266,10 @@ export function PasskeysSettingsPage() {
                 variant="outline"
                 onClick={() => setRenameTarget(null)}
               >
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button type="submit" loading={renamePasskey.isPending}>
-                Salvar
+                {t`Salvar`}
               </Button>
             </DialogFooter>
           </form>
@@ -277,14 +281,9 @@ export function PasskeysSettingsPage() {
         onOpenChange={setDeleteOpen}
         destructive
         pending={deletePasskey.isPending}
-        title="Remover esta passkey?"
-        description={`Você não poderá mais entrar com “${
-          deleteTarget
-            ? deleteTarget.name?.trim() ||
-              passkeyProviderLabel(deleteTarget.aaguid)
-            : 'esta passkey'
-        }”. Garanta que ainda tem outra forma de acesso antes de remover.`}
-        confirmLabel="Remover passkey"
+        title={t`Remover esta passkey?`}
+        description={t`Você não poderá mais entrar com “${deleteName}”. Garanta que ainda tem outra forma de acesso antes de remover.`}
+        confirmLabel={t`Remover passkey`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
           if (deleteTarget) void handleDelete(deleteTarget.id)

@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useState, type KeyboardEvent } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import {
@@ -36,8 +37,10 @@ import { searchPageHref, seeAllHref } from '@/features/search/search-params'
 import {
   SEARCH_DEBOUNCE_MS,
   SEARCH_MIN_LENGTH,
-  SEARCH_TYPE_META,
   formatSearchCount,
+  joinNames,
+  searchTypeLabel,
+  seeAllLabel,
   type SearchHit,
   type SearchType,
 } from '@/features/search/types'
@@ -48,10 +51,10 @@ import { useFederatedSearch } from '@/features/search/use-federated-search'
 import { useCommandPalette } from './command-context'
 import { ResultActionsPage } from './result-actions-page'
 import {
-  PALETTE_SECTION_HEADINGS,
   commandsLead,
   groupCommands,
   matchCommands,
+  paletteSectionHeading,
   type PaletteCommand,
 } from './commands'
 import { usePaletteCommands } from './use-palette-commands'
@@ -63,8 +66,6 @@ const FETCH_LIMIT = 10
 /** Rows a scoped type shows. */
 const SCOPED_CAP = 10
 
-const PALETTE_PLACEHOLDER = 'Buscar por código, nome ou número de série…'
-
 function valueOf(kind: string, id: string) {
   return `${kind}:${id}`
 }
@@ -72,9 +73,7 @@ function valueOf(kind: string, id: string) {
 const ALL_RESULTS_VALUE = 'all:results'
 
 function typeNames(types: readonly SearchType[]): string {
-  const labels = types.map((type) => SEARCH_TYPE_META[type].label)
-  if (labels.length <= 1) return labels.join('')
-  return `${labels.slice(0, -1).join(', ')} e ${labels.at(-1)}`
+  return joinNames(types.map((type) => searchTypeLabel(type)))
 }
 
 /**
@@ -115,6 +114,8 @@ export function PaletteRoot({
   const notice = offline ? offlineSearchNotice(scope) : null
 
   const raw = searchValue.trim()
+  const minLength = SEARCH_MIN_LENGTH
+  const placeholder = t`Buscar por código, nome ou número de série…`
   const searching = query.length >= SEARCH_MIN_LENGTH
   const typedLongEnough = raw.length >= SEARCH_MIN_LENGTH
 
@@ -246,8 +247,11 @@ export function PaletteRoot({
       close()
       void navigator.clipboard
         ?.writeText(effect.text)
-        .then(() => toast.success(`${effect.what} copiado`))
-        .catch(() => toast.error('Não foi possível copiar'))
+        .then(() => {
+          const what = effect.what
+          toast.success(t`${what} copiado`)
+        })
+        .catch(() => toast.error(t`Não foi possível copiar`))
     }
   }
   // "Ver todos" of a type goes to the register's own list when it has one
@@ -351,7 +355,7 @@ export function PaletteRoot({
 
   const renderCommands = () =>
     commandBlocks.map(({ section, commands: inSection }) => (
-      <CommandGroup heading={PALETTE_SECTION_HEADINGS[section]} key={section}>
+      <CommandGroup heading={paletteSectionHeading(section)} key={section}>
         {inSection.map((command) => (
           <CommandItem
             key={command.id}
@@ -395,7 +399,7 @@ export function PaletteRoot({
   )
 
   const renderGroup = (group: SearchGroup) => (
-    <CommandGroup heading={SEARCH_TYPE_META[group.type].label} key={group.type}>
+    <CommandGroup heading={searchTypeLabel(group.type)} key={group.type}>
       {group.hits.map((hit) => (
         <CommandItem
           disabled={stale}
@@ -413,7 +417,7 @@ export function PaletteRoot({
           value={valueOf('more', group.type)}
         >
           <span className="flex-1 ps-6.5 text-muted-foreground">
-            Ver todos ({formatSearchCount(group.total, group.partial)})
+            {seeAllLabel(group.total, group.partial)}
           </span>
           <ChevronRightIcon
             aria-hidden="true"
@@ -427,10 +431,10 @@ export function PaletteRoot({
   const announcement = !typedLongEnough
     ? ''
     : waiting
-      ? 'Buscando…'
+      ? t`Buscando…`
       : hitCount > 0
-        ? `${hitCount} ${hitCount === 1 ? 'resultado' : 'resultados'}`
-        : 'Nenhum resultado'
+        ? plural(hitCount, { one: '# resultado', other: '# resultados' })
+        : t`Nenhum resultado`
 
   const failedNames = typeNames(
     search.failed.flatMap((fetcher) => fetcher.types),
@@ -450,7 +454,7 @@ export function PaletteRoot({
 
   return (
     <Command
-      label="Buscar e ir para"
+      label={t`Buscar e ir para`}
       loop
       onKeyDown={handleKeyDown}
       onValueChange={setSelected}
@@ -458,15 +462,15 @@ export function PaletteRoot({
       value={selected}
     >
       <CommandInput
-        aria-label={PALETTE_PLACEHOLDER}
+        aria-label={placeholder}
         autoFocus
         onValueChange={handleValueChange}
-        placeholder={PALETTE_PLACEHOLDER}
+        placeholder={placeholder}
         value={searchValue}
       />
       {scopeTabs.length > 1 ? (
         <div
-          aria-label="Filtrar por tipo"
+          aria-label={t`Filtrar por tipo`}
           className="flex shrink-0 gap-1 overflow-x-auto border-b px-2.5 py-1.5"
           role="group"
         >
@@ -486,7 +490,7 @@ export function PaletteRoot({
               type="button"
               variant="ghost"
             >
-              {type === null ? 'Tudo' : SEARCH_TYPE_META[type].label}
+              {type === null ? t`Tudo` : searchTypeLabel(type)}
               {type === null ? null : (
                 <span className="text-muted-foreground tabular-nums">
                   {formatSearchCount(
@@ -515,16 +519,15 @@ export function PaletteRoot({
 
         {raw.length === 1 ? (
           <p className="px-2.5 py-2 text-muted-foreground text-xs">
-            Digite pelo menos {SEARCH_MIN_LENGTH} caracteres para buscar nos
-            registros.
+            {t`Digite pelo menos ${minLength} caracteres para buscar nos registros.`}
           </p>
         ) : null}
 
-        {showPinned ? renderRecords('Fixados', pinnedRecords, PinIcon) : null}
-        {showRecents ? renderRecords('Recentes', recents, ClockIcon) : null}
+        {showPinned ? renderRecords(t`Fixados`, pinnedRecords, PinIcon) : null}
+        {showRecents ? renderRecords(t`Recentes`, recents, ClockIcon) : null}
 
         {results.topHit ? (
-          <CommandGroup heading="Melhor resultado">
+          <CommandGroup heading={t`Melhor resultado`}>
             <CommandItem
               disabled={stale}
               onSelect={() => go(results.topHit?.href ?? '/dashboard')}
@@ -557,7 +560,7 @@ export function PaletteRoot({
             role="alert"
           >
             <span className="text-muted-foreground">
-              Não foi possível buscar em {failedNames}.
+              {t`Não foi possível buscar em ${failedNames}.`}
             </span>
             <Button
               onClick={search.retry}
@@ -565,7 +568,7 @@ export function PaletteRoot({
               type="button"
               variant="ghost"
             >
-              Tentar de novo
+              {t`Tentar de novo`}
             </Button>
           </div>
         ) : null}
@@ -575,9 +578,9 @@ export function PaletteRoot({
             className="flex flex-col items-center gap-2 px-4 py-6 text-center"
             role="alert"
           >
-            <p className="text-sm">Não foi possível buscar agora.</p>
+            <p className="text-sm">{t`Não foi possível buscar agora.`}</p>
             <p className="text-muted-foreground text-xs">
-              Verifique a conexão e tente de novo.
+              {t`Verifique a conexão e tente de novo.`}
             </p>
             <Button
               onClick={search.retry}
@@ -585,17 +588,16 @@ export function PaletteRoot({
               type="button"
               variant="outline"
             >
-              Tentar de novo
+              {t`Tentar de novo`}
             </Button>
           </div>
         ) : null}
 
         {noResults ? (
           <div className="px-4 py-6 text-center">
-            <p className="text-sm">Nenhum resultado para “{raw}”.</p>
+            <p className="text-sm">{t`Nenhum resultado para “${raw}”.`}</p>
             <p className="mt-1 text-muted-foreground text-xs">
-              Tente o código completo (CAL-2026-0125), o número de série ou
-              parte do nome.
+              {t`Tente o código completo (CAL-2026-0125), o número de série ou parte do nome.`}
             </p>
           </div>
         ) : null}
@@ -613,7 +615,7 @@ export function PaletteRoot({
                 aria-hidden="true"
                 className="text-muted-foreground"
               />
-              <span>Ver todos os resultados de “{query}”</span>
+              <span>{t`Ver todos os resultados de “${query}”`}</span>
             </CommandItem>
           </CommandGroup>
         ) : null}
@@ -634,7 +636,7 @@ export function PaletteRoot({
               type="button"
               variant="ghost"
             >
-              Ações
+              {t`Ações`}
             </Button>
           ) : null}
           <Button
@@ -644,7 +646,7 @@ export function PaletteRoot({
             type="button"
             variant="ghost"
           >
-            Fechar
+            {t`Fechar`}
           </Button>
         </div>
       </CommandFooter>

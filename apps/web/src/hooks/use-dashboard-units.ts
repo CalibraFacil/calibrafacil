@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { roleNameFromUnknown } from '@calibra-facil/auth/access'
 import { useCurrentRole } from '@/hooks/use-current-role'
 import { useQuery } from '@tanstack/react-query'
@@ -63,9 +64,9 @@ export function useDashboardUnits() {
     : ''
   const currentUnitLabel = data
     ? data.selectedUnitScope === 'all'
-      ? 'Todas as unidades'
-      : (data.activeUnitName ?? activeOrg?.slug ?? 'Nenhuma unidade')
-    : (activeOrg?.slug ?? 'Nenhum selecionado')
+      ? t`Todas as unidades`
+      : (data.activeUnitName ?? activeOrg?.slug ?? t`Nenhuma unidade`)
+    : (activeOrg?.slug ?? t`Nenhum selecionado`)
   const selectedUnit = data
     ? data.selectedUnitScope === 'unit'
       ? (data.data.find((unit) => unit.id === data.activeUnitId) ?? null)

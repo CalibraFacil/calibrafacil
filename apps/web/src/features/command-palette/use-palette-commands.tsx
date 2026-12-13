@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { useRouter } from '@tanstack/react-router'
 import { Building2Icon, LogOutIcon, type LucideIcon } from 'lucide-react'
 import {
@@ -29,14 +31,20 @@ import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 import type { PaletteCommand } from './commands'
 import { useCommandPalette } from './command-context'
 
+/** The words of a keyword message ("criar nova nc"). */
+function words(text: string): string[] {
+  return text.split(' ')
+}
+
 function icon(Icon: LucideIcon) {
   return <Icon aria-hidden="true" />
 }
 
 type CreateCommand = {
   id: string
-  label: string
-  keywords: readonly string[]
+  label: MessageDescriptor
+  /** Space-separated words that find it, in the active language. */
+  keywords: MessageDescriptor
   icon: LucideIcon
   to: DashboardRouteId
   needs: PermissionCheck
@@ -45,32 +53,32 @@ type CreateCommand = {
 const CREATE_COMMANDS: readonly CreateCommand[] = [
   {
     id: 'create-job',
-    label: 'Nova calibração',
-    keywords: ['criar', 'avulsa', 'job'],
+    label: msg`Nova calibração`,
+    keywords: msg`criar avulsa job`,
     icon: CalibrationIcon,
     to: '/dashboard/jobs/new',
     needs: { calibration: ['create'] },
   },
   {
     id: 'create-service-order',
-    label: 'Nova ordem de serviço',
-    keywords: ['criar', 'os', 'balcão', 'entrada'],
+    label: msg`Nova ordem de serviço`,
+    keywords: msg`criar os balcão entrada`,
     icon: ServiceOrderIcon,
     to: '/dashboard/service-orders/new',
     needs: { service_order: ['create'] },
   },
   {
     id: 'create-asset',
-    label: 'Registrar instrumento',
-    keywords: ['criar', 'novo', 'entrada', 'cadastrar'],
+    label: msg`Registrar instrumento`,
+    keywords: msg`criar novo entrada cadastrar`,
     icon: MeasuringInstrumentIcon,
     to: '/dashboard/assets/new',
     needs: { equipment: ['create'] },
   },
   {
     id: 'create-nc',
-    label: 'Registrar não conformidade',
-    keywords: ['criar', 'nova', 'nc'],
+    label: msg`Registrar não conformidade`,
+    keywords: msg`criar nova nc`,
     icon: NonconformityIcon,
     to: '/dashboard/nc/new',
     needs: { non_conformance: ['create'] },
@@ -119,9 +127,9 @@ export function usePaletteCommands(): PaletteCommand[] {
     commands.push({
       id: create.id,
       section: 'create',
-      label: create.label,
+      label: i18n._(create.label),
       icon: icon(create.icon),
-      keywords: create.keywords,
+      keywords: words(i18n._(create.keywords)),
       featured: true,
       run: go(create.to),
     })
@@ -142,7 +150,7 @@ export function usePaletteCommands(): PaletteCommand[] {
         section: 'go',
         label: module.label,
         icon: icon(navIcons[module.icon]),
-        keywords: ['ir', 'abrir', 'módulo'],
+        keywords: words(t`ir abrir módulo`),
         featured: true,
         run: go(module.home),
       })
@@ -156,7 +164,7 @@ export function usePaletteCommands(): PaletteCommand[] {
         label: view.label,
         hint: moduleLabels.get(view.module),
         icon: icon(navIcons[view.icon]),
-        keywords: ['ir', 'abrir'],
+        keywords: words(t`ir abrir`),
         featured: false,
         run: go(navViewHref(view)),
       })
@@ -167,10 +175,10 @@ export function usePaletteCommands(): PaletteCommand[] {
     commands.push({
       id: 'go-environment',
       section: 'go',
-      label: 'Condições ambientais',
-      hint: 'Configurações',
+      label: t`Condições ambientais`,
+      hint: t`Configurações`,
       icon: icon(EnvironmentalConditionsIcon),
-      keywords: ['configurar', 'ambiente', 'temperatura', 'umidade'],
+      keywords: words(t`configurar ambiente temperatura umidade`),
       featured: false,
       run: go('/dashboard/settings/environment'),
     })
@@ -179,9 +187,9 @@ export function usePaletteCommands(): PaletteCommand[] {
   commands.push({
     id: 'switch-organization',
     section: 'account',
-    label: 'Trocar de laboratório',
+    label: t`Trocar de laboratório`,
     icon: icon(Building2Icon),
-    keywords: ['organização', 'unidade', 'alternar'],
+    keywords: words(t`organização unidade alternar`),
     featured: true,
     keepOpen: true,
     run: () => {
@@ -192,22 +200,22 @@ export function usePaletteCommands(): PaletteCommand[] {
   commands.push({
     id: 'sign-out',
     section: 'account',
-    label: 'Sair',
+    label: t`Sair`,
     icon: icon(LogOutIcon),
-    keywords: ['encerrar', 'logout', 'desconectar'],
+    keywords: words(t`encerrar logout desconectar`),
     featured: true,
     run: () => {
       void (async () => {
         try {
           const result = await signOut()
           if (result.error) throw new Error(result.error.message)
-          toast.success('Sessão encerrada', {
-            description: 'Você foi desconectado com sucesso.',
+          toast.success(t`Sessão encerrada`, {
+            description: t`Você foi desconectado com sucesso.`,
           })
           void router.navigate({ to: '/sign-in' })
         } catch {
-          toast.error('Erro ao sair', {
-            description: 'Não foi possível encerrar a sessão.',
+          toast.error(t`Erro ao sair`, {
+            description: t`Não foi possível encerrar a sessão.`,
           })
         }
       })()

@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 import { ChevronDownIcon, ListFilterIcon, PlusIcon, XIcon } from 'lucide-react'
 
@@ -34,21 +35,24 @@ export function ListFilterMenu({
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="Filtros"
-              title="Filtros"
+              aria-label={t`Filtros`}
+              title={t`Filtros`}
             />
           ) : (
             <Button
               variant="outline"
               size="sm"
-              aria-label={`Filtros (${activeCount} ${activeCount === 1 ? 'aplicado' : 'aplicados'})`}
-              title="Filtros"
+              aria-label={plural(activeCount, {
+                one: 'Filtros (# aplicado)',
+                other: 'Filtros (# aplicados)',
+              })}
+              title={t`Filtros`}
             />
           )
         }
       >
         <ListFilterIcon />
-        {compact ? null : 'Filtros'}
+        {compact ? null : t`Filtros`}
         {activeCount > 0 ? (
           <span className="font-normal text-muted-foreground text-xs tabular-nums">
             {activeCount}
@@ -94,25 +98,28 @@ export function FilterChips({
     <div
       data-slot="list-filter-chips"
       role="group"
-      aria-label="Filtros aplicados"
+      aria-label={t`Filtros aplicados`}
       className="flex flex-wrap items-center gap-1.5 px-1 pb-2 sm:px-1.5"
     >
-      {chips.map((chip) => (
-        <Button
-          key={chip.id}
-          type="button"
-          variant="outline"
-          size="xs"
-          className="rounded-full before:rounded-full"
-          onClick={chip.onRemove}
-          aria-label={`${chip.text}: remover filtro`}
-          title="Remover filtro"
-          data-slot="filter-chip"
-        >
-          {chip.label}
-          <XIcon aria-hidden />
-        </Button>
-      ))}
+      {chips.map((chip) => {
+        const text = chip.text
+        return (
+          <Button
+            key={chip.id}
+            type="button"
+            variant="outline"
+            size="xs"
+            className="rounded-full before:rounded-full"
+            onClick={chip.onRemove}
+            aria-label={t`${text}: remover filtro`}
+            title={t`Remover filtro`}
+            data-slot="filter-chip"
+          >
+            {chip.label}
+            <XIcon aria-hidden />
+          </Button>
+        )
+      })}
       {filterMenu ? (
         <Menu>
           <MenuTrigger
@@ -127,7 +134,7 @@ export function FilterChips({
             }
           >
             <PlusIcon aria-hidden />
-            Filtro
+            {t`Filtro`}
           </MenuTrigger>
           <MenuPopup align="start" className="min-w-56">
             {filterMenu}
@@ -142,7 +149,7 @@ export function FilterChips({
           className="text-muted-foreground"
           onClick={onClearAll}
         >
-          Limpar filtros
+          {t`Limpar filtros`}
         </Button>
       ) : null}
     </div>

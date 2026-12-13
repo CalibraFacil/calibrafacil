@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState, type KeyboardEvent } from 'react'
 import { ChevronLeftIcon } from 'lucide-react'
 import type { PermissionCheck } from '@calibra-facil/auth/access'
@@ -43,6 +44,7 @@ export function ResultActionsPage({
 }) {
   const [filter, setFilter] = useState('')
   const specs = resultActions(hit, can)
+  const title = hit.title
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Backspace' && filter === '') {
@@ -52,10 +54,10 @@ export function ResultActionsPage({
   }
 
   return (
-    <Command label={`Ações de ${hit.title}`} loop onKeyDown={handleKeyDown}>
+    <Command label={t`Ações de ${title}`} loop onKeyDown={handleKeyDown}>
       <div className="flex items-center gap-1 border-b py-1.5 ps-1.5 pe-3">
         <Button
-          aria-label="Voltar aos resultados"
+          aria-label={t`Voltar aos resultados`}
           onClick={onBack}
           size="icon-sm"
           type="button"
@@ -71,14 +73,14 @@ export function ResultActionsPage({
         </div>
       </div>
       <CommandInput
-        aria-label="Buscar ações"
+        aria-label={t`Buscar ações`}
         autoFocus
         onValueChange={setFilter}
-        placeholder="Buscar ações…"
+        placeholder={t`Buscar ações…`}
         value={filter}
       />
       <CommandList>
-        <CommandEmpty>Nenhuma ação encontrada.</CommandEmpty>
+        <CommandEmpty>{t`Nenhuma ação encontrada.`}</CommandEmpty>
         <CommandGroup>
           {specs.map((spec) => {
             const unavailable = spec.disabledReason !== undefined
@@ -104,7 +106,7 @@ export function ResultActionsPage({
                   </span>
                   {unavailable ? (
                     <span className="text-muted-foreground text-xs leading-4">
-                      <span className="sr-only">Indisponível: </span>
+                      <span className="sr-only">{t`Indisponível:`} </span>
                       {spec.disabledReason}
                     </span>
                   ) : null}
@@ -116,7 +118,7 @@ export function ResultActionsPage({
       </CommandList>
       <CommandFooter>
         <Button onClick={onBack} size="sm" type="button" variant="ghost">
-          Voltar
+          {t`Voltar`}
         </Button>
         <Button
           className="ms-auto sm:hidden"
@@ -125,7 +127,7 @@ export function ResultActionsPage({
           type="button"
           variant="ghost"
         >
-          Fechar
+          {t`Fechar`}
         </Button>
       </CommandFooter>
     </Command>

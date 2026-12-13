@@ -1,8 +1,10 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { EllipsisIcon, SearchIcon, WifiOffIcon } from 'lucide-react'
 import { checkRolePermission } from '@calibra-facil/auth/client'
 import type { PermissionCheck } from '@calibra-facil/auth/access'
+import { formatLocale } from '@calibra-facil/shared/format'
 import { ActionPanel } from '@calibra-facil/ui/action-panel'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -31,8 +33,9 @@ import { searchListHref, seeAllHref } from './search-params'
 import {
   SEARCH_DEBOUNCE_MS,
   SEARCH_MIN_LENGTH,
-  SEARCH_TYPE_META,
   formatSearchCount,
+  searchTypeLabel,
+  seeAllLabel,
   type SearchHit,
   type SearchType,
 } from './types'
@@ -76,6 +79,7 @@ function ResultRow({
   query: string
 }) {
   const router = useRouter()
+  const title = hit.title
   const apply = (effect: ResultEffect) => {
     if (effect.kind === 'navigate') void router.navigate({ href: effect.href })
     else if (effect.kind === 'new-tab') {
@@ -87,8 +91,11 @@ function ResultRow({
     } else {
       void navigator.clipboard
         ?.writeText(effect.text)
-        .then(() => toast.success(`${effect.what} copiado`))
-        .catch(() => toast.error('Não foi possível copiar'))
+        .then(() => {
+          const what = effect.what
+          toast.success(t`${what} copiado`)
+        })
+        .catch(() => toast.error(t`Não foi possível copiar`))
     }
   }
   return (
@@ -109,13 +116,13 @@ function ResultRow({
             : {}),
         }))}
         hideShortcuts
-        label={`Ações de ${hit.title}`}
+        label={t`Ações de ${title}`}
         primaryId="open"
         trigger={
           // Quiet until the row is hovered or focused; always there on touch
           // and while its menu is open.
           <Button
-            aria-label={`Ações de ${hit.title}`}
+            aria-label={t`Ações de ${title}`}
             className="text-muted-foreground opacity-0 transition-opacity focus-visible:opacity-100 group-focus-within/result:opacity-100 group-hover/result:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
             size="icon-sm"
             variant="ghost"
@@ -199,20 +206,22 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
   // calibrations read) is said as "n+" in the text and left off the chips: a
   // chip must not promise a number the tab then contradicts.
   const totalPartial = scope.types.some((entry) => counts[entry]?.partial)
-  const resultsLabel = `${formatSearchCount(totalFound, totalPartial)} ${
-    totalFound === 1 && !totalPartial ? 'resultado' : 'resultados'
-  }`
+  const resultCount = formatSearchCount(totalFound, totalPartial)
+  const resultsLabel =
+    totalFound === 1 && !totalPartial
+      ? t`${resultCount} resultado`
+      : t`${resultCount} resultados`
   const tabItems: Array<{ value: TabValue; label: string; count?: number }> = [
     {
       value: 'all',
-      label: 'Tudo',
+      label: t`Tudo`,
       ...(searching && !totalPartial ? { count: totalFound } : {}),
     },
     ...scope.types
       .filter((entry) => !searching || (counts[entry]?.total ?? 0) > 0)
       .map((entry) => ({
         value: entry,
-        label: SEARCH_TYPE_META[entry].label,
+        label: searchTypeLabel(entry),
         ...(searching && !counts[entry]?.partial
           ? { count: counts[entry]?.total ?? 0 }
           : {}),
@@ -251,6 +260,10 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
       ? false
       : (tabResult?.partial ?? counts[tab]?.partial ?? false)
   const tabListPath = tabHits[0]?.listPath ?? null
+  const shownCount = tabHits.length
+  const tabListName =
+    tab === 'all' ? '' : searchTypeLabel(tab).toLocaleLowerCase(formatLocale())
+  const minLength = SEARCH_MIN_LENGTH
 
   const pending =
     searching &&
@@ -270,21 +283,21 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
         meta={
           searching
             ? [
-                { id: 'query', label: `“${q}”` },
+                { id: 'query', label: t`“${q}”` },
                 {
                   id: 'count',
-                  label: pending ? 'Buscando…' : resultsLabel,
+                  label: pending ? t`Buscando…` : resultsLabel,
                 },
               ]
             : undefined
         }
-        title="Resultados da busca"
+        title={t`Resultados da busca`}
       />
 
       <ListFrame>
         <ListToolbar>
           <ListSearch
-            aria-label="Buscar por código, nome ou número de série"
+            aria-label={t`Buscar por código, nome ou número de série`}
             className="sm:w-96"
             onValueChange={(value) => {
               setDraft(value)
@@ -292,12 +305,12 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
               if (trimmed.length < SEARCH_MIN_LENGTH) commit.flush(trimmed)
               else commit.call(trimmed)
             }}
-            placeholder="Buscar por código, nome ou número de série…"
+            placeholder={t`Buscar por código, nome ou número de série…`}
             value={draft}
           />
           {tabItems.length > 1 ? (
             <ListFilterTabs
-              aria-label="Tipo de registro"
+              aria-label={t`Tipo de registro`}
               items={tabItems}
               onValueChange={setTab}
               value={tab}
@@ -307,18 +320,18 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
 
         <Card aria-busy={pending} className="gap-0 overflow-hidden py-0">
           <div aria-live="polite" className="sr-only" role="status">
-            {!searching ? '' : pending ? 'Buscando…' : resultsLabel}
+            {!searching ? '' : pending ? t`Buscando…` : resultsLabel}
           </div>
 
           {!searching ? (
             <EmptyState
               description={
                 draft.trim().length === 1
-                  ? `Digite pelo menos ${SEARCH_MIN_LENGTH} caracteres.`
-                  : 'Um código (CAL-2026-0125), um número de série, o nome de um cliente ou de um instrumento.'
+                  ? t`Digite pelo menos ${minLength} caracteres.`
+                  : t`Um código (CAL-2026-0125), um número de série, o nome de um cliente ou de um instrumento.`
               }
               icon={SearchIcon}
-              title="O que você procura?"
+              title={t`O que você procura?`}
             />
           ) : null}
 
@@ -328,19 +341,19 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
             <EmptyState
               actions={
                 <Button onClick={overview.retry} variant="outline">
-                  Tentar de novo
+                  {t`Tentar de novo`}
                 </Button>
               }
-              description="Verifique a conexão e tente de novo."
-              title="Não foi possível buscar agora"
+              description={t`Verifique a conexão e tente de novo.`}
+              title={t`Não foi possível buscar agora`}
             />
           ) : null}
 
           {empty ? (
             <EmptyState
-              description="Tente o código completo, o número de série ou parte do nome. A busca não corrige erros de digitação."
+              description={t`Tente o código completo, o número de série ou parte do nome. A busca não corrige erros de digitação.`}
               icon={SearchIcon}
-              title={`Nenhum resultado para “${q}”`}
+              title={t`Nenhum resultado para “${q}”`}
             />
           ) : null}
 
@@ -356,7 +369,7 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
                       className="font-medium text-muted-foreground text-xs"
                       id={`search-group-${group.type}`}
                     >
-                      {SEARCH_TYPE_META[group.type].label}
+                      {searchTypeLabel(group.type)}
                     </h2>
                     {group.hasMore ? (
                       <Button
@@ -364,8 +377,7 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
                         size="xs"
                         variant="ghost"
                       >
-                        Ver todos (
-                        {formatSearchCount(group.total, group.partial)})
+                        {seeAllLabel(group.total, group.partial)}
                       </Button>
                     ) : null}
                   </div>
@@ -401,10 +413,10 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-4 py-2.5 text-muted-foreground text-xs">
                   <p>
                     {tabPartial
-                      ? `Mostrando os ${tabHits.length} primeiros encontrados; pode haver mais.`
-                      : `Mostrando os primeiros ${tabHits.length} de ${tabTotal}.`}{' '}
+                      ? t`Mostrando os ${shownCount} primeiros encontrados; pode haver mais.`
+                      : t`Mostrando os primeiros ${shownCount} de ${tabTotal}.`}{' '}
                     {tabListPath === null
-                      ? 'Refine a busca para ver os outros.'
+                      ? t`Refine a busca para ver os outros.`
                       : null}
                   </p>
                   {tabListPath === null ? null : (
@@ -412,8 +424,7 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
                       className="font-medium text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                       href={searchListHref(tabListPath, q)}
                     >
-                      Ver todos na lista de{' '}
-                      {SEARCH_TYPE_META[tab].label.toLowerCase()}
+                      {t`Ver todos na lista de ${tabListName}`}
                     </NavAnchor>
                   )}
                 </div>
@@ -425,18 +436,18 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
 
       {searching && overview.failed.length > 0 && !failedAll ? (
         <Alert variant="warning">
-          <AlertTitle>Alguns registros não responderam</AlertTitle>
+          <AlertTitle>{t`Alguns registros não responderam`}</AlertTitle>
           <AlertDescription>
             {overview.failed
               .flatMap((fetcher) =>
                 fetcher.types.map((entry) =>
-                  SEARCH_TYPE_META[entry].label.toLowerCase(),
+                  searchTypeLabel(entry).toLocaleLowerCase(formatLocale()),
                 ),
               )
               .join(', ')}
             .{' '}
             <Button onClick={overview.retry} size="xs" variant="link">
-              Tentar de novo
+              {t`Tentar de novo`}
             </Button>
           </AlertDescription>
         </Alert>

@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 
 import { normalizeText } from '@/features/search/ranking'
@@ -26,11 +28,16 @@ export type PaletteCommand = {
   run: () => void
 }
 
-export const PALETTE_SECTION_HEADINGS: Record<PaletteSection, string> = {
-  context: 'Ações desta página',
-  create: 'Criar',
-  go: 'Ir para',
-  account: 'Conta',
+const PALETTE_SECTION_HEADINGS: Record<PaletteSection, MessageDescriptor> = {
+  context: msg`Ações desta página`,
+  create: msg`Criar`,
+  go: msg`Ir para`,
+  account: msg`Conta`,
+}
+
+/** The heading of a section, in the active language. */
+export function paletteSectionHeading(section: PaletteSection): string {
+  return i18n._(PALETTE_SECTION_HEADINGS[section])
 }
 
 const SECTION_ORDER: readonly PaletteSection[] = [

@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 import type {
   ActivationChecklistResponse,
   ActivationStepId,
@@ -19,9 +22,9 @@ import type {
 
 export type ActivationStep = {
   id: ActivationStepId
-  label: string
+  label: MessageDescriptor
   /** One line, in the laboratory's own vocabulary. No talking down. */
-  help: string
+  help: MessageDescriptor
   to: string
   /** Steps that must be done first. Empty for everything but the last. */
   requires: ActivationStepId[]
@@ -29,75 +32,74 @@ export type ActivationStep = {
    * The control on the destination screen that starts the step (its
    * `data-tour` value) and what to do with it, pointed at on arrival.
    */
-  pointer?: { target: string; description: string }
+  pointer?: { target: string; description: MessageDescriptor }
 }
 
 export const ACTIVATION_STEPS: ActivationStep[] = [
   {
     id: 'organizationProfile',
-    label: 'Completar os dados do laboratório',
-    help: 'Razão social, CNPJ, contato e cidade saem impressos no certificado.',
+    label: msg`Completar os dados do laboratório`,
+    help: msg`Razão social, CNPJ, contato e cidade saem impressos no certificado.`,
     to: '/dashboard/settings/organization',
     requires: [],
   },
   {
     id: 'methodPublished',
-    label: 'Publicar um método de calibração',
-    help: 'Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar.',
+    label: msg`Publicar um método de calibração`,
+    help: msg`Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar.`,
     to: '/dashboard/methods',
     requires: [],
     pointer: {
       target: 'methods-from-template',
-      description:
-        'Comece por um modelo do catálogo: grandezas, fórmulas e orçamento de incerteza já vêm prontos para revisar.',
+      description: msg`Comece por um modelo do catálogo: grandezas, fórmulas e orçamento de incerteza já vêm prontos para revisar.`,
     },
   },
   {
     id: 'referenceStandard',
-    label: 'Cadastrar o padrão de referência',
-    help: 'Só o padrão que a sua primeira calibração vai usar. Os demais podem entrar depois.',
+    label: msg`Cadastrar o padrão de referência`,
+    help: msg`Só o padrão que a sua primeira calibração vai usar. Os demais podem entrar depois.`,
     to: '/dashboard/standards',
     requires: [],
     pointer: {
       target: 'standards-new',
-      description:
-        'Cadastre o padrão com os dados do certificado de calibração dele: valores, incertezas e validade.',
+      description: msg`Cadastre o padrão com os dados do certificado de calibração dele: valores, incertezas e validade.`,
     },
   },
   {
     id: 'signingCertificate',
-    label: 'Enviar o certificado ICP-Brasil A1',
-    help: 'É o que assina o certificado. Os dados do titular e a validade são lidos do próprio arquivo.',
+    label: msg`Enviar o certificado ICP-Brasil A1`,
+    help: msg`É o que assina o certificado. Os dados do titular e a validade são lidos do próprio arquivo.`,
     to: '/dashboard/settings/certificates',
     requires: [],
     pointer: {
       target: 'signing-certificate-add',
-      description:
-        'Envie o arquivo .p12 ou .pfx com a senha dele. A chave fica guardada criptografada.',
+      description: msg`Envie o arquivo .p12 ou .pfx com a senha dele. A chave fica guardada criptografada.`,
     },
   },
   {
     id: 'customer',
-    label: 'Cadastrar o primeiro cliente',
-    help: 'O CNPJ preenche razão social, endereço e contato.',
+    label: msg`Cadastrar o primeiro cliente`,
+    help: msg`O CNPJ preenche razão social, endereço e contato.`,
     to: '/dashboard/clients',
     requires: [],
     pointer: {
       target: 'customers-new',
-      description:
-        'Informe o CNPJ do cliente: razão social, endereço e contato vêm preenchidos.',
+      description: msg`Informe o CNPJ do cliente: razão social, endereço e contato vêm preenchidos.`,
     },
   },
   {
     id: 'firstCertificate',
-    label: 'Emitir a primeira calibração',
-    help: 'Abra a ordem de serviço, execute a calibração e libere o certificado assinado.',
+    label: msg`Emitir a primeira calibração`,
+    help: msg`Abra a ordem de serviço, execute a calibração e libere o certificado assinado.`,
     to: '/dashboard/jobs',
     requires: ['methodPublished', 'referenceStandard', 'signingCertificate'],
   },
 ]
 
-export type ActivationStepView = ActivationStep & {
+/** A step as the panel shows it: its words already in the active language. */
+export type ActivationStepView = Omit<ActivationStep, 'label' | 'help'> & {
+  label: string
+  help: string
   done: boolean
   /** Prerequisites are still open, so the step cannot be started yet. */
   locked: boolean
@@ -131,7 +133,7 @@ export function buildActivationChecklistView(
     checklist.steps.map((step) => [step.id, step.done] as const),
   )
   const labelById = new Map(
-    ACTIVATION_STEPS.map((step) => [step.id, step.label] as const),
+    ACTIVATION_STEPS.map((step) => [step.id, i18n._(step.label)] as const),
   )
 
   const steps = ACTIVATION_STEPS.map((step) => {
@@ -141,6 +143,8 @@ export function buildActivationChecklistView(
 
     return {
       ...step,
+      label: i18n._(step.label),
+      help: i18n._(step.help),
       done: doneById.get(step.id) === true,
       locked: blockedBy.length > 0,
       blockedBy,

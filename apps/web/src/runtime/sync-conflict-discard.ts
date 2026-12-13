@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import type { LocalSyncConflict } from '@calibra-facil/contracts'
 import { SYNC_CONFLICT_STATUS } from '@calibra-facil/schemas'
 
@@ -27,22 +29,20 @@ export function getConflictDiscardPrompt(conflict: {
 }): ConflictDiscardPrompt {
   if (conflict.regulated) {
     return {
-      title: 'Descartar as leituras desta calibração?',
-      description:
-        'As leituras ficam salvas somente neste computador e não serão enviadas à nuvem: a calibração seguirá com o que já está lá. O descarte fica registrado com seu nome, a data e o motivo, e a alteração nunca será reenviada.',
-      confirmLabel: 'Descartar leituras',
+      title: t`Descartar as leituras desta calibração?`,
+      description: t`As leituras ficam salvas somente neste computador e não serão enviadas à nuvem: a calibração seguirá com o que já está lá. O descarte fica registrado com seu nome, a data e o motivo, e a alteração nunca será reenviada.`,
+      confirmLabel: t`Descartar leituras`,
       reasonRequired: true,
-      reasonLabel: 'Motivo do descarte (obrigatório)',
+      reasonLabel: t`Motivo do descarte (obrigatório)`,
     }
   }
 
   return {
-    title: 'Descartar sua alteração local?',
-    description:
-      'A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data.',
-    confirmLabel: 'Descartar alteração',
+    title: t`Descartar sua alteração local?`,
+    description: t`A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data.`,
+    confirmLabel: t`Descartar alteração`,
     reasonRequired: false,
-    reasonLabel: 'Motivo do descarte (opcional)',
+    reasonLabel: t`Motivo do descarte (opcional)`,
   }
 }
 
@@ -52,10 +52,10 @@ export function validateDiscardReason(
   required: boolean,
 ): string | null {
   if (required && reason.trim().length < 5) {
-    return 'Informe o motivo do descarte (mínimo de 5 caracteres).'
+    return t`Informe o motivo do descarte (mínimo de 5 caracteres).`
   }
   if (reason.trim().length > 2000) {
-    return 'O motivo pode ter no máximo 2000 caracteres.'
+    return t`O motivo pode ter no máximo 2000 caracteres.`
   }
   return null
 }

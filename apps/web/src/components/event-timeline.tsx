@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -63,7 +64,7 @@ type EventTimelineProps = {
 
 function EventTimelineContent({
   items,
-  emptyMessage = 'Nenhum evento registrado',
+  emptyMessage,
   compact = false,
   initialVisibleCount,
 }: Pick<
@@ -76,7 +77,7 @@ function EventTimelineContent({
   if (filteredItems.length === 0) {
     return (
       <p className="py-4 text-center text-sm text-muted-foreground">
-        {emptyMessage}
+        {emptyMessage ?? t`Nenhum evento registrado`}
       </p>
     )
   }
@@ -161,10 +162,11 @@ function EventTimelineContent({
             <ChevronDownIcon className="mr-1.5 size-4" />
           )}
           {expanded
-            ? 'Mostrar menos'
-            : `Mostrar mais ${hiddenCount} ${
-                hiddenCount === 1 ? 'evento' : 'eventos'
-              }`}
+            ? t`Mostrar menos`
+            : plural(hiddenCount, {
+                one: 'Mostrar mais # evento',
+                other: 'Mostrar mais # eventos',
+              })}
         </Button>
       ) : null}
     </div>
@@ -173,7 +175,7 @@ function EventTimelineContent({
 
 export function EventTimeline({
   items,
-  title = 'Histórico',
+  title,
   showCard = false,
   emptyMessage,
   compact,
@@ -195,7 +197,7 @@ export function EventTimeline({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle className="text-base">{title ?? t`Histórico`}</CardTitle>
       </CardHeader>
       <CardContent>{content}</CardContent>
     </Card>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { formatDistanceToNow } from 'date-fns'
@@ -130,13 +131,13 @@ export function NotificationItem({
           >
             {timeAgo}
           </time>
-          {isUnread && <span className="sr-only">Não lida</span>}
+          {isUnread && <span className="sr-only">{t`Não lida`}</span>}
           {/* Only URGENT earns the red badge: most event recipes send HIGH,
               so marking HIGH turned every notice red and the mark into
               noise. The event's own tone (the icon) already says what it
               means. */}
           {notification.priority === 'URGENT' && (
-            <StatusBadge tone="critical">Urgente</StatusBadge>
+            <StatusBadge tone="critical">{t`Urgente`}</StatusBadge>
           )}
         </div>
       </div>
@@ -235,7 +236,7 @@ export function NotificationNoticeRow({
         )}
         {notification.priority === 'URGENT' ? (
           <StatusBadge tone="critical" className="shrink-0">
-            Urgente
+            {t`Urgente`}
           </StatusBadge>
         ) : null}
         <time
@@ -245,7 +246,12 @@ export function NotificationNoticeRow({
         >
           {timeAgo}
         </time>
-        {isUnread ? <span className="sr-only">, não lida</span> : null}
+        {isUnread ? (
+          <span className="sr-only">
+            {', '}
+            {t`não lida`}
+          </span>
+        ) : null}
       </button>
       <div
         id={bodyId}
@@ -258,7 +264,7 @@ export function NotificationNoticeRow({
             to={notification.actionUrl}
             className={buttonVariants({ variant: 'outline', size: 'xs' })}
           >
-            Abrir
+            {t`Abrir`}
           </Link>
         ) : null}
       </div>

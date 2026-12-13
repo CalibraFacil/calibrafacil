@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useCallback, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -128,13 +129,13 @@ export function useViaCepLookup({
 function getViaCepStatusMessage(status: ViaCepLookupStatus) {
   switch (status) {
     case 'loading':
-      return 'Consultando CEP...'
+      return t`Consultando CEP...`
     case 'success':
       return null
     case 'not-found':
-      return 'CEP não encontrado.'
+      return t`CEP não encontrado.`
     case 'error':
-      return 'Não foi possível consultar o CEP.'
+      return t`Não foi possível consultar o CEP.`
     default:
       return null
   }

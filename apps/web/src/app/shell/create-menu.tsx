@@ -1,4 +1,6 @@
 import { PlusIcon, type LucideIcon } from 'lucide-react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { useRouter } from '@tanstack/react-router'
 
 import type { RoleName } from '@calibra-facil/auth/access'
@@ -21,7 +23,7 @@ import { navIcons } from './icons'
 type Permission = Parameters<typeof checkRolePermission>[1]
 
 type CreateItem = {
-  label: string
+  label: MessageDescriptor
   to: DashboardRouteId
   icon: LucideIcon
   permission: Permission
@@ -31,49 +33,49 @@ type CreateItem = {
 // exception), then registers, then the quality and lab records.
 const CREATE_ITEMS = [
   {
-    label: 'Ordem de serviço',
+    label: msg`Ordem de serviço`,
     to: '/dashboard/service-orders/new',
     icon: navIcons.serviceOrders,
     permission: { service_order: ['create'] },
   },
   {
-    label: 'Calibração avulsa',
+    label: msg`Calibração avulsa`,
     to: '/dashboard/jobs/new',
     icon: navIcons.jobs,
     permission: { calibration: ['create'] },
   },
   {
-    label: 'Cliente',
+    label: msg`Cliente`,
     to: '/dashboard/clients/new',
     icon: navIcons.customers,
     permission: { client: ['create'] },
   },
   {
-    label: 'Instrumento',
+    label: msg`Instrumento`,
     to: '/dashboard/assets/new',
     icon: navIcons.assets,
     permission: { equipment: ['create'] },
   },
   {
-    label: 'Não conformidade',
+    label: msg`Não conformidade`,
     to: '/dashboard/nc/new',
     icon: navIcons.nonconformity,
     permission: { non_conformance: ['create'] },
   },
   {
-    label: 'CAPA',
+    label: msg`CAPA`,
     to: '/dashboard/capa/new',
     icon: navIcons.capa,
     permission: { capa: ['create'] },
   },
   {
-    label: 'Padrão',
+    label: msg`Padrão`,
     to: '/dashboard/standards/new',
     icon: navIcons.standards,
     permission: { standard: ['create'] },
   },
   {
-    label: 'Método',
+    label: msg`Método`,
     to: '/dashboard/methods/new',
     icon: navIcons.methods,
     permission: { template: ['create'] },
@@ -121,9 +123,9 @@ export function CreateMenu({
             type="button"
             variant={compact ? 'ghost' : 'outline'}
             size="icon"
-            aria-label="Novo"
+            aria-label={t`Novo`}
             aria-keyshortcuts={singleKeyShortcuts ? 'C' : undefined}
-            title={singleKeyShortcuts ? 'Novo (C)' : 'Novo'}
+            title={singleKeyShortcuts ? t`Novo (C)` : t`Novo`}
             className={compact ? 'text-sidebar-foreground' : undefined}
           />
         }
@@ -138,7 +140,7 @@ export function CreateMenu({
       >
         <MenuGroup>
           <MenuGroupLabel className="flex items-center justify-between">
-            Novo
+            {t`Novo`}
             {singleKeyShortcuts ? <Kbd>C</Kbd> : null}
           </MenuGroupLabel>
           {items.map((item) => {
@@ -150,10 +152,10 @@ export function CreateMenu({
                 onClick={() => void router.navigate({ to: item.to })}
               >
                 <item.icon />
-                {item.label}
+                {i18n._(item.label)}
                 {unavailable ? (
                   <span className="ms-auto text-xs text-muted-foreground">
-                    Online
+                    {t`Online`}
                   </span>
                 ) : null}
               </MenuItem>

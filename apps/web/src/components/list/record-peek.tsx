@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { ReactElement, ReactNode } from 'react'
 import { ChevronRightIcon } from 'lucide-react'
 
@@ -94,10 +95,10 @@ export function RecordPeek({
   isLoading = false,
   error,
   stages,
-  stagesLabel = 'Etapas',
+  stagesLabel: stagesLabelProp,
   next,
   fields = [],
-  fieldsLabel = 'Dados',
+  fieldsLabel: fieldsLabelProp,
   plate,
   relations = [],
   events = [],
@@ -125,6 +126,8 @@ export function RecordPeek({
   /** Newest first; the peek shows the last five (spec §2.1). */
   events?: ReadonlyArray<TimelineEvent>
 }) {
+  const stagesLabel = stagesLabelProp ?? t`Etapas`
+  const fieldsLabel = fieldsLabelProp ?? t`Dados`
   return (
     <Peek
       {...peek}
@@ -155,7 +158,7 @@ export function RecordPeek({
     >
       {error ? (
         <Alert variant="error">
-          <AlertTitle>Não foi possível carregar a prévia</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar a prévia`}</AlertTitle>
           <AlertDescription>{error.message}</AlertDescription>
         </Alert>
       ) : isLoading ? (
@@ -185,7 +188,7 @@ export function RecordPeek({
             </div>
           ) : null}
           {relations.length > 0 ? (
-            <PeekSection title="Relacionados">
+            <PeekSection title={t`Relacionados`}>
               <dl className="flex flex-col gap-2.5">
                 {relations.map((relation) => (
                   <div
@@ -215,9 +218,9 @@ export function RecordPeek({
             </PeekSection>
           ) : null}
           {events.length > 0 ? (
-            <PeekSection title="Últimos eventos">
+            <PeekSection title={t`Últimos eventos`}>
               <Timeline
-                label="Últimos eventos"
+                label={t`Últimos eventos`}
                 events={events.slice(0, PEEK_EVENTS)}
               />
             </PeekSection>
@@ -235,7 +238,7 @@ function FieldValue({ field }: { field: PeekField }) {
     return (
       <span className="text-muted-foreground">
         <span aria-hidden="true">—</span>
-        <span className="sr-only">não informado</span>
+        <span className="sr-only">{t`não informado`}</span>
       </span>
     )
   }

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { Input } from '@calibra-facil/ui/input'
 import { Button } from '@calibra-facil/ui/button'
 import { Field, FieldError, FieldLabel } from '@calibra-facil/ui/field'
@@ -9,6 +11,36 @@ import {
 } from '@calibra-facil/ui/select'
 import { resolveMassDisplayUnit, type MassUnit } from '@calibra-facil/shared'
 import { toRecord } from '@calibra-facil/shared/record'
+
+type RangePart =
+  | 'name'
+  | 'min'
+  | 'max'
+  | 'unit'
+  | 'resolution'
+  | 'resolutionUnit'
+
+/** The accessible name of one input of a weighing-range row. */
+function rangeAriaLabel(
+  part: RangePart,
+  fieldLabel: string,
+  position: number,
+): string {
+  switch (part) {
+    case 'name':
+      return t`${fieldLabel}: nome da faixa ${position}`
+    case 'min':
+      return t`${fieldLabel}: mínimo da faixa ${position}`
+    case 'max':
+      return t`${fieldLabel}: máximo da faixa ${position}`
+    case 'unit':
+      return t`${fieldLabel}: unidade da faixa ${position}`
+    case 'resolution':
+      return t`${fieldLabel}: resolução da faixa ${position}`
+    case 'resolutionUnit':
+      return t`${fieldLabel}: unidade da resolução da faixa ${position}`
+  }
+}
 
 /**
  * Field definition for dynamic asset specifications.
@@ -169,9 +201,13 @@ export function DynamicSpecsForm({
                           label: event.target.value,
                         })
                       }
-                      placeholder="Faixa 1…"
+                      placeholder={t`Faixa 1…`}
                       disabled={disabled}
-                      aria-label={`${field.label}: nome da faixa ${index + 1}`}
+                      aria-label={rangeAriaLabel(
+                        'name',
+                        field.label,
+                        index + 1,
+                      )}
                       autoComplete="off"
                     />
                     <Input
@@ -187,9 +223,9 @@ export function DynamicSpecsForm({
                               : parseFloat(event.target.value),
                         })
                       }
-                      placeholder="Mín…"
+                      placeholder={t`Mín…`}
                       disabled={disabled}
-                      aria-label={`${field.label}: mínimo da faixa ${index + 1}`}
+                      aria-label={rangeAriaLabel('min', field.label, index + 1)}
                       autoComplete="off"
                     />
                     <Input
@@ -205,9 +241,9 @@ export function DynamicSpecsForm({
                               : parseFloat(event.target.value),
                         })
                       }
-                      placeholder="Máx…"
+                      placeholder={t`Máx…`}
                       disabled={disabled}
-                      aria-label={`${field.label}: máximo da faixa ${index + 1}`}
+                      aria-label={rangeAriaLabel('max', field.label, index + 1)}
                       autoComplete="off"
                     />
                     {activeMassUnit ? (
@@ -222,11 +258,13 @@ export function DynamicSpecsForm({
                             rangeUnit: event.target.value,
                           })
                         }
-                        placeholder="kg…"
+                        placeholder={t`kg…`}
                         disabled={disabled}
-                        aria-label={`${field.label}: unidade da faixa ${
-                          index + 1
-                        }`}
+                        aria-label={rangeAriaLabel(
+                          'unit',
+                          field.label,
+                          index + 1,
+                        )}
                         autoComplete="off"
                       />
                     )}
@@ -243,11 +281,13 @@ export function DynamicSpecsForm({
                               : parseFloat(event.target.value),
                         })
                       }
-                      placeholder="Res…"
+                      placeholder={t`Res…`}
                       disabled={disabled}
-                      aria-label={`${field.label}: resolução da faixa ${
-                        index + 1
-                      }`}
+                      aria-label={rangeAriaLabel(
+                        'resolution',
+                        field.label,
+                        index + 1,
+                      )}
                       autoComplete="off"
                     />
                     {activeMassUnit ? (
@@ -262,11 +302,13 @@ export function DynamicSpecsForm({
                             resolutionUnit: event.target.value,
                           })
                         }
-                        placeholder="g…"
+                        placeholder={t`g…`}
                         disabled={disabled}
-                        aria-label={`${field.label}: unidade da resolução da faixa ${
-                          index + 1
-                        }`}
+                        aria-label={rangeAriaLabel(
+                          'resolutionUnit',
+                          field.label,
+                          index + 1,
+                        )}
                         autoComplete="off"
                       />
                     )}
@@ -278,7 +320,7 @@ export function DynamicSpecsForm({
                       onClick={() => removeWeighingRange(field.key, index)}
                       disabled={disabled}
                     >
-                      Remover
+                      {t`Remover`}
                     </Button>
                   </div>
                 ),
@@ -290,7 +332,7 @@ export function DynamicSpecsForm({
                 onClick={() => addWeighingRange(field.key)}
                 disabled={disabled}
               >
-                Adicionar faixa
+                {t`Adicionar faixa`}
               </Button>
             </div>
           ) : field.type === 'select' && field.options ? (
@@ -300,7 +342,7 @@ export function DynamicSpecsForm({
               disabled={disabled}
             >
               <SelectTrigger id={`spec-${field.key}`}>
-                <span>{stringValue(value[field.key]) || 'Selecione…'}</span>
+                <span>{stringValue(value[field.key]) || t`Selecione…`}</span>
               </SelectTrigger>
               <SelectContent>
                 {field.options.map((option) => (

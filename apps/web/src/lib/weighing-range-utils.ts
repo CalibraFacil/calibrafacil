@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import {
   convertUnitValue,
   decimalsForResolution,
@@ -119,8 +121,9 @@ export function resolveWeighingRange(
 function buildFallbackRangeLabel(range: WeighingRangeSpec): string {
   const unit = unitKind(range.rangeUnit) != null ? range.rangeUnit : ''
   const min = range.min == null ? '0' : String(range.min)
-  const max = range.max == null ? 'acima' : String(range.max)
-  return `${min} a ${max}${unit ? ` ${unit}` : ''}`
+  const max = range.max == null ? t`acima` : String(range.max)
+  const bounds = t`${min} a ${max}`
+  return unit ? `${bounds} ${unit}` : bounds
 }
 
 export function formatWeighingRangeSpec(range: WeighingRangeSpec): string {
@@ -129,11 +132,14 @@ export function formatWeighingRangeSpec(range: WeighingRangeSpec): string {
   const resolutionUnit =
     unitKind(range.resolutionUnit) != null ? range.resolutionUnit : ''
   const min = range.min == null ? '0' : String(range.min)
-  const max = range.max == null ? 'acima' : String(range.max)
+  const max = range.max == null ? t`acima` : String(range.max)
+  const resolutionValue = `${range.resolution}${resolutionUnit ? ` ${resolutionUnit}` : ''}`
   const resolution =
     range.resolution == null
-      ? 'resolução não informada'
-      : `resolução ${range.resolution}${resolutionUnit ? ` ${resolutionUnit}` : ''}`
+      ? t`resolução não informada`
+      : t`resolução ${resolutionValue}`
+  const rangeBounds = t`${min} a ${max}`
+  const bounds = rangeUnit ? `${rangeBounds} ${rangeUnit}` : rangeBounds
 
-  return `${label}: ${min} a ${max}${rangeUnit ? ` ${rangeUnit}` : ''}, ${resolution}`
+  return t`${label}: ${bounds}, ${resolution}`
 }
