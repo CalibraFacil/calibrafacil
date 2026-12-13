@@ -44,12 +44,24 @@ export function formatLocale(): string {
 
 /**
  * The decimal separator of `locale` (the active one by default): "," in
- * pt-BR, "." in en.
+ * pt-BR and fr-CA, "." in en.
  */
 export function decimalSeparator(locale: string = activeLocale): string {
   return numberFormat("decimal", { decimals: 1, grouping: false }, locale)
     .format(1.5)
     .charAt(1);
+}
+
+/**
+ * The thousands separator of `locale` (the active one by default): "." in
+ * pt-BR, "," in en, a no-break space (U+00A0) in fr-CA.
+ */
+export function groupSeparator(locale: string = activeLocale): string {
+  return (
+    numberFormat("decimal", { decimals: 0, grouping: true }, locale)
+      .formatToParts(1_000_000)
+      .find((part) => part.type === "group")?.value ?? ""
+  );
 }
 
 /** Rendered for an absent or unreadable value. */

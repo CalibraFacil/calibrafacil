@@ -1,0 +1,550 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-13 18:52-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: apps/site/src/components/landing/shots.ts
+msgid "{nominal} g: erro {error} g, U {expanded} g, k {k}"
+msgstr "{nominal} g: error {error} g, U {expanded} g, k {k}"
+
+#: apps/site/src/components/landing/shots.ts
+msgid "{point}, erro {error}, U {expanded}"
+msgstr "{point}, error {error}, U {expanded}"
+
+#: apps/site/src/components/landing/shots.ts
+msgid "{point}, erro {error}, U {expanded}, k {k}, ν(eff) {veff}"
+msgstr "{point}, error {error}, U {expanded}, k {k}, ν(eff) {veff}"
+
+#: apps/site/src/components/landing/drawing.tsx
+msgid "{value} %"
+msgstr "{value} %"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "# abra {appUrl}"
+msgstr "# abra {appUrl}"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "# entre como {email}"
+msgstr "# inicie sesión como {email}"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "# link de acesso: {inboxUrl}"
+msgstr "# enlace de acceso: {inboxUrl}"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "<0>u</0> informada"
+msgstr "<0>u</0> informada"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "<0>ν</0>, escala logarítmica"
+msgstr "<0>ν</0>, escala logarítmica"
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração: a balança LCB-BAL-030, no laboratório; três instrumentos vencidos, a balança LCB-BAL-024, o termômetro LCB-TLV-001 e o termo-higrômetro LCB-THG-004; e dois que vencem em breve, o manômetro LCB-MAN-003 e a pipeta LCB-VID-002."
+msgstr "La lista de instrumentos en el portal del cliente de Laticínios Coxilha Branca Ltda, por próxima calibración: la balanza LCB-BAL-030, en el laboratorio; tres instrumentos vencidos, la balanza LCB-BAL-024, el termómetro LCB-TLV-001 y el termohigrómetro LCB-THG-004; y dos que vencen pronto, el manómetro LCB-MAN-003 y la pipeta LCB-VID-002."
+
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "A página diz o que o PDF é"
+msgstr "La página dice qué es el PDF"
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data e o laboratório (num celular, só o veredito)."
+msgstr "La página pública de verificación que abre el código QR del certificado: registro encontrado, CAL-2026-0093, emitido por el Laboratório Modelo, calibración del {date}, con el aviso de que este certificado no tiene firma digital y el botón para descargar el PDF original; en la identificación, la Balança Analítica Marte AUY220, LCB-BAL-009, el cliente Laticínios Coxilha Branca Ltda, el servicio, la fecha y el laboratorio (en un celular, solo el veredicto)."
+
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "A página pública que o QR code do certificado abre."
+msgstr "La página pública que abre el código QR del certificado."
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: {policy}"
+msgstr "La política tenant_isolation, generada para cada tabla del laboratorio; la de la tabla calibration_job: {policy}"
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A primeira página do certificado CAL-2026-0093, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Marte AUY220, série UWRAZ1FHN, identificação LCB-BAL-009; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; e a seção 7, resultados da calibração em gramas: {results}."
+msgstr "La primera página del certificado CAL-2026-0093, del título a los resultados: cliente Laticínios Coxilha Branca Ltda; ítem Balança Analítica Marte AUY220, serie UWRAZ1FHN, identificación LCB-BAL-009; calibración el {date} en el Laboratório Modelo; método de calibración de instrumento de pesaje no automático por error de indicación (EURAMET cg-18); ambiente a {temperature} °C y {humidity}; el juego de pesas patrón E2, certificado LRM-0412/26, válido hasta el {validUntil}; el código QR de la verificación de autenticidad, con la dirección portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; y la sección 7, resultados de la calibración en gramos: {results}."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: {results}."
+msgstr "La sección 7 del certificado, los resultados en gramos, con el punto, el error y la incertidumbre expandida U: {results}."
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Abrir menu"
+msgstr "Abrir menú"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Abrir no GitHub Codespaces"
+msgstr "Abrir en GitHub Codespaces"
+
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "Aprovada, a calibração congela e vira o PDF da <0>ISO/IEC 17025</0> §7.8. O QR code do documento abre uma página pública que confere o registro e compara o arquivo, sem ninguém ligar para o laboratório."
+msgstr "Una vez aprobada, la calibración se congela y se convierte en el PDF de la <0>ISO/IEC 17025</0> §7.8. El código QR del documento abre una página pública que verifica el registro y compara el archivo, sin que nadie llame al laboratorio."
+
+#: apps/site/src/components/landing/calibration-example.ts
+msgid "Arredondamento na carga"
+msgstr "Redondeo en la carga"
+
+#: apps/site/src/components/landing/calibration-example.ts
+msgid "Arredondamento no zero"
+msgstr "Redondeo en cero"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Banco · política em cada tabela"
+msgstr "Base de datos · política en cada tabla"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Cada instrumento mostra o certificado em vigor, com o PDF e o link de verificação para repassar."
+msgstr "Cada instrumento muestra el certificado vigente, con el PDF y el enlace de verificación para compartir."
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Cada laboratório vê só os seus dados"
+msgstr "Cada laboratorio ve solo sus propios datos"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Calibrações"
+msgstr "Calibraciones"
+
+#: apps/site/src/head.ts
+msgid "CalibraFácil · software de código aberto para laboratórios de calibração"
+msgstr "CalibraFácil · software de código abierto para laboratorios de calibración"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "CalibraFácil no GitHub"
+msgstr "CalibraFácil en GitHub"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "CalibraFácil, início"
+msgstr "CalibraFácil, inicio"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Capturas do laboratório de demonstração, com nomes e dados fictícios."
+msgstr "Capturas del laboratorio de demostración, con nombres y datos ficticios."
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Certificado"
+msgstr "Certificado"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Clientes"
+msgstr "Clientes"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Código aberto sob a <0>licença MIT</0>."
+msgstr "Código abierto bajo la <0>licencia MIT</0>."
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Código aberto sob a licença MIT. Não há versão hospedada: cinco comandos sobem um laboratório de demonstração com cerca de 130 calibrações em todas as etapas, como as desta página."
+msgstr "Código abierto bajo la licencia MIT. No hay versión alojada: cinco comandos levantan un laboratorio de demostración con cerca de 130 calibraciones en todas las etapas, como las de esta página."
+
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "Código da assinatura"
+msgstr "Código de la firma"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Com as entradas guardadas na calibração, o motor {version}, fixado por hash, chega aos mesmos valores, até a última casa."
+msgstr "Con las entradas guardadas en la calibración, el motor {version}, fijado por hash, llega a los mismos valores, hasta el último decimal."
+
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "Com o certificado A1 <0>ICP-Brasil</0> do laboratório, o PDF sai assinado em PAdES e a página confere a assinatura. Sem ele, como nesta demonstração, a página avisa que o PDF não tem assinatura."
+msgstr "Con el certificado A1 <0>ICP-Brasil</0> del laboratorio, el PDF sale firmado en PAdES y la página verifica la firma. Sin él, como en esta demostración, la página avisa que el PDF no tiene firma."
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Como contribuir"
+msgstr "Cómo contribuir"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Como o banco isola os laboratórios"
+msgstr "Cómo la base de datos aísla a los laboratorios"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Componente"
+msgstr "Componente"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "confere"
+msgstr "coincide"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Confere"
+msgstr "Coincide"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Contribuição"
+msgstr "Contribución"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Copiado: os comandos de instalação"
+msgstr "Copiado: los comandos de instalación"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Copiar os comandos de instalação"
+msgstr "Copiar los comandos de instalación"
+
+#: apps/site/src/components/landing/calibration-example.ts
+msgid "Deriva dos padrões"
+msgstr "Deriva de los patrones"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Desktop · sem conexão"
+msgstr "Escritorio · sin conexión"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Distribuição"
+msgstr "Distribución"
+
+#: apps/site/src/components/landing/hero.tsx
+msgid "Do pedido ao <0>certificado verificável</0>"
+msgstr "De la solicitud al <0>certificado verificable</0>"
+
+#: apps/site/src/components/landing/not-found.tsx
+msgid "Documentação"
+msgstr "Documentación"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgctxt "footer"
+msgid "Documentação"
+msgstr "Documentación"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgctxt "nav"
+msgid "Documentação"
+msgstr "Documentación"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Dossiê de validação do motor {version}"
+msgstr "Dossier de validación del motor {version}"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Dossiês de validação"
+msgstr "Dossiers de validación"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "É a incerteza expandida do ponto de {nominal} g da balança desta página, como o registro e o certificado a escrevem."
+msgstr "Es la incertidumbre expandida del punto de {nominal} g de la balanza de esta página, tal como la escriben el registro y el certificado."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "E confere com a tabela do GUM"
+msgstr "Y coincide con la tabla del GUM"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Elétrica"
+msgstr "Eléctrica"
+
+#: apps/site/src/components/landing/calibration-example.ts
+msgid "Empuxo do ar"
+msgstr "Empuje del aire"
+
+#: apps/site/src/components/landing/not-found.tsx
+msgid "Erro 404 · fora da tolerância"
+msgstr "Error 404 · fuera de tolerancia"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Esta calibração, {nominal} g"
+msgstr "Esta calibración, {nominal} g"
+
+#: apps/site/src/components/landing/calibration-example.ts
+msgid "Excentricidade"
+msgstr "Excentricidad"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Fator de abrangência k para p = {probability}: Tabela G.2 do GUM e motor {version}"
+msgstr "Factor de cobertura k para p = {probability}: Tabla G.2 del GUM y motor {version}"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Fechar menu"
+msgstr "Cerrar menú"
+
+#: apps/site/src/head.ts
+msgid "Fluxo de calibração, incerteza conforme o GUM, certificados assinados em ICP-Brasil e portal do cliente. Licença MIT."
+msgstr "Flujo de calibración, incertidumbre conforme al GUM, certificados firmados con ICP-Brasil y portal del cliente. Licencia MIT."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Força"
+msgstr "Fuerza"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Frequência"
+msgstr "Frecuencia"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = {probability}: os valores do motor coincidem com os da Tabela G.2 do GUM em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de {nominal} g desta página, com ν_eff = {veff} e k = {k}."
+msgstr "Gráfico del factor de cobertura k frente a los grados de libertad ν, en escala logarítmica, para p = {probability}: los valores del motor coinciden con los de la Tabla G.2 del GUM en todos los puntos, de ν = 3 a ν = ∞; marcado, el punto de {nominal} g de esta página, con ν_eff = {veff} y k = {k}."
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Guia de hospedagem"
+msgstr "Guía de alojamiento"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Hospedagem"
+msgstr "Alojamiento"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Incerteza"
+msgstr "Incertidumbre"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Instalar"
+msgstr "Instalar"
+
+#: apps/site/src/lib/site.ts
+msgid "Instalar no seu servidor"
+msgstr "Instalar en su servidor"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Instrumentos"
+msgstr "Instrumentos"
+
+#: apps/site/src/app.tsx
+msgid "Ir para o conteúdo"
+msgstr "Ir al contenido"
+
+#: apps/site/src/components/landing/not-found.tsx
+msgid "Ir para o início"
+msgstr "Ir al inicio"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Ler a documentação"
+msgstr "Leer la documentación"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Modelos de método no catálogo:"
+msgstr "Plantillas de método en el catálogo:"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Modo offline. Alterações locais serão sincronizadas quando a conexão voltar."
+msgstr "Modo sin conexión. Los cambios locales se sincronizarán cuando vuelva la conexión."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Motor"
+msgstr "Motor"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Nenhuma planilha para montar ou conferir. O sistema calcula a incerteza de cada ponto a partir do método, conforme o GUM, e mostra de onde vem cada parte."
+msgstr "Ninguna hoja de cálculo que armar ni verificar. El sistema calcula la incertidumbre de cada punto a partir del método, conforme al GUM, y muestra de dónde viene cada parte."
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "No aplicativo desktop, executa as calibrações atribuídas, abre ordens de serviço e cadastra instrumentos. A fila sincroniza ao reconectar."
+msgstr "En la aplicación de escritorio, ejecuta las calibraciones asignadas, abre órdenes de servicio y registra instrumentos. La cola se sincroniza al reconectarse."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "No portal, a linha do tempo da balança LCB-BAL-009: certificado emitido CAL-2026-0093, de {date}, com os botões para baixar o PDF e copiar o link de verificação."
+msgstr "En el portal, la línea de tiempo de la balanza LCB-BAL-009: certificado emitido CAL-2026-0093, del {date}, con los botones para descargar el PDF y copiar el enlace de verificación."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Normal"
+msgstr "Normal"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "O aplicativo desktop sem conexão: disponível offline para {areas}, com o aviso “{status}”"
+msgstr "La aplicación de escritorio sin conexión: disponible sin conexión para {areas}, con el aviso “{status}”"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "O cálculo de incerteza sai pronto"
+msgstr "El cálculo de incertidumbre sale listo"
+
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "O certificado CAL-2026-0093, gerado pelo modelo de certificado do sistema."
+msgstr "El certificado CAL-2026-0093, generado por la plantilla de certificado del sistema."
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "O cliente acompanha os próprios instrumentos"
+msgstr "El cliente sigue sus propios instrumentos"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "O cliente baixa os certificados"
+msgstr "El cliente descarga los certificados"
+
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "O cliente confere o certificado sozinho"
+msgstr "El cliente verifica el certificado por su cuenta"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "O fator <0>k</0> vem dos {dof} graus de liberdade efetivos, e <1>{k} × {uc}</1> dá os <2>{expanded} mg</2>. Abaixo, as sete fontes que a compõem."
+msgstr "El factor <0>k</0> viene de los {dof} grados de libertad efectivos, y <1>{k} × {uc}</1> da los <2>{expanded} mg</2>. Abajo, las siete fuentes que la componen."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "O motor refaz cada número"
+msgstr "El motor rehace cada número"
+
+#: apps/site/src/head.ts
+msgid "O painel do sistema do laboratório de calibração CalibraFácil, com dados fictícios."
+msgstr "El panel del sistema del laboratorio de calibración CalibraFácil, con datos ficticios."
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "O próprio banco recusa toda consulta que não informe o laboratório."
+msgstr "La propia base de datos rechaza toda consulta que no indique el laboratorio."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "O registro da calibração CAL-2026-0093 no sistema do laboratório, na etapa do certificado: Balança Analítica Marte AUY220, LCB-BAL-009, série UWRAZ1FHN, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0093 emitido; maior incerteza expandida ±{largest} g, no ponto de {largestNominal} g, com k de {kMin} a {kMax}. Resultados por ponto: {results}."
+msgstr "El registro de la calibración CAL-2026-0093 en el sistema del laboratorio, en la etapa del certificado: Balança Analítica Marte AUY220, LCB-BAL-009, serie UWRAZ1FHN, de Laticínios Coxilha Branca Ltda, vigente, con la ejecución concluida, la revisión aprobada y el certificado CAL-2026-0093 emitido; mayor incertidumbre expandida ±{largest} g, en el punto de {largestNominal} g, con k de {kMin} a {kMax}. Resultados por punto: {results}."
+
+#: apps/site/src/components/landing/not-found.tsx
+msgid "O site do CalibraFácil é uma página só; o guia de uso está na documentação e o código, no repositório."
+msgstr "El sitio de CalibraFácil es una sola página; la guía de uso está en la documentación y el código, en el repositorio."
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "O técnico trabalha sem internet"
+msgstr "El técnico trabaja sin internet"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "O teste que fixa o motor"
+msgstr "La prueba que fija el motor"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Orçamento do ponto de {nominal} g"
+msgstr "Presupuesto del punto de {nominal} g"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Ordens de serviço"
+msgstr "Órdenes de servicio"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Os mesmos <0>k</0>, até a terceira casa, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>. A cada versão, o motor também roda os exemplos resolvidos do <5>EA-4/02</5>."
+msgstr "Los mismos <0>k</0>, hasta el tercer decimal, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>. En cada versión, el motor también ejecuta los ejemplos resueltos del <5>EA-4/02</5>."
+
+#: apps/site/src/components/landing/calibration-example.ts
+msgid "Padrões (certificado)"
+msgstr "Patrones (certificado)"
+
+#: apps/site/src/head.ts
+msgid "Página não encontrada · CalibraFácil"
+msgstr "Página no encontrada · CalibraFácil"
+
+#: apps/site/src/components/landing/not-found.tsx
+msgid "Página não encontrada. <0>O endereço não existe ou mudou.</0>"
+msgstr "Página no encontrada. <0>La dirección no existe o cambió.</0>"
+
+#: apps/site/src/components/landing/hero.tsx
+msgid "Para laboratórios sob a <0>ISO/IEC 17025</0>: a incerteza sai calculada, e cada número pode ser refeito numa auditoria."
+msgstr "Para laboratorios bajo la <0>ISO/IEC 17025</0>: la incertidumbre sale calculada, y cada número puede rehacerse en una auditoría."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Pesagem"
+msgstr "Pesaje"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Portal"
+msgstr "Portal"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Portal · Balança Analítica Marte AUY220"
+msgstr "Portal · Balança Analítica Marte AUY220"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker sobe PostgreSQL, armazenamento S3, Gotenberg e a caixa de entrada local."
+msgstr "Requiere Node.js 24, pnpm 11, Bun 1.x y Docker con Compose. Docker levanta PostgreSQL, almacenamiento S3, Gotenberg y la bandeja de entrada local."
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Principal"
+msgstr "Principal"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Principal, celular"
+msgstr "Principal, celular"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Projeto independente, sem vínculo com o ITI nem com o Inmetro. Esta página não carrega analytics nem scripts de terceiros."
+msgstr "Proyecto independiente, sin vínculo con el ITI ni con el Inmetro. Esta página no carga analítica ni scripts de terceros."
+
+#: apps/site/src/components/landing/calibration-example.ts
+msgid "Repetibilidade"
+msgstr "Repetibilidad"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Repositório"
+msgstr "Repositorio"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Retangular"
+msgstr "Rectangular"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Rodapé"
+msgstr "Pie de página"
+
+#: apps/site/src/components/landing/landing-footer.tsx
+msgid "Segurança"
+msgstr "Seguridad"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Seu laboratório, no seu servidor"
+msgstr "Su laboratorio, en su servidor"
+
+#: apps/site/src/head.ts
+msgid "Software de código aberto (licença MIT) para laboratórios de calibração sob a ISO/IEC 17025: incerteza conforme o GUM, certificados assinados em ICP-Brasil, portal do cliente e aplicativo desktop que funciona offline."
+msgstr "Software de código abierto (licencia MIT) para laboratorios de calibración bajo la ISO/IEC 17025: incertidumbre conforme al GUM, certificados firmados con ICP-Brasil, portal del cliente y aplicación de escritorio que funciona sin conexión."
+
+#: apps/site/src/head.ts
+msgid "Software de código aberto para laboratórios de calibração: cálculo de incerteza conforme o GUM, certificados com revisão e aprovação, assinatura ICP-Brasil e portal do cliente."
+msgstr "Software de código abierto para laboratorios de calibración: cálculo de incertidumbre conforme al GUM, certificados con revisión y aprobación, firma ICP-Brasil y portal del cliente."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Tabela G.2"
+msgstr "Tabla G.2"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Tabela G.2 e motor {version}: o mesmo valor"
+msgstr "Tabla G.2 y motor {version}: el mismo valor"
+
+#: apps/site/src/components/landing/theme-switch.tsx
+msgid "Tema"
+msgstr "Tema"
+
+#: apps/site/src/components/landing/theme-switch.tsx
+msgid "Tema claro"
+msgstr "Tema claro"
+
+#: apps/site/src/components/landing/theme-switch.tsx
+msgid "Tema do sistema"
+msgstr "Tema del sistema"
+
+#: apps/site/src/components/landing/theme-switch.tsx
+msgid "Tema escuro"
+msgstr "Tema oscuro"
+
+#: apps/site/src/components/landing/run-section.tsx
+msgid "Terminal"
+msgstr "Terminal"
+
+#: apps/site/src/components/landing/copy-button.tsx
+msgid "Texto selecionado. Copie com Ctrl+C."
+msgstr "Texto seleccionado. Copie con Ctrl+C."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Tipo"
+msgstr "Tipo"
+
+#: apps/site/src/components/landing/shots.ts
+msgid "Título do certificado: Certificado de Calibração, CAL-2026-0093."
+msgstr "Título del certificado: Certificado de Calibração, CAL-2026-0093."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Todos são rascunhos: o metrologista revisa e publica."
+msgstr "Todas son borradores: el metrólogo revisa y publica."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Umidade"
+msgstr "Humedad"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Vencimentos, pedidos e certificados num portal com o domínio do laboratório: menos <0>e-mail</0> e telefone para a sua equipe."
+msgstr "Vencimientos, solicitudes y certificados en un portal con el dominio del laboratorio: menos <0>correos electrónicos</0> y llamadas para su equipo."
+
+#: apps/site/src/components/landing/hero.tsx
+msgid "Ver como funciona"
+msgstr "Ver cómo funciona"
+
+#: apps/site/src/components/landing/landing-nav.tsx
+msgid "Ver no GitHub"
+msgstr "Ver en GitHub"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Volume"
+msgstr "Volumen"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "zero neste ponto"
+msgstr "cero en este punto"
