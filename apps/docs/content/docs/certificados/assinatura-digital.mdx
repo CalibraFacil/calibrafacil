@@ -1,52 +1,147 @@
 ---
 title: "Assinatura digital"
-description: Configuração de templates de certificado, assinatura digital ICP-Brasil e assinatura manuscrita.
+description: A carteira de certificados ICP-Brasil A1 de cada unidade, a política de assinatura, o carimbo do tempo, a imagem da assinatura manuscrita e como conferir a assinatura de um certificado.
 ---
 
-{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, certificados/assinatura-digital). */}
-A aparência e a assinatura dos certificados de calibração são configuradas em **Configurações → Certificados** (`/dashboard/settings/certificates`).
+Um certificado de calibração pode levar dois tipos de assinatura, que não se confundem:
 
-## Identidade Visual do Certificado
+| | Assinatura digital (ICP-Brasil) | Imagem da assinatura manuscrita |
+| :--- | :--- | :--- |
+| O que é | Uma assinatura criptográfica do arquivo PDF, no padrão PAdES, feita com um certificado A1 | Uma imagem PNG da sua assinatura, impressa sobre a linha do signatário |
+| De quem é | Da **unidade** que emite | De **cada pessoa** que aprova |
+| Onde se configura | **Configurações → Certificados ICP** | **Configurações → Assinatura digital** |
+| Quem configura | Administrador da unidade, administrador e proprietário | Cada pessoa, a própria |
 
-Configure os elementos que aparecem no certificado emitido:
+<Aside type="note">
+  O nome do menu engana: **Configurações → Assinatura digital** é a página da imagem manuscrita. A
+  assinatura criptográfica está em **Configurações → Certificados ICP**. As duas ficam no grupo
+  **Certificados** da barra lateral de Configurações.
+</Aside>
 
-- **Logo do laboratório** — imagem exibida no cabeçalho do certificado.
-- **Dados de acreditação** — número de acreditação e organismo acreditador.
-- **Responsável técnico** — nome que aparece junto à assinatura.
+## Certificados ICP-Brasil da unidade
 
-## Assinatura Digital ICP-Brasil
+Cada unidade mantém a sua **carteira** de certificados digitais A1 (arquivo `.p12` ou `.pfx`) e escolhe
+um deles como **padrão**: é o padrão que assina os certificados de calibração emitidos pela unidade.
+Se a organização tem mais de uma unidade, escolha a unidade no seletor da barra lateral; na visão
+consolidada a página pede que você escolha uma.
 
-A assinatura digital com certificado ICP-Brasil A1 garante validade jurídica do PDF de calibração no Brasil.
+Quem pode mexer na carteira: administrador da unidade, administrador e proprietário. As ações pedem um
+login recente: se a sua sessão está antiga, o sistema pede que você entre de novo.
+
+### Adicionar um certificado
 
 <Steps>
 
-1. **Importação do certificado**
-
-   Faça upload do arquivo `.p12` (certificado ICP-Brasil A1).
-
-2. **Senha**
-
-   Informe a senha do certificado. Ela é armazenada com criptografia **AES-256-GCM** e nunca é exibida novamente.
-
-3. **Certificado padrão**
-
-   Defina o certificado como padrão para assinatura automática dos PDFs aprovados.
+1. Abra **Configurações → Certificados ICP** e clique em **Adicionar certificado**.
+2. Dê um **Nome do certificado** para reconhecê-lo na carteira.
+3. Escolha o **Arquivo do certificado** (PKCS#12, `.p12` ou `.pfx`) e informe a **Senha do certificado**.
+4. Deixe marcado **Definir como certificado padrão** para que ele passe a assinar, ou desmarque para só
+   guardá-lo.
+5. Clique em **Adicionar**.
 
 </Steps>
 
-<Aside type="note">
-  A senha é criptografada e nunca exibida em texto claro. Para alterá-la, faça um novo upload do certificado.
-</Aside>
+O sistema confere o certificado na hora de enviar e recusa, com a mensagem do motivo, o que não serve:
 
-O certificado digital é aplicado automaticamente no fluxo de [aprovação de ordens de calibração](/calibracoes/revisao-e-aprovacao).
+- senha incorreta ou arquivo que não é um PKCS#12 válido;
+- certificado **expirado** ou **ainda não válido**;
+- certificado sem uso de chave para assinatura (assinatura digital ou não repúdio);
+- certificado cuja cadeia não chega a uma **AC-Raiz da ICP-Brasil**. O sistema traz o conjunto de raízes
+  da ICP-Brasil; quem opera a instalação pode trocá-lo por outro (veja
+  [Segurança](../auto-hospedagem/seguranca.mdx)).
 
-## Assinatura Manuscrita
+O arquivo e a senha ficam guardados criptografados no servidor, e a senha nunca é mostrada de volta. A
+chave que protege esses dados é do operador da instalação, não do laboratório.
 
-Na aba **Assinatura**, é possível anexar a imagem da assinatura manuscrita do responsável técnico:
+### A carteira
 
-- formato recomendado: PNG com fundo transparente;
-- a imagem aparece no PDF do certificado junto à assinatura digital.
+Cada certificado aparece com seu nome, o titular, o emissor, a validade e uma situação:
 
-## Condições Ambientais
+| Situação | Significado |
+| :--- | :--- |
+| **Válido** | Dentro da validade e não revogado. Só um válido pode ser o padrão. |
+| **Expirado** | A validade terminou. |
+| **Ainda não válido** | A validade ainda não começou. |
+| **Revogado** | Foi revogado no sistema. |
 
-Os limites de temperatura, umidade e pressão aplicados durante a calibração são configurados em **Configurações → Condições Ambientais**. Para detalhes operacionais (snapshot imutável, fluxo de aprovação, limites por tipo de equipamento), consulte [Monitoramento Ambiental](/laboratorio/condicoes-ambientais).
+Os três indicadores do alto da página resumem a unidade: o **Certificado padrão**, a **Validade do
+padrão** (em dias; fica em alerta nos últimos 30) e a **Assinatura** (o que a política faz hoje). Se
+há certificados válidos mas nenhum é o padrão, a página avisa que **só o certificado padrão assina** e
+oferece **Definir como padrão** (ou a estrela na linha do certificado).
+
+Para **Revogar certificado** informe o motivo. A revogação **não pode ser desfeita**: o certificado deixa
+de poder assinar, mas os certificados de calibração que ele já assinou continuam valendo. Se for o
+padrão, a unidade fica sem padrão até você definir outro.
+
+Um A1 dura cerca de um ano, e depois de vencido a unidade deixa de emitir. Por isso o sistema avisa
+os administradores e proprietários, com a notificação **Certificado de assinatura expirando**, 30, 14 e
+7 dias antes do fim da validade. Adicione o novo certificado antes do vencimento e defina-o como padrão.
+
+## A política de assinatura da unidade
+
+A seção **Política de assinatura** decide o que acontece na emissão quando a unidade não tem um
+certificado ativo. Há duas opções, que não podem estar ligadas ao mesmo tempo:
+
+- **Assinatura obrigatória** (só administrador, proprietário e administrador da unidade): sem certificado
+  digital ativo, a emissão é **bloqueada** e falha com o motivo registrado, em vez de sair sem assinatura.
+- **Emitir sem assinatura digital** (só administrador e proprietário): a unidade emite sem assinar **por
+  decisão deliberada**. Exige uma **Justificativa** de pelo menos 15 caracteres, fica na trilha de
+  auditoria com quem decidiu e quando, e fica registrada em cada certificado emitido assim.
+
+O resultado, em cada caso:
+
+| Situação da unidade | O que acontece na emissão |
+| :--- | :--- |
+| Há certificado **padrão válido** | O PDF sai assinado. |
+| Nunca teve certificado e a assinatura é **opcional** (o padrão de fábrica) | O PDF sai **sem assinatura**. |
+| Já teve certificado e **nenhum está válido** | A emissão é **bloqueada** e os administradores são avisados, a não ser que **Emitir sem assinatura digital** esteja ligado. |
+| **Assinatura obrigatória** e nenhum certificado válido | A emissão é **bloqueada**. |
+| Há certificado e a assinatura **falha** | A emissão **sempre falha**, em qualquer política. |
+
+Uma unidade que já assinou não volta a emitir sem assinatura por acidente: um A1 vencido não é tratado
+como "nunca teve certificado". Veja o que fazer quando a emissão é bloqueada em
+[Emissão do certificado](./emissao.mdx).
+
+## O carimbo do tempo
+
+Quem opera a instalação pode configurar uma **autoridade de carimbo do tempo** (RFC 3161). Quando ela
+está configurada, todo PDF assinado recebe um carimbo do tempo (PAdES-T), que prova a hora da
+assinatura, e a emissão **falha** se o carimbo não puder ser obtido: o sistema nunca emite sem o carimbo
+que foi configurado. Sem autoridade configurada, o PDF recebe só a assinatura.
+
+O carimbo só tem valor legal de ICP-Brasil se vier de uma autoridade de carimbo do tempo credenciada;
+o sistema registra se a autoridade configurada foi declarada conforme. A configuração é do operador:
+veja [Segurança](../auto-hospedagem/seguranca.mdx) e a seção *Certificate time-stamping* do
+[DEPLOYMENT.md](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md).
+
+## A imagem da assinatura manuscrita
+
+Em **Configurações → Assinatura digital** você envia a imagem da sua assinatura, que é impressa nos
+certificados que **você aprovar**. A página mostra **Configurada** ou **Não configurada**.
+
+- **Arquivo:** PNG com fundo transparente, até 500 KB. O recomendado é 400 × 150 pixels.
+- **Como preparar:** assine em papel branco com caneta preta ou azul escura, digitalize ou fotografe com
+  boa luz, remova o fundo num editor de imagens e salve em PNG.
+- **Enviar assinatura** ou **Trocar imagem** envia a imagem; **Remover assinatura** a retira. A página
+  mostra a imagem sobre papel branco, como ela aparece no certificado.
+
+Remover ou trocar a imagem vale para os certificados aprovados dali em diante: os já emitidos não mudam.
+Sem imagem, o certificado sai com o nome e o cargo do signatário sob a linha, e continua válido.
+
+A imagem é só a assinatura visível. Quem assina o arquivo é o certificado ICP da unidade.
+
+## Como conferir a assinatura
+
+Qualquer pessoa pode conferir um certificado assinado:
+
+- Na página de [verificação pública](./verificacao-publica.mdx), aberta pelo QR code do PDF, a seção
+  **Assinatura digital** mostra o **Signatário**, o CPF (só os seis dígitos do meio) ou CNPJ, a data
+  (**Assinado em**) e a série do certificado, e confere o **Conteúdo**, a **Assinatura**, a **Cadeia
+  ICP-Brasil**, a **Validade**, o **Carimbo do tempo** (quando há) e a **Revogação (LCR)** (quando uma lista
+  de revogação foi consultada). O resultado vem de uma verificação feita na emissão.
+- Na mesma página, **Confira o seu arquivo** envia o PDF que você recebeu e diz se ele é idêntico ao
+  emitido (**Confere** ou **Difere**). O arquivo não é guardado.
+- Um leitor de PDF que valide assinaturas PAdES também mostra o signatário e se o arquivo foi alterado
+  depois de assinado.
+
+Um certificado emitido sem assinatura mostra, na página pública, que não tem assinatura digital.

@@ -1,55 +1,131 @@
 ---
 title: "Certificados de calibração"
-description: O que é um certificado de calibração no CalibraFácil — conteúdo, validade, assinatura e ciclo de vida pós-emissão.
+description: A lista e o registro do certificado, o que o PDF contém e as situações por que ele passa, da aprovação à retirada.
 ---
 
-{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, certificados/visao-geral). */}
-O **certificado de calibração** é a saída regulada da [ordem de calibração](/calibracoes/visao-geral). É o documento que o cliente recebe e que sustenta a rastreabilidade metrológica em auditorias.
+O **certificado de calibração** é o PDF que o laboratório entrega ao cliente quando uma
+[calibração](../calibracoes/visao-geral.mdx) é aprovada. O sistema o gera sozinho a partir do que foi
+congelado na aprovação: ninguém monta nem edita o documento.
 
-Cada certificado emitido no CalibraFácil é:
+Duas regras valem para todo certificado:
 
-- **Único** — possui número sequencial e identificador imutável dentro da organização.
-- **Imutável** — uma vez emitido, não pode ser editado. Correções legítimas usam a [retificação](/certificados/retificacao).
-- **Verificável publicamente** — qualquer pessoa pode confirmar a autenticidade via [link público com token](/certificados/verificacao-publica).
-- **Assinado digitalmente** com certificado ICP-Brasil quando configurado — veja [Assinatura Digital](/certificados/assinatura-digital).
+- **O número do certificado é o código da calibração.** Ele é reservado quando a calibração é criada,
+  pelo perfil de [numeração](./layout-e-numeracao.mdx), e não muda até o fim.
+- **Um certificado emitido não é editado.** Para corrigi-lo, o laboratório emite uma
+  [retificação](./retificacao.mdx); para tirá-lo de circulação, retira o certificado.
+
+## Onde ver os certificados
+
+Abra **Operação → Certificados**. A lista mostra os certificados emitidos pelo laboratório, em duas abas:
+
+| Aba | O que lista |
+| :--- | :--- |
+| **Emitidos** | Os certificados das calibrações aprovadas. Os retirados também aparecem aqui. |
+| **Retificados** | Os certificados que uma retificação substituiu. |
+
+A busca (**Buscar nº do certificado…**) encontra pelo número do certificado ou da calibração. Cada
+linha mostra o número, o instrumento e o cliente, o método e a data de aprovação. Um clique abre uma
+prévia; **Enter** abre o registro.
+
+<Aside type="note">
+  A lista ainda não informa a situação de cada certificado. Um certificado retirado continua na aba
+  **Emitidos**; a situação aparece na prévia e no registro, e a lista marca como **Retirado** o que você
+  já abriu nesta sessão.
+</Aside>
+
+Os certificados de um cliente também aparecem no cadastro dele; o cliente os vê no
+[portal](../portal-do-cliente/visao-geral.mdx).
+
+## O registro do certificado
+
+O registro mostra o certificado como o cliente o recebe:
+
+- **O cabeçalho** traz o número, a situação (**Vigente**, **Substituído** ou **Retirado**) e o cliente,
+  o instrumento e o número de série. Se houver retificação, um aviso diz em que pé ela está.
+- **Documento** mostra o PDF emitido. O botão **Baixar certificado** baixa o arquivo.
+- **Liberação ao cliente** responde se o cliente já pode baixar o certificado. Só quem tem acesso ao
+  financeiro (administrador e proprietário) vê essa seção. Veja [Liberação e envio](./liberacao-e-envio.mdx).
+- **Atividade do certificado** lista os eventos do registro, do mais recente ao mais antigo, com a
+  retificação que o originou e a retirada, quando houver.
+- No painel lateral: **Revisão** (**Rev. 0** é a emissão original; **Rev. 1**, **Rev. 2**… são
+  retificações), **Aprovação** (quem aprovou e quando), **Técnico**, **Método** (nome, revisão e versão do
+  motor de cálculo), **Selo** (se o certificado leva o símbolo de acreditação) e **Verificação**.
+
+O menu **⋯** (**Ações do certificado**) reúne **Baixar certificado**, a etiqueta com QR code
+(**Gerar etiqueta QR** ou **Baixar etiqueta QR**), **Retificar certificado**, **Retirar certificado** e
+**Abrir calibração**. Retificar e retirar são do administrador e do proprietário; para os demais
+papéis essas duas ações não aparecem. Quando o resultado da calibração, como encontrado, estava fora de
+tolerância, o menu também oferece **Registrar NC 7.10**, que abre uma
+[não conformidade](../qualidade/nao-conformidades.mdx) desse tipo.
 
 ## O que o certificado contém
 
+O layout é único, igual para todos os laboratórios: o que muda é a identidade do laboratório e o
+conteúdo da calibração. A primeira página identifica o item; os resultados começam na continuação.
+As seções são numeradas na ordem em que aparecem, e uma seção sem dados não é impressa.
+
 | Seção | Conteúdo |
 | :--- | :--- |
-| Cabeçalho | Identificação do laboratório, dados de acreditação, responsável técnico |
-| Cliente | Nome, CNPJ, endereço |
-| Instrumento | Identificação, tipo, faixa, resolução, número de série |
-| Método aplicado | Versão do método com snapshot completo (campos, fórmulas, critérios) |
-| Padrões utilizados | Identificação, certificado e validade dos padrões de referência |
-| Condições ambientais | Temperatura, umidade, pressão durante a calibração |
-| Resultados | Tabela de medições, incerteza expandida com fator de abrangência *k* |
-| Critério de aceitação | Conformidade do instrumento com a especificação aplicável |
-| Assinatura | Nome do responsável técnico, assinatura manuscrita digitalizada, assinatura digital ICP-Brasil |
-| Verificação | Token e link/QR code para conferência pública |
+| Cabeçalho | Logotipo, nome, CNPJ, endereço e contatos do laboratório; o selo de acreditação, quando o certificado o leva |
+| Título | **Certificado de Calibração**, o número e, numa retificação, a frase que cita o certificado substituído |
+| Cliente | Razão social, CNPJ ou CPF e endereço |
+| Item calibrado | Descrição, fabricante, modelo, número de série, identificação, capacidade, divisão, registro Inmetro, estado na entrada e acessórios |
+| Datas e local | Recebimento, calibração e emissão; o laboratório calibrador (razão social, CNPJ e endereço) e o local |
+| Método | Nome, procedimento, versão e referências |
+| Condições ambientais | Temperatura, umidade relativa e pressão; a justificativa, se estiveram fora dos limites |
+| Padrões e rastreabilidade | Os padrões usados, o certificado de cada um, quem o calibrou e a validade; a declaração de rastreabilidade só sai quando foi verificada |
+| Verificação de autenticidade | O QR code e o endereço da [verificação pública](./verificacao-publica.mdx) |
+| Resultados | Uma tabela por fase (por exemplo, antes e depois do ajuste), com erro, incerteza expandida *U*, fator de abrangência *k* e graus de liberdade efetivos ν(eff) |
+| Repetibilidade e Excentricidade | Só nos métodos de massa |
+| Incerteza de medição | A frase padrão sobre a incerteza expandida e a probabilidade de abrangência |
+| Desvios em relação ao método | Só se o técnico registrou algum |
+| Declaração de conformidade | Só se o método declara o que ela exige: a que resultados se aplica, a especificação e a regra de decisão |
+| Observações | Só se houver |
+| Assinatura | Local e data, a imagem da assinatura de quem aprovou (se enviada), o nome e o cargo |
+| Declarações finais | Os resultados valem só para o item calibrado; reprodução só integral; sem valor para metrologia legal; e se o resultado está ou não coberto pela acreditação Cgcre/Inmetro |
 
-## Ciclo de vida do certificado
+No topo de cada página corre o número do certificado (e, quando acreditado, a frase da Cgcre sobre a
+acreditação); no rodapé, **Página X de Y**. O fim vem marcado: **Fim do certificado**.
 
+O conteúdo vem do que foi congelado na aprovação, não dos cadastros de hoje. Veja
+[Emissão](./emissao.mdx) e [Snapshots e imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx).
+
+## As situações do certificado
+
+Duas coisas andam em paralelo: a situação da **calibração** e a situação do **certificado**.
+
+```text title="Diagrama: da aprovação à retirada"
+Calibração:   Em revisão ──aprovar──▶ Gerando PDF ──▶ Aprovada
+                                          │
+                                          └─ falha ─▶ Falha na emissão ──(tentar de novo)──▶ Gerando PDF
+
+Certificado:                                        Vigente ──retificação emitida──▶ Substituído
+                                                       │                                 │
+                                                       └────────── retirar ──────────────┴──▶ Retirado
 ```
-Emitido (Issued)
-   ↓
-Substituído (Superseded)   — outra ordem de calibração foi emitida em retificação
-   ↓
-Anulado (Voided)           — exceção operacional registrada com justificativa
-```
 
-A maioria dos certificados permanece em **Emitido**. Os outros dois estados são exceções formais, ambos com trilha de auditoria.
+- **Gerando PDF** e **Falha na emissão** são da calibração: o PDF ainda não existe. Veja
+  [Emissão](./emissao.mdx).
+- **Vigente** é o certificado em vigor, o documento a entregar ao cliente.
+- **Substituído** aparece quando a retificação é **emitida**, não quando é aberta. Até lá o original
+  segue vigente. A calibração original passa a **Retificada**.
+- **Retirado** tira o certificado de circulação, com um motivo escrito e sem substituto. O PDF e o
+  registro ficam guardados para auditoria. Veja [Retificação](./retificacao.mdx).
 
-## Onde os certificados aparecem
+Um certificado substituído ou retirado continua no sistema e pode ser baixado, mas o sistema deixa de
+apresentá-lo como o documento válido.
 
-- No painel do laboratório, anexados à ordem de calibração correspondente.
-- No [Portal do Cliente](/portal-do-cliente/visao-geral), disponíveis para download.
-- Em qualquer pessoa com o token de verificação, via página pública.
+## Idioma do certificado
 
-## Próximas seções
+A interface do sistema pode ser usada em português ou em inglês, mas **o PDF do certificado é emitido
+sempre em português do Brasil**, qualquer que seja o idioma de quem aprovou. O mesmo vale para os
+e-mails que o sistema envia ao cliente. Veja [Idioma e preferências](../primeiros-passos/idioma-e-preferencias.mdx).
 
-- [Emissão](/certificados/emissao) — como um certificado é gerado e assinado após a aprovação.
-- [Assinatura Digital](/certificados/assinatura-digital) — configuração da assinatura ICP-Brasil.
-- [Retificação](/certificados/retificacao) — emissão de uma nova versão substituindo uma anterior.
-- [Verificação Pública](/certificados/verificacao-publica) — como auditores e clientes conferem autenticidade.
-- [Templates](/certificados/layout-e-numeracao) — personalização do layout e da numeração.
+## Próximas páginas
+
+- [Emissão do certificado](./emissao.mdx): o que acontece depois da aprovação.
+- [Assinatura digital](./assinatura-digital.mdx): o certificado ICP-Brasil e a assinatura manuscrita.
+- [Liberação e envio ao cliente](./liberacao-e-envio.mdx): quando o cliente passa a ver o certificado.
+- [Retificação](./retificacao.mdx): corrigir ou retirar um certificado emitido.
+- [Verificação pública](./verificacao-publica.mdx): como terceiros conferem a autenticidade.
+- [Layout e numeração](./layout-e-numeracao.mdx): o número, a identidade e o selo.

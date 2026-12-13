@@ -1,6 +1,96 @@
 ---
 title: "Snapshots and immutability"
-description: "Why an issued certificate never changes: what is frozen at issue and how evidence is kept."
+description: What the system freezes in a calibration and in a certificate, how the database stops the history from being rewritten, and how long records are kept.
 ---
 
-{/* TODO(U4): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, conceitos/snapshots-e-imutabilidade). */}
+**ISO/IEC 17025** asks that what was measured can be reconstructed later, exactly as it happened (clauses
+7.5, technical records, and 7.8, reporting of results), and that the history of a record cannot be
+rewritten (8.4, control of records). Calibra Fácil does this in two ways: it **freezes a copy** of
+everything that goes into the calibration, and it **stops the approved record from changing, in the
+database**.
+
+## What a snapshot is
+
+A snapshot is a **copy** of a record's state at the moment it enters the calibration. It is not a
+reference: if the record changes later, the copy stays as it was.
+
+## What is frozen, and when
+
+| Snapshot | What it holds | When |
+| :--- | :--- | :--- |
+| **Method** | The published method version: input fields, formulas, acceptance criteria, uncertainty components and the calculation engine version | When the calibration is created |
+| **Instrument** | The instrument as it was: type, range, resolution, identification | When the calibration is created |
+| **Calibration location** | The place, for an on-site calibration | When the calibration is created |
+| **Reference standards** | The standards used, each one's certificate, the declared uncertainties and the calibrating body | When the run is saved and, finally, when it is sent to review; approval judges them again |
+| **Environmental conditions** | The readings and the limits that apply | When sent to review |
+| **Certificate input** | Everything the certificate prints: the laboratory's identity, the signatory, the calibrating laboratory, the customer, the instrument, the results, the decision on the accreditation mark, the traceability verdict, the logo and the signature image, the verification address | At approval |
+| **Issued PDF** | The file, with its SHA-256, the layout version and the renderer version | At issuance |
+
+The method snapshot is why a method can evolve without rewriting the past: a 2023 calibration keeps
+showing the 2023 method even if it was revised in 2026. The same goes for renewing a standard's
+certificate: calibrations that used it keep the standard's state as it was at the time.
+
+The **certificate input** is a single document, closed in the same transaction as the approval and
+identified by a SHA-256 hash, which the audit trail records on the approval event. Every PDF of the
+certificate, the first one and any new attempt, is generated from it; the laboratory, customer and
+instrument records are **not read again**. See [Issuing a certificate](../certificados/emissao.mdx).
+
+<Aside type="note">
+  Snapshots do not replace the audit trail. They keep the **content** of the calibration; the trail
+  records the **actions** taken on it: who, when and why. See [Traceability](./rastreabilidade.mdx).
+</Aside>
+
+## What immutability guarantees
+
+After approval, the database, and not just the screen, refuses the change:
+
+- **The approved calibration** (**Approved** or **Amended**) cannot be edited or deleted: the database
+  refuses any change to the regulated data. The exceptions are operational (the label and the updated-at
+  date), the values written once (the PDF address, the signature and the as-found verdict) and the
+  amendment itself.
+- **The frozen certificate input** accepts no update. It can only be deleted while the calibration goes
+  back to review, that is, when an approval is reverted before the certificate exists.
+- **The issue record, the certificate status events and the audit trails** accept new rows only. The
+  database role the system runs as has no permission to change or delete those tables; only the database
+  owner, the operator's maintenance path, does.
+- **The calibration audit trail is chained**: each row carries the hash of the previous one, and the system
+  recomputes each laboratory's chain every day. If a row is altered, removed or inserted out of order, the
+  check reports the break and notifies the admins.
+
+Correcting an approved record is possible, but through a path that leaves a trace: the
+[amendment](../certificados/retificacao.mdx), which creates a new calibration linked to the previous one, or
+withdrawing the certificate.
+
+## In practice
+
+- Updating or archiving a **method** does not affect the calibrations that already used it.
+- Renewing a **standard**'s certificate does not invalidate earlier calibrations.
+- Changing the **logo**, the address or the signature image applies to the next approvals. An issued
+  certificate, and the PDF that a new attempt would produce, do not change.
+- A **customer** or an **instrument** that has calibrations cannot be deleted: the system refuses,
+  because the calibrations depend on them, and the history stays whole. Taking a **standard** off the
+  list does not change the certificates issued with it.
+- A **superseded** or **withdrawn** certificate stays in the system, with its reason, and can be downloaded.
+
+## Records retention
+
+Calibrations, certificates, audit trails and the other regulated records are kept **for at least 10
+years**. The period is a per-laboratory value in the database, 10 years by default, and it **can never be
+below 5 years**: the database refuses a smaller value. There is no screen to change it; whoever runs the
+installation adjusts it if needed.
+
+- **Deleting a laboratory does not erase its records.** Under **Settings → Danger zone → Delete
+  organization** (owner only, with the name typed and a reason), the laboratory is **locked**: nobody can
+  sign in and API keys are revoked. Calibrations, certificates and audit trails stay on record, and **issued
+  certificates stay verifiable** on the [public page](../certificados/verificacao-publica.mdx).
+- **Nothing is deleted automatically** unless the operator turns the cleanup on. It is off by default,
+  handles only laboratories that are already locked, not under legal hold, and whose newest record is
+  older than the period, and it starts in dry-run mode (it only logs what it would delete).
+- **The cleanup removes database rows, not files** (the PDFs and attachments in storage).
+- The operator can mark a laboratory with a **legal hold**, which excludes it from the cleanup however old
+  its records are. There is no screen for that either.
+
+Whoever runs the installation will find the procedure in
+[Records retention](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/records-purge.md)
+and in [Evidence immutability](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/evidence-immutability.md).
+For the design behind the rules, see also [State machines](../desenvolvimento/maquinas-de-estado.mdx).

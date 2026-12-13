@@ -1,62 +1,117 @@
 ---
 title: "Verificação pública"
-description: Como auditores, clientes e terceiros confirmam a autenticidade de um certificado emitido pelo CalibraFácil — sem login, com base em um token único por certificado.
+description: Como qualquer pessoa confirma que um certificado de calibração foi emitido pelo laboratório, sem entrar no sistema, e o que a página mostra e nunca mostra.
 ---
 
-{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, certificados/verificacao-publica). */}
-Cada certificado emitido pelo CalibraFácil carrega um **token de verificação** único e não previsível. Esse token é impresso no PDF (texto e QR code) e dá acesso a uma página pública de verificação. Qualquer pessoa com o certificado em mãos pode confirmar sua autenticidade sem credenciais.
+Todo certificado emitido tem uma página pública de verificação. Quem tem o certificado em mãos, em PDF ou
+impresso, abre essa página pelo QR code e confere se ele existe nos registros do laboratório, em que
+situação está e se o arquivo é o que foi emitido. Não é preciso conta, login nem cookie.
 
-## O fluxo de verificação
+## O link e o QR code
 
-```
-Pessoa lê o token (texto ou QR code) → acessa a página pública /v/<token>
-   ↓
-A página exibe:
-   - identidade do laboratório emissor
-   - cliente, instrumento, serviço
-   - data de aprovação e responsável técnico
-   - número de versão do certificado
-   - status: emitido, substituído ou anulado
-   - metadados da assinatura digital (se aplicável)
-   - link de download do PDF
+No PDF, a seção **Verificação de autenticidade** traz o QR code e o endereço da página:
+
+```text title="Endereço da verificação"
+https://<endereço do portal>/v/<token>
 ```
 
-Não há cadastro, login ou cookie envolvido. A verificação é projetada para ser usada por auditores e clientes em campo.
+O **token** é um identificador aleatório (UUID) gerado quando a calibração é criada. Ele não se deduz do
+número do certificado e não dá para adivinhar por tentativa. Cada token leva a um único certificado, e
+tokens não expiram: um certificado antigo continua verificável.
 
-## O que confirma a autenticidade
+Algumas coisas valem saber:
 
-A página de verificação atesta:
+- A página é do **portal** da instância. O endereço impresso vem da configuração da instância
+  (`VERIFY_URL`, ou o endereço do portal) **no momento da aprovação**, e fica fixado no certificado. Se
+  a instância mudar de endereço, os QR codes já impressos continuam apontando para o antigo; veja
+  [Configuração](../auto-hospedagem/configuracao.mdx).
+- A pessoa que tem o PDF tem o token. Quem recebe o link tem acesso ao que a página mostra e ao PDF
+  (veja abaixo).
+- O cliente pega o link também no [portal](../portal-do-cliente/visao-geral.mdx), em **Copiar link de verificação**,
+  sem abrir o PDF. O registro do certificado no app do laboratório mostra apenas **Pelo QR code
+  impresso no certificado**: não monta o link.
 
-| Informação | Significado |
+## O que a página mostra
+
+A página começa por um título que diz o que se pode afirmar, com o número do certificado e o laboratório
+emissor:
+
+| Título | Quando |
 | :--- | :--- |
-| **Laboratório emissor** | O certificado realmente foi emitido por essa organização — não falsificado |
-| **Status** | Se está vigente, substituído ou anulado |
-| **Data de aprovação** | Carimbo de tempo da aprovação original |
-| **Assinatura digital** | Se houve assinatura ICP-Brasil, exibe o titular e a autoridade certificadora |
-| **Cadeia de substituição** | Se houve [retificação](/certificados/retificacao), mostra a versão atual e o link para versões anteriores |
-| **Hash do PDF** | Quando aplicável, comparável com o PDF baixado |
+| **Certificado autêntico** | O certificado está em vigor e a assinatura digital foi verificada: íntegra e confiável. |
+| **Registro encontrado** | O certificado existe nos registros e está em vigor, mas **não tem assinatura digital** ou a assinatura ainda está sendo verificada. |
+| **Autenticidade não confirmada** | A assinatura não pôde ser confirmada agora, ou o arquivo não traz a assinatura registrada. O registro do laboratório existe. |
+| **Certificado substituído** | Uma retificação o substituiu. |
+| **Certificado retirado** | O laboratório o retirou de circulação. |
+| **Documento alterado** | O conteúdo do arquivo não corresponde ao que o laboratório assinou. |
+| **Certificado do assinante revogado** | O certificado ICP-Brasil do assinante foi revogado: a assinatura não é mais confiável. |
 
-## Segurança do token
+Um registro encontrado nunca é apresentado como autêntico sozinho: **Certificado autêntico** só aparece
+quando a verificação da assinatura diz que ela é íntegra e confiável.
 
-- O token é um identificador único gerado aleatoriamente (UUID v4) — não previsível por enumeração.
-- Não há rate-limit por token; o controle de exposição é a propriedade do PDF (quem tem o PDF tem o token, e vice-versa).
-- Tokens não expiram — certificados de calibração antigos continuam verificáveis indefinidamente.
+Abaixo do título:
 
-## O que a verificação **não** faz
+- **Identificação:** o **Instrumento** (nome e identificação), o **Cliente**, o **Serviço**, a **Data** da
+  calibração e o **Laboratório**. Se o certificado tem o símbolo de acreditação, aparece o bloco
+  **Calibração acreditada NBR ISO/IEC 17025**, com o número da acreditação.
+- **Assinatura digital:** o **Signatário**, o CPF (só os seis dígitos do meio) ou o CNPJ, **Assinado em**,
+  a **Série do certificado** e a verificação da assinatura: **Conteúdo**, **Assinatura**, **Cadeia
+  ICP-Brasil**, **Validade**, **Carimbo do tempo** e **Revogação (LCR)** (as duas últimas só quando
+  existem). Detalhes em [Assinatura digital](./assinatura-digital.mdx).
+- **Baixar PDF original:** baixa o PDF emitido. Num certificado substituído ou retirado o botão diz
+  **Baixar PDF original (substituído)** ou **Baixar PDF original (retirado)**.
+- **Confira o seu arquivo:** a pessoa envia o PDF que recebeu e a página diz **Confere** ou **Difere**,
+  comparando com o resumo SHA-256 do documento emitido. O arquivo enviado não é guardado.
 
-- **Não** decodifica nem refaz cálculos. Os resultados no PDF são definitivos; o motor matemático congela o cálculo na aprovação.
-- **Não** dá acesso a outros certificados do mesmo cliente — cada token resolve exatamente um certificado.
-- **Não** revela dados sensíveis do laboratório (preços, configurações internas) — apenas o conteúdo necessário para autenticar.
+### Certificado substituído, retificação e retirado
+
+- Num certificado **substituído**, um aviso diz que ele foi substituído por uma versão mais recente, com
+  a data, e oferece **Ver versão vigente** com o número do novo certificado.
+- Numa **retificação**, o aviso **Retificação nº** *N* mostra o motivo registrado.
+- Num certificado **retirado**, o aviso diz que ele consta no registro, mas foi retirado pelo laboratório
+  emissor (com a data) e que não deve ser usado como referência.
+
+A página de um certificado substituído aponta para o que o substituiu. Seguindo os links, quem abriu uma
+versão antiga chega à vigente.
+
+## O que a página nunca mostra
+
+A página existe para autenticar o documento, não para consultar o laboratório:
+
+- **resultados, incerteza e padrões:** nada da tabela de medições; isso está só no PDF;
+- **preços, cobranças e a situação da [liberação](./liberacao-e-envio.mdx)** ao cliente;
+- **outros certificados** do cliente: cada token resolve exatamente um certificado;
+- **configurações e dados internos** do laboratório, ou o CPF completo do signatário;
+- **certificados ainda não emitidos:** uma calibração em rascunho, em revisão ou com a emissão
+  falhada não tem página.
+
+<Aside type="caution">
+  O botão **Baixar PDF original** entrega o certificado inteiro, com os resultados, a quem tem o link. A
+  página não consulta a liberação: um certificado que o portal ainda segura por pagamento pode ser
+  baixado por quem tem o link de verificação. Trate o link como trata o PDF.
+</Aside>
+
+## Link inválido, serviço fora do ar
+
+- Um token que não existe, ou de um certificado ainda não emitido, mostra **Certificado inválido**:
+  *Não há certificado verificável neste link*. Confira se o link ou o QR code foi copiado inteiro.
+- Se o serviço de verificação não responde, a página diz **Não foi possível verificar agora** e deixa
+  claro que isso não diz nada sobre o certificado. É só tentar de novo.
+- Os certificados continuam verificáveis mesmo se o laboratório for suspenso ou excluído da instância.
 
 ## Para auditores
 
-A página de verificação é a evidência primária para auditorias **ISO/IEC 17025** e **RBC/Inmetro**:
+Para auditar um certificado recebido:
 
-1. o auditor lê o QR code do certificado impresso ou recebido digitalmente;
-2. confirma na página pública que o emissor é o laboratório auditado;
-3. baixa o PDF diretamente da página, evitando dependência da cópia local;
-4. verifica a assinatura digital ICP-Brasil quando aplicável.
+1. leia o QR code do PDF impresso (ou abra o endereço do PDF digital);
+2. confirme que o **Laboratório** é o auditado e que o título é **Certificado autêntico** (ou, se não é,
+   o motivo);
+3. veja a situação: **Certificado substituído** e **Certificado retirado** dizem que o documento não é o
+   vigente;
+4. use **Confira o seu arquivo** para provar que o PDF em mãos é idêntico ao emitido;
+5. se preciso, baixe o PDF original direto da página, sem depender da cópia local.
 
 <Aside type="tip">
-  Para reduzir fricção em auditorias, oriente os clientes a sempre baixarem o certificado mais recente diretamente da página de verificação, em vez de circular cópias locais. A página sempre aponta para a versão corrente da cadeia de substituição.
+  Oriente os clientes a conferir sempre o título e a situação da página, não só a existência do
+  registro, e a baixar o certificado vigente pelo link em vez de circular cópias.
 </Aside>

@@ -1,6 +1,144 @@
 ---
 title: "Layout and numbering"
-description: "How the certificate looks (branding, accreditation seal) and how it is numbered."
+description: The certificate's fixed layout, what the laboratory controls on it (identity, accreditation mark) and how to set the number and name of each certificate.
 ---
 
-{/* TODO(U4): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, certificados/layout-e-numeracao). */}
+## The certificate layout
+
+The certificate has **a single layout**, owned by the system, identical for every laboratory and every
+method. The laboratory does not choose or edit templates: it controls the **identity** shown on the
+document and the **number** of each certificate. The content comes from the approved calibration. The
+sections, what each one holds and the closing statements are in
+[Calibration certificates](./visao-geral.mdx).
+
+<Aside type="note" title="The certificate is always in Portuguese">
+  The PDF is always issued in Brazilian Portuguese, whatever the app's language. This page quotes the
+  Portuguese wording where it is printed on the certificate.
+</Aside>
+
+The PDF is generated in **A4**, titled **Certificado de Calibração**, with a running header carrying the
+certificate number and a **Página X de Y** footer.
+
+### Where each part comes from
+
+| On the certificate | Where it comes from |
+| :--- | :--- |
+| The laboratory's logo, name, CNPJ, address, phone, e-mail and website | **Settings → General** (the **Organization** page) |
+| Calibrating laboratory (legal name, CNPJ, address) | The unit that calibrated, if it has its own CNPJ; otherwise the organization |
+| Accreditation mark and sentence | **Settings → General**, **Accreditation** section, plus the accredited scope (see below) |
+| Signatory (name and title) | Whoever approved the calibration, and the authorized-signatory records in [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx) |
+| Handwritten signature image | The approver's own image, in [Digital signature](./assinatura-digital.mdx) |
+| Customer, instrument, standards, method, environmental conditions, results | The calibration, frozen at approval |
+| Certificate number | The numbering profile (below) |
+
+The signatory printed is whoever approved, with the title from the authorized-signatory records. The
+**Technical manager** section of the laboratory profile is not printed on the certificate.
+
+All of this is read **at approval** and frozen. Changing the logo, the address or a record later applies to
+the next approvals, not to certificates already issued.
+
+### What the layout does not change
+
+- There are no custom templates, no fields to add or remove, and no free text from the laboratory in the
+  body of the certificate. The closing statements are fixed.
+- Rounding follows NIT-DICLA-021: expanded uncertainty with at most two significant figures, and the
+  measured value rounded to the last significant digit of the uncertainty. The uncertainty column of the
+  table carries no ± sign.
+- A statement the laboratory has not verified is not printed. The traceability statement is printed only
+  when every standard has a certificate with a number, an accredited calibrating body, and validity on the
+  calibration date. The statement of conformity is printed only when the method declares the specification
+  and the decision rule.
+- If the method does not carry what the layout needs to build the results table (for example, an
+  expanded-uncertainty formula over a table of points), issuance **is blocked** with a list of what is
+  missing, instead of producing a document that only looks complete. See
+  [Issuing a certificate](./emissao.mdx).
+
+## Identity and accreditation mark
+
+In **Settings → General** (the **Organization** page) the laboratory maintains its name (**Identification**
+section), the **Logo** (**Upload logo**, **Change logo**, **Remove logo**; PNG, JPG or WebP, up to 2 MB),
+the **CNPJ** (**Tax data**), the **Address** and the **Contact** details (**Phone**, **Email**,
+**Website**). Removing the logo applies to certificates issued from then on.
+
+### The accreditation mark
+
+The **Accreditation** section of the same page holds the RBC/Inmetro mark data: **Accreditation active**,
+**Accreditation number** (the number only: the CAL prefix is fixed on the mark), **Accreditation body**,
+**Start of validity** and **End of validity** (empty means no validity control). A preview shows the
+mark's state: **Mark active**, **Mark disabled** or **Validity expired**.
+
+A certificate carries the accreditation mark only when **all** of this is true at approval:
+
+- the laboratory's accreditation is active, with a number, and the date is within the validity period;
+- the method is in the **accredited scope**;
+- nobody released the issuance with a justification for deviating from the scope;
+- the scope (CMC) check passed every point: none outside the scope, no uncertainty smaller than the CMC,
+  and no point that could not be compared.
+
+The decision is made **once, at approval**, and frozen: the mark is not re-evaluated when the PDF is
+generated or on public verification. The calibration page says why the mark was withheld, and the
+certificate record shows **With the accreditation mark** or **Without the accreditation mark** on the
+**Mark** line. Scope and CMC lines are set up in [Accredited scope](../laboratorio/escopo-acreditado.mdx).
+
+With the mark, the first page shows the symbol, the running header carries the Cgcre accreditation
+sentence with the number, and the closing statements include the ILAC Mutual Recognition Arrangement
+one. Without it, the closing statement says the results **are not covered by Cgcre/Inmetro accreditation**
+(*Os resultados deste certificado não estão cobertos pela acreditação Cgcre/Inmetro*).
+
+## Certificate numbering
+
+In **Settings → Numbering** (**Certificate numbering**) the laboratory defines how each certificate's
+number and name are generated. Only admins and owners can change it; other roles can view the profile and
+the example.
+
+**The certificate number is the calibration code**, and it is generated **when the calibration is created**
+(an amendment gets its own number when it is created). The page shows a **Number example**, the
+**Certificate name** and the **Sequence key** that the options produce.
+
+### The fields
+
+| Field | Default | What it is |
+| :--- | :--- | :--- |
+| **Profile name** | Padrão | Identifies the profile. |
+| **Laboratory code** | `CAL` | The code used by the `{labCode}` token. |
+| **Number format** | `{labCode}-{yyyy}-{seq}` | The number template, with tokens in braces. It must contain `{seq}`. |
+| **Certificate name** | `Certificado {number}` | The name for lists, e-mails and the portal. `{number}` inserts the generated number. |
+| **Sequence reset** | **Every year** | When the counter goes back to the start: **Never**, **Every year**, **Every month** or **By project**. |
+| **Start at** | `1` | The first value. It only applies when a new sequence is created; sequences already started continue from where they are. |
+| **Increment** | `1` | The step between consecutive numbers. |
+| **Digits** | `4` | The minimum width of the counter, zero-padded (`0001`), from 1 to 12. |
+| **Default project code** | empty | Appears only with the **By project** reset. |
+
+### The tokens
+
+| Token | Becomes |
+| :--- | :--- |
+| `{labCode}` | The laboratory code |
+| `{labName}` | The laboratory's name |
+| `{labSlug}` | The name in lowercase, without accents, with hyphens |
+| `{projectCode}` | The project code (`GERAL` if empty) |
+| `{yyyy}`, `{yy}` | The year with 4 or 2 digits |
+| `{mm}`, `{mon}`, `{dd}` | The month with 2 digits, the abbreviated month (`JAN`…`DEC`) and the day |
+| `{seq}` | The counter, left-padded with zeros (required in the number format) |
+| `{number}` | Certificate name only: the number already generated |
+
+The year, month and day are those of the **laboratory's day**, not the server's. An unknown token is
+refused on save. Example formats: `LAB01-2026-000123`, `CHEM/BR/2026/0456`, `MICROBIO-APR-26-789`. With the
+defaults, the first certificate of 2026 is `CAL-2026-0001`.
+
+### The rules
+
+- **The counter never goes back or repeats** within its key. A number reserved for a calibration that was
+  later canceled is not reused. If a generated number already exists, the system takes the next one.
+- **One counter per key.** With **Every year**, the key is the year (`year:2026`) and the counter restarts
+  in January; with **Never**, there is a single counter (`global`). The counter belongs to the
+  **organization**, not to each unit.
+- **Changing the profile applies from then on.** Certificates already issued keep the number they got.
+- **An amendment gets a new number**, from the same counter, and the link to the original shows as
+  **Rev. 1**, **Rev. 2**… on the record. It does not reuse the number of the certificate it replaces.
+
+<Aside type="caution">
+  Changing the format when certificates have already been issued puts numbers of different formats side by
+  side in the list. That confuses customers and auditors: decide the format before the first calibration
+  and rarely change it.
+</Aside>

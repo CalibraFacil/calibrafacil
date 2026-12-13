@@ -1,78 +1,120 @@
 ---
 title: "Retificação"
-description: Como corrigir um certificado emitido sem editar o original — o fluxo de substituição que mantém a trilha de auditoria exigida pela ISO/IEC 17025.
+description: Como corrigir um certificado emitido sem editá-lo, como retirá-lo de circulação e o que o cliente e a verificação pública mostram em cada caso.
 ---
 
-{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, certificados/retificacao). */}
-Certificados emitidos no CalibraFácil são **imutáveis**. Para corrigir um certificado, a plataforma usa um fluxo de **substituição** (supersession) que atende a **ISO/IEC 17025:2017, cláusula 7.8.8** (Emendas a relatórios — em particular 7.8.8.2 e 7.8.8.3).
+Um certificado emitido não se edita. O sistema oferece dois caminhos, ambos com motivo escrito e trilha
+de auditoria, em linha com a ISO/IEC 17025:2017, cláusulas 7.8.8 (emendas) e 7.10 (trabalho não conforme):
 
-A regra: nunca se altera um certificado já emitido. Em vez disso, emite-se uma **nova versão** que aponta para a anterior. Ambos os certificados continuam acessíveis; o original fica marcado como substituído, a nova versão é a oficial.
+- a **retificação** emite um **novo certificado** que substitui o anterior. O original fica guardado,
+  marcado como **Substituído**;
+- a **retirada** tira o certificado de circulação, **sem substituto**.
+
+Os dois são do administrador e do proprietário, e começam no registro do certificado, no menu **⋯**.
+Precisam de conexão: no aplicativo desktop, sem conexão, aparecem indisponíveis.
 
 ## Quando retificar
 
-Use retificação quando há um erro material no certificado emitido — por exemplo:
+Retifique quando o certificado emitido tem um erro que muda o que ele diz: um dado do cliente ou do
+instrumento, um resultado corrigido numa revisão posterior, o critério aplicado.
 
-- erro nos dados de identificação do instrumento ou do cliente;
-- correção em resultado por revisão pós-aprovação;
-- ajuste no critério aplicado.
+Não retifique para mudar a aparência. Trocar o logotipo ou a imagem da assinatura vale para os
+certificados dali em diante e não invalida os anteriores. Também não adianta editar o cadastro do cliente,
+do instrumento ou do método: o certificado emitido não muda (veja [Emissão](./emissao.mdx)).
 
-**Não** use retificação para mudanças de template ou logo — essas alterações de aparência não invalidam o certificado anterior; basta atualizar o [template](/certificados/layout-e-numeracao) para os próximos.
+## Como retificar
 
-## Como funciona
+<Steps>
 
-```
-Ordem de calibração original  (status: Aprovado)
-        │
-        │  retificação iniciada
-        ▼
-Nova ordem de calibração      (status: Rascunho → ... → Aprovado)
-   - supersedesId  → aponta para a original
-   - amendmentNumber → 1, 2, 3...
-   - amendmentReason → justificativa obrigatória
-   - novo verificationToken
-        │
-        │  aprovação da nova ordem
-        ▼
-Ordem original                (status: Retificado)
-   - supersededById → aponta para a nova
-   - certificado original permanece acessível
-        │
-Novo certificado emitido      (versão oficial corrente)
-```
+1. Abra o certificado em **Operação → Certificados** e, no menu **⋯**, escolha **Retificar certificado**.
+2. Escreva o **Motivo da Retificação**, com pelo menos 10 caracteres. Ele fica no histórico e é mostrado
+   ao cliente e na verificação pública.
+3. Clique em **Criar Retificação**. O sistema abre a nova calibração e leva você a ela.
+4. Corrija o que precisa ser corrigido, envie para revisão e aprove como em qualquer calibração (veja
+   [Execução](../calibracoes/execucao.mdx) e [Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx)).
+5. Quando o PDF da retificação fica pronto, ela é o certificado vigente.
 
-## O que a operação precisa fornecer
+</Steps>
 
-Para criar uma retificação:
+A ação **Retificar certificado** só aparece no certificado **vigente** (não no substituído nem no
+retirado) e enquanto não há outra retificação em andamento: cada certificado tem no máximo uma retificação
+aberta por vez.
 
-- **Motivo da retificação** — texto obrigatório que aparecerá no histórico e na cadeia de substituição.
-- **Dados corrigidos** — a nova ordem é uma cópia editável da original; ajuste o que precisa ser corrigido.
-- **Nova execução completa do fluxo** — execução, revisão e aprovação acontecem como em uma ordem normal. A nova ordem só substitui a original após sua própria aprovação.
+## O que a retificação é
 
-## Quem pode retificar
+A retificação é uma **nova calibração**, criada como **Rascunho**, que:
 
-Apenas usuários com permissão de aprovação (Administradores e Proprietários) podem iniciar e aprovar retificações. A separação de responsabilidades aplicada ao fluxo original também vale aqui — o aprovador da retificação deve ser distinto do executor.
+- recebe o **seu próprio número de certificado**, gerado pelo [perfil de numeração](./layout-e-numeracao.mdx)
+  como qualquer outro, e um novo link de verificação;
+- guarda a **ligação com o original**, o **número da revisão** (**Rev. 1** na primeira retificação, **Rev. 2**
+  na seguinte) e o motivo;
+- **copia todo o registro técnico** do original: cliente, instrumento, serviço, técnico, data da
+  calibração, método, padrões, condições ambientais, local, desvios, dados e resultados. A data da
+  calibração começa sendo a do original: os padrões são julgados no dia em que o trabalho foi feito, não
+  no dia da retificação;
+- **não copia** o que é de cada documento: a situação, a aprovação, o certificado, a etiqueta, o veredito
+  de escopo (refeito na aprovação) e os vínculos com a visita e a ordem de conserto.
 
-## Cadeia de substituição
+Você muda o que precisa na cópia, e ela segue o fluxo normal: execução, revisão, aprovação (com as
+mesmas regras de separação de funções) e geração do PDF. O PDF da retificação traz, no título, a frase
+**Este certificado substitui o certificado** *número do original*, com o motivo.
 
-Múltiplas retificações encadeiam-se. Se a versão 2 for retificada novamente, a versão 3 substitui a 2, e assim por diante. Todas as versões permanecem acessíveis e ligadas:
+## O original continua valendo até a retificação ser emitida
 
-- a versão corrente é a única **não substituída** da cadeia;
-- todas as versões anteriores aparecem com link para a próxima;
-- a [verificação pública](/certificados/verificacao-publica) sempre mostra o número de versão e indica se há uma versão mais recente.
+Enquanto a retificação está em andamento, o certificado original **continua vigente**: o registro mostra
+**Retificação em andamento** e o código da nova calibração, e diz que o original permanece válido até a
+emissão. Assim, cancelar o rascunho, devolvê-lo ou uma falha na geração do PDF nunca deixam o cliente sem
+um certificado válido.
 
-## O que o cliente vê
+Só quando o PDF da retificação é emitido, na mesma transação:
 
-No [portal](/portal-do-cliente/visao-geral):
+- o original passa a **Substituído** e a calibração original a **Retificada**;
+- o cliente recebe o aviso **Certificado retificado**, com o motivo.
 
-- a versão antiga ganha um aviso de "substituído";
-- o cliente é notificado de que o certificado foi retificado;
-- a nova versão fica imediatamente disponível para download.
+Uma retificação pode ser retificada de novo: a nova versão substitui a anterior, e todas ficam ligadas.
+Só a versão vigente é a que não foi substituída.
+
+## O que o cliente e a verificação pública mostram
+
+- No [portal](../portal-do-cliente/visao-geral.mdx), o certificado substituído continua na lista, com a
+  situação e o link para a versão vigente; o botão de baixar passa a dizer **Baixar PDF (substituído)** e deixa de ser o botão principal.
+- Na [verificação pública](./verificacao-publica.mdx), o original mostra **Certificado substituído**, a data
+  e o link **Ver versão vigente**; a retificação mostra **Retificação nº** *N* com o motivo.
+
+## Retirar um certificado
+
+Use a retirada quando o certificado **não deveria mais ser usado e não há um substituto**, por exemplo
+depois de descobrir que o trabalho foi não conforme (cláusula 7.10).
+
+<Steps>
+
+1. No registro do certificado, abra **⋯** e escolha **Retirar certificado**.
+2. Escreva o **Motivo da retirada**, com pelo menos 10 caracteres.
+3. Confirme em **Retirar certificado**.
+
+</Steps>
+
+O que muda:
+
+- a situação do certificado passa a **Retirado**, a partir de **Vigente** ou de **Substituído**;
+- o registro mostra **Certificado retirado**, com a data e o motivo; o PDF e o registro são mantidos;
+- a [verificação pública](./verificacao-publica.mdx) e o portal passam a mostrá-lo como retirado e a
+  avisar que não deve ser usado como referência;
+- a ação é registrada na trilha de auditoria e **só pode ser feita uma vez**: a tela não tem como
+  desfazê-la.
+
+A situação da **calibração** não muda com a retirada. Um certificado retirado **não pode ser retificado**.
+Se ele for retirado enquanto uma retificação está em andamento, continua **Retirado** quando a
+retificação for emitida.
 
 <Aside type="caution">
-  O fluxo de retificação **substitui** o certificado original — não exclui nem oculta. Auditorias podem (e devem) ver tanto a versão original quanto a corrigida, com a justificativa registrada. Essa é a forma correta de demonstrar controle do processo.
+  Retificar **substitui** o certificado e retirar **cancela** o certificado. Nenhum dos dois apaga nada:
+  auditores veem o original, a correção e a justificativa. Essa é a forma de demonstrar o controle do
+  processo.
 </Aside>
 
-## O que **não** é retificação
+## O que não existe
 
-- **Anulação (voiding)** — usada quando o certificado nunca deveria ter sido emitido (por exemplo, calibração executada no instrumento errado). Anula sem substituição. Exige justificativa formal e fica registrada.
-- **Cancelamento de ordem** — só permitido antes da aprovação (em rascunho, em execução, em revisão ou rejeitada). Ordens aprovadas não podem ser canceladas; só substituídas ou anuladas.
+- **Cancelar uma calibração aprovada.** O cancelamento só vale antes da aprovação (rascunho, em execução,
+  em revisão ou devolvida). Depois dela, só retificação ou retirada.
+- **Editar o certificado emitido, ou o registro técnico da calibração aprovada.** O banco de dados recusa.
