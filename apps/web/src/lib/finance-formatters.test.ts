@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { setFormatLocale } from '@calibra-facil/shared/format'
+
 import { formatFinanceDate, moneyFieldError } from './finance-formatters'
 
 describe('formatFinanceDate (REQ-DATE-007)', () => {
@@ -36,5 +38,22 @@ describe('moneyFieldError', () => {
     expect(moneyFieldError('1.234.56')).toMatch(/ambíguo/)
     expect(moneyFieldError('-5')).toMatch(/negativo/)
     expect(moneyFieldError('-5', { allowNegative: true })).toBeNull()
+  })
+})
+
+describe('moneyFieldError follows the UI language', () => {
+  it('names the format of the locale', () => {
+    expect(moneyFieldError('1,234.56')).toBe(
+      'Valor ambíguo. Use o formato 1.234,56',
+    )
+    setFormatLocale('en')
+    try {
+      expect(moneyFieldError('1,234.56')).toBeNull()
+      expect(moneyFieldError('1.234,56')).toBe(
+        'Valor ambíguo. Use o formato 1,234.56',
+      )
+    } finally {
+      setFormatLocale('pt-BR')
+    }
   })
 })

@@ -7,7 +7,7 @@ import {
   type WeighingRangeSpec,
 } from '@/lib/weighing-range-utils'
 import { resolveMassDisplayUnit, type MassUnit } from '@calibra-facil/shared'
-import { formatNumber } from '@calibra-facil/shared/format'
+import { decimalSeparator, formatNumber } from '@calibra-facil/shared/format'
 
 interface SpecificationsDisplayProps {
   /** The field definitions from the asset type */
@@ -18,8 +18,9 @@ interface SpecificationsDisplayProps {
 }
 
 /**
- * A number exactly as stored, in pt-BR ("0,01", "3.200"): every digit kept,
- * never rounded, so a resolution of 0,0001 g still reads 0,0001.
+ * A number exactly as stored, in the UI's language ("0,01", "3.200" in pt-BR):
+ * every digit kept, never rounded, so a resolution of 0,0001 g still reads
+ * 0,0001.
  */
 function ptBrNumber(value: number): string {
   return formatNumber(value, { maxDecimals: 20 })
@@ -40,9 +41,11 @@ function sentenceCase(label: string): string {
 }
 
 function weighingRangeText(range: WeighingRangeSpec): string {
-  // pt-BR decimal comma on the numbers the shared formatter prints.
+  // The UI's decimal separator on the numbers of a range label typed or built
+  // with a point ("0.5 a 3 kg"); the bounds are already formatted.
+  const separator = decimalSeparator()
   return formatWeighingRangeSpec(range).replace(/\d+\.\d+/g, (number) =>
-    number.replace('.', ','),
+    number.replace('.', separator),
   )
 }
 

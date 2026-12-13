@@ -1,7 +1,8 @@
 import { t } from '@lingui/core/macro'
-import { parseNumericValue } from '@calibra-facil/shared/units'
+import { readNumberInput } from '@calibra-facil/shared/number-input'
 import type { MethodTableColumn } from './types'
 import { parseClipboardMatrix } from '@/lib/clipboard-table'
+import { numberRefusalMessage } from '@/lib/number-input'
 
 export function isNumericString(value: string) {
   return /^-?\d*\.?\d+$/.test(value)
@@ -36,8 +37,9 @@ export type ParsePastedReadingsResult =
  * newline-only clipboard text into a rows × columns matrix, then validates it
  * against the method's column schema starting at `startColumnIndex`:
  *
- * - number columns parse pt-BR/dot decimals via the shared `parseNumericValue`
- *   (same semantics as the cell editor); empty cells become `null`.
+ * - number columns are read in the UI's language by the shared
+ *   `readNumberInput`, as the cell editor reads a keystroke (pt-BR: a comma or
+ *   a point; en: the point, a comma refused); empty cells become `null`.
  * - text columns keep the trimmed string.
  *
  * The paste is REJECTED (never partially applied) when it is empty, ragged,
@@ -117,15 +119,18 @@ function readMatrix(
           row[column.key] = null
           continue
         }
-        const parsed = parseNumericValue(trimmed)
-        if (parsed == null) {
+        const parsed = readNumberInput(trimmed)
+        if (!parsed.ok) {
           const columnLabel = column.label
+          const refusal = numberRefusalMessage(trimmed, parsed)
           return {
             ok: false,
-            error: t`Valor não numérico na coluna "${columnLabel}": "${trimmed}".`,
+            error: refusal
+              ? t`Valor não lido na coluna "${columnLabel}": ${refusal}.`
+              : t`Valor não numérico na coluna "${columnLabel}": "${trimmed}".`,
           }
         }
-        row[column.key] = parsed
+        row[column.key] = parsed.value
         continue
       }
 

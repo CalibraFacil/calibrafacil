@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { setFormatLocale } from '@calibra-facil/shared/format'
+
 import {
   parseChartConfigForm,
   parseControlChartForm,
@@ -298,5 +300,59 @@ describe('spc feature forms', () => {
       message: 'Informe o valor medido',
       fieldErrors: [{ field: 'value', message: 'Informe o valor medido' }],
     })
+  })
+})
+
+describe('spc reading form in en', () => {
+  it('reads the en number and refuses a decimal comma, naming the field', () => {
+    setFormatLocale('en')
+    try {
+      expect(
+        parseReadingForm(12, 'Ponto 100 g', {
+          value: '1,000.003',
+          uncertainty: '0.002',
+          measuredAt: '2026-07-01T09:30',
+        }),
+      ).toMatchObject({
+        success: true,
+        data: { value: 1000.003, uncertainty: 0.002 },
+      })
+      expect(
+        parseReadingForm(12, 'Ponto 100 g', {
+          value: '100,003',
+          uncertainty: '',
+          measuredAt: '2026-07-01T09:30',
+        }),
+      ).toEqual({
+        success: false,
+        message:
+          'Valor medido “100,003” é ambíguo: quis dizer 100.003 ou 100003? Use o ponto como separador decimal',
+        fieldErrors: [
+          {
+            field: 'value',
+            message:
+              '“100,003” é ambíguo: quis dizer 100.003 ou 100003? Use o ponto como separador decimal',
+          },
+        ],
+      })
+      expect(
+        parseReadingForm(12, 'Ponto 100 g', {
+          value: '100',
+          uncertainty: '0,002',
+          measuredAt: '2026-07-01T09:30',
+        }),
+      ).toMatchObject({
+        success: false,
+        fieldErrors: [
+          {
+            field: 'uncertainty',
+            message:
+              '“0,002”: use o ponto como separador decimal e a vírgula só para milhares',
+          },
+        ],
+      })
+    } finally {
+      setFormatLocale('pt-BR')
+    }
   })
 })

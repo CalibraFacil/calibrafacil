@@ -19,9 +19,12 @@ import {
   formatMoneyBRL,
   formatNumber,
 } from '@calibra-facil/shared/format'
-import { parseMeasurementInput } from '@calibra-facil/shared/calibration-format'
 import {
-  MONEY_PARSE_FAILURE_MESSAGES,
+  formatNumberInput,
+  parseNumberInput,
+} from '@calibra-facil/shared/number-input'
+import {
+  moneyParseFailureMessage,
   parseMoneyToCents,
 } from '@calibra-facil/shared/money'
 import type {
@@ -36,7 +39,6 @@ import {
   SERVICE_ORDER_STATUS,
 } from '@calibra-facil/shared'
 import { SERVICE_ORDER_MACHINE } from '@calibra-facil/schemas/machines'
-import { translateUiText } from '@calibra-facil/shared/ui-text'
 import type {
   FinancialContinuityStatus,
   ServiceOrderEventType,
@@ -893,9 +895,9 @@ export function createEmptyQuoteItem(
   }
 }
 
-// Formats catalog cents into the same masked money string the row input
-// expects (pt-BR: thousands dot, decimal comma) so `parseMoneyToCents`
-// round-trips it. Missing prices stay blank so the row remains editable.
+// Formats catalog cents into the same money string the row input expects (in
+// the UI's language: pt-BR thousands dot and decimal comma, en the reverse) so
+// `parseMoneyToCents` round-trips it. Missing prices stay blank so the row remains editable.
 export function formatCentsForMoneyInput(
   cents: number | null | undefined,
 ): string {
@@ -935,7 +937,7 @@ export function quoteDraftItemFromApiItem(
     id: String(item.id),
     type: item.type,
     description: item.description,
-    quantity: String(item.quantity),
+    quantity: formatNumberInput(item.quantity),
     unit: item.unit,
     unitPrice: formatCentsForMoneyInput(item.unitPriceCents),
     materialId: item.materialId ?? null,
@@ -996,7 +998,7 @@ export function quoteItemLineTotal(item: QuoteDraftItem): number | null {
   // A blank field is "not filled in yet", not zero — `Number('')` is 0, so the
   // emptiness has to be checked before parsing. A typed "0,00" still totals 0.
   if (!item.quantity.trim() || !item.unitPrice.trim()) return null
-  const quantity = parseMeasurementInput(item.quantity)
+  const quantity = parseNumberInput(item.quantity)
   const price = parseMoneyToCents(item.unitPrice)
   if (quantity === null || !price.ok) return null
   return Math.round(quantity * price.cents)
@@ -1011,7 +1013,7 @@ export function quoteItemsTotal(items: QuoteDraftItem[]) {
 
 export function toApiItems(items: QuoteDraftItem[]) {
   return items.map((item) => {
-    const quantity = parseMeasurementInput(item.quantity)
+    const quantity = parseNumberInput(item.quantity)
     const unitPrice = parseMoneyToCents(item.unitPrice)
     if (!item.description.trim()) {
       throw new Error(t`Informe a descrição de todos os itens.`)
@@ -1021,9 +1023,7 @@ export function toApiItems(items: QuoteDraftItem[]) {
     }
     if (!unitPrice.ok) {
       const itemDescription = item.description.trim()
-      const failureReason = translateUiText(
-        MONEY_PARSE_FAILURE_MESSAGES[unitPrice.reason],
-      )
+      const failureReason = moneyParseFailureMessage(unitPrice.reason)
       throw new Error(
         t`Valor unitário do item "${itemDescription}": ${failureReason}`,
       )

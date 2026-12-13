@@ -8,11 +8,7 @@ import {
   type UpdateControlChartInput,
 } from '@calibra-facil/schemas'
 
-import {
-  ambiguousNumberMessage,
-  parsePtBrMeasurement,
-  type PtBrMeasurementParse,
-} from '@calibra-facil/shared/calibration-format'
+import { readTypedNumber, type TypedNumber } from '@/lib/number-input'
 import {
   zodFormError,
   type FeatureFormValidationResult,
@@ -205,10 +201,10 @@ function numberFailure(
   field: SpcReadingFormField,
   label: string,
   text: string,
-  failure: Extract<PtBrMeasurementParse, { ok: false }>,
+  failure: Extract<TypedNumber, { ok: false }>,
 ): FeatureFormValidationResult<never, SpcReadingFormField> {
-  if (failure.reason === 'ambiguous') {
-    const reading = ambiguousNumberMessage(text, failure.suggestions)
+  if (failure.reason === 'ambiguous' || failure.reason === 'separator') {
+    const reading = failure.message
     return {
       success: false,
       message: `${label} ${reading}`,
@@ -240,16 +236,19 @@ export function parseReadingForm(
     }
   }
 
-  // The pt-BR number is read as the app shows it ("1.000,5"): the schema's own
-  // coercion would turn "100,003" into NaN, and a plain point parse would read
-  // "100.003" as 100003 (here it is refused as ambiguous).
-  const value = parsePtBrMeasurement(data.value)
+  // The number is read as the app shows it in the UI's language ("1.000,5" in
+  // pt-BR, "1,000.5" in en): the schema's own coercion would turn "100,003"
+  // into NaN, and a plain point parse would read "100.003" as 100003 (in
+  // pt-BR it is refused as ambiguous).
+  const value = readTypedNumber(data.value, { grouping: true })
   if (!value.ok) {
     return numberFailure('value', t`Valor medido`, data.value, value)
   }
   let uncertainty: number | undefined
   if (data.uncertainty.trim() !== '') {
-    const parsedUncertainty = parsePtBrMeasurement(data.uncertainty)
+    const parsedUncertainty = readTypedNumber(data.uncertainty, {
+      grouping: true,
+    })
     if (!parsedUncertainty.ok) {
       return numberFailure(
         'uncertainty',

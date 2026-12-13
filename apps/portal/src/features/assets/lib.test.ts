@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setFormatLocale } from "@calibra-facil/shared/format";
 
 import {
   formatSpecificationLabel,
@@ -63,6 +64,22 @@ describe("formatSpecificationValue", () => {
       "30.000,0 g",
     );
     expect(formatSpecificationValue("-0.5", undefined, "number")).toBe("-0,5");
+  });
+
+  it("writes the separators of the UI's language in en", () => {
+    setFormatLocale("en");
+    try {
+      expect(formatSpecificationValue(30000, "g")).toBe("30,000 g");
+      expect(formatSpecificationValue("30000.0", "g", "number")).toBe(
+        "30,000.0 g",
+      );
+      expect(formatSpecificationValue("0.50", "bar", "number")).toBe(
+        "0.50 bar",
+      );
+      expect(formatSpecificationValue("1.0", undefined, "select")).toBe("1.0");
+    } finally {
+      setFormatLocale("pt-BR");
+    }
   });
 
   it("gives an option only its decimal comma", () => {

@@ -308,7 +308,7 @@ export function ReviewEvidenceMain({
                         <p className="inline-flex flex-wrap items-center gap-1 tabular-nums text-muted-foreground sm:justify-end">
                           U = {formatCalibrationValue(standard.uncertainty)}{' '}
                           {standard.uncertaintyUnit || ''} (k=
-                          {standard.coverageFactor})
+                          {formatCalibrationValue(standard.coverageFactor)})
                           <InfoHint
                             label={t`Sobre incerteza e fator de abrangência`}
                             side="left"

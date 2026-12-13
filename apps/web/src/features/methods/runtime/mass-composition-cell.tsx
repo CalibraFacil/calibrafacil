@@ -32,7 +32,9 @@ import {
   suggestMassComposition,
   type MassDeltaStatus,
 } from './mass-composition-suggest'
-import { parseNumericValue } from '@/lib/weighing-range-utils'
+import { formatNumber } from '@calibra-facil/shared/format'
+import { parseNumberInput } from '@calibra-facil/shared/number-input'
+import { numberFieldRefusal } from '@/lib/number-input'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -71,9 +73,14 @@ function itemKey(item: MassCompositionItem): string {
   return `${item.standardId}:${item.certifiedValueIndex}`
 }
 
-function formatNumber(value: number | null, unit: string): string {
+/** A mass with its unit, ten significant digits, the UI's decimal separator. */
+function formatMass(value: number | null, unit: string): string {
   if (value == null || !Number.isFinite(value)) return '-'
-  return `${Number(value.toPrecision(10))} ${unit}`
+  const number = formatNumber(Number(value.toPrecision(10)), {
+    maxDecimals: 15,
+    grouping: false,
+  })
+  return `${number} ${unit}`
 }
 
 function formatCompositionItemLabel(item: MassCompositionItem): string {
@@ -90,8 +97,8 @@ function formatCompositionItemLabel(item: MassCompositionItem): string {
 
 /** The tile's tooltip: value, uncertainty and, when known, the certificate. */
 function optionTitle(option: MassCompositionOption): string {
-  const value = formatNumber(option.value, option.unit)
-  const uncertainty = formatNumber(option.uncertainty, option.unit)
+  const value = formatMass(option.value, option.unit)
+  const uncertainty = formatMass(option.uncertainty, option.unit)
   const certificate = option.certificateNumber
   return certificate
     ? t`${value} · u ${uncertainty} · Cert. ${certificate}`
@@ -115,7 +122,7 @@ function formatCompositionSummary(
 
   return {
     equation,
-    total: formatNumber(
+    total: formatMass(
       toFormatUnit(composition.totals.certifiedValue),
       formatUnit,
     ),
@@ -191,7 +198,7 @@ export function MassCompositionCell({
     (valueInTargetUnit: number | null): string =>
       valueInTargetUnit == null
         ? '-'
-        : formatNumber(toFormatUnit(valueInTargetUnit), formatUnit),
+        : formatMass(toFormatUnit(valueInTargetUnit), formatUnit),
     [toFormatUnit, formatUnit],
   )
 
@@ -225,7 +232,9 @@ export function MassCompositionCell({
     )
   }, [sortedOptions, quickQuery])
 
-  const manualTargetValue = parseNumericValue(manualTarget)
+  // Typed now, in the UI's language (a comma is refused in en).
+  const manualTargetValue = parseNumberInput(manualTarget)
+  const manualTargetRefusal = numberFieldRefusal(manualTarget)
   const effectiveTarget =
     resolvedTarget != null
       ? resolvedTarget
@@ -493,6 +502,8 @@ export function MassCompositionCell({
                             setManualTarget(event.target.value)
                           }
                           placeholder="0"
+                          aria-invalid={manualTargetRefusal ? true : undefined}
+                          title={manualTargetRefusal ?? undefined}
                           className="h-9 w-28"
                         />
                         <span className="text-xs text-muted-foreground">
@@ -641,7 +652,7 @@ export function MassCompositionCell({
                               : ''}
                           </span>
                           <span className="w-full truncate font-mono text-[11px] tabular-nums text-muted-foreground">
-                            {formatNumber(
+                            {formatMass(
                               convertedValue ?? option.value,
                               normalizedTargetUnit,
                             )}
@@ -677,7 +688,7 @@ export function MassCompositionCell({
                             </p>
                             <p className="font-mono text-xs tabular-nums text-muted-foreground">
                               {item.quantity} × {item.value} {item.unit} ={' '}
-                              {formatNumber(subtotal, item.unit)}
+                              {formatMass(subtotal, item.unit)}
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1">
@@ -789,7 +800,7 @@ export function MassCompositionCell({
                                 {t`Erro:`}{' '}
                               </span>
                               <span className="font-mono">
-                                {formatNumber(item.maxError ?? null, item.unit)}
+                                {formatMass(item.maxError ?? null, item.unit)}
                               </span>
                             </p>
                             <p>
@@ -797,7 +808,7 @@ export function MassCompositionCell({
                                 {t`Deriva:`}{' '}
                               </span>
                               <span className="font-mono">
-                                {formatNumber(item.drift ?? null, item.unit)}
+                                {formatMass(item.drift ?? null, item.unit)}
                               </span>
                             </p>
                             <p>
@@ -805,7 +816,7 @@ export function MassCompositionCell({
                                 {t`Empuxo:`}{' '}
                               </span>
                               <span className="font-mono">
-                                {formatNumber(item.buoyancy ?? null, item.unit)}
+                                {formatMass(item.buoyancy ?? null, item.unit)}
                               </span>
                             </p>
                           </div>

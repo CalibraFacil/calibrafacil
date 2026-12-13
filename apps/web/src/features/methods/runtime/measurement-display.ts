@@ -1,7 +1,5 @@
-import {
-  parseMeasurementInput,
-  withDecimalComma,
-} from '@calibra-facil/shared/calibration-format'
+import { parseMeasurementInput } from '@calibra-facil/shared/calibration-format'
+import { formatNumberInput } from '@calibra-facil/shared/number-input'
 import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
 
 /**
@@ -11,7 +9,11 @@ import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
  * Display only: nothing here changes what is stored.
  */
 
-/** A stored cell value as a number in the column's canonical unit. */
+/**
+ * A stored cell value as a number in the column's canonical unit. Stored text
+ * ("1,5" saved by a pt-BR session, "1.5") reads the same in every UI language:
+ * it is not what the person is typing now.
+ */
 export function parseCanonical(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value
   if (typeof value === 'string' && value.trim() !== '') {
@@ -49,7 +51,7 @@ function canonicalToDisplay(canonical: number, units: DisplayUnits): number {
 }
 
 /**
- * The number the cell shows for a canonical value, before the decimal comma:
+ * The number the cell shows for a canonical value, before the decimal separator:
  * rounded to `maxDecimals` (the resolution), else to 12 significant digits.
  */
 export function shownNumber(
@@ -62,7 +64,10 @@ export function shownNumber(
     : Number(display.toPrecision(12))
 }
 
-/** The text a number cell shows for a stored value ('' when empty). */
+/**
+ * The text a number cell shows for a stored value ('' when empty), with the UI
+ * language's decimal separator and no grouping, so it reads back as typed.
+ */
 export function measurementDisplayText({
   value,
   ...units
@@ -73,5 +78,5 @@ export function measurementDisplayText({
 }): string {
   const canonical = parseCanonical(value)
   if (canonical == null) return ''
-  return withDecimalComma(String(shownNumber(canonical, units)))
+  return formatNumberInput(shownNumber(canonical, units))
 }

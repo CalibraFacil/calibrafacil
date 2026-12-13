@@ -9,11 +9,8 @@ import {
   type SaveOotImpactAssessmentInput,
 } from '@calibra-facil/schemas/quality'
 
-import {
-  ambiguousNumberMessage,
-  parsePtBrMeasurement,
-} from '@calibra-facil/shared/calibration-format'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
+import { readTypedNumber } from '@/lib/number-input'
 import {
   zodFormError,
   type FeatureFormValidationResult,
@@ -228,23 +225,14 @@ type Measurement =
   | { ok: false; message: string }
 
 /**
- * A deviation or tolerance as the lab types it ("0,02", pt-BR), read by the one
- * pt-BR rule. Blank is allowed (both are optional); zero and negatives are not
- * (the schema wants a positive value).
+ * A deviation or tolerance as the lab types it ("0,02" in pt-BR, "0.02" in
+ * en), read in the UI's language with grouping. Blank is allowed (both are
+ * optional); zero and negatives are not (the schema wants a positive value).
  */
 function optionalPositiveMeasurement(text: string): Measurement {
   if (text.trim() === '') return { ok: true, value: undefined }
-  const parsed = parsePtBrMeasurement(text)
-  if (!parsed.ok) {
-    const typed = text.trim()
-    return {
-      ok: false,
-      message:
-        parsed.reason === 'ambiguous'
-          ? translateUiText(ambiguousNumberMessage(text, parsed.suggestions))
-          : t`“${typed}” não é um número`,
-    }
-  }
+  const parsed = readTypedNumber(text, { grouping: true })
+  if (!parsed.ok) return { ok: false, message: parsed.message }
   if (parsed.value <= 0) {
     return { ok: false, message: t`Informe um valor maior que zero` }
   }

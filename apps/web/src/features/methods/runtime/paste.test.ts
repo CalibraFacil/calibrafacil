@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { planGridPaste } from './paste'
+import { setFormatLocale } from '@calibra-facil/shared/format'
+
+import { parsePastedReadings, planGridPaste } from './paste'
 import type { MethodTableColumn } from './types'
 
 function col(
@@ -112,5 +114,37 @@ describe('planGridPaste: the worksheet grid shows points across', () => {
     if (!result.ok) throw new Error(result.error)
     expect(result.reading.orientation).toBe('pointRows')
     expect(result.alternative).toBeNull()
+  })
+})
+
+describe('parsePastedReadings follows the UI language', () => {
+  const columns = [col('carga'), col('leitura')]
+
+  it('pt-BR reads the comma (and the point) as it always did', () => {
+    const result = parsePastedReadings({ text: '1,5\t2.25', columns })
+    if (!result.ok) throw new Error(result.error)
+    expect(result.rows).toEqual([{ carga: 1.5, leitura: 2.25 }])
+  })
+
+  it('en reads the point and refuses a comma instead of guessing', () => {
+    setFormatLocale('en')
+    try {
+      const read = parsePastedReadings({ text: '1.5\t2.25', columns })
+      if (!read.ok) throw new Error(read.error)
+      expect(read.rows).toEqual([{ carga: 1.5, leitura: 2.25 }])
+
+      const refused = parsePastedReadings({ text: '1.5\t1,5', columns })
+      expect(refused).toEqual({
+        ok: false,
+        error:
+          'Valor não lido na coluna "leitura": “1,5”: use o ponto como separador decimal, sem separador de milhar.',
+      })
+      expect(parsePastedReadings({ text: 'abc\t1', columns })).toEqual({
+        ok: false,
+        error: 'Valor não numérico na coluna "carga": "abc".',
+      })
+    } finally {
+      setFormatLocale('pt-BR')
+    }
   })
 })

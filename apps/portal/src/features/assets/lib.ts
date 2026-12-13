@@ -1,11 +1,15 @@
 import { i18n } from "@lingui/core";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
-import { formatLocale, formatNumber } from "@calibra-facil/shared/format";
+import {
+  decimalSeparator,
+  formatLocale,
+  formatNumber,
+} from "@calibra-facil/shared/format";
 import { unitKind } from "@calibra-facil/shared/units";
 import { SPEC_CATALOG, type SpecField } from "./spec-catalog";
 
-/** A plain decimal written as text ("0.001"): shown with the pt-BR comma. */
+/** A plain decimal written as text ("0.001"): shown with the UI's decimal separator. */
 const DECIMAL_TEXT = /^-?\d+(\.\d+)?$/;
 
 /** The part of a blueprint field the rail reads (`assetTypeDefinition` of the response). */
@@ -21,10 +25,11 @@ export type SpecDefinitionField = {
  * number, "—" for an empty value, "Sim"/"Não" for a flag, and a nested record
  * as "rótulo: valor" pairs instead of raw JSON.
  *
- * `type` decides the formatting. Only a `number` field gets pt-BR number
- * formatting (decimal comma, thousands dot): a `text` value is an identifier
- * ("00123", "12345678") and stays exactly as recorded, and a `select` keeps its
- * option except for the decimal comma of a decimal ("1.0" → "1,0"). Without a
+ * `type` decides the formatting. Only a `number` field gets number formatting
+ * in the UI's language (pt-BR: decimal comma, thousands dot): a `text` value
+ * is an identifier ("00123", "12345678") and stays exactly as recorded, and a
+ * `select` keeps its option except for the decimal separator of a decimal
+ * ("1.0" → "1,0" in pt-BR). Without a
  * type (a key outside the blueprint) a stored string stays as typed.
  */
 export function formatSpecificationValue(
@@ -45,19 +50,21 @@ export function formatSpecificationValue(
     if (trimmed === "") return "—";
     if (type === "number" && DECIMAL_TEXT.test(trimmed)) {
       // Keep the digits as recorded: trailing zeros are significant (a
-      // resolution "0.50" reads "0,50", not "0,5"). Only the separators change.
+      // resolution "0.50" reads "0,50" in pt-BR, not "0,5"). Only the
+      // separators change, to the UI's language.
       const [integer = "", fraction] = trimmed.split(".");
       const grouped = formatNumber(Number(integer), { maxDecimals: 0 });
       const sign = integer.startsWith("-") && grouped[0] !== "-" ? "-" : "";
       const text =
         fraction === undefined
           ? `${sign}${grouped}`
-          : `${sign}${grouped},${fraction}`;
+          : `${sign}${grouped}${decimalSeparator()}${fraction}`;
       return unit ? `${text} ${unit}` : text;
     }
     if (type === "select" && DECIMAL_TEXT.test(trimmed)) {
-      // An option such as the accuracy class "1.0": the comma, no grouping.
-      return trimmed.replace(".", ",");
+      // An option such as the accuracy class "1.0": the UI's decimal
+      // separator, no grouping.
+      return trimmed.replace(".", decimalSeparator());
     }
     return trimmed;
   }

@@ -8,6 +8,10 @@ import {
   setFormatLocale,
 } from "./format.js";
 import { formatAtDecimalPlaces } from "./measurement-report.js";
+import {
+  formatCalibrationNumber,
+  formatCalibrationValue,
+} from "./calibration-format.js";
 import { installUiTextTranslator, translateUiText, uiText } from "./ui-text.js";
 import { defineStatusVocabulary } from "./status-vocabulary.js";
 
@@ -64,5 +68,17 @@ describe("uiText", () => {
       "[Rascunho]",
       "[Emitido]",
     ]);
+  });
+});
+
+describe("measurement values follow the locale", () => {
+  it("writes the active locale's separator unless one is asked for", () => {
+    expect(formatCalibrationValue([1.5, 2.25])).toBe("1,5; 2,25");
+    setFormatLocale("en");
+    expect(formatCalibrationNumber(-0.0031)).toBe("-0.0031");
+    expect(formatCalibrationValue([1.5, 2.25])).toBe("1.5, 2.25");
+    expect(formatCalibrationNumber(12.5, { decimalSeparator: "," })).toBe(
+      "12,5",
+    );
   });
 });

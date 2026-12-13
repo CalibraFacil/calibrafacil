@@ -3,9 +3,9 @@ import { type KeyboardEvent, useRef, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 
 import {
-  isPartialMeasurementInput,
-  parseMeasurementInput,
-} from '@calibra-facil/shared/calibration-format'
+  isPartialNumberInput,
+  parseNumberInput,
+} from '@calibra-facil/shared/number-input'
 import { convertUnitValue } from '@calibra-facil/shared/units'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -23,6 +23,7 @@ import {
   parseCanonical,
   shownNumber,
 } from './measurement-display'
+import { numberFieldRefusal } from '@/lib/number-input'
 
 interface StandardValueCellProps {
   /** Stored value in the column's canonical unit. */
@@ -78,6 +79,9 @@ export function StandardValueCell({
   const focusValue = useRef<unknown>(undefined)
   // The number the field showed at focus (display unit, rounded), or null.
   const focusShown = useRef<number | null>(null)
+  // A text refused for its separators (a comma in en), kept on screen after
+  // blur while the stored value stays empty, so it is fixed rather than lost.
+  const [refusedText, setRefusedText] = useState<string | null>(null)
 
   const units = { columnUnit, displayUnit }
   const conversionActive = displayConversionActive(units)
@@ -89,9 +93,13 @@ export function StandardValueCell({
     return Number(converted.toPrecision(12))
   }
 
-  const inputValue = focused
-    ? draft
-    : measurementDisplayText({ value, ...units })
+  const restingText =
+    refusedText !== null && parseCanonical(value) === null
+      ? refusedText
+      : measurementDisplayText({ value, ...units })
+  const inputValue = focused ? draft : restingText
+  // Why the text cannot be read (a comma in en): marked, never guessed.
+  const refusal = numberFieldRefusal(inputValue)
 
   // Puts back the exact stored value from focus time (no re-parse).
   const restoreFocusValue = () => {
@@ -108,10 +116,10 @@ export function StandardValueCell({
     parsed !== null && parsed === focusShown.current
 
   const handleChange = (raw: string) => {
-    if (raw !== '' && !isPartialMeasurementInput(raw)) return
-    // The text stays as typed; `parseMeasurementInput` reads it.
+    if (raw !== '' && !isPartialNumberInput(raw)) return
+    // The text stays as typed; `parseNumberInput` reads it.
     setDraft(raw)
-    const parsed = parseMeasurementInput(raw)
+    const parsed = parseNumberInput(raw)
     if (isShownNumber(parsed)) {
       restoreFocusValue()
       return
@@ -121,8 +129,9 @@ export function StandardValueCell({
 
   const handleBlur = () => {
     setFocused(false)
+    setRefusedText(numberFieldRefusal(draft) ? draft : null)
     if (draft === focusSeed) return
-    const parsed = parseMeasurementInput(draft)
+    const parsed = parseNumberInput(draft)
     // The number shown at focus: the stored value stays as it is.
     if (isShownNumber(parsed)) return
     onCommit(parsed === null ? null : toCanonical(parsed))
@@ -155,7 +164,7 @@ export function StandardValueCell({
       inputMode="decimal"
       value={inputValue}
       onFocus={() => {
-        const seed = measurementDisplayText({ value, ...units })
+        const seed = restingText
         const canonical = parseCanonical(value)
         setDraft(seed)
         setFocusSeed(seed)
@@ -168,13 +177,14 @@ export function StandardValueCell({
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       disabled={disabled}
+      aria-invalid={refusal ? true : undefined}
       // A reading: right-aligned tabular mono, 44 px on touch (entry rows).
       className={cn(
         inputClassName,
         'text-end font-mono tabular-nums pointer-coarse:h-11',
         presentation === 'field' && 'max-sm:h-11',
       )}
-      title={title}
+      title={refusal ?? title}
     />
   )
 

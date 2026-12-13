@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import { formatNumber } from '@calibra-facil/shared/format'
 import {
   assetRouteId,
   clientRouteId,
@@ -907,7 +908,7 @@ export function NewServiceOrderPage({
                   updateField('evaluationFeeCents', event.target.value)
                 }
                 inputMode="decimal"
-                placeholder="0,00"
+                placeholder={formatNumber(0, { decimals: 2, grouping: false })}
                 className="tabular-nums"
               />
               <FieldDescription>

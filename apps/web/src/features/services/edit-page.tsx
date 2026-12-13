@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { TriangleAlertIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
+import { formatCentsForEditing } from '@calibra-facil/shared/money'
 import type { UpdateServiceInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -116,7 +117,7 @@ function EditServiceForm({
     assetTypeId: serviceData.assetTypeId,
     price:
       serviceData.price !== null
-        ? (serviceData.price / 100).toFixed(2).replace('.', ',')
+        ? formatCentsForEditing(serviceData.price)
         : '',
     tat: serviceData.tat !== null ? String(serviceData.tat) : '',
     isActive: serviceData.isActive,

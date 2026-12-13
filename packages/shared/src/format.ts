@@ -42,9 +42,12 @@ export function formatLocale(): string {
   return activeLocale;
 }
 
-/** The decimal separator of the active locale: "," in pt-BR, "." in en. */
-export function decimalSeparator(): string {
-  return numberFormat("decimal", { decimals: 1, grouping: false })
+/**
+ * The decimal separator of `locale` (the active one by default): "," in
+ * pt-BR, "." in en.
+ */
+export function decimalSeparator(locale: string = activeLocale): string {
+  return numberFormat("decimal", { decimals: 1, grouping: false }, locale)
     .format(1.5)
     .charAt(1);
 }
@@ -248,13 +251,14 @@ const numberFormats = new Map<string, Intl.NumberFormat>();
 function numberFormat(
   kind: "decimal" | "percent",
   options: NumberOptions,
+  locale: string = activeLocale,
 ): Intl.NumberFormat {
   const { min, max } = fractionDigits(options);
   const grouping = options.grouping ?? true;
-  const key = `${activeLocale}|${kind}|${min ?? ""}|${max ?? ""}|${grouping}`;
+  const key = `${locale}|${kind}|${min ?? ""}|${max ?? ""}|${grouping}`;
   const cached = numberFormats.get(key);
   if (cached) return cached;
-  const created = new Intl.NumberFormat(activeLocale, {
+  const created = new Intl.NumberFormat(locale, {
     style: kind,
     useGrouping: grouping,
     // Intl rejects a minimum above the maximum; a lone `minDecimals` lifts the

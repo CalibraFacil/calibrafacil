@@ -3132,6 +3132,10 @@ msgid "Use um número inteiro de meses"
 msgstr "Use um número inteiro de meses"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Valor ambíguo. Use o formato 1,234.56"
+msgstr "Valor ambíguo. Use o formato 1,234.56"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Valor ambíguo. Use o formato 1.234,56"
 msgstr "Valor ambíguo. Use o formato 1.234,56"
 
@@ -3154,6 +3158,10 @@ msgstr "Valor do padrão é obrigatório"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Valor é obrigatório"
 msgstr "Valor é obrigatório"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor inválido. Use o formato 1,234.56"
+msgstr "Valor inválido. Use o formato 1,234.56"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Valor inválido. Use o formato 1.234,56"

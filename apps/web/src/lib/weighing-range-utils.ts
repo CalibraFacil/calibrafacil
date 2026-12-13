@@ -1,5 +1,7 @@
 import { t } from '@lingui/core/macro'
 
+import { formatNumber } from '@calibra-facil/shared/format'
+
 import {
   convertUnitValue,
   decimalsForResolution,
@@ -132,14 +134,21 @@ function buildFallbackRangeLabel(range: WeighingRangeSpec): string {
   return unit ? `${bounds} ${unit}` : bounds
 }
 
+/** A range bound or resolution as shown: every digit, the UI's decimal separator. */
+function rangeNumber(value: number): string {
+  return formatNumber(value, { maxDecimals: 20, grouping: false })
+}
+
 export function formatWeighingRangeSpec(range: WeighingRangeSpec): string {
   const label = range.label?.trim() || buildFallbackRangeLabel(range)
   const rangeUnit = unitKind(range.rangeUnit) != null ? range.rangeUnit : ''
   const resolutionUnit =
     unitKind(range.resolutionUnit) != null ? range.resolutionUnit : ''
-  const min = range.min == null ? '0' : String(range.min)
-  const max = range.max == null ? t`acima` : String(range.max)
-  const resolutionValue = `${range.resolution}${resolutionUnit ? ` ${resolutionUnit}` : ''}`
+  const min = range.min == null ? '0' : rangeNumber(range.min)
+  const max = range.max == null ? t`acima` : rangeNumber(range.max)
+  const resolutionText =
+    range.resolution == null ? '' : rangeNumber(range.resolution)
+  const resolutionValue = `${resolutionText}${resolutionUnit ? ` ${resolutionUnit}` : ''}`
   const resolution =
     range.resolution == null
       ? t`resolução não informada`

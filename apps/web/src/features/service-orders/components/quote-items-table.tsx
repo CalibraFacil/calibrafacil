@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import { formatNumber } from '@calibra-facil/shared/format'
 import { Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -183,7 +184,10 @@ export function QuoteItemsTable({
                     onChange={(event) =>
                       onChange(item.id, { unitPrice: event.target.value })
                     }
-                    placeholder="0,00"
+                    placeholder={formatNumber(0, {
+                      decimals: 2,
+                      grouping: false,
+                    })}
                     aria-invalid={unitPriceError !== null}
                   />
                 </div>
