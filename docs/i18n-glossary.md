@@ -17,47 +17,48 @@ terms follow the international vocabulary of metrology (VIM, JCGM 200), the GUM
 
 ## Laboratory and workflow
 
-| pt-BR                              | en                               |
-| :--------------------------------- | :------------------------------- |
-| Laboratório                        | Laboratory (lab in tight labels) |
-| Calibração / Calibrações           | Calibration / Calibrations       |
-| Calibração avulsa                  | Standalone calibration           |
-| Instrumento                        | Instrument                       |
-| Tipo de instrumento                | Instrument type                  |
-| Família                            | Family                           |
-| Padrão (de referência) / Padrões   | Reference standard / Standards   |
-| Material de referência             | Reference material               |
-| Cliente / Clientes                 | Customer / Customers             |
-| Grupo de clientes                  | Customer group                   |
-| Solicitação (de calibração)        | (Calibration) request            |
-| Pedido (portal)                    | Request                          |
-| Ordem de serviço (OS)              | Service order (SO)               |
-| Entrada · triagem / Recebimento    | Intake · triage / Intake         |
-| Coleta / Retirada (do instrumento) | Pickup / Collection              |
-| Devolução / Entrega                | Return / Delivery                |
-| Visita (em campo)                  | On-site visit                    |
-| Bancada                            | Bench                            |
-| Execução / Executar                | Execution / Run                  |
-| Em execução                        | In progress                      |
-| Revisão técnica                    | Technical review                 |
-| Em revisão                         | In review                        |
-| Devolvida (para correção)          | Returned                         |
-| Aprovação / Aprovar                | Approval / Approve               |
-| Signatário                         | Signatory                        |
-| Responsável técnico                | Technical manager                |
-| Técnico                            | Technician                       |
-| Proprietário                       | Owner                            |
-| Rascunho                           | Draft                            |
-| Meu trabalho                       | My work                          |
-| Filas                              | Queues                           |
-| Início / Visão geral               | Home / Overview                  |
-| Cadastros                          | Records                          |
-| Operação                           | Operations                       |
-| Qualidade                          | Quality                          |
-| Financeiro                         | Finance                          |
-| Relatórios                         | Reports                          |
-| Configurações                      | Settings                         |
-| Portal do cliente                  | Customer portal                  |
+| pt-BR                              | en                                                           |
+| :--------------------------------- | :----------------------------------------------------------- |
+| Laboratório                        | Laboratory (lab in tight labels)                             |
+| Calibração / Calibrações           | Calibration / Calibrations                                   |
+| Calibração avulsa                  | Standalone calibration                                       |
+| Instrumento                        | Instrument                                                   |
+| Tipo de instrumento                | Instrument type                                              |
+| Família                            | Family                                                       |
+| Padrão (de referência) / Padrões   | Reference standard / Standards ("Standard" in a short label) |
+| Material de referência             | Reference material                                           |
+| Cliente / Clientes                 | Customer / Customers                                         |
+| Grupo de clientes                  | Customer group                                               |
+| Solicitação (de calibração)        | (Calibration) request                                        |
+| Pedido (portal)                    | Request                                                      |
+| Ordem de serviço (OS)              | Service order (SO)                                           |
+| Entrada · triagem                  | Intake · triage                                              |
+| Recebimento (do instrumento)       | Receipt                                                      |
+| Coleta / Retirada (do instrumento) | Pickup / Collection                                          |
+| Devolução / Entrega                | Return / Delivery                                            |
+| Visita (em campo)                  | Visit (on-site visit where it needs saying)                  |
+| Bancada                            | Bench                                                        |
+| Execução / Executar                | Execution / Run                                              |
+| Em execução                        | In progress                                                  |
+| Revisão técnica                    | Technical review                                             |
+| Em revisão                         | In review                                                    |
+| Devolvida (para correção)          | Returned                                                     |
+| Aprovação / Aprovar                | Approval / Approve                                           |
+| Signatário                         | Signatory                                                    |
+| Responsável técnico                | Technical manager                                            |
+| Técnico                            | Technician                                                   |
+| Proprietário                       | Owner                                                        |
+| Rascunho                           | Draft                                                        |
+| Meu trabalho                       | My work                                                      |
+| Filas                              | Queues                                                       |
+| Início / Visão geral               | Home / Overview                                              |
+| Cadastros                          | Records                                                      |
+| Operação                           | Operations                                                   |
+| Qualidade                          | Quality                                                      |
+| Financeiro                         | Finance                                                      |
+| Relatórios                         | Reports                                                      |
+| Configurações                      | Settings                                                     |
+| Portal do cliente                  | Customer portal                                              |
 
 ## Certificates
 
@@ -67,6 +68,7 @@ terms follow the international vocabulary of metrology (VIM, JCGM 200), the GUM
 | Emitir / Emissão                       | Issue / Issuance        |
 | Emitido                                | Issued                  |
 | Falha na emissão                       | Issuance failed         |
+| Revisão (etapa, revisão técnica)       | Review                  |
 | Revisão (de certificado) / Retificação | Amendment               |
 | Retirar (certificado) / Retirado       | Withdraw / Withdrawn    |
 | Liberação (ao cliente)                 | Release                 |
@@ -80,40 +82,41 @@ terms follow the international vocabulary of metrology (VIM, JCGM 200), the GUM
 
 ## Measurement and uncertainty
 
-| pt-BR                                | en                                                         |
-| :----------------------------------- | :--------------------------------------------------------- |
-| Grandeza                             | Quantity                                                   |
-| Mensurando                           | Measurand                                                  |
-| Leitura / Indicação                  | Reading / Indication                                       |
-| Valor de referência                  | Reference value                                            |
-| Valor nominal                        | Nominal value                                              |
-| Ponto (de calibração)                | (Calibration) point                                        |
-| Faixa                                | Range                                                      |
-| Resolução                            | Resolution                                                 |
-| Erro / Tendência                     | Error / Bias                                               |
-| Correção                             | Correction                                                 |
-| Repetibilidade                       | Repeatability                                              |
-| Incerteza expandida (U)              | Expanded uncertainty (U)                                   |
-| Incerteza padrão combinada (u_c)     | Combined standard uncertainty (u_c)                        |
-| Fator de abrangência (k)             | Coverage factor (k)                                        |
-| Graus de liberdade efetivos (ν(eff)) | Effective degrees of freedom (ν(eff))                      |
-| Probabilidade de abrangência         | Coverage probability                                       |
-| Orçamento de incerteza               | Uncertainty budget                                         |
-| Fonte de incerteza                   | Uncertainty source                                         |
-| Coeficiente de sensibilidade         | Sensitivity coefficient                                    |
-| Distribuição (normal, retangular)    | Distribution (normal, rectangular)                         |
-| Rastreabilidade                      | Traceability                                               |
-| Condições ambientais                 | Environmental conditions                                   |
-| Tolerância / Fora de tolerância      | Tolerance / Out of tolerance                               |
-| Regra de decisão                     | Decision rule                                              |
-| Conforme / Não conforme              | Pass / Fail (verdict); Conforming / Nonconforming (record) |
-| Zona de guarda                       | Guard band                                                 |
-| Intervalo de calibração              | Calibration interval                                       |
-| Vencimento / Vence em                | Due date / Due on                                          |
-| Vencido / A vencer                   | Overdue / Due soon                                         |
-| Verificação intermediária            | Intermediate check                                         |
-| Carta de controle (CEP)              | Control chart (SPC)                                        |
-| Método / Procedimento                | Method / Procedure                                         |
+| pt-BR                                       | en                                                         |
+| :------------------------------------------ | :--------------------------------------------------------- |
+| Grandeza                                    | Quantity                                                   |
+| Mensurando                                  | Measurand                                                  |
+| Leitura / Indicação                         | Reading / Indication                                       |
+| Valor de referência                         | Reference value                                            |
+| Valor nominal                               | Nominal value                                              |
+| Ponto (de calibração)                       | (Calibration) point                                        |
+| Faixa                                       | Range                                                      |
+| Resolução                                   | Resolution                                                 |
+| Erro / Tendência (de medição, de um padrão) | Error / Bias                                               |
+| Tendência (carta de controle)               | Trend                                                      |
+| Correção                                    | Correction                                                 |
+| Repetibilidade                              | Repeatability                                              |
+| Incerteza expandida (U)                     | Expanded uncertainty (U)                                   |
+| Incerteza padrão combinada (u_c)            | Combined standard uncertainty (u_c)                        |
+| Fator de abrangência (k)                    | Coverage factor (k)                                        |
+| Graus de liberdade efetivos (ν(eff))        | Effective degrees of freedom (ν(eff))                      |
+| Probabilidade de abrangência                | Coverage probability                                       |
+| Orçamento de incerteza                      | Uncertainty budget                                         |
+| Fonte de incerteza                          | Uncertainty source                                         |
+| Coeficiente de sensibilidade                | Sensitivity coefficient                                    |
+| Distribuição (normal, retangular)           | Distribution (normal, rectangular)                         |
+| Rastreabilidade                             | Traceability                                               |
+| Condições ambientais                        | Environmental conditions                                   |
+| Tolerância / Fora de tolerância             | Tolerance / Out of tolerance                               |
+| Regra de decisão                            | Decision rule                                              |
+| Conforme / Não conforme                     | Pass / Fail (verdict); Conforming / Nonconforming (record) |
+| Zona de guarda                              | Guard band                                                 |
+| Intervalo de calibração                     | Calibration interval                                       |
+| Vencimento / Vence em                       | Due date / Due on                                          |
+| Vencido / A vencer                          | Overdue / Due soon                                         |
+| Verificação intermediária                   | Intermediate check                                         |
+| Carta de controle (CEP)                     | Control chart (SPC)                                        |
+| Método / Procedimento                       | Method / Procedure                                         |
 
 ## Quality
 

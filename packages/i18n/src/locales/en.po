@@ -133,7 +133,7 @@ msgstr "Awaiting quote approval"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Aguardando avaliação"
-msgstr "Waiting for evaluation"
+msgstr "Awaiting evaluation"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Aguardando avaliação do técnico"
@@ -2197,7 +2197,7 @@ msgstr "Failed"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faturado"
-msgstr "Invoiced"
+msgstr "Billed"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Fechada"
@@ -2793,7 +2793,7 @@ msgstr "Ready to bill"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Proposta"
-msgstr "Proposal"
+msgstr "Proposed"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Proprietário"
@@ -2853,7 +2853,7 @@ msgstr "Reconnection needed"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusada"
-msgstr "Rejected"
+msgstr "Declined"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusada pela nuvem"
