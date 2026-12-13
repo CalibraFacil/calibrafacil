@@ -2,7 +2,8 @@
 // (public/shots/<name>[-<theme>]-<width>.webp; see src/components/landing/
 // shots.ts and shot.tsx for the names, sizes and crops).
 //
-// What it captures, for one language and both themes:
+// What it captures, for one language (pt-BR, en, fr-CA or es) and both
+// themes:
 //
 // - record:      the lab app's record of CAL-2026-0093 (certificate stage),
 //                desktop / tablet / phone crops;
@@ -18,7 +19,8 @@
 // Each region is captured at the CSS width the page shows it at, once per
 // pixel density, and written as lossless WebP (VP8L, as the pt-BR files are)
 // with sharp, which the workspace has through apps/docs' Next.js.
-// pt-BR goes to public/shots, English to public/shots/en.
+// pt-BR goes to public/shots, English to public/shots/en, French to
+// public/shots/fr and Spanish to public/shots/es.
 //
 // Requirements: the dev stack running with the demo seed (`pnpm services:up`,
 // then `pnpm dev:isolated`, which prints the web and portal ports), Mailpit on
@@ -28,14 +30,16 @@
 //   node apps/site/scripts/capture-shots.mjs --locale en \
 //     --web http://localhost:5193 --portal http://localhost:5194
 //
-//   --locale pt-BR|en   the app's language (localStorage "locale"); default en
+//   --locale pt-BR|en|fr-CA|es   the app's language (localStorage "locale");
+//                       default en. Spanish runs in an es-419 browser, so the
+//                       app writes numbers as the /es/ page does (1,234.5)
 //   --only record,portal,verify,portal-cert   a subset of the views
-//   --out <dir>         where to write (default: public/shots[/en])
+//   --out <dir>         where to write (default: public/shots[/en|/fr|/es])
 //
 // It only reads. The dev database may be shared with other sessions, so every
 // request that is not a GET is aborted, except the two sign-in flows' own
 // calls (/api/auth/...). The clock is fixed at the day the pt-BR shots were
-// taken, so "overdue for N days" reads the same in both languages.
+// taken, so "overdue for N days" reads the same in every language.
 /* oxlint-disable no-await-in-loop -- one page at a time: the dev stack and its
    database are shared, and the captures must not race each other. */
 import { mkdir, writeFile } from "node:fs/promises";
@@ -64,16 +68,24 @@ const { values: args } = parseArgs({
   },
 });
 
+/** Per language: the folder under public/shots and the browser's language. */
+const LANGUAGES = {
+  "pt-BR": { folder: "", browser: "pt-BR" },
+  en: { folder: "en/", browser: "en-US" },
+  "fr-CA": { folder: "fr/", browser: "fr-CA" },
+  es: { folder: "es/", browser: "es-419" },
+};
 const LOCALE = args.locale;
-if (LOCALE !== "pt-BR" && LOCALE !== "en") {
-  throw new Error(`--locale must be pt-BR or en, not ${LOCALE}`);
+const LANGUAGE = LANGUAGES[LOCALE];
+if (!LANGUAGE) {
+  throw new Error(
+    `--locale must be one of ${Object.keys(LANGUAGES).join(", ")}, not ${LOCALE}`,
+  );
 }
 const OUT = new URL(
   args.out
     ? `file://${args.out.replace(/\/?$/, "/")}`
-    : LOCALE === "en"
-      ? "../public/shots/en/"
-      : "../public/shots/",
+    : `../public/shots/${LANGUAGE.folder}`,
   import.meta.url,
 );
 const ONLY = args.only ? new Set(args.only.split(",")) : null;
@@ -133,7 +145,7 @@ async function newContext(
     viewport: { width, height },
     deviceScaleFactor: scale,
     colorScheme: theme,
-    locale: LOCALE === "en" ? "en-US" : "pt-BR",
+    locale: LANGUAGE.browser,
     timezoneId: "America/Sao_Paulo",
     reducedMotion: "reduce",
     storageState,
@@ -208,7 +220,9 @@ async function portalSession(browser) {
   });
   // The link's page asks the person to confirm before it spends the token.
   await page
-    .getByRole("button", { name: /^(Entrar no portal|Enter the portal)$/ })
+    .getByRole("button", {
+      name: /^(Entrar no portal|Enter the portal|Accéder au portail|Entrar al portal)$/,
+    })
     .click();
   await page.waitForURL(
     (current) => !/magic-link|sign-in/.test(current.pathname),
@@ -313,9 +327,9 @@ const RECORD = {
 
 /** Sorts the portal's instrument list by next calibration, ascending. */
 async function sortByNextCalibration(page) {
-  const header = page
-    .locator("thead")
-    .getByRole("button", { name: /Próx\. calibração|Next calibration/ });
+  const header = page.locator("thead").getByRole("button", {
+    name: /Próx\. calibração|Next calibration|Proch\. étalonnage|Próx\. calibración/,
+  });
   await header.click();
   await page.waitForLoadState("networkidle");
   await page

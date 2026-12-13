@@ -62,14 +62,16 @@ reader came from, and it never guesses from the browser.
 
 ## Screenshots
 
-`public/shots` holds the app as the pt-BR page shows it and `public/shots/en` as the English page
-shows it, under the same names (`src/components/landing/shots.ts`); the French and Spanish pages
-show the English captures until they have their own. `scripts/capture-shots.mjs`
-captures them from the running dev stack, read-only (see the comment at its top):
+`public/shots` holds the app as the pt-BR page shows it, and `public/shots/en`, `/fr` and `/es` as
+the English, French and Spanish pages show it, under the same names
+(`src/components/landing/shots.ts`, which records each language's capture height where it
+differs). The certificate crops (`cert-*`) are shared: the certificate is issued in pt-BR.
+`scripts/capture-shots.mjs` captures them from the running dev stack, read-only (see the comment
+at its top), one language per run (`--locale pt-BR|en|fr-CA|es`):
 
 ```bash
 pnpm services:up && pnpm dev:isolated        # note the web and portal ports it prints
-node apps/site/scripts/capture-shots.mjs --locale en --web http://localhost:5193 --portal http://localhost:5194
+node apps/site/scripts/capture-shots.mjs --locale fr-CA --web http://localhost:5193 --portal http://localhost:5194
 ```
 
 ## Tests

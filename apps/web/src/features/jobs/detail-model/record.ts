@@ -134,7 +134,12 @@ export function buildJobStageTabs(job: StageInput): StageTab<JobStageValue>[] {
       return {
         ...base,
         state: 'done',
-        caption: value === 'review' ? t`Aprovada` : t`Concluída`,
+        // Its own entry: the caption agrees with the review ("revue" is
+        // feminine in French), where a shared "Aprovada" may not.
+        caption:
+          value === 'review'
+            ? t({ message: 'Aprovada', context: 'review stage' })
+            : t`Concluída`,
         current: false,
       }
     }

@@ -4245,11 +4245,15 @@ msgstr "Aprobaciones y rechazos por día · {period}"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 #: apps/web/src/features/intake/model.ts
-#: apps/web/src/features/jobs/detail-model/record.ts
 #: apps/web/src/features/jobs/peek-model.ts
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/requests/peek-model.ts
 #: apps/web/src/features/review/components/calibration-evidence.tsx
+msgid "Aprovada"
+msgstr "Aprobada"
+
+#: apps/web/src/features/jobs/detail-model/record.ts
+msgctxt "review stage"
 msgid "Aprovada"
 msgstr "Aprobada"
 
