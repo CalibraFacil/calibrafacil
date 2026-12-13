@@ -1,0 +1,173 @@
+---
+title: "NFS-e"
+description: "Configurar a emissão, cadastrar os códigos fiscais dos serviços, emitir a nota de um documento de cobrança conferindo cada uma, vincular notas emitidas fora, conferir no sistema nacional e cancelar."
+---
+
+A **NFS-e** (Nota Fiscal de Serviço eletrônica) do laboratório pode ser emitida pelo próprio
+sistema, direto no **sistema nacional da NFS-e**, com o certificado digital do laboratório. Um
+laboratório que emite por outro meio (o emissor nacional na web, o contador, um ERP) **vincula** a
+nota aqui, para guardá-la junto do documento de cobrança e entregá-la ao cliente pelo portal.
+
+Três regras valem em toda esta página:
+
+- **O sistema nunca escolhe um código fiscal.** Um serviço sem códigos não é faturado, e a tela
+  diz por quê. Os códigos e os regimes são do contador do laboratório.
+- **Toda nota passa pela conferência de uma pessoa.** O sistema prepara a declaração, mostra tudo
+  o que será enviado e só envia quando alguém confirma. Não há emissão automática.
+- **Produção só depois de alguém mudar o ambiente.** Uma unidade começa em **produção restrita**,
+  o ambiente de testes do sistema nacional, em que as notas não têm valor fiscal.
+
+<Aside type="caution">
+  Esta versão emite para prestadores do **Simples Nacional** (MEI ou ME/EPP), com o serviço
+  tributável e o cliente no Brasil. Um prestador não optante precisa destacar IBS e CBS na nota, o
+  que ainda não é feito aqui: emita pelo emissor nacional e vincule a nota.
+</Aside>
+
+## O que decidir com o contador
+
+Antes de configurar, leve esta lista ao contador. Nada disso tem valor padrão no sistema.
+
+| Decisão | Onde entra |
+| :-- | :-- |
+| O laboratório é MEI, ME/EPP ou não optante do Simples Nacional; para ME/EPP, o regime de apuração | **Configurações → NFS-e** |
+| Regime especial de tributação do ISS, se houver | **Configurações → NFS-e** |
+| Inscrição municipal e código IBGE do município | **Configurações → NFS-e** |
+| A série das DPS emitidas pelo sistema e o número em que ela começa | **Configurações → NFS-e** |
+| Percentual aproximado de tributos (Lei 12.741/2012), se for informado na nota | **Configurações → NFS-e** |
+| Para cada serviço: código de tributação nacional (6 dígitos), código municipal e NBS quando o município pede | **Códigos fiscais dos serviços** |
+| Para cada serviço: o ISS é retido pelo tomador? Com qual alíquota? | **Códigos fiscais dos serviços** |
+| Linhas de peça ou material entram na nota de serviço ou vão em nota de mercadoria (NF-e)? | Fora do sistema: ele não emite nota com linhas de material |
+| O prazo e as condições de cancelamento do município | Valem na hora de cancelar |
+| O município do laboratório já recebe notas pelo sistema nacional? | Antes de mudar para produção |
+
+## Configurar
+
+**Configurações → NFS-e** é do proprietário e do administrador, e vale para a unidade selecionada
+(cada unidade é um estabelecimento).
+
+![Configurações → NFS-e: a identificação fiscal da unidade, o certificado escolhido e o ambiente em produção restrita](./nfse-configuracoes.webp)
+
+1. **Identificação fiscal**: o CNPJ vem do cadastro da organização (ou da unidade, quando ela tem
+   o seu). Informe a inscrição municipal, o código IBGE do município, a situação no Simples
+   Nacional e, para ME/EPP, o regime de apuração.
+2. **Certificado**: escolha na carteira de certificados o **e-CNPJ** do laboratório. É ele que
+   assina a declaração e identifica o laboratório na conexão com o sistema nacional. Um **e-CPF**
+   é recusado: a nota é emitida em nome da empresa.
+3. **Numeração**: a série das DPS (1 a 49999) e o próximo número. O sistema nunca reutiliza um
+   número; só aceita aumentar o próximo.
+4. **Ambiente**: **Produção restrita (testes)** ou **Produção**. Mudar para produção pede uma
+   confirmação explícita, e o certificado é conferido de novo.
+
+### Códigos fiscais dos serviços
+
+Na mesma página, **Códigos fiscais dos serviços** lista os serviços da unidade. Para cada um,
+informe o código de tributação nacional, o código municipal e o NBS (quando o município pede) e a
+regra de retenção do ISS.
+
+![Códigos fiscais dos serviços: um serviço com o código 14.01.01 e outro sem códigos, marcado como não faturável](./nfse-codigos.webp)
+
+Um serviço sem código **não pode ser faturado**. Para linhas digitadas à mão (sem serviço do
+catálogo), escolha em **Serviço das linhas sem serviço do catálogo** qual serviço empresta os seus
+códigos; sem ele, um documento com linhas manuais não é emitido.
+
+## Emitir a nota de um documento de cobrança
+
+A seção **NFS-e** aparece na página de um documento de cobrança **emitido** (não em rascunho nem
+anulado). **Emitir NFS-e** abre a preparação.
+
+![Emitir NFS-e: o aviso do ambiente de testes e as duas perguntas, onde e quando o serviço foi prestado](./nfse-emitir.webp)
+
+1. O sistema diz se a nota pode ser emitida e, se não pode, **cada motivo**: configuração
+   incompleta, serviço sem códigos, linha de material, cliente sem CNPJ ou CPF válido, uma nota já
+   vinculada.
+2. Informe **onde o serviço foi prestado** (no laboratório ou nas instalações do cliente) e a
+   **data em que foi concluído**. Nada vem preenchido.
+3. **Preparar nota** cria o rascunho. Nada é enviado.
+
+Um documento cujas linhas têm **códigos fiscais diferentes** vira uma nota por código, porque a
+nota nacional tem um código de serviço só. Cada uma é conferida e confirmada à parte. Um desconto
+do documento só é declarado quando uma nota cobre o documento inteiro; com códigos diferentes e
+desconto, a emissão é recusada e a tela explica.
+
+### Conferir e enviar
+
+O rascunho abre a conferência: a declaração inteira, como será assinada e enviada.
+
+![Conferir e enviar a NFS-e: prestador, tomador, serviço e valores da declaração, e o botão de confirmação](./nfse-conferir.webp)
+
+Confira prestador, tomador, local e data do serviço, código de tributação, descrição e valores.
+**Confirmar** dá à declaração o próximo número, assina com o certificado e põe na fila de envio.
+Depois de autorizada, uma nota só é corrigida com cancelamento.
+
+### Depois de enviar
+
+| Situação | O que significa |
+| :-- | :-- |
+| **Rascunho** | Preparada, nada enviado. **Conferir e enviar** ou **Descartar**. |
+| **Enviada** | Aguardando o sistema nacional. A tela atualiza sozinha. |
+| **Autorizada** | A nota existe. O XML (o documento fiscal) e o DANFSe ficam guardados. |
+| **Rejeitada** | O sistema nacional recusou a declaração; o código e a mensagem dele aparecem como vieram. Corrija a causa e emita de novo: é uma nova declaração, com outro número. |
+| **Cancelada** / **Substituída** | A nota deixou de valer. |
+
+Se o sistema nacional não responder (queda de conexão, indisponibilidade), a nota fica **Enviada**
+com o motivo e o botão **Enviar de novo**. Ele manda **a mesma declaração**: o sistema nacional
+recusa uma declaração repetida e devolve a nota que ela já gerou, então **nunca são criadas duas
+notas** para a mesma linha de cobrança. Enquanto uma nota está em rascunho, enviada ou autorizada,
+as linhas dela não entram em outra nota.
+
+![A seção NFS-e de um documento: uma nota autorizada, com a chave de acesso e os botões Baixar XML, Baixar DANFSe, Conferir no sistema nacional e Cancelar nota](./nfse-documento.webp)
+
+### DANFSe
+
+O **DANFSe** é a representação impressa da nota. O sistema nacional deixou de gerá-lo e a Nota
+Técnica nº 008 passou essa tarefa ao software emissor: o sistema desenha o DANFSe no modelo
+nacional, a partir do XML autorizado, logo depois da autorização. **Gerar DANFSe** desenha de novo
+quando o PDF ainda não existe (por exemplo, numa nota vinculada com o XML). Uma nota de produção
+restrita sai com **NFS-e SEM VALIDADE JURÍDICA**; uma nota cancelada, com a marca **CANCELADA**.
+
+### Notas de teste
+
+Em produção restrita, as notas servem para ensaiar: são marcadas como **Produção restrita
+(testes)**, não vão para o portal do cliente e podem ser removidas (**Remover nota de teste**),
+o que libera as linhas para a nota de verdade.
+
+## Vincular uma nota emitida fora
+
+**Vincular NFS-e** registra uma nota emitida em outro lugar. Informe a **chave de acesso** (50
+caracteres), envie o **XML**, ou os dois; o PDF do DANFSe é opcional. Nada é enviado ao sistema
+nacional. O sistema confere que a nota é do laboratório (pelo CNPJ da chave) e avisa quando o
+tomador ou o valor diferem do documento.
+
+## Conferir no sistema nacional
+
+**Conferir no sistema nacional** consulta a nota pela chave de acesso, com o certificado do
+laboratório. É só leitura: preenche o registro com os dados da nota, guarda o XML e marca a nota
+como conferida. Se o sistema nacional informar que ela foi cancelada ou substituída, o registro
+muda de situação.
+
+## Cancelar
+
+**Cancelar nota** está nas notas autorizadas. Escolha o motivo (**Erro na emissão**, **Serviço não
+prestado** ou **Outros**) e explique em 15 a 255 caracteres.
+
+![Cancelar a NFS-e: os três motivos e o campo de explicação](./nfse-cancelar.webp)
+
+O prazo e as condições são do **município da nota** (sem regra própria, o sistema nacional aplica
+730 dias; o município pode impedir o cancelamento depois do pagamento do imposto). Se o
+cancelamento não for mais permitido, a resposta do sistema nacional aparece e nada muda: o caminho
+é o pedido de análise fiscal na prefeitura.
+
+Anular o documento de cobrança **não cancela a nota**: são dois atos, e a nota precisa ser
+cancelada aqui.
+
+## No portal do cliente
+
+O cliente vê, na ordem de serviço, as notas **autorizadas** em produção, com o número, a chave de
+acesso, o XML, o DANFSe e o link da consulta pública.
+
+## O que ainda depende do sistema nacional
+
+O sistema foi construído sobre os esquemas e manuais oficiais, mas partes da API nacional só se
+confirmam com um certificado real em produção restrita. Antes de emitir de verdade, faça o ensaio
+em produção restrita com uma nota de teste. Para quem hospeda o sistema, os detalhes estão em
+[Configuração](../auto-hospedagem/configuracao.mdx#nfs-e-sistema-nacional).

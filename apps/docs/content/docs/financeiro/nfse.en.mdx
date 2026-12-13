@@ -1,0 +1,174 @@
+---
+title: "NFS-e"
+description: "Set up issuing, register the fiscal codes of the services, issue the note of a billing document reviewing each one, link notes issued elsewhere, check them in the national system and cancel."
+---
+
+The laboratory's **NFS-e** (the Brazilian electronic service invoice) can be issued by the system
+itself, straight into the **national NFS-e system**, with the laboratory's digital certificate. A
+laboratory that issues some other way (the national web emitter, the accountant, an ERP) **links**
+the note here, to keep it with the billing document and hand it to the customer through the portal.
+
+Three rules hold on this whole page:
+
+- **The system never chooses a fiscal code.** A service without codes is not invoiced, and the
+  screen says why. The codes and the regimes belong to the laboratory's accountant.
+- **Every note is reviewed by a person.** The system prepares the declaration, shows everything
+  that will be sent, and sends only when someone confirms. There is no automatic issuing.
+- **Production only after someone switches the environment.** A branch starts in **produção
+  restrita**, the national system's test environment, where notes have no fiscal value.
+
+<Aside type="caution">
+  This version issues for providers in the **Simples Nacional** (MEI or ME/EPP), for a taxable
+  service and a customer in Brazil. A provider outside it must state IBS and CBS on the note, which
+  is not done here yet: issue on the national emitter and link the note.
+</Aside>
+
+## What to decide with the accountant
+
+Take this list to the accountant before setting up. None of it has a default value in the system.
+
+| Decision | Where it goes |
+| :-- | :-- |
+| Whether the laboratory is a MEI, an ME/EPP or outside the Simples Nacional; for an ME/EPP, the assessment regime | **Settings → NFS-e** |
+| The special ISS taxation regime, if any | **Settings → NFS-e** |
+| Municipal registration and the IBGE code of the municipality | **Settings → NFS-e** |
+| The series of the DPS issued by the system and the number it starts at | **Settings → NFS-e** |
+| The approximate tax percentage (Lei 12.741/2012), if stated on the note | **Settings → NFS-e** |
+| For each service: the national tax code (6 digits), and the municipal code and NBS when the municipality asks | **Tax codes of the services** |
+| For each service: is the ISS withheld by the customer? At which rate? | **Tax codes of the services** |
+| Do part or material lines go on the service note or on a goods invoice (NF-e)? | Outside the system: it issues no note with material lines |
+| The municipality's cancellation window and conditions | They apply when cancelling |
+| Does the laboratory's municipality already receive notes through the national system? | Before switching to production |
+
+## Set up
+
+**Settings → NFS-e** is for the owner and the administrator, and applies to the selected branch
+(each branch is an establishment).
+
+![Settings → NFS-e: the branch's fiscal identity, the chosen certificate and the environment in produção restrita](./nfse-configuracoes.en.webp)
+
+1. **Tax identification**: the CNPJ comes from the organization's profile (or from the branch, when it
+   has its own). Enter the municipal registration, the IBGE code of the municipality, the Simples
+   Nacional status and, for an ME/EPP, the assessment regime.
+2. **NFS-e certificate**: choose the laboratory's **e-CNPJ** from the certificate wallet. It signs the
+   declaration and identifies the laboratory on the connection to the national system. An
+   **e-CPF** is refused: the note is issued in the company's name.
+3. **Numbering**: the DPS series (1 to 49999) and the next number. The system never reuses a
+   number; the next one can only be raised.
+4. **Environment**: **Produção restrita (tests)** or **Production**. Switching to production asks
+   for an explicit confirmation, and the certificate is checked again.
+
+### Tax codes of the services
+
+On the same page, **Tax codes of the services** lists the branch's services. For each one, enter
+the national tax code, the municipal code and the NBS (when the municipality asks) and the ISS
+withholding rule.
+
+![Tax codes of the services: one service with the code 14.01.01 and another without codes, marked as not invoiceable](./nfse-codigos.en.webp)
+
+A service without a code **cannot be invoiced**. For lines typed by hand (with no catalog
+service), choose under **Service for lines with no catalog service** which service lends its
+codes; without it, a document with manual lines is not issued.
+
+## Issue the note of a billing document
+
+The **NFS-e** section appears on the page of an **issued** billing document (not a draft, not
+void). **Issue NFS-e** opens the preparation.
+
+![Issue NFS-e: the test-environment notice and the two questions, where and when the service was rendered](./nfse-emitir.en.webp)
+
+1. The system says whether the note can be issued and, if not, **every reason**: incomplete
+   settings, a service without codes, a material line, a customer without a valid CNPJ or CPF, a
+   note already linked.
+2. Say **where the service was rendered** (at the laboratory or at the customer's site) and the
+   **date it was completed**. Nothing comes filled in.
+3. **Prepare note** creates the draft. Nothing is sent.
+
+A document whose lines have **different fiscal codes** becomes one note per code, because the
+national note carries a single service code. Each one is reviewed and confirmed on its own. A
+document discount is only declared when one note covers the whole document; with different codes
+and a discount, issuing is refused and the screen explains.
+
+### Review and send
+
+The draft opens the review: the whole declaration, as it will be signed and sent.
+
+![Review and send the NFS-e: provider, customer, service and amounts of the declaration, and the confirmation button](./nfse-conferir.en.webp)
+
+Check the provider, the customer, the place and date of the service, the tax code, the description
+and the amounts. **Confirm** gives the declaration the next number, signs it with the certificate
+and queues it for sending. Once authorized, a note can only be corrected by cancelling it.
+
+### After sending
+
+| Status | What it means |
+| :-- | :-- |
+| **Draft** | Prepared, nothing sent. **Review and send** or **Discard**. |
+| **Sent** | Waiting for the national system. The screen refreshes by itself. |
+| **Authorized** | The note exists. The XML (the fiscal document) and the DANFSe are kept. |
+| **Rejected** | The national system refused the declaration; its code and message are shown as they came. Fix the cause and issue again: it is a new declaration, with another number. |
+| **Canceled** / **Replaced** | The note no longer stands. |
+
+If the national system does not answer (a dropped connection, an outage), the note stays **Sent**
+with the reason and the **Send again** button. It sends **the same declaration**: the national
+system refuses a repeated declaration and returns the note it already produced, so **two notes are
+never created** for the same billing line. While a note is a draft, sent or authorized, its lines
+do not go into another note.
+
+![The NFS-e section of a document: an authorized note, with its access key and the buttons Download XML, Download DANFSe, Check in the national system and Cancel note](./nfse-documento.en.webp)
+
+### DANFSe
+
+The **DANFSe** is the printed picture of the note. The national system stopped generating it and
+Nota Técnica nº 008 handed that job to the issuing software: the system draws the DANFSe in the
+national model, from the authorized XML, right after the authorization. **Generate DANFSe** draws
+it again when the PDF does not exist yet (for instance, on a note linked with its XML). A note of
+produção restrita is printed with **NFS-e SEM VALIDADE JURÍDICA**; a canceled note, with the
+**CANCELADA** watermark. The DANFSe is always in Portuguese: it is a Brazilian fiscal document.
+
+### Test notes
+
+In produção restrita, notes are for rehearsing: they are marked **Produção restrita (tests)**, do
+not go to the customer portal and can be removed (**Remove test note**), which frees the lines for
+the real note.
+
+## Link a note issued elsewhere
+
+**Link NFS-e** records a note issued somewhere else. Enter the **access key** (50 characters),
+upload the **XML**, or both; the DANFSe PDF is optional. Nothing is sent to the national system.
+The system checks that the note is the laboratory's (by the CNPJ in the key) and warns when the
+customer or the amount differ from the document.
+
+## Check in the national system
+
+**Check in the national system** looks the note up by its access key, with the laboratory's
+certificate. It only reads: it fills the record with the note's data, keeps the XML and marks the
+note as checked. If the national system says the note was canceled or replaced by another, the
+record changes status.
+
+## Cancel
+
+**Cancel note** is on authorized notes. Choose the reason (**Error in issuance**, **Service not
+rendered** or **Other**) and explain it in 15 to 255 characters.
+
+![Cancel the NFS-e: the three reasons and the explanation field](./nfse-cancelar.en.webp)
+
+The deadline and the conditions belong to the **note's municipality** (with no rule of its own,
+the national system applies 730 days; the municipality may forbid cancelling once the tax was
+paid). If cancelling is no longer allowed, the national system's answer is shown and nothing
+changes: the way forward is a fiscal-analysis request at the city hall.
+
+Voiding the billing document **does not cancel the note**: they are two acts, and the note must be
+canceled here.
+
+## In the customer portal
+
+On the service order, the customer sees the **authorized** production notes, with the number, the
+access key, the XML, the DANFSe and the link to the public consultation.
+
+## What still depends on the national system
+
+The system was built on the official schemas and manuals, but parts of the national API can only
+be confirmed with a real certificate in produção restrita. Before issuing for real, rehearse in
+produção restrita with a test note. For whoever hosts the system, the details are in
+[Configuration](../auto-hospedagem/configuracao.mdx#nfs-e-national-system).
