@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { formatMoney, formatNumber } from "./format";
+import { formatMoney, formatNumber, setFormatLocale } from "./format";
 import {
   MONEY_PARSE_FAILURE_MESSAGES,
   formatCentsForEditing,
+  moneyParseFailureMessage,
   parseMoneyToCents,
   type MoneyParseFailure,
 } from "./money";
@@ -269,5 +270,78 @@ describe("round trips with the formatters", () => {
   it("formatCentsForEditing is exact at the safe-integer limit", () => {
     const max = Number.MAX_SAFE_INTEGER;
     expect(cents(formatCentsForEditing(max))).toEqual(ok(max));
+  });
+});
+
+function en(input: string, allowNegative = false) {
+  return parseMoneyToCents(input, { allowNegative, locale: "en" });
+}
+
+describe("parseMoneyToCents in en: the same rules with the separators swapped", () => {
+  it.each([
+    ["1234", 123400],
+    ["1,234.56", 123456],
+    ["1,234,567.89", 123456789],
+    ["1234.5", 123450],
+    ["0.29", 29],
+    ["R$1,234.56", 123456],
+    ["R$ 12.50", 1250],
+    ["12,50", 1250],
+    ["12,5", 1250],
+    ["1,234", 123400],
+    ["1,234,567", 123456700],
+  ])("%j is %d cents", (input, expected) => {
+    expect(en(input)).toEqual(ok(expected));
+  });
+
+  it.each([
+    ["1.234,56", "ambiguous"],
+    ["1,234,56", "ambiguous"],
+    ["0,500", "ambiguous"],
+    ["1.2.3", "ambiguous"],
+    ["12.345", "malformed"],
+    [".5", "malformed"],
+    ["1 234", "malformed"],
+    ["", "empty"],
+  ] as const)("%j is %s", (input, reason) => {
+    expect(en(input)).toEqual(bad(reason));
+  });
+
+  it("follows the active locale when none is given", () => {
+    setFormatLocale("en");
+    try {
+      expect(cents("1,234.56")).toEqual(ok(123456));
+      expect(cents("1.234,56")).toEqual(bad("ambiguous"));
+      expect(formatCentsForEditing(123456)).toBe("1234.56");
+      expect(formatCentsForEditing(-5)).toBe("-0.05");
+      expect(moneyParseFailureMessage("malformed")).toBe(
+        "Valor inválido. Use o formato 1,234.56",
+      );
+      expect(moneyParseFailureMessage("negative")).toBe(
+        "O valor não pode ser negativo",
+      );
+    } finally {
+      setFormatLocale("pt-BR");
+    }
+    expect(moneyParseFailureMessage("malformed")).toBe(
+      "Valor inválido. Use o formato 1.234,56",
+    );
+  });
+
+  it("round-trips what the formatters print in en", () => {
+    setFormatLocale("en");
+    try {
+      for (const value of sampleCents(500)) {
+        expect(cents(formatMoney(value))).toEqual(ok(value));
+        expect(cents(formatNumber(value / 100, { decimals: 2 }))).toEqual(
+          ok(value),
+        );
+        expect(cents(formatCentsForEditing(-value), true)).toEqual(
+          ok(value === 0 ? 0 : -value),
+        );
+      }
+    } finally {
+      setFormatLocale("pt-BR");
+    }
   });
 });

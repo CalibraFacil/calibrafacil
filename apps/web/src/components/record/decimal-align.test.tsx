@@ -3,6 +3,8 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { setFormatLocale } from '@calibra-facil/shared/format'
+
 import {
   AlignedCell,
   alignDecimalColumn,
@@ -116,5 +118,19 @@ describe('copy', () => {
     cell.dispatchEvent(event)
     expect(data.get('text/plain')).toBe('-0,000202')
     expect(event.defaultPrevented).toBe(true)
+  })
+})
+
+describe('alignDecimalColumn in en', () => {
+  afterEach(() => setFormatLocale('pt-BR'))
+
+  it('lines up on the decimal point and reads the comma as grouping', () => {
+    setFormatLocale('en')
+    expect(alignDecimalColumn(['1.0000001', '1,234.5', '5', '—'])).toEqual([
+      '1.0000001',
+      `1,234.5${B.repeat(6)}`,
+      `5${B}${B.repeat(7)}`,
+      '—',
+    ])
   })
 })

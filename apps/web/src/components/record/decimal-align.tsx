@@ -1,23 +1,31 @@
+import { usesDecimalComma } from '@calibra-facil/shared/number-input'
+
 /**
  * One rule for a column of numbers on a record page (table spec T3): the
  * decimal comma lines up down the column, no digit is ever invented, and a
  * negative number carries a true minus sign. Used by the calibration's
  * "Resultados por ponto" and the standard's value tables.
  *
- * Display only. The cells passed in are the formatters' own text (pt-BR,
- * "-0,000202", "1234,5"); a cell is never rounded, truncated or padded with
+ * Display only. The cells passed in are the formatters' own text, in the UI's
+ * language (pt-BR "-0,000202", "1234,5"; en "-0.000202"); a cell is never rounded, truncated or padded with
  * zeros, and the stored values are untouched. A zero the value's precision
  * justifies (a reading at its instrument's resolution, "10,0000"; U at two
  * significant digits, "0,00090") is written by the formatter, before this
  * (`@calibra-facil/shared/measurement-report`); this only lines up the text.
  */
 
-/** A pt-BR number as the formatters write it: "-0,0001", "1.234,5", "+2", "1234,5". */
-const NUMBER_CELL = /^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$/
+/**
+ * A number as the formatters write it in the UI's language: pt-BR "-0,0001",
+ * "1.234,5", "+2", "1234,5"; en "-0.0001", "1,234.5".
+ */
+const NUMBER_CELL = {
+  ',': /^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$/,
+  '.': /^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/,
+} as const
 
 /** Decimal places of a formatted number cell; null for "-", "—" or text. */
 function cellDecimals(cell: string): number | null {
-  const match = NUMBER_CELL.exec(cell)
+  const match = NUMBER_CELL[usesDecimalComma() ? ',' : '.'].exec(cell)
   if (!match) return null
   return match[1]?.length ?? 0
 }

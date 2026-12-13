@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { InfoIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
+import { formatNumber } from '@calibra-facil/shared/format'
 import type { CreateServiceInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -372,7 +373,10 @@ export function ServiceFormFields({
                 inputMode="decimal"
                 value={formData.price}
                 onChange={(e) => updateField('price', e.target.value)}
-                placeholder="150,00"
+                placeholder={formatNumber(150, {
+                  decimals: 2,
+                  grouping: false,
+                })}
                 className="tabular-nums"
                 aria-invalid={errors.price ? true : undefined}
                 aria-describedby={

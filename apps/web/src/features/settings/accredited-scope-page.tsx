@@ -52,6 +52,7 @@ import {
 } from '@calibra-facil/ui/select'
 import { FormRow } from '@calibra-facil/ui/form-section'
 import { settingsKeys } from '@/features/settings/keys'
+import { numberExamplePlaceholder } from '@/lib/number-input'
 
 import { settingsFocusTarget } from './focus'
 import { StagedChoice } from './staged-choice'
@@ -573,7 +574,7 @@ export function AccreditedScopeSettingsPage() {
                       step="any"
                       inputMode="decimal"
                       className="tabular-nums"
-                      placeholder={t`Ex.: 0,01`}
+                      placeholder={numberExamplePlaceholder(0.01, 2)}
                       value={form.cmcA}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, cmcA: e.target.value }))
@@ -608,7 +609,7 @@ export function AccreditedScopeSettingsPage() {
                       step="any"
                       inputMode="decimal"
                       className="tabular-nums"
-                      placeholder={t`Ex.: 0,0001`}
+                      placeholder={numberExamplePlaceholder(0.0001, 4)}
                       value={form.cmcB}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, cmcB: e.target.value }))

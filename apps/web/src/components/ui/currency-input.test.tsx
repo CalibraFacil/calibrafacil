@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { setFormatLocale } from '@calibra-facil/shared/format'
+
 import { CurrencyInput } from './currency-input'
 
 afterEach(cleanup)
@@ -94,5 +96,25 @@ describe('CurrencyInput', () => {
     expect(screen.getByTestId('cents').textContent).toBe('0')
     fireEvent.blur(field())
     expect(fieldValue()).toBe('0,00')
+  })
+})
+
+describe('CurrencyInput in en: the separators follow the UI, the currency stays', () => {
+  afterEach(() => setFormatLocale('pt-BR'))
+
+  it('edits with the point, reads en grouping, and names the en format', () => {
+    setFormatLocale('en')
+    render(<Harness initialCents={123456} />)
+    expect(field()).toHaveProperty('value', '1234.56')
+    expect(screen.getByText('R$')).toBeTruthy()
+
+    type('1,234.50')
+    expect(screen.getByTestId('cents').textContent).toBe('123450')
+
+    type('1.234,50')
+    expect(screen.getByTestId('cents').textContent).toBe('123450')
+    expect(
+      screen.getByText('Valor ambíguo. Use o formato 1,234.56'),
+    ).toBeTruthy()
   })
 })

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 
 import { SPC_STATUS } from '@calibra-facil/schemas/machines'
-import { isPartialPtBrMeasurementInput } from '@calibra-facil/shared/calibration-format'
+import { isPartialNumberInput } from '@calibra-facil/shared/number-input'
 import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -44,6 +44,7 @@ import {
 } from '@calibra-facil/ui/table'
 import { TableFrame } from '@calibra-facil/ui/table-frame'
 import { FLEX_FILL } from '@/components/list/column-fit'
+import { numberExamplePlaceholder } from '@/lib/number-input'
 import { cn } from '@calibra-facil/ui/utils'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -646,10 +647,12 @@ function ReadingsSection({
               className="font-mono tabular-nums"
               value={form.value}
               onChange={(event) => {
-                if (isPartialPtBrMeasurementInput(event.target.value))
+                if (
+                  isPartialNumberInput(event.target.value, { grouping: true })
+                )
                   setField({ value: event.target.value })
               }}
-              placeholder={t`Ex.: 100,003`}
+              placeholder={numberExamplePlaceholder(100.003, 3)}
             />
           </Field>
           <Field label={t`Incerteza (opcional)`} error={errors.uncertainty}>
@@ -659,10 +662,12 @@ function ReadingsSection({
               className="font-mono tabular-nums"
               value={form.uncertainty}
               onChange={(event) => {
-                if (isPartialPtBrMeasurementInput(event.target.value))
+                if (
+                  isPartialNumberInput(event.target.value, { grouping: true })
+                )
                   setField({ uncertainty: event.target.value })
               }}
-              placeholder={t`Ex.: 0,002`}
+              placeholder={numberExamplePlaceholder(0.002, 3)}
             />
           </Field>
           <Field label={t`Medido em`} error={errors.measuredAt}>

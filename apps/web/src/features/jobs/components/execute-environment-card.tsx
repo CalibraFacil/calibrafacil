@@ -13,6 +13,17 @@ import {
 } from '@/features/jobs/execution'
 import { type ExecutionFormValues } from '@/features/jobs/execution-draft'
 import type { Dispatch, SetStateAction } from 'react'
+import { formatNumber } from '@calibra-facil/shared/format'
+import { numberExamplePlaceholder } from '@/lib/number-input'
+
+function limitText(value: number | null): string {
+  return formatNumber(value, { maxDecimals: 6, grouping: false, empty: '' })
+}
+
+/** The method's limits as the placeholder ("20–25", "20,5–23,5" in pt-BR). */
+function limitsPlaceholder(min: number | null, max: number | null): string {
+  return `${limitText(min)}–${limitText(max)}`
+}
 
 export function ExecuteEnvironmentCard({
   open,
@@ -79,8 +90,11 @@ export function ExecuteEnvironmentCard({
             <DecimalInput
               placeholder={
                 envLimits?.temperatureMin != null
-                  ? `${envLimits.temperatureMin}–${envLimits.temperatureMax}`
-                  : t`Ex: 23,0`
+                  ? limitsPlaceholder(
+                      envLimits.temperatureMin,
+                      envLimits.temperatureMax,
+                    )
+                  : numberExamplePlaceholder(23, 1, 'Ex:')
               }
               value={environment.temperature ?? null}
               onValueChange={(next) =>
@@ -106,8 +120,11 @@ export function ExecuteEnvironmentCard({
             <DecimalInput
               placeholder={
                 envLimits?.humidityMin != null
-                  ? `${envLimits.humidityMin}–${envLimits.humidityMax}`
-                  : t`Ex: 50,0`
+                  ? limitsPlaceholder(
+                      envLimits.humidityMin,
+                      envLimits.humidityMax,
+                    )
+                  : numberExamplePlaceholder(50, 1, 'Ex:')
               }
               value={environment.humidity ?? null}
               onValueChange={(next) =>
@@ -134,8 +151,11 @@ export function ExecuteEnvironmentCard({
             <DecimalInput
               placeholder={
                 envLimits?.pressureMin != null
-                  ? `${envLimits.pressureMin}–${envLimits.pressureMax}`
-                  : t`Ex: 1013,0`
+                  ? limitsPlaceholder(
+                      envLimits.pressureMin,
+                      envLimits.pressureMax,
+                    )
+                  : numberExamplePlaceholder(1013, 1, 'Ex:')
               }
               value={environment.pressure ?? null}
               onValueChange={(next) =>

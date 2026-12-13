@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 
 import { useState } from 'react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+
+import { setFormatLocale } from '@calibra-facil/shared/format'
 
 import { DecimalInput } from './decimal-input'
 
@@ -61,5 +63,62 @@ describe('DecimalInput', () => {
     expect(input).toHaveProperty('value', '12,5')
     fireEvent.change(input, { target: { value: '' } })
     expect(screen.getByTestId('state').textContent).toBe('null')
+  })
+})
+
+describe('DecimalInput in en (the execute form number field)', () => {
+  beforeEach(() => setFormatLocale('en'))
+  afterEach(() => {
+    cleanup()
+    setFormatLocale('pt-BR')
+  })
+
+  it('reads the point and shows the value with the point', () => {
+    render(<Harness initial={21.5} />)
+    const input = screen.getByLabelText('valor')
+    expect(input).toHaveProperty('value', '21.5')
+
+    type(input, '23.5')
+
+    expect(screen.getByTestId('state').textContent).toBe('23.5')
+  })
+
+  it('refuses a comma with a message, never reading 1,5 as 15', () => {
+    render(<Harness />)
+    const input = screen.getByLabelText('valor')
+
+    type(input, '1,5')
+
+    expect(input).toHaveProperty('value', '1,5')
+    expect(screen.getByTestId('state').textContent).toBe('null')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('title')).toBe(
+      '“1,5”: use o ponto como separador decimal, sem separador de milhar',
+    )
+
+    // Still shown after blur, so it is fixed rather than lost.
+    fireEvent.blur(input)
+    expect(input).toHaveProperty('value', '1,5')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+
+    type(input, '1.5')
+    expect(screen.getByTestId('state').textContent).toBe('1.5')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+  })
+})
+
+describe('DecimalInput in pt-BR keeps the point it always read', () => {
+  afterEach(cleanup)
+
+  it('reads 1.5 as 1.5 and marks nothing', () => {
+    render(<Harness />)
+    const input = screen.getByLabelText('valor')
+
+    type(input, '1.5')
+
+    expect(screen.getByTestId('state').textContent).toBe('1.5')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    fireEvent.blur(input)
+    expect(input).toHaveProperty('value', '1,5')
   })
 })

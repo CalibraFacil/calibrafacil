@@ -3,9 +3,10 @@ import { type KeyboardEvent, useRef, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 
 import {
-  isPartialMeasurementInput,
-  parseMeasurementInput,
-} from '@calibra-facil/shared/calibration-format'
+  isPartialNumberInput,
+  parseNumberInput,
+} from '@calibra-facil/shared/number-input'
+import { formatNumber } from '@calibra-facil/shared/format'
 import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -22,6 +23,7 @@ import {
   parseCanonical,
   shownNumber,
 } from './measurement-display'
+import { numberFieldRefusal } from '@/lib/number-input'
 
 export interface MeasurementPickerOption {
   label: string
@@ -88,6 +90,9 @@ export function MeasurementNumberCell({
   const focusValue = useRef<unknown>(undefined)
   // The number the field showed at focus (display unit, rounded), or null.
   const focusShown = useRef<number | null>(null)
+  // A text refused for its separators (a comma in en), kept on screen after
+  // blur while the stored value stays empty, so it is fixed rather than lost.
+  const [refusedText, setRefusedText] = useState<string | null>(null)
 
   const toCanonical = (display: number, fromUnit?: string | null): number => {
     const sourceUnit = fromUnit ?? displayUnit
@@ -103,9 +108,13 @@ export function MeasurementNumberCell({
   }
 
   const units = { columnUnit, displayUnit, maxDecimals }
-  const inputValue = focused
-    ? draft
-    : measurementDisplayText({ value, ...units })
+  const restingText =
+    refusedText !== null && parseCanonical(value) === null
+      ? refusedText
+      : measurementDisplayText({ value, ...units })
+  const inputValue = focused ? draft : restingText
+  // Why the text cannot be read (a comma in en): marked, never guessed.
+  const refusal = numberFieldRefusal(inputValue)
 
   // Puts back the exact stored value from focus time (no re-parse).
   const restoreFocusValue = () => {
@@ -123,16 +132,16 @@ export function MeasurementNumberCell({
     parsed !== null && parsed === focusShown.current
 
   const handleChange = (raw: string) => {
-    if (raw !== '' && !isPartialMeasurementInput(raw)) return
+    if (raw !== '' && !isPartialNumberInput(raw)) return
 
-    // The text stays as typed; `parseMeasurementInput` reads it.
+    // The text stays as typed; `parseNumberInput` reads it.
     if (maxDecimals != null && fractionalDigits(raw) > maxDecimals) {
       return
     }
 
     setDraft(raw)
 
-    const parsed = parseMeasurementInput(raw)
+    const parsed = parseNumberInput(raw)
     if (isShownNumber(parsed)) {
       restoreFocusValue()
       return
@@ -142,8 +151,9 @@ export function MeasurementNumberCell({
 
   const handleBlur = () => {
     setFocused(false)
+    setRefusedText(numberFieldRefusal(draft) ? draft : null)
     if (draft === focusSeed) return
-    const parsed = parseMeasurementInput(draft)
+    const parsed = parseNumberInput(draft)
     if (parsed === null) {
       onCommit(null)
       return
@@ -182,7 +192,7 @@ export function MeasurementNumberCell({
       inputMode="decimal"
       value={inputValue}
       onFocus={() => {
-        const seed = measurementDisplayText({ value, ...units })
+        const seed = restingText
         const canonical = parseCanonical(value)
         setDraft(seed)
         setFocusSeed(seed)
@@ -195,13 +205,14 @@ export function MeasurementNumberCell({
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       disabled={disabled}
+      aria-invalid={refusal ? true : undefined}
       // A reading: right-aligned tabular mono, 44 px on touch (entry rows).
       className={cn(
         inputClassName,
         'text-end font-mono tabular-nums pointer-coarse:h-11',
         presentation === 'field' && 'max-sm:h-11',
       )}
-      title={title}
+      title={refusal ?? title}
     />
   )
 
@@ -255,7 +266,11 @@ export function MeasurementNumberCell({
                   >
                     <span>{option.label}</span>
                     <span className="font-mono text-xs text-muted-foreground">
-                      {option.value.toFixed(5)} {option.unit}
+                      {formatNumber(option.value, {
+                        decimals: 5,
+                        grouping: false,
+                      })}{' '}
+                      {option.unit}
                     </span>
                   </button>
                 ))}

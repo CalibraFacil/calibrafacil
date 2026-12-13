@@ -3,6 +3,7 @@ import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 import { formatCalibrationValue } from '@calibra-facil/shared'
+import { parseNumberInput } from '@calibra-facil/shared/number-input'
 import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import {
   Accordion,
@@ -65,8 +66,9 @@ function largestUncertaintyPoint(table: PointResultsTable | null) {
   if (!table) return null
   let best: { label: string; value: number } | null = null
   for (const row of table.rows) {
-    const value = Number(row.cells.uncertainty?.replace(',', '.'))
-    if (!Number.isFinite(value)) continue
+    // The cell is the formatter's text in the UI's language ("0,0018").
+    const value = parseNumberInput(row.cells.uncertainty ?? '')
+    if (value === null) continue
     if (!best || value > best.value) {
       best = { label: row.cells.point ?? '', value }
     }
@@ -442,7 +444,7 @@ export function JobTraceability({
                       </span>
                     </Trans>
                     {standard.uncertainty != null
-                      ? ` · U = ${formatCalibrationValue(standard.uncertainty)}${standard.uncertaintyUnit ? ` ${standard.uncertaintyUnit}` : ''} (k = ${standard.coverageFactor})`
+                      ? ` · U = ${formatCalibrationValue(standard.uncertainty)}${standard.uncertaintyUnit ? ` ${standard.uncertaintyUnit}` : ''} (k = ${formatCalibrationValue(standard.coverageFactor)})`
                       : ''}
                     {' · '}
                     <span

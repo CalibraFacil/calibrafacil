@@ -1,10 +1,13 @@
+import { decimalSeparator } from "./format.js";
+
 export interface CalibrationValueFormatOptions {
   maxFractionDigits?: number;
   significantDigits?: number;
   maxAdaptiveFractionDigits?: number;
   /**
-   * Default "," (pt-BR): measurement values read as in the
-   * certificate. "." only where a machine reads the text.
+   * Default: the active locale's ("," in pt-BR, the server's only locale, so
+   * the certificate reads the comma; "." in en). "." where a machine reads
+   * the text.
    */
   decimalSeparator?: "." | ",";
   wrapArrays?: boolean;
@@ -194,6 +197,10 @@ function trimTrailingZeros(value: string): string {
   return value.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
 }
 
+function separatorOf(options: CalibrationValueFormatOptions): "." | "," {
+  return options.decimalSeparator ?? (decimalSeparator() === "." ? "." : ",");
+}
+
 export function formatCalibrationNumber(
   value: number | string,
   options: CalibrationValueFormatOptions = {},
@@ -217,9 +224,7 @@ export function formatCalibrationNumber(
   }
 
   const formatted = trimTrailingZeros(numericValue.toFixed(fractionDigits));
-  return (options.decimalSeparator ?? ",") === ","
-    ? formatted.replace(".", ",")
-    : formatted;
+  return separatorOf(options) === "," ? formatted.replace(".", ",") : formatted;
 }
 
 export function formatCalibrationValue(
@@ -232,7 +237,7 @@ export function formatCalibrationValue(
     const formatted = value
       .map((item) => formatCalibrationValue(item, options))
       // With the decimal comma, "; " keeps "1,5; 2,3" readable as two values.
-      .join((options.decimalSeparator ?? ",") === "," ? "; " : ", ");
+      .join(separatorOf(options) === "," ? "; " : ", ");
     return options.wrapArrays ? `[${formatted}]` : formatted;
   }
 

@@ -1,4 +1,5 @@
-import { uiText, uiTextRecord } from "./ui-text.js";
+import { decimalSeparator } from "./format.js";
+import { translateUiText, uiText, uiTextRecord } from "./ui-text.js";
 /**
  * Money text <-> integer cents: the one parser for every typed amount.
  *
@@ -32,6 +33,12 @@ import { uiText, uiTextRecord } from "./ui-text.js";
  *    "1 234", "abc") is an error. The parser never answers 0 for input it
  *    cannot read; only a blank string is reported as `empty`, so a caller can
  *    decide that "optional and blank" means "no amount".
+ *
+ * Those are the rules of a decimal-comma locale (pt-BR, the server's only
+ * one). In a decimal-point locale (en, when the UI is in English) the same
+ * rules apply with the two separators swapped: "1,234.56", "12,50" (a comma
+ * and one or two digits can only be a decimal) and "1,234" (1234 reais) read as
+ * the amounts they say; "1.234,56" is ambiguous. The currency stays as given.
  */
 
 export type MoneyParseFailure =
@@ -53,9 +60,19 @@ export type MoneyParseResult =
 export type ParseMoneyOptions = {
   /** Accept a leading "-" ("-12,50", "-R$ 12,50"). Default false. */
   allowNegative?: boolean;
+  /**
+   * The locale whose separators the text is read with: the UI's active one
+   * (`formatLocale()`) by default, pt-BR on the server. The currency is not
+   * affected.
+   */
+  locale?: string;
 };
 
-/** Field-error copy (pt-BR) for each failure. */
+/**
+ * Field-error copy (pt-BR) for each failure, read in the active locale: the
+ * format example follows its separators ("1.234,56" in pt-BR, "1,234.56" in
+ * en).
+ */
 export const MONEY_PARSE_FAILURE_MESSAGES: Record<MoneyParseFailure, string> =
   uiTextRecord({
     empty: uiText("Informe um valor"),
@@ -65,9 +82,54 @@ export const MONEY_PARSE_FAILURE_MESSAGES: Record<MoneyParseFailure, string> =
     too_large: uiText("Valor muito grande"),
   });
 
-const THOUSANDS_GROUPED = /^[1-9]\d{0,2}(?:\.\d{3})+$/;
+/** The format examples for a decimal-point locale (en). */
+const POINT_DECIMAL_FORMAT_MESSAGES = {
+  malformed: uiText("Valor inválido. Use o formato 1,234.56"),
+  ambiguous: uiText("Valor ambíguo. Use o formato 1,234.56"),
+} as const;
+
+/**
+ * The field error for `reason`, in the active locale, with the format example
+ * written in the separators of `locale` (the active one by default).
+ */
+export function moneyParseFailureMessage(
+  reason: MoneyParseFailure,
+  locale?: string,
+): string {
+  if (
+    separatorsOf(locale) === POINT_DECIMAL &&
+    (reason === "malformed" || reason === "ambiguous")
+  ) {
+    return translateUiText(POINT_DECIMAL_FORMAT_MESSAGES[reason]);
+  }
+  return MONEY_PARSE_FAILURE_MESSAGES[reason];
+}
+
+/**
+ * The two separators of a locale: `mark` the decimal one, `group` thousands.
+ * pt-BR is "," and "."; a decimal-point locale (en) swaps them, and every rule
+ * below reads the same with the roles swapped ("1,234.56", "12,50" read as
+ * "1.234,56" and "12.50" do in pt-BR).
+ */
+type Separators = {
+  mark: "," | ".";
+  group: "," | ".";
+  thousandsGrouped: RegExp;
+};
+
+const COMMA_DECIMAL: Separators = {
+  mark: ",",
+  group: ".",
+  thousandsGrouped: /^[1-9]\d{0,2}(?:\.\d{3})+$/,
+};
+const POINT_DECIMAL: Separators = {
+  mark: ".",
+  group: ",",
+  thousandsGrouped: /^[1-9]\d{0,2}(?:,\d{3})+$/,
+};
+
 const PLAIN_DIGITS = /^\d+$/;
-const COMMA_FRACTION = /^\d{1,2}$/;
+const MARK_FRACTION = /^\d{1,2}$/;
 const CURRENCY_PREFIX = /^R\$/i;
 
 function fail(reason: MoneyParseFailure): MoneyParseResult {
@@ -77,47 +139,52 @@ function fail(reason: MoneyParseFailure): MoneyParseResult {
 /** Integer digits of the amount text, or the reason they are unreadable. */
 function splitAmount(
   body: string,
+  { mark, group, thousandsGrouped }: Separators,
 ): { integer: string; fraction: string } | MoneyParseFailure {
-  const commaCount = body.split(",").length - 1;
+  const markCount = body.split(mark).length - 1;
 
-  if (commaCount > 1) return "ambiguous";
+  if (markCount > 1) return "ambiguous";
 
-  if (commaCount === 1) {
-    const [integerText = "", fractionText = ""] = body.split(",");
-    if (!COMMA_FRACTION.test(fractionText)) {
-      // "1,234.56" (en-US) lands here too: the dot after the comma.
-      return fractionText.includes(".") ? "ambiguous" : "malformed";
+  if (markCount === 1) {
+    const [integerText = "", fractionText = ""] = body.split(mark);
+    if (!MARK_FRACTION.test(fractionText)) {
+      // "1,234.56" in pt-BR (en-US) lands here too: the group after the mark.
+      return fractionText.includes(group) ? "ambiguous" : "malformed";
     }
     if (PLAIN_DIGITS.test(integerText)) {
       return { integer: integerText, fraction: fractionText };
     }
-    if (THOUSANDS_GROUPED.test(integerText)) {
+    if (thousandsGrouped.test(integerText)) {
       return {
-        integer: integerText.replaceAll(".", ""),
+        integer: integerText.replaceAll(group, ""),
         fraction: fractionText,
       };
     }
-    return integerText.includes(".") ? "ambiguous" : "malformed";
+    return integerText.includes(group) ? "ambiguous" : "malformed";
   }
 
-  if (!body.includes(".")) {
+  if (!body.includes(group)) {
     return PLAIN_DIGITS.test(body)
       ? { integer: body, fraction: "" }
       : "malformed";
   }
 
-  const dotCount = body.split(".").length - 1;
-  if (dotCount === 1) {
-    const [integerText = "", fractionText = ""] = body.split(".");
-    if (PLAIN_DIGITS.test(integerText) && COMMA_FRACTION.test(fractionText)) {
+  const groupCount = body.split(group).length - 1;
+  if (groupCount === 1) {
+    const [integerText = "", fractionText = ""] = body.split(group);
+    if (PLAIN_DIGITS.test(integerText) && MARK_FRACTION.test(fractionText)) {
       return { integer: integerText, fraction: fractionText };
     }
   }
-  if (THOUSANDS_GROUPED.test(body)) {
-    return { integer: body.replaceAll(".", ""), fraction: "" };
+  if (thousandsGrouped.test(body)) {
+    return { integer: body.replaceAll(group, ""), fraction: "" };
   }
-  // Digits and dots only, but not a decimal point and not clean thousands.
-  return /^[\d.]+$/.test(body) ? "ambiguous" : "malformed";
+  // Digits and separators only, but not a decimal and not clean thousands.
+  return /^[\d.,]+$/.test(body) ? "ambiguous" : "malformed";
+}
+
+function separatorsOf(locale: string | undefined): Separators {
+  return decimalSeparator(locale) === "." ? POINT_DECIMAL : COMMA_DECIMAL;
 }
 
 /**
@@ -147,7 +214,7 @@ export function parseMoneyToCents(
 
   if (text === "") return fail(negative ? "malformed" : "empty");
 
-  const split = splitAmount(text);
+  const split = splitAmount(text, separatorsOf(options.locale));
   if (typeof split === "string") return fail(split);
 
   const cents = Number(
@@ -164,14 +231,16 @@ export function parseMoneyToCents(
 }
 
 /**
- * Integer cents as plain editable text: "1234,56" (no symbol, no thousands
- * separators), exact for any safe integer. {@link parseMoneyToCents} reads it
- * back to the same cents. The grouped "R$ 1.234,56" display is
+ * Integer cents as plain editable text in the separators of `locale` (the
+ * active one by default): "1234,56" in pt-BR, "1234.56" in en (no symbol, no
+ * thousands separators), exact for any safe integer. {@link parseMoneyToCents}
+ * reads it back to the same cents. The grouped "R$ 1.234,56" display is
  * `formatMoney`'s job.
  */
-export function formatCentsForEditing(cents: number): string {
-  if (!Number.isSafeInteger(cents)) return "0,00";
+export function formatCentsForEditing(cents: number, locale?: string): string {
+  const { mark } = separatorsOf(locale);
+  if (!Number.isSafeInteger(cents)) return `0${mark}00`;
   const digits = String(Math.abs(cents)).padStart(3, "0");
   const sign = cents < 0 ? "-" : "";
-  return `${sign}${digits.slice(0, -2)},${digits.slice(-2)}`;
+  return `${sign}${digits.slice(0, -2)}${mark}${digits.slice(-2)}`;
 }

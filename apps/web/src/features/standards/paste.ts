@@ -1,6 +1,9 @@
 import { t } from '@lingui/core/macro'
 
-import { parseNumericValue } from '@calibra-facil/shared'
+import {
+  readNumberInput,
+  usesDecimalComma,
+} from '@calibra-facil/shared/number-input'
 
 import { parseClipboardMatrix } from '@/lib/clipboard-table'
 
@@ -18,7 +21,8 @@ import type { StandardCertifiedValueFormData } from './forms'
  * is what appears in the form. The one rewrite is the decimal separator: the
  * numeric cells render as `type="number"`, which cannot display a comma, so a
  * pt-BR "1000,00012" becomes "1000.00012". That is a change of notation, not of
- * value. A numeric cell that will not parse rejects the whole paste rather than
+ * value. Numbers are read in the UI's language (`readNumberInput`): in pt-BR a
+ * comma or a point is the decimal, in en the point, and a comma is refused. A numeric cell that will not parse rejects the whole paste rather than
  * land in state where the input cannot show it, which is what a thousands
  * separator would otherwise do.
  *
@@ -122,11 +126,12 @@ export function parsePastedCertifiedValues({
         continue
       }
 
-      const parsed = parseNumericValue(cell)
-      if (parsed === null) {
+      if (!readNumberInput(cell).ok) {
         return {
           ok: false,
-          error: t`"${cell}" não é um número válido. Use ponto ou vírgula como separador decimal, sem separador de milhar.`,
+          error: usesDecimalComma()
+            ? t`"${cell}" não é um número válido. Use ponto ou vírgula como separador decimal, sem separador de milhar.`
+            : t`"${cell}" não é um número válido. Use o ponto como separador decimal, sem separador de milhar.`,
         }
       }
 

@@ -60,6 +60,10 @@ msgid "“{candidateName}” está válido, mas só o certificado padrão assina
 msgstr "“{candidateName}” is valid, but only the default certificate signs."
 
 #: apps/web/src/features/standards/paste.ts
+msgid "\"{cell}\" não é um número válido. Use o ponto como separador decimal, sem separador de milhar."
+msgstr "\"{cell}\" is not a valid number. Use a point (.) as the decimal separator, with no thousands separator."
+
+#: apps/web/src/features/standards/paste.ts
 msgid "\"{cell}\" não é um número válido. Use ponto ou vírgula como separador decimal, sem separador de milhar."
 msgstr "\"{cell}\" is not a valid number. Use a dot or a comma as the decimal separator, with no thousands separator."
 
@@ -91,10 +95,41 @@ msgstr "“{q}”"
 msgid "“{scopePart}” removido do plano"
 msgstr "“{scopePart}” removed from the plan"
 
-#: apps/web/src/features/proficiency-tests/forms.ts
-#: apps/web/src/features/quality/forms.ts
+#: apps/web/src/lib/number-input.ts
+msgid "“{typed}” é ambíguo: quis dizer {first} ou {second}? Use a vírgula como separador decimal"
+msgstr "“{typed}” is ambiguous: did you mean {first} or {second}? Use a comma as the decimal separator"
+
+#: apps/web/src/lib/number-input.ts
+msgid "“{typed}” é ambíguo: quis dizer {first} ou {second}? Use o ponto como separador decimal"
+msgstr "“{typed}” is ambiguous: did you mean {first} or {second}? Use a point (.) as the decimal separator"
+
+#: apps/web/src/lib/number-input.ts
+msgid "“{typed}” é ambíguo: quis dizer {first}? Use a vírgula como separador decimal"
+msgstr "“{typed}” is ambiguous: did you mean {first}? Use a comma as the decimal separator"
+
+#: apps/web/src/lib/number-input.ts
+msgid "“{typed}” é ambíguo: quis dizer {first}? Use o ponto como separador decimal"
+msgstr "“{typed}” is ambiguous: did you mean {first}? Use a point (.) as the decimal separator"
+
+#: apps/web/src/lib/number-input.ts
+msgid "“{typed}” é ambíguo: use a vírgula como separador decimal e o ponto só para milhares"
+msgstr "“{typed}” is ambiguous: use a comma as the decimal separator and a point only for thousands"
+
+#: apps/web/src/lib/number-input.ts
+msgid "“{typed}” é ambíguo: use o ponto como separador decimal e a vírgula só para milhares"
+msgstr "“{typed}” is ambiguous: use a point (.) as the decimal separator and a comma only for thousands"
+
+#: apps/web/src/lib/number-input.ts
 msgid "“{typed}” não é um número"
 msgstr "“{typed}” is not a number"
+
+#: apps/web/src/lib/number-input.ts
+msgid "“{typed}”: use o ponto como separador decimal e a vírgula só para milhares"
+msgstr "“{typed}”: use a point (.) as the decimal separator and a comma (,) only for thousands"
+
+#: apps/web/src/lib/number-input.ts
+msgid "“{typed}”: use o ponto como separador decimal, sem separador de milhar"
+msgstr "“{typed}”: use a point (.) as the decimal separator, with no thousands separator"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "\"Impressora USB\" conectada."
@@ -12915,17 +12950,9 @@ msgstr "EWMA"
 msgid "EWMA além dos limites"
 msgstr "EWMA beyond the limits"
 
-#: apps/web/src/features/jobs/components/execute-environment-card.tsx
-msgid "Ex: 1013,0"
-msgstr "E.g. 1013.0"
-
-#: apps/web/src/features/jobs/components/execute-environment-card.tsx
-msgid "Ex: 23,0"
-msgstr "E.g. 23.0"
-
-#: apps/web/src/features/jobs/components/execute-environment-card.tsx
-msgid "Ex: 50,0"
-msgstr "E.g. 50.0"
+#: apps/web/src/lib/number-input.ts
+msgid "Ex: {example}"
+msgstr "E.g. {example}"
 
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 msgid "Ex: BAL-001"
@@ -12956,41 +12983,17 @@ msgstr "e.g. (11) 99999-9999…"
 msgid "Ex.: {assetTypeName}…"
 msgstr "E.g. {assetTypeName}…"
 
+#: apps/web/src/lib/number-input.ts
+msgid "ex.: {example}"
+msgstr "e.g. {example}"
+
+#: apps/web/src/lib/number-input.ts
+msgid "Ex.: {example}"
+msgstr "E.g. {example}"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Ex.: 0"
 msgstr "E.g. 0"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Ex.: 0,0001"
-msgstr "E.g. 0.0001"
-
-#: apps/web/src/features/spc/chart-page.tsx
-msgid "Ex.: 0,002"
-msgstr "E.g. 0,002"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Ex.: 0,01"
-msgstr "E.g. 0.01"
-
-#: apps/web/src/features/quality/components/impact-assessment-card.tsx
-msgid "ex.: 0,02"
-msgstr "e.g. 0.02"
-
-#: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
-msgid "Ex.: 0,02"
-msgstr "e.g. 0.02"
-
-#: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
-msgid "Ex.: 0,05"
-msgstr "e.g. 0.05"
-
-#: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
-msgid "Ex.: 0,10"
-msgstr "e.g. 0.10"
-
-#: apps/web/src/features/quality/components/impact-assessment-card.tsx
-msgid "ex.: 0,5"
-msgstr "e.g. 0.5"
 
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -13005,18 +13008,6 @@ msgstr "e.g. 00000-000…"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Ex.: 1 kg nominal"
 msgstr "e.g. 1 kg nominal"
-
-#: apps/web/src/features/spc/chart-page.tsx
-msgid "Ex.: 100,003"
-msgstr "E.g. 100,003"
-
-#: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
-msgid "Ex.: 1000,00"
-msgstr "e.g. 1000.00"
-
-#: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
-msgid "Ex.: 1000,02"
-msgstr "e.g. 1000.02"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Ex.: 1060"
@@ -29604,6 +29595,10 @@ msgstr "Fixed value"
 #: apps/web/src/features/spc/forms.ts
 msgid "Valor medido"
 msgstr "Measured value"
+
+#: apps/web/src/features/methods/runtime/paste.ts
+msgid "Valor não lido na coluna \"{columnLabel}\": {refusal}."
+msgstr "Value not read in column \"{columnLabel}\": {refusal}."
 
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "Valor não numérico na coluna \"{columnLabel}\": \"{trimmed}\"."

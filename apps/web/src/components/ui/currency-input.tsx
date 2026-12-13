@@ -3,8 +3,8 @@ import { FieldError } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { cn } from '@calibra-facil/ui/utils'
 import {
-  MONEY_PARSE_FAILURE_MESSAGES,
   formatCentsForEditing,
+  moneyParseFailureMessage,
   parseMoneyToCents,
 } from '@calibra-facil/shared/money'
 
@@ -38,9 +38,10 @@ type CurrencyInputProps = Omit<
 
 /**
  * Currency-aware money input. The parent owns an integer `valueCents`; the
- * field edits a plain "1234,56" string and parses it with the shared strict
- * `parseMoneyToCents` ("1.234,56", "12.50" and "R$ 1.234,56" all read as the
- * amount they say). An unreadable entry shows a field error and is never
+ * field edits a plain "1234,56" string ("1234.56" in en: the separators follow
+ * the UI's language, the currency does not) and parses it with the shared
+ * strict `parseMoneyToCents` ("1.234,56", "12.50" and "R$ 1.234,56" all read as
+ * the amount they say in pt-BR). An unreadable entry shows a field error and is never
  * silently turned into 0 or rewritten on blur. No effects — the editable string
  * is seeded once from props; remount (key bump) if the parent needs to force a
  * new external value into a mounted field.
@@ -112,7 +113,7 @@ export function CurrencyInput({
       </div>
       {failure ? (
         <FieldError id={errorId} className="mt-1">
-          {MONEY_PARSE_FAILURE_MESSAGES[failure]}
+          {moneyParseFailureMessage(failure)}
         </FieldError>
       ) : null}
     </div>

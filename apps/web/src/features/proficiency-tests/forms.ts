@@ -10,11 +10,8 @@ import {
   type RecordPtResultsInput,
 } from '@calibra-facil/schemas'
 
-import {
-  ambiguousNumberMessage,
-  parsePtBrMeasurement,
-} from '@calibra-facil/shared/calibration-format'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
+import { readTypedNumber } from '@/lib/number-input'
 import {
   zodFormError,
   type FeatureFormValidationResult,
@@ -118,24 +115,17 @@ export function parsePtRoundForm(
 }
 
 /**
- * A number typed in a result field, read by the one pt-BR rule
- * (`parsePtBrMeasurement`): "1.000,0011" is 1000.0011, as the app shows it.
- * "1.000" is refused rather than read as 1: a reader may mean one thousand, and
- * a proficiency result must not change value silently.
+ * A number typed in a result field, read in the UI's language with grouping
+ * (`readNumberInput`): in pt-BR "1.000,0011" is 1000.0011, as the app shows
+ * it, and "1.000" is refused rather than read as 1 (a reader may mean one
+ * thousand); in en "1,000.0011" reads and "1,000" is refused the same way. A
+ * proficiency result must not change value silently.
  */
 export function parseResultNumber(
   text: string,
 ): { ok: true; value: number } | { ok: false; reason: string } {
-  const parsed = parsePtBrMeasurement(text)
-  if (parsed.ok) return parsed
-  const typed = text.trim()
-  return {
-    ok: false,
-    reason:
-      parsed.reason === 'ambiguous'
-        ? translateUiText(ambiguousNumberMessage(text, parsed.suggestions))
-        : t`“${typed}” não é um número`,
-  }
+  const parsed = readTypedNumber(text, { grouping: true })
+  return parsed.ok ? parsed : { ok: false, reason: parsed.message }
 }
 
 const RESULT_NUMBER_FIELDS = [

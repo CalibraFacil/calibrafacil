@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { t } from '@lingui/core/macro'
+import { formatNumber } from '@calibra-facil/shared/format'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import type { CreateMaterialInput } from '@calibra-facil/schemas'
 
@@ -216,7 +217,10 @@ export function MaterialFormFields({
                 inputMode="decimal"
                 value={formData.unitCostCents}
                 onChange={(e) => updateField('unitCostCents', e.target.value)}
-                placeholder="120,50"
+                placeholder={formatNumber(120.5, {
+                  decimals: 2,
+                  grouping: false,
+                })}
                 className="tabular-nums"
                 aria-invalid={errors.unitCostCents ? true : undefined}
                 aria-describedby={
@@ -249,7 +253,10 @@ export function MaterialFormFields({
                 inputMode="decimal"
                 value={formData.unitPriceCents}
                 onChange={(e) => updateField('unitPriceCents', e.target.value)}
-                placeholder="199,90"
+                placeholder={formatNumber(199.9, {
+                  decimals: 2,
+                  grouping: false,
+                })}
                 className="tabular-nums"
                 aria-invalid={errors.unitPriceCents ? true : undefined}
                 aria-describedby={

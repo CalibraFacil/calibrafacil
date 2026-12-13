@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { setFormatLocale } from '@calibra-facil/shared/format'
+
 import { applyPastedCertifiedValues, parsePastedCertifiedValues } from './paste'
 import type { StandardCertifiedValueFormData } from './forms'
 
@@ -150,5 +152,31 @@ describe('applyPastedCertifiedValues', () => {
 
     expect(next[0].nominal).toBe('primeira')
     expect(next[1].nominal).toBe('10 kg')
+  })
+})
+
+describe('parsePastedCertifiedValues follows the UI language', () => {
+  it('en reads the point and refuses a decimal comma with the point named', () => {
+    setFormatLocale('en')
+    try {
+      const read = parsePastedCertifiedValues({
+        text: '1 kg\tOIML E2\t1000.00012\t0.00050',
+      })
+      if (!read.ok) throw new Error(read.error)
+      expect(read.rows[0]).toMatchObject({
+        value: '1000.00012',
+        uncertainty: '0.00050',
+      })
+
+      expect(
+        parsePastedCertifiedValues({ text: '1 kg\tOIML E2\t1000,00012' }),
+      ).toEqual({
+        ok: false,
+        error:
+          '"1000,00012" não é um número válido. Use o ponto como separador decimal, sem separador de milhar.',
+      })
+    } finally {
+      setFormatLocale('pt-BR')
+    }
   })
 })

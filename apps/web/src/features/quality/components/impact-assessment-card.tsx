@@ -18,9 +18,10 @@ import {
 } from '@/features/quality/forms'
 import { ShowForManager } from '@/components/permission-gate'
 import {
-  isPartialPtBrMeasurementInput,
-  parsePtBrMeasurement,
-} from '@calibra-facil/shared/calibration-format'
+  isPartialNumberInput,
+  readNumberInput,
+} from '@calibra-facil/shared/number-input'
+import { numberExamplePlaceholder } from '@/lib/number-input'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DatePicker } from '@calibra-facil/ui/date-picker'
@@ -299,9 +300,9 @@ function ImpactAssessmentForm({
     saveMutation.mutate(result.data)
   }
 
-  // The ~10%-of-tolerance triage hint, read with the same pt-BR rule as the save.
-  const magnitude = parsePtBrMeasurement(form.deviationMagnitude)
-  const tolerance = parsePtBrMeasurement(form.customerTolerance)
+  // The ~10%-of-tolerance triage hint, read with the same rule as the save.
+  const magnitude = readNumberInput(form.deviationMagnitude, { grouping: true })
+  const tolerance = readNumberInput(form.customerTolerance, { grouping: true })
   const showTriageHint =
     magnitude.ok &&
     tolerance.ok &&
@@ -342,10 +343,10 @@ function ImpactAssessmentForm({
             className="font-mono tabular-nums"
             value={form.deviationMagnitude}
             onChange={(e) => {
-              if (isPartialPtBrMeasurementInput(e.target.value))
+              if (isPartialNumberInput(e.target.value, { grouping: true }))
                 setField('deviationMagnitude', e.target.value)
             }}
-            placeholder={t`ex.: 0,02`}
+            placeholder={numberExamplePlaceholder(0.02, 2, 'ex.:')}
           />
         </Field>
         <Field
@@ -358,10 +359,10 @@ function ImpactAssessmentForm({
             className="font-mono tabular-nums"
             value={form.customerTolerance}
             onChange={(e) => {
-              if (isPartialPtBrMeasurementInput(e.target.value))
+              if (isPartialNumberInput(e.target.value, { grouping: true }))
                 setField('customerTolerance', e.target.value)
             }}
-            placeholder={t`ex.: 0,5`}
+            placeholder={numberExamplePlaceholder(0.5, 1, 'ex.:')}
           />
         </Field>
         <Field label={t`Unidade`} error={errors.fields.toleranceUnit}>
@@ -639,7 +640,7 @@ function Fact({
   )
 }
 
-/** A measurement with its unit on the same line ("0,02 mm"), pt-BR. */
+/** A measurement with its unit on the same line ("0,02 mm" in pt-BR). */
 function withUnit(value: number, unit: string): string {
   const number = formatNumber(value, { maxDecimals: 6 })
   return unit ? `${number}${NBSP}${unit}` : number

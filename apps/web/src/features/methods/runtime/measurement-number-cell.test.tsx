@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
+import { setFormatLocale } from '@calibra-facil/shared/format'
 import { decimalsForResolution } from '@calibra-facil/shared/units'
 
 import {
@@ -466,5 +467,64 @@ describe('MeasurementNumberCell never stores the rounded text over the precise v
     fireEvent.change(input, { target: { value: '1,236' } })
     fireEvent.blur(input)
     expect(stored.value).toBe(1.236)
+  })
+})
+
+describe('MeasurementNumberCell in en', () => {
+  beforeEach(() => setFormatLocale('en'))
+  afterEach(() => setFormatLocale('pt-BR'))
+
+  it('shows the stored value with the point and commits a typed point', () => {
+    const onCommit = vi.fn()
+    render(
+      <MeasurementNumberCell
+        value={1234.5}
+        onCommit={onCommit}
+        columnUnit="g"
+        displayUnit="g"
+      />,
+    )
+    const input = getInput()
+    expect(input.value).toBe('1234.5')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '0.25' } })
+    expect(onCommit).toHaveBeenLastCalledWith(0.25)
+  })
+
+  it('reads a value stored by a pt-BR session the same way', () => {
+    render(
+      <MeasurementNumberCell
+        value="1,5"
+        onCommit={() => {}}
+        columnUnit="g"
+        displayUnit="g"
+      />,
+    )
+    expect(getInput().value).toBe('1.5')
+  })
+
+  it('refuses a typed comma: nothing stored, the text marked and kept', () => {
+    function Host() {
+      const [value, setValue] = useState<unknown>(null)
+      return (
+        <MeasurementNumberCell
+          value={value}
+          onCommit={setValue}
+          columnUnit="g"
+          displayUnit="g"
+        />
+      )
+    }
+    render(<Host />)
+    const input = getInput()
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1,5' } })
+    expect(input.value).toBe('1,5')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    fireEvent.blur(input)
+    expect(input.value).toBe('1,5')
+    expect(input.getAttribute('title')).toBe(
+      '“1,5”: use o ponto como separador decimal, sem separador de milhar',
+    )
   })
 })

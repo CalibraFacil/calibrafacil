@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { setFormatLocale } from '@calibra-facil/shared/format'
+
 import {
   emptyPtResultPointForm,
   parsePtPlanItemForm,
@@ -504,3 +506,28 @@ function validEnResultPoint(): PtResultPointFormData {
     refUncertainty: '0.02',
   }
 }
+
+describe('parseResultNumber in en', () => {
+  it('reads en grouping and refuses what pt-BR would read differently', () => {
+    setFormatLocale('en')
+    try {
+      expect(parseResultNumber('1,000.0011')).toEqual({
+        ok: true,
+        value: 1000.0011,
+      })
+      expect(parseResultNumber('0.05')).toEqual({ ok: true, value: 0.05 })
+      expect(parseResultNumber('1,000')).toEqual({
+        ok: false,
+        reason:
+          '“1,000” é ambíguo: quis dizer 1.000 ou 1000? Use o ponto como separador decimal',
+      })
+      expect(parseResultNumber('1000,02')).toEqual({
+        ok: false,
+        reason:
+          '“1000,02”: use o ponto como separador decimal e a vírgula só para milhares',
+      })
+    } finally {
+      setFormatLocale('pt-BR')
+    }
+  })
+})

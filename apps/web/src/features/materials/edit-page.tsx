@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { TriangleAlertIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
+import { formatCentsForEditing } from '@calibra-facil/shared/money'
 import type { UpdateMaterialInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -79,11 +80,11 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
     unit: materialData.unit,
     unitCostCents:
       materialData.unitCostCents !== null
-        ? (materialData.unitCostCents / 100).toFixed(2).replace('.', ',')
+        ? formatCentsForEditing(materialData.unitCostCents)
         : '',
     unitPriceCents:
       materialData.unitPriceCents !== null
-        ? (materialData.unitPriceCents / 100).toFixed(2).replace('.', ',')
+        ? formatCentsForEditing(materialData.unitPriceCents)
         : '',
     controlsStock: materialData.controlsStock,
     isActive: materialData.isActive,

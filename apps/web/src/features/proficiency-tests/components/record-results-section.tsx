@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import type { RecordPtResultsInput } from '@calibra-facil/schemas'
-import { isPartialPtBrMeasurementInput } from '@calibra-facil/shared/calibration-format'
+import { isPartialNumberInput } from '@calibra-facil/shared/number-input'
 
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -29,6 +29,7 @@ import {
   SCORE_TYPE_LABELS,
   type PtScoreType,
 } from '@/features/proficiency-tests/types'
+import { numberExamplePlaceholder } from '@/lib/number-input'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { RecordSection } from '@/shared/record-section'
 
@@ -55,27 +56,27 @@ function numberFields(): ReadonlyArray<{
     {
       key: 'labValue',
       label: t`Valor do laboratório`,
-      placeholder: t`Ex.: 1000,02`,
+      placeholder: numberExamplePlaceholder(1000.02, 2),
     },
     {
       key: 'labUncertainty',
       label: t`Incerteza do lab. (U)`,
-      placeholder: t`Ex.: 0,05`,
+      placeholder: numberExamplePlaceholder(0.05, 2),
     },
     {
       key: 'refValue',
       label: t`Valor de referência`,
-      placeholder: t`Ex.: 1000,00`,
+      placeholder: numberExamplePlaceholder(1000, 2),
     },
     {
       key: 'refUncertainty',
       label: t`Incerteza da ref. (U)`,
-      placeholder: t`Ex.: 0,02`,
+      placeholder: numberExamplePlaceholder(0.02, 2),
     },
     {
       key: 'sigmaPt',
       label: t`σ_pt (desvio-padrão)`,
-      placeholder: t`Ex.: 0,10`,
+      placeholder: numberExamplePlaceholder(0.1, 2),
     },
   ]
 }
@@ -304,7 +305,11 @@ export function RecordResultsSection({
                           className="font-mono tabular-nums"
                           value={row[field.key]}
                           onChange={(e) => {
-                            if (isPartialPtBrMeasurementInput(e.target.value))
+                            if (
+                              isPartialNumberInput(e.target.value, {
+                                grouping: true,
+                              })
+                            )
                               updateRow(row.key, {
                                 [field.key]: e.target.value,
                               })

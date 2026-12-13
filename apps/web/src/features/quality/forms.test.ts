@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { setFormatLocale } from '@calibra-facil/shared/format'
+
 import {
   parseCapaForm,
   dateToDayString,
@@ -361,3 +363,39 @@ function validCapaForm(): CapaFormData {
     preventiveMeasures: '',
   }
 }
+
+describe('impact assessment numbers in en', () => {
+  it('reads the en point and refuses a decimal comma', () => {
+    setFormatLocale('en')
+    try {
+      const base = {
+        ...emptyImpactAssessmentForm(),
+        deviationSummary: 'Deviation of +0.02 mm at the 25 mm point',
+      }
+      expect(
+        parseImpactAssessmentForm({
+          ...base,
+          deviationMagnitude: '0.02',
+          customerTolerance: '1,000.5',
+        }),
+      ).toMatchObject({
+        success: true,
+        data: { deviationMagnitude: 0.02, customerTolerance: 1000.5 },
+      })
+      expect(
+        parseImpactAssessmentForm({ ...base, deviationMagnitude: '0,02' }),
+      ).toMatchObject({
+        success: false,
+        fieldErrors: [
+          {
+            field: 'deviationMagnitude',
+            message:
+              '“0,02”: use o ponto como separador decimal e a vírgula só para milhares',
+          },
+        ],
+      })
+    } finally {
+      setFormatLocale('pt-BR')
+    }
+  })
+})
