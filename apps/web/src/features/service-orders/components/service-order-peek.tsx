@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
@@ -34,7 +35,7 @@ type StageInput = Parameters<typeof buildServiceOrderWorkflowStages>[0]
  */
 function serviceOrderPeekStages(order: StageInput): Stage[] {
   if (order.status === 'canceled') return []
-  const stages: Stage[] = [{ id: 'intake', label: 'Entrada', state: 'done' }]
+  const stages: Stage[] = [{ id: 'intake', label: t`Entrada`, state: 'done' }]
   for (const stage of buildServiceOrderWorkflowStages(order)) {
     stages.push({
       id: stage.value,
@@ -66,9 +67,9 @@ function serviceOrderPeekEvents(
       actor:
         event.actorName ??
         (event.actorType === 'system'
-          ? 'Sistema'
+          ? t`Sistema`
           : event.actorType === 'portal_user'
-            ? 'Cliente no portal'
+            ? t`Cliente no portal`
             : undefined),
       at: event.createdAt,
     }))
@@ -105,7 +106,7 @@ export function ServiceOrderPeek({
   if (order) {
     relations.push({
       id: 'customer',
-      label: 'Cliente',
+      label: t`Cliente`,
       value: order.customerName,
       render: (
         <Link
@@ -122,7 +123,7 @@ export function ServiceOrderPeek({
     if (order.assetTag) {
       relations.push({
         id: 'asset',
-        label: 'Instrumento',
+        label: t`Instrumento`,
         value: order.assetName,
         render: (
           <Link
@@ -133,7 +134,7 @@ export function ServiceOrderPeek({
       })
     }
     if (order.unitName) {
-      relations.push({ id: 'unit', label: 'Unidade', value: order.unitName })
+      relations.push({ id: 'unit', label: t`Unidade`, value: order.unitName })
     }
   }
 
@@ -151,7 +152,7 @@ export function ServiceOrderPeek({
       isLoading={!order && !error}
       error={error}
       stages={order ? serviceOrderPeekStages(order) : undefined}
-      stagesLabel="Etapas da OS"
+      stagesLabel={t`Etapas da OS`}
       next={
         next
           ? {
@@ -172,40 +173,40 @@ export function ServiceOrderPeek({
             }
           : undefined
       }
-      fieldsLabel="Dados da OS"
+      fieldsLabel={t`Dados da OS`}
       fields={
         order
           ? [
-              { id: 'asset', label: 'Instrumento', value: order.assetName },
+              { id: 'asset', label: t`Instrumento`, value: order.assetName },
               {
                 id: 'defect',
-                label: 'Defeito relatado',
+                label: t`Defeito relatado`,
                 value: order.claimedDefect,
                 multiline: true,
               },
               {
                 id: 'tag',
-                label: 'Tag',
+                label: t`Tag`,
                 value: order.assetTag,
                 mono: true,
                 short: true,
               },
               {
                 id: 'serial',
-                label: 'Nº de série',
+                label: t`Nº de série`,
                 value: order.assetSerialNumber,
                 mono: true,
                 short: true,
               },
               {
                 id: 'opened',
-                label: 'Aberta em',
+                label: t`Aberta em`,
                 value: formatInstant(order.openedAt, 'date'),
                 short: true,
               },
               {
                 id: 'value',
-                label: 'Valor',
+                label: t`Valor`,
                 value: value > 0 ? formatMoneyBRL(value) : null,
                 short: true,
               },

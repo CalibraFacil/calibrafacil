@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -71,16 +72,16 @@ export function EditStandardPage({
       <PageContainer>
         <Alert variant="error">
           <CircleAlertIcon />
-          <AlertTitle>Não foi possível carregar o padrão</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar o padrão`}</AlertTitle>
           <AlertDescription>
-            <p>Ele pode ter sido removido ou a conexão falhou.</p>
+            <p>{t`Ele pode ter sido removido ou a conexão falhou.`}</p>
             <div>
               <Button
                 variant="outline"
                 size="sm"
                 render={<Link to="/dashboard/standards" />}
               >
-                Voltar para os padrões
+                {t`Voltar para os padrões`}
               </Button>
             </div>
           </AlertDescription>
@@ -135,7 +136,7 @@ function EditStandardForm({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
-      toast.success('Padrão atualizado com sucesso.')
+      toast.success(t`Padrão atualizado com sucesso.`)
       // Back to the record the back link points at, not to the list.
       navigate({ to: '/dashboard/standards/$id', params: { id: routeId } })
     },
@@ -152,7 +153,7 @@ function EditStandardForm({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
-      toast.success('Certificado renovado com sucesso.')
+      toast.success(t`Certificado renovado com sucesso.`)
       setShowRenewDialog(false)
       navigate({ to: '/dashboard/standards/$id', params: { id: routeId } })
     },
@@ -218,6 +219,9 @@ function EditStandardForm({
     renewMutation.mutate(parsed.data)
   }
 
+  const serialNumber = standard.serialNumber
+  const certificateNumber = standard.certificateNumber
+
   return (
     <PageContainer>
       <PageHeader
@@ -228,12 +232,12 @@ function EditStandardForm({
             <Link to="/dashboard/standards/$id" params={{ id: routeId }} />
           ),
         }}
-        title="Editar padrão"
+        title={t`Editar padrão`}
         titleAdornment={<StandardStatusBadge status={standard.status} />}
-        description={`Nº de série ${standard.serialNumber} · certificado ${standard.certificateNumber}`}
+        description={t`Nº de série ${serialNumber} · certificado ${certificateNumber}`}
         actions={[
           {
-            label: 'Renovar certificado',
+            label: t`Renovar certificado`,
             icon: RefreshCwIcon,
             onClick: openRenewDialog,
           },
@@ -242,8 +246,8 @@ function EditStandardForm({
 
       <form onSubmit={handleSubmit} className="flex flex-col">
         <FormSection
-          title="Certificado em arquivo"
-          description="O PDF do certificado de calibração fica guardado com o padrão."
+          title={t`Certificado em arquivo`}
+          description={t`O PDF do certificado de calibração fica guardado com o padrão.`}
           disabled={isSaving}
         >
           <StandardCertificateDocumentPanel standard={standard} prominent />
@@ -261,9 +265,9 @@ function EditStandardForm({
 
         <FormActions
           onCancel={() => navigate({ to: '/dashboard/standards' })}
-          submitLabel="Salvar alterações"
+          submitLabel={t`Salvar alterações`}
           pending={isSaving}
-          status="As alterações são registradas no histórico do padrão."
+          status={t`As alterações são registradas no histórico do padrão.`}
         />
       </form>
 
@@ -275,10 +279,9 @@ function EditStandardForm({
       >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Renovar certificado</DialogTitle>
+            <DialogTitle>{t`Renovar certificado`}</DialogTitle>
             <DialogDescription>
-              Registre os dados da nova calibração. Os valores metrológicos
-              atuais do formulário serão preservados na renovação.
+              {t`Registre os dados da nova calibração. Os valores metrológicos atuais do formulário serão preservados na renovação.`}
             </DialogDescription>
           </DialogHeader>
 
@@ -286,7 +289,7 @@ function EditStandardForm({
             <form onSubmit={handleRenewSubmit} className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <Field>
-                  <FieldLabel>Novo certificado *</FieldLabel>
+                  <FieldLabel>{t`Novo certificado *`}</FieldLabel>
                   <Input
                     value={renewFormData.certificateNumber}
                     onChange={(event) =>
@@ -303,7 +306,7 @@ function EditStandardForm({
                   )}
                 </Field>
                 <Field>
-                  <FieldLabel>Calibrado por</FieldLabel>
+                  <FieldLabel>{t`Calibrado por`}</FieldLabel>
                   <Input
                     value={renewFormData.calibratedBy}
                     onChange={(event) =>
@@ -320,7 +323,7 @@ function EditStandardForm({
 
               <div className="grid gap-4 md:grid-cols-2">
                 <Field>
-                  <FieldLabel>Nova data de calibração *</FieldLabel>
+                  <FieldLabel>{t`Nova data de calibração *`}</FieldLabel>
                   <Input
                     type="date"
                     value={renewFormData.calibrationDate}
@@ -338,7 +341,7 @@ function EditStandardForm({
                   )}
                 </Field>
                 <Field>
-                  <FieldLabel>Nova próxima calibração *</FieldLabel>
+                  <FieldLabel>{t`Nova próxima calibração *`}</FieldLabel>
                   <Input
                     type="date"
                     value={renewFormData.nextCalibrationDate}
@@ -361,7 +364,7 @@ function EditStandardForm({
               </div>
 
               <Field>
-                <FieldLabel>Motivo da renovação *</FieldLabel>
+                <FieldLabel>{t`Motivo da renovação *`}</FieldLabel>
                 <Textarea
                   value={renewFormData.reason}
                   onChange={(event) =>
@@ -383,10 +386,10 @@ function EditStandardForm({
                   onClick={closeRenewDialog}
                   disabled={renewMutation.isPending}
                 >
-                  Cancelar
+                  {t`Cancelar`}
                 </Button>
                 <Button type="submit" disabled={renewMutation.isPending}>
-                  {renewMutation.isPending ? 'Renovando...' : 'Renovar'}
+                  {renewMutation.isPending ? t`Renovando...` : t`Renovar`}
                 </Button>
               </DialogFooter>
             </form>

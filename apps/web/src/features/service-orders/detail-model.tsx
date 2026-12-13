@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
   CircleCheckIcon,
@@ -33,6 +36,7 @@ import {
   SERVICE_ORDER_STATUS,
 } from '@calibra-facil/shared'
 import { SERVICE_ORDER_MACHINE } from '@calibra-facil/schemas/machines'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import type {
   FinancialContinuityStatus,
   ServiceOrderEventType,
@@ -60,64 +64,108 @@ export type QuoteDraftItem = {
   materialId?: number | null
 }
 
+// The exported label maps read through getters: the text is resolved where a
+// screen reads it (at render), never frozen at import before a locale is active.
 export const ITEM_TYPE_LABELS: Record<ServiceOrderItemType, string> = {
-  service: 'Serviço',
-  part: 'Peça',
-  external_service: 'Serviço externo',
-  freight: 'Frete',
-  discount: 'Desconto',
-  evaluation_fee: 'Taxa de avaliação',
-  other: 'Outro',
+  get service() {
+    return t`Serviço`
+  },
+  get part() {
+    return t`Peça`
+  },
+  get external_service() {
+    return t`Serviço externo`
+  },
+  get freight() {
+    return t`Frete`
+  },
+  get discount() {
+    return t`Desconto`
+  },
+  get evaluation_fee() {
+    return t`Taxa de avaliação`
+  },
+  get other() {
+    return t`Outro`
+  },
 }
 
 export const RECOMMENDED_ACTION_LABELS: Record<
   ServiceOrderRecommendedAction,
   string
 > = {
-  repair: 'Reparo',
-  calibration_only: 'Somente calibração',
-  return_without_repair: 'Devolver sem reparo',
-  condemned: 'Condenado',
-  warranty_service: 'Atendimento em garantia',
-  external_service_required: 'Serviço externo',
+  get repair() {
+    return t`Reparo`
+  },
+  get calibration_only() {
+    return t`Somente calibração`
+  },
+  get return_without_repair() {
+    return t`Devolver sem reparo`
+  },
+  get condemned() {
+    return t`Condenado`
+  },
+  get warranty_service() {
+    return t`Atendimento em garantia`
+  },
+  get external_service_required() {
+    return t`Serviço externo`
+  },
 }
 
 export const EXECUTION_RESULT_LABELS: Record<
   ServiceOrderExecutionResult,
   string
 > = {
-  repaired: 'Reparado',
-  not_repaired: 'Não reparado',
-  condemned: 'Condenado',
-  returned_without_service: 'Devolvido sem serviço',
-  sent_to_third_party: 'Enviado a terceiro',
+  get repaired() {
+    return t`Reparado`
+  },
+  get not_repaired() {
+    return t`Não reparado`
+  },
+  get condemned() {
+    return t`Condenado`
+  },
+  get returned_without_service() {
+    return t`Devolvido sem serviço`
+  },
+  get sent_to_third_party() {
+    return t`Enviado a terceiro`
+  },
 }
 
 export const DELIVERY_METHOD_LABELS = {
-  pickup_at_lab: 'Retirada no laboratório',
-  ship_to_client: 'Envio ao cliente',
-  third_party_pickup: 'Retirada por terceiro',
-} as const
+  get pickup_at_lab() {
+    return t`Retirada no laboratório`
+  },
+  get ship_to_client() {
+    return t`Envio ao cliente`
+  },
+  get third_party_pickup() {
+    return t`Retirada por terceiro`
+  },
+}
 
 const WORKFLOW_TABS = [
   {
     value: 'evaluation',
-    label: 'Avaliação técnica',
+    label: msg`Avaliação técnica`,
     icon: CircleCheckIcon,
   },
   {
     value: 'quote',
-    label: 'Orçamento',
+    label: msg`Orçamento`,
     icon: FileTextIcon,
   },
   {
     value: 'execution',
-    label: 'Execução',
+    label: msg`Execução`,
     icon: WrenchIcon,
   },
   {
     value: 'delivery',
-    label: 'Entrega',
+    label: msg`Entrega`,
     icon: PackageSearchIcon,
   },
 ] as const
@@ -239,24 +287,28 @@ export function buildServiceOrderWorkflowStages(
   } satisfies Record<WorkflowTabValue, boolean>
   const currentStage = currentWorkflowStage(order)
 
+  const latestQuoteVersion = latestQuote?.version
+  const latestQuoteStatusLabel = latestQuote
+    ? SERVICE_ORDER_QUOTE_STATUS.label(latestQuote.status)
+    : ''
   const hints: Record<WorkflowTabValue, string> = {
     evaluation: latestEvaluation
       ? (RECOMMENDED_ACTION_LABELS[latestEvaluation.recommendedAction] ??
-        'Registrada')
-      : 'Pendente',
+        t`Registrada`)
+      : t`Pendente`,
     quote: latestQuote
-      ? `v${latestQuote.version} · ${SERVICE_ORDER_QUOTE_STATUS.label(latestQuote.status)}`
+      ? t`v${latestQuoteVersion} · ${latestQuoteStatusLabel}`
       : skipped.quote
-        ? 'Não necessário'
-        : 'Sem orçamento',
+        ? t`Não necessário`
+        : t`Sem orçamento`,
     execution: execution
       ? execution.finishedAt
-        ? 'Concluída'
-        : 'Em andamento'
+        ? t`Concluída`
+        : t`Em andamento`
       : skipped.execution
-        ? 'Não necessário'
-        : 'Não iniciada',
-    delivery: order.deliveredAt ? 'Entregue' : 'Pendente',
+        ? t`Não necessário`
+        : t`Não iniciada`,
+    delivery: order.deliveredAt ? t`Entregue` : t`Pendente`,
   }
 
   return WORKFLOW_TABS.map((tab) => {
@@ -270,7 +322,7 @@ export function buildServiceOrderWorkflowStages(
           : 'pending'
     return {
       value: tab.value,
-      label: tab.label,
+      label: i18n._(tab.label),
       icon: tab.icon,
       state,
       current: isCurrent,
@@ -418,11 +470,11 @@ export function buildServiceOrderStageAffordances(
 export function stageStateLabel(
   state: WorkflowStageState,
   affordance: StageAffordance,
-): 'concluída' | 'atual' | 'pendente' | 'bloqueada' | 'não necessária' {
-  if (affordance === 'locked') return 'bloqueada'
-  if (state === 'skipped') return 'não necessária'
-  if (state === 'done') return 'concluída'
-  return state === 'current' ? 'atual' : 'pendente'
+): string {
+  if (affordance === 'locked') return t`bloqueada`
+  if (state === 'skipped') return t`não necessária`
+  if (state === 'done') return t`concluída`
+  return state === 'current' ? t`atual` : t`pendente`
 }
 
 /**
@@ -447,7 +499,8 @@ type NextStepInput = Pick<
   'evaluations' | 'quotes' | 'execution' | 'deliveredAt' | 'status'
 >
 
-const READ_ONLY_RECORDS = 'Os registros ficam disponíveis só para consulta.'
+const readOnlyRecords = () =>
+  t`Os registros ficam disponíveis só para consulta.`
 
 /**
  * Branches on `order.status` first (the machine in
@@ -462,33 +515,33 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
       return {
         tone: 'done',
         stage: null,
-        title: 'OS cancelada',
-        description: READ_ONLY_RECORDS,
+        title: t`OS cancelada`,
+        description: readOnlyRecords(),
         actionLabel: null,
       }
     case 'closed':
       return {
         tone: 'done',
         stage: null,
-        title: 'OS encerrada',
-        description: READ_ONLY_RECORDS,
+        title: t`OS encerrada`,
+        description: readOnlyRecords(),
         actionLabel: null,
       }
     case 'delivered':
       return {
         tone: 'done',
         stage: null,
-        title: 'Entrega registrada',
-        description: 'Todas as etapas desta OS foram concluídas.',
+        title: t`Entrega registrada`,
+        description: t`Todas as etapas desta OS foram concluídas.`,
         actionLabel: null,
       }
     case 'ready_for_pickup':
       return {
         tone: 'action',
         stage: 'delivery',
-        title: 'Registrar a entrega',
-        description: 'Confirme a retirada e gere o comprovante de entrega.',
-        actionLabel: 'Abrir entrega',
+        title: t`Registrar a entrega`,
+        description: t`Confirme a retirada e gere o comprovante de entrega.`,
+        actionLabel: t`Abrir entrega`,
       }
     case 'awaiting_final_review':
       // Product gap: the review is a lab step (no page action advances it from
@@ -496,27 +549,24 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
       return {
         tone: 'waiting',
         stage: null,
-        title: 'Aguardando a revisão final',
-        description:
-          'A OS segue para retirada quando a revisão final for concluída.',
+        title: t`Aguardando a revisão final`,
+        description: t`A OS segue para retirada quando a revisão final for concluída.`,
         actionLabel: null,
       }
     case 'calibration_in_progress':
       return {
         tone: 'waiting',
         stage: null,
-        title: 'Calibração em andamento',
-        description:
-          'A OS segue para a revisão final quando a calibração for concluída.',
+        title: t`Calibração em andamento`,
+        description: t`A OS segue para a revisão final quando a calibração for concluída.`,
         actionLabel: null,
       }
     case 'awaiting_calibration':
       return {
         tone: 'waiting',
         stage: null,
-        title: 'Aguardando a calibração do instrumento',
-        description:
-          'Abra a calibração desta OS; a OS segue quando a calibração for concluída.',
+        title: t`Aguardando a calibração do instrumento`,
+        description: t`Abra a calibração desta OS; a OS segue quando a calibração for concluída.`,
         actionLabel: null,
       }
     case 'repair_in_progress':
@@ -525,17 +575,16 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
         ? {
             tone: 'action',
             stage: 'execution',
-            title: 'Finalizar a execução',
-            description:
-              'Registre o serviço executado, as peças e o resultado.',
-            actionLabel: 'Abrir execução',
+            title: t`Finalizar a execução`,
+            description: t`Registre o serviço executado, as peças e o resultado.`,
+            actionLabel: t`Abrir execução`,
           }
         : {
             tone: 'action',
             stage: 'execution',
-            title: 'Iniciar a execução',
-            description: 'O orçamento foi aprovado; o serviço pode começar.',
-            actionLabel: 'Abrir execução',
+            title: t`Iniciar a execução`,
+            description: t`O orçamento foi aprovado; o serviço pode começar.`,
+            actionLabel: t`Abrir execução`,
           }
     case 'quote_rejected':
       // Product gap: "devolva o instrumento" has no action on this page yet (the
@@ -543,20 +592,20 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
       return {
         tone: 'action',
         stage: 'quote',
-        title: 'O cliente recusou o orçamento',
-        description:
-          'Monte uma nova versão do orçamento ou devolva o instrumento sem o serviço.',
-        actionLabel: 'Abrir orçamento',
+        title: t`O cliente recusou o orçamento`,
+        description: t`Monte uma nova versão do orçamento ou devolva o instrumento sem o serviço.`,
+        actionLabel: t`Abrir orçamento`,
       }
     case 'awaiting_quote_approval': {
       const [latestQuote] = order.quotes
       if (latestQuote?.status === 'sent') {
+        const quoteVersion = latestQuote.version
         return {
           tone: 'waiting',
           stage: 'quote',
-          title: 'Aguardando o cliente decidir o orçamento',
-          description: `O orçamento v${latestQuote.version} foi enviado; a OS segue quando o cliente aprovar ou recusar.`,
-          actionLabel: 'Abrir orçamento',
+          title: t`Aguardando o cliente decidir o orçamento`,
+          description: t`O orçamento v${quoteVersion} foi enviado; a OS segue quando o cliente aprovar ou recusar.`,
+          actionLabel: t`Abrir orçamento`,
         }
       }
       return quoteStep(order)
@@ -569,10 +618,9 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
         ? {
             tone: 'action',
             stage: 'evaluation',
-            title: 'Registrar a avaliação técnica',
-            description:
-              'O diagnóstico é a base do orçamento enviado ao cliente.',
-            actionLabel: 'Abrir avaliação',
+            title: t`Registrar a avaliação técnica`,
+            description: t`O diagnóstico é a base do orçamento enviado ao cliente.`,
+            actionLabel: t`Abrir avaliação`,
           }
         : quoteStep(order)
   }
@@ -581,16 +629,17 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
 /** The quote stage while the order has not left the evaluation / quote stages. */
 function quoteStep(order: NextStepInput): ServiceOrderNextStep {
   const draft = order.quotes.find((quote) => quote.status === 'draft')
+  const draftVersion = draft?.version ?? 0
   return {
     tone: 'action',
     stage: 'quote',
     title: draft
-      ? `Emitir o orçamento v${draft.version}`
-      : 'Montar o orçamento',
+      ? t`Emitir o orçamento v${draftVersion}`
+      : t`Montar o orçamento`,
     description: draft
-      ? 'O rascunho está salvo; emita para o cliente decidir.'
-      : 'Liste serviços e peças com valor e prazo.',
-    actionLabel: 'Abrir orçamento',
+      ? t`O rascunho está salvo; emita para o cliente decidir.`
+      : t`Liste serviços e peças com valor e prazo.`,
+    actionLabel: t`Abrir orçamento`,
   }
 }
 
@@ -625,37 +674,40 @@ export function initialWorkflowTab(order: NextStepInput): WorkflowTabValue {
 // `string` — adding an event type there now fails the build here until it has
 // a pt-BR label, instead of silently rendering the raw
 // "service_order.public_link_viewed" key in the timeline.
-const SERVICE_ORDER_EVENT_LABELS: Record<ServiceOrderEventType, string> = {
-  'service_order.created': 'OS criada',
-  'service_order.intake_document_issued': 'Comprovante emitido',
-  'service_order.tag_printed': 'Etiqueta gerada',
-  'service_order.status_changed': 'Status alterado',
-  'service_order.technician_assigned': 'Técnico atribuído',
-  'service_order.evaluation_started': 'Avaliação iniciada',
-  'service_order.evaluation_completed': 'Avaliação concluída',
-  'service_order.evaluation_updated': 'Avaliação alterada',
-  'service_order.quote_created': 'Orçamento criado',
-  'service_order.quote_sent': 'Orçamento enviado',
-  'service_order.quote_approved_by_client': 'Orçamento aprovado pelo cliente',
-  'service_order.quote_approved_manually': 'Orçamento aprovado manualmente',
-  'service_order.quote_rejected_by_client': 'Orçamento recusado pelo cliente',
-  'service_order.quote_rejected_manually': 'Orçamento recusado manualmente',
-  'service_order.repair_started': 'Execução iniciada',
-  'service_order.repair_finished': 'Execução finalizada',
-  'service_order.delivery_document_issued': 'Comprovante de entrega emitido',
-  'service_order.repair_mark_updated': 'Marca de Reparo atualizada',
-  'service_order.ready_for_pickup': 'Disponível para retirada',
-  'service_order.delivered': 'Entregue ao cliente',
-  'service_order.closed': 'OS encerrada',
-  'service_order.reopened': 'OS reaberta',
-  'service_order.canceled': 'OS cancelada',
-  'service_order.certificate_linked': 'Calibração vinculada',
-  'service_order.certificate_unlinked': 'Calibração desvinculada',
-  'service_order.sent_to_finance': 'Enviada ao financeiro',
-  'service_order.email_sent': 'E-mail enviado ao cliente',
-  'service_order.portal_viewed': 'Visualizada no portal do cliente',
-  'service_order.public_link_viewed': 'Link público acessado',
-  'service_order.public_code_redeemed': 'Código de acesso validado',
+const SERVICE_ORDER_EVENT_LABELS: Record<
+  ServiceOrderEventType,
+  MessageDescriptor
+> = {
+  'service_order.created': msg`OS criada`,
+  'service_order.intake_document_issued': msg`Comprovante emitido`,
+  'service_order.tag_printed': msg`Etiqueta gerada`,
+  'service_order.status_changed': msg`Status alterado`,
+  'service_order.technician_assigned': msg`Técnico atribuído`,
+  'service_order.evaluation_started': msg`Avaliação iniciada`,
+  'service_order.evaluation_completed': msg`Avaliação concluída`,
+  'service_order.evaluation_updated': msg`Avaliação alterada`,
+  'service_order.quote_created': msg`Orçamento criado`,
+  'service_order.quote_sent': msg`Orçamento enviado`,
+  'service_order.quote_approved_by_client': msg`Orçamento aprovado pelo cliente`,
+  'service_order.quote_approved_manually': msg`Orçamento aprovado manualmente`,
+  'service_order.quote_rejected_by_client': msg`Orçamento recusado pelo cliente`,
+  'service_order.quote_rejected_manually': msg`Orçamento recusado manualmente`,
+  'service_order.repair_started': msg`Execução iniciada`,
+  'service_order.repair_finished': msg`Execução finalizada`,
+  'service_order.delivery_document_issued': msg`Comprovante de entrega emitido`,
+  'service_order.repair_mark_updated': msg`Marca de Reparo atualizada`,
+  'service_order.ready_for_pickup': msg`Disponível para retirada`,
+  'service_order.delivered': msg`Entregue ao cliente`,
+  'service_order.closed': msg`OS encerrada`,
+  'service_order.reopened': msg`OS reaberta`,
+  'service_order.canceled': msg`OS cancelada`,
+  'service_order.certificate_linked': msg`Calibração vinculada`,
+  'service_order.certificate_unlinked': msg`Calibração desvinculada`,
+  'service_order.sent_to_finance': msg`Enviada ao financeiro`,
+  'service_order.email_sent': msg`E-mail enviado ao cliente`,
+  'service_order.portal_viewed': msg`Visualizada no portal do cliente`,
+  'service_order.public_link_viewed': msg`Link público acessado`,
+  'service_order.public_code_redeemed': msg`Código de acesso validado`,
 }
 
 function isServiceOrderEventType(
@@ -668,7 +720,7 @@ function isServiceOrderEventType(
 // carry a type this build doesn't know, so the raw key stays as the fallback.
 export function serviceOrderEventLabel(eventType: string): string {
   return isServiceOrderEventType(eventType)
-    ? SERVICE_ORDER_EVENT_LABELS[eventType]
+    ? i18n._(SERVICE_ORDER_EVENT_LABELS[eventType])
     : eventType
 }
 
@@ -676,11 +728,21 @@ export const COMMUNICATION_STATUS_LABELS: Record<
   ServiceOrderCommunicationStatus,
   string
 > = {
-  sent: 'Enviado',
-  queued: 'Na fila de envio',
-  retrying: 'Reenvio pendente',
-  failed: 'Falhou',
-  skipped: 'Não enviado',
+  get sent() {
+    return t`Enviado`
+  },
+  get queued() {
+    return t`Na fila de envio`
+  },
+  get retrying() {
+    return t`Reenvio pendente`
+  },
+  get failed() {
+    return t`Falhou`
+  },
+  get skipped() {
+    return t`Não enviado`
+  },
 }
 
 export function communicationStatusBadgeVariant(
@@ -702,37 +764,40 @@ export function communicationStatusBadgeVariant(
 // Short labels for the status_email:* event keys (the lab's communications list,
 // worded like the customer's e-mail). A status the e-mail package gains later is
 // named by the status vocabulary (SERVICE_ORDER_STATUS) until it is listed here.
-const COMMUNICATION_STATUS_EMAIL_LABELS: Record<string, string> = {
-  repair_in_progress: 'Serviço iniciado',
-  awaiting_calibration: 'Atualização do serviço — aguardando calibração',
-  calibration_in_progress: 'Atualização do serviço — calibração em andamento',
-  awaiting_tech_evaluation: 'Aguardando avaliação técnica',
-  under_evaluation: 'Em avaliação técnica',
-  ready_for_pickup: 'Pronto para retirada',
-  delivered: 'Instrumento entregue',
-  closed: 'OS encerrada',
-  awaiting_final_review: 'Em revisão final',
-  canceled: 'OS cancelada',
-  warranty_return: 'Retorno em garantia',
+const COMMUNICATION_STATUS_EMAIL_LABELS: Record<string, MessageDescriptor> = {
+  repair_in_progress: msg`Serviço iniciado`,
+  awaiting_calibration: msg`Atualização do serviço — aguardando calibração`,
+  calibration_in_progress: msg`Atualização do serviço — calibração em andamento`,
+  awaiting_tech_evaluation: msg`Aguardando avaliação técnica`,
+  under_evaluation: msg`Em avaliação técnica`,
+  ready_for_pickup: msg`Pronto para retirada`,
+  delivered: msg`Instrumento entregue`,
+  closed: msg`OS encerrada`,
+  awaiting_final_review: msg`Em revisão final`,
+  canceled: msg`OS cancelada`,
+  warranty_return: msg`Retorno em garantia`,
 }
 
 export function communicationEventLabel(eventKey: string): string {
-  if (eventKey === 'nova_os') return 'OS registrada — confirmação'
-  if (eventKey.startsWith('orcamento_sent:')) return 'Orçamento enviado'
+  if (eventKey === 'nova_os') return t`OS registrada — confirmação`
+  if (eventKey.startsWith('orcamento_sent:')) return t`Orçamento enviado`
   if (eventKey.startsWith('quote_approved:')) {
-    return 'Orçamento aprovado — confirmação'
+    return t`Orçamento aprovado — confirmação`
   }
   if (eventKey.startsWith('quote_rejected:')) {
-    return 'Orçamento recusado — confirmação'
+    return t`Orçamento recusado — confirmação`
   }
   if (eventKey.startsWith('status_email:')) {
     const status = eventKey.slice('status_email:'.length)
     const known = COMMUNICATION_STATUS_EMAIL_LABELS[status]
-    if (known) return known
+    if (known) return i18n._(known)
     const vocabularyStatus = SERVICE_ORDER_STATUS.parse(status)
+    const statusLabel = vocabularyStatus
+      ? SERVICE_ORDER_STATUS.label(vocabularyStatus)
+      : ''
     return vocabularyStatus
-      ? `Atualização de status — ${SERVICE_ORDER_STATUS.label(vocabularyStatus)}`
-      : 'Atualização de status'
+      ? t`Atualização de status — ${statusLabel}`
+      : t`Atualização de status`
   }
   return eventKey
 }
@@ -769,12 +834,12 @@ export function financialStatusBadgeVariant(
 }
 
 export function formatDateTime(value?: string | null) {
-  return formatInstant(value, 'date-time', { empty: 'Não informado' })
+  return formatInstant(value, 'date-time', { empty: t`Não informado` })
 }
 
 /** A calendar date (a due date): the day it names, "15/10/2026". */
 export function formatDate(value?: string | null) {
-  return formatCalendarDate(value, 'date', { empty: 'Não informado' })
+  return formatCalendarDate(value, 'date', { empty: t`Não informado` })
 }
 
 export function serviceOrderFinancialStatusSummary(
@@ -802,14 +867,14 @@ export function serviceOrderFinancialStatusSummary(
     totalLabel: money(status.billingDocument?.totalCents ?? status.amountCents),
     dueDateLabel: status.billingDocument
       ? formatDate(status.billingDocument.dueDate)
-      : 'Sem vencimento',
+      : t`Sem vencimento`,
     fiscalLabel: status.fiscalDocument.label,
     openLabel: money(openCents),
     overdueCents,
     overdueLabel: money(overdueCents),
     receivedLabel: money(receivedCents),
     lastUpdateLabel,
-    evidenceLabel: evidenceReconnectPath ? 'Reconectar' : evidenceBaseLabel,
+    evidenceLabel: evidenceReconnectPath ? t`Reconectar` : evidenceBaseLabel,
     evidenceReconnectPath,
   }
 }
@@ -920,7 +985,7 @@ export function serviceOrderActionErrorMessage(
     error instanceof Error && error.message.trim() ? error.message : fallback
 
   return isServiceOrderLifecycleError(error)
-    ? `${serverMessage}. Atualize a página para ver o estado atual da OS.`
+    ? t`${serverMessage}. Atualize a página para ver o estado atual da OS.`
     : serverMessage
 }
 
@@ -949,14 +1014,18 @@ export function toApiItems(items: QuoteDraftItem[]) {
     const quantity = parseMeasurementInput(item.quantity)
     const unitPrice = parseMoneyToCents(item.unitPrice)
     if (!item.description.trim()) {
-      throw new Error('Informe a descrição de todos os itens.')
+      throw new Error(t`Informe a descrição de todos os itens.`)
     }
     if (quantity === null || quantity <= 0) {
-      throw new Error('Informe uma quantidade válida para todos os itens.')
+      throw new Error(t`Informe uma quantidade válida para todos os itens.`)
     }
     if (!unitPrice.ok) {
+      const itemDescription = item.description.trim()
+      const failureReason = translateUiText(
+        MONEY_PARSE_FAILURE_MESSAGES[unitPrice.reason],
+      )
       throw new Error(
-        `Valor unitário do item "${item.description.trim()}": ${MONEY_PARSE_FAILURE_MESSAGES[unitPrice.reason]}`,
+        t`Valor unitário do item "${itemDescription}": ${failureReason}`,
       )
     }
     return {
@@ -996,11 +1065,11 @@ export function buildServiceOrderTimelineItems(
       actor:
         event.actorName ??
         (event.actorType === 'system'
-          ? 'Sistema'
+          ? t`Sistema`
           : event.actorType === 'portal_user'
-            ? 'Cliente no portal'
+            ? t`Cliente no portal`
             : event.actorType === 'public_token'
-              ? 'Link público'
+              ? t`Link público`
               : null),
       icon: isCustomerView
         ? EyeIcon

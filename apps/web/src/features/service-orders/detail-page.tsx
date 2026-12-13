@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
@@ -128,7 +130,7 @@ import { serviceOrderKeys } from '@/features/service-orders/keys'
 function openServiceOrderIntakePreview(order: ServiceOrderDetail) {
   const previewWindow = window.open('', '_blank')
   if (!previewWindow) {
-    toast.error('O navegador bloqueou a nova aba do comprovante')
+    toast.error(t`O navegador bloqueou a nova aba do comprovante`)
     return
   }
 
@@ -157,7 +159,7 @@ type ServiceOrderDetailPageProps = {
 
 type DeliveryMethod = keyof typeof DELIVERY_METHOD_LABELS
 
-const DIAGNOSIS_MISSING = 'Preencha o diagnóstico da avaliação técnica.'
+const diagnosisMissing = () => t`Preencha o diagnóstico da avaliação técnica.`
 
 function toRecommendedAction(value: string): ServiceOrderRecommendedAction {
   switch (value) {
@@ -235,9 +237,9 @@ export function ServiceOrderFinancialProperty({
 }) {
   if (loading) {
     return (
-      <Property label="Faturamento">
+      <Property label={t`Faturamento`}>
         <span aria-live="polite" className="text-muted-foreground">
-          Carregando…
+          {t`Carregando…`}
         </span>
       </Property>
     )
@@ -245,7 +247,7 @@ export function ServiceOrderFinancialProperty({
   if (error) {
     return (
       <Property
-        label="Faturamento"
+        label={t`Faturamento`}
         detail={
           <Button
             type="button"
@@ -254,11 +256,11 @@ export function ServiceOrderFinancialProperty({
             className="h-auto p-0 text-xs"
             onClick={onRetry}
           >
-            Tentar novamente
+            {t`Tentar novamente`}
           </Button>
         }
       >
-        <span className="text-muted-foreground">Indisponível no momento</span>
+        <span className="text-muted-foreground">{t`Indisponível no momento`}</span>
       </Property>
     )
   }
@@ -276,7 +278,7 @@ export function ServiceOrderFinancialProperty({
       summary.overdueCents > 0)
   return (
     <Property
-      label="Faturamento"
+      label={t`Faturamento`}
       detail={
         summary.evidenceReconnectPath ? (
           <>
@@ -314,8 +316,8 @@ export function ServiceOrderBillingPreviewBlock({
   if (status.lines.length === 0 && status.warnings.length === 0) return null
   return (
     <RecordSection
-      title="O que será cobrado"
-      description="Os itens do documento de cobrança desta OS, enviados juntos ao financeiro."
+      title={t`O que será cobrado`}
+      description={t`Os itens do documento de cobrança desta OS, enviados juntos ao financeiro.`}
     >
       <BillingLinesList lines={status.lines} warnings={status.warnings} />
     </RecordSection>
@@ -335,21 +337,22 @@ export function ServiceOrderFinancialStatusBlock({
   if (!status || !hasFinancialMetrics(status)) return null
 
   const summary = serviceOrderFinancialStatusSummary(status)
+  const lastUpdateLabel = summary.lastUpdateLabel
   return (
     <RecordSection
-      title="Cobrança"
-      description={`Atualizado em ${summary.lastUpdateLabel}.`}
+      title={t`Cobrança`}
+      description={t`Atualizado em ${lastUpdateLabel}.`}
     >
       {/* Three readouts, flat: no boxed cells. */}
       <dl className="flex flex-wrap gap-x-10 gap-y-3">
         <div>
-          <dt className="text-muted-foreground text-sm">Em aberto</dt>
+          <dt className="text-muted-foreground text-sm">{t`Em aberto`}</dt>
           <dd className="font-medium text-base tabular-nums">
             {summary.openLabel}
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground text-sm">Vencido</dt>
+          <dt className="text-muted-foreground text-sm">{t`Vencido`}</dt>
           <dd
             className={cn(
               'font-medium text-base tabular-nums',
@@ -360,7 +363,7 @@ export function ServiceOrderFinancialStatusBlock({
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground text-sm">Recebido</dt>
+          <dt className="text-muted-foreground text-sm">{t`Recebido`}</dt>
           <dd className="font-medium text-base tabular-nums">
             {summary.receivedLabel}
           </dd>
@@ -396,7 +399,7 @@ export function ServiceOrderDetailPage({
   if (!orderQuery.data) {
     return (
       <Card>
-        <CardContent className="pt-6">Carregando OS...</CardContent>
+        <CardContent className="pt-6">{t`Carregando OS...`}</CardContent>
       </Card>
     )
   }
@@ -760,12 +763,12 @@ function ServiceOrderDetailContent({
       setRevisingEvaluation(false)
       setEvaluationRevisionOpen(false)
       await settleCloudCommand(
-        latestEvaluation ? 'Avaliação atualizada' : 'Avaliação registrada',
+        latestEvaluation ? t`Avaliação atualizada` : t`Avaliação registrada`,
       )
       returnToSyncConflicts()
     },
     onError: (error) => {
-      reportActionError(error, 'Erro ao salvar avaliação')
+      reportActionError(error, t`Erro ao salvar avaliação`)
     },
   })
 
@@ -782,14 +785,14 @@ function ServiceOrderDetailContent({
       })
     },
     onSuccess: () => {
-      toast.success('Orçamento salvo como rascunho')
+      toast.success(t`Orçamento salvo como rascunho`)
       queryClient.invalidateQueries({
         queryKey: serviceOrderKeys.detail(publicId),
       })
       returnToSyncConflicts()
     },
     onError: (error) => {
-      reportActionError(error, 'Erro ao salvar orçamento')
+      reportActionError(error, t`Erro ao salvar orçamento`)
     },
   })
 
@@ -805,10 +808,10 @@ function ServiceOrderDetailContent({
       if (publicUrl) {
         navigator.clipboard?.writeText(publicUrl)
       }
-      await settleCloudCommand('Orçamento emitido para aprovação')
+      await settleCloudCommand(t`Orçamento emitido para aprovação`)
     },
     onError: (error) => {
-      reportActionError(error, 'Erro ao emitir orçamento')
+      reportActionError(error, t`Erro ao emitir orçamento`)
     },
   })
 
@@ -822,7 +825,7 @@ function ServiceOrderDetailContent({
       })
     },
     onSuccess: () => {
-      toast.success('Execução iniciada')
+      toast.success(t`Execução iniciada`)
       queryClient.invalidateQueries({
         queryKey: serviceOrderKeys.detail(publicId),
       })
@@ -831,7 +834,7 @@ function ServiceOrderDetailContent({
     // Starting before the quote is approved is refused by the API; without this
     // the button simply did nothing.
     onError: (error) => {
-      reportActionError(error, 'Não foi possível iniciar a execução')
+      reportActionError(error, t`Não foi possível iniciar a execução`)
     },
   })
 
@@ -859,14 +862,14 @@ function ServiceOrderDetailContent({
       })
     },
     onSuccess: () => {
-      toast.success('Execução finalizada')
+      toast.success(t`Execução finalizada`)
       queryClient.invalidateQueries({
         queryKey: serviceOrderKeys.detail(publicId),
       })
       returnToSyncConflicts()
     },
     onError: (error) => {
-      reportActionError(error, 'Erro ao finalizar execução')
+      reportActionError(error, t`Erro ao finalizar execução`)
     },
   })
 
@@ -876,10 +879,10 @@ function ServiceOrderDetailContent({
         params: { id },
       }),
     onSuccess: async () => {
-      await settleCloudCommand('Comprovante enviado para geração')
+      await settleCloudCommand(t`Comprovante enviado para geração`)
     },
     onError: (error) => {
-      reportActionError(error, 'Não foi possível gerar o comprovante')
+      reportActionError(error, t`Não foi possível gerar o comprovante`)
     },
   })
 
@@ -889,17 +892,17 @@ function ServiceOrderDetailContent({
       window.open(url, '_blank', 'noopener,noreferrer')
     },
     onError: (error) => {
-      reportActionError(error, 'Não foi possível abrir o comprovante')
+      reportActionError(error, t`Não foi possível abrir o comprovante`)
     },
   })
 
   const generateTag = useMutation({
     mutationFn: () => calibraApi.serviceOrders.generateTag({ params: { id } }),
     onSuccess: async () => {
-      await settleCloudCommand('Etiqueta enviada para geração')
+      await settleCloudCommand(t`Etiqueta enviada para geração`)
     },
     onError: (error) => {
-      reportActionError(error, 'Não foi possível gerar a etiqueta')
+      reportActionError(error, t`Não foi possível gerar a etiqueta`)
     },
   })
 
@@ -909,7 +912,7 @@ function ServiceOrderDetailContent({
       window.open(url, '_blank', 'noopener,noreferrer')
     },
     onError: (error) => {
-      reportActionError(error, 'Não foi possível abrir a etiqueta')
+      reportActionError(error, t`Não foi possível abrir a etiqueta`)
     },
   })
 
@@ -930,11 +933,11 @@ function ServiceOrderDetailContent({
       })
     },
     onSuccess: async () => {
-      await settleCloudCommand('Marca de Reparo atualizada')
+      await settleCloudCommand(t`Marca de Reparo atualizada`)
       returnToSyncConflicts()
     },
     onError: (error) => {
-      reportActionError(error, 'Erro ao salvar a Marca de Reparo')
+      reportActionError(error, t`Erro ao salvar a Marca de Reparo`)
     },
   })
 
@@ -946,17 +949,18 @@ function ServiceOrderDetailContent({
       })
     },
     onSuccess: async () => {
-      await settleCloudCommand('Início da avaliação atualizado')
+      await settleCloudCommand(t`Início da avaliação atualizado`)
       returnToSyncConflicts()
     },
     onError: (error) => {
-      reportActionError(error, 'Erro ao salvar o início da avaliação')
+      reportActionError(error, t`Erro ao salvar o início da avaliação`)
     },
   })
 
   const deliverOrder = useMutation({
     mutationFn: async () => {
-      if (!order?.customerName) throw new Error('Cliente da OS não encontrado.')
+      if (!order?.customerName)
+        throw new Error(t`Cliente da OS não encontrado.`)
       await calibraApi.serviceOrders.deliver({
         params: { id },
         body: {
@@ -969,11 +973,11 @@ function ServiceOrderDetailContent({
       })
     },
     onSuccess: async () => {
-      await settleCloudCommand('Entrega registrada')
+      await settleCloudCommand(t`Entrega registrada`)
       returnToSyncConflicts()
     },
     onError: (error) => {
-      reportActionError(error, 'Erro ao registrar entrega')
+      reportActionError(error, t`Erro ao registrar entrega`)
     },
   })
 
@@ -985,13 +989,13 @@ function ServiceOrderDetailContent({
       })
     },
     onSuccess: () => {
-      toast.success('Comprovante de entrega enviado para geração')
+      toast.success(t`Comprovante de entrega enviado para geração`)
       queryClient.invalidateQueries({
         queryKey: serviceOrderKeys.detail(publicId),
       })
     },
     onError: (error) => {
-      reportActionError(error, 'Erro ao gerar comprovante de entrega')
+      reportActionError(error, t`Erro ao gerar comprovante de entrega`)
     },
   })
 
@@ -1003,7 +1007,7 @@ function ServiceOrderDetailContent({
     onError: (error) => {
       reportActionError(
         error,
-        'Não foi possível abrir o comprovante de entrega',
+        t`Não foi possível abrir o comprovante de entrega`,
       )
     },
   })
@@ -1122,7 +1126,7 @@ function ServiceOrderDetailContent({
                   ? {}
                   : {
                       missingInput: {
-                        reason: DIAGNOSIS_MISSING,
+                        reason: diagnosisMissing(),
                         onPoint: pointAtDiagnosis,
                       },
                     })}
@@ -1171,7 +1175,7 @@ function ServiceOrderDetailContent({
                   primaryAction.disabledReason ??
                   (canDeliverOrder
                     ? undefined
-                    : 'A OS não está pronta para retirada.')
+                    : t`A OS não está pronta para retirada.`)
                 }
                 pending={deliverOrder.isPending}
                 onClick={() => deliverOrder.mutate()}
@@ -1182,6 +1186,11 @@ function ServiceOrderDetailContent({
         }
     }
   })()
+
+  const documentNumber = latestDeliveryDocument?.documentNumber
+  const documentVersion = latestDeliveryDocument?.version
+  const evaluatedAtLabel = formatDateTime(latestEvaluation?.evaluatedAt)
+  const deliveredAtLabel = formatDateTime(order.deliveredAt)
 
   return (
     <>
@@ -1201,29 +1210,29 @@ function ServiceOrderDetailContent({
             actions={[
               ...documentActions([
                 {
-                  label: 'Pré-visualizar comprovante de recebimento',
+                  label: t`Pré-visualizar comprovante de recebimento`,
                   onSelect: () => openServiceOrderIntakePreview(order),
                 },
                 {
-                  label: 'Gerar comprovante de recebimento',
+                  label: t`Gerar comprovante de recebimento`,
                   availability: generateIntakeAvailability,
                   pending: generateIntakeDocument.isPending,
                   onSelect: () => generateIntakeDocument.mutate(),
                 },
                 {
-                  label: 'Abrir comprovante de recebimento',
+                  label: t`Abrir comprovante de recebimento`,
                   availability: openIntakeAvailability,
                   pending: openIntakeDocument.isPending,
                   onSelect: () => openIntakeDocument.mutate(),
                 },
                 {
-                  label: 'Gerar etiqueta do instrumento',
+                  label: t`Gerar etiqueta do instrumento`,
                   availability: generateTagAvailability,
                   pending: generateTag.isPending,
                   onSelect: () => generateTag.mutate(),
                 },
                 {
-                  label: 'Abrir etiqueta do instrumento',
+                  label: t`Abrir etiqueta do instrumento`,
                   availability: openTagAvailability,
                   pending: openTag.isPending,
                   onSelect: () => openTag.mutate(),
@@ -1258,7 +1267,7 @@ function ServiceOrderDetailContent({
                   matters={billingMatters}
                 />
               ) : null}
-              <Property label="E-mails" detail={communications.summary}>
+              <Property label={t`E-mails`} detail={communications.summary}>
                 {communications.recipient ? (
                   <span
                     className="[overflow-wrap:normal]"
@@ -1276,7 +1285,7 @@ function ServiceOrderDetailContent({
         <RecordStages
           // A status change opens the stage the order moved to.
           key={order.status}
-          label="Etapas da OS"
+          label={t`Etapas da OS`}
           stages={stageTabs}
           // Open on the stage the lab works on next (never a locked one); an
           // order with no next stage opens where it rests.
@@ -1284,13 +1293,11 @@ function ServiceOrderDetailContent({
           panels={{
             evaluation: evaluationIsRecord ? (
               <RecordSection
-                description={`Registrada em ${formatDateTime(
-                  latestEvaluation?.evaluatedAt,
-                )}.${
+                description={
                   evaluationReasonRequired
-                    ? ' O orçamento enviado ao cliente se baseia nela.'
-                    : ''
-                }`}
+                    ? t`Registrada em ${evaluatedAtLabel}. O orçamento enviado ao cliente se baseia nela.`
+                    : t`Registrada em ${evaluatedAtLabel}.`
+                }
                 action={
                   stageAffordances.evaluation === 'record-revisable' ? (
                     <Button
@@ -1298,30 +1305,30 @@ function ServiceOrderDetailContent({
                       size="sm"
                       onClick={() => setRevisingEvaluation(true)}
                     >
-                      Revisar avaliação
+                      {t`Revisar avaliação`}
                     </Button>
                   ) : null
                 }
               >
                 <StageRecordGrid>
-                  <StageRecordField label="Diagnóstico">
+                  <StageRecordField label={t`Diagnóstico`}>
                     {latestEvaluation?.diagnosis || '—'}
                   </StageRecordField>
-                  <StageRecordField label="Ação recomendada">
+                  <StageRecordField label={t`Ação recomendada`}>
                     {latestEvaluation
                       ? (RECOMMENDED_ACTION_LABELS[
                           latestEvaluation.recommendedAction
                         ] ?? latestEvaluation.recommendedAction)
                       : '—'}
                   </StageRecordField>
-                  <StageRecordField label="Problemas detectados">
+                  <StageRecordField label={t`Problemas detectados`}>
                     {latestEvaluation?.detectedIssues || '—'}
                   </StageRecordField>
-                  <StageRecordField label="Observação para o cliente">
+                  <StageRecordField label={t`Observação para o cliente`}>
                     {latestEvaluation?.clientVisibleNotes || '—'}
                   </StageRecordField>
                   {order.serviceStartedAt ? (
-                    <StageRecordField label="Início da avaliação">
+                    <StageRecordField label={t`Início da avaliação`}>
                       <span className="tabular-nums">
                         {formatDateTime(order.serviceStartedAt)}
                       </span>
@@ -1335,7 +1342,7 @@ function ServiceOrderDetailContent({
                 // re-edit needs a word of its own.
                 description={
                   latestEvaluation
-                    ? 'Edite a avaliação já registrada para esta OS.'
+                    ? t`Edite a avaliação já registrada para esta OS.`
                     : undefined
                 }
               >
@@ -1345,7 +1352,7 @@ function ServiceOrderDetailContent({
                   <div className="flex flex-wrap items-start gap-3">
                     <div className="w-[220px] space-y-2">
                       <Label htmlFor="service-start-date">
-                        Início da avaliação
+                        {t`Início da avaliação`}
                       </Label>
                       <DatePicker
                         id="service-start-date"
@@ -1353,12 +1360,12 @@ function ServiceOrderDetailContent({
                         onChange={(date) =>
                           setServiceStart((draft) => ({ ...draft, date }))
                         }
-                        placeholder="Selecione a data"
+                        placeholder={t`Selecione a data`}
                         className="w-full"
                       />
                     </div>
                     <div className="w-28 space-y-2">
-                      <Label htmlFor="service-start-time">Hora</Label>
+                      <Label htmlFor="service-start-time">{t`Hora`}</Label>
                       <Input
                         type="time"
                         id="service-start-time"
@@ -1386,7 +1393,7 @@ function ServiceOrderDetailContent({
                             onClick={() => updateServiceStart.mutate()}
                             disabled={disabled || updateServiceStart.isPending}
                           >
-                            Salvar início
+                            {t`Salvar início`}
                           </Button>
                         )}
                       </ActionAvailabilityGate>
@@ -1394,7 +1401,7 @@ function ServiceOrderDetailContent({
                   </div>
                   <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_240px]">
                     <div className="space-y-2">
-                      <Label htmlFor="evaluation-diagnosis">Diagnóstico</Label>
+                      <Label htmlFor="evaluation-diagnosis">{t`Diagnóstico`}</Label>
                       <Textarea
                         id="evaluation-diagnosis"
                         ref={diagnosisRef}
@@ -1407,20 +1414,20 @@ function ServiceOrderDetailContent({
                             : undefined
                         }
                         onChange={(event) => setDiagnosis(event.target.value)}
-                        placeholder="Descreva a causa provável, condição encontrada e limitações técnicas."
+                        placeholder={t`Descreva a causa provável, condição encontrada e limitações técnicas.`}
                       />
                       {diagnosisFlagged && !diagnosis.trim() ? (
                         <p
                           id="evaluation-diagnosis-error"
                           className="text-destructive-foreground text-sm"
                         >
-                          {DIAGNOSIS_MISSING}
+                          {diagnosisMissing()}
                         </p>
                       ) : null}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="evaluation-action">
-                        Ação recomendada
+                        {t`Ação recomendada`}
                       </Label>
                       <NativeSelect
                         id="evaluation-action"
@@ -1445,7 +1452,7 @@ function ServiceOrderDetailContent({
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="evaluation-issues">
-                        Problemas detectados
+                        {t`Problemas detectados`}
                       </Label>
                       <Textarea
                         id="evaluation-issues"
@@ -1454,12 +1461,12 @@ function ServiceOrderDetailContent({
                         onChange={(event) =>
                           setDetectedIssues(event.target.value)
                         }
-                        placeholder="Falhas, componentes comprometidos ou evidências observadas."
+                        placeholder={t`Falhas, componentes comprometidos ou evidências observadas.`}
                       />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="evaluation-client-notes">
-                        Observação para o cliente
+                        {t`Observação para o cliente`}
                       </Label>
                       <Textarea
                         id="evaluation-client-notes"
@@ -1468,7 +1475,7 @@ function ServiceOrderDetailContent({
                         onChange={(event) =>
                           setEvaluationClientNotes(event.target.value)
                         }
-                        placeholder="Resumo objetivo que pode aparecer na comunicação com o cliente."
+                        placeholder={t`Resumo objetivo que pode aparecer na comunicação com o cliente.`}
                       />
                     </div>
                   </div>
@@ -1480,7 +1487,7 @@ function ServiceOrderDetailContent({
                           setRequiresQuote(Boolean(checked))
                         }
                       />
-                      Requer orçamento
+                      {t`Requer orçamento`}
                     </label>
                     <label className="flex min-h-10 items-center gap-3 text-sm">
                       <Checkbox
@@ -1489,7 +1496,7 @@ function ServiceOrderDetailContent({
                           setRequiresClientApproval(Boolean(checked))
                         }
                       />
-                      Requer aprovação
+                      {t`Requer aprovação`}
                     </label>
                     <label className="flex min-h-10 items-center gap-3 text-sm">
                       <Checkbox
@@ -1498,7 +1505,7 @@ function ServiceOrderDetailContent({
                           setCalibrationRecommended(Boolean(checked))
                         }
                       />
-                      Calibração após reparo
+                      {t`Calibração após reparo`}
                     </label>
                   </div>
                   {/* The first evaluation is the page's next step: its
@@ -1512,7 +1519,7 @@ function ServiceOrderDetailContent({
                           onClick={() => setRevisingEvaluation(false)}
                           disabled={saveEvaluation.isPending}
                         >
-                          Cancelar revisão
+                          {t`Cancelar revisão`}
                         </Button>
                       ) : null}
                       <ActionAvailabilityGate
@@ -1531,8 +1538,8 @@ function ServiceOrderDetailContent({
                           >
                             <CircleCheckIcon />
                             {evaluationIsRevision
-                              ? 'Salvar revisão'
-                              : 'Salvar avaliação'}
+                              ? t`Salvar revisão`
+                              : t`Salvar avaliação`}
                           </Button>
                         )}
                       </ActionAvailabilityGate>
@@ -1547,9 +1554,9 @@ function ServiceOrderDetailContent({
                   <RecordSection
                     // "Orçamento" is the tab; a new version says so.
                     title={
-                      revisingQuote ? 'Nova versão do orçamento' : undefined
+                      revisingQuote ? t`Nova versão do orçamento` : undefined
                     }
-                    description="Serviços, peças e prazo, no mesmo formato do PDF enviado ao cliente."
+                    description={t`Serviços, peças e prazo, no mesmo formato do PDF enviado ao cliente.`}
                   >
                     <div className="flex flex-col gap-4">
                       <QuoteItemsTable
@@ -1573,13 +1580,13 @@ function ServiceOrderDetailContent({
                           }
                         >
                           <PlusIcon />
-                          Adicionar item
+                          {t`Adicionar item`}
                         </Button>
                       </div>
                       <div className="grid gap-4 md:grid-cols-3">
                         <div className="space-y-2">
                           <Label htmlFor="quote-delivery-estimate">
-                            Prazo do serviço
+                            {t`Prazo do serviço`}
                           </Label>
                           <Input
                             id="quote-delivery-estimate"
@@ -1587,12 +1594,12 @@ function ServiceOrderDetailContent({
                             onChange={(event) =>
                               setDeliveryEstimate(event.target.value)
                             }
-                            placeholder="Ex.: 5 dias úteis após aprovação"
+                            placeholder={t`Ex.: 5 dias úteis após aprovação`}
                           />
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="quote-payment-terms">
-                            Condições de pagamento
+                            {t`Condições de pagamento`}
                           </Label>
                           <Input
                             id="quote-payment-terms"
@@ -1600,12 +1607,12 @@ function ServiceOrderDetailContent({
                             onChange={(event) =>
                               setPaymentTerms(event.target.value)
                             }
-                            placeholder="Ex.: à vista"
+                            placeholder={t`Ex.: à vista`}
                           />
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="quote-client-message">
-                            Mensagem ao cliente
+                            {t`Mensagem ao cliente`}
                           </Label>
                           <Input
                             id="quote-client-message"
@@ -1613,7 +1620,7 @@ function ServiceOrderDetailContent({
                             onChange={(event) =>
                               setQuoteClientMessage(event.target.value)
                             }
-                            placeholder="Opcional"
+                            placeholder={t`Opcional`}
                           />
                         </div>
                       </div>
@@ -1624,7 +1631,7 @@ function ServiceOrderDetailContent({
                             onClick={() => setRevisingQuote(false)}
                             disabled={createQuote.isPending}
                           >
-                            Cancelar
+                            {t`Cancelar`}
                           </Button>
                         ) : null}
                         <ActionAvailabilityGate
@@ -1636,7 +1643,7 @@ function ServiceOrderDetailContent({
                               onClick={() => createQuote.mutate()}
                               disabled={disabled || createQuote.isPending}
                             >
-                              Salvar rascunho
+                              {t`Salvar rascunho`}
                             </Button>
                           )}
                         </ActionAvailabilityGate>
@@ -1655,7 +1662,7 @@ function ServiceOrderDetailContent({
                                     disabled={disabled || sendQuote.isPending}
                                   >
                                     <SendIcon />
-                                    Emitir v{quote.version}
+                                    {issueQuoteLabel(quote.version)}
                                   </Button>
                                 )}
                               </ActionAvailabilityGate>
@@ -1665,13 +1672,13 @@ function ServiceOrderDetailContent({
                   </RecordSection>
                 ) : null}
                 <RecordSection
-                  title="Versões do orçamento"
+                  title={t`Versões do orçamento`}
                   description={
                     quoteIsRecord
                       ? latestQuote
                         ? quoteRecordDescription(latestQuote.status)
-                        : 'A avaliação não exigiu orçamento: a OS seguiu direto para a próxima etapa.'
-                      : 'Cada emissão gera uma nova versão; a mais recente aparece primeiro.'
+                        : t`A avaliação não exigiu orçamento: a OS seguiu direto para a próxima etapa.`
+                      : t`Cada emissão gera uma nova versão; a mais recente aparece primeiro.`
                   }
                   action={
                     canStartQuoteVersion ? (
@@ -1680,14 +1687,14 @@ function ServiceOrderDetailContent({
                         size="sm"
                         onClick={startQuoteRevision}
                       >
-                        Nova versão do orçamento
+                        {t`Nova versão do orçamento`}
                       </Button>
                     ) : null
                   }
                 >
                   {order.quotes.length ? (
                     <Card
-                      render={<ul aria-label="Versões do orçamento" />}
+                      render={<ul aria-label={t`Versões do orçamento`} />}
                       className="divide-y px-5 py-0.5"
                     >
                       {order.quotes.map((quote) => (
@@ -1735,10 +1742,12 @@ function ServiceOrderDetailContent({
                             <p className="text-pretty text-muted-foreground text-xs">
                               {[
                                 quote.deliveryEstimate
-                                  ? `Prazo: ${quote.deliveryEstimate}`
+                                  ? deliveryEstimateLabel(
+                                      quote.deliveryEstimate,
+                                    )
                                   : null,
                                 quote.paymentTerms
-                                  ? `Pagamento: ${quote.paymentTerms}`
+                                  ? paymentTermsLabel(quote.paymentTerms)
                                   : null,
                               ]
                                 .filter(Boolean)
@@ -1750,14 +1759,16 @@ function ServiceOrderDetailContent({
                     </Card>
                   ) : (
                     <p className="text-muted-foreground text-sm">
-                      Nenhum orçamento registrado para esta OS.
+                      {t`Nenhum orçamento registrado para esta OS.`}
                     </p>
                   )}
                 </RecordSection>
               </>
             ),
             execution: isExecutionSkipped(order) ? (
-              <RecordSection description="Esta OS não precisou de execução: seguiu para a etapa seguinte sem registro.">
+              <RecordSection
+                description={t`Esta OS não precisou de execução: seguiu para a etapa seguinte sem registro.`}
+              >
                 {null}
               </RecordSection>
             ) : (
@@ -1766,7 +1777,7 @@ function ServiceOrderDetailContent({
                 <div className="flex flex-col gap-4">
                   {execution ? (
                     <StageRecordGrid>
-                      <StageRecordField label="Início da execução">
+                      <StageRecordField label={t`Início da execução`}>
                         <span className="tabular-nums">
                           {formatDateTime(execution.startedAt)}
                         </span>
@@ -1774,13 +1785,13 @@ function ServiceOrderDetailContent({
                       {/* An open execution has no result yet: the tab's
                           caption already says "Em andamento". */}
                       {execution.result && execution.finishedAt ? (
-                        <StageRecordField label="Resultado">
+                        <StageRecordField label={t`Resultado`}>
                           {EXECUTION_RESULT_LABELS[execution.result] ??
                             execution.result}
                         </StageRecordField>
                       ) : null}
                       {execution.finishedAt ? (
-                        <StageRecordField label="Fim da execução">
+                        <StageRecordField label={t`Fim da execução`}>
                           <span className="tabular-nums">
                             {formatDateTime(execution.finishedAt)}
                           </span>
@@ -1791,7 +1802,7 @@ function ServiceOrderDetailContent({
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="execution-service">
-                        Serviço executado
+                        {t`Serviço executado`}
                       </Label>
                       <Textarea
                         id="execution-service"
@@ -1804,11 +1815,11 @@ function ServiceOrderDetailContent({
                         onChange={(event) =>
                           setExecutionServicePerformed(event.target.value)
                         }
-                        placeholder="Descreva o reparo, ajuste ou procedimento realizado."
+                        placeholder={t`Descreva o reparo, ajuste ou procedimento realizado.`}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="execution-parts">Peças utilizadas</Label>
+                      <Label htmlFor="execution-parts">{t`Peças utilizadas`}</Label>
                       <Textarea
                         id="execution-parts"
                         className="min-h-28 resize-y"
@@ -1820,13 +1831,13 @@ function ServiceOrderDetailContent({
                         onChange={(event) =>
                           setExecutionPartsUsedSummary(event.target.value)
                         }
-                        placeholder="Liste peças substituídas, códigos e quantidades."
+                        placeholder={t`Liste peças substituídas, códigos e quantidades.`}
                       />
                     </div>
                   </div>
                   <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
                     <div className="space-y-2">
-                      <Label htmlFor="execution-result">Resultado</Label>
+                      <Label htmlFor="execution-result">{t`Resultado`}</Label>
                       <NativeSelect
                         id="execution-result"
                         className="w-full"
@@ -1848,7 +1859,7 @@ function ServiceOrderDetailContent({
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="execution-notes">
-                        Notas técnicas internas
+                        {t`Notas técnicas internas`}
                       </Label>
                       <Input
                         id="execution-notes"
@@ -1860,7 +1871,7 @@ function ServiceOrderDetailContent({
                         onChange={(event) =>
                           setExecutionTechnicalNotes(event.target.value)
                         }
-                        placeholder="Opcional"
+                        placeholder={t`Opcional`}
                       />
                     </div>
                   </div>
@@ -1871,7 +1882,7 @@ function ServiceOrderDetailContent({
                         setExecutionRequiresCalibration(Boolean(checked))
                       }
                     />
-                    Encaminhar para calibração após o reparo
+                    {t`Encaminhar para calibração após o reparo`}
                   </label>
                   {/* Finishing is the rail's primary when it is the page's
                       next step; a repair that also waits on its calibration
@@ -1889,7 +1900,7 @@ function ServiceOrderDetailContent({
                             disabled={disabled || finishExecution.isPending}
                           >
                             <CircleCheckIcon />
-                            Finalizar execução
+                            {t`Finalizar execução`}
                           </Button>
                         )}
                       </ActionAvailabilityGate>
@@ -1902,14 +1913,14 @@ function ServiceOrderDetailContent({
               <RecordSection
                 description={
                   order.deliveredAt
-                    ? `Entregue em ${formatDateTime(order.deliveredAt)}.`
-                    : 'O recebedor é o cliente da OS.'
+                    ? t`Entregue em ${deliveredAtLabel}.`
+                    : t`O recebedor é o cliente da OS.`
                 }
               >
                 <div className="flex flex-col gap-5">
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="delivery-method">Forma de entrega</Label>
+                      <Label htmlFor="delivery-method">{t`Forma de entrega`}</Label>
                       <NativeSelect
                         id="delivery-method"
                         className="w-full"
@@ -1931,7 +1942,7 @@ function ServiceOrderDetailContent({
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="delivery-document">
-                        Documento do recebedor
+                        {t`Documento do recebedor`}
                       </Label>
                       <Input
                         id="delivery-document"
@@ -1939,35 +1950,35 @@ function ServiceOrderDetailContent({
                         onChange={(event) =>
                           setDeliveredToDocument(event.target.value)
                         }
-                        placeholder="CPF, RG ou documento interno"
+                        placeholder={t`CPF, RG ou documento interno`}
                       />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="delivery-notes">
-                      Observações da entrega
+                      {t`Observações da entrega`}
                     </Label>
                     <Textarea
                       id="delivery-notes"
                       className="min-h-24 resize-y"
                       value={deliveryNotes}
                       onChange={(event) => setDeliveryNotes(event.target.value)}
-                      placeholder="Conferência, acessórios devolvidos ou observações do cliente."
+                      placeholder={t`Conferência, acessórios devolvidos ou observações do cliente.`}
                     />
                   </div>
 
                   {isSubjectToLegalMetrology ? (
                     <fieldset className="flex min-w-0 flex-col gap-4 border-t pt-4">
                       <legend className="sr-only">
-                        Marca de Reparo (Inmetro)
+                        {t`Marca de Reparo (Inmetro)`}
                       </legend>
                       <p aria-hidden className="font-medium text-sm">
-                        Marca de Reparo (Inmetro)
+                        {t`Marca de Reparo (Inmetro)`}
                       </p>
                       <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-2">
                           <Label htmlFor="repair-mark-number">
-                            Nº da Marca de Reparo
+                            {t`Nº da Marca de Reparo`}
                           </Label>
                           <Input
                             id="repair-mark-number"
@@ -1976,12 +1987,12 @@ function ServiceOrderDetailContent({
                             onChange={(event) =>
                               setRepairMarkNumber(event.target.value)
                             }
-                            placeholder="Número digitado que irá na via do cliente"
+                            placeholder={t`Número digitado que irá na via do cliente`}
                           />
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="repair-mark-notes">
-                            Observações da Marca de Reparo
+                            {t`Observações da Marca de Reparo`}
                           </Label>
                           <Input
                             id="repair-mark-notes"
@@ -1989,7 +2000,7 @@ function ServiceOrderDetailContent({
                             onChange={(event) =>
                               setRepairMarkNotes(event.target.value)
                             }
-                            placeholder="Ex.: colada na via do laboratório após conferência."
+                            placeholder={t`Ex.: colada na via do laboratório após conferência.`}
                           />
                         </div>
                       </div>
@@ -2001,7 +2012,7 @@ function ServiceOrderDetailContent({
                               setRepairMarkApplied(Boolean(checked))
                             }
                           />
-                          Marca física aposta na via do laboratório
+                          {t`Marca física aposta na via do laboratório`}
                         </label>
                         <ActionAvailabilityGate
                           availability={repairMarkAvailability}
@@ -2012,7 +2023,7 @@ function ServiceOrderDetailContent({
                               onClick={() => updateRepairMark.mutate()}
                               disabled={disabled || updateRepairMark.isPending}
                             >
-                              Salvar Marca de Reparo
+                              {t`Salvar Marca de Reparo`}
                             </Button>
                           )}
                         </ActionAvailabilityGate>
@@ -2022,28 +2033,27 @@ function ServiceOrderDetailContent({
                     <div className="flex flex-col gap-3 border-t pt-4">
                       <div>
                         <p className="font-medium text-sm">
-                          Marca de Reparo (registro existente)
+                          {t`Marca de Reparo (registro existente)`}
                         </p>
                         <p className="text-muted-foreground text-xs">
-                          Instrumento não está marcado como sujeito a metrologia
-                          legal — exibindo apenas o registro já gravado.
+                          {t`Instrumento não está marcado como sujeito a metrologia legal — exibindo apenas o registro já gravado.`}
                         </p>
                       </div>
                       <StageRecordGrid>
                         {order.inmetroRepairMarkNumber ? (
-                          <StageRecordField label="Nº da marca">
+                          <StageRecordField label={t`Nº da marca`}>
                             <span className="tabular-nums">
                               {order.inmetroRepairMarkNumber}
                             </span>
                           </StageRecordField>
                         ) : null}
                         {order.inmetroRepairMarkAppliedAt ? (
-                          <StageRecordField label="Marca física">
-                            Aposta
+                          <StageRecordField label={t`Marca física`}>
+                            {t`Aposta`}
                           </StageRecordField>
                         ) : null}
                         {order.inmetroRepairMarkNotes ? (
-                          <StageRecordField label="Observações">
+                          <StageRecordField label={t`Observações`}>
                             {order.inmetroRepairMarkNotes}
                           </StageRecordField>
                         ) : null}
@@ -2054,15 +2064,14 @@ function ServiceOrderDetailContent({
                   <div className="flex flex-col gap-2 border-t pt-4">
                     <p className="text-muted-foreground text-sm">
                       {latestDeliveryDocument ? (
-                        <>
+                        <Trans>
                           Comprovante de entrega{' '}
                           <span className="font-mono text-foreground tabular-nums">
-                            {latestDeliveryDocument.documentNumber} v
-                            {latestDeliveryDocument.version}
+                            {documentNumber} v{documentVersion}
                           </span>
-                        </>
+                        </Trans>
                       ) : (
-                        'Nenhum comprovante de entrega gerado.'
+                        t`Nenhum comprovante de entrega gerado.`
                       )}
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -2076,7 +2085,7 @@ function ServiceOrderDetailContent({
                               onClick={() => deliverOrder.mutate()}
                               disabled={disabled || deliverOrder.isPending}
                             >
-                              Registrar entrega
+                              {t`Registrar entrega`}
                             </Button>
                           )}
                         </ActionAvailabilityGate>
@@ -2093,7 +2102,7 @@ function ServiceOrderDetailContent({
                             }
                           >
                             <FileTextIcon />
-                            Gerar comprovante de entrega
+                            {t`Gerar comprovante de entrega`}
                           </Button>
                         )}
                       </ActionAvailabilityGate>
@@ -2108,7 +2117,7 @@ function ServiceOrderDetailContent({
                               disabled || openDeliveryDocument.isPending
                             }
                           >
-                            Abrir comprovante
+                            {t`Abrir comprovante`}
                           </Button>
                         )}
                       </ActionAvailabilityGate>
@@ -2137,7 +2146,7 @@ function ServiceOrderDetailContent({
 
         {communicationsQuery.isError ? (
           <p className="text-muted-foreground text-sm">
-            Os e-mails enviados ao cliente não puderam ser lidos agora.{' '}
+            {t`Os e-mails enviados ao cliente não puderam ser lidos agora.`}{' '}
             <Button
               type="button"
               variant="link"
@@ -2145,15 +2154,27 @@ function ServiceOrderDetailContent({
               className="h-auto p-0"
               onClick={() => void communicationsQuery.refetch()}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </p>
         ) : null}
 
-        <RecordActivity label="Atividade da OS" events={timelineEvents} />
+        <RecordActivity label={t`Atividade da OS`} events={timelineEvents} />
       </RecordLayout>
     </>
   )
+}
+
+function deliveryEstimateLabel(estimate: string) {
+  return t`Prazo: ${estimate}`
+}
+
+function paymentTermsLabel(terms: string) {
+  return t`Pagamento: ${terms}`
+}
+
+function issueQuoteLabel(version: number) {
+  return t`Emitir v${version}`
 }
 
 /** A blocked command carries its reason (role, missing input). */
@@ -2203,8 +2224,8 @@ function quoteRecordDescription(
   status: ServiceOrderDetail['quotes'][number]['status'],
 ) {
   return status === 'approved' || status === 'rejected'
-    ? 'O orçamento desta OS já foi decidido pelo cliente.'
-    : 'O orçamento desta OS não pode mais ser alterado neste estágio.'
+    ? t`O orçamento desta OS já foi decidido pelo cliente.`
+    : t`O orçamento desta OS não pode mais ser alterado neste estágio.`
 }
 
 type ServiceOrderDocumentAction = {
@@ -2227,11 +2248,11 @@ function documentActions(
       action.availability && !action.availability.available
         ? action.availability.message
         : null
-    const reason = unavailable ?? (action.pending ? 'Em andamento' : null)
+    const reason = unavailable ?? (action.pending ? t`Em andamento` : null)
     return {
       id: action.label,
       label: action.label,
-      section: 'Documentos',
+      section: t`Documentos`,
       onSelect: action.onSelect,
       ...(reason ? { disabledReason: reason } : {}),
     }

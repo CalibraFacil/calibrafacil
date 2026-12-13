@@ -1,4 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { CloudUploadIcon, DownloadIcon } from 'lucide-react'
@@ -59,7 +61,7 @@ export function StandardCertificateDocumentPanel({
       await queryClient.invalidateQueries({ queryKey: standardKeys.all })
       setSelectedFileName(null)
       if (inputRef.current) inputRef.current.value = ''
-      toast.success('Certificado do padrão enviado.')
+      toast.success(t`Certificado do padrão enviado.`)
     },
     onError: (error) => toast.error(error.message),
   })
@@ -87,14 +89,14 @@ export function StandardCertificateDocumentPanel({
           <CalibrationCertificateIcon className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-medium text-sm">Certificado original</h3>
+          <h3 className="font-medium text-sm">{t`Certificado original`}</h3>
           {document ? (
             <p className="mt-0.5 truncate text-muted-foreground text-xs">
               {document.fileName} · {formatFileSize(document.fileSize)}
             </p>
           ) : (
             <p className="mt-0.5 text-muted-foreground text-xs">
-              Nenhum PDF enviado para este padrão.
+              {t`Nenhum PDF enviado para este padrão.`}
             </p>
           )}
         </div>
@@ -115,7 +117,7 @@ export function StandardCertificateDocumentPanel({
                 ) : (
                   <DownloadIcon className="size-4" />
                 )}
-                Baixar
+                {t`Baixar`}
               </Button>
             )}
           </ActionAvailabilityGate>
@@ -134,14 +136,14 @@ export function StandardCertificateDocumentPanel({
               ) : (
                 <CloudUploadIcon className="size-4" />
               )}
-              {document ? 'Substituir PDF' : 'Enviar PDF'}
+              {document ? t`Substituir PDF` : t`Enviar PDF`}
             </Button>
           )}
         </ActionAvailabilityGate>
       </div>
       {selectedFileName && uploadMutation.isPending && (
         <p className="text-muted-foreground text-xs">
-          Enviando {selectedFileName}
+          <Trans>Enviando {selectedFileName}</Trans>
         </p>
       )}
       <input

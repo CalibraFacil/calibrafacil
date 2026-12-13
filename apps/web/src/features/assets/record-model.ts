@@ -5,6 +5,7 @@
  * returns (the instrument's audit log, its calibrations, its service orders and
  * its out-of-tolerance events). Pure and tested; the page only renders it.
  */
+import { plural, t } from '@lingui/core/macro'
 import type {
   CustomerOotEvent,
   JobListItem,
@@ -15,7 +16,7 @@ import {
   ASSET_OOT_EVENT_STATUS,
   ASSET_STATUS,
 } from '@calibra-facil/schemas/machines'
-import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { formatCalendarDate, formatLocale } from '@calibra-facil/shared/format'
 import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
 
 import type { PeekCan } from '@/components/list/peek-access'
@@ -29,7 +30,8 @@ import {
 
 type AssetCommandInput = { status: string }
 
-const RETIRED_REASON = 'Instrumento descartado: fora do controle de calibração.'
+const retiredReason = () =>
+  t`Instrumento descartado: fora do controle de calibração.`
 
 function isRetired(asset: AssetCommandInput) {
   return asset.status === 'SCRAPPED'
@@ -54,13 +56,13 @@ function serviceOrderCommand(
   asset: AssetCommandInput,
 ): AssetCommand {
   const reason = !can({ service_order: ['create'] })
-    ? 'Seu papel não abre ordens de serviço.'
+    ? t`Seu papel não abre ordens de serviço.`
     : isRetired(asset)
-      ? RETIRED_REASON
+      ? retiredReason()
       : undefined
   return {
     id: 'new-service-order',
-    label: 'Nova OS',
+    label: t`Nova OS`,
     ...(reason ? { disabledReason: reason } : {}),
   }
 }
@@ -70,13 +72,13 @@ function calibrationCommand(
   asset: AssetCommandInput,
 ): AssetCommand {
   const reason = !can({ calibration: ['create'] })
-    ? 'Seu papel não abre calibrações.'
+    ? t`Seu papel não abre calibrações.`
     : isRetired(asset)
-      ? RETIRED_REASON
+      ? retiredReason()
       : undefined
   return {
     id: 'new-calibration',
-    label: 'Nova calibração',
+    label: t`Nova calibração`,
     ...(reason ? { disabledReason: reason } : {}),
   }
 }
@@ -84,10 +86,10 @@ function calibrationCommand(
 function editCommand(can: PeekCan): AssetCommand {
   return {
     id: 'edit',
-    label: 'Editar instrumento',
+    label: t`Editar instrumento`,
     ...(can({ equipment: ['update'] })
       ? {}
-      : { disabledReason: 'Seu papel não edita instrumentos.' }),
+      : { disabledReason: t`Seu papel não edita instrumentos.` }),
   }
 }
 
@@ -113,7 +115,7 @@ export function assetPrimaryCommand(
     candidates.find(
       (command) =>
         command.disabledReason === undefined ||
-        command.disabledReason === RETIRED_REASON,
+        command.disabledReason === retiredReason(),
     ) ?? null
   )
 }
@@ -128,8 +130,8 @@ export function assetSecondaryCommands(
     calibrationCommand(can, asset),
     serviceOrderCommand(can, asset),
     editCommand(can),
-    { id: 'open-customer', label: 'Abrir cliente' },
-    { id: 'copy-tag', label: 'Copiar tag' },
+    { id: 'open-customer', label: t`Abrir cliente` },
+    { id: 'copy-tag', label: t`Copiar tag` },
   ]
   return commands.filter((command) => command.id !== primary?.id)
 }
@@ -139,10 +141,11 @@ export function assetSecondaryCommands(
 /** "em 12 dias", "hoje", "há 3 dias": the next calibration from today. */
 export function dueDistance(days: number | null): string | null {
   if (days === null) return null
-  if (days === 0) return 'hoje'
+  if (days === 0) return t`hoje`
   const abs = Math.abs(days)
-  const unit = abs === 1 ? 'dia' : 'dias'
-  return days < 0 ? `há ${abs} ${unit}` : `em ${abs} ${unit}`
+  return days < 0
+    ? t`há ${plural(abs, { one: '# dia', other: '# dias' })}`
+    : t`em ${plural(abs, { one: '# dia', other: '# dias' })}`
 }
 
 // — Open work —
@@ -191,14 +194,35 @@ export type AssetTimelineFilter =
   | 'service-orders'
   | 'changes'
 
+// Getters: the label is resolved where the chips render, in the active language.
 export const ASSET_TIMELINE_FILTERS: ReadonlyArray<{
   value: AssetTimelineFilter
   label: string
 }> = [
-  { value: 'all', label: 'Tudo' },
-  { value: 'calibrations', label: 'Calibrações' },
-  { value: 'service-orders', label: 'OS' },
-  { value: 'changes', label: 'Alterações' },
+  {
+    value: 'all',
+    get label() {
+      return t`Tudo`
+    },
+  },
+  {
+    value: 'calibrations',
+    get label() {
+      return t`Calibrações`
+    },
+  },
+  {
+    value: 'service-orders',
+    get label() {
+      return t`OS`
+    },
+  },
+  {
+    value: 'changes',
+    get label() {
+      return t`Alterações`
+    },
+  },
 ]
 
 export type AssetTimelineEntry = {
@@ -209,45 +233,52 @@ export type AssetTimelineEntry = {
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
 
 /** The instrument's audit vocabulary: its actions and the fields shown. */
-const ASSET_AUDIT_VOCABULARY: AuditEventVocabulary = {
-  actions: {
-    create: { title: 'Instrumento cadastrado', type: 'created' },
-    update: { title: 'Dados alterados', type: 'edited' },
-    delete: { title: 'Instrumento excluído', type: 'alert', tone: 'critical' },
-  },
-  fields: {
-    name: 'Nome',
-    tag: 'Tag',
-    serialNumber: 'Nº de série',
-    manufacturer: 'Fabricante',
-    model: 'Modelo',
-    status: 'Situação',
-    lastCalibrationDate: 'Última calibração',
-    nextCalibrationDate: 'Próxima calibração',
-    nextLegalVerificationDate: 'Próxima verificação legal',
-    installedAt: 'Instalado em',
-    comments: 'Observações',
-    metrologyRegime: 'Regime metrológico',
-    specifications: 'Especificações',
-  },
-  formatValue: (field, value) => {
-    if (field === 'status' && typeof value === 'string') {
-      const status = ASSET_STATUS.parse(value)
-      return status ? ASSET_STATUS.label(status) : undefined
-    }
-    if (typeof value === 'string' && DATE_ONLY.test(value)) {
-      return formatCalendarDate(value)
-    }
-    return undefined
-  },
+function assetAuditVocabulary(): AuditEventVocabulary {
+  return {
+    actions: {
+      create: { title: t`Instrumento cadastrado`, type: 'created' },
+      update: { title: t`Dados alterados`, type: 'edited' },
+      delete: {
+        title: t`Instrumento excluído`,
+        type: 'alert',
+        tone: 'critical',
+      },
+    },
+    fields: {
+      name: t`Nome`,
+      tag: t`Tag`,
+      serialNumber: t`Nº de série`,
+      manufacturer: t`Fabricante`,
+      model: t`Modelo`,
+      status: t`Situação`,
+      lastCalibrationDate: t`Última calibração`,
+      nextCalibrationDate: t`Próxima calibração`,
+      nextLegalVerificationDate: t`Próxima verificação legal`,
+      installedAt: t`Instalado em`,
+      comments: t`Observações`,
+      metrologyRegime: t`Regime metrológico`,
+      specifications: t`Especificações`,
+    },
+    formatValue: (field, value) => {
+      if (field === 'status' && typeof value === 'string') {
+        const status = ASSET_STATUS.parse(value)
+        return status ? ASSET_STATUS.label(status) : undefined
+      }
+      if (typeof value === 'string' && DATE_ONLY.test(value)) {
+        return formatCalendarDate(value)
+      }
+      return undefined
+    },
+  }
 }
 
 function calibrationEvents(job: JobListItem): TimelineEvent[] {
+  const jobId = job.jobId
   const events: TimelineEvent[] = [
     {
       id: `job-${job.id}-created`,
       type: 'created',
-      title: `Calibração ${job.jobId} aberta`,
+      title: t`Calibração ${jobId} aberta`,
       at: job.createdAt,
       ...(job.serviceName ? { meta: job.serviceName } : {}),
     },
@@ -257,16 +288,19 @@ function calibrationEvents(job: JobListItem): TimelineEvent[] {
       id: `job-${job.id}-approved`,
       type: 'signed',
       tone: 'ok',
-      title: `Calibração ${job.jobId} aprovada`,
+      title: t`Calibração ${jobId} aprovada`,
       at: job.approvedAt,
-      meta: 'certificado emitido',
+      meta: t`certificado emitido`,
     })
   } else if (job.status !== 'DRAFT' && job.updatedAt !== job.createdAt) {
+    const statusLabel = JOB_STATUS.label(job.status).toLocaleLowerCase(
+      formatLocale(),
+    )
     events.push({
       id: `job-${job.id}-status`,
       type: 'status',
       tone: JOB_STATUS.tone(job.status),
-      title: `Calibração ${job.jobId}: ${JOB_STATUS.label(job.status).toLowerCase()}`,
+      title: t`Calibração ${jobId}: ${statusLabel}`,
       at: job.updatedAt,
       ...(job.technicianName ? { actor: job.technicianName } : {}),
     })
@@ -275,23 +309,28 @@ function calibrationEvents(job: JobListItem): TimelineEvent[] {
 }
 
 function serviceOrderEvent(order: ServiceOrderRow): TimelineEvent {
+  const serviceOrderNumber = order.serviceOrderNumber
+  const statusLabel = order.statusLabel.toLocaleLowerCase(formatLocale())
   return {
     id: `so-${order.id}`,
     type: 'created',
-    title: `OS ${order.serviceOrderNumber} aberta`,
+    title: t`OS ${serviceOrderNumber} aberta`,
     at: order.openedAt,
-    meta: `situação atual: ${order.statusLabel.toLowerCase()}`,
+    meta: t`situação atual: ${statusLabel}`,
   }
 }
 
 function ootEvent(event: CustomerOotEvent): TimelineEvent {
+  const jobIdentifier = event.jobIdentifier
   return {
     id: `oot-${event.id}`,
     type: 'alert',
     tone: 'critical',
-    title: `Fora de tolerância (como encontrado) na calibração ${event.jobIdentifier}`,
+    title: t`Fora de tolerância (como encontrado) na calibração ${jobIdentifier}`,
     at: event.detectedAt,
-    meta: ASSET_OOT_EVENT_STATUS.label(event.status).toLowerCase(),
+    meta: ASSET_OOT_EVENT_STATUS.label(event.status).toLocaleLowerCase(
+      formatLocale(),
+    ),
   }
 }
 
@@ -318,7 +357,7 @@ export function buildAssetTimeline({
   assetId: number
 }): AssetTimelineEntry[] {
   const entries: AssetTimelineEntry[] = [
-    ...buildRecordTimelineEvents(auditLog, ASSET_AUDIT_VOCABULARY).map(
+    ...buildRecordTimelineEvents(auditLog, assetAuditVocabulary()).map(
       (event) => ({ category: 'changes' as const, event }),
     ),
     ...jobs.flatMap((job) =>

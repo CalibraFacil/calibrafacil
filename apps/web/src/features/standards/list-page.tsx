@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import type { ActivationStepId } from '@calibra-facil/client-runtime'
@@ -133,7 +135,7 @@ export function StandardsListPage({
     mutationFn: (id: number) => calibraApi.standards.delete({ params: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
-      toast.success('Padrão removido')
+      toast.success(t`Padrão removido`)
       closePending()
     },
     onError: (error) => {
@@ -153,7 +155,7 @@ export function StandardsListPage({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
-      toast.success('Status atualizado')
+      toast.success(t`Status atualizado`)
       closePending()
     },
     onError: (error) => {
@@ -175,31 +177,31 @@ export function StandardsListPage({
   }
 
   const filterItems: SavedView<Exclude<StandardsListFilter, ''> | 'all'>[] = [
-    { value: 'all', label: 'Todos', count: counts[''] },
+    { value: 'all', label: t`Todos`, count: counts[''] },
     {
       value: 'ACTIVE',
-      label: 'Ativos',
+      label: t`Ativos`,
       count: counts.ACTIVE,
     },
     {
       value: 'EXPIRING',
       // The views panel's word ("Padrões a vencer"); the window is in the hint.
-      label: 'A vencer',
+      label: t`A vencer`,
       count: counts.EXPIRING,
     },
     {
       value: 'SENT_FOR_CALIBRATION',
-      label: 'Em calibração',
+      label: t`Em calibração`,
       count: counts.SENT_FOR_CALIBRATION,
     },
     {
       value: 'OUT_OF_TOLERANCE',
-      label: 'Fora de tolerância',
+      label: t`Fora de tolerância`,
       count: counts.OUT_OF_TOLERANCE,
     },
     {
       value: 'INACTIVE',
-      label: 'Inativos',
+      label: t`Inativos`,
       count: counts.INACTIVE,
     },
   ]
@@ -241,23 +243,31 @@ export function StandardsListPage({
   // search (the counts follow the box).
   const facts: ListFact[] = []
   if (!search && counts[''] !== undefined) {
+    const totalCount = counts['']
     facts.push({
       id: 'total',
-      label: `${counts['']} ${counts[''] === 1 ? 'padrão' : 'padrões'}`,
+      label: plural(totalCount, {
+        0: '# padrões',
+        one: '# padrão',
+        other: '# padrões',
+      }),
     })
     if (counts.EXPIRING) {
+      const expiringCount = counts.EXPIRING
+      const expiringDays = STANDARD_EXPIRING_DAYS
       facts.push({
         id: 'expiring',
         tone: 'warning',
-        label: `${counts.EXPIRING} a vencer em ${STANDARD_EXPIRING_DAYS} dias`,
+        label: t`${expiringCount} a vencer em ${expiringDays} dias`,
         onSelect: () => changeFilter('EXPIRING'),
       })
     }
     if (counts.OUT_OF_TOLERANCE) {
+      const outOfToleranceCount = counts.OUT_OF_TOLERANCE
       facts.push({
         id: 'out-of-tolerance',
         tone: 'critical',
-        label: `${counts.OUT_OF_TOLERANCE} fora de tolerância`,
+        label: t`${outOfToleranceCount} fora de tolerância`,
         onSelect: () => changeFilter('OUT_OF_TOLERANCE'),
       })
     }
@@ -267,22 +277,24 @@ export function StandardsListPage({
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows,
     getId: standardRouteId,
-    label: 'Padrões de referência',
+    label: t`Padrões de referência`,
     onOpenRecord: openStandard,
     prefetch: (id) =>
       void queryClient.prefetchQuery(standardDetailQueryOptions(id)),
   })
 
+  const pendingName = pending?.action.standard.name ?? t`padrão`
+
   const header = (
     <ListHeader
-      title="Padrões de referência"
+      title={t`Padrões de referência`}
       media={<IconTile icon={ReferenceStandardIcon} />}
-      description="Padrões e equipamentos de referência do laboratório, com validade do certificado e rastreabilidade."
+      description={t`Padrões e equipamentos de referência do laboratório, com validade do certificado e rastreabilidade.`}
       facts={facts}
       updatedAt={data && !isPlaceholderData ? dataUpdatedAt : undefined}
       secondaryActions={[
         {
-          label: 'Perfis de composição',
+          label: t`Perfis de composição`,
           icon: MassStandardSetIcon,
           render: <Link to="/dashboard/standards/composition-profiles" />,
         },
@@ -293,7 +305,7 @@ export function StandardsListPage({
           data-tour="standards-new"
         >
           <PlusIcon />
-          Novo padrão
+          {t`Novo padrão`}
         </Button>
       }
     />
@@ -310,12 +322,12 @@ export function StandardsListPage({
           <EmptyState
             titleAs="h2"
             icon={ReferenceStandardIcon}
-            title="Nenhum padrão cadastrado"
-            description="Cadastre os padrões e equipamentos de referência com o certificado de calibração. É a partir deles que cada calibração fica rastreável."
+            title={t`Nenhum padrão cadastrado`}
+            description={t`Cadastre os padrões e equipamentos de referência com o certificado de calibração. É a partir deles que cada calibração fica rastreável.`}
             actions={
               <Button render={<Link to="/dashboard/standards/new" />}>
                 <PlusIcon />
-                Novo padrão
+                {t`Novo padrão`}
               </Button>
             }
           />
@@ -326,20 +338,20 @@ export function StandardsListPage({
             <ListSearch
               value={searchBox.value}
               onValueChange={searchBox.onChange}
-              placeholder="Buscar por nome, série ou certificado…"
+              placeholder={t`Buscar por nome, série ou certificado…`}
               className="sm:w-80"
             />
             <SavedViewTabs
               value={statusFilter || 'all'}
               onValueChange={changeFilter}
               views={filterItems}
-              label="Filtrar padrões"
+              label={t`Filtrar padrões`}
             />
           </ListToolbar>
 
           {error ? (
             <ListErrorState
-              title="Não foi possível carregar os padrões"
+              title={t`Não foi possível carregar os padrões`}
               error={error}
               onRetry={() => void refetch()}
             />
@@ -348,11 +360,11 @@ export function StandardsListPage({
               <EmptyState
                 size="sm"
                 icon={SearchIcon}
-                title="Nenhum resultado"
-                description="Nenhum padrão corresponde à busca e ao filtro escolhidos."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum padrão corresponde à busca e ao filtro escolhidos.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -366,7 +378,7 @@ export function StandardsListPage({
                   isLoading={isLoading}
                   density="rich"
                   meta={tableMeta}
-                  itemName="padrões"
+                  itemName={t`padrões`}
                   getRowProps={getRowProps}
                 />
               </div>
@@ -385,8 +397,8 @@ export function StandardsListPage({
                 pageSize={STANDARDS_LIST_LIMIT}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="padrões"
-                label="Paginação de padrões"
+                itemLabel={t`padrões`}
+                label={t`Paginação de padrões`}
               />
             </ListFooter>
           )}
@@ -403,9 +415,9 @@ export function StandardsListPage({
         onOpenChange={(open) => {
           if (!open) closePending()
         }}
-        title={`Remover ${pending?.action.standard.name ?? 'padrão'}?`}
-        description="O padrão sai da lista e deixa de poder ser escolhido em novas calibrações. Certificados já emitidos com ele não são alterados."
-        confirmLabel="Remover padrão"
+        title={t`Remover ${pendingName}?`}
+        description={t`O padrão sai da lista e deixa de poder ser escolhido em novas calibrações. Certificados já emitidos com ele não são alterados.`}
+        confirmLabel={t`Remover padrão`}
         finalFocus={focusListSearch}
         destructive
         pending={deleteMutation.isPending}
@@ -422,9 +434,9 @@ export function StandardsListPage({
         onOpenChange={(open) => {
           if (!open) closePending()
         }}
-        title={`Marcar ${pending?.action.standard.name ?? 'padrão'} como fora de tolerância?`}
-        description="O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Para revisar os certificados que dependem dele, use o painel de recall na página do padrão."
-        confirmLabel="Marcar fora de tolerância"
+        title={t`Marcar ${pendingName} como fora de tolerância?`}
+        description={t`O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Para revisar os certificados que dependem dele, use o painel de recall na página do padrão.`}
+        confirmLabel={t`Marcar fora de tolerância`}
         finalFocus={focusListSearch}
         destructive
         pending={statusMutation.isPending}
@@ -460,48 +472,56 @@ function StandardsMobileList({
   }
 
   return (
-    <StackedRows label="Padrões de referência" className="md:hidden">
-      {rows.map((standard) => (
-        <li
-          key={standard.id}
-          data-slot="stacked-row"
-          className="flex items-start"
-        >
-          <Link
-            to="/dashboard/standards/$id"
-            params={{ id: standardRouteId(standard) }}
-            className="flex min-w-0 flex-1 flex-col gap-1 py-3 pl-3.5 pr-1 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+    <StackedRows label={t`Padrões de referência`} className="md:hidden">
+      {rows.map((standard) => {
+        const serialNumber = standard.serialNumber
+        const certificateNumber = standard.certificateNumber
+        return (
+          <li
+            key={standard.id}
+            data-slot="stacked-row"
+            className="flex items-start"
           >
-            <span className="flex min-w-0 items-start justify-between gap-2">
-              <span className="min-w-0 font-medium text-sm">
-                {standard.name}
-              </span>
-              <span className="shrink-0">
-                <StandardStatusBadge status={standard.status} />
-              </span>
-            </span>
-            <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
-              {standard.type ? <span>{standard.type}</span> : null}
-              <span>
-                SN{' '}
-                <span className="whitespace-nowrap font-mono">
-                  {standard.serialNumber}
+            <Link
+              to="/dashboard/standards/$id"
+              params={{ id: standardRouteId(standard) }}
+              className="flex min-w-0 flex-1 flex-col gap-1 py-3 pl-3.5 pr-1 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            >
+              <span className="flex min-w-0 items-start justify-between gap-2">
+                <span className="min-w-0 font-medium text-sm">
+                  {standard.name}
+                </span>
+                <span className="shrink-0">
+                  <StandardStatusBadge status={standard.status} />
                 </span>
               </span>
-              <span>
-                Cert.{' '}
-                <span className="whitespace-nowrap font-mono">
-                  {standard.certificateNumber}
+              <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
+                {standard.type ? <span>{standard.type}</span> : null}
+                <span>
+                  <Trans>
+                    SN{' '}
+                    <span className="whitespace-nowrap font-mono">
+                      {serialNumber}
+                    </span>
+                  </Trans>
+                </span>
+                <span>
+                  <Trans>
+                    Cert.{' '}
+                    <span className="whitespace-nowrap font-mono">
+                      {certificateNumber}
+                    </span>
+                  </Trans>
                 </span>
               </span>
-            </span>
-            <StandardDueDate standard={standard} inline />
-          </Link>
-          <div className="shrink-0 pt-1.5 pr-1.5">
-            <StandardRowActions standard={standard} meta={meta} />
-          </div>
-        </li>
-      ))}
+              <StandardDueDate standard={standard} inline />
+            </Link>
+            <div className="shrink-0 pt-1.5 pr-1.5">
+              <StandardRowActions standard={standard} meta={meta} />
+            </div>
+          </li>
+        )
+      })}
     </StackedRows>
   )
 }

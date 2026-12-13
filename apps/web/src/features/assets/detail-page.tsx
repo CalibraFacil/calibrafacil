@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useState } from 'react'
 import { JOB_STATUS } from '@calibra-facil/schemas'
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
@@ -87,16 +89,16 @@ export function AssetDetailPage({ id }: { id: string }) {
       <PageContainer>
         <PageHeader
           back={{
-            label: 'Instrumentos',
+            label: t`Instrumentos`,
             render: <Link to="/dashboard/assets" />,
           }}
-          title="Instrumento"
+          title={t`Instrumento`}
         />
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>Não foi possível carregar o instrumento.</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar o instrumento.`}</AlertTitle>
           <AlertDescription>
-            {error?.message ?? 'Instrumento não encontrado.'}
+            {error?.message ?? t`Instrumento não encontrado.`}
           </AlertDescription>
         </Alert>
       </PageContainer>
@@ -114,6 +116,7 @@ export function AssetDetailPage({ id }: { id: string }) {
   const recentJobs = firstPage?.data ?? []
   const orders = ordersQuery.data?.data ?? []
   const ordersTotal = ordersQuery.data?.pagination.total
+  const shownOrders = orders.length
   const assetOot = (ootQuery.data?.data ?? []).filter(
     (event) => event.assetId === asset.id,
   )
@@ -186,11 +189,11 @@ export function AssetDetailPage({ id }: { id: string }) {
       }
       phoneBar
     >
-      <RecordSection title="Calibrações">
+      <RecordSection title={t`Calibrações`}>
         {jobsQuery.data && jobsTotal === 0 ? (
           // The rail's card starts the first one: no second command here.
           <p className="text-muted-foreground text-sm">
-            Nenhuma calibração registrada para este instrumento.
+            {t`Nenhuma calibração registrada para este instrumento.`}
           </p>
         ) : (
           <AssetCalibrationHistory
@@ -208,10 +211,10 @@ export function AssetDetailPage({ id }: { id: string }) {
 
       {noOrders ? null : (
         <RecordSection
-          title="Ordens de serviço"
+          title={t`Ordens de serviço`}
           description={
             ordersTotal !== undefined && orders.length < ordersTotal
-              ? `As ${orders.length} mais recentes de ${ordersTotal}.`
+              ? t`As ${shownOrders} mais recentes de ${ordersTotal}.`
               : undefined
           }
         >
@@ -219,7 +222,7 @@ export function AssetDetailPage({ id }: { id: string }) {
             orders={orders}
             isLoading={ordersQuery.isLoading}
             error={ordersQuery.error}
-            label="Ordens de serviço do instrumento"
+            label={t`Ordens de serviço do instrumento`}
           />
         </RecordSection>
       )}
@@ -237,14 +240,14 @@ export function AssetDetailPage({ id }: { id: string }) {
       <AssetSpecifications asset={asset} />
 
       {asset.comments ? (
-        <RecordSection title="Observações">
+        <RecordSection title={t`Observações`}>
           <p className="max-w-3xl whitespace-pre-wrap text-pretty text-sm leading-6">
             {asset.comments}
           </p>
         </RecordSection>
       ) : null}
 
-      <RecordSection title="Atividade">
+      <RecordSection title={t`Atividade`}>
         {/* Under the title, not beside it: four options do not fit a phone's header row. */}
         <div className="min-w-0 max-w-full overflow-x-auto">
           <SegmentedControl
@@ -256,20 +259,22 @@ export function AssetDetailPage({ id }: { id: string }) {
             aria-labelledby="asset-timeline-filter-label"
           />
           <span id="asset-timeline-filter-label" className="sr-only">
-            Filtrar eventos
+            {t`Filtrar eventos`}
           </span>
         </div>
         <Timeline
-          label="Atividade do instrumento"
+          label={t`Atividade do instrumento`}
           events={events}
           density="rows"
           empty={
             <p className="py-3 text-muted-foreground text-sm">
-              Nenhum evento
-              {filter === 'all' ? '' : ' deste tipo'}
-              {timelineCutoff === null
-                ? ' registrado.'
-                : ' no período mostrado.'}
+              {filter === 'all'
+                ? timelineCutoff === null
+                  ? t`Nenhum evento registrado.`
+                  : t`Nenhum evento no período mostrado.`
+                : timelineCutoff === null
+                  ? t`Nenhum evento deste tipo registrado.`
+                  : t`Nenhum evento deste tipo no período mostrado.`}
             </p>
           }
         />
@@ -295,10 +300,10 @@ function emptyAssetSectionsLine({
   noOrders: boolean
 }): string | null {
   if (noOot && noOrders) {
-    return 'Sem eventos fora de tolerância · sem ordens de serviço abertas.'
+    return t`Sem eventos fora de tolerância · sem ordens de serviço abertas.`
   }
-  if (noOot) return 'Sem eventos fora de tolerância.'
-  if (noOrders) return 'Sem ordens de serviço abertas.'
+  if (noOot) return t`Sem eventos fora de tolerância.`
+  if (noOrders) return t`Sem ordens de serviço abertas.`
   return null
 }
 
@@ -317,22 +322,25 @@ function ActivityFootnotes({
   onRetryOot: () => void
 }) {
   if (cutoff === null && !ootFailed) return null
+  const cutoffDate =
+    cutoff === null ? '' : formatInstant(new Date(cutoff).toISOString(), 'date')
   return (
     <div className="flex flex-col gap-1 text-muted-foreground text-xs">
       {cutoff === null ? null : (
         <p>
-          Mostrando desde{' '}
-          <span className="tabular-nums">
-            {formatInstant(new Date(cutoff).toISOString(), 'date')}
-          </span>
-          . Eventos anteriores estão nas listas de calibrações e de ordens de
-          serviço acima.
+          <Trans>
+            Mostrando desde <span className="tabular-nums">{cutoffDate}</span>.
+            Eventos anteriores estão nas listas de calibrações e de ordens de
+            serviço acima.
+          </Trans>
         </p>
       )}
       {ootFailed ? (
         <p>
-          Eventos de fora de tolerância não incluídos:{' '}
-          <InlineLoadError onRetry={onRetryOot} />
+          <Trans>
+            Eventos de fora de tolerância não incluídos:{' '}
+            <InlineLoadError onRetry={onRetryOot} />
+          </Trans>
         </p>
       ) : null}
     </div>
@@ -360,7 +368,7 @@ function AssetSpecifications({ asset }: { asset: AssetDetail }) {
   if (!hasSpecs && !showEccentricityIndicator) return null
 
   return (
-    <RecordSection title="Especificações técnicas">
+    <RecordSection title={t`Especificações técnicas`}>
       {hasSpecs ? (
         <SpecificationsDisplay
           definition={visibleDefinition}

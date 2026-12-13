@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { parseAsInteger, useQueryState } from 'nuqs'
@@ -29,9 +30,12 @@ export function NewAssetPage() {
       <PageHeader
         back={
           fromCustomerId === null
-            ? { label: 'Instrumentos', render: <Link to="/dashboard/assets" /> }
+            ? {
+                label: t`Instrumentos`,
+                render: <Link to="/dashboard/assets" />,
+              }
             : {
-                label: 'Instrumentos do cliente',
+                label: t`Instrumentos do cliente`,
                 render: (
                   <Link
                     to="/dashboard/clients/$id/assets"
@@ -40,14 +44,14 @@ export function NewAssetPage() {
                 ),
               }
         }
-        title="Novo instrumento"
-        description="Escolha o tipo de instrumento e o cliente; as especificações necessárias para calibração aparecem conforme o tipo."
+        title={t`Novo instrumento`}
+        description={t`Escolha o tipo de instrumento e o cliente; as especificações necessárias para calibração aparecem conforme o tipo.`}
       />
 
       <AssetCreateForm
         defaultCustomerId={fromCustomerId}
         onSaved={() => {
-          toast.success('Instrumento criado com sucesso!')
+          toast.success(t`Instrumento criado com sucesso!`)
           goBack()
         }}
         onCancel={goBack}

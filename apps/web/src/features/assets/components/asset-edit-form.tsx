@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -148,7 +149,7 @@ export function AssetEditForm({
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: assetKeys.all })
       queryClient.invalidateQueries({ queryKey: assetKeys.detail(assetId) })
-      toast.success('Instrumento atualizado com sucesso!')
+      toast.success(t`Instrumento atualizado com sucesso!`)
       // The API answers with the bare stored row: keep the joined names the
       // form already has so callers can show the asset right away.
       onSaved({
@@ -222,26 +223,26 @@ export function AssetEditForm({
     <form onSubmit={handleSubmit} className="flex flex-col">
       <VariantSection
         variant={variant}
-        title="Instrumento"
-        description="Cliente, tipo e unidade base são fixados no cadastro para preservar a rastreabilidade."
+        title={t`Instrumento`}
+        description={t`Cliente, tipo e unidade base são fixados no cadastro para preservar a rastreabilidade.`}
         disabled={isSaving}
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <LockedField
-            label="Cliente"
+            label={t`Cliente`}
             value={asset.customerName ?? ''}
-            hint="Não pode ser alterado após o cadastro."
+            hint={t`Não pode ser alterado após o cadastro.`}
           />
           <LockedField
-            label="Tipo de instrumento"
+            label={t`Tipo de instrumento`}
             value={asset.assetTypeName ?? ''}
-            hint="Não pode ser alterado após o cadastro."
+            hint={t`Não pode ser alterado após o cadastro.`}
           />
           {requiresMassBaseUnit ? (
             <LockedField
-              label="Unidade base"
+              label={t`Unidade base`}
               value={asset.baseMeasurementUnit ?? '—'}
-              hint="Alterável apenas via migração explícita."
+              hint={t`Alterável apenas via migração explícita.`}
             />
           ) : null}
         </div>
@@ -249,17 +250,17 @@ export function AssetEditForm({
 
       <VariantSection
         variant={variant}
-        title="Identificação"
-        description="Como o instrumento aparece na OS, na etiqueta e no certificado."
+        title={t`Identificação`}
+        description={t`Como o instrumento aparece na OS, na etiqueta e no certificado.`}
         disabled={isSaving}
       >
         <Field>
-          <FieldLabel htmlFor="name">Nome do instrumento *</FieldLabel>
+          <FieldLabel htmlFor="name">{t`Nome do instrumento *`}</FieldLabel>
           <Input
             id="name"
             value={formData.name}
             onChange={(e) => updateField('name', e.target.value)}
-            placeholder="Ex: Balança Analítica"
+            placeholder={t`Ex: Balança Analítica`}
             aria-invalid={errors.name ? true : undefined}
           />
           {errors.name && <FieldError>{errors.name}</FieldError>}
@@ -267,12 +268,12 @@ export function AssetEditForm({
 
         <FormRow>
           <Field>
-            <FieldLabel htmlFor="tag">Tag / ID interno *</FieldLabel>
+            <FieldLabel htmlFor="tag">{t`Tag / ID interno *`}</FieldLabel>
             <Input
               id="tag"
               value={formData.tag}
               onChange={(e) => updateField('tag', e.target.value)}
-              placeholder="Ex: BAL-001"
+              placeholder={t`Ex: BAL-001`}
               className="font-mono"
               aria-invalid={errors.tag ? true : undefined}
             />
@@ -280,12 +281,12 @@ export function AssetEditForm({
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="serialNumber">Número de série *</FieldLabel>
+            <FieldLabel htmlFor="serialNumber">{t`Número de série *`}</FieldLabel>
             <Input
               id="serialNumber"
               value={formData.serialNumber}
               onChange={(e) => updateField('serialNumber', e.target.value)}
-              placeholder="Número de série do fabricante"
+              placeholder={t`Número de série do fabricante`}
               className="font-mono"
               aria-invalid={errors.serialNumber ? true : undefined}
             />
@@ -297,22 +298,22 @@ export function AssetEditForm({
 
         <FormRow>
           <Field>
-            <FieldLabel htmlFor="manufacturer">Fabricante</FieldLabel>
+            <FieldLabel htmlFor="manufacturer">{t`Fabricante`}</FieldLabel>
             <Input
               id="manufacturer"
               value={formData.manufacturer}
               onChange={(e) => updateField('manufacturer', e.target.value)}
-              placeholder="Ex: Mettler Toledo"
+              placeholder={t`Ex: Mettler Toledo`}
             />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="model">Modelo</FieldLabel>
+            <FieldLabel htmlFor="model">{t`Modelo`}</FieldLabel>
             <Input
               id="model"
               value={formData.model}
               onChange={(e) => updateField('model', e.target.value)}
-              placeholder="Ex: XPE205"
+              placeholder={t`Ex: XPE205`}
             />
           </Field>
         </FormRow>
@@ -321,8 +322,8 @@ export function AssetEditForm({
       {hasSpecs || showEccentricityIndicator ? (
         <VariantSection
           variant={variant}
-          title="Especificações técnicas"
-          description="Parâmetros aplicados durante a calibração do instrumento."
+          title={t`Especificações técnicas`}
+          description={t`Parâmetros aplicados durante a calibração do instrumento.`}
           disabled={isSaving}
         >
           {hasSpecs ? (
@@ -348,8 +349,8 @@ export function AssetEditForm({
 
       <VariantSection
         variant={variant}
-        title="Regime metrológico"
-        description="Enquadramento legal do instrumento e, quando aplicável, a periodicidade de verificação fixada por regulamento."
+        title={t`Regime metrológico`}
+        description={t`Enquadramento legal do instrumento e, quando aplicável, a periodicidade de verificação fixada por regulamento.`}
         disabled={isSaving}
       >
         <MetrologyRegimeFields
@@ -363,27 +364,27 @@ export function AssetEditForm({
 
       <VariantSection
         variant={variant}
-        title="Calibração e situação"
-        description="Datas de referência usadas para acompanhar a validade do instrumento, situação e observações."
+        title={t`Calibração e situação`}
+        description={t`Datas de referência usadas para acompanhar a validade do instrumento, situação e observações.`}
         disabled={isSaving}
       >
         <FormRow>
           <Field>
             <FieldLabel htmlFor="lastCalibrationDate">
-              Última calibração
+              {t`Última calibração`}
             </FieldLabel>
             <DatePicker
               value={formData.lastCalibrationDate}
               onChange={(date) => updateField('lastCalibrationDate', date)}
-              placeholder="Selecione a data"
+              placeholder={t`Selecione a data`}
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="installedAt">Data de instalação</FieldLabel>
+            <FieldLabel htmlFor="installedAt">{t`Data de instalação`}</FieldLabel>
             <DatePicker
               value={formData.installedAt}
               onChange={(date) => updateField('installedAt', date)}
-              placeholder="Selecione a data"
+              placeholder={t`Selecione a data`}
             />
           </Field>
           {/* Próxima calibração (periodicidade) é definida pelo cliente no
@@ -392,7 +393,7 @@ export function AssetEditForm({
         </FormRow>
 
         <Field>
-          <FieldLabel htmlFor="status">Status</FieldLabel>
+          <FieldLabel htmlFor="status">{t`Status`}</FieldLabel>
           <Select
             value={formData.status}
             onValueChange={(value) => {
@@ -414,12 +415,12 @@ export function AssetEditForm({
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="comments">Observações</FieldLabel>
+          <FieldLabel htmlFor="comments">{t`Observações`}</FieldLabel>
           <Textarea
             id="comments"
             value={formData.comments}
             onChange={(e) => updateField('comments', e.target.value)}
-            placeholder="Observações adicionais sobre o instrumento..."
+            placeholder={t`Observações adicionais sobre o instrumento...`}
             rows={3}
           />
         </Field>
@@ -428,13 +429,13 @@ export function AssetEditForm({
       <FormActions
         sticky={variant === 'page'}
         onCancel={onCancel}
-        submitLabel="Salvar alterações"
+        submitLabel={t`Salvar alterações`}
         pending={isSaving}
         submitDisabled={!isDirty}
         status={
           isDirty
-            ? 'Alterações não salvas'
-            : 'As alterações ficam registradas no histórico de auditoria.'
+            ? t`Alterações não salvas`
+            : t`As alterações ficam registradas no histórico de auditoria.`
         }
       />
     </form>

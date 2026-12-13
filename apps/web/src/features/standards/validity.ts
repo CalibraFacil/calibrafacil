@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 /** A standard is "vencendo" this many calendar days before its due date. */
@@ -9,10 +11,6 @@ export type StandardValidity = {
   label: string
   /** True when the pill deserves attention (expired or inside the window). */
   needsAttention: boolean
-}
-
-function dayCount(days: number): string {
-  return days === 1 ? '1 dia' : `${days} dias`
 }
 
 /**
@@ -28,23 +26,23 @@ export function describeStandardValidity(
     const overdue = Math.max(1, Math.abs(daysUntilExpiry))
     return {
       tone: 'critical',
-      label: `Vencido há ${dayCount(overdue)}`,
+      label: t`Vencido há ${plural(overdue, { one: '# dia', other: '# dias' })}`,
       needsAttention: true,
     }
   }
   if (daysUntilExpiry === 0) {
-    return { tone: 'warning', label: 'Vence hoje', needsAttention: true }
+    return { tone: 'warning', label: t`Vence hoje`, needsAttention: true }
   }
   if (daysUntilExpiry <= STANDARD_EXPIRING_DAYS) {
     return {
       tone: 'warning',
-      label: `Vence em ${dayCount(daysUntilExpiry)}`,
+      label: t`Vence em ${plural(daysUntilExpiry, { one: '# dia', other: '# dias' })}`,
       needsAttention: true,
     }
   }
   return {
     tone: 'ok',
-    label: `Válido por ${dayCount(daysUntilExpiry)}`,
+    label: t`Válido por ${plural(daysUntilExpiry, { one: '# dia', other: '# dias' })}`,
     needsAttention: false,
   }
 }

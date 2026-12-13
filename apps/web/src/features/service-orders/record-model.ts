@@ -1,4 +1,6 @@
+import { plural, t } from '@lingui/core/macro'
 import { isServiceOrderFinalStatus } from '@calibra-facil/shared'
+import { formatLocale } from '@calibra-facil/shared/format'
 import type {
   TimelineEvent,
   TimelineEventType,
@@ -33,35 +35,47 @@ type StageInput = Pick<
 >
 
 /** What unlocks a stage that is not reachable yet. */
-const STAGE_UNLOCK_REASON: Record<WorkflowTabValue, string> = {
-  evaluation: 'Esta etapa é o início do fluxo desta OS.',
-  quote: 'Disponível após a avaliação técnica.',
-  execution: 'Disponível após a aprovação do orçamento.',
-  delivery: 'Disponível quando a OS estiver pronta para retirada.',
+function stageUnlockReason(stage: WorkflowTabValue): string {
+  switch (stage) {
+    case 'evaluation':
+      return t`Esta etapa é o início do fluxo desta OS.`
+    case 'quote':
+      return t`Disponível após a avaliação técnica.`
+    case 'execution':
+      return t`Disponível após a aprovação do orçamento.`
+    case 'delivery':
+      return t`Disponível quando a OS estiver pronta para retirada.`
+  }
 }
 
 /** The caption of a stage not reachable yet: when it opens. */
-const STAGE_LOCKED_CAPTION: Record<WorkflowTabValue, string> = {
-  evaluation: 'Início',
-  quote: 'Após a avaliação',
-  execution: 'Após a aprovação',
-  delivery: 'Quando pronta',
+function stageLockedCaption(stage: WorkflowTabValue): string {
+  switch (stage) {
+    case 'evaluation':
+      return t`Início`
+    case 'quote':
+      return t`Após a avaliação`
+    case 'execution':
+      return t`Após a aprovação`
+    case 'delivery':
+      return t`Quando pronta`
+  }
 }
 
 /** The caption of the stage the lab works on now: where it stands. */
 function currentCaption(stage: WorkflowTabValue, order: StageInput): string {
   switch (stage) {
     case 'evaluation':
-      return 'Aguardando diagnóstico'
+      return t`Aguardando diagnóstico`
     case 'quote':
-      if (order.status === 'quote_rejected') return 'Recusado pelo cliente'
+      if (order.status === 'quote_rejected') return t`Recusado pelo cliente`
       return order.quotes.some((quote) => quote.status === 'draft')
-        ? 'Rascunho salvo'
-        : 'Em montagem'
+        ? t`Rascunho salvo`
+        : t`Em montagem`
     case 'execution':
-      return order.execution ? 'Em andamento' : 'Aguardando início'
+      return order.execution ? t`Em andamento` : t`Aguardando início`
     case 'delivery':
-      return 'Pronta para retirada'
+      return t`Pronta para retirada`
   }
 }
 
@@ -90,32 +104,32 @@ export function buildServiceOrderStageTabs(
       current: stage.current,
     }
     if (stage.state === 'done') {
-      return { ...base, state: 'done', caption: 'Concluída' }
+      return { ...base, state: 'done', caption: t`Concluída` }
     }
     if (stage.state === 'skipped') {
-      return { ...base, state: 'skipped', caption: 'Não necessário' }
+      return { ...base, state: 'skipped', caption: t`Não necessário` }
     }
     if (final) {
-      return { ...base, state: 'skipped', caption: 'Não realizada' }
+      return { ...base, state: 'skipped', caption: t`Não realizada` }
     }
     if (affordances[stage.value] === 'locked') {
       return {
         ...base,
         state: 'blocked',
-        caption: STAGE_LOCKED_CAPTION[stage.value],
-        reason: STAGE_UNLOCK_REASON[stage.value],
+        caption: stageLockedCaption(stage.value),
+        reason: stageUnlockReason(stage.value),
       }
     }
     if (stage.state === 'current') {
       return step.tone === 'waiting' && step.stage === stage.value
-        ? { ...base, state: 'waiting', caption: 'Aguardando cliente' }
+        ? { ...base, state: 'waiting', caption: t`Aguardando cliente` }
         : {
             ...base,
             state: 'current',
             caption: currentCaption(stage.value, order),
           }
     }
-    return { ...base, state: 'next', caption: 'Próxima' }
+    return { ...base, state: 'next', caption: t`Próxima` }
   })
 }
 
@@ -136,7 +150,7 @@ export function serviceOrderNextAction(order: StageInput): {
   if (step.tone === 'done') {
     return { title: step.title, description: step.description }
   }
-  return { title: 'Próximo passo', description: step.description }
+  return { title: t`Próximo passo`, description: step.description }
 }
 
 // ---------------------------------------------------------------------------
@@ -188,11 +202,11 @@ export type ServiceOrderPrimaryAction =
 
 type PrimaryInput = StageInput
 
-const CALIBRATION_BLOCKED = 'Seu papel não permite abrir calibrações.'
+const calibrationBlocked = () => t`Seu papel não permite abrir calibrações.`
 
 /** Sending needs a saved draft: the stage's editor saves it. */
-const QUOTE_NEEDS_DRAFT =
-  'Monte os itens e salve o rascunho do orçamento antes de emitir.'
+const quoteNeedsDraft = () =>
+  t`Monte os itens e salve o rascunho do orçamento antes de emitir.`
 
 /**
  * The command that is legal now for this role, or `none` when the order waits
@@ -219,10 +233,10 @@ export function buildServiceOrderPrimaryAction(
   if (wantsCalibration) {
     return {
       kind: 'open-calibration',
-      label: 'Abrir calibração',
+      label: t`Abrir calibração`,
       ...(can({ calibration: ['create'] })
         ? {}
-        : { disabledReason: CALIBRATION_BLOCKED }),
+        : { disabledReason: calibrationBlocked() }),
     }
   }
 
@@ -239,19 +253,20 @@ export function buildServiceOrderPrimaryAction(
         kind: 'stage-command',
         stage,
         command: 'evaluate',
-        label: 'Registrar avaliação',
+        label: t`Registrar avaliação`,
         ...(roleReason ? { disabledReason: roleReason } : {}),
       }
     case 'quote': {
       const draft = order.quotes.find((quote) => quote.status === 'draft')
+      const draftVersion = draft?.version ?? 0
       return {
         kind: 'stage-command',
         stage,
         command: 'send-quote',
         label: draft
-          ? `Emitir orçamento v${draft.version}`
-          : 'Emitir orçamento',
-        ...(draft ? { quoteId: draft.id } : { needs: QUOTE_NEEDS_DRAFT }),
+          ? t`Emitir orçamento v${draftVersion}`
+          : t`Emitir orçamento`,
+        ...(draft ? { quoteId: draft.id } : { needs: quoteNeedsDraft() }),
         ...(roleReason ? { disabledReason: roleReason } : {}),
       }
     }
@@ -261,12 +276,12 @@ export function buildServiceOrderPrimaryAction(
             kind: 'stage-command',
             stage,
             command: 'finish-execution',
-            label: 'Finalizar execução',
+            label: t`Finalizar execução`,
             ...(roleReason ? { disabledReason: roleReason } : {}),
           }
         : {
             kind: 'start-execution',
-            label: 'Iniciar execução',
+            label: t`Iniciar execução`,
             ...(roleReason ? { disabledReason: roleReason } : {}),
           }
     case 'delivery':
@@ -274,7 +289,7 @@ export function buildServiceOrderPrimaryAction(
         kind: 'stage-command',
         stage,
         command: 'deliver',
-        label: 'Registrar entrega',
+        label: t`Registrar entrega`,
         ...(roleReason ? { disabledReason: roleReason } : {}),
       }
   }
@@ -323,11 +338,11 @@ function eventActor(event: ServiceOrderDetail['events'][number]) {
   if (event.actorName) return event.actorName
   switch (event.actorType) {
     case 'system':
-      return 'Sistema'
+      return t`Sistema`
     case 'portal_user':
-      return 'Cliente no portal'
+      return t`Cliente no portal`
     case 'public_token':
-      return 'Link público'
+      return t`Link público`
     default:
       return undefined
   }
@@ -357,12 +372,21 @@ export function buildServiceOrderTimelineEvents(
 }
 
 /** Where a peek sends the user for a stage command: the order, on the stage. */
+// Getters: the text is read where a screen renders it, in the active language.
 export const SERVICE_ORDER_STAGE_OPEN_LABEL: Record<WorkflowTabValue, string> =
   {
-    evaluation: 'Abrir avaliação',
-    quote: 'Abrir orçamento',
-    execution: 'Abrir execução',
-    delivery: 'Abrir entrega',
+    get evaluation() {
+      return t`Abrir avaliação`
+    },
+    get quote() {
+      return t`Abrir orçamento`
+    },
+    get execution() {
+      return t`Abrir execução`
+    },
+    get delivery() {
+      return t`Abrir entrega`
+    },
   }
 
 // ---------------------------------------------------------------------------
@@ -411,24 +435,36 @@ export function buildServiceOrderCommunications(
   }
   const recipient = sharedOf(entries.map((entry) => entry.recipientEmail))
   const status = sharedOf(entries.map((entry) => entry.status))
-  const count = entries.length === 1 ? '1 e-mail' : `${entries.length} e-mails`
-  const summary = status
-    ? `${count} · ${COMMUNICATION_STATUS_LABELS[status].toLowerCase()}`
-    : count
+  const entryCount = entries.length
+  const count = plural(entryCount, { one: '# e-mail', other: '# e-mails' })
+  const statusText = status
+    ? COMMUNICATION_STATUS_LABELS[status].toLocaleLowerCase(formatLocale())
+    : ''
+  const summary = status ? t`${count} · ${statusText}` : count
 
   const events = entries.map((entry): TimelineEvent => {
+    const attempts = entry.attempts
     const meta = [
-      status ? null : COMMUNICATION_STATUS_LABELS[entry.status].toLowerCase(),
+      status
+        ? null
+        : COMMUNICATION_STATUS_LABELS[entry.status].toLocaleLowerCase(
+            formatLocale(),
+          ),
       recipient ? null : entry.recipientEmail,
-      entry.recipientSuppressed ? 'endereço com falha de entrega' : null,
+      entry.recipientSuppressed ? t`endereço com falha de entrega` : null,
       entry.status === 'retrying' || entry.status === 'failed'
-        ? `${entry.attempts} ${entry.attempts === 1 ? 'tentativa' : 'tentativas'}`
+        ? plural(attempts, {
+            0: '# tentativas',
+            one: '# tentativa',
+            other: '# tentativas',
+          })
         : null,
     ].filter((part): part is string => Boolean(part))
+    const eventLabel = communicationEventLabel(entry.eventKey)
     return {
       id: `mail-${entry.eventKey}`,
       type: 'other',
-      title: `E-mail ao cliente: ${communicationEventLabel(entry.eventKey)}`,
+      title: t`E-mail ao cliente: ${eventLabel}`,
       at: entry.sentAt ?? entry.queuedAt ?? '',
       ...(meta.length ? { meta: meta.join(' · ') } : {}),
       ...(PROBLEM_STATUSES.has(entry.status) || entry.recipientSuppressed

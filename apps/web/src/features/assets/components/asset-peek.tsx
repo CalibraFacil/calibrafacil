@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
@@ -43,7 +44,7 @@ export function AssetPeek({
     ? [
         {
           id: 'customer',
-          label: 'Cliente',
+          label: t`Cliente`,
           value: asset.customerName,
           render: (
             <Link
@@ -59,8 +60,8 @@ export function AssetPeek({
         },
         {
           id: 'customer-assets',
-          label: 'Instrumentos do cliente',
-          value: 'Ver todos',
+          label: t`Instrumentos do cliente`,
+          value: t`Ver todos`,
           render: (
             <Link
               to="/dashboard/assets"
@@ -111,22 +112,22 @@ export function AssetPeek({
             }
           : undefined
       }
-      fieldsLabel="Dados do instrumento"
+      fieldsLabel={t`Dados do instrumento`}
       fields={
         asset
           ? [
-              { id: 'type', label: 'Tipo', value: asset.assetTypeName },
+              { id: 'type', label: t`Tipo`, value: asset.assetTypeName },
               {
                 id: 'model',
-                label: 'Fabricante / modelo',
+                label: t`Fabricante / modelo`,
                 value: [asset.manufacturer, asset.model]
                   .filter(Boolean)
                   .join(' · '),
               },
-              { id: 'customer', label: 'Cliente', value: asset.customerName },
+              { id: 'customer', label: t`Cliente`, value: asset.customerName },
               {
                 id: 'next',
-                label: 'Próxima calibração',
+                label: t`Próxima calibração`,
                 value: asset.nextCalibrationDate
                   ? `${formatDate(asset.nextCalibrationDate)}${due ? ` · ${due.text}` : ''}`
                   : null,
@@ -134,21 +135,21 @@ export function AssetPeek({
               },
               {
                 id: 'tag',
-                label: 'Tag',
+                label: t`Tag`,
                 value: asset.tag,
                 mono: true,
                 short: true,
               },
               {
                 id: 'serial',
-                label: 'Nº de série',
+                label: t`Nº de série`,
                 value: asset.serialNumber,
                 mono: true,
                 short: true,
               },
               {
                 id: 'last',
-                label: 'Última calibração',
+                label: t`Última calibração`,
                 value: asset.lastCalibrationDate
                   ? formatDate(asset.lastCalibrationDate)
                   : null,

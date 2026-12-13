@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import { type ColumnDef } from '@tanstack/react-table'
 import {
@@ -31,7 +32,6 @@ import type {
 } from '@/features/standards/types'
 import { formatStandardDate } from '@/features/standards/dates'
 import { formatCertifiedNumber } from '@/features/standards/uncertainty'
-import { pluralize } from '@/features/standards/plural'
 import { describeStandardValidity } from '@/features/standards/validity'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import {
@@ -58,9 +58,11 @@ function formatStandardMetrology(standard: ReferenceStandard): string {
 
   if (massCount > 0 || channelCount > 0) {
     const parts = []
-    if (massCount > 0) parts.push(pluralize(massCount, 'valor', 'valores'))
+    if (massCount > 0) {
+      parts.push(plural(massCount, { one: '# valor', other: '# valores' }))
+    }
     if (channelCount > 0) {
-      parts.push(channelCount === 1 ? '1 canal' : `${channelCount} canais`)
+      parts.push(plural(channelCount, { one: '# canal', other: '# canais' }))
     }
     return parts.join(' + ')
   }
@@ -73,7 +75,7 @@ function formatStandardMetrology(standard: ReferenceStandard): string {
     ).length
 
     if (certifiedCount > 0) {
-      return pluralize(certifiedCount, 'valor', 'valores')
+      return plural(certifiedCount, { one: '# valor', other: '# valores' })
     }
   }
   if (standard.uncertainty != null && standard.uncertaintyUnit) {
@@ -102,12 +104,13 @@ export function StandardDueDate({
     standard.isExpired,
   )
   if (inline) {
+    const nextDate = formatStandardDate(standard.nextCalibrationDate)
     return (
       <span
         className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}
       >
         <span className="text-muted-foreground text-xs tabular-nums">
-          Próxima {formatStandardDate(standard.nextCalibrationDate)}
+          {t`Próxima ${nextDate}`}
         </span>
         {validity.needsAttention ? (
           <StatusBadge tone={validity.tone}>{validity.label}</StatusBadge>
@@ -184,6 +187,7 @@ export function StandardRowActions({
   meta?: StandardsTableMeta
 }) {
   const id = standardRouteId(standard)
+  const standardName = standard.name
   return (
     <Menu>
       <MenuTrigger
@@ -192,7 +196,7 @@ export function StandardRowActions({
             variant="ghost"
             size="icon-sm"
             className={ROW_ACTIONS_TRIGGER_CLASS}
-            aria-label={`Mais ações para ${standard.name}`}
+            aria-label={t`Mais ações para ${standardName}`}
           />
         }
       >
@@ -208,7 +212,7 @@ export function StandardRowActions({
               className={cn(props.className, 'flex w-full items-center')}
             >
               <EyeIcon className="mr-2 size-4" />
-              Ver detalhes
+              {t`Ver detalhes`}
             </Link>
           )}
         />
@@ -221,7 +225,7 @@ export function StandardRowActions({
               className={cn(props.className, 'flex w-full items-center')}
             >
               <PencilIcon className="mr-2 size-4" />
-              Editar
+              {t`Editar`}
             </Link>
           )}
         />
@@ -235,7 +239,7 @@ export function StandardRowActions({
               className={cn(props.className, 'flex w-full items-center')}
             >
               <RefreshCwIcon className="mr-2 size-4" />
-              Renovar certificado
+              {t`Renovar certificado`}
             </Link>
           )}
         />
@@ -248,7 +252,7 @@ export function StandardRowActions({
               }
             >
               <SendIcon className="mr-2 size-4" />
-              Enviar para calibração
+              {t`Enviar para calibração`}
             </MenuItem>
             <MenuItem
               onClick={() =>
@@ -256,7 +260,7 @@ export function StandardRowActions({
               }
             >
               <CircleAlertIcon className="mr-2 size-4" />
-              Marcar fora de tolerância
+              {t`Marcar fora de tolerância`}
             </MenuItem>
           </>
         )}
@@ -272,7 +276,7 @@ export function StandardRowActions({
               onClick={() => meta?.onStatusChange?.(standard, 'ACTIVE')}
             >
               <CircleCheckIcon className="mr-2 size-4" />
-              Reativar
+              {t`Reativar`}
             </MenuItem>
           )}
         <MenuSeparator />
@@ -281,7 +285,7 @@ export function StandardRowActions({
           className="text-destructive-foreground"
         >
           <XIcon className="mr-2 size-4" />
-          Remover
+          {t`Remover`}
         </MenuItem>
       </MenuPopup>
     </Menu>
@@ -291,7 +295,7 @@ export function StandardRowActions({
 export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   {
     accessorKey: 'name',
-    header: 'Padrão',
+    header: () => t`Padrão`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -321,7 +325,7 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   },
   {
     accessorKey: 'serialNumber',
-    header: 'Nº de série',
+    header: () => t`Nº de série`,
     meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => (
       <span className="font-mono">{row.original.serialNumber}</span>
@@ -329,7 +333,7 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   },
   {
     accessorKey: 'certificateNumber',
-    header: 'Certificado',
+    header: () => t`Certificado`,
     meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -348,7 +352,7 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   },
   {
     id: 'metrology',
-    header: 'Metrologia',
+    header: () => t`Metrologia`,
     meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => {
       const metrology = formatStandardMetrology(row.original)
@@ -357,12 +361,12 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   },
   {
     accessorKey: 'nextCalibrationDate',
-    header: 'Próxima calibração',
+    header: () => t`Próxima calibração`,
     cell: ({ row }) => <StandardDueCell standard={row.original} />,
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => <StandardStatusBadge status={row.original.status} />,
   },
   {

@@ -1,4 +1,6 @@
+import { t } from '@lingui/core/macro'
 import { CreateServiceOrderSchema } from '@calibra-facil/schemas'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { parseMoneyToCents } from '@calibra-facil/shared/money'
 import type { CreateServiceOrderInput as ClientRuntimeCreateServiceOrderInput } from '@calibra-facil/client-runtime'
 
@@ -55,33 +57,33 @@ export function parseServiceOrderForm(
     []
 
   if (!data.customerId) {
-    fieldErrors.push({ field: 'customerId', message: 'Selecione um cliente' })
+    fieldErrors.push({ field: 'customerId', message: t`Selecione um cliente` })
   }
   if (!data.assetId) {
-    fieldErrors.push({ field: 'assetId', message: 'Selecione um instrumento' })
+    fieldErrors.push({ field: 'assetId', message: t`Selecione um instrumento` })
   }
   if (!data.claimedDefect.trim()) {
     fieldErrors.push({
       field: 'claimedDefect',
-      message: 'Informe o defeito reclamado',
+      message: t`Informe o defeito reclamado`,
     })
   }
   if (!data.intakeCondition.trim()) {
     fieldErrors.push({
       field: 'intakeCondition',
-      message: 'Informe a condição aparente de recebimento',
+      message: t`Informe a condição aparente de recebimento`,
     })
   }
   if (data.intakeType === 'carrier' && !data.carrierName.trim()) {
     fieldErrors.push({
       field: 'carrierName',
-      message: 'Informe a transportadora',
+      message: t`Informe a transportadora`,
     })
   }
   if (data.intakeType === 'third_party' && !data.thirdPartyName.trim()) {
     fieldErrors.push({
       field: 'thirdPartyName',
-      message: 'Informe o portador terceiro',
+      message: t`Informe o portador terceiro`,
     })
   }
 
@@ -89,7 +91,7 @@ export function parseServiceOrderForm(
   if (evaluationFeeCents === 'invalid') {
     fieldErrors.push({
       field: 'evaluationFeeCents',
-      message: 'Taxa de avaliação inválida',
+      message: t`Taxa de avaliação inválida`,
     })
   }
 
@@ -164,7 +166,7 @@ export function parseServiceOrderForm(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
@@ -172,7 +174,9 @@ export function parseServiceOrderForm(
   if (!parsed.success) {
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: translateUiText(
+        parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+      ),
       fieldErrors,
     }
   }
@@ -247,7 +251,7 @@ function appendFieldErrors<TField extends string>(
 ) {
   for (const error of nextErrors) {
     if (!errors.some((item) => item.field === error.field)) {
-      errors.push(error)
+      errors.push({ ...error, message: translateUiText(error.message) })
     }
   }
 }
@@ -257,10 +261,10 @@ function mapServiceOrderSchemaError(error: {
   message: string
 }) {
   if (error.field === 'customerId') {
-    return { ...error, message: 'Selecione um cliente' }
+    return { ...error, message: t`Selecione um cliente` }
   }
   if (error.field === 'assetId') {
-    return { ...error, message: 'Selecione um instrumento' }
+    return { ...error, message: t`Selecione um instrumento` }
   }
 
   return error

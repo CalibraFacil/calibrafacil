@@ -1,3 +1,7 @@
+import { i18n } from '@lingui/core'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BuildingIcon } from 'lucide-react'
@@ -14,11 +18,14 @@ import { formatDate } from '@/features/service-orders/detail-model'
 import type { ServiceOrderDetail } from '@/features/service-orders/types'
 import { ServiceOrderStatusBadge } from '@/features/service-orders/components/service-order-status-badge'
 
-const PRIORITY_LABELS: Record<ServiceOrderDetail['priority'], string> = {
-  normal: 'Normal',
-  urgent: 'Urgente',
-  contract: 'Contrato',
-  warranty: 'Garantia',
+const PRIORITY_LABELS: Record<
+  ServiceOrderDetail['priority'],
+  MessageDescriptor
+> = {
+  normal: msg`Normal`,
+  urgent: msg`Urgente`,
+  contract: msg`Contrato`,
+  warranty: msg`Garantia`,
 }
 
 /**
@@ -55,30 +62,34 @@ export function ServiceOrderRecordHeader({
       ),
     },
   ]
-  if (order.assetTag) {
+  const assetTag = order.assetTag
+  if (assetTag) {
     identity.push({
       key: 'instrument',
       node: (
         <Link
           to="/dashboard/assets/$id"
-          params={{ id: assetRouteId({ tag: order.assetTag }) }}
+          params={{ id: assetRouteId({ tag: assetTag }) }}
           className="font-mono text-[0.8125rem] tabular-nums hover:text-foreground hover:underline"
-          aria-label={`Instrumento ${order.assetTag}`}
+          aria-label={t`Instrumento ${assetTag}`}
         >
           {order.assetTag}
         </Link>
       ),
     })
   }
-  if (order.assetSerialNumber) {
+  const serialNumber = order.assetSerialNumber
+  if (serialNumber) {
     identity.push({
       key: 'serial',
       node: (
         <span>
-          série{' '}
-          <span className="font-mono text-[0.8125rem] tabular-nums">
-            {order.assetSerialNumber}
-          </span>
+          <Trans>
+            série{' '}
+            <span className="font-mono text-[0.8125rem] tabular-nums">
+              {serialNumber}
+            </span>
+          </Trans>
         </span>
       ),
     })
@@ -86,9 +97,9 @@ export function ServiceOrderRecordHeader({
 
   return (
     <RecordHeader
-      label="Dados da ordem de serviço"
+      label={t`Dados da ordem de serviço`}
       back={{
-        label: 'Ordens de serviço',
+        label: t`Ordens de serviço`,
         render: <Link to="/dashboard/service-orders" />,
       }}
       title={order.assetName || order.serviceOrderNumber}
@@ -97,7 +108,7 @@ export function ServiceOrderRecordHeader({
       status={<ServiceOrderStatusBadge status={order.status} />}
       identity={identity}
       actions={actions}
-      actionsLabel="Ações da OS"
+      actionsLabel={t`Ações da OS`}
     />
   )
 }
@@ -119,18 +130,20 @@ export function ServiceOrderProperties({
 }) {
   return (
     <PropertiesList>
-      <Property label="Entrada">
+      <Property label={t`Entrada`}>
         <span className="tabular-nums">{formatDate(order.openedAt)}</span>
       </Property>
-      <Property label="Defeito relatado">{order.claimedDefect}</Property>
-      <Property label="Condição">{order.intakeCondition}</Property>
-      <Property label="Acessórios">{order.accessories}</Property>
-      <Property label="Prioridade">{PRIORITY_LABELS[order.priority]}</Property>
-      <Property label="Local">
-        {order.isExternalService === true ? 'No cliente' : null}
+      <Property label={t`Defeito relatado`}>{order.claimedDefect}</Property>
+      <Property label={t`Condição`}>{order.intakeCondition}</Property>
+      <Property label={t`Acessórios`}>{order.accessories}</Property>
+      <Property label={t`Prioridade`}>
+        {i18n._(PRIORITY_LABELS[order.priority])}
       </Property>
-      <Property label="Unidade">{order.unitName}</Property>
-      <Property label="Tipo">{order.assetSnapshot?.assetType}</Property>
+      <Property label={t`Local`}>
+        {order.isExternalService === true ? t`No cliente` : null}
+      </Property>
+      <Property label={t`Unidade`}>{order.unitName}</Property>
+      <Property label={t`Tipo`}>{order.assetSnapshot?.assetType}</Property>
       {children}
     </PropertiesList>
   )

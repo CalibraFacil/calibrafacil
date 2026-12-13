@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 
+import { formatLocale } from '@calibra-facil/shared/format'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 
@@ -40,9 +43,9 @@ export function StandardRecordHeader({
 
   return (
     <RecordHeader
-      label="Dados do padrão"
+      label={t`Dados do padrão`}
       back={{
-        label: 'Padrões de referência',
+        label: t`Padrões de referência`,
         render: <Link to="/dashboard/standards" />,
       }}
       title={standard.name}
@@ -50,7 +53,7 @@ export function StandardRecordHeader({
       status={<StandardStatusBadge status={standard.status} />}
       identity={identity}
       actions={actions}
-      actionsLabel="Ações do padrão"
+      actionsLabel={t`Ações do padrão`}
       primaryId={primaryId}
     />
   )
@@ -64,35 +67,35 @@ export function standardValiditySentence(
   standard: StandardDetail,
   validity: StandardValidity,
 ): ReactNode {
-  const date = (
-    <span className="text-foreground tabular-nums">
-      {formatStandardDate(standard.nextCalibrationDate)}
-    </span>
-  )
+  const nextDate = formatStandardDate(standard.nextCalibrationDate)
+  const validityLabel = validity.label.toLocaleLowerCase(formatLocale())
   if (standard.isExpired) {
     return (
-      <>
-        Venceu em {date}{' '}
-        <span className={STATUS_TONE.critical.text}>
-          ({validity.label.toLowerCase()})
+      <Trans>
+        Venceu em{' '}
+        <span className="text-foreground tabular-nums">{nextDate}</span>{' '}
+        <span className={STATUS_TONE.critical.text}>({validityLabel})</span>.
+        Não pode ser usado em novas calibrações até a renovação.
+      </Trans>
+    )
+  }
+  if (validity.needsAttention) {
+    return (
+      <Trans>
+        Válido até{' '}
+        <span className="text-foreground tabular-nums">{nextDate}</span>{' '}
+        <span className={STATUS_TONE[validity.tone].text}>
+          ({validityLabel})
         </span>
-        . Não pode ser usado em novas calibrações até a renovação.
-      </>
+        .
+      </Trans>
     )
   }
   return (
-    <>
-      Válido até {date}
-      {validity.needsAttention ? (
-        <>
-          {' '}
-          <span className={STATUS_TONE[validity.tone].text}>
-            ({validity.label.toLowerCase()})
-          </span>
-        </>
-      ) : null}
-      .
-    </>
+    <Trans>
+      Válido até{' '}
+      <span className="text-foreground tabular-nums">{nextDate}</span>.
+    </Trans>
   )
 }
 
@@ -114,39 +117,39 @@ export function StandardProperties({
   const mra = standard.calibrationProviderMraRecognized
   return (
     <PropertiesList>
-      <Property label="Certificado">
+      <Property label={t`Certificado`}>
         {standard.certificateNumber ? (
           <span className="font-mono text-[0.8125rem] tabular-nums">
             {standard.certificateNumber}
           </span>
         ) : null}
       </Property>
-      <Property label="Calibrado em">
+      <Property label={t`Calibrado em`}>
         <span className="tabular-nums">
           {formatStandardDate(standard.calibrationDate)}
         </span>
       </Property>
       <Property
-        label="Calibrado por"
+        label={t`Calibrado por`}
         detail={
           mra === undefined || mra === null
             ? null
             : mra
-              ? 'Reconhecimento MRA'
-              : 'Sem reconhecimento MRA'
+              ? t`Reconhecimento MRA`
+              : t`Sem reconhecimento MRA`
         }
       >
         {standard.calibratedBy}
       </Property>
-      <Property label="Acreditação">
+      <Property label={t`Acreditação`}>
         {standard.calibrationProviderAccreditationNumber ? (
           <span className="font-mono text-[0.8125rem] tabular-nums">
             {standard.calibrationProviderAccreditationNumber}
           </span>
         ) : null}
       </Property>
-      <Property label="Distribuição">{distributionLabel}</Property>
-      <Property label="Deriva">
+      <Property label={t`Distribuição`}>{distributionLabel}</Property>
+      <Property label={t`Deriva`}>
         {drift ? <span className="tabular-nums">{drift}</span> : null}
       </Property>
     </PropertiesList>

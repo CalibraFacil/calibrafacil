@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -51,7 +52,6 @@ import {
   RecordActivity,
   RecordSection,
 } from '@/components/record/record-section'
-import { pluralize } from '@/features/standards/plural'
 import {
   buildStandardTimelineEvents,
   recallStatusOf,
@@ -160,7 +160,7 @@ export function StandardDetailPage({ id }: { id: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
-      toast.success('Status atualizado')
+      toast.success(t`Status atualizado`)
       closePending()
     },
     onError: (mutationError) => toast.error(mutationError.message),
@@ -172,7 +172,7 @@ export function StandardDetailPage({ id }: { id: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
-      toast.success('Padrão removido')
+      toast.success(t`Padrão removido`)
       closePending()
       void navigate({ to: '/dashboard/standards' })
     },
@@ -190,14 +190,14 @@ export function StandardDetailPage({ id }: { id: string }) {
           <CircleAlertIcon />
           <AlertTitle>
             {error
-              ? 'Não foi possível carregar o padrão'
-              : 'Padrão não encontrado'}
+              ? t`Não foi possível carregar o padrão`
+              : t`Padrão não encontrado`}
           </AlertTitle>
           <AlertDescription>
             <p>
               {error
                 ? error.message
-                : 'Ele pode ter sido removido ou o endereço está incorreto.'}
+                : t`Ele pode ter sido removido ou o endereço está incorreto.`}
             </p>
             <div>
               <Button
@@ -205,7 +205,7 @@ export function StandardDetailPage({ id }: { id: string }) {
                 size="sm"
                 render={<Link to="/dashboard/standards" />}
               >
-                Voltar para os padrões
+                {t`Voltar para os padrões`}
               </Button>
             </div>
           </AlertDescription>
@@ -214,6 +214,7 @@ export function StandardDetailPage({ id }: { id: string }) {
     )
   }
 
+  const standardName = standard.name
   const kindLabel = metrologyKindDefinition(standard.kind).label
   const validity = describeStandardValidity(
     standard.daysUntilExpiry,
@@ -234,28 +235,35 @@ export function StandardDetailPage({ id }: { id: string }) {
   const hasCertifiedValues = certificateValues.length > 0
   const hasChannels = channels.length > 0
   const distributionLabel =
-    standard.distribution === 'normal' ? 'Normal' : 'Retangular'
+    standard.distribution === 'normal' ? t`Normal` : t`Retangular`
   const uncertaintyUnit = standard.uncertaintyUnit
     ? ` ${standard.uncertaintyUnit}`
     : ''
   const [onlyChannel] = channels
+  const onlyChannelLabel = onlyChannel?.label ?? ''
+  const onlyChannelPoints = onlyChannel?.points?.length ?? 0
+  const channelCount = channels.length
+  const certifiedCount = certificateValues.length
+  const referenceValueText = `${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`
   const metrologyText = hasChannels
     ? channels.length === 1 && onlyChannel
       ? // One channel: its name and its points, so the tables need no
         // heading of their own.
-        `${onlyChannel.label} · ${pluralize(
-          onlyChannel.points?.length ?? 0,
-          'ponto calibrado',
-          'pontos calibrados',
-        )}`
-      : pluralize(channels.length, 'canal metrológico', 'canais metrológicos')
+        t`${onlyChannelLabel} · ${plural(onlyChannelPoints, {
+          0: '# pontos calibrados',
+          one: '# ponto calibrado',
+          other: '# pontos calibrados',
+        })}`
+      : plural(channelCount, {
+          one: '# canal metrológico',
+          other: '# canais metrológicos',
+        })
     : hasCertifiedValues
-      ? pluralize(
-          certificateValues.length,
-          'valor certificado',
-          'valores certificados',
-        )
-      : `Valor de referência ${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`
+      ? plural(certifiedCount, {
+          one: '# valor certificado',
+          other: '# valores certificados',
+        })
+      : t`Valor de referência ${referenceValueText}`
   const recallStatus = recallStatusOf(recallQuery.data)
   const timelineEvents = buildStandardTimelineEvents(auditLogData?.data ?? [])
 
@@ -346,29 +354,28 @@ export function StandardDetailPage({ id }: { id: string }) {
             ...(canUpdate
               ? {}
               : {
-                  disabledReason:
-                    'Seu papel não permite avaliar o impacto de um padrão.',
+                  disabledReason: t`Seu papel não permite avaliar o impacto de um padrão.`,
                 }),
           } satisfies ActionPanelAction,
         ]
       : []),
     {
       id: 'renew',
-      label: 'Renovar certificado',
+      label: t`Renovar certificado`,
       icon: <RefreshCwIcon />,
       onSelect: () => goEdit(true),
       ...(canRenew
         ? {}
-        : { disabledReason: 'Seu papel não permite renovar certificados.' }),
+        : { disabledReason: t`Seu papel não permite renovar certificados.` }),
     },
     {
       id: 'edit',
-      label: 'Editar dados',
+      label: t`Editar dados`,
       icon: <PencilIcon />,
       onSelect: () => goEdit(false),
       ...(canUpdate
         ? {}
-        : { disabledReason: 'Seu papel não permite editar padrões.' }),
+        : { disabledReason: t`Seu papel não permite editar padrões.` }),
     },
     registerNcAction({ kind: 'standard', id: standard.id }, { navigate, can }),
     ...(REFERENCE_STANDARD_MACHINE.canTransition(
@@ -379,11 +386,11 @@ export function StandardDetailPage({ id }: { id: string }) {
       ? [
           {
             id: 'send-for-calibration',
-            label: 'Enviar para calibração',
+            label: t`Enviar para calibração`,
             icon: <SendIcon />,
             onSelect: () => statusMutation.mutate('SENT_FOR_CALIBRATION'),
             ...(!canUpdate
-              ? { disabledReason: 'Seu papel não permite alterar o status.' }
+              ? { disabledReason: t`Seu papel não permite alterar o status.` }
               : offline(updateAvailability)
                 ? { disabledReason: offline(updateAvailability) }
                 : {}),
@@ -394,13 +401,13 @@ export function StandardDetailPage({ id }: { id: string }) {
       ? [
           {
             id: 'out-of-tolerance',
-            label: 'Marcar fora de tolerância',
+            label: t`Marcar fora de tolerância`,
             icon: <CircleAlertIcon />,
             destructive: true,
             onSelect: () =>
               setPending({ action: 'out-of-tolerance', open: true }),
             ...(!canUpdate
-              ? { disabledReason: 'Seu papel não permite alterar o status.' }
+              ? { disabledReason: t`Seu papel não permite alterar o status.` }
               : offline(updateAvailability)
                 ? { disabledReason: offline(updateAvailability) }
                 : {}),
@@ -409,12 +416,12 @@ export function StandardDetailPage({ id }: { id: string }) {
       : []),
     {
       id: 'delete',
-      label: 'Remover padrão',
+      label: t`Remover padrão`,
       icon: <Trash2Icon />,
       destructive: true,
       onSelect: () => setPending({ action: 'delete', open: true }),
       ...(!canDelete
-        ? { disabledReason: 'Seu papel não permite remover padrões.' }
+        ? { disabledReason: t`Seu papel não permite remover padrões.` }
         : offline(deleteAvailability)
           ? { disabledReason: offline(deleteAvailability) }
           : {}),
@@ -430,8 +437,8 @@ export function StandardDetailPage({ id }: { id: string }) {
     if (command.kind === 'review-recall') {
       return (
         <NextActionCard
-          title="Próximo passo"
-          description="O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo (ISO/IEC 17025 §7.10)."
+          title={t`Próximo passo`}
+          description={t`O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo (ISO/IEC 17025 §7.10).`}
           primary={primary}
         />
       )
@@ -440,13 +447,13 @@ export function StandardDetailPage({ id }: { id: string }) {
       <NextActionCard
         title={
           standard.status === 'SENT_FOR_CALIBRATION'
-            ? 'Em calibração externa'
-            : 'Validade do certificado'
+            ? t`Em calibração externa`
+            : t`Validade do certificado`
         }
         description={
           standard.status === 'SENT_FOR_CALIBRATION' ? (
             <>
-              Volta ao uso com o novo certificado.{' '}
+              {t`Volta ao uso com o novo certificado.`}{' '}
               {standardValiditySentence(standard, validity)}
             </>
           ) : (
@@ -497,7 +504,7 @@ export function StandardDetailPage({ id }: { id: string }) {
         />
 
         <RecordSection
-          title="Valores certificados"
+          title={t`Valores certificados`}
           description={
             hasChannels || hasCertifiedValues ? metrologyText : undefined
           }
@@ -507,18 +514,18 @@ export function StandardDetailPage({ id }: { id: string }) {
 
             {hasCertifiedValues ? (
               <CertifiedValuesTable
-                {...(hasChannels ? { caption: 'Valores do certificado' } : {})}
+                {...(hasChannels ? { caption: t`Valores do certificado` } : {})}
                 values={certificateValues}
               />
             ) : !hasChannels ? (
               // Under the section's own heading: no second title.
               <dl className="grid min-w-0 max-w-md grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 text-sm">
-                <Property label="Referência">
+                <Property label={t`Referência`}>
                   <span className="font-mono tabular-nums">
                     {`${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`}
                   </span>
                 </Property>
-                <Property label="Incerteza (U)">
+                <Property label={t`Incerteza (U)`}>
                   {standard.uncertainty != null ? (
                     <span className="font-mono tabular-nums">
                       {`±${formatCertifiedNumber(standard.uncertainty)}${uncertaintyUnit}`}
@@ -537,11 +544,14 @@ export function StandardDetailPage({ id }: { id: string }) {
 
         <StandardSpcPanel standardId={id} />
 
-        <RecordSection title="Documento do certificado">
+        <RecordSection title={t`Documento do certificado`}>
           <StandardCertificateDocumentPanel standard={standard} />
         </RecordSection>
 
-        <RecordActivity label="Atividade do padrão" events={timelineEvents} />
+        <RecordActivity
+          label={t`Atividade do padrão`}
+          events={timelineEvents}
+        />
       </RecordLayout>
 
       <ConfirmActionDialog
@@ -549,9 +559,9 @@ export function StandardDetailPage({ id }: { id: string }) {
         onOpenChange={(open) => {
           if (!open) closePending()
         }}
-        title={`Marcar ${standard.name} como fora de tolerância?`}
-        description="O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Depois, avalie o impacto nos certificados emitidos no painel de recall desta página."
-        confirmLabel="Marcar fora de tolerância"
+        title={t`Marcar ${standardName} como fora de tolerância?`}
+        description={t`O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Depois, avalie o impacto nos certificados emitidos no painel de recall desta página.`}
+        confirmLabel={t`Marcar fora de tolerância`}
         destructive
         pending={statusMutation.isPending}
         onConfirm={() => statusMutation.mutate('OUT_OF_TOLERANCE')}
@@ -561,9 +571,9 @@ export function StandardDetailPage({ id }: { id: string }) {
         onOpenChange={(open) => {
           if (!open) closePending()
         }}
-        title={`Remover ${standard.name}?`}
-        description="O padrão sai da lista e deixa de poder ser escolhido em novas calibrações. Certificados já emitidos com ele não são alterados."
-        confirmLabel="Remover padrão"
+        title={t`Remover ${standardName}?`}
+        description={t`O padrão sai da lista e deixa de poder ser escolhido em novas calibrações. Certificados já emitidos com ele não são alterados.`}
+        confirmLabel={t`Remover padrão`}
         destructive
         pending={deleteMutation.isPending}
         onConfirm={() => deleteMutation.mutate()}
@@ -653,39 +663,39 @@ function CertifiedValuesTable({
         <p className="text-muted-foreground text-sm">{caption}</p>
       ) : null}
       <ValueTable
-        label={caption ?? 'Valores certificados'}
+        label={caption ?? t`Valores certificados`}
         scrollY={values.length > 12}
         minWidth={wide ? 'min-w-[44rem]' : 'min-w-[28rem]'}
       >
         <TableHeader>
           <TableRow>
-            <TableHead className="align-bottom">Nominal</TableHead>
+            <TableHead className="align-bottom">{t`Nominal`}</TableHead>
             <TableHead numeric className="align-bottom">
-              <UnitHeading label="Valor" unit={unit} />
+              <UnitHeading label={t`Valor`} unit={unit} />
             </TableHead>
             <TableHead numeric className="align-bottom">
               <UnitHeading
-                label="Incerteza U"
+                label={t`Incerteza U`}
                 unit={unit}
                 coverageFactor={kLabel}
               />
             </TableHead>
             {unit === undefined ? (
-              <TableHead className="align-bottom">Unidade</TableHead>
+              <TableHead className="align-bottom">{t`Unidade`}</TableHead>
             ) : null}
             {show.maxError ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label="Erro máx." unit={unit} />
+                <UnitHeading label={t`Erro máx.`} unit={unit} />
               </TableHead>
             ) : null}
             {show.drift ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label="Deriva" unit={unit} />
+                <UnitHeading label={t`Deriva`} unit={unit} />
               </TableHead>
             ) : null}
             {show.buoyancy ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label="Empuxo" unit={unit} />
+                <UnitHeading label={t`Empuxo`} unit={unit} />
               </TableHead>
             ) : null}
             {show.k ? (
@@ -775,19 +785,21 @@ function ChannelsTable({ channels }: { channels: MetrologyChannel[] }) {
   return (
     <div className="flex flex-col gap-5">
       {showSummary ? (
-        <ValueTable label="Canais metrológicos" minWidth="min-w-[36rem]">
+        <ValueTable label={t`Canais metrológicos`} minWidth="min-w-[36rem]">
           <TableHeader>
             <TableRow>
-              <TableHead>Canal</TableHead>
-              <TableHead>Chave</TableHead>
-              <TableHead>Unidade</TableHead>
-              {show.value ? <TableHead numeric>Valor</TableHead> : null}
-              {show.correction ? <TableHead numeric>Correção</TableHead> : null}
+              <TableHead>{t`Canal`}</TableHead>
+              <TableHead>{t`Chave`}</TableHead>
+              <TableHead>{t`Unidade`}</TableHead>
+              {show.value ? <TableHead numeric>{t`Valor`}</TableHead> : null}
+              {show.correction ? (
+                <TableHead numeric>{t`Correção`}</TableHead>
+              ) : null}
               {show.uncertainty ? (
-                <TableHead numeric>Incerteza U</TableHead>
+                <TableHead numeric>{t`Incerteza U`}</TableHead>
               ) : null}
               {show.k ? <TableHead numeric>k</TableHead> : null}
-              <TableHead numeric>Pontos</TableHead>
+              <TableHead numeric>{t`Pontos`}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -847,6 +859,8 @@ function ChannelPointsTable({
 }) {
   const points = channel.points ?? []
   if (points.length === 0) return null
+  const channelLabel = channel.label
+  const pointCount = points.length
   const unit = sharedValue(points.map((point) => point.unit))
   const k = sharedValue(points.map((point) => point.coverageFactor))
   const kLabel = k === undefined ? undefined : formatCertifiedNumber(k)
@@ -876,45 +890,47 @@ function ChannelPointsTable({
     <div className="flex flex-col gap-2">
       {caption ? (
         <p className="text-muted-foreground text-sm">
-          {channel.label} ·{' '}
-          {pluralize(points.length, 'ponto calibrado', 'pontos calibrados')}
+          {t`${channelLabel} · ${plural(pointCount, {
+            one: '# ponto calibrado',
+            other: '# pontos calibrados',
+          })}`}
         </p>
       ) : null}
       <ValueTable
-        label={`${channel.label}: pontos calibrados`}
+        label={t`${channelLabel}: pontos calibrados`}
         minWidth="min-w-[36rem]"
       >
         <TableHeader>
           <TableRow>
             <TableHead numeric className="align-bottom">
-              <UnitHeading label="Referência" unit={unit} />
+              <UnitHeading label={t`Referência`} unit={unit} />
             </TableHead>
             {show.indication ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label="Indicação" unit={unit} />
+                <UnitHeading label={t`Indicação`} unit={unit} />
               </TableHead>
             ) : null}
             {show.mean ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label="Média" unit={unit} />
+                <UnitHeading label={t`Média`} unit={unit} />
               </TableHead>
             ) : null}
             {show.correction ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label="Tendência" unit={unit} />
+                <UnitHeading label={t`Tendência`} unit={unit} />
               </TableHead>
             ) : null}
             {show.uncertainty ? (
               <TableHead numeric className="align-bottom">
                 <UnitHeading
-                  label="Incerteza U"
+                  label={t`Incerteza U`}
                   unit={unit}
                   coverageFactor={kLabel}
                 />
               </TableHead>
             ) : null}
             {unit === undefined ? (
-              <TableHead className="align-bottom">Unidade</TableHead>
+              <TableHead className="align-bottom">{t`Unidade`}</TableHead>
             ) : null}
             {show.k ? (
               <TableHead numeric className="align-bottom">
@@ -923,7 +939,7 @@ function ChannelPointsTable({
             ) : null}
             {show.dof ? (
               <TableHead numeric className="align-bottom">
-                Graus de liberdade
+                {t`Graus de liberdade`}
               </TableHead>
             ) : null}
           </TableRow>

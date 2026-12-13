@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -32,7 +33,7 @@ export function NewStandardPage() {
       calibraApi.standards.create({ body: data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
-      toast.success('Padrão criado com sucesso.')
+      toast.success(t`Padrão criado com sucesso.`)
       navigate({ to: '/dashboard/standards' })
     },
     onError: (error) => {
@@ -63,11 +64,11 @@ export function NewStandardPage() {
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Padrões de referência',
+          label: t`Padrões de referência`,
           render: <Link to="/dashboard/standards" />,
         }}
-        title="Novo padrão"
-        description="Cadastre o padrão como massa, canal ambiental, pressão, dimensional ou outra grandeza metrológica."
+        title={t`Novo padrão`}
+        description={t`Cadastre o padrão como massa, canal ambiental, pressão, dimensional ou outra grandeza metrológica.`}
       />
 
       <form onSubmit={handleSubmit} className="flex flex-col">
@@ -82,9 +83,9 @@ export function NewStandardPage() {
         />
         <FormActions
           onCancel={() => navigate({ to: '/dashboard/standards' })}
-          submitLabel="Criar padrão"
+          submitLabel={t`Criar padrão`}
           pending={isSaving}
-          status="Padrões ativos ficam disponíveis para vincular como rastreabilidade nas calibrações."
+          status={t`Padrões ativos ficam disponíveis para vincular como rastreabilidade nas calibrações.`}
         />
       </form>
     </PageContainer>

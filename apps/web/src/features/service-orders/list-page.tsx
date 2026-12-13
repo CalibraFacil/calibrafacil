@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -77,12 +80,12 @@ import { serviceOrderDetailQueryOptions } from '@/features/service-orders/querie
  * also keeps the tabs short enough for a phone.
  */
 const QUICK_FILTERS = [
-  { value: 'awaiting_tech_evaluation', label: 'Aguardando avaliação' },
-  { value: 'awaiting_quote_approval', label: 'Aguardando cliente' },
-  { value: 'ready_for_pickup', label: 'Prontas para retirada' },
+  { value: 'awaiting_tech_evaluation', label: msg`Aguardando avaliação` },
+  { value: 'awaiting_quote_approval', label: msg`Aguardando cliente` },
+  { value: 'ready_for_pickup', label: msg`Prontas para retirada` },
 ] as const satisfies ReadonlyArray<{
   value: ServiceOrderStatus
-  label: string
+  label: MessageDescriptor
 }>
 
 function isQuickFilter(status: ServiceOrderStatus | '') {
@@ -129,13 +132,13 @@ function PriorityBadge({
   priority: ServiceOrderListItem['priority']
 }) {
   if (priority === 'urgent') {
-    return <Badge variant="warning">Urgente</Badge>
+    return <Badge variant="warning">{t`Urgente`}</Badge>
   }
   if (priority === 'warranty') {
-    return <Badge variant="info">Garantia</Badge>
+    return <Badge variant="info">{t`Garantia`}</Badge>
   }
   if (priority === 'contract') {
-    return <Badge variant="outline">Contrato</Badge>
+    return <Badge variant="outline">{t`Contrato`}</Badge>
   }
   return null
 }
@@ -151,7 +154,7 @@ function orderValue(order: ServiceOrderListItem) {
 const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
   {
     accessorKey: 'serviceOrderNumber',
-    header: 'OS',
+    header: () => t`OS`,
     cell: ({ row }) => (
       <TwoLineCell
         primary={
@@ -176,7 +179,7 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
     // Customer and instrument share the width the other columns leave, and
     // truncate first (tooltip on the cut name).
     accessorKey: 'customerName',
-    header: 'Cliente',
+    header: () => t`Cliente`,
     meta: columnFit({ flex: 'half-from-xl' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -201,7 +204,7 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
   },
   {
     accessorKey: 'assetName',
-    header: 'Instrumento',
+    header: () => t`Instrumento`,
     meta: columnFit({ flex: 'half', showFrom: 'xl' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -220,13 +223,13 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
   },
   {
     accessorKey: 'responsibleTechnicianName',
-    header: 'Técnico',
+    header: () => t`Técnico`,
     meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => row.original.responsibleTechnicianName || <EmptyValue />,
   },
   {
     accessorKey: 'totalQuotedCents',
-    header: 'Valor',
+    header: () => t`Valor`,
     meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
     cell: ({ row }) => {
       const value = orderValue(row.original)
@@ -235,7 +238,7 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => (
       <span className="flex items-center gap-1.5">
         <ServiceOrderStatusBadge status={orderStatus(row.original)} />
@@ -360,7 +363,7 @@ export function ServiceOrdersPage({
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows,
     getId: (order) => order.publicId,
-    label: 'Ordens de serviço',
+    label: t`Ordens de serviço`,
     onOpenRecord: openOrder,
     prefetch: (publicId) =>
       void queryClient.prefetchQuery(serviceOrderDetailQueryOptions(publicId)),
@@ -371,10 +374,10 @@ export function ServiceOrdersPage({
   }
 
   const views: SavedView<ServiceOrderStatus | ''>[] = [
-    { value: '', label: 'Todas', count: counts.get('') },
+    { value: '', label: t`Todas`, count: counts.get('') },
     ...QUICK_FILTERS.map((filter) => ({
       value: filter.value,
-      label: filter.label,
+      label: i18n._(filter.label),
       count: counts.get(filter.value),
     })),
   ]
@@ -391,8 +394,8 @@ export function ServiceOrdersPage({
     ? [
         {
           id: 'technician',
-          label: 'Atribuídas a mim',
-          text: 'Atribuídas a mim',
+          label: t`Atribuídas a mim`,
+          text: t`Atribuídas a mim`,
           onRemove: clearTechnician,
         },
       ]
@@ -404,13 +407,17 @@ export function ServiceOrdersPage({
       : [
           {
             id: 'total',
-            label: `${total} ${total === 1 ? 'ordem' : 'ordens'}`,
+            label: plural(total, {
+              0: '# ordens',
+              one: '# ordem',
+              other: '# ordens',
+            }),
           },
           ...(awaitingApproval
             ? [
                 {
                   id: 'awaiting-approval',
-                  label: `${awaitingApproval} aguardando aprovação do orçamento`,
+                  label: t`${awaitingApproval} aguardando aprovação do orçamento`,
                   tone: 'warning' as const,
                   onSelect: () => {
                     searchBox.reset()
@@ -424,15 +431,15 @@ export function ServiceOrdersPage({
 
   const header = (
     <ListHeader
-      title="Ordens de serviço"
+      title={t`Ordens de serviço`}
       media={<RecordIconTile kind="service-order" />}
-      description="Recebimento, avaliação, orçamento, execução e entrega de instrumentos."
+      description={t`Recebimento, avaliação, orçamento, execução e entrega de instrumentos.`}
       facts={facts}
       updatedAt={data && !isPlaceholderData ? dataUpdatedAt : undefined}
       primaryAction={
         <Button render={<Link to="/dashboard/service-orders/new" />}>
           <PlusIcon />
-          Nova OS
+          {t`Nova OS`}
         </Button>
       }
     />
@@ -448,8 +455,8 @@ export function ServiceOrdersPage({
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar OS, cliente ou série…"
-            aria-label="Buscar por número da OS, cliente, instrumento ou série"
+            placeholder={t`Buscar OS, cliente ou série…`}
+            aria-label={t`Buscar por número da OS, cliente, instrumento ou série`}
             className="sm:w-60"
           />
           <SavedViewTabs
@@ -457,7 +464,7 @@ export function ServiceOrdersPage({
             onValueChange={changeStatus}
             views={views}
             moreViews={moreViews}
-            label="Filtrar por status"
+            label={t`Filtrar por status`}
             personal={personalViews}
           />
         </ListToolbar>
@@ -465,7 +472,7 @@ export function ServiceOrdersPage({
 
         {error ? (
           <ListErrorState
-            title="Não foi possível carregar as ordens de serviço"
+            title={t`Não foi possível carregar as ordens de serviço`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -475,11 +482,11 @@ export function ServiceOrdersPage({
               <EmptyState
                 size="sm"
                 icon={ServiceOrderIcon}
-                title="Nenhum resultado"
-                description="Nenhuma OS combina com a busca e o filtro aplicados."
+                title={t`Nenhum resultado`}
+                description={t`Nenhuma OS combina com a busca e o filtro aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -487,12 +494,12 @@ export function ServiceOrdersPage({
               <EmptyState
                 size="sm"
                 icon={ServiceOrderIcon}
-                title="Nenhuma ordem de serviço ainda"
-                description="Abra uma OS no recebimento do instrumento para acompanhar avaliação, orçamento, execução e entrega."
+                title={t`Nenhuma ordem de serviço ainda`}
+                description={t`Abra uma OS no recebimento do instrumento para acompanhar avaliação, orçamento, execução e entrega.`}
                 actions={
                   <Button render={<Link to="/dashboard/service-orders/new" />}>
                     <PlusIcon />
-                    Nova OS
+                    {t`Nova OS`}
                   </Button>
                 }
               />
@@ -507,14 +514,14 @@ export function ServiceOrdersPage({
                 isLoading={isLoading}
                 density="rich"
                 getRowProps={getRowProps}
-                itemName="ordens de serviço"
+                itemName={t`ordens de serviço`}
               />
             </div>
             <div className="md:hidden">
               {isLoading ? (
                 <StackedRowsSkeleton />
               ) : (
-                <StackedRows label="Ordens de serviço">
+                <StackedRows label={t`Ordens de serviço`}>
                   {rows.map((order) => {
                     const value = orderValue(order)
                     return (
@@ -558,9 +565,9 @@ export function ServiceOrdersPage({
                   pageSize={SERVICE_ORDERS_LIST_LIMIT}
                   total={data.pagination.total}
                   onPageChange={setPage}
-                  itemLabel="ordens de serviço"
-                  order="mais recentes primeiro"
-                  label="Paginação de ordens de serviço"
+                  itemLabel={t`ordens de serviço`}
+                  order={t`mais recentes primeiro`}
+                  label={t`Paginação de ordens de serviço`}
                 />
               </ListFooter>
             ) : null}

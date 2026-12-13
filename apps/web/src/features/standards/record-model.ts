@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import {
   REFERENCE_STANDARD_MACHINE,
   REFERENCE_STANDARD_STATUS,
@@ -42,8 +44,8 @@ export function recallStepLabel(
   recallStatus: 'DRAFT' | 'SENT' | undefined,
 ): string {
   return recallStatus === 'DRAFT'
-    ? 'Revisar recall'
-    : 'Avaliar impacto e recall'
+    ? t`Revisar recall`
+    : t`Avaliar impacto e recall`
 }
 
 export function standardPrimaryCommand(
@@ -63,8 +65,7 @@ export function standardPrimaryCommand(
       ...(can({ standard: ['update'] })
         ? {}
         : {
-            disabledReason:
-              'Seu papel não permite avaliar o impacto de um padrão.',
+            disabledReason: t`Seu papel não permite avaliar o impacto de um padrão.`,
           }),
     }
   }
@@ -78,20 +79,20 @@ export function standardPrimaryCommand(
   }
   return {
     kind: 'edit',
-    label: 'Editar',
+    label: t`Editar`,
     ...(can({ standard: ['update'] })
       ? {}
-      : { disabledReason: 'Seu papel não permite editar padrões.' }),
+      : { disabledReason: t`Seu papel não permite editar padrões.` }),
   }
 }
 
 function renewCommand(can: PeekCan): StandardPrimaryCommand {
   return {
     kind: 'renew',
-    label: 'Renovar certificado',
+    label: t`Renovar certificado`,
     ...(can({ standard: ['renew'] })
       ? {}
-      : { disabledReason: 'Seu papel não permite renovar certificados.' }),
+      : { disabledReason: t`Seu papel não permite renovar certificados.` }),
   }
 }
 
@@ -107,74 +108,76 @@ export function recallStatusOf(
 // Timeline
 // ---------------------------------------------------------------------------
 
-const FIELD_LABELS = {
-  status: 'Status',
-  calibrationDate: 'Calibrado em',
-  nextCalibrationDate: 'Próxima calibração',
-  certificateNumber: 'Certificado',
-  calibratedBy: 'Calibrado por',
-  referenceValue: 'Valor de referência',
-  uncertainty: 'Incerteza (U)',
-  uncertaintyUnit: 'Unidade da incerteza',
-  coverageFactor: 'Fator de abrangência (k)',
-  certifiedValues: 'Valores certificados',
-  metrologyData: 'Dados metrológicos',
-  name: 'Nome',
-  type: 'Tipo',
-  serialNumber: 'Nº de série',
-  manufacturer: 'Fabricante',
-  model: 'Modelo',
-  drift: 'Deriva',
-  distribution: 'Distribuição',
-  calibrationProviderMraRecognized: 'Reconhecimento MRA',
-  calibrationProviderAccreditationNumber: 'Acreditação do provedor',
-} as const
-
 const DATE_FIELDS = new Set(['calibrationDate', 'nextCalibrationDate'])
 
-const VOCABULARY: AuditEventVocabulary = {
-  actions: {
-    create: { title: 'Padrão cadastrado', type: 'created' },
-    update: { title: 'Dados editados', type: 'edited' },
-    status_change: { title: 'Status alterado', type: 'status' },
-    renew: { title: 'Certificado renovado', type: 'status', tone: 'ok' },
-    recall_send: {
-      title: 'Recall enviado aos clientes',
-      type: 'alert',
-      tone: 'warning',
+/** Built when the timeline renders, so the text follows the active language. */
+function standardAuditVocabulary(): AuditEventVocabulary {
+  return {
+    actions: {
+      create: { title: t`Padrão cadastrado`, type: 'created' },
+      update: { title: t`Dados editados`, type: 'edited' },
+      status_change: { title: t`Status alterado`, type: 'status' },
+      renew: { title: t`Certificado renovado`, type: 'status', tone: 'ok' },
+      recall_send: {
+        title: t`Recall enviado aos clientes`,
+        type: 'alert',
+        tone: 'warning',
+      },
+      certificate_document_upload: {
+        title: t`Certificado em PDF anexado`,
+        type: 'document',
+      },
+      delete: { title: t`Padrão removido`, type: 'status', tone: 'neutral' },
     },
-    certificate_document_upload: {
-      title: 'Certificado em PDF anexado',
-      type: 'document',
+    fields: {
+      status: t`Status`,
+      calibrationDate: t`Calibrado em`,
+      nextCalibrationDate: t`Próxima calibração`,
+      certificateNumber: t`Certificado`,
+      calibratedBy: t`Calibrado por`,
+      referenceValue: t`Valor de referência`,
+      uncertainty: t`Incerteza (U)`,
+      uncertaintyUnit: t`Unidade da incerteza`,
+      coverageFactor: t`Fator de abrangência (k)`,
+      certifiedValues: t`Valores certificados`,
+      metrologyData: t`Dados metrológicos`,
+      name: t`Nome`,
+      type: t`Tipo`,
+      serialNumber: t`Nº de série`,
+      manufacturer: t`Fabricante`,
+      model: t`Modelo`,
+      drift: t`Deriva`,
+      distribution: t`Distribuição`,
+      calibrationProviderMraRecognized: t`Reconhecimento MRA`,
+      calibrationProviderAccreditationNumber: t`Acreditação do provedor`,
     },
-    delete: { title: 'Padrão removido', type: 'status', tone: 'neutral' },
-  },
-  fields: FIELD_LABELS,
-  formatValue: (field, value) => {
-    if (field === 'status' && typeof value === 'string') {
-      const known = REFERENCE_STANDARD_STATUS.parse(value)
-      return known ? REFERENCE_STANDARD_STATUS.label(known) : value
-    }
-    if (DATE_FIELDS.has(field) && typeof value === 'string') {
-      return formatStandardDate(value)
-    }
-    if (field === 'distribution') {
-      return value === 'normal' ? 'Normal' : 'Retangular'
-    }
-    return undefined
-  },
-  // A standard that went out of tolerance is the one event worth a red node.
-  toneOf: (changes) =>
-    changes.some(
-      (change) => change.field === 'status' && change.to === 'OUT_OF_TOLERANCE',
-    )
-      ? 'critical'
-      : undefined,
+    formatValue: (field, value) => {
+      if (field === 'status' && typeof value === 'string') {
+        const known = REFERENCE_STANDARD_STATUS.parse(value)
+        return known ? REFERENCE_STANDARD_STATUS.label(known) : value
+      }
+      if (DATE_FIELDS.has(field) && typeof value === 'string') {
+        return formatStandardDate(value)
+      }
+      if (field === 'distribution') {
+        return value === 'normal' ? t`Normal` : t`Retangular`
+      }
+      return undefined
+    },
+    // A standard that went out of tolerance is the one event worth a red node.
+    toneOf: (changes) =>
+      changes.some(
+        (change) =>
+          change.field === 'status' && change.to === 'OUT_OF_TOLERANCE',
+      )
+        ? 'critical'
+        : undefined,
+  }
 }
 
 /** The standard's audit log as timeline events, newest first. */
 export function buildStandardTimelineEvents(
   logs: ReadonlyArray<AuditLogRow>,
 ): TimelineEvent[] {
-  return buildRecordTimelineEvents(logs, VOCABULARY)
+  return buildRecordTimelineEvents(logs, standardAuditVocabulary())
 }

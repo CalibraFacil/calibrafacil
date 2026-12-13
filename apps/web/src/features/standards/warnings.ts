@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { parseNumericValue } from '@calibra-facil/shared'
 
 import type { StandardFormData } from './forms'
@@ -57,8 +59,7 @@ export function describeStandardWarnings(
   if (nextCalibrationDate && nextCalibrationDate < startOfToday(now)) {
     warnings.push({
       field: 'nextCalibrationDate',
-      message:
-        'A validade do certificado já passou. Este padrão será recusado ao criar uma calibração.',
+      message: t`A validade do certificado já passou. Este padrão será recusado ao criar uma calibração.`,
     })
   }
 
@@ -69,8 +70,7 @@ export function describeStandardWarnings(
   ) {
     warnings.push({
       field: 'calibrationDate',
-      message:
-        'A data de validade não é posterior à data de calibração. Confira as duas no certificado.',
+      message: t`A data de validade não é posterior à data de calibração. Confira as duas no certificado.`,
     })
   }
 
@@ -85,8 +85,7 @@ export function describeStandardWarnings(
   ) {
     warnings.push({
       field: 'coverageFactor',
-      message:
-        'Fator de abrangência 2 com distribuição retangular. Confira o que o certificado do padrão declara.',
+      message: t`Fator de abrangência 2 com distribuição retangular. Confira o que o certificado do padrão declara.`,
     })
   }
 
@@ -101,9 +100,11 @@ export function describeStandardWarnings(
     )
 
     if (valueUnits.size > 0 && !valueUnits.has(uncertaintyUnit)) {
+      const declaredUnit = data.uncertaintyUnit.trim()
+      const valueUnitList = [...valueUnits].join(', ')
       warnings.push({
         field: 'uncertaintyUnit',
-        message: `A incerteza está em ${data.uncertaintyUnit.trim()} e os valores certificados em ${[...valueUnits].join(', ')}. Confira as unidades.`,
+        message: t`A incerteza está em ${declaredUnit} e os valores certificados em ${valueUnitList}. Confira as unidades.`,
       })
     }
   }

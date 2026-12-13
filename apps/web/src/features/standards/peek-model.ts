@@ -1,3 +1,7 @@
+import { t } from '@lingui/core/macro'
+
+import { formatLocale } from '@calibra-facil/shared/format'
+
 import {
   gatePeekStep,
   type PeekCan,
@@ -19,12 +23,11 @@ export function standardNextStep(
   if (standard.status === 'OUT_OF_TOLERANCE') {
     return gatePeekStep(
       {
-        sentence:
-          'Próximo: avaliar o impacto nos certificados emitidos com este padrão.',
-        actionLabel: 'Avaliar impacto e recall',
+        sentence: t`Próximo: avaliar o impacto nos certificados emitidos com este padrão.`,
+        actionLabel: t`Avaliar impacto e recall`,
       },
       can({ standard: ['update'] }),
-      'Seu papel não permite avaliar o impacto de um padrão.',
+      t`Seu papel não permite avaliar o impacto de um padrão.`,
     )
   }
   const validity = describeStandardValidity(
@@ -32,13 +35,14 @@ export function standardNextStep(
     standard.isExpired,
   )
   if (standard.status === 'ACTIVE' && validity.needsAttention) {
+    const validityLabel = validity.label.toLocaleLowerCase(formatLocale())
     return gatePeekStep(
       {
-        sentence: `Certificado ${validity.label.toLowerCase()}: renove-o para seguir usando o padrão.`,
-        actionLabel: 'Renovar certificado',
+        sentence: t`Certificado ${validityLabel}: renove-o para seguir usando o padrão.`,
+        actionLabel: t`Renovar certificado`,
       },
       can({ standard: ['renew'] }),
-      'Seu papel não permite renovar padrões.',
+      t`Seu papel não permite renovar padrões.`,
     )
   }
   return undefined

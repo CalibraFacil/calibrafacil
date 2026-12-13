@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { TriangleAlertIcon } from 'lucide-react'
 
@@ -24,6 +25,10 @@ export type OotEventsState =
   | { state: 'error'; retry: () => void }
   | { state: 'ready'; events: ReadonlyArray<CustomerOotEvent> }
 
+function detectedOn(date: string) {
+  return t`Detectado em ${date}`
+}
+
 /**
  * "Fora de tolerância": (hidden while there is none; `AssetDetailPage` says so
  * in one quiet line) the instrument's as-found out-of-tolerance events
@@ -41,7 +46,7 @@ export function AssetOotEvents({
   if (oot.state === 'ready' && oot.events.length === 0) return null
   return (
     <RecordSection
-      title="Fora de tolerância"
+      title={t`Fora de tolerância`}
       action={
         oot.state === 'ready' && oot.events.length > 0 ? (
           <Link
@@ -49,7 +54,7 @@ export function AssetOotEvents({
             params={{ id: customerRouteId }}
             className="text-link text-sm hover:underline"
           >
-            Avaliação de impacto
+            {t`Avaliação de impacto`}
           </Link>
         ) : null
       }
@@ -58,10 +63,10 @@ export function AssetOotEvents({
         <Skeleton className="h-12 w-full rounded-xl" />
       ) : oot.state === 'error' ? (
         <p>
-          <InlineLoadError what="os eventos" onRetry={oot.retry} />
+          <InlineLoadError what={t`os eventos`} onRetry={oot.retry} />
         </p>
       ) : (
-        <RecordItemList label="Eventos de fora de tolerância">
+        <RecordItemList label={t`Eventos de fora de tolerância`}>
           {oot.events.map((event) => (
             <RecordItem
               key={event.id}
@@ -77,7 +82,7 @@ export function AssetOotEvents({
               }
               detail={
                 <span className="tabular-nums">
-                  Detectado em {formatInstant(event.detectedAt, 'date')}
+                  {detectedOn(formatInstant(event.detectedAt, 'date'))}
                 </span>
               }
               trailing={

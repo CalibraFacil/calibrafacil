@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { CircleAlertIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import type { ReferenceStandardKind } from '@calibra-facil/schemas'
@@ -46,6 +47,7 @@ import {
 import {
   METROLOGY_KIND_DEFINITIONS,
   metrologyKindDefinition,
+  metrologyKindDefinitions,
 } from '@/features/standards/metrology-kinds'
 
 type StandardFormSectionsProps = {
@@ -72,6 +74,10 @@ function parseDegreesOfFreedomOperator(
     default:
       return 'exact'
   }
+}
+
+function addPointLabel(channelLabel: string) {
+  return t`Adicionar ponto em ${channelLabel}`
 }
 
 export function StandardFormSections({
@@ -156,10 +162,12 @@ export function StandardFormSections({
       }),
     )
 
+    const pastedRows = parsed.rows.length
     toast.success(
-      parsed.rows.length === 1
-        ? 'Uma linha colada. Confira os valores.'
-        : `${parsed.rows.length} linhas coladas. Confira os valores.`,
+      plural(pastedRows, {
+        1: 'Uma linha colada. Confira os valores.',
+        other: '# linhas coladas. Confira os valores.',
+      }),
     )
     return true
   }
@@ -202,6 +210,18 @@ export function StandardFormSections({
     )
   }
 
+  const addChannel = () => {
+    const channelNumber = formData.channels.length + 1
+    updateField('channels', [
+      ...formData.channels,
+      createStandardChannelDraft({
+        key: `channel_${channelNumber}`,
+        label: t`Canal ${channelNumber}`,
+        quantity: 'generic',
+      }),
+    ])
+  }
+
   const addChannelPoint = (channelIndex: number) => {
     updateField(
       'channels',
@@ -238,26 +258,26 @@ export function StandardFormSections({
   return (
     <div className="contents">
       <FormSection
-        title="Identificação"
-        description="Código, categoria técnica e rastreabilidade física."
+        title={t`Identificação`}
+        description={t`Código, categoria técnica e rastreabilidade física.`}
         disabled={disabled}
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <Field>
-            <FieldLabel htmlFor="standard-name">Código / tag *</FieldLabel>
+            <FieldLabel htmlFor="standard-name">{t`Código / tag *`}</FieldLabel>
             <Input
               id="standard-name"
               value={formData.name}
               onChange={(event) => updateField('name', event.target.value)}
               disabled={disabled}
-              placeholder="JP06 - 10kg"
+              placeholder={t`JP06 - 10kg`}
               autoComplete="off"
             />
             {errors.name && <FieldError>{errors.name}</FieldError>}
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="standard-kind">Grandeza</FieldLabel>
+            <FieldLabel htmlFor="standard-kind">{t`Grandeza`}</FieldLabel>
             <NativeSelect
               id="standard-kind"
               className="w-full"
@@ -267,7 +287,7 @@ export function StandardFormSections({
               }
               disabled={disabled}
             >
-              {METROLOGY_KIND_DEFINITIONS.map((kind) => (
+              {metrologyKindDefinitions().map((kind) => (
                 <NativeSelectOption key={kind.kind} value={kind.kind}>
                   {kind.label}
                 </NativeSelectOption>
@@ -277,7 +297,7 @@ export function StandardFormSections({
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="standard-type">Tipo</FieldLabel>
+            <FieldLabel htmlFor="standard-type">{t`Tipo`}</FieldLabel>
             <Input
               id="standard-type"
               value={formData.type}
@@ -291,7 +311,7 @@ export function StandardFormSections({
         <FormRow columns={3}>
           <TextField
             id="standard-serial"
-            label="Número de série *"
+            label={t`Número de série *`}
             value={formData.serialNumber}
             onChange={(value) => updateField('serialNumber', value)}
             error={errors.serialNumber}
@@ -299,14 +319,14 @@ export function StandardFormSections({
           />
           <TextField
             id="standard-manufacturer"
-            label="Fabricante"
+            label={t`Fabricante`}
             value={formData.manufacturer}
             onChange={(value) => updateField('manufacturer', value)}
             disabled={disabled}
           />
           <TextField
             id="standard-model"
-            label="Modelo"
+            label={t`Modelo`}
             value={formData.model}
             onChange={(value) => updateField('model', value)}
             disabled={disabled}
@@ -315,14 +335,14 @@ export function StandardFormSections({
       </FormSection>
 
       <FormSection
-        title="Certificado"
-        description="Dados do certificado que sustentam a rastreabilidade."
+        title={t`Certificado`}
+        description={t`Dados do certificado que sustentam a rastreabilidade.`}
         disabled={disabled}
       >
         <FormRow>
           <TextField
             id="standard-certificate"
-            label="Número do certificado *"
+            label={t`Número do certificado *`}
             value={formData.certificateNumber}
             onChange={(value) => updateField('certificateNumber', value)}
             error={errors.certificateNumber}
@@ -330,7 +350,7 @@ export function StandardFormSections({
           />
           <TextField
             id="standard-calibrated-by"
-            label="Calibrado por"
+            label={t`Calibrado por`}
             value={formData.calibratedBy}
             onChange={(value) =>
               // The accreditation below describes THIS provider: naming another
@@ -348,7 +368,7 @@ export function StandardFormSections({
         <FormRow>
           <TextField
             id="standard-provider-accreditation"
-            label="Acreditação do laboratório (nº)"
+            label={t`Acreditação do laboratório (nº)`}
             value={formData.calibrationProviderAccreditationNumber}
             onChange={(value) =>
               updateField('calibrationProviderAccreditationNumber', value)
@@ -369,19 +389,17 @@ export function StandardFormSections({
               disabled={disabled}
             />
             <FieldLabel htmlFor="standard-provider-mra">
-              Acreditado por organismo signatário do ILAC MRA (Cgcre/RBC)
+              {t`Acreditado por organismo signatário do ILAC MRA (Cgcre/RBC)`}
             </FieldLabel>
           </Field>
         </FormRow>
         <FieldDescription>
-          A frase de rastreabilidade ao SI só é impressa no certificado quando
-          todos os padrões usados têm o laboratório acreditado informado aqui e
-          certificado válido na data da calibração.
+          {t`A frase de rastreabilidade ao SI só é impressa no certificado quando todos os padrões usados têm o laboratório acreditado informado aqui e certificado válido na data da calibração.`}
         </FieldDescription>
         <FormRow>
           <DateField
             id="standard-calibration-date"
-            label="Data de calibração *"
+            label={t`Data de calibração *`}
             value={formData.calibrationDate}
             onChange={(value) => updateField('calibrationDate', value)}
             error={errors.calibrationDate}
@@ -389,7 +407,7 @@ export function StandardFormSections({
           />
           <DateField
             id="standard-next-calibration-date"
-            label="Próxima calibração *"
+            label={t`Próxima calibração *`}
             value={formData.nextCalibrationDate}
             onChange={(value) => updateField('nextCalibrationDate', value)}
             error={errors.nextCalibrationDate}
@@ -399,7 +417,7 @@ export function StandardFormSections({
         {warnings.length > 0 && (
           <Alert variant="warning">
             <CircleAlertIcon />
-            <AlertTitle>Confira antes de salvar</AlertTitle>
+            <AlertTitle>{t`Confira antes de salvar`}</AlertTitle>
             <AlertDescription>
               <ul className="space-y-1">
                 {warnings.map((warning) => (
@@ -414,8 +432,8 @@ export function StandardFormSections({
       </FormSection>
 
       <FormSection
-        title="Dados metrológicos"
-        description="Campos mudam conforme a grandeza escolhida."
+        title={t`Dados metrológicos`}
+        description={t`Campos mudam conforme a grandeza escolhida.`}
         disabled={disabled}
         // Value and channel tables need the full width, not the 2xl form column.
         className="*:last:max-w-none"
@@ -424,7 +442,7 @@ export function StandardFormSections({
           <FormRow columns={3}>
             <NumberField
               id="standard-reference-value"
-              label="Valor de referência"
+              label={t`Valor de referência`}
               value={formData.referenceValue}
               onChange={(value) => updateField('referenceValue', value)}
               error={errors.referenceValue}
@@ -432,7 +450,7 @@ export function StandardFormSections({
             />
             <NumberField
               id="standard-uncertainty"
-              label="Incerteza"
+              label={t`Incerteza`}
               value={formData.uncertainty}
               onChange={(value) => updateField('uncertainty', value)}
               error={errors.uncertainty}
@@ -440,7 +458,7 @@ export function StandardFormSections({
             />
             <TextField
               id="standard-uncertainty-unit"
-              label="Unidade"
+              label={t`Unidade`}
               value={formData.uncertaintyUnit}
               onChange={(value) => updateField('uncertaintyUnit', value)}
               error={errors.uncertaintyUnit}
@@ -452,32 +470,32 @@ export function StandardFormSections({
         {definition.mode === 'channels' && (
           <div className="space-y-5">
             <TableFrame
-              label="Canais metrológicos"
+              label={t`Canais metrológicos`}
               density="entry"
               pinFirstColumn
             >
               <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-32">Canal</TableHead>
-                  <TableHead className="min-w-28">Chave</TableHead>
+                  <TableHead className="min-w-32">{t`Canal`}</TableHead>
+                  <TableHead className="min-w-28">{t`Chave`}</TableHead>
                   <TableHead numeric className="min-w-28">
-                    Valor
+                    {t`Valor`}
                   </TableHead>
                   <TableHead numeric className="min-w-28">
-                    Correção
+                    {t`Correção`}
                   </TableHead>
                   <TableHead numeric className="min-w-28">
-                    Incerteza
+                    {t`Incerteza`}
                   </TableHead>
-                  <TableHead className="w-24">Unid.</TableHead>
+                  <TableHead className="w-24">{t`Unid.`}</TableHead>
                   <TableHead numeric className="w-24">
                     k
                   </TableHead>
                   <TableHead numeric className="w-24">
-                    Deriva
+                    {t`Deriva`}
                   </TableHead>
                   <TableHead className="w-10">
-                    <span className="sr-only">Ações</span>
+                    <span className="sr-only">{t`Ações`}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -537,7 +555,7 @@ export function StandardFormSections({
                     />
                     <TableCell>
                       <RemoveRowButton
-                        label="Remover canal"
+                        label={t`Remover canal`}
                         disabled={disabled || formData.channels.length <= 1}
                         onClick={() =>
                           updateField(
@@ -558,27 +576,17 @@ export function StandardFormSections({
               size="sm"
               variant="outline"
               disabled={disabled}
-              onClick={() =>
-                updateField('channels', [
-                  ...formData.channels,
-                  createStandardChannelDraft({
-                    key: `channel_${formData.channels.length + 1}`,
-                    label: `Canal ${formData.channels.length + 1}`,
-                    quantity: 'generic',
-                  }),
-                ])
-              }
+              onClick={addChannel}
             >
               <PlusIcon className="mr-2 size-4" />
-              Adicionar canal
+              {t`Adicionar canal`}
             </Button>
             {errors.channels && <FieldError>{errors.channels}</FieldError>}
             <div className="space-y-4">
               <div>
-                <h3 className="text-sm font-medium">Pontos calibrados</h3>
+                <h3 className="text-sm font-medium">{t`Pontos calibrados`}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Pontos do certificado por canal. Edite a tabela quando a
-                  transcrição ou o lançamento manual estiver incorreto.
+                  {t`Pontos do certificado por canal. Edite a tabela quando a transcrição ou o lançamento manual estiver incorreto.`}
                 </p>
               </div>
               {formData.channels.map((channel, channelIndex) =>
@@ -602,7 +610,7 @@ export function StandardFormSections({
                     onClick={() => addChannelPoint(channelIndex)}
                   >
                     <PlusIcon className="mr-2 size-4" />
-                    Adicionar ponto em {channel.label}
+                    {addPointLabel(channel.label)}
                   </Button>
                 ),
               )}
@@ -614,39 +622,38 @@ export function StandardFormSections({
           <div className="space-y-5">
             <div className="space-y-3">
               <p className="text-xs text-muted-foreground">
-                Cole a seleção da planilha do certificado direto na tabela. As
-                linhas necessárias são criadas automaticamente.
+                {t`Cole a seleção da planilha do certificado direto na tabela. As linhas necessárias são criadas automaticamente.`}
               </p>
               <TableFrame
-                label="Valores certificados de massa"
+                label={t`Valores certificados de massa`}
                 density="entry"
                 pinFirstColumn
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="min-w-28">Nominal</TableHead>
-                    <TableHead className="min-w-32">Autenticação</TableHead>
+                    <TableHead className="min-w-28">{t`Nominal`}</TableHead>
+                    <TableHead className="min-w-32">{t`Autenticação`}</TableHead>
                     <TableHead numeric className="min-w-28">
-                      Valor
+                      {t`Valor`}
                     </TableHead>
                     <TableHead numeric className="min-w-28">
-                      Incerteza
+                      {t`Incerteza`}
                     </TableHead>
-                    <TableHead className="w-24">Unid.</TableHead>
+                    <TableHead className="w-24">{t`Unid.`}</TableHead>
                     <TableHead numeric className="w-24">
-                      Erro
-                    </TableHead>
-                    <TableHead numeric className="w-24">
-                      Deriva
+                      {t`Erro`}
                     </TableHead>
                     <TableHead numeric className="w-24">
-                      Empuxo
+                      {t`Deriva`}
+                    </TableHead>
+                    <TableHead numeric className="w-24">
+                      {t`Empuxo`}
                     </TableHead>
                     <TableHead numeric className="w-20">
                       k
                     </TableHead>
                     <TableHead className="w-10">
-                      <span className="sr-only">Ações</span>
+                      <span className="sr-only">{t`Ações`}</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -733,7 +740,7 @@ export function StandardFormSections({
                       />
                       <TableCell>
                         <RemoveRowButton
-                          label="Remover valor de massa"
+                          label={t`Remover valor de massa`}
                           disabled={
                             disabled || formData.certifiedValues.length <= 1
                           }
@@ -764,7 +771,7 @@ export function StandardFormSections({
                 }
               >
                 <PlusIcon className="mr-2 size-4" />
-                Adicionar valor
+                {t`Adicionar valor`}
               </Button>
               {errors.certifiedValues && (
                 <FieldError>{errors.certifiedValues}</FieldError>
@@ -776,14 +783,14 @@ export function StandardFormSections({
         <div className="grid gap-4 border-t pt-5 md:grid-cols-3">
           <NumberField
             id="standard-coverage-factor"
-            label="Fator de abrangência (k)"
+            label={t`Fator de abrangência (k)`}
             value={formData.coverageFactor}
             onChange={(value) => updateField('coverageFactor', value)}
             disabled={disabled}
           />
           <Field>
             <FieldLabel htmlFor="standard-distribution">
-              Distribuição
+              {t`Distribuição`}
             </FieldLabel>
             <NativeSelect
               id="standard-distribution"
@@ -799,15 +806,15 @@ export function StandardFormSections({
               }
               disabled={disabled}
             >
-              <NativeSelectOption value="normal">Normal</NativeSelectOption>
+              <NativeSelectOption value="normal">{t`Normal`}</NativeSelectOption>
               <NativeSelectOption value="rectangular">
-                Retangular
+                {t`Retangular`}
               </NativeSelectOption>
             </NativeSelect>
           </Field>
           <NumberField
             id="standard-drift"
-            label="Deriva geral"
+            label={t`Deriva geral`}
             value={formData.drift}
             onChange={(value) => updateField('drift', value)}
             disabled={disabled}
@@ -816,12 +823,12 @@ export function StandardFormSections({
       </FormSection>
 
       <FormSection
-        title="Disponibilidade"
-        description="Estado operacional do padrão no laboratório."
+        title={t`Disponibilidade`}
+        description={t`Estado operacional do padrão no laboratório.`}
         disabled={disabled}
       >
         <Field>
-          <FieldLabel htmlFor="standard-status">Status</FieldLabel>
+          <FieldLabel htmlFor="standard-status">{t`Status`}</FieldLabel>
           <NativeSelect
             id="standard-status"
             className="w-full max-w-xs"
@@ -1015,6 +1022,7 @@ function ChannelPointsTable({
     value: StandardMetrologyPointFormData[keyof StandardMetrologyPointFormData],
   ) => void
 }) {
+  const channelLabel = channel.label
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
@@ -1027,41 +1035,41 @@ function ChannelPointsTable({
           onClick={() => onAddPoint(channelIndex)}
         >
           <PlusIcon className="mr-2 size-4" />
-          Adicionar ponto
+          {t`Adicionar ponto`}
         </Button>
       </div>
       <TableFrame
-        label={`${channel.label}: pontos calibrados`}
+        label={t`${channelLabel}: pontos calibrados`}
         density="entry"
         pinFirstColumn
       >
         <TableHeader>
           <TableRow>
             <TableHead numeric className="min-w-28">
-              Referência
+              {t`Referência`}
             </TableHead>
             <TableHead numeric className="min-w-28">
-              Indicação
+              {t`Indicação`}
             </TableHead>
             <TableHead numeric className="min-w-28">
-              Média
+              {t`Média`}
             </TableHead>
             <TableHead numeric className="min-w-28">
-              Tendência
+              {t`Tendência`}
             </TableHead>
             <TableHead numeric className="min-w-24">
               U
             </TableHead>
-            <TableHead className="w-24">Unid.</TableHead>
+            <TableHead className="w-24">{t`Unid.`}</TableHead>
             <TableHead numeric className="w-20">
               k
             </TableHead>
-            <TableHead className="w-28">Operador</TableHead>
+            <TableHead className="w-28">{t`Operador`}</TableHead>
             <TableHead numeric className="w-36">
-              Graus de liberdade
+              {t`Graus de liberdade`}
             </TableHead>
             <TableHead className="w-10">
-              <span className="sr-only">Ações</span>
+              <span className="sr-only">{t`Ações`}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -1144,7 +1152,7 @@ function ChannelPointsTable({
               />
               <TableCell>
                 <RemoveRowButton
-                  label="Remover ponto"
+                  label={t`Remover ponto`}
                   disabled={disabled}
                   onClick={() => onRemovePoint(channelIndex, index)}
                 />
@@ -1200,8 +1208,8 @@ function PointOperatorCell({
         className="h-8 min-w-20 pointer-coarse:h-11"
       >
         <NativeSelectOption value="exact">=</NativeSelectOption>
-        <NativeSelectOption value="greater_than">&gt;</NativeSelectOption>
-        <NativeSelectOption value="infinity">Infinito</NativeSelectOption>
+        <NativeSelectOption value="greater_than">{'>'}</NativeSelectOption>
+        <NativeSelectOption value="infinity">{t`Infinito`}</NativeSelectOption>
       </NativeSelect>
     </TableCell>
   )

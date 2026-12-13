@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
@@ -56,6 +57,10 @@ export function StandardPeek({
   const validity = standard
     ? describeStandardValidity(standard.daysUntilExpiry, standard.isExpired)
     : null
+  const nextDate = standard
+    ? formatStandardDate(standard.nextCalibrationDate)
+    : ''
+  const validityLabel = validity?.label ?? ''
 
   return (
     <RecordPeek
@@ -69,55 +74,57 @@ export function StandardPeek({
       isLoading={!standard && !error}
       error={standard ? null : error}
       next={standard ? standardPeekNext(standard, id ?? '', can) : undefined}
-      fieldsLabel="Dados do padrão"
+      fieldsLabel={t`Dados do padrão`}
       fields={
         standard
           ? [
               {
                 id: 'model',
-                label: 'Fabricante / modelo',
+                label: t`Fabricante / modelo`,
                 value: [standard.manufacturer, standard.model]
                   .filter(Boolean)
                   .join(' · '),
               },
               {
                 id: 'calibrated-by',
-                label: 'Calibrado por',
+                label: t`Calibrado por`,
                 value: standard.calibratedBy,
               },
               ...(standard.uncertainty != null && standard.uncertaintyUnit
                 ? [
                     {
                       id: 'uncertainty',
-                      label: 'Incerteza expandida',
+                      label: t`Incerteza expandida`,
                       value: `U = ${formatCertifiedNumber(standard.uncertainty)} ${standard.uncertaintyUnit} · k = ${formatCertifiedNumber(standard.coverageFactor)}`,
                     },
                   ]
                 : []),
               {
                 id: 'serial',
-                label: 'Nº de série',
+                label: t`Nº de série`,
                 value: standard.serialNumber,
                 mono: true,
                 short: true,
               },
               {
                 id: 'certificate',
-                label: 'Certificado',
+                label: t`Certificado`,
                 value: standard.certificateNumber,
                 mono: true,
                 short: true,
               },
               {
                 id: 'calibrated-at',
-                label: 'Calibrado em',
+                label: t`Calibrado em`,
                 value: formatStandardDate(standard.calibrationDate),
                 short: true,
               },
               {
                 id: 'next',
-                label: 'Próxima calibração',
-                value: `${formatStandardDate(standard.nextCalibrationDate)}${validity?.needsAttention ? ` · ${validity.label}` : ''}`,
+                label: t`Próxima calibração`,
+                value: validity?.needsAttention
+                  ? t`${nextDate} · ${validityLabel}`
+                  : nextDate,
                 tone: validity?.needsAttention ? validity.tone : undefined,
                 short: true,
               },

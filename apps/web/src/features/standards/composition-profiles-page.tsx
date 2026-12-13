@@ -1,9 +1,12 @@
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { CircleAlertIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { MassStandardSetIcon } from '@calibra-facil/ui/metrology-icons'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { MassCompositionProfileCreateSchema } from '@calibra-facil/schemas'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import type {
   MassCompositionProfileDto,
   MassCompositionProfileWriteInput,
@@ -84,6 +87,14 @@ type DialogState =
   | { mode: 'edit'; profile: MassCompositionProfileDto }
   | null
 
+function classHeading(profileClass: string) {
+  return t`Classe ${profileClass}`
+}
+
+function profileCount(count: number) {
+  return plural(count, { one: '# perfil', other: '# perfis' })
+}
+
 export function StandardsCompositionProfilesPage() {
   const { data, isLoading, error, refetch } = useCompositionProfilesCatalog()
   const [dialog, setDialog] = useState<DialogState>(null)
@@ -99,29 +110,38 @@ export function StandardsCompositionProfilesPage() {
 
   const profiles = data?.data ?? []
   const groups = groupByClass(profiles)
+  const profileTotal = profiles.length
+  const groupTotal = groups.length
+  const classList = groups.map((group) => group.profileClass).join(', ')
+  const deletingKey = deleting?.profile.profileKey ?? ''
+  const deletingClass = deleting?.profile.profileClass ?? ''
 
   return (
     <PageContainer width="wide">
       <PageHeader
         back={{
-          label: 'Padrões de referência',
+          label: t`Padrões de referência`,
           render: <Link to="/dashboard/standards" />,
         }}
-        title="Perfis de composição"
-        description="Pesos padrão por classe (M1, F1, M2…) usados para compor a massa de referência durante a calibração."
+        title={t`Perfis de composição`}
+        description={t`Pesos padrão por classe (M1, F1, M2…) usados para compor a massa de referência durante a calibração.`}
         meta={
           profiles.length > 0
             ? [
                 {
                   icon: MassStandardSetIcon,
-                  label: `${profiles.length} ${
-                    profiles.length === 1 ? 'perfil' : 'perfis'
-                  }`,
+                  label: plural(profileTotal, {
+                    0: '# perfis',
+                    one: '# perfil',
+                    other: '# perfis',
+                  }),
                 },
                 {
-                  label: `${groups.length} ${
-                    groups.length === 1 ? 'classe' : 'classes'
-                  }: ${groups.map((group) => group.profileClass).join(', ')}`,
+                  label: t`${plural(groupTotal, {
+                    0: '# classes',
+                    one: '# classe',
+                    other: '# classes',
+                  })}: ${classList}`,
                 },
               ]
             : undefined
@@ -129,7 +149,7 @@ export function StandardsCompositionProfilesPage() {
         primaryAction={
           <Button onClick={() => setDialog({ mode: 'new' })}>
             <PlusIcon />
-            Novo perfil
+            {t`Novo perfil`}
           </Button>
         }
       />
@@ -137,12 +157,12 @@ export function StandardsCompositionProfilesPage() {
       {error ? (
         <Alert variant="error">
           <CircleAlertIcon />
-          <AlertTitle>Não foi possível carregar o catálogo</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar o catálogo`}</AlertTitle>
           <AlertDescription>
             <p>{error.message}</p>
             <div>
               <Button variant="outline" size="sm" onClick={() => refetch()}>
-                Tentar novamente
+                {t`Tentar novamente`}
               </Button>
             </div>
           </AlertDescription>
@@ -154,12 +174,12 @@ export function StandardsCompositionProfilesPage() {
           <EmptyState
             titleAs="h2"
             icon={MassStandardSetIcon}
-            title="Catálogo vazio"
-            description="Cadastre os pesos de cada classe (M1, F1…) uma vez; as calibrações de massa usam o catálogo para montar a referência."
+            title={t`Catálogo vazio`}
+            description={t`Cadastre os pesos de cada classe (M1, F1…) uma vez; as calibrações de massa usam o catálogo para montar a referência.`}
             actions={
               <Button onClick={() => setDialog({ mode: 'new' })}>
                 <PlusIcon />
-                Novo perfil
+                {t`Novo perfil`}
               </Button>
             }
           />
@@ -176,11 +196,10 @@ export function StandardsCompositionProfilesPage() {
                 id={`profiles-${group.profileClass}`}
                 className="font-semibold text-base"
               >
-                Classe {group.profileClass}
+                {classHeading(group.profileClass)}
               </h2>
               <span className="text-muted-foreground text-sm tabular-nums">
-                {group.rows.length}{' '}
-                {group.rows.length === 1 ? 'perfil' : 'perfis'}
+                {profileCount(group.rows.length)}
               </span>
             </div>
             <ProfileTable
@@ -207,29 +226,25 @@ export function StandardsCompositionProfilesPage() {
           if (!open) closeDelete()
         }}
         title={
-          deleting
-            ? `Remover o perfil ${deleting.profile.profileKey}?`
-            : 'Remover perfil?'
+          deleting ? t`Remover o perfil ${deletingKey}?` : t`Remover perfil?`
         }
         description={
           deleting ? (
-            <>
-              O perfil{' '}
-              <span className="font-mono">{deleting.profile.profileKey}</span>{' '}
-              (classe {deleting.profile.profileClass}) deixa de aparecer no
-              catálogo e nas montagens de composição. Dá para refazer recriando
-              o perfil.
-            </>
+            <Trans>
+              O perfil <span className="font-mono">{deletingKey}</span> (classe{' '}
+              {deletingClass}) deixa de aparecer no catálogo e nas montagens de
+              composição. Dá para refazer recriando o perfil.
+            </Trans>
           ) : null
         }
-        confirmLabel="Remover perfil"
+        confirmLabel={t`Remover perfil`}
         destructive
         pending={deleteMutation.isPending}
         onConfirm={() => {
           if (!deleting) return
           deleteMutation.mutate(deleting.profile.id, {
             onSuccess: () => {
-              toast.success('Perfil removido')
+              toast.success(t`Perfil removido`)
               closeDelete()
             },
             onError: (mutationError) => toast.error(mutationError.message),
@@ -238,6 +253,14 @@ export function StandardsCompositionProfilesPage() {
       />
     </PageContainer>
   )
+}
+
+function editLabel(profileKey: string) {
+  return t`Editar ${profileKey}`
+}
+
+function removeLabel(profileKey: string) {
+  return t`Remover ${profileKey}`
 }
 
 function ProfileTable({
@@ -255,26 +278,24 @@ function ProfileTable({
   const unit = sharedValue(rows.map((profile) => profile.unit))
   const k = sharedValue(rows.map((profile) => profile.coverageFactor))
   const kLabel = k === undefined ? undefined : fmtNum(k)
+  const tableLabel = t`Perfis da classe ${profileClass}`
   return (
-    <ValueTable
-      label={`Perfis da classe ${profileClass}`}
-      minWidth="min-w-[52rem]"
-    >
+    <ValueTable label={tableLabel} minWidth="min-w-[52rem]">
       <TableHeader>
         <TableRow>
-          <TableHead>Perfil</TableHead>
-          <TableHead numeric>{headingWithUnit('Valor', unit)}</TableHead>
+          <TableHead>{t`Perfil`}</TableHead>
+          <TableHead numeric>{headingWithUnit(t`Valor`, unit)}</TableHead>
           <TableHead numeric>
-            {headingWithUnit('Incerteza U', unit, kLabel)}
+            {headingWithUnit(t`Incerteza U`, unit, kLabel)}
           </TableHead>
-          {unit === undefined ? <TableHead>Unidade</TableHead> : null}
-          <TableHead numeric>{headingWithUnit('Erro máx.', unit)}</TableHead>
-          <TableHead numeric>{headingWithUnit('Deriva', unit)}</TableHead>
-          <TableHead numeric>{headingWithUnit('Empuxo', unit)}</TableHead>
+          {unit === undefined ? <TableHead>{t`Unidade`}</TableHead> : null}
+          <TableHead numeric>{headingWithUnit(t`Erro máx.`, unit)}</TableHead>
+          <TableHead numeric>{headingWithUnit(t`Deriva`, unit)}</TableHead>
+          <TableHead numeric>{headingWithUnit(t`Empuxo`, unit)}</TableHead>
           {kLabel === undefined ? <TableHead numeric>k</TableHead> : null}
-          <TableHead numeric>Qtd.</TableHead>
+          <TableHead numeric>{t`Qtd.`}</TableHead>
           <TableHead className="w-24">
-            <span className="sr-only">Ações</span>
+            <span className="sr-only">{t`Ações`}</span>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -317,7 +338,7 @@ function ProfileTable({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Editar ${profile.profileKey}`}
+                  aria-label={editLabel(profile.profileKey)}
                   onClick={() => onEdit(profile)}
                 >
                   <PencilIcon className="size-4" />
@@ -325,7 +346,7 @@ function ProfileTable({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Remover ${profile.profileKey}`}
+                  aria-label={removeLabel(profile.profileKey)}
                   className="text-muted-foreground hover:text-destructive-foreground"
                   onClick={() => onDelete(profile)}
                 >
@@ -421,14 +442,16 @@ function ProfileFormDialog({
     )
     if (!parsed.success) {
       setFormError(
-        parsed.error.issues[0]?.message ?? 'Verifique os campos do perfil.',
+        translateUiText(
+          parsed.error.issues[0]?.message ?? t`Verifique os campos do perfil.`,
+        ),
       )
       return
     }
     const input: MassCompositionProfileWriteInput = parsed.data
 
     const onSuccess = () => {
-      toast.success(isEdit ? 'Perfil atualizado' : 'Perfil criado')
+      toast.success(isEdit ? t`Perfil atualizado` : t`Perfil criado`)
       onClose()
     }
 
@@ -451,18 +474,17 @@ function ProfileFormDialog({
         <DialogHeader>
           <DialogTitle>
             {isEdit
-              ? 'Editar perfil de composição'
-              : 'Novo perfil de composição'}
+              ? t`Editar perfil de composição`
+              : t`Novo perfil de composição`}
           </DialogTitle>
           <DialogDescription>
-            Valores em gramas (unidade canônica). Cada perfil é único por classe
-            e nominal.
+            {t`Valores em gramas (unidade canônica). Cada perfil é único por classe e nominal.`}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Classe" required>
+            <Field label={t`Classe`} required>
               <Input
                 value={form.profileClass}
                 onChange={set('profileClass')}
@@ -470,23 +492,23 @@ function ProfileFormDialog({
                 required
               />
             </Field>
-            <Field label="Perfil (identificador)" required>
+            <Field label={t`Perfil (identificador)`} required>
               <Input
                 value={form.profileKey}
                 onChange={set('profileKey')}
-                placeholder="20kg-M1"
+                placeholder={t`20kg-M1`}
                 required
               />
             </Field>
-            <Field label="Nominal (descrição)" required>
+            <Field label={t`Nominal (descrição)`} required>
               <Input
                 value={form.nominal}
                 onChange={set('nominal')}
-                placeholder="20 kg"
+                placeholder={t`20 kg`}
                 required
               />
             </Field>
-            <Field label="Nominal em gramas" required>
+            <Field label={t`Nominal em gramas`} required>
               <Input
                 type="number"
                 step="any"
@@ -497,7 +519,7 @@ function ProfileFormDialog({
                 required
               />
             </Field>
-            <Field label="Valor (g)" required>
+            <Field label={t`Valor (g)`} required>
               <Input
                 type="number"
                 step="any"
@@ -507,7 +529,7 @@ function ProfileFormDialog({
                 required
               />
             </Field>
-            <Field label="Incerteza U (g)" required>
+            <Field label={t`Incerteza U (g)`} required>
               <Input
                 type="number"
                 step="any"
@@ -517,7 +539,7 @@ function ProfileFormDialog({
                 required
               />
             </Field>
-            <Field label="Erro máximo (g)">
+            <Field label={t`Erro máximo (g)`}>
               <Input
                 type="number"
                 step="any"
@@ -526,7 +548,7 @@ function ProfileFormDialog({
                 onChange={set('maxError')}
               />
             </Field>
-            <Field label="Deriva (g)">
+            <Field label={t`Deriva (g)`}>
               <Input
                 type="number"
                 step="any"
@@ -535,7 +557,7 @@ function ProfileFormDialog({
                 onChange={set('drift')}
               />
             </Field>
-            <Field label="Empuxo (g)">
+            <Field label={t`Empuxo (g)`}>
               <Input
                 type="number"
                 step="any"
@@ -544,7 +566,7 @@ function ProfileFormDialog({
                 onChange={set('buoyancy')}
               />
             </Field>
-            <Field label="Fator de abrangência (k)">
+            <Field label={t`Fator de abrangência (k)`}>
               <Input
                 type="number"
                 step="any"
@@ -553,7 +575,7 @@ function ProfileFormDialog({
                 onChange={set('coverageFactor')}
               />
             </Field>
-            <Field label="Qtd. disponível">
+            <Field label={t`Qtd. disponível`}>
               <Input
                 type="number"
                 step="1"
@@ -562,7 +584,7 @@ function ProfileFormDialog({
                 onChange={set('quantityAvailable')}
               />
             </Field>
-            <Field label="Unidade">
+            <Field label={t`Unidade`}>
               <Input value={form.unit} onChange={set('unit')} placeholder="g" />
             </Field>
           </div>
@@ -580,10 +602,10 @@ function ProfileFormDialog({
               onClick={onClose}
               disabled={isPending}
             >
-              Cancelar
+              {t`Cancelar`}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? 'Salvando…' : isEdit ? 'Salvar' : 'Criar perfil'}
+              {isPending ? t`Salvando…` : isEdit ? t`Salvar` : t`Criar perfil`}
             </Button>
           </DialogFooter>
         </form>

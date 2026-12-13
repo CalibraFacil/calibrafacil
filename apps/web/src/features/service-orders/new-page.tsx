@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   assetRouteId,
   clientRouteId,
@@ -269,7 +270,7 @@ export function NewServiceOrderPage({
       queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all })
       const { publicId, serviceOrderNumber } = result.data
       if (intent === 'save') {
-        toast.success('OS criada com comprovante e etiqueta em processamento')
+        toast.success(t`OS criada com comprovante e etiqueta em processamento`)
         navigate({
           to: '/dashboard/service-orders/$publicId',
           params: { publicId },
@@ -286,10 +287,10 @@ export function NewServiceOrderPage({
       setErrors({})
       setInstrumentFieldKey((key) => key + 1)
       focusWhenEnabled(() => instrumentInputRef.current)
-      toast.success(`${serviceOrderNumber} criada`, {
-        description: 'Comprovante e etiqueta em processamento.',
+      toast.success(t`${serviceOrderNumber} criada`, {
+        description: t`Comprovante e etiqueta em processamento.`,
         action: {
-          label: 'Abrir OS',
+          label: t`Abrir OS`,
           onClick: () =>
             navigate({
               to: '/dashboard/service-orders/$publicId',
@@ -365,19 +366,20 @@ export function NewServiceOrderPage({
     setCustomerSearch('')
     closeSheet()
     queryClient.invalidateQueries({ queryKey: customerKeys.all })
-    toast.success(`Cliente "${customer.name}" criado e selecionado`)
+    const customerName = customer.name
+    toast.success(t`Cliente "${customerName}" criado e selecionado`)
 
     const invitationId = getCustomerInvitationId(customer)
     if (invitationId) {
-      toast('Convite do portal gerado', {
-        description: 'Copie o link e envie ao cliente para acessar o portal.',
+      toast(t`Convite do portal gerado`, {
+        description: t`Copie o link e envie ao cliente para acessar o portal.`,
         action: {
-          label: 'Copiar convite',
+          label: t`Copiar convite`,
           onClick: () => {
             void navigator.clipboard.writeText(
               `${getPortalBaseUrl()}/accept-invite?token=${invitationId}`,
             )
-            toast.success('Link copiado!')
+            toast.success(t`Link copiado!`)
           },
         },
       })
@@ -403,7 +405,8 @@ export function NewServiceOrderPage({
     setAssetSearch('')
     closeSheet()
     queryClient.invalidateQueries({ queryKey: assetKeys.all })
-    toast.success(`Instrumento "${asset.name}" criado e selecionado`)
+    const assetName = asset.name
+    toast.success(t`Instrumento "${assetName}" criado e selecionado`)
   }
 
   const handleAssetUpdated = (asset: UpdatedAsset) => {
@@ -458,12 +461,15 @@ export function NewServiceOrderPage({
     !formData.assetId ||
     createMutation.isPending
 
+  const modKey = isMac ? '⌘' : t`Ctrl`
   const assetDetail = selectedAsset
     ? [
         selectedAsset.assetTypeName,
         selectedAsset.manufacturer,
         selectedAsset.model,
-        selectedAsset.serialNumber ? `S/N ${selectedAsset.serialNumber}` : null,
+        selectedAsset.serialNumber
+          ? serialLabel(selectedAsset.serialNumber)
+          : null,
       ]
         .filter(Boolean)
         .join(' · ')
@@ -473,12 +479,12 @@ export function NewServiceOrderPage({
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Ordens de serviço',
+          label: t`Ordens de serviço`,
           render: <Link to="/dashboard/service-orders" />,
         }}
         media={<RecordIconTile kind="service-order" />}
-        title="Nova ordem de serviço"
-        description="Registre a entrada do instrumento no laboratório e emita o comprovante de recebimento."
+        title={t`Nova ordem de serviço`}
+        description={t`Registre a entrada do instrumento no laboratório e emita o comprovante de recebimento.`}
       />
 
       <form
@@ -488,13 +494,13 @@ export function NewServiceOrderPage({
         className="flex flex-col"
       >
         <FormSection
-          title="Instrumento"
-          description="Cliente e instrumento que estão dando entrada. A OS é uma por instrumento."
+          title={t`Instrumento`}
+          description={t`Cliente e instrumento que estão dando entrada. A OS é uma por instrumento.`}
           disabled={createMutation.isPending}
         >
           <Field>
             <div className="flex items-center justify-between gap-3">
-              <FieldLabel>Cliente *</FieldLabel>
+              <FieldLabel>{t`Cliente *`}</FieldLabel>
               <div className="flex items-center gap-1">
                 {formData.customerId ? (
                   <Button
@@ -504,7 +510,7 @@ export function NewServiceOrderPage({
                     onClick={() => setSheetKind('customer-edit')}
                   >
                     <PencilLineIcon />
-                    Editar
+                    {t`Editar`}
                   </Button>
                 ) : null}
                 <Button
@@ -514,7 +520,7 @@ export function NewServiceOrderPage({
                   onClick={() => setSheetKind('customer-create')}
                 >
                   <PlusIcon />
-                  Novo cliente
+                  {t`Novo cliente`}
                 </Button>
               </div>
             </div>
@@ -527,7 +533,7 @@ export function NewServiceOrderPage({
               disabled={createMutation.isPending}
             >
               <ComboboxInput
-                placeholder="Buscar por nome, CNPJ/CPF ou e-mail"
+                placeholder={t`Buscar por nome, CNPJ/CPF ou e-mail`}
                 value={selectedCustomerName || customerSearch}
                 onChange={(event) => {
                   if (formData.customerId) {
@@ -541,8 +547,8 @@ export function NewServiceOrderPage({
                 <ComboboxList>
                   <ComboboxEmpty>
                     {customersLoading
-                      ? 'Carregando clientes…'
-                      : 'Nenhum cliente encontrado'}
+                      ? t`Carregando clientes…`
+                      : t`Nenhum cliente encontrado`}
                   </ComboboxEmpty>
                   {customerOptions.map((customer) => (
                     <ComboboxItem key={customer.id} value={String(customer.id)}>
@@ -551,7 +557,7 @@ export function NewServiceOrderPage({
                         <span className="text-muted-foreground text-xs">
                           {[customer.taxId, customer.email]
                             .filter(Boolean)
-                            .join(' | ') || 'Sem documento/e-mail'}
+                            .join(' | ') || t`Sem documento/e-mail`}
                         </span>
                       </div>
                     </ComboboxItem>
@@ -562,15 +568,14 @@ export function NewServiceOrderPage({
             {errors.customerId && <FieldError>{errors.customerId}</FieldError>}
             {selectedCustomerIsSuspended && (
               <FieldError>
-                Cliente suspenso. Regularize a qualificação antes de abrir uma
-                nova OS.
+                {t`Cliente suspenso. Regularize a qualificação antes de abrir uma nova OS.`}
               </FieldError>
             )}
           </Field>
 
           <Field>
             <div className="flex items-center justify-between gap-3">
-              <FieldLabel>Instrumento *</FieldLabel>
+              <FieldLabel>{t`Instrumento *`}</FieldLabel>
               <div className="flex items-center gap-1">
                 {formData.assetId ? (
                   <Button
@@ -580,7 +585,7 @@ export function NewServiceOrderPage({
                     onClick={() => setSheetKind('asset-edit')}
                   >
                     <PencilLineIcon />
-                    Editar
+                    {t`Editar`}
                   </Button>
                 ) : null}
                 <Button
@@ -591,7 +596,7 @@ export function NewServiceOrderPage({
                   onClick={() => setSheetKind('asset-create')}
                 >
                   <PlusIcon />
-                  Novo instrumento
+                  {t`Novo instrumento`}
                 </Button>
               </div>
             </div>
@@ -608,8 +613,8 @@ export function NewServiceOrderPage({
                 ref={instrumentInputRef}
                 placeholder={
                   formData.customerId
-                    ? 'Buscar por nome, patrimônio, série ou modelo'
-                    : 'Selecione um cliente primeiro'
+                    ? t`Buscar por nome, patrimônio, série ou modelo`
+                    : t`Selecione um cliente primeiro`
                 }
                 value={selectedAssetLabel || assetSearch}
                 onChange={(event) => {
@@ -624,8 +629,8 @@ export function NewServiceOrderPage({
                 <ComboboxList>
                   <ComboboxEmpty>
                     {assetsLoading
-                      ? 'Carregando instrumentos…'
-                      : 'Nenhum instrumento encontrado para este cliente'}
+                      ? t`Carregando instrumentos…`
+                      : t`Nenhum instrumento encontrado para este cliente`}
                   </ComboboxEmpty>
                   {assetOptions.map((asset) => (
                     <ComboboxItem key={asset.id} value={String(asset.id)}>
@@ -642,7 +647,7 @@ export function NewServiceOrderPage({
                             asset.manufacturer,
                             asset.model,
                             asset.serialNumber
-                              ? `S/N ${asset.serialNumber}`
+                              ? serialLabel(asset.serialNumber)
                               : null,
                           ]
                             .filter(Boolean)
@@ -657,18 +662,18 @@ export function NewServiceOrderPage({
             {errors.assetId && <FieldError>{errors.assetId}</FieldError>}
             <FieldDescription>
               {assetDetail ||
-                'Os dados do instrumento ficam congelados no comprovante.'}
+                t`Os dados do instrumento ficam congelados no comprovante.`}
             </FieldDescription>
           </Field>
         </FormSection>
 
         <FormSection
-          title="Atendimento"
-          description="Onde e como o serviço começa."
+          title={t`Atendimento`}
+          description={t`Onde e como o serviço começa.`}
           disabled={createMutation.isPending}
         >
           <Field>
-            <FieldLabel>Local do serviço</FieldLabel>
+            <FieldLabel>{t`Local do serviço`}</FieldLabel>
             <div>
               <SegmentedControl
                 name="service-location"
@@ -677,8 +682,8 @@ export function NewServiceOrderPage({
                   updateField('isExternalService', value === 'field')
                 }
                 options={[
-                  { value: 'lab', label: 'No laboratório' },
-                  { value: 'field', label: 'No cliente' },
+                  { value: 'lab', label: t`No laboratório` },
+                  { value: 'field', label: t`No cliente` },
                 ]}
               />
             </div>
@@ -690,7 +695,7 @@ export function NewServiceOrderPage({
                 <OnSiteVisitIcon className="size-4.5" />
               </span>
               <div className="flex flex-col gap-0.5">
-                <p>O técnico atende no endereço cadastrado do cliente.</p>
+                <p>{t`O técnico atende no endereço cadastrado do cliente.`}</p>
                 {formData.customerId ? (
                   <Button
                     type="button"
@@ -699,11 +704,11 @@ export function NewServiceOrderPage({
                     className="h-auto w-fit p-0"
                     onClick={() => setSheetKind('customer-edit')}
                   >
-                    Conferir endereço do cliente
+                    {t`Conferir endereço do cliente`}
                   </Button>
                 ) : (
                   <p className="text-muted-foreground">
-                    Selecione o cliente para confirmar o endereço.
+                    {t`Selecione o cliente para confirmar o endereço.`}
                   </p>
                 )}
               </div>
@@ -712,7 +717,7 @@ export function NewServiceOrderPage({
             <>
               <FormRow>
                 <Field>
-                  <FieldLabel>Tipo de entrada</FieldLabel>
+                  <FieldLabel>{t`Tipo de entrada`}</FieldLabel>
                   <NativeSelect
                     value={formData.intakeType}
                     onChange={(event) =>
@@ -724,25 +729,25 @@ export function NewServiceOrderPage({
                     className="w-full"
                   >
                     <NativeSelectOption value="counter">
-                      Balcão
+                      {t`Balcão`}
                     </NativeSelectOption>
                     <NativeSelectOption value="carrier">
-                      Transportadora
+                      {t`Transportadora`}
                     </NativeSelectOption>
                     <NativeSelectOption value="third_party">
-                      Portador terceiro
+                      {t`Portador terceiro`}
                     </NativeSelectOption>
                     <NativeSelectOption value="internal">
-                      Interna
+                      {t`Interna`}
                     </NativeSelectOption>
                     <NativeSelectOption value="warranty_return">
-                      Retorno em garantia
+                      {t`Retorno em garantia`}
                     </NativeSelectOption>
                   </NativeSelect>
                 </Field>
 
                 <Field>
-                  <FieldLabel>Devolução</FieldLabel>
+                  <FieldLabel>{t`Devolução`}</FieldLabel>
                   <NativeSelect
                     value={formData.deliveryMethod}
                     onChange={(event) =>
@@ -754,13 +759,13 @@ export function NewServiceOrderPage({
                     className="w-full"
                   >
                     <NativeSelectOption value="pickup_at_lab">
-                      Retirada no laboratório
+                      {t`Retirada no laboratório`}
                     </NativeSelectOption>
                     <NativeSelectOption value="ship_to_client">
-                      Envio ao cliente
+                      {t`Envio ao cliente`}
                     </NativeSelectOption>
                     <NativeSelectOption value="third_party_pickup">
-                      Retirada por terceiro
+                      {t`Retirada por terceiro`}
                     </NativeSelectOption>
                   </NativeSelect>
                 </Field>
@@ -769,7 +774,7 @@ export function NewServiceOrderPage({
               {formData.intakeType === 'carrier' && (
                 <FormRow>
                   <Field>
-                    <FieldLabel>Transportadora *</FieldLabel>
+                    <FieldLabel>{t`Transportadora *`}</FieldLabel>
                     <Input
                       value={formData.carrierName}
                       onChange={(event) =>
@@ -781,7 +786,7 @@ export function NewServiceOrderPage({
                     )}
                   </Field>
                   <Field>
-                    <FieldLabel>Documento da transportadora</FieldLabel>
+                    <FieldLabel>{t`Documento da transportadora`}</FieldLabel>
                     <Input
                       value={formData.carrierDocument}
                       onChange={(event) =>
@@ -795,7 +800,7 @@ export function NewServiceOrderPage({
               {formData.intakeType === 'third_party' && (
                 <FormRow columns={3}>
                   <Field>
-                    <FieldLabel>Portador *</FieldLabel>
+                    <FieldLabel>{t`Portador *`}</FieldLabel>
                     <Input
                       value={formData.thirdPartyName}
                       onChange={(event) =>
@@ -807,7 +812,7 @@ export function NewServiceOrderPage({
                     )}
                   </Field>
                   <Field>
-                    <FieldLabel>Documento</FieldLabel>
+                    <FieldLabel>{t`Documento`}</FieldLabel>
                     <Input
                       value={formData.thirdPartyDocument}
                       onChange={(event) =>
@@ -816,7 +821,7 @@ export function NewServiceOrderPage({
                     />
                   </Field>
                   <Field>
-                    <FieldLabel>Telefone</FieldLabel>
+                    <FieldLabel>{t`Telefone`}</FieldLabel>
                     <Input
                       value={formData.thirdPartyPhone}
                       onChange={(event) =>
@@ -830,7 +835,7 @@ export function NewServiceOrderPage({
           )}
 
           <Field>
-            <FieldLabel>Prioridade</FieldLabel>
+            <FieldLabel>{t`Prioridade`}</FieldLabel>
             <NativeSelect
               value={formData.priority}
               onChange={(event) =>
@@ -838,45 +843,44 @@ export function NewServiceOrderPage({
               }
               className="w-full sm:max-w-xs"
             >
-              <NativeSelectOption value="normal">Normal</NativeSelectOption>
-              <NativeSelectOption value="urgent">Urgente</NativeSelectOption>
-              <NativeSelectOption value="contract">Contrato</NativeSelectOption>
-              <NativeSelectOption value="warranty">Garantia</NativeSelectOption>
+              <NativeSelectOption value="normal">{t`Normal`}</NativeSelectOption>
+              <NativeSelectOption value="urgent">{t`Urgente`}</NativeSelectOption>
+              <NativeSelectOption value="contract">{t`Contrato`}</NativeSelectOption>
+              <NativeSelectOption value="warranty">{t`Garantia`}</NativeSelectOption>
             </NativeSelect>
             <FieldDescription>
-              Em garantia, o comprovante destaca o serviço como atendimento em
-              garantia.
+              {t`Em garantia, o comprovante destaca o serviço como atendimento em garantia.`}
             </FieldDescription>
           </Field>
         </FormSection>
 
         <FormSection
-          title="Estado na entrada"
-          description="Defeito reclamado, condição aparente e o que veio junto."
+          title={t`Estado na entrada`}
+          description={t`Defeito reclamado, condição aparente e o que veio junto.`}
           disabled={createMutation.isPending}
         >
           <FormRow>
             <Field>
-              <FieldLabel>Defeito reclamado *</FieldLabel>
+              <FieldLabel>{t`Defeito reclamado *`}</FieldLabel>
               <Textarea
                 value={formData.claimedDefect}
                 onChange={(event) =>
                   updateField('claimedDefect', event.target.value)
                 }
-                placeholder="Descreva a reclamação do cliente"
+                placeholder={t`Descreva a reclamação do cliente`}
               />
               {errors.claimedDefect && (
                 <FieldError>{errors.claimedDefect}</FieldError>
               )}
             </Field>
             <Field>
-              <FieldLabel>Condição aparente *</FieldLabel>
+              <FieldLabel>{t`Condição aparente *`}</FieldLabel>
               <Textarea
                 value={formData.intakeCondition}
                 onChange={(event) =>
                   updateField('intakeCondition', event.target.value)
                 }
-                placeholder="Estado físico, danos, sujeira, marcas de selagem, embalagem"
+                placeholder={t`Estado físico, danos, sujeira, marcas de selagem, embalagem`}
               />
               {errors.intakeCondition && (
                 <FieldError>{errors.intakeCondition}</FieldError>
@@ -886,17 +890,17 @@ export function NewServiceOrderPage({
 
           <FormRow>
             <Field>
-              <FieldLabel>Acessórios recebidos</FieldLabel>
+              <FieldLabel>{t`Acessórios recebidos`}</FieldLabel>
               <Input
                 value={formData.accessories}
                 onChange={(event) =>
                   updateField('accessories', event.target.value)
                 }
-                placeholder="Fonte, cabo, maleta, adaptadores"
+                placeholder={t`Fonte, cabo, maleta, adaptadores`}
               />
             </Field>
             <Field>
-              <FieldLabel>Taxa de avaliação</FieldLabel>
+              <FieldLabel>{t`Taxa de avaliação`}</FieldLabel>
               <Input
                 value={formData.evaluationFeeCents}
                 onChange={(event) =>
@@ -907,37 +911,36 @@ export function NewServiceOrderPage({
                 className="tabular-nums"
               />
               <FieldDescription>
-                Opcional, aplicada se o orçamento for recusado.
+                {t`Opcional, aplicada se o orçamento for recusado.`}
               </FieldDescription>
             </Field>
           </FormRow>
 
           {selectedAsset?.metrologyRegime === 'LEGAL' ? (
             <Field>
-              <FieldLabel>Marca de selagem retirada</FieldLabel>
+              <FieldLabel>{t`Marca de selagem retirada`}</FieldLabel>
               <Input
                 value={formData.removedSealingMarkNumber}
                 onChange={(event) =>
                   updateField('removedSealingMarkNumber', event.target.value)
                 }
-                placeholder="Nº da marca de selagem retirada"
+                placeholder={t`Nº da marca de selagem retirada`}
               />
               <FieldDescription>
-                Marca de selagem (metrologia legal) rompida na entrada para
-                abrir o instrumento.
+                {t`Marca de selagem (metrologia legal) rompida na entrada para abrir o instrumento.`}
               </FieldDescription>
             </Field>
           ) : null}
         </FormSection>
 
         <FormSection
-          title="Documentos e observações"
-          description="Nota fiscal de remessa e recados para o cliente e para a equipe."
+          title={t`Documentos e observações`}
+          description={t`Nota fiscal de remessa e recados para o cliente e para a equipe.`}
           disabled={createMutation.isPending}
         >
           <FormRow>
             <Field>
-              <FieldLabel>NF de remessa</FieldLabel>
+              <FieldLabel>{t`NF de remessa`}</FieldLabel>
               <Input
                 value={formData.invoiceRemittanceNumber}
                 onChange={(event) =>
@@ -946,7 +949,7 @@ export function NewServiceOrderPage({
               />
             </Field>
             <Field>
-              <FieldLabel>Chave NF-e</FieldLabel>
+              <FieldLabel>{t`Chave NF-e`}</FieldLabel>
               <Input
                 value={formData.invoiceRemittanceKey}
                 onChange={(event) =>
@@ -959,7 +962,7 @@ export function NewServiceOrderPage({
 
           <FormRow>
             <Field>
-              <FieldLabel>Observação visível ao cliente</FieldLabel>
+              <FieldLabel>{t`Observação visível ao cliente`}</FieldLabel>
               <Textarea
                 value={formData.clientVisibleNotes}
                 onChange={(event) =>
@@ -968,7 +971,7 @@ export function NewServiceOrderPage({
               />
             </Field>
             <Field>
-              <FieldLabel>Observação interna</FieldLabel>
+              <FieldLabel>{t`Observação interna`}</FieldLabel>
               <Textarea
                 value={formData.internalNotes}
                 onChange={(event) =>
@@ -994,7 +997,7 @@ export function NewServiceOrderPage({
             disabled={createMutation.isPending}
             className="max-sm:flex-1"
           >
-            Cancelar
+            {t`Cancelar`}
           </Button>
           <Button
             type="button"
@@ -1005,10 +1008,10 @@ export function NewServiceOrderPage({
               createMutation.isPending &&
               createMutation.variables?.intent === 'save-and-another'
             }
-            title={`Salvar e abrir outra (${isMac ? '⌘' : 'Ctrl'}+Shift+Enter)`}
+            title={t`Salvar e abrir outra (${modKey}+Shift+Enter)`}
             className="max-sm:flex-1"
           >
-            Salvar e abrir outra
+            {t`Salvar e abrir outra`}
             <ShortcutHint mac={isMac} shift />
           </Button>
           <Button
@@ -1018,10 +1021,10 @@ export function NewServiceOrderPage({
               createMutation.isPending &&
               createMutation.variables?.intent === 'save'
             }
-            title={`Salvar (${isMac ? '⌘' : 'Ctrl'}+Enter)`}
+            title={t`Salvar (${modKey}+Enter)`}
             className="max-sm:flex-1"
           >
-            Salvar
+            {t`Salvar`}
             <ShortcutHint mac={isMac} />
           </Button>
         </FormActions>
@@ -1032,8 +1035,8 @@ export function NewServiceOrderPage({
         onOpenChange={(open) => {
           if (!open) closeSheet()
         }}
-        title="Novo cliente"
-        description="Cadastre o cliente sem sair da ordem de serviço; ele já fica selecionado ao salvar."
+        title={t`Novo cliente`}
+        description={t`Cadastre o cliente sem sair da ordem de serviço; ele já fica selecionado ao salvar.`}
       >
         <CustomerCreateForm
           variant="sheet"
@@ -1047,8 +1050,8 @@ export function NewServiceOrderPage({
         onOpenChange={(open) => {
           if (!open) closeSheet()
         }}
-        title="Editar cliente"
-        description="Atualize os dados do cliente sem perder o preenchimento da OS."
+        title={t`Editar cliente`}
+        description={t`Atualize os dados do cliente sem perder o preenchimento da OS.`}
       >
         {selectedCustomer ? (
           <CustomerEditSheetBody
@@ -1067,8 +1070,8 @@ export function NewServiceOrderPage({
         onOpenChange={(open) => {
           if (!open) closeSheet()
         }}
-        title="Novo instrumento"
-        description="Cadastre o instrumento para o cliente da OS; ele já fica selecionado ao salvar."
+        title={t`Novo instrumento`}
+        description={t`Cadastre o instrumento para o cliente da OS; ele já fica selecionado ao salvar.`}
       >
         {formData.customerId ? (
           <AssetCreateForm
@@ -1087,8 +1090,8 @@ export function NewServiceOrderPage({
         onOpenChange={(open) => {
           if (!open) closeSheet()
         }}
-        title="Editar instrumento"
-        description="Atualize os dados do instrumento sem perder o preenchimento da OS."
+        title={t`Editar instrumento`}
+        description={t`Atualize os dados do instrumento sem perder o preenchimento da OS.`}
       >
         {selectedAsset ? (
           <AssetEditSheetBody
@@ -1100,6 +1103,10 @@ export function NewServiceOrderPage({
       </EntityFormSheet>
     </PageContainer>
   )
+}
+
+function serialLabel(serialNumber: string) {
+  return t`S/N ${serialNumber}`
 }
 
 /**
@@ -1127,7 +1134,7 @@ function ShortcutHint({
 }) {
   return (
     <KbdGroup aria-hidden="true" className="max-sm:hidden">
-      <Kbd>{mac ? '⌘' : 'Ctrl'}</Kbd>
+      <Kbd>{mac ? '⌘' : t`Ctrl`}</Kbd>
       {shift ? <Kbd>⇧</Kbd> : null}
       <Kbd>↵</Kbd>
     </KbdGroup>
@@ -1149,12 +1156,12 @@ function CounterStatus({
     <div className="flex min-w-0 flex-col gap-0.5">
       <span>
         {ready
-          ? 'Gera o número da OS, o comprovante de recebimento e a etiqueta.'
-          : 'Escolha o cliente e o instrumento para criar a OS.'}
+          ? t`Gera o número da OS, o comprovante de recebimento e a etiqueta.`
+          : t`Escolha o cliente e o instrumento para criar a OS.`}
       </span>
       {created.length > 0 ? (
         <span className="flex flex-wrap items-center gap-x-1.5 text-xs">
-          Criadas agora:
+          {t`Criadas agora:`}
           {created.slice(0, 5).map((order) => (
             <Link
               key={order.publicId}
