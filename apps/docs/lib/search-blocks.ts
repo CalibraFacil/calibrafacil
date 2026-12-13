@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findPath } from "fumadocs-core/page-tree";
-import { EXTERNAL_TRAIL, isExternal, parseLandingCards } from "./landing-cards";
+import type { Lang } from "./i18n";
+import { isExternal, landingFile, parseLandingCards } from "./landing-cards";
 import type { Block } from "./search-rank";
 import { source } from "./source";
+import { docsStrings } from "./translations";
 
-// The search index of the docs: one block per page title, description,
+// The search index of one language of the docs (each language has its own:
+// app/search-index.json, app/(en)/en/search-index.json): one block per page title, description,
 // heading and paragraph, built at export time (app/search-index.json/route.ts)
 // and ranked in the browser (lib/search-rank.ts). The block ids and urls are
 // the ones fumadocs' own search index uses (`<page>`, `<page>-<n>`,
@@ -16,8 +19,8 @@ function isName(value: unknown): value is string {
 }
 
 /** The trail of a page: the docs' name, its section and its folders. */
-function breadcrumbsOf(pageUrl: string): string[] {
-  const tree = source.getPageTree();
+function breadcrumbsOf(pageUrl: string, lang: Lang): string[] {
+  const tree = source.getPageTree(lang);
   const path = findPath(
     tree.children,
     (node) => node.type === "page" && node.url === pageUrl,
@@ -27,9 +30,9 @@ function breadcrumbsOf(pageUrl: string): string[] {
   return [tree.name, ...path.map((node) => node.name)].filter(isName);
 }
 
-export function buildSearchBlocks(): Block[] {
+export function buildSearchBlocks(lang: Lang): Block[] {
   const blocks: Block[] = [];
-  for (const page of source.getPages()) {
+  for (const page of source.getPages(lang)) {
     const { structuredData } = page.data;
     const id = page.url;
     blocks.push({
@@ -37,7 +40,7 @@ export function buildSearchBlocks(): Block[] {
       page_id: id,
       type: "page",
       content: page.data.title,
-      breadcrumbs: breadcrumbsOf(page.url),
+      breadcrumbs: breadcrumbsOf(page.url, lang),
       url: page.url,
     });
     let next = 0;
@@ -72,7 +75,7 @@ export function buildSearchBlocks(): Block[] {
       });
     }
   }
-  blocks.push(...landingCardBlocks());
+  blocks.push(...landingCardBlocks(lang));
   return blocks;
 }
 
@@ -83,13 +86,13 @@ export function buildSearchBlocks(): Block[] {
  * start with `card:`: the card is not a page of the docs, and a card that
  * leads to a page already listed is dropped (lib/search-client.ts).
  */
-function landingCardBlocks(): Block[] {
+function landingCardBlocks(lang: Lang): Block[] {
   const mdx = readFileSync(
-    join(process.cwd(), "content", "docs", "index.mdx"),
+    join(process.cwd(), "content", "docs", landingFile(lang)),
     "utf8",
   );
   const blocks: Block[] = [];
-  for (const card of parseLandingCards(mdx)) {
+  for (const card of parseLandingCards(mdx, lang)) {
     const id = `card:${card.href}`;
     const external = isExternal(card.href);
     blocks.push(
@@ -99,8 +102,8 @@ function landingCardBlocks(): Block[] {
         type: "page",
         content: card.title,
         breadcrumbs: external
-          ? [EXTERNAL_TRAIL]
-          : [source.getPageTree().name].filter(isName),
+          ? [docsStrings[lang].externalTrail]
+          : [source.getPageTree(lang).name].filter(isName),
         url: card.href,
         ...(external && { external }),
       },

@@ -1,15 +1,22 @@
 // What the search dialog says and where it goes, apart from the React that
 // shows it, so lib/search-dialog-model.test.ts can run it.
 
-function plural(count: number, singular: string, pluralForm: string): string {
+import {
+  docsStrings,
+  uiTranslations,
+  type DocsStrings,
+} from "./translations.ts";
+import type { Lang } from "./i18n.ts";
+
+function plural(
+  count: number,
+  [singular, pluralForm]: [string, string],
+): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
 /** A result as the model reads it: its kind, and whether its url leaves the docs. */
 export type ResultLike = { type: string; external?: boolean };
-
-/** What a screen reader hears of a link that opens another site in a new tab. */
-export const OPENS_IN_NEW_TAB = "(abre em nova aba)";
 
 /**
  * What a screen reader hears when the results change. Nothing is "not found"
@@ -27,11 +34,13 @@ export function resultsStatus(
   isLoading: boolean,
   failed: boolean,
   items: ReadonlyArray<ResultLike> | null,
+  lang: Lang = "pt-BR",
 ): string {
+  const text: DocsStrings = docsStrings[lang];
   if (search.trim() === "") return "";
-  if (failed) return "Não foi possível carregar a busca";
-  if (isLoading || items === null) return "Buscando…";
-  if (items.length === 0) return "Nenhum resultado encontrado";
+  if (failed) return text.searchFailed;
+  if (isLoading || items === null) return text.searching;
+  if (items.length === 0) return uiTranslations[lang].searchNoResult;
   const pages = items.filter(
     (item) => item.type === "page" && item.external !== true,
   ).length;
@@ -41,9 +50,9 @@ export function resultsStatus(
   const excerpts = items.length - pages - links;
   const parts: string[] = [];
   // "0 páginas" is only said when there is no link to say instead.
-  if (pages > 0 || links === 0) parts.push(plural(pages, "página", "páginas"));
-  if (links > 0) parts.push(plural(links, "link externo", "links externos"));
-  if (excerpts > 0) parts.push(plural(excerpts, "trecho", "trechos"));
+  if (pages > 0 || links === 0) parts.push(plural(pages, text.page));
+  if (links > 0) parts.push(plural(links, text.externalLink));
+  if (excerpts > 0) parts.push(plural(excerpts, text.excerpt));
   return parts.join(", ");
 }
 

@@ -1,8 +1,9 @@
 ---
-title: Critérios de aceitação e incerteza
+title: "Critérios de aceitação e incerteza"
 description: Como configurar critérios de aprovação/reprovação, a regra de decisão (aceitação simples, banda de guarda, ILAC-G8) e componentes de incerteza Tipo B no Construtor de Métodos.
 ---
 
+{/* TODO(U5): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, metodos/criterios-de-aceitacao). */}
 ## Critérios de Aceitação
 
 Os **critérios de aceitação** definem regras de aprovação ou reprovação para os resultados da calibração. Cada critério é uma expressão booleana avaliada após o cálculo de todas as fórmulas.
@@ -139,7 +140,7 @@ O sistema reúne os pontos assim:
 
 ### O que muda para o cliente
 
-- **Não conforme como encontrado**: ao aprovar a calibração, o sistema registra o **evento de fora de tolerância** do instrumento e avisa o cliente. No [Portal do Cliente](/plataforma/portal-do-cliente), o aviso aparece como **Resultado fora de tolerância** e pede que o cliente confirme o recebimento e avalie o impacto nas medições feitas com o instrumento. O registro guarda a regra usada.
+- **Não conforme como encontrado**: ao aprovar a calibração, o sistema registra o **evento de fora de tolerância** do instrumento e avisa o cliente. No [Portal do Cliente](/portal-do-cliente/visao-geral), o aviso aparece como **Resultado fora de tolerância** e pede que o cliente confirme o recebimento e avalie o impacto nas medições feitas com o instrumento. O registro guarda a regra usada.
 - **Confiabilidade**: o veredito como encontrado alimenta a análise de intervalos de calibração. Calibrações **Indeterminadas** ficam de fora do cálculo.
 - **Certificado e portal**: o selo **Conforme** ou **Não conforme** do certificado no portal é outro cálculo: usa a margem **após o ajuste** ponto a ponto, sem banda de guarda, e não muda com a regra de decisão. O certificado em PDF **ainda não imprime** a declaração de conformidade nem a regra aplicada.
 

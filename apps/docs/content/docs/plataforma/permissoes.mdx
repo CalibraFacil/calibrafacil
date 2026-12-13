@@ -1,8 +1,9 @@
 ---
-title: Permissões
+title: "Papéis e permissões"
 description: Papéis da equipe, matriz de permissões e separação de responsabilidades exigida pela ISO/IEC 17025.
 ---
 
+{/* TODO(U7): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, plataforma/permissoes). */}
 As configurações administrativas do laboratório ficam em **Painel → Configurações** (`/dashboard/settings`). Esta página descreve o modelo de papéis, a matriz de permissões e a separação de responsabilidades imposta pela plataforma.
 
 ## Abas de configuração
@@ -18,7 +19,7 @@ Todos os papéis abrem **Configurações** para cuidar do próprio perfil, da se
 | | **Autenticação** | SSO corporativo e chaves de API |
 | | **Passkeys** | Entrar sem senha, com Face ID, Touch ID, Windows Hello ou o gerenciador de senhas |
 | **Laboratório** | **Geral** | Dados da organização: nome, CNPJ, endereço e dados de acreditação |
-| | **Unidades e governança** | Unidades operacionais e quem governa cada uma (veja [Multiunidade](/plataforma/multiunidade)) |
+| | **Unidades e governança** | Unidades operacionais e quem governa cada uma (veja [Multiunidade](/plataforma/unidades)) |
 | | **Membros e convites** | Quem acessa o laboratório, com qual papel, e os convites pendentes |
 | | **Ambiente** | Condições ambientais: faixas aceitáveis de temperatura, umidade e pressão na hora de calibrar |
 | | **Escopo acreditado (CMC)** | As linhas do escopo publicado pela Cgcre (grandeza, faixa e menor incerteza declarável), contra as quais os certificados acreditados são conferidos |
@@ -61,7 +62,7 @@ O sistema possui **6 papéis**: cinco na equipe do laboratório (Proprietário, 
 | **Membros** | — | — | — | Convidar, remover | Tudo |
 
 <Aside type="caution">
-  **Separação de responsabilidades (ISO 17025):** operadores e técnicos podem executar e submeter calibrações, mas **não podem** aprovar ou rejeitar. Apenas administradores e proprietários têm permissão de aprovação, conforme cláusula 6.2.6 da norma. Veja [Separação de responsabilidades](/conceitos/separacao-de-responsabilidades).
+  **Separação de responsabilidades (ISO 17025):** operadores e técnicos podem executar e submeter calibrações, mas **não podem** aprovar ou rejeitar. Apenas administradores e proprietários têm permissão de aprovação, conforme cláusula 6.2.6 da norma. Veja [Separação de responsabilidades](/plataforma/permissoes).
 </Aside>
 
 ### Diferença entre Membro, Operador e Técnico
@@ -82,7 +83,7 @@ O sistema possui **6 papéis**: cinco na equipe do laboratório (Proprietário, 
 
 ## Papéis ao nível de unidade
 
-Quando a organização opera com mais de uma unidade (veja [Multiunidade](/plataforma/multiunidade)), há um conjunto adicional de **papéis ao nível de unidade**:
+Quando a organização opera com mais de uma unidade (veja [Multiunidade](/plataforma/unidades)), há um conjunto adicional de **papéis ao nível de unidade**:
 
 | Papel de unidade | Escopo |
 | :--- | :--- |
@@ -94,7 +95,7 @@ Os papéis de unidade são ortogonais aos papéis organizacionais e restringem o
 
 ## Cliente (usuário do portal)
 
-O papel **Cliente** é externo à equipe do laboratório e exclusivo do [Portal do Cliente](/plataforma/portal-do-cliente):
+O papel **Cliente** é externo à equipe do laboratório e exclusivo do [Portal do Cliente](/portal-do-cliente/visao-geral):
 
 - visualiza apenas dados do próprio cliente (ativos, calibrações, certificados);
 - submete solicitações de calibração e aprova orçamentos de ordens de serviço;

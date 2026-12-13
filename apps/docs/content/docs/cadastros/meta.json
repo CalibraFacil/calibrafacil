@@ -1,0 +1,9 @@
+{
+  "title": "Cadastros",
+  "pages": [
+    "clientes",
+    "instrumentos",
+    "servicos",
+    "materiais"
+  ]
+}

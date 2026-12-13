@@ -1,0 +1,13 @@
+{
+  "title": "Development",
+  "pages": [
+    "ambiente-local",
+    "arquitetura",
+    "contrato-api-cliente",
+    "maquinas-de-estado",
+    "isolamento-por-laboratorio",
+    "motor-matematico",
+    "contribuindo",
+    "traduzindo"
+  ]
+}

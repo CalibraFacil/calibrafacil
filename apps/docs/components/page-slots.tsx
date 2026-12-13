@@ -6,8 +6,18 @@ import {
   useDocsPage,
 } from "fumadocs-ui/layouts/docs/page";
 import { TOCPopover } from "fumadocs-ui/layouts/docs/page/slots/toc";
+import { useI18n } from "fumadocs-ui/contexts/i18n";
 import type { ComponentProps } from "react";
-import { ptBrTranslations } from "@/lib/translations";
+import { defaultLanguage, isLang } from "@/lib/i18n";
+import { docsStrings } from "@/lib/translations";
+
+/** The docs' own strings in the language of the page. */
+function useDocsStrings() {
+  const { locale } = useI18n();
+  return docsStrings[
+    locale !== undefined && isLang(locale) ? locale : defaultLanguage
+  ];
+}
 
 // fumadocs renders the page column as <article id="nd-page">, with no <main>
 // anywhere in the document. This slot is the same box (same id, same grid area
@@ -35,11 +45,12 @@ export function PageMain(props: ComponentProps<"article">) {
 // the extra props onto its <div>, and renders nothing on the landing page, so
 // no empty landmark is left there.
 export function PageTrail(props: ComponentProps<typeof PageBreadcrumb>) {
+  const text = useDocsStrings();
   return (
     <PageBreadcrumb
       {...props}
       role="navigation"
-      aria-label="Trilha de navegação"
+      aria-label={text.breadcrumbLandmark}
     />
   );
 }
@@ -47,12 +58,13 @@ export function PageTrail(props: ComponentProps<typeof PageBreadcrumb>) {
 // The previous / next cards as a labelled landmark, with a stable hook for
 // their styling (app/global.css) instead of matching fumadocs' utility classes.
 export function PageNav(props: ComponentProps<typeof PageFooter>) {
+  const text = useDocsStrings();
   return (
     <PageFooter
       {...props}
       data-page-nav=""
       role="navigation"
-      aria-label="Páginas anterior e seguinte"
+      aria-label={text.pageNavLandmark}
     />
   );
 }
@@ -65,8 +77,9 @@ export function PageNav(props: ComponentProps<typeof PageFooter>) {
 // is hidden with its content from the xl breakpoint) and takes no box of its
 // own, so the popover keeps its place in the page grid.
 export function PageTocPopover(props: ComponentProps<typeof TOCPopover>) {
+  const { text } = useI18n();
   return (
-    <nav aria-label={ptBrTranslations.toc} className="contents xl:hidden">
+    <nav aria-label={text.toc} className="contents xl:hidden">
       <TOCPopover {...props} />
     </nav>
   );

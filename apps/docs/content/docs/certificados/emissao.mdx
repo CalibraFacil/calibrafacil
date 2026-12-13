@@ -1,8 +1,9 @@
 ---
-title: Emissão do certificado
+title: "Emissão do certificado"
 description: O que acontece entre a aprovação da ordem de calibração e o certificado disponível para download — incluindo a geração assíncrona do PDF e a aplicação da assinatura digital.
 ---
 
+{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, certificados/emissao). */}
 A emissão do certificado começa quando o responsável técnico aprova a ordem de calibração. A partir desse ponto, o sistema executa um pipeline determinístico, em segundo plano, até produzir o PDF final assinado e disponível para o cliente.
 
 ## O pipeline de emissão
@@ -38,7 +39,7 @@ Os campos preenchidos no PDF:
 - Identidade do laboratório (logo, dados de acreditação, responsável técnico) — vem da configuração da organização.
 - Cliente, instrumento, padrões — vêm do snapshot da ordem.
 - Resultados, incerteza, critério — calculados pelo motor matemático ao final da execução.
-- Numeração sequencial — definida em [Templates](/certificados/templates).
+- Numeração sequencial — definida em [Templates](/certificados/layout-e-numeracao).
 
 ## A assinatura digital
 
@@ -54,7 +55,7 @@ Se a geração do PDF falhar:
 - a tentativa é registrada na trilha de auditoria;
 - o responsável técnico é notificado.
 
-Causas mais comuns: certificado ICP-Brasil expirado, template com campo obrigatório vazio, indisponibilidade temporária do armazenamento. Veja [Templates](/certificados/templates) para a checklist de campos obrigatórios.
+Causas mais comuns: certificado ICP-Brasil expirado, template com campo obrigatório vazio, indisponibilidade temporária do armazenamento. Veja [Templates](/certificados/layout-e-numeracao) para a checklist de campos obrigatórios.
 
 <Aside type="note">
   A geração é desacoplada da aprovação propositadamente. O fluxo síncrono — aprovar e gerar PDF no mesmo request — sofreria latência irregular e travaria o aprovador. O pipeline assíncrono garante UX consistente e oferece retry transparente.

@@ -15,6 +15,8 @@ import {
   useSearchList,
   type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
+import Link from "fumadocs-core/link";
+import { useI18n } from "fumadocs-ui/contexts/i18n";
 import { ArrowUpRight } from "lucide-react";
 import {
   Fragment,
@@ -26,19 +28,21 @@ import {
 } from "react";
 
 import { activeOption } from "@/lib/active-option";
-import { docsSearchClient } from "@/lib/search-client";
+import { defaultLanguage, isLang, langPrefix, type Lang } from "@/lib/i18n";
+import { docsSearchClients } from "@/lib/search-client";
 import {
-  OPENS_IN_NEW_TAB,
   destinationOf,
   normalizePathname,
   resultsStatus,
 } from "@/lib/search-dialog-model";
-import {
-  architectureNotesUrl,
-  deploymentGuideUrl,
-  docsBasePath,
-} from "@/lib/site";
-import { ptBrTranslations } from "@/lib/translations";
+import { developmentPath, docsBasePath, selfHostingPath } from "@/lib/site";
+import { docsStrings, uiTranslations } from "@/lib/translations";
+
+/** The language of the page the dialog opens on (fumadocs' provider has it). */
+function useLang(): Lang {
+  const { locale } = useI18n();
+  return locale !== undefined && isLang(locale) ? locale : defaultLanguage;
+}
 
 const LIST_ID = "docs-search-results";
 
@@ -163,7 +167,13 @@ function Highlighted({ content }: { content: string }) {
  * the place of the docs' name), the arrow says it opens another site, and the
  * name a screen reader gives it says in which tab.
  */
-function ExternalResult({ result }: { result: SortedResult }) {
+function ExternalResult({
+  result,
+  lang,
+}: {
+  result: SortedResult;
+  lang: Lang;
+}) {
   const isPage = result.type === "page";
   return (
     <>
@@ -186,7 +196,7 @@ function ExternalResult({ result }: { result: SortedResult }) {
           aria-hidden="true"
           className="ms-1 inline size-3.5 align-text-top text-fd-muted-foreground"
         />
-        <span className="sr-only"> {OPENS_IN_NEW_TAB}</span>
+        <span className="sr-only"> {docsStrings[lang].opensInNewTab}</span>
       </div>
     </>
   );
@@ -199,12 +209,12 @@ function ExternalResult({ result }: { result: SortedResult }) {
  * this page (`window.opener`), and focuses it. The action opens it with
  * `noopener` and nothing else.
  */
-function toListItem(result: SortedResult): ListItem {
+function toListItem(result: SortedResult, lang: Lang): ListItem {
   if (!("external" in result) || result.external !== true) return result;
   return {
     id: result.id,
     type: "action",
-    node: <ExternalResult result={result} />,
+    node: <ExternalResult result={result} lang={lang} />,
     onSelect: () => {
       window.open(result.url, "_blank", "noopener");
     },
@@ -212,36 +222,33 @@ function toListItem(result: SortedResult): ListItem {
 }
 
 /**
- * What the list says when nothing matched: the docs are about using the
- * product, so a reader looking for how to host it or for the code's design
- * is pointed at the two guides that live in the repository.
+ * What the list says when nothing matched: a reader looking for how to host
+ * the system or for the code's design is pointed at the two sections for
+ * people who run and change it.
  */
 function NoResults() {
+  const lang = useLang();
+  const text = docsStrings[lang];
+  const linkClass = "font-medium text-fd-primary underline underline-offset-2";
   return (
     <div className="px-4 py-10 text-center text-sm text-fd-muted-foreground">
-      <p>{ptBrTranslations.searchNoResult}</p>
+      <p>{uiTranslations[lang].searchNoResult}</p>
       <p className="mt-2">
-        Procurando como hospedar ou como o código é organizado? Veja o{" "}
-        <a
-          href={deploymentGuideUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="font-medium text-fd-primary underline underline-offset-2"
+        {text.noResultsHint}{" "}
+        <Link
+          href={`${langPrefix(lang)}${selfHostingPath}`}
+          className={linkClass}
         >
-          guia de hospedagem
-          <span className="sr-only"> (abre em nova aba)</span>
-        </a>{" "}
-        e as{" "}
-        <a
-          href={architectureNotesUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="font-medium text-fd-primary underline underline-offset-2"
+          {text.noResultsHostingLink}
+        </Link>{" "}
+        {text.noResultsAnd}{" "}
+        <Link
+          href={`${langPrefix(lang)}${developmentPath}`}
+          className={linkClass}
         >
-          notas de arquitetura
-          <span className="sr-only"> (abre em nova aba)</span>
-        </a>
-        , no repositório.
+          {text.noResultsArchitectureLink}
+        </Link>
+        .
       </p>
     </div>
   );
@@ -249,13 +256,18 @@ function NoResults() {
 
 /** Search over the static index exported with the docs, ranked by title first (lib/search-client.ts). */
 export function DocsSearchDialog(props: SharedProps) {
+  const lang = useLang();
+  const text = docsStrings[lang];
   const { search, setSearch, query } = useDocsSearch({
-    client: docsSearchClient,
+    client: docsSearchClients[lang],
   });
   const results = Array.isArray(query.data) ? query.data : null;
   // The same array until the results change: the list puts the highlight back
   // on the first row whenever it gets a new one.
-  const items = useMemo(() => results?.map(toListItem) ?? null, [results]);
+  const items = useMemo(
+    () => results?.map((result) => toListItem(result, lang)) ?? null,
+    [results, lang],
+  );
   const hasResults = items !== null && items.length > 0;
 
   // The highlighted result, as the input's active descendant: only while that
@@ -316,7 +328,7 @@ export function DocsSearchDialog(props: SharedProps) {
         <SearchDialogHeader>
           <SearchDialogIcon />
           <SearchDialogInput
-            aria-label="Buscar na documentação"
+            aria-label={text.searchInputLabel}
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={hasResults}
@@ -324,20 +336,21 @@ export function DocsSearchDialog(props: SharedProps) {
             aria-activedescendant={activeDescendant}
           />
           {/* The visible label is "ESC": the name has to contain it. */}
-          <SearchDialogClose aria-label="Esc para fechar a busca" />
+          <SearchDialogClose aria-label={text.searchCloseLabel} />
           <p role="status" className="sr-only">
             {resultsStatus(
               search,
               query.isLoading,
               query.error !== undefined,
               results,
+              lang,
             )}
           </p>
         </SearchDialogHeader>
         <SearchDialogList
           id={LIST_ID}
           {...(hasResults
-            ? { role: "listbox", "aria-label": "Resultados da busca" }
+            ? { role: "listbox", "aria-label": text.searchResultsLabel }
             : {})}
           items={items}
           Item={ResultOption}

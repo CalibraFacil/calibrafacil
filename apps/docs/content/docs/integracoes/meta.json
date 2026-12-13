@@ -1,4 +1,8 @@
 {
   "title": "Integrações",
-  "pages": ["visao-geral", "api", "conta-azul", "conectores-erp"]
+  "pages": [
+    "api",
+    "conta-azul",
+    "conectores-erp"
+  ]
 }

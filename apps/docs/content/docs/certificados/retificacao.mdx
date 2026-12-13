@@ -1,8 +1,9 @@
 ---
-title: Retificação de certificados
+title: "Retificação"
 description: Como corrigir um certificado emitido sem editar o original — o fluxo de substituição que mantém a trilha de auditoria exigida pela ISO/IEC 17025.
 ---
 
+{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, certificados/retificacao). */}
 Certificados emitidos no CalibraFácil são **imutáveis**. Para corrigir um certificado, a plataforma usa um fluxo de **substituição** (supersession) que atende a **ISO/IEC 17025:2017, cláusula 7.8.8** (Emendas a relatórios — em particular 7.8.8.2 e 7.8.8.3).
 
 A regra: nunca se altera um certificado já emitido. Em vez disso, emite-se uma **nova versão** que aponta para a anterior. Ambos os certificados continuam acessíveis; o original fica marcado como substituído, a nova versão é a oficial.
@@ -15,7 +16,7 @@ Use retificação quando há um erro material no certificado emitido — por exe
 - correção em resultado por revisão pós-aprovação;
 - ajuste no critério aplicado.
 
-**Não** use retificação para mudanças de template ou logo — essas alterações de aparência não invalidam o certificado anterior; basta atualizar o [template](/certificados/templates) para os próximos.
+**Não** use retificação para mudanças de template ou logo — essas alterações de aparência não invalidam o certificado anterior; basta atualizar o [template](/certificados/layout-e-numeracao) para os próximos.
 
 ## Como funciona
 
@@ -61,7 +62,7 @@ Múltiplas retificações encadeiam-se. Se a versão 2 for retificada novamente,
 
 ## O que o cliente vê
 
-No [portal](/plataforma/portal-do-cliente):
+No [portal](/portal-do-cliente/visao-geral):
 
 - a versão antiga ganha um aviso de "substituído";
 - o cliente é notificado de que o certificado foi retificado;

@@ -1,4 +1,9 @@
 {
-  "title": "API",
-  "pages": ["autenticacao", "conceitos", "webhooks", "mudancas"]
+  "title": "API pública",
+  "pages": [
+    "conceitos",
+    "autenticacao",
+    "webhooks",
+    "mudancas"
+  ]
 }

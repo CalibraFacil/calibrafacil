@@ -1,4 +1,7 @@
+"use client";
+
 import { CircleCheck, Info, OctagonAlert, TriangleAlert } from "lucide-react";
+import { useI18n } from "fumadocs-ui/contexts/i18n";
 import type { ComponentType, ReactNode } from "react";
 
 type AsideType = "note" | "tip" | "caution" | "danger";
@@ -14,28 +17,28 @@ type AsideType = "note" | "tip" | "caution" | "danger";
 const TONES: Record<
   AsideType,
   {
-    label: string;
+    label: { "pt-BR": string; en: string };
     Icon: ComponentType<{ className?: string }>;
     accent: string;
   }
 > = {
   note: {
-    label: "Nota",
+    label: { "pt-BR": "Nota", en: "Note" },
     Icon: Info,
     accent: "text-info-foreground",
   },
   tip: {
-    label: "Dica",
+    label: { "pt-BR": "Dica", en: "Tip" },
     Icon: CircleCheck,
     accent: "text-success-foreground",
   },
   caution: {
-    label: "Atenção",
+    label: { "pt-BR": "Atenção", en: "Caution" },
     Icon: TriangleAlert,
     accent: "text-warning-foreground",
   },
   danger: {
-    label: "Perigo",
+    label: { "pt-BR": "Perigo", en: "Danger" },
     Icon: OctagonAlert,
     accent: "text-destructive-foreground",
   },
@@ -51,6 +54,9 @@ export function Aside({
   children?: ReactNode;
 }) {
   const tone = TONES[type];
+  // The page's language, from fumadocs' provider (components/docs-provider.tsx).
+  const { locale } = useI18n();
+  const label = locale === "en" ? tone.label.en : tone.label["pt-BR"];
   return (
     <div
       role="note"
@@ -61,7 +67,7 @@ export function Aside({
         className={`not-prose mb-1.5 flex items-center gap-2 text-[0.8125rem] font-semibold tracking-tight ${tone.accent}`}
       >
         <tone.Icon className="size-4 shrink-0" aria-hidden="true" />
-        {title ?? tone.label}
+        {title ?? label}
       </p>
       <div className="min-w-0 text-fd-foreground/90 [&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_p]:my-2">
         {children}

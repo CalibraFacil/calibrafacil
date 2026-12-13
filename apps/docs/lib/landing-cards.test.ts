@@ -6,10 +6,13 @@ import {
   LANDING_SECTION,
   parseLandingCards,
 } from "./landing-cards.ts";
-import { architectureNotesUrl, deploymentGuideUrl } from "./site.ts";
 
 const landing = readFileSync(
   new URL("../content/docs/index.mdx", import.meta.url),
+  "utf8",
+);
+const landingEn = readFileSync(
+  new URL("../content/docs/index.en.mdx", import.meta.url),
   "utf8",
 );
 
@@ -33,15 +36,20 @@ describe("the landing page's path chooser", () => {
   });
 
   test("stops at the next section (the second grid is not a way in)", () => {
-    assert.ok(landing.includes(`## ${LANDING_SECTION}`));
+    assert.ok(landing.includes(`## ${LANDING_SECTION["pt-BR"]}`));
     assert.ok(!cards.some((card) => card.title === "Ordens de serviço"));
   });
 
-  test("the two guides that leave the docs are the ones the search dialog names", () => {
-    const external = cards.filter((card) => isExternal(card.href));
+  test("every card leads to a page of the docs, the hosting and code sections among them", () => {
+    assert.ok(cards.every((card) => !isExternal(card.href)));
     assert.deepEqual(
-      external.map((card) => card.href),
-      [deploymentGuideUrl, architectureNotesUrl],
+      cards.map((card) => card.href),
+      [
+        "/primeiros-passos/visao-geral",
+        "/auto-hospedagem/inicio-rapido",
+        "/integracoes/api/autenticacao",
+        "/desenvolvimento/arquitetura",
+      ],
     );
   });
 
@@ -69,7 +77,7 @@ describe("the landing page's path chooser", () => {
   test("a card without keywords has none", () => {
     assert.deepEqual(
       parseLandingCards(
-        `## ${LANDING_SECTION}\n<Card title="A" href="/a">Texto</Card>\n<Card title="B" href="/b" keywords="x, y">Texto</Card>`,
+        `## ${LANDING_SECTION["pt-BR"]}\n<Card title="A" href="/a">Texto</Card>\n<Card title="B" href="/b" keywords="x, y">Texto</Card>`,
       ),
       [
         { title: "A", href: "/a", text: "Texto", keywords: null },
@@ -80,5 +88,33 @@ describe("the landing page's path chooser", () => {
 
   test("a document without the section has no cards", () => {
     assert.deepEqual(parseLandingCards("# Nada\n"), []);
+  });
+});
+
+describe("the English landing page's path chooser", () => {
+  const cards = parseLandingCards(landingEn, "en");
+
+  test("has the same four ways in, each to the English page", () => {
+    assert.deepEqual(
+      cards.map((card) => card.href),
+      [
+        "/en/primeiros-passos/visao-geral",
+        "/en/auto-hospedagem/inicio-rapido",
+        "/en/integracoes/api/autenticacao",
+        "/en/desenvolvimento/arquitetura",
+      ],
+    );
+  });
+
+  test("the hosting card is found by the English words for it", () => {
+    const hosting = cards.find((card) => card.keywords !== null);
+    assert.equal(hosting?.title, "Host your own");
+    for (const word of ["docker compose", "database backup", "self-hosting"]) {
+      assert.ok(hosting?.keywords?.includes(word), word);
+    }
+  });
+
+  test("the pt-BR heading is not read on the English page", () => {
+    assert.deepEqual(parseLandingCards(landingEn, "pt-BR"), []);
   });
 });

@@ -1,0 +1,13 @@
+{
+  "title": "Self-hosting",
+  "pages": [
+    "inicio-rapido",
+    "implantacao",
+    "configuracao",
+    "banco-de-dados",
+    "atualizacoes",
+    "backups",
+    "monitoramento",
+    "seguranca"
+  ]
+}

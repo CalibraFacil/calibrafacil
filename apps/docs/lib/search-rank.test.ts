@@ -19,9 +19,17 @@ import {
 // the docs are built.
 const index = buildIndex(fixtureBlocks);
 const builtIndexFile = new URL("../out/search-index.json", import.meta.url);
-const builtIndex = existsSync(builtIndexFile)
-  ? buildIndex(extractBlocks(JSON.parse(readFileSync(builtIndexFile, "utf8"))))
-  : null;
+// While the pages are rewritten (docs/docs-rewrite-plan.md) the built index
+// holds stubs and new titles, so the claims below hold only on the fixture,
+// the index as it was before the rewrite. When the rewrite merges: rewrite
+// the claims for the new pages, run `pnpm search:fixture`, and drop this.
+const REWRITE_IN_PROGRESS = true;
+const builtIndex =
+  !REWRITE_IN_PROGRESS && existsSync(builtIndexFile)
+    ? buildIndex(
+        extractBlocks(JSON.parse(readFileSync(builtIndexFile, "utf8"))),
+      )
+    : null;
 
 /** The titles of the first `count` pages for a query. */
 function titlesOf(on: SearchIndex, query: string, count = 3): string[] {
@@ -763,7 +771,13 @@ describe("what the reader means", () => {
     for (const claim of CLAIMS) {
       test(
         claim.query,
-        { skip: builtIndex ? false : "build the docs first" },
+        {
+          skip: REWRITE_IN_PROGRESS
+            ? "docs rewrite in progress (docs/docs-rewrite-plan.md)"
+            : builtIndex
+              ? false
+              : "build the docs first",
+        },
         () => {
           if (builtIndex) checkClaim(builtIndex, claim);
         },

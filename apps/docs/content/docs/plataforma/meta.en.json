@@ -1,0 +1,11 @@
+{
+  "title": "Administration",
+  "pages": [
+    "organizacao-e-membros",
+    "permissoes",
+    "unidades",
+    "notificacoes",
+    "relatorios",
+    "aplicativo-desktop"
+  ]
+}
