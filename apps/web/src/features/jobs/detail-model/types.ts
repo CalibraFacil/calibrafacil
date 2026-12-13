@@ -137,6 +137,8 @@ export type ApprovedJobRecordData = {
     accredited: boolean
     withheldReason: string | null
     evaluatedAt: string
+    /** The accrediting body frozen with the certificate (absent: Cgcre). */
+    bodyCode?: string
   } | null
 }
 

@@ -337,10 +337,16 @@ function IssuedCertificateRecord({
               >
                 {t`${methodName}, rev. ${methodVersion}`}
               </Property>
-              <Property label={t`Selo`}>
-                {seal.accredited
-                  ? t`Com o símbolo de acreditação`
-                  : t`Sem o símbolo de acreditação`}
+              {/* Cgcre prints the seal; another body prints the
+                  accreditation as text (the body frozen with it). */}
+              <Property label={seal.usesSeal ? t`Selo` : t`Acreditação`}>
+                {seal.usesSeal
+                  ? seal.accredited
+                    ? t`Com o símbolo de acreditação`
+                    : t`Sem o símbolo de acreditação`
+                  : seal.accredited
+                    ? t`Com a acreditação`
+                    : t`Sem a acreditação`}
               </Property>
               <Property label={t`Verificação`}>
                 {/* [API] The job detail does not return the verification

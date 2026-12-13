@@ -30,7 +30,12 @@ export function JobCertificatePanel({
   actions,
 }: {
   job: ApprovedJobRecordData & { certificateName?: string | null }
-  seal: { accredited: boolean; withheldReason: string | null }
+  seal: {
+    accredited: boolean
+    withheldReason: string | null
+    /** Cgcre (the seal) or another body (the accreditation as text). */
+    usesSeal: boolean
+  }
   actions: IssuedRecordActions
 }) {
   const labelBusy =
@@ -73,9 +78,13 @@ export function JobCertificatePanel({
           >
             {certificatePdfLabel(job)}
             {' · '}
-            {seal.accredited
-              ? t`com o símbolo de acreditação`
-              : t`sem o símbolo de acreditação`}
+            {seal.usesSeal
+              ? seal.accredited
+                ? t`com o símbolo de acreditação`
+                : t`sem o símbolo de acreditação`
+              : seal.accredited
+                ? t`com a acreditação`
+                : t`sem a acreditação`}
           </p>
         </div>
         {/* On a phone the action wraps to its own row, full width. */}

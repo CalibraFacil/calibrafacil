@@ -8,10 +8,15 @@ import {
   referenceStandard,
   organizationSigningCertificate,
   organizationUnit,
+  organization,
   ptPlanItem,
 } from "@calibra-facil/db/schema";
 import { eq, and } from "drizzle-orm";
-import { quantityKindLabelPt } from "@calibra-facil/shared";
+import {
+  accreditationBodyName,
+  accreditationUsesSeal,
+  quantityKindLabelPt,
+} from "@calibra-facil/shared";
 import {
   formatCalendarDate,
   formatInstant,
@@ -454,14 +459,36 @@ export const complianceRecipes = {
   },
 
   /**
-   * Warn lab admins/owners that the Cgcre/RBC accreditation vigência is nearing
-   * its end. Once expired, certificates of accredited-scope methods are
-   * emitted WITHOUT the accreditation seal (decided 2026-07-05) — so the lab
-   * must renew (or update the window) ahead of time.
+   * Warn lab admins/owners that the accreditation vigência is nearing its end.
+   * Once expired, certificates of accredited-scope methods are emitted WITHOUT
+   * the accreditation (decided 2026-07-05) — so the lab must renew (or update
+   * the window) ahead of time. A Cgcre/RBC laboratory reads of its seal, as
+   * always; one accredited by another body (#416) reads of that body and of
+   * the accreditation, since its certificates carry no seal.
    */
   async *ACCREDITATION_EXPIRING({ organizationId, context }) {
     const dueDate = formatCalendarDate(context.validUntil);
     const daysRemaining = context.daysRemaining;
+
+    const [lab] = await inOrg(organizationId, (o) =>
+      o
+        .select({
+          accreditationBodyCode: organization.accreditationBodyCode,
+          accreditationBody: organization.accreditationBody,
+        })
+        .from(organization)
+        .where(eq(organization.id, organizationId))
+        .limit(1),
+    );
+    const bodyCode = lab?.accreditationBodyCode ?? null;
+    const usesSeal = accreditationUsesSeal(bodyCode);
+    const bodyName = usesSeal
+      ? "Cgcre/RBC"
+      : (accreditationBodyName({
+          accreditationBodyCode: bodyCode,
+          accreditationBody: lab?.accreditationBody ?? null,
+        }) ?? "do laboratório");
+    const days = `${daysRemaining} ${daysRemaining === 1 ? "dia" : "dias"}`;
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -472,12 +499,14 @@ export const complianceRecipes = {
         type: "ACCREDITATION_EXPIRING",
         priority: daysRemaining <= 7 ? "HIGH" : "MEDIUM",
         title: "Acreditação com vigência expirando",
-        message: `A vigência da acreditação Cgcre/RBC do laboratório termina em ${daysRemaining} ${daysRemaining === 1 ? "dia" : "dias"} (${dueDate}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação.`,
+        message: usesSeal
+          ? `A vigência da acreditação Cgcre/RBC do laboratório termina em ${days} (${dueDate}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação.`
+          : `A vigência da acreditação do laboratório (${bodyName}) termina em ${days} (${dueDate}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM a acreditação. Atualize a janela de vigência nas configurações após a renovação.`,
         actionUrl: "/dashboard/settings/organization",
         emailContext: {
           type: "compliance",
           data: {
-            itemName: "Acreditação Cgcre/RBC",
+            itemName: `Acreditação ${bodyName}`,
             dueDate,
             daysRemaining,
           },

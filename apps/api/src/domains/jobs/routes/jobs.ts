@@ -95,6 +95,7 @@ import {
 } from "../../../lib/storage";
 import { createCalibrationJob } from "../jobs";
 import {
+  frozenAccreditationBodyCodeColumn,
   frozenSealColumn,
   frozenSealJoin,
   frozenSealOf,
@@ -449,6 +450,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           // The seal decision frozen at approval (null before approval
           // and for records approved before migration 0120).
           frozenSeal: frozenSealColumn,
+          frozenAccreditationBodyCode: frozenAccreditationBodyCodeColumn,
         })
         .from(calibrationJob)
         .leftJoin(customer, eq(calibrationJob.customerId, customer.id))
@@ -539,7 +541,12 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
     amendmentInProgress,
     approvalBlockedForMember,
   } = loaded;
-  const { frozenSeal, submittedBy: _submittedBy, ...job } = loadedJob;
+  const {
+    frozenSeal,
+    frozenAccreditationBodyCode,
+    submittedBy: _submittedBy,
+    ...job
+  } = loadedJob;
   const derivedAssetSnapshot =
     job.assetSnapshot ??
     (job.status === "REJECTED" ||
@@ -564,7 +571,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
   const result = {
     ...job,
     assetSnapshot: derivedAssetSnapshot,
-    accreditationSeal: frozenSealOf(frozenSeal),
+    accreditationSeal: frozenSealOf(frozenSeal, frozenAccreditationBodyCode),
     certificateLifecycle: certificateLifecycle
       ? {
           status: certificateLifecycle.status,

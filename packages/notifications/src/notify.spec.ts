@@ -1481,6 +1481,31 @@ describe("notify", () => {
     expect(viaWrapper).toHaveLength(1);
   });
 
+  it("#416: an A2LA laboratory's expiring accreditation reads of A2LA and of the accreditation, not of the Cgcre seal", async () => {
+    const originalSelect = fakeDb.select;
+    fakeDb.select = (fields) =>
+      fields && "accreditationBodyCode" in fields && !("street" in fields)
+        ? queryResolvingTo([
+            { accreditationBodyCode: "a2la", accreditationBody: null },
+          ])
+        : originalSelect(fields);
+    try {
+      await notify("ACCREDITATION_EXPIRING", {
+        organizationId: "org-lab",
+        context: { daysRemaining: 30, validUntil: day(30) },
+      });
+    } finally {
+      fakeDb.select = originalSelect;
+    }
+    expect(recorded.inserts.map((insert) => insert["message"])).toEqual([
+      "A vigência da acreditação do laboratório (A2LA) termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM a acreditação. Atualize a janela de vigência nas configurações após a renovação.",
+      "A vigência da acreditação do laboratório (A2LA) termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM a acreditação. Atualize a janela de vigência nas configurações após a renovação.",
+    ]);
+    for (const insert of recorded.inserts) {
+      expect(String(insert["message"])).not.toMatch(/Cgcre|selo/);
+    }
+  });
+
   it("delivers rows one at a time: the second recipient is read after the first was sent", async () => {
     const order: string[] = [];
     const originalSelect = fakeDb.select;

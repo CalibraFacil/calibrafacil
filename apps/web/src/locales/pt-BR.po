@@ -2201,6 +2201,10 @@ msgid "A aprovação já foi registrada; falta emitir o certificado."
 msgstr "A aprovação já foi registrada; falta emitir o certificado."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação."
+msgstr "A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação."
 msgstr "A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação."
 
@@ -2729,6 +2733,10 @@ msgstr "A unidade deixa de fazer parte do grupo e some da visão consolidada do 
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "A unidade já teve certificado: sem um padrão válido, a emissão é bloqueada"
 msgstr "A unidade já teve certificado: sem um padrão válido, a emissão é bloqueada"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação."
+msgstr "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação."
 
 #: apps/web/src/features/jobs/detail-model/review-model.ts
 msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação."
@@ -3311,6 +3319,7 @@ msgid "acreditação"
 msgstr "acreditação"
 
 #: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/standards/components/standard-record-header.tsx
@@ -3329,6 +3338,10 @@ msgstr "Acreditação ativa. O selo será emitido nos certificados de métodos c
 msgid "Acreditação ativa. Os certificados de métodos com escopo acreditado trazem este bloco, com o organismo e o número como você os digitou."
 msgstr "Acreditação ativa. Os certificados de métodos com escopo acreditado trazem este bloco, com o organismo e o número como você os digitou."
 
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Acreditação desativada"
+msgstr "Acreditação desativada"
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditação do laboratório (nº)"
 msgstr "Acreditação do laboratório (nº)"
@@ -3340,6 +3353,10 @@ msgstr "Acreditação do provedor"
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Acreditação do provedor (opcional)"
 msgstr "Acreditação do provedor (opcional)"
+
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Acreditação em vigor"
+msgstr "Acreditação em vigor"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditado por organismo signatário do ILAC MRA (Cgcre/RBC)"
@@ -4449,6 +4466,10 @@ msgid "Aprovar recall"
 msgstr "Aprovar recall"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Aprovar sem acreditação"
+msgstr "Aprovar sem acreditação"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Aprovar sem selo"
 msgstr "Aprovar sem selo"
 
@@ -4656,6 +4677,10 @@ msgstr "As leituras, os resultados, os padrões e as condições ambientais fica
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
 msgstr "As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+msgstr "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
 
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "As mais antigas podem estar ocultas"
@@ -7089,6 +7114,10 @@ msgid "Certificados A1 desta unidade. O padrão assina os certificados de calibr
 msgstr "Certificados A1 desta unidade. O padrão assina os certificados de calibração."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização."
+msgstr "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
 msgstr "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
 
@@ -7121,6 +7150,10 @@ msgstr "Certificados emitidos continuam verificáveis na página pública de ver
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
 msgstr "Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+msgstr "Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
 
 #: apps/web/src/app/router/route-registry.ts
 msgid "Certificados ICP"
@@ -7685,6 +7718,14 @@ msgstr "com {discountAmount} de desconto"
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Com {first}"
 msgstr "Com {first}"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "com a acreditação"
+msgstr "com a acreditação"
+
+#: apps/web/src/features/certificates/record-page.tsx
+msgid "Com a acreditação"
+msgstr "Com a acreditação"
 
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Com a CAPA aberta"
@@ -9005,6 +9046,10 @@ msgstr "Copie o nome e o valor abaixo. A propagação leva de alguns minutos a a
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Copie os valores da linha correspondente do escopo publicado pela Cgcre. A CMC vale para k=2."
 msgstr "Copie os valores da linha correspondente do escopo publicado pela Cgcre. A CMC vale para k=2."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Copie os valores da linha correspondente do escopo publicado pelo organismo de acreditação. A CMC vale para k=2."
+msgstr "Copie os valores da linha correspondente do escopo publicado pelo organismo de acreditação. A CMC vale para k=2."
 
 #: apps/web/src/app/router/settings-search.ts
 msgid "cores"
@@ -11346,6 +11391,14 @@ msgid "Em produção"
 msgstr "Em produção"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+msgstr "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+msgstr "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso."
 msgstr "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso."
 
@@ -12585,6 +12638,7 @@ msgid "Escopo"
 msgstr "Escopo"
 
 #: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/record-model.ts
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Escopo acreditado"
@@ -14304,6 +14358,7 @@ msgstr "Falta o motivo da etapa"
 msgid "Falta o nome do organismo"
 msgstr "Falta o nome do organismo"
 
+#: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Falta o número"
 msgstr "Falta o número"
@@ -16365,6 +16420,10 @@ msgstr "Justificativa para verificar sem independência"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Justificativa:"
 msgstr "Justificativa:"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Justifique a emissão sem a acreditação…"
+msgstr "Justifique a emissão sem a acreditação…"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Justifique a emissão sem o selo de acreditação…"
@@ -20596,6 +20655,10 @@ msgid "o escopo acreditado"
 msgstr "o escopo acreditado"
 
 #: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+msgstr "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
 msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
 msgstr "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
 
@@ -21073,6 +21136,10 @@ msgid "O registro local permanece neste computador, mas esta alteração sai da 
 msgstr "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado neste computador."
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
+msgstr "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem o selo de acreditação."
 msgstr "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem o selo de acreditação."
 
@@ -21107,6 +21174,10 @@ msgstr "O servidor não respondeu como esperado. Tente de novo em instantes. Nad
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 msgid "O servidor recusa o envio enquanto houver um padrão que não vale mais. Substitua-o na bancada e envie de lá."
 msgstr "O servidor recusa o envio enquanto houver um padrão que não vale mais. Substitua-o na bancada e envie de lá."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição."
+msgstr "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição."
@@ -22487,6 +22558,10 @@ msgstr "Parte do escopo"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Parte do escopo é obrigatória"
 msgstr "Parte do escopo é obrigatória"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação."
+msgstr "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação."
 
 #: apps/web/src/features/jobs/detail-model/review-model.ts
 msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação."
@@ -26727,13 +26802,21 @@ msgstr "Selecione…"
 msgid "Selo"
 msgstr "Selo"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization-model.ts
 msgid "Selo ativo"
 msgstr "Selo ativo"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization-model.ts
 msgid "Selo desativado"
 msgstr "Selo desativado"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "sem a acreditação"
+msgstr "sem a acreditação"
+
+#: apps/web/src/features/certificates/record-page.tsx
+msgid "Sem a acreditação"
+msgstr "Sem a acreditação"
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/settings/organization-model.ts
@@ -30691,7 +30774,7 @@ msgstr "Vigência desde {effectiveFrom}"
 msgid "Vigência e pagamento"
 msgstr "Vigência e pagamento"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization-model.ts
 msgid "Vigência expirada"
 msgstr "Vigência expirada"
 

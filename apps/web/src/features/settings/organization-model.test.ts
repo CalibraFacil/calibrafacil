@@ -8,6 +8,7 @@ import type {
   OrganizationUnit,
 } from '@/features/settings/types'
 import {
+  accreditationStatusBadge,
   accreditationMissing,
   accreditationNumberError,
   withAccreditationBody,
@@ -496,5 +497,26 @@ describe('accrediting body in the settings form', () => {
     expect(
       getAccreditationPreviewStatus({ ...a2la, accreditationBodyCode: '' }),
     ).toBe('incomplete')
+  })
+})
+
+// #416: the badge speaks of the seal only for Cgcre, which has one.
+describe('accreditation status badge per body', () => {
+  it('Cgcre (and a lab that has not chosen) keeps the seal', () => {
+    const badge = accreditationStatusBadge(true)
+    expect(badge.active.label).toBe('Selo ativo')
+    expect(badge.inactive.label).toBe('Selo desativado')
+  })
+
+  it('any other body reads of the accreditation, never of a seal', () => {
+    const badge = accreditationStatusBadge(false)
+    expect(badge.active).toEqual({ label: 'Acreditação em vigor', tone: 'ok' })
+    expect(badge.inactive).toEqual({
+      label: 'Acreditação desativada',
+      tone: 'neutral',
+    })
+    for (const state of Object.values(badge)) {
+      expect(state.label).not.toMatch(/Selo/)
+    }
   })
 })

@@ -183,6 +183,43 @@ describe('CertificateRecordPage', () => {
     ).toBeTruthy()
   })
 
+  it("#416: a Cgcre certificate lists its seal; another body's lists the accreditation, never a seal", () => {
+    const seal = {
+      accredited: true,
+      withheldReason: null,
+      evaluatedAt: '2026-05-20T10:00:00.000Z',
+    }
+    renderRecord({
+      status: 'APPROVED',
+      accreditationSeal: { ...seal, bodyCode: 'cgcre' },
+    })
+    let properties = screen.getByRole('region', { name: 'Propriedades' })
+    expect(within(properties).getByText('Selo')).toBeTruthy()
+    expect(
+      within(properties).getByText('Com o símbolo de acreditação'),
+    ).toBeTruthy()
+    cleanup()
+
+    for (const bodyCode of ['a2la', 'other']) {
+      renderRecord({
+        status: 'APPROVED',
+        accreditationSeal: { ...seal, bodyCode },
+      })
+      properties = screen.getByRole('region', { name: 'Propriedades' })
+      expect(within(properties).getByText('Acreditação')).toBeTruthy()
+      expect(within(properties).getByText('Com a acreditação')).toBeTruthy()
+      expect(within(properties).queryByText(/Selo|símbolo/)).toBeNull()
+      cleanup()
+    }
+
+    renderRecord({
+      status: 'APPROVED',
+      accreditationSeal: { ...seal, accredited: false, bodyCode: 'ukas' },
+    })
+    properties = screen.getByRole('region', { name: 'Propriedades' })
+    expect(within(properties).getByText('Sem a acreditação')).toBeTruthy()
+  })
+
   it('says how to verify in one plain line, with no developer note', () => {
     renderRecord({ status: 'APPROVED' })
     expect(

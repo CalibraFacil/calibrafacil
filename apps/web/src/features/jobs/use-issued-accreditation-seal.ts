@@ -1,4 +1,5 @@
 import {
+  accreditationUsesSeal,
   normalizeAccreditationNumber,
   resolveIssuedAccreditationSeal,
 } from '@calibra-facil/shared'
@@ -41,5 +42,8 @@ export function useIssuedAccreditationSeal(job: ApprovedJobRecordData) {
       ...(approvedAtDate ? { atDate: approvedAtDate } : {}),
     },
   })
-  return { accredited, withheldReason, accreditationNumber }
+  // The body the certificate was frozen with: "cgcre" (or none, a record
+  // frozen before the body existed) prints the seal; any other prints text.
+  const usesSeal = accreditationUsesSeal(job.accreditationSeal?.bodyCode)
+  return { accredited, withheldReason, accreditationNumber, usesSeal }
 }
