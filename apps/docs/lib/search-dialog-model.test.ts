@@ -56,6 +56,20 @@ describe("resultsStatus", () => {
   });
 });
 
+describe("resultsStatus in English", () => {
+  test("says the same things in the reader's language", () => {
+    assert.equal(resultsStatus("cert", true, false, [], "en"), "Searching…");
+    assert.equal(
+      resultsStatus("cert", false, false, [], "en"),
+      "No results found",
+    );
+    assert.equal(
+      resultsStatus("cert", false, false, [page, heading, page], "en"),
+      "2 pages, 1 excerpt",
+    );
+  });
+});
+
 describe("resultsStatus, links that leave the docs", () => {
   const link = { type: "page", external: true };
   const linkExcerpt = { type: "text", external: true };

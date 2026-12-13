@@ -57,7 +57,7 @@ export function CodeRegion({
 }: Labelled<ComponentProps<"pre">>) {
   // A diagram's label is its title (lib/rehype-region-labels.ts): said once.
   const name =
-    label !== undefined && /^Diagrama\b/i.test(props.title?.trim() ?? "")
+    label !== undefined && /^Diagram(a)?\b/i.test(props.title?.trim() ?? "")
       ? label
       : [label ?? "Código", props.title].filter(Boolean).join(": ");
   return (

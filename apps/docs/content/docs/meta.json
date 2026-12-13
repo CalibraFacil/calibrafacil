@@ -3,19 +3,25 @@
   "pages": [
     "index",
     "---Comece aqui---",
-    "visao-geral",
     "primeiros-passos",
     "conceitos",
     "---Operação do laboratório---",
-    "metodos",
-    "operacao-comercial",
-    "calibracao",
-    "qualidade",
-    "---Certificados e cálculos---",
+    "operacao",
+    "calibracoes",
     "certificados",
+    "cadastros",
+    "---Laboratório e qualidade---",
+    "laboratorio",
+    "metodos",
     "incerteza",
-    "---Plataforma e integrações---",
+    "qualidade",
+    "---Gestão---",
+    "financeiro",
+    "portal-do-cliente",
     "plataforma",
-    "integracoes"
+    "integracoes",
+    "---Hospedar e desenvolver---",
+    "auto-hospedagem",
+    "desenvolvimento"
   ]
 }

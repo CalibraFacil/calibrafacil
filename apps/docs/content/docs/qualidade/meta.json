@@ -1,4 +1,9 @@
 {
   "title": "Qualidade",
-  "pages": ["competencias", "nao-conformidades", "capa"]
+  "pages": [
+    "nao-conformidades",
+    "capa",
+    "ensaios-de-proficiencia",
+    "cartas-de-controle"
+  ]
 }

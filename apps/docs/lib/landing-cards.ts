@@ -1,8 +1,11 @@
-// The cards of the landing page's path chooser ("Escolha seu caminho"), read
-// from content/docs/index.mdx so the search index lists each as a result of
-// its own: the structured data of a page holds a card's text but not its title
-// or its link, and the landing page is ranked low on purpose (it mentions
-// everything), which hid the hosting guide ("docker", "backup", "hospedar").
+// The cards of the landing page's path chooser ("Escolha seu caminho" /
+// "Choose your path"), read from content/docs/index.mdx (pt-BR) and
+// index.en.mdx (English) so the search index lists each as a result of its
+// own: the structured data of a page holds a card's text but not its title or
+// its link, and the landing page is ranked low on purpose (it mentions
+// everything), which hid the hosting section ("docker", "backup", "hospedar").
+
+import type { Lang } from "./i18n.ts";
 
 export type LandingCard = {
   title: string;
@@ -12,8 +15,16 @@ export type LandingCard = {
   keywords: string | null;
 };
 
-/** The section of the landing page whose cards are the ways in. */
-export const LANDING_SECTION = "Escolha seu caminho";
+/** The section of each language's landing page whose cards are the ways in. */
+export const LANDING_SECTION: Record<Lang, string> = {
+  "pt-BR": "Escolha seu caminho",
+  en: "Choose your path",
+};
+
+/** The landing page's file, under content/docs. */
+export function landingFile(lang: Lang): string {
+  return lang === "pt-BR" ? "index.mdx" : `index.${lang}.mdx`;
+}
 
 const CARD = /<Card\b([^>]*)>([\s\S]*?)<\/Card>/g;
 
@@ -22,11 +33,15 @@ function attribute(attributes: string, name: string): string | null {
   return match?.[1] ?? null;
 }
 
-/** The cards of the first grid under `## Escolha seu caminho`. */
-export function parseLandingCards(mdx: string): LandingCard[] {
-  const start = mdx.indexOf(`## ${LANDING_SECTION}`);
+/** The cards of the first grid under the language's `## Escolha seu caminho`. */
+export function parseLandingCards(
+  mdx: string,
+  lang: Lang = "pt-BR",
+): LandingCard[] {
+  const heading = LANDING_SECTION[lang];
+  const start = mdx.indexOf(`## ${heading}`);
   if (start === -1) return [];
-  const rest = mdx.slice(start + LANDING_SECTION.length + 3);
+  const rest = mdx.slice(start + heading.length + 3);
   const next = rest.search(/^## /m);
   const section = next === -1 ? rest : rest.slice(0, next);
   const cards: LandingCard[] = [];
@@ -40,14 +55,7 @@ export function parseLandingCards(mdx: string): LandingCard[] {
   return cards;
 }
 
-/** A card that leaves the docs (the hosting guide and the architecture notes live in the repository). */
+/** A card that leaves the docs (a link to the repository, say). */
 export function isExternal(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
-
-/**
- * Where a card that leaves the docs says it goes, in the place of the docs'
- * name in the trail of a search result: the reader sees the result is not a
- * page of the docs before choosing it.
- */
-export const EXTERNAL_TRAIL = "Repositório (GitHub)";

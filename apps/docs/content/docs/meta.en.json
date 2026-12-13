@@ -1,0 +1,27 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "index",
+    "---Start here---",
+    "primeiros-passos",
+    "conceitos",
+    "---Lab operations---",
+    "operacao",
+    "calibracoes",
+    "certificados",
+    "cadastros",
+    "---Laboratory and quality---",
+    "laboratorio",
+    "metodos",
+    "incerteza",
+    "qualidade",
+    "---Management---",
+    "financeiro",
+    "portal-do-cliente",
+    "plataforma",
+    "integracoes",
+    "---Host and develop---",
+    "auto-hospedagem",
+    "desenvolvimento"
+  ]
+}

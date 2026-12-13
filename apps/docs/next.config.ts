@@ -17,6 +17,10 @@ const config: NextConfig = {
   basePath: docsBasePath,
   // A static export has no image optimizer.
   images: { unoptimized: true },
+  // Each language is a root layout of its own (app/(pt-BR), app/(en)/en):
+  // with no shared layout, the 404 for unmatched URLs is
+  // app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   // Extra origins (a tunnel, another device) allowed to talk to `next dev`,
   // comma-separated in NEXT_DEV_ALLOWED_ORIGINS. Without them Next blocks
   // /_next/webpack-hmr and /_next/static requests from non-localhost origins.

@@ -4,7 +4,9 @@ import {
   SearchFieldTrigger,
   SearchIconTrigger,
 } from "@/components/search-triggers";
+import { langPrefix, type Lang } from "./i18n";
 import { docsBasePath, site } from "./site";
+import { docsStrings } from "./translations";
 
 // The docs are exported as static files (images are unoptimized), and
 // next/image does not add the basePath to an unoptimized src, so the brand
@@ -21,7 +23,7 @@ const githubMark = (
   </svg>
 );
 
-export function baseOptions(): BaseLayoutProps {
+export function baseOptions(lang: Lang): BaseLayoutProps {
   return {
     slots: {
       searchTrigger: { sm: SearchIconTrigger, full: SearchFieldTrigger },
@@ -46,10 +48,15 @@ export function baseOptions(): BaseLayoutProps {
           {site.name}
         </span>
       ),
-      url: "/",
+      // The language's own start page: /docs or /docs/en.
+      url: langPrefix(lang) || "/",
     },
     links: [
-      { text: "Site do projeto", url: site.productUrl, external: true },
+      {
+        text: docsStrings[lang].projectSite,
+        url: site.productUrl,
+        external: true,
+      },
       {
         type: "icon",
         text: "GitHub",

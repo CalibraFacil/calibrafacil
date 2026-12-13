@@ -1,0 +1,80 @@
+---
+title: "Solicitações de calibração"
+description: Pedidos de calibração enviados pelos clientes através do Portal, da criação até a conversão em calibrações.
+---
+
+{/* TODO(U2): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, operacao/solicitacoes). */}
+As **solicitações** são o ponto de entrada do trabalho a partir do cliente. Em vez de o laboratório receber emails ou planilhas, o cliente — pelo [Portal do Cliente](/portal-do-cliente/visao-geral) — cria uma solicitação estruturada que entra direto na fila operacional.
+
+Acesse em **Painel → Solicitações** (`/dashboard/requests`).
+
+## Quando usar solicitações
+
+- O cliente quer pedir uma calibração de instrumentos que já tem cadastrados.
+- O cliente quer pedir uma calibração de instrumentos que ainda não foram cadastrados.
+- A operação quer centralizar pedidos sem depender de canais informais.
+
+Se o trabalho começa no laboratório (não no cliente), pule a solicitação e crie diretamente uma [ordem de serviço](/operacao/ordens-de-servico).
+
+## Ciclo de vida
+
+Uma solicitação segue um fluxo simples antes de virar trabalho efetivo. A análise é opcional: o laboratório pode aprovar direto uma solicitação **Pendente**, e pode recusar uma **Aprovada** enquanto ela não foi convertida.
+
+```text title="Diagrama: ciclo de vida da solicitação"
+          ┌──────────────────────┐
+          │                      ▼
+Pendente ─┴──► Em análise ──► Aprovada ──► Convertida
+   │               │             │
+   └───────────────┴─────────────┴──► Recusada
+```
+
+**Pendente** é a solicitação enviada pelo cliente; **Em análise**, o atendimento do laboratório trabalhando nela; **Convertida** vira uma calibração por item. **Recusada** encerra o fluxo e só é possível antes da conversão.
+
+Cada transição é registrada na trilha de auditoria. Uma solicitação **Convertida** não volta atrás: as calibrações geradas seguem o próprio fluxo em [Ordens de Calibração](/calibracoes/visao-geral).
+
+## O que o cliente envia
+
+No portal, o cliente preenche:
+
+- **Instrumentos** — escolha de itens já cadastrados ou descrição de itens novos a serem registrados pelo laboratório.
+- **Como vai enviar** — três opções:
+  - **Levar ao laboratório** — entrega no balcão;
+  - **Transportadora** — envio com nota fiscal: o cliente informa o **número da nota**, a **chave de acesso**, a **transportadora** e a **data de emissão** da nota fiscal de remessa para conserto, de modo que o instrumento já chega vinculado ao seu documento fiscal;
+  - **No local** — o técnico vai até o cliente: o cliente pode indicar uma **data preferida** (opcional, o laboratório confirma) e o **endereço da visita** (em branco, vale o endereço cadastrado).
+- **Prazo desejado** — opcional; o laboratório define o prazo definitivo de cada calibração ao converter a solicitação.
+- **Observações** — informações operacionais (uso típico do instrumento, restrições, etc.).
+
+## O que o laboratório faz
+
+Ao receber a solicitação, o atendimento:
+
+1. Revisa os instrumentos descritos. Se forem novos, cria os ativos correspondentes em [Ativos](/cadastros/instrumentos).
+2. Aprova a solicitação.
+3. **Converte** a solicitação em calibrações: para cada item, **escolhe o serviço** do [catálogo](/cadastros/servicos) (o cliente não escolhe serviço no portal), o técnico e o prazo, e o sistema cria uma calibração (a tela da solicitação registra "Convertida em calibrações"). O técnico indicado é notificado da atribuição.
+4. Se necessário, recusa a solicitação, informando o motivo.
+
+Se a forma de envio é **No local**, a conversão também cria uma [visita](/operacao/visitas) que reúne todas as calibrações geradas; a tela de conversão pede a data e o técnico da visita.
+
+A partir desse ponto, o trabalho segue em [Ordens de calibração](/calibracoes/visao-geral). A conversão não cria uma [ordem de serviço](/operacao/ordens-de-servico): ela gera as calibrações (e, no envio **No local**, a visita). A ordem de serviço, com orçamento e logística, é aberta à parte pelo atendimento.
+
+## Visibilidade para o cliente
+
+No portal, o cliente acompanha:
+
+- o status da solicitação;
+- o código da calibração gerada para cada item, depois da conversão;
+- eventuais notas do laboratório.
+
+A solicitação **não** dá acesso a medições ou certificados — esses ficam visíveis apenas após a calibração ser concluída.
+
+## Notificações automáticas
+
+| Evento                                | Para quem                       |
+| :------------------------------------ | :------------------------------ |
+| Solicitação submetida                 | Atendimento do laboratório      |
+| Solicitação em análise                | Cliente (no portal e por email) |
+| Solicitação aprovada                  | Cliente (no portal e por email) |
+| Solicitação recusada                  | Cliente (no portal e por email) |
+| Solicitação convertida em calibrações | Cliente (no portal e por email) |
+
+As visitas têm os próprios avisos (agendamento, confirmação, reagendamento, cancelamento e lembrete), descritos em [Visitas](/operacao/visitas#quem-é-avisado). Personalize os canais em [Notificações](/plataforma/notificacoes).

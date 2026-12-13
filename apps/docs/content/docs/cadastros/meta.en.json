@@ -1,0 +1,9 @@
+{
+  "title": "Records",
+  "pages": [
+    "clientes",
+    "instrumentos",
+    "servicos",
+    "materiais"
+  ]
+}

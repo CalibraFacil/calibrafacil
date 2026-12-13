@@ -1,4 +1,11 @@
 {
   "title": "Primeiros passos",
-  "pages": ["painel", "acesso-e-sso"]
+  "pages": [
+    "visao-geral",
+    "acesso",
+    "meu-trabalho",
+    "navegacao",
+    "paleta-de-comandos",
+    "idioma-e-preferencias"
+  ]
 }
