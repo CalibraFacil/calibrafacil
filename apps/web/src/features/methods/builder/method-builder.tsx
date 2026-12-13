@@ -202,6 +202,7 @@ export function MethodBuilder({
       if (errors > 0) {
         toast.error(
           plural(errors, {
+            0: 'Compilação com 0 erros',
             one: 'Compilação com # erro',
             other: 'Compilação com # erros',
           }),
@@ -210,6 +211,7 @@ export function MethodBuilder({
       } else if (warnings > 0) {
         toast.warning(
           plural(warnings, {
+            0: 'Compilação concluída com 0 avisos',
             one: 'Compilação concluída com # aviso',
             other: 'Compilação concluída com # avisos',
           }),
@@ -251,6 +253,7 @@ export function MethodBuilder({
       if (errors > 0) {
         toast.error(
           plural(errors, {
+            0: 'Preview com 0 erros',
             one: 'Preview com # erro',
             other: 'Preview com # erros',
           }),
@@ -261,6 +264,7 @@ export function MethodBuilder({
       } else if (warnings > 0) {
         toast.warning(
           plural(warnings, {
+            0: 'Preview calculado com 0 avisos',
             one: 'Preview calculado com # aviso',
             other: 'Preview calculado com # avisos',
           }),
@@ -873,6 +877,7 @@ export function MethodBuilder({
             {errorCount > 0 ? (
               <StatusBadge tone="critical">
                 {plural(errorCount, {
+                  0: '0 erros na compilação',
                   one: '# erro na compilação',
                   other: '# erros na compilação',
                 })}

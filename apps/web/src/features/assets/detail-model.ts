@@ -79,6 +79,7 @@ export function buildAssetCalibrationStatus(
       tone: 'critical',
       label: t`Calibração vencida`,
       description: t`Vencida há ${plural(overdue, {
+        0: '0 dias',
         one: '# dia',
         other: '# dias',
       })}. Recalibração necessária antes do uso.`,
@@ -95,6 +96,7 @@ export function buildAssetCalibrationStatus(
         daysUntilNext === 0
           ? t`Vence hoje. Agende a recalibração.`
           : t`Faltam ${plural(daysUntilNext, {
+              0: '0 dias',
               one: '# dia',
               other: '# dias',
             })} para o vencimento.`,

@@ -63,7 +63,7 @@ export function assetDueLabel(asset: {
   const daysOverdue = Math.abs(days)
   if (calibration.level === 'overdue') {
     return {
-      text: t`vencida há ${plural(daysOverdue, { one: '# dia', other: '# dias' })}`,
+      text: t`vencida há ${plural(daysOverdue, { 0: '0 dias', one: '# dia', other: '# dias' })}`,
       tone: 'critical',
     }
   }
@@ -72,7 +72,7 @@ export function assetDueLabel(asset: {
       text:
         days === 0
           ? t`vence hoje`
-          : t`vence em ${plural(days, { one: '# dia', other: '# dias' })}`,
+          : t`vence em ${plural(days, { 0: '0 dias', one: '# dia', other: '# dias' })}`,
       tone: 'warning',
     }
   }

@@ -49,7 +49,7 @@ function requestTitle(id: number | string): string {
 }
 
 function instrumentCount(count: number): string {
-  return plural(count, { one: '# instrumento', other: '# instrumentos' })
+  return plural(count, { 0: '0 instrumentos', one: '# instrumento', other: '# instrumentos' })
 }
 
 function serialLabel(serial: string): string {

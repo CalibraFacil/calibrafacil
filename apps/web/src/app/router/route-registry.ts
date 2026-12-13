@@ -1040,7 +1040,7 @@ export const dashboardRoutes = {
     documentTitle: msg`Cliente | Compliance`,
   },
   '/dashboard/clients/$id/orders': {
-    title: msg`Pedidos`,
+    title: msg({ message: 'Pedidos', context: 'customer orders tab' }),
     documentTitle: msg`Cliente | Pedidos`,
   },
   '/dashboard/clients/$id/certificates': {

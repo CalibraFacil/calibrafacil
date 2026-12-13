@@ -166,7 +166,7 @@ export function NewFinanceContractPage() {
           description={t`A janela em que os preços valem e o prazo padrão das cobranças.`}
         >
           <FormRow columns={3}>
-            <Field label={t`Início`} error={errors.effectiveFrom}>
+            <Field label={t({ message: 'Início', context: 'start date' })} error={errors.effectiveFrom}>
               <Input
                 type="date"
                 value={effectiveFrom}

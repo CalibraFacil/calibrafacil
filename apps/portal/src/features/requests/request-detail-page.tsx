@@ -230,6 +230,7 @@ export function RequestDetailPage({ id }: { id: string }) {
             label: plural(
               { count: data.items.length },
               {
+                0: "0 instrumentos",
                 one: "# instrumento",
                 other: "# instrumentos",
               },

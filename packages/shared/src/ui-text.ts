@@ -17,20 +17,27 @@
  * pt-BR.
  */
 
-type Translator = (text: string) => string;
+type Translator = (text: string, context?: string) => string;
 
 const identity: Translator = (text) => text;
 
 let translator: Translator = identity;
 
-/** Marks a pt-BR literal for extraction. Returns it unchanged. */
-export function uiText(text: string): string {
+/**
+ * Marks a pt-BR literal for extraction. Returns it unchanged. A second literal
+ * is the translation context, for a word that means different things in
+ * different places ("Recebido": a payment, an instrument); read it back with
+ * the same context (`translateUiText(text, context)`, or a vocabulary's
+ * `labelContext`).
+ */
+export function uiText(text: string, context?: string): string {
+  void context;
   return text;
 }
 
 /** The text in the active locale, or the text itself (server, no translation). */
-export function translateUiText(text: string): string {
-  return translator(text);
+export function translateUiText(text: string, context?: string): string {
+  return translator(text, context);
 }
 
 /** Called by `@calibra-facil/i18n` when a browser app activates a locale. */

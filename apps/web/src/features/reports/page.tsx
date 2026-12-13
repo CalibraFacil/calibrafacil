@@ -227,6 +227,7 @@ export function ConsolidatedReportsPage() {
     maxDecimals: 1,
   })
   const bestApprovals = plural(bestApprovedCount, {
+    0: '0 aprovações',
     one: '# aprovação',
     other: '# aprovações',
   })
@@ -424,6 +425,7 @@ export function ConsolidatedReportsPage() {
                     detail={
                       highlights?.highestVolumeUnit
                         ? plural(volumeJobs, {
+                            0: '0 calibrações no período',
                             one: '# calibração no período',
                             other: '# calibrações no período',
                           })
@@ -720,6 +722,7 @@ function ComparisonTable({
                   facts={[
                     t`${jobsCreated} no período`,
                     plural(overdueNow, {
+                      0: '0 atrasadas',
                       one: '# atrasada',
                       other: '# atrasadas',
                     }),

@@ -45,6 +45,7 @@ function financialSummaryDescription(summary: PortalFinancialSummary) {
       : 0;
     const amount = formatMoneyBRL(summary.openAmountCents);
     return plural(days, {
+      0: `Vencido há 0 dias · ${amount} em aberto`,
       one: `Vencido há # dia · ${amount} em aberto`,
       other: `Vencido há # dias · ${amount} em aberto`,
     });

@@ -40,7 +40,7 @@ import {
 import { useLegalMetrologyRegulationsData } from '@/features/assets/queries'
 
 function technologyOption(technology: string, months: number) {
-  return t`${technology} — ${plural(months, { one: '# mês', other: '# meses' })}`
+  return t`${technology} — ${plural(months, { 0: '0 meses', one: '# mês', other: '# meses' })}`
 }
 
 /**

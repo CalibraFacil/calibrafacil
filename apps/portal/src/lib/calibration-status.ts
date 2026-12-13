@@ -65,6 +65,7 @@ function describe(status: CalibrationStatus, daysDelta: number | null): string {
     case "OVERDUE": {
       const days = Math.abs(daysDelta ?? 0);
       return plural(days, {
+        0: "Vencida há 0 dias",
         one: "Vencida há # dia",
         other: "Vencida há # dias",
       });
@@ -74,7 +75,7 @@ function describe(status: CalibrationStatus, daysDelta: number | null): string {
       const days = daysDelta ?? 0;
       return days === 0 && status === "DUE_SOON"
         ? t`Vence hoje`
-        : plural(days, { one: "Vence em # dia", other: "Vence em # dias" });
+        : plural(days, { 0: "Vence em 0 dias", one: "Vence em # dia", other: "Vence em # dias" });
     }
   }
 }

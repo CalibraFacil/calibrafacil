@@ -43,6 +43,7 @@ export function NotificationsPage() {
                       id: "unread",
                       tone: "info",
                       label: plural(unreadCount, {
+                        0: "0 não lidas",
                         one: "# não lida",
                         other: "# não lidas",
                       }),

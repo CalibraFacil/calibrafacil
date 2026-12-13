@@ -144,8 +144,8 @@ export function dueDistance(days: number | null): string | null {
   if (days === 0) return t`hoje`
   const abs = Math.abs(days)
   return days < 0
-    ? t`há ${plural(abs, { one: '# dia', other: '# dias' })}`
-    : t`em ${plural(abs, { one: '# dia', other: '# dias' })}`
+    ? t`há ${plural(abs, { 0: '0 dias', one: '# dia', other: '# dias' })}`
+    : t`em ${plural(abs, { 0: '0 dias', one: '# dia', other: '# dias' })}`
 }
 
 // — Open work —

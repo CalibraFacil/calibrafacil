@@ -423,6 +423,7 @@ function FleetStrip({
     plural(
       { total: equipment.total },
       {
+        0: "0 instrumentos ativos",
         one: "# instrumento ativo",
         other: "# instrumentos ativos",
       },
@@ -621,6 +622,7 @@ function UnitBreakdown() {
                   {plural(
                     { total: unit.total },
                     {
+                      0: "0 instrumentos",
                       one: "# instrumento",
                       other: "# instrumentos",
                     },
@@ -632,6 +634,7 @@ function UnitBreakdown() {
                   {plural(
                     { overdue: unit.overdue },
                     {
+                      0: "0 vencidos",
                       one: "# vencido",
                       other: "# vencidos",
                     },

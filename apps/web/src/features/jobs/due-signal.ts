@@ -27,6 +27,7 @@ export function jobDueSignal(job: {
           ? plural(
               { days: -remaining },
               {
+                0: 'Atrasada há 0 dias',
                 one: 'Atrasada há # dia',
                 other: 'Atrasada há # dias',
               },
@@ -44,5 +45,5 @@ export function jobDueSignal(job: {
 }
 
 function dueInDays(count: number) {
-  return plural(count, { one: 'Vence em # dia', other: 'Vence em # dias' })
+  return plural(count, { 0: 'Vence em 0 dias', one: 'Vence em # dia', other: 'Vence em # dias' })
 }

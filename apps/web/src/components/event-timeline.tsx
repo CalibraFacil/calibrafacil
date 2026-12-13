@@ -164,6 +164,7 @@ function EventTimelineContent({
           {expanded
             ? t`Mostrar menos`
             : plural(hiddenCount, {
+                0: 'Mostrar mais 0 eventos',
                 one: 'Mostrar mais # evento',
                 other: 'Mostrar mais # eventos',
               })}

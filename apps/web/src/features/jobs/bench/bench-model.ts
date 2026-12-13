@@ -187,6 +187,7 @@ function preparationStep(input: BenchStepInput): StepDraft {
       hint: plural(
         { problemCount: input.standardProblemCount },
         {
+          0: '0 padrões não estão válidos',
           one: 'Um padrão não está válido',
           other: '# padrões não estão válidos',
         },
@@ -228,6 +229,7 @@ function preparationStep(input: BenchStepInput): StepDraft {
     hint: plural(
       { standardCount: input.selectedStandardCount },
       {
+        0: '0 padrões · data e local registrados',
         one: '# padrão · data e local registrados',
         other: '# padrões · data e local registrados',
       },
@@ -304,6 +306,7 @@ function readingsSteps(input: BenchStepInput): StepDraft[] {
           : plural(
               { total: group.total },
               {
+                0: `${complete} de 0 pontos completos`,
                 one: `${complete} de # ponto completo`,
                 other: `${complete} de # pontos completos`,
               },
@@ -326,7 +329,7 @@ function resultStep(input: BenchStepInput): StepDraft {
     return {
       ...base,
       state: 'todo',
-      hint: plural(alertCount, { one: '# alerta', other: '# alertas' }),
+      hint: plural(alertCount, { 0: '0 alertas', one: '# alerta', other: '# alertas' }),
     }
   }
   if (awaitingCount > 0) {
@@ -623,6 +626,7 @@ export function benchIncompletePoints(
         label: plural(
           { incomplete: group.total - group.complete },
           {
+            0: `${groupLabel}: 0 pontos incompletos`,
             one: `${groupLabel}: # ponto incompleto`,
             other: `${groupLabel}: # pontos incompletos`,
           },

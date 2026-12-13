@@ -154,6 +154,7 @@ export function getDataSourceIndicatorModel(
         label: t`Pendente`,
         title: t`Alterações de outro usuário`,
         description: plural(forOtherUser, {
+          0: '0 alterações de outro usuário aguardam esse usuário entrar para serem enviadas.',
           one: '# alteração de outro usuário aguarda esse usuário entrar para ser enviada.',
           other:
             '# alterações de outro usuário aguardam esse usuário entrar para serem enviadas.',
@@ -165,6 +166,7 @@ export function getDataSourceIndicatorModel(
     }
 
     const ownDescription = plural(own, {
+      0: '0 alterações aguardando envio para a nuvem.',
       one: '# alteração aguardando envio para a nuvem.',
       other: '# alterações aguardando envio para a nuvem.',
     })
@@ -172,6 +174,7 @@ export function getDataSourceIndicatorModel(
       forOtherUser === 0
         ? ''
         : ` ${plural(forOtherUser, {
+            0: 'Mais 0 alterações de outro usuário aguardam esse usuário entrar.',
             one: 'Mais # alteração de outro usuário aguarda esse usuário entrar.',
             other:
               'Mais # alterações de outro usuário aguardam esse usuário entrar.',

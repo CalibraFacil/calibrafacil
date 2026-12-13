@@ -229,6 +229,7 @@ export function SpcOverviewPage() {
       ? signalCount > 0
         ? {
             label: plural(signalCount, {
+              0: '0 cartas com sinal',
               one: '# carta com sinal',
               other: '# cartas com sinal',
             }),

@@ -103,6 +103,7 @@ export function describeDiagnostic(
         : t`Onde: ${named}.`
   const issueCount = issues.length
   const fields = plural(issueCount, {
+    0: 'O rascunho tem 0 campos inválidos ou ausentes.',
     one: 'O rascunho tem # campo inválido ou ausente.',
     other: 'O rascunho tem # campos inválidos ou ausentes.',
   })

@@ -27,7 +27,12 @@ export const SIGNAL_TONES = [
 
 import { translateUiText } from "./ui-text.js";
 
-export type StatusPresentation = { label: string; tone: SignalTone };
+export type StatusPresentation = {
+  label: string;
+  tone: SignalTone;
+  /** The translation context the label was marked with (the second argument of uiText). */
+  labelContext?: string;
+};
 
 export type StatusVocabulary<S extends string> = {
   readonly states: readonly S[];
@@ -58,7 +63,11 @@ export function defineStatusVocabulary<S extends string>(
   return {
     states,
     presentation,
-    label: (state) => translateUiText(presentation[state].label),
+    label: (state) =>
+      translateUiText(
+        presentation[state].label,
+        presentation[state].labelContext,
+      ),
     tone: (state) => presentation[state].tone,
     parse: (value) => (is(value) ? value : null),
     require: (value) => {
@@ -70,7 +79,10 @@ export function defineStatusVocabulary<S extends string>(
     get options() {
       return states.map((value) => ({
         value,
-        label: translateUiText(presentation[value].label),
+        label: translateUiText(
+          presentation[value].label,
+          presentation[value].labelContext,
+        ),
       }));
     },
   };

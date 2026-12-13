@@ -89,7 +89,7 @@ function GateSummary({
   const { done, total } = progress
   const environmentWord = i18n._(CHECK_WORD.environment[environment])
   const standardsWord = i18n._(CHECK_WORD.standards[standards])
-  const alerts = plural(alertCount, { one: '# alerta', other: '# alertas' })
+  const alerts = plural(alertCount, { 0: '0 alertas', one: '# alerta', other: '# alertas' })
   return (
     <button
       type="button"

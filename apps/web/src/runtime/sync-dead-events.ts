@@ -213,6 +213,7 @@ export function getBlockedEventsBannerLabel(count: number | undefined) {
   if (count === undefined || count <= 0) return null
 
   return plural(count, {
+    0: '0 alterações aguardam outra que precisa de decisão.',
     one: '# alteração aguarda outra que precisa de decisão.',
     other: '# alterações aguardam outra que precisa de decisão.',
   })
@@ -222,6 +223,7 @@ export function getDeadEventsBannerLabel(count: number | undefined) {
   if (count === undefined || count <= 0) return null
 
   return plural(count, {
+    0: '0 alterações foram recusadas pela nuvem e não serão reenviadas.',
     one: '# alteração foi recusada pela nuvem e não será reenviada.',
     other: '# alterações foram recusadas pela nuvem e não serão reenviadas.',
   })

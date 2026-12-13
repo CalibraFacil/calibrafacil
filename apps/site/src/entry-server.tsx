@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server";
 
+import "./i18n";
 import { HomePage, NotFoundPage } from "./app";
 
 export type PageId = "home" | "not-found";

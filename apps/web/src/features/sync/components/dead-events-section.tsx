@@ -82,7 +82,7 @@ export function DeadEventsSection() {
           </p>
         </div>
         <Badge variant="error" className="shrink-0">
-          {plural(events.length, { one: '# recusada', other: '# recusadas' })}
+          {plural(events.length, { 0: '0 recusadas', one: '# recusada', other: '# recusadas' })}
         </Badge>
       </div>
 

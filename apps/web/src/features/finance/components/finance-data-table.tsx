@@ -523,6 +523,7 @@ export function FinanceDataTable<TData>({
           <div className="flex min-h-8 w-full flex-wrap items-center gap-2 px-1">
             <span className="font-medium text-sm tabular-nums">
               {plural(selectedCount, {
+                0: '0 selecionados',
                 one: '# selecionado',
                 other: '# selecionados',
               })}

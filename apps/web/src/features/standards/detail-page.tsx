@@ -255,11 +255,13 @@ export function StandardDetailPage({ id }: { id: string }) {
           other: '# pontos calibrados',
         })}`
       : plural(channelCount, {
+          0: '0 canais metrológicos',
           one: '# canal metrológico',
           other: '# canais metrológicos',
         })
     : hasCertifiedValues
       ? plural(certifiedCount, {
+          0: '0 valores certificados',
           one: '# valor certificado',
           other: '# valores certificados',
         })
@@ -891,6 +893,7 @@ function ChannelPointsTable({
       {caption ? (
         <p className="text-muted-foreground text-sm">
           {t`${channelLabel} · ${plural(pointCount, {
+            0: '0 pontos calibrados',
             one: '# ponto calibrado',
             other: '# pontos calibrados',
           })}`}
@@ -917,7 +920,7 @@ function ChannelPointsTable({
             ) : null}
             {show.correction ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label={t`Tendência`} unit={unit} />
+                <UnitHeading label={t({ message: 'Tendência', context: 'bias of a standard' })} unit={unit} />
               </TableHead>
             ) : null}
             {show.uncertainty ? (

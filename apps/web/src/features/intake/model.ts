@@ -115,6 +115,7 @@ export function requestToRow(
     instruments: plural(
       { itemCount: row.itemCount },
       {
+        0: '0 instrumentos',
         one: '# instrumento',
         other: '# instrumentos',
       },
@@ -166,7 +167,7 @@ function daysSince(iso: string, now: Date = new Date()): number | null {
 function formatAgeDays(days: number | null): string {
   if (days === null) return ''
   if (days === 0) return t`hoje`
-  return plural(days, { one: 'há # dia', other: 'há # dias' })
+  return plural(days, { 0: 'há 0 dias', one: 'há # dia', other: 'há # dias' })
 }
 
 /** The row's age line: "Enviada há 3 dias". */

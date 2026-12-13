@@ -278,6 +278,7 @@ function AuditPackRow({ pack }: { pack: AuditPack }) {
             ? plural(
                 { certificateCount: pack.certificateCount },
                 {
+                  0: "0 certificados",
                   one: "# certificado",
                   other: "# certificados",
                 },

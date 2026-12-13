@@ -3,11 +3,12 @@ import { generateMessageId } from "@lingui/message-utils/generateMessageId";
 
 const ids = new Map<string, string>();
 
-function messageId(text: string): string {
-  const cached = ids.get(text);
+function messageId(text: string, context: string | undefined): string {
+  const key = context === undefined ? text : `${context}\u0004${text}`;
+  const cached = ids.get(key);
   if (cached !== undefined) return cached;
-  const id = generateMessageId(text);
-  ids.set(text, id);
+  const id = generateMessageId(text, context);
+  ids.set(key, id);
   return id;
 }
 
@@ -19,7 +20,7 @@ function messageId(text: string): string {
  * (`gen:ui-text` puts every `uiText` literal in the catalog); anything else
  * comes back unchanged, in pt-BR.
  */
-export function translateText(text: string): string {
-  const id = messageId(text);
+export function translateText(text: string, context?: string): string {
+  const id = messageId(text, context);
   return id in i18n.messages ? i18n._(id) : text;
 }

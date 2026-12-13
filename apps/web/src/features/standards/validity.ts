@@ -26,7 +26,7 @@ export function describeStandardValidity(
     const overdue = Math.max(1, Math.abs(daysUntilExpiry))
     return {
       tone: 'critical',
-      label: t`Vencido há ${plural(overdue, { one: '# dia', other: '# dias' })}`,
+      label: t`Vencido há ${plural(overdue, { 0: '0 dias', one: '# dia', other: '# dias' })}`,
       needsAttention: true,
     }
   }
@@ -36,13 +36,13 @@ export function describeStandardValidity(
   if (daysUntilExpiry <= STANDARD_EXPIRING_DAYS) {
     return {
       tone: 'warning',
-      label: t`Vence em ${plural(daysUntilExpiry, { one: '# dia', other: '# dias' })}`,
+      label: t`Vence em ${plural(daysUntilExpiry, { 0: '0 dias', one: '# dia', other: '# dias' })}`,
       needsAttention: true,
     }
   }
   return {
     tone: 'ok',
-    label: t`Válido por ${plural(daysUntilExpiry, { one: '# dia', other: '# dias' })}`,
+    label: t`Válido por ${plural(daysUntilExpiry, { 0: '0 dias', one: '# dia', other: '# dias' })}`,
     needsAttention: false,
   }
 }

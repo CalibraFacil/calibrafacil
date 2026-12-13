@@ -413,6 +413,7 @@ export function RequestRow({
           title={request.customerName}
           meta={[
             plural(itemCount, {
+              0: '0 instrumentos',
               one: '# instrumento',
               other: '# instrumentos',
             }),
@@ -496,6 +497,7 @@ export function VisitRow({ visit }: { visit: HomeVisit }) {
           title={visit.customerName}
           meta={[
             plural(assetCount, {
+              0: '0 instrumentos',
               one: '# instrumento',
               other: '# instrumentos',
             }),
@@ -533,6 +535,7 @@ export function BillingRow({
           meta={[
             item.unit.name,
             plural(certificateCount, {
+              0: '0 certificados',
               one: '# certificado',
               other: '# certificados',
             }),

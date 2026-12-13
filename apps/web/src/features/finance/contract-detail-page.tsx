@@ -315,6 +315,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
               </DetailsItem>
               <DetailsItem label={t`Prazo de pagamento`}>
                 {plural(paymentTermDays, {
+                  0: '0 dias',
                   one: '# dia',
                   other: '# dias',
                 })}

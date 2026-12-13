@@ -57,11 +57,12 @@ const CLASS_TONE: Record<LeakageClass, SignalTone> = {
 }
 
 function ageLabel(days: number) {
-  return plural(days, { one: 'Há # dia', other: 'Há # dias' })
+  return plural(days, { 0: 'Há 0 dias', one: 'Há # dia', other: 'Há # dias' })
 }
 
 function ageInStageLabel(days: number) {
   return plural(days, {
+    0: 'Há 0 dias na etapa atual',
     one: 'Há # dia na etapa atual',
     other: 'Há # dias na etapa atual',
   })

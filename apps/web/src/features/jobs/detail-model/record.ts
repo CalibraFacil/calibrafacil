@@ -77,6 +77,7 @@ function currentCaption(job: StageInput): string {
         ? plural(
             { count: job.pointsRecorded },
             {
+              0: 'Em andamento · 0 pontos',
               one: 'Em andamento · # ponto',
               other: 'Em andamento · # pontos',
             },

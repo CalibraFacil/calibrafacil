@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 
+import { lingui } from "@lingui/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -35,7 +36,18 @@ function siteUrl(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [tailwindcss(), react(), siteUrl()],
+  plugins: [
+    tailwindcss(),
+    react(),
+    // @calibra-facil/ui components use Lingui macros (see src/i18n.ts).
+    lingui({
+      macroTransform: true,
+      configPath: fileURLToPath(
+        new URL("../../lingui.config.ts", import.meta.url),
+      ),
+    }),
+    siteUrl(),
+  ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

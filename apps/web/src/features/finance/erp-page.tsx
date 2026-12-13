@@ -111,6 +111,7 @@ function exportTitle(request: ExportRequest | null) {
     return label
       ? t`Reenviar ${label} ao ERP?`
       : plural(count, {
+          0: 'Reenviar 0 documentos ao ERP?',
           one: 'Reenviar # documento ao ERP?',
           other: 'Reenviar # documentos ao ERP?',
         })
@@ -118,6 +119,7 @@ function exportTitle(request: ExportRequest | null) {
   return label
     ? t`Enviar ${label} ao ERP?`
     : plural(count, {
+        0: 'Enviar 0 documentos ao ERP?',
         one: 'Enviar # documento ao ERP?',
         other: 'Enviar # documentos ao ERP?',
       })
@@ -260,11 +262,13 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
       {
         done: (done) =>
           plural(done, {
+            0: '0 documentos enviados ao ERP',
             one: '# documento enviado ao ERP',
             other: '# documentos enviados ao ERP',
           }),
         failure: (refused) =>
           plural(refused, {
+            0: 'Não foi possível enviar 0 documentos.',
             one: 'Não foi possível enviar # documento.',
             other: 'Não foi possível enviar # documentos.',
           }),
@@ -361,6 +365,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
                 tone={waiting.length > 0 ? 'info' : 'neutral'}
                 value={formatFinanceMoney(waitingCents)}
                 hint={plural(waitingDocs, {
+                  0: '0 documentos',
                   one: '# documento',
                   other: '# documentos',
                 })}

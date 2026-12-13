@@ -357,7 +357,7 @@ export function daysSinceLabel(iso: string | null, now: Date): string | null {
   if (Number.isNaN(time)) return null
   const days = Math.max(0, Math.floor((now.getTime() - time) / 86_400_000))
   if (days === 0) return t`hoje`
-  return plural(days, { one: 'há # dia', other: 'há # dias' })
+  return plural(days, { 0: 'há 0 dias', one: 'há # dia', other: 'há # dias' })
 }
 
 /** Oldest first (the one waiting longest is decided first). Stable. */
@@ -734,7 +734,7 @@ export function pointMapSummary(
   >,
 ): { total: string; parts: Array<{ text: string; tone: SignalTone }> } {
   const n = map.points.length
-  const total = plural(n, { one: '# ponto', other: '# pontos' })
+  const total = plural(n, { 0: '0 pontos', one: '# ponto', other: '# pontos' })
   if (map.judged === 0) {
     return {
       total,
@@ -746,7 +746,7 @@ export function pointMapSummary(
     parts.push({
       text: plural(
         { count: map.within },
-        { one: '# conforme', other: '# conformes' },
+        { 0: '0 conformes', one: '# conforme', other: '# conformes' },
       ),
       tone: 'ok',
     })
@@ -756,6 +756,7 @@ export function pointMapSummary(
       text: plural(
         { count: map.out },
         {
+          0: '0 não conformes',
           one: '# não conforme',
           other: '# não conformes',
         },
@@ -768,6 +769,7 @@ export function pointMapSummary(
       text: plural(
         { count: map.conditional },
         {
+          0: '0 condicionais',
           one: '# condicional',
           other: '# condicionais',
         },

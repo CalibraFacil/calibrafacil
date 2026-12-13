@@ -71,7 +71,7 @@ export function PipelineCard({
   const busiestLabel = busiest?.label
   const busiestTotal = busiest?.count ?? 0
   const busiestCount = busiest
-    ? plural(busiestTotal, { one: '# calibração', other: '# calibrações' })
+    ? plural(busiestTotal, { 0: '0 calibrações', one: '# calibração', other: '# calibrações' })
     : ''
   return (
     <section aria-labelledby="home-pipeline" className="flex flex-col gap-2">
@@ -212,11 +212,13 @@ export function ThroughputCard({
         {loading ? null : (
           <span className="text-xs text-muted-foreground tabular-nums">
             {plural(approvedCount, {
+              0: '0 aprovadas',
               one: '# aprovada',
               other: '# aprovadas',
             })}{' '}
             ·{' '}
             {plural(rejectedCount, {
+              0: '0 devolvidas',
               one: '# devolvida',
               other: '# devolvidas',
             })}

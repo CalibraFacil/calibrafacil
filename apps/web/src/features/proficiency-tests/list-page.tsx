@@ -184,6 +184,7 @@ export function ProficiencyTestListPage() {
         summary.planOverdue > 0
           ? {
               label: plural(planOverdue, {
+                0: '0 itens do plano atrasados',
                 one: '# item do plano atrasado',
                 other: '# itens do plano atrasados',
               }),
@@ -194,6 +195,7 @@ export function ProficiencyTestListPage() {
           ? [
               {
                 label: plural(unsatisfactory, {
+                  0: '0 resultados insatisfatórios',
                   one: '# resultado insatisfatório',
                   other: '# resultados insatisfatórios',
                 }),
@@ -205,6 +207,7 @@ export function ProficiencyTestListPage() {
           ? [
               {
                 label: plural(pendingCount, {
+                  0: '0 aguardam relatório final',
                   one: '# aguarda relatório final',
                   other: '# aguardam relatório final',
                 }),

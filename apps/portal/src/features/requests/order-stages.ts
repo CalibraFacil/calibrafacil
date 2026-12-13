@@ -130,6 +130,7 @@ function requestWorkDetail(jobs: ReadonlyArray<ConvertedJob>) {
   if (total === 0) return t`Calibrações abertas no laboratório`;
   return issued === 0
     ? plural(total, {
+        0: "0 calibrações em andamento",
         one: "# calibração em andamento",
         other: "# calibrações em andamento",
       })

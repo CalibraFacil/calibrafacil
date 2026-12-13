@@ -285,6 +285,7 @@ function RawEvidence({
     ? plural(
         { count: formulas.length },
         {
+          0: 'As tabelas do método como foram capturadas e 0 fórmulas, como o motor calculou',
           one: 'As tabelas do método como foram capturadas e # fórmula, como o motor calculou',
           other:
             'As tabelas do método como foram capturadas e # fórmulas, como o motor calculou',
@@ -293,6 +294,7 @@ function RawEvidence({
     : plural(
         { count: formulas.length },
         {
+          0: '0 fórmulas, como o motor calculou',
           one: '# fórmula, como o motor calculou',
           other: '# fórmulas, como o motor calculou',
         },

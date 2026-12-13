@@ -109,6 +109,7 @@ export function FleetPage({
           label: plural(
             { total: equipment.total },
             {
+              0: "0 instrumentos",
               one: "# instrumento",
               other: "# instrumentos",
             },
@@ -122,6 +123,7 @@ export function FleetPage({
                 label: plural(
                   { overdue: equipment.overdue },
                   {
+                    0: "0 vencidos",
                     one: "# vencido",
                     other: "# vencidos",
                   },
@@ -137,6 +139,7 @@ export function FleetPage({
                 label: plural(
                   { dueSoon: equipment.dueSoon },
                   {
+                    0: "0 vencem em 30 dias",
                     one: "# vence em 30 dias",
                     other: "# vencem em 30 dias",
                   },

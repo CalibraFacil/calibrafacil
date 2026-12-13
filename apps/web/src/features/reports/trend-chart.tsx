@@ -46,10 +46,12 @@ export function CalibrationTrendChart({
   const chartConfig = useMemo(() => trendChartConfig(), [])
   const period = periodLabel.toLowerCase()
   const approvedLabel = plural(approved, {
+    0: '0 calibrações aprovadas',
     one: '# calibração aprovada',
     other: '# calibrações aprovadas',
   })
   const rejectedLabel = plural(rejected, {
+    0: '0 rejeitadas',
     one: '# rejeitada',
     other: '# rejeitadas',
   })

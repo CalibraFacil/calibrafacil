@@ -40,7 +40,7 @@ export function formatTat(tat: number | null): string | null {
   if (tat === null) {
     return null
   }
-  return plural(tat, { one: '# dia', other: '# dias' })
+  return plural(tat, { 0: '0 dias', one: '# dia', other: '# dias' })
 }
 
 export function ServiceStatusBadge({ isActive }: { isActive: boolean }) {

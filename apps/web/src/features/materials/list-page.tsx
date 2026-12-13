@@ -180,6 +180,7 @@ export function MaterialsListPage() {
   if (counts.all && !hasFilters) {
     meta.push({
       label: plural(catalogCount, {
+        0: '0 itens no catálogo',
         one: '# item no catálogo',
         other: '# itens no catálogo',
       }),

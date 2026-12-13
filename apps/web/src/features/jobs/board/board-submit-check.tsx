@@ -494,6 +494,7 @@ function SubmitCheckBody({
             summary={plural(
               { count: warnings.length },
               {
+                0: '0 alertas na bancada',
                 one: '# alerta na bancada',
                 other: '# alertas na bancada',
               },

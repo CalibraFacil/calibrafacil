@@ -52,7 +52,7 @@ function stageUnlockReason(stage: WorkflowTabValue): string {
 function stageLockedCaption(stage: WorkflowTabValue): string {
   switch (stage) {
     case 'evaluation':
-      return t`Início`
+      return t({ message: 'Início', context: 'stage caption: opens at the start' })
     case 'quote':
       return t`Após a avaliação`
     case 'execution':
@@ -436,7 +436,7 @@ export function buildServiceOrderCommunications(
   const recipient = sharedOf(entries.map((entry) => entry.recipientEmail))
   const status = sharedOf(entries.map((entry) => entry.status))
   const entryCount = entries.length
-  const count = plural(entryCount, { one: '# e-mail', other: '# e-mails' })
+  const count = plural(entryCount, { 0: '0 e-mails', one: '# e-mail', other: '# e-mails' })
   const statusText = status
     ? COMMUNICATION_STATUS_LABELS[status].toLocaleLowerCase(formatLocale())
     : ''

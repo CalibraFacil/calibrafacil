@@ -69,6 +69,7 @@ export function ExecuteCalibrationDateCard({
         <Field>
           <FieldLabel>
             {plural(backdateDays, {
+              0: 'Motivo do registro retroativo (0 dias)',
               one: 'Motivo do registro retroativo (# dia)',
               other: 'Motivo do registro retroativo (# dias)',
             })}

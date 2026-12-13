@@ -728,11 +728,13 @@ function RequestWorkbench({
               {conversionBlockedReason ??
                 (isOnsiteRequest
                   ? plural(pendingConversionItems.length, {
+                      0: '0 calibrações serão criadas e agrupadas em uma visita.',
                       one: '# calibração será criada e agrupada em uma visita.',
                       other:
                         '# calibrações serão criadas e agrupadas em uma visita.',
                     })
                   : plural(pendingConversionItems.length, {
+                      0: '0 calibrações serão criadas.',
                       one: '# calibração será criada.',
                       other: '# calibrações serão criadas.',
                     }))}
@@ -862,10 +864,12 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
   const requestNumber = request.id
   const submittedOn = formatInstant(request.submittedAt, 'date')
   const itemsLabel = plural(itemsTotal, {
+    0: '0 instrumentos',
     one: '# instrumento',
     other: '# instrumentos',
   })
   const convertedLabel = plural(convertedItems.length, {
+    0: '0 convertidos',
     one: '# convertido',
     other: '# convertidos',
   })

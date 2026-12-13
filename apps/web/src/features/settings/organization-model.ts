@@ -430,11 +430,12 @@ export function getGovernanceActivityDescription(
     const assignments = plural(
       { assignmentCount: after.length },
       {
+        0: '0 atribuições ativas',
         one: '# atribuição ativa',
         other: '# atribuições ativas',
       },
     )
-    const units = plural(unitCount, { one: '# unidade', other: '# unidades' })
+    const units = plural(unitCount, { 0: '0 unidades', one: '# unidade', other: '# unidades' })
     return t`${assignments} em ${units}.`
   }
 
@@ -549,11 +550,13 @@ export function describeInvitationCounts(pending: number, total: number) {
   }
   if (pending === total) {
     return plural(pending, {
+      0: '0 convites pendentes',
       one: '# convite pendente',
       other: '# convites pendentes',
     })
   }
   const pendingShort = plural(pending, {
+    0: '0 pendentes',
     one: '# pendente',
     other: '# pendentes',
   })
@@ -572,13 +575,13 @@ export function formatInvitationTimeRemaining(
   const days = Math.floor(hours / 24)
 
   if (days > 0) {
-    return plural(days, { one: '# dia', other: '# dias' })
+    return plural(days, { 0: '0 dias', one: '# dia', other: '# dias' })
   }
   if (hours > 0) {
-    return plural(hours, { one: '# hora', other: '# horas' })
+    return plural(hours, { 0: '0 horas', one: '# hora', other: '# horas' })
   }
   const minutes = Math.floor(diff / (1000 * 60))
-  return plural(minutes, { one: '# minuto', other: '# minutos' })
+  return plural(minutes, { 0: '0 minutos', one: '# minuto', other: '# minutos' })
 }
 
 export function getInviterName(

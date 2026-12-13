@@ -219,6 +219,7 @@ function PointResult({
       <p className="text-muted-foreground text-xs">{previewNote()}</p>
       <p className="text-muted-foreground text-xs tabular-nums">
         {plural(pointCount, {
+          0: '0 pontos nesta tabela',
           one: '# ponto nesta tabela',
           other: '# pontos nesta tabela',
         })}

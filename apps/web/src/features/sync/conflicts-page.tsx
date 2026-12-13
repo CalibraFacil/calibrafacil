@@ -134,7 +134,7 @@ export function SyncConflictsPage() {
         title={title}
         titleAdornment={
           <StatusBadge tone={conflicts.length > 0 ? 'critical' : 'ok'}>
-            {plural(conflicts.length, { one: '# aberto', other: '# abertos' })}
+            {plural(conflicts.length, { 0: '0 abertos', one: '# aberto', other: '# abertos' })}
           </StatusBadge>
         }
         description={description}
@@ -178,7 +178,7 @@ export function SyncConflictsPage() {
                 <ConflictSummary conflict={conflict} />
                 <div className="grid gap-4 md:grid-cols-2">
                   <PayloadPanel
-                    title={t`Local`}
+                    title={t({ message: 'Local', context: 'the copy on this computer' })}
                     value={conflict.localPayload}
                   />
                   <PayloadPanel

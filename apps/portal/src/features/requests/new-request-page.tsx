@@ -796,6 +796,7 @@ export function NewRequestPage({
               ? plural(
                   { count: selectedAssets.length },
                   {
+                    0: "0 instrumentos selecionados",
                     one: "# instrumento selecionado",
                     other: "# instrumentos selecionados",
                   },

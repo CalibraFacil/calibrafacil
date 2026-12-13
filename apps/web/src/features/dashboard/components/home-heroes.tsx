@@ -68,6 +68,7 @@ function pipelineSegments(
 function openBasis(open: number) {
   // The legend beside it lists "Devolvidas": the base counts them.
   return plural(open, {
+    0: 'Base: 0 calibrações abertas',
     one: 'Base: # calibração aberta',
     other: 'Base: # calibrações abertas',
   })

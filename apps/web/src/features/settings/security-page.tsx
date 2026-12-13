@@ -235,6 +235,7 @@ export function SecuritySettingsPage() {
           pending?.kind === 'one'
             ? t`Encerrar a sessão em ${pendingDevice}?`
             : plural(otherCount, {
+                0: 'Encerrar 0 outras sessões?',
                 one: 'Encerrar # outra sessão?',
                 other: 'Encerrar # outras sessões?',
               })

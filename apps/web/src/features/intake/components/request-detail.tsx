@@ -262,6 +262,7 @@ function RequestDetailBody({
         plural(
           { count: result.jobs.length },
           {
+            0: '0 calibrações criadas',
             one: '# calibração criada',
             other: '# calibrações criadas',
           },
@@ -296,6 +297,7 @@ function RequestDetailBody({
         plural(
           { count: result.jobCodes.length },
           {
+            0: 'Solicitação aprovada e convertida em 0 calibrações',
             one: 'Solicitação aprovada e convertida em # calibração',
             other: 'Solicitação aprovada e convertida em # calibrações',
           },
@@ -546,6 +548,7 @@ function RequestDetailBody({
         }}
         title={t`Recusar a solicitação #${requestId}?`}
         description={plural(items, {
+          0: 'Os 0 instrumentos não serão convertidos em calibração. A recusa é definitiva e fica visível para o cliente com o motivo, quem recusou e quando.',
           one: 'O instrumento não será convertido em calibração. A recusa é definitiva e fica visível para o cliente com o motivo, quem recusou e quando.',
           other:
             'Os # instrumentos não serão convertidos em calibração. A recusa é definitiva e fica visível para o cliente com o motivo, quem recusou e quando.',
@@ -635,20 +638,24 @@ function convertDescription({
   if (approveFirst) {
     return onsite
       ? plural(count, {
+          0: `A solicitação é aprovada e, em seguida, 0 calibrações serão criadas para ${customer}, agrupadas em uma visita. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
           one: `A solicitação é aprovada e, em seguida, # calibração será criada para ${customer}, agrupadas em uma visita. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
           other: `A solicitação é aprovada e, em seguida, # calibrações serão criadas para ${customer}, agrupadas em uma visita. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
         })
       : plural(count, {
+          0: `A solicitação é aprovada e, em seguida, 0 calibrações serão criadas para ${customer}. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
           one: `A solicitação é aprovada e, em seguida, # calibração será criada para ${customer}. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
           other: `A solicitação é aprovada e, em seguida, # calibrações serão criadas para ${customer}. Se a conversão falhar, a solicitação continua aprovada e pode ser convertida depois.`,
         })
   }
   return onsite
     ? plural(count, {
+        0: `0 calibrações serão criadas para ${customer}, agrupadas em uma visita.`,
         one: `# calibração será criada para ${customer}, agrupadas em uma visita.`,
         other: `# calibrações serão criadas para ${customer}, agrupadas em uma visita.`,
       })
     : plural(count, {
+        0: `0 calibrações serão criadas para ${customer}.`,
         one: `# calibração será criada para ${customer}.`,
         other: `# calibrações serão criadas para ${customer}.`,
       })

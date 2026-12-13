@@ -55,6 +55,7 @@ export function ExecuteOfficialExecutionCard({
         officialDiagnosticCount > 0 ? (
           <Badge variant="outline">
             {plural(officialDiagnosticCount, {
+              0: '0 diagnósticos',
               one: '# diagnóstico',
               other: '# diagnósticos',
             })}
@@ -329,6 +330,7 @@ export function ExecuteCalculationContextCard({
           {plural(
             { count: Object.keys(context).length },
             {
+              0: '0 variáveis',
               one: '# variável',
               other: '# variáveis',
             },

@@ -418,7 +418,7 @@ export function boardDueLabel(
       ? t`Vence hoje`
       : plural(
           { remaining: remaining ?? 0 },
-          { one: 'Falta # d', other: 'Faltam # d' },
+          { 0: 'Faltam 0 d', one: 'Falta # d', other: 'Faltam # d' },
         )
   const signalLabel = signal.label
   return {

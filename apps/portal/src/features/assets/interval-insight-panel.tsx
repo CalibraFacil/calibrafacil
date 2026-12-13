@@ -40,7 +40,7 @@ const CLASSIFICATION_META: Record<
 };
 
 function monthsLabel(months: number): string {
-  return plural(months, { one: "# mês", other: "# meses" });
+  return plural(months, { 0: "0 meses", one: "# mês", other: "# meses" });
 }
 
 /** "Estender para 24 meses": the action and the proposed interval, one sentence. */
@@ -51,16 +51,19 @@ function suggestionLabel(
   switch (action) {
     case "extend":
       return plural(months, {
+        0: "Estender para 0 meses",
         one: "Estender para # mês",
         other: "Estender para # meses",
       });
     case "keep":
       return plural(months, {
+        0: "Manter para 0 meses",
         one: "Manter para # mês",
         other: "Manter para # meses",
       });
     case "shorten":
       return plural(months, {
+        0: "Encurtar para 0 meses",
         one: "Encurtar para # mês",
         other: "Encurtar para # meses",
       });

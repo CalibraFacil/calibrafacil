@@ -854,7 +854,7 @@ export function daysSince(iso: string | null, now = new Date()): number | null {
 export function formatAge(days: number | null): string | null {
   if (days === null) return null
   if (days === 0) return t`hoje`
-  return plural(days, { one: 'há # dia', other: 'há # dias' })
+  return plural(days, { 0: 'há 0 dias', one: 'há # dia', other: 'há # dias' })
 }
 
 /** A greeting for the hour, in the browser's time. */

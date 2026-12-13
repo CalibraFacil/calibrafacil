@@ -81,6 +81,7 @@ function requestStackedFacts(request: CalibrationRequestListItem) {
   const submittedOn = formatInstant(request.submittedAt, 'date')
   return [
     plural(request.itemCount, {
+      0: '0 instrumentos',
       one: '# instrumento',
       other: '# instrumentos',
     }),
@@ -292,6 +293,7 @@ export function RequestsPage() {
           label:
             awaitingTriage > 0
               ? plural(awaitingTriage, {
+                  0: '0 aguardam triagem',
                   one: '# aguarda triagem',
                   other: '# aguardam triagem',
                 })

@@ -464,6 +464,7 @@ function CustomerProperties({
           financial?.overdueBalanceFlag
             ? t`${overdueBalance} vencido`
             : plural(financial?.openDocumentsCount ?? 0, {
+                0: '0 documentos em aberto',
                 one: '# documento em aberto',
                 other: '# documentos em aberto',
               })
@@ -477,6 +478,7 @@ function CustomerProperties({
         detail={
           pendingInvites > 0
             ? plural(pendingInvites, {
+                0: '0 convites pendentes',
                 one: '# convite pendente',
                 other: '# convites pendentes',
               })
@@ -491,6 +493,7 @@ function CustomerProperties({
           className="text-link hover:underline"
         >
           {plural(memberCount, {
+            0: '0 usuários ativos',
             one: '# usuário ativo',
             other: '# usuários ativos',
           })}

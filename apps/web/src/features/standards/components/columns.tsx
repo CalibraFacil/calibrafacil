@@ -59,10 +59,10 @@ function formatStandardMetrology(standard: ReferenceStandard): string {
   if (massCount > 0 || channelCount > 0) {
     const parts = []
     if (massCount > 0) {
-      parts.push(plural(massCount, { one: '# valor', other: '# valores' }))
+      parts.push(plural(massCount, { 0: '0 valores', one: '# valor', other: '# valores' }))
     }
     if (channelCount > 0) {
-      parts.push(plural(channelCount, { one: '# canal', other: '# canais' }))
+      parts.push(plural(channelCount, { 0: '0 canais', one: '# canal', other: '# canais' }))
     }
     return parts.join(' + ')
   }
@@ -75,7 +75,7 @@ function formatStandardMetrology(standard: ReferenceStandard): string {
     ).length
 
     if (certifiedCount > 0) {
-      return plural(certifiedCount, { one: '# valor', other: '# valores' })
+      return plural(certifiedCount, { 0: '0 valores', one: '# valor', other: '# valores' })
     }
   }
   if (standard.uncertainty != null && standard.uncertaintyUnit) {

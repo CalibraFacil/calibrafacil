@@ -83,6 +83,7 @@ export function CustomerGroupDetailLayout({
         meta={[
           {
             label: plural(branches.length, {
+              0: '0 unidades',
               one: '# unidade',
               other: '# unidades',
             }),
@@ -92,6 +93,7 @@ export function CustomerGroupDetailLayout({
                 {
                   tone: 'critical' as const,
                   label: plural(overdue, {
+                    0: '0 instrumentos vencidos',
                     one: '# instrumento vencido',
                     other: '# instrumentos vencidos',
                   }),

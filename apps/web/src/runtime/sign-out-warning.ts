@@ -37,6 +37,7 @@ export function resolveSignOutWarning({
     // One plural message for the whole clause: it inflects, not just a noun,
     // and stitching it from fragments is how "alteraçãoes" happened.
     title: plural(count, {
+      0: '0 alterações ainda não foram enviadas',
       one: '# alteração ainda não foi enviada',
       other: '# alterações ainda não foram enviadas',
     }),

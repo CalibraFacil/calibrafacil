@@ -150,12 +150,13 @@ export function CalendarView({
           : plural(
               { count: monthDues.length },
               {
+                0: "0 vencimentos",
                 one: "# vencimento",
                 other: "# vencimentos",
               },
             ),
         monthOverdue > 0
-          ? plural(monthOverdue, { one: "# vencido", other: "# vencidos" })
+          ? plural(monthOverdue, { 0: "0 vencidos", one: "# vencido", other: "# vencidos" })
           : null,
         monthInLab > 0 ? t`${monthInLab} no laboratório` : null,
       ]
@@ -258,6 +259,7 @@ export function CalendarView({
                   const dueCount = plural(
                     { count: dues.length },
                     {
+                      0: "0 vencimentos",
                       one: "# vencimento",
                       other: "# vencimentos",
                     },
@@ -335,6 +337,7 @@ export function CalendarView({
                       : plural(
                           { count: selectedDues.length },
                           {
+                            0: "0 vencimentos neste dia",
                             one: "# vencimento neste dia",
                             other: "# vencimentos neste dia",
                           },
