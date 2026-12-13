@@ -23,11 +23,14 @@ const distDir = path.resolve(scriptDir, "..", "dist");
 // (lint forbids the barrel here). A regression that pulls recharts, motion or the shader panel
 // back into the initial graph fails here, and so does a bundle that grows
 // past these numbers: raise them in the PR that adds the dependency, naming it.
+// Lingui (i18n) raised the measure to 667 KiB raw / 205 KiB gzip: @lingui/core,
+// @calibra-facil/i18n's locale activation and the message descriptors that
+// replace the inline pt-BR text; the catalogs themselves load lazily.
 const initialJsBudget = Number(
-  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS ?? 680_000,
+  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS ?? 700_000,
 );
 const initialJsGzipBudget = Number(
-  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 207_000,
+  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 215_000,
 );
 const entryJsBudget = Number(
   process.env.PORTAL_BUNDLE_BUDGET_ENTRY_JS ?? 135_000,

@@ -3519,7 +3519,7 @@ msgstr "Waiting for this point's readings."
 #: apps/web/src/features/review/review-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Aguardando avaliação"
-msgstr "Waiting for evaluation"
+msgstr "Awaiting evaluation"
 
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
@@ -6371,7 +6371,7 @@ msgstr "CAPA created from the NC"
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/review/review-model.ts
 msgid "CAPA em verificação"
-msgstr "CAPA under verification"
+msgstr "CAPAs in verification"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/capa-record-model.ts
@@ -7921,7 +7921,7 @@ msgstr "Finishing access..."
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 #: apps/web/src/features/onboarding/tour.ts
 msgid "Concluir"
-msgstr "Done"
+msgstr "Finish"
 
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Concluir e abrir o painel"
@@ -8235,7 +8235,7 @@ msgstr "Confirm the pickup and generate the delivery receipt."
 
 #: apps/web/src/features/auth/magic-link-confirm-page.tsx
 msgid "Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos."
-msgstr "Confirm it was you to complete the sign-in. This link is single-use and expires in a few minutes."
+msgstr "Confirm it was you to finish signing in. This link is single-use and expires in a few minutes."
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Conflitos"
@@ -9787,7 +9787,7 @@ msgstr "Unpin {label}"
 #: apps/web/src/components/audit-timeline.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Desativado"
-msgstr "Off"
+msgstr "Disabled"
 
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
@@ -12030,7 +12030,7 @@ msgstr "ERP"
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "ERP financeiro"
-msgstr "Financial ERP"
+msgstr "Finance ERP"
 
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "ERP Financeiro"
@@ -14143,7 +14143,7 @@ msgstr "Coverage factor 2 with a rectangular distribution. Check what the standa
 
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 msgid "Faturado"
-msgstr "Invoiced"
+msgstr "Billed"
 
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
 msgid "Faturado sem recebimento"
@@ -15703,7 +15703,7 @@ msgstr "Start training"
 
 #: apps/web/src/app/router/route-registry.ts
 msgid "Início"
-msgstr "Start"
+msgstr "Home"
 
 #: apps/web/src/features/quality/capa-record-model.ts
 #: apps/web/src/features/service-orders/record-model.ts
@@ -16348,7 +16348,7 @@ msgstr "release to customer"
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Liberação ao cliente"
-msgstr "Release to the customer"
+msgstr "Release to customer"
 
 #: apps/web/src/lib/status-help.ts
 msgid "Liberado para uso nas medições."
@@ -17228,7 +17228,7 @@ msgstr "Lowercase"
 #: apps/web/src/features/standards/record-model.ts
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Modelo"
-msgstr "Template"
+msgstr "Model"
 
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgctxt "GUM measurement model"
@@ -18490,7 +18490,7 @@ msgstr "NC resolved"
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "NC sem disposição"
-msgstr "NC without disposition"
+msgstr "NCs without disposition"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "NCM, CEST, unidades, categorias e estoque."
@@ -19369,7 +19369,7 @@ msgstr "No request matches the search and filter applied."
 #: apps/web/src/features/customer-groups/overview-page.tsx
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Nenhuma unidade"
-msgstr "No branches"
+msgstr "No branch"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Nenhuma unidade ainda"
@@ -24169,7 +24169,7 @@ msgstr "Recurrence for revenue and generated sales."
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/requests/peek-model.ts
 msgid "Recusada"
-msgstr "Rejected"
+msgstr "Declined"
 
 #: apps/web/src/lib/status-help.ts
 msgid "Recusada pelo laboratório ou cancelada pelo cliente."
@@ -24182,7 +24182,7 @@ msgstr "Rejected: {rejectionReason}"
 #: apps/web/src/features/requests/list-page.tsx
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Recusadas"
-msgstr "Rejected"
+msgstr "Declined"
 
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Recusado pelo cliente"
@@ -24197,7 +24197,7 @@ msgstr "Declined by the customer."
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Recusar"
-msgstr "Reject"
+msgstr "Decline"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Recusar a solicitação #{requestId}?"
@@ -24467,7 +24467,7 @@ msgstr "Record reading"
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Registrar não conformidade"
-msgstr "Register nonconformity"
+msgstr "Record nonconformity"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
@@ -24476,7 +24476,7 @@ msgstr "Register nonconformity"
 #: apps/web/src/features/quality/overview-page.tsx
 #: apps/web/src/features/quality/register-nc-action.tsx
 msgid "Registrar NC"
-msgstr "Register NC"
+msgstr "Record NC"
 
 #: apps/web/src/features/jobs/components/issued-record-overlays.tsx
 msgid "Registrar NC 7.10"
@@ -25601,7 +25601,7 @@ msgstr "Reviewing…"
 #: apps/web/src/features/jobs/peek-model.ts
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Revisão"
-msgstr "Revision"
+msgstr "Review"
 
 #: apps/web/src/features/quality/labels.ts
 msgid "Revisão gerencial"
@@ -30117,7 +30117,7 @@ msgstr "Verified, needs activation"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Verificando o convite…"
-msgstr "Verifying the invitation…"
+msgstr "Checking the invitation…"
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Verificando o envio de {code} para revisão."

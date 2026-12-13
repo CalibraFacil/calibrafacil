@@ -397,7 +397,7 @@ msgstr "Waiting for the laboratory's review"
 #: apps/portal/src/features/requests/order-stages.ts
 #: apps/portal/src/lib/status-labels.ts
 msgid "Aguardando avaliação"
-msgstr "Waiting for evaluation"
+msgstr "Awaiting evaluation"
 
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "Aguardando calibração"
@@ -1228,7 +1228,7 @@ msgstr "Confirming only records that you received the notice. The impact assessm
 
 #: apps/portal/src/features/auth/magic-link-page.tsx
 msgid "Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos."
-msgstr "Confirm it was you to complete the sign-in. This link is single-use and expires in a few minutes."
+msgstr "Confirm it was you to finish signing in. This link is single-use and expires in a few minutes."
 
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 msgid "Confirme que você recebeu este aviso."
@@ -1364,7 +1364,7 @@ msgstr "Drifting"
 
 #: apps/portal/src/features/notifications/preferences-section.tsx
 msgid "Desativado"
-msgstr "Off"
+msgstr "Disabled"
 
 #: apps/portal/src/features/notifications/preferences-section.tsx
 msgid "Desative para pausar todos os e-mails de notificação e o resumo de vencimentos."
@@ -2238,7 +2238,7 @@ msgstr "Started on {date}"
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 #: apps/portal/src/lib/route-registry.ts
 msgid "Início"
-msgstr "Start"
+msgstr "Home"
 
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Início do período afetado"
@@ -2567,7 +2567,7 @@ msgstr "At least 10 characters — describe the assessment carried out."
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Modelo"
-msgstr "Template"
+msgstr "Model"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Modo de Calibração"
@@ -3524,7 +3524,7 @@ msgstr "requests"
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 #: apps/portal/src/lib/route-registry.ts
 msgid "Pedidos"
-msgstr "Orders"
+msgstr "Requests"
 
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Pendente"
@@ -3718,7 +3718,7 @@ msgstr "Ready for pickup"
 
 #: apps/portal/src/features/assets/interval-insight-panel.tsx
 msgid "Proposta"
-msgstr "Proposal"
+msgstr "Proposed"
 
 #: apps/portal/src/features/assets/asset-detail-page.tsx
 msgid "Propriedades"
@@ -3868,7 +3868,7 @@ msgstr "We recommend assessing the impact on measurements made with the instrume
 
 #: apps/portal/src/features/requests/request-detail-page.tsx
 msgid "Recusada"
-msgstr "Rejected"
+msgstr "Declined"
 
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "Recusada pelo laboratório"
@@ -3889,7 +3889,7 @@ msgstr "Declined by the laboratory"
 
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Recusar"
-msgstr "Reject"
+msgstr "Decline"
 
 #: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
 msgid "Recusar este orçamento?"
@@ -4888,7 +4888,7 @@ msgstr "Verifying the certificate"
 
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Verificando o convite…"
-msgstr "Verifying the invitation…"
+msgstr "Checking the invitation…"
 
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 msgid "Verificando o que precisa de você"
