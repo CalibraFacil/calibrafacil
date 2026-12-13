@@ -19,7 +19,8 @@
     "test:run": "vitest run --passWithNoTests",
     "check-types": "node ../../scripts/typecheck.mjs --noEmit",
     "lint": "oxlint",
-    "gen:ui-text": "node scripts/ui-text-messages.ts"
+    "gen:ui-text": "node scripts/ui-text-messages.ts",
+    "translations": "node scripts/translations.ts"
   },
   "dependencies": {
     "@calibra-facil/shared": "workspace:^",

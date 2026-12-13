@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 
 // Every catalog of lingui.config.ts. pt-BR is the source; each other locale
 // must translate every message, with valid ICU and the same placeholders, so
-// a new pt-BR string never ships to an English reader as pt-BR by accident.
+// a new pt-BR string never ships to an English, French or Spanish reader as
+// pt-BR by accident.
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const CATALOGS = [
   "packages/i18n/src/locales",
@@ -17,7 +18,10 @@ const CATALOGS = [
   "apps/portal/src/locales",
   "apps/site/src/locales",
 ];
-const TRANSLATED_LOCALES = ["en"];
+const TRANSLATED_LOCALES = ["en", "fr-CA", "es"];
+// Locales whose plurals keep every exact branch of the source ("=0"): French
+// puts 0 in "one" like pt-BR, Spanish puts it in "other"; both name it.
+const EXACT_BRANCH_LOCALES = new Set(["fr-CA", "es"]);
 
 type Entry = { context: string | null; id: string; translation: string };
 
@@ -67,6 +71,23 @@ function argumentNames(message: CompiledMessage, names = new Set<string>()) {
     }
   }
   return names;
+}
+
+/** The exact plural branches ("count:0") and select branches a message names. */
+function exactBranches(message: CompiledMessage, found = new Set<string>()) {
+  for (const token of message) {
+    if (typeof token === "string") continue;
+    const [name, type, format] = token;
+    if (!format || typeof format !== "object") continue;
+    for (const [key, branch] of Object.entries(format)) {
+      if (key === "offset" || !Array.isArray(branch)) continue;
+      if (type === "plural" && /^=?\d+$/.test(key)) {
+        found.add(`${name}:${key.replace("=", "")}`);
+      }
+      exactBranches(branch, found);
+    }
+  }
+  return found;
 }
 
 function sorted(names: Set<string>): string[] {
@@ -153,5 +174,23 @@ describe.each(CATALOGS)("%s", (catalog) => {
       }
       expect(mismatched).toEqual([]);
     });
+
+    it.runIf(EXACT_BRANCH_LOCALES.has(locale))(
+      "keeps every exact plural branch of the source (=0)",
+      () => {
+        const missing: string[] = [];
+        for (const { id, translation } of entries) {
+          try {
+            const expected = exactBranches(compileMessageOrThrow(id));
+            const actual = exactBranches(compileMessageOrThrow(translation));
+            const lost = [...expected].filter((branch) => !actual.has(branch));
+            if (lost.length > 0) missing.push(`${id} → ${translation}`);
+          } catch {
+            // Reported by "keeps valid ICU and the source's placeholders".
+          }
+        }
+        expect(missing).toEqual([]);
+      },
+    );
   });
 });

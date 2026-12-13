@@ -1,0 +1,3236 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-13 18:51-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A acreditação do laboratório não está ativa nas configurações."
+msgstr "La acreditación del laboratorio no está activa en la configuración."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A chave de acesso deve ter 44 dígitos"
+msgstr "La clave de acceso debe tener 44 dígitos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A data de emissão está fora da vigência da acreditação do laboratório."
+msgstr "La fecha de emisión está fuera de la vigencia de la acreditación del laboratorio."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A data de execução não pode estar no futuro"
+msgstr "La fecha de ejecución no puede estar en el futuro"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A emissão foi liberada com justificativa de desvio do escopo acreditado."
+msgstr "La emisión fue liberada con justificación de desvío del alcance acreditado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A fila local de envio existe apenas no desktop"
+msgstr "La cola local de envío existe solo en la aplicación de escritorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A frequência deve ser maior que zero"
+msgstr "La frecuencia debe ser mayor que cero"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A incerteza expandida reportada é menor que a CMC do escopo acreditado."
+msgstr "La incertidumbre expandida informada es menor que la CMC del alcance acreditado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A incerteza não pode ser negativa"
+msgstr "La incertidumbre no puede ser negativa"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A OS já pode seguir para faturamento."
+msgstr "La OS ya puede pasar a facturación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A passkey não foi usada. Se você fechou a janela, tente de novo."
+msgstr "No se usó la passkey. Si cerró la ventana, intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de no máximo 120 meses"
+msgstr "La periodicidad debe ser de 120 meses como máximo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de no máximo 600 meses"
+msgstr "La periodicidad debe ser de 600 meses como máximo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de pelo menos 1 mês"
+msgstr "La periodicidad debe ser de al menos 1 mes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser um número inteiro de meses"
+msgstr "La periodicidad debe ser un número entero de meses"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A próxima calibração não pode ser anterior à data de calibração"
+msgstr "La próxima calibración no puede ser anterior a la fecha de calibración"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A referência do regulamento (Portaria) é obrigatória"
+msgstr "La referencia del reglamento (Portaria) es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A senha é muito curta. Use uma senha mais forte."
+msgstr "La contraseña es demasiado corta. Use una contraseña más segura."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A senha é muito longa. Use uma senha menor."
+msgstr "La contraseña es demasiado larga. Use una más corta."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A tecnologia do instrumento é obrigatória"
+msgstr "La tecnología del instrumento es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
+msgstr "La sucursal no tiene líneas de alcance acreditado (CMC) registradas; no se pudo verificar el alcance."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A verificação da passkey expirou. Tente novamente."
+msgstr "La verificación de la passkey expiró. Intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aberta"
+msgstr "Abierta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aberto"
+msgstr "Abierto"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Abertura de calibração"
+msgstr "Apertura de calibración"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aceitação com banda de guarda w = U (ILAC-G8 4.2.2, binária)"
+msgstr "Aceptación con banda de guarda w = U (ILAC-G8 4.2.2, binaria)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aceitação simples (ILAC-G8 4.2.1, sem banda de guarda)"
+msgstr "Aceptación simple (ILAC-G8 4.2.1, sin banda de guarda)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aceito"
+msgstr "Aceptado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Admin. da unidade"
+msgstr "Admin. de sucursal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Administrador"
+msgstr "Administrador"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando aprovação do orçamento"
+msgstr "Pendiente de aprobación de la cotización"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando avaliação"
+msgstr "Pendiente de evaluación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando avaliação do técnico"
+msgstr "Pendiente de evaluación del técnico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando calibração"
+msgstr "Pendiente de calibración"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando confirmação de pagamento"
+msgstr "Pendiente de confirmación de pago"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando confirmação de pagamento."
+msgstr "Pendiente de confirmación de pago."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando confirmação financeira."
+msgstr "Pendiente de confirmación financiera."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando revisão final"
+msgstr "Pendiente de revisión final"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ainda não enviado"
+msgstr "Aún sin enviar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anexo"
+msgstr "Adjunto"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anexos locais estão disponíveis apenas no desktop"
+msgstr "Los adjuntos locales solo están disponibles en la aplicación de escritorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anulada"
+msgstr "Anulada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anulado"
+msgstr "Anulado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aprovada"
+msgstr "Aprobada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aprovado"
+msgstr "Aprobado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Arquivado"
+msgstr "Archivado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "assetId deve ser inteiro positivo"
+msgstr "assetId debe ser un entero positivo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ativa"
+msgstr "Activa"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ativo"
+msgstr "Activo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Avaliado"
+msgstr "Evaluado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Base URL inválida"
+msgstr "URL base no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Bloqueado"
+msgstr "Bloqueado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Bloqueado para faturamento"
+msgstr "Bloqueado para facturación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Bloqueado por política comercial"
+msgstr "Bloqueado por política comercial"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cadastro de cliente"
+msgstr "Registro de cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cadastro de instrumento"
+msgstr "Registro de instrumento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Calibração em andamento"
+msgstr "Calibración en curso"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Campo é obrigatório"
+msgstr "El campo es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Campos de especificação do instrumento não aceitam colunas"
+msgstr "Los campos de especificación del instrumento no aceptan columnas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Campos de especificação do instrumento não podem ser tabela"
+msgstr "Los campos de especificación del instrumento no pueden ser una tabla"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Canal do padrão é obrigatório"
+msgstr "El canal del patrón es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Canal é obrigatório"
+msgstr "El canal es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelada"
+msgstr "Cancelada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelado"
+msgstr "Cancelado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CAPA não encontrada"
+msgstr "CAPA no encontrada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Carta de controle não encontrada"
+msgstr "Carta de control no encontrada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Certificado ainda não aprovado"
+msgstr "Certificado aún no aprobado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Chave da especificação do instrumento é obrigatória para campos do instrumento"
+msgstr "La clave de la especificación del instrumento es obligatoria para los campos del instrumento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Chave de saida é obrigatória"
+msgstr "La clave de salida es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Chave deve começar com letra e conter apenas letras, números e underscore"
+msgstr "La clave debe comenzar con una letra y contener solo letras, números y guion bajo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Chave é obrigatória"
+msgstr "La clave es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Classe é obrigatória"
+msgstr "La clase es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Client ID obrigatorio"
+msgstr "Client ID obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Client Secret obrigatorio"
+msgstr "Client Secret obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cliente"
+msgstr "Cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cliente é obrigatório"
+msgstr "El cliente es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CMC deve ser positiva"
+msgstr "La CMC debe ser positiva"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CMC fixa deve ser maior que zero"
+msgstr "La CMC fija debe ser mayor que cero"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CMC linear exige o coeficiente por unidade de leitura"
+msgstr "La CMC lineal exige el coeficiente por unidad de lectura"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CNPJ inválido"
+msgstr "CNPJ no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Código deve ter no máximo 64 caracteres"
+msgstr "El código debe tener como máximo 64 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Codigo do laboratorio deve ter no maximo 32 caracteres"
+msgstr "El código del laboratorio debe tener como máximo 32 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Codigo do laboratorio e obrigatorio"
+msgstr "El código del laboratorio es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Codigo do projeto deve ter no maximo 32 caracteres"
+msgstr "El código del proyecto debe tener como máximo 32 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Código expirado. Solicite um novo código."
+msgstr "Código expirado. Solicite un nuevo código."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Código inválido. Confira o email e tente novamente."
+msgstr "Código no válido. Verifique el correo electrónico e intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Código não pode ser vazio"
+msgstr "El código no puede estar vacío"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Coluna é obrigatória"
+msgstr "La columna es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Colunas são obrigatórias para campos do tipo 'table'"
+msgstr "Las columnas son obligatorias para los campos de tipo 'table'"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Comercial"
+msgstr "Comercial"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Comprimento"
+msgstr "Longitud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Concluída"
+msgstr "Concluida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Concluído"
+msgstr "Concluido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Configuração da integração incompleta"
+msgstr "Configuración de la integración incompleta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Configuração fiscal pendente"
+msgstr "Configuración fiscal pendiente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Confirmada"
+msgstr "Confirmada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Confirme seu email antes de aceitar ou recusar o convite."
+msgstr "Confirme su correo electrónico antes de aceptar o rechazar la invitación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Confirme seu email antes de continuar."
+msgstr "Confirme su correo electrónico antes de continuar."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Conflito"
+msgstr "Conflicto"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Conflitos locais estão disponíveis apenas no desktop"
+msgstr "Los conflictos locales solo están disponibles en la aplicación de escritorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Conformidade do cliente"
+msgstr "Conformidad del cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Consulta fiscal indisponível"
+msgstr "Consulta fiscal no disponible"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Convencao de nome deve ter no maximo 200 caracteres"
+msgstr "La convención de nombres debe tener como máximo 200 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Convencao de nome e obrigatoria"
+msgstr "La convención de nombres es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Converta no maximo 100 itens por vez"
+msgstr "Convierta como máximo 100 ítems a la vez"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Convertida"
+msgstr "Convertida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Convite não encontrado ou expirado."
+msgstr "Invitación no encontrada o expirada."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Correção tomada deve ter pelo menos 10 caracteres"
+msgstr "La corrección aplicada debe tener al menos 10 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Corrente elétrica"
+msgstr "Corriente eléctrica"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Criação da passkey cancelada."
+msgstr "Creación de la passkey cancelada."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Custo deve ser um número inteiro (centavos)"
+msgstr "El costo debe ser un número entero (centavos)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Custo não pode ser negativo"
+msgstr "El costo no puede ser negativo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dados de faturamento do cliente incompletos"
+msgstr "Datos de facturación del cliente incompletos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dados insuficientes"
+msgstr "Datos insuficientes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dados locais sincronizados de todas as unidades acessiveis neste dispositivo."
+msgstr "Datos locales sincronizados de todas las sucursales accesibles en este dispositivo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dados locais sincronizados para a unidade ativa neste dispositivo."
+msgstr "Datos locales sincronizados de la sucursal activa en este dispositivo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data alvo inválida"
+msgstr "Fecha objetivo no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data da medição inválida"
+msgstr "Fecha de la medición no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data da visita invalida"
+msgstr "Fecha de la visita no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de calibração é obrigatória"
+msgstr "La fecha de calibración es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de detecção inválida"
+msgstr "Fecha de detección no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de emissão inválida"
+msgstr "Fecha de emisión no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de execução inválida"
+msgstr "Fecha de ejecución no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de início é obrigatória"
+msgstr "La fecha de inicio es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de inscrição inválida"
+msgstr "Fecha de inscripción no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de participação inválida"
+msgstr "Fecha de participación no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data do relatório inválida"
+msgstr "Fecha del informe no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data final inválida"
+msgstr "Fecha final no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data inicial inválida"
+msgstr "Fecha inicial no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data inválida"
+msgstr "Fecha no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data preferida invalida"
+msgstr "Fecha preferida no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data preferida inválida"
+msgstr "Fecha preferida no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data prevista invalida"
+msgstr "Fecha prevista no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Defina pelo menos um campo de entrada"
+msgstr "Defina al menos un campo de entrada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Desativada"
+msgstr "Desactivada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descartada"
+msgstr "Descartada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descartado"
+msgstr "Descartado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descartado pelo usuário"
+msgstr "Descartado por el usuario"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva a avaliação de impacto (mínimo 10 caracteres)"
+msgstr "Describa la evaluación de impacto (mínimo 10 caracteres)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva a natureza e magnitude do desvio"
+msgstr "Describa la naturaleza y la magnitud de la desviación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva como o recebimento foi confirmado"
+msgstr "Describa cómo se confirmó la recepción"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva o item/medição afetada"
+msgstr "Describa el ítem o la medición afectada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descrição deve ter pelo menos 10 caracteres"
+msgstr "La descripción debe tener al menos 10 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descrição do escopo deve ter pelo menos 5 caracteres"
+msgstr "La descripción del alcance debe tener al menos 5 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Devolvida"
+msgstr "Devuelta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Disponível apenas online. Esta ação precisa da API da nuvem: verifique a conexão e tente novamente."
+msgstr "Disponible solo en línea. Esta acción necesita la API de la nube: verifique la conexión e intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento de entrega"
+msgstr "Documento de entrega"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento financeiro ainda não enviado."
+msgstr "Documento financiero aún no enviado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento financeiro cancelado."
+msgstr "Documento financiero cancelado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento financeiro disponível."
+msgstr "Documento financiero disponible."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento fiscal com avisos"
+msgstr "Documento fiscal con advertencias"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento fiscal disponível"
+msgstr "Documento fiscal disponible"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Domínio customizado do portal requer a API web/nuvem."
+msgstr "El dominio personalizado del portal requiere la API web/nube."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Domínio de e-mail próprio requer a API web/nuvem."
+msgstr "El dominio de correo propio requiere la API web/nube."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dominio obrigatorio"
+msgstr "Dominio obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "E-mail inválido"
+msgstr "Correo electrónico no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Edição de cliente"
+msgstr "Edición de cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Edição de instrumento"
+msgstr "Edición de instrumento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em aberto"
+msgstr "Pendiente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em análise"
+msgstr "En análisis"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em andamento"
+msgstr "En curso"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em aprovação"
+msgstr "En aprobación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em atraso"
+msgstr "Atrasado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em avaliação técnica"
+msgstr "En evaluación técnica"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em calibração"
+msgstr "En calibración"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em execução"
+msgstr "En ejecución"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em investigação"
+msgstr "En investigación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em manutenção"
+msgstr "En mantenimiento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em revisão"
+msgstr "En revisión"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em treinamento"
+msgstr "En capacitación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Email invalido"
+msgstr "Correo electrónico no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Email inválido"
+msgstr "Correo electrónico no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Email inválido. Verifique o endereço informado."
+msgstr "Correo electrónico no válido. Verifique la dirección ingresada."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Email ou senha inválidos. Verifique os dados e tente novamente."
+msgstr "Correo electrónico o contraseña no válidos. Verifique los datos e intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Emitido"
+msgstr "Emitido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Encerrada"
+msgstr "Cerrada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço do host é obrigatório"
+msgstr "La dirección del host es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço do site inválido"
+msgstr "Dirección del sitio no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço IP ou faixa CIDR inválido"
+msgstr "Dirección IP o rango CIDR no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço/local da calibração é obrigatório"
+msgstr "La dirección/lugar de la calibración es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ensaio de proficiência não encontrado"
+msgstr "Ensayo de aptitud no encontrado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entrada com passkey cancelada."
+msgstr "Inicio de sesión con passkey cancelado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entre novamente para cadastrar uma passkey."
+msgstr "Inicie sesión de nuevo para registrar una passkey."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entre novamente para confirmar esta ação."
+msgstr "Inicie sesión de nuevo para confirmar esta acción."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entregue ao cliente"
+msgstr "Entregado al cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Enviada"
+msgstr "Enviada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Enviado"
+msgstr "Enviado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Enviado para o financeiro"
+msgstr "Enviado a finanzas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Envio da execução para aprovação"
+msgstr "Envío de la ejecución para aprobación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao aceitar o reagendamento"
+msgstr "Error al aceptar la reprogramación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao adicionar instrumento a visita"
+msgstr "Error al agregar el instrumento a la visita"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao ajustar estoque do material"
+msgstr "Error al ajustar el inventario del material"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao anular documento"
+msgstr "Error al anular el documento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao aprovar"
+msgstr "Error al aprobar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao aprovar qualidade"
+msgstr "Error al aprobar la calidad"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao arquivar método"
+msgstr "Error al archivar el método"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao assinar avaliação de impacto"
+msgstr "Error al firmar la evaluación de impacto"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao ativar contrato"
+msgstr "Error al activar el contrato"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atribuir"
+msgstr "Error al asignar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atribuir técnico"
+msgstr "Error al asignar técnico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atribuir treinamento"
+msgstr "Error al asignar capacitación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar atribuições"
+msgstr "Error al actualizar las asignaciones"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar CAPA"
+msgstr "Error al actualizar la CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar carta de controle"
+msgstr "Error al actualizar la carta de control"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar documento"
+msgstr "Error al actualizar el documento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar ensaio de proficiência"
+msgstr "Error al actualizar el ensayo de aptitud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar instrumento"
+msgstr "Error al actualizar el instrumento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar item do plano"
+msgstr "Error al actualizar el elemento del plan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar material"
+msgstr "Error al actualizar el material"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar método"
+msgstr "Error al actualizar el método"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar OS"
+msgstr "Error al actualizar la OS"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar padrão"
+msgstr "Error al actualizar el patrón"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar papel global"
+msgstr "Error al actualizar el rol global"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar perfil de composição"
+msgstr "Error al actualizar el perfil de composición"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar política de liberação"
+msgstr "Error al actualizar la política de liberación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar regra de envio automático"
+msgstr "Error al actualizar la regla de envío automático"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar serviço"
+msgstr "Error al actualizar el servicio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar unidade"
+msgstr "Error al actualizar la sucursal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar"
+msgstr "Error al cancelar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar competência"
+msgstr "Error al cancelar la competencia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar contrato"
+msgstr "Error al cancelar el contrato"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar visita"
+msgstr "Error al cancelar la visita"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a configuração inicial"
+msgstr "Error al cargar la configuración inicial"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar acesso financeiro"
+msgstr "Error al cargar el acceso financiero"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar alertas de receita"
+msgstr "Error al cargar las alertas de ingresos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar comunicações da OS"
+msgstr "Error al cargar las comunicaciones de la OS"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar contrato"
+msgstr "Error al cargar el contrato"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar contratos"
+msgstr "Error al cargar los contratos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar documento"
+msgstr "Error al cargar el documento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar documentos"
+msgstr "Error al cargar los documentos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar fila de faturamento"
+msgstr "Error al cargar la cola de facturación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar fila ERP"
+msgstr "Error al cargar la cola del ERP"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar linha do tempo financeira"
+msgstr "Error al cargar la línea de tiempo financiera"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar ordens de serviço"
+msgstr "Error al cargar las órdenes de servicio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar OS"
+msgstr "Error al cargar la OS"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar OS elegíveis"
+msgstr "Error al cargar las OS elegibles"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar painel de margens"
+msgstr "Error al cargar el panel de márgenes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar painel operação-ao-caixa"
+msgstr "Error al cargar el panel de operación a cobro"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar políticas de liberação"
+msgstr "Error al cargar las políticas de liberación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar previsão de caixa"
+msgstr "Error al cargar la previsión de caja"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar recebimentos"
+msgstr "Error al cargar los cobros recibidos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar regras de envio automático"
+msgstr "Error al cargar las reglas de envío automático"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar status de liberação"
+msgstr "Error al cargar el estado de liberación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar status financeiro da OS"
+msgstr "Error al cargar el estado financiero de la OS"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar visão geral financeira"
+msgstr "Error al cargar el resumen financiero"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao compilar rascunho do método"
+msgstr "Error al compilar el borrador del método"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao concluir visita"
+msgstr "Error al concluir la visita"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao confirmar visita"
+msgstr "Error al confirmar la visita"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao converter"
+msgstr "Error al convertir"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar CAPA"
+msgstr "Error al crear la CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar carta de controle"
+msgstr "Error al crear la carta de control"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar cliente"
+msgstr "Error al crear el cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar contrato"
+msgstr "Error al crear el contrato"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar documento"
+msgstr "Error al crear el documento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar grupo"
+msgstr "Error al crear el grupo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar instrumento"
+msgstr "Error al crear el instrumento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar item do plano"
+msgstr "Error al crear el elemento del plan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar material"
+msgstr "Error al crear el material"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar método"
+msgstr "Error al crear el método"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar método a partir do modelo"
+msgstr "Error al crear el método a partir de la plantilla"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar nova versão"
+msgstr "Error al crear la nueva versión"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar ordem"
+msgstr "Error al crear la orden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar OS"
+msgstr "Error al crear la OS"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar padrão"
+msgstr "Error al crear el patrón"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar perfil de composição"
+msgstr "Error al crear el perfil de composición"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar política de liberação"
+msgstr "Error al crear la política de liberación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar registro de treinamento"
+msgstr "Error al crear el registro de capacitación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar regra de envio automático"
+msgstr "Error al crear la regla de envío automático"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar serviço"
+msgstr "Error al crear el servicio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar solicitação"
+msgstr "Error al crear la solicitud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar unidade"
+msgstr "Error al crear la sucursal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao definir disposição"
+msgstr "Error al definir el tratamiento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao desativar material"
+msgstr "Error al desactivar el material"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao desativar serviço"
+msgstr "Error al desactivar el servicio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao desvincular cliente do grupo"
+msgstr "Error al desvincular el cliente del grupo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir documento"
+msgstr "Error al emitir el documento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir orçamento"
+msgstr "Error al emitir la cotización"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar certificado do padrão"
+msgstr "Error al cargar el certificado del patrón"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar para o financeiro"
+msgstr "Error al enviar a finanzas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar recall"
+msgstr "Error al enviar el recall"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao escalar para CAPA"
+msgstr "Error al escalar a CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao escalar sinal"
+msgstr "Error al escalar la señal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao excluir competência"
+msgstr "Error al eliminar la competencia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao executar preview do método"
+msgstr "Error al ejecutar la vista previa del método"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao exportar documento"
+msgstr "Error al exportar el documento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao fechar CAPA"
+msgstr "Error al cerrar la CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar comprovante"
+msgstr "Error al generar el comprobante"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar comprovante de entrega"
+msgstr "Error al generar el comprobante de entrega"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar etiqueta"
+msgstr "Error al generar la etiqueta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao implementar"
+msgstr "Error al implementar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao iniciar execução"
+msgstr "Error al iniciar la ejecución"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao liberar certificado com exceção"
+msgstr "Error al liberar el certificado por excepción"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao publicar método"
+msgstr "Error al publicar el método"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reagendar visita"
+msgstr "Error al reprogramar la visita"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao recalcular carta"
+msgstr "Error al recalcular la carta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao recusar o reagendamento"
+msgstr "Error al rechazar la reprogramación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reemitir o certificado"
+msgstr "Error al reemitir el certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar confirmação de recebimento"
+msgstr "Error al registrar la confirmación de recepción"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar ensaio de proficiência"
+msgstr "Error al registrar el ensayo de aptitud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar entrega"
+msgstr "Error al registrar la entrega"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar fora de tolerância"
+msgstr "Error al registrar el evento fuera de tolerancia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar leitura"
+msgstr "Error al registrar la lectura"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar NC"
+msgstr "Error al registrar la NC"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar recebimento"
+msgstr "Error al registrar el cobro"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar resultados"
+msgstr "Error al registrar los resultados"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao rejeitar"
+msgstr "Error al rechazar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover carta de controle"
+msgstr "Error al eliminar la carta de control"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover ensaio"
+msgstr "Error al eliminar el ensayo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover instrumento da visita"
+msgstr "Error al quitar el instrumento de la visita"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover item do plano"
+msgstr "Error al eliminar el elemento del plan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover leitura"
+msgstr "Error al eliminar la lectura"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover padrão"
+msgstr "Error al eliminar el patrón"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover perfil de composição"
+msgstr "Error al eliminar el perfil de composición"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao renovar certificado"
+msgstr "Error al renovar el certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao resolver"
+msgstr "Error al resolver"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao retornar para rascunho"
+msgstr "Error al volver a borrador"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao revisar"
+msgstr "Error al revisar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao revisar tecnicamente"
+msgstr "Error al realizar la revisión técnica"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar"
+msgstr "Error al guardar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar a Marca de Reparo"
+msgstr "Error al guardar la marca de reparación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar avaliação"
+msgstr "Error al guardar la evaluación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar avaliação de impacto"
+msgstr "Error al guardar la evaluación de impacto"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar execução"
+msgstr "Error al guardar la ejecución"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar orçamento"
+msgstr "Error al guardar la cotización"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao solicitar aprovação"
+msgstr "Error al solicitar la aprobación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao submeter"
+msgstr "Error al enviar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar"
+msgstr "Error al verificar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao vincular cliente ao grupo"
+msgstr "Error al vincular el cliente al grupo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro na avaliação"
+msgstr "Error en la evaluación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro na operação"
+msgstr "Error en la operación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro na renovação"
+msgstr "Error en la renovación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
+msgstr "Esta acción debe guardarse en el outbox local antes de sincronizar con la nube. Intente de nuevo o verifique el estado de sincronización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta conta ainda não possui uma senha definida. Use o link de acesso enviado por email."
+msgstr "Esta cuenta aún no tiene una contraseña definida. Use el enlace de acceso enviado por correo electrónico."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta conta já possui uma senha definida."
+msgstr "Esta cuenta ya tiene una contraseña definida."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta organização já existe."
+msgstr "Esta organización ya existe."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta passkey já está cadastrada nesta conta."
+msgstr "Esta passkey ya está registrada en esta cuenta."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente."
+msgstr "Esta pantalla depende de la API de la nube y no está disponible sin conexión. Verifique la conexión e intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este convite pertence a outro email."
+msgstr "Esta invitación pertenece a otro correo electrónico."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este email ainda não possui acesso provisionado."
+msgstr "Este correo electrónico aún no tiene acceso habilitado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este email já está em uso."
+msgstr "Este correo electrónico ya está en uso."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
+msgstr "Este recurso depende del runtime local de escritorio. Reinicie la aplicación si el servicio local no está disponible."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este registro ainda não foi enviado para a nuvem. Sincronize antes de executar esta ação."
+msgstr "Este registro aún no se ha enviado a la nube. Sincronice antes de ejecutar esta acción."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este slug de organização já está em uso."
+msgstr "Este slug de organización ya está en uso."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este usuário já foi convidado para a organização."
+msgstr "Este usuario ya fue invitado a la organización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este usuário já participa da organização."
+msgstr "Este usuario ya forma parte de la organización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Evidencia de implementação deve ter pelo menos 10 caracteres"
+msgstr "La evidencia de implementación debe tener al menos 10 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Excluído"
+msgstr "Eliminado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Existe um bloqueio que impede o faturamento."
+msgstr "Existe un bloqueo que impide la facturación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expirada"
+msgstr "Expirada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expirado"
+msgstr "Expirado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Exportado"
+msgstr "Exportado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expressão direita é obrigatória"
+msgstr "La expresión derecha es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expressão é obrigatória"
+msgstr "La expresión es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expressão esquerda é obrigatória"
+msgstr "La expresión izquierda es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
+msgstr "Intervalo de medida no válido: el límite superior debe ser mayor que el inferior"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao alterar o modo da guarda de escopo"
+msgstr "No se pudo cambiar el modo de la protección de alcance"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao anexar arquivo local"
+msgstr "No se pudo adjuntar el archivo local"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao aprovar orçamento."
+msgstr "No se pudo aprobar la cotización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao ativar domínio"
+msgstr "No se pudo activar el dominio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao ativar domínio de e-mail"
+msgstr "No se pudo activar el dominio de correo electrónico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar a emissão sem assinatura"
+msgstr "No se pudo actualizar la emisión sin firma"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar a política de assinatura"
+msgstr "No se pudo actualizar la política de firma"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar agenda"
+msgstr "No se pudo actualizar la programación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar cliente"
+msgstr "No se pudo actualizar el cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar conformidade"
+msgstr "No se pudo actualizar la conformidad"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar o perfil do laboratório"
+msgstr "No se pudo actualizar el perfil del laboratorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar sincronização local em segundo plano"
+msgstr "No se pudo actualizar la sincronización local en segundo plano"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar status"
+msgstr "No se pudo actualizar el estado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao baixar"
+msgstr "No se pudo descargar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao baixar o certificado"
+msgstr "No se pudo descargar el certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao baixar o pacote."
+msgstr "No se pudo descargar el paquete."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao cancelar convite"
+msgstr "No se pudo cancelar la invitación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a análise de deriva"
+msgstr "No se pudo cargar el análisis de deriva"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a análise."
+msgstr "No se pudo cargar el análisis."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a identidade do laboratório."
+msgstr "No se pudo cargar la identidad del laboratorio."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar agenda da Conta Azul"
+msgstr "No se pudo cargar la programación de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar alterações aguardando envio"
+msgstr "No se pudieron cargar los cambios pendientes de envío"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar anexos locais"
+msgstr "No se pudieron cargar los adjuntos locales"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar API keys"
+msgstr "No se pudieron cargar las API keys"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as notificações"
+msgstr "No se pudieron cargar las notificaciones"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as notificações não lidas"
+msgstr "No se pudieron cargar las notificaciones no leídas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as notificações."
+msgstr "No se pudieron cargar las notificaciones."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as organizações"
+msgstr "No se pudieron cargar las organizaciones"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as preferências de notificação"
+msgstr "No se pudieron cargar las preferencias de notificación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as solicitações."
+msgstr "No se pudieron cargar las solicitudes."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as visitas"
+msgstr "No se pudieron cargar las visitas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar atividade de governança"
+msgstr "No se pudo cargar la actividad de gobernanza"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar avaliação de impacto"
+msgstr "No se pudo cargar la evaluación de impacto"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar calibrações"
+msgstr "No se pudieron cargar las calibraciones"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar CAPAs"
+msgstr "No se pudieron cargar las CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar cartas de controle"
+msgstr "No se pudieron cargar las cartas de control"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar catálogo da Conta Azul"
+msgstr "No se pudo cargar el catálogo de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar certificado"
+msgstr "No se pudo cargar el certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar certificados"
+msgstr "No se pudieron cargar los certificados"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar certificados afetados"
+msgstr "No se pudieron cargar los certificados afectados"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar cliente"
+msgstr "No se pudo cargar el cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar clientes"
+msgstr "No se pudieron cargar los clientes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar comparativo consolidado"
+msgstr "No se pudo cargar el comparativo consolidado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar competência"
+msgstr "No se pudo cargar la competencia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar competências"
+msgstr "No se pudieron cargar las competencias"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar configuração de acesso"
+msgstr "No se pudo cargar la configuración de acceso"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar configuração SSO"
+msgstr "No se pudo cargar la configuración de SSO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar conflitos de sincronização"
+msgstr "No se pudieron cargar los conflictos de sincronización"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar convites"
+msgstr "No se pudieron cargar las invitaciones"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar domínio de e-mail"
+msgstr "No se pudo cargar el dominio de correo electrónico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar domínio do portal"
+msgstr "No se pudo cargar el dominio del portal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar ensaios de proficiência"
+msgstr "No se pudieron cargar los ensayos de aptitud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar estatísticas"
+msgstr "No se pudieron cargar las estadísticas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar eventos fora de tolerância"
+msgstr "No se pudieron cargar los eventos fuera de tolerancia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar eventos recusados"
+msgstr "No se pudieron cargar los eventos rechazados"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar fila de drift"
+msgstr "No se pudo cargar la cola de deriva"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar gestores"
+msgstr "No se pudieron cargar los gestores"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar governança por unidade"
+msgstr "No se pudo cargar la gobernanza por sucursal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar grupo"
+msgstr "No se pudo cargar el grupo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar grupos de clientes"
+msgstr "No se pudieron cargar los grupos de clientes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar historico"
+msgstr "No se pudo cargar el historial"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar histórico"
+msgstr "No se pudo cargar el historial"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar informações financeiras."
+msgstr "No se pudo cargar la información financiera."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar instrumento"
+msgstr "No se pudo cargar el instrumento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar instrumento."
+msgstr "No se pudo cargar el instrumento."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar instrumentos"
+msgstr "No se pudieron cargar los instrumentos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar integrações"
+msgstr "No se pudieron cargar las integraciones"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar itens da execução"
+msgstr "No se pudieron cargar los elementos de la ejecución"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar job"
+msgstr "No se pudo cargar el trabajo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar leituras"
+msgstr "No se pudieron cargar las lecturas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar limites"
+msgstr "No se pudieron cargar los límites"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar limites efetivos"
+msgstr "No se pudieron cargar los límites efectivos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar materiais"
+msgstr "No se pudieron cargar los materiales"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar material"
+msgstr "No se pudo cargar el material"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar matriz"
+msgstr "No se pudo cargar la matriz"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar método"
+msgstr "No se pudo cargar el método"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar métodos"
+msgstr "No se pudieron cargar los métodos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar não conformidades"
+msgstr "No se pudieron cargar las no conformidades"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar NC"
+msgstr "No se pudo cargar la NC"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar notificação 7.10"
+msgstr "No se pudo cargar la notificación 7.10"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o aplicativo Conta Azul"
+msgstr "No se pudo cargar la aplicación Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o calendário"
+msgstr "No se pudo cargar el calendario"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o catálogo de modelos"
+msgstr "No se pudo cargar el catálogo de plantillas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o convite"
+msgstr "No se pudo cargar la invitación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o escopo acreditado"
+msgstr "No se pudo cargar el alcance de acreditación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o painel"
+msgstr "No se pudo cargar el panel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o relatório"
+msgstr "No se pudo cargar el informe"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o resumo por unidade"
+msgstr "No se pudo cargar el resumen por sucursal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o rótulo da ação corretiva"
+msgstr "No se pudo cargar la etiqueta de la acción correctiva"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o rótulo da competência"
+msgstr "No se pudo cargar la etiqueta de la competencia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o rótulo da não conformidade"
+msgstr "No se pudo cargar la etiqueta de la no conformidad"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar ordem de serviço."
+msgstr "No se pudo cargar la orden de servicio."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar ordens de serviço."
+msgstr "No se pudieron cargar las órdenes de servicio."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os certificados"
+msgstr "No se pudieron cargar los certificados"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os indicadores de confiabilidade"
+msgstr "No se pudieron cargar los indicadores de confiabilidad"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar pacotes de auditoria"
+msgstr "No se pudieron cargar los paquetes de auditoría"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar padrão"
+msgstr "No se pudo cargar el patrón"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar padrões"
+msgstr "No se pudieron cargar los patrones"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar perfil de numeração"
+msgstr "No se pudo cargar el perfil de numeración"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar perfis de composição"
+msgstr "No se pudieron cargar los perfiles de composición"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar plano de participação"
+msgstr "No se pudo cargar el plan de participación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar preferências."
+msgstr "No se pudieron cargar las preferencias."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar recall"
+msgstr "No se pudo cargar el recall"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar resumo"
+msgstr "No se pudo cargar el resumen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar serviço"
+msgstr "No se pudo cargar el servicio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar serviços"
+msgstr "No se pudieron cargar los servicios"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar sessão local"
+msgstr "No se pudo cargar la sesión local"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar solicitação"
+msgstr "No se pudo cargar la solicitud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar solicitações"
+msgstr "No se pudieron cargar las solicitudes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar técnicos"
+msgstr "No se pudieron cargar los técnicos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar tendência consolidada"
+msgstr "No se pudo cargar la tendencia consolidada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar tipos de instrumento"
+msgstr "No se pudieron cargar los tipos de instrumento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar treinamentos"
+msgstr "No se pudieron cargar las capacitaciones"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar unidades"
+msgstr "No se pudieron cargar las unidades"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar usuarios"
+msgstr "No se pudieron cargar los usuarios"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar visão executiva"
+msgstr "No se pudo cargar la vista ejecutiva"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar visita"
+msgstr "No se pudo cargar la visita"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar visitas"
+msgstr "No se pudieron cargar las visitas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao concluir acesso"
+msgstr "No se pudo completar el acceso"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar contas a pagar da Conta Azul"
+msgstr "No se pudieron consultar las cuentas por pagar de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar documentos fiscais da Conta Azul"
+msgstr "No se pudieron consultar los documentos fiscales de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar o CNPJ"
+msgstr "No se pudo consultar el CNPJ"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar pagamentos da Conta Azul"
+msgstr "No se pudieron consultar los pagos de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar protocolos da Conta Azul"
+msgstr "No se pudieron consultar los protocolos de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao criar API key"
+msgstr "No se pudo crear la API key"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao criar integração"
+msgstr "No se pudo crear la integración"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao criar retificação"
+msgstr "No se pudo crear la modificación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao definir o certificado padrão"
+msgstr "No se pudo definir el certificado predeterminado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao descartar o evento recusado"
+msgstr "No se pudo descartar el evento rechazado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao desconectar Conta Azul"
+msgstr "No se pudo desconectar Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao encerrar sessao"
+msgstr "No se pudo cerrar la sesión"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar"
+msgstr "No se pudo enviar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar a assinatura"
+msgstr "No se pudo cargar la firma"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar avatar"
+msgstr "No se pudo cargar el avatar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar código"
+msgstr "No se pudo enviar el código"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar convite"
+msgstr "No se pudo enviar la invitación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar link de acesso"
+msgstr "No se pudo enviar el enlace de acceso"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar link mágico"
+msgstr "No se pudo enviar el enlace mágico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar logo"
+msgstr "No se pudo cargar el logotipo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar o certificado"
+msgstr "No se pudo cargar el certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao excluir a assinatura"
+msgstr "No se pudo eliminar la firma"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao excluir a organização"
+msgstr "No se pudo eliminar la organización"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar comandos da etiqueta"
+msgstr "No se pudieron generar los comandos de la etiqueta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar etiqueta"
+msgstr "No se pudo generar la etiqueta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar link"
+msgstr "No se pudo generar el enlace"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar link do certificado do padrão"
+msgstr "No se pudo generar el enlace al certificado del patrón"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar token DNS"
+msgstr "No se pudo generar el token DNS"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao iniciar login via SSO"
+msgstr "No se pudo iniciar sesión con SSO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao iniciar OAuth da Conta Azul"
+msgstr "No se pudo iniciar el OAuth de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao iniciar sync"
+msgstr "No se pudo iniciar la sincronización"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao marcar a notificação como lida"
+msgstr "No se pudo marcar la notificación como leída"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao marcar as notificações como lidas"
+msgstr "No se pudieron marcar las notificaciones como leídas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao marcar drift como resolvido"
+msgstr "No se pudo marcar la deriva como resuelta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao montar prévia"
+msgstr "No se pudo generar la vista previa"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao recusar orçamento."
+msgstr "No se pudo rechazar la cotización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reenviar convite"
+msgstr "No se pudo reenviar la invitación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reenviar o evento recusado"
+msgstr "No se pudo reenviar el evento rechazado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar provedor SSO"
+msgstr "No se pudo registrar el proveedor SSO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover"
+msgstr "No se pudo eliminar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover avatar"
+msgstr "No se pudo eliminar el avatar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover domínio"
+msgstr "No se pudo eliminar el dominio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover domínio de e-mail"
+msgstr "No se pudo eliminar el dominio de correo electrónico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover gestor"
+msgstr "No se pudo quitar el gestor"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover logo"
+msgstr "No se pudo eliminar el logotipo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover o aplicativo Conta Azul"
+msgstr "No se pudo eliminar la aplicación Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover provedor SSO"
+msgstr "No se pudo eliminar el proveedor SSO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover usuário"
+msgstr "No se pudo quitar el usuario"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao renovar token da Conta Azul"
+msgstr "No se pudo renovar el token de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reprocessar sync"
+msgstr "No se pudo reprocesar la sincronización"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao resolver conflito de sincronização"
+msgstr "No se pudo resolver el conflicto de sincronización"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao retirar o certificado"
+msgstr "No se pudo retirar el certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao revogar API key"
+msgstr "No se pudo revocar la API key"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao revogar o certificado"
+msgstr "No se pudo revocar el certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao rotacionar API key"
+msgstr "No se pudo rotar la API key"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar"
+msgstr "No se pudo guardar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar as preferências de notificação"
+msgstr "No se pudieron guardar las preferencias de notificación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar configuração da Conta Azul"
+msgstr "No se pudo guardar la configuración de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar domínio"
+msgstr "No se pudo guardar el dominio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar domínio de e-mail"
+msgstr "No se pudo guardar el dominio de correo electrónico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar mapeamento"
+msgstr "No se pudo guardar el mapeo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o aplicativo Conta Azul"
+msgstr "No se pudo guardar la aplicación Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar perfil"
+msgstr "No se pudo guardar el perfil"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar preferências."
+msgstr "No se pudieron guardar las preferencias."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao solicitar o pacote."
+msgstr "No se pudo solicitar el paquete."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao validar conexão"
+msgstr "No se pudo validar la conexión"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao verificar domínio"
+msgstr "No se pudo verificar el dominio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao verificar domínio de e-mail"
+msgstr "No se pudo verificar el dominio de correo electrónico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao verificar drift da Conta Azul"
+msgstr "No se pudo verificar la deriva de Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao vincular MDF-e na Conta Azul"
+msgstr "No se pudo vincular el MDF-e en Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha definitiva"
+msgstr "Error definitivo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha na emissão"
+msgstr "Error en la emisión"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falhou"
+msgstr "Falló"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Faturado"
+msgstr "Facturado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fechada"
+msgstr "Cerrada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Financeiro"
+msgstr "Finanzas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora de controle"
+msgstr "Fuera de control"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora de tolerância"
+msgstr "Fuera de tolerancia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Força"
+msgstr "Fuerza"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Formato do numero deve ter no maximo 160 caracteres"
+msgstr "El formato del número debe tener como máximo 160 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Formato do numero e obrigatorio"
+msgstr "El formato del número es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Frequência"
+msgstr "Frecuencia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Frequência máxima de 120 meses"
+msgstr "Frecuencia máxima de 120 meses"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Função não encontrada."
+msgstr "Rol no encontrado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Gerada"
+msgstr "Generada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Gerando PDF"
+msgstr "Generando PDF"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Grandeza é obrigatória"
+msgstr "La magnitud es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Há alterações locais deste registro aguardando envio. Sincronize antes de executar esta ação."
+msgstr "Hay cambios locales de este registro pendientes de envío. Sincronice antes de ejecutar esta acción."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Há parcelas vencidas."
+msgstr "Hay cuotas vencidas."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo)."
+msgstr "Hay un punto calibrado fuera del alcance de acreditación (rango o magnitud sin línea de alcance)."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Há recebimentos parciais registrados."
+msgstr "Hay cobros parciales registrados."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ignorado (versão anterior)"
+msgstr "Ignorado (versión anterior)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Implementação"
+msgstr "Implementación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Inativo"
+msgstr "Inactivo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Incerteza deve ser positiva"
+msgstr "La incertidumbre debe ser positiva"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Incerteza do laboratório é obrigatória para En/ζ"
+msgstr "La incertidumbre del laboratorio es obligatoria para En/ζ"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Incerteza do valor de referência é obrigatória para En/ζ"
+msgstr "La incertidumbre del valor de referencia es obligatoria para En/ζ"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Incerteza do valor designado é obrigatória para z′"
+msgstr "La incertidumbre del valor asignado es obligatoria para z′"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a frequência em meses"
+msgstr "Ingrese la frecuencia en meses"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe ao menos um item para conversao"
+msgstr "Ingrese al menos un elemento para convertir"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe ao menos um ponto de medição"
+msgstr "Ingrese al menos un punto de medición"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe jobId ou commands"
+msgstr "Indique jobId o commands"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe no maximo 3 janelas preferidas"
+msgstr "Ingrese como máximo 3 franjas preferidas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o Client ID."
+msgstr "Ingrese el Client ID."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o Client Secret."
+msgstr "Ingrese el Client Secret."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o motivo para descartar esta alteração."
+msgstr "Indique el motivo para descartar este cambio."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
+msgstr "Ingrese el número de acreditación del laboratorio que calibró el patrón"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe os dados metrológicos do padrão, como canais, valores de massa ou valor de referência"
+msgstr "Ingrese los datos metrológicos del patrón, como canales, valores de masa o valor de referencia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe os valores do novo certificado (incerteza, valores certificados ou canais)"
+msgstr "Ingrese los valores del nuevo certificado (incertidumbre, valores certificados o canales)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe se os clientes afetados foram notificados (IATF 16949 §7.1.5.2.1)"
+msgstr "Indique si se notificó a los clientes afectados (IATF 16949 §7.1.5.2.1)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe um valor"
+msgstr "Ingrese un valor"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Insatisfatório"
+msgstr "Insatisfactorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Instrumento é obrigatório"
+msgstr "El instrumento es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Instrumento inválido"
+msgstr "Instrumento no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Integração financeira desconectada"
+msgstr "Integración financiera desconectada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Integração financeira não configurada"
+msgstr "Integración financiera no configurada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Issuer invalido"
+msgstr "Issuer no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Item invalido"
+msgstr "Elemento no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Justificativa com pelo menos 10 caracteres é obrigatória para disposição 'uso como esta' ou 'concessão'"
+msgstr "Se requiere una justificación de al menos 10 caracteres para el tratamiento 'uso tal como está' o 'concesión'"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Justificativa é obrigatória"
+msgstr "La justificación es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Liberado"
+msgstr "Liberado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Liberado por exceção"
+msgstr "Liberado por excepción"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Link expirado. Solicite um novo link."
+msgstr "Enlace expirado. Solicite un nuevo enlace."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Link inválido ou expirado. Solicite um novo link."
+msgstr "Enlace no válido o expirado. Solicite un nuevo enlace."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Local da calibração é obrigatório"
+msgstr "El lugar de la calibración es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Mantida a alteração local"
+msgstr "Se mantuvo el cambio local"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Massa"
+msgstr "Masa"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Máximo de 500 certificados por envio"
+msgstr "Máximo de 500 certificados por envío"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Membro"
+msgstr "Miembro"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Membro não encontrado."
+msgstr "Miembro no encontrado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Mensagem é obrigatória"
+msgstr "El mensaje es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Mensurando é obrigatório"
+msgstr "El mensurando es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da rejeição é obrigatório"
+msgstr "El motivo del rechazo es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da renovação é obrigatório"
+msgstr "El motivo de la renovación es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da retificação deve ter pelo menos 10 caracteres"
+msgstr "El motivo de la modificación debe tener al menos 10 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da retirada deve ter no máximo 2000 caracteres"
+msgstr "El motivo del retiro debe tener como máximo 2000 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da retirada deve ter pelo menos 10 caracteres"
+msgstr "El motivo del retiro debe tener al menos 10 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo do cancelamento é obrigatório"
+msgstr "El motivo de la cancelación es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo e obrigatorio"
+msgstr "El motivo es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo é obrigatório"
+msgstr "El motivo es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo e obrigatorio para alteracoes de conformidade"
+msgstr "El motivo es obligatorio para cambios de conformidad"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Muitas tentativas. Solicite um novo código e tente novamente."
+msgstr "Demasiados intentos. Solicite un nuevo código e intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não exportado"
+msgstr "No exportado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não faturado"
+msgstr "No facturado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível autenticar com a passkey."
+msgstr "No se pudo autenticar con la passkey."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível carregar a assinatura"
+msgstr "No se pudo cargar la firma"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível confirmar a presença."
+msgstr "No se pudo confirmar la asistencia."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível confirmar o recebimento."
+msgstr "No se pudo confirmar la recepción."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível marcar como lida."
+msgstr "No se pudo marcar como leída."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível marcar todas como lidas."
+msgstr "No se pudieron marcar todas como leídas."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível registrar a avaliação."
+msgstr "No se pudo registrar la evaluación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível salvar a periodicidade."
+msgstr "No se pudo guardar la periodicidad."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível solicitar o reagendamento."
+msgstr "No se pudo solicitar la reprogramación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível usar a passkey neste endereço ou dispositivo."
+msgstr "No se pudo usar la passkey en esta dirección o dispositivo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não repita instrumentos na mesma solicitação"
+msgstr "No repita instrumentos en la misma solicitud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nao repita itens na conversao"
+msgstr "No repita elementos en la conversión"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
+msgstr "Ningún punto se pudo comparar con el alcance de acreditación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome da impressora é obrigatório"
+msgstr "El nombre de la impresora es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome da unidade é obrigatório"
+msgstr "El nombre de la sucursal es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome deve ter pelo menos 2 caracteres"
+msgstr "El nombre debe tener al menos 2 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome do canal é obrigatório"
+msgstr "El nombre del canal es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome do perfil deve ter no maximo 120 caracteres"
+msgstr "El nombre del perfil debe tener como máximo 120 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome do perfil e obrigatorio"
+msgstr "El nombre del perfil es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome é obrigatório"
+msgstr "El nombre es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nominal (g) deve ser positivo"
+msgstr "Nominal (g) debe ser positivo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Notas da execução da OS"
+msgstr "Notas de la ejecución de la OS"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Notas de verificação devem ter pelo menos 10 caracteres"
+msgstr "Las notas de verificación deben tener al menos 10 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Número de série é obrigatório"
+msgstr "El número de serie es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Número do certificado é obrigatório"
+msgstr "El número del certificado es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O cache local ainda não está pronto para esta tela. Conecte-se à internet e sincronize antes de depender do modo offline."
+msgstr "La caché local aún no está lista para esta pantalla. Conéctese a internet y sincronice antes de depender del modo sin conexión."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O cache local ainda não foi baixado. Conecte-se à internet e faça a primeira sincronização."
+msgstr "La caché local aún no se ha descargado. Conéctese a internet y realice la primera sincronización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado."
+msgstr "El certificado tiene resultados de un proveedor externo: no se puede aplicar el símbolo de acreditación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O Client ID não tem espaços."
+msgstr "El Client ID no tiene espacios."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O Client ID tem no máximo 200 caracteres."
+msgstr "El Client ID tiene como máximo 200 caracteres."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O Client Secret não tem espaços."
+msgstr "El Client Secret no tiene espacios."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O Client Secret tem no máximo 500 caracteres."
+msgstr "El Client Secret tiene como máximo 500 caracteres."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O escopo acreditado não foi avaliado para este job."
+msgstr "El alcance de acreditación no se evaluó para este trabajo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O início da vigência não pode ser posterior ao fim"
+msgstr "El inicio de la vigencia no puede ser posterior al fin"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O limite de convites da organização foi atingido."
+msgstr "Se alcanzó el límite de invitaciones de la organización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O limite de membros da organização foi atingido."
+msgstr "Se alcanzó el límite de miembros de la organización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O método não está no escopo acreditado."
+msgstr "El método no está en el alcance de acreditación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O número da acreditação não está preenchido nas configurações do laboratório."
+msgstr "El número de acreditación no está completado en la configuración del laboratorio."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O serviço local do desktop não está disponível. Reinicie o aplicativo e tente novamente."
+msgstr "El servicio local de escritorio no está disponible. Reinicie la aplicación e intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O servidor não conseguiu concluir o pedido. Tente de novo em instantes."
+msgstr "El servidor no pudo completar la solicitud. Intente de nuevo en unos instantes."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O status financeiro não pôde ser confirmado recentemente."
+msgstr "No se pudo confirmar recientemente el estado financiero."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O status foi sincronizado, mas há avisos que precisam de atenção."
+msgstr "El estado se sincronizó, pero hay avisos que requieren atención."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O valor não pode ser negativo"
+msgstr "El valor no puede ser negativo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Opções são obrigatórias para campos do tipo 'select'"
+msgstr "Las opciones son obligatorias para campos del tipo 'select'"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Operação"
+msgstr "Operación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Operação com a passkey cancelada."
+msgstr "Operación con la passkey cancelada."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Operador"
+msgstr "Operador"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Orçamento aprovado"
+msgstr "Cotización aprobada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Orçamento da ordem de serviço"
+msgstr "Cotización de la orden de servicio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Orçamento recusado"
+msgstr "Cotización rechazada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Organização não encontrada."
+msgstr "Organización no encontrada."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "OS de garantia deve referenciar a OS de origem"
+msgstr "La OS de garantía debe hacer referencia a la OS de origen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Paga"
+msgstr "Pagada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pagamento confirmado."
+msgstr "Pago confirmado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pagamento parcial"
+msgstr "Pago parcial"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pago"
+msgstr "Pagado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parâmetro/ponto de medição é obrigatório"
+msgstr "El parámetro/punto de medición es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parcial"
+msgstr "Parcial"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parte do escopo é obrigatória"
+msgstr "La parte del alcance es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza)."
+msgstr "Parte de los puntos no se pudo comparar con el alcance de acreditación (unidad incompatible con la CMC o punto sin incertidumbre)."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Passkey não encontrada para esta conta."
+msgstr "No se encontró la passkey para esta cuenta."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "PDF ainda indisponível"
+msgstr "PDF aún no disponible"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pendente"
+msgstr "Pendiente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Perfil é obrigatório"
+msgstr "El perfil es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Período afetado: data final anterior à inicial"
+msgstr "Período afectado: fecha final anterior a la inicial"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Período inválido"
+msgstr "Período no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Planejado"
+msgstr "Planificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Plano de ação deve ter pelo menos 10 caracteres"
+msgstr "El plan de acción debe tener al menos 10 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ponto de medição é obrigatório"
+msgstr "El punto de medición es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Porta serial é obrigatória"
+msgstr "El puerto serie es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Prazo deve ser pelo menos 1 dia"
+msgstr "El plazo de entrega debe ser de al menos 1 día"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Prazo deve ser um número inteiro"
+msgstr "El plazo de entrega debe ser un número entero"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Prazo solicitado inválido"
+msgstr "Plazo solicitado no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Preço deve ser um número inteiro (centavos)"
+msgstr "El precio debe ser un número entero (centavos)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Preço não pode ser negativo"
+msgstr "El precio no puede ser negativo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pressão"
+msgstr "Presión"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pronta para retirada"
+msgstr "Lista para retiro"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pronto para faturar"
+msgstr "Listo para facturar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Proposta"
+msgstr "Propuesta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Proprietário"
+msgstr "Propietario"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Provedor é obrigatório"
+msgstr "El proveedor es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "providerId invalido"
+msgstr "providerId no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Próxima calibração é obrigatória"
+msgstr "La próxima calibración es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Publicação de certificado"
+msgstr "Publicación de certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Publicado"
+msgstr "Publicado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Quantidade não pode ser negativa"
+msgstr "La cantidad no puede ser negativa"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Questionável"
+msgstr "Cuestionable"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rascunho"
+msgstr "Borrador"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rascunho da execução"
+msgstr "Borrador de la ejecución"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rascunho de certificado"
+msgstr "Borrador de certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recebido"
+msgstr "Recibido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recebimento de ordem de serviço"
+msgstr "Recepción de orden de servicio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Reconexão necessária"
+msgstr "Reconexión necesaria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recusada"
+msgstr "Rechazada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recusada pela nuvem"
+msgstr "Rechazada por la nube"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recusado"
+msgstr "Rechazada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Registro de não conformidade"
+msgstr "Registro de no conformidad"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicional, não conforme condicional, não conforme)"
+msgstr "Regla no binaria con w = U (ILAC-G8 4.2.3: conforme, conforme condicional, no conforme condicional, no conforme)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rejeitado"
+msgstr "Rechazado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Reparo em andamento"
+msgstr "Reparación en curso"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Reprovado"
+msgstr "Reprobado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Resistência elétrica"
+msgstr "Resistencia eléctrica"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Resolvida"
+msgstr "Resuelta"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Responsável é obrigatório"
+msgstr "El responsable es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Responsável técnico"
+msgstr "Responsable técnico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retido para faturamento"
+msgstr "Retenido para facturación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retido para pagamento"
+msgstr "Retenido para pago"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retificada"
+msgstr "Modificada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retirado"
+msgstr "Retirado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retorno em garantia"
+msgstr "Devolución en garantía"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "returnTo inválido"
+msgstr "returnTo no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Revisão técnica"
+msgstr "Revisión técnica"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rodada é obrigatória"
+msgstr "La ronda es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rótulo é obrigatório"
+msgstr "La etiqueta es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Satisfatório"
+msgstr "Satisfactorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione ao menos um certificado"
+msgstr "Seleccione al menos un certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione ao menos um conteúdo para o pacote"
+msgstr "Seleccione al menos un contenido para el paquete"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione ao menos uma notificação"
+msgstr "Seleccione al menos una notificación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione no máximo 100 instrumentos por solicitação"
+msgstr "Seleccione como máximo 100 instrumentos por solicitud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione pelo menos um instrumento"
+msgstr "Seleccione al menos un instrumento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione pelo menos um treinamento"
+msgstr "Seleccione al menos una capacitación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem conexão com o servidor. Tente de novo."
+msgstr "Sin conexión con el servidor. Intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem documento fiscal vinculado"
+msgstr "Sin documento fiscal vinculado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem integração financeira ativa. O acompanhamento usa apenas dados locais."
+msgstr "Sin integración financiera activa. El seguimiento usa solo datos locales."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Senha inválida. Verifique os dados e tente novamente."
+msgstr "Contraseña no válida. Verifique los datos e intente de nuevo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "serviceId deve ser inteiro positivo"
+msgstr "serviceId debe ser un entero positivo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Servico e obrigatorio"
+msgstr "El servicio es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço é obrigatório"
+msgstr "El servicio es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço sem preço ou mapeamento"
+msgstr "Servicio sin precio o mapeo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sincronizada"
+msgstr "Sincronizada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sincronizado"
+msgstr "Sincronizado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sincronizado com avisos"
+msgstr "Sincronizado con avisos"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sob consulta"
+msgstr "A consultar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sob controle"
+msgstr "Bajo control"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Solicitada"
+msgstr "Solicitada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Status indisponível"
+msgstr "Estado no disponible"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Status local"
+msgstr "Estado local"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sua sessão expirou. Entre novamente para continuar."
+msgstr "Su sesión expiró. Inicie sesión de nuevo para continuar."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Substituído"
+msgstr "Sustituido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Suporte"
+msgstr "Soporte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Suspensa"
+msgstr "Suspendida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tabela é obrigatória"
+msgstr "La tabla es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tag é obrigatória"
+msgstr "La etiqueta (tag) es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Técnico"
+msgstr "Técnico"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Técnico é obrigatório"
+msgstr "El técnico es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Temperatura"
+msgstr "Temperatura"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "templateKey é obrigatório"
+msgstr "templateKey es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tempo"
+msgstr "Tiempo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tendência"
+msgstr "Tendencia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tensão elétrica"
+msgstr "Tensión eléctrica"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tipo de instrumento é obrigatório"
+msgstr "El tipo de instrumento es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tipo de local da calibração é inválido"
+msgstr "El tipo de lugar de la calibración no es válido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tipo de notificação não permitido"
+msgstr "Tipo de notificación no permitido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Título deve ter pelo menos 3 caracteres"
+msgstr "El título debe tener al menos 3 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Título deve ter pelo menos 5 caracteres"
+msgstr "El título debe tener al menos 5 caracteres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Todas as unidades"
+msgstr "Todas las sucursales"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Torque"
+msgstr "Torque"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Treinamento atribuído"
+msgstr "Capacitación asignada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Umidade"
+msgstr "Humedad"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Unidade e obrigatoria"
+msgstr "La unidad es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Unidade é obrigatória"
+msgstr "La unidad es obligatoria"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Unidade local"
+msgstr "Sucursal local"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Use um número inteiro de meses"
+msgstr "Use un número entero de meses"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor ambíguo. Use o formato 1 234,56"
+msgstr "Valor ambiguo. Use el formato 1 234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor ambíguo. Use o formato 1,234.56"
+msgstr "Valor ambiguo. Use el formato 1,234.56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor ambíguo. Use o formato 1.234,56"
+msgstr "Valor ambiguo. Use el formato 1.234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor certificado e obrigatorio"
+msgstr "El valor certificado es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor certificado é obrigatório"
+msgstr "El valor certificado es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor deve ser positivo"
+msgstr "El valor debe ser positivo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor do padrão é obrigatório"
+msgstr "El valor del patrón es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor é obrigatório"
+msgstr "El valor es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor inválido. Use o formato 1 234,56"
+msgstr "Valor no válido. Use el formato 1 234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor inválido. Use o formato 1,234.56"
+msgstr "Valor no válido. Use el formato 1,234.56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor inválido. Use o formato 1.234,56"
+msgstr "Valor no válido. Use el formato 1.234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor muito grande"
+msgstr "Valor demasiado grande"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor nominal e obrigatorio"
+msgstr "El valor nominal es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor nominal é obrigatório"
+msgstr "El valor nominal es obligatorio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Vencido"
+msgstr "Vencido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Verificação"
+msgstr "Verificación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Vigente"
+msgstr "Vigente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para atualizar esta organização."
+msgstr "No tiene permiso para actualizar esta organización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para cancelar este convite."
+msgstr "No tiene permiso para cancelar esta invitación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para convidar usuários com esta função."
+msgstr "No tiene permiso para invitar usuarios con este rol."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para convidar usuários nesta organização."
+msgstr "No tiene permiso para invitar usuarios a esta organización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para excluir esta organização."
+msgstr "No tiene permiso para eliminar esta organización."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para remover este membro."
+msgstr "No tiene permiso para quitar a este miembro."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Volume"
+msgstr "Volumen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "σ_pt deve ser maior que zero"
+msgstr "σ_pt debe ser mayor que cero"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "σ_pt é obrigatório para escores z/z′"
+msgstr "σ_pt es obligatorio para puntajes z/z′"

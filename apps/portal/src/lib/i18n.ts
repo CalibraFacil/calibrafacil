@@ -7,6 +7,8 @@ import { loadUiCatalog } from "@calibra-facil/ui/catalog";
 const portalCatalogs = {
   "pt-BR": () => import("../locales/pt-BR.po"),
   en: () => import("../locales/en.po"),
+  "fr-CA": () => import("../locales/fr-CA.po"),
+  es: () => import("../locales/es.po"),
 } satisfies Record<Locale, unknown>;
 
 /** Every catalog the client portal is made of (docs/architecture/i18n.md). */

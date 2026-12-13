@@ -1,4 +1,4 @@
-import { decimalSeparator } from "./format.js";
+import { decimalSeparator, groupSeparator } from "./format.js";
 import { translateUiText, uiText, uiTextRecord } from "./ui-text.js";
 /**
  * Money text <-> integer cents: the one parser for every typed amount.
@@ -39,6 +39,12 @@ import { translateUiText, uiText, uiTextRecord } from "./ui-text.js";
  * rules apply with the two separators swapped: "1,234.56", "12,50" (a comma
  * and one or two digits can only be a decimal) and "1,234" (1234 reais) read as
  * the amounts they say; "1.234,56" is ambiguous. The currency stays as given.
+ *
+ * A decimal-comma locale that groups with a space (fr-CA: "1 234,56", with a
+ * no-break or narrow no-break space as Intl writes it) reads the comma as the
+ * mark and a space as the group, never a space as the mark ("12 50" is
+ * ambiguous). A point there is the decimal only as "12.50" or "12.5" (one
+ * point, one or two digits, nothing else); any other point is ambiguous.
  */
 
 export type MoneyParseFailure =
@@ -71,7 +77,7 @@ export type ParseMoneyOptions = {
 /**
  * Field-error copy (pt-BR) for each failure, read in the active locale: the
  * format example follows its separators ("1.234,56" in pt-BR, "1,234.56" in
- * en).
+ * en, "1 234,56" in fr-CA).
  */
 export const MONEY_PARSE_FAILURE_MESSAGES: Record<MoneyParseFailure, string> =
   uiTextRecord({
@@ -88,6 +94,12 @@ const POINT_DECIMAL_FORMAT_MESSAGES = {
   ambiguous: uiText("Valor ambíguo. Use o formato 1,234.56"),
 } as const;
 
+/** The format examples for a space-grouping locale (fr-CA). */
+const SPACE_GROUPED_FORMAT_MESSAGES = {
+  malformed: uiText("Valor inválido. Use o formato 1 234,56"),
+  ambiguous: uiText("Valor ambíguo. Use o formato 1 234,56"),
+} as const;
+
 /**
  * The field error for `reason`, in the active locale, with the format example
  * written in the separators of `locale` (the active one by default).
@@ -96,11 +108,14 @@ export function moneyParseFailureMessage(
   reason: MoneyParseFailure,
   locale?: string,
 ): string {
-  if (
-    separatorsOf(locale) === POINT_DECIMAL &&
-    (reason === "malformed" || reason === "ambiguous")
-  ) {
-    return translateUiText(POINT_DECIMAL_FORMAT_MESSAGES[reason]);
+  if (reason === "malformed" || reason === "ambiguous") {
+    const separators = separatorsOf(locale);
+    if (separators === POINT_DECIMAL) {
+      return translateUiText(POINT_DECIMAL_FORMAT_MESSAGES[reason]);
+    }
+    if (separators === SPACE_GROUPED) {
+      return translateUiText(SPACE_GROUPED_FORMAT_MESSAGES[reason]);
+    }
   }
   return MONEY_PARSE_FAILURE_MESSAGES[reason];
 }
@@ -113,7 +128,7 @@ export function moneyParseFailureMessage(
  */
 type Separators = {
   mark: "," | ".";
-  group: "," | ".";
+  group: "," | "." | " ";
   thousandsGrouped: RegExp;
 };
 
@@ -127,6 +142,15 @@ const POINT_DECIMAL: Separators = {
   group: ",",
   thousandsGrouped: /^[1-9]\d{0,2}(?:,\d{3})+$/,
 };
+const SPACE_GROUPED: Separators = {
+  mark: ",",
+  group: " ",
+  thousandsGrouped: /^[1-9]\d{0,2}(?: \d{3})+$/,
+};
+
+/** The spaces a space-grouping locale writes or a person types, as one. */
+const SPACES = /[\u00a0\u2009\u202f]/g;
+const POINT_DECIMAL_AMOUNT = /^\d+\.\d{1,2}$/;
 
 const PLAIN_DIGITS = /^\d+$/;
 const MARK_FRACTION = /^\d{1,2}$/;
@@ -138,9 +162,19 @@ function fail(reason: MoneyParseFailure): MoneyParseResult {
 
 /** Integer digits of the amount text, or the reason they are unreadable. */
 function splitAmount(
-  body: string,
+  text: string,
   { mark, group, thousandsGrouped }: Separators,
 ): { integer: string; fraction: string } | MoneyParseFailure {
+  const body = group === " " ? text.replace(SPACES, " ") : text;
+  if (group === " " && body.includes(".")) {
+    // The point is no separator of a space-grouping locale: a decimal only
+    // when nothing else is there ("12.50").
+    if (POINT_DECIMAL_AMOUNT.test(body)) {
+      const [integer = "", fraction = ""] = body.split(".");
+      return { integer, fraction };
+    }
+    return /^[\d., ]+$/.test(body) ? "ambiguous" : "malformed";
+  }
   const markCount = body.split(mark).length - 1;
 
   if (markCount > 1) return "ambiguous";
@@ -170,7 +204,9 @@ function splitAmount(
   }
 
   const groupCount = body.split(group).length - 1;
-  if (groupCount === 1) {
+  // A point or a comma with one or two digits after it can only be a decimal;
+  // a space cannot ("12 50").
+  if (groupCount === 1 && group !== " ") {
     const [integerText = "", fractionText = ""] = body.split(group);
     if (PLAIN_DIGITS.test(integerText) && MARK_FRACTION.test(fractionText)) {
       return { integer: integerText, fraction: fractionText };
@@ -180,11 +216,14 @@ function splitAmount(
     return { integer: body.replaceAll(group, ""), fraction: "" };
   }
   // Digits and separators only, but not a decimal and not clean thousands.
-  return /^[\d.,]+$/.test(body) ? "ambiguous" : "malformed";
+  return /^[\d., ]+$/.test(body) && /^[\d.,]+$/.test(body.replaceAll(group, ""))
+    ? "ambiguous"
+    : "malformed";
 }
 
 function separatorsOf(locale: string | undefined): Separators {
-  return decimalSeparator(locale) === "." ? POINT_DECIMAL : COMMA_DECIMAL;
+  if (decimalSeparator(locale) === ".") return POINT_DECIMAL;
+  return groupSeparator(locale) === "." ? COMMA_DECIMAL : SPACE_GROUPED;
 }
 
 /**

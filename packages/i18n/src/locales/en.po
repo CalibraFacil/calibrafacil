@@ -3156,6 +3156,10 @@ msgid "Use um número inteiro de meses"
 msgstr "Use a whole number of months"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Valor ambíguo. Use o formato 1 234,56"
+msgstr "Ambiguous amount. Use the format 1 234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Valor ambíguo. Use o formato 1,234.56"
 msgstr "Ambiguous value. Use the format 1,234.56"
 
@@ -3182,6 +3186,10 @@ msgstr "The standard's value is required"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Valor é obrigatório"
 msgstr "Value is required"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor inválido. Use o formato 1 234,56"
+msgstr "Invalid amount. Use the format 1 234,56"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Valor inválido. Use o formato 1,234.56"
