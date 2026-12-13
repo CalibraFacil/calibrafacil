@@ -8,7 +8,7 @@ import { es } from "./es.js";
 import { frCA } from "./fr-CA.js";
 import { ptBR, type CertificateMessages } from "./pt-BR.js";
 
-export type { CertificateMessageKey, CertificateMessages } from "./pt-BR.js";
+export type { CertificateMessages } from "./pt-BR.js";
 
 export const CERTIFICATE_MESSAGES: Record<
   CertificateLanguage,

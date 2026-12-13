@@ -202,6 +202,19 @@ describe("VerificationPage", () => {
     ).toContain("7486.01");
   });
 
+  it("names the language the certificate was issued in, in that language", async () => {
+    stubFetch(validPayload({ certificateLanguage: "fr-CA" }));
+    renderPage();
+    expect(await screen.findByText("Français (Canada)")).toBeTruthy();
+    expect(screen.getByText("Idioma do certificado")).toBeTruthy();
+  });
+
+  it("an older server that sends no language reads as pt-BR", async () => {
+    stubFetch(validPayload());
+    renderPage();
+    expect(await screen.findByText("Português (Brasil)")).toBeTruthy();
+  });
+
   it("flags an altered document in the integrity verdict", async () => {
     stubFetch(
       validPayload(),

@@ -49,7 +49,7 @@ export function certificateNumberingProfileQueryOptions() {
   })
 }
 
-export function certificateLanguageQueryOptions() {
+function certificateLanguageQueryOptions() {
   return queryOptions({
     queryKey: settingsKeys.certificateLanguage,
     queryFn: () => calibraApi.certificateLanguage.get(),
