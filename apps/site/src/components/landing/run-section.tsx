@@ -10,8 +10,8 @@ import { cn } from "@calibra-facil/ui/utils";
 import {
   CODESPACES_URL,
   DEPLOYMENT_URL,
-  DOCS_LANGUAGE,
   DOCS_URL,
+  docsUrl,
   REPOSITORY_URL,
 } from "@/lib/site";
 
@@ -144,14 +144,13 @@ const LINKS: {
   label: MessageDescriptor;
   href: string;
   external?: boolean;
-  hrefLang?: string;
 }[] = [
   {
     label: msg`Abrir no GitHub Codespaces`,
     href: CODESPACES_URL,
     external: true,
   },
-  { label: msg`Ler a documentação`, href: DOCS_URL, hrefLang: DOCS_LANGUAGE },
+  { label: msg`Ler a documentação`, href: DOCS_URL },
 ];
 
 /**
@@ -196,8 +195,7 @@ export function RunSection() {
               {LINKS.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href}
-                  hrefLang={link.hrefLang}
+                  href={link.href === DOCS_URL ? docsUrl() : link.href}
                   {...(link.external ? EXTERNAL : {})}
                   className={PROOF_LINK}
                 >

@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 
-import { homePath } from "@/i18n";
+import { homePath, pageLocale } from "@/i18n";
 
 // Every link the site makes into the project. The repository is the product
 // here: the docs, the guides and the community all live on GitHub.
@@ -21,15 +21,16 @@ export const CODESPACES_URL = REPOSITORY_URL.replace(
 );
 
 // User documentation: apps/docs, built into this site at /docs
-// (scripts/build-docs.mjs).
+// (scripts/build-docs.mjs), pt-BR at /docs/ and English at /docs/en/.
 export const DOCS_URL = "/docs/";
+
+/** The docs in the page's language. */
+export function docsUrl(): string {
+  return pageLocale() === "en" ? "/docs/en/" : DOCS_URL;
+}
 
 // Validation dossiers of the uncertainty engine, one per released version.
 export const VALIDATION_URL = `${REPOSITORY_URL}/tree/main/validation/math-engine`;
-
-// User documentation is written in pt-BR only; an English page says so where
-// it links to it.
-export const DOCS_LANGUAGE = "pt-BR";
 
 /** In-page anchor of the "install and run it yourself" section. */
 export function runLocallyUrl(): string {

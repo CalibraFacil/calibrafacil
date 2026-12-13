@@ -162,12 +162,10 @@ describe("English home page", () => {
     ).toEqual([]);
   });
 
-  it("says the user documentation is in Portuguese", () => {
-    const docs = anchorTags(HOME).filter(
-      (tag) => attribute(tag, "href") === "/docs/",
-    );
-    expect(docs.length).toBeGreaterThan(0);
-    for (const tag of docs) expect(attribute(tag, "hrefLang")).toBe("pt-BR");
+  it("links to the English user documentation", () => {
+    const hrefs = anchorTags(HOME).map((tag) => attribute(tag, "href"));
+    expect(hrefs).toContain("/docs/en/");
+    expect(hrefs).not.toContain("/docs/");
   });
 
   it("names the license and no copyright holder", () => {

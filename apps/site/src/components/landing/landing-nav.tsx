@@ -9,12 +9,7 @@ import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
 import { cn } from "@calibra-facil/ui/utils";
 
 import { homePath } from "@/i18n";
-import {
-  DOCS_LANGUAGE,
-  DOCS_URL,
-  REPOSITORY_URL,
-  runLocallyUrl,
-} from "@/lib/site";
+import { docsUrl, REPOSITORY_URL, runLocallyUrl } from "@/lib/site";
 
 import { BrandLockup } from "./brand";
 import { LanguageLink } from "./language-link";
@@ -26,7 +21,8 @@ type NavLink = {
   /** An anchor on the home page, or a path of its own. */
   anchor?: string;
   href?: string;
-  hrefLang?: string;
+  /** The user docs, in the page's language. */
+  docs?: true;
 };
 
 const NAV_LINKS: NavLink[] = [
@@ -35,8 +31,7 @@ const NAV_LINKS: NavLink[] = [
   { label: msg`Portal`, anchor: "portal" },
   {
     label: msg({ message: "Documentação", context: "nav" }),
-    href: DOCS_URL,
-    hrefLang: DOCS_LANGUAGE,
+    docs: true,
   },
 ];
 
@@ -44,8 +39,11 @@ const NAV_LINKS: NavLink[] = [
 function navLinks() {
   return NAV_LINKS.map((link) => ({
     label: i18n._(link.label),
-    href: link.anchor ? `${homePath()}#${link.anchor}` : (link.href ?? "/"),
-    hrefLang: link.hrefLang,
+    href: link.anchor
+      ? `${homePath()}#${link.anchor}`
+      : link.docs
+        ? docsUrl()
+        : (link.href ?? "/"),
   }));
 }
 
@@ -122,7 +120,6 @@ export function LandingNav() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  hrefLang={link.hrefLang}
                   className="inline-flex min-h-10 items-center rounded-md px-3 text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11"
                 >
                   {link.label}
@@ -190,7 +187,6 @@ export function LandingNav() {
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    hrefLang={link.hrefLang}
                     onClick={() => setOpen(false)}
                     className="flex min-h-12 items-center rounded-md px-2 text-base text-tx transition-colors duration-150 ease-out hover:bg-s2"
                   >
