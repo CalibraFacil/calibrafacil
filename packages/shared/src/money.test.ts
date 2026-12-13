@@ -437,3 +437,21 @@ describe("parseMoneyToCents in Spanish follows the region's separators", () => {
     );
   });
 });
+
+describe("parseMoneyToCents on hostile input", () => {
+  it("answers a long run of spaces at once (no regex backtracking on the R$ suffix)", () => {
+    const started = Date.now();
+    const result = parseMoneyToCents(`${" ".repeat(200_000)}x`, {
+      locale: "fr-CA",
+    });
+    expect(result.ok).toBe(false);
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  it("still reads the fr-CA suffix", () => {
+    expect(parseMoneyToCents("1 234,56 R$", { locale: "fr-CA" })).toEqual({
+      ok: true,
+      cents: 123456,
+    });
+  });
+});
