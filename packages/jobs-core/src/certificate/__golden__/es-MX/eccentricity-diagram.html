@@ -1,0 +1,286 @@
+<!-- header -->
+<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;display:flex;justify-content:space-between;gap:8mm;">
+  <span style="flex:1;min-width:0;">Laboratorio de calibración acreditado por la Cgcre de acuerdo con la ABNT NBR ISO/IEC 17025, con el número CAL 9999</span>
+  <span style="white-space:nowrap;font-weight:bold;">CAL-2026-9001</span>
+</div>
+<!-- footer -->
+<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;text-align:right;">
+  Página <span class="pageNumber"></span> de <span class="totalPages"></span>
+</div>
+<!-- page -->
+<html lang="es-MX" data-pdf-layout="certificate"><head><meta charSet="utf-8"/><title>Certificado de Calibración CAL-2026-9001</title><style>
+  @page {
+    size: A4;
+    /* Room at the top for the running header Gotenberg injects on
+       continuation pages, and at the foot for "Página X de Y". */
+    margin: 16mm 15mm 16mm 15mm;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    /* Liberation Sans for running text, as the German, French and Brazilian
+       certificates all do. The serif is reserved for the display title. */
+    font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+    font-size: 8.4pt;
+    line-height: 1.22;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ── masthead (first page only) ─────────────────────────────────────── */
+  .masthead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10mm;
+    padding-bottom: 2mm;
+    border-bottom: 1.2pt solid #111111;
+  }
+  .masthead__logo { max-height: 18mm; max-width: 52mm; object-fit: contain; }
+  .masthead__lab { flex: 1; min-width: 0; }
+  .masthead__name {
+    font-family: "Liberation Serif", "Times New Roman", Times, serif;
+    font-size: 13pt;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 1mm;
+  }
+  .masthead__meta { color: #4a4a4a; font-size: 7.6pt; line-height: 1.45; }
+  .masthead__seal { flex: 0 0 auto; text-align: center; }
+  .masthead__seal svg { display: block; width: 20mm; height: auto; }
+
+  /* ── title ───────────────────────────────────────────────────────────
+     Serif, caps, centred — the UKAS Fig. 1 and COFRAC convention. The
+     number sits under the title, as on the Brazilian RBC certificate. */
+  .title-block { text-align: center; margin: 4mm 0 3.5mm; }
+  .title {
+    font-family: "Liberation Serif", "Times New Roman", Times, serif;
+    font-size: 15pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .title__number {
+    font-family: "Liberation Mono", "Courier New", monospace;
+    font-size: 10pt;
+    font-weight: 700;
+    margin-top: 0.8mm;
+    letter-spacing: 0.04em;
+  }
+  .title__pages { color: #6b6b6b; font-size: 7.4pt; margin-top: 1mm; }
+
+  /* ── numbered sections ───────────────────────────────────────────────
+     Numbered like the Brazilian RBC certificate, but set in black over a
+     rule — the numbering was never the problem with the earlier attempt,
+     the brand-blue eyebrow styling was. */
+  .section { margin-top: 2.6mm; }
+  .section > h2 {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    margin: 0 0 1.2mm;
+    padding: 0.7mm 1.6mm;
+    background: #eeeeee;
+    border-bottom: 0.6pt solid #111111;
+    break-after: avoid;
+  }
+  .section--keep { break-inside: avoid; }
+
+  /* ── label:value grid ────────────────────────────────────────────────
+     Framed blocks, not cards: hairline rules, no shadow, no radius. */
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 6mm;
+    row-gap: 0.5mm;
+    padding: 0 1.6mm;
+  }
+  .fields--single { grid-template-columns: minmax(0, 1fr); }
+  .field { display: flex; gap: 1.5mm; align-items: baseline; min-width: 0; }
+  .field__label {
+    flex: 0 0 27mm;
+    color: #111111;
+    font-size: 8pt;
+    font-weight: 700;
+  }
+  .field__value { flex: 1; min-width: 0; }
+  .field__value--mono {
+    font-family: "Liberation Mono", "Courier New", monospace;
+    font-size: 8pt;
+  }
+  .field--wide { grid-column: 1 / -1; }
+
+  /* ── tables ──────────────────────────────────────────────────────────
+     Full grid with a light header fill and no zebra — the DAkkS and RBC
+     convention. Units are factored into the header, never repeated per
+     cell. Numerics are mono and right-aligned so decimals line up. */
+  table { width: 100%; border-collapse: collapse; margin-top: 1mm; }
+  thead { display: table-header-group; }
+  tbody tr { break-inside: avoid; }
+  th, td {
+    border: 0.5pt solid #b8b8b8;
+    padding: 0.8mm 1.6mm;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #eeeeee;
+    font-size: 7.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  /* Symbols must not be uppercased: the coverage factor is lowercase k
+     (uppercase K is kelvin) and ν is a Greek nu, which text-transform turns
+     into a capital Nu that reads as a Latin N. */
+  th.no-caps { text-transform: none; letter-spacing: 0; }
+  th .unit { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; color: #4a4a4a; }
+  td.num, th.num { text-align: right; }
+  td.num {
+    font-family: "Liberation Mono", "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Eccentricity: table left, platform diagram right — the legacy-form layout. */
+  .ecc { display: flex; gap: 5mm; align-items: flex-start; }
+  .ecc__table { flex: 1; min-width: 0; }
+  /* The generated diagram is a 170×100 viewBox, so it needs real width to be
+     legible at print size; at 34mm it was ~20mm tall and unreadable. */
+  .ecc__diagram { flex: 0 0 48mm; margin-top: 1mm; }
+  .ecc__diagram svg { width: 100%; height: auto; }
+
+  .table-note { color: #4a4a4a; font-size: 7.2pt; margin-top: 1.2mm; }
+
+  /* ── prose blocks ────────────────────────────────────────────────────── */
+  .prose { margin: 0; }
+  .prose + .prose { margin-top: 1.5mm; }
+  .callout {
+    border: 0.5pt solid #b8b8b8;
+    padding: 2mm 2.4mm;
+    margin-top: 1.5mm;
+  }
+  .callout__label {
+    font-size: 7.2pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #4a4a4a;
+    margin-bottom: 0.8mm;
+  }
+
+  /* ── signature ───────────────────────────────────────────────────────
+     Handwritten signature (when the signatory has uploaded one) over a rule,
+     with the name and role beneath. The first cut of this layout omitted the
+     image, reasoning that the German and French certificates authorise by name
+     alone and the file carries a PAdES signature anyway. That is true of those
+     two and false here: the Brazilian RBC certificate surveyed and a pilot lab's own
+     legacy document both show one, and it is what laboratories expect. The
+     name and role still stand on their own when there is no image.
+
+     The image sits ON the rule (negative margin) rather than above it, so a
+     missing signature does not leave a gap where one used to be. */
+  .signature { margin-top: 8mm; break-inside: avoid; text-align: center; }
+  .signature__place { color: #4a4a4a; margin-bottom: 7mm; }
+  .signature__image {
+    display: block;
+    max-height: 16mm;
+    max-width: 60mm;
+    margin: 0 auto -1mm;
+    object-fit: contain;
+  }
+  .signature__rule {
+    width: 72mm;
+    margin: 0 auto 1.2mm;
+    border-top: 0.6pt solid #111111;
+  }
+  .signature__name { font-weight: 700; }
+  .signature__role { color: #4a4a4a; font-size: 7.6pt; }
+
+  /* ── standing declarations + end mark ────────────────────────────────── */
+  /* ── verification (identity page) ─────────────────────────────────────
+     Fills the lower area of the identity page with something load-bearing
+     rather than leaving it accidentally blank: the public verification route
+     (#431), which is how a reader confirms the document is genuine. */
+  .verify {
+    margin-top: 5mm;
+    padding-top: 2.5mm;
+    border-top: 0.5pt solid #b8b8b8;
+    display: flex;
+    align-items: center;
+    gap: 5mm;
+    break-inside: avoid;
+  }
+  .verify__qr { flex: 0 0 auto; width: 22mm; height: 22mm; }
+  .verify__body { flex: 1; min-width: 0; }
+  .verify__label {
+    font-size: 7.2pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    margin-bottom: 0.8mm;
+  }
+  .verify__hint { color: #4a4a4a; font-size: 7.4pt; margin: 0 0 1mm; }
+  .verify__url {
+    font-family: "Liberation Mono", "Courier New", monospace;
+    font-size: 7.6pt;
+    word-break: break-all;
+  }
+
+  .declarations {
+    margin-top: 6mm;
+    padding-top: 2mm;
+    border-top: 0.5pt solid #b8b8b8;
+    color: #4a4a4a;
+    font-size: 7pt;
+    line-height: 1.4;
+    break-inside: avoid;
+  }
+  .declarations ul { margin: 0; padding: 0; list-style: none; }
+  .declarations li { margin-bottom: 0.7mm; padding-left: 3.5mm; text-indent: -3.5mm; }
+  .declarations li::before { content: "— "; }
+
+  .provenance {
+    margin-top: 2mm;
+    color: #6b6b6b;
+    font-size: 6.4pt;
+    font-family: "Liberation Mono", "Courier New", monospace;
+    word-break: break-all;
+  }
+
+  /* §7.8.2.1(d) — "a clear identification of the end". Every surveyed
+     certificate states its own extent; this is the explicit terminator. */
+  .end-mark {
+    margin-top: 5mm;
+    padding-top: 1.5mm;
+    border-top: 1.2pt solid #111111;
+    text-align: center;
+    font-size: 7.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    break-inside: avoid;
+  }
+
+  .page-break { break-before: page; }
+</style></head><body><header class="masthead"><div class="masthead__lab"><p class="masthead__name">Laboratório Teste</p><div class="masthead__meta"><div>CNPJ <!-- -->11.111.111/0001-11</div><div>Rua da Matriz, 1 — Sala 2 — Centro — Canoas/RS — 92000-000</div><div>(51) 3333-0000 · lab@example.com · lab.example.com</div></div></div><div class="masthead__seal"><svg viewBox="0 0 130 196" width="130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Selo de acreditação ABNT NBR ISO/IEC 17025 CAL 9999"><defs><linearGradient id="seal-grad-_R_86_" x1="9.2" y1="105" x2="121.8" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#004E8C"></stop><stop offset="1" stop-color="#006D9A"></stop></linearGradient><clipPath id="seal-clip-_R_86_"><path d="M110.502 3H18.4167C13.064 3 9 7.05941 9 12.4059V43H122V12.4059C122 7.05941 118.035 3 110.502 3Z"></path><rect x="9.2" y="48.4" width="112.6" height="114"></rect><rect x="9.2" y="168.3" width="112.6" height="25.6"></rect></clipPath></defs><path d="M110.502 3H18.4167C13.064 3 9 7.05941 9 12.4059V43H122V12.4059C122 7.05941 118.035 3 110.502 3Z" fill="#00B4EC"></path><text x="65.5" y="20" text-anchor="middle" font-family="Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#000000">ABNT NBR</text><text x="65.5" y="34" text-anchor="middle" font-family="Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#000000">ISO/IEC 17025</text><path d="M9.2 48.4V162.4H121.8V48.4H9.2Z" fill="url(#seal-grad-_R_86_)"></path><g class="seal-glyph"><path d="M121.8 48.4L112.8 48.5C99.2 48.6 70 53.1 65.7 81.6H87.1C87.5 68 97.9 62.6 121.7 63H121.8V48.4ZM77.5 126.7C77.5 114.1 85.6 105.8 121.8 106.1V91.7C89.6 90.4 57.9 96.8 57.9 125.4C57.9 147.8 73.2 162.2 101.6 162.3C108.1 162.4 115.7 161.9 121.8 159.9V145.9C99 150.4 77.5 147.8 77.5 126.7Z" fill="#00BAF2"></path></g><path transform="translate(16.12 125.85) scale(0.011375)" fill="#FFFFFF" fill-rule="evenodd" d="m1626.9 1889.4h516.4v241h-1791.6v-243.5h516.9v-729.2zm-1275.2-1524.8h1791.6v218.8h-516.4v723.5l-759.5-724h-515.7z"></path><path d="M9.2 168.3V193.9H121.8V168.3H9.2Z" fill="#00BAF2"></path><text x="65.5" y="185.5" text-anchor="middle" font-family="Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="1" fill="#000000">CAL 9999</text></svg></div></header><div class="title-block"><h1 class="title">Certificado de Calibración</h1><div class="title__number">CAL-2026-9001</div><div class="title__pages">Este certificado reemplaza al certificado CAL-2026-9000 (Correção do número de série).</div></div><section class="section section--keep"><h2>1<!-- -->. <!-- -->Cliente</h2><div class="fields"><div class="field field--wide"><span class="field__label">Razón social</span><span class="field__value">Cliente Teste S.A.</span></div><div class="field"><span class="field__label">Identificación fiscal</span><span class="field__value field__value--mono">22.222.222/0001-22</span></div><div class="field field--wide"><span class="field__label">Dirección</span><span class="field__value">Av. Brasil, 100 — Industrial — Porto Alegre/RS — 90000-000</span></div></div></section><section class="section section--keep"><h2>2<!-- -->. <!-- -->Ítem calibrado</h2><div class="fields"><div class="field field--wide"><span class="field__label">Descripción</span><span class="field__value">Balança</span></div><div class="field"><span class="field__label">Fabricante</span><span class="field__value">Pesadora</span></div><div class="field"><span class="field__label">Modelo</span><span class="field__value">B-3000</span></div><div class="field"><span class="field__label">N.º de serie</span><span class="field__value field__value--mono">SN-1</span></div><div class="field"><span class="field__label">Identificación</span><span class="field__value field__value--mono">TAG-1</span></div><div class="field"><span class="field__label">Registro Inmetro</span><span class="field__value field__value--mono">12345/2020</span></div><div class="field field--wide"><span class="field__label">Estado a la recepción</span><span class="field__value">Sem avarias aparentes.</span></div><div class="field field--wide"><span class="field__label">Accesorios</span><span class="field__value">Cabo de força</span></div></div></section><section class="section section--keep"><h2>3<!-- -->. <!-- -->Fechas y lugar</h2><div class="fields"><div class="field"><span class="field__label">Recepción</span><span class="field__value field__value--mono">20/06/2026</span></div><div class="field"><span class="field__label">Calibración</span><span class="field__value field__value--mono">25/06/2026</span></div><div class="field"><span class="field__label">Emisión</span><span class="field__value field__value--mono">26/06/2026</span></div><div class="field field--wide"><span class="field__label">Laboratorio de calibración</span><span class="field__value">Laboratório Teste Ltda.</span></div><div class="field"><span class="field__label">CNPJ del laboratorio</span><span class="field__value field__value--mono">11.111.111/0001-11</span></div><div class="field field--wide"><span class="field__label">Dirección del laboratorio</span><span class="field__value">Rua da Matriz, 1 — Sala 2 — Centro — Canoas/RS — 92000-000</span></div><div class="field field--wide"><span class="field__label">Lugar</span><span class="field__value">Av. Brasil, 100 — Porto Alegre/RS</span></div></div></section><section class="section section--keep"><h2>4<!-- -->. <!-- -->Método</h2><div class="fields"><div class="field field--wide"><span class="field__label">Método</span><span class="field__value">Massa — balança</span></div><div class="field"><span class="field__label">Procedimiento</span><span class="field__value field__value--mono">PC-012</span></div><div class="field"><span class="field__label">Versión</span><span class="field__value field__value--mono">3</span></div><div class="field field--wide"><span class="field__label">Referencias</span><span class="field__value">OIML R 76-1 · NIT-DICLA-021</span></div></div></section><section class="section section--keep"><h2>5<!-- -->. <!-- -->Condiciones ambientales</h2><div class="fields"><div class="field"><span class="field__label">Temperatura</span><span class="field__value field__value--mono">21.4 °C</span></div><div class="field"><span class="field__label">Humedad relativa</span><span class="field__value field__value--mono">55 %</span></div><div class="field"><span class="field__label">Presión</span><span class="field__value field__value--mono">1,013.3 hPa</span></div></div><div class="callout"><div class="callout__label">Condiciones fuera de los límites — justificación</div><p class="prose">Umidade acima do limite por 10 min.</p></div></section><section class="section"><h2>6<!-- -->. <!-- -->Patrones y trazabilidad</h2><table><thead><tr><th>Patrón</th><th>Certificado</th><th>Trazabilidad</th><th>Válido hasta</th></tr></thead><tbody><tr><td>Massa padrão 1 kg</td><td>RBC-0123-2026</td><td>Laboratório RBC Massa</td><td>01/01/2027</td></tr><tr><td>Massa padrão 500 g</td><td>RBC-0456-2026</td><td>Instituto de Pesos</td><td>01/02/2027</td></tr></tbody></table><p class="table-note">Las mediciones realizadas son metrológicamente trazables al Sistema Internacional de Unidades (SI) por medio de los patrones relacionados en este certificado, calibrados por laboratorios acreditados: Laboratório RBC Massa (acreditación CAL 0123) e Instituto de Pesos (acreditación CAL 0456).</p></section><div class="verify"><img class="verify__qr" src="data:image/png;base64,R09MREVO" alt=""/><div class="verify__body"><div class="verify__label">Verificación de autenticidad</div><p class="verify__hint">Verifique la validez y el contenido de este certificado, y compare el archivo recibido con el emitido por el laboratorio, en:</p><div class="verify__url">https://verify.example.com/v/tok-golden</div></div></div><section class="section section--keep"><h2>7<!-- -->. <!-- -->Resultados antes del ajuste</h2><table><thead><tr><th>Punto</th><th class="num">Valor convencional<span class="unit">g</span></th><th class="num">Indicación<span class="unit">g</span></th><th class="num">Error<span class="unit">g</span></th><th class="num">U<span class="unit">g</span></th><th class="num no-caps">k</th><th class="num no-caps">ν(eff)</th></tr></thead><tbody><tr><td>500 g</td><td class="num">500.000</td><td class="num">500.410</td><td class="num">0.410</td><td class="num">0.031</td><td class="num">2.20</td><td class="num">14</td></tr><tr><td>1000.5 g</td><td class="num">1000.500</td><td class="num">1001.620</td><td class="num">1.120</td><td class="num">0.042</td><td class="num">2.00</td><td class="num">∞</td></tr></tbody></table></section><section class="section section--keep"><h2>8<!-- -->. <!-- -->Resultados después del ajuste</h2><table><thead><tr><th>Punto</th><th class="num">Error<span class="unit">g</span></th><th class="num">U<span class="unit">g</span></th></tr></thead><tbody><tr><td>500 g</td><td class="num">-0.012</td><td class="num">0.011</td></tr><tr><td>1000.5 g</td><td class="num">0.021</td><td class="num">0.012</td></tr></tbody></table></section><section class="section section--keep"><h2>9<!-- -->. <!-- -->Repetibilidad</h2><table><thead><tr><th>Condición</th><th class="num">Lectura <!-- -->1<span class="unit">g</span></th><th class="num">Lectura <!-- -->2<span class="unit">g</span></th><th class="num">Lectura <!-- -->3<span class="unit">g</span></th><th class="num">Repetibilidad<span class="unit">g</span></th></tr></thead><tbody><tr><td>1000 g</td><td class="num">1000.1</td><td class="num">1000.2</td><td class="num">999.95</td><td class="num">0.125</td></tr></tbody></table></section><section class="section section--keep"><h2>10<!-- -->. <!-- -->Excentricidad</h2><div class="ecc"><div class="ecc__table"><table><thead><tr><th>Posición</th><th class="num">Antes del ajuste<span class="unit">g</span></th><th class="num">Después del ajuste<span class="unit">g</span></th></tr></thead><tbody><tr><td>A</td><td class="num">499.5</td><td class="num">500</td></tr><tr><td>B</td><td class="num">500.25</td><td class="num">500.05</td></tr></tbody></table></div><div class="ecc__diagram"><svg xmlns="http://www.w3.org/2000/svg" width="170" height="100" viewBox="0 0 170 100">
+  <g transform="translate(44.5 4) scale(0.54)">
+    <rect x="38" y="38" width="74" height="74" rx="37" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+    <rect x="74.5" y="10" width="1" height="130" fill="#111111"/>
+    <rect x="10" y="74.5" width="130" height="1" fill="#111111"/>
+    <rect x="66" y="66" width="18" height="18" fill="#ffffff"/>
+    <text x="75" y="80" text-anchor="middle" font-family="Arial, "Liberation Sans", Helvetica, sans-serif" font-size="16" font-weight="700" fill="#111111">A</text>
+    <text x="54" y="63" text-anchor="start" font-family="Arial, "Liberation Sans", Helvetica, sans-serif" font-size="16" font-weight="700" fill="#111111">B</text>
+    
+    
+    
+    <g><rect x="67" y="0" width="16" height="16" fill="#ffffff" stroke="#111111" stroke-width="1.3"/></g>
+    <g><rect x="134" y="67" width="16" height="16" fill="#ffffff" stroke="#111111" stroke-width="1.3"/></g>
+    <g><rect x="67" y="134" width="16" height="16" fill="#ffffff" stroke="#111111" stroke-width="1.3"/></g>
+    <g><rect x="0" y="67" width="16" height="16" fill="#ffffff" stroke="#111111" stroke-width="1.3"/></g>
+  </g>
+  <text x="85" y="95" text-anchor="middle" font-family="Arial, "Liberation Sans", Helvetica, sans-serif" font-size="8.5" font-weight="600" fill="#111111">Posición del indicador</text>
+</svg></div></div></section><section class="section section--keep"><h2>11<!-- -->. <!-- -->Incertidumbre de medida</h2><p class="prose">La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, que para una distribución t con los grados de libertad efectivos ν(eff) indicados en la tabla de resultados corresponde a una probabilidad de cobertura de aproximadamente el 95 %.</p></section><section class="section section--keep"><h2>12<!-- -->. <!-- -->Desviaciones respecto al método</h2><p class="prose">Ponto de 1000 g repetido duas vezes.</p></section><div class="signature"><div class="signature__place">Canoas/RS, 26 de junio de 2026</div><div class="signature__rule"></div><div class="signature__name">Ana Aprovadora</div><div class="signature__role">Signatária Autorizada</div></div><div class="declarations"><ul><li>Los resultados se refieren exclusivamente al ítem calibrado, en el estado y en las condiciones en que fue recibido.</li><li>Este certificado solo puede reproducirse íntegramente. Las reproducciones parciales requieren la autorización por escrito del laboratorio.</li><li>Este certificado no tiene validez para fines de metrología legal y no autoriza el uso del instrumento en relaciones de consumo.</li><li>La Cgcre es signataria del Acuerdo de Reconocimiento Mutuo de ILAC.</li></ul><div class="provenance">motor 2.4.0  ·  método mfp-1234  ·  resultado rfp-5678</div></div><div class="end-mark">Fin del certificado</div></body></html>

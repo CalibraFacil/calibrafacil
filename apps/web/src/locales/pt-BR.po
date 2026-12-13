@@ -5799,6 +5799,10 @@ msgstr "Cada documento é enviado à integração financeira e passa a constar c
 msgid "Cada emissão gera uma nova versão; a mais recente aparece primeiro."
 msgstr "Cada emissão gera uma nova versão; a mais recente aparece primeiro."
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
+msgstr "Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Cada instrumento é uma calibração, executada no local do cliente."
 msgstr "Cada instrumento é uma calibração, executada no local do cliente."
@@ -23420,10 +23424,6 @@ msgstr "portal.suaempresa.com.br"
 #: apps/web/src/app/router/settings-search.ts
 msgid "portaria"
 msgstr "portaria"
-
-#: apps/web/src/features/settings/certificate-language-page.tsx
-msgid "Português (Brasil), inglês, francês canadense ou espanhol. Unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
-msgstr "Português (Brasil), inglês, francês canadense ou espanhol. Unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Posição do indicador"

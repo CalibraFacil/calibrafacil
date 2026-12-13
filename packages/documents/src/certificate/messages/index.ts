@@ -18,6 +18,7 @@ export const CERTIFICATE_MESSAGES: Record<
   en,
   "fr-CA": frCA,
   es,
+  "es-MX": es,
 };
 
 export function certificateMessages(

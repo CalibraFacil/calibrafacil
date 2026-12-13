@@ -5799,6 +5799,10 @@ msgstr "Each document is sent to the financial integration and is marked as sent
 msgid "Cada emissão gera uma nova versão; a mais recente aparece primeiro."
 msgstr "Each issuance creates a new version; the most recent appears first."
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
+msgstr "Each language writes numbers and dates its own way; units and symbols (U, k, ν(eff), SI) are the same in all of them."
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Cada instrumento é uma calibração, executada no local do cliente."
 msgstr "Each instrument is a calibration, performed at the customer's site."
@@ -23420,10 +23424,6 @@ msgstr "portal.yourcompany.com"
 #: apps/web/src/app/router/settings-search.ts
 msgid "portaria"
 msgstr "ordinance"
-
-#: apps/web/src/features/settings/certificate-language-page.tsx
-msgid "Português (Brasil), inglês, francês canadense ou espanhol. Unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
-msgstr "Brazilian Portuguese, English, Canadian French or Spanish. Units and symbols (U, k, ν(eff), SI) are the same in all of them."
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Posição do indicador"
