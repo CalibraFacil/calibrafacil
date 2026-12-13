@@ -172,6 +172,30 @@ export type NfseDocumentsResponse = z.infer<typeof nfseDocumentsResponseSchema>;
 
 const nfseDocumentIdParams = z.object({ id: routeId });
 
+/** What the national system said about a note when it was last asked. */
+export const NFSE_REMOTE_STATES = [
+  "authorized",
+  "canceled",
+  "substituted",
+] as const;
+
+/**
+ * The outcome of importing a note from the national system by its access key:
+ * the record as it is now, and what the import found.
+ */
+export const nfseImportResponseSchema = z.object({
+  data: nfseDocumentSchema,
+  result: z.object({
+    /** The environment the note was found in. */
+    environment: z.enum(NFSE_ENVIRONMENTS),
+    /** The note's state there; null when its events could not be read. */
+    remoteState: z.enum(NFSE_REMOTE_STATES).nullable(),
+    /** The fields of the record the import filled in or corrected. */
+    updatedFields: z.array(z.string()),
+  }),
+});
+export type NfseImportResponse = z.infer<typeof nfseImportResponseSchema>;
+
 export const nfseEndpoints = {
   getSettings: endpoint({
     method: "get",
@@ -260,6 +284,21 @@ export const nfseEndpoints = {
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
+  }),
+  /**
+   * Read-only import: fetches the note from the national system by its access
+   * key, with the laboratory's certificate, and fills in or verifies the
+   * record. Nothing is sent that changes a fiscal document.
+   */
+  importDocument: endpoint({
+    method: "post",
+    path: "/api/finance/nfse/documents/:id/import",
+    params: nfseDocumentIdParams,
+    response: nfseImportResponseSchema,
+    failure: uiText("Erro ao conferir a NFS-e no sistema nacional"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["document_issue"] },
   }),
   /** A short-lived link to the note's XML or DANFSe PDF. */
   getDocumentFile: endpoint({

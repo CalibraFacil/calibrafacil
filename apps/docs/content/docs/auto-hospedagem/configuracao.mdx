@@ -229,6 +229,18 @@ para as pessoas de todos os outros.
 | `SIGNING_TSA_ICP_CONFORMANT` | booleano | `false` | API, worker | não | `true` só para uma autoridade credenciada na ICP-Brasil. |
 | `SIGNING_TSA_TIMEOUT_MS` | inteiro | `30000` | API, worker | não | Tempo limite de cada pedido de carimbo, de 1000 a 60000 ms. |
 
+### NFS-e (sistema nacional)
+
+Normalmente nada a definir: os endereços da API nacional da NFS-e (Sefin Nacional) já vêm no
+sistema. Eles foram derivados dos endereços oficiais da documentação; defina uma destas variáveis
+se o sistema nacional responder em outro endereço. O servidor precisa de saída HTTPS para esses
+hosts. Todo o resto é de cada laboratório, em **Configurações → NFS-e**.
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `NFSE_NATIONAL_PRODUCTION_URL` | URL | `https://sefin.nfse.gov.br/v2` | API, worker | não | Endereço base da API nacional da NFS-e em produção. |
+| `NFSE_NATIONAL_RESTRICTED_URL` | URL | `https://sefin.producaorestrita.nfse.gov.br/API/SefinNacional` | API, worker | não | Endereço base da API nacional em produção restrita, o ambiente de testes. |
+
 ### Retenção de registros
 
 | Variável | Tipo | Padrão | Processos | Produção | Descrição |

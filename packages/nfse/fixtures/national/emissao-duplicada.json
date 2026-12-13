@@ -1,0 +1,9 @@
+{
+  "tipoAmbiente": 2,
+  "erros": [
+    {
+      "Codigo": "E0014",
+      "Descricao": "Conjunto de Série, Número, Código do Município Emissor e CNPJ/CPF informado nesta DPS já existe em uma NFS-e gerada a partir de uma DPS enviada anteriormente."
+    }
+  ]
+}

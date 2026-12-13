@@ -31961,7 +31961,6 @@ msgstr "National tax code {nationalCode}"
 msgid "Tributos aproximados (%)"
 msgstr "Approximate taxes (%)"
 
-
 #: apps/web/src/features/settings/integrations/omie-model.ts
 msgid "50 · Faturar (o Omie fatura a OS)"
 msgstr "50 · Bill (Omie bills the SO)"
@@ -32108,3 +32107,32 @@ msgstr "Link invoice"
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "XML da NFS-e"
 msgstr "NFS-e XML"
+
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
+msgstr "{changed} The note's events could not be read; check that it was not canceled."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir de novo"
+msgstr "Check again"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir no sistema nacional"
+msgstr "Check in the national system"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NFS-e conferida: o registro confere com a nota."
+msgstr "NFS-e checked: the record matches the note."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NFS-e conferida: os dados do registro foram atualizados com os da nota."
+msgstr "NFS-e checked: the record was updated with the note's data."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado."
+msgstr "The national system reports that this NFS-e was canceled. The record was updated."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."
+msgstr "The national system reports that this NFS-e was replaced by another. The record was updated."

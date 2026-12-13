@@ -16,7 +16,7 @@ import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { calibraApi } from '@/utils/api'
 
-import { formatAccessKey, linkWarningText } from './forms'
+import { formatAccessKey, importResultText, linkWarningText } from './forms'
 import { LinkNfseDialog } from './link-nfse-dialog'
 import { NfseStatusBadge } from './nfse-status-badge'
 import { nfseKeys, nfseOfBillingDocumentQueryOptions } from './queries'
@@ -62,6 +62,22 @@ export function NfseSection({
       calibraApi.nfse.getDocumentFile({ params: input }),
     onSuccess: (file) => {
       window.open(file.url, '_blank', 'noopener')
+    },
+    onError: (error) => {
+      toast.error(error.message)
+    },
+  })
+
+  // The read-only import: the national system is asked for the note of the
+  // access key and the record is filled in from its answer.
+  const importMutation = useMutation({
+    mutationFn: (id: number) =>
+      calibraApi.nfse.importDocument({ params: { id } }),
+    onSuccess: ({ result }) => {
+      void invalidate()
+      const message = importResultText(result)
+      if (result.remoteState === 'authorized') toast.success(message)
+      else toast.warning(message)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -121,6 +137,10 @@ export function NfseSection({
               canManage={canManage}
               opening={fileMutation.isPending}
               onOpenFile={(kind) => fileMutation.mutate({ id: note.id, kind })}
+              importing={
+                importMutation.isPending && importMutation.variables === note.id
+              }
+              onImport={() => importMutation.mutate(note.id)}
               onRemove={() => setRemoving(note)}
             />
           ))}
@@ -169,14 +189,18 @@ function NfseCard({
   currency,
   canManage,
   opening,
+  importing,
   onOpenFile,
+  onImport,
   onRemove,
 }: {
   note: NfseDocument
   currency: string
   canManage: boolean
   opening: boolean
+  importing: boolean
   onOpenFile: (kind: 'xml' | 'pdf') => void
+  onImport: () => void
   onRemove: () => void
 }) {
   const number = note.nfseNumber
@@ -286,6 +310,19 @@ function NfseCard({
             }
           >
             {t`Consulta pública`}
+          </Button>
+        ) : null}
+        {canManage && note.accessKey ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            loading={importing}
+            onClick={onImport}
+          >
+            {note.verifiedAt
+              ? t`Conferir de novo`
+              : t`Conferir no sistema nacional`}
           </Button>
         ) : null}
         {canManage && note.source === 'linked' ? (

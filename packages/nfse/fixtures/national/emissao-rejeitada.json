@@ -1,0 +1,17 @@
+{
+  "tipoAmbiente": 2,
+  "versaoAplicativo": "SefinNac_1.6.0",
+  "dataHoraProcessamento": "2026-12-10T14:32:07-03:00",
+  "idDPS": "DPS355030821122233300018100001000000000000005",
+  "erros": [
+    {
+      "Codigo": "E0312",
+      "Descricao": "O código do município do endereço do tomador não corresponde ao município do seu endereço no cadastro CNPJ.",
+      "Complemento": "cMun 3509502"
+    },
+    {
+      "Codigo": "E0188",
+      "Descricao": "CNPJ do tomador informado na DPS é inválido."
+    }
+  ]
+}

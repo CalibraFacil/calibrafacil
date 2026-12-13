@@ -31961,7 +31961,6 @@ msgstr "Tributação nacional {nationalCode}"
 msgid "Tributos aproximados (%)"
 msgstr "Tributos aproximados (%)"
 
-
 #: apps/web/src/features/settings/integrations/omie-model.ts
 msgid "50 · Faturar (o Omie fatura a OS)"
 msgstr "50 · Faturar (o Omie fatura a OS)"
@@ -32108,3 +32107,32 @@ msgstr "Vincular nota"
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "XML da NFS-e"
 msgstr "XML da NFS-e"
+
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
+msgstr "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir de novo"
+msgstr "Conferir de novo"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir no sistema nacional"
+msgstr "Conferir no sistema nacional"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NFS-e conferida: o registro confere com a nota."
+msgstr "NFS-e conferida: o registro confere com a nota."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NFS-e conferida: os dados do registro foram atualizados com os da nota."
+msgstr "NFS-e conferida: os dados do registro foram atualizados com os da nota."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado."
+msgstr "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."
+msgstr "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."

@@ -287,6 +287,11 @@ export const API_ERROR_CODES = [
   "nfse_not_removable",
   "nfse_file_not_available",
   "nfse_storage_unavailable",
+  "nfse_not_verifiable",
+  "nfse_not_found_remote",
+  "nfse_remote_mismatch",
+  "nfse_provider_unavailable",
+  "nfse_credential_refused",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

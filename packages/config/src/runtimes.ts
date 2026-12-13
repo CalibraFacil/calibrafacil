@@ -9,6 +9,7 @@ import {
   outboundGroup,
   signingGroup,
 } from "./groups/integrations";
+import { nfseGroup } from "./groups/nfse";
 import { jobsGroup } from "./groups/jobs";
 import { localServerGroup } from "./groups/local-server";
 import { originsGroup } from "./groups/origins";
@@ -87,6 +88,7 @@ export const apiRuntime = defineRuntime({
     jobs: jobsGroup,
     sync: syncGroup,
     integrations: integrationsGroup,
+    nfse: nfseGroup,
     outbound: outboundGroup,
     signing: signingGroup,
     retention: retentionGroup,
@@ -131,6 +133,7 @@ export const workerRuntime = defineRuntime({
     rendering: renderingGroup,
     jobs: jobsGroup,
     integrations: integrationsGroup,
+    nfse: nfseGroup,
     outbound: outboundGroup,
     signing: signingGroup,
     observability: observabilityGroup,
@@ -183,5 +186,6 @@ export const readJobsConfig = defineReader(jobsGroup);
 export const readSyncConfig = defineReader(syncGroup);
 export const readOutboundConfig = defineReader(outboundGroup);
 export const readSigningConfig = defineReader(signingGroup);
+export const readNfseConfig = defineReader(nfseGroup);
 export const readRetentionConfig = defineReader(retentionGroup);
 export const readObservabilityConfig = defineReader(observabilityGroup);

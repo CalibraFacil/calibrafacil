@@ -263,6 +263,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Erro ao carregar visão geral financeira`,
   msg`Erro ao compilar rascunho do método`,
   msg`Erro ao concluir visita`,
+  msg`Erro ao conferir a NFS-e no sistema nacional`,
   msg`Erro ao confirmar visita`,
   msg`Erro ao converter`,
   msg`Erro ao criar CAPA`,
