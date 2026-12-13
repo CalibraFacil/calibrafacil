@@ -106,9 +106,16 @@ const contaAzulTargets = [
   'payable',
 ] as const satisfies readonly SyncTarget[]
 
+const omieTargets = [
+  'customer',
+  'catalog_item',
+  'billing_document',
+] as const satisfies readonly SyncTarget[]
+
 export function getIntegrationVisibleTargets(
   integration: Pick<IntegrationSummary, 'provider'>,
 ): readonly SyncTarget[] {
+  if (integration.provider === 'omie') return omieTargets
   return integration.provider === 'conta_azul'
     ? contaAzulTargets
     : genericHttpTargets

@@ -16,6 +16,7 @@ import { useIsLabManager } from '@/hooks/use-current-role'
 import { useIntegrationsData } from '@/features/settings/queries'
 import type { IntegrationSummary } from '@/features/settings/types'
 import { ContaAzulCard } from './integrations/conta-azul-card'
+import { OmieCard } from './integrations/omie-card'
 import {
   GenericConnectorCard,
   NewGenericConnectorForm,
@@ -25,7 +26,7 @@ import { integrationKeys } from '@/features/settings/keys'
 import { SettingsEmpty, SettingsLoadError, SettingsPage } from './settings-page'
 
 const PAGE_TITLE = msg`Integrações`
-const PAGE_DESCRIPTION = msg`Conecte o CalibraFácil ao ERP financeiro para sincronizar pessoas, catálogo, faturamento e fiscal.`
+const PAGE_DESCRIPTION = msg`Conecte o CalibraFácil ao ERP financeiro (Conta Azul, Omie ou um conector HTTP) para sincronizar pessoas, catálogo, faturamento e fiscal.`
 
 export function IntegrationsSettingsPage({
   contaAzulOAuthError = null,
@@ -95,9 +96,17 @@ export function IntegrationsSettingsPage({
   const payload = integrationsQuery.data
   const contaAzulIntegration =
     payload.data.find((item) => item.provider === 'conta_azul') ?? null
+  const omieIntegration =
+    payload.data.find((item) => item.provider === 'omie') ?? null
   const genericIntegrations = payload.data.filter(
-    (item) => item.provider !== 'conta_azul',
+    (item) => item.provider === 'generic_http',
   )
+  // Omie is never active next to another financial ERP: its connect form
+  // names the other one when there is one.
+  const otherActiveErp =
+    payload.data.find(
+      (item) => item.provider !== 'omie' && item.status === 'ACTIVE',
+    ) ?? null
 
   return (
     <SettingsPage
@@ -109,6 +118,10 @@ export function IntegrationsSettingsPage({
           label: contaAzulIntegration
             ? t`Conta Azul conectada`
             : t`Conta Azul não conectada`,
+        },
+        {
+          tone: omieIntegration?.status === 'ACTIVE' ? 'ok' : 'neutral',
+          label: omieIntegration ? t`Omie conectado` : t`Omie não conectado`,
         },
         {
           label: plural(
@@ -135,9 +148,18 @@ export function IntegrationsSettingsPage({
         oauthError={contaAzulOAuthError}
       />
 
+      <OmieCard
+        integration={omieIntegration}
+        onRefresh={refreshIntegrations}
+        otherActiveErpName={otherActiveErp?.name ?? null}
+      />
+
       <GenericConnectorsSection
         integrations={genericIntegrations}
-        defaultOpen={genericIntegrations.length > 0 || !contaAzulIntegration}
+        defaultOpen={
+          genericIntegrations.length > 0 ||
+          (!contaAzulIntegration && !omieIntegration)
+        }
         onRefresh={refreshIntegrations}
       />
     </SettingsPage>

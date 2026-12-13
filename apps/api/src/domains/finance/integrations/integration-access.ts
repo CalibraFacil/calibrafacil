@@ -1,6 +1,9 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { orgDb } from "../../../lib/org-db";
 import { notFound } from "../../../lib/domain-errors";
+import { organizationIntegration } from "@calibra-facil/db/schema";
+import type { IntegrationProvider } from "@calibra-facil/shared";
+import { and, eq, ne } from "drizzle-orm";
 import { getIntegrationRecord } from "./records";
 
 /**
@@ -43,4 +46,42 @@ export async function requireLabContaAzulIntegration(
     );
   }
   return record;
+}
+
+/**
+ * Another ACTIVE financial ERP of the laboratory than `exceptIntegrationId`
+ * (of `provider` only, when given), or null. Omie is never active next to
+ * another financial ERP: the billing export sends a document to "the" active
+ * ERP (the most recently updated), so a second one would split the billing.
+ */
+export async function findOtherActiveFinancialErp(
+  params: {
+    organizationId: string;
+    exceptIntegrationId: string | null;
+    provider?: IntegrationProvider;
+  },
+  executor: OrgDb,
+) {
+  const [other] = await executor
+    .select({
+      id: organizationIntegration.id,
+      name: organizationIntegration.name,
+      provider: organizationIntegration.provider,
+    })
+    .from(organizationIntegration)
+    .where(
+      and(
+        eq(organizationIntegration.organizationId, params.organizationId),
+        eq(organizationIntegration.type, "financial_erp"),
+        eq(organizationIntegration.status, "ACTIVE"),
+        ...(params.provider
+          ? [eq(organizationIntegration.provider, params.provider)]
+          : []),
+        ...(params.exceptIntegrationId
+          ? [ne(organizationIntegration.id, params.exceptIntegrationId)]
+          : []),
+      ),
+    )
+    .limit(1);
+  return other ?? null;
 }

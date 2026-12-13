@@ -78,6 +78,10 @@ import {
   callRemoteJson,
   extractRemoteId,
 } from "./remote-http";
+import {
+  OmieFinancialErpAdapter,
+  type OmieAdapterOptions,
+} from "./omie-adapter";
 
 type SyncPayload =
   | IntegrationCustomerPayload
@@ -163,7 +167,10 @@ export type FinancialErpAdapterOptions =
       })
   | ({
       provider: "conta_azul";
-    } & ContaAzulAdapterOptions);
+    } & ContaAzulAdapterOptions)
+  | ({
+      provider: "omie";
+    } & OmieAdapterOptions);
 
 function extractContaAzulRemoteId(data: unknown): string {
   const remoteId = extractRemoteId(data);
@@ -3226,6 +3233,9 @@ export function createFinancialErpAdapter(
 ): FinancialErpAdapter {
   if (options.provider === "generic_http") {
     return new GenericHttpFinancialErpAdapter(options);
+  }
+  if (options.provider === "omie") {
+    return new OmieFinancialErpAdapter(options);
   }
 
   return new ContaAzulFinancialErpAdapter(options);

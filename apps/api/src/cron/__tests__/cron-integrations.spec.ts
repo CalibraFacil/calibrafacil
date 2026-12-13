@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "../dispatch";
 
-// The integrations job runs three independent sweeps. A failing provider must not stop the
+// The integrations job runs four independent sweeps (generic HTTP, Conta Azul syncs,
+// Conta Azul polls, Omie). A failing provider must not stop the
 // others, and the run still answers each sweep's own result. The sweeps read every laboratory's
 // connections (the system path), so the integration tier's tenant guard cannot attribute them
 // to a request; the isolation is the dispatcher's own logic and is tested here with the three
@@ -10,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   processScheduledIntegrationSyncs: vi.fn(),
   processScheduledContaAzulIntegrationSyncs: vi.fn(),
   processScheduledContaAzulPolls: vi.fn(),
+  processScheduledOmieWork: vi.fn(),
 }));
 
 vi.mock("../../lib/runtime-env", () => ({
@@ -23,6 +25,7 @@ vi.mock("../../domains/finance/integrations", () => ({
   processScheduledContaAzulIntegrationSyncs:
     mocks.processScheduledContaAzulIntegrationSyncs,
   processScheduledContaAzulPolls: mocks.processScheduledContaAzulPolls,
+  processScheduledOmieWork: mocks.processScheduledOmieWork,
 }));
 vi.mock("@calibra-facil/jobs-core/integrations", () => ({
   processScheduledIntegrationSyncs: mocks.processScheduledIntegrationSyncs,
@@ -47,6 +50,12 @@ beforeEach(() => {
   mocks.processScheduledContaAzulPolls.mockResolvedValue({
     processedCount: 0,
   });
+  mocks.processScheduledOmieWork.mockResolvedValue({
+    scannedIntegrations: 0,
+    syncRuns: 0,
+    polls: 0,
+    failures: 0,
+  });
 });
 
 function integrations() {
@@ -69,6 +78,23 @@ describe("integrations cron", () => {
         value: { completedRuns: 0, queuedRuns: 1 },
       },
       contaAzulPolling: { ok: true, value: { processedCount: 0 } },
+      omie: {
+        ok: true,
+        value: { scannedIntegrations: 0, syncRuns: 0, polls: 0, failures: 0 },
+      },
+    });
+  });
+
+  it("keeps the other sweeps and the 200 when the Omie sweep fails", async () => {
+    mocks.processScheduledOmieWork.mockRejectedValue(new Error("omie down"));
+
+    const response = await integrations();
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      integrationSyncs: { ok: true },
+      contaAzulPolling: { ok: true },
+      omie: { ok: false, error: "omie down" },
     });
   });
 

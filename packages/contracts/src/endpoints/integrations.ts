@@ -13,6 +13,10 @@ import {
   INTEGRATION_SYNC_STATUSES,
   INTEGRATION_SYNC_TARGETS,
   INTEGRATION_SYNC_TRIGGERS,
+  OMIE_API_BASE_URL,
+  OMIE_BILLING_MODES,
+  OMIE_SERVICE_ORDER_STAGES,
+  OMIE_SYNC_DOMAINS,
   normalizeIntegrationBaseUrl,
   type IntegrationObjectLinkTarget,
 } from "@calibra-facil/shared";
@@ -314,6 +318,47 @@ const ContaAzulConfigBodySchema = z.object({
     .optional(),
 });
 
+// Omie: app key and app secret of the lab's Omie application (developer
+// portal, "Meus aplicativos"). Both travel in the body of every Omie call.
+const OmieCredentialsBodySchema = z.object({
+  appKey: z.string().trim().min(6).max(64),
+  appSecret: z.string().trim().min(6).max(128),
+});
+export type OmieCredentialsInput = z.input<typeof OmieCredentialsBodySchema>;
+
+const omieOptionalText = (max: number) =>
+  z.string().trim().min(1).max(max).nullable().optional();
+
+const OmieConfigBodySchema = z.object({
+  defaultCategoryCode: omieOptionalText(20),
+  defaultAccountId: z
+    .string()
+    .trim()
+    .regex(/^\d{1,15}$/)
+    .nullable()
+    .optional(),
+  billingMode: z.enum(OMIE_BILLING_MODES).optional(),
+  serviceOrderStage: z.enum(OMIE_SERVICE_ORDER_STAGES).optional(),
+  defaultMunicipalServiceCode: omieOptionalText(20),
+  defaultLc116Code: omieOptionalText(10),
+  enabledTargets: z
+    .object({
+      customers: z.boolean().optional(),
+      services: z.boolean().optional(),
+      billingDocuments: z.boolean().optional(),
+      paymentStatusPolling: z.boolean().optional(),
+    })
+    .optional(),
+});
+export type OmieConfigInput = z.input<typeof OmieConfigBodySchema>;
+
+const OmiePollBodySchema = z.object({
+  limit: z.number().int().min(1).max(500).optional(),
+});
+
+const omieCatalogKeySchema = z.enum(["categories", "accounts"]);
+export type OmieCatalogKey = z.infer<typeof omieCatalogKeySchema>;
+
 const DriftQuerySchema = z.object({
   /** Only drift of this link target; a value that is not one is ignored. */
   target: z.string().optional(),
@@ -515,9 +560,28 @@ const contaAzulConnectionConfigSchema = z.object({
   mappings: mappingsConfigSchema,
 });
 
-/** The connection settings of an integration: a generic HTTP ERP or Conta Azul. */
+const omieConnectionConfigSchema = z.object({
+  provider: z.literal("omie"),
+  baseUrl: z.literal(OMIE_API_BASE_URL),
+  appKeyLast4: nullableString,
+  connectedCompanyName: nullableString,
+  connectedCompanyCnpj: nullableString,
+  defaultCategoryCode: nullableString,
+  defaultAccountId: nullableString,
+  billingMode: z.enum(OMIE_BILLING_MODES),
+  serviceOrderStage: z.enum(OMIE_SERVICE_ORDER_STAGES),
+  defaultMunicipalServiceCode: nullableString,
+  defaultLc116Code: nullableString,
+  enabledTargets: z.record(z.enum(OMIE_SYNC_DOMAINS), z.boolean()),
+  polling: z.object({ receivablesLastPolledOn: nullableString }),
+  schedules: schedulesConfigSchema,
+  mappings: mappingsConfigSchema,
+});
+
+/** The connection settings of an integration: a generic HTTP ERP, Conta Azul or Omie. */
 const connectionConfigSchema = z.union([
   contaAzulConnectionConfigSchema,
+  omieConnectionConfigSchema,
   genericConnectionConfigSchema,
 ]);
 export type IntegrationConnectionConfig = z.infer<
@@ -559,7 +623,7 @@ const eventSchema = z.object({
 const integrationSummarySchema = z.object({
   id: z.string(),
   type: z.literal("financial_erp"),
-  provider: z.enum(["generic_http", "conta_azul"]),
+  provider: z.enum(["generic_http", "conta_azul", "omie"]),
   name: z.string(),
   status: integrationStatusSchema,
   lastValidatedAt: nullableString,
@@ -610,6 +674,12 @@ export type ContaAzulOAuthStartResponse = z.infer<
 >;
 
 const successResponseSchema = z.object({ success: z.boolean() });
+
+/** Omie answered the credentials: the integration they connected. */
+const omieConnectResponseSchema = z.object({
+  integrationId: z.string(),
+  companyName: nullableString,
+});
 
 const refreshResponseSchema = z.object({
   success: z.boolean(),
@@ -994,6 +1064,47 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/disconnect",
     response: successResponseSchema,
     failure: uiText("Falha ao desconectar Conta Azul"),
+    ...cloudOnly,
+  }),
+
+  // Omie
+  connectOmie: endpoint({
+    method: "post",
+    path: "/api/integrations/omie/connect",
+    body: OmieCredentialsBodySchema,
+    response: omieConnectResponseSchema,
+    failure: uiText("Falha ao conectar o Omie"),
+    ...cloudOnly,
+  }),
+  updateOmieConfig: endpoint({
+    method: "put",
+    path: "/api/integrations/:id/omie/config",
+    body: OmieConfigBodySchema,
+    response: successResponseSchema,
+    failure: uiText("Falha ao salvar configuração do Omie"),
+    ...cloudOnly,
+  }),
+  listOmieCatalog: endpoint({
+    method: "get",
+    path: "/api/integrations/:id/omie/catalog/:catalog",
+    params: z.object({ id: z.string(), catalog: omieCatalogKeySchema }),
+    response: catalogResponseSchema,
+    failure: uiText("Falha ao carregar catálogo do Omie"),
+    ...cloudOnly,
+  }),
+  pollOmie: endpoint({
+    method: "post",
+    path: "/api/integrations/:id/omie/poll",
+    body: OmiePollBodySchema,
+    response: pollResultSchema,
+    failure: uiText("Falha ao consultar recebimentos do Omie"),
+    ...cloudOnly,
+  }),
+  disconnectOmie: endpoint({
+    method: "post",
+    path: "/api/integrations/:id/omie/disconnect",
+    response: successResponseSchema,
+    failure: uiText("Falha ao desconectar o Omie"),
     ...cloudOnly,
   }),
 } as const satisfies EndpointGroup;

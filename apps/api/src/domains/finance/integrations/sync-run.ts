@@ -41,6 +41,8 @@ import { filterContaAzulCatalogPayloadsByEnabledKinds } from "./payloads-commerc
 import { isCatalogItemPayload } from "./payload-guards";
 import { pushContaAzulTargetRecord, pushTargetRecord } from "./sync-push";
 import { isContaAzulReconnectRequiredError } from "./errors";
+import { isOmieRunStoppingError } from "./omie-client";
+import { filterOmieCatalogPayloads, pushOmieTargetRecord } from "./omie-push";
 import { calculateNextScheduledRunAt } from "./schedule-config";
 
 function getSyncItemOperation(target: IntegrationSyncTarget) {
@@ -234,6 +236,7 @@ export async function runIntegrationSync(params: {
     }
 
     const isGenericHttp = record.integration.provider === "generic_http";
+    const isOmie = record.integration.provider === "omie";
     const config = isGenericHttp
       ? normalizeGenericFinancialErpConfig(record.connection.config)
       : null;
@@ -254,13 +257,16 @@ export async function runIntegrationSync(params: {
     );
     // Catalog runs against Conta Azul only push the kinds the connection
     // enabled (services vs products/materials) instead of failing per item.
+    // Omie takes services only.
     const payloads =
-      params.target === "catalog_item" && !isGenericHttp
-        ? filterContaAzulCatalogPayloadsByEnabledKinds(
-            normalizeContaAzulConnectionConfig(record.connection.config),
-            loadedPayloads.filter(isCatalogItemPayload),
-          )
-        : loadedPayloads;
+      params.target === "catalog_item" && isOmie
+        ? filterOmieCatalogPayloads(loadedPayloads.filter(isCatalogItemPayload))
+        : params.target === "catalog_item" && !isGenericHttp
+          ? filterContaAzulCatalogPayloadsByEnabledKinds(
+              normalizeContaAzulConnectionConfig(record.connection.config),
+              loadedPayloads.filter(isCatalogItemPayload),
+            )
+          : loadedPayloads;
 
     let successCount = 0;
     let errorCount = 0;
@@ -286,6 +292,13 @@ export async function runIntegrationSync(params: {
             secret,
             payload,
           });
+        } else if (isOmie) {
+          result = await pushOmieTargetRecord({
+            record,
+            target: params.target,
+            env: params.env,
+            payload,
+          });
         } else {
           result = await pushContaAzulTargetRecord({
             record,
@@ -309,7 +322,12 @@ export async function runIntegrationSync(params: {
           error,
         });
 
-        if (isContaAzulReconnectRequiredError(error)) {
+        // A refused credential or an Omie block stops the run: the next
+        // records would fail the same way (and feed Omie's block).
+        if (
+          isContaAzulReconnectRequiredError(error) ||
+          isOmieRunStoppingError(error)
+        ) {
           throw error;
         }
 

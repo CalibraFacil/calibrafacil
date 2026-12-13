@@ -6,6 +6,7 @@ import {
   dispatchContaAzulSync,
   processScheduledContaAzulIntegrationSyncs,
   processScheduledContaAzulPolls,
+  processScheduledOmieWork,
   sweepIssuedCertificateAutomaticSends,
 } from "../domains/finance";
 import { processScheduledIntegrationSyncs } from "@calibra-facil/jobs-core/integrations";
@@ -126,8 +127,11 @@ async function runIntegrations() {
   const contaAzulPolling = await runCronTask("conta_azul_polling", () =>
     processScheduledContaAzulPolls({ env }),
   );
+  const omie = await runCronTask("omie", () =>
+    processScheduledOmieWork({ env }),
+  );
 
-  return { integrationSyncs, contaAzulSyncs, contaAzulPolling };
+  return { integrationSyncs, contaAzulSyncs, contaAzulPolling, omie };
 }
 
 /**

@@ -70,4 +70,5 @@ export {
 } from "./sync-run";
 export { hasActiveSyncRun } from "./sync-state";
 export { type IntegrationOverview } from "./types";
+export { processScheduledOmieWork } from "./omie-scheduled";
 export type { IntegrationsEnv } from "./integrations-env";

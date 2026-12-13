@@ -41,3 +41,4 @@ export const financeRouter = createRouter<{ Variables: AuthVariables }>()
 
 // The ERP / Conta Azul integration routes are mounted next to the finance ones.
 export { integrationsRouter } from "./integrations";
+export { omieIntegrationsRouter } from "./integrations-omie";

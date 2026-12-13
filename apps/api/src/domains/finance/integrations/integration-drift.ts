@@ -29,6 +29,7 @@ export interface IntegrationDriftRow {
 const PROVIDER_LABEL: Record<IntegrationProvider, string> = {
   conta_azul: "Conta Azul",
   generic_http: "ERP (genérico)",
+  omie: "Omie",
 };
 
 const TARGET_LABEL: Record<string, string> = {

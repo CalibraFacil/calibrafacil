@@ -50,6 +50,7 @@ import { getTargetScheduleConfig, toIsoDate } from "./schedule-config";
 import { assertValidMappings, buildMappedTargetPayload } from "./mapping";
 import { filterContaAzulCatalogPayloadsByEnabledKinds } from "./payloads-commercial";
 import { isCatalogItemPayload } from "./payload-guards";
+import { filterOmieCatalogPayloads } from "./omie-push";
 
 export async function buildIntegrationOverview(
   record: GenericConnectionRecord,
@@ -269,12 +270,15 @@ export async function previewIntegrationSync(
   // include the kinds (services vs products/materials) the connection enabled.
   const payloads =
     params.target === "catalog_item" &&
-    params.record.integration.provider !== "generic_http"
-      ? filterContaAzulCatalogPayloadsByEnabledKinds(
-          normalizeContaAzulConnectionConfig(params.record.connection.config),
-          loadedPayloads.filter(isCatalogItemPayload),
-        )
-      : loadedPayloads;
+    params.record.integration.provider === "omie"
+      ? filterOmieCatalogPayloads(loadedPayloads.filter(isCatalogItemPayload))
+      : params.target === "catalog_item" &&
+          params.record.integration.provider !== "generic_http"
+        ? filterContaAzulCatalogPayloadsByEnabledKinds(
+            normalizeContaAzulConnectionConfig(params.record.connection.config),
+            loadedPayloads.filter(isCatalogItemPayload),
+          )
+        : loadedPayloads;
 
   return {
     target: params.target,
