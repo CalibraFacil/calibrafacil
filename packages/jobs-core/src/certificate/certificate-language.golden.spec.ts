@@ -1,6 +1,7 @@
 import type {
   CertificateContentRules,
   CertificateJobData,
+  CertificateTypography,
 } from "@calibra-facil/certificate-data";
 import {
   CalibrationCertificateHtml,
@@ -9,6 +10,7 @@ import {
 } from "@calibra-facil/documents";
 import { formatAccreditationNumber } from "@calibra-facil/shared";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -419,11 +421,13 @@ const SCENARIOS: Scenario[] = [
 function renderGolden(
   scenario: Scenario,
   language?: CertificateLanguage,
+  typography: CertificateTypography = "si",
 ): string {
   const layout = buildCertificateLayoutData(scenario.job, {
     contentRules: scenario.contentRules,
     firstIssuance: scenario.firstIssuance,
     accredited: scenario.accredited,
+    typography,
     qrCodeDataUrl: QR,
     verificationUrl: "https://verify.example.com/v/tok-golden",
     ...(language ? { language } : {}),
@@ -453,15 +457,15 @@ function renderGolden(
 describe("golden pt-BR certificates (unchanged by the certificate languages)", () => {
   for (const scenario of SCENARIOS) {
     it(`${scenario.name} prints the same bytes as before`, async () => {
-      await expect(renderGolden(scenario)).toMatchFileSnapshot(
-        `./__golden__/pt-BR/${scenario.name}.html`,
-      );
+      await expect(
+        renderGolden(scenario, undefined, "legacy"),
+      ).toMatchFileSnapshot(`./__golden__/pt-BR/${scenario.name}.html`);
     });
 
     it(`${scenario.name} named explicitly as pt-BR prints the same bytes`, async () => {
-      await expect(renderGolden(scenario, "pt-BR")).toMatchFileSnapshot(
-        `./__golden__/pt-BR/${scenario.name}.html`,
-      );
+      await expect(
+        renderGolden(scenario, "pt-BR", "legacy"),
+      ).toMatchFileSnapshot(`./__golden__/pt-BR/${scenario.name}.html`);
     });
   }
 
@@ -474,6 +478,24 @@ describe("golden pt-BR certificates (unchanged by the certificate languages)", (
     if (!layout.ok) throw new Error(layout.reasons.join("; "));
     expect("language" in layout.data).toBe(false);
   });
+});
+
+describe("golden pt-BR certificates under layout 1.2.0 (the degree sign)", () => {
+  for (const scenario of SCENARIOS) {
+    if (scenario.contentRules === "legacy") continue;
+    it(`${scenario.name} prints °C and nothing else differs`, async () => {
+      const html = renderGolden(scenario, "pt-BR", "si");
+      await expect(html).toMatchFileSnapshot(
+        `./__golden__/pt-BR@1.2.0/${scenario.name}.html`,
+      );
+      const before = readFileSync(
+        new URL(`./__golden__/pt-BR/${scenario.name}.html`, import.meta.url),
+        "utf8",
+      );
+      expect(html).not.toContain("ºC");
+      expect(html).toBe(before.replaceAll("ºC", "°C"));
+    });
+  }
 });
 
 describe.each(["en", "fr-CA", "es"] satisfies CertificateLanguage[])(

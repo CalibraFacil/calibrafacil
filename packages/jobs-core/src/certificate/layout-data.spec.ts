@@ -460,7 +460,7 @@ describe("certificate date block (REQ-FMT-2)", () => {
         "environment": {
           "humidityText": "55 %",
           "pressureText": "1.013,3 hPa",
-          "temperatureText": "21,5 ºC",
+          "temperatureText": "21,5 °C",
         },
         "placeAndDateText": "Canoas/RS, 26 de junho de 2026",
         "standardsValidUntil": [

@@ -155,8 +155,10 @@ function render(
 }
 
 const GOLDEN = {
-  inputSha256:
+  inputSha256Layout110:
     "ebd20268274ac33c539e59bd83ad1a5374a93afa297c85079d2063bdfc1cda9a",
+  inputSha256:
+    "266cbee706903c30344f8fdd56553b7bfd22368841ace4001ba8cbac2101c91e",
   accreditedHtml:
     "1c1e4a5dbb5a9098f934f57eb0f0bfa67df3a61f9cef93dd18bf0a8a261485ab",
   accreditedHeader:
@@ -174,6 +176,17 @@ describe("a Cgcre certificate renders byte-identically (golden)", () => {
     expect(certificateInputSha256(freeze(goldenJob()))).toBe(
       GOLDEN.inputSha256,
     );
+  });
+
+  it("layout 1.2.0 is the only change to the input frozen under 1.1.0", () => {
+    const input = freeze(goldenJob());
+    expect(input.layout.version).toBe("1.2.0");
+    expect(
+      certificateInputSha256({
+        ...input,
+        layout: { ...input.layout, version: "1.1.0" },
+      }),
+    ).toBe(GOLDEN.inputSha256Layout110);
   });
 
   it("prints the sealed certificate and its header", () => {

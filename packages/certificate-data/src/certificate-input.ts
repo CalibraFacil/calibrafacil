@@ -26,7 +26,45 @@ import type {
 import { isRecord } from "@calibra-facil/shared/record";
 
 export const CERTIFICATE_LAYOUT_KEY = "calibration-certificate-fixed";
-export const CERTIFICATE_LAYOUT_VERSION = "1.1.0";
+export const CERTIFICATE_LAYOUT_VERSION = "1.2.0";
+
+function layoutRevision(
+  layoutVersion: string | null | undefined,
+): [number, number] | null {
+  const match = /^(\d+)\.(\d+)(?:\.\d+)?$/.exec(layoutVersion ?? "");
+  return match ? [Number(match[1]), Number(match[2])] : null;
+}
+
+function revisionAtLeast(
+  layoutVersion: string | null | undefined,
+  major: number,
+  minor: number,
+): boolean {
+  const revision = layoutRevision(layoutVersion);
+  if (!revision) return false;
+  return revision[0] > major || (revision[0] === major && revision[1] >= minor);
+}
+
+export type CertificateTypography = "legacy" | "si";
+
+export function certificateTypographyFor(
+  layoutVersion: string | null | undefined,
+): CertificateTypography {
+  return revisionAtLeast(layoutVersion, 1, 2) ? "si" : "legacy";
+}
+
+export function renderedLayoutVersionFor(params: {
+  frozenLayoutVersion: string | null | undefined;
+  firstIssuance: boolean;
+}): string {
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 2)) {
+    return CERTIFICATE_LAYOUT_VERSION;
+  }
+  if (certificateContentRulesFor(params.frozenLayoutVersion) === "current") {
+    return "1.1.0";
+  }
+  return params.firstIssuance ? "1.1.0" : "1.0.0";
+}
 
 export type CertificateContentRules = "legacy" | "current";
 

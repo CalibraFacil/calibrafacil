@@ -18,10 +18,13 @@ export {
   CERTIFICATE_LAYOUT_KEY,
   CERTIFICATE_LAYOUT_VERSION,
   certificateContentRulesFor,
+  certificateTypographyFor,
+  renderedLayoutVersionFor,
   certificateInputSha256,
   imageDataUrl,
   isCertificateInput,
   type CertificateContentRules,
+  type CertificateTypography,
   type CertificateInput,
   type CertificateJobSource,
 } from "./certificate-input.js";

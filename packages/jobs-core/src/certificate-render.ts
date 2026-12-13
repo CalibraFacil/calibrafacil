@@ -12,8 +12,9 @@ import {
 import {
   canonicalJson,
   CERTIFICATE_LAYOUT_KEY,
-  CERTIFICATE_LAYOUT_VERSION,
   certificateContentRulesFor,
+  certificateTypographyFor,
+  renderedLayoutVersionFor,
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
 import { buildCertificateLayoutData } from "./certificate/layout-data.js";
@@ -252,10 +253,12 @@ export async function processJob(
       source.status === "ok"
         ? certificateContentRulesFor(source.input.layout.version)
         : "legacy";
-    const renderedLayoutVersion =
-      contentRules === "current" || firstIssuance
-        ? CERTIFICATE_LAYOUT_VERSION
-        : "1.0.0";
+    const frozenLayoutVersion =
+      source.status === "ok" ? source.input.layout.version : null;
+    const renderedLayoutVersion = renderedLayoutVersionFor({
+      frozenLayoutVersion,
+      firstIssuance,
+    });
     const certificateInputSource =
       source.status === "ok"
         ? { source: "frozen", sha256: source.sha256 }
@@ -290,6 +293,7 @@ export async function processJob(
     const layout = buildCertificateLayoutData(job, {
       contentRules,
       firstIssuance,
+      typography: certificateTypographyFor(frozenLayoutVersion),
       language,
       qrCodeDataUrl,
       ...(source.status === "ok"
