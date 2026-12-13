@@ -10,6 +10,7 @@ import { SsoSignInForm } from '@/components/sso-sign-in-form'
 import { AuthShaderPanel } from '@/features/auth/components/auth-shader-panel'
 import { SignInLanguageSwitch } from '@/features/auth/components/sign-in-language-switch'
 import { authKeys } from '@/features/auth/keys'
+import { ssoErrorStatus } from '@/features/auth/sso-errors'
 import { calibraApi } from '@/utils/api'
 
 type SignInScene = 'credentials' | 'sso'
@@ -21,9 +22,11 @@ const sceneSpring = { type: 'spring', duration: 0.7, bounce: 0 } as const
 
 interface SignInPageProps {
   redirect?: string
+  /** Better Auth's error code when an SSO sign-in came back failed. */
+  ssoError?: string
 }
 
-export function SignInPage({ redirect }: SignInPageProps) {
+export function SignInPage({ redirect, ssoError }: SignInPageProps) {
   const [scene, setScene] = useState<SignInScene>('credentials')
   const isSso = scene === 'sso'
   // An instance that serves one laboratory offers its identity provider as one
@@ -59,6 +62,7 @@ export function SignInPage({ redirect }: SignInPageProps) {
             <SignInForm
               redirect={redirect}
               instanceSsoProviderName={instanceSsoProviderName}
+              initialStatus={ssoError ? ssoErrorStatus(ssoError) : undefined}
               onSwitchToSso={offersSsoForm ? () => setScene('sso') : undefined}
             />
           </div>

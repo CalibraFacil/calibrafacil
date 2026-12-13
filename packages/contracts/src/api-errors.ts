@@ -268,6 +268,7 @@ export const API_ERROR_CODES = [
   "sso_provider_not_found",
   "sso_provider_reload_failed",
   "sso_domain_not_verified",
+  "sso_unavailable",
   "session_not_found",
   "notification_not_found",
   "invitation_not_found",

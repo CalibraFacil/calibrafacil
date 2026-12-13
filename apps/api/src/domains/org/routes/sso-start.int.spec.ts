@@ -16,6 +16,16 @@
  *                    Auth's state check and reaches the IdP's answer; without
  *                    the cookie it fails with `state_mismatch` (what every SSO
  *                    sign-in hit before the fix).
+ *   REQ-SSO-START-3  A failed SSO sign-in ends on the lab app's sign-in page,
+ *                    with the reason (`error`), `source=sso` and the redirect
+ *                    path: an IdP refusal, a missing cookie, and a state Better
+ *                    Auth no longer holds (expired or replayed).
+ *   REQ-SSO-START-4  [HIGH RISK] An unknown slug, a laboratory without SSO and a
+ *                    provider whose domain is not verified get the same answer
+ *                    (status, body, no cookie) after the same work (one lookup,
+ *                    no org-scoped transaction): no laboratory enumeration. The
+ *                    provider callback, the other anonymous SSO route, answers a
+ *                    known and an unknown provider id alike.
  *
  * One-button sign-in (`SSO_DEFAULT_ORGANIZATION`):
  *
@@ -47,6 +57,32 @@ import { ssoRouter } from "./sso";
 
 // The REAL Better Auth instances (the harness's fakes only have `getSession`).
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
+
+// Counts the work a start does before it answers (REQ-SSO-START-4): the slug
+// lookup and any org-scoped transaction. Both stay the real implementations.
+const work = vi.hoisted(() => ({ slugLookups: 0, orgScopes: 0 }));
+
+vi.mock("../identity", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../identity")>();
+  return {
+    ...actual,
+    findLabSsoProviderBySlug: (slug: string) => {
+      work.slugLookups += 1;
+      return actual.findLabSsoProviderBySlug(slug);
+    },
+  };
+});
+
+vi.mock("../../../lib/org-db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../lib/org-db")>();
+  return {
+    ...actual,
+    orgDb: (organizationId: string) => {
+      work.orgScopes += 1;
+      return actual.orgDb(organizationId);
+    },
+  };
+});
 
 const WEB = "http://localhost:5173";
 const LAB = "lab-sso";
@@ -109,6 +145,15 @@ function cookieHeaderOf(response: Response): string {
     .join("; ");
 }
 
+/** The browser at the provider's callback, as the IdP sends it back. */
+function callbackRequest(callback: URL, cookie: string | null) {
+  const app = new Hono<{ Bindings: Env }>();
+  mountAuthRoutes(app);
+  return app.request(`${callback.pathname}${callback.search}`, {
+    headers: { origin: WEB, ...(cookie ? { cookie } : {}) },
+  });
+}
+
 /** The IdP, refusing the sign-in: it redirects to the callback with the state it received. */
 function idpRefusal(authorizationUrl: string, cookie: string | null) {
   const url = new URL(authorizationUrl);
@@ -119,12 +164,19 @@ function idpRefusal(authorizationUrl: string, cookie: string | null) {
   const callback = new URL(redirectUri ?? "");
   callback.searchParams.set("state", state ?? "");
   callback.searchParams.set("error", "access_denied");
+  return callbackRequest(callback, cookie);
+}
 
-  const app = new Hono<{ Bindings: Env }>();
-  mountAuthRoutes(app);
-  return app.request(`${callback.pathname}${callback.search}`, {
-    headers: { origin: WEB, ...(cookie ? { cookie } : {}) },
-  });
+/** Where a redirect sends the browser, split into the parts the tests compare. */
+function redirectTarget(response: Response) {
+  expect(response.status).toBe(302);
+  const location = new URL(response.headers.get("location") ?? "");
+  return {
+    page: `${location.origin}${location.pathname}`,
+    error: location.searchParams.get("error"),
+    source: location.searchParams.get("source"),
+    redirect: location.searchParams.get("redirect"),
+  };
 }
 
 describe("POST /api/sso/start with the real Better Auth", () => {
@@ -176,17 +228,130 @@ describe("POST /api/sso/start with the real Better Auth", () => {
     // Without the cookie (what the browser held before the fix): Better Auth
     // refuses the state before it looks at anything the IdP said.
     const withoutCookie = await idpRefusal(url, null);
-    expect(withoutCookie.status).toBe(302);
-    const refused = new URL(withoutCookie.headers.get("location") ?? "");
-    expect(refused.searchParams.get("error")).toBe("state_mismatch");
+    expect(redirectTarget(withoutCookie).error).toBe("state_mismatch");
 
     // With the cookie: the state passes and the callback goes on to the IdP's
-    // own answer. (The route sets no errorCallbackURL, so Better Auth reports it
-    // on its default error page; the error code is what tells the two apart.)
+    // own answer.
     const withCookie = await idpRefusal(url, cookieHeaderOf(res));
-    expect(withCookie.status).toBe(302);
-    const accepted = new URL(withCookie.headers.get("location") ?? "");
-    expect(accepted.searchParams.get("error")).toBe("access_denied");
+    expect(redirectTarget(withCookie).error).toBe("access_denied");
+  });
+
+  it("REQ-SSO-START-3: an IdP refusal ends on the sign-in page with the reason and the redirect path", async () => {
+    const res = await startSso({
+      organizationSlug: LAB,
+      redirectPath: "/dashboard/jobs",
+    });
+    const { url } = await res.json();
+
+    const refused = await idpRefusal(url, cookieHeaderOf(res));
+    expect(redirectTarget(refused)).toEqual({
+      page: `${WEB}/sign-in`,
+      error: "access_denied",
+      source: "sso",
+      redirect: "/dashboard/jobs",
+    });
+  });
+
+  it("REQ-SSO-START-3: a missing state cookie, and a state Better Auth no longer holds, end on the sign-in page too", async () => {
+    const res = await startSso({
+      organizationSlug: LAB,
+      redirectPath: "/dashboard/jobs",
+    });
+    const { url } = await res.json();
+
+    // The cookie never came back: the state is known, so the sign-in's own
+    // error address (with the redirect path) is used.
+    expect(redirectTarget(await idpRefusal(url, null))).toEqual({
+      page: `${WEB}/sign-in`,
+      error: "state_mismatch",
+      source: "sso",
+      redirect: "/dashboard/jobs",
+    });
+
+    // A state Better Auth does not hold (expired, replayed, forged): nothing
+    // names the sign-in, so the laboratory surface's error address is used.
+    const callback = new URL(
+      new URL(url).searchParams.get("redirect_uri") ?? "",
+    );
+    callback.searchParams.set("state", "not-a-state-better-auth-issued");
+    callback.searchParams.set("code", "any-code");
+    expect(
+      redirectTarget(await callbackRequest(callback, cookieHeaderOf(res))),
+    ).toEqual({
+      page: `${WEB}/sign-in`,
+      error: "state_mismatch",
+      source: "sso",
+      redirect: null,
+    });
+  });
+
+  it("REQ-SSO-START-4: an unknown slug, a laboratory without SSO and an unverified provider are indistinguishable", async () => {
+    await seedLab("lab-without-sso");
+    await seedProvider({
+      lab: "lab-unverified",
+      providerId: "lab-unverified-oidc",
+      issuer: "https://idp-unverified.example.com",
+      domainVerified: false,
+    });
+
+    const answers = await inSequence(
+      ["no-such-lab", "lab-without-sso", "lab-unverified"],
+      async (organizationSlug) => {
+        work.slugLookups = 0;
+        work.orgScopes = 0;
+        const res = await startSso({
+          organizationSlug,
+          email: "someone@example.com",
+          redirectPath: "/dashboard",
+        });
+        return {
+          status: res.status,
+          body: await res.json(),
+          cookies: res.headers.getSetCookie(),
+          slugLookups: work.slugLookups,
+          orgScopes: work.orgScopes,
+        };
+      },
+    );
+
+    expect(answers[0]).toEqual({
+      status: 404,
+      body: {
+        error: "O SSO nao esta disponivel para esta organizacao.",
+        code: "sso_unavailable",
+      },
+      cookies: [],
+      slugLookups: 1,
+      orgScopes: 0,
+    });
+    expect(answers[1]).toEqual(answers[0]);
+    expect(answers[2]).toEqual(answers[0]);
+  });
+
+  it("REQ-SSO-START-4: the callback answers a known and an unknown provider id alike", async () => {
+    const outcomes = await inSequence(
+      [PROVIDER_ID, "no-such-provider"],
+      async (providerId) => {
+        // With a forged state, and with a code but no state (IdP-initiated).
+        const forged = new URL(
+          `http://localhost:3000/api/auth/lab/sso/callback/${providerId}`,
+        );
+        forged.searchParams.set("state", "forged-state");
+        forged.searchParams.set("code", "any-code");
+        const stateless = new URL(forged);
+        stateless.searchParams.delete("state");
+        return [
+          redirectTarget(await callbackRequest(forged, null)),
+          redirectTarget(await callbackRequest(stateless, null)),
+        ];
+      },
+    );
+
+    expect(outcomes[1]).toEqual(outcomes[0]);
+    expect(outcomes[0]?.[0]).toMatchObject({
+      page: `${WEB}/sign-in`,
+      source: "sso",
+    });
   });
 });
 

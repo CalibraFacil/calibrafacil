@@ -7715,6 +7715,10 @@ msgstr "Com unidades diferentes, converta a fração percentual para essas unida
 msgid "Começa no ponto {point}."
 msgstr "Começa no ponto {point}."
 
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "Comece de novo nesta aba. Se acontecer outra vez, confira se o navegador aceita cookies deste site."
+msgstr "Comece de novo nesta aba. Se acontecer outra vez, confira se o navegador aceita cookies deste site."
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Comece por um modelo do catálogo: grandezas, fórmulas e orçamento de incerteza já vêm prontos para revisar."
 msgstr "Comece por um modelo do catálogo: grandezas, fórmulas e orçamento de incerteza já vêm prontos para revisar."
@@ -11829,6 +11833,14 @@ msgstr "Entrar no CalibraFácil"
 #: apps/web/src/router.tsx
 msgid "Entrar novamente"
 msgstr "Entrar novamente"
+
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "Entre com código ou passkey e avise o administrador do laboratório."
+msgstr "Entre com código ou passkey e avise o administrador do laboratório."
+
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "Entre com código ou passkey e fale com o administrador do laboratório."
+msgstr "Entre com código ou passkey e fale com o administrador do laboratório."
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Entre com o email convidado ou receba um link para definir o seu acesso."
@@ -18438,6 +18450,10 @@ msgstr "Não foi possível encerrar a sessão."
 msgid "Não foi possível entrar com passkey."
 msgstr "Não foi possível entrar com passkey."
 
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "Não foi possível entrar com SSO"
+msgstr "Não foi possível entrar com SSO"
+
 #: apps/web/src/components/sign-in-form.tsx
 msgid "Não foi possível enviar o link mágico."
 msgstr "Não foi possível enviar o link mágico."
@@ -18512,6 +18528,10 @@ msgstr "Não gerado: a compilação não foi concluída"
 #: apps/web/src/features/methods/builder/compile-preview-panel.tsx
 msgid "Não gerado: corrija os erros e compile de novo"
 msgstr "Não gerado: corrija os erros e compile de novo"
+
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "Não há conta no laboratório para este e-mail"
+msgstr "Não há conta no laboratório para este e-mail"
 
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Não há outra calibração aprovada deste instrumento."
@@ -20626,6 +20646,10 @@ msgstr "O laboratório já foi criado e vinculado à sua conta. Confira os conta
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
 msgstr "O login corporativo está disponível só para organizações do tipo laboratório."
 
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "O login por SSO expirou"
+msgstr "O login por SSO expirou"
+
 #: apps/web/src/features/materials/list-page.tsx
 msgid "O material deixa de aparecer ao adicionar itens em novas ordens de serviço. As ordens que já o usam e o histórico continuam intactos, e você pode reativá-lo quando quiser."
 msgstr "O material deixa de aparecer ao adicionar itens em novas ordens de serviço. As ordens que já o usam e o histórico continuam intactos, e você pode reativá-lo quando quiser."
@@ -20858,6 +20882,14 @@ msgstr "O portal passa a responder no seu endereço."
 msgid "O preview precisa de um objeto JSON"
 msgstr "O preview precisa de um objeto JSON"
 
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "O provedor de identidade não está configurado corretamente"
+msgstr "O provedor de identidade não está configurado corretamente"
+
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "O provedor de identidade recusou o acesso"
+msgstr "O provedor de identidade recusou o acesso"
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "O que acontece na emissão quando a unidade não tem certificado ativo."
 msgstr "O que acontece na emissão quando a unidade não tem certificado ativo."
@@ -21034,6 +21066,10 @@ msgstr "O sistema mostra o aviso e não impede a aprovação, mas o certificado 
 #: apps/web/src/features/visits/forms.ts
 msgid "o solicitante"
 msgstr "o solicitante"
+
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "O SSO não cria contas. Peça um convite ao administrador do laboratório."
+msgstr "O SSO não cria contas. Peça um convite ao administrador do laboratório."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O status informado por esta alteração não é o que a calibração assume na nuvem."
@@ -26354,6 +26390,10 @@ msgstr "Se a planilha tem os pontos em colunas, como a grade, cole desse jeito."
 msgid "Se a planilha tem um ponto por linha, cole desse jeito."
 msgstr "Se a planilha tem um ponto por linha, cole desse jeito."
 
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "Se foi engano, tente de novo ou fale com quem administra o provedor no seu laboratório."
+msgstr "Se foi engano, tente de novo ou fale com quem administra o provedor no seu laboratório."
+
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Se o cliente já pode baixar o certificado, conforme a política de liberação."
 msgstr "Se o cliente já pode baixar o certificado, conforme a política de liberação."
@@ -28099,6 +28139,10 @@ msgstr "Sua configuração anterior continua funcionando. A remoção não exclu
 msgid "Sua conta foi criada, mas ainda não há um laboratório configurado para abrir o painel."
 msgstr "Sua conta foi criada, mas ainda não há um laboratório configurado para abrir o painel."
 
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "Sua conta não pôde ser ligada a este provedor"
+msgstr "Sua conta não pôde ser ligada a este provedor"
+
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "Sua decisão"
 msgstr "Sua decisão"
@@ -28493,6 +28537,10 @@ msgstr "Tentar novamente com local"
 #: apps/web/src/runtime/sync-status.tsx
 msgid "Tentar sincronizar"
 msgstr "Tentar sincronizar"
+
+#: apps/web/src/features/auth/sso-errors.ts
+msgid "Tente de novo ou entre com código ou passkey."
+msgstr "Tente de novo ou entre com código ou passkey."
 
 #: apps/web/src/features/command-palette/palette-root.tsx
 msgid "Tente o código completo (CAL-2026-0125), o número de série ou parte do nome."

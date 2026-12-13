@@ -101,6 +101,11 @@ email. The **Corporate SSO** screen is no longer offered. The person who install
 sets it up in [Configuration](../auto-hospedagem/configuracao.mdx#authentication)
 (`SSO_DEFAULT_ORGANIZATION`).
 
+If the SSO sign-in does not go through (the provider refused access, the sign-in expired, the
+laboratory has no account for the email), you come back to the sign-in screen, which says why. A
+slug that does not exist and a laboratory without SSO get the same answer, so no one can use it
+to find out which laboratories use the system.
+
 SSO exists only for organizations of the laboratory type, and only people who already have an
 account in the laboratory can use it: it does not create users.
 

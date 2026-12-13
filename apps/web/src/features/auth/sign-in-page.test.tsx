@@ -41,13 +41,13 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
-function renderSignInPage(redirect?: string) {
+function renderSignInPage(redirect?: string, ssoError?: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <SignInPage redirect={redirect} />
+      <SignInPage redirect={redirect} ssoError={ssoError} />
     </QueryClientProvider>,
   )
 }
@@ -144,5 +144,22 @@ describe('SignInPage SSO', () => {
     expect(
       await screen.findByRole('button', { name: 'Entrar com SSO corporativo' }),
     ).toBeTruthy()
+  })
+
+  it.each([
+    ['access_denied', 'O provedor de identidade recusou o acesso'],
+    ['state_mismatch', 'O login por SSO expirou'],
+    ['signup disabled', 'Não há conta no laboratório para este e-mail'],
+    ['account not linked', 'Sua conta não pôde ser ligada a este provedor'],
+    [
+      'invalid_provider',
+      'O provedor de identidade não está configurado corretamente',
+    ],
+    ['constructor', 'Não foi possível entrar com SSO'],
+  ])('says why the SSO sign-in failed (%s)', async (code, reason) => {
+    mocks.instanceProvider.mockResolvedValue({ provider: null })
+    renderSignInPage('/dashboard/jobs', code)
+
+    expect(await screen.findByText(reason)).toBeTruthy()
   })
 })

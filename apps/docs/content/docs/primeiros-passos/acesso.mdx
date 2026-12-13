@@ -101,6 +101,11 @@ num botão: a tela de entrada mostra **Entrar com** e o nome do provedor (por ex
 tela **SSO corporativo** deixa de aparecer. Quem instala o sistema faz isso em
 [Configuração](../auto-hospedagem/configuracao.mdx#autenticação) (`SSO_DEFAULT_ORGANIZATION`).
 
+Se o login por SSO não der certo (o provedor recusou o acesso, o login expirou, não há conta
+no laboratório para o e-mail), você volta à tela de entrada, que diz o motivo. Um slug que não
+existe e um laboratório sem SSO recebem a mesma resposta, para que ninguém descubra por ela
+quais laboratórios usam o sistema.
+
 O SSO só existe para organizações do tipo laboratório e só entra quem já tem conta no
 laboratório: ele não cria usuários.
 

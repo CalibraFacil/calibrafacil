@@ -5,6 +5,7 @@ import {
   organization,
   platformEventLog,
   session as sessionTable,
+  ssoProvider,
   user,
   verification,
 } from "@calibra-facil/db/schema";
@@ -96,14 +97,29 @@ export async function revokeOwnSession(userId: string, sessionId: string) {
   return true;
 }
 
-/** A LAB organization by its slug (a public SSO entry point learns the laboratory from it). */
-export async function findLabOrganizationBySlug(slug: string) {
-  const [org] = await db
-    .select({ id: organization.id, slug: organization.slug })
+/**
+ * The public SSO entry points (`POST /api/sso/start`, the one-button sign-in):
+ * a LAB organization by its slug AND its SSO provider, in ONE statement, so an
+ * unknown slug and a laboratory without (usable) SSO cost the same round trip
+ * and an anonymous visitor cannot tell them apart by timing.
+ *
+ * System path: the slug is what learns the laboratory (`sso_provider` is a
+ * tenant table); the statement returns only that laboratory's provider, and
+ * only the columns the sign-in needs.
+ */
+export async function findLabSsoProviderBySlug(slug: string) {
+  const [row] = await systemDb
+    .select({
+      organizationSlug: organization.slug,
+      providerId: ssoProvider.providerId,
+      issuer: ssoProvider.issuer,
+      domainVerified: ssoProvider.domainVerified,
+    })
     .from(organization)
+    .leftJoin(ssoProvider, eq(ssoProvider.organizationId, organization.id))
     .where(and(eq(organization.slug, slug), eq(organization.type, "LAB")))
     .limit(1);
-  return org ?? null;
+  return row ?? null;
 }
 
 /** Platform-level evidence (sign-ups, invitations, claims): global, never purged with an organization. */

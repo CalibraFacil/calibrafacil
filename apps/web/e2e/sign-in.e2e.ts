@@ -79,4 +79,30 @@ test.describe('sign-in', () => {
     expect(ssoRequests[0]).not.toHaveProperty('email')
     await expect(page).toHaveURL(idpUrl)
   })
+
+  test('says why an SSO sign-in failed, and only for SSO errors', async ({
+    page,
+  }) => {
+    await routeJson(page, '**/api/sso/instance-provider', {
+      body: { provider: null },
+    })
+
+    // Where the API sends the browser when the IdP refuses the sign-in.
+    await page.goto(
+      '/sign-in?source=sso&redirect=%2Fdashboard%2Fjobs&error=access_denied',
+    )
+    await expect(
+      page.getByText('O provedor de identidade recusou o acesso'),
+    ).toBeVisible()
+
+    // A magic-link error lands on the same page without `source=sso`: no SSO
+    // reason is made up for it.
+    await page.goto('/sign-in?error=INVALID_TOKEN')
+    await expect(
+      page.getByRole('button', { name: 'Entrar com SSO corporativo' }),
+    ).toBeVisible()
+    await expect(page.getByText('Não foi possível entrar com SSO')).toHaveCount(
+      0,
+    )
+  })
 })

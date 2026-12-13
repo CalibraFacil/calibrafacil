@@ -10,11 +10,10 @@ import {
   type AuthVariables,
 } from "../../../middleware/permission";
 import { writeOrganizationAuditEvent } from "../../../lib/audit";
-import { findLabOrganizationBySlug } from "../identity";
+import { findLabSsoProviderBySlug } from "../identity";
 import {
   DomainError,
   conflict,
-  forbidden,
   invalid,
   notFound,
 } from "../../../lib/domain-errors";
@@ -262,14 +261,51 @@ function instanceOrganizationSlug(): string | undefined {
   return readAuthConfig().ssoDefaultOrganization;
 }
 
-/** The instance laboratory's provider, when it can sign people in (domain verified). */
+/**
+ * A laboratory's provider, by the laboratory's slug, when it can sign people in
+ * (a LAB organization, a provider, its domain verified); null otherwise. One
+ * statement whatever is missing: the public routes answer every "no" alike.
+ */
+async function findUsableSsoProvider(slug: string) {
+  const row = await findLabSsoProviderBySlug(slug);
+  if (!row?.providerId || !row.issuer || !row.domainVerified) return null;
+  return {
+    organizationSlug: row.organizationSlug,
+    providerId: row.providerId,
+    issuer: row.issuer,
+  };
+}
+
+/** The instance laboratory's provider, when it can sign people in. */
 async function findInstanceSsoProvider() {
   const slug = instanceOrganizationSlug();
-  if (!slug) return null;
-  const org = await findLabOrganizationBySlug(slug);
-  if (!org) return null;
-  const provider = await getOrganizationProvider(org.id);
-  return provider?.domainVerified ? provider : null;
+  return slug ? findUsableSsoProvider(slug) : null;
+}
+
+/**
+ * The one answer of `POST /api/sso/start` for an unknown slug, a laboratory
+ * without SSO and a provider whose domain is not verified: the same status,
+ * body and round trip, so an anonymous visitor cannot learn which laboratories
+ * exist or have SSO.
+ */
+function ssoUnavailable() {
+  return notFound(
+    "sso_unavailable",
+    "O SSO nao esta disponivel para esta organizacao.",
+  );
+}
+
+/**
+ * Where Better Auth sends the person when the sign-in fails after the IdP
+ * (refused, expired, no account): the sign-in page, which reads `error` (Better
+ * Auth's code) and shows the reason; `source=sso` tells it the error is an SSO
+ * one, and `redirect` keeps the page they asked for.
+ */
+function ssoErrorCallbackURL(redirectPath: string) {
+  const url = new URL("/sign-in", getDashboardBaseURL());
+  url.searchParams.set("source", "sso");
+  url.searchParams.set("redirect", redirectPath);
+  return url.toString();
 }
 
 /**
@@ -618,34 +654,19 @@ mount(ssoRouter, PREFIX, ssoEndpoints.start, [], async (c, { body }) => {
     throw invalid("invalid_request", "Informe o slug do laboratorio.");
   }
 
-  const org = await findLabOrganizationBySlug(organizationSlug);
-
-  if (!org) {
-    throw notFound("not_found", "Laboratorio nao encontrado");
-  }
-
-  const provider = await getOrganizationProvider(org.id);
+  const provider = await findUsableSsoProvider(organizationSlug);
 
   if (!provider) {
-    throw notFound(
-      "sso_provider_not_found",
-      "Esta organizacao ainda nao configurou SSO.",
-    );
-  }
-
-  if (!provider.domainVerified) {
-    throw forbidden(
-      "sso_domain_not_verified",
-      "O dominio SSO desta organizacao ainda nao foi verificado.",
-    );
+    throw ssoUnavailable();
   }
 
   const auth = createLabAuth();
   const response = await auth.api.signInSSO({
     body: {
-      organizationSlug: org.slug,
+      organizationSlug: provider.organizationSlug,
       providerType: "oidc",
       callbackURL: `${getDashboardBaseURL()}${redirectPath}`,
+      errorCallbackURL: ssoErrorCallbackURL(redirectPath),
       ...(input.email ? { loginHint: input.email } : {}),
     },
     headers: buildAuthHeaders(c.req.raw.headers),
