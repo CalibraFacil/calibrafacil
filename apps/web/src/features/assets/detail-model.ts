@@ -6,6 +6,7 @@
  * overdue / unscheduled / retired) that drives the instrument-panel hero. Keep
  * this logic here (tested) rather than in JSX, per the schema-first rule.
  */
+import { plural, t } from '@lingui/core/macro'
 import { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 
@@ -47,8 +48,8 @@ export function buildAssetCalibrationStatus(
     return {
       level: 'retired',
       tone: 'neutral',
-      label: 'Instrumento descartado',
-      description: 'Fora do controle de calibração do laboratório.',
+      label: t`Instrumento descartado`,
+      description: t`Fora do controle de calibração do laboratório.`,
       daysUntilNext: null,
     }
   }
@@ -61,8 +62,8 @@ export function buildAssetCalibrationStatus(
     return {
       level: 'unscheduled',
       tone: 'neutral',
-      label: 'Sem calibração programada',
-      description: 'Defina a próxima calibração para acompanhar a validade.',
+      label: t`Sem calibração programada`,
+      description: t`Defina a próxima calibração para acompanhar a validade.`,
       daysUntilNext: null,
     }
   }
@@ -76,10 +77,11 @@ export function buildAssetCalibrationStatus(
     return {
       level: 'overdue',
       tone: 'critical',
-      label: 'Calibração vencida',
-      description: `Vencida há ${overdue} ${
-        overdue === 1 ? 'dia' : 'dias'
-      }. Recalibração necessária antes do uso.`,
+      label: t`Calibração vencida`,
+      description: t`Vencida há ${plural(overdue, {
+        one: '# dia',
+        other: '# dias',
+      })}. Recalibração necessária antes do uso.`,
       daysUntilNext,
     }
   }
@@ -88,13 +90,14 @@ export function buildAssetCalibrationStatus(
     return {
       level: 'due_soon',
       tone: 'warning',
-      label: 'Vence em breve',
+      label: t`Vence em breve`,
       description:
         daysUntilNext === 0
-          ? 'Vence hoje. Agende a recalibração.'
-          : `Faltam ${daysUntilNext} ${
-              daysUntilNext === 1 ? 'dia' : 'dias'
-            } para o vencimento.`,
+          ? t`Vence hoje. Agende a recalibração.`
+          : t`Faltam ${plural(daysUntilNext, {
+              one: '# dia',
+              other: '# dias',
+            })} para o vencimento.`,
       daysUntilNext,
     }
   }
@@ -102,8 +105,8 @@ export function buildAssetCalibrationStatus(
   return {
     level: 'valid',
     tone: 'ok',
-    label: 'Calibração válida',
-    description: `Faltam ${daysUntilNext} dias até a próxima calibração.`,
+    label: t`Calibração válida`,
+    description: t`Faltam ${daysUntilNext} dias até a próxima calibração.`,
     daysUntilNext,
   }
 }

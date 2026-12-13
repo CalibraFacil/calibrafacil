@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -69,26 +70,26 @@ export function QuoteItemsTable({
 }) {
   return (
     <TableFrame
-      label="Itens do orçamento"
+      label={t`Itens do orçamento`}
       density="entry"
       className="min-w-168"
     >
       <TableHeader>
         <TableRow>
-          <TableHead className="w-36">Tipo</TableHead>
-          <TableHead className="min-w-40">Descrição</TableHead>
+          <TableHead className="w-36">{t`Tipo`}</TableHead>
+          <TableHead className="min-w-40">{t`Descrição`}</TableHead>
           <TableHead numeric className="w-20">
-            Qtd.
+            {t`Qtd.`}
           </TableHead>
-          <TableHead className="w-20">Un.</TableHead>
+          <TableHead className="w-20">{t`Un.`}</TableHead>
           <TableHead numeric className="w-32">
-            Valor unit.
+            {t`Valor unit.`}
           </TableHead>
           <TableHead numeric className="w-28">
-            Total
+            {t`Total`}
           </TableHead>
           <TableHead className="w-10">
-            <span className="sr-only">Ações</span>
+            <span className="sr-only">{t`Ações`}</span>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -102,7 +103,7 @@ export function QuoteItemsTable({
               <TableCell className="align-top">
                 <NativeSelect
                   size="sm"
-                  aria-label={`Tipo do item ${position}`}
+                  aria-label={t`Tipo do item ${position}`}
                   className="w-full pointer-coarse:h-11"
                   value={item.type}
                   onChange={(event) =>
@@ -132,7 +133,7 @@ export function QuoteItemsTable({
                     />
                   ) : null}
                   <Input
-                    aria-label={`Descrição do item ${position}`}
+                    aria-label={t`Descrição do item ${position}`}
                     className="h-8 pointer-coarse:h-11"
                     value={item.description}
                     onChange={(event) =>
@@ -140,17 +141,17 @@ export function QuoteItemsTable({
                     }
                     placeholder={
                       item.type === 'part'
-                        ? 'Peça utilizada'
+                        ? t`Peça utilizada`
                         : index === 0
-                          ? 'Serviço executado'
-                          : 'Descrição do item'
+                          ? t`Serviço executado`
+                          : t`Descrição do item`
                     }
                   />
                 </div>
               </TableCell>
               <TableCell numeric className="align-top">
                 <Input
-                  aria-label={`Quantidade do item ${position}`}
+                  aria-label={t`Quantidade do item ${position}`}
                   className="h-8 text-end tabular-nums pointer-coarse:h-11"
                   inputMode="decimal"
                   value={item.quantity}
@@ -161,7 +162,7 @@ export function QuoteItemsTable({
               </TableCell>
               <TableCell className="align-top">
                 <Input
-                  aria-label={`Unidade do item ${position}`}
+                  aria-label={t`Unidade do item ${position}`}
                   className="h-8 pointer-coarse:h-11"
                   value={item.unit}
                   onChange={(event) =>
@@ -175,7 +176,7 @@ export function QuoteItemsTable({
                     R$
                   </span>
                   <Input
-                    aria-label={`Valor unitário do item ${position}`}
+                    aria-label={t`Valor unitário do item ${position}`}
                     className="h-8 ps-9 text-end tabular-nums pointer-coarse:h-11"
                     inputMode="decimal"
                     value={item.unitPrice}
@@ -209,7 +210,7 @@ export function QuoteItemsTable({
                   className="text-muted-foreground hover:text-destructive"
                   onClick={() => onRemove(item.id)}
                   disabled={items.length === 1}
-                  aria-label={`Remover item ${position}`}
+                  aria-label={t`Remover item ${position}`}
                 >
                   <Trash2Icon className="size-4" />
                 </Button>
@@ -221,7 +222,7 @@ export function QuoteItemsTable({
       <TableFooter>
         <TableRow>
           <TableCell colSpan={5} className="text-muted-foreground">
-            Total previsto
+            {t`Total previsto`}
           </TableCell>
           <TableCell numeric className="font-semibold tabular-nums">
             {money(total)}

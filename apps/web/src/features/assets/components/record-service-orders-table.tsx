@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 
@@ -34,7 +35,7 @@ function orderColumns(
       ? [
           {
             accessorKey: 'assetName',
-            header: 'Instrumento',
+            header: t`Instrumento`,
             meta: { truncate: 'md' },
             cell: ({ row }) => (
               <TruncatedText>{row.original.assetName}</TruncatedText>
@@ -44,7 +45,7 @@ function orderColumns(
       : []),
     {
       id: 'openedAt',
-      header: 'Entrada',
+      header: t`Entrada`,
       cell: ({ row }) => (
         <span className="tabular-nums">
           {formatInstant(row.original.openedAt, 'date')}
@@ -53,14 +54,14 @@ function orderColumns(
     },
     {
       accessorKey: 'status',
-      header: 'Situação',
+      header: t`Situação`,
       cell: ({ row }) => (
         <ServiceOrderStatusBadge status={row.original.status} />
       ),
     },
     {
       accessorKey: 'responsibleTechnicianName',
-      header: 'Técnico',
+      header: t`Técnico`,
       meta: { truncate: 'xs' },
       cell: ({ row }) =>
         row.original.responsibleTechnicianName || <EmptyValue />,
@@ -102,7 +103,7 @@ export function RecordServiceOrdersTable({
       columns={orderColumns(showInstrument)}
       data={orders}
       isLoading={isLoading}
-      itemName="ordens de serviço"
+      itemName={t`ordens de serviço`}
       label={label}
       loadingRows={3}
       pagination={pagination}
@@ -118,7 +119,7 @@ export function RecordServiceOrdersTable({
           <EmptyState
             size="sm"
             icon={ServiceOrderIcon}
-            title="Não foi possível carregar as ordens de serviço"
+            title={t`Não foi possível carregar as ordens de serviço`}
             description={error.message}
           />
         ) : undefined
@@ -127,8 +128,8 @@ export function RecordServiceOrdersTable({
         <EmptyState
           size="sm"
           icon={ServiceOrderIcon}
-          title="Nenhuma ordem de serviço"
-          description="As OS abertas no balcão aparecem aqui com a situação atual."
+          title={t`Nenhuma ordem de serviço`}
+          description={t`As OS abertas no balcão aparecem aqui com a situação atual.`}
         />
       }
     />

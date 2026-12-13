@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { TriangleAlertIcon } from 'lucide-react'
@@ -27,7 +28,7 @@ export function EditAssetPage({
   if (isLoading) {
     return (
       <PageContainer aria-busy="true">
-        <PageHeader title="Editar instrumento" />
+        <PageHeader title={t`Editar instrumento`} />
         {Array.from({ length: 3 }).map((_section, sectionIndex) => (
           <Skeleton key={sectionIndex} className="h-40 rounded-xl" />
         ))}
@@ -40,14 +41,14 @@ export function EditAssetPage({
       <PageContainer>
         <PageHeader
           back={{
-            label: 'Instrumentos',
+            label: t`Instrumentos`,
             render: <Link to="/dashboard/assets" />,
           }}
-          title="Editar instrumento"
+          title={t`Editar instrumento`}
         />
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>Não foi possível carregar o instrumento.</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar o instrumento.`}</AlertTitle>
           {fetchError ? (
             <AlertDescription>{fetchError.message}</AlertDescription>
           ) : null}
@@ -65,7 +66,7 @@ export function EditAssetPage({
           label: asset.name,
           render: <Link to="/dashboard/assets/$id" params={{ id }} />,
         }}
-        title="Editar instrumento"
+        title={t`Editar instrumento`}
         meta={[{ label: <span className="font-mono">{asset.tag}</span> }]}
       />
 

@@ -1,5 +1,10 @@
+import { i18n } from '@lingui/core'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 import type { ReferenceStandardKind } from '@calibra-facil/schemas'
 
+/** A kind as the form and the page read it: the text already translated. */
 export type MetrologyKindDefinition = {
   kind: ReferenceStandardKind
   label: string
@@ -14,39 +19,54 @@ export type MetrologyKindDefinition = {
   }>
 }
 
-export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
+/** The kinds as declared: text is a `msg` descriptor, translated by `resolve`. */
+type MetrologyKindSource = {
+  kind: ReferenceStandardKind
+  label: MessageDescriptor
+  typeLabel: MessageDescriptor
+  mode: 'scalar' | 'mass' | 'channels'
+  description: MessageDescriptor
+  channels: Array<{
+    key: string
+    label: MessageDescriptor
+    quantity: string
+    unit: string
+  }>
+}
+
+export const METROLOGY_KIND_DEFINITIONS: MetrologyKindSource[] = [
   {
     kind: 'mass_single',
-    label: 'Peso individual',
-    typeLabel: 'Peso',
+    label: msg`Peso individual`,
+    typeLabel: msg`Peso`,
     mode: 'mass',
-    description: 'Um peso ou massa padrão com um valor certificado.',
+    description: msg`Um peso ou massa padrão com um valor certificado.`,
     channels: [],
   },
   {
     kind: 'mass_set',
-    label: 'Conjunto de pesos',
-    typeLabel: 'Conjunto de pesos',
+    label: msg`Conjunto de pesos`,
+    typeLabel: msg`Conjunto de pesos`,
     mode: 'mass',
-    description: 'Jogo de pesos com múltiplos valores e perfis de composição.',
+    description: msg`Jogo de pesos com múltiplos valores e perfis de composição.`,
     channels: [],
   },
   {
     kind: 'thermohygrometer',
-    label: 'Temperatura e Umidade',
-    typeLabel: 'Termohigrômetro',
+    label: msg`Temperatura e Umidade`,
+    typeLabel: msg`Termohigrômetro`,
     mode: 'channels',
-    description: 'Padrão ambiental com canais de temperatura e umidade.',
+    description: msg`Padrão ambiental com canais de temperatura e umidade.`,
     channels: [
       {
         key: 'temperature',
-        label: 'Temperatura',
+        label: msg`Temperatura`,
         quantity: 'temperature',
         unit: '°C',
       },
       {
         key: 'humidity',
-        label: 'Umidade',
+        label: msg`Umidade`,
         quantity: 'humidity',
         unit: '%RH',
       },
@@ -54,14 +74,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'thermometer',
-    label: 'Temperatura',
-    typeLabel: 'Termômetro',
+    label: msg`Temperatura`,
+    typeLabel: msg`Termômetro`,
     mode: 'channels',
-    description: 'Padrão com canal de temperatura.',
+    description: msg`Padrão com canal de temperatura.`,
     channels: [
       {
         key: 'temperature',
-        label: 'Temperatura',
+        label: msg`Temperatura`,
         quantity: 'temperature',
         unit: '°C',
       },
@@ -69,14 +89,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'hygrometer',
-    label: 'Umidade',
-    typeLabel: 'Higrômetro',
+    label: msg`Umidade`,
+    typeLabel: msg`Higrômetro`,
     mode: 'channels',
-    description: 'Padrão com canal de umidade relativa.',
+    description: msg`Padrão com canal de umidade relativa.`,
     channels: [
       {
         key: 'humidity',
-        label: 'Umidade',
+        label: msg`Umidade`,
         quantity: 'humidity',
         unit: '%RH',
       },
@@ -84,14 +104,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'barometer',
-    label: 'Pressão',
-    typeLabel: 'Barômetro',
+    label: msg`Pressão`,
+    typeLabel: msg`Barômetro`,
     mode: 'channels',
-    description: 'Padrão com canal de pressão atmosférica.',
+    description: msg`Padrão com canal de pressão atmosférica.`,
     channels: [
       {
         key: 'pressure',
-        label: 'Pressão',
+        label: msg`Pressão`,
         quantity: 'pressure',
         unit: 'hPa',
       },
@@ -99,14 +119,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'manometer',
-    label: 'Pressão manométrica',
-    typeLabel: 'Manômetro',
+    label: msg`Pressão manométrica`,
+    typeLabel: msg`Manômetro`,
     mode: 'channels',
-    description: 'Padrão com canal de pressão manométrica.',
+    description: msg`Padrão com canal de pressão manométrica.`,
     channels: [
       {
         key: 'pressure',
-        label: 'Pressão',
+        label: msg`Pressão`,
         quantity: 'pressure',
         unit: 'bar',
       },
@@ -114,15 +134,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'dimensional',
-    label: 'Dimensional',
-    typeLabel: 'Dimensional',
+    label: msg`Dimensional`,
+    typeLabel: msg`Dimensional`,
     mode: 'channels',
-    description:
-      'Blocos, paquímetros, micrômetros e outros padrões dimensionais.',
+    description: msg`Blocos, paquímetros, micrômetros e outros padrões dimensionais.`,
     channels: [
       {
         key: 'length',
-        label: 'Comprimento',
+        label: msg`Comprimento`,
         quantity: 'length',
         unit: 'mm',
       },
@@ -130,14 +149,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'electrical',
-    label: 'Elétrico',
-    typeLabel: 'Elétrico',
+    label: msg`Elétrico`,
+    typeLabel: msg`Elétrico`,
     mode: 'channels',
-    description: 'Grandezas elétricas como tensão, corrente e resistência.',
+    description: msg`Grandezas elétricas como tensão, corrente e resistência.`,
     channels: [
       {
         key: 'electrical',
-        label: 'Grandeza elétrica',
+        label: msg`Grandeza elétrica`,
         quantity: 'electrical',
         unit: 'V',
       },
@@ -145,14 +164,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'time_frequency',
-    label: 'Tempo/Frequência',
-    typeLabel: 'Tempo e frequência',
+    label: msg`Tempo/Frequência`,
+    typeLabel: msg`Tempo e frequência`,
     mode: 'channels',
-    description: 'Cronômetros, temporizadores e frequência.',
+    description: msg`Cronômetros, temporizadores e frequência.`,
     channels: [
       {
         key: 'time',
-        label: 'Tempo',
+        label: msg`Tempo`,
         quantity: 'time',
         unit: 's',
       },
@@ -160,14 +179,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'volume',
-    label: 'Volume',
-    typeLabel: 'Volume',
+    label: msg`Volume`,
+    typeLabel: msg`Volume`,
     mode: 'channels',
-    description: 'Padrões volumétricos e vidrarias.',
+    description: msg`Padrões volumétricos e vidrarias.`,
     channels: [
       {
         key: 'volume',
-        label: 'Volume',
+        label: msg`Volume`,
         quantity: 'volume',
         unit: 'mL',
       },
@@ -175,14 +194,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'force_torque',
-    label: 'Força/Torque',
-    typeLabel: 'Força e torque',
+    label: msg`Força/Torque`,
+    typeLabel: msg`Força e torque`,
     mode: 'channels',
-    description: 'Células de carga, dinamômetros e torquímetros.',
+    description: msg`Células de carga, dinamômetros e torquímetros.`,
     channels: [
       {
         key: 'force',
-        label: 'Força',
+        label: msg`Força`,
         quantity: 'force',
         unit: 'N',
       },
@@ -190,14 +209,14 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'rpm',
-    label: 'Rotação',
-    typeLabel: 'Rotação',
+    label: msg`Rotação`,
+    typeLabel: msg`Rotação`,
     mode: 'channels',
-    description: 'Tacômetros e padrões de rotação.',
+    description: msg`Tacômetros e padrões de rotação.`,
     channels: [
       {
         key: 'rotation',
-        label: 'Rotação',
+        label: msg`Rotação`,
         quantity: 'rotation',
         unit: 'rpm',
       },
@@ -205,22 +224,22 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
   {
     kind: 'generic_scalar',
-    label: 'Genérico: valor único',
-    typeLabel: 'Padrão genérico',
+    label: msg`Genérico: valor único`,
+    typeLabel: msg`Padrão genérico`,
     mode: 'scalar',
-    description: 'Padrão com um único valor de referência.',
+    description: msg`Padrão com um único valor de referência.`,
     channels: [],
   },
   {
     kind: 'generic_multi_channel',
-    label: 'Genérico: múltiplos canais',
-    typeLabel: 'Padrão multicanal',
+    label: msg`Genérico: múltiplos canais`,
+    typeLabel: msg`Padrão multicanal`,
     mode: 'channels',
-    description: 'Padrão com canais configurados manualmente.',
+    description: msg`Padrão com canais configurados manualmente.`,
     channels: [
       {
         key: 'channel_1',
-        label: 'Canal 1',
+        label: msg`Canal 1`,
         quantity: 'generic',
         unit: '',
       },
@@ -228,13 +247,35 @@ export const METROLOGY_KIND_DEFINITIONS: MetrologyKindDefinition[] = [
   },
 ]
 
-const METROLOGY_KIND_BY_KIND = new Map(
-  METROLOGY_KIND_DEFINITIONS.map((definition) => [definition.kind, definition]),
+function resolveKind(source: MetrologyKindSource): MetrologyKindDefinition {
+  return {
+    kind: source.kind,
+    label: i18n._(source.label),
+    typeLabel: i18n._(source.typeLabel),
+    mode: source.mode,
+    description: i18n._(source.description),
+    channels: source.channels.map((channel) => ({
+      ...channel,
+      label: i18n._(channel.label),
+    })),
+  }
+}
+
+/** Every kind, translated into the active language (call at render). */
+export function metrologyKindDefinitions(): MetrologyKindDefinition[] {
+  return METROLOGY_KIND_DEFINITIONS.map(resolveKind)
+}
+
+const GENERIC_SCALAR_SOURCE = METROLOGY_KIND_DEFINITIONS.find(
+  (definition) => definition.kind === 'generic_scalar',
 )
 
-export function metrologyKindDefinition(kind: ReferenceStandardKind) {
-  return (
-    METROLOGY_KIND_BY_KIND.get(kind) ??
-    METROLOGY_KIND_BY_KIND.get('generic_scalar')!
-  )
+export function metrologyKindDefinition(
+  kind: ReferenceStandardKind,
+): MetrologyKindDefinition {
+  const source =
+    METROLOGY_KIND_DEFINITIONS.find((definition) => definition.kind === kind) ??
+    GENERIC_SCALAR_SOURCE
+  if (!source) throw new Error('generic_scalar kind is not defined')
+  return resolveKind(source)
 }

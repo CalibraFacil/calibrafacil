@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { parseNumericValue } from '@calibra-facil/shared'
 
 import { parseClipboardMatrix } from '@/lib/clipboard-table'
@@ -84,7 +86,7 @@ export function parsePastedCertifiedValues({
     startColumnIndex < 0 ||
     startColumnIndex >= CERTIFIED_VALUE_PASTE_COLUMNS.length
   ) {
-    return { ok: false, error: 'Coluna de destino inválida para a colagem.' }
+    return { ok: false, error: t`Coluna de destino inválida para a colagem.` }
   }
 
   const clipboard = parseClipboardMatrix(text)
@@ -98,8 +100,7 @@ export function parsePastedCertifiedValues({
   ) {
     return {
       ok: false,
-      error:
-        'O conteúdo colado tem mais colunas do que a tabela comporta a partir desta coluna.',
+      error: t`O conteúdo colado tem mais colunas do que a tabela comporta a partir desta coluna.`,
     }
   }
 
@@ -125,7 +126,7 @@ export function parsePastedCertifiedValues({
       if (parsed === null) {
         return {
           ok: false,
-          error: `"${cell}" não é um número válido. Use ponto ou vírgula como separador decimal, sem separador de milhar.`,
+          error: t`"${cell}" não é um número válido. Use ponto ou vírgula como separador decimal, sem separador de milhar.`,
         }
       }
 

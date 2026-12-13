@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -70,8 +71,11 @@ function VerdictCell({ job }: { job: HistoryJob }) {
   // U without a conformity statement (ISO/IEC 17025 §7.8.6 only when asked).
   if (verdict.level === 'nao_avaliado') {
     return (
-      <StatusBadge tone="neutral" description={NO_STATEMENT_HELP}>
-        Sem declaração de conformidade
+      <StatusBadge
+        tone="neutral"
+        description={t`O método não define tolerância nem critério de aceitação: o certificado traz os resultados e a incerteza, sem declarar conformidade.`}
+      >
+        {t`Sem declaração de conformidade`}
       </StatusBadge>
     )
   }
@@ -85,9 +89,6 @@ function VerdictCell({ job }: { job: HistoryJob }) {
     </StatusBadge>
   )
 }
-
-const NO_STATEMENT_HELP =
-  'O método não define tolerância nem critério de aceitação: o certificado traz os resultados e a incerteza, sem declarar conformidade.'
 
 function UncertaintyCell({ job }: { job: HistoryJob }) {
   const { approved, verdict, isLoading, isError, isRetrying, retry } =
@@ -123,7 +124,7 @@ export function CertificateDownloadButton({
       variant="ghost"
       size="sm"
       loading={pending}
-      aria-label={`Baixar certificado ${name}`}
+      aria-label={t`Baixar certificado ${name}`}
       onClick={async (event) => {
         // The row opens the calibration; the button only downloads.
         event.stopPropagation()
@@ -134,7 +135,7 @@ export function CertificateDownloadButton({
           toast.error(
             error instanceof Error
               ? error.message
-              : 'Erro ao baixar certificado',
+              : t`Erro ao baixar certificado`,
           )
         } finally {
           setPending(false)
@@ -150,7 +151,7 @@ export function CertificateDownloadButton({
 const columns: ColumnDef<HistoryJob>[] = [
   {
     accessorKey: 'jobId',
-    header: 'Calibração',
+    header: () => t`Calibração`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/jobs/$id"
@@ -164,30 +165,30 @@ const columns: ColumnDef<HistoryJob>[] = [
   },
   {
     id: 'date',
-    header: 'Data',
+    header: () => t`Data`,
     cell: ({ row }) => (
       <span className="tabular-nums">{jobDate(row.original)}</span>
     ),
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => <JobStatusBadge status={row.original.status} />,
   },
   {
     id: 'verdict',
-    header: 'Veredito',
+    header: () => t`Veredito`,
     cell: ({ row }) => <VerdictCell job={row.original} />,
   },
   {
     id: 'uncertainty',
-    header: 'U (expandida)',
+    header: () => t`U (expandida)`,
     meta: { align: 'end' },
     cell: ({ row }) => <UncertaintyCell job={row.original} />,
   },
   {
     id: 'certificate',
-    header: 'Certificado',
+    header: () => t`Certificado`,
     meta: { align: 'end' },
     cell: ({ row }) =>
       row.original.status === 'APPROVED' ? (
@@ -224,8 +225,8 @@ export function AssetCalibrationHistory({
       columns={columns}
       data={jobs}
       isLoading={isLoading}
-      itemName="calibrações"
-      label="Calibrações do instrumento"
+      itemName={t`calibrações`}
+      label={t`Calibrações do instrumento`}
       loadingRows={3}
       onRowClick={(job) =>
         void navigate({
@@ -249,7 +250,7 @@ export function AssetCalibrationHistory({
           <EmptyState
             size="sm"
             icon={CalibrationIcon}
-            title="Não foi possível carregar as calibrações"
+            title={t`Não foi possível carregar as calibrações`}
             description={error.message}
           />
         ) : undefined
@@ -258,8 +259,8 @@ export function AssetCalibrationHistory({
         <EmptyState
           size="sm"
           icon={CalibrationIcon}
-          title="Nenhuma calibração ainda"
-          description="As calibrações deste instrumento aparecem aqui, com o veredito e o certificado."
+          title={t`Nenhuma calibração ainda`}
+          description={t`As calibrações deste instrumento aparecem aqui, com o veredito e o certificado.`}
         />
       }
     />

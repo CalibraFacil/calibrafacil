@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 
 import {
@@ -62,7 +63,7 @@ export function QuoteItemMaterialPicker({
     >
       <ComboboxInput
         className="w-full"
-        placeholder="Buscar material..."
+        placeholder={t`Buscar material...`}
         value={displayValue}
         onChange={(event) => {
           if (materialId !== null) {
@@ -77,14 +78,15 @@ export function QuoteItemMaterialPicker({
         <ComboboxList>
           <ComboboxEmpty>
             {isLoading
-              ? 'Carregando materiais...'
-              : 'Nenhum material encontrado'}
+              ? t`Carregando materiais...`
+              : t`Nenhum material encontrado`}
           </ComboboxEmpty>
           {materials.map((material) => {
             const priceLabel = formatCentsForMoneyInput(material.unitPriceCents)
+            const stockQuantity = material.stockQuantity ?? ''
             const stockLabel =
               material.controlsStock && material.stockQuantity !== null
-                ? `Estoque: ${material.stockQuantity}`
+                ? t`Estoque: ${stockQuantity}`
                 : null
             const subtitle = [
               material.sku,

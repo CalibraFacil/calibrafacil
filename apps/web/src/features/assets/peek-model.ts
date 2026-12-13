@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import {
   gatePeekStep,
   type PeekCan,
@@ -10,8 +12,8 @@ import {
  */
 export function assetPeekNextStep(can: PeekCan): PeekStepModel {
   return gatePeekStep(
-    { actionLabel: 'Nova calibração' },
+    { actionLabel: t`Nova calibração` },
     can({ calibration: ['create'] }),
-    'Seu papel não permite criar calibrações.',
+    t`Seu papel não permite criar calibrações.`,
   )
 }

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { formatNumber } from '@calibra-facil/shared/format'
 
 /** One certified uncertainty: a value, or a channel / calibrated point. */
@@ -92,5 +94,7 @@ export function formatCoverageFactor(summary: CoverageFactorSummary): string {
   if (summary.kind === 'single') {
     return `k = ${formatCertifiedNumber(summary.k)}`
   }
-  return `k = ${formatCertifiedNumber(summary.min)} a ${formatCertifiedNumber(summary.max)}`
+  const min = formatCertifiedNumber(summary.min)
+  const max = formatCertifiedNumber(summary.max)
+  return t`k = ${min} a ${max}`
 }

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
@@ -10,7 +12,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatInstant, formatLocale } from '@calibra-facil/shared/format'
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import {
@@ -127,8 +129,8 @@ export function AssetRecordHeader({
       case 'copy-tag':
         void navigator.clipboard
           ?.writeText(asset.tag)
-          .then(() => toast.success('Tag copiada'))
-          .catch(() => toast.error('Não foi possível copiar'))
+          .then(() => toast.success(t`Tag copiada`))
+          .catch(() => toast.error(t`Não foi possível copiar`))
     }
   }
 
@@ -169,15 +171,18 @@ export function AssetRecordHeader({
   if (makeModel && !asset.name.includes(makeModel)) {
     identity.push({ key: 'make-model', node: makeModel })
   }
-  if (asset.serialNumber) {
+  const serialNumber = asset.serialNumber
+  if (serialNumber) {
     identity.push({
       key: 'serial',
       node: (
         <span>
-          série{' '}
-          <span className="font-mono text-[0.8125rem] tabular-nums">
-            {asset.serialNumber}
-          </span>
+          <Trans>
+            série{' '}
+            <span className="font-mono text-[0.8125rem] tabular-nums">
+              {serialNumber}
+            </span>
+          </Trans>
         </span>
       ),
     })
@@ -185,14 +190,14 @@ export function AssetRecordHeader({
 
   return (
     <RecordHeader
-      label="Dados do instrumento"
-      back={{ label: 'Instrumentos', render: <Link to="/dashboard/assets" /> }}
+      label={t`Dados do instrumento`}
+      back={{ label: t`Instrumentos`, render: <Link to="/dashboard/assets" /> }}
       title={asset.name}
       code={asset.tag}
       status={<AssetRecordStatusBadge asset={asset} />}
       identity={identity}
       actions={actions}
-      actionsLabel="Ações do instrumento"
+      actionsLabel={t`Ações do instrumento`}
       primaryId={primary?.id}
     />
   )
@@ -212,35 +217,34 @@ function dueSentence(asset: AssetDetail): ReactNode {
   const calibration = buildAssetCalibrationStatus(asset)
   if (calibration.level === 'retired') return calibration.description
   if (!asset.nextCalibrationDate) {
-    return 'Sem data definida para a próxima calibração.'
+    return t`Sem data definida para a próxima calibração.`
   }
-  const date = (
-    <span className="text-foreground tabular-nums">
-      {formatDate(asset.nextCalibrationDate)}
-    </span>
-  )
+  const nextDate = formatDate(asset.nextCalibrationDate)
   const distance = dueDistance(calibration.daysUntilNext)
   if (calibration.level === 'overdue') {
     return (
-      <>
-        Venceu em {date}{' '}
+      <Trans>
+        Venceu em{' '}
+        <span className="text-foreground tabular-nums">{nextDate}</span>{' '}
         <span className={STATUS_TONE.critical.text}>({distance})</span>.
         Recalibração necessária antes do uso.
-      </>
+      </Trans>
     )
   }
   if (calibration.level === 'due_soon') {
     return (
-      <>
-        Vence em {date}{' '}
+      <Trans>
+        Vence em{' '}
+        <span className="text-foreground tabular-nums">{nextDate}</span>{' '}
         <span className={STATUS_TONE.warning.text}>({distance})</span>.
-      </>
+      </Trans>
     )
   }
   return (
-    <>
-      Vence em {date} ({distance}).
-    </>
+    <Trans>
+      Vence em <span className="text-foreground tabular-nums">{nextDate}</span>{' '}
+      ({distance}).
+    </Trans>
   )
 }
 
@@ -267,16 +271,22 @@ export function AssetNextActionCard({
 }) {
   const calibration = buildAssetCalibrationStatus(asset)
   if (openCalibration && calibration.level !== 'retired') {
+    const openJobId = openCalibration.jobId
+    const openStatusLabel =
+      openCalibration.statusLabel.toLocaleLowerCase(formatLocale())
     return (
       <NextActionCard
-        title="Próxima calibração"
+        title={t`Próxima calibração`}
         description={
           <>
-            {dueSentence(asset)} A calibração{' '}
-            <span className="font-mono text-foreground tabular-nums">
-              {openCalibration.jobId}
-            </span>{' '}
-            já está aberta ({openCalibration.statusLabel.toLowerCase()}).
+            {dueSentence(asset)}{' '}
+            <Trans>
+              A calibração{' '}
+              <span className="font-mono text-foreground tabular-nums">
+                {openJobId}
+              </span>{' '}
+              já está aberta ({openStatusLabel}).
+            </Trans>
           </>
         }
         primary={
@@ -289,10 +299,10 @@ export function AssetNextActionCard({
             }
           >
             <CalibrationIcon />
-            Abrir calibração
+            {t`Abrir calibração`}
           </PrimaryCommandButton>
         }
-        note="A periodicidade é definida pelo cliente no portal; o laboratório não atribui periodicidade."
+        note={t`A periodicidade é definida pelo cliente no portal; o laboratório não atribui periodicidade.`}
         noteOnPhone={false}
       />
     )
@@ -321,13 +331,13 @@ export function AssetNextActionCard({
     <NextActionCard
       title={
         calibration.level === 'retired'
-          ? 'Instrumento descartado'
-          : 'Próxima calibração'
+          ? t`Instrumento descartado`
+          : t`Próxima calibração`
       }
       description={dueSentence(asset)}
       primary={primary && starts ? startCommand(primary, false) : null}
       secondary={starts && other ? startCommand(other, true) : null}
-      note="A periodicidade é definida pelo cliente no portal; o laboratório não atribui periodicidade."
+      note={t`A periodicidade é definida pelo cliente no portal; o laboratório não atribui periodicidade.`}
       noteOnPhone={false}
     />
   )
@@ -340,33 +350,32 @@ export function AssetNextActionCard({
  * the header's identity line; the next calibration is in the rail's card.
  */
 export function AssetProperties({ asset }: { asset: AssetDetail }) {
+  const legalVerificationDate = formatDate(asset.nextLegalVerificationDate)
   return (
     <PropertiesList>
-      <Property label="Tipo">{asset.assetTypeName}</Property>
-      <Property label="Unidade base">{asset.baseMeasurementUnit}</Property>
-      <Property label="Regime">
+      <Property label={t`Tipo`}>{asset.assetTypeName}</Property>
+      <Property label={t`Unidade base`}>{asset.baseMeasurementUnit}</Property>
+      <Property label={t`Regime`}>
         {METROLOGY_REGIME_SHORT_LABELS[asset.metrologyRegime]}
       </Property>
-      <Property label="Verificação legal">
+      <Property label={t`Verificação legal`}>
         {asset.nextLegalVerificationDate ? (
-          <span className="tabular-nums">
-            até {formatDate(asset.nextLegalVerificationDate)}
-          </span>
+          <span className="tabular-nums">{t`até ${legalVerificationDate}`}</span>
         ) : null}
       </Property>
-      <Property label="Calibrado em" empty="Nunca calibrado">
+      <Property label={t`Calibrado em`} empty={t`Nunca calibrado`}>
         {asset.lastCalibrationDate ? (
           <span className="tabular-nums">
             {formatDate(asset.lastCalibrationDate)}
           </span>
         ) : null}
       </Property>
-      <Property label="Instalado em">
+      <Property label={t`Instalado em`}>
         {asset.installedAt ? (
           <span className="tabular-nums">{formatDate(asset.installedAt)}</span>
         ) : null}
       </Property>
-      <Property label="Cadastrado em">
+      <Property label={t`Cadastrado em`}>
         <span className="tabular-nums">
           {formatInstant(asset.createdAt, 'date')}
         </span>

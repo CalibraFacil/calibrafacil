@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+import { formatLocale } from '@calibra-facil/shared/format'
 import { foldText } from '@calibra-facil/shared/text'
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -327,13 +329,15 @@ export function AssetCreateForm({
     return result
   }, [errors])
 
+  const assetTypeName = selectedAssetType?.name ?? ''
+  const assetTypeNameLower = assetTypeName.toLocaleLowerCase(formatLocale())
   const namePlaceholder = selectedAssetType
-    ? `Ex.: ${selectedAssetType.name}…`
-    : 'Ex.: Balança analítica…'
+    ? t`Ex.: ${assetTypeName}…`
+    : t`Ex.: Balança analítica…`
 
   const assetTypeField = (
     <Field>
-      <FieldLabel htmlFor="assetType">Tipo de instrumento *</FieldLabel>
+      <FieldLabel htmlFor="assetType">{t`Tipo de instrumento *`}</FieldLabel>
       <Combobox
         value={formData.assetTypeId ? String(formData.assetTypeId) : ''}
         onValueChange={(value) => {
@@ -345,7 +349,7 @@ export function AssetCreateForm({
           id="assetType"
           name="assetTypeId"
           placeholder={
-            assetTypesLoading ? 'Carregando…' : 'Buscar tipo de instrumento…'
+            assetTypesLoading ? t`Carregando…` : t`Buscar tipo de instrumento…`
           }
           value={selectedAssetType?.name || assetTypeSearch}
           onChange={(e) => setAssetTypeSearch(e.target.value)}
@@ -355,7 +359,7 @@ export function AssetCreateForm({
         />
         <ComboboxContent>
           <ComboboxList>
-            <ComboboxEmpty>Nenhum tipo encontrado</ComboboxEmpty>
+            <ComboboxEmpty>{t`Nenhum tipo encontrado`}</ComboboxEmpty>
             {filteredAssetTypes.map((type) => (
               <ComboboxItem key={type.id} value={String(type.id)}>
                 {type.name}
@@ -365,7 +369,7 @@ export function AssetCreateForm({
         </ComboboxContent>
       </Combobox>
       <FieldDescription>
-        Define as especificações e o enquadramento do instrumento.
+        {t`Define as especificações e o enquadramento do instrumento.`}
       </FieldDescription>
       {errors.assetTypeId && <FieldError>{errors.assetTypeId}</FieldError>}
     </Field>
@@ -379,11 +383,11 @@ export function AssetCreateForm({
     >
       <VariantSection
         variant={variant}
-        title="Instrumento"
+        title={t`Instrumento`}
         description={
           lockCustomer
-            ? 'O tipo define quais especificações o instrumento carrega.'
-            : 'Quem é o proprietário e que tipo de instrumento está sendo cadastrado.'
+            ? t`O tipo define quais especificações o instrumento carrega.`
+            : t`Quem é o proprietário e que tipo de instrumento está sendo cadastrado.`
         }
         disabled={isSaving}
       >
@@ -391,7 +395,7 @@ export function AssetCreateForm({
           <>
             <div className={CHIP_CLASS}>
               <LockIcon className="size-3.5 shrink-0 text-muted-foreground/70" />
-              <span className="text-muted-foreground">Cliente</span>
+              <span className="text-muted-foreground">{t`Cliente`}</span>
               <span className="truncate font-medium">
                 {selectedCustomerName || '—'}
               </span>
@@ -402,7 +406,7 @@ export function AssetCreateForm({
           <>
             {assetTypeField}
             <Field>
-              <FieldLabel htmlFor="customer">Cliente *</FieldLabel>
+              <FieldLabel htmlFor="customer">{t`Cliente *`}</FieldLabel>
               <Combobox
                 value={formData.customerId ? String(formData.customerId) : ''}
                 onValueChange={(value) => {
@@ -413,7 +417,7 @@ export function AssetCreateForm({
                 <ComboboxInput
                   id="customer"
                   name="customerId"
-                  placeholder="Buscar cliente…"
+                  placeholder={t`Buscar cliente…`}
                   value={selectedCustomerName || customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
                   autoComplete="off"
@@ -424,8 +428,8 @@ export function AssetCreateForm({
                   <ComboboxList>
                     <ComboboxEmpty>
                       {customersLoading
-                        ? 'Carregando…'
-                        : 'Nenhum cliente encontrado'}
+                        ? t`Carregando…`
+                        : t`Nenhum cliente encontrado`}
                     </ComboboxEmpty>
                     {customersData?.data?.map((customer) => (
                       <ComboboxItem
@@ -453,12 +457,12 @@ export function AssetCreateForm({
 
       <VariantSection
         variant={variant}
-        title="Identificação"
-        description="Como o instrumento aparece na OS, na etiqueta e no certificado."
+        title={t`Identificação`}
+        description={t`Como o instrumento aparece na OS, na etiqueta e no certificado.`}
         disabled={isSaving}
       >
         <Field>
-          <FieldLabel htmlFor="name">Nome do instrumento *</FieldLabel>
+          <FieldLabel htmlFor="name">{t`Nome do instrumento *`}</FieldLabel>
           <Input
             id="name"
             name="name"
@@ -473,13 +477,13 @@ export function AssetCreateForm({
 
         <FormRow>
           <Field>
-            <FieldLabel htmlFor="tag">Tag / ID interno *</FieldLabel>
+            <FieldLabel htmlFor="tag">{t`Tag / ID interno *`}</FieldLabel>
             <Input
               id="tag"
               name="tag"
               value={formData.tag}
               onChange={(e) => updateField('tag', e.target.value)}
-              placeholder="Ex.: BAL-001…"
+              placeholder={t`Ex.: BAL-001…`}
               className="font-mono"
               autoComplete="off"
               spellCheck={false}
@@ -489,13 +493,13 @@ export function AssetCreateForm({
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="serialNumber">Número de série *</FieldLabel>
+            <FieldLabel htmlFor="serialNumber">{t`Número de série *`}</FieldLabel>
             <Input
               id="serialNumber"
               name="serialNumber"
               value={formData.serialNumber}
               onChange={(e) => updateField('serialNumber', e.target.value)}
-              placeholder="Número de série do fabricante…"
+              placeholder={t`Número de série do fabricante…`}
               className="font-mono"
               autoComplete="off"
               spellCheck={false}
@@ -509,25 +513,25 @@ export function AssetCreateForm({
 
         <FormRow>
           <Field>
-            <FieldLabel htmlFor="manufacturer">Fabricante</FieldLabel>
+            <FieldLabel htmlFor="manufacturer">{t`Fabricante`}</FieldLabel>
             <Input
               id="manufacturer"
               name="manufacturer"
               value={formData.manufacturer}
               onChange={(e) => updateField('manufacturer', e.target.value)}
-              placeholder="Ex.: Mettler Toledo…"
+              placeholder={t`Ex.: Mettler Toledo…`}
               autoComplete="off"
             />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="model">Modelo</FieldLabel>
+            <FieldLabel htmlFor="model">{t`Modelo`}</FieldLabel>
             <Input
               id="model"
               name="model"
               value={formData.model}
               onChange={(e) => updateField('model', e.target.value)}
-              placeholder="Ex.: XPE205…"
+              placeholder={t`Ex.: XPE205…`}
               autoComplete="off"
               spellCheck={false}
             />
@@ -539,14 +543,14 @@ export function AssetCreateForm({
         <VariantSection
           variant={variant}
           key={selectedAssetType.id}
-          title="Especificações técnicas"
-          description={`Dados de ${selectedAssetType.name.toLocaleLowerCase('pt-BR')} que acompanham o instrumento nas calibrações e certificados.`}
+          title={t`Especificações técnicas`}
+          description={t`Dados de ${assetTypeNameLower} que acompanham o instrumento nas calibrações e certificados.`}
           disabled={isSaving}
         >
           {offersBaseUnit ? (
             <Field>
               <FieldLabel htmlFor="baseMeasurementUnit">
-                Unidade base do instrumento
+                {t`Unidade base do instrumento`}
                 {requiresMassBaseUnit ? ' *' : ''}
               </FieldLabel>
               <Select
@@ -564,7 +568,7 @@ export function AssetCreateForm({
                   aria-invalid={errors.baseMeasurementUnit ? true : undefined}
                 >
                   <span>
-                    {formData.baseMeasurementUnit || 'Selecione a unidade…'}
+                    {formData.baseMeasurementUnit || t`Selecione a unidade…`}
                   </span>
                 </SelectTrigger>
                 <SelectContent>
@@ -576,8 +580,7 @@ export function AssetCreateForm({
                 </SelectContent>
               </Select>
               <FieldDescription>
-                Usada em todo o ciclo do instrumento; não pode ser alterada após
-                o cadastro.
+                {t`Usada em todo o ciclo do instrumento; não pode ser alterada após o cadastro.`}
               </FieldDescription>
               {errors.baseMeasurementUnit && (
                 <FieldError>{errors.baseMeasurementUnit}</FieldError>
@@ -613,8 +616,8 @@ export function AssetCreateForm({
 
       <VariantSection
         variant={variant}
-        title="Regime metrológico"
-        description="Enquadramento legal do instrumento e, quando aplicável, a periodicidade de verificação fixada por regulamento."
+        title={t`Regime metrológico`}
+        description={t`Enquadramento legal do instrumento e, quando aplicável, a periodicidade de verificação fixada por regulamento.`}
         disabled={isSaving}
       >
         <MetrologyRegimeFields
@@ -628,35 +631,35 @@ export function AssetCreateForm({
 
       <VariantSection
         variant={variant}
-        title="Calibração e situação"
-        description="Datas de referência, situação e observações. Tudo opcional: dá para completar depois."
+        title={t`Calibração e situação`}
+        description={t`Datas de referência, situação e observações. Tudo opcional: dá para completar depois.`}
         disabled={isSaving}
       >
         <FormRow>
           <Field>
             <FieldLabel htmlFor="lastCalibrationDate">
-              Última calibração
+              {t`Última calibração`}
             </FieldLabel>
             <DatePicker
               id="lastCalibrationDate"
               name="lastCalibrationDate"
               value={formData.lastCalibrationDate}
               onChange={(date) => updateField('lastCalibrationDate', date)}
-              placeholder="Selecione a data…"
+              placeholder={t`Selecione a data…`}
               disabled={isSaving}
             />
             <FieldDescription>
-              Usada no histórico e nos alertas de recalibração.
+              {t`Usada no histórico e nos alertas de recalibração.`}
             </FieldDescription>
           </Field>
           <Field>
-            <FieldLabel htmlFor="installedAt">Data de instalação</FieldLabel>
+            <FieldLabel htmlFor="installedAt">{t`Data de instalação`}</FieldLabel>
             <DatePicker
               id="installedAt"
               name="installedAt"
               value={formData.installedAt}
               onChange={(date) => updateField('installedAt', date)}
-              placeholder="Selecione a data…"
+              placeholder={t`Selecione a data…`}
               disabled={isSaving}
             />
             {/* Próxima calibração (periodicidade) é definida pelo cliente
@@ -664,14 +667,13 @@ export function AssetCreateForm({
                 A data de instalação ancora a verificação legal de
                 instrumentos com periodicidade max_months_from_install. */}
             <FieldDescription>
-              Âncora da verificação legal quando o regulamento conta a partir da
-              instalação.
+              {t`Âncora da verificação legal quando o regulamento conta a partir da instalação.`}
             </FieldDescription>
           </Field>
         </FormRow>
 
         <Field>
-          <FieldLabel htmlFor="status">Status</FieldLabel>
+          <FieldLabel htmlFor="status">{t`Status`}</FieldLabel>
           <Select
             value={formData.status}
             onValueChange={(value) => {
@@ -694,13 +696,13 @@ export function AssetCreateForm({
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="comments">Observações</FieldLabel>
+          <FieldLabel htmlFor="comments">{t`Observações`}</FieldLabel>
           <Textarea
             id="comments"
             name="comments"
             value={formData.comments}
             onChange={(e) => updateField('comments', e.target.value)}
-            placeholder="Observações adicionais sobre o instrumento…"
+            placeholder={t`Observações adicionais sobre o instrumento…`}
             rows={3}
           />
         </Field>
@@ -708,7 +710,7 @@ export function AssetCreateForm({
 
       <FormActions
         onCancel={onCancel}
-        submitLabel="Criar instrumento"
+        submitLabel={t`Criar instrumento`}
         pending={isSaving}
         status={
           <ReadinessSummary missing={missingRequirements.map((i) => i.label)} />
@@ -731,18 +733,20 @@ function ReadinessSummary({ missing }: { missing: string[] }) {
         className="flex items-center gap-1.5 text-success-foreground text-xs"
       >
         <CircleCheckIcon className="size-3.5" />
-        Pronto para criar
+        {t`Pronto para criar`}
       </p>
     )
   }
   const shown = missing.slice(0, 3)
+  const missingCount = missing.length
   const rest = missing.length - shown.length
   return (
     <p aria-live="polite" className="truncate text-xs tabular-nums">
       <span className="font-medium text-foreground/80">
-        {missing.length === 1
-          ? 'Falta 1 campo obrigatório'
-          : `Faltam ${missing.length} campos obrigatórios`}
+        {plural(missingCount, {
+          one: 'Falta # campo obrigatório',
+          other: 'Faltam # campos obrigatórios',
+        })}
       </span>
       {': '}
       {shown.join(', ')}

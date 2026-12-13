@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   CreateAssetSchema,
   RegulatedIntervalSchema,
@@ -14,6 +15,7 @@ import {
   REGULATED_INTERVAL_KINDS,
 } from '@calibra-facil/shared'
 import { isRecord } from '@calibra-facil/shared/record'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
   dominantKindForAssetType,
   MEASUREMENT_UNITS,
@@ -111,32 +113,62 @@ export type MetrologyRegimeFormValues = Pick<
   | 'regulatedNote'
 >
 
+// The label maps read through getters: the text is resolved where a screen
+// reads it (at render), never frozen at import before a locale is active.
 export const METROLOGY_REGIME_LABELS: Record<MetrologyRegime, string> = {
-  INDUSTRIAL: 'Industrial (fora da metrologia legal)',
-  LEGAL: 'Metrologia legal (Inmetro)',
-  UNKNOWN: 'A determinar',
+  get INDUSTRIAL() {
+    return t`Industrial (fora da metrologia legal)`
+  },
+  get LEGAL() {
+    return t`Metrologia legal (Inmetro)`
+  },
+  get UNKNOWN() {
+    return t`A determinar`
+  },
 }
 
 export const REGULATED_KIND_LABELS: Record<RegulatedInterval['kind'], string> =
   {
-    fixed_months: 'Período fixo (meses)',
-    max_months_from_install: 'Limite a partir da instalação',
-    per_technology: 'Por tecnologia',
-    not_nationally_fixed: 'Sem periodicidade nacional fixa',
+    get fixed_months() {
+      return t`Período fixo (meses)`
+    },
+    get max_months_from_install() {
+      return t`Limite a partir da instalação`
+    },
+    get per_technology() {
+      return t`Por tecnologia`
+    },
+    get not_nationally_fixed() {
+      return t`Sem periodicidade nacional fixa`
+    },
   }
 
 export const REGULATED_ANCHOR_LABELS: Record<string, string> = {
-  last_verification: 'Última verificação',
-  calendar_year: 'Ano-calendário (até o fim do ano seguinte)',
-  first_verification: 'Primeira verificação',
-  install_year: 'Ano de instalação',
+  get last_verification() {
+    return t`Última verificação`
+  },
+  get calendar_year() {
+    return t`Ano-calendário (até o fim do ano seguinte)`
+  },
+  get first_verification() {
+    return t`Primeira verificação`
+  },
+  get install_year() {
+    return t`Ano de instalação`
+  },
 }
 
 /** Short regime labels for the segmented picker; the long form stays as the description. */
 export const METROLOGY_REGIME_SHORT_LABELS: Record<MetrologyRegime, string> = {
-  INDUSTRIAL: 'Industrial',
-  LEGAL: 'Metrologia legal',
-  UNKNOWN: 'A determinar',
+  get INDUSTRIAL() {
+    return t`Industrial`
+  },
+  get LEGAL() {
+    return t`Metrologia legal`
+  },
+  get UNKNOWN() {
+    return t`A determinar`
+  },
 }
 
 export function isMetrologyRegime(value: string): value is MetrologyRegime {
@@ -178,6 +210,11 @@ export type LegalMetrologyRegulationCatalogEntry = {
  * (REQ-CATALOG-005).
  */
 export const REGULATION_CATALOG_SECONDARY_CAVEAT = '(verificar artigo no DOU)'
+
+/** The caveat as shown on screen, in the active language. */
+export function regulationCatalogSecondaryCaveat(): string {
+  return t`(verificar artigo no DOU)`
+}
 
 /** REQ-CATALOG-005: a catalog entry whose provenance is `secondary` triggers the caveat. */
 export function isSecondaryRegulationProvenance(entry: {
@@ -432,18 +469,18 @@ export function listMissingAssetRequirements(
 ): AssetFormMissingRequirement[] {
   const missing: AssetFormMissingRequirement[] = []
   if (!(typeof data.assetTypeId === 'number' && data.assetTypeId > 0)) {
-    missing.push({ field: 'assetTypeId', label: 'Tipo de instrumento' })
+    missing.push({ field: 'assetTypeId', label: t`Tipo de instrumento` })
   }
   if (!(typeof data.customerId === 'number' && data.customerId > 0)) {
-    missing.push({ field: 'customerId', label: 'Cliente' })
+    missing.push({ field: 'customerId', label: t`Cliente` })
   }
-  if (!data.name.trim()) missing.push({ field: 'name', label: 'Nome' })
-  if (!data.tag.trim()) missing.push({ field: 'tag', label: 'Tag' })
+  if (!data.name.trim()) missing.push({ field: 'name', label: t`Nome` })
+  if (!data.tag.trim()) missing.push({ field: 'tag', label: t`Tag` })
   if (!data.serialNumber.trim()) {
-    missing.push({ field: 'serialNumber', label: 'Número de série' })
+    missing.push({ field: 'serialNumber', label: t`Número de série` })
   }
   if (options.requiresMassBaseUnit && !data.baseMeasurementUnit) {
-    missing.push({ field: 'baseMeasurementUnit', label: 'Unidade base' })
+    missing.push({ field: 'baseMeasurementUnit', label: t`Unidade base` })
   }
   for (const error of collectSpecificationErrors(
     data.specifications,
@@ -481,21 +518,21 @@ export function parseAssetForm(
   if (!hasCustomerId) {
     fieldErrors.push({
       field: 'customerId',
-      message: 'Cliente é obrigatório',
+      message: t`Cliente é obrigatório`,
     })
   }
 
   if (!hasAssetTypeId) {
     fieldErrors.push({
       field: 'assetTypeId',
-      message: 'Tipo de instrumento é obrigatório',
+      message: t`Tipo de instrumento é obrigatório`,
     })
   }
 
   if (!name) {
     fieldErrors.push({
       field: 'name',
-      message: 'Nome é obrigatório',
+      message: t`Nome é obrigatório`,
     })
   }
 
@@ -547,14 +584,19 @@ export function parseAssetForm(
       'specifications',
     ])
     if (!schemaErrors.success) {
-      fieldErrors.push(...schemaErrors.fieldErrors)
+      fieldErrors.push(
+        ...schemaErrors.fieldErrors.map((error) => ({
+          ...error,
+          message: translateUiText(error.message),
+        })),
+      )
     }
   }
 
   if (options.requiresMassBaseUnit && !data.baseMeasurementUnit) {
     fieldErrors.push({
       field: 'baseMeasurementUnit',
-      message: 'Selecione a unidade base do instrumento',
+      message: t`Selecione a unidade base do instrumento`,
     })
   }
 
@@ -568,7 +610,7 @@ export function parseAssetForm(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
@@ -576,7 +618,9 @@ export function parseAssetForm(
   if (!parsed.success) {
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: translateUiText(
+        parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+      ),
       fieldErrors,
     }
   }
@@ -603,7 +647,7 @@ export function parseAssetEditForm(
   if (!name) {
     fieldErrors.push({
       field: 'name',
-      message: 'Nome é obrigatório',
+      message: t`Nome é obrigatório`,
     })
   }
 
@@ -649,7 +693,12 @@ export function parseAssetEditForm(
       'specifications',
     ])
     if (!schemaErrors.success) {
-      fieldErrors.push(...schemaErrors.fieldErrors)
+      fieldErrors.push(
+        ...schemaErrors.fieldErrors.map((error) => ({
+          ...error,
+          message: translateUiText(error.message),
+        })),
+      )
     }
   }
 
@@ -663,7 +712,7 @@ export function parseAssetEditForm(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
@@ -671,7 +720,9 @@ export function parseAssetEditForm(
   if (!parsed.success) {
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: translateUiText(
+        parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+      ),
       fieldErrors,
     }
   }
@@ -710,9 +761,10 @@ function collectSpecificationErrors(
     }
 
     if (isMissingSpecificationValue(specifications[field.key], field)) {
+      const fieldLabel = field.label
       fieldErrors.push({
         field: `spec_${field.key}`,
-        message: `${field.label} é obrigatório`,
+        message: t`${fieldLabel} é obrigatório`,
       })
     }
   }

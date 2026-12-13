@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -50,26 +51,26 @@ export function EvaluationRevisionDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Revisar avaliação técnica</DialogTitle>
+          <DialogTitle>{t`Revisar avaliação técnica`}</DialogTitle>
           <DialogDescription>
             {reasonRequired
-              ? 'O orçamento enviado ao cliente se baseia nesta avaliação. A revisão fica registrada no histórico da OS.'
-              : 'A revisão fica registrada no histórico da OS. Se a ação recomendada mudar, a OS não muda de etapa sozinha.'}
+              ? t`O orçamento enviado ao cliente se baseia nesta avaliação. A revisão fica registrada no histórico da OS.`
+              : t`A revisão fica registrada no histórico da OS. Se a ação recomendada mudar, a OS não muda de etapa sozinha.`}
           </DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="evaluation-revision-reason">
               {reasonRequired
-                ? 'Motivo da revisão'
-                : 'Motivo da revisão (opcional)'}
+                ? t`Motivo da revisão`
+                : t`Motivo da revisão (opcional)`}
             </FieldLabel>
             <Textarea
               id="evaluation-revision-reason"
               className="min-h-24 resize-y"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Ex.: diagnóstico corrigido após novo teste na bancada."
+              placeholder={t`Ex.: diagnóstico corrigido após novo teste na bancada.`}
               disabled={pending}
             />
           </Field>
@@ -78,7 +79,7 @@ export function EvaluationRevisionDialog({
           <DialogClose
             render={
               <Button variant="outline" disabled={pending}>
-                Cancelar
+                {t`Cancelar`}
               </Button>
             }
           />
@@ -87,7 +88,7 @@ export function EvaluationRevisionDialog({
             onClick={() => onConfirm(trimmed)}
             disabled={pending || (reasonRequired && trimmed.length === 0)}
           >
-            Salvar revisão
+            {t`Salvar revisão`}
           </Button>
         </DialogFooter>
       </DialogContent>

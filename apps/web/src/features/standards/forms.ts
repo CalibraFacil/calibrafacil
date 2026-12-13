@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { dateOnlyToInputValue } from '@calibra-facil/shared/calendar-date'
 import {
   CreateReferenceStandardSchema,
@@ -10,6 +12,7 @@ import {
   type UncertaintyDistribution,
   type UpdateReferenceStandardInput,
 } from '@calibra-facil/schemas'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import {
   zodFormError,
@@ -480,25 +483,25 @@ export function parseStandardRenewForm(
   if (!data.certificateNumber.trim()) {
     fieldErrors.push({
       field: 'certificateNumber',
-      message: 'Número do certificado é obrigatório',
+      message: t`Número do certificado é obrigatório`,
     })
   }
   if (!data.calibrationDate) {
     fieldErrors.push({
       field: 'calibrationDate',
-      message: 'Data de calibração é obrigatória',
+      message: t`Data de calibração é obrigatória`,
     })
   }
   if (!data.nextCalibrationDate) {
     fieldErrors.push({
       field: 'nextCalibrationDate',
-      message: 'Próxima calibração é obrigatória',
+      message: t`Próxima calibração é obrigatória`,
     })
   }
   if (!data.reason.trim()) {
     fieldErrors.push({
       field: 'reason',
-      message: 'Motivo da renovação é obrigatório',
+      message: t`Motivo da renovação é obrigatório`,
     })
   }
 
@@ -574,7 +577,7 @@ export function parseStandardRenewForm(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
@@ -582,7 +585,9 @@ export function parseStandardRenewForm(
   if (!parsed.success) {
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: translateUiText(
+        parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+      ),
       fieldErrors,
     }
   }
@@ -604,30 +609,30 @@ function parseStandardPayload<TData>(
   const fieldErrors: Array<{ field: StandardFormField; message: string }> = []
 
   if (!data.name.trim()) {
-    fieldErrors.push({ field: 'name', message: 'Nome é obrigatório' })
+    fieldErrors.push({ field: 'name', message: t`Nome é obrigatório` })
   }
   if (!data.serialNumber.trim()) {
     fieldErrors.push({
       field: 'serialNumber',
-      message: 'Número de série é obrigatório',
+      message: t`Número de série é obrigatório`,
     })
   }
   if (!data.certificateNumber.trim()) {
     fieldErrors.push({
       field: 'certificateNumber',
-      message: 'Número do certificado é obrigatório',
+      message: t`Número do certificado é obrigatório`,
     })
   }
   if (!data.calibrationDate) {
     fieldErrors.push({
       field: 'calibrationDate',
-      message: 'Data de calibração é obrigatória',
+      message: t`Data de calibração é obrigatória`,
     })
   }
   if (!data.nextCalibrationDate) {
     fieldErrors.push({
       field: 'nextCalibrationDate',
-      message: 'Próxima calibração é obrigatória',
+      message: t`Próxima calibração é obrigatória`,
     })
   }
 
@@ -763,7 +768,7 @@ function parseStandardPayload<TData>(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
@@ -771,7 +776,9 @@ function parseStandardPayload<TData>(
   if (!parsed.success) {
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: translateUiText(
+        parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+      ),
       fieldErrors,
     }
   }
@@ -809,19 +816,19 @@ function parseSingleValueFields(
     if (!hasReferenceValue) {
       fieldErrors.push({
         field: 'referenceValue',
-        message: 'Valor de referência é obrigatório',
+        message: t`Valor de referência é obrigatório`,
       })
     }
     if (!hasUncertainty) {
       fieldErrors.push({
         field: 'uncertainty',
-        message: 'Incerteza é obrigatória',
+        message: t`Incerteza é obrigatória`,
       })
     }
     if (!hasUncertaintyUnit) {
       fieldErrors.push({
         field: 'uncertaintyUnit',
-        message: 'Unidade da incerteza é obrigatória',
+        message: t`Unidade da incerteza é obrigatória`,
       })
     }
   }
@@ -865,11 +872,12 @@ function parseMassValues<TField extends string>(
   if (options.requireRows && filledValues.length === 0) {
     fieldErrors.push({
       field: fieldName,
-      message: 'Adicione pelo menos um valor de massa',
+      message: t`Adicione pelo menos um valor de massa`,
     })
   }
 
   return filledValues.map((value, index) => {
+    const position = index + 1
     if (
       !value.nominal.trim() ||
       !value.value.trim() ||
@@ -878,11 +886,11 @@ function parseMassValues<TField extends string>(
     ) {
       fieldErrors.push({
         field: fieldName,
-        message: `Valor ${index + 1}: preencha nominal, valor, incerteza e unidade`,
+        message: t`Valor ${position}: preencha nominal, valor, incerteza e unidade`,
       })
     }
 
-    pushNumericErrors(value, fieldErrors, fieldName, `Valor ${index + 1}`)
+    pushNumericErrors(value, fieldErrors, fieldName, t`Valor ${position}`)
 
     return {
       nominal: value.nominal.trim(),
@@ -919,13 +927,14 @@ function parseChannels<TField extends string>(
   )
 
   return filledValues.map((value, index) => {
+    const position = index + 1
     if (!value.key.trim() || !value.label.trim() || !value.unit.trim()) {
       fieldErrors.push({
         field: fieldName,
-        message: `Canal ${index + 1}: preencha chave, nome e unidade`,
+        message: t`Canal ${position}: preencha chave, nome e unidade`,
       })
     }
-    pushNumericErrors(value, fieldErrors, fieldName, `Canal ${index + 1}`, [
+    pushNumericErrors(value, fieldErrors, fieldName, t`Canal ${position}`, [
       'value',
       'correction',
       'uncertainty',
@@ -956,24 +965,21 @@ function parseChannelPoints<TField extends string>(
   channelIndex: number,
 ) {
   return points.map((point, pointIndex) => {
-    pushNumericErrors(
-      point,
-      fieldErrors,
-      fieldName,
-      `Canal ${channelIndex + 1}, ponto ${pointIndex + 1}`,
-      [
-        'reference',
-        'indication',
-        'meanReading',
-        'correction',
-        'uncertainty',
-        'coverageFactor',
-        'repeatability',
-        ...(point.degreesOfFreedomOperator === 'infinity'
-          ? []
-          : (['degreesOfFreedom'] as const)),
-      ],
-    )
+    const channelPosition = channelIndex + 1
+    const pointPosition = pointIndex + 1
+    const pointLabel = t`Canal ${channelPosition}, ponto ${pointPosition}`
+    pushNumericErrors(point, fieldErrors, fieldName, pointLabel, [
+      'reference',
+      'indication',
+      'meanReading',
+      'correction',
+      'uncertainty',
+      'coverageFactor',
+      'repeatability',
+      ...(point.degreesOfFreedomOperator === 'infinity'
+        ? []
+        : (['degreesOfFreedom'] as const)),
+    ])
 
     if (
       point.degreesOfFreedomOperator === 'greater_than' &&
@@ -981,14 +987,14 @@ function parseChannelPoints<TField extends string>(
     ) {
       fieldErrors.push({
         field: fieldName,
-        message: `Canal ${channelIndex + 1}, ponto ${pointIndex + 1}: graus de liberdade exige valor quando o operador é >`,
+        message: t`${pointLabel}: graus de liberdade exige valor quando o operador é >`,
       })
     }
 
     if (!point.unit.trim()) {
       fieldErrors.push({
         field: fieldName,
-        message: `Canal ${channelIndex + 1}, ponto ${pointIndex + 1}: unidade é obrigatória`,
+        message: t`${pointLabel}: unidade é obrigatória`,
       })
     }
 
@@ -1033,6 +1039,7 @@ function parseCompositionProfiles<TField extends string>(
   )
 
   return filledValues.map((value, index) => {
+    const position = index + 1
     if (
       !value.profileKey.trim() ||
       !value.nominal.trim() ||
@@ -1042,11 +1049,11 @@ function parseCompositionProfiles<TField extends string>(
     ) {
       fieldErrors.push({
         field: fieldName,
-        message: `Perfil ${index + 1}: preencha perfil, nominal, valor, incerteza e unidade`,
+        message: t`Perfil ${position}: preencha perfil, nominal, valor, incerteza e unidade`,
       })
     }
 
-    pushNumericErrors(value, fieldErrors, fieldName, `Perfil ${index + 1}`, [
+    pushNumericErrors(value, fieldErrors, fieldName, t`Perfil ${position}`, [
       'value',
       'uncertainty',
       'maxError',
@@ -1095,7 +1102,7 @@ function pushNumericErrors<TField extends string>(
     ) {
       fieldErrors.push({
         field: fieldName,
-        message: `${label}: campo numérico inválido`,
+        message: t`${label}: campo numérico inválido`,
       })
       break
     }
@@ -1143,7 +1150,7 @@ function appendFieldErrors<TField extends string>(
 ) {
   for (const error of nextErrors) {
     if (!errors.some((item) => item.field === error.field)) {
-      errors.push(error)
+      errors.push({ ...error, message: translateUiText(error.message) })
     }
   }
 }

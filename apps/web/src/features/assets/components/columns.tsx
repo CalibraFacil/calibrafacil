@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { type ColumnDef } from '@tanstack/react-table'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
@@ -48,8 +49,6 @@ export function AssetStatusBadge({ status }: { status: string }) {
   )
 }
 
-const unit = (n: number) => (n === 1 ? 'dia' : 'dias')
-
 /** "vencida há 3 dias" / "vence em 12 dias" for an overdue or due-soon asset; null otherwise. */
 export function assetDueLabel(asset: {
   status: string
@@ -61,15 +60,19 @@ export function assetDueLabel(asset: {
   const calibration = buildAssetCalibrationStatus(asset)
   const days = calibration.daysUntilNext
   if (days === null) return null
+  const daysOverdue = Math.abs(days)
   if (calibration.level === 'overdue') {
     return {
-      text: `vencida há ${Math.abs(days)} ${unit(Math.abs(days))}`,
+      text: t`vencida há ${plural(daysOverdue, { one: '# dia', other: '# dias' })}`,
       tone: 'critical',
     }
   }
   if (calibration.level === 'due_soon') {
     return {
-      text: days === 0 ? 'vence hoje' : `vence em ${days} ${unit(days)}`,
+      text:
+        days === 0
+          ? t`vence hoje`
+          : t`vence em ${plural(days, { one: '# dia', other: '# dias' })}`,
       tone: 'warning',
     }
   }
@@ -89,7 +92,7 @@ export function AssetSituation({
     return <AssetStatusBadge status={asset.status} />
   const due = assetDueLabel(asset)
   if (due) return <StatusBadge tone={due.tone}>{due.text}</StatusBadge>
-  return <span className="text-muted-foreground text-sm">Ativo</span>
+  return <span className="text-muted-foreground text-sm">{t`Ativo`}</span>
 }
 
 /** The next calibration date with its due/overdue signal underneath. */
@@ -128,7 +131,7 @@ export function NextCalibrationCell({
 export const assetsColumns: ColumnDef<Asset>[] = [
   {
     accessorKey: 'name',
-    header: 'Instrumento',
+    header: () => t`Instrumento`,
     meta: columnFit({ flex: 'half' }),
     cell: ({ row }) => (
       <div className={cn(FLEX_FILL, 'flex items-center gap-3')}>
@@ -159,7 +162,7 @@ export const assetsColumns: ColumnDef<Asset>[] = [
   },
   {
     accessorKey: 'serialNumber',
-    header: 'Nº de série',
+    header: () => t`Nº de série`,
     meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -177,14 +180,14 @@ export const assetsColumns: ColumnDef<Asset>[] = [
   },
   {
     accessorKey: 'customerName',
-    header: 'Cliente',
+    header: () => t`Cliente`,
     meta: columnFit({ flex: 'half' }),
     cell: ({ row, table }) => {
       const meta = getAssetsTableMeta(table.options.meta)
       return (
         <button
           type="button"
-          title="Filtrar por este cliente"
+          title={t`Filtrar por este cliente`}
           // The row is the list's tab stop; the toolbar's customer filter is
           // the keyboard way to the same filter.
           tabIndex={-1}
@@ -204,12 +207,12 @@ export const assetsColumns: ColumnDef<Asset>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Situação',
+    header: () => t`Situação`,
     cell: ({ row }) => <AssetSituation asset={row.original} />,
   },
   {
     accessorKey: 'nextCalibrationDate',
-    header: 'Próx. calibração',
+    header: () => t`Próx. calibração`,
     cell: ({ row }) => (
       <NextCalibrationCell asset={row.original} showDue={false} />
     ),

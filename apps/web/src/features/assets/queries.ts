@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   queryOptions,
   useQueries,
@@ -177,8 +178,9 @@ function legalMetrologyRegulationsQueryOptions() {
         { credentials: 'include' },
       )
       if (!response.ok) {
+        const status = response.status
         throw new Error(
-          `Falha ao carregar o catálogo de regulamentos (${response.status})`,
+          t`Falha ao carregar o catálogo de regulamentos (${status})`,
         )
       }
       const json: unknown = await response.json()

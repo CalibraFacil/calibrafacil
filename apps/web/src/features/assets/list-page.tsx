@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -73,6 +74,10 @@ import { CustomerSearchCombobox } from '@/features/customers/components/customer
 import { AssetsSearchBox } from '@/features/assets/components/assets-search-box'
 
 type StatusTab = 'all' | (typeof ASSET_STATUS.states)[number]
+
+function nextLabel(date: string) {
+  return t`Próx. ${date}`
+}
 
 export function AssetsPage() {
   const navigate = useNavigate()
@@ -174,14 +179,20 @@ export function AssetsPage() {
 
   const facts: ListFact[] = []
   if (counts.all && !hasFilters) {
+    const totalCount = counts.all
     facts.push({
       id: 'total',
-      label: `${formatNumber(counts.all)} ${counts.all === 1 ? 'instrumento' : 'instrumentos'}`,
+      label: plural(totalCount, {
+        0: '# instrumentos',
+        one: '# instrumento',
+        other: '# instrumentos',
+      }),
     })
     if (counts.MAINTENANCE) {
+      const maintenanceCount = formatNumber(counts.MAINTENANCE)
       facts.push({
         id: 'maintenance',
-        label: `${formatNumber(counts.MAINTENANCE)} em manutenção`,
+        label: t`${maintenanceCount} em manutenção`,
         tone: 'warning',
         onSelect: () => {
           setStatusFilter('MAINTENANCE')
@@ -213,7 +224,7 @@ export function AssetsPage() {
   })
   const assetTypeMenu = (
     <MenuGroup>
-      <MenuGroupLabel>Tipo de instrumento</MenuGroupLabel>
+      <MenuGroupLabel>{t`Tipo de instrumento`}</MenuGroupLabel>
       <MenuRadioGroup
         value={assetTypeIdParam ? String(assetTypeIdParam) : 'all'}
         onValueChange={(value) => {
@@ -223,7 +234,7 @@ export function AssetsPage() {
           setPage(1)
         }}
       >
-        <MenuRadioItem value="all">Todos os tipos</MenuRadioItem>
+        <MenuRadioItem value="all">{t`Todos os tipos`}</MenuRadioItem>
         {assetTypes.map((type) => (
           <MenuRadioItem key={type.id} value={String(type.id)}>
             {type.name}
@@ -235,11 +246,11 @@ export function AssetsPage() {
   const chips: FilterChip[] = []
   if (assetTypeIdParam !== null) {
     const label =
-      selectedAssetType?.name ?? (assetTypeRemoved ? 'Tipo removido' : 'Tipo')
+      selectedAssetType?.name ?? (assetTypeRemoved ? t`Tipo removido` : t`Tipo`)
     chips.push({
       id: 'type',
-      label: `Tipo: ${label}`,
-      text: `Tipo: ${label}`,
+      label: t`Tipo: ${label}`,
+      text: t`Tipo: ${label}`,
       onRemove: () => {
         setAssetTypeIdParam(null)
         setPage(1)
@@ -247,11 +258,11 @@ export function AssetsPage() {
     })
   }
   if (customerIdParam !== null) {
-    const label = filteredCustomerName ?? 'cliente selecionado'
+    const label = filteredCustomerName ?? t`cliente selecionado`
     chips.push({
       id: 'customer',
-      label: `Cliente: ${label}`,
-      text: `Cliente: ${label}`,
+      label: t`Cliente: ${label}`,
+      text: t`Cliente: ${label}`,
       onRemove: () => {
         setCustomerIdParam(null)
         setPage(1)
@@ -260,7 +271,7 @@ export function AssetsPage() {
   }
 
   const views: SavedView<StatusTab>[] = [
-    { value: 'all', label: 'Todos', count: counts.all },
+    { value: 'all', label: t`Todos`, count: counts.all },
     ...ASSET_STATUS.options
       .map((option) => ({
         value: option.value,
@@ -277,7 +288,7 @@ export function AssetsPage() {
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows,
     getId: assetRouteId,
-    label: 'Instrumentos',
+    label: t`Instrumentos`,
     onOpenRecord: openAsset,
     prefetch: (id) =>
       void queryClient.prefetchQuery(assetDetailQueryOptions(id)),
@@ -286,15 +297,15 @@ export function AssetsPage() {
   return (
     <PageContainer width="wide">
       <ListHeader
-        title="Instrumentos"
+        title={t`Instrumentos`}
         media={<IconTile icon={MeasuringInstrumentIcon} />}
-        description="Os instrumentos dos clientes sob calibração no laboratório."
+        description={t`Os instrumentos dos clientes sob calibração no laboratório.`}
         facts={facts}
         updatedAt={settled ? dataUpdatedAt : undefined}
         primaryAction={
           <Button render={<Link to="/dashboard/assets/new" />}>
             <PlusIcon />
-            Novo instrumento
+            {t`Novo instrumento`}
           </Button>
         }
       />
@@ -304,12 +315,12 @@ export function AssetsPage() {
           <EmptyState
             titleAs="h2"
             icon={MeasuringInstrumentIcon}
-            title="Nenhum instrumento cadastrado"
-            description="Cadastre os instrumentos dos seus clientes para abrir calibrações, acompanhar vencimentos e emitir certificados."
+            title={t`Nenhum instrumento cadastrado`}
+            description={t`Cadastre os instrumentos dos seus clientes para abrir calibrações, acompanhar vencimentos e emitir certificados.`}
             actions={
               <Button render={<Link to="/dashboard/assets/new" />}>
                 <PlusIcon />
-                Novo instrumento
+                {t`Novo instrumento`}
               </Button>
             }
           />
@@ -329,7 +340,7 @@ export function AssetsPage() {
                 setPage(1)
               }}
               views={views}
-              label="Filtrar por status"
+              label={t`Filtrar por status`}
               personal={personalViews}
             />
             <ListToolbarEnd className="max-sm:w-full max-sm:flex-col max-sm:items-stretch">
@@ -341,8 +352,8 @@ export function AssetsPage() {
                     setPage(1)
                   }}
                   size="sm"
-                  placeholder="Filtrar por cliente…"
-                  aria-label="Filtrar por cliente"
+                  placeholder={t`Filtrar por cliente…`}
+                  aria-label={t`Filtrar por cliente`}
                 />
               </div>
               <ListFilterMenu activeCount={assetTypeIdParam !== null ? 1 : 0}>
@@ -358,7 +369,7 @@ export function AssetsPage() {
 
           {error ? (
             <ListErrorState
-              title="Não foi possível carregar os instrumentos"
+              title={t`Não foi possível carregar os instrumentos`}
               error={error}
               onRetry={() => void refetch()}
             />
@@ -367,11 +378,11 @@ export function AssetsPage() {
               <EmptyState
                 size="sm"
                 icon={MeasuringInstrumentIcon}
-                title="Nenhum resultado"
-                description="Nenhum instrumento corresponde à busca ou aos filtros aplicados."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum instrumento corresponde à busca ou aos filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -393,7 +404,7 @@ export function AssetsPage() {
                 {isLoading ? (
                   <StackedRowsSkeleton />
                 ) : (
-                  <StackedRows label="Instrumentos">
+                  <StackedRows label={t`Instrumentos`}>
                     {rows.map((asset) => {
                       const due = assetDueLabel(asset)
                       return (
@@ -436,7 +447,9 @@ export function AssetsPage() {
                             asset.assetTypeName,
                             asset.nextCalibrationDate ? (
                               <span key="next">
-                                Próx. {formatDate(asset.nextCalibrationDate)}
+                                {nextLabel(
+                                  formatDate(asset.nextCalibrationDate),
+                                )}
                               </span>
                             ) : null,
                           ]}
@@ -456,9 +469,9 @@ export function AssetsPage() {
                 pageSize={ASSETS_LIST_LIMIT}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="instrumentos"
-                order="ordenados por tag"
-                label="Paginação de instrumentos"
+                itemLabel={t`instrumentos`}
+                order={t`ordenados por tag`}
+                label={t`Paginação de instrumentos`}
               />
             </ListFooter>
           ) : null}

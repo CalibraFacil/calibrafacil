@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import {
   METROLOGY_REGIMES,
   REGULATED_INTERVAL_KINDS,
@@ -29,13 +31,17 @@ import {
   METROLOGY_REGIME_SHORT_LABELS,
   REGULATED_ANCHOR_LABELS,
   REGULATED_KIND_LABELS,
-  REGULATION_CATALOG_SECONDARY_CAVEAT,
+  regulationCatalogSecondaryCaveat,
   regulationCatalogToRegimePatch,
   regulationTechnologyPatch,
   type LegalMetrologyRegulationCatalogEntry,
   type MetrologyRegimeFormValues,
 } from '@/features/assets/forms'
 import { useLegalMetrologyRegulationsData } from '@/features/assets/queries'
+
+function technologyOption(technology: string, months: number) {
+  return t`${technology} — ${plural(months, { one: '# mês', other: '# meses' })}`
+}
 
 /**
  * Lab-form fields for the legal-metrology regime + the regulation-fixed verification
@@ -103,6 +109,8 @@ export function MetrologyRegimeFields({
     onChange(regulationCatalogToRegimePatch(entry))
   }
 
+  const regimeLabel = METROLOGY_REGIME_LABELS[values.metrologyRegime]
+  const caveat = regulationCatalogSecondaryCaveat()
   const showSecondaryCaveat =
     selectedRegulation !== null &&
     isSecondaryRegulationProvenance(selectedRegulation)
@@ -110,7 +118,7 @@ export function MetrologyRegimeFields({
   return (
     <div className="space-y-5">
       <Field>
-        <FieldLabel id="metrologyRegime-label">Regime metrológico</FieldLabel>
+        <FieldLabel id="metrologyRegime-label">{t`Regime metrológico`}</FieldLabel>
         <SegmentedControl
           name="metrologyRegime"
           value={values.metrologyRegime}
@@ -126,10 +134,7 @@ export function MetrologyRegimeFields({
           aria-labelledby="metrologyRegime-label"
         />
         <FieldDescription>
-          {METROLOGY_REGIME_LABELS[values.metrologyRegime]}. Definido pelo
-          enquadramento legal do instrumento, não pelo laboratório. “Metrologia
-          legal” fixa a periodicidade de verificação por regulamento (Inmetro);
-          habilita marcas de selagem e Marca de Reparo na OS.
+          {t`${regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS.`}
         </FieldDescription>
       </Field>
 
@@ -138,7 +143,7 @@ export function MetrologyRegimeFields({
           {catalog.length > 0 ? (
             <Field>
               <FieldLabel htmlFor="regulationCatalog">
-                Regulamento (catálogo)
+                {t`Regulamento (catálogo)`}
               </FieldLabel>
               <Select
                 value={
@@ -157,7 +162,7 @@ export function MetrologyRegimeFields({
                 <SelectTrigger id="regulationCatalog">
                   <span>
                     {selectedRegulation?.category ??
-                      'Selecione um regulamento para preencher'}
+                      t`Selecione um regulamento para preencher`}
                   </span>
                 </SelectTrigger>
                 <SelectContent>
@@ -169,8 +174,7 @@ export function MetrologyRegimeFields({
                 </SelectContent>
               </Select>
               <FieldDescription>
-                Preenche os campos abaixo a partir da Portaria escolhida — um
-                padrão que você pode ajustar (o enquadramento depende do uso).
+                {t`Preenche os campos abaixo a partir da Portaria escolhida — um padrão que você pode ajustar (o enquadramento depende do uso).`}
               </FieldDescription>
             </Field>
           ) : null}
@@ -180,7 +184,7 @@ export function MetrologyRegimeFields({
           selectedRegulation.byTechnology !== null ? (
             <Field>
               <FieldLabel htmlFor="regulationCatalogTechnology">
-                Tecnologia (catálogo)
+                {t`Tecnologia (catálogo)`}
               </FieldLabel>
               <Select
                 value={values.regulatedTechnology}
@@ -194,14 +198,14 @@ export function MetrologyRegimeFields({
               >
                 <SelectTrigger id="regulationCatalogTechnology">
                   <span>
-                    {values.regulatedTechnology || 'Selecione a tecnologia'}
+                    {values.regulatedTechnology || t`Selecione a tecnologia`}
                   </span>
                 </SelectTrigger>
                 <SelectContent>
                   {Object.entries(selectedRegulation.byTechnology).map(
                     ([technology, months]) => (
                       <SelectItem key={technology} value={technology}>
-                        {technology} — {months} meses
+                        {technologyOption(technology, months)}
                       </SelectItem>
                     ),
                   )}
@@ -212,7 +216,7 @@ export function MetrologyRegimeFields({
 
           <Field>
             <FieldLabel htmlFor="regulatedKind">
-              Tipo de periodicidade
+              {t`Tipo de periodicidade`}
             </FieldLabel>
             <Select
               value={regulatedKind}
@@ -237,7 +241,7 @@ export function MetrologyRegimeFields({
 
           <Field>
             <FieldLabel htmlFor="regulationReference">
-              Referência do regulamento
+              {t`Referência do regulamento`}
             </FieldLabel>
             <Input
               id="regulationReference"
@@ -245,17 +249,17 @@ export function MetrologyRegimeFields({
               onChange={(e) =>
                 onChange({ regulationReference: e.target.value })
               }
-              placeholder="Ex.: Portaria Inmetro nº 157/2022"
+              placeholder={t`Ex.: Portaria Inmetro nº 157/2022`}
               disabled={disabled}
               autoComplete="off"
             />
             {showSecondaryCaveat ? (
               <FieldDescription>
-                <span className="text-warning-foreground">
-                  {REGULATION_CATALOG_SECONDARY_CAVEAT}
-                </span>{' '}
-                — confirme o artigo da Portaria no Diário Oficial da União antes
-                de usar em certificado.
+                <Trans>
+                  <span className="text-warning-foreground">{caveat}</span> —
+                  confirme o artigo da Portaria no Diário Oficial da União antes
+                  de usar em certificado.
+                </Trans>
               </FieldDescription>
             ) : null}
             {errors?.regulationReference ? (
@@ -266,7 +270,7 @@ export function MetrologyRegimeFields({
           {regulatedKind !== 'not_nationally_fixed' ? (
             <Field>
               <FieldLabel htmlFor="regulatedValueMonths">
-                Periodicidade (meses)
+                {t`Periodicidade (meses)`}
               </FieldLabel>
               <Input
                 id="regulatedValueMonths"
@@ -288,7 +292,7 @@ export function MetrologyRegimeFields({
           {anchorOptions ? (
             <Field>
               <FieldLabel htmlFor="regulatedAnchor">
-                Âncora da contagem
+                {t`Âncora da contagem`}
               </FieldLabel>
               <Select
                 value={values.regulatedAnchor}
@@ -320,7 +324,7 @@ export function MetrologyRegimeFields({
           {regulatedKind === 'per_technology' ? (
             <Field>
               <FieldLabel htmlFor="regulatedTechnology">
-                Tecnologia do instrumento
+                {t`Tecnologia do instrumento`}
               </FieldLabel>
               <Input
                 id="regulatedTechnology"
@@ -328,7 +332,7 @@ export function MetrologyRegimeFields({
                 onChange={(e) =>
                   onChange({ regulatedTechnology: e.target.value })
                 }
-                placeholder="Ex.: diafragma, ultrassônico…"
+                placeholder={t`Ex.: diafragma, ultrassônico…`}
                 disabled={disabled}
                 autoComplete="off"
               />
@@ -340,12 +344,12 @@ export function MetrologyRegimeFields({
 
           {regulatedKind === 'not_nationally_fixed' ? (
             <Field>
-              <FieldLabel htmlFor="regulatedNote">Observação</FieldLabel>
+              <FieldLabel htmlFor="regulatedNote">{t`Observação`}</FieldLabel>
               <Input
                 id="regulatedNote"
                 value={values.regulatedNote}
                 onChange={(e) => onChange({ regulatedNote: e.target.value })}
-                placeholder="Ex.: sem periodicidade Inmetro; ANEEL é regime distinto."
+                placeholder={t`Ex.: sem periodicidade Inmetro; ANEEL é regime distinto.`}
                 disabled={disabled}
                 autoComplete="off"
               />
@@ -365,11 +369,10 @@ export function MetrologyRegimeFields({
             />
             <span>
               <span className="font-medium">
-                Cadência operacionalizada pelo Ipem
+                {t`Cadência operacionalizada pelo Ipem`}
               </span>
               <span className="text-muted-foreground block">
-                Marque para balanças/bombas/esfigmomanômetros — a data é
-                indicativa (o Ipem agenda), não um prazo nacional fixo.
+                {t`Marque para balanças/bombas/esfigmomanômetros — a data é indicativa (o Ipem agenda), não um prazo nacional fixo.`}
               </span>
             </span>
           </label>
