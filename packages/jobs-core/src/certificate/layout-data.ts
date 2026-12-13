@@ -17,6 +17,7 @@ import {
 import {
   CERTIFICATE_FORMAT_LOCALES,
   DEFAULT_CERTIFICATE_LANGUAGE,
+  certificateLanguageParts,
   type CertificateLanguage,
 } from "@calibra-facil/shared/certificate-language";
 import {
@@ -29,6 +30,7 @@ import {
 import {
   certificateMessages,
   fillMessage,
+  secondaryCertificateMessages,
   type CalibrationCertificateData,
   type CertificateMessages,
   type CertificateResultRow,
@@ -597,10 +599,14 @@ function buildLayoutDataIn(
     language !== DEFAULT_CERTIFICATE_LANGUAGE;
   const calibratingBody = current ? (job.calibratingBody ?? null) : null;
 
+  const m2 = secondaryCertificateMessages(language);
   const indicatorSvg = renderEccentricityIndicatorSvgMarkup(
     certificateImageContextFromJob(job),
     job.data ?? {},
-    { label: m.eccentricityDiagramLabel },
+    {
+      label: m.eccentricityDiagramLabel,
+      ...(m2 ? { secondaryLabel: m2.eccentricityDiagramLabel } : {}),
+    },
   );
 
   const data: CalibrationCertificateData = {
@@ -742,6 +748,41 @@ function buildLayoutDataIn(
   if (eccentricity) data.eccentricity = eccentricity;
   const repeatability = buildRepeatability(job, formulas, m);
   if (repeatability) data.repeatability = repeatability;
+
+  const secondLanguage = certificateLanguageParts(language).secondary;
+  if (m2 && secondLanguage && tableKey) {
+    const inSecond = <T>(
+      render: () => T extends PromiseLike<unknown> ? never : T,
+    ): T =>
+      withFormatLocale(CERTIFICATE_FORMAT_LOCALES[secondLanguage], render);
+    data.secondary = {
+      resultTableTitles: buildResultTables(
+        job,
+        formulas,
+        tableKey,
+        m2,
+      ).tables.map((table) => table.title),
+      uncertaintyStatement: buildCoverageStatement({
+        rows: tables.flatMap((table) => table.rows),
+        probability: frozenCoverageProbability(job.results),
+        messages: m2,
+      }),
+      traceabilityStatementText: inSecond(() =>
+        buildVerifiedTraceabilityStatement(job, m2),
+      ),
+      supersedesText: job.originalJobId
+        ? job.amendmentReason
+          ? fillMessage(m2.supersedesWithReason, {
+              original: job.originalJobId,
+              reason: job.amendmentReason,
+            })
+          : fillMessage(m2.supersedes, { original: job.originalJobId })
+        : null,
+      placeAndDateText: inSecond(() =>
+        buildPlaceAndDate(job, m2, secondLanguage),
+      ),
+    };
+  }
 
   return { ok: true, data };
 }

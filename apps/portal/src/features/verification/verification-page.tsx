@@ -20,6 +20,7 @@ import { Spinner } from "@calibra-facil/ui/spinner";
 import {
   CERTIFICATE_LANGUAGE_NAMES,
   DEFAULT_CERTIFICATE_LANGUAGE,
+  certificateLanguageTag,
 } from "@calibra-facil/shared/certificate-language";
 import { AccreditationSeal } from "@calibra-facil/ui/accreditation-seal";
 import { Alert, AlertDescription, AlertTitle } from "@calibra-facil/ui/alert";
@@ -558,7 +559,9 @@ export function VerificationPage({ token }: { token: string }) {
             <DetailsItem label={t`Laboratório`}>{data.lab}</DetailsItem>
             <DetailsItem label={t`Idioma do certificado`}>
               <span
-                lang={data.certificateLanguage ?? DEFAULT_CERTIFICATE_LANGUAGE}
+                lang={certificateLanguageTag(
+                  data.certificateLanguage ?? DEFAULT_CERTIFICATE_LANGUAGE,
+                )}
               >
                 {
                   CERTIFICATE_LANGUAGE_NAMES[

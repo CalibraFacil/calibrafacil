@@ -1,5 +1,6 @@
 import {
   CERTIFICATE_LANGUAGES,
+  certificateLanguageParts,
   type CertificateLanguage,
 } from "@calibra-facil/shared/certificate-language";
 import { describe, expect, it } from "vitest";
@@ -8,6 +9,7 @@ import {
   CERTIFICATE_MESSAGES,
   certificateMessages,
   fillMessage,
+  secondaryCertificateMessages,
   messagePlaceholders,
 } from "./index.js";
 import { ptBR } from "./pt-BR.js";
@@ -20,7 +22,7 @@ function sorted(values: string[]): string[] {
 
 describe.each(CERTIFICATE_LANGUAGES)("certificate catalog %s", (language) => {
   const catalog: Record<string, unknown> = {
-    ...CERTIFICATE_MESSAGES[language],
+    ...certificateMessages(language),
   };
 
   it("has exactly the keys of the pt-BR source", () => {
@@ -57,10 +59,24 @@ describe.each(CERTIFICATE_LANGUAGES)("certificate catalog %s", (language) => {
 });
 
 describe("certificate catalogs", () => {
-  it("cover every certificate language", () => {
-    expect(Object.keys(CERTIFICATE_MESSAGES).sort()).toEqual(
-      [...CERTIFICATE_LANGUAGES].sort(),
+  it("cover every language a certificate's text is written in", () => {
+    const textLanguages = new Set(
+      CERTIFICATE_LANGUAGES.flatMap((language) => {
+        const { primary, secondary } = certificateLanguageParts(language);
+        return secondary ? [primary, secondary] : [primary];
+      }),
     );
+    expect(Object.keys(CERTIFICATE_MESSAGES).sort()).toEqual(
+      [...textLanguages].sort(),
+    );
+  });
+
+  it("the bilingual certificate reads French first, English second", () => {
+    expect(certificateMessages("fr-CA+en")).toBe(CERTIFICATE_MESSAGES["fr-CA"]);
+    expect(secondaryCertificateMessages("fr-CA+en")).toBe(
+      CERTIFICATE_MESSAGES.en,
+    );
+    expect(secondaryCertificateMessages("fr-CA")).toBeNull();
   });
 
   it("are translations, not copies of the source (only proper names may match)", () => {

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
   CERTIFICATE_FORMAT_LOCALES,
+  certificateLanguageTag,
   type CertificateLanguage,
 } from '@calibra-facil/shared/certificate-language'
 import {
@@ -153,7 +154,9 @@ function CertificateLanguageForm({ saved }: { saved: CertificateLanguage }) {
             className="max-w-xl"
           >
             <Property label={t`Idioma`}>
-              <span lang={language}>{certificateLanguageName(language)}</span>
+              <span lang={certificateLanguageTag(language)}>
+                {certificateLanguageName(language)}
+              </span>
             </Property>
             <Property
               label={t`Número`}

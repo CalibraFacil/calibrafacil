@@ -1,6 +1,8 @@
 import {
   DEFAULT_CERTIFICATE_LANGUAGE,
+  certificateLanguageParts,
   type CertificateLanguage,
+  type CertificateTextLanguage,
 } from "@calibra-facil/shared/certificate-language";
 
 import { en } from "./en.js";
@@ -8,10 +10,10 @@ import { es } from "./es.js";
 import { frCA } from "./fr-CA.js";
 import { ptBR, type CertificateMessages } from "./pt-BR.js";
 
-export type { CertificateMessages } from "./pt-BR.js";
+export type { CertificateMessageKey, CertificateMessages } from "./pt-BR.js";
 
 export const CERTIFICATE_MESSAGES: Record<
-  CertificateLanguage,
+  CertificateTextLanguage,
   CertificateMessages
 > = {
   "pt-BR": ptBR,
@@ -24,7 +26,18 @@ export const CERTIFICATE_MESSAGES: Record<
 export function certificateMessages(
   language: CertificateLanguage | null | undefined,
 ): CertificateMessages {
-  return CERTIFICATE_MESSAGES[language ?? DEFAULT_CERTIFICATE_LANGUAGE];
+  return CERTIFICATE_MESSAGES[
+    certificateLanguageParts(language ?? DEFAULT_CERTIFICATE_LANGUAGE).primary
+  ];
+}
+
+export function secondaryCertificateMessages(
+  language: CertificateLanguage | null | undefined,
+): CertificateMessages | null {
+  const { secondary } = certificateLanguageParts(
+    language ?? DEFAULT_CERTIFICATE_LANGUAGE,
+  );
+  return secondary ? CERTIFICATE_MESSAGES[secondary] : null;
 }
 
 const PLACEHOLDER = /\{(\w+)\}/g;

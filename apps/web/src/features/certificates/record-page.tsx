@@ -40,6 +40,7 @@ import { apiRouteParam, jobRouteId } from '@/lib/route-identifiers'
 
 import { certificateTitleOf } from './components/columns'
 import { certificateLanguageName } from './certificate-language'
+import { certificateLanguageTag } from '@calibra-facil/shared/certificate-language'
 import { STATUS_HELP } from '@/lib/status-help'
 import {
   assetRouteId,
@@ -338,7 +339,11 @@ function IssuedCertificateRecord({
                   })}
                   detail={t`definido na aprovação`}
                 >
-                  <span lang={job.certificateLanguage.language}>
+                  <span
+                    lang={certificateLanguageTag(
+                      job.certificateLanguage.language,
+                    )}
+                  >
                     {certificateLanguageName(job.certificateLanguage.language)}
                   </span>
                 </Property>
