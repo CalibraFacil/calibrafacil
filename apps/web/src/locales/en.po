@@ -2776,6 +2776,7 @@ msgid "aberta"
 msgstr "opened"
 
 #: apps/web/src/features/intake/model.ts
+msgctxt "opened (age prefix)"
 msgid "Aberta"
 msgstr "Opened"
 
@@ -11722,8 +11723,8 @@ msgid "Entre sem senha com biometria ou o gerenciador de senhas."
 msgstr "Sign in without a password using biometrics or your password manager."
 
 #: apps/web/src/features/passkeys/passkeys-page.tsx
-msgid "Entre sem senha usando Face ID, Touch ID, Windows Hello ou o gerenciador de senhas. As passkeys ficam no seu dispositivo ou no seu gerenciador, nunca nos nossos servidores."
-msgstr "Sign in without a password using Face ID, Touch ID, Windows Hello or your password manager. Passkeys stay on your device or in your manager, never on our servers."
+msgid "Entre sem senha usando Face ID, Touch ID, Windows Hello ou o gerenciador de senhas. As passkeys ficam no seu dispositivo ou no seu gerenciador, nunca no servidor."
+msgstr "Sign in without a password using Face ID, Touch ID, Windows Hello or your password manager. Passkeys stay on your device or in your manager, never on the server."
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Entrega"
@@ -11767,6 +11768,7 @@ msgid "Envia o que está salvo. O servidor recalcula os resultados e confere pad
 msgstr "Submits what is saved. The server recalculates the results and checks standards and conditions before accepting."
 
 #: apps/web/src/features/intake/model.ts
+msgctxt "request submitted"
 msgid "Enviada"
 msgstr "Submitted"
 
@@ -12010,10 +12012,14 @@ msgid "Envie um convite por email para um novo usuário do portal."
 msgstr "Send an email invitation to a new portal user."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
-#: apps/web/src/features/jobs/bench/bench-model.ts
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Envio"
 msgstr "Shipping"
+
+#: apps/web/src/features/jobs/bench/bench-model.ts
+msgctxt "bench step"
+msgid "Envio"
+msgstr "Submission"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -19445,8 +19451,8 @@ msgid "No app"
 msgstr "In the app"
 
 #: apps/web/src/features/settings/notifications-page.tsx
-msgid "No app é o sino do cabeçalho. Email só chega com o canal de email ligado."
-msgstr "In app is the bell in the header. Email only arrives when the email channel is on."
+msgid "No app é o sino, no rodapé da barra lateral (no cabeçalho, no celular). Email só chega com o canal de email ligado."
+msgstr "In the app it is the bell at the foot of the sidebar (in the header on a phone). Email only arrives when the email channel is on."
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "No catálogo"
@@ -20097,8 +20103,8 @@ msgid "Nuvem"
 msgstr "Cloud"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
-msgid "O acesso ao serviço de envio foi recusado. Contate o suporte."
-msgstr "Access to the sending service was denied. Contact support."
+msgid "O acesso ao serviço de envio foi recusado. Confira a RESEND_API_KEY na configuração do servidor."
+msgstr "Access to the sending service was denied. Check RESEND_API_KEY in the server configuration."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O arquivo deste anexo é maior que o limite de 25 MB."
@@ -20289,8 +20295,8 @@ msgid "o domínio do portal"
 msgstr "the portal domain"
 
 #: apps/web/src/features/settings/profile-page.tsx
-msgid "O email é a sua identidade de acesso e não pode ser alterado aqui. Fale com o suporte para trocá-lo."
-msgstr "Your email is your sign-in identity and cannot be changed here. Contact support to change it."
+msgid "O email é a sua identidade de acesso e não pode ser alterado no sistema. Para usar outro endereço, o administrador do laboratório precisa convidá-lo."
+msgstr "Your email is your sign-in identity and cannot be changed in the app. To use another address, the laboratory administrator has to invite it."
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "O endereço em que os seus clientes acessam o portal, com a identidade do laboratório. O sistema do laboratório continua no domínio principal."
@@ -20409,8 +20415,8 @@ msgid "O laboratório conecta pelo aplicativo deste servidor. Cadastre um própr
 msgstr "The laboratory connects through this server's application. Register your own to use it instead."
 
 #: apps/web/src/features/onboarding/organization-page.tsx
-msgid "O laboratório já foi criado pela equipe CalibraFácil e vinculado à sua conta. Confira os contatos para concluir."
-msgstr "The laboratory was already created by the CalibraFácil team and linked to your account. Check the contact details to finish."
+msgid "O laboratório já foi criado e vinculado à sua conta. Confira os contatos para concluir."
+msgstr "The laboratory has already been created and linked to your account. Check the contact details to finish."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -21682,12 +21688,16 @@ msgstr "standard"
 #: apps/web/src/app/shell/create-menu.tsx
 #: apps/web/src/app/shell/record-memory.ts
 #: apps/web/src/features/search/types.ts
-#: apps/web/src/features/settings/certificates-page.tsx
-#: apps/web/src/features/settings/organization/units-section.tsx
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/standards/components/columns.tsx
 msgid "Padrão"
 msgstr "Standard"
+
+#: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgctxt "default item"
+msgid "Padrão"
+msgstr "Default"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgctxt "set as the default printer"
@@ -22841,8 +22851,6 @@ msgstr "Scale indicator position"
 msgid "Posição financeira"
 msgstr "Financial position"
 
-#: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
-#: apps/web/src/features/finance/contracts-list-page.tsx
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
 #: apps/web/src/features/jobs/components/job-peek.tsx
@@ -22856,6 +22864,12 @@ msgstr "Financial position"
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Prazo"
 msgstr "Due date"
+
+#: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
+#: apps/web/src/features/finance/contracts-list-page.tsx
+msgctxt "payment term"
+msgid "Prazo"
+msgstr "Payment term"
 
 #: apps/web/src/features/services/components/columns.tsx
 #: apps/web/src/features/services/detail-page.tsx
@@ -25585,14 +25599,18 @@ msgstr "Reviewed, awaiting publication"
 msgid "Revisando…"
 msgstr "Reviewing…"
 
-#: apps/web/src/features/certificates/components/certificate-peek.tsx
-#: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/detail-model/record.ts
 #: apps/web/src/features/jobs/peek-model.ts
-#: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Revisão"
 msgstr "Review"
+
+#: apps/web/src/features/certificates/components/certificate-peek.tsx
+#: apps/web/src/features/certificates/record-page.tsx
+#: apps/web/src/features/review/components/record-evidence.tsx
+msgctxt "revision number"
+msgid "Revisão"
+msgstr "Revision"
 
 #: apps/web/src/features/quality/labels.ts
 msgid "Revisão gerencial"
@@ -25799,9 +25817,13 @@ msgstr "Output"
 
 #: apps/web/src/app/shell/account-menu.tsx
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Sair"
 msgstr "Sign out"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgctxt "leave the bench"
+msgid "Sair"
+msgstr "Exit"
 
 #: apps/web/src/features/settings/danger-page.tsx
 msgid "Sair de todos"
@@ -26670,7 +26692,7 @@ msgstr "No points with a tolerance"
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Sem prazo"
-msgstr "No lead time"
+msgstr "No due date"
 
 #: apps/web/src/features/quality/chain-model.ts
 msgid "Sem prazo definido"
@@ -29024,16 +29046,16 @@ msgstr "Unit"
 msgid "Unid."
 msgstr "Unit"
 
-#: apps/web/src/features/customer-groups/unidades-page.tsx
 #: apps/web/src/features/methods/builder/diagnostics.ts
+msgid "unidade"
+msgstr "unit"
+
+#: apps/web/src/features/customer-groups/unidades-page.tsx
+msgctxt "organization unit"
 msgid "unidade"
 msgstr "branch"
 
-#: apps/web/src/features/customer-groups/overview-page.tsx
-#: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
-#: apps/web/src/features/finance/document-detail-page.tsx
-#: apps/web/src/features/intake/components/service-order-detail.tsx
 #: apps/web/src/features/materials/new-page.tsx
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
@@ -29041,13 +29063,21 @@ msgstr "branch"
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
-#: apps/web/src/features/reports/page.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
-#: apps/web/src/features/service-orders/components/service-order-peek.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
+msgid "Unidade"
+msgstr "Unit"
+
+#: apps/web/src/features/customer-groups/overview-page.tsx
+#: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
+#: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/reports/page.tsx
+#: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/components/service-order-peek.tsx
+msgctxt "organization unit"
 msgid "Unidade"
 msgstr "Branch"
 
@@ -29512,19 +29542,27 @@ msgstr "valid"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/service-orders/components/service-order-peek.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "Valor"
+msgstr "Amount"
+
+#: apps/web/src/features/settings/domain-setup.tsx
+msgctxt "DNS record value"
+msgid "Valor"
+msgstr "Value"
+
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/methods/builder/draft-operations.ts
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
-#: apps/web/src/features/service-orders/components/service-order-peek.tsx
-#: apps/web/src/features/service-orders/list-page.tsx
-#: apps/web/src/features/settings/domain-setup.tsx
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
+msgctxt "measured value"
 msgid "Valor"
-msgstr "Amount"
+msgstr "Value"
 
 #: apps/web/src/features/settings/domain-setup.tsx
 msgid "Valor · prioridade {recordPriority}"

@@ -111,7 +111,8 @@ export function ReliabilityView() {
   const unitLabel =
     unitId === "all"
       ? t`Todas as unidades`
-      : (units.find((unit) => String(unit.id) === unitId)?.name ?? t`Unidade`);
+      : (units.find((unit) => String(unit.id) === unitId)?.name ??
+        t({ message: "Unidade", context: "organization unit" }));
 
   return (
     <>
@@ -158,7 +159,13 @@ export function ReliabilityView() {
             value={unitId}
             onValueChange={(value) => setUnitId(String(value))}
           >
-            <SelectTrigger aria-label={t`Unidade`} className="w-full sm:w-52">
+            <SelectTrigger
+              aria-label={t({
+                message: "Unidade",
+                context: "organization unit",
+              })}
+              className="w-full sm:w-52"
+            >
               <span className="truncate">{unitLabel}</span>
             </SelectTrigger>
             <SelectContent>

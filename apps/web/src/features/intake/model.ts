@@ -61,7 +61,10 @@ function requestStageSince(row: CalibrationRequestListItem): {
     case 'APPROVED':
       return { at: row.approvedAt ?? row.submittedAt, label: t`Aprovada` }
     default:
-      return { at: row.submittedAt, label: t`Enviada` }
+      return {
+        at: row.submittedAt,
+        label: t({ message: 'Enviada', context: 'request submitted' }),
+      }
   }
 }
 
@@ -79,14 +82,23 @@ function serviceOrderStageSince(row: ServiceOrderListItem): {
     case 'quote_rejected':
       return row.quotedAt
         ? { at: row.quotedAt, label: t`Orçada` }
-        : { at: row.openedAt, label: t`Aberta` }
+        : {
+            at: row.openedAt,
+            label: t({ message: 'Aberta', context: 'opened (age prefix)' }),
+          }
     case 'quote_approved':
     case 'awaiting_calibration':
       return row.approvedAt
         ? { at: row.approvedAt, label: t`Aprovada` }
-        : { at: row.openedAt, label: t`Aberta` }
+        : {
+            at: row.openedAt,
+            label: t({ message: 'Aberta', context: 'opened (age prefix)' }),
+          }
     default:
-      return { at: row.openedAt, label: t`Aberta` }
+      return {
+        at: row.openedAt,
+        label: t({ message: 'Aberta', context: 'opened (age prefix)' }),
+      }
   }
 }
 

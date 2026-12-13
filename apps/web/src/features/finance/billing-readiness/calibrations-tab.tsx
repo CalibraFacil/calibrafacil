@@ -126,8 +126,11 @@ function makeJobColumns({
     {
       id: 'unit',
       accessorFn: (row) => row.unitName,
-      header: t`Unidade`,
-      meta: { label: t`Unidade`, truncate: 'sm' },
+      header: t({ message: 'Unidade', context: 'organization unit' }),
+      meta: {
+        label: t({ message: 'Unidade', context: 'organization unit' }),
+        truncate: 'sm',
+      },
       cell: ({ row }) => row.original.unitName,
     },
     {
@@ -142,8 +145,16 @@ function makeJobColumns({
     {
       id: 'terms',
       accessorFn: (row) => row.paymentTermDays,
-      header: ({ column }) => <SortHeader column={column} title={t`Prazo`} />,
-      meta: { label: t`Prazo`, numeric: true },
+      header: ({ column }) => (
+        <SortHeader
+          column={column}
+          title={t({ message: 'Prazo', context: 'payment term' })}
+        />
+      ),
+      meta: {
+        label: t({ message: 'Prazo', context: 'payment term' }),
+        numeric: true,
+      },
       cell: ({ row }) => termLabel(row.original.paymentTermDays),
     },
     {

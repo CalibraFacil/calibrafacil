@@ -52,7 +52,7 @@ function summaryOf(ref: RecordRef): RecordSummary {
         kind: t`Método`,
         facts: [
           {
-            label: t`Revisão`,
+            label: t({ message: 'Revisão', context: 'revision number' }),
             value: methodRevision(method.version),
             mono: true,
           },

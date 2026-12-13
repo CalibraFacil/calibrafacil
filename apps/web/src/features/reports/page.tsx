@@ -572,7 +572,10 @@ function ComparisonTable({
   })
   const columns: ColumnDef<ComparisonRow>[] = [
     {
-      ...sortable('unitName', t`Unidade`),
+      ...sortable(
+        'unitName',
+        t({ message: 'Unidade', context: 'organization unit' }),
+      ),
       cell: ({ row }) => (
         <TwoLineCell
           truncate="sm"

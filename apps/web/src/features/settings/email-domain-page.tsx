@@ -406,7 +406,7 @@ export function EmailDomainSettingsPage() {
           <CircleAlertIcon aria-hidden />
           <AlertTitle>
             {keyHealth.status === 'invalid'
-              ? t`O acesso ao serviço de envio foi recusado. Contate o suporte.`
+              ? t`O acesso ao serviço de envio foi recusado. Confira a RESEND_API_KEY na configuração do servidor.`
               : t`O serviço de envio atingiu o limite de uso. Aguarde e tente novamente.`}
           </AlertTitle>
           {keyHealth.lastError ? (

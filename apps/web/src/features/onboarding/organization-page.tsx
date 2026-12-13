@@ -112,7 +112,7 @@ export function OrganizationOnboardingPage({
             {t`Complete o laboratório`}
           </CardTitle>
           <CardDescription>
-            {t`O laboratório já foi criado pela equipe CalibraFácil e vinculado à sua conta. Confira os contatos para concluir.`}
+            {t`O laboratório já foi criado e vinculado à sua conta. Confira os contatos para concluir.`}
           </CardDescription>
         </CardHeader>
         <CardContent>

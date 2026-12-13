@@ -532,7 +532,11 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
               <DetailsItem label={t`Cliente`} icon={UserIcon}>
                 {document.customerName}
               </DetailsItem>
-              <DetailsItem label={t`Unidade`}>{document.unitName}</DetailsItem>
+              <DetailsItem
+                label={t({ message: 'Unidade', context: 'organization unit' })}
+              >
+                {document.unitName}
+              </DetailsItem>
               <DetailsItem label={t`Status`}>
                 <BillingDocumentStatusBadge status={document.status} />
               </DetailsItem>

@@ -383,7 +383,9 @@ export function OrganizationUnitsSection({
                   badges={
                     <>
                       {unit.isDefault ? (
-                        <Badge variant="outline">{t`Padrão`}</Badge>
+                        <Badge variant="outline">
+                          {t({ message: 'Padrão', context: 'default item' })}
+                        </Badge>
                       ) : null}
                       <StatusBadge
                         tone={unit.status === 'ACTIVE' ? 'ok' : 'neutral'}

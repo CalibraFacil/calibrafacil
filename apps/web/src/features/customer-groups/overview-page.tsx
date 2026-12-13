@@ -100,7 +100,9 @@ export function CustomerGroupOverviewTab({ groupId }: { groupId: number }) {
           <TableFrame label={t`Situação por unidade`} density="rich">
             <TableHeader>
               <TableRow>
-                <TableHead>{t`Unidade`}</TableHead>
+                <TableHead>
+                  {t({ message: 'Unidade', context: 'organization unit' })}
+                </TableHead>
                 <TableHead numeric>{t`Instrumentos`}</TableHead>
                 <TableHead numeric>{t`Vencidos`}</TableHead>
                 <TableHead numeric>{t`A vencer`}</TableHead>

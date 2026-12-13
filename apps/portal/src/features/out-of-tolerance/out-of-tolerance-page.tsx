@@ -188,7 +188,11 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
           {notification.certificateNumber ?? null}
         </DetailsItem>
         {notification.unitName ? (
-          <DetailsItem label={t`Unidade`}>{notification.unitName}</DetailsItem>
+          <DetailsItem
+            label={t({ message: "Unidade", context: "organization unit" })}
+          >
+            {notification.unitName}
+          </DetailsItem>
         ) : null}
         {notification.affectedScope ? (
           <DetailsItem label={t`Escopo afetado`}>

@@ -146,3 +146,23 @@ terms follow the international vocabulary of metrology (VIM, JCGM 200), the GUM
 | Pronto para faturar        | Ready to bill        |
 | Acordo comercial           | Commercial agreement |
 | Sob consulta               | On request           |
+
+## One pt-BR word, two English labels
+
+These pt-BR words carry a context in the code (`t({ message, context })`), so each meaning
+has its own entry in the catalogs. A new use of the word picks the context it means, or adds
+one. How it works: [i18n.md](architecture/i18n.md).
+
+| pt-BR   | context             | en           | without a context |
+| :------ | :------------------ | :----------- | :---------------- |
+| Unidade | organization unit   | Branch       | Unit (of measure) |
+| Valor   | measured value      | Value        | Amount (money)    |
+| Valor   | DNS record value    | Value        | Amount (money)    |
+| Envio   | bench step          | Submission   | Shipping          |
+| Sair    | leave the bench     | Exit         | Sign out          |
+| Padrão  | default item        | Default      | Standard          |
+| Revisão | revision number     | Revision     | Review            |
+| Prazo   | payment term        | Payment term | Due date          |
+| Prazo   | service turnaround  | Lead time    | Due date          |
+| Aberta  | opened (age prefix) | Opened       | Open (status)     |
+| Enviada | request submitted   | Submitted    | Sent (status)     |

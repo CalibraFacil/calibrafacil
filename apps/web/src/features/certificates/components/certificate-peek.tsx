@@ -137,7 +137,7 @@ export function CertificatePeek({
               },
               {
                 id: 'revision',
-                label: t`Revisão`,
+                label: t({ message: 'Revisão', context: 'revision number' }),
                 value: job.supersedesId
                   ? t`Rev. ${amendmentNumber}`
                   : t`Rev. 0`,

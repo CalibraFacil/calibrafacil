@@ -343,7 +343,10 @@ function resultStep(input: BenchStepInput): StepDraft {
 }
 
 function submitStep(input: BenchStepInput): StepDraft {
-  const base = { id: BENCH_STEP.submit, label: t`Envio` }
+  const base = {
+    id: BENCH_STEP.submit,
+    label: t({ message: 'Envio', context: 'bench step' }),
+  }
   if (input.submitted) {
     return { ...base, state: 'done', hint: t`Enviada para revisão` }
   }

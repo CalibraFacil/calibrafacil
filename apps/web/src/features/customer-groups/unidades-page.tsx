@@ -34,7 +34,9 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
   } | null>(null)
 
   const group = detailQuery.data
-  const removeName = branchToRemove?.name ?? t`unidade`
+  const removeName =
+    branchToRemove?.name ??
+    t({ message: 'unidade', context: 'organization unit' })
   const branchIds = useMemo(
     () => new Set((group?.branches ?? []).map((branch) => branch.id)),
     [group],

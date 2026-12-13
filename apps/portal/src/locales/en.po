@@ -4702,6 +4702,7 @@ msgstr "ea"
 #: apps/portal/src/features/certificates/audit-packs.tsx
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 #: apps/portal/src/features/reliability/reliability-page.tsx
+msgctxt "organization unit"
 msgid "Unidade"
 msgstr "Branch"
 

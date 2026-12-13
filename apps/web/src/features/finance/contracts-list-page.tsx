@@ -116,7 +116,12 @@ function makeContractColumns({
     {
       accessorKey: 'defaultPaymentTermDays',
       id: 'defaultPaymentTermDays',
-      header: ({ column }) => <SortHeader column={column} title={t`Prazo`} />,
+      header: ({ column }) => (
+        <SortHeader
+          column={column}
+          title={t({ message: 'Prazo', context: 'payment term' })}
+        />
+      ),
       meta: { label: t`Prazo de pagamento`, numeric: true },
       cell: ({ row }) => paymentTermLabel(row.original.defaultPaymentTermDays),
     },

@@ -116,7 +116,7 @@ export function PasskeysSettingsPage() {
   return (
     <SettingsPage
       title={t`Passkeys`}
-      description={t`Entre sem senha usando Face ID, Touch ID, Windows Hello ou o gerenciador de senhas. As passkeys ficam no seu dispositivo ou no seu gerenciador, nunca nos nossos servidores.`}
+      description={t`Entre sem senha usando Face ID, Touch ID, Windows Hello ou o gerenciador de senhas. As passkeys ficam no seu dispositivo ou no seu gerenciador, nunca no servidor.`}
       // The empty state carries its own call to action; one per screen.
       primaryAction={
         passkeys.length > 0 ? (

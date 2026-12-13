@@ -184,7 +184,9 @@ function AuditPackDialog() {
 
           {showUnitFilter && (
             <div className="space-y-2">
-              <Label htmlFor="audit-pack-unit">{t`Unidade`}</Label>
+              <Label htmlFor="audit-pack-unit">
+                {t({ message: "Unidade", context: "organization unit" })}
+              </Label>
               <NativeSelect
                 id="audit-pack-unit"
                 value={unitId === null ? "" : String(unitId)}

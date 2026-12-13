@@ -703,7 +703,9 @@ function ReadingsSection({
               <TableHeader>
                 <TableRow>
                   <TableHead>{t`Medido em`}</TableHead>
-                  <TableHead numeric>{t`Valor`}</TableHead>
+                  <TableHead numeric>
+                    {t({ message: 'Valor', context: 'measured value' })}
+                  </TableHead>
                   <TableHead numeric>{t`Incerteza`}</TableHead>
                   {/* The flexible column: the source truncates first. */}
                   <TableHead className="w-full">{t`Origem`}</TableHead>

@@ -706,7 +706,7 @@ function CertificateRow({
           {certificate.isDefault ? (
             <Badge variant="outline" className="gap-1">
               <StarIcon aria-hidden className="size-3" />
-              {t`Padrão`}
+              {t({ message: 'Padrão', context: 'default item' })}
             </Badge>
           ) : null}
         </>

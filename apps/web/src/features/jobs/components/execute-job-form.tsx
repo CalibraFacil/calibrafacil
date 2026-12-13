@@ -803,7 +803,7 @@ export function ExecuteJobForm({
       />
       <FocusShell
         onExit={exitBench}
-        exitLabel={t`Sair`}
+        exitLabel={t({ message: 'Sair', context: 'leave the bench' })}
         // Under `lg`: the result rail is a bottom sheet and the step header
         // stays at the top of the work while it scrolls.
         className="grid-cols-1 [&_[data-slot=focus-shell-aside]]:max-lg:hidden [&_[data-slot=focus-shell-rail-mobile]]:sticky [&_[data-slot=focus-shell-rail-mobile]]:top-0 [&_[data-slot=focus-shell-rail-mobile]]:z-10 [&_[data-slot=focus-shell-rail-mobile]]:bg-background"

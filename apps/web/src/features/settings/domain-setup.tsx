@@ -101,7 +101,7 @@ export function DnsRecordList({
               label={
                 record.priority
                   ? t`Valor · prioridade ${recordPriority}`
-                  : t`Valor`
+                  : t({ message: 'Valor', context: 'DNS record value' })
               }
               value={record.value}
               copySubject={t`o valor do registro ${recordType} (${recordName})`}
