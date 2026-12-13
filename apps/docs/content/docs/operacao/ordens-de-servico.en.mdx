@@ -1,6 +1,260 @@
 ---
 title: "Service orders"
-description: "The service order from start to end: opening, technical evaluation, quote, customer approval, work and pickup."
+description: "The record of an instrument that comes into the lab: technical evaluation, quote, execution, the calibrations opened from it, delivery and billing."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, operacao/ordens-de-servico). */}
+A **service order** (SO) follows one instrument from the moment the lab receives it to the moment
+it goes back: technical evaluation, quote, execution, the calibrations it needs and the return.
+There is one SO per instrument. An SO holds no measurements; those live in the
+[calibrations](../calibracoes/visao-geral.mdx) opened from it. Before you go on, read
+[Calibrations and service orders](../conceitos/calibracao-vs-ordem-de-servico.mdx).
+
+Open it from **Operations → All SOs**. New orders also show on the [Intake](./entrada-e-triagem.mdx)
+page.
+
+## Where a service order comes from
+
+Whoever receives the instrument opens the SO by hand with **New service order**, usually at the
+counter. The SO is independent of the customer's [request](./solicitacoes.mdx): converting a
+request creates calibrations, not an SO.
+
+## The list
+
+For each SO the list shows the number, the instrument, the **Customer**, the **Technician**, the
+**Amount** and the **Status**. **Urgent**, **Warranty** and **Contract** orders carry that tag next
+to the number. The tabs filter by **All**, **Awaiting evaluation**, **Awaiting customer** and
+**Ready for pickup**, and a menu holds the other statuses. **Assigned to me** shows only the orders
+where you are the responsible technician. Search looks at the SO number, customer, instrument and
+serial number. The header counts the orders and says how many are awaiting quote approval.
+
+## New service order
+
+**New service order** opens the intake form. Owners, admins, operators and members can open an SO.
+Fields marked with \* are required.
+
+| Section                 | Fields                                                                                                                                                                                                                |
+| :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Instrument**          | **Customer** \* and **Instrument** \*. You can register (**New customer**, **New instrument**) or **Edit** without leaving the form. A suspended customer cannot get a new SO until the qualification is regularized. |
+| **Service**             | **Service location** (**At the laboratory** or **At the customer**), **Intake type**, **Return** and **Priority**.                                                                                                    |
+| **Condition at intake** | **Claimed defect** \*, **Apparent condition** \*, **Accessories received**, **Evaluation fee** (optional) and **Seal mark removed**.                                                                                  |
+| **Documents and notes** | **Remittance invoice**, **NF-e key**, **Note visible to the customer** and **Internal note**.                                                                                                                         |
+
+The **Intake type** can be **Counter**, **Carrier**, **Third-party bearer**, **Internal** or
+**Warranty return**. With **Carrier**, give the carrier (required) and its document. With
+**Third-party bearer**, give the bearer (required), the document and the phone. **Return** is
+**Pickup at the laboratory**, **Shipment to the customer** or **Pickup by a third party**.
+**Priority** is **Normal**, **Urgent**, **Contract** or **Warranty**.
+
+Click **Save** (Ctrl+Enter) to open the SO, or **Save and open another** (Ctrl+Shift+Enter) to open
+the next order at the same counter without leaving the screen. On save, the system generates the
+SO number (for example OS-2026-000005), the **intake receipt** and the **instrument tag**. The
+instrument's data is frozen in the receipt. The SO starts as **Awaiting technician evaluation**, or
+as **Warranty return** when the intake type is **Warranty return**. The customer gets a
+confirmation email.
+
+## The service order page
+
+The title is the instrument, with the SO number beside it, the status, and a line with the
+customer, the tag and the serial number.
+
+- **Stages.** Four stage tabs: **Technical evaluation**, **Quote**, **Execution** and
+  **Delivery**. Each tab says where its stage stands: **Completed**, **Awaiting diagnosis**,
+  **Draft saved**, **Awaiting customer**, **In progress**, **Next** or **Not needed** (the order
+  never required it). A stage that cannot be opened yet is locked, with what unlocks it, such as
+  **After evaluation** or **When ready**.
+- **Next step.** A card says what to do now and holds the one primary button your role can run.
+  When the order is waiting on someone else (the customer, the calibration, the final review), the
+  card says who has the ball, with no button.
+- **Properties.** Intake, **Reported defect**, **Condition**, **Accessories**, **Priority**,
+  **Location**, **Branch**, **Type**, **Billing** and **Emails** (the recipient and how many
+  emails went out).
+- **SO actions** (the ⋯ menu). **Preview intake receipt**, **Generate** and **Open intake
+  receipt**, **Generate** and **Open instrument tag**, and **Record NC**, to open a
+  [nonconformity](../qualidade/nao-conformidades.mdx) linked to the order.
+- **Activity.** The order's timeline: each change, who made it and when, and each email sent to
+  the customer, with its delivery state.
+
+A **Closed** or **Canceled** order is view-only: every stage becomes a record.
+
+## Statuses
+
+| Status                             | Meaning                                                                                                                |
+| :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| **Opened**                         | Created with no status set. Orders opened at the counter start as **Awaiting technician evaluation**.                  |
+| **Awaiting technician evaluation** | The instrument is in; the evaluation still has to be recorded.                                                         |
+| **In technical evaluation**        | Evaluation under way. The app records an evaluation in one step, so an order only gets here if it is moved by the API. |
+| **Awaiting quote approval**        | The quote was issued and the order is waiting on the customer's decision.                                              |
+| **Quote approved**                 | The customer approved; the service can start.                                                                          |
+| **Quote declined**                 | The customer declined.                                                                                                 |
+| **Repair in progress**             | Execution was started.                                                                                                 |
+| **Waiting for calibration**        | The instrument is waiting for its calibration.                                                                         |
+| **Calibration in progress**        | The calibration is under way.                                                                                          |
+| **Awaiting final review**          | The service is done; the final check is pending.                                                                       |
+| **Ready for pickup**               | Released for the customer to collect or receive.                                                                       |
+| **Delivered to the customer**      | The delivery was recorded.                                                                                             |
+| **Closed**                         | End of the cycle.                                                                                                      |
+| **Canceled**                       | Canceled before the end.                                                                                               |
+| **Warranty return**                | An instrument that came back within warranty, waiting for evaluation.                                                  |
+
+This is the path the app walks with its buttons:
+
+```text title="Diagram: the path of an SO in the app"
+Awaiting technician evaluation
+        │ Record evaluation
+        ├── requires a quote ──► Awaiting quote approval
+        │                          ├── customer approves ──► Quote approved ──► Repair in progress
+        │                          └── customer declines ──► Quote declined        │ Finish execution
+        ├── calibration, no quote ─────────────────────────────┐                   │
+        │                                                      ▼                   ▼
+        │                                       Waiting for calibration ◄── (with calibration after repair)
+        │                                                      │ Open calibration
+        │                                                      ▼
+        │                                 Calibration in progress / Awaiting final review
+        └── nothing to do ──► Ready for pickup ◄───────────────┘
+                                   │ Record delivery
+                                   ▼
+                          Delivered to the customer ──► Closed
+```
+
+The transitions are fixed, and the database refuses any other. The app has no button to
+**cancel**, **close** or **reopen** an order, nor to move it from **Waiting for calibration** to
+**Ready for pickup**: the order's status does not follow its calibrations by itself. Those moves
+are made through the service orders API, with a status update.
+
+## Technical evaluation
+
+This is the first stage. Fill in:
+
+- **Diagnosis**: probable cause, condition found and technical limitations. Required.
+- **Recommended action**: **Repair**, **Calibration only**, **Return without repair**,
+  **Condemned**, **Warranty service** or **External service**.
+- **Problems detected** and **Note for the customer**, both optional. The note may show up in
+  communications with the customer.
+- **Evaluation start**, a date you can adjust and save on its own.
+- The boxes **Requires a quote**, **Requires approval** and **Calibration after repair**.
+
+Click **Record evaluation**. The **Requires a quote** box decides the destination: when checked,
+the order goes to **Awaiting quote approval**; when unchecked but **Calibration after repair** is
+checked, it goes to **Waiting for calibration**; with neither, it goes to **Ready for pickup**.
+Operators, technicians, admins and owners can record an evaluation.
+
+After it is recorded, the evaluation can be revised (**Review evaluation**) with a **Reason for the
+revision**. The reason is required once a quote has left the lab, because the customer approved a
+price based on that diagnosis. The revision goes into the history and does not move the order to
+another stage by itself.
+
+## Quote
+
+In the **Quote** tab, build the items. Each one has a **Type** (**Service**, **Part**, **External
+service**, **Freight**, **Discount**, **Evaluation fee** or **Other**), a description, a quantity, a
+unit and a unit price. A **Part** item can point to a material from the
+[catalog](../cadastros/materiais.mdx). Also fill in the **Service lead time**, the **Payment
+terms** and the **Message to the customer**.
+
+- **Save draft** keeps the quote without sending it.
+- **Issue quote** (with the version number) sends it to the customer. Each issue creates a new
+  version, and the most recent shows first under **Quote versions**. A quote goes through
+  **Draft**, **Sent**, **Approved** or **Declined**.
+- **New quote version** starts another version, for example after a decline. The links of earlier
+  versions stop working.
+
+Admins and owners issue quotes.
+
+The customer decides in the portal (**Review quote**, then **Approve quote** or **Decline**) or from
+the link in the email, which asks for the **approval code** sent with it: 8 letters and digits that
+stop working once the quote is answered or expires. The decision is recorded with the date and who
+decided. When approved, the order goes to **Quote approved**; when declined, to **Quote declined**.
+An additional quote answered while the instrument is already on the bench does not change the
+order's stage: it only records the answer. The lab does not record the decision on the customer's
+behalf in the app.
+
+## Execution
+
+With the quote approved (**Quote approved**), **Start execution** opens the stage.
+For the work done, record:
+
+- **Service performed** and **Parts used**;
+- **Result**: **Repaired**, **Not repaired**, **Condemned**, **Returned without service** or
+  **Sent to a third party**;
+- **Internal technical notes**, optional;
+- **Send for calibration after the repair**.
+
+**Finish execution** takes the order to **Waiting for calibration** if the box is checked, or to
+**Awaiting final review**. If the order needed no repair, the stage shows that it moved on with no
+execution record. Operators, technicians, admins and owners start and finish the execution.
+
+## The order's calibrations
+
+With the order **Waiting for calibration**, the **Open calibration** button opens the new
+calibration screen already filled in with the customer, the instrument and the order. A calibration
+opened this way belongs to the order: the order is what bills it. A calibration can also be linked
+to an order through the API. It then follows the normal flow of
+[calibrations](../calibracoes/visao-geral.mdx): execution, review and certificate.
+
+The order page does not list its calibrations. They show on the order's row in
+[Ready to bill](../financeiro/pronto-para-faturar.mdx) and, for the customer, in the portal.
+
+## Delivery
+
+With the order **Ready for pickup**, the **Delivery** tab asks for the **Delivery method**
+(**Pickup at the laboratory**, **Shipment to the customer** or **Pickup by a third party**), the
+**Recipient document** and the **Delivery notes**. **Record delivery** takes the order to
+**Delivered to the customer**, and **Generate delivery receipt** produces the receipt as a PDF,
+which **Open receipt** shows. Admins and owners record the delivery.
+
+If the instrument is subject to legal metrology, the tab also has the **Repair mark (Inmetro)**:
+the mark number, the notes and the confirmation that the physical mark was affixed to the
+laboratory's copy.
+
+## Billing the order
+
+The order is billed whole, in one document. It gathers what the order itself charges (the approved
+quote's items, or the evaluation fee, if applied) and one line for each calibration
+opened from the order or linked to it, at the price of that calibration's service. The **Billing**
+property says where the order stands, and before it is billed the **What will be billed** section
+lists those lines. Once billed, the **Billing** block shows the **Open**, **Overdue** and
+**Received** amounts.
+
+Once the order has been billed, you cannot open or link a new calibration on it: the calibration
+would never be charged. Void the order's document to include it, or open a new order. The full
+rules are in [Ready to bill](../financeiro/pronto-para-faturar.mdx).
+
+## Documents
+
+| Document             | When                                                                       |
+| :------------------- | :------------------------------------------------------------------------- |
+| **Intake receipt**   | Generated when the order is opened; the instrument's data is frozen in it. |
+| **Instrument tag**   | Generated when the order is opened.                                        |
+| **Quote** (PDF)      | Generated on each issue, in the format the customer receives.              |
+| **Delivery receipt** | Generated on request, after the delivery is recorded.                      |
+
+SO documents are generated in Brazilian Portuguese, whatever language the screen is in.
+
+## What the customer sees and who is notified
+
+In the portal the customer follows the order under **Requests**, with its steps (**Received**,
+**In evaluation**, **Quote**, **In service**, **Ready**, **Delivered**), the quote to approve, the
+diagnosis, the service performed, the certificates and the instrument's status. See
+[The portal as customers see it](../portal-do-cliente/visao-geral.mdx).
+
+The customer receives emails about the order, in Brazilian Portuguese: order registered, each
+status change (evaluation, service started, final review, ready for pickup, delivered, closed,
+canceled, warranty return), quote sent, and the confirmation of the approval or the decline. The
+emails sent show in the order's **Activity**. The recipient is the customer contact on the order,
+or the email on the customer record.
+
+## Who can do what
+
+| Action                                                      | Roles                              |
+| :---------------------------------------------------------- | :--------------------------------- |
+| View, open and edit an SO, generate the receipt and the tag | Member, operator, admin, owner     |
+| View an SO and generate the receipt and the tag             | Technician (cannot open an SO)     |
+| Record an evaluation, start and finish execution            | Operator, technician, admin, owner |
+| Build and issue a quote, record the delivery                | Admin, owner                       |
+
+## On the desktop app
+
+Without a connection, the desktop app opens **New service order** and shows the orders on the
+device; an order created offline is sent to the cloud when the connection returns. The other
+actions on the order page, such as the quote, execution and delivery, need the cloud. See
+[Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx).

@@ -1,6 +1,114 @@
 ---
 title: "Intake and triage"
-description: "Receive instruments and requests and decide what happens to each: the Intake page and its lanes."
+description: "Receive instruments and requests and decide what happens to each: the Intake page and its stages."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, operacao/entrada-e-triagem). */}
+The **Intake** page puts everything that has reached the lab but not yet gone to the bench in one
+queue: customers' [calibration requests](./solicitacoes.mdx) and newly opened
+[service orders](./ordens-de-servico.mdx). Each record stays what it is and keeps its own
+lifecycle. Intake only shows them together, oldest first, so whoever does the triage sees what
+has waited longest.
+
+Open it from **Operations → Intake · triage**. The number next to that queue is the count of
+items in the **Triage** stage. The queue shows in the panel for owners, admins, operators and
+members.
+
+## The stages
+
+Intake has four stages, shown as tabs with a count each. The number on a tab is exactly the number
+of rows it opens.
+
+| Stage                    | What waits here                                                                                                                     |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Triage**               | Requests **Pending** and **Under review**; service orders **Opened**                                                                |
+| **Technical evaluation** | Service orders **Awaiting technician evaluation** and **In technical evaluation**                                                   |
+| **Quote**                | Service orders **Awaiting quote approval** and **Quote declined**                                                                   |
+| **Ready for the bench**  | Requests **Approved**, waiting to be converted into calibrations; service orders **Quote approved** and **Waiting for calibration** |
+
+A service order opened at the counter (**New service order**) starts as **Awaiting technician
+evaluation**, so it goes straight to **Technical evaluation**. An order whose intake type is
+**Warranty return** starts as **Warranty return** and shows in no Intake stage. Requests that are
+**Declined** or **Converted**, and orders past **Waiting for calibration** (repair, calibration,
+pickup, delivery), have left Intake.
+
+## The list and the record pane
+
+Each row shows whether it is a request (**REQ**) or a service order (**SO**), the number, how long
+the record has been in that stage (for example "Sent 3 days ago" or "Opened 2 days ago"), the
+customer, the instruments, and who has it when the list knows (the order's technician). The status
+only appears when the stage does not already say it, such as **Under review** inside Triage. A
+request whose **Requested due date** has passed shows "Requested due date passed on" and the date
+in red. The due day itself does not count as late.
+
+Above the list you can:
+
+- switch stage with the tabs;
+- filter by type: **All**, **Requests** or **SO**;
+- search by customer or number.
+
+The stage, the filter, the search and the selected record are kept in the URL, so you can send a
+colleague the link to a filtered view. For each status, Intake reads up to 100 records, newest
+first. When a status holds more than that, the list says **The oldest ones may be hidden** and
+links to the full list under **Requests** or **Service orders**.
+
+Beside the list is the pane of the selected record, with its data, its own stages and the actions
+that its state and your role allow. An action the state allows but your role does not stays on
+screen, disabled, with the reason. **Open request** and **Open SO** go to the full page. If an
+action moves the record out of the open stage, the pane says **Now in** and the name of the new
+stage, with a shortcut to it.
+
+### Request
+
+In a request's pane, the actions follow its lifecycle:
+
+| Action                        | When                                        | What it does                                                                                    |
+| :---------------------------- | :------------------------------------------ | :---------------------------------------------------------------------------------------------- |
+| **Mark as under review**      | Request **Pending**                         | Moves it to **Under review**.                                                                   |
+| **Approve and convert**       | **Pending**, **Under review**               | Approves, then converts into calibrations. This is the primary action.                          |
+| **Approve**                   | **Pending**, **Under review**               | Only approves. The request moves to **Ready for the bench**.                                    |
+| **Convert into calibrations** | **Approved**                                | Creates one calibration per instrument.                                                         |
+| **Decline**                   | **Pending**, **Under review**, **Approved** | Asks for a reason (at least 3 characters). Declining is final and the customer sees the reason. |
+
+Operators, technicians, admins and owners triage requests; members can only view them. To convert,
+the role also needs permission to create calibrations.
+
+A conversion done from Intake uses what the request page would fill in by itself: the one
+compatible published service of each instrument, no technician assigned, and as the due date the
+visit date or the requested due date. If an instrument has no compatible published service, or more
+than one, the action is disabled and names the instrument that needs a choice. In that case open
+the request and choose the service, technician and due date of each calibration. On a request
+that ships **At the customer's site**, the conversion also creates the visit. See
+[Calibration requests](./solicitacoes.mdx) and [On-site visits](./visitas.mdx).
+
+If **Approve and convert** approves but the conversion fails, the request stays **Approved**, in
+**Ready for the bench**, and the pane says that no calibration was created and why. You can try
+the conversion again.
+
+### Service order
+
+In a service order's pane, the primary button is the next command your role can run:
+
+- **Record evaluation**, **Issue quote** or **Record delivery** open the order on the right
+  stage, with its form. Intake does not repeat the form.
+- **Start execution** runs right there, without opening the order.
+- **Open calibration** opens the new calibration form already filled in with the customer, the
+  instrument and the order.
+
+When the order is waiting on someone (the customer's decision on the quote, for example), there is
+no button, and the pane says what it is waiting for. The stages and the commands of each state are
+in [Service orders](./ordens-de-servico.mdx).
+
+## Receiving an instrument at the counter
+
+The **New service order** button at the top of Intake opens the intake form for an order. It shows
+for roles that can create service orders: owners, admins, operators and members. On the same screen
+you can register the customer (**New customer**) and the instrument (**New instrument**) without
+losing what you already filled in, and the order generates the receipt and the instrument tag. The
+fields and the documents are in [Service orders](./ordens-de-servico.mdx#new-service-order).
+
+## On the desktop app
+
+The Intake page needs the cloud: it is not among the screens that work offline in the desktop app.
+What works offline is the intake itself: opening a service order (**New service order**) and
+registering an instrument, both synced when the connection returns. Customers' requests live in the
+cloud. See [Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx).

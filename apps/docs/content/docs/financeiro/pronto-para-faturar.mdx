@@ -1,6 +1,156 @@
 ---
 title: "Pronto para faturar"
-description: "Faturamento por ordem de serviço: o que está pronto para faturar, o que bloqueia e como gerar a cobrança."
+description: "O que está à espera de cobrança: as ordens de serviço, com as calibrações abertas nelas, e as calibrações avulsas. Regras, bloqueios e como o envio segue para os recebíveis e o ERP."
 ---
 
-{/* TODO(U2): write this page (docs/docs-rewrite-plan.md, financeiro/pronto-para-faturar). */}
+**Financeiro → Pronto para faturar** lista o trabalho concluído que ainda não foi cobrado, em duas
+abas:
+
+- **Ordens de serviço**: cada OS é cobrada inteira, por um só documento.
+- **Calibrações avulsas**: as calibrações que não são de nenhuma OS.
+
+A página é do proprietário e do administrador. Veja a [visão geral do financeiro](./visao-geral.mdx).
+
+## A regra: a OS cobra as calibrações dela
+
+Uma calibração **pertence a uma OS** quando foi aberta a partir dela (**Abrir calibração**, na
+[página da OS](../operacao/ordens-de-servico.mdx)) ou vinculada a ela. Uma OS que não foi cancelada
+cobra o que é dela e as calibrações dela, num único documento de cobrança:
+
+- **O trabalho da própria OS**: os itens do orçamento aprovado (ou o total do orçamento, numa só
+  linha) ou, sem orçamento aprovado, a **Taxa de avaliação** da OS, se ela estiver marcada como
+  aplicada. Um orçamento só enviado, sem resposta, não é cobrado.
+- **Uma linha por calibração da OS**, com o preço do serviço da calibração e o código dela. Só
+  entram as calibrações com o certificado emitido. As canceladas ficam de fora.
+
+O preço de cada calibração vem do **contrato** do cliente para aquele serviço, na unidade, quando
+há um contrato ativo e em vigor (veja [Contratos comerciais](./contratos.mdx)). Sem contrato, vale
+o preço do cadastro do [serviço](../cadastros/servicos.mdx). O preço fica gravado na calibração
+quando ela é cobrada (ou quando a lista de avulsas é aberta) e não muda depois.
+
+Uma calibração é cobrada por **uma única OS**, ou avulsa, nunca por dois caminhos:
+
+- Uma calibração de uma OS não aparece em **Calibrações avulsas**, e não dá para criar uma cobrança
+  avulsa para ela.
+- Uma **retificação** de certificado nunca é cobrada: a calibração original carrega a cobrança, e
+  a retificação não entra em nenhuma OS nem na lista de avulsas.
+- Não dá para vincular a uma OS uma calibração que outra OS já cobra, nem uma que já foi faturada.
+- Uma OS cancelada não cobra nada, e as calibrações dela ficam livres. Reabri-la (pela API) é
+  recusado se uma delas passou a ser cobrada por outra OS ou já foi faturada.
+
+### Calibração que chega depois da cobrança
+
+Depois que a OS tem um documento de cobrança, não dá para abrir nem vincular uma nova calibração a
+ela, porque a calibração nunca seria cobrada. O sistema recusa e diz o que fazer: **anular o
+documento da OS** para incluí-la (a OS é faturada de novo, com a calibração) ou abrir uma nova OS
+para a calibração. Pelo mesmo motivo, não dá para desvincular uma calibração de uma OS já faturada.
+
+## A aba Ordens de serviço
+
+### Quais OS entram
+
+Entram as ordens **Pronta para retirada**, **Entregue ao cliente** e **Encerrada**, exceto as
+encerradas sem receita (orçamento recusado e devolvida, condenada e devolvida, cancelada antes da
+execução). A fila lê as 200 ordens atualizadas mais recentemente. Cada linha mostra a **Ordem**, o
+cliente, a **Situação**, quando foi **Concluída**, as calibrações e o **Valor**.
+
+A situação de cada OS é uma destas:
+
+| Situação                      | Significado                                             |
+| :---------------------------- | :------------------------------------------------------ |
+| **Pronto para faturar**       | Sem bloqueios e sem documento: pode ser enviada.        |
+| **Bloqueado**                 | Há algo a corrigir antes de faturar (veja abaixo).      |
+| **Faturado**                  | Já tem documento de cobrança, ainda não enviado ao ERP. |
+| **Enviado para o financeiro** | O documento foi enviado ao ERP.                         |
+
+O cabeçalho soma o valor das ordens prontas, por moeda. Um filtro por situação e a busca por
+cliente ou OS ajudam a achar uma ordem.
+
+### O que bloqueia uma OS
+
+Cada bloqueio diz o que está errado, quem resolve (**Operação**, **Financeiro**, **Comercial** ou
+**Administrador**) e como:
+
+| Bloqueio                                                           | O que fazer                                                                                                                                       |
+| :----------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CPF/CNPJ, e-mail ou endereço do cliente ausentes (cidade e estado) | Completar o cadastro do [cliente](../cadastros/clientes.mdx).                                                                                     |
+| Calibrações da OS ainda não aprovadas                              | Aprovar ou cancelar as calibrações antes de faturar a OS.                                                                                         |
+| Valor da OS igual a zero                                           | Definir o valor aprovado do orçamento ou o preço do serviço.                                                                                      |
+| Calibração sem preço de serviço                                    | Definir o preço do serviço da calibração.                                                                                                         |
+| Calibração já faturada à parte ou por outra OS                     | Anular esse documento para faturar a OS com ela.                                                                                                  |
+| Preços em moedas diferentes                                        | Deixar a OS e as calibrações dela na mesma moeda. O valor da própria OS é sempre em reais; ajuste o preço do serviço ou o contrato da calibração. |
+| Peça do orçamento sem material do catálogo                         | Vincular a peça a um material. Só vale quando a integração com a Conta Azul exporta vendas.                                                       |
+
+### Ver o que será cobrado
+
+Antes de enviar, a linha mostra o que o documento vai cobrar: primeiro as linhas da própria OS e
+depois uma linha por calibração, com o código, a quantidade e o valor. Uma linha **Sem preço** não
+pode ser enviada. O envio emite o documento na hora, sem rascunho, então essa lista é a revisão.
+
+Quando um item do orçamento parece repetir uma calibração da OS (a descrição fala em calibração ou
+aferição, ou tem o nome do serviço ou do instrumento), a linha mostra o aviso **Revise antes de
+enviar**: o orçamento pode já incluir a calibração, que a OS também cobra. O aviso não bloqueia: se
+a cobrança dupla estiver certa, envie assim mesmo. É uma comparação de texto, para uma pessoa
+conferir.
+
+### Enviar ao financeiro
+
+**Enviar** (ou **Enviar ao financeiro (N)**, com várias linhas selecionadas) emite o documento de
+cobrança de cada OS **Pronto para faturar** e o envia à integração financeira. Ele precisa de uma
+integração financeira ativa, a [Conta Azul](../integracoes/conta-azul.mdx) ou o
+[conector HTTP genérico](../integracoes/conectores-erp.mdx): sem ela, a página avisa **Envio ao
+financeiro indisponível** e oferece **Abrir integrações**.
+
+O diálogo de confirmação mostra as linhas de cada OS. Ao confirmar, para cada OS:
+
+1. Se ela já tem um rascunho de documento, ele é emitido. Senão, o documento é criado e emitido,
+   com o número, o vencimento pelo prazo de pagamento (o maior entre o padrão e o do contrato) e uma
+   parcela única com o total.
+2. O documento é enviado à integração financeira. Se o envio falhar, o documento continua emitido,
+   e o aviso diz para exportá-lo de novo na fila do ERP.
+
+Cada OS é processada por si. O resultado vem num só aviso:
+
+| Resultado                           | O que acontece                                                                                      |
+| :---------------------------------- | :-------------------------------------------------------------------------------------------------- |
+| Todas enviadas                      | Aviso de sucesso. As ordens saem da fila de prontas.                                                |
+| Enviadas, mas o ERP recusou o envio | Aviso: documentos emitidos, exportação falhou. Exporte de novo pela fila do ERP.                    |
+| Algumas falharam                    | Aviso com o motivo da primeira. As que falharam seguem na fila e selecionadas, para tentar de novo. |
+| Nenhuma enviada                     | Aviso de erro com o motivo. O diálogo e a seleção continuam para nova tentativa.                    |
+
+Um motivo de falha é, por exemplo, uma calibração ainda não aprovada, sem preço, ou já faturada em
+outro documento: as mesmas regras acima, vistas na hora do envio. Os motivos de recusa da API
+aparecem em português.
+
+Se o laboratório usa o **Envio automático**, o sistema também faz esse envio sozinho quando um
+certificado é aprovado e a OS está pronta, e deixa para uma pessoa a OS que tem aviso de revisão ou
+bloqueio. As regras estão em [Liberação e envio ao cliente](../certificados/liberacao-e-envio.mdx).
+
+## A aba Calibrações avulsas
+
+Lista as calibrações **aprovadas (ou retificadas)** que não são de nenhuma OS, ainda sem documento
+de cobrança, as 100 aprovadas mais recentemente. Cada linha mostra a **Calibração**, a **Unidade**,
+quando foi **Aprovada**, o **Prazo** de pagamento e o **Valor**. Essa aba exige a permissão de criar
+documentos de cobrança, que administrador e proprietário têm.
+
+- **Faturar** cria a cobrança de uma calibração.
+- Para juntar várias num só documento, selecione as linhas e use **Faturar juntas (N)**. Elas têm de
+  ser de **um cliente, uma unidade e uma moeda**: a seleção só aceita linhas do mesmo grupo.
+
+Em ambos os casos, o sistema cria um documento **em rascunho**. Emitir e enviar são passos do
+próprio documento: veja [Cobranças e recebíveis](./cobrancas-e-recebiveis.mdx). Os preços dessas
+calibrações ficam gravados no momento em que a lista é aberta.
+
+## O que não entra na cobrança
+
+- Calibrações canceladas e retificações.
+- Custos de terceiros e de peças: só entram nas [análises de margem](./visao-geral.mdx#margens).
+- Um orçamento que o cliente não aprovou (só a taxa de avaliação marcada como aplicada).
+
+## Depois do envio
+
+O documento aparece em **Recebíveis**, com a parcela a receber. A OS passa a mostrar **Faturado**
+ou **Enviado para o financeiro** na propriedade **Faturamento**, e, depois, os valores **Em
+aberto**, **Vencido** e **Recebido**. Quando o documento é **anulado**, a OS e as calibrações dela
+voltam a ficar livres para uma nova cobrança. O ciclo do documento está em
+[Cobranças e recebíveis](./cobrancas-e-recebiveis.mdx).

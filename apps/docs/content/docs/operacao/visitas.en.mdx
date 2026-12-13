@@ -1,6 +1,135 @@
 ---
 title: "On-site visits"
-description: "Calibrations at the customer's site: scheduling the visit, taking standards, working in the field and closing."
+description: "The technician's trip to the customer for on-site calibration: how a visit starts from a request, how it moves, what the customer does in the portal and who is notified."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, operacao/visitas). */}
+A **visit** is a trip by a technician to the customer's site to calibrate instruments that do not
+leave it (**on-site** calibration). A visit groups several instruments: each one is a
+[calibration](../calibracoes/visao-geral.mdx) tied to the same trip.
+
+Open it from **Operations → On-site visits**. The list shows the visits of your unit or only the
+ones assigned to you, and highlights the ones waiting for confirmation and the ones with a
+reschedule request. Visits need the cloud: in the desktop app without a connection, the list and
+the visit page are unavailable. The calibration of each instrument, on the other hand, can be run
+offline once it is assigned. See [Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx).
+
+## How a visit is created
+
+A visit starts when the lab [converts](./solicitacoes.mdx#converting-into-calibrations) a request
+whose shipping is **At the customer's site**. On the approved request, the **On-site visit** section
+asks for the **Visit date** and the **Visit technician**. The visit groups every instrument on the
+request, and each calibration created is already tied to it, with the address the customer asked
+for as the calibration location.
+
+- With **both date and technician** filled in, the visit starts **Confirmed**.
+- With either missing, it starts **Proposed**, to be scheduled later on the visit itself.
+
+There is no other way to create a visit in the app. The visit page shows the request it came from
+under **Source**.
+
+## The list
+
+The list shows each visit's **Date**, customer, **Technician**, **Instruments** and **Status**. The
+scope switches between **Mine** and **Whole unit**, and the status filter offers **Proposed**,
+**Confirmed**, **In progress**, **Completed** and **Canceled**. A button filters the visits with
+**Reschedule requested**. The **Filter this page…** box filters only the open page, by customer,
+technician or address. The list is paged.
+
+A visit marked **Customer confirmed** has had its attendance confirmed by the customer. One marked
+**Reschedule requested** has a customer request waiting for an answer.
+
+## Statuses
+
+| Status          | Meaning                                                                                                                                                                                                                    |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Proposed**    | The visit exists but does not have a confirmed date and technician yet.                                                                                                                                                    |
+| **Confirmed**   | Date and technician set. This is the status in which the customer is notified.                                                                                                                                             |
+| **In progress** | At least one calibration of the visit left draft. The system changes the status by itself.                                                                                                                                 |
+| **Completed**   | The trip is over: with the **Complete visit** button (from Confirmed or In progress) or, by itself, when every calibration of the visit is approved, superseded by an amendment or canceled and at least one was approved. |
+| **Canceled**    | The visit was canceled, with an optional reason. Calibrations already created are **not** removed.                                                                                                                         |
+
+The usual path, with cancellation possible at any time while the visit is open:
+
+```text title="Diagram: visit lifecycle"
+Proposed ──► Confirmed ──► In progress ──► Completed
+    │            │              │
+    └────────────┴──────────────┴──► Canceled
+```
+
+When the calibrations move forward, the system also moves the visit through two shortcuts the
+diagram does not show: a calibration that leaves draft puts a still-**Proposed** visit straight into
+**In progress**, skipping Confirmed, and a **Proposed** visit goes straight to **Completed** when
+every calibration is approved, superseded or canceled and at least one was approved. These jumps
+are automatic. The manual **Complete visit** button only works from Confirmed or In progress.
+
+## Scheduling, assigning and completing
+
+Open the visit. The **Scheduling** card has the **Visit date** and the **Technician**:
+
+- **Confirm visit** takes a visit from **Proposed** to **Confirmed** and requires a date and a
+  technician. The customer is notified.
+- **Reschedule** changes the date, and **Assign technician** (or **Reassign technician**) changes
+  the technician, while the visit is open (**Proposed**, **Confirmed** or **In progress**). The
+  customer is notified of a date change.
+- **Complete visit** closes the trip from **Confirmed** or **In progress**.
+- **Cancel visit**, in the page menu, asks for an optional **Cancellation reason** that goes in the
+  notice and is recorded. The visit leaves the schedule and cannot be reactivated.
+
+**Completed** and **Canceled** close the visit to edits.
+
+### The visit's instruments
+
+The **Instruments** section lists the trip's calibrations. While the visit is **Proposed**, you can
+**Add instrument** (an instrument of the same customer, with its service, which creates the
+calibration already tied to the visit) and remove an instrument whose calibration is still a draft.
+Removing it cancels that calibration. Once the visit is confirmed, its list of instruments does not
+change.
+
+The reference standards used in each calibration are chosen when the calibration is run, not on the
+visit. See [Running a calibration](../calibracoes/execucao.mdx).
+
+## What the customer does in the portal
+
+On the portal's **Calendar** page, the **Upcoming visits** panel shows the visits scheduled for the
+customer, with the date (or **Date to be confirmed**) and the status. For each visit, the customer
+can:
+
+- **Confirm attendance**: says they will be ready to receive the technician. The visit then shows
+  **Customer confirmed** to your team, who only need to chase the ones that have not confirmed.
+- **Request reschedule**: asks for another date, with an optional reason and up to 3 **Preferred
+  windows** (a date and a period: **Morning**, **Afternoon** or **Any time**). The request stays
+  pending until the lab answers, and there is only one pending request per visit.
+
+When there is a pending request, the visit page shows the alert **Customer requested rescheduling**,
+with the preferred windows, the **New date** field and two actions:
+
+- **Accept and reschedule**: the visit moves to the new date.
+- **Decline reschedule**: the visit keeps its current date, and you can give an optional reason,
+  which the customer receives.
+
+A date change made by the lab, the cancellation and the completion of the visit all close the
+pending request.
+
+## Who can do what
+
+Visits follow the permission of requests: operators, technicians, admins and owners schedule,
+confirm, reschedule, cancel and complete; members can only view. See
+[Roles and permissions](../plataforma/permissoes.mdx).
+
+## Who is notified
+
+| Event                           | Who receives it                                                                                   | Channels                                                 |
+| :------------------------------ | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------- |
+| On-site visit scheduled         | The assigned technician, on conversion and when the visit is assigned                             | In the system                                            |
+| On-site visit confirmed         | The customer who submitted the request                                                            | In the app and email                                     |
+| On-site visit rescheduled       | The technician and the customer, except whoever made the change                                   | In the app (technician); in the app and email (customer) |
+| On-site visit canceled          | The technician and the customer, except whoever canceled; the reason goes along                   | In the app (technician); in the app and email (customer) |
+| On-site visit reminder          | The technician and the customer, once per 3-day window, when the confirmed visit is within 3 days | In the app (technician); in the app and email (customer) |
+| Customer confirmed attendance   | Owner, admins and operators                                                                       | In the system                                            |
+| Customer requested rescheduling | Owner, admins and operators                                                                       | In the system                                            |
+| Reschedule not possible         | The customer who asked for the reschedule                                                         | In the app and email                                     |
+
+Each person turns on or off the notices they receive: lab staff in
+[Notifications](../plataforma/notificacoes.mdx), and the customer in the portal preferences.
+The "reschedule not possible" notice only has a switch in the portal (there it is called
+**Reschedule not accepted**): the lab's settings do not have that option. Emails are sent in Brazilian Portuguese.

@@ -1,88 +1,258 @@
 ---
 title: "Ordens de serviço"
-description: O envelope comercial que organiza orçamento, aprovação, prazo, mão de obra e logística — distinto das ordens de calibração técnicas.
+description: "O registro do instrumento que dá entrada no laboratório: avaliação técnica, orçamento, execução, calibrações abertas a partir dela, entrega e cobrança."
 ---
 
-{/* TODO(U2): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, operacao/ordens-de-servico). */}
-A **ordem de serviço** é o registro comercial do trabalho. Ela organiza orçamento, prazo, aprovação do cliente, eventuais reparos e logística de entrega. Não contém medições — essas vivem nas [ordens de calibração](/calibracoes/visao-geral) associadas.
+A **ordem de serviço** (OS) acompanha um instrumento desde o recebimento no laboratório até a
+entrega: avaliação técnica, orçamento, execução, as calibrações que ele precisa e a devolução. Há
+uma OS por instrumento. A OS não guarda medições: elas ficam nas [calibrações](../calibracoes/visao-geral.mdx)
+abertas a partir dela. Antes de continuar, leia
+[Calibração e ordem de serviço](../conceitos/calibracao-vs-ordem-de-servico.mdx).
 
-A distinção entre ordem de serviço e ordem de calibração é fundamental — leia [Calibração vs. Ordem de Serviço](/conceitos/calibracao-vs-ordem-de-servico) antes de prosseguir.
+Abra em **Operação → Todas as OS**. As OS novas também aparecem na [Entrada](./entrada-e-triagem.mdx).
 
-Acesse em **Painel → Ordens de Serviço** (`/dashboard/service-orders`).
+## De onde vem uma OS
 
-## De onde vem uma ordem de serviço
+Quem recebe o instrumento abre a OS à mão, com **Nova OS**, normalmente no balcão. A OS é
+independente da [solicitação](./solicitacoes.mdx) do cliente: converter uma solicitação gera
+calibrações, não uma OS.
 
-Uma ordem é criada manualmente pelo atendimento do laboratório, normalmente no recebimento do equipamento. Ela é independente da [solicitação](/operacao/solicitacoes) do cliente: converter uma solicitação gera calibrações, não uma ordem de serviço.
+## A lista
 
-## Ciclo de vida
+A lista mostra, para cada OS, o número, o instrumento, o **Cliente**, o **Técnico**, o **Valor** e
+o **Status**. OS **Urgente**, **Garantia** ou **Contrato** trazem essa marca ao lado do número. As
+abas filtram por **Todas**, **Aguardando avaliação**, **Aguardando cliente** e **Prontas para
+retirada**, e um menu reúne os demais status. **Atribuídas a mim** mostra só as OS em que você é o
+técnico responsável. A busca procura por número da OS, cliente, instrumento ou número de série. O
+cabeçalho conta as OS e diz quantas aguardam a aprovação do orçamento.
 
-A ordem de serviço atravessa uma máquina de estados de 16 etapas que cobre orçamento, reparo, calibração e entrega. As principais transições:
+## Nova OS
 
+**Nova OS** abre o formulário de entrada. Quem pode abrir uma OS: proprietário, administrador,
+operador e membro. Os campos marcados com \* são obrigatórios.
+
+| Seção                        | Campos                                                                                                                                                                                                         |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Instrumento**              | **Cliente** \* e **Instrumento** \*. Você pode cadastrar (**Novo cliente**, **Novo instrumento**) ou **Editar** sem sair do formulário. Um cliente suspenso não recebe OS nova até regularizar a qualificação. |
+| **Atendimento**              | **Local do serviço** (**No laboratório** ou **No cliente**), **Tipo de entrada**, **Devolução** e **Prioridade**.                                                                                              |
+| **Estado na entrada**        | **Defeito reclamado** \*, **Condição aparente** \*, **Acessórios recebidos**, **Taxa de avaliação** (opcional) e **Marca de selagem retirada**.                                                                |
+| **Documentos e observações** | **NF de remessa**, **Chave NF-e**, **Observação visível ao cliente** e **Observação interna**.                                                                                                                 |
+
+O **Tipo de entrada** pode ser **Balcão**, **Transportadora**, **Portador terceiro**, **Interna** ou
+**Retorno em garantia**. Com **Transportadora**, informe a transportadora (obrigatória) e o
+documento dela. Com **Portador terceiro**, informe o portador (obrigatório), o documento e o
+telefone. A **Devolução** é **Retirada no laboratório**, **Envio ao cliente** ou **Retirada por
+terceiro**. A **Prioridade** é **Normal**, **Urgente**, **Contrato** ou **Garantia**.
+
+Clique em **Salvar** (Ctrl+Enter) para abrir a OS, ou em **Salvar e abrir outra** (Ctrl+Shift+Enter)
+para abrir a OS seguinte do mesmo balcão sem sair da tela. Ao salvar, o sistema gera o número da OS
+(por exemplo, OS-2026-000005), o **comprovante de recebimento** e a **etiqueta do instrumento**. Os
+dados do instrumento ficam congelados no comprovante. A OS nasce em **Aguardando avaliação do
+técnico**, ou em **Retorno em garantia** quando o tipo de entrada é **Retorno em garantia**. O
+cliente recebe um e-mail de confirmação.
+
+## A página da OS
+
+O título é o instrumento, com o número da OS ao lado, o status e uma linha com o cliente, a tag e o
+número de série.
+
+- **Etapas.** Quatro abas de etapa: **Avaliação técnica**, **Orçamento**, **Execução** e
+  **Entrega**. Cada aba diz em que pé a etapa está: **Concluída**, **Aguardando diagnóstico**,
+  **Rascunho salvo**, **Aguardando cliente**, **Em andamento**, **Próxima** ou **Não necessário**
+  (a OS nunca precisou dela). Uma etapa que ainda não pode ser aberta fica bloqueada, com o que a
+  libera, por exemplo **Após a avaliação** ou **Quando pronta**.
+- **Próximo passo.** Um cartão diz o que fazer agora e traz o único botão principal que o seu papel
+  pode executar. Quando a OS espera outra pessoa (o cliente, a calibração, a revisão final), o
+  cartão diz quem tem a bola, sem botão.
+- **Propriedades.** Entrada, **Defeito relatado**, **Condição**, **Acessórios**, **Prioridade**,
+  **Local**, **Unidade**, **Tipo**, **Faturamento** e **E-mails** (o destinatário e quantos
+  e-mails foram enviados).
+- **Ações da OS** (menu ⋯). **Pré-visualizar comprovante de recebimento**, **Gerar** e **Abrir
+  comprovante de recebimento**, **Gerar** e **Abrir etiqueta do instrumento**, e **Registrar NC**,
+  para abrir uma [não conformidade](../qualidade/nao-conformidades.mdx) ligada à OS.
+- **Atividade.** A linha do tempo da OS: cada mudança, quem fez e quando, e cada e-mail enviado ao
+  cliente, com o estado de envio.
+
+Uma OS **Encerrada** ou **Cancelada** vira só consulta: todas as etapas ficam como registro.
+
+## Status
+
+| Status                                | Significado                                                                                                 |
+| :------------------------------------ | :---------------------------------------------------------------------------------------------------------- |
+| **Aberta**                            | Criada sem status definido. As OS abertas pelo balcão já nascem em **Aguardando avaliação do técnico**.     |
+| **Aguardando avaliação do técnico**   | Entrou no laboratório; falta registrar a avaliação.                                                         |
+| **Em avaliação técnica**              | Avaliação em curso. O app registra a avaliação de uma vez, então a OS só chega aqui se for movida pela API. |
+| **Aguardando aprovação do orçamento** | O orçamento foi emitido e a OS espera a decisão do cliente.                                                 |
+| **Orçamento aprovado**                | O cliente aprovou; o serviço pode começar.                                                                  |
+| **Orçamento recusado**                | O cliente recusou.                                                                                          |
+| **Reparo em andamento**               | A execução foi iniciada.                                                                                    |
+| **Aguardando calibração**             | O instrumento espera a calibração.                                                                          |
+| **Calibração em andamento**           | A calibração está em curso.                                                                                 |
+| **Aguardando revisão final**          | O serviço terminou; falta a conferência final.                                                              |
+| **Pronta para retirada**              | Liberada para o cliente retirar ou receber.                                                                 |
+| **Entregue ao cliente**               | A entrega foi registrada.                                                                                   |
+| **Encerrada**                         | Fim do ciclo.                                                                                               |
+| **Cancelada**                         | Cancelada antes do fim.                                                                                     |
+| **Retorno em garantia**               | Instrumento que voltou dentro da garantia, à espera de avaliação.                                           |
+
+O caminho que o app percorre, por botões, vai assim:
+
+```text title="Diagrama: caminho de uma OS no app"
+Aguardando avaliação do técnico
+        │ Registrar avaliação
+        ├── requer orçamento ──► Aguardando aprovação do orçamento
+        │                          ├── cliente aprova ──► Orçamento aprovado ──► Reparo em andamento
+        │                          └── cliente recusa ──► Orçamento recusado        │ Finalizar execução
+        ├── calibração, sem orçamento ─────────────────────────┐                    │
+        │                                                      ▼                    ▼
+        │                                         Aguardando calibração ◄── (com calibração após o reparo)
+        │                                                      │ Abrir calibração
+        │                                                      ▼
+        │                                  Calibração em andamento / Aguardando revisão final
+        └── nada a fazer ──► Pronta para retirada ◄────────────┘
+                                   │ Registrar entrega
+                                   ▼
+                            Entregue ao cliente ──► Encerrada
 ```
-Aberta
-   ↓
-Aguardando avaliação técnica
-   ↓
-Em avaliação
-   ↓
-Aguardando aprovação do orçamento  ────→ Orçamento rejeitado → Cancelada
-   ↓
-Orçamento aprovado
-   ↓
-(Reparo, se aplicável)
-   ↓
-Aguardando calibração
-   ↓
-Calibração em andamento  ────→ uma ou mais [ordens de calibração](/calibracoes/visao-geral)
-   ↓
-Aguardando revisão final
-   ↓
-Pronta para retirada
-   ↓
-Entregue
-   ↓
-Fechada
-```
 
-As transições permitidas são fixas e auditadas. Não é possível avançar uma ordem para um estado fora da sequência declarada.
+As transições são fixas, e o banco recusa qualquer outra. O app não tem botão para
+**cancelar**, **encerrar** ou **reabrir** uma OS, nem para avançá-la de **Aguardando calibração**
+até **Pronta para retirada**: a situação da OS não acompanha sozinha o andamento das calibrações
+dela. Esses movimentos são feitos pela API de ordens de serviço, com uma atualização de status.
 
-## O que a ordem de serviço contém
+## Avaliação técnica
 
-- **Cliente** — vinculado ao cadastro em [Clientes](/cadastros/clientes).
-- **Itens** — instrumentos a calibrar; podem incluir avaliação para reparo.
-- **Serviços** — referenciados ao [catálogo](/cadastros/servicos).
-- **Orçamento** — valores de mão de obra, peças, calibração; aprovado pelo cliente antes da execução.
-- **Reparos** — registro de intervenções técnicas externas à calibração propriamente dita.
-- **Prazo (TAT)** — sugerido pelo catálogo de serviços; ajustável.
-- **Logística** — recebimento, devolução, observações sobre embalagem.
+É a primeira etapa. Preencha:
 
-## Conexão com ordens de calibração
+- **Diagnóstico**: causa provável, condição encontrada e limitações técnicas. É obrigatório.
+- **Ação recomendada**: **Reparo**, **Somente calibração**, **Devolver sem reparo**, **Condenado**,
+  **Atendimento em garantia** ou **Serviço externo**.
+- **Problemas detectados** e **Observação para o cliente**, opcionais. A observação pode aparecer
+  nas comunicações com o cliente.
+- **Início da avaliação**, uma data que você pode ajustar e salvar à parte.
+- As caixas **Requer orçamento**, **Requer aprovação** e **Calibração após reparo**.
 
-Uma ordem de serviço pode disparar uma ou mais ordens de calibração — uma por instrumento ou por serviço, dependendo do contrato. As ordens de calibração:
+Clique em **Registrar avaliação**. A caixa **Requer orçamento** decide o destino: com ela marcada, a
+OS vai para **Aguardando aprovação do orçamento**; sem ela, mas com **Calibração após reparo**
+marcada, vai para **Aguardando calibração**; sem nenhuma das duas, vai para **Pronta para
+retirada**. Registram avaliação operador, técnico, administrador e proprietário.
 
-- são criadas automaticamente quando a ordem de serviço entra em **Calibração em andamento**;
-- têm seu próprio ciclo de vida técnico (rascunho, execução, revisão, aprovação);
-- emitem certificados independentes, que ficam disponíveis no portal do cliente.
+Depois de registrada, a avaliação pode ser revisada (**Revisar avaliação**), com um **Motivo da
+revisão**. O motivo é obrigatório quando um orçamento já saiu do laboratório, porque o cliente
+aprovou um preço com base naquele diagnóstico. A revisão fica no histórico e não muda a etapa da
+OS sozinha.
 
-O fechamento da ordem de serviço **só** é permitido quando todas as ordens de calibração associadas estão aprovadas (ou explicitamente canceladas).
+## Orçamento
 
-## Visibilidade para o cliente
+Na aba **Orçamento**, monte os itens: cada um tem **Tipo** (**Serviço**, **Peça**, **Serviço
+externo**, **Frete**, **Desconto**, **Taxa de avaliação** ou **Outro**), descrição, quantidade,
+unidade e valor unitário. Um item do tipo **Peça** pode apontar para um material do
+[catálogo](../cadastros/materiais.mdx). Preencha também o **Prazo do serviço**, as **Condições de
+pagamento** e a **Mensagem ao cliente**.
 
-Pelo portal, o cliente acompanha:
+- **Salvar rascunho** guarda o orçamento sem enviá-lo.
+- **Emitir orçamento** (com o número da versão) envia ao cliente. Cada emissão cria uma nova
+  versão, e a mais recente aparece primeiro em **Versões do orçamento**. Um orçamento passa por
+  **Rascunho**, **Enviado**, **Aprovado** ou **Recusado**.
+- **Nova versão do orçamento** abre outra versão, por exemplo depois de uma recusa. O link das
+  versões anteriores deixa de valer.
 
-- o status da ordem e a linha do tempo de eventos;
-- o orçamento (aprovação eletrônica);
-- o prazo previsto e efetivo;
-- o diagnóstico, as peças e os serviços executados, lacres aplicados e garantia, quando houver;
-- os certificados emitidos.
+Emitem orçamentos o administrador e o proprietário.
 
-Quando o cliente aprova o orçamento via portal, o evento é registrado com carimbo de tempo e identidade do usuário do cliente.
+O cliente decide pelo portal (**Revisar orçamento**, depois **Aprovar orçamento** ou **Recusar**) ou
+pelo link do e-mail, que pede o **código de aprovação** enviado junto: 8 letras e números, que
+deixa de funcionar quando o orçamento é respondido ou expira. A decisão é registrada com a data e
+quem decidiu. Aprovado, a OS vai para **Orçamento aprovado**; recusado, para **Orçamento
+recusado**. Um orçamento adicional respondido quando o instrumento já está na bancada não muda a
+etapa da OS: só registra a resposta. O laboratório não registra a decisão pelo cliente no app.
 
-## Notificações
+## Execução
 
-| Evento | Destino |
-| :--- | :--- |
-| Orçamento publicado | Cliente |
-| Orçamento aprovado/rejeitado pelo cliente | Atendimento do laboratório |
-| Pronto para retirada | Cliente |
-| Entregue | Cliente |
+Com o orçamento aprovado (**Orçamento aprovado**), **Iniciar execução** abre a etapa.
+Para o serviço feito, registre:
+
+- **Serviço executado** e **Peças utilizadas**;
+- **Resultado**: **Reparado**, **Não reparado**, **Condenado**, **Devolvido sem serviço** ou
+  **Enviado a terceiro**;
+- **Notas técnicas internas**, opcionais;
+- **Encaminhar para calibração após o reparo**.
+
+**Finalizar execução** leva a OS a **Aguardando calibração**, se a caixa estiver marcada, ou a
+**Aguardando revisão final**. Se a OS não precisou de reparo, a etapa mostra que seguiu sem
+registro de execução. Iniciam e finalizam a execução operador, técnico, administrador e
+proprietário.
+
+## Calibrações da OS
+
+Com a OS em **Aguardando calibração**, o botão **Abrir calibração** abre a tela de nova calibração
+já preenchida com o cliente, o instrumento e a OS. A calibração aberta assim pertence à OS: é a OS
+que a cobra. Uma calibração também pode ser vinculada a uma OS pela API. Ela segue o fluxo normal de
+[calibrações](../calibracoes/visao-geral.mdx), com execução, revisão e certificado.
+
+A página da OS não lista as calibrações dela. As calibrações aparecem na linha da OS em
+[Pronto para faturar](../financeiro/pronto-para-faturar.mdx) e, para o cliente, no portal.
+
+## Entrega
+
+Com a OS **Pronta para retirada**, a aba **Entrega** pede a **Forma de entrega** (**Retirada no
+laboratório**, **Envio ao cliente** ou **Retirada por terceiro**), o **Documento do recebedor** e as
+**Observações da entrega**. **Registrar entrega** leva a OS a **Entregue ao cliente**, e **Gerar
+comprovante de entrega** produz o comprovante em PDF, que **Abrir comprovante** mostra. Registram a
+entrega o administrador e o proprietário.
+
+Se o instrumento está sujeito à metrologia legal, a aba também tem a **Marca de Reparo (Inmetro)**:
+o número da marca, as observações e a confirmação de que a marca física foi aposta na via do
+laboratório.
+
+## Cobrança da OS
+
+A OS é cobrada inteira, por um único documento. Ele reúne o que a própria OS cobra (os itens do
+orçamento aprovado, ou a taxa de avaliação, se estiver aplicada) e uma linha para cada
+calibração aberta a partir da OS ou vinculada a ela, com o preço do serviço da calibração. A
+propriedade **Faturamento** diz em que pé a OS está, e, antes de ser faturada, a seção **O que será
+cobrado** lista essas linhas. Depois de faturada, o bloco **Cobrança** mostra os valores **Em
+aberto**, **Vencido** e **Recebido**.
+
+Quando a OS já foi faturada, não dá para abrir nem vincular uma nova calibração a ela: a calibração
+nunca seria cobrada. Anule o documento da OS para incluí-la, ou abra uma nova OS. As regras
+completas estão em [Pronto para faturar](../financeiro/pronto-para-faturar.mdx).
+
+## Documentos
+
+| Documento                      | Quando                                                               |
+| :----------------------------- | :------------------------------------------------------------------- |
+| **Comprovante de recebimento** | Gerado ao abrir a OS; os dados do instrumento ficam congelados nele. |
+| **Etiqueta do instrumento**    | Gerada ao abrir a OS.                                                |
+| **Orçamento** (PDF)            | Gerado a cada emissão, no formato que o cliente recebe.              |
+| **Comprovante de entrega**     | Gerado a pedido, depois de registrar a entrega.                      |
+
+Os documentos da OS são gerados em português, qualquer que seja o idioma da tela.
+
+## O que o cliente vê e quem é avisado
+
+No portal, o cliente acompanha a OS em **Pedidos**, com as etapas (**Recebido**, **Em avaliação**,
+**Orçamento**, **Em serviço**, **Pronto**, **Entregue**), o orçamento para aprovar, o diagnóstico,
+o serviço realizado, os certificados e a situação do instrumento. Veja
+[O portal visto pelo cliente](../portal-do-cliente/visao-geral.mdx).
+
+O cliente recebe e-mails da OS, em português: OS registrada, cada mudança de status (avaliação,
+serviço iniciado, revisão final, pronto para retirada, entregue, encerrada, cancelada, retorno em
+garantia), orçamento enviado e a confirmação da aprovação ou da recusa. Os e-mails enviados
+aparecem na **Atividade** da OS. O destinatário é o contato do cliente na OS, ou o e-mail do
+cadastro.
+
+## Quem pode fazer o quê
+
+| Ação                                                         | Papéis                                         |
+| :----------------------------------------------------------- | :--------------------------------------------- |
+| Ver a OS, abrir uma OS, editar, gerar comprovante e etiqueta | Membro, operador, administrador, proprietário  |
+| Ver a OS e gerar comprovante e etiqueta                      | Técnico (não abre OS)                          |
+| Registrar avaliação, iniciar e finalizar execução            | Operador, técnico, administrador, proprietário |
+| Montar e emitir orçamento, registrar a entrega               | Administrador, proprietário                    |
+
+## No aplicativo desktop
+
+Sem conexão, o aplicativo desktop abre **Nova OS** e mostra as OS que estão no dispositivo; a OS
+criada é enviada à nuvem quando a conexão volta. As demais ações da página da OS, como o
+orçamento, a execução e a entrega, precisam da nuvem. Veja
+[Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx).

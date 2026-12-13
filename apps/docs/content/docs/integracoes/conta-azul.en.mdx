@@ -1,6 +1,152 @@
 ---
 title: "Conta Azul"
-description: "Integration with the Conta Azul ERP: registering the app, connecting, syncing and resolving drift."
+description: "Connect the lab to Conta Azul over OAuth: registering the application, what syncs in each direction and how often, the send queue and the discrepancies."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, integracoes/conta-azul). */}
+The [Conta Azul](https://contaazul.com) integration sends the lab's people, catalog, quotes and
+sales, billing documents and accounts payable to the ERP, and brings back the payment status, the
+tax invoices and the records that changed on the other side. The connection uses OAuth: someone at
+the lab signs in to their own Conta Azul account and authorizes access, and no password is stored in
+CalibraFácil.
+
+Open it from **Settings → Integrations**. The screen is restricted to admins and owners. Conta Azul
+is one of the two financial integrations: the other is the
+[generic HTTP connector](./conectores-erp.mdx).
+
+Conta Azul is a Brazilian service, and its own screens and the data it exchanges (CNPJ, NF-e,
+NFS-e, NCM) are in Portuguese.
+
+## Before connecting: the lab's application
+
+Conta Azul only authorizes applications registered on its Developer Portal. Each lab registers its
+own, once, in about 10 minutes. The application is ready immediately: Conta Azul requires no
+submission or approval for production.
+
+Until there is an application, the integrations screen shows the step by step in place of the
+**Connect Conta Azul** button:
+
+1. **Sign in to the Conta Azul Developer Portal** (the **Open the portal** button takes you there)
+   and create an account if you do not have one.
+2. **Create a Production application.** Give it a name that identifies the lab, enter the CNPJ and,
+   under **Redirect URL**, paste the address shown on screen (the **Copy** button). It is the
+   server's API address followed by `/api/integrations/conta-azul/oauth/callback`, and it must be
+   identical, character by character.
+3. **Paste the Client ID and Client Secret here**: the two values the portal shows when the
+   application is created. Then click **Save and verify**.
+
+On save, CalibraFácil checks the pair with Conta Azul before storing it: a wrong Client ID or
+Client Secret is refused right away, with Conta Azul's refusal message ("O Conta Azul recusou este
+Client ID e Client Secret", in Portuguese). The Client Secret is stored encrypted and is never shown
+again: the screen only shows its last four characters, to tell which one is stored.
+
+## Connecting the account
+
+With the application registered, click **Connect Conta Azul**. Conta Azul opens its own sign-in
+screen; after you sign in and authorize, you come back to the integrations with the account
+connected.
+
+If the redirect URL registered on the application differs from the one CalibraFácil shows, Conta
+Azul itself shows an error and does not return to CalibraFácil. Check every character, including
+`https` and the slashes. When the connection fails after sign-in, the integrations screen explains
+why.
+
+## The connected integration
+
+Once connected, the integration shows the **Connected** badge and four tabs: **Overview**, **Sync**,
+**Standards** and **Activity**. The card's actions menu has **Validate connection**, **Activate** or
+**Deactivate**, **Renew token**, **Reload catalogs** and **Conta Azul application**. The token is
+renewed on its own before it expires; **Renew token** forces a renewal.
+
+### What syncs, and in which direction
+
+| Subject                                     | From CalibraFácil to Conta Azul                                                                 | From Conta Azul to CalibraFácil                                              |
+| :------------------------------------------ | :---------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| **People**: customers, suppliers, carriers  | The record of each, from the customers and the service orders                                   | —                                                                            |
+| **Catalog**: services and products          | The [services](../cadastros/servicos.mdx) and [materials](../cadastros/materiais.mdx) on record | The stock of materials linked to a product (the real stock stays in the ERP) |
+| **Commercial**: contracts, quotes and sales | Active contracts; the SO as a sale or a quote                                                   | The link to sales (quote mode)                                               |
+| **Finance**: billing, receivables, payables | The billing document, as a receivable, a sale or both; accounts payable                         | The payment status of installments and of payables                           |
+| **Tax and documents**                       | —                                                                                               | NF-e and NFS-e (read-only), PDFs and XML, protocols                          |
+| **Discrepancies**                           | —                                                                                               | Records removed or inactivated in Conta Azul                                 |
+
+On the **Sync** tab, **Sync pipelines** lists each subject with its **Remote coverage** (how much of
+what exists here already has a counterpart there), the last success and a button to sync right now
+(**Sync customers**, **Sync service orders**, **Sync billing**...). Each subject's menu picks the
+**Scheduling**: **Manual**, **Daily**, **Weekly** or **Off**. The tab also has **Synced domains**,
+with a switch for each domain (**Customers**, **Suppliers**, **Carriers**, **Services**,
+**Products**, **Quotes**, **Sales**, **Contracts**, **Billing**, **Receivables**, **Accounts
+payable**, **Invoices**, **Remote drift** and others): turn on only what the lab uses.
+
+### Automatic lookups
+
+Conta Azul does not notify CalibraFácil of changes, so the system checks it in the background. The
+**Overview** shows, under **Automatic sync**, the last and the next run of each lookup. The
+starting intervals are:
+
+| Lookup                                      | Interval   |
+| :------------------------------------------ | :--------- |
+| **Payment status** and **Accounts payable** | 30 minutes |
+| **Tax documents**                           | 1 hour     |
+| **Tax protocols**                           | 15 minutes |
+| **Discrepancy check**                       | 4 hours    |
+
+Each row shows whether it is **OK**, **Pending**, **Late**, **Failed** or **Disabled**. The
+**Overview** also has the **Readiness** checklist and, under **Reconciliation**, buttons to check on
+demand: **Payments**, **Accounts payable**, **Tax**, **Protocols** and **Check drift**.
+
+### Export defaults
+
+The **Standards** tab sets how CalibraFácil exports:
+
+- **Export mode**: what the billing document becomes in Conta Azul (**Receivable**, **Sale**,
+  **Sale + receivable**, **Quote to sale** or **Recurring contract**).
+- **Sale trigger**: when the sale is generated (**Manual**, **Quote approved**, **SO approved**,
+  **SO completed**, **Certificate approved** or **Document issued**).
+- **Quote mode**, **Tax mode** (**Read-only** or **Disabled**) and **Protocol mode** (**Verified
+  lookup** or **Metadata**).
+- **Default references** (financial account, category, expense category, cost center, seller,
+  payment method and others) and the **Default tax taxonomy** (NCM, CEST, origin and tax product
+  type), used when a record does not carry its own.
+
+### Sending billing documents
+
+Issued documents go to Conta Azul through the send queue, under **Finance → ERP**: **To send**,
+**Sent** and **Failed**, with **Send pending** and **Try again**. The queue considers the 50 most
+recently issued documents. See [Billing documents and receivables](../financeiro/cobrancas-e-recebiveis.mdx).
+
+## Discrepancies
+
+The **Discrepancies** button on the integrations page opens the **Financial integration
+discrepancies** queue: local records whose counterpart in Conta Azul no longer exists (**Remote
+missing**), with the provider, the last check and the last sync. When you handled the discrepancy
+outside the system, use **Mark resolved** and give the reason (required). Neither the local nor the
+remote record changes: the reason goes in the audit trail and the discrepancy leaves the queue.
+
+## Changing or removing the application
+
+Under **Change** (before connecting) or in the actions menu, under **Conta Azul application** (with
+the account connected), you can:
+
+- Store a new Client Secret for the same application, for example after generating another in
+  the portal. The connection continues.
+- Use another application (another Client ID). The current connection then asks to be
+  reconnected, because the tokens belong to the application that issued them.
+- Remove the application (**Remove application**). The connected account stops syncing until an application is
+  registered again and the account is reconnected.
+
+Every save and removal goes into the lab's audit trail, without the Client Secret.
+
+## When the server supplies the application
+
+Whoever runs the server can register a single application and supply it to every lab on the
+installation, by setting in the API environment:
+
+| Variable                        | Value                                                                                                            |
+| :------------------------------ | :--------------------------------------------------------------------------------------------------------------- |
+| `CONTA_AZUL_CLIENT_ID`          | Client ID of the server's application                                                                            |
+| `CONTA_AZUL_CLIENT_SECRET`      | Client Secret of the server's application                                                                        |
+| `CONTA_AZUL_OAUTH_REDIRECT_URI` | Optional: replaces the default redirect URL, `API_URL` followed by `/api/integrations/conta-azul/oauth/callback` |
+
+In that case the screen shows **Application provided by this server**, and labs connect directly,
+registering nothing. A lab that uses its own application (**Use your own application**) uses its
+own. Each lab's secret is stored encrypted with the `INTEGRATIONS_MASTER_KEY` key. See the
+[configuration reference](../auto-hospedagem/configuracao.mdx).
