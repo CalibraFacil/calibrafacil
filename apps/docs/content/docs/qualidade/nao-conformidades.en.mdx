@@ -1,6 +1,153 @@
 ---
 title: "Nonconformities"
-description: "Record a nonconformity, decide its disposition and link it to a corrective action. Includes the Quality overview."
+description: "The Quality overview, recording a nonconformity, its disposition, resolution, the 7.10 impact assessment, and opening a corrective action."
 ---
 
-{/* TODO(U6): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, qualidade/nao-conformidades). */}
+A **nonconformity (NC)** is work or a result that does not meet the procedure, the customer's
+requirement or the lab's own criteria. ISO/IEC 17025 (clause 7.10) asks the lab to decide what to do
+with nonconforming work and to record the decision. When the cause has to be dealt with, the NC opens
+a [corrective action (CAPA)](./capa.mdx), clause 8.7.
+
+All of this lives in the **Quality** module (shortcut **G** then **Q**), which is shown to
+Administrators, Owners and Technicians. The Quality pages need a connection and do not open offline
+in the [desktop app](../plataforma/aplicativo-desktop.mdx).
+
+## Who can do what
+
+| Action | Who |
+| :--- | :--- |
+| View NCs | Administrator, Owner, Technician |
+| Record an NC, set **Rework** or **Scrap**, resolve, save the impact assessment | Technician, Administrator, Owner |
+| Set **Use as is** or **Concession**, sign the impact assessment, **Escalate to CAPA** | Administrator and Owner |
+
+## The Quality overview
+
+**Overview** is the module's home page. It shows what is waiting for a decision and the open NCs:
+
+- Tiles with the count of each queue: **NCs without disposition**, **Overdue CAPAs**, **CAPAs in
+  verification**, **PT plan overdue** and, for Administrators and Owners, **Competences to
+  evaluate**. Each number is the total of the rows its queue opens.
+- A line with the control charts: "Control charts: 1 out of control · 0 trending"
+  ([Control charts (SPC)](./cartas-de-controle.mdx)).
+- **Open chains**: every NC not yet resolved, oldest first, with **Source**, **NC**,
+  **Disposition**, **CAPA**, **Effectiveness** and **Age**. Open the NC to see the whole chain and
+  act. The page is read-only: every command happens on the record.
+
+The **Record NC** button sits at the top, for people who can record.
+
+## The list
+
+**Nonconformities** has a search by number or description, a type filter (**All types**) and tabs
+**All**, **No disposition**, **Under review** and **Resolved**. The summary at the top says how many
+NCs have no disposition, how many are under review and how many have gone more than 30 days without a
+disposition: after that their status turns from a warning to critical.
+
+## Record an NC
+
+<Steps>
+
+1. Click **Record NC**.
+2. Choose the **Nonconformity type** (see below).
+3. Write the **Nonconformity description**: what was observed, where, how it was detected and the
+   potential impact. It needs at least 10 characters and shows in the list and the history.
+4. Enter the **Detection date** and the **Time** and, if the NC concerns a specific job, the
+   **Calibration (optional)**.
+5. Click **Record NC**.
+
+</Steps>
+
+| Type | When to use it |
+| :--- | :--- |
+| **Work** | Reading out of range, unsuitable standard or method not followed. |
+| **Equipment** | Failure of an instrument or item out of tolerance. |
+| **Documentation** | Error in a document, certificate or record. |
+| **Out of tolerance** | "As found" result out of tolerance: requires notifying the customer and assessing the impact (7.10). |
+
+The list shows the **Equipment** type as **Instrument**. The system gives each NC a yearly number such
+as **NC-2026-0001** and records who detected it. Administrators and Owners get a notification (the
+person who recorded it does not get their own).
+
+An NC can also start from another record, with its source already filled in ("Opened from reference
+standard…", "…from calibration…", "…from service order…", "…from instrument…"), through the **Record NC** action
+on those records. There are also two automatic paths for the **Out of tolerance** type:
+
+- when you mark a [reference standard](../laboratorio/padroes.mdx) as **Out of tolerance**, the system
+  opens the NC and the standard's recall;
+- on an issued calibration, **Register NC 7.10** opens the NC for an "as found" result out of
+  tolerance and, if you want, creates the customer notice at the same time.
+
+## The NC record
+
+The NC page shows the **Nonconformity stages** (**Record**, **Disposition** and **Resolution**), the
+**Next step** card, the **Nonconformity details**, the **Quality chain**, the **NC activity** and the
+properties (type, age). The **NC actions** menu holds the commands, and a command your role does not
+allow stays on screen with the reason.
+
+An NC's status is one of these:
+
+| Status | Meaning |
+| :--- | :--- |
+| **No disposition** | Recorded, waiting for the decision. |
+| **Under review** | There is a disposition; it still has to be resolved. |
+| **Resolved** | Handled and closed. It accepts no more changes. |
+
+### Disposition
+
+**Set disposition** says what will be done with the nonconforming work:
+
+| Disposition | Meaning | Who sets it |
+| :--- | :--- | :--- |
+| **Rework** | Do the work again. | Technician, Administrator, Owner |
+| **Scrap** | Discard the result or the item. | Technician, Administrator, Owner |
+| **Use as is** | Accept the nonconforming work. | Administrator and Owner |
+| **Concession** | Accept it with conditions. | Administrator and Owner |
+
+**Use as is** and **Concession** require a **Justification** and a technical manager: by setting
+one of them, the Administrator or Owner approves it, with their name and the date on the record.
+Technicians see both options unavailable. Once the disposition is set the NC becomes **Under
+review**, and the disposition can be changed until the NC is resolved.
+
+### Resolve
+
+Only after the disposition can the NC be resolved. **Resolve NC** asks for the **Correction taken**,
+which is required, and the NC becomes **Resolved**: the correction is recorded with author and date,
+and the NC cannot be reopened.
+
+### Escalate to CAPA
+
+When the NC calls for a cause to be dealt with, **Escalate to CAPA** (Administrators and Owners) opens a
+[CAPA](./capa.mdx) with the source **NC detection** and the NC's description. The root cause analysis
+and the action plan are optional at that point and can be filled in later on the CAPA. The link is
+permanent, the NC keeps its own flow, and the **Quality chain** shows the CAPA and its effectiveness.
+Administrators and Owners get a notification.
+
+## Out-of-tolerance NCs (7.10)
+
+An NC of the **Out of tolerance** type has a **7.10 impact** section, with the notice to the affected
+customer and the impact assessment.
+
+**Notice to the customer.** On an NC opened from a calibration, the notice goes to the customer by
+e-mail, in Portuguese, and the section shows the recipient, when the notice was sent and when the
+customer confirmed it: through the e-mail link, the portal or a manual entry. **Record receipt
+confirmation** notes that the customer confirmed through another channel (phone, e-mail, a meeting),
+with a note. The entry goes into the history and cannot be undone. When the customer has no e-mail on
+file, the section says so. On an NC opened by a standard's recall, customers are notified by the
+recall, on the [standard's page](../laboratorio/padroes.mdx).
+
+**Impact assessment.** **Start assessment** opens a guided record:
+
+- the **Nature and magnitude of the deviation**, the **Deviation (absolute value)** and the
+  **Customer tolerance**;
+- the **Affected period**, from and to;
+- the **Items/measurements assessed**, each with a **Handling**: **No impact**, **Reassess
+  measurement**, **Notify downstream chain** or **Other**;
+- the **Conclusion**: **No significant impact**, **Impact confirmed** or **Inconclusive**;
+- the **Related corrective action**, optional.
+
+**Save assessment** keeps the draft, which can be edited. **Sign assessment**, for Administrators and
+Owners only and only with a saved conclusion, freezes the record: it can no longer be edited and the
+signature cannot be undone, and the signature goes into the NC's history.
+
+If the assessment shows a certificate must be corrected, **Amend certificate** (in the **NC actions**
+menu, for approvers) opens an amendment draft of the calibration. The original certificate stays valid
+until the amendment is issued ([Amendment](../certificados/retificacao.mdx)).

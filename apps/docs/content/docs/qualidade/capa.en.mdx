@@ -1,6 +1,111 @@
 ---
 title: "Corrective actions (CAPA)"
-description: "The corrective action from start to effectiveness check."
+description: "Open a corrective action, investigate the cause, implement, check effectiveness and close it, with the chain back to the nonconformity."
 ---
 
-{/* TODO(U6): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, qualidade/capa). */}
+A **corrective action (CAPA)** deals with the cause of a problem so that it does not come back: it
+investigates the root cause, carries out a plan and checks that the plan worked. ISO/IEC 17025 asks for
+this in clause 8.7. In the system a CAPA has a responsible person, a due date and a fixed cycle, and
+every step goes into the history with author and date.
+
+Open the **Quality** module (shortcut **G** then **Q**) and choose **CAPA**. The pages need a
+connection and do not open offline in the [desktop app](../plataforma/aplicativo-desktop.mdx).
+
+## Who can do what
+
+| Action | Who |
+| :--- | :--- |
+| View CAPAs | Administrator, Owner, Technician |
+| Create, edit, record the investigation and the implementation | Technician, Administrator, Owner |
+| **Verify effectiveness** and **Close CAPA** | Administrator and Owner |
+
+## The list
+
+The list has a search by number or title, severity and category filters, and tabs by status: **All**,
+**Opened**, **Under investigation**, **Implementation**, **Verification**, **Closed** and **Overdue**.
+The summary at the top shows how many are open, how many are overdue and the total.
+
+The module's views panel has two queues:
+
+- **Overdue CAPAs**: CAPAs that are **Opened**, **Under investigation** or in **Implementation** with
+  the due date passed. A CAPA is due until the end of the day of its date.
+- **CAPAs in verification**: CAPAs whose effectiveness has been confirmed and only need closing.
+
+## Open a CAPA
+
+<Steps>
+
+1. Click **New CAPA**.
+2. Under **Identification**, write the **Title** (at least 5 characters), choose the **Source**, the
+   **Source reference** (optional, for example "NC-2026-0001") and the **Detection date**.
+3. Under **Classification**, choose the **CAPA type**, the **Severity** and the **Category**.
+4. Write the **Description** (at least 10 characters): what happened and where it came from, with
+   evidence and impact.
+5. Write the **Action plan** (at least 10 characters), and choose the **Responsible** person and the
+   **Due date**.
+6. If you already know them, fill in the **Root cause analysis** and the **Preventive measures**. Both
+   are optional now and can be filled in during the investigation.
+7. Click **Create CAPA**.
+
+</Steps>
+
+The system gives each CAPA a yearly number such as **CAPA-2026-0001**.
+
+| Field | Options |
+| :--- | :--- |
+| **Source** | **NC detection**, **Internal audit**, **External audit**, **Customer complaint**, **Management review** |
+| **Type** | **Corrective** (corrects a problem that has already occurred) or **Preventive** (prevents a problem that may occur) |
+| **Severity** | **Minor** (isolated deviation, no risk to results already issued), **Major** (may have affected results or compliance with requirements) or **Critical** (compromises the validity of issued results or impartiality) |
+| **Category** | **Method**, **Instrument**, **Personnel**, **Procedure**, **Environment** or **Other** |
+
+Two CAPAs are opened automatically and are not manual-creation sources: the one for a control chart
+with a signal ([Control charts (SPC)](./cartas-de-controle.mdx)) and the one for a proficiency test
+with an unsatisfactory result ([Proficiency tests](./ensaios-de-proficiencia.mdx)). **Escalate to
+CAPA** on a [nonconformity](./nao-conformidades.mdx) creates a CAPA with the source **NC detection**,
+linked to the NC.
+
+## The CAPA cycle
+
+The CAPA page shows the stages **Opening**, **Investigation**, **Implementation**, **Verification**
+and **Closure**, and the **Next step** card says which comes now. Each stage opens only after the
+previous one, and a command your role does not allow stays on screen, with the reason.
+
+| Status | What it means | Next step |
+| :--- | :--- | :--- |
+| **Opened** | Recorded, with its responsible person. | **Record investigation** |
+| **Under investigation** | The root cause has been recorded. | **Record implementation** |
+| **Implementation** | The implementation was recorded, or the check came out ineffective and a new cycle started. | **Verify effectiveness** |
+| **Verification** | Effectiveness has been confirmed. | **Close CAPA** |
+| **Closed** | Finished. | Nothing: the record is frozen. |
+
+1. **Record investigation.** Write the root cause analysis and, if you like, the **Analysis method**:
+   **5 whys**, **Ishikawa diagram**, **Pareto analysis** or **Other**. On the **New CAPA** form, the
+   analysis field shows a sample outline for 5 whys and for Ishikawa. The analysis enters the record
+   with author and date.
+2. **Record implementation.** Carry out the plan and record the implementation with the evidence.
+3. **Verify effectiveness.** A technical manager (Administrator or Owner) checks that the action
+   worked and writes the **Verification notes**. **Confirm effectiveness** moves the CAPA to
+   **Verification**. **Record as ineffective** sends it back to **Implementation**: the implementation
+   evidence leaves the active record (it stays in the history) and a new one has to be recorded. A CAPA
+   is never closed on an ineffective check.
+4. **Close CAPA.** Only after effectiveness is confirmed, and only for Administrators and Owners. After
+   closure the CAPA accepts no changes and cannot be reopened.
+
+### Independence in the check
+
+The person who verifies effectiveness cannot be someone tied to the CAPA: its current responsible person,
+anyone who has ever been responsible for it, or whoever recorded the implementation. The system refuses
+the check with a separation-of-duties message. There is one exception: if that person is the only
+verifier the lab has, they may verify with a **Justification for verifying without independence**, at
+least 30 characters long, which is recorded in the history as a check without independence.
+
+## The quality chain
+
+On the CAPA page, the **Quality chain** shows where it came from (the NC, the audit, the control chart,
+the test) and, on the NC, the path to effectiveness. This is the chain the Quality overview lists under
+**Open chains** ([Nonconformities](./nao-conformidades.mdx)).
+
+## Notifications
+
+Escalating an NC to a CAPA notifies Administrators and Owners. The rest of the cycle shows in the list and
+the queues. Preferences are in [Notifications](../plataforma/notificacoes.mdx).

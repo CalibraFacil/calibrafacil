@@ -1,6 +1,124 @@
 ---
 title: "Control charts (SPC)"
-description: "Follow the stability of standards and processes with control charts."
+description: "Follow the stability of standards with control charts: create a chart, record check readings, understand the signals and open a CAPA."
 ---
 
-{/* TODO(U6): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, qualidade/cartas-de-controle). */}
+A reference standard can drift between two calibrations. **Control charts (SPC, statistical process
+control)** follow a standard's **intermediate check readings**, always taken at the same point, and warn
+you when they start to move away from what used to be normal. This is how the system implements clause
+7.7.1 of ISO/IEC 17025 (monitoring the validity of results).
+
+Open the **Quality** module (shortcut **G** then **Q**) and choose **SPC charts**; the page is titled
+**Control charts (SPC)**. The pages need a connection and do not open offline in the
+[desktop app](../plataforma/aplicativo-desktop.mdx).
+
+## Who can do what
+
+| Action | Who |
+| :--- | :--- |
+| View charts and readings | Administrator, Owner, Technician |
+| Create a chart, record readings, configure and recalculate | Technician, Administrator, Owner |
+| Remove a chart or a reading, **Escalate to CAPA** | Administrator and Owner |
+
+## The list
+
+The list shows one chart per row, with **Parameter**, **Chart type**, **Status**, **Readings**, **Last
+evaluation** and the **CAPA**, if there is one. Tabs split by status, with the ones that need attention
+first: **All**, **Out of control**, **Trend**, **In control** and **Insufficient data**. The summary at
+the top says how many charts have a signal.
+
+A chart has a **reference standard** and a **parameter or measurement point**, for example "100 g
+point". Each point of a standard has its own chart, and there cannot be two charts for the same standard
+and the same point. A standard's page has the **SPC — Control charts** panel, with its charts and the
+**New chart** button ([Reference standards](../laboratorio/padroes.mdx)).
+
+## Create a chart
+
+<Steps>
+
+1. Click **New chart**.
+2. Choose the **Reference standard**.
+3. Enter the **Parameter or measurement point**: the point being checked.
+4. Choose the **Chart type** (see below).
+5. If you like, enter the **Baseline window** and, on the X̄-R chart, the **Subgroup size**.
+6. Click **Create chart**.
+
+</Steps>
+
+The control limits are calculated automatically from the first readings.
+
+| Type | What it is for |
+| :--- | :--- |
+| **I-MR (individuals)** | One reading per check. The default choice for monitoring a point. |
+| **X̄-R (subgroups)** | Means of subgroups of 2 to 10 readings taken in the same session. |
+| **CUSUM** | Cumulative sum. Detects small, persistent shifts of the mean. |
+| **EWMA** | Weighted moving average. Sensitive to gradual shifts in the process. |
+
+The **Baseline window** (4 to 200 readings) says how many initial readings set the centre line and the
+limits. Without it, all readings count, up to the first 25. Changing the type or the window later
+(**Configure chart**) recalculates the limits and may change the status.
+
+## Record readings
+
+On the chart's page, **Record reading** asks for the **Measured value**, **Measured on** and, if there
+is one, the **Uncertainty**. The **Check standard readings** table shows each one with its **Source**:
+**Manual** or the calibration it came from. Each recorded reading re-evaluates the chart immediately.
+Every night the system also re-evaluates all charts, so a status does not stand still. **Recalculate**
+does it whenever you want. **Remove reading** re-evaluates the chart without that reading, and the
+reading does not come back.
+
+## Reading the chart
+
+The chart page has the **Chart summary** and the **Evaluation**:
+
+- the readings plotted in chronological order, with the centre line (**CL**) and the upper (**UCL**)
+  and lower (**LCL**) limits;
+- the **Control limits** (UCL, CL, LCL) and the **σ (standard deviation)**;
+- the **Active signals**, with the rule that was violated and the readings involved, or "No rule
+  violated in the last evaluation";
+- the evaluation engine's version and a fingerprint of the calculation: the same readings and the same
+  configuration always give the same result, which works as evidence.
+
+The chart's status is one of these:
+
+| Status | When |
+| :--- | :--- |
+| **Insufficient data** | There are fewer than 8 points on the chart (8 subgroups, on X̄-R), or the deviation is zero: the limits would be unstable. |
+| **In control** | No rule has been violated. |
+| **Trend** | A warning rule has been violated. |
+| **Out of control** | An action rule has been violated. |
+
+The control rules are the Western Electric (WECO) rules and trend rules:
+
+| Rule | Effect |
+| :--- | :--- |
+| **WECO · point beyond 3σ** | **Out of control** |
+| **WECO · 2 of 3 beyond 2σ** | **Out of control** |
+| **WECO · 4 of 5 beyond 1σ** | **Trend** |
+| **WECO · 8 on the same side** | **Trend** |
+| **6-point trend** | **Trend** |
+| **14 points alternating** | **Trend** |
+| **CUSUM signal** (CUSUM chart) | **Out of control** |
+| **EWMA beyond the limits** (EWMA chart) | **Out of control** |
+
+The limits come from the centre line and the deviation estimated from the baseline window's readings.
+On CUSUM and EWMA charts the engine uses its default parameters (k = 0.5 and h = 4 for CUSUM; λ = 0.2
+and 3σ for EWMA), and the rules apply to all readings, not just those in the window.
+
+## What a signal does
+
+A signal does **not** block the standard or calibrations, and it does not send a notification of its
+own. It shows up:
+
+- in the chart's status and in the list;
+- on the [Quality overview](./nao-conformidades.mdx), in the line "Control charts: N out of control ·
+  N trending";
+- on the chart page, which suggests reviewing the certificates issued with the standard when the chart
+  is out of control (see the recall in [Reference standards](../laboratorio/padroes.mdx)).
+
+The decision is up to whoever follows the chart: mark the standard out of tolerance, keep the chart
+under watch, or open a corrective action. **Escalate to CAPA** (Administrators and Owners), available
+when the chart is in **Trend** or **Out of control** and has no CAPA yet, opens a [CAPA](./capa.mdx)
+linked to the chart, with severity **Major** if the chart is out of control and **Minor** if it is
+trending, category **Instrument** and a description with the violated rules. The link is permanent: the
+chart then points to the CAPA.

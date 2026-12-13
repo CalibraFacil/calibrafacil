@@ -1,6 +1,130 @@
 ---
 title: "Proficiency tests"
-description: "Plan participation in proficiency tests and record the results."
+description: "Plan the lab's participation in proficiency tests, register the round, enter the provider's results and see each point's score and verdict."
 ---
 
-{/* TODO(U6): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, qualidade/ensaios-de-proficiencia). */}
+ISO/IEC 17025 (clause 7.7.2) asks the lab to monitor its performance by comparing itself with other
+laboratories, in **proficiency tests (PT)** or **interlaboratory comparisons**. In the system this has
+two parts: the **participation plan**, which says when each part of the scope should take part, and
+the **register of tests**, with the results and scores.
+
+Open the **Quality** module (shortcut **G** then **Q**) and choose **Proficiency**. The pages need a
+connection and do not open offline in the [desktop app](../plataforma/aplicativo-desktop.mdx).
+
+## Who can do what
+
+| Action | Who |
+| :--- | :--- |
+| View tests and the plan | Administrator, Owner, Technician |
+| Register a test, enter results, add an item to the plan | Technician, Administrator, Owner |
+| Remove a test or a plan item | Administrator and Owner |
+
+## The participation plan
+
+The **Participation plan** (a button on the tests list, and the **PT plan** queue in the views panel)
+holds the lab's scope parts and how often each should take part. Every part must have a satisfactory
+participation within its planned frequency. The default is a cycle of 48 months (4 years).
+
+<Steps>
+
+1. Click **Add to plan**.
+2. Write the **Scope part**, for example "Mass, class M1 weights". It needs at least 2 characters.
+3. Enter the **Frequency (months)**, based on the risk, volume and criticality of the activity.
+4. If you like, write the **Risk justification** and the **Last satisfactory participation**.
+5. Confirm with **Add to plan**.
+
+</Steps>
+
+Each item shows **Scope part**, **Frequency (months)**, **Last satisfactory**, **Next due date** and a
+status:
+
+| Status | When |
+| :--- | :--- |
+| **Up to date** | The next due date is more than 90 days away. |
+| **Due soon** | The next due date is within 90 days. |
+| **Overdue** | The next due date has passed. |
+| **No history** | No next due date has been worked out. |
+
+The next due date is the last satisfactory participation plus the frequency. Without a last
+participation entered, the item is born overdue (the due date is today) and only starts counting the
+frequency after the first satisfactory test.
+
+The **PT plan** queue counts the overdue items, and the **PT plan overdue** tile on the
+[Quality overview](./nao-conformidades.mdx) shows the same number. Administrators and Owners are
+notified when an item is due within 90 days or already overdue, with monthly reminders.
+
+**Remove from plan** deletes the item for good, with its frequency, risk justification and last
+participation. It leaves no history entry and cannot be undone. Tests already registered for that
+scope part do not change.
+
+## Register a test
+
+The **Proficiency tests** list has a search by round, provider or scope, an activity filter and result
+tabs: **All**, **Pending**, **Satisfactory**, **Questionable** and **Unsatisfactory**. Each row shows
+**Round**, **Provider and scope**, **Activity**, **Participation**, **Result** and the **CAPA**, if
+there is one.
+
+<Steps>
+
+1. Click **New test**.
+2. Choose the **Activity type**: **Proficiency test** or **Interlaboratory comparison**.
+3. Enter the **Round**: the provider's round code or a unique internal identifier (for example
+   "EP-MASSA-2026-01").
+4. Enter the **Provider** (required) and, if there is one, the **Provider accreditation**.
+5. Enter the **Scope part**. Write it the same as in the participation plan, to keep the history by
+   scope. If you like, enter the **Quantity** and the **Reference standard used**.
+6. Enter the **Registration date** and the **Participation date** if they are already set, and any
+   **Notes**.
+7. Click **Register test**.
+
+</Steps>
+
+The test starts as **Pending**: it is the registration in the round. Results come later, when the
+provider issues the final report.
+
+## Enter the results
+
+When the final report arrives, open the test and use **Record results**:
+
+<Steps>
+
+1. Enter the **Provider report date**.
+2. For each point in the report, click **Add point** and fill in the **Measurement point**, the **Lab
+   value**, the **Lab uncertainty (U)**, the **Reference value**, the **Reference uncertainty (U)**
+   and, if any, the unit.
+3. Choose the **Score type**: **En (normalized error)**, **z**, **z′** or **ζ (zeta)**. For **z** and
+   **z′**, also enter the **σ_pt (standard deviation)**.
+4. Confirm with **Record results**.
+
+</Steps>
+
+The system calculates each point's score and verdict according to ISO 13528. The **En** score is the
+usual one for calibration rounds:
+
+| Score | Satisfactory | Questionable | Unsatisfactory |
+| :--- | :--- | :--- | :--- |
+| **En** | $\lvert E_n \rvert \le 1$ | no middle band | $\lvert E_n \rvert > 1$ |
+| **z**, **z′**, **ζ** | $\lvert z \rvert \le 2$ | $2 < \lvert z \rvert < 3$ | $\lvert z \rvert \ge 3$ |
+
+A score that cannot be calculated (zero uncertainty, for example) counts as **Unsatisfactory**: an
+impossible calculation is never read as a pass. The test's result is the worst verdict among its points.
+Recording again replaces the earlier results.
+
+What the result does:
+
+- **Satisfactory**: updates the plan item for that scope part, with the new last participation and the
+  new due date.
+- **Questionable**: is recorded, with no automatic action.
+- **Unsatisfactory**: the system opens a [corrective action (CAPA)](./capa.mdx) on its own, with
+  severity **Major** and category **Method**, and shows "Unsatisfactory result: CAPA #… opened
+  automatically". The test page then points to it. There is no nonconformity on this path: the
+  treatment is the CAPA. If the test has a reference standard linked, the page also suggests
+  reviewing the certificates issued with that standard (see the recall in
+  [Reference standards](../laboratorio/padroes.mdx)).
+
+## The test page
+
+The page shows the **Test summary** (provider, accreditation, activity, scope part, quantity, linked
+standard, registration, participation and provider report), the **Assessed results** with each point's
+score and verdict, the notes and the **History**. While results have not arrived it shows "Awaiting
+final report".

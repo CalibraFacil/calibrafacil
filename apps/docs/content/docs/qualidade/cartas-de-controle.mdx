@@ -1,6 +1,123 @@
 ---
 title: "Cartas de controle (CEP)"
-description: "Acompanhar a estabilidade dos padrões e processos com cartas de controle."
+description: "Acompanhar a estabilidade dos padrões com cartas de controle: criar a carta, registrar leituras de verificação, entender os sinais e abrir uma CAPA."
 ---
 
-{/* TODO(U6): write this page (docs/docs-rewrite-plan.md, qualidade/cartas-de-controle). */}
+Um padrão de referência pode se desgastar entre duas calibrações. As **cartas de controle (CEP,
+controle estatístico do processo)** acompanham as **leituras de verificação intermediária** de um
+padrão, lidas sempre no mesmo ponto, e avisam quando elas começam a se afastar do que era normal. É a
+forma que o sistema dá à cláusula 7.7.1 da ISO/IEC 17025 (monitorar a validade dos resultados).
+
+Abra o módulo **Qualidade** (atalho **G** e depois **Q**) e escolha **Cartas CEP**; a página se chama
+**Cartas de controle (CEP)**. As páginas precisam de conexão e não abrem no
+[aplicativo desktop](../plataforma/aplicativo-desktop.mdx) sem conexão.
+
+## Quem pode o quê
+
+| Ação | Quem |
+| :--- | :--- |
+| Ver cartas e leituras | Administrador, Proprietário, Técnico |
+| Criar uma carta, registrar leituras, configurar e recalcular | Técnico, Administrador, Proprietário |
+| Remover uma carta ou uma leitura, **Escalar para CAPA** | Administrador e Proprietário |
+
+## A lista
+
+A lista mostra uma carta por linha, com **Parâmetro**, **Tipo de carta**, **Status**, **Leituras**,
+**Última avaliação** e a **CAPA**, se houver. As abas separam por status, com os que pedem atenção
+primeiro: **Todas**, **Fora de controle**, **Tendência**, **Sob controle** e **Dados insuficientes**.
+O resumo no alto diz quantas cartas têm sinal.
+
+Uma carta tem um **padrão de referência** e um **parâmetro ou ponto de medição**, por exemplo
+"Ponto 100 g". Cada ponto do padrão tem a própria carta, e não pode haver duas cartas para o mesmo
+padrão e o mesmo ponto. A página de um padrão tem o painel **CEP — Cartas de controle**, com as
+cartas dele e o botão **Nova carta** ([Padrões de referência](../laboratorio/padroes.mdx)).
+
+## Criar uma carta
+
+<Steps>
+
+1. Clique em **Nova carta**.
+2. Escolha o **Padrão de referência**.
+3. Informe o **Parâmetro ou ponto de medição**: o ponto verificado.
+4. Escolha o **Tipo de carta** (veja abaixo).
+5. Se quiser, informe a **Janela base** e, na carta X̄-R, o **Tamanho do subgrupo**.
+6. Clique em **Criar carta**.
+
+</Steps>
+
+Os limites de controle são calculados sozinhos a partir das primeiras leituras.
+
+| Tipo | Para que serve |
+| :--- | :--- |
+| **I-MR (individuais)** | Uma leitura por verificação. É a escolha padrão para monitorar um ponto. |
+| **X̄-R (subgrupos)** | Médias de subgrupos de 2 a 10 leituras feitas na mesma sessão. |
+| **CUSUM** | Soma acumulada. Detecta desvios pequenos e persistentes da média. |
+| **EWMA** | Média móvel ponderada. Sensível a mudanças graduais no processo. |
+
+A **Janela base** (de 4 a 200 leituras) diz quantas leituras iniciais definem a linha central e os
+limites. Sem ela, valem todas as leituras, até as 25 primeiras. Alterar o tipo ou a janela depois
+(**Configurar carta**) recalcula os limites e pode mudar o status.
+
+## Registrar leituras
+
+Na página da carta, **Registrar leitura** pede o **Valor medido**, **Medido em** e, se houver, a
+**Incerteza**. A tabela de **Leituras do padrão de verificação** mostra cada uma com a **Origem**:
+**Manual** ou a calibração de onde veio. Cada leitura registrada reavalia a carta na hora. Todas as
+noites o sistema também reavalia todas as cartas, para que o status não fique parado. **Recalcular**
+faz isso quando você quiser. **Remover leitura** reavalia a carta sem aquela leitura, e a leitura não
+volta.
+
+## Ler a carta
+
+A página da carta traz o **Resumo da carta** e a **Avaliação**:
+
+- o gráfico das leituras em ordem cronológica, com a linha central (**LC**) e os limites superior
+  (**LSC**) e inferior (**LIC**);
+- os **Limites de controle** (LSC, LC, LIC) e o **σ (desvio-padrão)**;
+- os **Sinais ativos**, com a regra violada e as leituras envolvidas, ou "Nenhuma regra violada na
+  última avaliação";
+- a versão do motor de avaliação e uma impressão digital (fingerprint) do cálculo: as mesmas
+  leituras e a mesma configuração dão sempre o mesmo resultado, o que serve de evidência.
+
+O status da carta é um destes:
+
+| Status | Quando |
+| :--- | :--- |
+| **Dados insuficientes** | Há menos de 8 pontos na carta (8 subgrupos, na X̄-R), ou o desvio é zero: os limites seriam instáveis. |
+| **Sob controle** | Nenhuma regra foi violada. |
+| **Tendência** | Uma regra de aviso foi violada. |
+| **Fora de controle** | Uma regra de ação foi violada. |
+
+As regras de controle são as de Western Electric (WECO) e de tendência:
+
+| Regra | Efeito |
+| :--- | :--- |
+| **WECO · ponto além de 3σ** | **Fora de controle** |
+| **WECO · 2 de 3 além de 2σ** | **Fora de controle** |
+| **WECO · 4 de 5 além de 1σ** | **Tendência** |
+| **WECO · 8 do mesmo lado** | **Tendência** |
+| **Tendência de 6 pontos** | **Tendência** |
+| **Alternância de 14 pontos** | **Tendência** |
+| **Sinal de CUSUM** (carta CUSUM) | **Fora de controle** |
+| **EWMA além dos limites** (carta EWMA) | **Fora de controle** |
+
+Os limites vêm da linha central e do desvio estimado nas leituras da janela base. Nas cartas CUSUM e
+EWMA o motor usa os parâmetros padrão (k = 0,5 e h = 4 para o CUSUM; λ = 0,2 e 3σ para o EWMA), e
+as regras valem sobre todas as leituras, não só sobre as da janela.
+
+## O que um sinal faz
+
+Um sinal **não** bloqueia o padrão nem as calibrações, e não envia notificação própria. Ele aparece:
+
+- no status da carta e na lista;
+- na [visão geral da Qualidade](./nao-conformidades.mdx), na linha "Cartas de controle: N fora de
+  controle · N em tendência";
+- na página da carta, que sugere revisar os certificados emitidos com o padrão quando ela está fora
+  de controle (veja o recall em [Padrões de referência](../laboratorio/padroes.mdx)).
+
+A decisão é de quem acompanha: marcar o padrão como fora de tolerância, deixar a carta em observação
+ou abrir uma ação corretiva. **Escalar para CAPA** (Administrador e Proprietário), disponível quando a
+carta está em **Tendência** ou **Fora de controle** e ainda sem CAPA, abre uma [CAPA](./capa.mdx)
+ligada à carta, com severidade **Maior** se a carta está fora de controle e **Menor** se está em
+tendência, categoria **Instrumento** e uma descrição com as regras violadas. O vínculo é permanente:
+a carta passa a apontar para a CAPA.

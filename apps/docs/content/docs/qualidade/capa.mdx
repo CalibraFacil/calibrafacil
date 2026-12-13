@@ -1,133 +1,111 @@
 ---
 title: "Ações corretivas (CAPA)"
-description: Gestão de ações corretivas e preventivas — análise de causa raiz, plano de ação, verificação de eficácia conforme ISO 17025.
+description: "Abrir uma ação corretiva, investigar a causa, implementar, verificar a eficácia e fechar, com a cadeia desde a não conformidade."
 ---
 
-{/* TODO(U6): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, qualidade/capa). */}
-## O Que é uma CAPA
+Uma **ação corretiva (CAPA)** trata a causa de um problema para que ele não volte: investiga a
+causa raiz, executa um plano e confere se o plano funcionou. A ISO/IEC 17025 pede isso na cláusula
+8.7. No sistema a CAPA tem um responsável, um prazo e um ciclo fixo, e cada passo fica no histórico
+com autor e data.
 
-Uma **Ação Corretiva e Preventiva (CAPA)** é uma abordagem sistemática para identificar, analisar e prevenir a recorrência de problemas de qualidade. O registro e tratamento de CAPAs atende à **ISO/IEC 17025:2017, cláusula 8.7** (Ações corretivas) e, no aspecto preventivo, à cláusula 8.5 (Ações para abordar riscos e oportunidades).
+Abra o módulo **Qualidade** (atalho **G** e depois **Q**) e escolha **CAPA**. As páginas precisam
+de conexão e não abrem no [aplicativo desktop](../plataforma/aplicativo-desktop.mdx) sem conexão.
 
-Acesse em **Painel → Qualidade → Ações Corretivas** (`/dashboard/capa`).
+## Quem pode o quê
 
-## Painel Resumo
-
-| Indicador | Descrição |
+| Ação | Quem |
 | :--- | :--- |
-| **Abertas** | CAPAs em status **Aberta** |
-| **Investigação** | CAPAs com análise de causa raiz em andamento |
-| **Implementação** | Plano de ação em execução |
-| **Atrasadas** | CAPAs que ultrapassaram a data limite |
-| **Taxa de Eficácia** | Percentual de CAPAs com eficácia confirmada |
-| **Encerradas** | Total de CAPAs concluídas |
+| Ver as CAPAs | Administrador, Proprietário, Técnico |
+| Criar, editar, registrar a investigação e a implementação | Técnico, Administrador, Proprietário |
+| **Verificar eficácia** e **Fechar CAPA** | Administrador e Proprietário |
 
-## Registro de CAPA
+## A lista
+
+A lista tem busca por número ou título, filtros de severidade e de categoria, e abas por status:
+**Todas**, **Aberta**, **Em investigação**, **Implementação**, **Verificação**, **Fechada** e
+**Atrasadas**. O resumo no alto mostra quantas estão em aberto, quantas atrasadas e o total.
+
+O painel de visões do módulo tem duas filas:
+
+- **CAPA atrasadas**: CAPAs **Aberta**, **Em investigação** ou **Implementação** com o prazo vencido.
+  O prazo vence no fim do dia da data marcada.
+- **CAPA em verificação**: CAPAs cuja eficácia já foi confirmada e falta fechar.
+
+## Abrir uma CAPA
 
 <Steps>
 
-1. **Informações básicas**
-
-   - **Título:** Descrição resumida do problema
-   - **Descrição:** Detalhamento completo da situação
-   - **Data de detecção**
-
-2. **Origem**
-
-   | Origem | Descrição |
-   | :--- | :--- |
-   | **Detecção de NC** | Escalada a partir de uma não conformidade |
-   | **Auditoria interna** | Identificada em auditoria interna |
-   | **Auditoria externa** | Identificada por auditores externos (Inmetro, CGCRE) |
-   | **Reclamação de cliente** | Problema reportado pelo cliente |
-   | **Análise crítica** | Identificada em reunião de análise crítica da gestão |
-
-3. **Classificação**
-
-   - **Tipo:** Corretiva (resolver problema existente) ou Preventiva (evitar problema potencial)
-   - **Severidade:** Menor / Maior / Crítica
-   - **Categoria:** Método / Equipamento / Pessoal / Procedimento / Ambiente / Outro
-
-4. **Responsável e prazo**
-
-   - **Responsável:** Pessoa designada para conduzir a CAPA
-   - **Data limite:** Prazo para conclusão
-
-5. **Salvar**
-
-   O sistema gera automaticamente um número único (ex: CAPA-2026-0001).
+1. Clique em **Nova CAPA**.
+2. Em **Identificação**, escreva o **Título** (ao menos 5 caracteres), escolha a **Origem**, a
+   **Referência da origem** (opcional, por exemplo "NC-2026-0001") e a **Data de detecção**.
+3. Em **Classificação**, escolha o **Tipo da CAPA**, a **Severidade** e a **Categoria**.
+4. Escreva a **Descrição** (ao menos 10 caracteres): o que aconteceu e de onde veio, com
+   evidências e impacto.
+5. Escreva o **Plano de ação** (ao menos 10 caracteres), escolha o **Responsável** e o **Prazo**.
+6. Se já souber, preencha a **Análise de causa raiz** e as **Medidas preventivas**. Os dois são
+   opcionais agora e podem ser preenchidos na investigação.
+7. Clique em **Criar CAPA**.
 
 </Steps>
 
-## Fluxo de Status
+O sistema dá a cada CAPA um número do ano, como **CAPA-2026-0001**.
 
-```
-Aberta → Investigação → Implementação → Verificação → Encerrada
-```
+| Campo | Opções |
+| :--- | :--- |
+| **Origem** | **Detecção de NC**, **Auditoria interna**, **Auditoria externa**, **Reclamação de cliente**, **Revisão gerencial** |
+| **Tipo** | **Corretiva** (corrige um problema que já ocorreu) ou **Preventiva** (evita um problema que pode ocorrer) |
+| **Severidade** | **Menor** (desvio isolado, sem risco aos resultados já emitidos), **Maior** (pode ter afetado resultados ou o cumprimento de requisitos) ou **Crítica** (compromete a validade de resultados emitidos ou a imparcialidade) |
+| **Categoria** | **Método**, **Instrumento**, **Pessoal**, **Procedimento**, **Ambiente** ou **Outro** |
 
-| Status | Descrição | Quem atua |
+Duas CAPAs nascem sozinhas e não são origens de criação manual: a de uma carta de controle com sinal
+([Cartas de controle (CEP)](./cartas-de-controle.mdx)) e a de um ensaio de proficiência com
+resultado insatisfatório ([Ensaios de proficiência](./ensaios-de-proficiencia.mdx)). Quem **Escala
+para CAPA** uma [não conformidade](./nao-conformidades.mdx) cria uma CAPA com origem **Detecção de
+NC**, ligada à NC.
+
+## O ciclo da CAPA
+
+A página da CAPA mostra as etapas **Abertura**, **Investigação**, **Implementação**,
+**Verificação** e **Encerramento**, e o cartão de **Próximo passo** diz qual vem agora. Cada etapa
+só abre depois da anterior, e um comando que o seu papel não permite continua na tela, com o motivo.
+
+| Status | O que significa | Próximo passo |
 | :--- | :--- | :--- |
-| **Aberta** | CAPA registrada | Responsável designado |
-| **Investigação** | Análise de causa raiz em andamento | Responsável |
-| **Implementação** | Plano de ação sendo executado | Responsável |
-| **Verificação** | Verificação de eficácia | Administrador, Proprietário |
-| **Encerrada** | CAPA encerrada com eficácia confirmada | Administrador, Proprietário |
+| **Aberta** | Registrada, com o responsável. | **Registrar investigação** |
+| **Em investigação** | A causa raiz foi registrada. | **Registrar implementação** |
+| **Implementação** | A implementação foi registrada, ou a verificação deu ineficaz e um novo ciclo começou. | **Verificar eficácia** |
+| **Verificação** | A eficácia foi confirmada. | **Fechar CAPA** |
+| **Fechada** | Encerrada. | Nada: o registro está congelado. |
 
-## Análise de Causa Raiz
+1. **Registrar investigação.** Escreva a análise de causa raiz e, se quiser, o **Método de
+   análise**: **5 porquês**, **Diagrama de Ishikawa**, **Análise de Pareto** ou **Outro**. No
+   formulário de **Nova CAPA**, o campo da análise traz um roteiro de exemplo para o 5 porquês e para
+   o Ishikawa. A análise entra no registro com autor e data.
+2. **Registrar implementação.** Execute o plano e registre a implementação com as evidências.
+3. **Verificar eficácia.** Um gerente técnico (Administrador ou Proprietário) confere se a ação
+   funcionou e escreve as **Notas da verificação**. **Confirmar eficácia** leva a CAPA a
+   **Verificação**. **Registrar como ineficaz** a devolve a **Implementação**: a evidência de
+   implementação sai do registro ativo (continua no histórico) e uma nova precisa ser registrada.
+   Uma CAPA nunca é fechada com a verificação ineficaz.
+4. **Fechar CAPA.** Só depois da eficácia confirmada, e só para o Administrador e o Proprietário. Depois
+   do fechamento a CAPA não aceita alterações e não pode ser reaberta.
 
-Durante a fase de **Investigação**, o responsável deve documentar a análise de causa raiz. O sistema suporta os seguintes métodos:
+### Independência na verificação
 
-| Método | Descrição |
-| :--- | :--- |
-| **5 Porquês** | Perguntar "por quê?" repetidamente até chegar à causa fundamental |
-| **Diagrama de Ishikawa** | Diagrama espinha de peixe (causas categorizadas: mão de obra, método, máquina, material, meio ambiente, medição) |
-| **Análise de Pareto** | Identificar as poucas causas que geram a maioria dos problemas |
-| **Outro** | Método livre |
+Quem verifica a eficácia não pode ser quem faz parte da CAPA: o responsável atual, quem já foi
+responsável por ela, nem quem registrou a implementação. O sistema recusa a verificação com a
+mensagem de separação de responsabilidades. Há uma exceção: se essa pessoa é o único verificador
+que o laboratório tem, ela pode verificar com uma **Justificativa para verificar sem
+independência**, de ao menos 30 caracteres, que fica registrada no histórico como verificação sem
+independência.
 
-O campo **Análise de Causa Raiz** registra a descrição completa da investigação.
+## A cadeia da qualidade
 
-## Plano de Ação
+Na página da CAPA, a **Cadeia da qualidade** mostra de onde ela veio (a NC, a auditoria, a carta de
+controle, o ensaio) e, na NC, o caminho até a eficácia. É essa cadeia que a visão geral da Qualidade
+lista em **Cadeias abertas** ([Não conformidades](./nao-conformidades.mdx)).
 
-Após identificar a causa raiz, o responsável registra:
+## Notificações
 
-- **Plano de ação:** Ações corretivas específicas a serem executadas
-- **Medidas preventivas:** Ações para evitar recorrência
-
-## Implementação
-
-Ao executar o plano de ação:
-
-<Steps>
-
-1. Registre a **evidência de implementação** (o que foi feito, documentos de suporte)
-2. Clique em **Registrar Implementação**
-3. O status muda para **Implementação** → **Verificação**
-4. Data da implementação é registrada automaticamente
-
-</Steps>
-
-## Verificação de Eficácia
-
-A etapa final é a verificação, realizada pelo responsável técnico (Administrador ou Proprietário):
-
-<Steps>
-
-1. Avalie se a ação corretiva foi eficaz
-2. Registre **notas de verificação** com justificativa
-3. Confirme a **eficácia** (sim ou não)
-4. Se eficaz → clique em **Encerrar CAPA** → status **Encerrada**
-5. Se não eficaz → uma nova CAPA pode ser necessária
-
-</Steps>
-
-<Aside type="caution">
-  Somente administradores ou proprietários podem verificar eficácia e encerrar CAPAs. Isso garante supervisão gerencial conforme ISO/IEC 17025.
-</Aside>
-
-## Métricas de Qualidade
-
-O painel de CAPAs fornece métricas para análise crítica da gestão:
-
-- **Taxa de eficácia:** Percentual de CAPAs encerradas com eficácia confirmada
-- **CAPAs atrasadas:** Ações que ultrapassaram o prazo — requerem atenção imediata
-- **Distribuição por categoria:** Identifica áreas recorrentes de problemas (ex: se a maioria é "Equipamento", pode indicar necessidade de investimento em manutenção)
-- **Distribuição por severidade:** Monitorar se problemas críticos estão sendo tratados com prioridade
+Escalar uma NC para CAPA notifica o Administrador e o Proprietário. O resto do ciclo fica na lista e
+nas filas. As preferências estão em [Notificações](../plataforma/notificacoes.mdx).

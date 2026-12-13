@@ -1,6 +1,122 @@
 ---
 title: "Personnel and competence"
-description: "Personnel competence: requesting, evaluating, training and authorizing technicians per calibration type."
+description: "Qualifying technicians by instrument type: request, training, evaluation, validity, and how it controls who runs and who approves."
 ---
 
-{/* TODO(U6): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, laboratorio/pessoal-e-competencias). */}
+ISO/IEC 17025 (clause 6.2) asks the lab to know who is competent to do what. In the system, a
+technician's competence is a record per **calibration scope**, usually an **instrument type**, with
+training, evaluation and validity, all kept in its history.
+
+Open the **Laboratory** module and choose **Personnel and competences** (the page is titled
+**Personnel competence**). The item is shown to Administrators, Owners and Technicians.
+
+## Who can do what
+
+| Action | Who |
+| :--- | :--- |
+| View competences, training and history | Administrator, Owner, Technician |
+| Open a **New competence request** | Administrator, Owner, Technician |
+| Assign and run the training, evaluate, suspend, renew, cancel, delete | Administrator and Owner |
+
+The **Competences to evaluate** queue (competences **Awaiting evaluation**) appears in the module's
+views panel for Administrators and Owners.
+
+## The list and the matrix
+
+The page has two views, **List** and **Matrix**. Above them, the summary says how many evaluations
+are pending, how many competences expire within 30 days and how many exist in total.
+
+- **List**: one row per competence, with **Technician**, **Scope**, **Qualified on**, **Validity**
+  and **Status**, and status tabs (**All**, **Active**, **Awaiting evaluation**, **Expired**,
+  **Suspended**, **Other statuses**).
+- **Matrix**: technicians in rows and instrument types in columns, with the status at each
+  crossing. Selecting a crossing opens the record. It needs members with the Technician role and
+  instrument types set up. **General scope** competences are not in the matrix, only in the list.
+
+## Request a competence
+
+<Steps>
+
+1. Click **New competence request**.
+2. Choose the **Technician** to qualify.
+3. Choose the **Instrument type**, or leave **General scope** for a competence that is not limited
+   to one type.
+4. In the **Scope description**, say what the technician will be able to calibrate, as it will read
+   on the certificate: range, accuracy and instrument type. For example, "Calibration of analytical
+   balances up to 220 g".
+5. Click **Create request**.
+
+</Steps>
+
+The competence starts as **Requested**.
+
+## The qualification cycle
+
+Each competence goes through these stages, which the page shows under **Qualification stages**:
+
+| Status | What it means | What to do |
+| :--- | :--- | :--- |
+| **Requested** | Request open. | **Assign training**. |
+| **Training assigned** | A training is linked. | **Start training**. |
+| **In training** | The technician is training. | **Complete training**. |
+| **Awaiting evaluation** | The training is done. | **Assess**: **Approve** or **Fail**. |
+| **Active** | The technician is qualified for this scope. | **Suspend** when needed. |
+| **Suspended** | No longer counted as qualified. | **Renew**. |
+| **Expired** | The validity ended. | **Renew**. |
+| **Canceled** | The cycle was closed before qualification. | Nothing: open a new request. |
+
+- **Assign training** opens a dialog to link an **existing training** or **create a new one**
+  (title, type, provider, dates and description). It is also the way forward after a failed
+  evaluation.
+- **Assess** records whether the technician is qualified (the dialog is titled **Evaluate
+  competence**). **Approve** makes the competence **Active** and accepts an optional **Expiry date**
+  (leave it empty for a competence with no expiry). **Fail** records no date and sends the competence
+  back to **Training assigned**.
+- **Renew** reactivates a **Suspended** or **Expired** competence, with a new expiry date (or none).
+- **Cancel competence** only applies before qualification and cannot be undone.
+- **Delete competence** takes the record out of the main view and is for entries made by mistake.
+  The record is kept as a soft deletion.
+
+An **Active** competence becomes **Expired** on its own when its expiry date arrives.
+
+## Training and history
+
+The **Training** tab lists the linked records: type (**Internal**, **External**, **In service** or
+**Proficiency test**), status (**Planned**, **In progress**, **Completed** or **Failed**), dates, hours,
+provider and score. A training's status is independent of the competence's status.
+
+The **History** tab shows every request, training, evaluation, suspension and renewal, with who did
+it and when.
+
+## What a competence unlocks
+
+While the lab has no competence records at all, nothing is required. From the first record on, the
+system requires the technician to hold an **Active** competence, inside its validity, for the
+**instrument type** of the calibration's service:
+
+- when **assigning** the technician to a calibration (or changing them), judged on the day of the
+  assignment;
+- when **submitting for review**, judged on the day the work was done.
+
+Without it, the system refuses with "Técnico não possui competência ativa para este tipo de
+instrumento" ("The technician has no active competence for this instrument type"; API messages are
+still in Portuguese). A **General scope** competence does not satisfy this check, which looks at the
+instrument type. See [Running a calibration](../calibracoes/execucao.mdx).
+
+Who **approves** a certificate is a different question (clause 6.2.6): the system also checks that the
+approver is an authorized signatory for the instrument type, when the lab keeps a roster of
+signatories. For an accredited lab the roster is mandatory, and with no active signatory nobody can
+release a certificate. Whoever ran, created or submitted the calibration for review cannot approve it
+either; only a lab that is not accredited and has no other possible approver is outside that rule
+([Review and approval](../calibracoes/revisao-e-aprovacao.mdx)). The lab app has no screen today to
+maintain the roster of authorized signatories.
+
+## Notifications
+
+There are notifications for a request created, a competence approved, a competence about to expire
+(30 days before) and a competence expired. Preferences are under **Settings → Notifications**
+([Notifications](../plataforma/notificacoes.mdx)).
+
+## Offline
+
+This page is not available offline in the [desktop app](../plataforma/aplicativo-desktop.mdx).

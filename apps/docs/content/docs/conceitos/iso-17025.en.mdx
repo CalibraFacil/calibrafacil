@@ -1,6 +1,68 @@
 ---
 title: "ISO/IEC 17025 compliance"
-description: "How each ISO/IEC 17025:2017 requirement shows up in the system, clause by clause."
+description: "Each ISO/IEC 17025:2017 requirement tied to the pages and features that support it today, and what the system does not cover."
 ---
 
-{/* TODO(U6): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, conceitos/iso-17025). */}
+CalibraFácil supports a laboratory that works to **ISO/IEC 17025:2017**. This page ties the clauses to the
+features that exist today, with a link to the page that explains each one.
+
+<Aside type="note">
+  The system is a **supporting tool**. Accreditation assesses the lab's whole management system:
+  procedures, people, facilities and decisions. Nothing here guarantees by itself that the lab meets the
+  standard. The last section lists what the system does not cover.
+</Aside>
+
+## Resources (clause 6)
+
+| Clause | In words | Where it is in the system |
+| :--- | :--- | :--- |
+| **6.2** Personnel | The lab knows who is competent for each activity and authorizes who releases results. | Each technician's competence, by instrument type, with training, evaluation, validity and history ([Personnel and competence](../laboratorio/pessoal-e-competencias.mdx)). When the lab keeps competences, only a technician with an active competence is assigned to a calibration and submits it for review. |
+| **6.2.6** Authorization | Whoever releases the certificate is authorized for that scope. | The system checks that the approver is an authorized signatory for the instrument type, when there is a roster of signatories (mandatory for an accredited lab). Whoever ran, created or submitted the calibration does not approve it ([Review and approval](../calibracoes/revisao-e-aprovacao.mdx)). The roster of signatories has no screen in the lab app. |
+| **6.3** Environmental conditions | Conditions are defined, monitored and recorded. | Limits per unit and per instrument type, recording during the run, a frozen record, and a justification from the approver when conditions leave the range ([Environmental conditions](../laboratorio/condicoes-ambientais.mdx)). |
+| **6.4** Equipment | Standards are calibrated, valid when used, and problems are dealt with. | A register of standards with certificate and validity, due-date alerts, renewal with a reason, a certificate history and the attached PDF. Only an active standard that was valid on the day of the work goes into a calibration, and approval checks again. A standard out of tolerance opens a nonconformity and the recall of the affected certificates ([Reference standards](../laboratorio/padroes.mdx)). |
+| **6.4** Intermediate checks | The equipment's performance is checked between calibrations. | Control charts over the standard's check readings, with signal rules and CAPA escalation ([Control charts (SPC)](../qualidade/cartas-de-controle.mdx)). |
+| **6.5** Metrological traceability | Every result traces back to standards with a certificate. | A calibration keeps the standards used, with each one's certificate data. The SI traceability statement is printed only when every standard has its accredited laboratory entered and a certificate valid on the date ([Metrological traceability](../conceitos/rastreabilidade.mdx)). |
+
+## Process (clause 7)
+
+| Clause | In words | Where it is in the system |
+| :--- | :--- | :--- |
+| **7.1** Review of requests | The customer's request is reviewed before the work. | Calibration requests, the service order's technical evaluation and the quote approved by the customer ([Calibration requests](../operacao/solicitacoes.mdx), [Service orders](../operacao/ordens-de-servico.mdx)). |
+| **7.2** Methods | Only validated, authorized methods are used. | A method goes through draft, approval, technical review and publication, in versions; a calibration uses the published version ([Method lifecycle](../metodos/ciclo-de-vida.mdx)). The calculation engine has documented validation ([Validation and references](../incerteza/validacao.mdx)). |
+| **7.4** Handling of items | The item received is identified and controlled. | Intake and triage, with a receipt document and an instrument tag ([Intake and triage](../operacao/entrada-e-triagem.mdx)). |
+| **7.5** Technical records | The record allows the evaluation to be repeated, and any change is traceable. | Readings, standards, method and environmental conditions are frozen on submission and approval ([Snapshots and immutability](../conceitos/snapshots-e-imutabilidade.mdx)). Every change goes into an audit trail with author and date. |
+| **7.6** Measurement uncertainty | Uncertainty is evaluated, with the significant contributions. | Calculation according to the GUM, with the engine version recorded ([Uncertainty calculations](../incerteza/motor-matematico.mdx)). For an accredited lab, the reported uncertainty is checked against the CMC ([Accredited scope (CMC)](../laboratorio/escopo-acreditado.mdx)). |
+| **7.7.1** Validity of results | Performance is monitored. | Control charts for standards; recorded environment; standards and competences with a validity ([Control charts (SPC)](../qualidade/cartas-de-controle.mdx)). |
+| **7.7.2** Interlaboratory comparisons | The lab takes part in proficiency tests. | A participation plan by scope part, a register of tests and ISO 13528 scores; an unsatisfactory result opens a CAPA ([Proficiency tests](../qualidade/ensaios-de-proficiencia.mdx)). |
+| **7.8** Reporting of results | The certificate is clear and complete. | A PDF certificate generated from the frozen record, with an ICP-Brasil digital signature and time-stamp, the accreditation mark only when the rules allow it, public verification by QR code, and amendment ([Calibration certificates](../certificados/visao-geral.mdx), [Digital signature](../certificados/assinatura-digital.mdx), [Public verification](../certificados/verificacao-publica.mdx), [Amendment](../certificados/retificacao.mdx)). The PDF is always in Portuguese. |
+| **7.10** Nonconforming work | Nonconforming work is dealt with and the customer is told when needed. | An NC record with disposition and resolution; for an out-of-tolerance result, a customer notice and a signed impact assessment; certificate amendment ([Nonconformities](../qualidade/nao-conformidades.mdx)). |
+| **7.11** Data control | Data is protected against improper access and change. | Role-based access ([Roles and permissions](../plataforma/permissoes.mdx)), one lab's data kept apart from another's by the database, and audit records that the application can only add to, never change or delete. |
+
+## Management system (clause 8)
+
+| Clause | In words | Where it is in the system |
+| :--- | :--- | :--- |
+| **8.4** Control of records | Records are kept, protected and have a retention period. | The retention period is 10 years by default, configurable and never below 5, and nothing is deleted automatically until the operator turns on the purge job ([Snapshots and immutability](../conceitos/snapshots-e-imutabilidade.mdx)). |
+| **8.7** Corrective actions | An NC leads to an action that deals with the cause and is verified. | A CAPA with root cause, plan, implementation, an effectiveness check by an independent person, and closure. A CAPA is also opened by a control chart with a signal and by an unsatisfactory proficiency test ([Corrective actions (CAPA)](../qualidade/capa.mdx)). |
+
+## What the system does not cover
+
+These requirements stay with the lab, outside the system:
+
+- **4.1 and 4.2**, impartiality and confidentiality, and **clause 5**, the structure of the organization.
+- **6.6**, externally provided products and services. The system does not model subcontracting, that
+  is, results from an external provider on the certificate.
+- **7.3**, sampling.
+- **7.9**, complaints: there is no register of its own. A customer complaint can be the source of a
+  [CAPA](../qualidade/capa.mdx).
+- **8.2 and 8.3**, the management system documentation and the control of documents.
+- **8.5**, risks and opportunities, as a risk register. The proficiency plan keeps a risk justification
+  for each frequency, and a CAPA can be **Preventive**.
+- **8.8 and 8.9**, internal audits and management reviews, as programs or modules. Findings can enter
+  as a CAPA with the source **Internal audit**, **External audit** or **Management review**.
+
+## References
+
+The normative notes the project uses are in
+[docs/referencias](https://github.com/CalibraFacil/calibrafacil/tree/main/docs/referencias), in the
+repository.

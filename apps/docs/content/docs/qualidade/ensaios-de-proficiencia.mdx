@@ -1,6 +1,134 @@
 ---
 title: "Ensaios de proficiência"
-description: "Planejar a participação em ensaios de proficiência e registrar resultados."
+description: "Planejar a participação do laboratório em ensaios de proficiência, registrar a rodada, lançar os resultados do provedor e ver o escore e o veredito de cada ponto."
 ---
 
-{/* TODO(U6): write this page (docs/docs-rewrite-plan.md, qualidade/ensaios-de-proficiencia). */}
+A ISO/IEC 17025 (cláusula 7.7.2) pede que o laboratório monitore seu desempenho comparando-se com
+outros laboratórios, em **ensaios de proficiência (EP)** ou **comparações interlaboratoriais**. No
+sistema isso tem duas partes: o **plano de participação**, que diz quando cada parte do escopo deve
+participar, e o **registro dos ensaios**, com os resultados e os escores.
+
+Abra o módulo **Qualidade** (atalho **G** e depois **Q**) e escolha **Proficiência**. As páginas
+precisam de conexão e não abrem no [aplicativo desktop](../plataforma/aplicativo-desktop.mdx) sem
+conexão.
+
+## Quem pode o quê
+
+| Ação | Quem |
+| :--- | :--- |
+| Ver os ensaios e o plano | Administrador, Proprietário, Técnico |
+| Registrar um ensaio, lançar os resultados, adicionar item ao plano | Técnico, Administrador, Proprietário |
+| Remover um ensaio ou um item do plano | Administrador e Proprietário |
+
+## O plano de participação
+
+Em **Plano de participação** (botão na lista de ensaios, e fila **Plano de EP** no painel de visões)
+ficam as partes do escopo do laboratório e a frequência com que cada uma deve participar. Cada parte
+precisa ter uma participação satisfatória dentro da frequência planejada. O padrão é um ciclo de
+48 meses (4 anos).
+
+<Steps>
+
+1. Clique em **Adicionar ao plano**.
+2. Escreva a **Parte do escopo**, por exemplo "Massa, pesos classe M1". Ela precisa de ao menos 2
+   caracteres.
+3. Informe a **Frequência (meses)**, com base no risco, no volume e na criticidade da atividade.
+4. Se quiser, escreva a **Justificativa de risco** e a **Última participação satisfatória**.
+5. Confirme com **Adicionar ao plano**.
+
+</Steps>
+
+Cada item mostra **Parte do escopo**, **Frequência (meses)**, **Última satisfatória**, **Próximo
+vencimento** e o status:
+
+| Status | Quando |
+| :--- | :--- |
+| **Em dia** | O próximo vencimento está a mais de 90 dias. |
+| **Vence em breve** | O próximo vencimento é em até 90 dias. |
+| **Vencido** | O próximo vencimento já passou. |
+| **Sem histórico** | Não há próximo vencimento calculado. |
+
+O próximo vencimento é a última participação satisfatória mais a frequência. Sem uma última
+participação informada, o item já nasce vencido (o vencimento é hoje) e só passa a contar a frequência
+depois do primeiro ensaio satisfatório.
+
+A fila **Plano de EP** conta os itens vencidos, e o quadro **Plano de EP atrasado** da
+[visão geral da Qualidade](./nao-conformidades.mdx) mostra o mesmo número. O Administrador e o
+Proprietário recebem uma notificação quando um item vence em até 90 dias ou já venceu, com lembretes
+mensais.
+
+**Remover do plano** exclui o item de vez, com a frequência, a justificativa e a última participação.
+O ato não deixa registro no histórico e não pode ser desfeito. Os ensaios já registrados para essa
+parte do escopo não mudam.
+
+## Registrar um ensaio
+
+A lista **Ensaios de proficiência** tem busca por rodada, provedor ou escopo, filtro de atividade e
+abas de resultado: **Todos**, **Pendente**, **Satisfatório**, **Questionável** e **Insatisfatório**.
+Cada linha traz **Rodada**, **Provedor e escopo**, **Atividade**, **Participação**, **Resultado** e a
+**CAPA**, se houver.
+
+<Steps>
+
+1. Clique em **Novo ensaio**.
+2. Escolha o **Tipo de atividade**: **Ensaio de proficiência** ou **Comparação interlaboratorial**.
+3. Informe a **Rodada**: o código da rodada do provedor ou um identificador interno único (por
+   exemplo, "EP-MASSA-2026-01").
+4. Informe o **Provedor** (obrigatório) e, se houver, a **Acreditação do provedor**.
+5. Informe a **Parte do escopo**. Escreva igual ao plano de participação, para manter o histórico por
+   escopo. Se quiser, informe a **Grandeza** e o **Padrão de referência utilizado**.
+6. Informe, se já estiverem definidas, a **Data de inscrição** e a **Data de participação**, e as
+   **Observações**.
+7. Clique em **Registrar ensaio**.
+
+</Steps>
+
+O ensaio nasce **Pendente**: ele é a inscrição na rodada. Os resultados entram depois, quando o
+provedor emitir o relatório final.
+
+## Lançar os resultados
+
+Quando o relatório final chega, abra o ensaio e use **Registrar resultados**:
+
+<Steps>
+
+1. Informe a **Data do relatório do provedor**.
+2. Para cada ponto do relatório, clique em **Adicionar ponto** e preencha o **Ponto de medição**, o
+   **Valor do laboratório**, a **Incerteza do lab. (U)**, o **Valor de referência**, a **Incerteza da
+   ref. (U)** e, se houver, a unidade.
+3. Escolha o **Tipo de escore**: **En (erro normalizado)**, **z**, **z′** ou **ζ (zeta)**. Para
+   **z** e **z′**, informe também o **σ_pt (desvio-padrão)**.
+4. Confirme com **Registrar resultados**.
+
+</Steps>
+
+O sistema calcula o escore e o veredito de cada ponto conforme a ISO 13528. O escore **En** é o de uso
+comum em rodadas de calibração:
+
+| Escore | Satisfatório | Questionável | Insatisfatório |
+| :--- | :--- | :--- | :--- |
+| **En** | $\lvert E_n \rvert \le 1$ | não há faixa intermediária | $\lvert E_n \rvert > 1$ |
+| **z**, **z′**, **ζ** | $\lvert z \rvert \le 2$ | $2 < \lvert z \rvert < 3$ | $\lvert z \rvert \ge 3$ |
+
+Um escore que não pode ser calculado (por exemplo, incerteza zero) conta como **Insatisfatório**: um
+cálculo impossível nunca é lido como aprovação. O resultado do ensaio é o pior veredito entre os
+pontos. Registrar de novo substitui os resultados anteriores.
+
+O que o resultado faz:
+
+- **Satisfatório**: atualiza o item do plano dessa parte do escopo, com a nova última participação e o
+  novo vencimento.
+- **Questionável**: fica registrado, sem ação automática.
+- **Insatisfatório**: o sistema abre uma [ação corretiva (CAPA)](./capa.mdx) sozinho, com severidade
+  **Maior** e categoria **Método**, e avisa "Resultado insatisfatório: CAPA nº aberta
+  automaticamente". A página do ensaio passa a apontar para ela. Não há não conformidade nesse
+  caminho: o tratamento é a CAPA. Se o ensaio tem um padrão de referência vinculado, a página também sugere revisar os
+  certificados emitidos com esse padrão (veja o recall em
+  [Padrões de referência](../laboratorio/padroes.mdx)).
+
+## A página do ensaio
+
+A página mostra o **Resumo do ensaio** (provedor, acreditação, atividade, parte do escopo, grandeza,
+padrão vinculado, inscrição, participação e relatório do provedor), os **Resultados avaliados** com
+escore e veredito de cada ponto, as observações e o **Histórico**. Enquanto os resultados não
+chegam, ela mostra "Aguardando relatório final".

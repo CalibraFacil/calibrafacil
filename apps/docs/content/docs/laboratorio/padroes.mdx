@@ -1,120 +1,219 @@
 ---
 title: "Padrões de referência"
-description: Gestão de padrões de referência — cadastro, dados de certificado, incerteza, renovação e controle de vencimento.
+description: "Cadastro dos padrões do laboratório: certificado, validade, renovação, recall quando saem de tolerância e perfis de composição de massa."
 ---
 
-{/* TODO(U6): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, laboratorio/padroes). */}
-## O Que São Padrões de Referência
-
-**Padrões de referência** são os instrumentos mestres do próprio laboratório, utilizados como "verdade" durante as calibrações. Eles fornecem os valores de referência e contribuem para o cálculo da incerteza expandida.
-
-Exemplos: jogos de pesos certificados, blocos padrão, termômetros de referência, multímetros padrão.
+**Padrões de referência** são os instrumentos do próprio laboratório que dão o valor de
+referência nas calibrações: jogos de pesos, blocos, termômetros, multímetros. Cada calibração
+registra quais padrões usou, e é por eles que o resultado fica rastreável (veja
+[Rastreabilidade metrológica](../conceitos/rastreabilidade.mdx)).
 
 <Aside type="note">
-  Padrões de referência são **diferentes dos ativos dos clientes**. Ativos pertencem aos clientes e são calibrados pelo laboratório. Padrões pertencem ao laboratório e são calibrados por laboratórios de referência (rastreabilidade metrológica).
+  Padrões não são os **instrumentos** dos clientes. Instrumentos pertencem ao cliente e são
+  calibrados pelo laboratório ([Instrumentos](../cadastros/instrumentos.mdx)). Padrões pertencem
+  ao laboratório e são calibrados por um laboratório de referência.
 </Aside>
 
-Acesse em **Painel → Laboratório → Padrões de Referência** (`/dashboard/standards`).
+Abra o módulo **Laboratório** (atalho **G** e depois **L**) e escolha **Padrões**; a página
+se chama **Padrões de referência**. O módulo aparece para Proprietário, Administrador, Técnico
+e Operador.
 
-## Cadastro de Padrão
+## Quem pode o quê
 
-<Steps>
-
-1. **Identificação**
-
-   - **Nome:** Descrição do padrão (ex: "Jogo de Pesos F1 1mg-200g")
-   - **Tipo:** Categoria (ex: "Jogo de Pesos", "Bloco Padrão")
-   - **Número de série:** Serial do fabricante
-   - **Fabricante e modelo**
-
-2. **Dados do certificado**
-
-   - **Número do certificado:** Referência do certificado de calibração
-   - **Calibrado por:** Nome do laboratório que calibrou o padrão
-   - **Data de calibração:** Data da última calibração
-   - **Próxima calibração:** Data de vencimento
-
-3. **Dados de incerteza** (valor único ou múltiplos valores)
-
-   Ver seções abaixo.
-
-4. **Salvar**
-
-</Steps>
-
-## Valor Único vs. Múltiplos Valores
-
-O sistema suporta dois modos de configuração:
-
-### Valor Único
-
-Para padrões com um único ponto de calibração (ex: termômetro de referência a 20°C):
-
-| Campo | Descrição | Exemplo |
-| :--- | :--- | :--- |
-| **Valor de referência** | Valor certificado | 20,005 °C |
-| **Incerteza** | Incerteza expandida ($U$) | 0,05 °C |
-| **Unidade da incerteza** | Unidade de medida | °C |
-| **Fator de abrangência** | Fator $k$ do certificado | 2 |
-| **Distribuição** | Normal ou retangular | Normal |
-| **Drift** | Deriva estimada | 0,01 °C |
-
-### Múltiplos Valores Certificados
-
-Para padrões com vários pontos (ex: jogo de pesos, blocos padrão):
-
-Cada ponto possui:
-
-| Campo | Descrição | Exemplo |
-| :--- | :--- | :--- |
-| **Nominal** | Valor nominal | 100 g |
-| **Valor medido** | Valor certificado | 100,00052 g |
-| **Incerteza** | Incerteza expandida | 0,00015 g |
-| **Unidade** | Unidade de medida | g |
-
-<Aside type="tip">
-  Padrões com múltiplos valores permitem o **preenchimento rápido** durante a execução de calibrações. Ao selecionar um ponto nominal, o valor certificado é sugerido automaticamente.
-</Aside>
-
-## Status do Padrão
-
-| Status | Descrição | Impacto |
-| :--- | :--- | :--- |
-| **Ativo** | Em uso, certificado válido | Disponível para calibrações |
-| **Inativo** | Fora de uso temporariamente | Não disponível |
-| **Fora de Tolerância** | Fora de tolerância | **Não disponível** — requer recalibração |
-| **Em Calibração** | Enviado para calibração externa | Temporariamente indisponível |
-
-<Aside type="caution">
-  Padrões com status **Fora de Tolerância** ou **vencidos** são sinalizados na tela de execução de calibrações. O uso de padrões nessas condições compromete a validade da calibração conforme **ISO/IEC 17025:2017, Cláusula 6.4**.
-</Aside>
-
-## Renovação de Certificado
-
-Quando o padrão retorna da calibração externa com um novo certificado:
-
-<Steps>
-
-1. Na página do padrão, clique em **Renovar**
-2. Atualize os dados do certificado (número, laboratório, datas)
-3. Atualize os valores de incerteza conforme o novo certificado
-4. O status volta para **Ativo**
-
-</Steps>
-
-A renovação é registrada na trilha de auditoria como uma ação de **renovação**.
-
-## Controle de Vencimento
-
-O sistema monitora automaticamente as datas de validade dos padrões:
-
-- **7 dias antes do vencimento:** notificação de **padrão próximo do vencimento** enviada aos administradores.
-- **No dia do vencimento:** notificação de **padrão vencido** — o padrão é sinalizado como vencido na interface.
-- O sistema calcula automaticamente, para cada padrão, se está vencido e quantos dias restam até a próxima calibração.
-
-## Filtros e Busca
-
-| Filtro | Descrição |
+| Ação | Quem |
 | :--- | :--- |
-| **Busca** | Por nome, número de série ou certificado |
-| **Status** | Ativo, Inativo, Fora de Tolerância, Em Calibração |
+| Ver a lista e a página do padrão | Proprietário, Administrador, Técnico, Operador |
+| Criar, editar, renovar o certificado, remover, mudar o status | Proprietário e Administrador |
+| Aprovar o envio do recall | Proprietário e Administrador |
+
+O Técnico consulta os padrões e vê as filas, mas não altera o cadastro. Um comando que o seu
+papel não permite continua na tela, desativado, com o motivo.
+
+## A lista
+
+A lista tem busca (**Buscar por nome, série ou certificado…**) e abas de status com a
+contagem de cada uma: **Todos**, **Ativos**, **A vencer**, **Em calibração**,
+**Fora de tolerância** e **Inativos**. Acima da tabela, o resumo avisa quantos padrões vencem
+em 30 dias e quantos estão fora de tolerância; clicar no aviso aplica o filtro.
+
+O painel de visões do módulo tem duas filas sobre os padrões:
+
+- **Padrões a vencer**, com a contagem dos que vencem em até 30 dias.
+- **Padrões fora de tolerância**, para Administrador, Proprietário e Técnico.
+
+Em **Perfis de composição** (botão no alto da lista) fica o catálogo de pesos de massa,
+descrito [mais abaixo](#perfis-de-composição).
+
+## Cadastrar um padrão
+
+<Steps>
+
+1. Escolha uma unidade no seletor de unidades. O cadastro pertence a uma unidade e não é
+   criado na visão consolidada.
+2. Em **Padrões de referência**, clique em **Novo padrão**.
+3. Em **Identificação**, informe o **Código / tag** (por exemplo, "JP06 - 10kg"), a
+   **Grandeza**, o **Tipo**, o **Número de série**, o **Fabricante** e o **Modelo**.
+4. Em **Certificado**, informe o **Número do certificado**, **Calibrado por**, a **Data de
+   calibração** e a **Próxima calibração**.
+5. Em **Dados metrológicos**, preencha os valores certificados (veja abaixo).
+6. Em **Disponibilidade**, escolha o **Status** do padrão e clique em **Criar padrão**.
+
+</Steps>
+
+Código, número de série e número do certificado são obrigatórios, assim como as duas datas.
+
+### Certificado e rastreabilidade
+
+Em **Calibrado por**, informe o laboratório que calibrou o padrão. Se ele for acreditado,
+preencha **Acreditação do laboratório (nº)** e marque **Acreditado por organismo signatário
+do ILAC MRA (Cgcre/RBC)** quando for o caso. Trocar o nome do laboratório limpa esses dois
+campos, porque a acreditação descreve aquele laboratório.
+
+Esses dados têm efeito no certificado: a frase de rastreabilidade ao SI só é impressa quando
+todos os padrões usados têm o laboratório acreditado informado e certificado válido na data
+da calibração.
+
+Ao digitar, o formulário avisa, sem bloquear, quando:
+
+- a validade do certificado já passou (o padrão seria recusado ao criar uma calibração);
+- a próxima calibração não é posterior à data de calibração;
+- o fator de abrangência é 2 com distribuição retangular;
+- a unidade da incerteza difere da unidade dos valores certificados.
+
+### Grandeza e valores certificados
+
+A **Grandeza** define quais campos aparecem em **Dados metrológicos**: **Peso individual**,
+**Conjunto de pesos**, **Temperatura e Umidade**, **Temperatura**, **Umidade**, **Pressão**,
+**Pressão manométrica**, **Dimensional**, **Elétrico**, **Tempo/Frequência**, **Volume**,
+**Força/Torque**, **Rotação**, **Genérico: valor único** e **Genérico: múltiplos canais**.
+
+- Um padrão de **valor único** tem **Valor de referência**, **Incerteza**, **Unidade**,
+  **Fator de abrangência (k)**, **Distribuição** (**Normal** ou **Retangular**) e **Deriva geral**.
+- Os de **massa** têm uma tabela de **Valores certificados de massa**, com o nominal, o valor, a
+  incerteza e, quando o certificado traz, erro máximo, deriva e empuxo.
+- Os demais têm **canais metrológicos**: cada canal (por exemplo, temperatura e umidade)
+  tem os próprios **pontos calibrados**, com referência, indicação, média, tendência,
+  incerteza U, k e graus de liberdade.
+
+As tabelas aceitam colar a seleção de uma planilha: as linhas necessárias são criadas.
+
+## O status do padrão
+
+| Status | Significado |
+| :--- | :--- |
+| **Ativo** | Pode ser escolhido em calibrações, se o certificado estiver válido. |
+| **Em calibração** | Foi enviado a um laboratório de referência. Não pode ser usado. |
+| **Fora de tolerância** | Foi marcado como fora de tolerância. Não pode ser usado. |
+| **Inativo** | Fora de uso. Não pode ser usado. |
+
+Só um padrão **Ativo** com certificado dentro da validade entra em uma calibração. O
+certificado vale até o dia da **Próxima calibração**, inclusive, e a validade é conferida no
+dia em que o trabalho foi feito, não no dia em que ele foi salvo. Cada renovação fica no
+histórico do padrão, por isso um trabalho feito sob um certificado anterior continua
+válido ao ser registrado depois. Uma calibração registrada com data anterior a hoje, sobre um
+padrão que só era válido nessa data, pede uma justificativa por escrito (veja
+[Execução na bancada](../calibracoes/execucao.mdx)).
+
+Um padrão que ficou inválido depois de escolhido continua na calibração, com um aviso
+("Padrão … não está mais válido"), mas o envio para revisão é recusado até que ele seja
+substituído. A aprovação confere os padrões de novo: recusa um padrão removido, fora de
+tolerância ou que não era válido no dia do trabalho. Um padrão que ficou **Inativo** ou
+**Em calibração** depois da medição não bloqueia a liberação.
+
+As transições têm uma regra: de **Em calibração** ou **Fora de tolerância** só se volta a
+**Ativo** [renovando o certificado](#renovar-o-certificado). Escolher **Ativo** no status não
+basta.
+
+## A página do padrão
+
+A página mostra, na ordem: o **Recall e impacto** (só quando há o que decidir), os
+**Valores certificados**, o painel de cartas de controle do padrão
+([Cartas de controle (CEP)](../qualidade/cartas-de-controle.mdx)), o **Documento do
+certificado** e a **Atividade do padrão**, a linha do tempo com quem mudou o quê.
+
+À direita, o cartão de próximo passo diz o que fazer agora (por exemplo, **Validade do
+certificado**, ou **Em calibração externa**) e a lista de propriedades traz o certificado,
+as datas, **Calibrado por**, a acreditação, a distribuição e a deriva.
+
+O menu **⋯** (**Ações do padrão**) reúne os comandos:
+
+- **Renovar certificado**;
+- **Editar dados**;
+- **Enviar para calibração**, para um padrão **Ativo**;
+- **Marcar fora de tolerância**, para um padrão **Ativo**; o sistema pede confirmação;
+- **Registrar NC**, para abrir uma não conformidade a partir do padrão;
+- **Remover padrão**.
+
+**Remover padrão** tira o padrão da lista e das novas calibrações. Os certificados já emitidos
+com ele não mudam.
+
+### Anexar o PDF do certificado
+
+Em **Documento do certificado**, **Enviar PDF** guarda o PDF do certificado do padrão
+junto ao cadastro. **Substituir PDF** troca o arquivo e **Baixar** o abre. Enviar e trocar
+exigem conexão. Na tela de edição, o campo **Certificado em arquivo** faz o mesmo.
+
+### Renovar o certificado
+
+Quando o padrão volta de um laboratório de referência com um novo certificado:
+
+<Steps>
+
+1. Na página do padrão, clique em **Renovar certificado**.
+2. Informe o **Novo certificado**, a **Nova data de calibração** e a **Nova próxima calibração**.
+3. Os valores metrológicos atuais seguem preservados: ajuste os que o novo certificado mudou.
+4. Escreva o **Motivo da renovação**, obrigatório, e clique em **Renovar**.
+
+</Steps>
+
+Um padrão **Fora de tolerância** ou **Em calibração** volta a **Ativo**. A renovação entra no
+histórico com o motivo, e o certificado anterior fica guardado, para o trabalho que ele cobriu.
+
+## Quando um padrão sai de tolerância
+
+Marcar um padrão como **Fora de tolerância** é uma decisão regulada
+(ISO/IEC 17025, 7.10): ela afeta os certificados que já usaram o padrão. Por isso:
+
+- o sistema abre sozinho uma [não conformidade](../qualidade/nao-conformidades.mdx) do tipo
+  **Fora de tolerância** e um recall em **Rascunho**;
+- calibrações ainda em andamento com o padrão não são aprovadas enquanto ele estiver fora de
+  tolerância: é preciso trocar o padrão e enviar a calibração de novo;
+- o cartão de próximo passo passa a oferecer **Avaliar impacto e recall**.
+
+O painel **Recall e impacto** lista os **Certificados afetados pelo recall**: os emitidos com o
+padrão no período em que o certificado dele era suspeito. O período começa, por padrão, na data de
+calibração do padrão e termina hoje, e pode ser ajustado em **Período — de** e **Período — até**.
+Abaixo, **Calibrações em andamento com este padrão** mostra o trabalho que ainda não gerou
+certificado.
+
+Quem aprova revisa a lista, desmarca os certificados que não devem receber aviso e clica em
+**Aprovar recall** (**Aprovar e enviar notificações**, com a contagem). Só o Administrador e o
+Proprietário aprovam, e quem aprovou fica registrado. O envio é por certificado e não
+duplica avisos: um cliente já notificado não recebe de novo. Em **Notificações do recall**
+você acompanha cada aviso (**Pendente**, **Gerada**, **Enviada**, **Confirmada**) e se a
+confirmação veio pelo link do e-mail, pelo portal ou por registro manual. O e-mail ao
+cliente é sempre em português.
+
+Depois do recall enviado, o caminho de volta é **Renovar certificado**.
+
+## Alertas de vencimento
+
+Todo dia o sistema confere as datas. Faltando 30 dias, o Administrador e o Proprietário recebem
+a notificação **Padrão de referência vencendo**, com lembretes semanais enquanto o certificado
+não for renovado. No vencimento, recebem **Padrão de referência vencido**. O texto das
+notificações é em português. As preferências ficam em
+[Notificações](../plataforma/notificacoes.mdx).
+
+## Perfis de composição
+
+**Perfis de composição** é o catálogo de pesos padrão por classe (M1, F1, M2…) usado pelas
+calibrações de massa para montar a massa de referência. Cada perfil é único por classe e
+nominal, e os valores ficam em gramas. Um perfil tem identificador, classe, nominal, valor,
+incerteza U, k, erro máximo, deriva, empuxo e quantidade disponível. Administrador e Proprietário
+criam, editam e removem perfis; o Técnico consulta. Salvar de novo um perfil removido, para a
+mesma classe e nominal, o reativa.
+
+## No aplicativo desktop
+
+A lista e a página do padrão abrem sem conexão no [aplicativo desktop](../plataforma/aplicativo-desktop.mdx),
+só para leitura. Cadastrar, renovar, mudar o status e o recall exigem conexão.

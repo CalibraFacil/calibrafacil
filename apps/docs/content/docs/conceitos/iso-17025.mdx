@@ -1,112 +1,68 @@
 ---
 title: "Conformidade com a ISO/IEC 17025"
-description: Como o CalibraFácil apoia laboratórios de calibração na conformidade com a ISO/IEC 17025:2017.
+description: "Cada requisito da ISO/IEC 17025:2017 ligado às páginas e às funções do sistema que o apoiam hoje, e o que o sistema não cobre."
 ---
 
-{/* TODO(U6): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, conceitos/iso-17025). */}
-O CalibraFácil foi projetado para apoiar laboratórios de calibração no atendimento aos requisitos da **ISO/IEC 17025:2017**. Esta página apresenta como as funcionalidades da plataforma se relacionam com as principais cláusulas da norma.
+O CalibraFácil apoia um laboratório que trabalha conforme a **ISO/IEC 17025:2017**. Esta página liga as
+cláusulas aos recursos que existem hoje, com um link para a página que explica cada um.
 
 <Aside type="note">
-  A plataforma é uma **ferramenta de apoio** à conformidade. A acreditação depende do sistema de gestão completo do laboratório, incluindo procedimentos, competência técnica e infraestrutura adequada.
+  O sistema é uma **ferramenta de apoio**. A acreditação avalia o sistema de gestão inteiro do
+  laboratório: procedimentos, pessoas, instalações e decisões. Nada aqui garante, por si só, que o
+  laboratório atende à norma. A última seção lista o que o sistema não cobre.
 </Aside>
 
-## Mapeamento de Cláusulas
+## Recursos (cláusula 6)
 
-### 6.2.3 — Competência do Pessoal
+| Cláusula | Em palavras | Onde está no sistema |
+| :--- | :--- | :--- |
+| **6.2** Pessoal | O laboratório sabe quem é competente para cada atividade e autoriza quem libera resultados. | A competência de cada técnico, por tipo de instrumento, com treinamento, avaliação, validade e histórico ([Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx)). Quando o laboratório mantém competências, só um técnico com competência ativa é atribuído a uma calibração e a envia para revisão. |
+| **6.2.6** Autorização | Quem libera o certificado é autorizado para aquele escopo. | O sistema confere se o aprovador é signatário autorizado para o tipo de instrumento, quando há uma lista de signatários (obrigatória para um laboratório acreditado). Quem executou, criou ou enviou a calibração não a aprova ([Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx)). A lista de signatários não tem tela no aplicativo do laboratório. |
+| **6.3** Condições ambientais | As condições são definidas, monitoradas e registradas. | Limites por unidade e por tipo de instrumento, registro na execução, registro congelado e justificativa de quem aprova quando saem da faixa ([Condições ambientais](../laboratorio/condicoes-ambientais.mdx)). |
+| **6.4** Equipamentos | Os padrões são calibrados, estão válidos quando usados, e os problemas têm tratamento. | Cadastro de padrões com certificado e validade, alertas de vencimento, renovação com motivo, histórico de certificados e PDF anexado. Só um padrão ativo e válido no dia do trabalho entra numa calibração, e a aprovação confere de novo. Um padrão fora de tolerância abre uma não conformidade e o recall dos certificados afetados ([Padrões de referência](../laboratorio/padroes.mdx)). |
+| **6.4** Verificações intermediárias | O desempenho do equipamento é verificado entre as calibrações. | Cartas de controle sobre as leituras de verificação do padrão, com regras de sinal e abertura de CAPA ([Cartas de controle (CEP)](../qualidade/cartas-de-controle.mdx)). |
+| **6.5** Rastreabilidade metrológica | Cada resultado remonta a padrões com certificado. | A calibração guarda os padrões usados, com os dados do certificado de cada um. A frase de rastreabilidade ao SI só é impressa quando todos os padrões têm o laboratório acreditado informado e certificado válido na data ([Rastreabilidade metrológica](../conceitos/rastreabilidade.mdx)). |
 
-> O laboratório deve assegurar a competência do pessoal que executa atividades laboratoriais.
+## Processo (cláusula 7)
 
-**Como o CalibraFácil apoia:**
+| Cláusula | Em palavras | Onde está no sistema |
+| :--- | :--- | :--- |
+| **7.1** Análise de pedidos | O pedido do cliente é analisado antes do trabalho. | Solicitações de calibração, avaliação técnica da ordem de serviço e orçamento aprovado pelo cliente ([Solicitações](../operacao/solicitacoes.mdx), [Ordens de serviço](../operacao/ordens-de-servico.mdx)). |
+| **7.2** Métodos | Só métodos validados e autorizados são usados. | O método passa por rascunho, aprovação, revisão técnica e publicação, em versões; a calibração usa a versão publicada ([Ciclo de vida dos métodos](../metodos/ciclo-de-vida.mdx)). O motor de cálculo tem validação documentada ([Validação e referências](../incerteza/validacao.mdx)). |
+| **7.4** Manuseio dos itens | O item recebido é identificado e controlado. | Entrada e triagem, com comprovante de recebimento e etiqueta do instrumento ([Entrada e triagem](../operacao/entrada-e-triagem.mdx)). |
+| **7.5** Registros técnicos | O registro permite repetir a avaliação, e a alteração é rastreável. | Leituras, padrões, método e condições ambientais ficam congelados no envio e na aprovação ([Snapshots e imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx)). Cada alteração fica numa trilha de auditoria com autor e data. |
+| **7.6** Incerteza de medição | A incerteza é avaliada, com as contribuições significativas. | Cálculo conforme o GUM, com a versão do motor registrada ([Cálculos de incerteza](../incerteza/motor-matematico.mdx)). Para um laboratório acreditado, a incerteza reportada é conferida contra a CMC ([Escopo acreditado (CMC)](../laboratorio/escopo-acreditado.mdx)). |
+| **7.7.1** Validade dos resultados | O desempenho é monitorado. | Cartas de controle dos padrões; ambiente registrado; padrões e competências com validade ([Cartas de controle (CEP)](../qualidade/cartas-de-controle.mdx)). |
+| **7.7.2** Comparações interlaboratoriais | O laboratório participa de ensaios de proficiência. | Plano de participação por parte do escopo, registro dos ensaios e escores pela ISO 13528; resultado insatisfatório abre uma CAPA ([Ensaios de proficiência](../qualidade/ensaios-de-proficiencia.mdx)). |
+| **7.8** Relato dos resultados | O certificado é claro e completo. | Certificado em PDF gerado do registro congelado, com assinatura digital ICP-Brasil e carimbo de tempo, selo de acreditação só quando as regras permitem, verificação pública por QR code e retificação ([Certificados de calibração](../certificados/visao-geral.mdx), [Assinatura digital](../certificados/assinatura-digital.mdx), [Verificação pública](../certificados/verificacao-publica.mdx), [Retificação](../certificados/retificacao.mdx)). O PDF é sempre em português. |
+| **7.10** Trabalho não conforme | O trabalho não conforme é tratado e o cliente é avisado quando preciso. | Registro de NC com disposição e resolução; para resultado fora de tolerância, aviso ao cliente e avaliação de impacto assinada; retificação do certificado ([Não conformidades](../qualidade/nao-conformidades.mdx)). |
+| **7.11** Controle de dados | Os dados são protegidos contra acesso e alteração indevidos. | Acesso por papel ([Papéis e permissões](../plataforma/permissoes.mdx)), dados de um laboratório isolados dos de outro pelo banco, e registros de auditoria que o aplicativo só pode incluir, nunca alterar ou apagar. |
 
-- Módulo de [Competências do Pessoal](/laboratorio/pessoal-e-competencias) com workflow completo de qualificação.
-- Registro de **treinamentos vinculados** e avaliação técnica com evidências.
-- Controle de **validade**, expiração automática e renovação de competências.
-- **Trilha de auditoria** de todas as alterações (quem, quando e por quê).
-- Validação de competência ativa ao atribuir técnico a ordens de calibração por tipo de instrumento.
+## Sistema de gestão (cláusula 8)
 
-### 7.2.1.3 — Validação de Métodos
+| Cláusula | Em palavras | Onde está no sistema |
+| :--- | :--- | :--- |
+| **8.4** Controle de registros | Os registros são guardados, protegidos e têm prazo. | O prazo de retenção é de 10 anos por padrão, configurável e nunca menor que 5, e nada é apagado automaticamente até o operador ligar a rotina de descarte ([Snapshots e imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx)). |
+| **8.7** Ações corretivas | Uma NC dá origem a uma ação que trata a causa e é verificada. | CAPA com causa raiz, plano, implementação, verificação de eficácia por alguém independente e fechamento. Uma CAPA também nasce de uma carta de controle com sinal e de um ensaio de proficiência insatisfatório ([Ações corretivas (CAPA)](../qualidade/capa.mdx)). |
 
-> O laboratório deve validar métodos não normalizados, métodos desenvolvidos pelo laboratório e métodos normalizados utilizados fora do escopo pretendido ou de outra forma modificados.
+## O que o sistema não cobre
 
-**Como o CalibraFácil apoia:**
+Estes requisitos ficam com o laboratório, fora do sistema:
 
-- Os cálculos de incerteza são validados contra referências internacionais reconhecidas, incluindo exemplos do **GUM Anexo H** e tabelas **NIST/SEMATECH**.
-- A validação formal do motor matemático está documentada em [Validação do Motor Matemático](/incerteza/validacao), com protocolo, relatório e evidências.
-- Os métodos de calibração possuem [ciclo de vida controlado](/metodos/ciclo-de-vida) (Rascunho → Em aprovação → Revisão técnica → Publicado → Arquivado), com aprovação em dois níveis para garantir que apenas métodos validados sejam utilizados em calibrações.
-- Toda alteração em um método publicado gera uma nova versão, preservando o histórico.
+- **4.1 e 4.2**, imparcialidade e confidencialidade, e a **cláusula 5**, a estrutura da organização.
+- **6.6**, produtos e serviços fornecidos externamente. O sistema não modela a subcontratação, ou
+  seja, resultados de um fornecedor externo no certificado.
+- **7.3**, amostragem.
+- **7.9**, reclamações: não há um cadastro próprio. Uma reclamação de cliente pode ser a origem de
+  uma [CAPA](../qualidade/capa.mdx).
+- **8.2 e 8.3**, a documentação do sistema de gestão e o controle de documentos.
+- **8.5**, riscos e oportunidades, como um registro de riscos. O plano de proficiência guarda uma
+  justificativa de risco para cada frequência, e a CAPA pode ser **Preventiva**.
+- **8.8 e 8.9**, auditorias internas e análises críticas, como programas ou módulos. Os achados podem
+  entrar como CAPA com a origem **Auditoria interna**, **Auditoria externa** ou **Revisão gerencial**.
 
-### 7.1.2 — Condições Ambientais
+## Referências
 
-> O laboratório deve monitorar, controlar e registrar as condições ambientais [...] quando estas influenciam a validade dos resultados.
-
-**Como o CalibraFácil apoia:**
-
-- Configuração de **limites aceitáveis** de temperatura (°C), umidade relativa (%RH) e pressão atmosférica (hPa) por organização ou por tipo de equipamento.
-- Registro obrigatório das condições ambientais durante a [execução da calibração](/calibracoes/execucao), com validação em tempo real contra os limites configurados.
-- **Snapshot imutável** das condições e limites efetivos no momento da medição, vinculado à ordem de serviço.
-- Fluxo de aprovação com **justificativa obrigatória** quando as condições estiverem fora dos limites, garantindo análise técnica documentada.
-- Variáveis ambientais disponíveis nas fórmulas dos métodos, permitindo que cálculos de incerteza considerem as condições reais.
-
-Para mais detalhes, consulte [Monitoramento Ambiental](/laboratorio/condicoes-ambientais).
-
-### 7.6 — Avaliação da Incerteza de Medição
-
-> O laboratório deve identificar as contribuições para a incerteza de medição. [...] O laboratório deve levar em conta todas as contribuições significativas.
-
-**Como o CalibraFácil apoia:**
-
-- Cálculos de incerteza conforme o **GUM (JCGM 100:2008)**, com avaliações Tipo A e Tipo B.
-- Suporte a 4 distribuições de probabilidade (Normal, Retangular, Triangular, U-shaped).
-- Incerteza combinada via soma em quadratura (RSS) com coeficientes de sensibilidade configuráveis.
-- Graus de liberdade efetivos via Welch-Satterthwaite e fator $k$ dinâmico pela tabela t-Student.
-- Limitações documentadas (como a assunção de correlação zero) para transparência.
-
-Para mais detalhes, consulte [Cálculos de Incerteza](/incerteza/motor-matematico).
-
-### 7.7 — Garantia da Validade dos Resultados
-
-> O laboratório deve ter um procedimento para monitorar a validade dos resultados.
-
-**Como o CalibraFácil apoia:**
-
-- Os [padrões de referência](/laboratorio/padroes) possuem controle de validade com alertas automáticos de vencimento (7 dias de antecedência).
-- Padrões vencidos são sinalizados automaticamente, impedindo uso inadvertido em novas calibrações.
-- Os [critérios de aceitação](/metodos/criterios-de-aceitacao) dos métodos verificam automaticamente se os resultados estão dentro dos limites definidos.
-- O [monitoramento ambiental](/laboratorio/condicoes-ambientais) registra e valida as condições de temperatura, umidade e pressão, com snapshot imutável vinculado a cada calibração.
-
-### 7.8 — Relato de Resultados
-
-> O laboratório deve relatar os resultados de cada atividade laboratorial de forma precisa, clara, inequívoca e objetiva.
-
-**Como o CalibraFácil apoia:**
-
-- Certificados de calibração gerados automaticamente em PDF com todos os dados da calibração.
-- Incerteza expandida reportada com fator $k$ e nível de confiança.
-- Rastreabilidade dos padrões utilizados (snapshot no momento da calibração).
-- Assinatura digital ICP-Brasil com verificação pública via QR code.
-
-### 7.11 — Controle de Dados e Gestão da Informação
-
-> O laboratório deve ter acesso a dados e informações necessários para realizar atividades laboratoriais. [...] O sistema de gestão da informação laboratorial deve ser protegido contra acesso ou alteração não autorizados.
-
-**Como o CalibraFácil apoia:**
-
-- Cada cálculo registra metadados de rastreabilidade: versão do sistema, data/hora e variáveis utilizadas.
-- Trilha de auditoria completa em operações críticas (cadastros, aprovações, alterações).
-- Controle de acesso baseado em papéis (Proprietário, Administrador, Técnico, Operador, Membro) com [permissões granulares](/plataforma/permissoes).
-- Separação de responsabilidades: o técnico executor não pode aprovar a própria calibração.
-
-### 8.4 — Trabalho Não Conforme
-
-> O laboratório deve ter um procedimento a ser implementado quando qualquer aspecto de suas atividades laboratoriais [...] não estiver em conformidade.
-
-**Como o CalibraFácil apoia:**
-
-- Sistema de [Não Conformidades (NC)](/qualidade/nao-conformidades) com fluxo completo de registro, investigação e resolução.
-- Escalonamento para [Ações Corretivas (CAPA)](/qualidade/capa) quando aplicável.
-- Notificações automáticas para responsáveis em eventos de NC e CAPA.
-- Histórico completo de ações e resoluções com rastreabilidade.
-
-<Aside type="tip" title="Dica para Auditorias">
-  Durante auditorias, utilize os relatórios e trilhas de auditoria da plataforma como evidência de conformidade. Consulte seu gerente da qualidade para definir quais registros apresentar em cada cláusula.
-</Aside>
+As notas normativas que o projeto usa ficam em
+[docs/referencias](https://github.com/CalibraFacil/calibrafacil/tree/main/docs/referencias), no
+repositório.
