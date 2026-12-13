@@ -1,3 +1,4 @@
+import { uiText, uiTextRecord } from "./ui-text.js";
 /**
  * Money text <-> integer cents: the one parser for every typed amount.
  *
@@ -55,13 +56,14 @@ export type ParseMoneyOptions = {
 };
 
 /** Field-error copy (pt-BR) for each failure. */
-export const MONEY_PARSE_FAILURE_MESSAGES: Record<MoneyParseFailure, string> = {
-  empty: "Informe um valor",
-  malformed: "Valor inválido. Use o formato 1.234,56",
-  ambiguous: "Valor ambíguo. Use o formato 1.234,56",
-  negative: "O valor não pode ser negativo",
-  too_large: "Valor muito grande",
-};
+export const MONEY_PARSE_FAILURE_MESSAGES: Record<MoneyParseFailure, string> =
+  uiTextRecord({
+    empty: uiText("Informe um valor"),
+    malformed: uiText("Valor inválido. Use o formato 1.234,56"),
+    ambiguous: uiText("Valor ambíguo. Use o formato 1.234,56"),
+    negative: uiText("O valor não pode ser negativo"),
+    too_large: uiText("Valor muito grande"),
+  });
 
 const THOUSANDS_GROUPED = /^[1-9]\d{0,2}(?:\.\d{3})+$/;
 const PLAIN_DIGITS = /^\d+$/;

@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { isValidCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
 
@@ -6,7 +7,7 @@ import { isValidCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
 // =============================================================================
 
 export const CreateUnitSchema = z.object({
-  name: z.string().trim().min(2, "Nome da unidade é obrigatório"),
+  name: z.string().trim().min(2, uiText("Nome da unidade é obrigatório")),
 });
 
 /** A calibrating-body text field: blank clears it, null clears it, absent leaves it. */
@@ -30,7 +31,7 @@ export const CalibratingBodySchema = z.object({
   // punctuation); the certificate formats it on print.
   cnpj: bodyText(32)
     .refine((value) => !value || isValidCnpj(value), {
-      message: "CNPJ inválido",
+      message: uiText("CNPJ inválido"),
     })
     .transform((value) => (value ? normalizeCnpj(value) : value)),
   street: bodyText(200),

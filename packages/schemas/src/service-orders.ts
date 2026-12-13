@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import {
   SERVICE_ORDER_CLOSING_REASONS,
   SERVICE_ORDER_DELIVERY_METHODS,
@@ -91,7 +92,7 @@ export const CreateServiceOrderSchema = ServiceOrderInputBaseSchema.superRefine(
       ctx.addIssue({
         code: "custom",
         path: ["sourceServiceOrderId"],
-        message: "OS de garantia deve referenciar a OS de origem",
+        message: uiText("OS de garantia deve referenciar a OS de origem"),
       });
     }
   },
@@ -124,7 +125,7 @@ export const ListServiceOrdersQuerySchema = z.object({
 });
 
 export const AssignServiceOrderTechnicianSchema = z.object({
-  technicianId: z.string().trim().min(1, "Técnico é obrigatório"),
+  technicianId: z.string().trim().min(1, uiText("Técnico é obrigatório")),
 });
 
 export const CreateServiceOrderEvaluationSchema = z.object({

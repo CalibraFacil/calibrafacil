@@ -1,3 +1,4 @@
+import { translateUiText, uiText } from "./ui-text.js";
 import { calendarDateKey, labCalendarDayKey } from "./calendar-date";
 import { defineStatusVocabulary, type SignalTone } from "./status-vocabulary";
 
@@ -15,10 +16,10 @@ export type CommercialAgreementStatus =
 export const COMMERCIAL_AGREEMENT_STATUS = defineStatusVocabulary(
   COMMERCIAL_AGREEMENT_STATUSES,
   {
-    DRAFT: { label: "Rascunho", tone: "neutral" },
-    ACTIVE: { label: "Ativo", tone: "ok" },
-    EXPIRED: { label: "Expirado", tone: "warning" },
-    CANCELED: { label: "Cancelado", tone: "critical" },
+    DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
+    ACTIVE: { label: uiText("Ativo"), tone: "ok" },
+    EXPIRED: { label: uiText("Expirado"), tone: "warning" },
+    CANCELED: { label: uiText("Cancelado"), tone: "critical" },
   },
 );
 
@@ -53,11 +54,11 @@ export const ISSUED_BILLING_DOCUMENT_STATUSES = [
 
 /** What a billing document's status reads like; the job's financial status shares it. */
 const BILLING_DOCUMENT_PRESENTATION = {
-  DRAFT: { label: "Rascunho", tone: "neutral" },
-  ISSUED: { label: "Emitido", tone: "info" },
-  PAID: { label: "Recebido", tone: "ok" },
-  OVERDUE: { label: "Vencido", tone: "critical" },
-  VOID: { label: "Anulado", tone: "neutral" },
+  DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
+  ISSUED: { label: uiText("Emitido"), tone: "info" },
+  PAID: { label: uiText("Recebido"), tone: "ok" },
+  OVERDUE: { label: uiText("Vencido"), tone: "critical" },
+  VOID: { label: uiText("Anulado"), tone: "neutral" },
 } as const satisfies Record<
   BillingDocumentStatus,
   { label: string; tone: SignalTone }
@@ -81,9 +82,9 @@ export type BillingDocumentExportStatus =
 export const BILLING_DOCUMENT_EXPORT_STATUS = defineStatusVocabulary(
   BILLING_DOCUMENT_EXPORT_STATUSES,
   {
-    NOT_EXPORTED: { label: "Não exportado", tone: "neutral" },
-    EXPORTED: { label: "Exportado", tone: "ok" },
-    FAILED: { label: "Falhou", tone: "critical" },
+    NOT_EXPORTED: { label: uiText("Não exportado"), tone: "neutral" },
+    EXPORTED: { label: uiText("Exportado"), tone: "ok" },
+    FAILED: { label: uiText("Falhou"), tone: "critical" },
   },
 );
 
@@ -99,10 +100,10 @@ export type ReceivableInstallmentStatus =
 export const RECEIVABLE_INSTALLMENT_STATUS = defineStatusVocabulary(
   RECEIVABLE_INSTALLMENT_STATUSES,
   {
-    OPEN: { label: "Em aberto", tone: "info" },
-    PAID: { label: "Paga", tone: "ok" },
-    OVERDUE: { label: "Em atraso", tone: "critical" },
-    VOID: { label: "Anulada", tone: "neutral" },
+    OPEN: { label: uiText("Em aberto"), tone: "info" },
+    PAID: { label: uiText("Paga"), tone: "ok" },
+    OVERDUE: { label: uiText("Em atraso"), tone: "critical" },
+    VOID: { label: uiText("Anulada"), tone: "neutral" },
   },
 );
 
@@ -137,10 +138,19 @@ export type CertificateReleaseStatus =
 export const CERTIFICATE_RELEASE_STATUS = defineStatusVocabulary(
   CERTIFICATE_RELEASE_STATUSES,
   {
-    HELD_FOR_BILLING: { label: "Retido para faturamento", tone: "warning" },
-    HELD_FOR_PAYMENT: { label: "Retido para pagamento", tone: "warning" },
-    RELEASED: { label: "Liberado", tone: "ok" },
-    RELEASED_BY_EXCEPTION: { label: "Liberado por exceção", tone: "warning" },
+    HELD_FOR_BILLING: {
+      label: uiText("Retido para faturamento"),
+      tone: "warning",
+    },
+    HELD_FOR_PAYMENT: {
+      label: uiText("Retido para pagamento"),
+      tone: "warning",
+    },
+    RELEASED: { label: uiText("Liberado"), tone: "ok" },
+    RELEASED_BY_EXCEPTION: {
+      label: uiText("Liberado por exceção"),
+      tone: "warning",
+    },
   },
 );
 
@@ -319,7 +329,7 @@ export type FinancialStatus = (typeof FINANCIAL_STATUSES)[number];
 
 /** A job's financial status: "not billed yet", then its billing document's status. */
 export const FINANCIAL_STATUS = defineStatusVocabulary(FINANCIAL_STATUSES, {
-  UNBILLED: { label: "Não faturado", tone: "neutral" },
+  UNBILLED: { label: uiText("Não faturado"), tone: "neutral" },
   ...BILLING_DOCUMENT_PRESENTATION,
 });
 
@@ -390,28 +400,28 @@ export interface BillingBlocker {
 export function getBillingReadinessStatusLabel(status: BillingReadinessStatus) {
   switch (status) {
     case "READY":
-      return "Pronto para faturar";
+      return translateUiText(uiText("Pronto para faturar"));
     case "BLOCKED":
-      return "Bloqueado";
+      return translateUiText(uiText("Bloqueado"));
     case "BILLED":
-      return "Faturado";
+      return translateUiText(uiText("Faturado"));
     case "SENT":
-      return "Enviado para o financeiro";
+      return translateUiText(uiText("Enviado para o financeiro"));
   }
 }
 
 export function getBillingBlockerOwnerLabel(owner: BillingBlockerOwner) {
   switch (owner) {
     case "lab_ops":
-      return "Operação";
+      return translateUiText(uiText("Operação"));
     case "finance":
-      return "Financeiro";
+      return translateUiText(uiText("Financeiro"));
     case "commercial":
-      return "Comercial";
+      return translateUiText(uiText("Comercial"));
     case "admin":
-      return "Administrador";
+      return translateUiText(uiText("Administrador"));
     case "support":
-      return "Suporte";
+      return translateUiText(uiText("Suporte"));
   }
 }
 
@@ -739,31 +749,31 @@ export function getFinancialContinuityStatusLabel(
 ) {
   switch (status) {
     case "NOT_CONFIGURED":
-      return "Status local";
+      return translateUiText(uiText("Status local"));
     case "NOT_SENT":
-      return "Ainda não enviado";
+      return translateUiText(uiText("Ainda não enviado"));
     case "READY_FOR_BILLING":
-      return "Pronto para faturar";
+      return translateUiText(uiText("Pronto para faturar"));
     case "BLOCKED":
-      return "Bloqueado para faturamento";
+      return translateUiText(uiText("Bloqueado para faturamento"));
     case "SENT_TO_FINANCE":
-      return "Enviado para o financeiro";
+      return translateUiText(uiText("Enviado para o financeiro"));
     case "INVOICE_AVAILABLE":
-      return "Faturado";
+      return translateUiText(uiText("Faturado"));
     case "AWAITING_PAYMENT":
-      return "Aguardando confirmação de pagamento";
+      return translateUiText(uiText("Aguardando confirmação de pagamento"));
     case "PARTIALLY_PAID":
-      return "Pagamento parcial";
+      return translateUiText(uiText("Pagamento parcial"));
     case "PAID":
-      return "Pago";
+      return translateUiText(uiText("Pago"));
     case "OVERDUE":
-      return "Em atraso";
+      return translateUiText(uiText("Em atraso"));
     case "VOID":
-      return "Anulado";
+      return translateUiText(uiText("Anulado"));
     case "STATUS_UNAVAILABLE":
-      return "Status indisponível";
+      return translateUiText(uiText("Status indisponível"));
     case "SYNCHRONIZED_WITH_WARNINGS":
-      return "Sincronizado com avisos";
+      return translateUiText(uiText("Sincronizado com avisos"));
   }
 }
 
@@ -827,7 +837,7 @@ export function buildFinancialFreshness(input: {
     return {
       status: "local_only",
       lastSyncedAt: null,
-      label: "Status local",
+      label: translateUiText(uiText("Status local")),
     };
   }
 
@@ -835,7 +845,7 @@ export function buildFinancialFreshness(input: {
     return {
       status: "unknown",
       lastSyncedAt: null,
-      label: "Status indisponível",
+      label: translateUiText(uiText("Status indisponível")),
     };
   }
 
@@ -853,7 +863,9 @@ export function buildFinancialFreshness(input: {
   return {
     status: stale ? "stale" : "fresh",
     lastSyncedAt: input.lastSyncedAt,
-    label: stale ? "Sincronizado com avisos" : "Sincronizado",
+    label: translateUiText(
+      stale ? uiText("Sincronizado com avisos") : uiText("Sincronizado"),
+    ),
   };
 }
 
@@ -862,31 +874,43 @@ export function getFinancialContinuityStatusDescription(
 ) {
   switch (status) {
     case "NOT_CONFIGURED":
-      return "Sem integração financeira ativa. O acompanhamento usa apenas dados locais.";
+      return translateUiText(
+        uiText(
+          "Sem integração financeira ativa. O acompanhamento usa apenas dados locais.",
+        ),
+      );
     case "NOT_SENT":
-      return "Documento financeiro ainda não enviado.";
+      return translateUiText(uiText("Documento financeiro ainda não enviado."));
     case "READY_FOR_BILLING":
-      return "A OS já pode seguir para faturamento.";
+      return translateUiText(uiText("A OS já pode seguir para faturamento."));
     case "BLOCKED":
-      return "Existe um bloqueio que impede o faturamento.";
+      return translateUiText(
+        uiText("Existe um bloqueio que impede o faturamento."),
+      );
     case "SENT_TO_FINANCE":
-      return "Aguardando confirmação financeira.";
+      return translateUiText(uiText("Aguardando confirmação financeira."));
     case "INVOICE_AVAILABLE":
-      return "Documento financeiro disponível.";
+      return translateUiText(uiText("Documento financeiro disponível."));
     case "AWAITING_PAYMENT":
-      return "Aguardando confirmação de pagamento.";
+      return translateUiText(uiText("Aguardando confirmação de pagamento."));
     case "PARTIALLY_PAID":
-      return "Há recebimentos parciais registrados.";
+      return translateUiText(uiText("Há recebimentos parciais registrados."));
     case "PAID":
-      return "Pagamento confirmado.";
+      return translateUiText(uiText("Pagamento confirmado."));
     case "OVERDUE":
-      return "Há parcelas vencidas.";
+      return translateUiText(uiText("Há parcelas vencidas."));
     case "STATUS_UNAVAILABLE":
-      return "O status financeiro não pôde ser confirmado recentemente.";
+      return translateUiText(
+        uiText("O status financeiro não pôde ser confirmado recentemente."),
+      );
     case "SYNCHRONIZED_WITH_WARNINGS":
-      return "O status foi sincronizado, mas há avisos que precisam de atenção.";
+      return translateUiText(
+        uiText(
+          "O status foi sincronizado, mas há avisos que precisam de atenção.",
+        ),
+      );
     case "VOID":
-      return "Documento financeiro cancelado.";
+      return translateUiText(uiText("Documento financeiro cancelado."));
   }
 }
 
@@ -895,15 +919,15 @@ export function getFiscalDocumentAvailabilityLabel(
 ) {
   switch (availability) {
     case "NONE":
-      return "Sem documento fiscal vinculado";
+      return translateUiText(uiText("Sem documento fiscal vinculado"));
     case "PENDING":
-      return "Configuração fiscal pendente";
+      return translateUiText(uiText("Configuração fiscal pendente"));
     case "AVAILABLE":
-      return "Documento fiscal disponível";
+      return translateUiText(uiText("Documento fiscal disponível"));
     case "UNAVAILABLE":
-      return "Consulta fiscal indisponível";
+      return translateUiText(uiText("Consulta fiscal indisponível"));
     case "WARNINGS":
-      return "Documento fiscal com avisos";
+      return translateUiText(uiText("Documento fiscal com avisos"));
   }
 }
 
@@ -911,19 +935,21 @@ export function getFiscalDocumentAvailabilityLabel(
 export function getBillingBlockerCodeLabel(code: BillingBlockerCode) {
   switch (code) {
     case "BLOCKED_BY_CUSTOMER_DATA":
-      return "Dados de faturamento do cliente incompletos";
+      return translateUiText(
+        uiText("Dados de faturamento do cliente incompletos"),
+      );
     case "BLOCKED_BY_UNMAPPED_SERVICE":
-      return "Serviço sem preço ou mapeamento";
+      return translateUiText(uiText("Serviço sem preço ou mapeamento"));
     case "BLOCKED_BY_CERTIFICATE_STATUS":
-      return "Certificado ainda não aprovado";
+      return translateUiText(uiText("Certificado ainda não aprovado"));
     case "BLOCKED_BY_POLICY":
-      return "Bloqueado por política comercial";
+      return translateUiText(uiText("Bloqueado por política comercial"));
     case "INTEGRATION_NOT_CONFIGURED":
-      return "Integração financeira não configurada";
+      return translateUiText(uiText("Integração financeira não configurada"));
     case "INTEGRATION_DISCONNECTED":
-      return "Integração financeira desconectada";
+      return translateUiText(uiText("Integração financeira desconectada"));
     case "CONFIGURATION_INCOMPLETE":
-      return "Configuração da integração incompleta";
+      return translateUiText(uiText("Configuração da integração incompleta"));
   }
 }
 

@@ -4,6 +4,8 @@
  * keyboard map. No pdf.js and no DOM here, so it is tested in plain node.
  */
 
+import { plural } from "@lingui/core/macro";
+
 /** CSS pixels per PDF point: pdf.js renders 1 pt as 1 px at scale 1. */
 export const PDF_TO_CSS_UNITS = 96 / 72;
 
@@ -145,5 +147,5 @@ export function canvasPixelRatio(devicePixelRatio: number | undefined): number {
 
 /** "1 página" / "3 páginas". */
 export function pageCountLabel(pageCount: number): string {
-  return pageCount === 1 ? "1 página" : `${pageCount} páginas`;
+  return plural(pageCount, { one: "# página", other: "# páginas" });
 }

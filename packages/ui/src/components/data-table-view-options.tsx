@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { Table } from "@tanstack/react-table";
 import { SettingsIcon } from "lucide-react";
 
@@ -41,11 +42,11 @@ export function DataTableViewOptions<TData>({
         render={<Button variant="outline" size="sm" className="ml-auto" />}
       >
         <SettingsIcon className="size-4" />
-        Colunas
+        {t`Colunas`}
       </MenuTrigger>
       <MenuPopup align="end" className="w-44">
         <MenuGroup>
-          <MenuGroupLabel>Exibir colunas</MenuGroupLabel>
+          <MenuGroupLabel>{t`Exibir colunas`}</MenuGroupLabel>
           {hideable.map((column) => (
             <MenuCheckboxItem
               key={column.id}

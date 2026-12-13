@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
@@ -17,7 +18,7 @@ export const sessionEndpoints = {
     path: "/api/sessions/revoke",
     body: RevokeSessionSchema,
     response: z.object({ status: z.literal(true) }),
-    failure: "Falha ao encerrar sessao",
+    failure: uiText("Falha ao encerrar sessao"),
     policy: "cloud-only",
     desktopLabel: "Gerenciamento de sessoes",
   }),

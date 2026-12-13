@@ -30,6 +30,9 @@
  * events (newest first is the record default) and filters them by type.
  */
 
+import { Trans } from "@lingui/react/macro";
+import { msg, t } from "@lingui/core/macro";
+import { i18n, type MessageDescriptor } from "@lingui/core";
 import {
   ChevronRightIcon,
   CircleIcon,
@@ -145,15 +148,15 @@ const HEADING_TAG: Record<2 | 3 | 4, "h2" | "h3" | "h4"> = {
   4: "h4",
 };
 
-const TYPE_SPOKEN: Record<TimelineEventType, string> = {
-  created: "Criação",
-  status: "Mudança de status",
-  edited: "Alteração",
-  signed: "Assinatura",
-  comment: "Comentário",
-  document: "Documento",
-  alert: "Alerta",
-  other: "Evento",
+const TYPE_SPOKEN: Record<TimelineEventType, MessageDescriptor> = {
+  created: msg`Criação`,
+  status: msg`Mudança de status`,
+  edited: msg`Alteração`,
+  signed: msg`Assinatura`,
+  comment: msg`Comentário`,
+  document: msg`Documento`,
+  alert: msg`Alerta`,
+  other: msg`Evento`,
 };
 
 /**
@@ -213,7 +216,7 @@ function ChangeValue({
           : "font-medium text-foreground",
       )}
     >
-      <span className="sr-only">{kind === "from" ? "de " : "para "}</span>
+      <span className="sr-only">{kind === "from" ? t`de` : t`para`} </span>
       {children}
     </Tag>
   );
@@ -231,7 +234,7 @@ function ChangeLine({ change }: { change: TimelineChange }) {
         className="size-3 text-muted-foreground/72"
       />
       {change.to === undefined ? (
-        <span className="text-muted-foreground">(vazio)</span>
+        <span className="text-muted-foreground">{t`(vazio)`}</span>
       ) : (
         <ChangeValue kind="to">{change.to}</ChangeValue>
       )}
@@ -257,7 +260,7 @@ function Collapsible({
         onClick={() => setOpen((value) => !value)}
         type="button"
       >
-        {open ? "ocultar" : summary}
+        {open ? t`ocultar` : summary}
       </button>
       <div
         className={cn(
@@ -281,7 +284,7 @@ function Handoff({ event }: { event: TimelineEvent }) {
       {event.handoffTo === undefined ? null : (
         <>
           <span aria-hidden="true"> → </span>
-          <span className="sr-only"> para </span>
+          <span className="sr-only"> {t`para`} </span>
           {event.handoffTo}
         </>
       )}
@@ -367,7 +370,7 @@ function RowItem({ event, time }: { event: TimelineEvent; time: ReactNode }) {
           )}
           data-slot="timeline-line"
         >
-          <span className="sr-only">{TYPE_SPOKEN[event.type]}: </span>
+          <span className="sr-only">{i18n._(TYPE_SPOKEN[event.type])}: </span>
           {showHandoff ? (
             <>
               <Handoff event={event} />
@@ -386,7 +389,7 @@ function RowItem({ event, time }: { event: TimelineEvent; time: ReactNode }) {
           {!showHandoff && event.actor !== undefined ? (
             <span className="text-muted-foreground">
               <span aria-hidden="true">{" · "}</span>
-              <span className="sr-only">, por </span>
+              <span className="sr-only">{t`, por`} </span>
               {event.actor}
             </span>
           ) : null}
@@ -395,7 +398,7 @@ function RowItem({ event, time }: { event: TimelineEvent; time: ReactNode }) {
           <button
             aria-controls={detailId}
             aria-expanded={open}
-            aria-label={open ? "Ocultar detalhes" : "Mostrar detalhes"}
+            aria-label={open ? t`Ocultar detalhes` : t`Mostrar detalhes`}
             className="-my-0.5 grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => setOpen((value) => !value)}
             type="button"
@@ -463,6 +466,7 @@ function EventItem({
   if (density === "rows") return <RowItem event={event} time={time} />;
 
   if (density === "compact") {
+    const actor = event.actor;
     return (
       <li
         className="flex items-baseline gap-3 py-1 text-[0.8125rem] text-foreground leading-5"
@@ -470,10 +474,12 @@ function EventItem({
       >
         <span className="w-20 shrink-0">{time}</span>
         <span className="min-w-0">
-          <span className="sr-only">{TYPE_SPOKEN[event.type]}: </span>
+          <span className="sr-only">{i18n._(TYPE_SPOKEN[event.type])}: </span>
           {event.title}
-          {event.actor === undefined ? null : (
-            <span className="sr-only">, por {event.actor}</span>
+          {actor === undefined ? null : (
+            <span className="sr-only">
+              <Trans>, por {actor}</Trans>
+            </span>
           )}
         </span>
       </li>
@@ -482,6 +488,7 @@ function EventItem({
 
   const changes = event.changes ?? [];
   const inlineChange = changes.length === 1 ? changes[0] : undefined;
+  const changeCount = changes.length;
   const tone = event.tone ?? "neutral";
 
   const weight =
@@ -519,7 +526,7 @@ function EventItem({
       </span>
       <div className="min-w-0 pt-1">
         <div className="text-foreground text-sm leading-5">
-          <span className="sr-only">{TYPE_SPOKEN[event.type]}: </span>
+          <span className="sr-only">{i18n._(TYPE_SPOKEN[event.type])}: </span>
           {event.title}
         </div>
         {metaParts.length === 0 ? null : (
@@ -553,14 +560,14 @@ function EventItem({
           </div>
         )}
         {changes.length > 1 ? (
-          <Collapsible summary={`ver alterações (${changes.length})`}>
+          <Collapsible summary={t`ver alterações (${changeCount})`}>
             {changes.map((change) => (
               <ChangeLine change={change} key={change.field} />
             ))}
           </Collapsible>
         ) : null}
         {event.detail === undefined ? null : (
-          <Collapsible summary="ver detalhes">{event.detail}</Collapsible>
+          <Collapsible summary={t`ver detalhes`}>{event.detail}</Collapsible>
         )}
       </div>
       {/* Right of the event from 28 rem up; under it on a phone. */}
@@ -592,8 +599,8 @@ function storeDensity(value: "rows" | "default") {
 }
 
 const DENSITY_OPTIONS = [
-  { value: "rows", label: "Compacto" },
-  { value: "default", label: "Detalhado" },
+  { value: "rows", label: msg`Compacto` },
+  { value: "default", label: msg`Detalhado` },
 ] as const;
 
 /**
@@ -626,13 +633,16 @@ export function TimelineDensitySwitch({
   return (
     <div className="flex items-center gap-2" data-slot="timeline-density">
       <span className="sr-only" id={labelId}>
-        Densidade da linha do tempo
+        {t`Densidade da linha do tempo`}
       </span>
       <SegmentedControl
         aria-labelledby={labelId}
         name={name}
         onValueChange={onValueChange}
-        options={DENSITY_OPTIONS}
+        options={DENSITY_OPTIONS.map((option) => ({
+          value: option.value,
+          label: i18n._(option.label),
+        }))}
         size="sm"
         value={value}
       />
@@ -674,7 +684,7 @@ export function Timeline({
       <div className={className} data-slot="timeline" style={style} {...props}>
         {empty ?? (
           <p className="py-3 text-muted-foreground text-sm">
-            Nenhum evento registrado.
+            {t`Nenhum evento registrado.`}
           </p>
         )}
       </div>

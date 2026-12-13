@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
@@ -43,7 +44,7 @@ export const labSetupEndpoints = {
     method: "get",
     path: "/api/lab-setup/:token",
     response: labSetupMetadataSchema,
-    failure: "Falha ao carregar configuração de acesso",
+    failure: uiText("Falha ao carregar configuração de acesso"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -51,7 +52,7 @@ export const labSetupEndpoints = {
     method: "post",
     path: "/api/lab-setup/:token/request-magic-link",
     response: z.object({ magicLinkRequested: z.literal(true) }),
-    failure: "Falha ao enviar link mágico",
+    failure: uiText("Falha ao enviar link mágico"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -59,7 +60,7 @@ export const labSetupEndpoints = {
     method: "post",
     path: "/api/lab-setup/:token/request-otp",
     response: z.object({ otpRequested: z.literal(true) }),
-    failure: "Falha ao enviar código",
+    failure: uiText("Falha ao enviar código"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -71,7 +72,7 @@ export const labSetupEndpoints = {
       organizationId: z.string(),
       needsOnboarding: z.boolean(),
     }),
-    failure: "Falha ao concluir acesso",
+    failure: uiText("Falha ao concluir acesso"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),

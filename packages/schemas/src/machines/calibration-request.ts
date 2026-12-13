@@ -7,6 +7,7 @@
 //   reject   domains/visits/routes/calibration-requests.ts POST /:id/reject, and the public
 //              API cancel (DELETE), which records a rejection
 //   convert  domains/visits/routes/calibration-requests.ts POST /:id/convert (jobs created)
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine } from "../state-machine";
 
@@ -23,11 +24,11 @@ export type CalibrationRequestStatus =
 export const CALIBRATION_REQUEST_STATUS = defineStatusVocabulary(
   CALIBRATION_REQUEST_STATUSES,
   {
-    PENDING: { label: "Pendente", tone: "info" },
-    UNDER_REVIEW: { label: "Em análise", tone: "warning" },
-    APPROVED: { label: "Aprovada", tone: "ok" },
-    REJECTED: { label: "Recusada", tone: "critical" },
-    CONVERTED: { label: "Convertida", tone: "neutral" },
+    PENDING: { label: uiText("Pendente"), tone: "info" },
+    UNDER_REVIEW: { label: uiText("Em análise"), tone: "warning" },
+    APPROVED: { label: uiText("Aprovada"), tone: "ok" },
+    REJECTED: { label: uiText("Recusada"), tone: "critical" },
+    CONVERTED: { label: uiText("Convertida"), tone: "neutral" },
   },
 );
 

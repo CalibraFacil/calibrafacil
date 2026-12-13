@@ -1,112 +1,142 @@
+import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 const AUTH_ERROR_MESSAGES = new Map([
   [
     "invalid email or password",
-    "Email ou senha inválidos. Verifique os dados e tente novamente.",
+    uiText("Email ou senha inválidos. Verifique os dados e tente novamente."),
   ],
-  ["invalid password", "Senha inválida. Verifique os dados e tente novamente."],
-  ["invalid email", "Email inválido. Verifique o endereço informado."],
-  ["invalid token", "Link inválido ou expirado. Solicite um novo link."],
-  ["token expired", "Link expirado. Solicite um novo link."],
-  ["expired_token", "Link expirado. Solicite um novo link."],
-  ["invalid_otp", "Código inválido. Confira o email e tente novamente."],
-  ["otp_expired", "Código expirado. Solicite um novo código."],
+  [
+    "invalid password",
+    uiText("Senha inválida. Verifique os dados e tente novamente."),
+  ],
+  ["invalid email", uiText("Email inválido. Verifique o endereço informado.")],
+  [
+    "invalid token",
+    uiText("Link inválido ou expirado. Solicite um novo link."),
+  ],
+  ["token expired", uiText("Link expirado. Solicite um novo link.")],
+  ["expired_token", uiText("Link expirado. Solicite um novo link.")],
+  [
+    "invalid_otp",
+    uiText("Código inválido. Confira o email e tente novamente."),
+  ],
+  ["otp_expired", uiText("Código expirado. Solicite um novo código.")],
   [
     "too_many_attempts",
-    "Muitas tentativas. Solicite um novo código e tente novamente.",
+    uiText("Muitas tentativas. Solicite um novo código e tente novamente."),
   ],
   [
     "new_user_signup_disabled",
-    "Este email ainda não possui acesso provisionado.",
+    uiText("Este email ainda não possui acesso provisionado."),
   ],
-  ["passkey_not_found", "Passkey não encontrada para esta conta."],
-  ["authentication_failed", "Não foi possível autenticar com a passkey."],
-  ["registration_cancelled", "Criação da passkey cancelada."],
-  ["registration cancelled", "Criação da passkey cancelada."],
-  ["previously registered", "Esta passkey já está cadastrada nesta conta."],
-  ["auth cancelled", "Entrada com passkey cancelada."],
-  ["auth_cancelled", "Entrada com passkey cancelada."],
-  ["challenge_not_found", "A verificação da passkey expirou. Tente novamente."],
-  ["session_required", "Entre novamente para cadastrar uma passkey."],
-  ["email not verified", "Confirme seu email antes de continuar."],
-  ["password too short", "A senha é muito curta. Use uma senha mais forte."],
-  ["password too long", "A senha é muito longa. Use uma senha menor."],
-  ["user already exists.", "Este email já está em uso."],
-  ["user already exists. use another email.", "Este email já está em uso."],
+  ["passkey_not_found", uiText("Passkey não encontrada para esta conta.")],
+  [
+    "authentication_failed",
+    uiText("Não foi possível autenticar com a passkey."),
+  ],
+  ["registration_cancelled", uiText("Criação da passkey cancelada.")],
+  ["registration cancelled", uiText("Criação da passkey cancelada.")],
+  [
+    "previously registered",
+    uiText("Esta passkey já está cadastrada nesta conta."),
+  ],
+  ["auth cancelled", uiText("Entrada com passkey cancelada.")],
+  ["auth_cancelled", uiText("Entrada com passkey cancelada.")],
+  [
+    "challenge_not_found",
+    uiText("A verificação da passkey expirou. Tente novamente."),
+  ],
+  ["session_required", uiText("Entre novamente para cadastrar uma passkey.")],
+  ["email not verified", uiText("Confirme seu email antes de continuar.")],
+  [
+    "password too short",
+    uiText("A senha é muito curta. Use uma senha mais forte."),
+  ],
+  ["password too long", uiText("A senha é muito longa. Use uma senha menor.")],
+  ["user already exists.", uiText("Este email já está em uso.")],
+  [
+    "user already exists. use another email.",
+    uiText("Este email já está em uso."),
+  ],
   [
     "session expired. re-authenticate to perform this action.",
-    "Sua sessão expirou. Entre novamente para continuar.",
+    uiText("Sua sessão expirou. Entre novamente para continuar."),
   ],
-  ["session is not fresh", "Entre novamente para confirmar esta ação."],
+  ["session is not fresh", uiText("Entre novamente para confirmar esta ação.")],
   [
     "credential account not found",
-    "Esta conta ainda não possui uma senha definida. Use o link de acesso enviado por email.",
+    uiText(
+      "Esta conta ainda não possui uma senha definida. Use o link de acesso enviado por email.",
+    ),
   ],
   [
     "user already has a password set",
-    "Esta conta já possui uma senha definida.",
+    uiText("Esta conta já possui uma senha definida."),
   ],
-  ["organization already exists", "Esta organização já existe."],
+  ["organization already exists", uiText("Esta organização já existe.")],
   [
     "organization slug already taken",
-    "Este slug de organização já está em uso.",
+    uiText("Este slug de organização já está em uso."),
   ],
-  ["organization not found", "Organização não encontrada."],
+  ["organization not found", uiText("Organização não encontrada.")],
   [
     "user is already a member of this organization",
-    "Este usuário já participa da organização.",
+    uiText("Este usuário já participa da organização."),
   ],
-  ["member not found", "Membro não encontrado."],
-  ["role not found", "Função não encontrada."],
+  ["member not found", uiText("Membro não encontrado.")],
+  ["role not found", uiText("Função não encontrada.")],
   [
     "user is already invited to this organization",
-    "Este usuário já foi convidado para a organização.",
+    uiText("Este usuário já foi convidado para a organização."),
   ],
-  ["invitation not found", "Convite não encontrado ou expirado."],
+  ["invitation not found", uiText("Convite não encontrado ou expirado.")],
   [
     "you are not the recipient of the invitation",
-    "Este convite pertence a outro email.",
+    uiText("Este convite pertence a outro email."),
   ],
   [
     "email verification required before accepting or rejecting invitation",
-    "Confirme seu email antes de aceitar ou recusar o convite.",
+    uiText("Confirme seu email antes de aceitar ou recusar o convite."),
   ],
   [
     "you are not allowed to invite users to this organization",
-    "Você não tem permissão para convidar usuários nesta organização.",
+    uiText("Você não tem permissão para convidar usuários nesta organização."),
   ],
   [
     "you are not allowed to invite a user with this role",
-    "Você não tem permissão para convidar usuários com esta função.",
+    uiText("Você não tem permissão para convidar usuários com esta função."),
   ],
   [
     "you are not allowed to update this organization",
-    "Você não tem permissão para atualizar esta organização.",
+    uiText("Você não tem permissão para atualizar esta organização."),
   ],
   [
     "you are not allowed to delete this organization",
-    "Você não tem permissão para excluir esta organização.",
+    uiText("Você não tem permissão para excluir esta organização."),
   ],
   [
     "you are not allowed to delete this member",
-    "Você não tem permissão para remover este membro.",
+    uiText("Você não tem permissão para remover este membro."),
   ],
   [
     "you are not allowed to cancel this invitation",
-    "Você não tem permissão para cancelar este convite.",
+    uiText("Você não tem permissão para cancelar este convite."),
   ],
   [
     "organization membership limit reached",
-    "O limite de membros da organização foi atingido.",
+    uiText("O limite de membros da organização foi atingido."),
   ],
   [
     "invitation limit reached",
-    "O limite de convites da organização foi atingido.",
+    uiText("O limite de convites da organização foi atingido."),
   ],
 ]);
 
-const NETWORK_ERROR_MESSAGE = "Sem conexão com o servidor. Tente de novo.";
-const SERVER_ERROR_MESSAGE =
-  "O servidor não conseguiu concluir o pedido. Tente de novo em instantes.";
+const NETWORK_ERROR_MESSAGE = uiText(
+  "Sem conexão com o servidor. Tente de novo.",
+);
+const SERVER_ERROR_MESSAGE = uiText(
+  "O servidor não conseguiu concluir o pedido. Tente de novo em instantes.",
+);
 
 /** The HTTP reason phrases a 5xx answer can carry as its "message". */
 const SERVER_ERROR_PHRASES = new Set([
@@ -143,17 +173,15 @@ export function translateAuthErrorMessage(
   }
 
   if (isNetworkFailureMessage(normalizedMessage)) {
-    return NETWORK_ERROR_MESSAGE;
+    return translateUiText(NETWORK_ERROR_MESSAGE);
   }
 
   if (SERVER_ERROR_PHRASES.has(normalizedMessage.toLowerCase())) {
-    return SERVER_ERROR_MESSAGE;
+    return translateUiText(SERVER_ERROR_MESSAGE);
   }
 
-  return (
-    AUTH_ERROR_MESSAGES.get(normalizedMessage.toLowerCase()) ??
-    normalizedMessage
-  );
+  const known = AUTH_ERROR_MESSAGES.get(normalizedMessage.toLowerCase());
+  return known === undefined ? normalizedMessage : translateUiText(known);
 }
 
 /**
@@ -163,14 +191,15 @@ export function translateAuthErrorMessage(
  * allowed. See: https://…" when the person closes the prompt). Read the code.
  */
 const WEBAUTHN_CODE_MESSAGES = new Map([
-  ["ERROR_CEREMONY_ABORTED", "Operação com a passkey cancelada."],
+  ["ERROR_CEREMONY_ABORTED", uiText("Operação com a passkey cancelada.")],
   [
     "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED",
-    "Esta passkey já está cadastrada nesta conta.",
+    uiText("Esta passkey já está cadastrada nesta conta."),
   ],
 ]);
-const WEBAUTHN_FALLBACK_MESSAGE =
-  "A passkey não foi usada. Se você fechou a janela, tente de novo.";
+const WEBAUTHN_FALLBACK_MESSAGE = uiText(
+  "A passkey não foi usada. Se você fechou a janela, tente de novo.",
+);
 // Codes that mean the page itself can't use passkeys here (a domain or
 // configuration problem), not that the person cancelled.
 const WEBAUTHN_CONFIG_CODES = new Set([
@@ -184,8 +213,9 @@ const WEBAUTHN_CONFIG_CODES = new Set([
   "ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT",
   "ERROR_AUTHENTICATOR_NO_SUPPORTED_PUBKEYCREDPARAMS_ALG",
 ]);
-const WEBAUTHN_CONFIG_MESSAGE =
-  "Não foi possível usar a passkey neste endereço ou dispositivo.";
+const WEBAUTHN_CONFIG_MESSAGE = uiText(
+  "Não foi possível usar a passkey neste endereço ou dispositivo.",
+);
 
 /**
  * The text for anything an auth client call produced: the `{ message, status }`
@@ -207,15 +237,16 @@ export function authClientErrorMessage(
     typeof code === "string" &&
     (code.startsWith("ERROR_") || code === "UNKNOWN_ERROR")
   ) {
-    return (
+    return translateUiText(
       WEBAUTHN_CODE_MESSAGES.get(code) ??
-      (WEBAUTHN_CONFIG_CODES.has(code)
-        ? WEBAUTHN_CONFIG_MESSAGE
-        : WEBAUTHN_FALLBACK_MESSAGE)
+        (WEBAUTHN_CONFIG_CODES.has(code)
+          ? WEBAUTHN_CONFIG_MESSAGE
+          : WEBAUTHN_FALLBACK_MESSAGE),
     );
   }
   const status: unknown = Reflect.get(error, "status");
-  if (typeof status === "number" && status >= 500) return SERVER_ERROR_MESSAGE;
+  if (typeof status === "number" && status >= 500)
+    return translateUiText(SERVER_ERROR_MESSAGE);
   const message: unknown = Reflect.get(error, "message");
   return translateAuthErrorMessage(
     typeof message === "string" ? message : null,

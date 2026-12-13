@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 /**
@@ -34,10 +35,12 @@ export const RecordOotImpactAssessmentSchema = z
     rationale: z
       .string()
       .trim()
-      .min(10, "Descreva a avaliação de impacto (mínimo 10 caracteres)")
+      .min(10, uiText("Descreva a avaliação de impacto (mínimo 10 caracteres)"))
       .max(4000),
-    affectedPeriodStart: validIsoDate("Data inicial inválida").optional(),
-    affectedPeriodEnd: validIsoDate("Data final inválida").optional(),
+    affectedPeriodStart: validIsoDate(
+      uiText("Data inicial inválida"),
+    ).optional(),
+    affectedPeriodEnd: validIsoDate(uiText("Data final inválida")).optional(),
     // IATF 16949 §7.1.5.2.1
     suspectProductShipped: z.boolean().optional(),
     customerNotified: z.boolean().optional(),
@@ -51,15 +54,16 @@ export const RecordOotImpactAssessmentSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["affectedPeriodEnd"],
-        message: "Período afetado: data final anterior à inicial",
+        message: uiText("Período afetado: data final anterior à inicial"),
       });
     }
     if (input.suspectProductShipped && input.customerNotified === undefined) {
       ctx.addIssue({
         code: "custom",
         path: ["customerNotified"],
-        message:
+        message: uiText(
           "Informe se os clientes afetados foram notificados (IATF 16949 §7.1.5.2.1)",
+        ),
       });
     }
   });

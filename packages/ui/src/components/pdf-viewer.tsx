@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import {
   ArrowLeftRightIcon,
   ChevronDownIcon,
@@ -246,7 +247,7 @@ function PdfViewerBody({
       onDownload();
       return;
     }
-    if (opened) saveBlob(opened.blob, fileName ?? "documento.pdf");
+    if (opened) saveBlob(opened.blob, fileName ?? t`documento.pdf`);
   };
 
   const ready = Boolean(pages) && scale > 0;
@@ -370,13 +371,15 @@ function ViewerFrame({
         </DialogTitle>
         {toolbar}
         <DialogClose
-          render={<Button aria-label="Fechar" size="icon-sm" variant="ghost" />}
+          render={
+            <Button aria-label={t`Fechar`} size="icon-sm" variant="ghost" />
+          }
         >
           <XIcon />
         </DialogClose>
       </div>
       <div
-        aria-label={`${title}: páginas`}
+        aria-label={t`${title}: páginas`}
         className="relative min-h-0 flex-1 overflow-auto overscroll-contain bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         onScroll={onScroll}
         ref={scrollRef}
@@ -400,7 +403,7 @@ function PageSkeleton() {
   return (
     <div
       aria-busy="true"
-      aria-label="Carregando PDF"
+      aria-label={t`Carregando PDF`}
       className="w-full max-w-3xl"
       role="status"
       style={{ aspectRatio: DEFAULT_PAGE_ASPECT }}
@@ -443,7 +446,7 @@ function ExternalButton({
   variant: "outline" | "ghost";
   iconOnly?: boolean;
 }) {
-  const label = "Abrir em nova aba";
+  const label = t`Abrir em nova aba`;
   const icon = <ExternalLinkIcon />;
   if (!onOpenExternal) {
     // A real link (not a button-styled anchor with role="button"): it opens a
@@ -564,36 +567,42 @@ function ViewerToolbar({
       <div
         className="flex items-center gap-0.5"
         role="group"
-        aria-label="Páginas"
+        aria-label={t`Páginas`}
       >
         <ToolbarIconButton
           disabled={!ready || currentPage <= 1}
+          // oxlint-disable-next-line calibra/no-unlocalized-strings -- the key's name, printed on the keyboard
           hint="Page Up"
           icon={ChevronUpIcon}
-          label="Página anterior"
+          label={t`Página anterior`}
           onClick={onPreviousPage}
         />
         <span
           aria-live="polite"
           className="min-w-12 text-center text-muted-foreground text-xs tabular-nums"
         >
-          {ready ? `${currentPage} de ${pageCount}` : "–"}
+          {ready ? t`${currentPage} de ${pageCount}` : "–"}
         </span>
         <ToolbarIconButton
           disabled={!ready || currentPage >= pageCount}
+          // oxlint-disable-next-line calibra/no-unlocalized-strings -- the key's name, printed on the keyboard
           hint="Page Down"
           icon={ChevronDownIcon}
-          label="Próxima página"
+          label={t`Próxima página`}
           onClick={onNextPage}
         />
       </div>
       <div aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
-      <div className="flex items-center gap-0.5" role="group" aria-label="Zoom">
+      <div
+        className="flex items-center gap-0.5"
+        role="group"
+        aria-label={t`Zoom`}
+      >
         <ToolbarIconButton
           disabled={!ready}
           hint={`${mod} −`}
           icon={MinusIcon}
-          label="Diminuir zoom"
+          label={t`Diminuir zoom`}
           onClick={onZoomOut}
         />
         <span
@@ -606,14 +615,14 @@ function ViewerToolbar({
           disabled={!ready}
           hint={`${mod} +`}
           icon={PlusIcon}
-          label="Aumentar zoom"
+          label={t`Aumentar zoom`}
           onClick={onZoomIn}
         />
         <ToolbarIconButton
           disabled={!ready}
           hint={`${mod} 0`}
           icon={ArrowLeftRightIcon}
-          label="Ajustar à largura"
+          label={t`Ajustar à largura`}
           onClick={onFit}
           pressed={zoom.mode === "fit"}
         />
@@ -630,14 +639,14 @@ function ViewerToolbar({
       </div>
       <div className="ms-auto flex items-center gap-1">
         <Button
-          aria-label="Baixar"
+          aria-label={t`Baixar`}
           disabled={downloadDisabled}
           onClick={onDownload}
           size="sm"
           variant="outline"
         >
           <DownloadIcon />
-          <span className="max-sm:sr-only">Baixar</span>
+          <span className="max-sm:sr-only">{t`Baixar`}</span>
         </Button>
         <Tooltip>
           <TooltipTrigger render={<span className="inline-flex" />}>
@@ -648,7 +657,7 @@ function ViewerToolbar({
               variant="ghost"
             />
           </TooltipTrigger>
-          <TooltipPopup>Abrir em nova aba</TooltipPopup>
+          <TooltipPopup>{t`Abrir em nova aba`}</TooltipPopup>
         </Tooltip>
       </div>
     </div>
@@ -711,9 +720,10 @@ function ViewerPage({
     "--scale-round-y": "1px",
   };
 
+  const pageNumber = page.pageNumber;
   return (
     <section
-      aria-label={`Página ${page.pageNumber} de ${pageCount}`}
+      aria-label={t`Página ${pageNumber} de ${pageCount}`}
       className="relative shrink-0 overflow-hidden rounded-lg bg-white shadow-md/5 ring-1 ring-black/8 dark:ring-white/12"
       ref={ref}
       style={pageStyle}

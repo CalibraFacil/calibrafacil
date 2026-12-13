@@ -1,3 +1,4 @@
+import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { isApiErrorCode, type ApiErrorCode } from "@calibra-facil/contracts";
 
 export class CalibraApiError extends Error {
@@ -27,8 +28,9 @@ function readApiErrorCode(payload: unknown): ApiErrorCode | undefined {
 }
 
 /** What every screen shows when the request never reached the server. */
-export const NETWORK_ERROR_MESSAGE =
-  "Sem conexão com o servidor. Tente de novo.";
+export const NETWORK_ERROR_MESSAGE = uiText(
+  "Sem conexão com o servidor. Tente de novo.",
+);
 
 /**
  * The request failed before any answer (offline, DNS, refused, CORS preflight):
@@ -37,7 +39,7 @@ export const NETWORK_ERROR_MESSAGE =
  */
 export class CalibraNetworkError extends CalibraApiError {
   constructor(cause?: unknown) {
-    super(NETWORK_ERROR_MESSAGE, 0);
+    super(translateUiText(NETWORK_ERROR_MESSAGE), 0);
     this.name = "CalibraNetworkError";
     if (cause !== undefined) this.cause = cause;
   }

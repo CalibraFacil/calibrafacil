@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 /**
  * When a calibration was performed, and what it takes to enter a date other
  * than "now". One definition for every place that accepts the date: the cloud
@@ -40,7 +41,7 @@ export function resolveExecutionPerformedAt(input: {
     return {
       ok: false,
       code: "invalid",
-      message: "Data de execução inválida",
+      message: uiText("Data de execução inválida"),
     };
   }
 
@@ -48,7 +49,7 @@ export function resolveExecutionPerformedAt(input: {
     return {
       ok: false,
       code: "future",
-      message: "A data de execução não pode estar no futuro",
+      message: uiText("A data de execução não pode estar no futuro"),
     };
   }
 

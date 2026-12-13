@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { ExternalLinkIcon, FileTextIcon } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
 
@@ -66,7 +67,7 @@ function PdfThumbnailSkeleton({ className }: { className?: string }) {
   return (
     <div
       aria-busy="true"
-      aria-label="Carregando prévia do PDF"
+      aria-label={t`Carregando prévia do PDF`}
       className={cn("w-full", className)}
       role="status"
       style={{ aspectRatio: DEFAULT_PAGE_ASPECT }}
@@ -116,7 +117,7 @@ function PdfThumbnailBody({
           className="absolute inset-0 size-full"
           onError={() =>
             setRenderError(
-              new PdfLoadError("parse", "Não foi possível desenhar o PDF."),
+              new PdfLoadError("parse", t`Não foi possível desenhar o PDF.`),
             )
           }
           onRendered={handleRendered}
@@ -156,7 +157,7 @@ function PdfThumbnailBody({
   return (
     <button
       aria-busy={!rendered}
-      aria-label={`Abrir ${title}`}
+      aria-label={t`Abrir ${title}`}
       className={cn(
         "block w-full cursor-pointer rounded-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background motion-reduce:transition-none",
         className,
@@ -188,7 +189,7 @@ function PdfThumbnailFallback({
     >
       <FileTextIcon className="size-8 text-muted-foreground" />
       <p className="text-muted-foreground text-sm">
-        Não foi possível exibir a prévia.
+        {t`Não foi possível exibir a prévia.`}
       </p>
       <a
         className={buttonVariants({ size: "sm", variant: "outline" })}
@@ -197,7 +198,7 @@ function PdfThumbnailFallback({
         target="_blank"
       >
         <ExternalLinkIcon />
-        Abrir PDF
+        {t`Abrir PDF`}
       </a>
     </div>
   );

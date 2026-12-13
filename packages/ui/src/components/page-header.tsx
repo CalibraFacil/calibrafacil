@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { ChevronLeftIcon, EllipsisIcon, type LucideIcon } from "lucide-react";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
@@ -176,7 +177,7 @@ export function PageHeader({
                     <Button
                       variant="outline"
                       size="icon"
-                      aria-label="Mais ações"
+                      aria-label={t`Mais ações`}
                       // Only collapsed actions: hide the trigger once they
                       // are buttons again.
                       className={cn(menuActions.length === 0 && "sm:hidden")}

@@ -8,6 +8,7 @@
  * blueprint grid is a quiet hairline key/value grid. Enter animations are
  * split into semantic chunks and staggered.
  */
+import { t } from "@lingui/core/macro";
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { motion, type Variants } from "motion/react";
 import type { ComponentProps, ReactNode } from "react";
@@ -99,7 +100,7 @@ export function PanelHeader({
  */
 export function InfoHint({
   children,
-  label = "Mais informações",
+  label = t`Mais informações`,
   side = "top",
   className,
 }: {

@@ -1,5 +1,6 @@
 // The quality system's records as data (ISO/IEC 17025 §7.10 nonconforming
 // work, §8.7 corrective action).
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { isCalendarDatePast } from "@calibra-facil/shared/calendar-date";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine } from "../state-machine";
@@ -28,11 +29,11 @@ export type CorrectiveActionStatus =
 export const CORRECTIVE_ACTION_STATUS = defineStatusVocabulary(
   CORRECTIVE_ACTION_STATUSES,
   {
-    OPEN: { label: "Aberta", tone: "critical" },
-    INVESTIGATION: { label: "Em investigação", tone: "warning" },
-    IMPLEMENTATION: { label: "Implementação", tone: "info" },
-    VERIFICATION: { label: "Verificação", tone: "info" },
-    CLOSED: { label: "Fechada", tone: "ok" },
+    OPEN: { label: uiText("Aberta"), tone: "critical" },
+    INVESTIGATION: { label: uiText("Em investigação"), tone: "warning" },
+    IMPLEMENTATION: { label: uiText("Implementação"), tone: "info" },
+    VERIFICATION: { label: uiText("Verificação"), tone: "info" },
+    CLOSED: { label: uiText("Fechada"), tone: "ok" },
   },
 );
 
@@ -109,9 +110,9 @@ export type NonConformanceStatus = (typeof NON_CONFORMANCE_STATUSES)[number];
 export const NON_CONFORMANCE_STATUS = defineStatusVocabulary(
   NON_CONFORMANCE_STATUSES,
   {
-    open: { label: "Aberta", tone: "critical" },
-    under_review: { label: "Em análise", tone: "warning" },
-    resolved: { label: "Resolvida", tone: "ok" },
+    open: { label: uiText("Aberta"), tone: "critical" },
+    under_review: { label: uiText("Em análise"), tone: "warning" },
+    resolved: { label: uiText("Resolvida"), tone: "ok" },
   },
 );
 
@@ -141,8 +142,8 @@ export type StandardRecallStatus = (typeof STANDARD_RECALL_STATUSES)[number];
 export const STANDARD_RECALL_STATUS = defineStatusVocabulary(
   STANDARD_RECALL_STATUSES,
   {
-    DRAFT: { label: "Rascunho", tone: "neutral" },
-    SENT: { label: "Enviado", tone: "ok" },
+    DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
+    SENT: { label: uiText("Enviado"), tone: "ok" },
   },
 );
 
@@ -176,10 +177,10 @@ export type OotNotificationStatus = (typeof OOT_NOTIFICATION_STATUSES)[number];
 export const OOT_NOTIFICATION_STATUS = defineStatusVocabulary(
   OOT_NOTIFICATION_STATUSES,
   {
-    PENDING: { label: "Pendente", tone: "neutral" },
-    GENERATED: { label: "Gerada", tone: "info" },
-    SENT: { label: "Enviada", tone: "warning" },
-    ACKNOWLEDGED: { label: "Confirmada", tone: "ok" },
+    PENDING: { label: uiText("Pendente"), tone: "neutral" },
+    GENERATED: { label: uiText("Gerada"), tone: "info" },
+    SENT: { label: uiText("Enviada"), tone: "warning" },
+    ACKNOWLEDGED: { label: uiText("Confirmada"), tone: "ok" },
   },
 );
 
@@ -211,8 +212,8 @@ export type AssetOotEventStatus = (typeof ASSET_OOT_EVENT_STATUSES)[number];
 export const ASSET_OOT_EVENT_STATUS = defineStatusVocabulary(
   ASSET_OOT_EVENT_STATUSES,
   {
-    OPEN: { label: "Pendente", tone: "warning" },
-    ASSESSED: { label: "Avaliado", tone: "ok" },
+    OPEN: { label: uiText("Pendente"), tone: "warning" },
+    ASSESSED: { label: uiText("Avaliado"), tone: "ok" },
   },
 );
 

@@ -1,3 +1,4 @@
+import { uiText, uiTextRecord } from "@calibra-facil/shared/ui-text";
 import { createAccessControl } from "better-auth/plugins/access";
 import {
   defaultStatements,
@@ -850,14 +851,14 @@ export function isPortalManageableMemberRole(
 /**
  * Role labels for UI display (Portuguese)
  */
-export const roleLabels: Record<RoleName, string> = {
-  member: "Membro",
-  operator: "Operador",
-  technician: "Técnico",
-  admin: "Administrador",
-  owner: "Proprietário",
-  client_user: "Cliente",
-};
+export const roleLabels: Record<RoleName, string> = uiTextRecord({
+  member: uiText("Membro"),
+  operator: uiText("Operador"),
+  technician: uiText("Técnico"),
+  admin: uiText("Administrador"),
+  owner: uiText("Proprietário"),
+  client_user: uiText("Cliente"),
+});
 
 // =============================================================================
 // RESOURCE TYPE DEFINITIONS

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -105,7 +106,7 @@ export function ListToolbarEnd({ className, ...props }: ComponentProps<"div">) {
 export function ListSearch({
   value,
   onValueChange,
-  placeholder = "Buscar…",
+  placeholder = t`Buscar…`,
   "aria-label": ariaLabel,
   className,
 }: {
@@ -143,7 +144,7 @@ export function ListSearch({
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label="Limpar busca"
+            aria-label={t`Limpar busca`}
             onClick={() => onValueChange("")}
           >
             <XIcon className="size-3.5" />
@@ -178,7 +179,7 @@ export function ListFilterTabs<TValue extends string>({
   value,
   onValueChange,
   items,
-  "aria-label": ariaLabel = "Filtrar por status",
+  "aria-label": ariaLabel = t`Filtrar por status`,
   className,
 }: {
   value: TValue;
@@ -261,11 +262,14 @@ export function clampListPage(page: number, pageSize: number, total: number) {
 
 /** "1–20 de 134" for a 1-based `page` (clamped to the last page); "0 de 0" when empty. */
 export function formatListRange(page: number, pageSize: number, total: number) {
-  if (total <= 0) return "0 de 0";
+  if (total <= 0) return t`0 de 0`;
   const current = clampListPage(page, pageSize, total);
   const first = (current - 1) * pageSize + 1;
   const last = Math.min(current * pageSize, total);
-  return `${formatNumber(first)}–${formatNumber(last)} de ${formatNumber(total)}`;
+  const from = formatNumber(first);
+  const to = formatNumber(last);
+  const count = formatNumber(total);
+  return t`${from}–${to} de ${count}`;
 }
 
 /**
@@ -283,7 +287,7 @@ export function ListPagination({
   onPageChange,
   itemLabel,
   order,
-  label = "Paginação",
+  label = t`Paginação`,
 }: {
   page: number;
   pageSize: number;
@@ -319,20 +323,20 @@ export function ListPagination({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Página anterior"
+            aria-label={t`Página anterior`}
             disabled={current <= 1}
             onClick={() => onPageChange(current - 1)}
           >
             <ChevronLeftIcon />
           </Button>
           <span className="px-1 text-xs">
-            <span className="sr-only">Página </span>
+            <span className="sr-only">{t`Página`} </span>
             {formatNumber(current)} / {formatNumber(pageCount)}
           </span>
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Próxima página"
+            aria-label={t`Próxima página`}
             disabled={current >= pageCount}
             onClick={() => onPageChange(current + 1)}
           >

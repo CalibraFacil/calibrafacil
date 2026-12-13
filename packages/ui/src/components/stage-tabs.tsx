@@ -17,6 +17,8 @@
  *   not open, shown under the list (a tap gets no tooltip).
  */
 
+import { Trans } from "@lingui/react/macro";
+import { t } from "@lingui/core/macro";
 import { CheckIcon, ChevronRightIcon, LockIcon } from "lucide-react";
 import { type ComponentProps, type CSSProperties, useState } from "react";
 
@@ -287,6 +289,7 @@ export function useBlockedStageNote(stages: ReadonlyArray<StageTab>): {
  * hears it when it appears.
  */
 export function BlockedStageNote({ stage }: { stage: StageTab | null }) {
+  const label = stage?.label;
   return (
     <p
       aria-live="polite"
@@ -302,9 +305,11 @@ export function BlockedStageNote({ stage }: { stage: StageTab | null }) {
         <>
           <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
-            <span className="font-medium text-foreground">{stage.label}</span>{" "}
-            ainda não está disponível.{" "}
-            {stage.reason ?? "Conclua as etapas anteriores."}
+            <Trans>
+              <span className="font-medium text-foreground">{label}</span> ainda
+              não está disponível.
+            </Trans>{" "}
+            {stage.reason ?? t`Conclua as etapas anteriores.`}
           </span>
         </>
       ) : null}

@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { nullableString } from "../common";
@@ -65,7 +66,7 @@ export const portalDomainEndpoints = {
     method: "get",
     path: "/api/portal-domains",
     response: portalDomainResponseSchema,
-    failure: "Falha ao carregar domínio do portal",
+    failure: uiText("Falha ao carregar domínio do portal"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -76,7 +77,7 @@ export const portalDomainEndpoints = {
     path: "/api/portal-domains",
     body: CreatePortalDomainSchema,
     response: portalDomainActionResponseSchema,
-    failure: "Falha ao salvar domínio",
+    failure: uiText("Falha ao salvar domínio"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -85,7 +86,7 @@ export const portalDomainEndpoints = {
     method: "post",
     path: "/api/portal-domains/verify",
     response: portalDomainActionResponseSchema,
-    failure: "Falha ao verificar domínio",
+    failure: uiText("Falha ao verificar domínio"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -94,7 +95,7 @@ export const portalDomainEndpoints = {
     method: "post",
     path: "/api/portal-domains/activate",
     response: portalDomainActionResponseSchema,
-    failure: "Falha ao ativar domínio",
+    failure: uiText("Falha ao ativar domínio"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -103,7 +104,7 @@ export const portalDomainEndpoints = {
     method: "delete",
     path: "/api/portal-domains",
     response: z.object({ success: z.literal(true) }),
-    failure: "Falha ao remover domínio",
+    failure: uiText("Falha ao remover domínio"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },

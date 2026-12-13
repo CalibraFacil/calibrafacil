@@ -1,3 +1,4 @@
+import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import type { AttachmentsApi } from "../types";
 
 export function createCloudAttachmentsApi(): AttachmentsApi {
@@ -6,7 +7,11 @@ export function createCloudAttachmentsApi(): AttachmentsApi {
       return { data: [] };
     },
     async upload() {
-      throw new Error("Anexos locais estão disponíveis apenas no desktop");
+      throw new Error(
+        translateUiText(
+          uiText("Anexos locais estão disponíveis apenas no desktop"),
+        ),
+      );
     },
   };
 }

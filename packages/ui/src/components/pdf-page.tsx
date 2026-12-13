@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useState } from "react";
 
 import { useMountEffect } from "../hooks/use-mount-effect";
@@ -23,7 +24,7 @@ export type PdfLoadState =
 
 function toLoadError(error: unknown): PdfLoadError {
   if (error instanceof PdfLoadError) return error;
-  return new PdfLoadError("parse", "Não foi possível abrir o PDF.", error);
+  return new PdfLoadError("parse", t`Não foi possível abrir o PDF.`, error);
 }
 
 /**

@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
   CreateTrainingRecordSchema,
@@ -96,7 +97,7 @@ export const trainingRecordEndpoints = {
     path: "/api/training-records",
     query: ListTrainingRecordsQuerySchema,
     response: trainingRecordsListResponseSchema,
-    failure: "Falha ao carregar treinamentos",
+    failure: uiText("Falha ao carregar treinamentos"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["read"] },
@@ -107,7 +108,7 @@ export const trainingRecordEndpoints = {
     body: CreateTrainingRecordSchema,
     response: trainingRecordRowSchema,
     status: 201,
-    failure: "Erro ao criar registro de treinamento",
+    failure: uiText("Erro ao criar registro de treinamento"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["create"] },

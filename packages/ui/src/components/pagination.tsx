@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from "lucide-react";
@@ -13,7 +14,7 @@ export function Pagination({
 }: React.ComponentProps<"nav">): React.ReactElement {
   return (
     <nav
-      aria-label="Paginação"
+      aria-label={t`Paginação`}
       className={cn("mx-auto flex w-full justify-center", className)}
       data-slot="pagination"
       {...props}
@@ -80,13 +81,13 @@ export function PaginationPrevious({
 }: React.ComponentProps<typeof PaginationLink>): React.ReactElement {
   return (
     <PaginationLink
-      aria-label="Ir para a página anterior"
+      aria-label={t`Ir para a página anterior`}
       className={cn("max-sm:aspect-square max-sm:p-0", className)}
       size="default"
       {...props}
     >
       <ChevronLeftIcon className="sm:-ms-1 rtl:rotate-180" />
-      <span className="max-sm:hidden">Anterior</span>
+      <span className="max-sm:hidden">{t`Anterior`}</span>
     </PaginationLink>
   );
 }
@@ -97,12 +98,12 @@ export function PaginationNext({
 }: React.ComponentProps<typeof PaginationLink>): React.ReactElement {
   return (
     <PaginationLink
-      aria-label="Ir para a próxima página"
+      aria-label={t`Ir para a próxima página`}
       className={cn("max-sm:aspect-square max-sm:p-0", className)}
       size="default"
       {...props}
     >
-      <span className="max-sm:hidden">Próxima</span>
+      <span className="max-sm:hidden">{t`Próxima`}</span>
       <ChevronRightIcon className="sm:-me-1 rtl:rotate-180" />
     </PaginationLink>
   );
@@ -120,7 +121,7 @@ export function PaginationEllipsis({
       {...props}
     >
       <EllipsisIcon className="size-5 sm:size-4" />
-      <span className="sr-only">Mais páginas</span>
+      <span className="sr-only">{t`Mais páginas`}</span>
     </span>
   );
 }

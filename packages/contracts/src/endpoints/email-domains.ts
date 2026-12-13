@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { EMAIL_DOMAIN_KEY_STATUSES } from "@calibra-facil/schemas/machines";
 
@@ -69,7 +70,7 @@ export const emailDomainEndpoints = {
     method: "get",
     path: "/api/email-domains",
     response: emailDomainResponseSchema,
-    failure: "Falha ao carregar domínio de e-mail",
+    failure: uiText("Falha ao carregar domínio de e-mail"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -81,7 +82,7 @@ export const emailDomainEndpoints = {
     path: "/api/email-domains",
     body: CreateEmailDomainSchema,
     response: emailDomainResponseSchema,
-    failure: "Falha ao salvar domínio de e-mail",
+    failure: uiText("Falha ao salvar domínio de e-mail"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -90,7 +91,7 @@ export const emailDomainEndpoints = {
     method: "post",
     path: "/api/email-domains/verify",
     response: emailDomainResponseSchema,
-    failure: "Falha ao verificar domínio de e-mail",
+    failure: uiText("Falha ao verificar domínio de e-mail"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -99,7 +100,7 @@ export const emailDomainEndpoints = {
     method: "post",
     path: "/api/email-domains/activate",
     response: emailDomainResponseSchema,
-    failure: "Falha ao ativar domínio de e-mail",
+    failure: uiText("Falha ao ativar domínio de e-mail"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -108,7 +109,7 @@ export const emailDomainEndpoints = {
     method: "delete",
     path: "/api/email-domains",
     response: z.object({ success: z.literal(true) }),
-    failure: "Falha ao remover domínio de e-mail",
+    failure: uiText("Falha ao remover domínio de e-mail"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },

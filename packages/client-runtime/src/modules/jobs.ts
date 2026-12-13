@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import {
   jobEndpoints,
   type ResponseValidationOptions,
@@ -80,7 +81,10 @@ export function createJobsApi(
       });
       if (!response.ok) {
         throw new CalibraApiError(
-          await readApiError(response, "Falha ao gerar comandos da etiqueta"),
+          await readApiError(
+            response,
+            uiText("Falha ao gerar comandos da etiqueta"),
+          ),
           response.status,
           null,
         );

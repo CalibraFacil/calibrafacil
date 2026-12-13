@@ -18,6 +18,8 @@
  *   struck through.
  */
 
+import { msg, t } from "@lingui/core/macro";
+import { i18n, type MessageDescriptor } from "@lingui/core";
 import { CheckIcon, TriangleAlertIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -47,17 +49,17 @@ export type StageTrackerProps = Omit<ComponentProps<"div">, "children"> & {
   variant?: "horizontal" | "compact" | "vertical" | "list";
 };
 
-const STATE_SPOKEN: Record<StageState, string> = {
-  done: "concluída",
-  current: "etapa atual",
-  blocked: "bloqueada",
-  todo: "pendente",
+const STATE_SPOKEN: Record<StageState, MessageDescriptor> = {
+  done: msg`concluída`,
+  current: msg`etapa atual`,
+  blocked: msg`bloqueada`,
+  todo: msg`pendente`,
 };
 
 function spokenState(stage: Stage): string {
-  if (stage.state === "blocked" && stage.reason)
-    return `bloqueada: ${stage.reason}`;
-  return STATE_SPOKEN[stage.state];
+  const reason = stage.reason;
+  if (stage.state === "blocked" && reason) return t`bloqueada: ${reason}`;
+  return i18n._(STATE_SPOKEN[stage.state]);
 }
 
 /**
@@ -178,6 +180,9 @@ export function StageTracker({
   const focus = currentIndex === -1 ? undefined : stages[currentIndex];
 
   if (variant === "compact") {
+    const focusState = focus === undefined ? "" : spokenState(focus);
+    const position = currentIndex + 1;
+    const stageCount = stages.length;
     return (
       <div
         aria-label={label}
@@ -206,8 +211,8 @@ export function StageTracker({
           {focus === undefined ? (
             <span className="text-muted-foreground">
               {stages.every((stage) => stage.state === "done")
-                ? "Concluído"
-                : "Não iniciado"}
+                ? t`Concluído`
+                : t`Não iniciado`}
             </span>
           ) : (
             <>
@@ -225,8 +230,7 @@ export function StageTracker({
                 {currentIndex + 1}/{stages.length}
               </span>
               <span className="sr-only">
-                , {spokenState(focus)}, etapa {currentIndex + 1} de{" "}
-                {stages.length}
+                {t`, ${focusState}, etapa ${position} de ${stageCount}`}
               </span>
             </>
           )}
@@ -346,7 +350,9 @@ export function StageTracker({
                   )}
                 >
                   {stage.label}
-                  <span className="sr-only">, {STATE_SPOKEN[stage.state]}</span>
+                  <span className="sr-only">
+                    , {i18n._(STATE_SPOKEN[stage.state])}
+                  </span>
                 </div>
                 {stage.detail ? (
                   <div className="text-muted-foreground text-xs leading-4 tabular-nums">

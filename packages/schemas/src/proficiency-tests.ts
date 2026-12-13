@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { PT_OVERALL_STATUSES, SPC_STATUSES } from "./machines/derived";
 
@@ -29,15 +30,23 @@ function validIsoDate(message: string) {
 
 export const CreateProficiencyTestSchema = z.object({
   activityType: PtActivityTypeSchema.default("proficiency_test"),
-  provider: z.string().trim().min(2, "Provedor é obrigatório").max(300),
+  provider: z.string().trim().min(2, uiText("Provedor é obrigatório")).max(300),
   providerAccreditation: z.string().trim().max(300).optional(),
-  ptRound: z.string().trim().min(1, "Rodada é obrigatória").max(100),
-  scopePart: z.string().trim().min(2, "Parte do escopo é obrigatória").max(300),
+  ptRound: z.string().trim().min(1, uiText("Rodada é obrigatória")).max(100),
+  scopePart: z
+    .string()
+    .trim()
+    .min(2, uiText("Parte do escopo é obrigatória"))
+    .max(300),
   metrologyKind: z.string().trim().max(100).optional(),
   standardId: z.coerce.number().int().positive().optional(),
   unitId: z.coerce.number().int().positive().optional(),
-  registrationDate: validIsoDate("Data de inscrição inválida").optional(),
-  participationDate: validIsoDate("Data de participação inválida").optional(),
+  registrationDate: validIsoDate(
+    uiText("Data de inscrição inválida"),
+  ).optional(),
+  participationDate: validIsoDate(
+    uiText("Data de participação inválida"),
+  ).optional(),
   notes: z.string().trim().max(4000).optional(),
 });
 export type CreateProficiencyTestInput = z.infer<
@@ -52,10 +61,10 @@ export const UpdateProficiencyTestSchema = z.object({
   scopePart: z.string().trim().min(2).max(300).optional(),
   metrologyKind: z.string().trim().max(100).optional().nullable(),
   standardId: z.coerce.number().int().positive().optional().nullable(),
-  registrationDate: validIsoDate("Data de inscrição inválida")
+  registrationDate: validIsoDate(uiText("Data de inscrição inválida"))
     .optional()
     .nullable(),
-  participationDate: validIsoDate("Data de participação inválida")
+  participationDate: validIsoDate(uiText("Data de participação inválida"))
     .optional()
     .nullable(),
   notes: z.string().trim().max(4000).optional().nullable(),
@@ -67,21 +76,25 @@ export const UpdateProficiencyTestSchema = z.object({
  */
 const PtResultPointInputSchema = z
   .object({
-    label: z.string().trim().min(1, "Ponto de medição é obrigatório").max(200),
+    label: z
+      .string()
+      .trim()
+      .min(1, uiText("Ponto de medição é obrigatório"))
+      .max(200),
     unit: z.string().trim().max(50).optional(),
     labValue: z.coerce.number(),
     labUncertainty: z.coerce
       .number()
-      .nonnegative("A incerteza não pode ser negativa")
+      .nonnegative(uiText("A incerteza não pode ser negativa"))
       .optional(),
     refValue: z.coerce.number(),
     refUncertainty: z.coerce
       .number()
-      .nonnegative("A incerteza não pode ser negativa")
+      .nonnegative(uiText("A incerteza não pode ser negativa"))
       .optional(),
     sigmaPt: z.coerce
       .number()
-      .positive("σ_pt deve ser maior que zero")
+      .positive(uiText("σ_pt deve ser maior que zero"))
       .optional(),
     scoreType: PtScoreTypeSchema.default("en"),
   })
@@ -91,38 +104,40 @@ const PtResultPointInputSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["labUncertainty"],
-          message: "Incerteza do laboratório é obrigatória para En/ζ",
+          message: uiText("Incerteza do laboratório é obrigatória para En/ζ"),
         });
       }
       if (point.refUncertainty === undefined) {
         ctx.addIssue({
           code: "custom",
           path: ["refUncertainty"],
-          message: "Incerteza do valor de referência é obrigatória para En/ζ",
+          message: uiText(
+            "Incerteza do valor de referência é obrigatória para En/ζ",
+          ),
         });
       }
     } else if (point.sigmaPt === undefined) {
       ctx.addIssue({
         code: "custom",
         path: ["sigmaPt"],
-        message: "σ_pt é obrigatório para escores z/z′",
+        message: uiText("σ_pt é obrigatório para escores z/z′"),
       });
     }
     if (point.scoreType === "z_prime" && point.refUncertainty === undefined) {
       ctx.addIssue({
         code: "custom",
         path: ["refUncertainty"],
-        message: "Incerteza do valor designado é obrigatória para z′",
+        message: uiText("Incerteza do valor designado é obrigatória para z′"),
       });
     }
   });
 export type PtResultPointInput = z.infer<typeof PtResultPointInputSchema>;
 
 export const RecordPtResultsSchema = z.object({
-  resultReportedAt: validIsoDate("Data do relatório inválida"),
+  resultReportedAt: validIsoDate(uiText("Data do relatório inválida")),
   results: z
     .array(PtResultPointInputSchema)
-    .min(1, "Informe ao menos um ponto de medição")
+    .min(1, uiText("Informe ao menos um ponto de medição"))
     .max(200),
 });
 export type RecordPtResultsInput = z.infer<typeof RecordPtResultsSchema>;
@@ -139,16 +154,20 @@ export const ListProficiencyTestsQuerySchema = z.object({
 // --- PT participation plan (NIT-DICLA-026 §9.4; default 4-year cycle) ---
 
 export const CreatePtPlanItemSchema = z.object({
-  scopePart: z.string().trim().min(2, "Parte do escopo é obrigatória").max(300),
+  scopePart: z
+    .string()
+    .trim()
+    .min(2, uiText("Parte do escopo é obrigatória"))
+    .max(300),
   riskJustification: z.string().trim().max(2000).optional(),
   frequencyMonths: z.coerce
-    .number("Informe a frequência em meses")
-    .int("Use um número inteiro de meses")
-    .positive("A frequência deve ser maior que zero")
-    .max(120, "Frequência máxima de 120 meses")
+    .number(uiText("Informe a frequência em meses"))
+    .int(uiText("Use um número inteiro de meses"))
+    .positive(uiText("A frequência deve ser maior que zero"))
+    .max(120, uiText("Frequência máxima de 120 meses"))
     .default(48),
   unitId: z.coerce.number().int().positive().optional(),
-  lastSatisfactoryAt: validIsoDate("Data inválida").optional(),
+  lastSatisfactoryAt: validIsoDate(uiText("Data inválida")).optional(),
 });
 export type CreatePtPlanItemInput = z.infer<typeof CreatePtPlanItemSchema>;
 
@@ -156,7 +175,9 @@ export const UpdatePtPlanItemSchema = z.object({
   scopePart: z.string().trim().min(2).max(300).optional(),
   riskJustification: z.string().trim().max(2000).optional().nullable(),
   frequencyMonths: z.coerce.number().int().positive().max(120).optional(),
-  lastSatisfactoryAt: validIsoDate("Data inválida").optional().nullable(),
+  lastSatisfactoryAt: validIsoDate(uiText("Data inválida"))
+    .optional()
+    .nullable(),
 });
 
 // --- SPC: check-standard readings + control charts (17025 §7.7.1) ---
@@ -166,14 +187,14 @@ export const CreateCheckStandardReadingSchema = z.object({
   parameter: z
     .string()
     .trim()
-    .min(1, "Parâmetro/ponto de medição é obrigatório")
+    .min(1, uiText("Parâmetro/ponto de medição é obrigatório"))
     .max(200),
   value: z.coerce.number(),
   uncertainty: z.coerce
     .number()
-    .nonnegative("A incerteza não pode ser negativa")
+    .nonnegative(uiText("A incerteza não pode ser negativa"))
     .optional(),
-  measuredAt: validIsoDate("Data da medição inválida"),
+  measuredAt: validIsoDate(uiText("Data da medição inválida")),
   sourceJobId: z.coerce.number().int().positive().optional(),
 });
 export type CreateCheckStandardReadingInput = z.infer<
@@ -203,7 +224,7 @@ export const CreateControlChartSchema = z.object({
   parameter: z
     .string()
     .trim()
-    .min(1, "Parâmetro/ponto de medição é obrigatório")
+    .min(1, uiText("Parâmetro/ponto de medição é obrigatório"))
     .max(200),
   chartType: SpcChartTypeSchema.default("i_mr"),
   params: SpcChartParamsSchema.optional(),
@@ -228,7 +249,7 @@ export const EscalateControlChartSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(10, "Descrição deve ter pelo menos 10 caracteres")
+    .min(10, uiText("Descrição deve ter pelo menos 10 caracteres"))
     .max(4000)
     .optional(),
 });

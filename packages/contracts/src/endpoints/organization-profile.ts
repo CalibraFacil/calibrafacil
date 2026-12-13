@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { UpdateOrganizationProfileSchema } from "@calibra-facil/schemas";
 
@@ -44,7 +45,7 @@ export const organizationProfileEndpoints = {
     path: "/api/organization/profile",
     body: UpdateOrganizationProfileSchema,
     response: organizationProfileResponseSchema,
-    failure: "Falha ao atualizar o perfil do laboratório",
+    failure: uiText("Falha ao atualizar o perfil do laboratório"),
     policy: "cloud-only",
     desktopLabel: "Perfil do laboratório",
     permission: { organization: ["update"] },

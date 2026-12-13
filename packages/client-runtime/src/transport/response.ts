@@ -1,3 +1,4 @@
+import { translateUiText } from "@calibra-facil/shared/ui-text";
 import {
   validateResponsePayload,
   type ResponseValidationOptions,
@@ -7,11 +8,14 @@ import type { z } from "zod";
 import { CalibraApiError } from "./errors";
 
 export async function readApiError(response: Response, fallback: string) {
+  // The fallback is client text (a `uiText` mark), so it reads in the active
+  // locale; the server's own `error` stays as sent.
+  const fallbackText = translateUiText(fallback);
   const body = await response.text();
-  if (!body) return fallback;
+  if (!body) return fallbackText;
 
   try {
-    return apiErrorMessage(JSON.parse(body)) ?? fallback;
+    return apiErrorMessage(JSON.parse(body)) ?? fallbackText;
   } catch {
     return body;
   }
@@ -34,10 +38,11 @@ export async function readJsonResponse(
     payload = null;
   }
 
+  const fallbackText = translateUiText(fallback);
   const message =
     typeof payload === "object" && payload !== null
-      ? (apiErrorMessage(payload) ?? fallback)
-      : fallback;
+      ? (apiErrorMessage(payload) ?? fallbackText)
+      : fallbackText;
 
   throw new CalibraApiError(message, response.status, payload);
 }

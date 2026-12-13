@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { JobStatusSchema } from "@calibra-facil/schemas";
 
@@ -72,7 +73,7 @@ export const dashboardEndpoints = {
     method: "get",
     path: "/api/dashboard/stats",
     response: dashboardStatsSchema,
-    failure: "Falha ao carregar estatísticas",
+    failure: uiText("Falha ao carregar estatísticas"),
     policy: "cloud-only",
     desktopLabel: "Painel",
     permission: { calibration: ["read"] },

@@ -1,3 +1,4 @@
+import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { slugify } from "@calibra-facil/shared/text";
 import { parseNumericValue } from "@calibra-facil/shared/units";
 import {
@@ -164,14 +165,16 @@ export function createDesktopApiClient(
     })()
       .then(async (response) => {
         if (!response.ok) {
-          throw new Error("Falha ao carregar sessão local");
+          throw new Error(
+            translateUiText(uiText("Falha ao carregar sessão local")),
+          );
         }
 
         return read(
           response,
           localSessionSnapshotResponseSchema,
           "GET /api/local/session",
-          "Falha ao carregar sessão local",
+          uiText("Falha ao carregar sessão local"),
         );
       })
       .catch((error) => {
@@ -495,14 +498,18 @@ export function createDesktopApiClient(
         });
 
         if (!response.ok) {
-          throw new Error("Falha ao carregar conflitos de sincronização");
+          throw new Error(
+            translateUiText(
+              uiText("Falha ao carregar conflitos de sincronização"),
+            ),
+          );
         }
 
         return read(
           response,
           localSyncConflictsResponseSchema,
           "GET /api/local/sync/conflicts",
-          "Falha ao carregar conflitos de sincronização",
+          uiText("Falha ao carregar conflitos de sincronização"),
         );
       },
       async resolveConflict(id, status = "resolved", reason) {
@@ -532,19 +539,26 @@ export function createDesktopApiClient(
               ? answer.error
               : null;
           throw new Error(
-            message ?? "Informe o motivo para descartar esta alteração.",
+            message ??
+              translateUiText(
+                uiText("Informe o motivo para descartar esta alteração."),
+              ),
           );
         }
 
         if (!response.ok) {
-          throw new Error("Falha ao resolver conflito de sincronização");
+          throw new Error(
+            translateUiText(
+              uiText("Falha ao resolver conflito de sincronização"),
+            ),
+          );
         }
 
         return read(
           response,
           localSyncConflictResolveResponseSchema,
           "POST /api/local/sync/conflicts/:id/resolve",
-          "Falha ao resolver conflito de sincronização",
+          uiText("Falha ao resolver conflito de sincronização"),
         );
       },
       async listDeadEvents() {
@@ -557,14 +571,16 @@ export function createDesktopApiClient(
         );
 
         if (!response.ok) {
-          throw new Error("Falha ao carregar eventos recusados");
+          throw new Error(
+            translateUiText(uiText("Falha ao carregar eventos recusados")),
+          );
         }
 
         return read(
           response,
           localDeadOutboxEventsResponseSchema,
           "GET /api/local/sync/dead-events",
-          "Falha ao carregar eventos recusados",
+          uiText("Falha ao carregar eventos recusados"),
         );
       },
       async listBlockedEvents() {
@@ -577,14 +593,18 @@ export function createDesktopApiClient(
         );
 
         if (!response.ok) {
-          throw new Error("Falha ao carregar alterações aguardando envio");
+          throw new Error(
+            translateUiText(
+              uiText("Falha ao carregar alterações aguardando envio"),
+            ),
+          );
         }
 
         return read(
           response,
           localBlockedOutboxEventsResponseSchema,
           "GET /api/local/sync/blocked-events",
-          "Falha ao carregar alterações aguardando envio",
+          uiText("Falha ao carregar alterações aguardando envio"),
         );
       },
       async discardDeadEvent(eventId, reason) {
@@ -604,14 +624,16 @@ export function createDesktopApiClient(
         );
 
         if (!response.ok) {
-          throw new Error("Falha ao descartar o evento recusado");
+          throw new Error(
+            translateUiText(uiText("Falha ao descartar o evento recusado")),
+          );
         }
 
         return read(
           response,
           localDeadOutboxEventDiscardResponseSchema,
           "POST /api/local/sync/dead-events/:eventId/discard",
-          "Falha ao descartar o evento recusado",
+          uiText("Falha ao descartar o evento recusado"),
         );
       },
       async requeueDeadEvent(eventId) {
@@ -628,14 +650,16 @@ export function createDesktopApiClient(
         );
 
         if (!response.ok) {
-          throw new Error("Falha ao reenviar o evento recusado");
+          throw new Error(
+            translateUiText(uiText("Falha ao reenviar o evento recusado")),
+          );
         }
 
         return read(
           response,
           localDeadOutboxEventRequeueResponseSchema,
           "POST /api/local/sync/dead-events/:eventId/requeue",
-          "Falha ao reenviar o evento recusado",
+          uiText("Falha ao reenviar o evento recusado"),
         );
       },
     },
@@ -661,14 +685,16 @@ export function createDesktopApiClient(
         });
 
         if (!response.ok) {
-          throw new Error("Falha ao carregar anexos locais");
+          throw new Error(
+            translateUiText(uiText("Falha ao carregar anexos locais")),
+          );
         }
 
         return read(
           response,
           localAttachmentsResponseSchema,
           "GET /api/attachments",
-          "Falha ao carregar anexos locais",
+          uiText("Falha ao carregar anexos locais"),
         );
       },
       async upload(input) {
@@ -688,14 +714,16 @@ export function createDesktopApiClient(
         );
 
         if (!response.ok) {
-          throw new Error("Falha ao anexar arquivo local");
+          throw new Error(
+            translateUiText(uiText("Falha ao anexar arquivo local")),
+          );
         }
 
         return read(
           response,
           localAttachmentSchema,
           "POST /api/attachments",
-          "Falha ao anexar arquivo local",
+          uiText("Falha ao anexar arquivo local"),
         );
       },
     },
@@ -874,7 +902,9 @@ export function createDesktopBackgroundSyncRequester(
 
       if (!response.ok) {
         throw new Error(
-          "Falha ao atualizar sincronização local em segundo plano",
+          translateUiText(
+            uiText("Falha ao atualizar sincronização local em segundo plano"),
+          ),
         );
       }
     })()
@@ -951,12 +981,20 @@ function buildDesktopUnitsResponse(
       effectiveRoleLabel: roleLabel(effectiveRole),
       label:
         selectedUnitScope === "all"
-          ? "Todas as unidades"
-          : (activeUnit?.name ?? "Unidade local"),
+          ? translateUiText(uiText("Todas as unidades"))
+          : (activeUnit?.name ?? translateUiText(uiText("Unidade local"))),
       description:
         selectedUnitScope === "all"
-          ? "Dados locais sincronizados de todas as unidades acessiveis neste dispositivo."
-          : "Dados locais sincronizados para a unidade ativa neste dispositivo.",
+          ? translateUiText(
+              uiText(
+                "Dados locais sincronizados de todas as unidades acessiveis neste dispositivo.",
+              ),
+            )
+          : translateUiText(
+              uiText(
+                "Dados locais sincronizados para a unidade ativa neste dispositivo.",
+              ),
+            ),
     },
   };
 }
@@ -969,15 +1007,15 @@ function roleLabel(role: string) {
   switch (role) {
     case "admin":
     case "owner":
-      return "Administrador";
+      return translateUiText(uiText("Administrador"));
     case "technical_manager":
-      return "Responsável técnico";
+      return translateUiText(uiText("Responsável técnico"));
     case "unit_admin":
-      return "Admin. da unidade";
+      return translateUiText(uiText("Admin. da unidade"));
     case "technician":
-      return "Técnico";
+      return translateUiText(uiText("Técnico"));
     default:
-      return "Membro";
+      return translateUiText(uiText("Membro"));
   }
 }
 
@@ -1051,7 +1089,9 @@ function desktopEmailDomain(): EmailDomainResponse {
     statusSummary: {
       status: "not_configured",
       canActivate: false,
-      message: "Domínio de e-mail próprio requer a API web/nuvem.",
+      message: translateUiText(
+        uiText("Domínio de e-mail próprio requer a API web/nuvem."),
+      ),
       keyHealth: { status: "ok", lastError: null },
     },
   };
@@ -1065,7 +1105,9 @@ function desktopPortalDomain(): PortalDomainResponse {
       status: "not_configured",
       readiness: "not_ready",
       canActivate: false,
-      message: "Domínio customizado do portal requer a API web/nuvem.",
+      message: translateUiText(
+        uiText("Domínio customizado do portal requer a API web/nuvem."),
+      ),
       diagnostics: {
         host: null,
         expectedValue: null,

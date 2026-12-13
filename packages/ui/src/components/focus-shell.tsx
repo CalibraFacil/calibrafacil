@@ -21,6 +21,7 @@
  * handler that already called `preventDefault`.
  */
 
+import { t } from "@lingui/core/macro";
 import { CheckIcon, ChevronLeftIcon, TriangleAlertIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -160,6 +161,7 @@ export function FocusShell({
           <ChevronLeftIcon aria-hidden="true" />
           {exitLabel}
           <Kbd aria-hidden="true" className="max-sm:hidden">
+            {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- the key's name, printed on the keyboard */}
             Esc
           </Kbd>
         </Button>
@@ -321,11 +323,11 @@ export function FocusStepRail({
                 </span>
                 <span className="sr-only">
                   {step.state === "done"
-                    ? ", concluída"
+                    ? t`, concluída`
                     : step.state === "current"
-                      ? ", etapa atual"
+                      ? t`, etapa atual`
                       : step.state === "blocked"
-                        ? ", bloqueada"
+                        ? t`, bloqueada`
                         : ""}
                 </span>
                 {step.hint === undefined ? null : (

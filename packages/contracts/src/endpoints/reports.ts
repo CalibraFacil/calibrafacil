@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
@@ -128,7 +129,7 @@ export const reportEndpoints = {
     path: "/api/reports/consolidated/executive-overview",
     query: ReportQuerySchema,
     response: executiveOverviewSchema,
-    failure: "Falha ao carregar visão executiva",
+    failure: uiText("Falha ao carregar visão executiva"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -137,7 +138,7 @@ export const reportEndpoints = {
     path: "/api/reports/consolidated/comparison",
     query: ReportQuerySchema,
     response: comparisonSchema,
-    failure: "Falha ao carregar comparativo consolidado",
+    failure: uiText("Falha ao carregar comparativo consolidado"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -146,7 +147,7 @@ export const reportEndpoints = {
     path: "/api/reports/consolidated/trend",
     query: ReportQuerySchema,
     response: trendSchema,
-    failure: "Falha ao carregar tendência consolidada",
+    failure: uiText("Falha ao carregar tendência consolidada"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),

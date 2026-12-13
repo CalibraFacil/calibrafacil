@@ -1,3 +1,4 @@
+import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import type { SyncApi } from "../types";
 
 export function createCloudSyncApi(): SyncApi {
@@ -19,7 +20,11 @@ export function createCloudSyncApi(): SyncApi {
       };
     },
     async resolveConflict() {
-      throw new Error("Conflitos locais estão disponíveis apenas no desktop");
+      throw new Error(
+        translateUiText(
+          uiText("Conflitos locais estão disponíveis apenas no desktop"),
+        ),
+      );
     },
     async listDeadEvents() {
       return {
@@ -34,10 +39,18 @@ export function createCloudSyncApi(): SyncApi {
       };
     },
     async discardDeadEvent() {
-      throw new Error("A fila local de envio existe apenas no desktop");
+      throw new Error(
+        translateUiText(
+          uiText("A fila local de envio existe apenas no desktop"),
+        ),
+      );
     },
     async requeueDeadEvent() {
-      throw new Error("A fila local de envio existe apenas no desktop");
+      throw new Error(
+        translateUiText(
+          uiText("A fila local de envio existe apenas no desktop"),
+        ),
+      );
     },
   };
 }

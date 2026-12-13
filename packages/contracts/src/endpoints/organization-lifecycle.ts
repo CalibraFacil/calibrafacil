@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { SoftDeleteOrganizationSchema } from "@calibra-facil/schemas";
 
@@ -16,7 +17,7 @@ export const organizationLifecycleEndpoints = {
     path: "/api/organization/soft-delete",
     body: SoftDeleteOrganizationSchema,
     response: z.object({ success: z.literal(true), deletedAt: z.string() }),
-    failure: "Falha ao excluir a organização",
+    failure: uiText("Falha ao excluir a organização"),
     policy: "cloud-only",
     desktopLabel: "Exclusão da organização",
   }),

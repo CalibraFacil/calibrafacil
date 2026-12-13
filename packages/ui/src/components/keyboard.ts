@@ -4,6 +4,7 @@
  * not a package subpath (the `./*` export maps `.tsx` files only).
  */
 
+import { t } from "@lingui/core/macro";
 import { useEffectEvent, useSyncExternalStore } from "react";
 
 import { useMountEffect } from "../hooks/use-mount-effect";
@@ -73,7 +74,6 @@ const KEY_GLYPH: Record<string, string> = {
   arrowdown: "↓",
   arrowleft: "←",
   arrowright: "→",
-  " ": "Espaço",
 };
 
 /**
@@ -85,7 +85,8 @@ export function shortcutTokens(shortcut: Shortcut, mac: boolean): string[] {
   if (shortcut.mod) tokens.push(mac ? "⌘" : "Ctrl");
   if (shortcut.alt) tokens.push(mac ? "⌥" : "Alt");
   if (shortcut.shift) tokens.push("⇧");
-  const glyph = KEY_GLYPH[shortcut.key.toLowerCase()];
+  const glyph =
+    shortcut.key === " " ? t`Espaço` : KEY_GLYPH[shortcut.key.toLowerCase()];
   tokens.push(
     glyph ??
       (shortcut.key.length === 1 ? shortcut.key.toUpperCase() : shortcut.key),

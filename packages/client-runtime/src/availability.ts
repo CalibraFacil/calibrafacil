@@ -1,3 +1,4 @@
+import { uiText, uiTextRecord } from "@calibra-facil/shared/ui-text";
 import {
   getCalibraApiDataPolicy,
   type CalibraApiMethod,
@@ -91,18 +92,23 @@ export type OperationAvailability =
       resolvableBySync: boolean;
     };
 
-const unavailableMessages = {
-  "cloud-unreachable":
+const unavailableMessages = uiTextRecord({
+  "cloud-unreachable": uiText(
     "Disponível apenas online. Esta ação precisa da API da nuvem: verifique a conexão e tente novamente.",
-  "local-runtime-unavailable":
+  ),
+  "local-runtime-unavailable": uiText(
     "O serviço local do desktop não está disponível. Reinicie o aplicativo e tente novamente.",
-  "initial-sync-required":
+  ),
+  "initial-sync-required": uiText(
     "O cache local ainda não foi baixado. Conecte-se à internet e faça a primeira sincronização.",
-  "entity-not-synced":
+  ),
+  "entity-not-synced": uiText(
     "Este registro ainda não foi enviado para a nuvem. Sincronize antes de executar esta ação.",
-  "entity-has-pending-changes":
+  ),
+  "entity-has-pending-changes": uiText(
     "Há alterações locais deste registro aguardando envio. Sincronize antes de executar esta ação.",
-} as const satisfies Record<OperationUnavailableReason, string>;
+  ),
+} as const satisfies Record<OperationUnavailableReason, string>);
 
 const RESOLVABLE_BY_SYNC: readonly OperationUnavailableReason[] = [
   "initial-sync-required",

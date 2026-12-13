@@ -1,5 +1,6 @@
 // Personnel records as data (ISO/IEC 17025 §6.2: competence, training and
 // authorization of personnel).
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine } from "../state-machine";
 
@@ -28,14 +29,17 @@ export const COMPETENCE_STATUSES = [
 export type CompetenceStatus = (typeof COMPETENCE_STATUSES)[number];
 
 export const COMPETENCE_STATUS = defineStatusVocabulary(COMPETENCE_STATUSES, {
-  REQUESTED: { label: "Solicitada", tone: "info" },
-  TRAINING_ASSIGNED: { label: "Treinamento atribuído", tone: "info" },
-  IN_TRAINING: { label: "Em treinamento", tone: "info" },
-  PENDING_EVALUATION: { label: "Aguardando avaliação", tone: "warning" },
-  ACTIVE: { label: "Ativa", tone: "ok" },
-  SUSPENDED: { label: "Suspensa", tone: "critical" },
-  EXPIRED: { label: "Expirada", tone: "critical" },
-  CANCELLED: { label: "Cancelada", tone: "neutral" },
+  REQUESTED: { label: uiText("Solicitada"), tone: "info" },
+  TRAINING_ASSIGNED: { label: uiText("Treinamento atribuído"), tone: "info" },
+  IN_TRAINING: { label: uiText("Em treinamento"), tone: "info" },
+  PENDING_EVALUATION: {
+    label: uiText("Aguardando avaliação"),
+    tone: "warning",
+  },
+  ACTIVE: { label: uiText("Ativa"), tone: "ok" },
+  SUSPENDED: { label: uiText("Suspensa"), tone: "critical" },
+  EXPIRED: { label: uiText("Expirada"), tone: "critical" },
+  CANCELLED: { label: uiText("Cancelada"), tone: "neutral" },
 });
 
 export const COMPETENCE_MACHINE = defineStateMachine({
@@ -96,10 +100,10 @@ export const TRAINING_STATUSES = [
 export type TrainingStatus = (typeof TRAINING_STATUSES)[number];
 
 export const TRAINING_STATUS = defineStatusVocabulary(TRAINING_STATUSES, {
-  planned: { label: "Planejado", tone: "neutral" },
-  in_progress: { label: "Em andamento", tone: "info" },
-  completed: { label: "Concluído", tone: "ok" },
-  failed: { label: "Reprovado", tone: "critical" },
+  planned: { label: uiText("Planejado"), tone: "neutral" },
+  in_progress: { label: uiText("Em andamento"), tone: "info" },
+  completed: { label: uiText("Concluído"), tone: "ok" },
+  failed: { label: uiText("Reprovado"), tone: "critical" },
 });
 
 const TRAINING_SET_STATUS = TRAINING_STATUSES.flatMap((from) =>

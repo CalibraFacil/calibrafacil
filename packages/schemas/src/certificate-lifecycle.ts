@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { z } from "zod";
 
@@ -39,9 +40,9 @@ export type CertificateLifecycleStatus =
 export const CERTIFICATE_LIFECYCLE_STATUS = defineStatusVocabulary(
   CERTIFICATE_LIFECYCLE_STATUSES,
   {
-    ISSUED: { label: "Vigente", tone: "ok" },
-    SUPERSEDED: { label: "Substituído", tone: "warning" },
-    WITHDRAWN: { label: "Retirado", tone: "critical" },
+    ISSUED: { label: uiText("Vigente"), tone: "ok" },
+    SUPERSEDED: { label: uiText("Substituído"), tone: "warning" },
+    WITHDRAWN: { label: uiText("Retirado"), tone: "critical" },
   },
 );
 
@@ -95,6 +96,6 @@ export const WithdrawCertificateSchema = z.object({
   reason: z
     .string()
     .trim()
-    .min(10, "Motivo da retirada deve ter pelo menos 10 caracteres")
-    .max(2000, "Motivo da retirada deve ter no máximo 2000 caracteres"),
+    .min(10, uiText("Motivo da retirada deve ter pelo menos 10 caracteres"))
+    .max(2000, uiText("Motivo da retirada deve ter no máximo 2000 caracteres")),
 });

@@ -10,6 +10,7 @@
  * `@starting-style` (no animation library). Under reduced motion it only fades.
  */
 
+import { t } from "@lingui/core/macro";
 import type { ComponentProps } from "react";
 
 import { cn } from "../lib/utils";
@@ -41,22 +42,22 @@ export function RevisionStamp({
   if (revision !== undefined) {
     segments.push({
       key: "rev",
-      visible: `Rev. ${revision}`,
-      spoken: `revisão ${revision}`,
+      visible: t`Rev. ${revision}`,
+      spoken: t`revisão ${revision}`,
     });
   }
   if (engine !== undefined) {
     segments.push({
       key: "engine",
       visible: `GUM ${engine}`,
-      spoken: `motor GUM ${engine}`,
+      spoken: t`motor GUM ${engine}`,
     });
   }
   if (method !== undefined) {
     segments.push({
       key: "method",
       visible: method,
-      spoken: `método ${method}`,
+      spoken: t`método ${method}`,
     });
   }
   if (segments.length === 0) return null;

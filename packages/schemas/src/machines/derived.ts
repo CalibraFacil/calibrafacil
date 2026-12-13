@@ -1,6 +1,7 @@
 // Statuses DERIVED from data by one pure function, as data. The function decides
 // the value; the machine states which values exist and which moves the
 // derivation may make, so the database guard refuses anything else.
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { CERTIFICATE_RELEASE_STATUSES } from "@calibra-facil/shared";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine, type Transition } from "../state-machine";
@@ -27,10 +28,10 @@ export const PT_OVERALL_STATUSES = [
 export type PtOverallStatus = (typeof PT_OVERALL_STATUSES)[number];
 
 export const PT_OVERALL_STATUS = defineStatusVocabulary(PT_OVERALL_STATUSES, {
-  pending: { label: "Pendente", tone: "neutral" },
-  satisfactory: { label: "Satisfatório", tone: "ok" },
-  questionable: { label: "Questionável", tone: "warning" },
-  unsatisfactory: { label: "Insatisfatório", tone: "critical" },
+  pending: { label: uiText("Pendente"), tone: "neutral" },
+  satisfactory: { label: uiText("Satisfatório"), tone: "ok" },
+  questionable: { label: uiText("Questionável"), tone: "warning" },
+  unsatisfactory: { label: uiText("Insatisfatório"), tone: "critical" },
 });
 
 const PT_RESULTS = ["satisfactory", "questionable", "unsatisfactory"] as const;
@@ -60,10 +61,10 @@ export const SPC_STATUSES = [
 export type SpcStatus = (typeof SPC_STATUSES)[number];
 
 export const SPC_STATUS = defineStatusVocabulary(SPC_STATUSES, {
-  insufficient_data: { label: "Dados insuficientes", tone: "neutral" },
-  in_control: { label: "Sob controle", tone: "ok" },
-  trending: { label: "Tendência", tone: "warning" },
-  out_of_control: { label: "Fora de controle", tone: "critical" },
+  insufficient_data: { label: uiText("Dados insuficientes"), tone: "neutral" },
+  in_control: { label: uiText("Sob controle"), tone: "ok" },
+  trending: { label: uiText("Tendência"), tone: "warning" },
+  out_of_control: { label: uiText("Fora de controle"), tone: "critical" },
 });
 
 export const SPC_MACHINE = defineStateMachine({

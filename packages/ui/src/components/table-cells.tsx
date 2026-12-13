@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { cn } from "../lib/utils";
@@ -28,7 +29,7 @@ export function EmptyValue(): ReactElement {
   return (
     <span data-slot="empty-value" className="text-muted-foreground">
       <span aria-hidden>{EMPTY_TABLE_VALUE}</span>
-      <span className="sr-only">sem valor</span>
+      <span className="sr-only">{t`sem valor`}</span>
     </span>
   );
 }

@@ -1,3 +1,4 @@
+import { uiText } from "./ui-text.js";
 import { classifyParsedIp, parseIp } from "./net/ip-range";
 import { trimTrailingSlashes } from "./public-urls";
 import { defineStatusVocabulary } from "./status-vocabulary";
@@ -114,9 +115,9 @@ export const INTEGRATION_STATUSES = [
 export type IntegrationStatus = (typeof INTEGRATION_STATUSES)[number];
 
 export const INTEGRATION_STATUS = defineStatusVocabulary(INTEGRATION_STATUSES, {
-  ACTIVE: { label: "Ativa", tone: "ok" },
-  DISABLED: { label: "Desativada", tone: "neutral" },
-  ACTION_REQUIRED: { label: "Reconexão necessária", tone: "warning" },
+  ACTIVE: { label: uiText("Ativa"), tone: "ok" },
+  DISABLED: { label: uiText("Desativada"), tone: "neutral" },
+  ACTION_REQUIRED: { label: uiText("Reconexão necessária"), tone: "warning" },
 });
 
 export type IntegrationSetupStatus =
@@ -213,11 +214,11 @@ export type IntegrationSyncStatus = (typeof INTEGRATION_SYNC_STATUSES)[number];
 export const INTEGRATION_SYNC_STATUS = defineStatusVocabulary(
   INTEGRATION_SYNC_STATUSES,
   {
-    PENDING: { label: "Pendente", tone: "neutral" },
-    RUNNING: { label: "Em execução", tone: "info" },
-    COMPLETED: { label: "Concluída", tone: "ok" },
-    FAILED: { label: "Falhou", tone: "critical" },
-    PARTIAL: { label: "Parcial", tone: "warning" },
+    PENDING: { label: uiText("Pendente"), tone: "neutral" },
+    RUNNING: { label: uiText("Em execução"), tone: "info" },
+    COMPLETED: { label: uiText("Concluída"), tone: "ok" },
+    FAILED: { label: uiText("Falhou"), tone: "critical" },
+    PARTIAL: { label: uiText("Parcial"), tone: "warning" },
   },
 );
 
@@ -245,10 +246,10 @@ export type IntegrationSyncItemStatus =
 export const INTEGRATION_SYNC_ITEM_STATUS = defineStatusVocabulary(
   INTEGRATION_SYNC_ITEM_STATUSES,
   {
-    RUNNING: { label: "Em execução", tone: "info" },
-    SUCCEEDED: { label: "Concluído", tone: "ok" },
-    FAILED: { label: "Falhou", tone: "critical" },
-    DEAD_LETTER: { label: "Falha definitiva", tone: "critical" },
+    RUNNING: { label: uiText("Em execução"), tone: "info" },
+    SUCCEEDED: { label: uiText("Concluído"), tone: "ok" },
+    FAILED: { label: uiText("Falhou"), tone: "critical" },
+    DEAD_LETTER: { label: uiText("Falha definitiva"), tone: "critical" },
   },
 );
 
