@@ -1,16 +1,28 @@
-import type { ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
-import { BuildingIcon } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import {
+  BookOpenIcon,
+  BuildingIcon,
+  CalendarCheckIcon,
+  CalendarIcon,
+  CalendarXIcon,
+  ListChecksIcon,
+  MapPinIcon,
+  ReceiptTextIcon,
+  UserCheckIcon,
+  UserIcon,
+} from 'lucide-react'
 import { i18n } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
+import { JOB_STATUS } from '@calibra-facil/schemas'
 import { FINANCIAL_STATUS } from '@calibra-facil/shared'
 import {
   calendarDateKey,
   labCalendarDayKey,
 } from '@calibra-facil/shared/calendar-date'
-import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
 import {
   assetRouteId,
   clientRouteId,
@@ -18,13 +30,25 @@ import {
 } from '@calibra-facil/shared/route-identifiers'
 import { Badge } from '@calibra-facil/ui/badge'
 
-import { Property, PropertiesList } from '@/components/record/properties-list'
-import { RecordHeader } from '@/components/record/record-header'
+import {
+  PickerPropertyRow,
+  PropertyRow,
+  PropertyRows,
+} from '@/components/record/property-rows'
+import { RecordTitle } from '@/components/record/record-title'
+import { RecordTopBar } from '@/components/record/record-top-bar'
+import { readRecordQueuePosition } from '@/lib/record-queue'
 import { jobDueSignal } from '../due-signal'
+import { JOB_RECORD_QUEUE } from '../record-queue-kind'
 import { toFinancialStatus } from '../job-detail-guards'
 import type { JobDetailData } from '../job-detail-types'
+import { useJobTechniciansData } from '../queries'
 
 const LINK_CLASS = 'text-link hover:underline'
+
+export const JOB_SHORTCUT = {
+  technician: 'record.job.technician',
+} as const
 
 const LOCATION_LABEL = {
   lab: msg`Laboratório`,
@@ -32,18 +56,45 @@ const LOCATION_LABEL = {
   other: msg`Outro local`,
 } as const
 
-export function JobRecordHeader({
+export function JobRecordTopBar({
   job,
-  status,
-  badges,
+  routeId,
   actions,
   primaryId,
 }: {
-  job: JobDetailData
-  status: ReactNode
-  badges?: ReactNode
+  job: Pick<JobDetailData, 'jobId' | 'status'>
+  routeId: string
   actions: ReadonlyArray<ActionPanelAction>
   primaryId?: string
+}) {
+  const navigate = useNavigate()
+  const queue = readRecordQueuePosition(JOB_RECORD_QUEUE, routeId)
+  return (
+    <RecordTopBar
+      section={{ label: t`Calibrações`, render: <Link to="/dashboard/jobs" /> }}
+      code={job.jobId}
+      status={{
+        glyph: JOB_STATUS.glyph(job.status),
+        tone: JOB_STATUS.tone(job.status),
+        label: JOB_STATUS.label(job.status),
+      }}
+      queue={queue}
+      onQueueNavigate={(id) =>
+        void navigate({ to: '/dashboard/jobs/$id', params: { id } })
+      }
+      actions={actions}
+      actionsLabel={t`Ações da calibração`}
+      primaryId={primaryId}
+    />
+  )
+}
+
+export function JobRecordTitle({
+  job,
+  badges,
+}: {
+  job: JobDetailData
+  badges?: ReactNode
 }) {
   const identity: Array<{ key: string; node: ReactNode }> = []
   const instrument = job.assetTag ?? job.assetName
@@ -107,13 +158,10 @@ export function JobRecordHeader({
   }
 
   return (
-    <RecordHeader
+    <RecordTitle
       label={t`Dados da calibração`}
-      back={{ label: t`Calibrações`, render: <Link to="/dashboard/jobs" /> }}
       title={job.assetName ?? job.jobId}
       titleMono={!job.assetName}
-      code={job.assetName ? job.jobId : null}
-      status={status}
       badges={
         job.supersedesId || badges ? (
           <>
@@ -127,21 +175,89 @@ export function JobRecordHeader({
         ) : undefined
       }
       identity={identity}
-      actions={actions}
-      actionsLabel={t`Ações da calibração`}
-      primaryId={primaryId}
     />
   )
 }
 
-function deliveryNote(job: JobDetailData): string | null {
+function delivery(job: JobDetailData): { label: string; late: boolean } | null {
   if (!job.dueDate || !job.approvedAt) return null
   const due = calendarDateKey(new Date(job.dueDate))
   const approved = labCalendarDayKey(new Date(job.approvedAt))
-  return approved <= due ? t`entregue no prazo` : t`entregue com atraso`
+  return approved <= due
+    ? { label: t`Entregue no prazo`, late: false }
+    : { label: t`Entregue com atraso`, late: true }
 }
 
-export function JobProperties({ job }: { job: JobDetailData }) {
+function shortDay(at: string): string {
+  return formatInstant(new Date(at), 'date')
+}
+
+export type JobTechnicianEdit = {
+  disabledReason?: string
+  onAssign: (technicianId: string) => void
+}
+
+function TechnicianRow({
+  job,
+  edit,
+}: {
+  job: JobDetailData
+  edit: JobTechnicianEdit | null
+}) {
+  const [open, setOpen] = useState(false)
+  const { data } = useJobTechniciansData({ enabled: open && edit !== null })
+  const performedAt = job.performedAt
+  const day = performedAt ? shortDay(performedAt) : null
+  const sub = day ? t`Executou em ${day}` : null
+  if (!edit) {
+    return (
+      <PropertyRow
+        icon={<UserIcon />}
+        label={t`Técnico`}
+        sub={sub}
+        unsetLabel={t`Sem técnico`}
+      >
+        {job.technicianName}
+      </PropertyRow>
+    )
+  }
+  return (
+    <PickerPropertyRow
+      icon={<UserIcon />}
+      label={t`Técnico`}
+      value={job.technicianId ?? null}
+      sub={sub}
+      unsetLabel={t`Atribuir técnico`}
+      options={(data?.data ?? []).map((technician) => ({
+        value: technician.id,
+        label: technician.name,
+        detail: technician.email,
+        keywords: [technician.email],
+      }))}
+      searchPlaceholder={t`Buscar técnico…`}
+      shortcut={{
+        id: JOB_SHORTCUT.technician,
+        key: 'a',
+        label: job.technicianName ? t`Trocar técnico` : t`Atribuir técnico`,
+      }}
+      disabledReason={edit.disabledReason}
+      footer={t`Só aparecem técnicos com competência válida para o serviço.`}
+      open={open}
+      onOpenChange={setOpen}
+      onSelect={edit.onAssign}
+    >
+      {job.technicianName}
+    </PickerPropertyRow>
+  )
+}
+
+export function JobProperties({
+  job,
+  technician = null,
+}: {
+  job: JobDetailData
+  technician?: JobTechnicianEdit | null
+}) {
   const signal = jobDueSignal(job)
   const issued = job.status === 'APPROVED' || job.status === 'SUPERSEDED'
   const method = job.methodSnapshot
@@ -151,33 +267,58 @@ export function JobProperties({ job }: { job: JobDetailData }) {
   const methodName = method.methodName
   const methodVersion = method.methodVersion
   const methodRevision = t`${methodName}, rev. ${methodVersion}`
+  const delivered = issued ? delivery(job) : null
+  const approvedDay = job.approvedAt ? shortDay(job.approvedAt) : null
+  const dueTone = issued
+    ? delivered?.late
+      ? 'warning'
+      : 'ok'
+    : signal?.tone === 'critical'
+      ? 'critical'
+      : undefined
+  const dueIcon =
+    dueTone === 'critical' ? (
+      <CalendarXIcon />
+    ) : issued ? (
+      <CalendarCheckIcon />
+    ) : (
+      <CalendarIcon />
+    )
 
   return (
-    <PropertiesList>
-      <Property
+    <PropertyRows>
+      <PropertyRow
+        icon={dueIcon}
         label={t`Prazo`}
-        detail={
-          issued
-            ? deliveryNote(job)
-            : signal
-              ? signal.label.toLowerCase()
-              : null
-        }
-        detailTone={signal?.tone}
-        empty={t`Sem prazo`}
+        valueTone={dueTone}
+        sub={issued ? delivered?.label : signal ? signal.label : null}
+        subTone={issued ? undefined : signal?.tone}
+        unsetLabel={t`Sem prazo`}
       >
         {job.dueDate ? (
           <span className="tabular-nums">
             {formatCalendarDate(job.dueDate)}
           </span>
         ) : null}
-      </Property>
-      <Property label={t`Técnico`} empty={t`Sem técnico`}>
-        {job.technicianName}
-      </Property>
-      <Property
+      </PropertyRow>
+      <TechnicianRow job={job} edit={issued ? null : technician} />
+      {job.approverName && approvedDay ? (
+        <PropertyRow
+          icon={<UserCheckIcon />}
+          label={t`Aprovação`}
+          sub={
+            job.certificateSigned
+              ? t`Aprovou e assinou em ${approvedDay}`
+              : t`Aprovou em ${approvedDay}`
+          }
+        >
+          {job.approverName}
+        </PropertyRow>
+      ) : null}
+      <PropertyRow
+        icon={<BookOpenIcon />}
         label={t`Método`}
-        detail={engineVersion ? t`Motor GUM ${engineVersion}` : null}
+        sub={engineVersion ? t`Motor GUM ${engineVersion}` : null}
       >
         {method.methodName ? (
           <Link
@@ -188,35 +329,36 @@ export function JobProperties({ job }: { job: JobDetailData }) {
                 version: method.methodVersion,
               }),
             }}
-            className={`${LINK_CLASS} line-clamp-2`}
+            className={LINK_CLASS}
             title={methodRevision}
           >
             {methodRevision}
           </Link>
         ) : null}
-      </Property>
-      <Property label={t`Serviço`}>{job.serviceName}</Property>
-      <Property label={t`Tipo`}>{job.assetTypeName}</Property>
-      <Property
+      </PropertyRow>
+      <PropertyRow icon={<ListChecksIcon />} label={t`Serviço`}>
+        {job.serviceName}
+      </PropertyRow>
+      <PropertyRow
+        icon={<MapPinIcon />}
         label={t`Local`}
-        detail={
-          location && location.type !== 'lab' ? location.addressText : null
-        }
+        sub={location && location.type !== 'lab' ? location.addressText : null}
       >
         {location ? i18n._(LOCATION_LABEL[location.type]) : null}
-      </Property>
-      <Property
+      </PropertyRow>
+      <PropertyRow
+        icon={<ReceiptTextIcon />}
         label={t`Faturamento`}
-        detail={
+        sub={
           job.invoiceDocumentNumber
             ? job.invoiceDocumentNumber
             : job.invoiceEligibility
-              ? t`elegível para cobrança`
-              : t`não elegível para cobrança`
+              ? t`Elegível para cobrança`
+              : t`Não elegível para cobrança`
         }
       >
         {FINANCIAL_STATUS.label(financial)}
-      </Property>
-    </PropertiesList>
+      </PropertyRow>
+    </PropertyRows>
   )
 }

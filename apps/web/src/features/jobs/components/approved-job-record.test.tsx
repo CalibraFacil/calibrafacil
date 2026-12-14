@@ -24,6 +24,7 @@ const queryMocks = vi.hoisted(() => ({
   getJobCertificateDownloadUrl: vi.fn(),
   getJobLabelDownloadUrl: vi.fn(),
   useJobCertificateDownloadUrlData: vi.fn(),
+  useJobTechniciansData: vi.fn(() => ({ data: undefined })),
 }))
 
 const toastMocks = vi.hoisted(() => ({
@@ -58,7 +59,15 @@ vi.mock('@/features/jobs/queries', () => queryMocks)
 
 vi.mock('@/utils/api', () => ({
   calibraApi: {
+    recordComments: {
+      list: vi.fn(async () => ({ data: [] })),
+      create: vi.fn(),
+    },
     jobs: {
+      activity: vi.fn(async () => ({
+        data: [],
+        chain: { state: 'intact', links: 0, firstBreakSeq: null },
+      })),
       amend: apiMocks.amend,
       generateLabel: apiMocks.generateLabel,
       withdrawCertificate: apiMocks.withdrawCertificate,
@@ -224,11 +233,14 @@ describe('ApprovedJobRecord certificate lifecycle (7.8.8 amendments, 7.10 withdr
     })
     expect(
       within(certificate)
-        .getAllByRole('button')
+        .queryAllByRole('button')
         .filter((button) => button.textContent?.trim()),
-    ).toHaveLength(1)
+    ).toHaveLength(0)
+    const card = document.querySelector<HTMLElement>(
+      '[data-slot="next-action-card"]',
+    )
     expect(
-      within(certificate).getByRole('button', { name: /^etiqueta$/i }),
+      card && within(card).getByRole('button', { name: /^etiqueta$/i }),
     ).toBeTruthy()
     expect(panelOption(/etiqueta/i)).toBeNull()
     expect(within(certificate).queryByText('Configurar impressora')).toBeNull()
@@ -391,7 +403,12 @@ function renderApprovedJobRecord(
   })
   return render(
     <QueryClientProvider client={client}>
-      <ApprovedJobRecord job={approvedJob(overrides)} onRefresh={onRefresh} />
+      <ApprovedJobRecord
+        job={approvedJob(overrides)}
+        routeId="CAL-2026-0001"
+        apiJobId="CAL-2026-0001"
+        onRefresh={onRefresh}
+      />
     </QueryClientProvider>,
   )
 }

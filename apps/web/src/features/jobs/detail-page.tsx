@@ -48,7 +48,6 @@ import { jobCloudCommandTarget } from '@/features/jobs/detail-model'
 import {
   buildJobStageTabs,
   defaultJobRecordTab,
-  jobRecordEvents,
   jobStageOf,
 } from '@/features/jobs/detail-model/record'
 import {
@@ -60,16 +59,19 @@ import { JobAmendmentBanner } from './components/job-amendment-banner'
 import { approveCommandLabel } from './approve-command'
 import { CertificateProgressButton } from './components/certificate-progress-button'
 import { JobCertificateRendering } from './components/job-certificate-panel'
-import { JobProperties, JobRecordHeader } from './components/job-record-frame'
+import {
+  JobProperties,
+  JobRecordTitle,
+  JobRecordTopBar,
+} from './components/job-record-frame'
+import { JobActivity } from './components/job-activity'
 import {
   JobDecisionEvidence,
   JobExecutionDone,
   JobExecutionInWork,
   useJobRecordModel,
 } from './components/job-record-panels'
-import { JobStatusBadge } from './components/job-status-badge'
 import { NextActionCard } from '@/components/record/next-action-card'
-import { RecordActivity } from '@/components/record/record-section'
 import { RecordLayout, RecordStages } from '@/components/record/record-layout'
 import {
   ApproveJobDialog,
@@ -257,10 +259,10 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   })
 
   const assignMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (technicianId: string | void) => {
       return calibraApi.jobs.assign({
         params: { id: apiJobId },
-        body: { technicianId: selectedTechnician },
+        body: { technicianId: technicianId || selectedTechnician },
       })
     },
     onSuccess: async () => {
@@ -309,7 +311,14 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     (job.status === 'APPROVED' || job.status === 'SUPERSEDED') &&
     isApprovedJobRecordData(job)
   ) {
-    return <ApprovedJobRecord job={job} onRefresh={refreshJob} />
+    return (
+      <ApprovedJobRecord
+        job={job}
+        routeId={id}
+        apiJobId={apiJobId}
+        onRefresh={refreshJob}
+      />
+    )
   }
 
   const isGeneratingPdf = job.status === 'GENERATING_PDF'
@@ -529,19 +538,33 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   return (
     <>
       <RecordLayout
-        header={
-          <JobRecordHeader
+        topBar={
+          <JobRecordTopBar
             job={job}
-            status={<JobStatusBadge status={job.status} />}
+            routeId={id}
             actions={secondary}
             primaryId={primaryId}
           />
         }
+        header={<JobRecordTitle job={job} />}
         notices={job.supersedesId ? <JobAmendmentBanner job={job} /> : null}
         rail={
           <>
             {card}
-            <JobProperties job={job} />
+            <JobProperties
+              job={job}
+              technician={
+                canAssign
+                  ? {
+                      onAssign: (technicianId) =>
+                        assignMutation.mutate(technicianId),
+                      ...(assignAvailability.available
+                        ? {}
+                        : { disabledReason: assignAvailability.message }),
+                    }
+                  : null
+              }
+            />
           </>
         }
         phoneBar
@@ -552,6 +575,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
           stages={buildJobStageTabs({
             ...job,
             pointsRecorded: model.pointsRecorded,
+            awaitingYourDecision: canApprove,
           })}
           defaultValue={defaultJobRecordTab(job.status)}
           panels={{
@@ -574,10 +598,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
             ) : null,
           }}
         />
-        <RecordActivity
-          label={t`Atividade da calibração`}
-          events={jobRecordEvents(job)}
-        />
+        <JobActivity job={job} apiJobId={apiJobId} />
       </RecordLayout>
 
       <ApproveJobDialog

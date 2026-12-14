@@ -10,14 +10,12 @@ import { usePeekCan } from '@/components/list/peek-access'
 import { NextActionCard } from '@/components/record/next-action-card'
 import { PrimaryCommandButton } from '@/components/record/primary-command-button'
 import { RecordLayout, RecordStages } from '@/components/record/record-layout'
-import { RecordActivity } from '@/components/record/record-section'
 import { registerNcAction } from '@/features/quality/register-nc-action'
 import type { ApprovedJobRecordData } from '@/features/jobs/detail-model'
 import {
   buildJobStageTabs,
   certificateLifecycleOf,
   defaultJobRecordTab,
-  jobRecordEvents,
 } from '../detail-model/record'
 import type { JobDetailData } from '../job-detail-types'
 import { useApprovedRecordActions } from '../use-approved-record-actions'
@@ -27,8 +25,17 @@ import {
   IssuedRecordOverlays,
   issuedRecordPanelActions,
 } from './issued-record-overlays'
-import { JobCertificatePanel } from './job-certificate-panel'
-import { JobProperties, JobRecordHeader } from './job-record-frame'
+import { JobCertificatePanel, JobLabelButton } from './job-certificate-panel'
+import {
+  JobProperties,
+  JobRecordTitle,
+  JobRecordTopBar,
+} from './job-record-frame'
+import {
+  approvalInputSha256,
+  JobActivity,
+  useJobActivityData,
+} from './job-activity'
 import {
   JobDecisionEvidence,
   JobExecutionDone,
@@ -53,11 +60,16 @@ const CARD_COPY = {
 
 export function ApprovedJobRecord({
   job,
+  routeId,
+  apiJobId,
   onRefresh,
 }: {
   job: JobDetailData & ApprovedJobRecordData
+  routeId: string
+  apiJobId: string
   onRefresh: () => void
 }) {
+  const { activity } = useJobActivityData(job, apiJobId)
   const actions = useApprovedRecordActions({ job, onRefresh })
   const seal = useIssuedAccreditationSeal(job)
   const can = usePeekCan()
@@ -67,28 +79,22 @@ export function ApprovedJobRecord({
   if (!model) return null
   const copy = CARD_COPY[lifecycle]
   const amendment = job.amendmentInProgress
+  const lifecycleBadge = (
+    <StatusBadge
+      tone={CERTIFICATE_LIFECYCLE_STATUS.tone(lifecycle)}
+      description={STATUS_HELP.certificate[lifecycle]}
+    >
+      {CERTIFICATE_LIFECYCLE_STATUS.label(lifecycle)}
+    </StatusBadge>
+  )
 
   return (
     <>
       <RecordLayout
-        header={
-          <JobRecordHeader
+        topBar={
+          <JobRecordTopBar
             job={job}
-            status={
-              <StatusBadge
-                tone={CERTIFICATE_LIFECYCLE_STATUS.tone(lifecycle)}
-                description={STATUS_HELP.certificate[lifecycle]}
-              >
-                {CERTIFICATE_LIFECYCLE_STATUS.label(lifecycle)}
-              </StatusBadge>
-            }
-            badges={
-              actions.isOutOfToleranceAsFound ? (
-                <Badge variant="error">
-                  <Trans>Fora de tolerância (como encontrado)</Trans>
-                </Badge>
-              ) : null
-            }
+            routeId={routeId}
             actions={[
               ...issuedRecordPanelActions(job, actions, {
                 download: true,
@@ -101,6 +107,18 @@ export function ApprovedJobRecord({
               ),
             ]}
             primaryId="download"
+          />
+        }
+        header={
+          <JobRecordTitle
+            job={job}
+            badges={
+              actions.isOutOfToleranceAsFound ? (
+                <Badge variant="error">
+                  <Trans>Fora de tolerância (como encontrado)</Trans>
+                </Badge>
+              ) : null
+            }
           />
         }
         notices={
@@ -130,6 +148,7 @@ export function ApprovedJobRecord({
                   <Trans>Baixar certificado</Trans>
                 </PrimaryCommandButton>
               }
+              secondary={<JobLabelButton job={job} actions={actions} />}
             />
             <JobProperties job={job} />
           </>
@@ -146,16 +165,19 @@ export function ApprovedJobRecord({
             review: <JobDecisionEvidence job={job} model={model} />,
             certificate: (
               <>
-                <JobCertificatePanel job={job} seal={seal} actions={actions} />
+                <JobCertificatePanel
+                  job={job}
+                  seal={seal}
+                  status={lifecycleBadge}
+                  inputSha256={approvalInputSha256(activity.data)}
+                  onDownload={actions.handleDownloadCertificate}
+                />
                 <JobDecisionEvidence job={job} model={model} />
               </>
             ),
           }}
         />
-        <RecordActivity
-          label={t`Atividade da calibração`}
-          events={jobRecordEvents(job)}
-        />
+        <JobActivity job={job} apiJobId={apiJobId} />
       </RecordLayout>
       <IssuedRecordOverlays actions={actions} onRefresh={onRefresh} />
     </>
