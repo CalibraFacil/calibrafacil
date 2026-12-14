@@ -94,7 +94,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-153 tables: 131 tenant (an organization column), 22 global (no organization column, with the reason below). Of the tenant tables, 115 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+155 tables: 131 tenant (an organization column), 24 global (no organization column, with the reason below). Of the tenant tables, 115 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
@@ -117,6 +117,8 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 | `organization`                | The tenant root itself: its id is the organization (a CLIENT organization belongs to a portal customer).                                          |
 | `passkey`                     | Identity (Better Auth): credentials of a user, shared by all their memberships.                                                                   |
 | `platform_event_log`          | Platform-level evidence (sign-ups, impersonation, sign-in events): never purged with an organization.                                             |
+| `portal_session`              | Identity (Better Auth, portal surface). Only a pointer (`active_organization_id`) to the customer organization chosen at sign-in.                 |
+| `portal_verification`         | Identity (Better Auth, portal surface): one-time portal sign-in tokens keyed by identifier.                                                       |
 | `public_code_redeem_throttle` | Abuse throttle keyed by client address and time window, before any organization is known.                                                         |
 | `queue_job_receipt`           | Platform delivery ledger of queue messages (at-least-once dedupe).                                                                                |
 | `session`                     | Identity (Better Auth). Only a pointer (`active_organization_id`) to the organization chosen at sign-in.                                          |
