@@ -1,6 +1,6 @@
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 
-export type CertificatePrintedIdentifier = {
+type CertificatePrintedIdentifier = {
   label: string;
   display: string;
 };
