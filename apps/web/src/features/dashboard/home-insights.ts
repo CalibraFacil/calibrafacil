@@ -6,7 +6,7 @@ import type {
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
-export const REQUEST_AT_RISK_DAYS = 2
+const REQUEST_AT_RISK_DAYS = 2
 
 const DAY_MS = 86_400_000
 
@@ -108,7 +108,7 @@ export type MyCalibrationRow = {
 
 export type DayGroup<T> = { key: string; label: string; rows: T[] }
 
-export function dayLabel(dueDate: string, today: string): string {
+function dayLabel(dueDate: string, today: string): string {
   const days = daysBetweenKeys(today, dueDate)
   if (days === 0) return t`Hoje`
   if (days === 1) return t`Amanhã`
