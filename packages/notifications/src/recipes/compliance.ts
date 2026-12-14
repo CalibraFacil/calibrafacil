@@ -279,7 +279,7 @@ export const complianceRecipes = {
           ? "Participação em ensaio de proficiência vencida"
           : "Participação em ensaio de proficiência vencendo",
         message: overdue
-          ? `O escopo "${planItem.scopePart}" está com a participação em ensaio de proficiência vencida desde ${dueDate} (ISO 17025 §7.7.2).`
+          ? `O escopo "${planItem.scopePart}" está com a participação em ensaio de proficiência vencida desde ${dueDate}.`
           : `O escopo "${planItem.scopePart}" precisa de participação em ensaio de proficiência até ${dueDate} (${daysRemaining} dias).`,
         relatedEntity: {
           entityType: "pt_plan_item",

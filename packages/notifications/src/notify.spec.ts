@@ -831,7 +831,7 @@ const CASES: readonly {
         type: "OOT_NOTIFICATION_ACKNOWLEDGED",
         organizationId: "org-lab",
         priority: "MEDIUM",
-        title: "Notificação 7.10 confirmada pelo cliente",
+        title: "Notificação de fora de tolerância confirmada pelo cliente",
         message:
           "O cliente confirmou o recebimento da notificação de fora de tolerância da NC-1 (notificação #11).",
         relatedEntity: { entityType: "nc", entityId: 1 },

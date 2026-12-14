@@ -706,7 +706,7 @@ mount(
         if (!notification) {
           throw notFound(
             "not_found",
-            "Esta nao conformidade nao possui notificacao 7.10",
+            "Esta não conformidade não tem notificação ao cliente",
           );
         }
 

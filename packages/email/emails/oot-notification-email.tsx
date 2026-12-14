@@ -58,20 +58,19 @@ export function OotNotificationEmail({
             utilizado na calibração do instrumento identificado abaixo foi
             posteriormente encontrado fora de tolerância durante a sua
             verificação/recalibração periódica. Em atendimento à ABNT NBR
-            ISO/IEC 17025, item 7.10, o laboratório {labName} comunica
-            formalmente esta ocorrência para que você possa avaliar o impacto
-            sobre as medições realizadas com base no certificado emitido. Segue
-            anexa a notificação formal em PDF.
+            ISO/IEC 17025, o laboratório {labName} comunica formalmente esta
+            ocorrência para que você possa avaliar o impacto sobre as medições
+            realizadas com base no certificado emitido. Segue anexa a
+            notificação formal em PDF.
           </Paragraph>
         ) : (
           <Paragraph>
             Durante a calibração do instrumento identificado abaixo, a condição
             &quot;como encontrado&quot; (as found) apresentou resultado fora da
-            tolerância especificada. Em atendimento à ABNT NBR ISO/IEC 17025,
-            item 7.10, o laboratório {labName} comunica formalmente esta
-            ocorrência para que você possa avaliar o impacto sobre as medições
-            realizadas desde a última calibração válida. Segue anexa a
-            notificação formal em PDF.
+            tolerância especificada. Em atendimento à ABNT NBR ISO/IEC 17025, o
+            laboratório {labName} comunica formalmente esta ocorrência para que
+            você possa avaliar o impacto sobre as medições realizadas desde a
+            última calibração válida. Segue anexa a notificação formal em PDF.
           </Paragraph>
         )}
 

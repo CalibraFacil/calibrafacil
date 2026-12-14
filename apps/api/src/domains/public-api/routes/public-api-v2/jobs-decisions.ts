@@ -149,7 +149,7 @@ export const jobDecisionRoutes = createRouter<PublicApiV2Env>()
               body: buildPublicApiError({
                 code: "approval_requires_signatory",
                 message:
-                  "O laboratório acreditado não mantém signatários autorizados ativos (ISO/IEC 17025 §6.2.6): ninguém pode liberar o certificado. Cadastre ao menos um signatário autorizado",
+                  "O laboratório acreditado não mantém signatários autorizados ativos: ninguém pode liberar o certificado. Cadastre ao menos um signatário autorizado",
               }),
             };
           case "standards_refused": {

@@ -308,7 +308,7 @@ export async function ensureStandardRecall(
       description:
         `Padrão de referência ${input.standard.name} (nº de série ${input.standard.serialNumber}, ` +
         `certificado ${input.standard.certificateNumber}) encontrado fora de tolerância. ` +
-        `Recall §7.10: avaliar os certificados emitidos com este padrão desde ${formatCalendarDate(
+        `Recall: avaliar os certificados emitidos com este padrão desde ${formatCalendarDate(
           input.standard.calibrationDate,
           "date",
           { timeZone },

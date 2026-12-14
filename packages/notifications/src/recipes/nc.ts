@@ -64,7 +64,7 @@ export const ncRecipes = {
         organizationId,
         type: "OOT_NOTIFICATION_ACKNOWLEDGED",
         priority: "MEDIUM",
-        title: "Notificação 7.10 confirmada pelo cliente",
+        title: "Notificação de fora de tolerância confirmada pelo cliente",
         message: `O cliente confirmou o recebimento da notificação de fora de tolerância da ${ncNumber} (notificação #${notificationId}).`,
         relatedEntity: {
           entityType: "nc",

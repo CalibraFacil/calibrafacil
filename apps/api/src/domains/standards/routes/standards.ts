@@ -1565,7 +1565,7 @@ mount(
             from: input.from ?? recall.fromDate?.toISOString() ?? null,
             to: input.to ?? null,
           },
-          reason: `Recall §7.10 aprovado: ${input.jobIds.length} certificado(s) notificado(s)`,
+          reason: `Recall aprovado: ${input.jobIds.length} certificado(s) notificado(s)`,
         });
 
         return stamped ?? recall;

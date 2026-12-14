@@ -220,7 +220,7 @@ export function standardsRefusalDomainError(refusal: StandardsRefusal) {
 export function approvalStandardsRefusalDomainError(refusal: StandardsRefusal) {
   return invalid(
     standardsRefusalApiCode(refusal),
-    `${standardsRefusalMessage(refusal)}. A aprovação foi recusada: os padrões de referência são julgados novamente na liberação do certificado (ISO/IEC 17025 §6.4). Substitua o padrão na calibração e submeta-a novamente.`,
+    `${standardsRefusalMessage(refusal)}. A aprovação foi recusada: os padrões de referência são julgados novamente na liberação do certificado. Substitua o padrão na calibração e submeta-a novamente.`,
     { details: { standardIds: refusal.standardIds } },
   );
 }

@@ -558,10 +558,14 @@ function buildLayoutDataIn(
   }
 
   if (!job.approvedAt) {
-    reasons.push("O job não tem data de aprovação, exigida pelo §7.8.2.1(j).");
+    reasons.push(
+      "O job não tem data de aprovação, que o certificado traz como data de emissão.",
+    );
   }
   if (!job.approverName) {
-    reasons.push("O job não tem aprovador, exigido pelo §7.8.2.1(b).");
+    reasons.push(
+      "O job não tem aprovador, que o certificado identifica como quem o autoriza.",
+    );
   }
 
   if (reasons.length > 0) return { ok: false, reasons };
