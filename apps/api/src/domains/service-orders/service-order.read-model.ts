@@ -1,6 +1,8 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { alias } from "drizzle-orm/pg-core";
 import {
   asset,
+  assetType,
   calibrationJob,
   customer,
   organization,
@@ -17,11 +19,28 @@ import {
   serviceOrderQuote,
   serviceOrderQuoteItem,
   serviceOrderTag,
+  service,
   user,
 } from "@calibra-facil/db/schema";
 import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { buildUnitScopeCondition } from "../../lib/units";
+
+export const MODEL_APPROVAL_SPEC_KEY = "portaria";
+
+const jobTechnician = alias(user, "job_technician");
+
+function takesModelApproval(definition: unknown): boolean {
+  return (
+    Array.isArray(definition) &&
+    definition.some(
+      (field: unknown) =>
+        typeof field === "object" &&
+        field !== null &&
+        Reflect.get(field, "key") === MODEL_APPROVAL_SPEC_KEY,
+    )
+  );
+}
 
 export async function getServiceOrderDetail(
   o: OrgDb,
@@ -59,6 +78,11 @@ export async function getServiceOrderDetail(
       assetTag: asset.tag,
       assetSerialNumber: asset.serialNumber,
       assetMetrologyRegime: asset.metrologyRegime,
+      assetModelId: asset.modelId,
+      assetModelApproval: sql<
+        string | null
+      >`nullif(btrim(${asset.specifications} ->> ${MODEL_APPROVAL_SPEC_KEY}), '')`,
+      assetTypeDefinition: assetType.definition,
       status: serviceOrder.status,
       priority: serviceOrder.priority,
       intakeType: serviceOrder.intakeType,
@@ -117,6 +141,7 @@ export async function getServiceOrderDetail(
     .from(serviceOrder)
     .innerJoin(customer, eq(serviceOrder.customerId, customer.id))
     .innerJoin(asset, eq(serviceOrder.assetId, asset.id))
+    .leftJoin(assetType, eq(asset.assetTypeId, assetType.id))
     .innerJoin(organization, eq(serviceOrder.organizationId, organization.id))
     .innerJoin(organizationUnit, eq(serviceOrder.unitId, organizationUnit.id))
     .leftJoin(user, eq(serviceOrder.responsibleTechnicianId, user.id))
@@ -141,6 +166,7 @@ export async function getServiceOrderDetail(
     executionRows,
     events,
     certificateLinks,
+    calibrations,
   ] = await Promise.all([
     o
       .select()
@@ -258,6 +284,29 @@ export async function getServiceOrderDetail(
           eq(serviceOrderCertificateLink.organizationId, order.organizationId),
         ),
       ),
+    o
+      .select({
+        id: calibrationJob.id,
+        jobId: calibrationJob.jobId,
+        status: calibrationJob.status,
+        serviceName: service.name,
+        technicianName: jobTechnician.name,
+        dueDate: calibrationJob.dueDate,
+        approvedAt: calibrationJob.approvedAt,
+      })
+      .from(calibrationJob)
+      .leftJoin(service, eq(calibrationJob.serviceId, service.id))
+      .leftJoin(
+        jobTechnician,
+        eq(calibrationJob.technicianId, jobTechnician.id),
+      )
+      .where(
+        and(
+          eq(calibrationJob.sourceServiceOrderId, id),
+          eq(calibrationJob.organizationId, order.organizationId),
+        ),
+      )
+      .orderBy(asc(calibrationJob.createdAt), asc(calibrationJob.id)),
   ]);
 
   const quoteItems = quotes.length
@@ -292,8 +341,11 @@ export async function getServiceOrderDetail(
         )
     : [];
 
+  const { assetTypeDefinition, ...orderFields } = order;
   return {
-    ...order,
+    ...orderFields,
+    assetTakesModelApproval: takesModelApproval(assetTypeDefinition),
+    calibrations,
     statusLabel: SERVICE_ORDER_STATUS.label(order.status),
     assetSnapshot: snapshot[0] ?? null,
     intakeDocuments,
@@ -322,6 +374,10 @@ export function toClientVisibleServiceOrderDetail(
     cancelReason: _cancelReason,
     carrierDocument: _carrierDocument,
     thirdPartyDocument: _thirdPartyDocument,
+    calibrations: _calibrations,
+    assetModelId: _assetModelId,
+    assetModelApproval: _assetModelApproval,
+    assetTakesModelApproval: _assetTakesModelApproval,
     events,
     ...safeDetail
   } = detail;

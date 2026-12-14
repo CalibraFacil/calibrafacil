@@ -18,6 +18,7 @@ import {
   UpdateServiceOrderEvaluationSchema,
   UpdateServiceOrderRepairMarkSchema,
   UpdateServiceOrderSchema,
+  JobStatusSchema,
 } from "@calibra-facil/schemas";
 
 import {
@@ -150,6 +151,19 @@ const serviceOrderExecutionSchema = z.object({
   items: z.array(serviceOrderQuoteItemSchema),
 });
 
+const serviceOrderCalibrationSchema = z.object({
+  id: z.number(),
+  jobId: z.string(),
+  status: JobStatusSchema,
+  serviceName: nullableString.optional(),
+  technicianName: nullableString.optional(),
+  dueDate: nullableString.optional(),
+  approvedAt: nullableString.optional(),
+});
+export type ServiceOrderCalibration = z.infer<
+  typeof serviceOrderCalibrationSchema
+>;
+
 const serviceOrderDetailSchema = z.object({
   id: z.number(),
   publicId: z.string(),
@@ -179,6 +193,9 @@ const serviceOrderDetailSchema = z.object({
   assetTag: nullableString.optional(),
   assetSerialNumber: nullableString,
   assetMetrologyRegime: MetrologyRegimeSchema.nullable().optional(),
+  assetModelId: nullableString.optional(),
+  assetModelApproval: nullableString.optional(),
+  assetTakesModelApproval: z.boolean().optional(),
   unitName: nullableString.optional(),
   responsibleTechnicianId: nullableString,
   claimedDefect: z.string(),
@@ -211,6 +228,7 @@ const serviceOrderDetailSchema = z.object({
   evaluations: z.array(serviceOrderEvaluationSchema),
   quotes: z.array(serviceOrderQuoteSchema),
   execution: serviceOrderExecutionSchema.nullable(),
+  calibrations: z.array(serviceOrderCalibrationSchema).optional(),
   deliveryDocuments: z.array(
     z.object({
       id: z.number(),
