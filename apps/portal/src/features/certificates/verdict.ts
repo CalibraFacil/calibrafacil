@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
-import { formatCalibrationValue } from "@calibra-facil/shared";
+import { formatCalibrationValue } from "@calibra-facil/shared/calibration-format";
 
 import { dateOnlyDaysBetween } from "@calibra-facil/shared/calendar-date";
 

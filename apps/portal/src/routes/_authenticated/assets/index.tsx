@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { FleetPage, type FleetSearch } from "@/features/fleet/fleet-page";
-import { isInstrumentView } from "@/features/fleet/types";
+import { isInstrumentView } from "@/features/fleet/instrument-view";
 import { isCalibrationFilter } from "@/lib/calibration-status";
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;

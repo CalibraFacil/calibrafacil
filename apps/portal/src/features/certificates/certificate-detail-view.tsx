@@ -75,7 +75,7 @@ import {
   formatCalendarDate,
   formatInstant,
 } from "@calibra-facil/shared/format";
-import { portalApi } from "@/lib/portal-api";
+import { portalCertificatesApi } from "@/lib/portal-clients/certificates";
 import {
   CopyVerificationLinkButton,
   useCertificateDownload,
@@ -452,7 +452,7 @@ export function CertificateDetailView({
     setDownloadingStandardId(standardId);
     try {
       const { url, filename } =
-        await portalApi.certificates.referenceStandardDownload({
+        await portalCertificatesApi.referenceStandardDownload({
           params: { id: certificate.jobId, standardId },
         });
       await downloadFromUrl(url, filename);

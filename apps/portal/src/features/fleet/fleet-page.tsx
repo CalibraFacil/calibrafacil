@@ -52,7 +52,8 @@ import { assetFamilyIcon } from "@/lib/asset-family-icon";
 import { useIsWideScreen } from "@/hooks/use-large-screen";
 import { fleetColumns, fleetColumnsNarrow } from "./columns";
 import { useFleetAssets, usePortalUnits } from "./queries";
-import { isFleetSortBy, type InstrumentView } from "./types";
+import type { InstrumentView } from "./instrument-view";
+import { isFleetSortBy } from "./types";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 
 export type FleetSearch = {

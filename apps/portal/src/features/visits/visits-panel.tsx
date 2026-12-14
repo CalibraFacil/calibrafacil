@@ -42,7 +42,7 @@ import {
   type PortalVisitReschedulePeriod,
 } from "./queries";
 import { formatCalendarDate, formatLocale } from "@calibra-facil/shared/format";
-import { VISIT_STATUS } from "@calibra-facil/schemas/machines";
+import { VISIT_STATUS } from "@calibra-facil/schemas/machines/visits";
 
 function scheduledLabel(scheduledAt: string | null): string {
   if (!scheduledAt) return t`Data a confirmar`;

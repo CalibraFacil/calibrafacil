@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Suspense, lazy, useState } from "react";
-import { portalAuthClient } from "@calibra-facil/auth/client";
+import { portalAuthClient } from "@calibra-facil/auth/portal-client";
 import { translateAuthErrorMessage } from "@calibra-facil/auth/error-messages";
 import { BrandLockup } from "@/features/branding/brand";
 import { Button } from "@calibra-facil/ui/button";

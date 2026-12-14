@@ -5,7 +5,8 @@ import { usePortalKeys } from "@/lib/portal-keys";
 import { retryUnlessClientError } from "@/lib/api-fetch";
 import type { CalibrationFilter } from "@/lib/calibration-status";
 import type { FleetAssetsResponse, FleetSortBy } from "./types";
-import { portalApi } from "@/lib/portal-api";
+import { portalAssetsApi } from "@/lib/portal-clients/assets";
+import { portalDashboardApi } from "@/lib/portal-clients/dashboard";
 
 export type FleetAssetsParams = {
   page: number;
@@ -20,7 +21,7 @@ export type FleetAssetsParams = {
 async function fetchFleetAssets(
   params: FleetAssetsParams,
 ): Promise<FleetAssetsResponse> {
-  return portalApi.assets.list({
+  return portalAssetsApi.list({
     query: {
       page: params.page,
       limit: params.limit,
@@ -47,7 +48,7 @@ export function usePortalUnits() {
   const keys = usePortalKeys();
   return useQuery({
     queryKey: keys.units,
-    queryFn: () => portalApi.dashboard.units(),
+    queryFn: () => portalDashboardApi.units(),
     staleTime: 60_000,
   });
 }

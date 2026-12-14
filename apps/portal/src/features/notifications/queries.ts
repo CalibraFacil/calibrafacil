@@ -12,7 +12,7 @@ import type {
 import type { PortalNotificationType } from "@calibra-facil/schemas";
 
 import { usePortalKeys } from "@/lib/portal-keys";
-import { portalApi } from "@/lib/portal-api";
+import { portalNotificationsApi } from "@/lib/portal-clients/notifications";
 
 export type NotificationFeedPage = PortalNotificationFeedResponse;
 export type PortalNotificationItem = NotificationFeedPage["data"][number];
@@ -26,7 +26,7 @@ export function useUnreadNotificationCount() {
   return useQuery({
     queryKey: keys.notificationCount,
     queryFn: async (): Promise<number> => {
-      const result = await portalApi.notifications.unreadCount(undefined, {
+      const result = await portalNotificationsApi.unreadCount(undefined, {
         serverErrorMessage: true,
       });
       return result.count;
@@ -45,7 +45,7 @@ export function useNotificationFeed(enabled: boolean) {
     }: {
       pageParam: number | undefined;
     }): Promise<NotificationFeedPage> => {
-      return portalApi.notifications.list(
+      return portalNotificationsApi.list(
         { query: { limit: 20, cursor: pageParam } },
         { serverErrorMessage: true },
       );
@@ -74,7 +74,7 @@ export function useMarkNotificationsRead() {
   const invalidate = useInvalidateNotifications();
   return useMutation({
     mutationFn: async (notificationIds: Array<number>): Promise<void> => {
-      await portalApi.notifications.markRead(
+      await portalNotificationsApi.markRead(
         { body: { notificationIds } },
         { serverErrorMessage: true },
       );
@@ -87,7 +87,7 @@ export function useMarkAllNotificationsRead() {
   const invalidate = useInvalidateNotifications();
   return useMutation({
     mutationFn: async (): Promise<void> => {
-      await portalApi.notifications.markAllRead(undefined, {
+      await portalNotificationsApi.markAllRead(undefined, {
         serverErrorMessage: true,
       });
     },
@@ -100,7 +100,7 @@ export function useNotificationPreferences() {
   return useQuery({
     queryKey: keys.notificationPreferences,
     queryFn: async (): Promise<NotificationPreferences> => {
-      return portalApi.notifications.preferences(undefined, {
+      return portalNotificationsApi.preferences(undefined, {
         serverErrorMessage: true,
       });
     },
@@ -120,7 +120,7 @@ export function useUpdateNotificationPreferences() {
     mutationFn: async (
       input: UpdatePreferencesInput,
     ): Promise<NotificationPreferences> => {
-      return portalApi.notifications.updatePreferences(
+      return portalNotificationsApi.updatePreferences(
         { body: input },
         { serverErrorMessage: true },
       );

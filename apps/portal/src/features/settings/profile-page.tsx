@@ -2,7 +2,10 @@ import { t } from "@lingui/core/macro";
 import { LogOutIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
-import { portalSignOut, usePortalSession } from "@calibra-facil/auth/client";
+import {
+  portalSignOut,
+  usePortalSession,
+} from "@calibra-facil/auth/portal-client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@calibra-facil/ui/avatar";
 import { Button } from "@calibra-facil/ui/button";

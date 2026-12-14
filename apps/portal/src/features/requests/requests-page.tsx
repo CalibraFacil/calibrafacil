@@ -27,7 +27,7 @@ import { useIsMobile } from "@calibra-facil/ui/use-mobile";
 import {
   CALIBRATION_REQUEST_STATUS,
   type CalibrationRequestStatus,
-} from "@calibra-facil/schemas/machines";
+} from "@calibra-facil/schemas/machines/calibration-request";
 import type { ServiceOrderStatus } from "@calibra-facil/shared/service-orders";
 import { formatInstant } from "@calibra-facil/shared/format";
 import { ListLoadError } from "@/components/list-load-error";

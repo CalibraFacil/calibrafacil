@@ -5,7 +5,8 @@ import { keepPreviousDataInScope } from "@calibra-facil/shared/query-scope";
 
 import { usePortalKeys } from "@/lib/portal-keys";
 import { retryUnlessClientError } from "@/lib/api-fetch";
-import { portalApi } from "@/lib/portal-api";
+import { portalAuditPacksApi } from "@/lib/portal-clients/audit-packs";
+import { portalCertificatesApi } from "@/lib/portal-clients/certificates";
 
 export type CertificatesFilters = {
   page: number;
@@ -21,7 +22,7 @@ export function useCertificates(filters: CertificatesFilters) {
   return useQuery({
     queryKey: keys.certificatesPage(filters),
     queryFn: () =>
-      portalApi.certificates.list({
+      portalCertificatesApi.list({
         query: {
           page: filters.page,
           limit: filters.limit,
@@ -41,7 +42,7 @@ export function useCertificateDetail(id: string) {
   return useQuery({
     queryKey: keys.certificate(id),
     queryFn: (): Promise<PortalCertificateDetail> =>
-      portalApi.certificates.get({ params: { id } }),
+      portalCertificatesApi.get({ params: { id } }),
     retry: retryUnlessClientError,
   });
 }
@@ -50,7 +51,7 @@ export function useAuditPacks() {
   const keys = usePortalKeys();
   return useQuery({
     queryKey: keys.auditPacks,
-    queryFn: () => portalApi.auditPacks.list(),
+    queryFn: () => portalAuditPacksApi.list(),
     refetchInterval: (query) =>
       query.state.data?.data.some(
         (pack) => pack.status === "PENDING" || pack.status === "PROCESSING",
@@ -61,7 +62,7 @@ export function useAuditPacks() {
 }
 
 type AuditPackRequest = Parameters<
-  typeof portalApi.auditPacks.request
+  typeof portalAuditPacksApi.request
 >[0]["body"];
 
 export function useRequestAuditPack(callbacks: {
@@ -72,7 +73,7 @@ export function useRequestAuditPack(callbacks: {
   const keys = usePortalKeys();
   return useMutation({
     mutationFn: (body: AuditPackRequest) =>
-      portalApi.auditPacks.request({ body }, { serverErrorMessage: true }),
+      portalAuditPacksApi.request({ body }, { serverErrorMessage: true }),
     onSuccess: async () => {
       callbacks.onSuccess();
       await queryClient.invalidateQueries({ queryKey: keys.auditPacks });

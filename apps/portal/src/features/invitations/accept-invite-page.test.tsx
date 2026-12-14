@@ -23,7 +23,7 @@ const sessionState = vi.hoisted(() => {
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => navigate,
 }));
-vi.mock("@calibra-facil/auth/client", () => ({
+vi.mock("@calibra-facil/auth/portal-client", () => ({
   portalSignOut: vi.fn(async () => ({ data: null, error: null })),
   usePortalSession: () => ({ data: sessionState.data, isPending: false }),
 }));

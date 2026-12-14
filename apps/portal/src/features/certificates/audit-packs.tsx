@@ -30,7 +30,7 @@ import { StatusPill } from "@/components/status-pill";
 import { usePortalUnits } from "@/features/fleet/queries";
 import type { PortalAuditPack } from "@calibra-facil/contracts/portal-client";
 import { useAuditPacks, useRequestAuditPack } from "./queries";
-import { portalApi } from "@/lib/portal-api";
+import { portalAuditPacksApi } from "@/lib/portal-clients/audit-packs";
 
 type AuditPack = PortalAuditPack;
 type AuditPackStatus = AuditPack["status"];
@@ -74,7 +74,7 @@ function AuditPackDownloadButton({ pack }: { pack: AuditPack }) {
     if (isDownloading) return;
     setIsDownloading(true);
     try {
-      const { url, filename } = await portalApi.auditPacks.download(
+      const { url, filename } = await portalAuditPacksApi.download(
         { params: { id: pack.id } },
         { serverErrorMessage: true },
       );

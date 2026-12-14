@@ -6,7 +6,7 @@ import {
   portalAuthClient,
   portalSignOut,
   usePortalSession,
-} from "@calibra-facil/auth/client";
+} from "@calibra-facil/auth/portal-client";
 import { translateAuthErrorMessage } from "@calibra-facil/auth/error-messages";
 import { toast } from "@calibra-facil/ui/toast-facade";
 import { PortalSidebar } from "@/features/shell/portal-sidebar";

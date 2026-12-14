@@ -8,7 +8,8 @@ import type {
   OotEvent,
   OotEventStatus,
 } from "./types";
-import { portalApi } from "@/lib/portal-api";
+import { portalAssetsApi } from "@/lib/portal-clients/assets";
+import { portalReliabilityApi } from "@/lib/portal-clients/reliability";
 
 export type FleetAnalyticsParams = {
   periodMonths: number;
@@ -19,7 +20,7 @@ export type FleetAnalyticsParams = {
 async function fetchFleetAnalytics(
   params: FleetAnalyticsParams,
 ): Promise<FleetAnalytics> {
-  return portalApi.reliability.fleetAnalytics({
+  return portalReliabilityApi.fleetAnalytics({
     query: {
       periodMonths: params.periodMonths,
       bucket: params.bucket,
@@ -42,7 +43,7 @@ export function useDriftSeries(assetId: number) {
   return useQuery({
     queryKey: keys.driftSeries(assetId),
     queryFn: (): Promise<AssetDriftSeries> =>
-      portalApi.assets.driftSeries({ params: { id: assetId } }),
+      portalAssetsApi.driftSeries({ params: { id: assetId } }),
     staleTime: 60_000,
   });
 }
@@ -52,7 +53,7 @@ export function useOotEvents(status?: OotEventStatus) {
   return useQuery({
     queryKey: keys.ootEventsByStatus(status),
     queryFn: async (): Promise<Array<OotEvent>> => {
-      const payload = await portalApi.reliability.ootEvents({
+      const payload = await portalReliabilityApi.ootEvents({
         query: { status },
       });
       return payload.data;
@@ -62,7 +63,7 @@ export function useOotEvents(status?: OotEventStatus) {
 }
 
 type OotAssessmentInput = Parameters<
-  typeof portalApi.reliability.assessOotEvent
+  typeof portalReliabilityApi.assessOotEvent
 >[0]["body"];
 
 export function useAssessOotEvent(
@@ -73,7 +74,7 @@ export function useAssessOotEvent(
   const keys = usePortalKeys();
   return useMutation({
     mutationFn: async (body: OotAssessmentInput): Promise<void> => {
-      await portalApi.reliability.assessOotEvent({
+      await portalReliabilityApi.assessOotEvent({
         params: { id: eventId },
         body,
       });

@@ -1,11 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { PortalAccessesResponse } from "@calibra-facil/contracts/portal-client";
+import type { PortalAccessesResponse } from "@calibra-facil/contracts/portal-shell";
 
 import { prefetchBranding } from "@/features/branding/queries";
 
-import { portalApi } from "@/lib/portal-api";
+import { portalShellApi } from "@/lib/portal-clients/shell";
 import { isRecord } from "@calibra-facil/shared/record";
 import {
   browserAccessStorage,
@@ -20,7 +20,7 @@ export type PortalAccess = PortalAccessesResponse[number];
 export function portalAccessesQueryOptions() {
   return queryOptions({
     queryKey: portalPublicKeys.accesses,
-    queryFn: (): Promise<Array<PortalAccess>> => portalApi.shell.accesses(),
+    queryFn: (): Promise<Array<PortalAccess>> => portalShellApi.accesses(),
   });
 }
 

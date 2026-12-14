@@ -9,13 +9,14 @@ import { keepPreviousDataInScope } from "@calibra-facil/shared/query-scope";
 import {
   CALIBRATION_REQUEST_STATUS,
   type CalibrationRequestStatus,
-} from "@calibra-facil/schemas/machines";
+} from "@calibra-facil/schemas/machines/calibration-request";
 import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared/service-orders";
 
 import { PortalApiError } from "@/lib/api-fetch";
 import { usePortalKeys } from "@/lib/portal-keys";
 import { retryUnlessClientError } from "@/lib/api-fetch";
-import { portalApi } from "@/lib/portal-api";
+import { portalAssetsApi } from "@/lib/portal-clients/assets";
+import { portalRequestsApi } from "@/lib/portal-clients/requests";
 import { useServiceOrders } from "@/features/service-orders/queries";
 import {
   MERGED_ROW_CAP,
@@ -69,7 +70,7 @@ function useRequests(
     enabled,
     queryFn: async (): Promise<PortalRequestsResponse> => {
       try {
-        return await portalApi.requests.list({
+        return await portalRequestsApi.list({
           query: {
             page: filters.page,
             limit: filters.limit,
@@ -104,7 +105,7 @@ export function useRequestDetail(id: string) {
   const keys = usePortalKeys();
   return useQuery({
     queryKey: keys.requestDetail(id),
-    queryFn: () => portalApi.requests.get({ params: { id } }),
+    queryFn: () => portalRequestsApi.get({ params: { id } }),
     retry: retryUnlessClientError,
   });
 }
@@ -118,7 +119,7 @@ export function useRequestableAssets(
   return useQuery({
     queryKey: keys.requestAssets(page, limit, search),
     queryFn: () =>
-      portalApi.assets.list({
+      portalAssetsApi.list({
         query: {
           page,
           limit,
@@ -148,7 +149,7 @@ export function useOverdueAssets(enabled = true) {
     queryKey: keys.fleetAssetsPage(OVERDUE_QUERY),
     enabled,
     staleTime: 60_000,
-    queryFn: () => portalApi.assets.list({ query: OVERDUE_QUERY }),
+    queryFn: () => portalAssetsApi.list({ query: OVERDUE_QUERY }),
     retry: retryUnlessClientError,
   });
 }
@@ -167,7 +168,7 @@ export function usePreselectedAssets(assetIds: Array<number> | undefined) {
     enabled: preselectKey !== null,
     staleTime: Infinity,
     queryFn: () =>
-      portalApi.assets.list({
+      portalAssetsApi.list({
         query: {
           ids: [...(assetIds ?? [])].sort((a, b) => a - b),
           limit: 50,
@@ -177,7 +178,7 @@ export function usePreselectedAssets(assetIds: Array<number> | undefined) {
 }
 
 type CreateRequestBody = Parameters<
-  typeof portalApi.requests.createBatch
+  typeof portalRequestsApi.createBatch
 >[0]["body"];
 
 function createdRequestIds(result: PortalRequestBatchResponse): Array<string> {
@@ -196,7 +197,7 @@ export function useCreateRequests(callbacks: {
   return useMutation({
     mutationFn: async (body: CreateRequestBody) =>
       createdRequestIds(
-        await portalApi.requests.createBatch(
+        await portalRequestsApi.createBatch(
           { body },
           { serverErrorMessage: true },
         ),

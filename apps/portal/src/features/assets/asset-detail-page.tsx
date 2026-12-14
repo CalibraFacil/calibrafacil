@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { MeasuringInstrumentIcon } from "@calibra-facil/ui/metrology-icons";
 
-import { ASSET_STATUS } from "@calibra-facil/schemas/machines";
+import { ASSET_STATUS } from "@calibra-facil/schemas/machines/inventory";
 import { Button } from "@calibra-facil/ui/button";
 import {
   DetailsItem,

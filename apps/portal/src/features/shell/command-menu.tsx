@@ -12,7 +12,8 @@ import { PORTAL_ICONS } from "@/components/portal-icons";
 import { portalCommandRoutes } from "@/lib/route-registry";
 import { Dialog, DialogPopup } from "@calibra-facil/ui/dialog";
 import { StatusPill } from "@/components/status-pill";
-import { portalApi } from "@/lib/portal-api";
+import { portalAssetsApi } from "@/lib/portal-clients/assets";
+import { portalCertificatesApi } from "@/lib/portal-clients/certificates";
 
 type AssetHit = {
   id: number;
@@ -32,7 +33,7 @@ type CertificateHit = {
 
 async function searchAssets(query: string): Promise<Array<AssetHit>> {
   try {
-    const result = await portalApi.assets.list({
+    const result = await portalAssetsApi.list({
       query: { query, page: 1, limit: 5 },
     });
     return result.data;
@@ -45,7 +46,7 @@ async function searchCertificates(
   query: string,
 ): Promise<Array<CertificateHit>> {
   try {
-    const result = await portalApi.certificates.list({
+    const result = await portalCertificatesApi.list({
       query: { query, page: 1, limit: 5 },
     });
     return result.data;

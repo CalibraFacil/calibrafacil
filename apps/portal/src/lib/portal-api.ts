@@ -7,8 +7,7 @@ import {
   type EndpointDef,
   type EndpointGroup,
   type EndpointResponse,
-  PORTAL_ENDPOINT_GROUPS,
-} from "@calibra-facil/contracts/portal-client";
+} from "@calibra-facil/contracts/endpoint-client";
 
 import { fetchPortalJson, getApiBaseUrl, jsonInit } from "./api-fetch";
 
@@ -46,33 +45,23 @@ async function callPortalEndpoint(
   });
 }
 
-type PortalClients<TGroups extends Record<string, EndpointGroup>> = {
-  [Namespace in keyof TGroups]: PortalClient<TGroups[Namespace]>;
-};
-
-function createPortalClients<
-  const TGroups extends Record<string, EndpointGroup>,
->(groups: TGroups): PortalClients<TGroups> {
-  const clients: Record<string, Record<string, unknown>> = {};
-  for (const [namespace, group] of Object.entries(groups)) {
-    const methods: Record<string, unknown> = {};
-    for (const [name, def] of Object.entries(group)) {
-      methods[name] = (input?: unknown, options?: PortalCallOptions) =>
-        callPortalEndpoint(def, input, options);
-    }
-    clients[namespace] = methods;
+export function createPortalClient<const TGroup extends EndpointGroup>(
+  group: TGroup,
+): PortalClient<TGroup> {
+  const methods: Record<string, unknown> = {};
+  for (const [name, def] of Object.entries(group)) {
+    methods[name] = (input?: unknown, options?: PortalCallOptions) =>
+      callPortalEndpoint(def, input, options);
   }
-  return asPortalClients<TGroups>(clients);
+  return asPortalClient<TGroup>(methods);
 }
 
-function asPortalClients<TGroups extends Record<string, EndpointGroup>>(
-  clients: Record<string, Record<string, unknown>>,
-): PortalClients<TGroups> {
+function asPortalClient<TGroup extends EndpointGroup>(
+  methods: Record<string, unknown>,
+): PortalClient<TGroup> {
   // oxlint-disable-next-line typescript/consistent-type-assertions
-  return clients as PortalClients<TGroups>;
+  return methods as PortalClient<TGroup>;
 }
-
-export const portalApi = createPortalClients(PORTAL_ENDPOINT_GROUPS);
 
 export function portalEndpointUrl<TDef extends EndpointDef>(
   def: TDef,
