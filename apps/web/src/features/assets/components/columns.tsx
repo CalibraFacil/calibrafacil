@@ -36,10 +36,18 @@ function getAssetsTableMeta(meta: unknown): AssetsTableMeta | null {
   return { onCustomerClick }
 }
 
-export function AssetStatusBadge({ status }: { status: string }) {
+export function AssetStatusBadge({
+  status,
+  appearance = 'pill',
+}: {
+  status: string
+  appearance?: 'pill' | 'plain'
+}) {
   const known = ASSET_STATUS.parse(status) ?? 'ACTIVE'
   return (
     <StatusBadge
+      appearance={appearance}
+      glyph={ASSET_STATUS.glyph(known)}
       tone={ASSET_STATUS.tone(known)}
       description={STATUS_HELP.asset[known]}
     >
@@ -83,10 +91,19 @@ export function AssetSituation({
   asset: { status: string; nextCalibrationDate?: string | Date | null }
 }) {
   if (asset.status !== 'ACTIVE')
-    return <AssetStatusBadge status={asset.status} />
+    return <AssetStatusBadge status={asset.status} appearance="plain" />
   const due = assetDueLabel(asset)
-  if (due) return <StatusBadge tone={due.tone}>{due.text}</StatusBadge>
-  return <span className="text-muted-foreground text-sm">{t`Ativo`}</span>
+  if (due)
+    return (
+      <StatusBadge
+        appearance="plain"
+        glyph={due.tone === 'critical' ? 'failed' : 'waiting'}
+        tone={due.tone}
+      >
+        {due.text}
+      </StatusBadge>
+    )
+  return <AssetStatusBadge status={asset.status} appearance="plain" />
 }
 
 export function NextCalibrationCell({
