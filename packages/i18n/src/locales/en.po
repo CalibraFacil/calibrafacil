@@ -1508,6 +1508,10 @@ msgid "Este email já está em uso."
 msgstr "This email is already in use."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Este identificador já está na lista"
+msgstr "This identifier is already on the list"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
 msgstr "This feature depends on the desktop's local runtime. Restart the app if the local service is not available."
 
@@ -1958,6 +1962,10 @@ msgstr "Could not load the catalog model"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Could not load the dashboard"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o perfil do laboratório"
+msgstr "Couldn't load the laboratory's profile"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o provedor de identidade"
@@ -2448,6 +2456,10 @@ msgid "Formato do numero e obrigatorio"
 msgstr "The number format is required"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Formato não reconhecido"
+msgstr "Format not recognised"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Frequência"
 msgstr "Frequency"
 
@@ -2562,6 +2574,10 @@ msgstr "Enter the municipality's IBGE code, 7 digits"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo para descartar esta alteração."
 msgstr "Enter the reason for discarding this change."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número"
+msgstr "Enter the number"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
@@ -2912,6 +2928,10 @@ msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
 msgstr "The NBS code has 9 digits (e.g. 1.1404.42.00)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O dígito verificador não confere"
+msgstr "The check digit doesn't match"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo acreditado não foi avaliado para este job."
 msgstr "The accredited scope was not assessed for this job."
 
@@ -3042,6 +3062,10 @@ msgstr "Partial payment"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Pago"
 msgstr "Paid"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "País inválido"
+msgstr "Invalid country"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Parâmetro/ponto de medição é obrigatório"
@@ -3378,6 +3402,9 @@ msgstr "Synced with warnings"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Só peças, serviços e serviços externos podem ser opcionais."
 msgstr "Only parts, services and external services can be optional."
+
+msgid "Só um identificador pode ser o principal"
+msgstr "Only one identifier can be the primary one"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sob consulta"

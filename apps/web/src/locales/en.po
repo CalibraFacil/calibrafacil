@@ -23661,6 +23661,10 @@ msgstr "The laboratory connects through application {clientId}."
 msgid "O laboratório conecta pelo aplicativo deste servidor. Cadastre um próprio para usá-lo no lugar."
 msgstr "The laboratory connects through this server's application. Register your own to use it instead."
 
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O laboratório já emitiu certificados ou documentos de cobrança: o país só muda pelo suporte, e os documentos emitidos mantêm os dados da emissão."
+msgstr "The laboratory has already issued certificates or billing documents: the country can only be changed through support, and issued documents keep the data they were issued with."
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
 msgstr "Corporate sign-in is available only for laboratory-type organizations."
@@ -35306,7 +35310,3 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
-
-#: apps/web/src/features/settings/organization/region-section.tsx
-msgid "O laboratório já emitiu certificados ou documentos de cobrança: o país só muda pelo suporte, e os documentos emitidos mantêm os dados da emissão."
-msgstr "The laboratory has already issued certificates or billing documents: the country can only be changed through support, and issued documents keep the data they were issued with."
