@@ -8,8 +8,8 @@
   },
   "description": "Notification service for CalibraFacil - handles in-app and email notifications",
   "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc",
+    "build": "node ../../scripts/typecheck.mjs",
+    "typecheck": "node ../../scripts/typecheck.mjs",
     "check-types": "node ../../scripts/typecheck.mjs --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
@@ -40,7 +40,6 @@
     "@types/react": "^19.2.16",
     "@vitejs/plugin-react": "6.0.2",
     "react": "^19.2.7",
-    "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }
 }

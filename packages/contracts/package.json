@@ -17,7 +17,7 @@
     "./outbox-rejections": "./src/outbox-rejections.ts"
   },
   "scripts": {
-    "build": "tsc --noEmit",
+    "build": "node ../../scripts/typecheck.mjs --noEmit",
     "check-types": "node ../../scripts/typecheck.mjs --noEmit",
     "lint": "oxlint",
     "test": "vitest run --passWithNoTests"
@@ -29,7 +29,6 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:^",
-    "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }
 }

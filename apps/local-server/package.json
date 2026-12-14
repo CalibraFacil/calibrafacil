@@ -10,7 +10,7 @@
     ".": "./src/server.ts"
   },
   "scripts": {
-    "build": "tsc --noEmit",
+    "build": "node ../../scripts/typecheck.mjs --noEmit",
     "dev": "tsx --watch src/bin.ts",
     "start": "tsx src/bin.ts",
     "bundle": "vite build --config vite.config.ts",
@@ -35,7 +35,6 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:^",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
     "vite": "^8.0.16",
     "vitest": "^4.1.12"
   }

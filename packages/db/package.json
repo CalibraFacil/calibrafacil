@@ -28,7 +28,7 @@
   },
   "description": "",
   "scripts": {
-    "build": "tsc",
+    "build": "node ../../scripts/typecheck.mjs",
     "test": "vitest run --exclude=dist/**",
     "db:generate": "drizzle-kit generate",
     "db:bootstrap": "node ./scripts/bootstrap.mjs",
@@ -66,7 +66,6 @@
     "@repo/typescript-config": "workspace:^",
     "@types/node": "^24.13.0",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }
 }

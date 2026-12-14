@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "test": "node --test lib/*.test.ts",
     "search:fixture": "node scripts/gen-search-fixture.mjs",
-    "check-types": "next typegen && node scripts/ensure-source.mjs && node scripts/check-token-sync.mjs && tsc --noEmit",
+    "check-types": "next typegen && node scripts/ensure-source.mjs && node scripts/check-token-sync.mjs && node ../../scripts/typecheck.mjs --noEmit",
     "deploy": "echo 'published with the project site: apps/site/scripts/build-docs.mjs'"
   },
   "dependencies": {
