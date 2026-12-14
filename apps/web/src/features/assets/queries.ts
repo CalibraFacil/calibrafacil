@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro'
 import {
+  keepPreviousData,
   queryOptions,
   useQueries,
   useQuery,
@@ -428,5 +429,39 @@ export function useAssetCustomerOotEventsData(customerId: number | undefined) {
       }),
     enabled: customerId !== undefined,
     retry: false,
+  })
+}
+
+export function useInstrumentCatalogSearch(
+  query: string,
+  assetTypeSlug: string | null,
+  enabled: boolean,
+) {
+  const q = query.trim()
+  return useQuery({
+    queryKey: assetKeys.catalogSearch(q, assetTypeSlug),
+    queryFn: async () =>
+      (
+        await calibraApi.instrumentCatalog.search({
+          query: {
+            q,
+            ...(assetTypeSlug ? { assetTypeSlug } : {}),
+            limit: 10,
+          },
+        })
+      ).data,
+    enabled: enabled && q.length >= 2,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  })
+}
+
+export function useInstrumentCatalogModel(id: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: assetKeys.catalogModel(id ?? ''),
+    queryFn: () =>
+      calibraApi.instrumentCatalog.model({ params: { id: id ?? '' } }),
+    enabled: enabled && id !== null,
+    staleTime: 5 * 60_000,
   })
 }

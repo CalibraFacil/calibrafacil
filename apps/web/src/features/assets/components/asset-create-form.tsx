@@ -64,6 +64,19 @@ import {
 } from '@calibra-facil/shared/units'
 import type { CreateAssetInput } from '@calibra-facil/schemas'
 import { assetKeys } from '@/features/assets/keys'
+import type { CatalogOption } from '@calibra-facil/contracts'
+import { useOperationAvailability } from '@/runtime/use-operation-availability'
+import {
+  APPROVAL_SPEC_KEY,
+  applyCatalogPatch,
+  withCatalogOption,
+  withoutCatalog,
+} from '@/features/assets/catalog-form'
+import { InstrumentModelPicker } from '@/features/assets/components/instrument-model-picker'
+import {
+  CatalogSuggestions,
+  ModelApprovalRow,
+} from '@/features/assets/components/catalog-suggestions'
 
 export type CreatedAsset = Awaited<
   ReturnType<typeof calibraApi.assets.create>
@@ -78,6 +91,7 @@ const initialFormData: AssetFormData = {
   name: '',
   manufacturer: '',
   model: '',
+  modelId: null,
   serialNumber: '',
   tag: '',
   status: 'ACTIVE',
@@ -135,6 +149,11 @@ export function AssetCreateForm({
   )
   const [customerSearch, setCustomerSearch] = useState('')
   const [assetTypeSearch, setAssetTypeSearch] = useState('')
+  const [catalogOption, setCatalogOption] = useState<CatalogOption | null>(null)
+  const catalogAvailable = useOperationAvailability(
+    'instrumentCatalog',
+    'search',
+  ).available
 
   const { data: customersData, isLoading: customersLoading } =
     useNewAssetCustomersData(customerSearch)
@@ -278,8 +297,10 @@ export function AssetCreateForm({
       ...prev,
       assetTypeId: typeId,
       baseMeasurementUnit: null,
+      modelId: null,
       specifications: {},
     }))
+    setCatalogOption(null)
     setAssetTypeSearch('')
     if (errors.assetTypeId) {
       setErrors((prev) => ({ ...prev, assetTypeId: undefined }))
@@ -490,6 +511,22 @@ export function AssetCreateForm({
           </Field>
         </FormRow>
 
+        {catalogAvailable ? (
+          <InstrumentModelPicker
+            assetTypeSlug={selectedAssetType?.slug ?? null}
+            linked={catalogOption}
+            disabled={isSaving}
+            onPick={(option) => {
+              setFormData((prev) => withCatalogOption(prev, option))
+              setCatalogOption(option.kind === 'model' ? option : null)
+            }}
+            onOther={() => {
+              setFormData((prev) => withoutCatalog(prev))
+              setCatalogOption(null)
+            }}
+          />
+        ) : null}
+
         <FormRow>
           <Field>
             <FieldLabel htmlFor="manufacturer">{t`Fabricante`}</FieldLabel>
@@ -577,6 +614,26 @@ export function AssetCreateForm({
               activeMassUnit={activeMassUnit}
             />
           ) : null}
+
+          {visibleAssetTypeDefinition.some(
+            (field) => field.key === APPROVAL_SPEC_KEY,
+          ) ? (
+            <ModelApprovalRow
+              value={String(formData.specifications[APPROVAL_SPEC_KEY] ?? '')}
+              legal={formData.metrologyRegime === 'LEGAL'}
+              disabled={isSaving}
+            />
+          ) : null}
+
+          <CatalogSuggestions
+            option={catalogOption}
+            definition={visibleAssetTypeDefinition}
+            form={formData}
+            disabled={isSaving}
+            onTake={(patch) =>
+              setFormData((prev) => applyCatalogPatch(prev, patch))
+            }
+          />
 
           {showEccentricityIndicator ? (
             <EccentricityIndicator

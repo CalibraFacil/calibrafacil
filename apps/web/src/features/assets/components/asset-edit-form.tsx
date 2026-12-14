@@ -41,6 +41,20 @@ import {
 import { isMassAssetTypeDefinition } from '@calibra-facil/shared'
 import type { UpdateAssetInput } from '@calibra-facil/schemas'
 import { assetKeys } from '@/features/assets/keys'
+import type { CatalogOption } from '@calibra-facil/contracts'
+import { useOperationAvailability } from '@/runtime/use-operation-availability'
+import { useInstrumentCatalogModel } from '@/features/assets/queries'
+import {
+  APPROVAL_SPEC_KEY,
+  applyCatalogPatch,
+  withCatalogOption,
+  withoutCatalog,
+} from '@/features/assets/catalog-form'
+import { InstrumentModelPicker } from '@/features/assets/components/instrument-model-picker'
+import {
+  CatalogSuggestions,
+  ModelApprovalRow,
+} from '@/features/assets/components/catalog-suggestions'
 
 export type UpdatedAsset = AssetDetail
 
@@ -90,6 +104,7 @@ export function AssetEditForm({
     name: asset.name,
     manufacturer: asset.manufacturer || '',
     model: asset.model || '',
+    modelId: asset.modelId ?? null,
     serialNumber: asset.serialNumber,
     tag: asset.tag,
     status: asset.status,
@@ -100,6 +115,24 @@ export function AssetEditForm({
     specifications: asset.specifications || {},
   }))
   const [formData, setFormData] = useState<AssetEditFormData>(initialFormData)
+  const [pickedOption, setPickedOption] = useState<
+    CatalogOption | null | undefined
+  >(undefined)
+  const catalogAvailable = useOperationAvailability(
+    'instrumentCatalog',
+    'search',
+  ).available
+  const storedModel = useInstrumentCatalogModel(
+    asset.modelId ?? null,
+    catalogAvailable && pickedOption === undefined,
+  )
+  const linkedOption =
+    pickedOption !== undefined
+      ? pickedOption
+      : formData.modelId
+        ? (storedModel.data ?? null)
+        : null
+  const catalogUnit = asset.baseMeasurementUnit ?? 'g'
   const isDirty = !formValuesEqual(formData, initialFormData)
   const [errors, setErrors] = useState<
     Partial<Record<AssetEditFormField, string>>
@@ -283,6 +316,22 @@ export function AssetEditForm({
           </Field>
         </FormRow>
 
+        {catalogAvailable ? (
+          <InstrumentModelPicker
+            assetTypeSlug={asset.assetTypeSlug ?? null}
+            linked={linkedOption}
+            disabled={isSaving}
+            onPick={(option) => {
+              setFormData((prev) => withCatalogOption(prev, option))
+              setPickedOption(option.kind === 'model' ? option : null)
+            }}
+            onOther={() => {
+              setFormData((prev) => withoutCatalog(prev))
+              setPickedOption(null)
+            }}
+          />
+        ) : null}
+
         <FormRow>
           <Field>
             <FieldLabel htmlFor="manufacturer">{t`Fabricante`}</FieldLabel>
@@ -323,6 +372,30 @@ export function AssetEditForm({
               activeMassUnit={asset.baseMeasurementUnit ?? null}
             />
           ) : null}
+          {visibleAssetTypeDefinition.some(
+            (field) => field.key === APPROVAL_SPEC_KEY,
+          ) ? (
+            <ModelApprovalRow
+              value={String(formData.specifications[APPROVAL_SPEC_KEY] ?? '')}
+              legal={formData.metrologyRegime === 'LEGAL'}
+              disabled={isSaving}
+            />
+          ) : null}
+          <CatalogSuggestions
+            option={linkedOption}
+            definition={visibleAssetTypeDefinition}
+            form={{ ...formData, baseMeasurementUnit: catalogUnit }}
+            disabled={isSaving}
+            onTake={(patch) =>
+              setFormData((prev) => ({
+                ...prev,
+                specifications: applyCatalogPatch(
+                  { ...prev, baseMeasurementUnit: catalogUnit },
+                  patch,
+                ).specifications,
+              }))
+            }
+          />
           {showEccentricityIndicator ? (
             <EccentricityIndicator
               value={selectedIndicatorPosition}

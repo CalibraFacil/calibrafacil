@@ -45,6 +45,10 @@ export const assetKeys = {
   label: (id: string | number) => ['assets', id, 'label'] as const,
   types: ['asset-types'] as const,
   legalMetrologyRegulations: ['legal-metrology-regulations'] as const,
+  catalogAll: ['instrument-catalog'] as const,
+  catalogSearch: (query: string, assetTypeSlug: string | null) =>
+    ['instrument-catalog', 'search', query, assetTypeSlug] as const,
+  catalogModel: (id: string) => ['instrument-catalog', 'model', id] as const,
   forCustomer: (customerId: number | null | undefined) =>
     ['assets', 'customer', customerId] as const,
   intakeSearch: (search: string) =>

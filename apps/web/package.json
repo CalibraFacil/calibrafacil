@@ -28,6 +28,7 @@
     "@calibra-facil/contracts": "workspace:^",
     "@calibra-facil/documents": "workspace:^",
     "@calibra-facil/i18n": "workspace:^",
+    "@calibra-facil/instrument-catalog": "workspace:^",
     "@calibra-facil/label-rendering": "workspace:^",
     "@calibra-facil/math-engine": "workspace:^",
     "@calibra-facil/schemas": "workspace:^",
