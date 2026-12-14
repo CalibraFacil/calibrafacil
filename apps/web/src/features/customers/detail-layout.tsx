@@ -476,7 +476,7 @@ function CustomerProperties({
                 one: '# convite pendente',
                 other: '# convites pendentes',
               })
-            : customer.authOrganizationId
+            : memberCount > 0 || customer.hasPortalAccess === true
               ? null
               : t`sem acesso ao portal`
         }

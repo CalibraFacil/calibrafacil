@@ -72,7 +72,7 @@ export function CustomerPeek({
       status={
         customer ? (
           <span className="flex flex-wrap items-center gap-1.5">
-            <PortalBadge linked={Boolean(customer.authOrganizationId)} />
+            <PortalBadge linked={customer.hasPortalAccess === true} />
             {customerNeedsCountry(customer) ? <CountryNeededBadge /> : null}
           </span>
         ) : undefined

@@ -43,6 +43,7 @@ const customerSchema = z.object({
   phone: nullableString,
   address: AddressSchema.nullable(),
   authOrganizationId: nullableString,
+  hasPortalAccess: z.boolean().optional(),
   groupId: nullableNumber.optional(),
   groupName: nullableString.optional(),
   certificateLanguage: CertificateLanguageSchema.nullable().optional(),
