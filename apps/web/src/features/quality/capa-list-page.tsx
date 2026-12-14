@@ -1,5 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { plural, t } from '@lingui/core/macro'
+import { useRef, useState } from 'react'
+import { CalendarClockIcon, GaugeIcon, ShapesIcon } from 'lucide-react'
 import {
   parseAsBoolean,
   parseAsInteger,
@@ -14,11 +16,32 @@ import {
 } from '@calibra-facil/schemas/machines'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
+import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable } from '@calibra-facil/ui/data-table'
+import {
+  FilterBar,
+  FilterMenuButton,
+  type FilterProperty,
+} from '@calibra-facil/ui/filter-bar'
+import { ListDisplayOptions } from '@calibra-facil/ui/list-display-options'
+import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
+import { CopySelectionAction } from '@/components/list/copy-selection-action'
+import {
+  listShortcutHint,
+  useListShortcuts,
+} from '@/components/list/list-shortcuts'
+import { SavedViewTabs } from '@/components/list/saved-view-tabs'
+import {
+  LIST_DISPLAY_KEYS,
+  groupRows,
+  useListDisplay,
+  visibleRowsOf,
+} from '@/components/list/use-list-display'
+import { useListSelection } from '@/components/list/use-list-selection'
+import { useSavedViews } from '@/components/list/use-saved-views'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { TableState } from '@calibra-facil/ui/table'
 import {
-  ListFilterTabs,
   ListFooter,
   ListFrame,
   ListPagination,
@@ -30,13 +53,6 @@ import { CorrectiveActionIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@calibra-facil/ui/select'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
@@ -69,6 +85,14 @@ import {
 } from '@/features/quality/types'
 
 const CAPA_LIST_LIMIT = 25
+
+const CAPA_PROPERTIES = [
+  'title',
+  'severity',
+  'responsibleName',
+  'dueDate',
+  'ageDays',
+] as const
 
 function statusTabs(): ReadonlyArray<{
   value: CorrectiveActionStatus | ''
@@ -131,6 +155,24 @@ export function CAPAListPage() {
     },
   })
   const committedSearch = search.trim()
+  const display = useListDisplay<'status'>({
+    groupings: ['status'],
+    properties: CAPA_PROPERTIES,
+  })
+  const savedViews = useSavedViews({
+    listKey: 'capa',
+    keys: [
+      'status',
+      'query',
+      'severity',
+      'category',
+      'overdue',
+      ...LIST_DISPLAY_KEYS,
+    ],
+    tabKey: 'status',
+  })
+  const searchInput = useRef<HTMLInputElement>(null)
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false)
 
   const organizationId = activeOrganizationId ?? 'no-org'
   const canLoad =
@@ -154,6 +196,84 @@ export function CAPAListPage() {
   })
 
   const rows = data?.data ?? []
+  const groups =
+    display.group === 'none'
+      ? undefined
+      : groupRows(
+          rows,
+          (capa) => capa.status,
+          CORRECTIVE_ACTION_STATUS.states.map((status) => ({
+            id: status,
+            label: CORRECTIVE_ACTION_STATUS.label(status),
+            leading: (
+              <StatusGlyph
+                glyph={CORRECTIVE_ACTION_STATUS.glyph(status)}
+                tone={CORRECTIVE_ACTION_STATUS.tone(status)}
+              />
+            ),
+          })),
+        )
+  const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
+  const selection = useListSelection({
+    rows: visibleRows,
+    getId: (capa) => String(capa.id),
+  })
+  useListShortcuts({
+    onFilter: () => setFilterMenuOpen(true),
+    onSearch: () => searchInput.current?.focus(),
+    onClearSelection: selection.count > 0 ? selection.clear : undefined,
+  })
+  const filterProperties: FilterProperty[] = [
+    {
+      id: 'due',
+      label: t`Prazo`,
+      icon: CalendarClockIcon,
+      options: [
+        {
+          value: 'overdue',
+          label: t`Atrasadas`,
+          leading: <StatusGlyph glyph="failed" tone="critical" />,
+          count: summary?.overdue,
+        },
+      ],
+    },
+    {
+      id: 'severity',
+      label: t`Severidade`,
+      icon: GaugeIcon,
+      options: CAPA_SEVERITIES.map((severity) => ({
+        value: severity,
+        label: labelOf(CAPA_SEVERITY_LABELS, severity) ?? severity,
+      })),
+    },
+    {
+      id: 'category',
+      label: t`Categoria`,
+      icon: ShapesIcon,
+      options: CAPA_CATEGORIES.map((category) => ({
+        value: category,
+        label: labelOf(CAPA_CATEGORY_LABELS, category) ?? category,
+      })),
+    },
+  ]
+  const filterValues = {
+    due: overdueFilter ? ['overdue'] : [],
+    severity: severityFilter ? [severityFilter] : [],
+    category: categoryFilter ? [categoryFilter] : [],
+  }
+  const changeFilter = (id: string, values: ReadonlyArray<string>) => {
+    const last = values.at(-1)
+    if (id === 'due') void setOverdueFilter(last === 'overdue')
+    if (id === 'severity')
+      void setSeverityFilter(
+        CAPA_SEVERITIES.find((severity) => severity === last) ?? '',
+      )
+    if (id === 'category')
+      void setCategoryFilter(
+        CAPA_CATEGORIES.find((category) => category === last) ?? '',
+      )
+    void setPage(1)
+  }
   const clamped = useClampedPage({
     page: urlPage,
     pageSize: CAPA_LIST_LIMIT,
@@ -177,7 +297,6 @@ export function CAPAListPage() {
   const closedCount = summary ? countOf('CLOSED') : 0
   const openCount = totalCount - closedCount
   const overdueCount = summary?.overdue ?? 0
-  const severityLabel = labelOf(CAPA_SEVERITY_LABELS, severityFilter) ?? ''
 
   const narrowed = Boolean(
     committedSearch || severityFilter || categoryFilter || overdueFilter,
@@ -242,97 +361,70 @@ export function CAPAListPage() {
       <ListFrame>
         <ListToolbar>
           <ListSearch
+            inputRef={searchInput}
             value={searchBox.value}
             onValueChange={searchBox.onChange}
             placeholder={t`Buscar por número ou título…`}
           />
-          <ListFilterTabs
+          <SavedViewTabs
             value={statusFilter}
             onValueChange={(value) => {
               void setStatusFilter(value)
               void setPage(1)
             }}
-            items={statusTabs().map((tab) => ({
+            views={statusTabs().map((tab) => ({
               value: tab.value,
               label: tab.label,
               count: tabCount(tab.value),
             }))}
+            label={t`Filtrar por status`}
+            personal={savedViews}
           />
-          <ListToolbarEnd className="max-md:ms-0 max-md:w-full max-md:flex-wrap">
-            <Button
-              variant={overdueFilter ? 'secondary' : 'outline'}
-              size="sm"
-              aria-pressed={overdueFilter}
-              onClick={() => {
-                void setOverdueFilter(!overdueFilter)
-                void setPage(1)
-              }}
-            >
-              {t`Atrasadas`}
-              {summary && !narrowed ? (
-                <span className="font-normal text-muted-foreground tabular-nums">
-                  {overdueCount}
-                </span>
-              ) : null}
-            </Button>
-            <Select
-              value={severityFilter}
-              onValueChange={(value) => {
-                const next = CAPA_SEVERITIES.find((item) => item === value)
-                void setSeverityFilter(next ?? '')
-                void setPage(1)
-              }}
-            >
-              <SelectTrigger
-                size="sm"
-                aria-label={t`Filtrar por severidade`}
-                className="w-52"
-              >
-                <SelectValue>
-                  {severityFilter
-                    ? t`Severidade: ${severityLabel}`
-                    : t`Todas as severidades`}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">{t`Todas as severidades`}</SelectItem>
-                {CAPA_SEVERITIES.map((severity) => (
-                  <SelectItem key={severity} value={severity}>
-                    {labelOf(CAPA_SEVERITY_LABELS, severity)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={categoryFilter}
-              onValueChange={(value) => {
-                const next = CAPA_CATEGORIES.find((item) => item === value)
-                void setCategoryFilter(next ?? '')
-                void setPage(1)
-              }}
-            >
-              <SelectTrigger
-                size="sm"
-                aria-label={t`Filtrar por categoria`}
-                className="w-44"
-              >
-                <SelectValue>
-                  {categoryFilter
-                    ? labelOf(CAPA_CATEGORY_LABELS, categoryFilter)
-                    : t`Todas as categorias`}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">{t`Todas as categorias`}</SelectItem>
-                {CAPA_CATEGORIES.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {labelOf(CAPA_CATEGORY_LABELS, category)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <ListToolbarEnd className="gap-1.5">
+            <FilterMenuButton
+              activeCount={
+                filterValues.due.length +
+                filterValues.severity.length +
+                filterValues.category.length
+              }
+              properties={filterProperties}
+              values={filterValues}
+              onChange={changeFilter}
+              open={filterMenuOpen}
+              onOpenChange={setFilterMenuOpen}
+              shortcut={listShortcutHint('filter')}
+            />
+            <ListDisplayOptions
+              groupings={[{ value: 'status', label: t`Status` }]}
+              group={display.group}
+              onGroupChange={display.setGroup}
+              properties={[
+                { id: 'capaNumber', label: t`CAPA`, locked: true },
+                { id: 'title', label: t`Título` },
+                { id: 'severity', label: t`Severidade` },
+                { id: 'responsibleName', label: t`Responsável` },
+                { id: 'dueDate', label: t`Prazo` },
+                { id: 'ageDays', label: t`Idade` },
+                { id: 'status', label: t`Status`, locked: true },
+              ]}
+              hidden={display.hidden}
+              onHiddenChange={display.setHidden}
+              modified={display.modified}
+              onReset={display.reset}
+            />
           </ListToolbarEnd>
         </ListToolbar>
+        <FilterBar
+          properties={filterProperties}
+          values={filterValues}
+          onChange={changeFilter}
+          onClearAll={() => {
+            void setSeverityFilter('')
+            void setCategoryFilter('')
+            void setOverdueFilter(false)
+            void setPage(1)
+          }}
+        />
 
         {error ? (
           <ListErrorState
@@ -346,7 +438,7 @@ export function CAPAListPage() {
               <EmptyState
                 size="sm"
                 icon={CorrectiveActionIcon}
-                title={t`Nenhum resultado`}
+                title={t`Nenhuma ação corretiva com estes filtros`}
                 description={t`Nenhuma ação corretiva combina com a busca e os filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
@@ -378,6 +470,13 @@ export function CAPAListPage() {
                 columns={capaColumns}
                 density="rich"
                 data={rows}
+                groups={groups}
+                collapsedGroups={display.collapsed}
+                onToggleGroup={display.toggleGroup}
+                columnVisibility={display.columnVisibility}
+                selection={selection.tableSelection(
+                  (capa) => t`Selecionar ${capa.capaNumber}`,
+                )}
                 isLoading={isLoading}
                 onRowClick={openCapa}
                 itemName={t`ações corretivas`}
@@ -388,7 +487,7 @@ export function CAPAListPage() {
                 <StackedRowsSkeleton label={t`Carregando ações corretivas`} />
               ) : (
                 <StackedRows label={t`Ações corretivas`}>
-                  {rows.map((capa) => (
+                  {visibleRows.map((capa) => (
                     <StackedRow
                       key={capa.id}
                       link={(props) => (
@@ -426,6 +525,27 @@ export function CAPAListPage() {
         )}
       </ListFrame>
       {urlSync}
+      <BulkActionBar
+        count={selection.count}
+        label={plural(selection.count, {
+          0: 'Nenhuma selecionada',
+          one: '# selecionada',
+          other: '# selecionadas',
+        })}
+        onClear={selection.clear}
+      >
+        <CopySelectionAction
+          values={selection.selectedRows.map((capa) => capa.capaNumber)}
+          label={t`Copiar números`}
+          copied={(count) =>
+            plural(count, {
+              0: 'Nenhum número copiado',
+              one: '# número copiado',
+              other: '# números copiados',
+            })
+          }
+        />
+      </BulkActionBar>
     </PageContainer>
   )
 }

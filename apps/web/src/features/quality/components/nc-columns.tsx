@@ -37,12 +37,16 @@ function NcTypeBadge({ type }: { type: string }) {
 
 export function NcStatusBadge({
   nc,
+  appearance = 'pill',
 }: {
   nc: Pick<NonConformanceRow, 'status'> &
     Partial<Pick<NonConformanceRow, 'ageDays'>>
+  appearance?: 'pill' | 'plain'
 }) {
   return (
     <StatusBadge
+      appearance={appearance}
+      glyph={NON_CONFORMANCE_STATUS.glyph(nc.status)}
       tone={ncStatusTone(nc)}
       description={STATUS_HELP.nonConformance[nc.status]}
     >
@@ -150,7 +154,7 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
     header: () => t`Status`,
     cell: ({ row }) => (
       <span className="flex items-center gap-1.5">
-        <NcStatusBadge nc={row.original} />
+        <NcStatusBadge nc={row.original} appearance="plain" />
         {row.original.capaId ? <Badge variant="outline">CAPA</Badge> : null}
       </span>
     ),
