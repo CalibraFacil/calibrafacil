@@ -35306,3 +35306,7 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (écart-type)"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O laboratório já emitiu certificados ou documentos de cobrança: o país só muda pelo suporte, e os documentos emitidos mantêm os dados da emissão."
+msgstr "Le laboratoire a déjà émis des certificats ou des documents de facturation : le pays ne peut être changé que par le soutien, et les documents émis conservent les données de leur émission."

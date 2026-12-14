@@ -44,6 +44,7 @@ function DefaultHint({ children }: { children: ReactNode }) {
 export function RegionSection({
   country,
   savedCountry,
+  countryLocked,
   onCountryChange,
   currency,
   timeZone,
@@ -53,6 +54,7 @@ export function RegionSection({
 }: {
   country: string | null
   savedCountry: string | null
+  countryLocked: boolean
   onCountryChange: (country: string) => void
   currency: string | null
   timeZone: string
@@ -80,13 +82,18 @@ export function RegionSection({
       <SettingsFormCard>
         <Field
           label={t`País do laboratório`}
-          description={t`Depois do primeiro certificado ou documento de cobrança emitido, o país só muda pelo suporte.`}
+          description={
+            countryLocked
+              ? t`O laboratório já emitiu certificados ou documentos de cobrança: o país só muda pelo suporte, e os documentos emitidos mantêm os dados da emissão.`
+              : t`Depois do primeiro certificado ou documento de cobrança emitido, o país só muda pelo suporte.`
+          }
         >
           <div className="w-full @lg:max-w-md">
             <CountrySelect
               id="lab-country"
               value={effective}
               onValueChange={onCountryChange}
+              disabled={countryLocked}
               aria-label={t`País do laboratório`}
             />
           </div>

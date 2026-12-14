@@ -35306,3 +35306,7 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O laboratório já emitiu certificados ou documentos de cobrança: o país só muda pelo suporte, e os documentos emitidos mantêm os dados da emissão."
+msgstr "The laboratory has already issued certificates or billing documents: the country can only be changed through support, and issued documents keep the data they were issued with."
