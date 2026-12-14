@@ -532,7 +532,7 @@ configures its fiscal data and chooses its e-CNPJ in Settings → NFS-e. What th
 
 The built-in addresses were derived from the official documentation addresses. If the national
 system answers elsewhere, set `NFSE_NATIONAL_PRODUCTION_URL` and/or `NFSE_NATIONAL_RESTRICTED_URL`
-(API and worker). Migrations 0149 and 0150 add the NFS-e tables; the start-up applies them.
+(API and worker). Migrations 0152 and 0153 add the NFS-e tables; the start-up applies them.
 
 An installation that serves one laboratory can make that laboratory's SSO provider one button on
 the sign-in page ("Entrar com Microsoft", with no organization slug or e-mail): set
