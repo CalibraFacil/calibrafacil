@@ -1,6 +1,7 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
+  JobStatusSchema,
   CreateReferenceStandardSchema,
   ImpactedCertificatesQuerySchema,
   ListReferenceStandardsQuerySchema,
@@ -245,6 +246,23 @@ export type SendStandardRecallResult = z.infer<
   typeof sendStandardRecallResponseSchema
 >;
 
+const standardUsageResponseSchema = z.object({
+  data: z.object({
+    inUse: z.array(
+      z.object({
+        id: z.number(),
+        jobId: z.string(),
+        status: JobStatusSchema,
+        assetName: nullableString,
+        technicianName: nullableString,
+      }),
+    ),
+    inUseTotal: z.number(),
+    issuedCount: z.number(),
+  }),
+});
+export type StandardUsageData = z.infer<typeof standardUsageResponseSchema>;
+
 const DESKTOP_LABEL = "Padrões";
 const RECALL_LABEL = "Recall de padrão";
 const CERTIFICATE_LABEL = "Certificado de padrão";
@@ -362,6 +380,15 @@ export const standardEndpoints = {
     failure: uiText("Falha ao carregar certificados afetados"),
     policy: "cloud-only",
     desktopLabel: RECALL_LABEL,
+    permission: { standard: ["read"] },
+  }),
+  getUsage: endpoint({
+    method: "get",
+    path: "/api/standards/:id/usage",
+    response: standardUsageResponseSchema,
+    failure: uiText("Falha ao carregar as calibrações que usam o padrão"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["read"] },
   }),
   getRecall: endpoint({

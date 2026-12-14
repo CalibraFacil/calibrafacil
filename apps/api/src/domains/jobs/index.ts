@@ -37,6 +37,7 @@ export {
 export {
   findImpactedCertificates,
   findInFlightJobsUsingStandard,
+  findStandardUsage,
 } from "./job-standards";
 export { createCalibrationJob } from "./jobs";
 export { drainOotEmailOutbox } from "./oot/oot-email-drain";
