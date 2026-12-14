@@ -436,9 +436,8 @@ export function readDanfseFields(nfseXml: string): DanfseFields | null {
   const ibsValues = xmlNode(ibs, "valores");
   const ibsTotals = xmlNode(ibs, "totCIBS");
   const declared = xmlNode(dps, "IBSCBS");
-  const declaredTax =
-    xmlNode(declared, "valores", "trib", "gIBSCBS") ??
-    xmlNode(declared, "valores", "trib");
+  const declaredTax = xmlNode(declared, "valores", "trib");
+  const declaredGroup = xmlNode(declaredTax, "gIBSCBS");
   const joined = (parts: Array<string | null>) =>
     parts.some((part) => part !== null)
       ? parts.map((part) => part ?? DANFSE_EMPTY).join(" / ")
@@ -581,8 +580,9 @@ export function readDanfseFields(nfseXml: string): DanfseFields | null {
     },
     ibsCbs: {
       cstAndClass: joined([
-        xmlText(declaredTax, "CST"),
-        xmlText(declaredTax, "cClassTrib"),
+        xmlText(declaredTax, "CST") ?? xmlText(declaredGroup, "CST"),
+        xmlText(declaredTax, "cClassTrib") ??
+          xmlText(declaredGroup, "cClassTrib"),
       ]),
       operation: joined([
         xmlText(declared, "cIndOp"),

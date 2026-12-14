@@ -138,6 +138,53 @@ describe("the fields of the DANFSe (NT 008 v1.03), read from the NFS-e XML", () 
     expect(danfse.totals.netWithIbsCbs).toBe("R$ 454,50");
   });
 
+  function simplesNote(regime: "1" | "3", computed: string) {
+    return NOTE.replace(
+      "<regApTribSN>1</regApTribSN>",
+      `<regApTribSN>1</regApTribSN><regApIBSCBSSN>${regime}</regApIBSCBSSN>`,
+    )
+      .replace(
+        "</valores></infDPS>",
+        "</valores><IBSCBS><cIndOp>050102</cIndOp><valores><trib><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS></gIBSCBS></trib></valores></IBSCBS></infDPS>",
+      )
+      .replace("<DPS versao", `${computed}<DPS versao`);
+  }
+
+  it("a Simples note declared by this system: the declared class, the regime, and the Simples amounts", () => {
+    const danfse = fields(
+      simplesNote(
+        "1",
+        "<IBSCBS><cLocalidadeIncid>3509502</cLocalidadeIncid><valores><vBC>450.00</vBC><vReceitaBrutaSN>450.00</vReceitaBrutaSN><uf><pIBSUF>0.05</pIBSUF></uf><mun><pIBSMun>0.05</pIBSMun></mun><fed><pCBS>0.90</pCBS></fed></valores><totCIBS><vTotNF>450.00</vTotNF><gTribSN><pIBSSN>0.10</pIBSSN><vIBSSN>0.45</vIBSSN><pCBSSN>0.90</pCBSSN><vCBSSN>4.05</vCBSSN></gTribSN></totCIBS></IBSCBS>",
+      ),
+    );
+    expect(danfse.provider.simplesIbsCbsRegime).toBe("1");
+    expect(danfse.ibsCbs.cstAndClass).toBe("000 / 000001");
+    expect(danfse.ibsCbs.operation).toBe("050102 / 3509502 / Campinas / SP");
+    expect(danfse.simplesNacional).toEqual({
+      grossRevenue: "R$ 450,00",
+      ibsRate: "0,10%",
+      ibsAmount: "R$ 0,45",
+      cbsRate: "0,90%",
+      cbsAmount: "R$ 4,05",
+    });
+    expect(danfse.totals.net).toBe("R$ 450,00");
+    expect(danfse.totals.netWithIbsCbs).toBe("R$ 450,00");
+  });
+
+  it("IBS and CBS paid outside the Simples: the note's total is the net plus the two taxes", () => {
+    const danfse = fields(
+      simplesNote(
+        "3",
+        "<IBSCBS><cLocalidadeIncid>3550308</cLocalidadeIncid><valores><vBC>450.00</vBC><vReceitaBrutaSN>450.00</vReceitaBrutaSN><uf><pIBSUF>0.05</pIBSUF></uf><mun><pIBSMun>0.05</pIBSMun></mun><fed><pCBS>8.80</pCBS></fed></valores><totCIBS><vTotNF>490.05</vTotNF><gIBS><vIBSTot>0.45</vIBSTot></gIBS><gCBS><vCBS>39.60</vCBS></gCBS></totCIBS></IBSCBS>",
+      ),
+    );
+    expect(danfse.provider.simplesIbsCbsRegime).toBe("3");
+    expect(danfse.ibsCbs.cstAndClass).toBe("000 / 000001");
+    expect(danfse.totals.net).toBe("R$ 450,00");
+    expect(danfse.totals.ibsCbs).toBe("R$ 40,05");
+    expect(danfse.totals.netWithIbsCbs).toBe("R$ 490,05");
+  });
+
   it("federal taxation: dashes when the note has none; PIS/COFINS only for a competence up to 2026", () => {
     expect(fields().federalTax).toEqual({
       irrf: DANFSE_EMPTY,
