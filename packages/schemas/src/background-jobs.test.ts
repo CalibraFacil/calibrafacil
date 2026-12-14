@@ -129,7 +129,7 @@ describe("background job union", () => {
       schema.safeParse(undefined).success ? ["(omitted)"] : [],
     );
     expect(values).toEqual(["(omitted)"]);
-    expect(types).toHaveLength(16);
+    expect(types).toHaveLength(17);
   });
 
   it("REQ-Q-3 an unknown type is rejected with a reason naming it", () => {
