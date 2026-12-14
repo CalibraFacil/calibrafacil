@@ -13,6 +13,14 @@ export const authGroup = defineGroup({
       minLengthInProduction: 32,
       example: example.generated(),
     }),
+    portalSecret: text({
+      env: "PORTAL_AUTH_SECRET",
+      description:
+        "Client portal session signing secret, at least 32 characters. Unset: derived from BETTER_AUTH_SECRET. Changing it signs every portal user out.",
+      secret: true,
+      minLengthInProduction: 32,
+      example: example.commented(""),
+    }),
     appEnv: text({
       env: "APP_ENV",
       description: "Older alias of NODE_ENV read by the auth layer.",
@@ -43,7 +51,7 @@ export const authGroup = defineGroup({
     portalServiceUserId: text({
       env: "PORTAL_SERVICE_USER_ID",
       description:
-        "Service account that owns client-portal organizations (created by the seed / init).",
+        "Legacy service account that owned the old client-portal organizations (created by init); kept until a later release removes them.",
       requiredInProduction: ["api"],
       example: example.active("portal-service"),
     }),
