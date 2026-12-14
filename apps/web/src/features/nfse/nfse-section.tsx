@@ -324,6 +324,12 @@ export function NfseSection({
             </ul>
           ) : null}
 
+          {canManage && check.error && !hasLiveNote ? (
+            <Alert variant="error" data-slot="nfse-check-error">
+              <AlertDescription>{check.error.message}</AlertDescription>
+            </Alert>
+          ) : null}
+
           {showErp ? (
             <Alert variant="info" data-slot="nfse-erp-block">
               <AlertTitle>
