@@ -18,6 +18,7 @@ import {
 } from '@calibra-facil/ui/collapsible'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { useIsLabManager } from '@/hooks/use-current-role'
+import { useCountryModuleEnabled } from '@/hooks/use-lab-country'
 import { useIntegrationsData } from '@/features/settings/queries'
 import type { IntegrationSummary } from '@/features/settings/types'
 import { ContaAzulCard } from './integrations/conta-azul-card'
@@ -34,10 +35,12 @@ import {
   type UnitOption,
 } from './integrations/unit-scope-model'
 import { integrationKeys } from '@/features/settings/keys'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { SettingsEmpty, SettingsLoadError, SettingsPage } from './settings-page'
 
 const PAGE_TITLE = msg`Integrações`
 const PAGE_DESCRIPTION = msg`Conecte o CalibraFácil ao ERP financeiro (Conta Azul, Omie ou um conector HTTP) para sincronizar pessoas, catálogo, faturamento e fiscal.`
+const PAGE_DESCRIPTION_GENERIC = msg`Conecte o CalibraFácil ao ERP financeiro por um conector HTTP para sincronizar pessoas, catálogo e faturamento.`
 
 export function IntegrationsSettingsPage({
   contaAzulOAuthError = null,
@@ -48,6 +51,10 @@ export function IntegrationsSettingsPage({
   const { isPending: isLoadingSession } = useSession()
   const { isPending: isLoadingOrg } = useActiveOrganization()
   const canManage = useIsLabManager()
+  const brazilianErp = useCountryModuleEnabled('brazilianErp')
+  const description = i18n._(
+    brazilianErp ? PAGE_DESCRIPTION : PAGE_DESCRIPTION_GENERIC,
+  )
 
   const integrationsQuery = useIntegrationsData({ enabled: canManage })
 
@@ -59,15 +66,12 @@ export function IntegrationsSettingsPage({
   }
 
   if (isLoadingOrg || isLoadingSession) {
-    return <IntegrationsSkeleton />
+    return <IntegrationsSkeleton description={description} />
   }
 
   if (!canManage) {
     return (
-      <SettingsPage
-        title={i18n._(PAGE_TITLE)}
-        description={i18n._(PAGE_DESCRIPTION)}
-      >
+      <SettingsPage title={i18n._(PAGE_TITLE)} description={description}>
         <SettingsEmpty
           title={t`Só administradores globais gerenciam integrações`}
           description={t`Apenas administradores globais podem gerenciar integrações.`}
@@ -78,10 +82,7 @@ export function IntegrationsSettingsPage({
 
   if (integrationsQuery.isError) {
     return (
-      <SettingsPage
-        title={i18n._(PAGE_TITLE)}
-        description={i18n._(PAGE_DESCRIPTION)}
-      >
+      <SettingsPage title={i18n._(PAGE_TITLE)} description={description}>
         <SettingsLoadError
           error={integrationsQuery.error}
           what={t`as integrações`}
@@ -93,7 +94,7 @@ export function IntegrationsSettingsPage({
   }
 
   if (integrationsQuery.isLoading || !integrationsQuery.data) {
-    return <IntegrationsSkeleton />
+    return <IntegrationsSkeleton description={description} />
   }
 
   const payload = integrationsQuery.data
@@ -114,18 +115,24 @@ export function IntegrationsSettingsPage({
   return (
     <SettingsPage
       title={i18n._(PAGE_TITLE)}
-      description={i18n._(PAGE_DESCRIPTION)}
+      description={description}
       meta={[
-        {
-          tone: contaAzulIntegration?.status === 'ACTIVE' ? 'ok' : 'neutral',
-          label: contaAzulIntegration
-            ? t`Conta Azul conectada`
-            : t`Conta Azul não conectada`,
-        },
-        {
-          tone: omieIntegration?.status === 'ACTIVE' ? 'ok' : 'neutral',
-          label: omieIntegration ? t`Omie conectado` : t`Omie não conectado`,
-        },
+        ...(brazilianErp
+          ? [
+              {
+                tone: connectionTone(contaAzulIntegration?.status),
+                label: contaAzulIntegration
+                  ? t`Conta Azul conectada`
+                  : t`Conta Azul não conectada`,
+              },
+              {
+                tone: connectionTone(omieIntegration?.status),
+                label: omieIntegration
+                  ? t`Omie conectado`
+                  : t`Omie não conectado`,
+              },
+            ]
+          : []),
         {
           label: plural(
             { connectors: genericIntegrations.length },
@@ -147,52 +154,56 @@ export function IntegrationsSettingsPage({
     >
       <UnitCoverageSection units={payload.units} />
 
-      {contaAzulIntegrations.length === 0 ? (
-        <ContaAzulCard
-          integration={null}
-          integrations={payload.data}
-          onRefresh={refreshIntegrations}
-          oauthError={contaAzulOAuthError}
-          units={units}
-        />
-      ) : (
-        contaAzulIntegrations.map((integration, index) => (
-          <ContaAzulCard
-            key={integration.id}
-            integration={integration}
-            integrations={payload.data}
-            onRefresh={refreshIntegrations}
-            oauthError={index === 0 ? contaAzulOAuthError : null}
-            units={units}
-          />
-        ))
-      )}
+      {brazilianErp ? (
+        <>
+          {contaAzulIntegrations.length === 0 ? (
+            <ContaAzulCard
+              integration={null}
+              integrations={payload.data}
+              onRefresh={refreshIntegrations}
+              oauthError={contaAzulOAuthError}
+              units={units}
+            />
+          ) : (
+            contaAzulIntegrations.map((integration, index) => (
+              <ContaAzulCard
+                key={integration.id}
+                integration={integration}
+                integrations={payload.data}
+                onRefresh={refreshIntegrations}
+                oauthError={index === 0 ? contaAzulOAuthError : null}
+                units={units}
+              />
+            ))
+          )}
 
-      {omieIntegrations.length === 0 ? (
-        <OmieCard
-          integration={null}
-          integrations={payload.data}
-          onRefresh={refreshIntegrations}
-          units={units}
-        />
-      ) : (
-        omieIntegrations.map((integration) => (
-          <OmieCard
-            key={integration.id}
-            integration={integration}
-            integrations={payload.data}
-            onRefresh={refreshIntegrations}
-            units={units}
-          />
-        ))
-      )}
+          {omieIntegrations.length === 0 ? (
+            <OmieCard
+              integration={null}
+              integrations={payload.data}
+              onRefresh={refreshIntegrations}
+              units={units}
+            />
+          ) : (
+            omieIntegrations.map((integration) => (
+              <OmieCard
+                key={integration.id}
+                integration={integration}
+                integrations={payload.data}
+                onRefresh={refreshIntegrations}
+                units={units}
+              />
+            ))
+          )}
 
-      {multiUnit && (contaAzulIntegration || omieIntegration) ? (
-        <AnotherAccountSection
-          integrations={payload.data}
-          onRefresh={refreshIntegrations}
-          units={units}
-        />
+          {multiUnit && (contaAzulIntegration || omieIntegration) ? (
+            <AnotherAccountSection
+              integrations={payload.data}
+              onRefresh={refreshIntegrations}
+              units={units}
+            />
+          ) : null}
+        </>
       ) : null}
 
       <GenericConnectorsSection
@@ -201,6 +212,7 @@ export function IntegrationsSettingsPage({
         units={units}
         defaultOpen={
           genericIntegrations.length > 0 ||
+          !brazilianErp ||
           (!contaAzulIntegration && !omieIntegration)
         }
         onRefresh={refreshIntegrations}
@@ -269,6 +281,10 @@ function AnotherAccountSection({
       </section>
     </Collapsible>
   )
+}
+
+function connectionTone(status: string | undefined): SignalTone {
+  return status === 'ACTIVE' ? 'ok' : 'neutral'
 }
 
 function GenericConnectorsSection({
@@ -353,12 +369,9 @@ function GenericConnectorsSection({
   )
 }
 
-function IntegrationsSkeleton() {
+function IntegrationsSkeleton({ description }: { description: string }) {
   return (
-    <SettingsPage
-      title={i18n._(PAGE_TITLE)}
-      description={i18n._(PAGE_DESCRIPTION)}
-    >
+    <SettingsPage title={i18n._(PAGE_TITLE)} description={description}>
       <div className="space-y-4" aria-busy="true">
         <Skeleton className="h-72 w-full rounded-xl" />
         <Skeleton className="h-16 w-full rounded-xl" />

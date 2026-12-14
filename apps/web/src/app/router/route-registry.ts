@@ -1,6 +1,8 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 
+import type { CountryModule } from '@calibra-facil/shared/country'
+
 import type { FileRouteTypes } from '@/routeTree.gen'
 
 export type DashboardRouteId = Extract<
@@ -810,6 +812,8 @@ type RouteDef = {
   headContext?: MessageDescriptor
   settingsNav?: { group: SettingsNavGroupId }
   redirectTo?: DashboardRouteId
+  countryModule?: CountryModule
+  withoutModule?: { module: CountryModule; navTitle: MessageDescriptor }
 }
 
 type RedirectOnlyRouteDef = { redirectTo: DashboardRouteId }
@@ -1148,6 +1152,12 @@ export const dashboardRoutes = {
     headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },
+  '/dashboard/settings/modules': {
+    title: msg`Módulos`,
+    documentTitle: msg`Módulos por país`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'laboratory' },
+  },
   '/dashboard/settings/members': {
     title: msg`Membros e convites`,
     headContext: msg`Configurações`,
@@ -1193,6 +1203,10 @@ export const dashboardRoutes = {
     documentTitle: msg`Certificados ICP-Brasil`,
     headContext: msg`Configurações`,
     settingsNav: { group: 'certificates' },
+    withoutModule: {
+      module: 'icpBrasil',
+      navTitle: msg`Certificados de assinatura`,
+    },
   },
   '/dashboard/settings/certificate-release': {
     title: msg`Liberação ao cliente`,
@@ -1225,6 +1239,7 @@ export const dashboardRoutes = {
     documentTitle: msg`NFS-e: dados fiscais`,
     headContext: msg`Configurações`,
     settingsNav: { group: 'portal' },
+    countryModule: 'nfse',
   },
   '/dashboard/settings/integrations/drift': {
     title: msg`Divergências de integração`,
@@ -1297,6 +1312,12 @@ export function getDashboardRouteTitle(routeId: string): string | undefined {
   return title ? i18n._(title) : undefined
 }
 
+export function getDashboardRouteCountryModule(
+  routeId: string,
+): CountryModule | null {
+  return titledRoutesById.get(toRouteTo(routeId))?.countryModule ?? null
+}
+
 export function getDashboardNavTitle(def: RouteDef): string {
   return i18n._(def.navTitle ?? def.title)
 }
@@ -1331,6 +1352,8 @@ export type SettingsNavGroup = {
     to: SettingsNavRouteId
     value: string
     label: string
+    countryModule?: CountryModule
+    withoutModule?: { module: CountryModule; label: string }
   }>
 }
 
@@ -1346,6 +1369,15 @@ export function getSettingsNavGroups(): SettingsNavGroup[] {
       to,
       value: to.split('/').at(-1) ?? to,
       label: getDashboardNavTitle(def),
+      ...(def.countryModule ? { countryModule: def.countryModule } : {}),
+      ...(def.withoutModule
+        ? {
+            withoutModule: {
+              module: def.withoutModule.module,
+              label: i18n._(def.withoutModule.navTitle),
+            },
+          }
+        : {}),
     })
     groups.set(def.settingsNav.group, items)
   }

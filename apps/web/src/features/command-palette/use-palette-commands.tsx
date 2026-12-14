@@ -35,6 +35,7 @@ import { isNavViewAvailableOffline } from '@/app/shell/offline-views'
 import type { DashboardRouteId } from '@/app/router/route-registry'
 import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
 import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
+import { useLabCountry } from '@/hooks/use-lab-country'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 import { moduleShortcutId, SHELL_SHORTCUT } from '@/app/shell/shortcuts'
 import { INBOX_PATH } from '@/features/notifications/inbox-path'
@@ -44,6 +45,7 @@ import {
 } from '@/features/create-flows/create-dialogs'
 import {
   SETTINGS_PAGES,
+  settingsPageDescription,
   type SettingsKeyword,
 } from '@/features/settings/registry'
 
@@ -131,6 +133,7 @@ export function usePaletteCommands(): PaletteCommand[] {
   const isLabManager = useIsLabManager()
   const financeAvailable = useFinanceModuleAvailable()
   const offline = useDesktopCloudOnlyUnavailable()
+  const { hiddenModules } = useLabCountry()
 
   const access: NavAccess = {
     audience: navAudienceFor(role, isLabManager),
@@ -236,7 +239,7 @@ export function usePaletteCommands(): PaletteCommand[] {
 
   if (!offline) {
     const settingsHint = t`Configurações`
-    for (const group of settingsNavGroupsFor(isLabManager)) {
+    for (const group of settingsNavGroupsFor(isLabManager, hiddenModules)) {
       for (const page of group.items) {
         const definition = SETTINGS_PAGES[page.to]
         commands.push({
@@ -247,7 +250,9 @@ export function usePaletteCommands(): PaletteCommand[] {
           icon: icon(definition.icon),
           keywords: [
             ...words(t`configurar configurações`),
-            ...words(i18n._(definition.description)),
+            ...words(
+              i18n._(settingsPageDescription(definition, hiddenModules)),
+            ),
             ...keywordWords(definition.keywords),
           ],
           featured: false,

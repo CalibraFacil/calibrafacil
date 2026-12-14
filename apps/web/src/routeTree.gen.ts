@@ -69,6 +69,7 @@ import { Route as DashboardSettingsPasskeysRouteImport } from './routes/dashboar
 import { Route as DashboardSettingsOrganizationRouteImport } from './routes/dashboard/settings/organization'
 import { Route as DashboardSettingsNotificationsRouteImport } from './routes/dashboard/settings/notifications'
 import { Route as DashboardSettingsNfseRouteImport } from './routes/dashboard/settings/nfse'
+import { Route as DashboardSettingsModulesRouteImport } from './routes/dashboard/settings/modules'
 import { Route as DashboardSettingsMembersRouteImport } from './routes/dashboard/settings/members'
 import { Route as DashboardSettingsInstrumentCatalogRouteImport } from './routes/dashboard/settings/instrument-catalog'
 import { Route as DashboardSettingsEnvironmentRouteImport } from './routes/dashboard/settings/environment'
@@ -471,6 +472,12 @@ const DashboardSettingsNfseRoute = DashboardSettingsNfseRouteImport.update({
   path: '/nfse',
   getParentRoute: () => DashboardSettingsRouteRoute,
 } as any)
+const DashboardSettingsModulesRoute =
+  DashboardSettingsModulesRouteImport.update({
+    id: '/modules',
+    path: '/modules',
+    getParentRoute: () => DashboardSettingsRouteRoute,
+  } as any)
 const DashboardSettingsMembersRoute =
   DashboardSettingsMembersRouteImport.update({
     id: '/members',
@@ -1047,6 +1054,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
+  '/dashboard/settings/modules': typeof DashboardSettingsModulesRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
@@ -1174,6 +1182,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
+  '/dashboard/settings/modules': typeof DashboardSettingsModulesRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
@@ -1324,6 +1333,7 @@ export interface FileRoutesById {
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
+  '/dashboard/settings/modules': typeof DashboardSettingsModulesRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
@@ -1476,6 +1486,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/environment'
     | '/dashboard/settings/instrument-catalog'
     | '/dashboard/settings/members'
+    | '/dashboard/settings/modules'
     | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
@@ -1603,6 +1614,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/environment'
     | '/dashboard/settings/instrument-catalog'
     | '/dashboard/settings/members'
+    | '/dashboard/settings/modules'
     | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
@@ -1752,6 +1764,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/environment'
     | '/dashboard/settings/instrument-catalog'
     | '/dashboard/settings/members'
+    | '/dashboard/settings/modules'
     | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
@@ -2258,6 +2271,13 @@ declare module '@tanstack/react-router' {
       path: '/nfse'
       fullPath: '/dashboard/settings/nfse'
       preLoaderRoute: typeof DashboardSettingsNfseRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/dashboard/settings/modules': {
+      id: '/dashboard/settings/modules'
+      path: '/modules'
+      fullPath: '/dashboard/settings/modules'
+      preLoaderRoute: typeof DashboardSettingsModulesRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/members': {
@@ -3292,6 +3312,7 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsEnvironmentRoute: typeof DashboardSettingsEnvironmentRoute
   DashboardSettingsInstrumentCatalogRoute: typeof DashboardSettingsInstrumentCatalogRoute
   DashboardSettingsMembersRoute: typeof DashboardSettingsMembersRoute
+  DashboardSettingsModulesRoute: typeof DashboardSettingsModulesRoute
   DashboardSettingsNfseRoute: typeof DashboardSettingsNfseRoute
   DashboardSettingsNotificationsRoute: typeof DashboardSettingsNotificationsRoute
   DashboardSettingsOrganizationRoute: typeof DashboardSettingsOrganizationRoute
@@ -3327,6 +3348,7 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsInstrumentCatalogRoute:
       DashboardSettingsInstrumentCatalogRoute,
     DashboardSettingsMembersRoute: DashboardSettingsMembersRoute,
+    DashboardSettingsModulesRoute: DashboardSettingsModulesRoute,
     DashboardSettingsNfseRoute: DashboardSettingsNfseRoute,
     DashboardSettingsNotificationsRoute: DashboardSettingsNotificationsRoute,
     DashboardSettingsOrganizationRoute: DashboardSettingsOrganizationRoute,

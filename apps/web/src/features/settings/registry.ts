@@ -3,6 +3,7 @@ import { msg } from '@lingui/core/macro'
 import {
   BadgeCheckIcon,
   BellIcon,
+  BlocksIcon,
   Building2Icon,
   FactoryIcon,
   FileBadgeIcon,
@@ -27,6 +28,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import type { CountryModule } from '@calibra-facil/shared/country'
+
 import type { SettingsNavRouteId } from '@/app/router/route-registry'
 
 export type SettingsKeyword = MessageDescriptor | string
@@ -46,6 +49,7 @@ export type SettingsPageDefinition = {
   description: MessageDescriptor
   keywords: ReadonlyArray<SettingsKeyword>
   settings: ReadonlyArray<SettingDefinition>
+  withoutModule?: { module: CountryModule; description: MessageDescriptor }
 }
 
 export const SETTINGS_PAGES: Record<
@@ -214,9 +218,31 @@ export const SETTINGS_PAGES: Record<
         regulated: true,
       },
       {
+        anchor: 'pais-e-regiao',
+        label: msg`País e região`,
+        keywords: [
+          msg`país`,
+          'country',
+          msg`papel`,
+          'A4',
+          'Letter',
+          msg`fuso horário`,
+        ],
+        save: 'save',
+        regulated: true,
+      },
+      {
         anchor: 'dados-fiscais',
-        label: msg`Dados fiscais`,
-        keywords: ['cnpj', msg`inscrição estadual`, msg`municipal`],
+        label: msg`Identidade legal`,
+        keywords: [
+          'cnpj',
+          msg`identificadores`,
+          msg`dados fiscais`,
+          'siren',
+          'vat',
+          msg`inscrição estadual`,
+          msg`municipal`,
+        ],
         save: 'save',
         regulated: true,
       },
@@ -282,6 +308,27 @@ export const SETTINGS_PAGES: Record<
         keywords: [msg`horário`, 'timezone', 'UTC', msg`data`],
         save: 'save',
         regulated: true,
+      },
+    ],
+  },
+  '/dashboard/settings/modules': {
+    icon: BlocksIcon,
+    description: msg`Recursos que dependem do país do laboratório`,
+    keywords: [
+      msg`módulos`,
+      msg`país`,
+      'nfse',
+      'icp-brasil',
+      'inmetro',
+      'conta azul',
+      'omie',
+    ],
+    settings: [
+      {
+        anchor: 'modulos',
+        label: msg`Módulos por país`,
+        keywords: [msg`ativar`, msg`desativar`],
+        save: 'autosave',
       },
     ],
   },
@@ -634,6 +681,10 @@ export const SETTINGS_PAGES: Record<
   '/dashboard/settings/integrations': {
     icon: PlugIcon,
     description: msg`Conta Azul, Omie e outros sistemas`,
+    withoutModule: {
+      module: 'brazilianErp',
+      description: msg`Conectores HTTP com o ERP do laboratório`,
+    },
     keywords: [
       'conta azul',
       'omie',
@@ -658,4 +709,14 @@ export const SETTINGS_PAGES: Record<
     ],
     settings: [],
   },
+}
+
+export function settingsPageDescription(
+  definition: SettingsPageDefinition,
+  hiddenModules: ReadonlyArray<CountryModule>,
+): MessageDescriptor {
+  return definition.withoutModule &&
+    hiddenModules.includes(definition.withoutModule.module)
+    ? definition.withoutModule.description
+    : definition.description
 }

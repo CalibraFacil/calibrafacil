@@ -8,6 +8,7 @@ import { Input } from '@calibra-facil/ui/input'
 import { cn } from '@calibra-facil/ui/utils'
 
 import { settingsNavGroupsFor } from '@/app/router/route-meta'
+import { useLabCountry } from '@/hooks/use-lab-country'
 import type { SettingsNavRouteId } from '@/app/router/route-registry'
 import { useIsLabManager } from '@/hooks/use-current-role'
 import { revealAnchor } from '@/lib/reveal-anchor'
@@ -52,7 +53,8 @@ export function SettingsNav({
   })
   const navigate = useNavigate()
   const isLabManager = useIsLabManager()
-  const allGroups = settingsNavGroupsFor(isLabManager)
+  const { hiddenModules } = useLabCountry()
+  const allGroups = settingsNavGroupsFor(isLabManager, hiddenModules)
   const groups = allGroups.filter((group) => group.id !== 'advanced')
   const danger = allGroups
     .find((group) => group.id === 'advanced')
@@ -61,7 +63,9 @@ export function SettingsNav({
   const [query, setQuery] = useState('')
   const searchedQuery = query.trim()
   const searching = searchedQuery !== ''
-  const results = searching ? searchSettings(query, isLabManager) : []
+  const results = searching
+    ? searchSettings(query, isLabManager, 12, hiddenModules)
+    : []
   const resultGroups = groupSearchResults(results)
   const atHome = isSettingsHome(pathname)
 

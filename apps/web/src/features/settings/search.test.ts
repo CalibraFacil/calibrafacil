@@ -19,8 +19,10 @@ const pageSources: Record<string, ReadonlyArray<string>> = {
   authentication: ['authentication-page.tsx'],
   organization: [
     'organization/profile-section.tsx',
+    'organization/region-section.tsx',
     'organization/currency-section.tsx',
   ],
+  modules: ['modules/modules-page.tsx'],
   units: ['organization/units-section.tsx'],
   members: ['organization/members-section.tsx'],
   environment: ['environment-page.tsx'],
@@ -121,7 +123,7 @@ describe('settings search', () => {
   })
 
   it('finds an individual setting by a keyword', () => {
-    expect(searchSettings('cnpj', true)[0]?.label).toBe('Dados fiscais')
+    expect(searchSettings('cnpj', true)[0]?.label).toBe('Identidade legal')
     expect(searchSettings('selo', true)[0]?.anchor).toBe('acreditacao')
     expect(searchSettings('brl', true)[0]?.anchor).toBe('moeda')
   })
@@ -144,5 +146,42 @@ describe('settings search', () => {
     expect(groups[0]?.settings.map((setting) => setting.anchor)).toContain(
       'moeda',
     )
+  })
+})
+
+describe('settings hidden by the laboratory country', () => {
+  const outsideBrazil = [
+    'nfse',
+    'icpBrasil',
+    'inmetro',
+    'brazilianErp',
+  ] as const
+
+  it('keeps NFS-e out of the nav and the search when the module is hidden', () => {
+    const pages = settingsNavGroupsFor(true, outsideBrazil).flatMap((group) =>
+      group.items.map((item) => item.to),
+    )
+    expect(pages).not.toContain('/dashboard/settings/nfse')
+    expect(pages).toContain('/dashboard/settings/modules')
+    expect(
+      searchSettings('nfse', true, 12, outsideBrazil).map(
+        (result) => result.to,
+      ),
+    ).not.toContain('/dashboard/settings/nfse')
+  })
+
+  it('shows NFS-e to a Brazilian laboratory', () => {
+    expect(searchSettings('nfse', true).map((result) => result.to)).toContain(
+      '/dashboard/settings/nfse',
+    )
+  })
+
+  it('names the signing certificates page without ICP-Brasil outside Brazil', () => {
+    const label = (hidden: ReadonlyArray<(typeof outsideBrazil)[number]>) =>
+      settingsNavGroupsFor(true, hidden)
+        .flatMap((group) => group.items)
+        .find((item) => item.to === '/dashboard/settings/certificates')?.label
+    expect(label([])).toBe('Certificados ICP')
+    expect(label(outsideBrazil)).toBe('Certificados de assinatura')
   })
 })
