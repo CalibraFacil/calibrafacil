@@ -123,11 +123,7 @@ function PedidoLink({
   children?: ReactNode;
 }) {
   return row.kind === "solicitacao" ? (
-    <Link
-      to="/requests/$id"
-      params={{ id: String(row.request.id) }}
-      {...props}
-    />
+    <Link to="/requests/$id" params={{ id: row.request.publicId }} {...props} />
   ) : (
     <Link
       to="/service-orders/$id"
@@ -406,7 +402,7 @@ export function RequestsPage({
               void (row.kind === "solicitacao"
                 ? navigate({
                     to: "/requests/$id",
-                    params: { id: String(row.request.id) },
+                    params: { id: row.request.publicId },
                   })
                 : navigate({
                     to: "/service-orders/$id",

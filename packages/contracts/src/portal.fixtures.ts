@@ -1,3 +1,4 @@
+import { fixturePublicId } from "./public-id.fixtures";
 import type {
   InvitationLookupResponse,
   MagicLinkPreviewResponse,
@@ -370,6 +371,7 @@ export function buildPortalVisit(
     customerName: "Cliente A",
     technicianName: "Ana",
     sourceRequestId: null,
+    sourceRequestPublicId: null,
     cancelReason: null,
     assetCount: 2,
     customerConfirmedAt: null,
@@ -387,6 +389,7 @@ export function buildPortalRequestsResponse(): PortalRequestsResponse {
     data: [
       {
         id: 12,
+        publicId: fixturePublicId(12),
         status: "PENDING",
         observations: null,
         requestedDueDate: null,
@@ -407,6 +410,7 @@ export function buildPortalRequestDetail(
 ): PortalRequestDetail {
   return {
     id: 12,
+    publicId: fixturePublicId(12),
     status: "PENDING",
     observations: null,
     requestedDueDate: null,
@@ -448,7 +452,14 @@ export function buildPortalRequestDetail(
 export function buildPortalRequestBatch(): PortalRequestBatchResponse {
   return {
     created: [
-      { id: 12, status: "PENDING", customerId: 4, unitId: 1, itemCount: 2 },
+      {
+        id: 12,
+        publicId: fixturePublicId(12),
+        status: "PENDING",
+        customerId: 4,
+        unitId: 1,
+        itemCount: 2,
+      },
     ],
   };
 }

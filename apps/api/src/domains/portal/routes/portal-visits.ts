@@ -3,6 +3,7 @@ import { requirePortalLabScope } from "../portal-lab-scope";
 import { portalVisitEndpoints } from "@calibra-facil/contracts";
 import {
   calibrationJob,
+  calibrationRequest,
   calibrationVisit,
   customer,
   user,
@@ -98,12 +99,17 @@ mount(
           customerName: customer.name,
           technicianName: user.name,
           sourceRequestId: calibrationVisit.sourceRequestId,
+          sourceRequestPublicId: calibrationRequest.publicId,
           cancelReason: calibrationVisit.cancelReason,
           customerConfirmedAt: calibrationVisit.customerConfirmedAt,
         })
         .from(calibrationVisit)
         .innerJoin(customer, eq(calibrationVisit.customerId, customer.id))
         .leftJoin(user, eq(calibrationVisit.technicianId, user.id))
+        .leftJoin(
+          calibrationRequest,
+          eq(calibrationVisit.sourceRequestId, calibrationRequest.id),
+        )
         .where(
           and(
             inArray(calibrationVisit.customerId, scope.customerIds),

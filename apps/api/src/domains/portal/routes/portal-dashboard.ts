@@ -162,6 +162,7 @@ mount(
         o
           .select({
             id: calibrationRequest.id,
+            publicId: calibrationRequest.publicId,
             status: calibrationRequest.status,
             submittedAt: calibrationRequest.submittedAt,
             itemCount: sql<number>`cast((select count(*) from ${calibrationRequestItem} where ${calibrationRequestItem.requestId} = ${calibrationRequest.id}) as int)`,

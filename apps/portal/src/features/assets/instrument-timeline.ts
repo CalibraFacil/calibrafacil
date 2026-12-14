@@ -159,7 +159,7 @@ export type InstrumentTimelineSources = {
 function requestEvents(request: PortalRequestDetail): Array<InstrumentEvent> {
   const link: InstrumentEventLink = {
     to: "/requests/$id",
-    id: String(request.id),
+    id: request.publicId,
   };
   const code = `#${request.id}`;
   const events: Array<InstrumentEvent> = [

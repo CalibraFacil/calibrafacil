@@ -27,7 +27,7 @@ function request(
   status: Request["status"],
   submittedAt: string,
 ): Request {
-  return { id, status, submittedAt, itemCount: 1 };
+  return { id, publicId: `req-${id}`, status, submittedAt, itemCount: 1 };
 }
 
 const ORDER = {

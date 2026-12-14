@@ -122,6 +122,7 @@ export const portalVisitSchema = z.object({
   customerName: z.string(),
   technicianName: nullableString,
   sourceRequestId: nullableNumber,
+  sourceRequestPublicId: nullableString,
   cancelReason: nullableString,
   assetCount: z.number(),
   customerConfirmedAt: nullableString,
@@ -154,6 +155,7 @@ const portalRequestStatusValueSchema = z.enum(CALIBRATION_REQUEST_STATUSES);
 
 const portalRequestListItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   status: portalRequestStatusValueSchema,
   observations: nullableString,
   requestedDueDate: nullableString,
@@ -175,6 +177,7 @@ export type PortalRequestsResponse = z.infer<
 
 export const portalRequestDetailSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   status: portalRequestStatusValueSchema,
   observations: nullableString,
   requestedDueDate: nullableString,
@@ -222,6 +225,7 @@ export const portalRequestBatchResponseSchema = z.object({
   created: z.array(
     z.object({
       id: z.number(),
+      publicId: z.string(),
       status: portalRequestStatusValueSchema,
       customerId: z.number(),
       unitId: z.number().nullable().optional(),

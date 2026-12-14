@@ -180,15 +180,15 @@ type CreateRequestBody = Parameters<
   typeof portalApi.requests.createBatch
 >[0]["body"];
 
-function createdRequestIds(result: PortalRequestBatchResponse): Array<number> {
+function createdRequestIds(result: PortalRequestBatchResponse): Array<string> {
   if (result.created.length === 0) {
     throw new Error(t`Resposta inválida ao criar solicitação`);
   }
-  return result.created.map((item) => item.id);
+  return result.created.map((item) => item.publicId);
 }
 
 export function useCreateRequests(callbacks: {
-  onSuccess: (ids: Array<number>) => void;
+  onSuccess: (ids: Array<string>) => void;
   onError: (error: Error) => void;
 }) {
   const queryClient = useQueryClient();

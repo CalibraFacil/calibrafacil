@@ -45,6 +45,7 @@ function visitFixture(overrides: Partial<PortalVisit> = {}): PortalVisit {
     customerName: "ACME",
     technicianName: "João",
     sourceRequestId: null,
+    sourceRequestPublicId: null,
     cancelReason: null,
     assetCount: 2,
     customerConfirmedAt: null,

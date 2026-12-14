@@ -55,6 +55,7 @@ export const portalOverviewResponseSchema = z.object({
     recent: z.array(
       z.object({
         id: z.number(),
+        publicId: z.string(),
         status: portalRequestStatusSchema,
         submittedAt: z.string(),
         itemCount: z.number(),

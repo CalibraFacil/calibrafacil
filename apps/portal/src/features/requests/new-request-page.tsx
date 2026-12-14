@@ -241,7 +241,7 @@ export function NewRequestPage({
         toast.success(t`Solicitação enviada com sucesso`);
         navigate({
           to: "/requests/$id",
-          params: { id: String(ids[0]) },
+          params: { id: ids[0] },
         });
       } else {
         toast.success(t`${{ count: ids.length }} solicitações enviadas`);

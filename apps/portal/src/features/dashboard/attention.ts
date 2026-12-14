@@ -206,7 +206,7 @@ export function yourItems(
       title: t`Solicitação #${requestId} recusada`,
       subtitle: t`Veja o motivo e envie uma nova solicitação`,
       cta: t`Ver motivo`,
-      link: { to: "/requests/$id", params: { id: String(request.id) } },
+      link: { to: "/requests/$id", params: { id: request.publicId } },
     });
   }
 
@@ -282,7 +282,7 @@ export function labItems(
       title: t`Solicitação #${requestId}`,
       subtitle: t`${summaryTitle} · ${instruments}`,
       cta: t`Ver`,
-      link: { to: "/requests/$id", params: { id: String(request.id) } },
+      link: { to: "/requests/$id", params: { id: request.publicId } },
     });
   }
   for (const order of data.serviceOrders.recent) {
