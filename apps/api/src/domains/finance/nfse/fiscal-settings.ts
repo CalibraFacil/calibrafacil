@@ -251,6 +251,7 @@ export function toNfseSettingsResponse(
           municipalityCode: profile.municipalityCode,
           simplesOption: profile.simplesOption,
           simplesTaxRegime: profile.simplesTaxRegime,
+          ibsCbsSimplesRegime: profile.ibsCbsSimplesRegime,
           specialTaxRegime: profile.specialTaxRegime,
           signingCertificateId: profile.signingCertificateId,
           environment: profile.environment,
@@ -292,6 +293,11 @@ export async function listServiceFiscalCodes(
       nbsCode: serviceFiscalCode.nbsCode,
       issRateBps: serviceFiscalCode.issRateBps,
       issRetention: serviceFiscalCode.issRetention,
+      simplesActivityCode: serviceFiscalCode.simplesActivityCode,
+      ibsCbsOperationAtLab: serviceFiscalCode.ibsCbsOperationAtLab,
+      ibsCbsOperationOnSite: serviceFiscalCode.ibsCbsOperationOnSite,
+      ibsCbsCst: serviceFiscalCode.ibsCbsCst,
+      ibsCbsClassCode: serviceFiscalCode.ibsCbsClassCode,
       updatedAt: serviceFiscalCode.updatedAt,
     })
     .from(service)
@@ -321,6 +327,11 @@ export async function listServiceFiscalCodes(
             nbsCode: row.nbsCode,
             issRateBps: row.issRateBps,
             issRetention: row.issRetention,
+            simplesActivityCode: row.simplesActivityCode,
+            ibsCbsOperationAtLab: row.ibsCbsOperationAtLab,
+            ibsCbsOperationOnSite: row.ibsCbsOperationOnSite,
+            ibsCbsCst: row.ibsCbsCst,
+            ibsCbsClassCode: row.ibsCbsClassCode,
             updatedAt: row.updatedAt,
           },
   }));

@@ -21,7 +21,17 @@ import { eq } from "drizzle-orm";
 import { withStatusRepair } from "./state-fixtures";
 
 export const NFSE_MASTER_KEY = Buffer.alloc(32, 9).toString("base64");
-export const NFSE_ENV = { SIGNING_MASTER_KEY: NFSE_MASTER_KEY };
+export const NFSE_ENV = {
+  SIGNING_MASTER_KEY: NFSE_MASTER_KEY,
+  NFSE_DPS_SIMPLES_FIELDS: "off",
+  NFSE_DPS_EMPTY_IBSCBS_GROUP: "off",
+};
+
+export const NFSE_RELEASE_ENV = {
+  ...NFSE_ENV,
+  NFSE_DPS_SIMPLES_FIELDS: "auto",
+  NFSE_DPS_EMPTY_IBSCBS_GROUP: "off",
+};
 
 export const LAB_CNPJ = "11222333000181";
 export const OTHER_CNPJ = "45997418000153";

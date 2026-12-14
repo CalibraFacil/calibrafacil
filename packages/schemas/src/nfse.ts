@@ -176,6 +176,24 @@ export function lc116ItemOf(nationalTaxCode: string): string | null {
   return `${nationalTaxCode.slice(0, 2)}.${nationalTaxCode.slice(2, 4)}`;
 }
 
+const keptDigits = (pattern: RegExp, message: string) =>
+  z
+    .string()
+    .trim()
+    .nullable()
+    .optional()
+    .transform((value) =>
+      value === undefined
+        ? undefined
+        : value
+          ? value.replace(/[.\s-]/g, "")
+          : null,
+    )
+    .refine(
+      (value) => value === undefined || value === null || pattern.test(value),
+      message,
+    );
+
 const optionalDigits = (pattern: RegExp, message: string) =>
   z
     .string()
@@ -295,89 +313,93 @@ export function simplesActivityMismatch(
   return null;
 }
 
-export const ServiceFiscalCodeInputSchema = z.object({
-  nationalTaxCode: z
-    .string()
-    .trim()
-    .transform((value) => value.replace(/[.\s-]/g, ""))
-    .refine(
-      (value) => NFSE_NATIONAL_TAX_CODE.test(value),
-      uiText("O código de tributação nacional tem 6 dígitos (ex.: 17.09.01)"),
-    ),
-  municipalTaxCode: optionalDigits(
-    NFSE_MUNICIPAL_TAX_CODE,
-    uiText("O código de tributação municipal tem 3 dígitos"),
-  ),
-  nbsCode: z
-    .string()
-    .trim()
-    .transform((value) => value.replace(/[.\s-]/g, ""))
-    .refine(
-      (value) => NFSE_NBS_CODE.test(value),
-      uiText("O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"),
-    ),
-  issRateBps: z
-    .number()
-    .int()
-    .min(0)
-    .max(NFSE_ISS_RATE_MAX_BPS, uiText("A alíquota do ISS vai de 0% a 5%"))
-    .nullish()
-    .transform((value) => value ?? null),
-  issRetention: z.enum(NFSE_ISS_RETENTIONS),
-  simplesActivityCode: z
-    .enum(NFSE_SIMPLES_ACTIVITIES)
-    .nullish()
-    .transform((value) => value ?? null),
-  ibsCbsOperationAtLab: optionalDigits(
-    NFSE_IBSCBS_OPERATION_CODE,
-    uiText("O indicador da operação tem 6 dígitos (ex.: 050101)"),
-  ),
-  ibsCbsOperationOnSite: optionalDigits(
-    NFSE_IBSCBS_OPERATION_CODE,
-    uiText("O indicador da operação tem 6 dígitos (ex.: 050102)"),
-  ),
-  ibsCbsCst: optionalDigits(
-    NFSE_IBSCBS_CST,
-    uiText("A situação tributária do IBS e da CBS tem 3 dígitos (ex.: 000)"),
-  ),
-  ibsCbsClassCode: optionalDigits(
-    NFSE_IBSCBS_CLASS_CODE,
-    uiText("A classificação tributária tem 6 dígitos (ex.: 000001)"),
-  ),
-}).superRefine((value, context) => {
-  if ((value.ibsCbsCst === null) !== (value.ibsCbsClassCode === null)) {
-    context.addIssue({
-      code: "custom",
-      path: [value.ibsCbsCst === null ? "ibsCbsCst" : "ibsCbsClassCode"],
-      message: uiText(
-        "Informe a situação tributária e a classificação tributária juntas",
+export const ServiceFiscalCodeInputSchema = z
+  .object({
+    nationalTaxCode: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/[.\s-]/g, ""))
+      .refine(
+        (value) => NFSE_NATIONAL_TAX_CODE.test(value),
+        uiText("O código de tributação nacional tem 6 dígitos (ex.: 17.09.01)"),
       ),
-    });
-  } else if (
-    value.ibsCbsCst !== null &&
-    value.ibsCbsClassCode !== null &&
-    !value.ibsCbsClassCode.startsWith(value.ibsCbsCst)
-  ) {
-    context.addIssue({
-      code: "custom",
-      path: ["ibsCbsClassCode"],
-      message: uiText(
-        "A classificação tributária começa pelos 3 dígitos da situação tributária",
+    municipalTaxCode: optionalDigits(
+      NFSE_MUNICIPAL_TAX_CODE,
+      uiText("O código de tributação municipal tem 3 dígitos"),
+    ),
+    nbsCode: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/[.\s-]/g, ""))
+      .refine(
+        (value) => NFSE_NBS_CODE.test(value),
+        uiText("O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"),
       ),
-    });
-  }
-  const activity = simplesActivityMismatch(
-    value.nationalTaxCode,
-    value.simplesActivityCode,
-  );
-  if (activity) {
-    context.addIssue({
-      code: "custom",
-      path: ["simplesActivityCode"],
-      message: activity,
-    });
-  }
-});
+    issRateBps: z
+      .number()
+      .int()
+      .min(0)
+      .max(NFSE_ISS_RATE_MAX_BPS, uiText("A alíquota do ISS vai de 0% a 5%"))
+      .nullish()
+      .transform((value) => value ?? null),
+    issRetention: z.enum(NFSE_ISS_RETENTIONS),
+    simplesActivityCode: z.enum(NFSE_SIMPLES_ACTIVITIES).nullable().optional(),
+    ibsCbsOperationAtLab: keptDigits(
+      NFSE_IBSCBS_OPERATION_CODE,
+      uiText("O indicador da operação tem 6 dígitos (ex.: 050101)"),
+    ),
+    ibsCbsOperationOnSite: keptDigits(
+      NFSE_IBSCBS_OPERATION_CODE,
+      uiText("O indicador da operação tem 6 dígitos (ex.: 050102)"),
+    ),
+    ibsCbsCst: keptDigits(
+      NFSE_IBSCBS_CST,
+      uiText("A situação tributária do IBS e da CBS tem 3 dígitos (ex.: 000)"),
+    ),
+    ibsCbsClassCode: keptDigits(
+      NFSE_IBSCBS_CLASS_CODE,
+      uiText("A classificação tributária tem 6 dígitos (ex.: 000001)"),
+    ),
+  })
+  .superRefine((value, context) => {
+    const both =
+      value.ibsCbsCst !== undefined && value.ibsCbsClassCode !== undefined;
+    if (
+      both &&
+      (value.ibsCbsCst === null) !== (value.ibsCbsClassCode === null)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: [value.ibsCbsCst === null ? "ibsCbsCst" : "ibsCbsClassCode"],
+        message: uiText(
+          "Informe a situação tributária e a classificação tributária juntas",
+        ),
+      });
+    } else if (
+      typeof value.ibsCbsCst === "string" &&
+      typeof value.ibsCbsClassCode === "string" &&
+      !value.ibsCbsClassCode.startsWith(value.ibsCbsCst)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["ibsCbsClassCode"],
+        message: uiText(
+          "A classificação tributária começa pelos 3 dígitos da situação tributária",
+        ),
+      });
+    }
+    const activity = simplesActivityMismatch(
+      value.nationalTaxCode,
+      value.simplesActivityCode ?? null,
+    );
+    if (activity) {
+      context.addIssue({
+        code: "custom",
+        path: ["simplesActivityCode"],
+        message: activity,
+      });
+    }
+  });
 export type ServiceFiscalCodeInput = z.infer<
   typeof ServiceFiscalCodeInputSchema
 >;

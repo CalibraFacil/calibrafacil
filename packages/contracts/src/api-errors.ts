@@ -312,6 +312,9 @@ export const API_ERROR_CODES = [
   "nfse_not_held",
   "nfse_held_note_gone",
   "nfse_held_note_is_ours",
+  "nfse_ibscbs_on_top_not_accepted",
+  "nfse_ibscbs_classification_invalid",
+  "nfse_simples_activity_mismatch",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

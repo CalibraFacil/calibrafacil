@@ -18,17 +18,29 @@ import {
   findDpsProblems,
   findMunicipalityByCode,
   findMunicipalityByName,
+  parseDpsReadingSwitch,
   planNfse,
+  resolveDpsReadings,
   verifyDpsSignature,
   type DpsInput,
+  type DpsReadings,
   type Municipality,
   type NfseCredential,
   type NfseServiceCodes,
   type PlannedNfse,
 } from "@calibra-facil/nfse";
 import {
+  NFSE_IBSCBS_GAP_LABELS,
+  NFSE_IBSCBS_REQUIRED_FROM,
+  NFSE_SERVICE_PLACES,
   NfseDpsDraftSchema,
+  nfseCompetenceRequiresIbsCbs,
+  nfseIbsCbsAddsToTotal,
+  nfseIbsCbsGaps,
+  nfseIbsCbsOperationFor,
   type NfseDpsDraft,
+  type NfseIbsCbsGap,
+  type NfseServicePlace,
   type PrepareNfseInput,
 } from "@calibra-facil/schemas";
 import { NFSE_DOCUMENT_MACHINE } from "@calibra-facil/schemas/machines";
@@ -57,6 +69,30 @@ import {
 } from "./guards";
 
 export type IssueBlocker = { code: string; message: string };
+
+export type NfseDpsReadingEnv = {
+  NFSE_DPS_SIMPLES_FIELDS?: string;
+  NFSE_DPS_EMPTY_IBSCBS_GROUP?: string;
+};
+
+export function dpsReadingsAt(
+  env: NfseDpsReadingEnv,
+  issuedAt: Date,
+): DpsReadings {
+  return resolveDpsReadings({
+    issuedAt,
+    simplesFields: parseDpsReadingSwitch(env.NFSE_DPS_SIMPLES_FIELDS),
+    emptyClassGroup: parseDpsReadingSwitch(env.NFSE_DPS_EMPTY_IBSCBS_GROUP),
+  });
+}
+
+function ibsCbsSettingsIncomplete(gaps: NfseIbsCbsGap[]): IssueBlocker {
+  const missing = gaps.map((gap) => NFSE_IBSCBS_GAP_LABELS[gap]).join("; ");
+  return {
+    code: "ibscbs_settings_incomplete",
+    message: `A partir da data de competência 01/01/2027, a NFS-e precisa declarar IBS e CBS. Complete as configurações de IBS e CBS em Configurações → NFS-e (falta ${missing}), ou emita esta nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.`,
+  };
+}
 
 type IssueLine = {
   itemId: number;
@@ -161,6 +197,11 @@ async function loadIssueContext(
             nbsCode: serviceFiscalCode.nbsCode,
             issRateBps: serviceFiscalCode.issRateBps,
             issRetention: serviceFiscalCode.issRetention,
+            simplesActivityCode: serviceFiscalCode.simplesActivityCode,
+            ibsCbsOperationAtLab: serviceFiscalCode.ibsCbsOperationAtLab,
+            ibsCbsOperationOnSite: serviceFiscalCode.ibsCbsOperationOnSite,
+            ibsCbsCst: serviceFiscalCode.ibsCbsCst,
+            ibsCbsClassCode: serviceFiscalCode.ibsCbsClassCode,
           })
           .from(serviceFiscalCode)
           .where(
@@ -178,6 +219,11 @@ async function loadIssueContext(
         nbsCode: row.nbsCode,
         issRateBps: row.issRateBps,
         issRetention: row.issRetention,
+        simplesActivityCode: row.simplesActivityCode,
+        ibsCbsOperationAtLab: row.ibsCbsOperationAtLab,
+        ibsCbsOperationOnSite: row.ibsCbsOperationOnSite,
+        ibsCbsCst: row.ibsCbsCst,
+        ibsCbsClassCode: row.ibsCbsClassCode,
       },
     ]),
   );
@@ -294,12 +340,39 @@ type Evaluation = {
   environment: NfseDpsDraft["environment"] | null;
   blockers: IssueBlocker[];
   drafts: Array<{ note: PlannedNfse; draft: NfseDpsDraft }>;
+  ibsCbsGaps: Record<NfseServicePlace, NfseIbsCbsGap[]>;
 };
+
+function gapsOf(
+  context: IssueContext,
+  notes: PlannedNfse[],
+  servicePlace: NfseServicePlace,
+  readings: DpsReadings,
+  declaresGroup: boolean,
+): NfseIbsCbsGap[] {
+  const profile = context.settings.profile;
+  if (!profile) return [];
+  const found = new Set<NfseIbsCbsGap>();
+  for (const note of notes) {
+    for (const gap of nfseIbsCbsGaps({
+      simplesOption: profile.simplesOption,
+      ibsCbsSimplesRegime: profile.ibsCbsSimplesRegime,
+      codes: note.codes,
+      servicePlace,
+      declaresGroup,
+      declaresSimplesFields: readings.simplesFields,
+    })) {
+      found.add(gap);
+    }
+  }
+  return [...found];
+}
 
 function evaluateIssue(
   context: IssueContext,
   input: Pick<PrepareNfseInput, "servicePlace" | "competenceDate"> | null,
   now: Date,
+  readings: DpsReadings,
 ): Evaluation {
   const { settings, document } = context;
   const { profile, emitter } = settings;
@@ -372,6 +445,28 @@ function evaluateIssue(
       })),
     );
   }
+  const planned = plan.ok ? plan.notes : [];
+  const ibsCbsGaps = {
+    provider: gapsOf(context, planned, "provider", readings, true),
+    customer: gapsOf(context, planned, "customer", readings, true),
+  } satisfies Record<NfseServicePlace, NfseIbsCbsGap[]>;
+  const releaseGaps = new Set(
+    NFSE_SERVICE_PLACES.flatMap((place) =>
+      gapsOf(context, planned, place, readings, false),
+    ),
+  );
+  if (releaseGaps.has("simples_regime")) {
+    blockers.push({
+      code: "ibscbs_simples_regime_missing",
+      message: DPS_PROBLEM_MESSAGES.ibscbs_simples_regime_missing,
+    });
+  }
+  if (releaseGaps.has("simples_activity")) {
+    blockers.push({
+      code: "simples_activity_missing",
+      message: DPS_PROBLEM_MESSAGES.simples_activity_missing,
+    });
+  }
 
   const drafts: Evaluation["drafts"] = [];
   if (input && plan.ok && profile && emitter?.cnpj && blockers.length === 0) {
@@ -390,8 +485,22 @@ function evaluateIssue(
             ? "O município do cliente não foi reconhecido: confira a cidade e a UF no cadastro do cliente, que precisam ser as da tabela do IBGE."
             : DPS_PROBLEM_MESSAGES.provider_municipality_unknown,
       });
+    } else if (
+      nfseCompetenceRequiresIbsCbs(input.competenceDate) &&
+      ibsCbsGaps[input.servicePlace].length > 0
+    ) {
+      blockers.push(ibsCbsSettingsIncomplete(ibsCbsGaps[input.servicePlace]));
     } else {
       for (const note of plan.notes) {
+        const operationCode = nfseIbsCbsOperationFor(
+          note.codes,
+          input.servicePlace,
+        );
+        const declaresGroup =
+          nfseCompetenceRequiresIbsCbs(input.competenceDate) &&
+          operationCode !== null &&
+          note.codes.ibsCbsCst !== null &&
+          note.codes.ibsCbsClassCode !== null;
         const draft: NfseDpsDraft = {
           environment: profile.environment,
           competenceDate: input.competenceDate,
@@ -404,6 +513,10 @@ function evaluateIssue(
             municipalRegistration: textOrNull(profile.municipalRegistration),
             simplesOption: profile.simplesOption,
             simplesTaxRegime: profile.simplesTaxRegime,
+            ibsCbsSimplesRegime:
+              profile.simplesOption === "me_epp"
+                ? profile.ibsCbsSimplesRegime
+                : null,
             specialTaxRegime: profile.specialTaxRegime,
             phone: textOrNull(emitter.phone),
             email: textOrNull(emitter.email),
@@ -420,6 +533,10 @@ function evaluateIssue(
             nationalTaxCode: note.codes.nationalTaxCode,
             municipalTaxCode: note.codes.municipalTaxCode,
             nbsCode: note.codes.nbsCode,
+            simplesActivityCode:
+              profile.simplesOption === "me_epp"
+                ? note.codes.simplesActivityCode
+                : null,
             description: note.description,
           },
           amounts: {
@@ -431,12 +548,24 @@ function evaluateIssue(
             rateBps: note.codes.issRateBps,
           },
           approximateTaxBps: profile.approximateTaxBps,
+          ibsCbs:
+            declaresGroup &&
+            operationCode !== null &&
+            note.codes.ibsCbsCst !== null &&
+            note.codes.ibsCbsClassCode !== null
+              ? {
+                  operationCode,
+                  cst: note.codes.ibsCbsCst,
+                  classCode: note.codes.ibsCbsClassCode,
+                }
+              : null,
         };
         const problems = findDpsProblems(
           dpsInputFromDraft(draft, {
             issuedAt: now,
             series: profile.dpsSeries,
             number: 1,
+            readings,
           }),
         );
         for (const problem of problems) {
@@ -451,12 +580,22 @@ function evaluateIssue(
     }
   }
 
-  return { environment, blockers, drafts: blockers.length > 0 ? [] : drafts };
+  return {
+    environment,
+    blockers,
+    drafts: blockers.length > 0 ? [] : drafts,
+    ibsCbsGaps,
+  };
 }
 
 function dpsInputFromDraft(
   draft: NfseDpsDraft,
-  assigned: { issuedAt: Date; series: number; number: number },
+  assigned: {
+    issuedAt: Date;
+    series: number;
+    number: number;
+    readings: DpsReadings;
+  },
 ): DpsInput {
   return {
     environment: draft.environment,
@@ -470,7 +609,17 @@ function dpsInputFromDraft(
     amounts: draft.amounts,
     iss: draft.iss,
     approximateTaxBps: draft.approximateTaxBps,
+    ibsCbs: draft.ibsCbs,
+    readings: assigned.readings,
   };
+}
+
+export function draftAddsIbsCbsToTotal(draft: NfseDpsDraft): boolean {
+  return (
+    draft.ibsCbs !== null &&
+    draft.provider.simplesOption === "me_epp" &&
+    nfseIbsCbsAddsToTotal(draft.provider.ibsCbsSimplesRegime)
+  );
 }
 
 function dpsNumberTaken(series: number, number: number) {
@@ -493,9 +642,11 @@ export async function checkNfseIssue(
   member: MemberData,
   billingDocumentId: number,
   now = new Date(),
+  env: NfseDpsReadingEnv = {},
 ) {
   const context = await loadIssueContext(o, member, billingDocumentId);
-  const evaluation = evaluateIssue(context, null, now);
+  const evaluation = evaluateIssue(context, null, now, dpsReadingsAt(env, now));
+  const profile = context.settings.profile;
   const plan = planNfse({
     lines: context.lines,
     documentDiscountCents: context.document.discountCents,
@@ -506,6 +657,14 @@ export async function checkNfseIssue(
     environment: evaluation.environment,
     noteCount: plan.ok ? plan.notes.length : 0,
     blockers: evaluation.blockers,
+    ibsCbs: {
+      requiredFrom: NFSE_IBSCBS_REQUIRED_FROM,
+      gapsAtLab: evaluation.ibsCbsGaps.provider,
+      gapsOnSite: evaluation.ibsCbsGaps.customer,
+      addsToTotal:
+        profile?.simplesOption === "me_epp" &&
+        nfseIbsCbsAddsToTotal(profile.ibsCbsSimplesRegime),
+    },
   };
 }
 
@@ -514,6 +673,7 @@ export async function prepareNfseDrafts(
   member: MemberData,
   input: PrepareNfseInput,
   now = new Date(),
+  env: NfseDpsReadingEnv = {},
 ) {
   await lockBillingDocument(ctx.o, ctx.org, input.billingDocumentId);
   const context = await loadIssueContext(
@@ -521,7 +681,12 @@ export async function prepareNfseDrafts(
     member,
     input.billingDocumentId,
   );
-  const evaluation = evaluateIssue(context, input, now);
+  const evaluation = evaluateIssue(
+    context,
+    input,
+    now,
+    dpsReadingsAt(env, now),
+  );
   if (evaluation.blockers.length > 0) throw cannotIssue(evaluation.blockers);
 
   const status = NFSE_DOCUMENT_MACHINE.requireTransition(
@@ -582,6 +747,7 @@ export async function prepareNfseDrafts(
         nationalTaxCode: draft.service.nationalTaxCode,
         serviceAmountCents: draft.amounts.serviceCents,
         billingDocumentItemIds: note.lines.map((line) => line.itemId),
+        ibsCbs: draft.ibsCbs,
       },
       performedBy: ctx.actor.userId,
     });
@@ -641,6 +807,7 @@ export async function confirmNfseDraft(
   id: number,
   openCredential: (unitId: number) => Promise<NfseCredential>,
   now = new Date(),
+  options: { acceptIbsCbsOnTop?: boolean; env?: NfseDpsReadingEnv } = {},
 ) {
   const [target] = await ctx.o
     .select({ billingDocumentId: nfseDocument.billingDocumentId })
@@ -692,6 +859,13 @@ export async function confirmNfseDraft(
     );
   }
   const draft = parsed.data;
+  const onTop = draftAddsIbsCbsToTotal(draft);
+  if (onTop && options.acceptIbsCbsOnTop !== true) {
+    throw unprocessable(
+      "nfse_ibscbs_on_top_not_accepted",
+      "Nesta nota o IBS e a CBS são pagos fora do Simples Nacional e somam-se ao valor cobrado: o total da nota será maior que o documento de cobrança. Confirme que é isso mesmo antes de enviar; a cobrança não é alterada pelo sistema.",
+    );
+  }
 
   const document = await requireLabDocument(
     ctx.o,
@@ -735,6 +909,7 @@ export async function confirmNfseDraft(
     issuedAt: now,
     series: profile.dpsSeries,
     number: profile.nextDpsNumber,
+    readings: dpsReadingsAt(options.env ?? {}, now),
   });
   const problems = findDpsProblems(dpsInput);
   if (problems.length > 0) {
@@ -827,6 +1002,7 @@ export async function confirmNfseDraft(
       dpsSeries: profile.dpsSeries,
       dpsNumber: profile.nextDpsNumber,
       serviceAmountCents: draft.amounts.serviceCents,
+      ...(onTop ? { ibsCbsOnTopAccepted: true } : {}),
     },
     performedBy: ctx.actor.userId,
   });

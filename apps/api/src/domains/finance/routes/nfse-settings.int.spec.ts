@@ -479,6 +479,7 @@ describe("service fiscal codes", () => {
       method: "PUT",
       body: {
         nationalTaxCode: "140101",
+        nbsCode: "120018200",
         issRateBps: null,
         issRetention: "retained_by_customer",
       },
@@ -486,7 +487,7 @@ describe("service fiscal codes", () => {
     expect(updated.body.data.code).toMatchObject({
       nationalTaxCode: "140101",
       lc116Item: "14.01",
-      nbsCode: null,
+      nbsCode: "120018200",
       issRateBps: null,
       issRetention: "retained_by_customer",
     });
@@ -505,15 +506,17 @@ describe("service fiscal codes", () => {
     const a = await lab();
     const valid = {
       nationalTaxCode: "170901",
+      nbsCode: "114044200",
       issRateBps: 500,
       issRetention: "not_retained",
     };
     for (const body of [
+      { ...valid, nbsCode: undefined },
       { ...valid, nationalTaxCode: "1709" },
       { ...valid, nbsCode: "123" },
       { ...valid, municipalTaxCode: "12345" },
       { ...valid, issRateBps: 501 },
-      { nationalTaxCode: "170901", issRateBps: 200 },
+      { nationalTaxCode: "170901", nbsCode: "114044200", issRateBps: 200 },
     ]) {
       const res = await call(a, `/service-codes/${a.serviceId}`, {
         method: "PUT",
@@ -530,6 +533,7 @@ describe("service fiscal codes", () => {
       method: "PUT",
       body: {
         nationalTaxCode: "170901",
+        nbsCode: "114044200",
         issRateBps: null,
         issRetention: "not_retained",
       },
@@ -540,6 +544,101 @@ describe("service fiscal codes", () => {
     expect(removed.status).toBe(204);
     const { body } = await call(a, "/service-codes");
     expect(body.data[0].code).toBeNull();
+  });
+
+  it("REQ-NFSE-IBSCBS-SET: an ME/EPP records how it pays IBS and CBS; anyone else is refused; leaving it out keeps it", async () => {
+    const a = await lab();
+    const saved = await call(a, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({ ibsCbsSimplesRegime: "outside_simples" }),
+    });
+    expect(saved.status).toBe(200);
+    expect(saved.body.profile.ibsCbsSimplesRegime).toBe("outside_simples");
+
+    const kept = await call(a, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({ municipalRegistration: "999" }),
+    });
+    expect(kept.body.profile.ibsCbsSimplesRegime).toBe("outside_simples");
+
+    const cleared = await call(a, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({ ibsCbsSimplesRegime: null }),
+    });
+    expect(cleared.body.profile.ibsCbsSimplesRegime).toBeNull();
+
+    const mei = await call(a, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({
+        simplesOption: "mei",
+        simplesTaxRegime: null,
+        ibsCbsSimplesRegime: "inside_simples",
+      }),
+    });
+    expect(mei.status).toBe(400);
+  });
+
+  it("REQ-NFSE-IBSCBS-SET: a service records its Simples activity, its operation codes and its IBS/CBS classification, checked as they are typed", async () => {
+    const a = await lab();
+    const codes = {
+      nationalTaxCode: "170901",
+      nbsCode: "1.1404.42.00",
+      issRateBps: null,
+      issRetention: "not_retained",
+      simplesActivityCode: "09",
+      ibsCbsOperationAtLab: "050101",
+      ibsCbsOperationOnSite: "050102",
+      ibsCbsCst: "000",
+      ibsCbsClassCode: "000001",
+    };
+    const saved = await call(a, `/service-codes/${a.serviceId}`, {
+      method: "PUT",
+      body: codes,
+    });
+    expect(saved.status).toBe(200);
+    expect(saved.body.data.code).toMatchObject({
+      simplesActivityCode: "09",
+      ibsCbsOperationAtLab: "050101",
+      ibsCbsOperationOnSite: "050102",
+      ibsCbsCst: "000",
+      ibsCbsClassCode: "000001",
+    });
+
+    const older = await call(a, `/service-codes/${a.serviceId}`, {
+      method: "PUT",
+      body: {
+        nationalTaxCode: "170901",
+        nbsCode: "114044300",
+        issRateBps: null,
+        issRetention: "not_retained",
+      },
+    });
+    expect(older.body.data.code).toMatchObject({
+      nbsCode: "114044300",
+      simplesActivityCode: "09",
+      ibsCbsClassCode: "000001",
+    });
+    const listed = await call(a, "/service-codes");
+    expect(listed.body.data[0].code.ibsCbsOperationOnSite).toBe("050102");
+
+    for (const body of [
+      { ...codes, ibsCbsClassCode: "200001" },
+      { ...codes, ibsCbsClassCode: null },
+      { ...codes, simplesActivityCode: "10" },
+      { ...codes, ibsCbsOperationAtLab: "5010" },
+    ]) {
+      const res = await call(a, `/service-codes/${a.serviceId}`, {
+        method: "PUT",
+        body,
+      });
+      expect(res.status, JSON.stringify(body)).toBe(400);
+    }
+    const halfStored = await call(a, `/service-codes/${a.serviceId}`, {
+      method: "PUT",
+      body: { ...codes, ibsCbsCst: undefined, ibsCbsClassCode: "200001" },
+    });
+    expect(halfStored.status).toBe(400);
+    expect(halfStored.body.code).toBe("nfse_ibscbs_classification_invalid");
   });
 
   it("REQ-NFSE-LAB: laboratory B's service, certificate and settings are out of reach of laboratory A", async () => {
