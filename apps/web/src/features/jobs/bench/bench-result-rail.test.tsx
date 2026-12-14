@@ -18,8 +18,6 @@ function renderRail(
       hasPoints
       decisionRule={null}
       criteria={[]}
-      standards={[]}
-      environment={{ summary: null, warnings: [] }}
       {...overrides}
     />,
   )
@@ -104,39 +102,5 @@ describe('BenchResultRail', () => {
         /O método informou “Conforme \(fora da zona de guarda\)”/,
       ),
     ).toBeTruthy()
-  })
-
-  it('shows each standard with its validity, and says when none is known', () => {
-    renderRail({
-      standards: [
-        {
-          id: 1,
-          name: 'Massa 1 kg',
-          certificateNumber: 'RBC-123',
-          validThrough: '2027-03-12',
-          problem: null,
-        },
-        {
-          id: 2,
-          name: 'Massa 2 kg (arquivada)',
-          certificateNumber: '',
-          validThrough: null,
-          problem: null,
-        },
-        {
-          id: 3,
-          name: 'Massa 5 kg',
-          certificateNumber: 'RBC-9',
-          validThrough: '2026-01-01',
-          problem: 'not_accepted',
-        },
-      ],
-    })
-    expect(screen.getByText('Válido até 12/03/2027')).toBeTruthy()
-    expect(screen.getByText('Validade não informada')).toBeTruthy()
-    expect(
-      screen.getByText('Não aceito no envio · válido até 01/01/2026'),
-    ).toBeTruthy()
-    expect(screen.queryByText(/—/)).toBeNull()
   })
 })

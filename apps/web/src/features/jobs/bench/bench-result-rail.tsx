@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { DecisionPill, Readout } from '@calibra-facil/ui/readout'
 import {
   Sheet,
@@ -11,7 +10,6 @@ import {
   SheetTitle,
 } from '@calibra-facil/ui/sheet'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { cn } from '@calibra-facil/ui/utils'
 
@@ -81,19 +79,6 @@ function criterionStatus(result: ValidationResult): {
       : { tone: 'warning', label: t`Aviso` }
   }
   return { tone: 'neutral', label: t`Aguardando` }
-}
-
-function standardValidityText(standard: BenchStandardInUse) {
-  const validThrough = standard.validThrough
-  if (validThrough) {
-    const date = formatCalendarDate(validThrough)
-    return standard.problem
-      ? t`Não aceito no envio · válido até ${date}`
-      : t`Válido até ${date}`
-  }
-  return standard.problem
-    ? t`Não aceito no envio · validade não informada`
-    : t`Validade não informada`
 }
 
 function PointResult({
@@ -266,16 +251,12 @@ export function BenchResultRail({
   hasPoints,
   decisionRule,
   criteria,
-  standards,
-  environment,
 }: {
   readout: BenchPointReadout | null
   pointCount: number
   hasPoints: boolean
   decisionRule: string | null
   criteria: ValidationResult[]
-  standards: BenchStandardInUse[]
-  environment: { summary: string | null; warnings: readonly string[] }
 }) {
   const ruleShownWithPoint = hasPoints && readout?.decision !== undefined
   return (
@@ -320,55 +301,6 @@ export function BenchResultRail({
           ) : null}
         </RailSection>
       ) : null}
-
-      <RailSection title={t`Padrões em uso`}>
-        {standards.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            <Trans>Nenhum padrão selecionado.</Trans>
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {standards.map((standard) => (
-              <li key={standard.id} className="flex flex-col gap-0.5">
-                <span className="font-medium text-sm">{standard.name}</span>
-                {standard.certificateNumber ? (
-                  <span className="font-mono text-muted-foreground text-xs tabular-nums">
-                    {standard.certificateNumber}
-                  </span>
-                ) : null}
-                <span
-                  className={cn(
-                    'text-xs',
-                    standard.problem
-                      ? cn('font-medium', STATUS_TONE.critical.text)
-                      : 'text-muted-foreground',
-                  )}
-                >
-                  {standardValidityText(standard)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </RailSection>
-
-      <RailSection title={t`Condições ambientais`}>
-        <p className="text-sm tabular-nums">
-          {environment.summary ?? (
-            <span className="text-muted-foreground">
-              <Trans>Não registradas</Trans>
-            </span>
-          )}
-        </p>
-        {environment.warnings.map((warning) => (
-          <p
-            key={warning}
-            className={cn('text-xs font-medium', STATUS_TONE.warning.text)}
-          >
-            {warning}
-          </p>
-        ))}
-      </RailSection>
     </div>
   )
 }

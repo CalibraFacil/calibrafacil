@@ -75,6 +75,7 @@ vi.mock('@calibra-facil/ui/toast-facade', () => ({
 }))
 
 import { ExecuteJobPage } from './execute-page'
+import { BENCH_PILL, openBenchPill } from './bench/bench-pills-test-support'
 
 describe('ExecuteJobPage workflow', () => {
   beforeEach(() => {
@@ -113,6 +114,7 @@ describe('ExecuteJobPage workflow', () => {
       String(now.getMonth() + 1).padStart(2, '0'),
       String(now.getDate()).padStart(2, '0'),
     ].join('-')
+    openBenchPill(BENCH_PILL.date)
     fireEvent.change(screen.getByLabelText('Data'), {
       target: { value: today },
     })

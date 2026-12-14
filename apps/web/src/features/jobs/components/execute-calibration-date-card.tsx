@@ -24,7 +24,9 @@ export function ExecuteCalibrationDateCard({
   onMethodDeviationsChange,
   step,
   complete,
+  part = 'all',
 }: {
+  part?: 'all' | 'date' | 'deviations'
   step?: number
   complete?: boolean
   performedAt: string
@@ -43,29 +45,39 @@ export function ExecuteCalibrationDateCard({
     <ExecuteSection
       step={step}
       complete={complete}
-      title={t`Data da calibração`}
-      description={t`O dia em que as leituras foram feitas, como sai no certificado.`}
+      title={
+        part === 'deviations'
+          ? t`Desvios em relação ao método`
+          : t`Data da calibração`
+      }
+      description={
+        part === 'deviations'
+          ? t`Impresso no certificado. Deixe em branco se a calibração seguiu o método sem alterações.`
+          : t`O dia em que as leituras foram feitas, como sai no certificado.`
+      }
     >
-      <Field>
-        <FieldLabel>
-          <Trans>Data realizada</Trans>
-        </FieldLabel>
-        <DateInput
-          value={
-            performedDate && !Number.isNaN(performedDate.getTime())
-              ? performedDate
-              : undefined
-          }
-          disabled={!isEditable}
-          onChange={(date) =>
-            onPerformedAtChange(date ? formatDateForInput(date) : '')
-          }
-          max={formatDateForInput(new Date())}
-          presets={PERFORMED_AT_PRESETS}
-          calendarProps={{ disabled: { after: new Date() } }}
-        />
-      </Field>
-      {requiresBackdateReason && (
+      {part === 'deviations' ? null : (
+        <Field>
+          <FieldLabel>
+            <Trans>Data realizada</Trans>
+          </FieldLabel>
+          <DateInput
+            value={
+              performedDate && !Number.isNaN(performedDate.getTime())
+                ? performedDate
+                : undefined
+            }
+            disabled={!isEditable}
+            onChange={(date) =>
+              onPerformedAtChange(date ? formatDateForInput(date) : '')
+            }
+            max={formatDateForInput(new Date())}
+            presets={PERFORMED_AT_PRESETS}
+            calendarProps={{ disabled: { after: new Date() } }}
+          />
+        </Field>
+      )}
+      {part !== 'deviations' && requiresBackdateReason && (
         <Field>
           <FieldLabel>
             {plural(backdateDays, {
@@ -83,25 +95,29 @@ export function ExecuteCalibrationDateCard({
           />
         </Field>
       )}
-      <Field>
-        <FieldLabel>
-          <Trans>Desvios em relação ao método</Trans>
-        </FieldLabel>
-        <Textarea
-          value={methodDeviations}
-          disabled={!isEditable}
-          rows={2}
-          maxLength={2000}
-          onChange={(e) => onMethodDeviationsChange(e.target.value)}
-          placeholder={t`Adições, desvios ou exclusões em relação ao método, se houver`}
-        />
-        <FieldDescription>
-          <Trans>
-            Impresso no certificado. Deixe em branco se a calibração seguiu o
-            método sem alterações.
-          </Trans>
-        </FieldDescription>
-      </Field>
+      {part === 'date' ? null : (
+        <Field>
+          <FieldLabel className={part === 'deviations' ? 'sr-only' : undefined}>
+            <Trans>Desvios em relação ao método</Trans>
+          </FieldLabel>
+          <Textarea
+            value={methodDeviations}
+            disabled={!isEditable}
+            rows={2}
+            maxLength={2000}
+            onChange={(e) => onMethodDeviationsChange(e.target.value)}
+            placeholder={t`Adições, desvios ou exclusões em relação ao método, se houver`}
+          />
+          {part === 'deviations' ? null : (
+            <FieldDescription>
+              <Trans>
+                Impresso no certificado. Deixe em branco se a calibração seguiu
+                o método sem alterações.
+              </Trans>
+            </FieldDescription>
+          )}
+        </Field>
+      )}
     </ExecuteSection>
   )
 }

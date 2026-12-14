@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
-import { useId, type ReactNode } from 'react'
-import { CheckIcon, ChevronDownIcon } from 'lucide-react'
+import { createContext, use, useId, type ReactNode } from 'react'
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import {
   Collapsible,
   CollapsibleContent,
@@ -8,6 +8,22 @@ import {
 } from '@calibra-facil/ui/collapsible'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
+
+export type ExecuteSectionPresentation = 'card' | 'bare' | 'line'
+
+const PresentationContext = createContext<ExecuteSectionPresentation>('card')
+
+export function ExecuteSectionAs({
+  presentation,
+  children,
+}: {
+  presentation: ExecuteSectionPresentation
+  children: ReactNode
+}) {
+  return (
+    <PresentationContext value={presentation}>{children}</PresentationContext>
+  )
+}
 
 export function ExecuteSection({
   step,
@@ -31,7 +47,71 @@ export function ExecuteSection({
   children: ReactNode
 }) {
   const descriptionId = useId()
+  const presentation = use(PresentationContext)
   const collapsible = open !== undefined && Boolean(onOpenChange)
+  if (presentation === 'bare') {
+    return (
+      <section className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h2 className="font-semibold text-sm">{title}</h2>
+            {status}
+          </div>
+          {description ? (
+            <p className="text-pretty text-muted-foreground text-xs">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        <div className={cn('flex flex-col gap-4', contentClassName)}>
+          {children}
+        </div>
+      </section>
+    )
+  }
+  if (presentation === 'line' && collapsible && onOpenChange) {
+    return (
+      <section className="min-w-0">
+        <Collapsible open={open} onOpenChange={onOpenChange}>
+          <h2 className="text-sm">
+            <CollapsibleTrigger className="flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md text-start outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <ChevronRightIcon
+                aria-hidden
+                className={cn(
+                  'size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+                  open && 'rotate-90',
+                )}
+              />
+              <span className="min-w-0 text-pretty">
+                <span className="font-medium text-foreground">{title}</span>
+                {description ? (
+                  <span className="text-muted-foreground">
+                    {' · '}
+                    {description}
+                  </span>
+                ) : null}
+              </span>
+              {status ? (
+                <span className="ms-1 flex shrink-0 items-center gap-1.5">
+                  {status}
+                </span>
+              ) : null}
+            </CollapsibleTrigger>
+          </h2>
+          <CollapsibleContent>
+            <div
+              className={cn(
+                'flex flex-col gap-4 ps-6 pt-2 pb-4',
+                contentClassName,
+              )}
+            >
+              {children}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      </section>
+    )
+  }
   const marker =
     step !== undefined ? (
       <span

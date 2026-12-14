@@ -79,6 +79,7 @@ import {
   type ExecutionFormValues,
 } from './execution-draft'
 import { EXECUTION_DRAFT_DEBOUNCE_MS } from './components/execution-unsaved-guard'
+import { BENCH_PILL, openBenchPill } from './bench/bench-pills-test-support'
 
 const scope = { organizationId: 'org-1', userId: 'user-1', jobId: '7' }
 const draftScope = { organizationId: 'org-1', userId: 'user-1' }
@@ -280,6 +281,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       })
       renderExecutePage()
       typeLoad('12.5')
+      openBenchPill(BENCH_PILL.date)
       fireEvent.change(screen.getByLabelText('Data'), {
         target: { value: today() },
       })
@@ -471,6 +473,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
     it('REQ-P07-3: the draft is cleared after a successful submit', async () => {
       renderExecutePage({ withScope: true })
       typeLoad('12.5')
+      openBenchPill(BENCH_PILL.date)
       fireEvent.change(screen.getByLabelText('Data'), {
         target: { value: today() },
       })
