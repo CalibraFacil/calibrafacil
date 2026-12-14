@@ -14,7 +14,7 @@ const customerGroupSchema = z.object({
   id: z.number(),
   publicId: z.string(),
   name: z.string(),
-  authOrganizationId: z.string(),
+  authOrganizationId: z.string().nullable(),
   createdAt: z.string(),
 });
 

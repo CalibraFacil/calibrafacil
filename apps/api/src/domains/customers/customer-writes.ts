@@ -25,18 +25,9 @@ import {
   syncLegacyIdentifier,
   type PartyIdentifierRecord,
 } from "../../lib/party-identifiers";
-import { createClientOrganizationAsServiceOwner } from "./portal-service-account";
-import { uniqueSlug } from "./unique-slug";
 
 type CustomerRow = typeof customer.$inferSelect;
 type UpdateCustomerInput = z.infer<typeof UpdateCustomerSchema>;
-
-export function provisionCustomerOrganization(name: string) {
-  return createClientOrganizationAsServiceOwner({
-    name,
-    slug: uniqueSlug(name),
-  });
-}
 
 export async function groupBelongsToLab(
   groupId: number,
@@ -121,7 +112,7 @@ async function writeIdentifiers(
 export async function createLabCustomer(
   ctx: OrgContext,
   input: CreateCustomerInput,
-  authOrganizationId: string,
+  authOrganizationId: string | null,
 ) {
   const taxId =
     input.identifiers !== undefined
@@ -311,7 +302,9 @@ export async function deleteLabCustomer(
         eq(customer.labOrganizationId, ctx.org),
       ),
     );
-  await ctx.o
-    .delete(organization)
-    .where(eq(organization.id, existing.authOrganizationId));
+  if (existing.authOrganizationId) {
+    await ctx.o
+      .delete(organization)
+      .where(eq(organization.id, existing.authOrganizationId));
+  }
 }

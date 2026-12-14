@@ -22,7 +22,6 @@ import { requireApiScope } from "../../../../middleware/api-key-auth";
 import {
   createLabCustomer,
   deleteLabCustomer,
-  provisionCustomerOrganization,
   updateLabCustomer,
 } from "../../../customers";
 import { withOrg } from "../../../../lib/org-context";
@@ -184,18 +183,8 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
       return withPreparedIdempotentMutation(
         c,
         input,
-        () => provisionCustomerOrganization(input.name),
-        async (ctx, orgResult) => {
-          if (!orgResult?.id) {
-            return {
-              status: 500,
-              body: buildPublicApiError({
-                code: "customer_create_failed",
-                message: "Falha ao criar organização do cliente",
-              }),
-            };
-          }
-
+        async () => null,
+        async (ctx) => {
           const externalId = input.externalId?.trim();
           const created = await createLabCustomer(
             ctx,
@@ -206,7 +195,7 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
               phone: input.phone,
               address: input.address,
             },
-            orgResult.id,
+            null,
           );
 
           if (externalId) {

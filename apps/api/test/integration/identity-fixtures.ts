@@ -5,6 +5,7 @@ import {
   member,
   organization,
   customerPortalAccess,
+  portalInvitation,
   portalUser,
   portalVerification,
   session as authSession,
@@ -141,6 +142,26 @@ export async function seedPortalUser(id: string, email: string) {
     emailVerified: true,
   });
   return { id, email: email.toLowerCase() };
+}
+
+export async function seedPortalInvitation(params: {
+  id: string;
+  labOrganizationId: string;
+  email: string;
+  invitedByUserId: string;
+  customerId?: number;
+  customerGroupId?: number;
+}) {
+  await db.insert(portalInvitation).values({
+    id: params.id,
+    labOrganizationId: params.labOrganizationId,
+    customerId: params.customerId ?? null,
+    customerGroupId: params.customerGroupId ?? null,
+    email: params.email.toLowerCase(),
+    status: "pending",
+    expiresAt: new Date("2030-01-01T00:00:00.000Z"),
+    invitedByUserId: params.invitedByUserId,
+  });
 }
 
 export async function seedPortalAccess(params: {

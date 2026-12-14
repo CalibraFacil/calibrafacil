@@ -2,15 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import { customerEndpoints } from "@calibra-facil/contracts";
 import { db } from "@calibra-facil/db";
-import {
-  asset,
-  assetType,
-  customer,
-  invitation,
-  member,
-  service,
-  user,
-} from "@calibra-facil/db/schema";
+import { asset, assetType, customer, service } from "@calibra-facil/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { customersRouter } from "./customers";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
@@ -19,6 +11,11 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import {
+  seedPortalAccess,
+  seedPortalInvitation,
+  seedPortalUser,
+} from "../../../../test/integration/identity-fixtures";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -41,36 +38,26 @@ async function parsedBody<TSchema extends z.ZodType>(
 async function seedLab() {
   const org = await seedOrg({ orgId: "org-customers-contract", role: "admin" });
   loginAs({ userId: org.userId, organizationId: org.orgId });
-  const clientOrgId = "client-customers-contract";
   const customerId = await seedCustomer({
     labOrganizationId: org.orgId,
-    authOrganizationId: clientOrgId,
     name: "Cliente Contrato",
     taxId: "12.345.678/0001-90",
   });
 
-  await db.insert(user).values({
-    id: "portal-user-customers-contract",
-    name: "Usuária do Portal",
-    email: "portal@cliente.test",
+  await seedPortalUser("portal-user-customers-contract", "portal@cliente.test");
+  await seedPortalAccess({
+    labOrganizationId: org.orgId,
+    portalUserId: "portal-user-customers-contract",
+    customerId,
   });
-  await db.insert(member).values({
-    id: "member-customers-contract",
-    organizationId: clientOrgId,
-    userId: "portal-user-customers-contract",
-    role: "client_user",
-    createdAt: new Date("2026-01-02T00:00:00.000Z"),
-  });
-  await db.insert(invitation).values({
+  await seedPortalInvitation({
     id: "invitation-customers-contract",
-    organizationId: clientOrgId,
+    labOrganizationId: org.orgId,
+    customerId,
     email: "convidado@cliente.test",
-    role: "client_user",
-    status: "pending",
-    expiresAt: new Date("2026-12-31T00:00:00.000Z"),
-    inviterId: org.userId,
+    invitedByUserId: org.userId,
   });
-  return { org, customerId, clientOrgId };
+  return { org, customerId };
 }
 
 describe("customers endpoints: real responses honor the definitions' response schemas", () => {

@@ -57,9 +57,10 @@ export const customer = pgTable(
     email: text("email"),
     phone: text("phone"),
     address: jsonb("address").$type<CustomerAddress>(),
-    authOrganizationId: text("auth_organization_id")
-      .notNull()
-      .references(() => organization.id, { onDelete: "cascade" }),
+    authOrganizationId: text("auth_organization_id").references(
+      () => organization.id,
+      { onDelete: "cascade" },
+    ),
     labOrganizationId: text("lab_organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
@@ -94,9 +95,10 @@ export const customerGroup = pgTable(
       .unique()
       .default(sql`gen_random_uuid()`),
     name: text("name").notNull(),
-    authOrganizationId: text("auth_organization_id")
-      .notNull()
-      .references(() => organization.id, { onDelete: "cascade" }),
+    authOrganizationId: text("auth_organization_id").references(
+      () => organization.id,
+      { onDelete: "cascade" },
+    ),
     labOrganizationId: text("lab_organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),

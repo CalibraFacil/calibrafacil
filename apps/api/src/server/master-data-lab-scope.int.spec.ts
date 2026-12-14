@@ -13,14 +13,12 @@ import {
   customer,
   customerAuditLog,
   customerGroup,
-  invitation,
   material,
   member,
   organization,
   organizationEventLog,
   service,
   serviceAuditLog,
-  user,
 } from "@calibra-facil/db/schema";
 import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { eq, sql } from "drizzle-orm";
@@ -37,6 +35,11 @@ import { unitsRouter } from "../domains/org/routes/units";
 import { servicesRouter } from "../domains/catalog/routes/services";
 import { visitJobsRouter } from "../domains/visits/routes/visits";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
+import {
+  seedPortalAccess,
+  seedPortalInvitation,
+  seedPortalUser,
+} from "../../test/integration/identity-fixtures";
 
 vi.mock("@calibra-facil/notifications", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@calibra-facil/notifications")>()),
@@ -571,31 +574,23 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
       ).toHaveLength(0);
     });
 
-    it("REQ-MD-CUST-3: GET /:id/members and /:id/invitations read the CLIENT organization's rows of the lab's customer; another lab's customer answers 400", async () => {
+    it("REQ-MD-CUST-3: GET /:id/members and /:id/invitations read the portal accesses and invitations of the lab's customer; another lab's customer answers 400", async () => {
       const { a, b } = await seedTwoLabs();
       await Promise.all(
         [a, b].map(async (lab) => {
           const portalUserId = `portal-${lab.orgId}`;
-          await db.insert(user).values({
-            id: portalUserId,
-            name: `Portal ${lab.orgId}`,
-            email: `${portalUserId}@client.test`,
+          await seedPortalUser(portalUserId, `${portalUserId}@client.test`);
+          await seedPortalAccess({
+            labOrganizationId: lab.orgId,
+            portalUserId,
+            customerId: lab.customerId,
           });
-          await db.insert(member).values({
-            id: `member-${portalUserId}`,
-            organizationId: lab.clientOrgId,
-            userId: portalUserId,
-            role: "client_user",
-            createdAt: NOW,
-          });
-          await db.insert(invitation).values({
+          await seedPortalInvitation({
             id: `invite-${lab.orgId}`,
-            organizationId: lab.clientOrgId,
+            labOrganizationId: lab.orgId,
+            customerId: lab.customerId,
             email: `invited-${lab.orgId}@client.test`,
-            role: "client_user",
-            status: "pending",
-            expiresAt: new Date("2030-01-01T00:00:00.000Z"),
-            inviterId: lab.userId,
+            invitedByUserId: lab.userId,
           });
         }),
       );
@@ -632,22 +627,10 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
 
   describe("customer groups", () => {
     async function seedGroup(lab: Lab) {
-      const groupOrgId = `group-${lab.orgId}`;
-      await withStatusRepair((tx) =>
-        tx.insert(organization).values({
-          id: groupOrgId,
-          name: `Group ${groupOrgId}`,
-          slug: groupOrgId,
-          type: "CLIENT",
-          status: "ACTIVE",
-          createdAt: NOW,
-        }),
-      );
       const [group] = await db
         .insert(customerGroup)
         .values({
           name: `Rede ${lab.orgId}`,
-          authOrganizationId: groupOrgId,
           labOrganizationId: lab.orgId,
         })
         .returning({ id: customerGroup.id });
@@ -657,31 +640,23 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
         .set({ groupId: group.id })
         .where(eq(customer.id, lab.customerId));
       const portalUserId = `group-user-${lab.orgId}`;
-      await db.insert(user).values({
-        id: portalUserId,
-        name: `Gestor ${lab.orgId}`,
-        email: `${portalUserId}@client.test`,
+      await seedPortalUser(portalUserId, `${portalUserId}@client.test`);
+      await seedPortalAccess({
+        labOrganizationId: lab.orgId,
+        portalUserId,
+        customerGroupId: group.id,
       });
-      await db.insert(member).values({
-        id: `member-${portalUserId}`,
-        organizationId: groupOrgId,
-        userId: portalUserId,
-        role: "client_user",
-        createdAt: NOW,
-      });
-      await db.insert(invitation).values({
-        id: `invite-${groupOrgId}`,
-        organizationId: groupOrgId,
+      await seedPortalInvitation({
+        id: `invite-group-${lab.orgId}`,
+        labOrganizationId: lab.orgId,
+        customerGroupId: group.id,
         email: `invited-${lab.orgId}@group.test`,
-        role: "client_user",
-        status: "pending",
-        expiresAt: new Date("2030-01-01T00:00:00.000Z"),
-        inviterId: lab.userId,
+        invitedByUserId: lab.userId,
       });
-      return { groupId: group.id, groupOrgId, portalUserId };
+      return { groupId: group.id, portalUserId };
     }
 
-    it("REQ-MD-GROUP-1: GET /:id/members and /:id/invitations read the group's CLIENT organization; another lab's group answers 404", async () => {
+    it("REQ-MD-GROUP-1: GET /:id/members and /:id/invitations read the group's portal accesses and invitations; another lab's group answers 404", async () => {
       const { a, b } = await seedTwoLabs();
       const groupA = await seedGroup(a);
       const groupB = await seedGroup(b);
