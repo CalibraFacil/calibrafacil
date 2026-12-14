@@ -79,7 +79,9 @@ export function fold(text: string): string {
 }
 
 function joinEHyphen(text: string): string {
-  return text.replace(/(?<![\p{L}\p{N}])e-(?=\p{L})/giu, "e");
+  return text
+    .replace(/(?<![\p{L}\p{N}])e-(?=\p{L})/giu, "e")
+    .replace(/(?<=\p{L})-e(?![\p{L}\p{N}])/giu, "e");
 }
 
 const PRODUCT = "calibrafacil";
@@ -296,6 +298,8 @@ const EXPANSIONS = new Map<string, string[]>([["2fa", ["dois", "fatores"]]]);
 const PAGE_PHRASES: { words: string[]; replacement: string }[] = [
   { words: ["quem", "pode"], replacement: "permissao" },
   { words: ["quem", "podem"], replacement: "permissao" },
+  { words: ["nfs", "e"], replacement: "nfse" },
+  { words: ["nf", "e"], replacement: "nfe" },
 ];
 
 const ROLE_WORDS = new Set([

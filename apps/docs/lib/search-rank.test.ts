@@ -276,6 +276,16 @@ const CLAIMS: Claim[] = [
     query: "email",
     among: { within: 4, titles: ["Notificações", "Organização e membros"] },
   },
+  { query: "nfse", first: "NFS-e" },
+  { query: "NFS-e", first: "NFS-e" },
+  { query: "nfs e", first: "NFS-e" },
+  { query: "nfs", first: "NFS-e" },
+  { query: "nota fiscal de serviço", first: "NFS-e" },
+  { query: "emitir nfse", first: "NFS-e" },
+  {
+    query: "guia fiscal",
+    first: "NFS-e: guia fiscal para laboratórios de calibração",
+  },
   { query: "laudo", first: "Certificados de calibração" },
   { query: "laudos", first: "Certificados de calibração" },
   { query: "calibra fácil", first: "Bem-vindo ao CalibraFácil" },
@@ -802,6 +812,14 @@ describe("what the reader means", () => {
   test("a hyphen after a lone e joins the word, the other hyphens split it", () => {
     assert.deepEqual(parseQuery("e-mail").words, ["email"]);
     assert.deepEqual(parseQuery("E-mails").words, ["emails"]);
+    assert.deepEqual(parseQuery("NFS-e").words, ["nfse"]);
+    assert.deepEqual(parseQuery("nfs e").words, ["nfse"]);
+    assert.deepEqual(parseQuery("a NF-e das peças").words, [
+      "a",
+      "nfe",
+      "das",
+      "pecas",
+    ]);
     assert.deepEqual(parseQuery("pré-visualização").words, [
       "pre",
       "visualizacao",
