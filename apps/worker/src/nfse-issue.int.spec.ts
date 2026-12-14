@@ -438,7 +438,7 @@ function stubGotenberg(options: { down?: boolean } = {}) {
   const realFetch = globalThis.fetch;
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = typeof input === "string" ? input : String(input);
-    if (!url.startsWith(GOTENBERG_URL)) return realFetch(input, init);
+    if (new URL(url).origin !== GOTENBERG_URL) return realFetch(input, init);
     if (options.down) return new Response("unavailable", { status: 503 });
     const form = init?.body;
     if (form instanceof FormData) {

@@ -24,6 +24,7 @@ import {
   readNfseXml,
   readRemoteState,
 } from "./wire";
+import { trimTrailingSlashes } from "@calibra-facil/shared/public-urls";
 
 export type NationalRequest = {
   method: "GET" | "POST" | "HEAD";
@@ -167,9 +168,9 @@ export function createNationalNfseProvider(
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   const baseUrl = (environment: NfseEnvironment) =>
-    (
-      options.baseUrls?.[environment] ?? NATIONAL_BASE_URLS[environment]
-    ).replace(/\/+$/, "");
+    trimTrailingSlashes(
+      options.baseUrls?.[environment] ?? NATIONAL_BASE_URLS[environment],
+    );
 
   async function call(
     environment: NfseEnvironment,
