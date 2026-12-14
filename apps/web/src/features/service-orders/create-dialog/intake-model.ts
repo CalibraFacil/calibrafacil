@@ -20,7 +20,7 @@ import { buildAssetCalibrationStatus } from '@/features/assets/detail-model'
 import type { ServiceOrderFormData } from '@/features/service-orders/forms'
 import type { IntakeInstrument } from '@/features/service-orders/types'
 
-export type InstrumentStateKind =
+type InstrumentStateKind =
   | 'in-lab'
   | 'suspended'
   | 'inactive'
