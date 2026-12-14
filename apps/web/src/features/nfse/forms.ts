@@ -383,7 +383,7 @@ export type BlockerFix =
 
 export const IBSCBS_GUARD_BLOCKER = 'competence_requires_ibscbs'
 
-export const NATIONAL_ISSUER_URL = 'https://www.nfse.gov.br/EmissorNacional/'
+const NATIONAL_ISSUER_URL = 'https://www.nfse.gov.br/EmissorNacional/'
 
 const SETTINGS_FIX: Record<string, string> = {
   profile_missing: 'identificacao-fiscal',
