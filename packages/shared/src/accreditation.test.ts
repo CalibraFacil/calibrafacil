@@ -603,7 +603,19 @@ describe("decideAccreditationSeal — the registered scope decides", () => {
     });
   });
 
-  it.each(["ukas", "cofrac", "inab", "rva", "aa"])(
+  it.each([
+    "ukas",
+    "cofrac",
+    "enac",
+    "a2la",
+    "anab",
+    "ias",
+    "nvlap",
+    "dakks",
+    "inab",
+    "rva",
+    "aa",
+  ])(
     "with %s, a partly outside certificate keeps the mark and identifies the outside points",
     (code) => {
       const decision = decide({
@@ -623,7 +635,7 @@ describe("decideAccreditationSeal — the registered scope decides", () => {
     },
   );
 
-  it.each(["enac", "ipac", "accredia", "a2la", "dakks", "other"])(
+  it.each(["accredia", "ema", "ipac", "belac", "pca", "scc", "oaa", "other"])(
     "with %s, a partly outside certificate carries no mark",
     (code) => {
       expect(
