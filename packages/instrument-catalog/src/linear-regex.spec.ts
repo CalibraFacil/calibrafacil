@@ -15,8 +15,8 @@ import { minimumLoadInE } from "./plate";
 
 const LONG = 50_000;
 const SMALL = 20_000;
-const LARGE = 4 * SMALL;
-const MAX_GROWTH = 8;
+const LARGE = 8 * SMALL;
+const MAX_GROWTH = 24;
 const NOISE_FLOOR_MS = 20;
 const MEASURABLE_MS = 2;
 const CEILING_MS = 3_000;
