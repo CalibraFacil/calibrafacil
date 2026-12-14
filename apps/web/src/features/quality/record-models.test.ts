@@ -130,7 +130,7 @@ describe('NC record', () => {
     ).toMatchObject({ label: 'Resolver NC-2026-012' })
   })
 
-  it('lists escalation (manager only), the 7.10 acknowledgement and the amendment in the panel', () => {
+  it('lists escalation (manager only), the customer acknowledgement and the amendment in the panel', () => {
     const nc = {
       status: 'under_review' as const,
       disposition: 'rework' as const,
@@ -142,12 +142,12 @@ describe('NC record', () => {
       {
         command: 'acknowledge',
         label: 'Registrar confirmação do cliente',
-        section: 'Notificação 7.10',
+        section: 'Notificação ao cliente',
       },
       {
         command: 'amend',
         label: 'Retificar certificado',
-        section: 'Notificação 7.10',
+        section: 'Notificação ao cliente',
       },
     ])
     const forTechnician = buildNcPanelActions(

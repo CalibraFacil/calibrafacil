@@ -97,8 +97,8 @@ export function ExecuteCalibrationDateCard({
         />
         <FieldDescription>
           <Trans>
-            Impresso no certificado (ISO/IEC 17025 §7.8.2.1n). Deixe em branco
-            se a calibração seguiu o método sem alterações.
+            Impresso no certificado. Deixe em branco se a calibração seguiu o
+            método sem alterações.
           </Trans>
         </FieldDescription>
       </Field>

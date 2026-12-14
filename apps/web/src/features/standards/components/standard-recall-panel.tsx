@@ -119,7 +119,7 @@ export function StandardRecallPanel({
             {t`Recall e impacto`}
           </span>
         }
-        description={t`Certificados emitidos com este padrão e a notificação dos clientes afetados (ISO/IEC 17025 §7.10).`}
+        description={t`Certificados emitidos com este padrão e a notificação dos clientes afetados.`}
       />
       <div className="mt-4">
         {!expanded ? (

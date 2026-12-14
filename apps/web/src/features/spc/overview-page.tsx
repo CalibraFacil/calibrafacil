@@ -250,7 +250,7 @@ export function SpcOverviewPage() {
       description={
         meta
           ? undefined
-          : t`Acompanhe as leituras de verificação dos padrões de referência e receba sinais quando algo sair do esperado (ISO/IEC 17025, 7.7.1).`
+          : t`Acompanhe as leituras de verificação dos padrões de referência e receba sinais quando algo sair do esperado.`
       }
       meta={meta}
       primaryAction={

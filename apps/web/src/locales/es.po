@@ -3523,8 +3523,8 @@ msgid "Ações corretivas (CAPA)"
 msgstr "Acciones correctivas (CAPA)"
 
 #: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Ações corretivas e preventivas (ISO/IEC 17025, 8.7): causa raiz, implementação e verificação de eficácia."
-msgstr "Acciones correctivas y preventivas (ISO/IEC 17025, 8.7): causa raíz, implementación y verificación de la eficacia."
+msgid "Ações corretivas e preventivas: causa raiz, implementação e verificação de eficácia."
+msgstr "Acciones correctivas y preventivas: causa raíz, implementación y verificación de la eficacia."
 
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Ações da calibração"
@@ -3605,8 +3605,8 @@ msgid "Acompanha o método selecionado."
 msgstr "Sigue el método seleccionado."
 
 #: apps/web/src/features/spc/overview-page.tsx
-msgid "Acompanhe as leituras de verificação dos padrões de referência e receba sinais quando algo sair do esperado (ISO/IEC 17025, 7.7.1)."
-msgstr "Siga las lecturas de comprobación de los patrones de referencia y reciba señales cuando algo se salga de lo esperado (ISO/IEC 17025, 7.7.1)."
+msgid "Acompanhe as leituras de verificação dos padrões de referência e receba sinais quando algo sair do esperado."
+msgstr "Siga las lecturas de comprobación de los patrones de referencia y reciba señales cuando algo se salga de lo esperado."
 
 #: apps/web/src/features/jobs/use-approved-record-actions.ts
 msgid "Acompanhe na área de Qualidade (NC)"
@@ -5628,6 +5628,10 @@ msgstr "Evaluación de impacto"
 msgid "Avaliação de impacto assinada"
 msgstr "Evaluación de impacto firmada"
 
+#: apps/web/src/features/quality/chain-model.ts
+msgid "avaliação de impacto não se aplica"
+msgstr "la evaluación de impacto no aplica"
+
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Avaliação de impacto salva"
@@ -5638,8 +5642,8 @@ msgid "Avaliação do cliente"
 msgstr "Evaluación del cliente"
 
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
-msgid "Avaliação guiada do impacto do resultado fora de tolerância nas medições do cliente (7.10)."
-msgstr "Evaluación guiada del impacto del resultado fuera de tolerancia en las mediciones del cliente (7.10)."
+msgid "Avaliação guiada do impacto do resultado fora de tolerância nas medições do cliente."
+msgstr "Evaluación guiada del impacto del resultado fuera de tolerancia en las mediciones del cliente."
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Avaliação iniciada"
@@ -5734,8 +5738,8 @@ msgid "Aviso"
 msgstr "Aviso"
 
 #: apps/web/src/features/quality/chain-model.ts
-msgid "Aviso 7.10 e avaliação de impacto"
-msgstr "Aviso 7.10 y evaluación de impacto"
+msgid "Aviso ao cliente e avaliação de impacto"
+msgstr "Aviso al cliente y evaluación de impacto"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Aviso do resultado fora de tolerância ao cliente afetado e avaliação do impacto."
@@ -7693,8 +7697,8 @@ msgid "Certificados emitidos"
 msgstr "Certificados emitidos"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
-msgid "Certificados emitidos com este padrão e a notificação dos clientes afetados (ISO/IEC 17025 §7.10)."
-msgstr "Certificados emitidos con este patrón y la notificación de los clientes afectados (ISO/IEC 17025 §7.10)."
+msgid "Certificados emitidos com este padrão e a notificação dos clientes afetados."
+msgstr "Certificados emitidos con este patrón y la notificación de los clientes afectados."
 
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Certificados emitidos continuam verificáveis na página pública de verificação"
@@ -8024,8 +8028,8 @@ msgid "Cliente no portal"
 msgstr "Cliente en el portal"
 
 #: apps/web/src/features/customers/due-model.ts
-msgid "Cliente qualificado (ISO/IEC 17025 §7.1) e dentro da validade."
-msgstr "Cliente calificado (ISO/IEC 17025 §7.1) y dentro de la validez."
+msgid "Cliente qualificado e dentro da validade."
+msgstr "Cliente calificado y dentro de la validez."
 
 #: apps/web/src/features/jobs/new-page.tsx
 msgid "Cliente qualificado e instrumento que será calibrado."
@@ -10652,8 +10656,8 @@ msgid "Defina o mínimo e o máximo aceitáveis durante a calibração. Campos e
 msgstr "Defina el mínimo y el máximo aceptables durante la calibración. Los campos en blanco no se verifican."
 
 #: apps/web/src/features/quality/nc-record-model.ts
-msgid "Defina o que fazer com o trabalho não conforme (7.10). A resolução da NC depende dela."
-msgstr "Defina qué hacer con el trabajo no conforme (7.10). La resolución de la NC depende de ello."
+msgid "Defina o que fazer com o trabalho não conforme. A resolução da NC depende dela."
+msgstr "Defina qué hacer con el trabajo no conforme. La resolución de la NC depende de ello."
 
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "Defina um padrão na carteira"
@@ -16211,10 +16215,6 @@ msgstr "Genere los registros DNS para un subdominio dedicado al envío."
 msgid "Gere um token DNS para ver o registro a publicar."
 msgstr "Genere un token DNS para ver el registro que debe publicar."
 
-#: apps/web/src/features/customers/compliance-page.tsx
-msgid "Gerenciamento do status de qualificação conforme ISO 17025:2017."
-msgstr "Gestión del estado de calificación conforme a ISO 17025:2017."
-
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Gerenciar"
 msgstr "Administrar"
@@ -16706,14 +16706,6 @@ msgstr "Imagen de la firma"
 msgid "Impacto"
 msgstr "Impacto"
 
-#: apps/web/src/features/quality/nc-detail-page.tsx
-msgid "Impacto 7.10"
-msgstr "Impacto 7.10"
-
-#: apps/web/src/features/quality/chain-model.ts
-msgid "impacto 7.10 não se aplica"
-msgstr "el impacto 7.10 no aplica"
-
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Impacto confirmado"
 msgstr "Impacto confirmado"
@@ -16756,8 +16748,8 @@ msgid "Implementada: verificar a eficácia da ação e registrar a evidência an
 msgstr "Implementada: verificar la eficacia de la acción y registrar la evidencia antes de cerrar."
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
-msgid "Impresso no certificado (ISO/IEC 17025 §7.8.2.1n). Deixe em branco se a calibração seguiu o método sem alterações."
-msgstr "Se imprime en el certificado (ISO/IEC 17025 §7.8.2.1n). Deje en blanco si la calibración siguió el método sin cambios."
+msgid "Impresso no certificado. Deixe em branco se a calibração seguiu o método sem alterações."
+msgstr "Se imprime en el certificado. Deje en blanco si la calibración siguió el método sin cambios."
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "Impressões digitais do método, das entradas e do resultado salvos, para a auditoria do cálculo."
@@ -19639,8 +19631,8 @@ msgid "Não declarada"
 msgstr "No declarada"
 
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
-msgid "Não declarada: a conformidade é julgada por aceitação simples. Declare a regra do laboratório (ISO/IEC 17025 7.8.6)."
-msgstr "No declarada: la conformidad se juzga por aceptación simple. Declare la regla del laboratorio (ISO/IEC 17025 7.8.6)."
+msgid "Não declarada: a conformidade é julgada por aceitação simples. Declare a regra de decisão do laboratório."
+msgstr "No declarada: la conformidad se juzga por aceptación simple. Declare la regla de decisión del laboratorio."
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "não definido"
@@ -21797,15 +21789,13 @@ msgstr "Notas técnicas internas"
 msgid "Notificação"
 msgstr "Notificación"
 
-#: apps/web/src/features/quality/nc-record-model.ts
-msgid "Notificação 7.10"
-msgstr "Notificación 7.10"
-
 #: apps/web/src/features/notifications/inbox-page.tsx
 msgid "Notificação anterior"
 msgstr "Notificación anterior"
 
 #: apps/web/src/features/quality/chain-model.ts
+#: apps/web/src/features/quality/nc-detail-page.tsx
+#: apps/web/src/features/quality/nc-record-model.ts
 msgid "Notificação ao cliente"
 msgstr "Notificación al cliente"
 
@@ -22708,8 +22698,8 @@ msgid "O padrão {name} ainda não possui PDF do certificado original."
 msgstr "El patrón {name} aún no tiene el PDF del certificado original."
 
 #: apps/web/src/features/standards/detail-page.tsx
-msgid "O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo (ISO/IEC 17025 §7.10)."
-msgstr "El patrón está fuera de tolerancia: decida el impacto en los certificados ya emitidos con él antes de renovarlo (ISO/IEC 17025 §7.10)."
+msgid "O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo."
+msgstr "El patrón está fuera de tolerancia: decida el impacto en los certificados ya emitidos con él antes de renovarlo."
 
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Depois, avalie o impacto nos certificados emitidos no painel de recall desta página."
@@ -22850,8 +22840,8 @@ msgid "O que faturar"
 msgstr "Qué facturar"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
-msgid "O que fazer com o trabalho não conforme (7.10)."
-msgstr "Qué hacer con el trabajo no conforme (7.10)."
+msgid "O que fazer com o trabalho não conforme."
+msgstr "Qué hacer con el trabajo no conforme."
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "O que foi feito e onde está a evidência."
@@ -24515,8 +24505,8 @@ msgid "Participação em {participatedOn}"
 msgstr "Participación el {participatedOn}"
 
 #: apps/web/src/features/proficiency-tests/list-page.tsx
-msgid "Participações em ensaios de proficiência e comparações interlaboratoriais (ISO/IEC 17025, 7.7.2)."
-msgstr "Participaciones en ensayos de aptitud y comparaciones interlaboratorio (ISO/IEC 17025, 7.7.2)."
+msgid "Participações em ensaios de proficiência e comparações interlaboratoriais."
+msgstr "Participaciones en ensayos de aptitud y comparaciones interlaboratorio."
 
 #: apps/web/src/features/passkeys/components/passkey-nudge-banner.tsx
 #: apps/web/src/features/passkeys/passkeys-page.tsx
@@ -26092,8 +26082,8 @@ msgid "Qualificação alterada"
 msgstr "Calificación modificada"
 
 #: apps/web/src/features/personnel/list-page.tsx
-msgid "Qualificação dos técnicos por escopo (ISO/IEC 17025, 6.2): treinamento, avaliação e validade."
-msgstr "Calificación de los técnicos por alcance (ISO/IEC 17025, 6.2): capacitación, evaluación y validez."
+msgid "Qualificação dos técnicos por escopo: treinamento, avaliação e validade."
+msgstr "Calificación de los técnicos por alcance: capacitación, evaluación y validez."
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Qualificação e auditoria"
@@ -26887,8 +26877,8 @@ msgid "Regime tributário"
 msgstr "Régimen tributario"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
-msgid "Registra que o cliente confirmou a notificação 7.10 por outro canal. O registro entra no histórico e não pode ser desfeito."
-msgstr "Registra que el cliente confirmó la notificación 7.10 por otro canal. El registro entra en el historial y no se puede deshacer."
+msgid "Registra que o cliente confirmou a notificação por outro canal. O registro entra no histórico e não pode ser desfeito."
+msgstr "Registra que el cliente confirmó la notificación por otro canal. El registro entra en el historial y no se puede deshacer."
 
 #: apps/web/src/features/quality/nc-record-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
@@ -27039,8 +27029,8 @@ msgid "Registrar NC"
 msgstr "Registrar NC"
 
 #: apps/web/src/features/jobs/components/issued-record-overlays.tsx
-msgid "Registrar NC 7.10"
-msgstr "Registrar NC 7.10"
+msgid "Registrar NC de fora de tolerância"
+msgstr "Registrar NC por fuera de tolerancia"
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Registrar os resultados do ensaio?"
@@ -27912,8 +27902,8 @@ msgid "Resultado"
 msgstr "Resultado"
 
 #: apps/web/src/features/quality/nc-new-page.tsx
-msgid "Resultado “como encontrado” fora de tolerância: exige notificar o cliente e avaliar o impacto (7.10)."
-msgstr "Resultado “como se encontró” fuera de tolerancia: exige notificar al cliente y evaluar el impacto (7.10)."
+msgid "Resultado “como encontrado” fora de tolerância: exige notificar o cliente e avaliar o impacto."
+msgstr "Resultado “como se encontró” fuera de tolerancia: exige notificar al cliente y evaluar el impacto."
 
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Resultado ao vivo"
@@ -28716,6 +28706,10 @@ msgstr "Si la hoja de cálculo tiene un punto por fila, péguela de esa forma."
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "Se foi engano, tente de novo ou fale com quem administra o provedor no seu laboratório."
 msgstr "Si fue un error, intente de nuevo o hable con quien administra el proveedor en su laboratorio."
+
+#: apps/web/src/features/customers/compliance-page.tsx
+msgid "Se o cliente está qualificado e até quando a qualificação vale."
+msgstr "Si el cliente está calificado y hasta cuándo es válida la calificación."
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Se o cliente já pode baixar o certificado, conforme a política de liberação."
@@ -30270,8 +30264,8 @@ msgid "Só um gerente técnico verifica a eficácia."
 msgstr "Solo un gerente técnico verifica la eficacia."
 
 #: apps/web/src/features/quality/chain-model.ts
-msgid "Só um resultado fora de tolerância exige avaliar o impacto (7.10)."
-msgstr "Solo un resultado fuera de tolerancia exige evaluar el impacto (7.10)."
+msgid "Só um resultado fora de tolerância exige avaliar o impacto."
+msgstr "Solo un resultado fuera de tolerancia exige evaluar el impacto."
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Só vale quando uma sequência nova é criada; as já iniciadas seguem de onde estão."
@@ -31515,8 +31509,8 @@ msgid "Trabalho em andamento"
 msgstr "Trabajo en curso"
 
 #: apps/web/src/features/quality/nc-list-page.tsx
-msgid "Trabalho não conforme (ISO/IEC 17025, 7.10): registro, disposição e resolução."
-msgstr "Trabajo no conforme (ISO/IEC 17025, 7.10): registro, tratamiento y resolución."
+msgid "Trabalho não conforme: registro, disposição e resolução."
+msgstr "Trabajo no conforme: registro, tratamiento y resolución."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "tradução"

@@ -23,7 +23,7 @@ function qualificationPresentations(): Record<
     qualified: {
       label: t`Qualificado`,
       tone: 'ok',
-      description: t`Cliente qualificado (ISO/IEC 17025 §7.1) e dentro da validade.`,
+      description: t`Cliente qualificado e dentro da validade.`,
     },
     pending: {
       label: t`Pendente`,

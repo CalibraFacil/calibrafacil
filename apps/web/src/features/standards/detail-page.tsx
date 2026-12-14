@@ -426,7 +426,7 @@ export function StandardDetailPage({ id }: { id: string }) {
       return (
         <NextActionCard
           title={t`Próximo passo`}
-          description={t`O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo (ISO/IEC 17025 §7.10).`}
+          description={t`O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo.`}
           primary={primary}
         />
       )

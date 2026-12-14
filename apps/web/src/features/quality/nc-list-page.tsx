@@ -309,7 +309,7 @@ export function NCListPage() {
       description={
         meta
           ? undefined
-          : t`Trabalho não conforme (ISO/IEC 17025, 7.10): registro, disposição e resolução.`
+          : t`Trabalho não conforme: registro, disposição e resolução.`
       }
       meta={meta}
       primaryAction={

@@ -198,9 +198,9 @@ function impactNode(input: NcChainInput): ChainNode {
     return {
       ...base,
       title: t`Não se aplica`,
-      detail: t`Só um resultado fora de tolerância exige avaliar o impacto (7.10).`,
+      detail: t`Só um resultado fora de tolerância exige avaliar o impacto.`,
       state: 'none',
-      absent: t`impacto 7.10 não se aplica`,
+      absent: t`avaliação de impacto não se aplica`,
     }
   }
   if (nc.triggerSource === 'standard_recall') {
@@ -263,7 +263,7 @@ function impactNode(input: NcChainInput): ChainNode {
   return {
     ...base,
     title: t`Notificação ao cliente`,
-    detail: t`Aviso 7.10 e avaliação de impacto`,
+    detail: t`Aviso ao cliente e avaliação de impacto`,
     status: {
       label: OOT_NOTIFICATION_STATUS.label(notification.status),
       tone: OOT_NOTIFICATION_STATUS.tone(notification.status),
