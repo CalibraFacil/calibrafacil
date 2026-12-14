@@ -1304,6 +1304,10 @@ msgid "Erro ao registrar resultados"
 msgstr "Could not record the results"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar solicitação"
+msgstr "Error logging the request"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao rejeitar"
 msgstr "Could not reject"
 
@@ -1626,6 +1630,10 @@ msgstr "Could not download the certificate"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao baixar o pacote."
 msgstr "Could not download the package."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao buscar instrumentos"
+msgstr "Failed to search instruments"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao cancelar convite"
@@ -3286,6 +3294,10 @@ msgstr "Select at least one instrument"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Selecione pelo menos um treinamento"
 msgstr "Select at least one training"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione um cliente"
+msgstr "Select a customer"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sem conexão com o servidor. Tente de novo."

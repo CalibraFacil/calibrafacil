@@ -52,6 +52,10 @@ msgstr "{currentPage} of {pageCount}"
 msgid "{from}–{to} de {count}"
 msgstr "{from}–{to} of {count}"
 
+#: packages/ui/src/components/property-pill.tsx
+msgid "{label}…"
+msgstr "{label}…"
+
 #: packages/ui/src/components/pdf-preview-model.ts
 msgid "{pageCount, plural, =0 {0 páginas} one {# página} other {# páginas}}"
 msgstr "{pageCount, plural, one {# page} other {# pages}}"
@@ -414,6 +418,10 @@ msgstr "GUM engine {engine}"
 #: packages/ui/src/components/record-timeline.tsx
 msgid "Mudança de status"
 msgstr "Status change"
+
+#: packages/ui/src/components/property-pill.tsx
+msgid "Nada encontrado"
+msgstr "Nothing found"
 
 #: packages/ui/src/components/pdf-document.ts
 #: packages/ui/src/components/pdf-page.tsx

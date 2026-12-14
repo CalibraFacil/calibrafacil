@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -381,17 +382,7 @@ export function ServiceOrderCreateDialog({
               </FieldError>
             ) : null}
             {instrument?.openServiceOrder ? (
-              <p className="text-muted-foreground text-sm">
-                {t`Este instrumento já está no laboratório em`}{' '}
-                <Link
-                  className="font-mono text-link hover:underline"
-                  params={{ publicId: instrument.openServiceOrder.publicId }}
-                  to="/dashboard/service-orders/$publicId"
-                >
-                  {instrument.openServiceOrder.serviceOrderNumber}
-                </Link>
-                {t`. Abra outra OS só para um serviço separado.`}
-              </p>
+              <OpenOrderNotice order={instrument.openServiceOrder} />
             ) : null}
 
             <div className="flex flex-col gap-3 border-t pt-4">
@@ -784,6 +775,29 @@ export function ServiceOrderCreateDialog({
         </EntityFormSheet>
       </DialogPopup>
     </Dialog>
+  )
+}
+
+function OpenOrderNotice({
+  order,
+}: {
+  order: NonNullable<IntakeInstrument['openServiceOrder']>
+}) {
+  const number = order.serviceOrderNumber
+  return (
+    <p className="text-muted-foreground text-sm">
+      <Trans>
+        Este instrumento já está no laboratório em{' '}
+        <Link
+          className="font-mono text-link hover:underline"
+          params={{ publicId: order.publicId }}
+          to="/dashboard/service-orders/$publicId"
+        >
+          {number}
+        </Link>
+        . Abra outra OS só para um serviço separado.
+      </Trans>
+    </p>
   )
 }
 
