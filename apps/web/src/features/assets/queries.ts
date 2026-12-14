@@ -464,6 +464,7 @@ export function useInstrumentCatalogModel(id: string | null, enabled: boolean) {
     enabled: enabled && id !== null,
     staleTime: 5 * 60_000,
   })
+}
 
 export function loadAssetRef(id: string) {
   return calibraApi.assets.get({ params: { id } })
