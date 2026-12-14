@@ -4,6 +4,7 @@ const identity: Translator = (text) => text;
 
 let translator: Translator = identity;
 
+/* @__NO_SIDE_EFFECTS__ */
 export function uiText(text: string, context?: string): string {
   void context;
   return text;
