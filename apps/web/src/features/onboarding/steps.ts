@@ -13,6 +13,47 @@ export type ActivationStep = {
   to: string
   requires: ActivationStepId[]
   pointer?: { target: string; description: MessageDescriptor }
+  outsideBrazil?: {
+    when: 'country' | 'icpBrasil'
+    label?: MessageDescriptor
+    help?: MessageDescriptor
+    pointer?: MessageDescriptor
+  }
+}
+
+export type ChecklistCountry = {
+  brazilianLab: boolean
+  icpBrasil: boolean
+}
+
+export const BRAZILIAN_CHECKLIST: ChecklistCountry = {
+  brazilianLab: true,
+  icpBrasil: true,
+}
+
+function usesOutsideBrazilCopy(
+  step: ActivationStep,
+  country: ChecklistCountry,
+): boolean {
+  if (!step.outsideBrazil) return false
+  return step.outsideBrazil.when === 'icpBrasil'
+    ? !country.icpBrasil
+    : !country.brazilianLab
+}
+
+export function activationStepCopy(
+  step: ActivationStep,
+  country: ChecklistCountry = BRAZILIAN_CHECKLIST,
+): { label: string; help: string; pointer: string | null } {
+  const outside = usesOutsideBrazilCopy(step, country)
+    ? step.outsideBrazil
+    : undefined
+  const pointer = outside?.pointer ?? step.pointer?.description
+  return {
+    label: i18n._(outside?.label ?? step.label),
+    help: i18n._(outside?.help ?? step.help),
+    pointer: pointer ? i18n._(pointer) : null,
+  }
 }
 
 export const ACTIVATION_STEPS: ActivationStep[] = [
@@ -22,6 +63,10 @@ export const ACTIVATION_STEPS: ActivationStep[] = [
     help: msg`Razão social, CNPJ, contato e cidade saem impressos no certificado.`,
     to: '/dashboard/settings/organization',
     requires: [],
+    outsideBrazil: {
+      when: 'country',
+      help: msg`Razão social, identificadores, contato e endereço saem impressos nos documentos.`,
+    },
   },
   {
     id: 'methodPublished',
@@ -55,6 +100,10 @@ export const ACTIVATION_STEPS: ActivationStep[] = [
       target: 'signing-certificate-add',
       description: msg`Envie o arquivo .p12 ou .pfx com a senha dele. A chave fica guardada criptografada.`,
     },
+    outsideBrazil: {
+      when: 'icpBrasil',
+      label: msg`Adicionar um certificado de assinatura`,
+    },
   },
   {
     id: 'customer',
@@ -65,6 +114,11 @@ export const ACTIVATION_STEPS: ActivationStep[] = [
     pointer: {
       target: 'customers-new',
       description: msg`Informe o CNPJ do cliente: razão social, endereço e contato vêm preenchidos.`,
+    },
+    outsideBrazil: {
+      when: 'country',
+      help: msg`O país do cliente define os identificadores e o formato do endereço.`,
+      pointer: msg`Escolha o país do cliente; os identificadores e o endereço seguem o formato dele.`,
     },
   },
   {
@@ -96,12 +150,15 @@ export type ActivationChecklistView = {
 
 export function buildActivationChecklistView(
   checklist: ActivationChecklistResponse,
+  country: ChecklistCountry = BRAZILIAN_CHECKLIST,
 ): ActivationChecklistView {
   const doneById = new Map(
     checklist.steps.map((step) => [step.id, step.done] as const),
   )
   const labelById = new Map(
-    ACTIVATION_STEPS.map((step) => [step.id, i18n._(step.label)] as const),
+    ACTIVATION_STEPS.map(
+      (step) => [step.id, activationStepCopy(step, country).label] as const,
+    ),
   )
 
   const steps = ACTIVATION_STEPS.map((step) => {
@@ -109,10 +166,11 @@ export function buildActivationChecklistView(
       .filter((requirement) => doneById.get(requirement) !== true)
       .map((requirement) => labelById.get(requirement) ?? requirement)
 
+    const copy = activationStepCopy(step, country)
     return {
       ...step,
-      label: i18n._(step.label),
-      help: i18n._(step.help),
+      label: copy.label,
+      help: copy.help,
       done: doneById.get(step.id) === true,
       locked: blockedBy.length > 0,
       blockedBy,

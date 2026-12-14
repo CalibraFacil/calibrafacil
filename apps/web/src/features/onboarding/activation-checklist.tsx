@@ -24,6 +24,7 @@ import { cn } from '@calibra-facil/ui/utils'
 import { startInterfaceTour } from './interface-tour'
 import { useActivationChecklist } from './queries'
 import { buildActivationChecklistView, type ActivationStepView } from './steps'
+import { useChecklistCountry } from './checklist-country'
 
 function dismissalKey(organizationId: string) {
   return `calibra:onboarding-dismissed:${organizationId}`
@@ -47,10 +48,11 @@ export function ActivationChecklist({
     readDismissed(organizationId),
   )
   const { data, isPending } = useActivationChecklist({ enabled: !dismissed })
+  const checklistCountry = useChecklistCountry()
 
   if (dismissed || isPending || !data) return null
 
-  const view = buildActivationChecklistView(data)
+  const view = buildActivationChecklistView(data, checklistCountry)
   if (view.complete) return null
 
   function dismiss() {
