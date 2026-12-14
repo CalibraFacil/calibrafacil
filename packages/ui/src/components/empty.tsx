@@ -102,7 +102,7 @@ export function EmptyMedia({
   );
 }
 
-export type EmptyTitleElement = "h2" | "h3" | "h4" | "div";
+export type EmptyTitleElement = "h1" | "h2" | "h3" | "h4" | "div";
 
 export function EmptyTitle({
   className,

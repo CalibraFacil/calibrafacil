@@ -1,20 +1,13 @@
 import { t } from '@lingui/core/macro'
-import { Link, useRouter } from '@tanstack/react-router'
+import { Link, useLocation, useRouter } from '@tanstack/react-router'
 import { CompassIcon, TriangleAlertIcon } from 'lucide-react'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
-import { Button } from '@calibra-facil/ui/button'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
+import { EmptyState } from '@calibra-facil/ui/empty'
 import { Spinner } from '@calibra-facil/ui/spinner'
-import { ACTION_BUTTON_CLASS } from '@calibra-facil/ui/instrument-panel'
 import { reportClientError } from '@calibra-facil/shared/client-error'
+
+import { useOptionalCommandPalette } from '@/features/command-palette/command-context'
 
 const BOUNDARY_WRAPPER_CLASS =
   'flex min-h-[60vh] w-full items-center justify-center p-6'
@@ -24,37 +17,23 @@ function RouteErrorFallback({ reset }: ErrorComponentProps) {
 
   return (
     <div className={BOUNDARY_WRAPPER_CLASS}>
-      <Empty className="max-w-md border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <TriangleAlertIcon />
-          </EmptyMedia>
-          <EmptyTitle>{t`Algo deu errado ao carregar esta página`}</EmptyTitle>
-          <EmptyDescription>
-            {t`O erro foi registrado. Tente novamente; se o problema continuar, volte ao início.`}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button
-              className={ACTION_BUTTON_CLASS}
-              onClick={() => {
-                reset()
-                void router.invalidate()
-              }}
-            >
-              {t`Tentar novamente`}
-            </Button>
-            <Button
-              variant="outline"
-              className={ACTION_BUTTON_CLASS}
-              render={<Link to="/dashboard" />}
-            >
-              {t`Ir para o início`}
-            </Button>
-          </div>
-        </EmptyContent>
-      </Empty>
+      <EmptyState
+        titleAs="h1"
+        icon={TriangleAlertIcon}
+        title={t`Algo deu errado ao carregar esta página`}
+        description={t`O erro foi registrado. Tente novamente; se o problema continuar, volte ao início.`}
+        primaryAction={{
+          label: t`Tentar novamente`,
+          onClick: () => {
+            reset()
+            void router.invalidate()
+          },
+        }}
+        secondaryAction={{
+          label: t`Ir para o início`,
+          render: <Link to="/dashboard" />,
+        }}
+      />
     </div>
   )
 }
@@ -71,27 +50,38 @@ export function RoutePendingFallback() {
 }
 
 function RouteNotFoundFallback() {
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const palette = useOptionalCommandPalette()
   return (
     <div className={BOUNDARY_WRAPPER_CLASS}>
-      <Empty className="max-w-md border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <CompassIcon />
-          </EmptyMedia>
-          <EmptyTitle>{t`Página não encontrada`}</EmptyTitle>
-          <EmptyDescription>
-            {t`O endereço pode ter mudado ou o conteúdo não existe mais.`}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button
-            className={ACTION_BUTTON_CLASS}
-            render={<Link to="/dashboard" />}
-          >
-            {t`Ir para o início`}
-          </Button>
-        </EmptyContent>
-      </Empty>
+      <EmptyState
+        titleAs="h1"
+        icon={CompassIcon}
+        title={t`Página não encontrada`}
+        description={
+          <>
+            <code className="font-mono text-foreground text-xs break-all">
+              {pathname}
+            </code>
+            <span className="mt-1 block">
+              {t`O endereço pode ter mudado ou o conteúdo não existe mais.`}
+            </span>
+          </>
+        }
+        primaryAction={{
+          label: t`Ir para o início`,
+          render: <Link to="/dashboard" />,
+        }}
+        {...(palette
+          ? {
+              secondaryAction: {
+                label: t`Buscar`,
+                onClick: () => palette.setOpen(true),
+                shortcut: { keys: ['k'], mod: true },
+              },
+            }
+          : {})}
+      />
     </div>
   )
 }

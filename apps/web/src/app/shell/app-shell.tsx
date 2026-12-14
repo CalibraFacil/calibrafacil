@@ -38,6 +38,7 @@ import {
 } from '@/runtime/sync-status'
 
 import { AccountMenu } from './account-menu'
+import { ConnectionStatus } from './connection-status'
 import { CreateMenu } from './create-menu'
 import { navIcons } from './icons'
 import { useLocalStore } from './local-store'
@@ -391,6 +392,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       createMenu={createMenu(false)}
       footer={
         <>
+          <ConnectionStatus />
           <PanelFootNudges
             organizationId={activeOrganizationId}
             showSetup={access.audience === 'manager'}
@@ -418,6 +420,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         // has a menu to open.
         panelShown ? null : (
           <>
+            <ConnectionStatus compact />
             <SearchButton
               compact
               shortcut={searchShortcut}
@@ -496,6 +499,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </span>
                 ) : null}
               </p>
+              <ConnectionStatus compact />
               <button
                 type="button"
                 onClick={openSearch}

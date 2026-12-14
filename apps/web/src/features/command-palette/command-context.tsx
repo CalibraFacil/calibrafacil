@@ -45,6 +45,10 @@ const CommandPaletteContext = createContext<CommandPaletteContextType | null>(
   null,
 )
 
+export function useOptionalCommandPalette() {
+  return useContext(CommandPaletteContext)
+}
+
 export function useCommandPalette() {
   const context = useContext(CommandPaletteContext)
   if (!context) {
