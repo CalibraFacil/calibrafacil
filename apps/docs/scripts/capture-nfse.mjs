@@ -531,7 +531,7 @@ if (!danfseHtml) throw new Error("the DANFSe fixture is not an NFS-e");
 console.log("fixtures match the contracts");
 
 async function waitForMail(to, since) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  for (let attempt = 0; attempt < 240; attempt += 1) {
     const response = await fetch(
       `${args.mailpit}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}&limit=5`,
     );
@@ -583,6 +583,8 @@ async function newContext(
     reducedMotion: "reduce",
     storageState,
   });
+  context.setDefaultNavigationTimeout(180_000);
+  context.setDefaultTimeout(90_000);
   await guard(context, fixtures);
   await context.clock.setFixedTime(CLOCK);
   await context.addInitScript((appLocale) => {
@@ -608,7 +610,7 @@ async function labSession(browser) {
   await otp.waitFor();
   await otp.click();
   await page.keyboard.type(code);
-  await page.waitForURL(/\/dashboard/, { timeout: 30_000 });
+  await page.waitForURL(/\/dashboard/, { timeout: 180_000 });
   const state = await context.storageState();
   await context.close();
   return state;

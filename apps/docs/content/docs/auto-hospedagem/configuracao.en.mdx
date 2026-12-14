@@ -275,6 +275,8 @@ notes.
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `NFSE_NATIONAL_PRODUCTION_URL` | URL | `https://sefin.nfse.gov.br/v2` | API, worker | no | Base URL of the national NFS-e API in production. |
 | `NFSE_NATIONAL_RESTRICTED_URL` | URL | `https://sefin.producaorestrita.nfse.gov.br/API/SefinNacional` | API, worker | no | Base URL of the national API in produção restrita, the test environment. |
+| `NFSE_DPS_SIMPLES_FIELDS` | `auto`, `on` or `off` | `auto` | API | no | Whether an ME/EPP's declaration carries the two Simples fields of the national system's December 2026 release (how IBS and CBS are paid, and the Simples activity). `auto` sends them from 24/12/2026, the published date; `on` or `off` force it if the national system moves that date. |
+| `NFSE_DPS_EMPTY_IBSCBS_GROUP` | `auto`, `on` or `off` | `auto` | API | no | Whether a fully taxed service (situation 000) declares the empty `gIBSCBS` group that the same release asks for. `auto` follows `NFSE_DPS_SIMPLES_FIELDS`. |
 
 ### Records retention
 

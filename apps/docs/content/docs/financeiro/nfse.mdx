@@ -24,10 +24,12 @@ Três regras valem em toda esta página:
   emissor nacional e vincule a nota.
 
   A partir da data de competência **01/01/2027**, a nota de um optante do
-  Simples Nacional também precisa declarar IBS e CBS. Enquanto o sistema não
-  declara esse grupo, ele não prepara nem envia uma nota com competência em
-  2027: emita-a pelo Emissor Nacional e depois use **Vincular NFS-e** no
-  documento de cobrança.
+  Simples Nacional também precisa declarar IBS e CBS. O sistema declara esse
+  grupo quando as configurações de IBS e CBS da unidade e dos serviços estão
+  completas ([IBS e CBS a partir de 2027](#ibs-e-cbs-a-partir-de-2027)); sem
+  elas, ele não prepara nem envia uma nota com competência em 2027 e diz o que
+  falta. Nesse caso, complete as configurações ou emita a nota pelo Emissor
+  Nacional e depois use **Vincular NFS-e** no documento de cobrança.
 </Aside>
 
 ## O que decidir com o contador
@@ -39,12 +41,14 @@ nacional dizem sobre cada ponto, com as fontes.
 | Decisão                                                                                                                    | Onde entra                                                             |
 | :------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
 | O laboratório é MEI, ME/EPP ou não optante do Simples Nacional; para ME/EPP, o regime de apuração                          | **Configurações → NFS-e**                                              |
+| Para ME/EPP: como o IBS e a CBS são pagos a partir de 2027 (dentro do Simples, só a CBS dentro, ou os dois fora)           | **Configurações → NFS-e**                                              |
 | Regime especial de tributação do ISS, se houver                                                                            | **Configurações → NFS-e**                                              |
 | Inscrição municipal e código IBGE do município                                                                             | **Configurações → NFS-e**                                              |
 | A série das DPS emitidas pelo sistema (uma série que nenhum outro emissor do laboratório usa) e o número em que ela começa | **Configurações → NFS-e**                                              |
 | Percentual aproximado de tributos (Lei 12.741/2012), se for informado na nota                                              | **Configurações → NFS-e**                                              |
 | Para cada serviço: código de tributação nacional (6 dígitos), código municipal e NBS quando o município pede               | **Códigos fiscais dos serviços**                                       |
 | Para cada serviço: o ISS é retido pelo tomador? Com qual alíquota?                                                         | **Códigos fiscais dos serviços**                                       |
+| Para cada serviço: o NBS, a atividade do Simples, os indicadores da operação (no laboratório e no cliente) e a situação e a classificação do IBS e da CBS | **Códigos fiscais dos serviços**                                       |
 | Linhas de peça ou material entram na nota de serviço ou vão em nota de mercadoria (NF-e)?                                  | Fora do sistema: ele não emite nota com linhas de material             |
 | Como um abatimento ou crédito (linha de valor negativo) entra na nota                                                      | Fora do sistema: ele não emite nota de um documento com linha negativa |
 | Quem emite as notas: este sistema ou o ERP (Conta Azul, Omie)                                                              | Um dos dois, nunca os dois                                             |
@@ -81,15 +85,15 @@ fiscais. O que estiver faltando aparece logo abaixo, com o atalho para a seção
 ### Códigos fiscais dos serviços
 
 Na mesma página, **Códigos fiscais dos serviços** lista os serviços da unidade. Para cada um,
-informe o código de tributação nacional, o código municipal e o NBS (quando o município pede) e a
-regra de retenção do ISS.
+informe o código de tributação nacional, o código municipal (quando o município pede), o NBS e a
+regra de retenção do ISS. O NBS é obrigatório: a nota que declara IBS e CBS não sai sem ele.
 
 ![Códigos fiscais dos serviços: um serviço com o código 14.01.01 e outro sem códigos, marcado como não faturável](./nfse-codigos.webp)
 
 Na janela de cada serviço, **Sugestões para laboratórios de calibração** lista os enquadramentos
 mais comuns (calibração no subitem 17.09, manutenção no 14.01, treinamento no 8.02), cada um
 explicado em palavras simples; o **ⓘ** ao lado mostra a base legal. **Usar** só preenche o código
-nacional e o NBS no formulário (o botão passa a dizer **Aplicada**): nada é salvo sem a sua
+nacional, o NBS e os campos de IBS e CBS no formulário (o botão passa a dizer **Aplicada**): nada é salvo sem a sua
 confirmação, a retenção e a alíquota continuam por sua conta, e nenhum código vem preenchido. São
 sugestões, não orientação tributária; o [guia fiscal](./nfse-guia-fiscal.mdx) explica cada uma.
 
@@ -102,6 +106,44 @@ serviços é do município do laboratório, e o sistema nacional recusaria a not
 Um serviço sem código **não pode ser faturado**. Para linhas digitadas à mão (sem serviço do
 catálogo), escolha em **Serviço das linhas sem serviço do catálogo** qual serviço empresta os seus
 códigos; sem ele, um documento com linhas manuais não é emitido.
+
+### IBS e CBS a partir de 2027
+
+Toda nota com data de competência a partir de **01/01/2027** declara o IBS e a CBS, os tributos da
+reforma tributária. O laboratório informa só a classificação do serviço; os valores são calculados
+pelo sistema nacional na autorização e aparecem no DANFSe. Com o contador, preencha:
+
+1. Para **ME/EPP**, em **Configurações → NFS-e**, **IBS e CBS no Simples Nacional**:
+   - **IBS e CBS pagos dentro do Simples Nacional**: os dois entram na guia única do Simples, e o
+     total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos.
+   - **CBS dentro do Simples Nacional e IBS fora dele**: para quem passou do sublimite estadual do
+     Simples. A partir de 2027 o IBS soma-se ao total da nota.
+   - **IBS e CBS pagos fora do Simples Nacional**: uma escolha para que o cliente aproveite o
+     crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que fica maior que o
+     valor cobrado.
+
+   O MEI não informa esse campo.
+
+![Configurações → NFS-e: o regime de apuração do Simples e, logo abaixo, a forma de pagar o IBS e a CBS, com a explicação da opção escolhida](./nfse-ibscbs-regime.webp)
+
+2. Em cada serviço, na janela dos **códigos fiscais**, o grupo **IBS e CBS (notas a partir de 2027)**:
+   - **Atividade do Simples Nacional** (só ME/EPP): o anexo do Simples em que a receita do serviço é
+     tributada. Para calibração (17.09) a tabela nacional indica **09**, sujeita ao fator R; para
+     manutenção e assistência técnica (14.01 e 14.02) e treinamento (8.02), **07**.
+   - **Indicador da operação** no laboratório e no cliente: diz onde o IBS e a CBS são devidos.
+     Para um serviço feito sobre um instrumento, **050101** quando o serviço é feito no laboratório
+     e **050102** quando é feito nas instalações do cliente. Ao emitir, a nota usa um ou outro
+     conforme a resposta a **Onde o serviço foi prestado?**.
+   - **Situação tributária** e **classificação tributária**: para um serviço tributado
+     integralmente, **000** e **000001**.
+
+   As **Sugestões para laboratórios de calibração** preenchem esses campos com o que a tabela de
+   correlação do sistema nacional indica, com a fonte ao lado.
+
+![A janela dos códigos fiscais de um serviço: o grupo IBS e CBS com a atividade do Simples, os dois indicadores da operação, a situação e a classificação tributária](./nfse-ibscbs-codigos.webp)
+
+Ao emitir uma nota de 2027, se faltar algum desses dados para o local informado, a janela de emissão
+diz o que falta antes de preparar a nota.
 
 ## Emitir a nota de um documento de cobrança
 
@@ -167,6 +209,15 @@ continua e a resposta aparece na página. Num documento com mais de uma nota, **
 nota** abre o rascunho seguinte.
 
 ![A janela depois da confirmação: as etapas do envio concluídas, a NFS-e nº 41 autorizada com a chave de acesso e os botões Baixar DANFSe e Baixar XML](./nfse-acompanhar.webp)
+
+Numa nota de 2027, a conferência mostra também o grupo **IBS e CBS**: a forma de pagar, a atividade
+do Simples, o indicador da operação e a classificação. Quando o IBS e a CBS (ou só o IBS) são pagos
+fora do Simples, eles se somam ao valor cobrado: o total da nota fica maior que o documento de
+cobrança. A conferência avisa e só envia depois que você marca **Entendi: emitir a nota com o IBS e
+a CBS somados ao valor cobrado**. O sistema não altera a cobrança; o total exato aparece no DANFSe
+depois da autorização, e um ajuste na cobrança, se for o caso, é feito à parte.
+
+![Conferir e enviar uma nota de 2027 com IBS e CBS pagos fora do Simples: o aviso de que o total da nota será maior que o valor cobrado e a caixa de confirmação](./nfse-ibscbs-conferir.webp)
 
 ### Depois de enviar
 

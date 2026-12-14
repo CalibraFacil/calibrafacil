@@ -124,11 +124,29 @@ DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` cover
 - No fiscal code has a default. A line without codes, a material line, a discount over mixed
   codes, a non-BRL document and a provider outside the Simples Nacional are refused with a message
   that sends the person to the accountant (`plan.ts`, `issue.ts`).
-- A competence date on or after 2027-01-01 (`NFSE_IBSCBS_REQUIRED_FROM`) is refused at prepare and
-  at confirm (`competence_requires_ibscbs` in `findDpsProblems`), because from that date the note of a
-  Simples Nacional provider must carry the IBS/CBS group (Ato Conjunto RFB/CGIBS nº 4/2026 as
-  amended by nº 7/2026) and this DPS does not. The message sends the lab to the Emissor Nacional and
-  "Vincular NFS-e"; the issue dialog shows the same text at the date field.
+- IBS/CBS (from competence 2027-01-01, `NFSE_IBSCBS_REQUIRED_FROM`): the DPS carries
+  `IBSCBS(cIndOp, valores/trib(CST, cClassTrib, gIBSCBS?))` after `valores`, built per note from the
+  service's fiscal codes (`ibs_cbs_operation_at_lab` / `_on_site` chosen by the place of service,
+  `ibs_cbs_cst`, `ibs_cbs_class_code`) and NBS (now required, rule E0322). No amounts are sent: the
+  Sefin computes them. A note whose unit or service lacks any of these is refused at prepare with
+  `ibscbs_settings_incomplete`, naming what is missing (`nfseIbsCbsGaps`); `issue-check` returns
+  the gaps per place so the dialog says it before anything is prepared. Without the group a 2027
+  DPS is refused by `findDpsProblems` (`competence_requires_ibscbs`), at prepare and at confirm.
+- NT 009 Release 4 fields: for an ME/EPP, `regTrib/regApIBSCBSSN` (unit setting
+  `ibs_cbs_simples_regime`) and `cServ/cAtvSN` (service setting `simples_activity_code`), emitted
+  when `resolveDpsReadings` says so: `NFSE_DPS_SIMPLES_FIELDS=auto` (default) from 2026-12-24 in
+  Brasília, the published release date; `on`/`off` override. `NFSE_DPS_EMPTY_IBSCBS_GROUP` decides
+  the empty `gIBSCBS` for CST 000 (rule E0960 of Anexo VI), `auto` following the first. The
+  published XSD v1.02 lacks both elements, so tests validate them against the official XSD with the
+  two elements inserted in memory at the Anexo VI positions (`xsd.testing.ts`,
+  `v1.02+nt009-release4`); vendor the Release 4 package as `schemas/vX` once it is published.
+- With `regApIBSCBSSN` 2 or 3 the national system adds IBS (and CBS) to `vTotNF` from 2027, so the
+  note total exceeds the billed value. Confirm refuses such a draft with
+  `nfse_ibscbs_on_top_not_accepted` unless the body says `acceptIbsCbsOnTop: true`; the web
+  asks for an explicit tick. The billing document is never changed; the audit row records the
+  acceptance.
+- Settings writes keep an omitted IBS/CBS field as stored (`undefined` = keep, `null` = clear), so
+  an older client cannot wipe them.
 - There is no path to the national system that skips `confirm`.
 - A draft is sent only in the environment it was shown for; production needs
   `production_enabled_at` (set by an owner or admin, with an explicit confirmation).

@@ -274,6 +274,8 @@ do worker, que transmite as notas.
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `NFSE_NATIONAL_PRODUCTION_URL` | URL | `https://sefin.nfse.gov.br/v2` | API, worker | não | Endereço base da API nacional da NFS-e em produção. |
 | `NFSE_NATIONAL_RESTRICTED_URL` | URL | `https://sefin.producaorestrita.nfse.gov.br/API/SefinNacional` | API, worker | não | Endereço base da API nacional em produção restrita, o ambiente de testes. |
+| `NFSE_DPS_SIMPLES_FIELDS` | `auto`, `on` ou `off` | `auto` | API | não | Se a declaração de uma ME/EPP leva os dois campos do Simples da versão de dezembro de 2026 do sistema nacional (a forma de pagar o IBS e a CBS e a atividade do Simples). `auto` envia a partir de 24/12/2026, a data publicada; `on` ou `off` forçam, se o sistema nacional mudar essa data. |
+| `NFSE_DPS_EMPTY_IBSCBS_GROUP` | `auto`, `on` ou `off` | `auto` | API | não | Se um serviço tributado integralmente (situação 000) declara o grupo `gIBSCBS` vazio que a mesma versão pede. `auto` segue `NFSE_DPS_SIMPLES_FIELDS`. |
 
 ### Retenção de registros
 
