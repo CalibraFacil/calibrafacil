@@ -568,6 +568,10 @@ export const serviceOrderQuote = pgTable(
       "manual_approval_evidence_type",
     ).$type<ServiceOrderManualApprovalEvidenceType>(),
     manualApprovalEvidenceText: text("manual_approval_evidence_text"),
+    approvedOptionalItemIds: integer("approved_optional_item_ids")
+      .array()
+      .default(sql`'{}'::integer[]`)
+      .notNull(),
     rejectedAt: timestamp("rejected_at"),
     rejectionReason: text("rejection_reason"),
     pdfR2Key: text("pdf_r2_key"),
@@ -624,6 +628,8 @@ export const serviceOrderQuoteItem = pgTable(
     materialId: integer("material_id").references(() => material.id, {
       onDelete: "set null",
     }),
+    code: text("code"),
+    optional: boolean("optional").default(false).notNull(),
     quantity: real("quantity").default(1).notNull(),
     unit: text("unit").default("un").notNull(),
     unitPriceCents: integer("unit_price_cents").notNull(),
