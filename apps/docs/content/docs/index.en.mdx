@@ -93,6 +93,27 @@ request          (evaluation,      (bench,          approval        (PDF, ICP-Br
 | [Administration](./plataforma/organizacao-e-membros.mdx)     | Organization, members, roles, units, notifications, reports and the desktop app      |
 | [Integrations](./integracoes/api/conceitos.mdx)              | The public API, webhooks, Conta Azul, Omie and the generic HTTP connector            |
 
+## In any country
+
+CalibraFácil started in a Brazilian laboratory, and laboratories in other countries use it too.
+What depends on the place is a laboratory setting or each person's choice:
+
+| What             | How it works                                                                                                                                                                                             |
+| :--------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen language  | Each person picks Portuguese (Brazil), English, French (Canada) or Spanish, and numbers follow the language, typed and shown ([Language and preferences](./primeiros-passos/idioma-e-preferencias.mdx)). |
+| Accrediting body | Cgcre, with the RBC seal, or any other body (A2LA, UKAS, SCC...), with the name and number as issued ([Organization and members](./plataforma/organizacao-e-membros.mdx)).                               |
+| Currency         | One currency per laboratory, Brazilian real by default; no amount is ever converted ([Currency](./plataforma/organizacao-e-membros.mdx#currency)).                                                       |
+| Time zone        | The laboratory's zone decides each record's day and time, and what today is ([Time zone](./plataforma/organizacao-e-membros.mdx#time-zone)).                                                             |
+| Signing in       | Email and code, a passkey or the laboratory's SSO, one button when the installation serves one laboratory ([Signing in](./primeiros-passos/acesso.mdx)).                                                 |
+| ERP              | Conta Azul and Omie, which take Brazilian reais only, or the [generic HTTP connector](./integracoes/conectores-erp.mdx) for any other system.                                                            |
+
+Still Brazilian: the PDF certificate and the e-mails, always in Portuguese; the digital
+signature, which checks the chain against the ICP-Brasil roots (whoever runs the installation
+can replace them, see [Digital signature](./certificados/assinatura-digital.mdx)); the CNPJ
+lookup and the organization's address fields; and the RBMLQ-I repair authorization.
+
+What changed recently is in [What's new](./novidades.mdx).
+
 ## Who it is for
 
 - **Technicians and operators** use the day-to-day guide, especially
