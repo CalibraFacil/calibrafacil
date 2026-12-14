@@ -5,6 +5,7 @@ import {
   HeadBucketCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { runDataMigrationsAt } from "@calibra-facil/db/data-migrations";
 import { seedAssetTypes } from "@calibra-facil/db/seed-asset-types";
 import { resolveS3EndpointConfigFromProcess } from "@calibra-facil/shared/storage-endpoint";
 
@@ -51,6 +52,13 @@ async function main() {
     stdio: "inherit",
     env: { ...process.env, DATABASE_URL: requiredEnv("DATABASE_URL") },
   });
+
+  console.log("Data migrations");
+  const applied = await runDataMigrationsAt(
+    process.env.DATABASE_OWNER_URL?.trim() || requiredEnv("DATABASE_URL"),
+    (line) => console.log(line),
+  );
+  if (applied.length === 0) console.log("  up to date");
 
   console.log("Reference data");
   await seedAssetTypes();
