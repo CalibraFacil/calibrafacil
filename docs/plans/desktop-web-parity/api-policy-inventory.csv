@@ -257,7 +257,6 @@ environmentalLimits,delete,cloud-only
 accreditedScope,list,cloud-only
 accreditedScope,save,cloud-only
 accreditedScope,delete,cloud-only
-accreditedScope,setEnforcementMode,cloud-only
 reports,getExecutiveOverview,cloud-only
 reports,getComparison,cloud-only
 reports,getTrend,cloud-only

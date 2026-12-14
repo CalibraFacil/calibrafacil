@@ -34,7 +34,6 @@ import { seedOrg, type SeededOrg } from "../../../../test/integration/seed";
 import { openAppRoleDb, sqlStateOf } from "../../../../test/integration/rls";
 import { signingRouter } from "./signing";
 import { organizationProfileRouter } from "./organization-profile";
-import { accreditedScopeRouter } from "../../quality/routes/accredited-scope";
 
 const MASTER_KEY = Buffer.alloc(32, 7).toString("base64");
 const PASSWORD = "s3nha-do-p12-B4A";
@@ -433,7 +432,7 @@ describe("REQ-B4A-4: the compliance audit log", () => {
     });
   });
 
-  it("accreditation profile changes (number, active toggle, vigência = the seal settings) and the scope guard mode are audited with before/after", async () => {
+  it("accreditation profile changes (number, active toggle, vigência = the seal settings) are audited with before/after", async () => {
     const org = await seedOrg({ orgId: "org-accred", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
@@ -459,18 +458,11 @@ describe("REQ-B4A-4: the compliance audit log", () => {
       body: JSON.stringify({ city: "Santos" }),
     });
     expect(third.status).toBe(200);
-    const scope = await accreditedScopeRouter.request("/enforcement", {
-      method: "PUT",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({ mode: "warn" }),
-    });
-    expect(scope.status).toBe(200);
 
     const audit = await auditRows(org.orgId);
     expect(audit.map((row) => row.action)).toEqual([
       "accreditation.profile_changed",
       "accreditation.profile_changed",
-      "accreditation.scope_enforcement_changed",
     ]);
     expect(audit[0]).toMatchObject({
       entityType: "organization",
@@ -492,9 +484,6 @@ describe("REQ-B4A-4: the compliance audit log", () => {
     expect(audit[1]?.changes).toMatchObject({
       before: { accreditationActive: true },
       after: { accreditationActive: false },
-    });
-    expect(audit[2]?.changes).toMatchObject({
-      after: { scopeEnforcementMode: "warn" },
     });
   });
 
