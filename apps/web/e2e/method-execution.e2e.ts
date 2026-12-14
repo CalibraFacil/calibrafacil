@@ -46,7 +46,10 @@ test.describe('method execution', () => {
     await page.goto('/dashboard/jobs/CAL-0007/execute')
 
     await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible()
-    await expect(page.getByText('Cliente Exemplo · Balança')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'CAL-0007' })).toContainText(
+      'Cliente Exemplo',
+    )
+    await page.getByRole('button', { name: /data da calibração/i }).click()
 
     await page.getByRole('button', { name: 'Abrir calendário' }).click()
     await page.getByRole('button', { name: 'Hoje' }).click()

@@ -166,7 +166,7 @@ test.describe('the calibration record on a phone: the decision bar keeps the rea
     })
     await page.goto('/dashboard/jobs/CAL-0007')
     await expect(
-      page.getByRole('region', { name: 'Dados da calibração' }),
+      page.getByRole('navigation', { name: 'Trilha' }),
     ).toContainText('CAL-0007', { timeout: 15_000 })
   })
 

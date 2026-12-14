@@ -62,7 +62,7 @@ test.describe('certificate distribution', () => {
     await page.goto('/dashboard/jobs/CAL-0007')
 
     await expect(
-      page.getByRole('region', { name: 'Dados da calibração' }),
+      page.getByRole('navigation', { name: 'Trilha' }),
     ).toContainText('CAL-0007')
     await expect(
       page.locator('[data-slot="badge"]', { hasText: /^Vigente$/ }),
