@@ -47,17 +47,28 @@ Authentication runs on [Better Auth](https://www.better-auth.com).
   sign-up: people join by invitation, and a lab is only created with `create-lab`. Tokens are
   stored hashed, and code and link requests are limited to 5 per minute.
 - **Customer portal:** a link by email, valid for 10 minutes.
+- **Account setup links** (a new lab's owner, an invited colleague) are valid for 48 hours and
+  create at most one passkey: after the first passkey, or the first sign-in by any method, the link
+  only finishes joining the lab for someone already signed in. Sending a new link cancels the
+  earlier ones. A link never creates a passkey for an account that already has one or that belongs
+  to another lab; that person signs in as usual. Asking for a new link from an invitation sends at
+  most one e-mail per minute.
 - **Sessions** last 7 days and are extended once a day while in use. The app and the portal have
-  separate cookies (prefixes `lab` and `portal`), `Secure` in production, `SameSite=Lax`; with
-  `AUTH_COOKIE_DOMAIN` the cookie works across subdomains and becomes `SameSite=None`.
+  separate cookies (prefixes `lab` and `portal`) and separate session and sign-in-token stores, so a
+  session or a sign-in link works only on the side that created it. Cookies are `Secure` in
+  production and `SameSite=Lax`, also with `AUTH_COOKIE_DOMAIN` (subdomains of one domain are the
+  same site, so they need nothing looser).
 - **Sensitive actions** (approving a calibration, managing signing certificates and API keys)
   re-validate the session against the database, bypassing the cookie's 5-minute cache: a session
   ended or a user blocked a moment ago no longer passes.
 - **Origin check:** a state-changing request that carries the session cookie must come from the
   API's origin or a configured app or portal origin; otherwise 403 `CROSS_SITE_REQUEST_BLOCKED`.
 - **Limits:** `API_RATE_LIMIT_PER_MINUTE` (600 per user, key or address) and `API_MAX_BODY_BYTES`
-  (25 MiB). The client address comes from the connection; `X-Forwarded-For` is believed only as far
-  as `TRUSTED_PROXY_HOPS` proxies.
+  (25 MiB). Pages reachable without a session (certificate verification, sign-in previews,
+  invitations and account setup) share the lower `API_PUBLIC_RATE_LIMIT_PER_MINUTE` per address.
+  The client address comes from the connection; `X-Forwarded-For` is believed only as far as
+  `TRUSTED_PROXY_HOPS` proxies. The sign-in limits and the address recorded with each new session
+  use that same address.
 
 ### Links in sign-in e-mails
 
@@ -69,13 +80,24 @@ request:
   link to the recipient's own portal. The page that asked for the link only contributes a path on
   that same address.
 - **Lab app:** `APP_URL`, for sign-in links, invitations and account setup links.
-- **Trusted origins** come from the configuration (`APP_URL`, `PORTAL_APP_URL`, `SITE_URL`,
+- **Trusted origins** come from the configuration (`APP_URL`, `PORTAL_APP_URL`,
   `AUTH_TRUSTED_ORIGINS`), the verified custom portal domains and, while a lab owner registers a
   single sign-on provider, that provider's issuer. No request header adds one.
 
 Earlier releases built the portal link from the address the request named, and accepted an extra
 trusted origin from a request header. Updating needs no configuration change, and links already sent
 keep working until they expire.
+
+The marketing site (`SITE_URL`) and the certificate verification page (`VERIFY_URL`) are not
+sign-in origins: they get CORS without credentials, and a request from them that carries a session
+cookie is refused.
+
+### Updating to separate app and portal sessions
+
+The update moves the portal sessions that are open to the portal's own store, using the record made
+when each session was created (or, for older ones, the kind of organization it points at). Nobody is
+signed out. Sign-in links sent in the ten minutes before the update keep working. Setup links
+already sent keep their original lifetime, but each one creates at most one passkey from then on.
 
 ## Secrets and master keys
 

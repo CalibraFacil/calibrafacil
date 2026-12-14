@@ -50,17 +50,28 @@ A autenticação usa o [Better Auth](https://www.better-auth.com).
   `create-lab`. Os tokens são guardados como hash, e os pedidos de código e de link têm limite de 5
   por minuto.
 - **Portal do cliente:** link por e-mail, válido por 10 minutos.
-- **Sessões:** valem 7 dias e se renovam a cada dia de uso. Cookies separados para o app e o
-  portal (prefixos `lab` e `portal`), `Secure` em produção, `SameSite=Lax`; com
-  `AUTH_COOKIE_DOMAIN`, o cookie vale nos subdomínios e passa a `SameSite=None`.
+- **Links de configuração de conta** (o dono de um laboratório novo, um colega convidado) valem 48
+  horas e criam no máximo uma passkey: depois da primeira passkey, ou da primeira entrada por
+  qualquer método, o link só conclui a entrada no laboratório para quem já entrou. Enviar um link
+  novo cancela os anteriores. Um link nunca cria passkey para uma conta que já tem uma ou que
+  pertence a outro laboratório; essa pessoa entra como de costume. Pedir um link novo a partir de um
+  convite envia no máximo um e-mail por minuto.
+- **Sessões:** valem 7 dias e se renovam a cada dia de uso. O app e o portal têm cookies separados
+  (prefixos `lab` e `portal`) e guardam sessões e tokens de entrada em lugares separados: uma sessão
+  ou um link de entrada só vale do lado que o criou. Cookies `Secure` em produção e `SameSite=Lax`,
+  também com `AUTH_COOKIE_DOMAIN` (subdomínios de um mesmo domínio são o mesmo site e não precisam
+  de nada mais frouxo).
 - **Ações sensíveis** (aprovar uma calibração, gerenciar certificados de assinatura e chaves de
   API) revalidam a sessão no banco, sem o cache de 5 minutos do cookie: uma sessão encerrada ou um
   usuário bloqueado há pouco já não passa.
 - **Origem:** uma requisição que muda estado com o cookie de sessão precisa vir da origem da API ou
   de uma origem configurada do app ou do portal; senão, 403 `CROSS_SITE_REQUEST_BLOCKED`.
 - **Limites:** `API_RATE_LIMIT_PER_MINUTE` (600 por usuário, chave ou endereço) e
-  `API_MAX_BODY_BYTES` (25 MiB). O endereço do cliente vem da conexão; o `X-Forwarded-For` só vale
-  até `TRUSTED_PROXY_HOPS` proxies.
+  `API_MAX_BODY_BYTES` (25 MiB). As páginas acessíveis sem sessão (verificação de certificado,
+  prévia de entrada, convites e configuração de conta) dividem o limite menor
+  `API_PUBLIC_RATE_LIMIT_PER_MINUTE` por endereço. O endereço do cliente vem da conexão; o
+  `X-Forwarded-For` só vale até `TRUSTED_PROXY_HOPS` proxies. Os limites de entrada e o endereço
+  gravado com cada sessão nova usam esse mesmo endereço.
 
 ### Links nos e-mails de entrada
 
@@ -73,7 +84,7 @@ requisição:
   caminho nesse mesmo endereço.
 - **App do laboratório:** o `APP_URL`, para links de entrada, convites e links de configuração de
   conta.
-- **Origens confiáveis** vêm da configuração (`APP_URL`, `PORTAL_APP_URL`, `SITE_URL`,
+- **Origens confiáveis** vêm da configuração (`APP_URL`, `PORTAL_APP_URL`,
   `AUTH_TRUSTED_ORIGINS`), dos domínios próprios verificados do portal e, enquanto o dono de um
   laboratório registra um provedor de login único, do emissor desse provedor. Nenhum cabeçalho da
   requisição acrescenta uma.
@@ -81,6 +92,18 @@ requisição:
 Versões anteriores montavam o link do portal a partir do endereço indicado na requisição e aceitavam
 uma origem confiável a mais vinda de um cabeçalho. A atualização não exige mudança de configuração,
 e os links já enviados continuam valendo até expirar.
+
+O site institucional (`SITE_URL`) e a página de verificação de certificados (`VERIFY_URL`) não são
+origens de entrada: recebem CORS sem credenciais, e uma requisição vinda deles com cookie de sessão é
+recusada.
+
+### Atualização para sessões separadas do app e do portal
+
+A atualização move as sessões abertas do portal para o lugar próprio do portal, usando o registro
+feito quando cada sessão foi criada (ou, nas mais antigas, o tipo de organização a que ela aponta).
+Ninguém é desconectado. Links de entrada enviados nos dez minutos antes da atualização continuam
+valendo. Links de configuração já enviados mantêm a validade original, mas daí em diante cada um cria
+no máximo uma passkey.
 
 ## Segredos e chaves mestras
 
