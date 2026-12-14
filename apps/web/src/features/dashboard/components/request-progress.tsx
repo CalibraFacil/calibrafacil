@@ -102,7 +102,7 @@ export function RequestProgressSection({
                     to="/dashboard/requests/$id"
                     params={{ id: String(request.id) }}
                     preload="intent"
-                    className="flex min-h-14 items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 px-4 py-2.5 outline-none sm:grid-cols-[auto_minmax(0,1fr)_auto] transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                   >
                     <span className="flex w-16 shrink-0 items-center gap-1.5">
                       <ProgressRing
@@ -127,14 +127,14 @@ export function RequestProgressSection({
                         {facts}
                       </span>
                     </span>
-                    <span className="flex min-w-0 shrink-0 flex-col items-end gap-0.5 max-sm:max-w-40">
+                    <span className="col-span-2 flex min-w-0 items-center gap-2 ps-[4.75rem] sm:col-span-1 sm:flex-col sm:items-end sm:gap-0.5 sm:ps-0">
                       <StatusBadge
                         tone={health.tone}
                         description={t`Calculado pelos prazos: atrasada quando uma calibração passou do prazo ou o prazo do cliente passou; em risco quando o prazo mais próximo é em até 2 dias.`}
                       >
                         {health.label}
                       </StatusBadge>
-                      <span className="max-w-64 truncate text-end lg:max-w-80 text-xs text-muted-foreground max-sm:max-w-40">
+                      <span className="min-w-0 truncate text-xs text-muted-foreground sm:max-w-64 sm:text-end lg:max-w-80">
                         {since ? `${health.reason} · ${since}` : health.reason}
                       </span>
                     </span>
