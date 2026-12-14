@@ -28,7 +28,9 @@ describe("ProgressRing", () => {
 
   it("names itself when given a label", () => {
     render(<ProgressRing value={0.25} label="3 de 12 concluídas" />);
-    expect(screen.getByRole("img", { name: "3 de 12 concluídas" })).toBeTruthy();
+    expect(
+      screen.getByRole("img", { name: "3 de 12 concluídas" }),
+    ).toBeTruthy();
   });
 
   it("draws an arc proportional to the value and none at zero", () => {
