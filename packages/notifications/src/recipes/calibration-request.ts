@@ -10,6 +10,7 @@ import { inOrg, findCalibrationRequestLaboratory } from "../lab-scope";
 import { getLabEmailBrand, getRecipientsByRole } from "../delivery";
 import { getUserName } from "./lookups";
 import type { CalibrationRequestEmailContext } from "../delivery";
+import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
 
 async function getCalibrationRequestDetails(requestId: number): Promise<{
@@ -117,7 +118,11 @@ export const calibrationRequestRecipes = {
           entityType: "request",
           entityId: requestId,
         },
-        actionUrl: `/dashboard/requests/${requestId}`,
+        actionUrl: await recordPath(
+          details.organizationId,
+          "requests",
+          requestId,
+        ),
         emailContext: {
           type: "calibrationRequest",
           data: createCalibrationRequestEmailContext(details),

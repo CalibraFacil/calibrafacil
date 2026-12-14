@@ -9,6 +9,7 @@ import {
   getLabTimeZone,
   adminsAndOwners,
 } from "./lookups";
+import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
 
 export const competenceRecipes = {
@@ -52,7 +53,7 @@ export const competenceRecipes = {
           entityType: "competence",
           entityId: competenceId,
         },
-        actionUrl: `/dashboard/personnel/${competenceId}`,
+        actionUrl: await recordPath(organizationId, "personnel", competenceId),
         emailContext: {
           type: "competence",
           data: {
@@ -106,7 +107,7 @@ export const competenceRecipes = {
           entityType: "competence",
           entityId: competenceId,
         },
-        actionUrl: `/dashboard/personnel/${competenceId}`,
+        actionUrl: await recordPath(organizationId, "personnel", competenceId),
         emailContext: {
           type: "competence",
           data: {
@@ -173,7 +174,7 @@ export const competenceRecipes = {
           entityType: "competence",
           entityId: competenceId,
         },
-        actionUrl: `/dashboard/personnel/${competenceId}`,
+        actionUrl: await recordPath(organizationId, "personnel", competenceId),
         emailContext: {
           type: "competence",
           data: {
@@ -225,7 +226,7 @@ export const competenceRecipes = {
         entityType: "competence",
         entityId: competenceId,
       },
-      actionUrl: `/dashboard/personnel/${competenceId}`,
+      actionUrl: await recordPath(organizationId, "personnel", competenceId),
       emailContext: {
         type: "competence",
         data: {

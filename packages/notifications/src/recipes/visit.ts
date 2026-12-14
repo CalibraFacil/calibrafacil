@@ -18,6 +18,7 @@ import {
 } from "../delivery";
 import { getUserName } from "./lookups";
 import type { CustomerAddress } from "@calibra-facil/db/schema";
+import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
 
 function formatVisitAddressText(
@@ -352,7 +353,7 @@ export const visitRecipes = {
         title: "Cliente confirmou presença na visita",
         message: `${visit.customerName} confirmou que estará pronto para receber o técnico em ${visitDate}.`,
         relatedEntity: { entityType: "visit", entityId: visitId },
-        actionUrl: `/dashboard/visits/${visitId}`,
+        actionUrl: await recordPath(visit.organizationId, "visits", visitId),
       };
     }
   },
@@ -377,7 +378,7 @@ export const visitRecipes = {
         title: "Cliente solicitou reagendamento de visita",
         message: `${visit.customerName} solicitou o reagendamento da visita de ${visitDate}. Aceite ou recuse a solicitação.`,
         relatedEntity: { entityType: "visit", entityId: visitId },
-        actionUrl: `/dashboard/visits/${visitId}`,
+        actionUrl: await recordPath(visit.organizationId, "visits", visitId),
       };
     }
   },
