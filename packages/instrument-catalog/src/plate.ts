@@ -108,10 +108,10 @@ export function convertPlateMass(
   return Number(((value * fromGrams) / toGrams).toPrecision(12));
 }
 
-const IN_E = /^(\d+(?:[.,]\d+)?)\s*[.·×*]?\s*e\s*[0-9]?$/;
+const IN_E = /^(\d+(?:[.,]\d+)?) ?[.·×*]? ?e ?[0-9]?$/;
 
 export function minimumLoadInE(text: string): number | null {
-  const match = IN_E.exec(text.trim());
+  const match = IN_E.exec(text.trim().replace(/\s+/g, " "));
   if (!match?.[1]) return null;
   const count = Number(match[1].replace(",", "."));
   return Number.isFinite(count) ? count : null;
