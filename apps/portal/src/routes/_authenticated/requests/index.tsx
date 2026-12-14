@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { CALIBRATION_REQUEST_STATUS } from "@calibra-facil/schemas/machines";
+import { CALIBRATION_REQUEST_STATUS } from "@calibra-facil/schemas/machines/calibration-request";
 import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared/service-orders";
 import {
   RequestsPage,

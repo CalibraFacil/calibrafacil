@@ -3,7 +3,8 @@ import type { PortalServiceOrderDetail } from "@calibra-facil/contracts/portal-c
 
 import { retryUnlessClientError } from "@/lib/api-fetch";
 import { usePortalKeys } from "@/lib/portal-keys";
-import { portalApi } from "@/lib/portal-api";
+import { portalRequestsApi } from "@/lib/portal-clients/requests";
+import { portalServiceOrdersApi } from "@/lib/portal-clients/service-orders";
 import { useOotEvents } from "@/features/reliability/queries";
 import { useOotNotifications } from "@/features/out-of-tolerance/queries";
 import {
@@ -27,7 +28,7 @@ export function useInstrumentTimelineSources(asset: Asset) {
   const requestsQuery = useQuery({
     queryKey: keys.requestsPage(requestFilters),
     queryFn: () =>
-      portalApi.requests.list({
+      portalRequestsApi.list({
         query: { page: 1, limit: TIMELINE_REQUEST_LIMIT },
       }),
     retry: retryUnlessClientError,
@@ -38,7 +39,7 @@ export function useInstrumentTimelineSources(asset: Asset) {
   const requestDetails = useQueries({
     queries: requestIds.map((id) => ({
       queryKey: keys.requestDetail(id),
-      queryFn: () => portalApi.requests.get({ params: { id } }),
+      queryFn: () => portalRequestsApi.get({ params: { id } }),
       retry: retryUnlessClientError,
     })),
   });
@@ -53,7 +54,7 @@ export function useInstrumentTimelineSources(asset: Asset) {
   const ordersQuery = useQuery({
     queryKey: keys.serviceOrdersPage(orderFilters),
     queryFn: () =>
-      portalApi.serviceOrders.list({
+      portalServiceOrdersApi.list({
         query: { page: 1, limit: SERVICE_ORDER_LIMIT, query: search },
       }),
     retry: retryUnlessClientError,
@@ -65,7 +66,7 @@ export function useInstrumentTimelineSources(asset: Asset) {
     queries: matchedOrders.map((order) => ({
       queryKey: keys.serviceOrder(order.publicId),
       queryFn: async () => {
-        const result = await portalApi.serviceOrders.get({
+        const result = await portalServiceOrdersApi.get({
           params: { id: order.publicId },
         });
         return result.data;

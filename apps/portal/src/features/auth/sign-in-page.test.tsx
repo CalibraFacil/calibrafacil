@@ -8,7 +8,7 @@ const sendMagicLink = vi.hoisted(() =>
   vi.fn(async () => ({ data: { status: true }, error: null })),
 );
 
-vi.mock("@calibra-facil/auth/client", () => ({
+vi.mock("@calibra-facil/auth/portal-client", () => ({
   portalAuthClient: { signIn: { magicLink: sendMagicLink } },
 }));
 vi.mock("@/features/branding/brand", () => ({

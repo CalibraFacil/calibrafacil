@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
 
-import { portalApi } from "@/lib/portal-api";
+import { portalShellApi } from "@/lib/portal-clients/shell";
 import { watchOtherTabAccess } from "@/lib/portal-access-sync";
 
 export function CrossTabAccessSync() {
@@ -9,7 +9,7 @@ export function CrossTabAccessSync() {
 
   useMountEffect(() =>
     watchOtherTabAccess(queryClient, (accessId) =>
-      portalApi.shell.setActiveAccess({ body: { accessId } }),
+      portalShellApi.setActiveAccess({ body: { accessId } }),
     ),
   );
 

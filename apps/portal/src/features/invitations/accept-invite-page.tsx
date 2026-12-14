@@ -3,7 +3,10 @@ import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { portalSignOut, usePortalSession } from "@calibra-facil/auth/client";
+import {
+  portalSignOut,
+  usePortalSession,
+} from "@calibra-facil/auth/portal-client";
 import type { PortalInvitationSummary } from "@calibra-facil/contracts/portal-client";
 import { toast } from "@calibra-facil/ui/toast-facade";
 import {
@@ -20,7 +23,7 @@ import { Button } from "@calibra-facil/ui/button";
 import { Spinner } from "@calibra-facil/ui/spinner";
 import { PortalApiError, retryUnlessClientError } from "@/lib/api-fetch";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
-import { portalApi } from "@/lib/portal-api";
+import { portalInvitationsApi } from "@/lib/portal-clients/invitations";
 import { storeActiveAccessId } from "@/lib/portal-access-storage";
 import { portalPublicKeys } from "@/lib/portal-keys";
 import { removePortalQueries } from "@/lib/portal-query-keys";
@@ -137,7 +140,7 @@ function AcceptInvitation({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const acceptance = useMutation({
-    mutationFn: () => portalApi.invitations.accept({ params: { id: token } }),
+    mutationFn: () => portalInvitationsApi.accept({ params: { id: token } }),
     onSuccess: ({ accessId }) => {
       storeActiveAccessId(accessId);
       removePortalQueries(queryClient, String(accessId));
@@ -178,7 +181,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     enabled: Boolean(token),
     retry: (failureCount, failure) =>
       retryUnlessClientError(failureCount, failure) && failureCount < 1,
-    queryFn: () => portalApi.invitations.get({ params: { id: token ?? "" } }),
+    queryFn: () => portalInvitationsApi.get({ params: { id: token ?? "" } }),
   });
   const invitation = invitationQuery.data;
   const lookupFailure = invitationQuery.error;

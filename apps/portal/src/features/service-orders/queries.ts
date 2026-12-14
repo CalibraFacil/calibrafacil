@@ -5,7 +5,7 @@ import type { ServiceOrderStatus } from "@calibra-facil/shared/service-orders";
 
 import { usePortalKeys } from "@/lib/portal-keys";
 import { retryUnlessClientError } from "@/lib/api-fetch";
-import { portalApi } from "@/lib/portal-api";
+import { portalServiceOrdersApi } from "@/lib/portal-clients/service-orders";
 
 export type ServiceOrdersFilters = {
   page: number;
@@ -23,7 +23,7 @@ export function useServiceOrders(
     queryKey: keys.serviceOrdersPage(filters),
     enabled,
     queryFn: () =>
-      portalApi.serviceOrders.list({
+      portalServiceOrdersApi.list({
         query: {
           page: filters.page,
           limit: filters.limit,
@@ -41,7 +41,7 @@ export function useServiceOrderDetail(id: string) {
   return useQuery({
     queryKey: keys.serviceOrder(id),
     queryFn: async () => {
-      const result = await portalApi.serviceOrders.get({ params: { id } });
+      const result = await portalServiceOrdersApi.get({ params: { id } });
       return result.data;
     },
     retry: retryUnlessClientError,
@@ -53,7 +53,7 @@ export function useServiceOrderFinancialSummary(id: string) {
   return useQuery({
     queryKey: keys.serviceOrderFinancialSummary(id),
     queryFn: async () => {
-      const result = await portalApi.serviceOrders.financialSummary({
+      const result = await portalServiceOrdersApi.financialSummary({
         params: { id },
       });
       return result.data;
@@ -66,7 +66,7 @@ export function useServiceOrderNfse(id: string) {
   return useQuery({
     queryKey: keys.serviceOrderNfse(id),
     queryFn: async () => {
-      const result = await portalApi.serviceOrders.nfse({ params: { id } });
+      const result = await portalServiceOrdersApi.nfse({ params: { id } });
       return result.data;
     },
     retry: retryUnlessClientError,
@@ -103,7 +103,7 @@ export function useApproveQuote(
       acceptedTerms: boolean;
       optionalItemIds?: number[];
     }) =>
-      portalApi.serviceOrders.approveQuote({
+      portalServiceOrdersApi.approveQuote({
         params: { id, quoteId },
         body: { acceptedTerms, optionalItemIds },
       }),
@@ -128,7 +128,7 @@ export function useRejectQuote(
       quoteId: number;
       rejectionReason: string;
     }) =>
-      portalApi.serviceOrders.rejectQuote({
+      portalServiceOrdersApi.rejectQuote({
         params: { id, quoteId },
         body: { rejectionReason },
       }),

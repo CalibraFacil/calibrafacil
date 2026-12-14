@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { usePortalKeys } from "@/lib/portal-keys";
-import { portalApi } from "@/lib/portal-api";
+import { portalDashboardApi } from "@/lib/portal-clients/dashboard";
 
 export type CalendarDueAsset = {
   id: number;
@@ -22,7 +22,7 @@ async function fetchCalendar(
   to: string,
   unitId?: number,
 ): Promise<CalendarResponse> {
-  return portalApi.dashboard.calendar({ query: { from, to, unitId } });
+  return portalDashboardApi.calendar({ query: { from, to, unitId } });
 }
 
 export function useCalendarDues(from: string, to: string, unitId?: number) {

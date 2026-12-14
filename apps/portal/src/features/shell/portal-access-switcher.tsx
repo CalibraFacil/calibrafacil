@@ -20,7 +20,7 @@ import {
 } from "@calibra-facil/ui/sidebar";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
 import { shortcutLabel } from "@/lib/platform";
-import { portalApi } from "@/lib/portal-api";
+import { portalShellApi } from "@/lib/portal-clients/shell";
 import { storeActiveAccessId } from "@/lib/portal-access-storage";
 import { adoptActiveAccess } from "@/lib/portal-access-sync";
 import { cancelPortalQueries } from "@/lib/portal-query-keys";
@@ -41,7 +41,7 @@ export function PortalAccessSwitcher() {
     if (accessId === activeAccess?.id) return;
     await cancelPortalQueries(queryClient);
     try {
-      await portalApi.shell.setActiveAccess({ body: { accessId } });
+      await portalShellApi.setActiveAccess({ body: { accessId } });
     } catch {
       toast.error(t`Não foi possível trocar de cliente.`);
       return;

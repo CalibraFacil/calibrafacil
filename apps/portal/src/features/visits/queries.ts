@@ -8,7 +8,7 @@ import type {
 } from "@calibra-facil/contracts/portal-client";
 
 import { usePortalKeys } from "@/lib/portal-keys";
-import { portalApi } from "@/lib/portal-api";
+import { portalVisitsApi } from "@/lib/portal-clients/visits";
 
 export type { PortalVisit };
 
@@ -19,7 +19,7 @@ type PortalVisitPreferredWindow = NonNullable<
 export type PortalVisitReschedulePeriod = PortalVisitPreferredWindow["period"];
 
 function fetchVisits(): Promise<PortalVisitsResponse> {
-  return portalApi.visits.list();
+  return portalVisitsApi.list();
 }
 
 export function usePortalVisits() {
@@ -43,7 +43,7 @@ export function useConfirmVisitPresence() {
   const invalidate = useInvalidateVisits();
   return useMutation({
     mutationFn: async (visitId: number): Promise<void> => {
-      await portalApi.visits.confirm(
+      await portalVisitsApi.confirm(
         { params: { id: visitId } },
         { serverErrorMessage: true },
       );
@@ -66,7 +66,7 @@ export function useRequestVisitReschedule() {
       reason,
       preferredWindows,
     }: RequestVisitRescheduleInput): Promise<void> => {
-      await portalApi.visits.requestReschedule(
+      await portalVisitsApi.requestReschedule(
         {
           params: { id: visitId },
           body: {

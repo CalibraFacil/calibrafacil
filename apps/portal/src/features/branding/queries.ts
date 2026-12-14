@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 
-import { portalApi } from "@/lib/portal-api";
+import { portalShellApi } from "@/lib/portal-clients/shell";
 import { portalPublicKeys } from "@/lib/portal-keys";
 
 export interface PortalBranding {
@@ -13,7 +13,7 @@ const DEFAULT_BRANDING: PortalBranding = { name: null, logo: null };
 
 async function fetchBranding(): Promise<PortalBranding> {
   try {
-    return await portalApi.shell.branding();
+    return await portalShellApi.branding();
   } catch {
     return DEFAULT_BRANDING;
   }

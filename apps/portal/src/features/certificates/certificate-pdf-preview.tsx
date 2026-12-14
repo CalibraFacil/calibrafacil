@@ -6,7 +6,7 @@ import { Button } from "@calibra-facil/ui/button";
 import { PdfThumbnail, PdfViewer } from "@calibra-facil/ui/pdf-preview";
 
 import { usePortalKeys } from "@/lib/portal-keys";
-import { portalApi } from "@/lib/portal-api";
+import { portalCertificatesApi } from "@/lib/portal-clients/certificates";
 
 const SIGNED_URL_STALE_MS = 4 * 60_000;
 
@@ -21,7 +21,7 @@ export function CertificatePdfPreview({
   const [viewerOpen, setViewerOpen] = useState(false);
   const signed = useQuery({
     queryKey: keys.certificatePdfLink(jobId),
-    queryFn: () => portalApi.certificates.download({ params: { id: jobId } }),
+    queryFn: () => portalCertificatesApi.download({ params: { id: jobId } }),
     staleTime: SIGNED_URL_STALE_MS,
     refetchOnWindowFocus: false,
   });

@@ -3,12 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import type { PortalOverviewResponse } from "@calibra-facil/contracts/portal-client";
 
 import { usePortalKeys } from "@/lib/portal-keys";
-import { portalApi } from "@/lib/portal-api";
+import { portalAssetsApi } from "@/lib/portal-clients/assets";
+import { portalDashboardApi } from "@/lib/portal-clients/dashboard";
 
 export type PortalOverview = PortalOverviewResponse;
 
 async function fetchOverview(): Promise<PortalOverview> {
-  return portalApi.dashboard.overview();
+  return portalDashboardApi.overview();
 }
 
 export function useOverview() {
@@ -24,7 +25,7 @@ export function useUnitSummary() {
   const keys = usePortalKeys();
   return useQuery({
     queryKey: keys.unitSummary,
-    queryFn: () => portalApi.dashboard.unitsSummary(),
+    queryFn: () => portalDashboardApi.unitsSummary(),
     staleTime: 60_000,
   });
 }
@@ -42,7 +43,7 @@ export function useUpcomingDue() {
   } as const;
   return useQuery({
     queryKey: keys.fleetAssetsPage(query),
-    queryFn: () => portalApi.assets.list({ query }),
+    queryFn: () => portalAssetsApi.list({ query }),
     staleTime: 60_000,
   });
 }

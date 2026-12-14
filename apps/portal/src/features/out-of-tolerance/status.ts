@@ -1,7 +1,7 @@
 import { i18n } from "@lingui/core";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import { OOT_NOTIFICATION_STATUSES } from "@calibra-facil/schemas/machines";
+import { OOT_NOTIFICATION_STATUSES } from "@calibra-facil/schemas/machines/quality";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 
 export const OOT_NOTIFICATION_CUSTOMER_STATUS = defineStatusVocabulary(

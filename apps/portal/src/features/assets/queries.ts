@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePortalKeys } from "@/lib/portal-keys";
 import { retryUnlessClientError } from "@/lib/api-fetch";
 import type { AssetDetail, IntervalInsight } from "./types";
-import { portalApi } from "@/lib/portal-api";
+import { portalAssetsApi } from "@/lib/portal-clients/assets";
 
 export function useAssetDetail(
   assetId: string,
@@ -14,7 +14,7 @@ export function useAssetDetail(
     enabled: options.enabled,
     queryKey: keys.asset(assetId),
     queryFn: async (): Promise<AssetDetail> => {
-      const result = await portalApi.assets.get({ params: { id: assetId } });
+      const result = await portalAssetsApi.get({ params: { id: assetId } });
       return result.data;
     },
     retry: retryUnlessClientError,
@@ -26,7 +26,7 @@ export function useIntervalInsight(assetId: number) {
   return useQuery({
     queryKey: keys.intervalInsight(assetId),
     queryFn: (): Promise<IntervalInsight> =>
-      portalApi.assets.intervalInsight({ params: { id: assetId } }),
+      portalAssetsApi.intervalInsight({ params: { id: assetId } }),
     staleTime: 60_000,
   });
 }
@@ -45,7 +45,7 @@ export function useSetAssetInterval(
   const keys = usePortalKeys();
   return useMutation({
     mutationFn: async (body: SetIntervalInput): Promise<void> => {
-      await portalApi.assets.setInterval({ params: { id: assetId }, body });
+      await portalAssetsApi.setInterval({ params: { id: assetId }, body });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: keys.assetDetails });

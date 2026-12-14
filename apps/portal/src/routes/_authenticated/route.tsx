@@ -1,8 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { getPortalSession } from "@calibra-facil/auth/client";
+import { getPortalSession } from "@calibra-facil/auth/portal-client";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
-import { portalApi } from "@/lib/portal-api";
+import { portalShellApi } from "@/lib/portal-clients/shell";
 import { readSessionWithRetry } from "@calibra-facil/shared/session-retry";
 import {
   loadPortalStartup,
@@ -17,7 +17,7 @@ async function readPortalSession() {
 
 async function activatePortalAccess(accessId: number) {
   try {
-    await portalApi.shell.setActiveAccess({ body: { accessId } });
+    await portalShellApi.setActiveAccess({ body: { accessId } });
   } catch {
     throw new Error(t`Não foi possível abrir o cliente selecionado.`);
   }

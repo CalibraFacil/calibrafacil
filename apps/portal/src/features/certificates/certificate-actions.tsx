@@ -4,7 +4,7 @@ import { CircleCheckIcon, DownloadIcon, LinkIcon } from "lucide-react";
 import { toast } from "@calibra-facil/ui/toast-facade";
 import { Button } from "@calibra-facil/ui/button";
 
-import { portalApi } from "@/lib/portal-api";
+import { portalCertificatesApi } from "@/lib/portal-clients/certificates";
 
 function certificateVerificationUrl(token: string): string {
   return `${window.location.origin}/v/${token}`;
@@ -27,7 +27,7 @@ export function useCertificateDownload(id: number | string) {
     if (isDownloading) return;
     setIsDownloading(true);
     try {
-      const { url, filename } = await portalApi.certificates.download({
+      const { url, filename } = await portalCertificatesApi.download({
         params: { id },
       });
       openDownload(url, filename);

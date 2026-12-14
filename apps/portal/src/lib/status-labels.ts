@@ -1,7 +1,7 @@
 import { i18n } from "@lingui/core";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
-import { isServiceOrderDecidingQuoteStatus } from "@calibra-facil/schemas/machines";
+import { isServiceOrderDecidingQuoteStatus } from "@calibra-facil/schemas/machines/service-order";
 import {
   SERVICE_ORDER_STATUS,
   type ServiceOrderStatus,

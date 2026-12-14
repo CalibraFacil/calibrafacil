@@ -40,7 +40,7 @@ import {
   RecordTimeline,
   type TimelineEvent,
 } from "@calibra-facil/ui/record-timeline";
-import { VISIT_STATUS } from "@calibra-facil/schemas/machines";
+import { VISIT_STATUS } from "@calibra-facil/schemas/machines/visits";
 import type { PortalRequestDetail } from "@calibra-facil/contracts/portal-client";
 import { useRequestDetail } from "./queries";
 import {

@@ -1,6 +1,6 @@
 import { plural, t } from "@lingui/core/macro";
 import type { Stage, StageState } from "@calibra-facil/ui/stage-tracker";
-import type { CalibrationRequestStatus } from "@calibra-facil/schemas/machines";
+import type { CalibrationRequestStatus } from "@calibra-facil/schemas/machines/calibration-request";
 import {
   SERVICE_ORDER_STATUS,
   type ServiceOrderStatus,

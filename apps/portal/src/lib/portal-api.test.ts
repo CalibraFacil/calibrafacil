@@ -1,5 +1,8 @@
 import {
   portalAssetEndpoints,
+  portalCertificateEndpoints,
+  portalDashboardEndpoints,
+  portalNotificationEndpoints,
   ResponseContractError,
 } from "@calibra-facil/contracts/portal-client";
 import {
@@ -9,7 +12,14 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PortalApiError } from "./api-fetch";
-import { portalApi, portalEndpointUrl } from "./portal-api";
+import { createPortalClient, portalEndpointUrl } from "./portal-api";
+
+const portalApi = {
+  assets: createPortalClient(portalAssetEndpoints),
+  certificates: createPortalClient(portalCertificateEndpoints),
+  dashboard: createPortalClient(portalDashboardEndpoints),
+  notifications: createPortalClient(portalNotificationEndpoints),
+};
 
 function stubFetch(body: unknown, status = 200) {
   const fetchMock = vi.fn(
@@ -29,7 +39,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("portalApi", () => {
+describe("createPortalClient", () => {
   it("calls a definition's path with the session cookie and returns the typed body", async () => {
     const fetchMock = stubFetch(buildPortalOverview());
 

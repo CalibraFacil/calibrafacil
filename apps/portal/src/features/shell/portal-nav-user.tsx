@@ -1,7 +1,10 @@
 import { t } from "@lingui/core/macro";
 import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
 
-import { portalSignOut, usePortalSession } from "@calibra-facil/auth/client";
+import {
+  portalSignOut,
+  usePortalSession,
+} from "@calibra-facil/auth/portal-client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@calibra-facil/ui/avatar";
 import {
