@@ -5,3 +5,13 @@ export function stableLocalNumericId(value: string) {
   }
   return hash;
 }
+
+export function localRecordPublicId(row: {
+  publicId: string | null;
+  remoteId: number | null;
+  localId: string;
+}): string {
+  return (
+    row.publicId ?? String(row.remoteId ?? stableLocalNumericId(row.localId))
+  );
+}

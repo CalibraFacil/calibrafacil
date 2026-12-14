@@ -26,7 +26,7 @@ import {
   LocalUnprocessableError,
 } from "./errors";
 import { getLocalEffectiveEnvironmentalLimits } from "./environmental-limits";
-import { stableLocalNumericId } from "./ids";
+import { localRecordPublicId, stableLocalNumericId } from "./ids";
 import type { LocalJobStatus } from "./jobs";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 
@@ -294,6 +294,41 @@ function resolveLocalExecutionTime(
 }
 
 function findLocalJob(database: LocalDatabase, routeId: string) {
+  const publicMatch = database
+    .prepare<{ routeId: string }, LocalJobRow>(
+      `
+SELECT j.*,
+  c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
+  c.name AS customer_name,
+  c.tax_id AS customer_tax_id,
+  a.remote_id AS asset_remote_id,
+  a.public_id AS asset_public_id,
+  a.name AS asset_name,
+  a.tag AS asset_tag,
+  a.serial_number AS asset_serial_number,
+  a.manufacturer AS asset_manufacturer,
+  a.model AS asset_model,
+  a.base_measurement_unit AS asset_base_measurement_unit,
+  a.specifications_json AS asset_specifications_json,
+  a.asset_type_id AS asset_type_local_id,
+  at.remote_id AS asset_type_remote_id,
+  at.name AS asset_type_name,
+  at.slug AS asset_type_slug,
+  at.specifications_schema_json AS asset_type_definition_json,
+  s.remote_id AS service_remote_id,
+  s.name AS service_name
+FROM calibration_jobs j
+LEFT JOIN customers c ON c.id = j.customer_id
+LEFT JOIN assets a ON a.id = j.asset_id
+LEFT JOIN asset_types at ON at.id = a.asset_type_id
+LEFT JOIN services s ON s.id = j.service_id
+WHERE j.public_id = @routeId AND j.deleted_at IS NULL
+`,
+    )
+    .get({ routeId });
+  if (publicMatch) return publicMatch;
+
   const remoteId = Number(routeId);
   if (Number.isFinite(remoteId)) {
     const remoteMatch = database
@@ -301,9 +336,11 @@ function findLocalJob(database: LocalDatabase, routeId: string) {
         `
 SELECT j.*,
   c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
   c.name AS customer_name,
   c.tax_id AS customer_tax_id,
   a.remote_id AS asset_remote_id,
+  a.public_id AS asset_public_id,
   a.name AS asset_name,
   a.tag AS asset_tag,
   a.serial_number AS asset_serial_number,
@@ -335,9 +372,11 @@ WHERE j.remote_id = @remoteId AND j.deleted_at IS NULL
       `
 SELECT j.*,
   c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
   c.name AS customer_name,
   c.tax_id AS customer_tax_id,
   a.remote_id AS asset_remote_id,
+  a.public_id AS asset_public_id,
   a.name AS asset_name,
   a.tag AS asset_tag,
   a.serial_number AS asset_serial_number,
@@ -400,14 +439,29 @@ function toJobDetail(job: LocalJobRow, timeZone: string) {
 
   return {
     id: job.remote_id ?? stableLocalNumericId(job.id),
+    publicId: localRecordPublicId({
+      publicId: job.public_id,
+      remoteId: job.remote_id,
+      localId: job.id,
+    }),
     jobId: job.job_id ?? job.id,
     certificateName: job.certificate_name,
     organizationId: job.organization_id,
     status: job.status,
     customerId: job.customer_remote_id ?? stableLocalNumericId(job.customer_id),
+    customerPublicId: localRecordPublicId({
+      publicId: job.customer_public_id,
+      remoteId: job.customer_remote_id,
+      localId: job.customer_id,
+    }),
     customerName: job.customer_name ?? "",
     customerTaxId: job.customer_tax_id,
     assetId,
+    assetPublicId: localRecordPublicId({
+      publicId: job.asset_public_id,
+      remoteId: job.asset_remote_id,
+      localId: job.asset_id,
+    }),
     assetName: job.asset_name ?? "",
     assetTag: job.asset_tag ?? "",
     assetSerialNumber: job.asset_serial_number ?? "",
@@ -1067,6 +1121,9 @@ type LocalReferenceStandardRow = {
 type LocalJobRow = {
   id: string;
   remote_id: number | null;
+  public_id: string | null;
+  customer_public_id: string | null;
+  asset_public_id: string | null;
   job_id: string | null;
   certificate_name: string | null;
   organization_id: string;

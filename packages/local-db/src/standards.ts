@@ -6,7 +6,7 @@ import {
 } from "@calibra-facil/schemas/machines";
 import type { LocalDatabase } from "./database";
 import { readLocalLabTimeZone } from "./tenant-snapshot";
-import { stableLocalNumericId } from "./ids";
+import { localRecordPublicId, stableLocalNumericId } from "./ids";
 import { toRecord } from "@calibra-facil/shared/record";
 
 type LocalStandardStatus = ReferenceStandardStatus;
@@ -36,6 +36,7 @@ type LocalCertifiedValue = {
 
 export type LocalStandard = {
   id: number;
+  publicId: string;
   name: string;
   kind: string;
   type: string | null;
@@ -75,6 +76,7 @@ export type LocalStandardsListData = {
 type LocalStandardRow = {
   id: string;
   remote_id: number | null;
+  public_id: string | null;
   name: string;
   serial_number: string | null;
   certificate_number: string | null;
@@ -124,6 +126,7 @@ WHERE ${whereClause}
 SELECT
   id,
   remote_id,
+  public_id,
   name,
   serial_number,
   certificate_number,
@@ -186,6 +189,7 @@ function resolveLocalStandardRow(
   const params: Record<string, string | number> = { identifier };
   const directConditions = [
     "id = @identifier",
+    "public_id = @identifier",
     "name = @identifier",
     "serial_number = @identifier",
     "certificate_number = @identifier",
@@ -202,6 +206,7 @@ function resolveLocalStandardRow(
 SELECT
   id,
   remote_id,
+  public_id,
   name,
   serial_number,
   certificate_number,
@@ -225,6 +230,7 @@ LIMIT 1
 SELECT
   id,
   remote_id,
+  public_id,
   name,
   serial_number,
   certificate_number,
@@ -287,6 +293,11 @@ function toLocalStandard(
 
   return {
     id: row.remote_id ?? stableLocalNumericId(row.id),
+    publicId: localRecordPublicId({
+      publicId: row.public_id,
+      remoteId: row.remote_id,
+      localId: row.id,
+    }),
     name: getString(snapshot, "name") ?? row.name,
     kind: getString(snapshot, "kind") ?? "generic_scalar",
     type: getNullableString(snapshot, "type"),

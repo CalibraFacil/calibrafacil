@@ -5,7 +5,7 @@ import {
 } from "@calibra-facil/schemas";
 import { readLocalLabTimeZone } from "./tenant-snapshot";
 import type { LocalDatabase } from "./database";
-import { stableLocalNumericId } from "./ids";
+import { localRecordPublicId, stableLocalNumericId } from "./ids";
 
 export type LocalJobStatus = JobStatus;
 
@@ -20,11 +20,14 @@ export type LocalJobsListInput = {
 export type LocalJobsListData = {
   data: Array<{
     id: number;
+    publicId: string;
     jobId: string;
     certificateName: string | null;
     customerId: number;
+    customerPublicId: string;
     customerName: string | null;
     assetId: number;
+    assetPublicId: string;
     assetName: string | null;
     assetTag: string | null;
     serviceId: number;
@@ -76,14 +79,17 @@ export type LocalJobProjectionInput = {
 
 type LocalJobListRow = {
   remote_id: number | null;
+  public_id: string | null;
   local_id: string;
   job_id: string | null;
   certificate_name: string | null;
   customer_local_id: string;
   customer_remote_id: number | null;
+  customer_public_id: string | null;
   customer_name: string | null;
   asset_local_id: string;
   asset_remote_id: number | null;
+  asset_public_id: string | null;
   asset_name: string | null;
   asset_tag: string | null;
   service_local_id: string;
@@ -157,14 +163,17 @@ WHERE ${whereClause}
       `
 SELECT
   j.remote_id,
+  j.public_id,
   j.id AS local_id,
   j.job_id,
   j.certificate_name,
   j.customer_id AS customer_local_id,
   c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
   c.name AS customer_name,
   j.asset_id AS asset_local_id,
   a.remote_id AS asset_remote_id,
+  a.public_id AS asset_public_id,
   a.name AS asset_name,
   a.tag AS asset_tag,
   j.service_id AS service_local_id,
@@ -193,12 +202,27 @@ LIMIT @limit OFFSET @offset
   return {
     data: rows.map((row) => ({
       id: row.remote_id ?? stableLocalNumericId(row.local_id),
+      publicId: localRecordPublicId({
+        publicId: row.public_id,
+        remoteId: row.remote_id,
+        localId: row.local_id,
+      }),
       jobId: row.job_id ?? row.local_id,
       certificateName: row.certificate_name,
       customerId:
         row.customer_remote_id ?? stableLocalNumericId(row.customer_local_id),
+      customerPublicId: localRecordPublicId({
+        publicId: row.customer_public_id,
+        remoteId: row.customer_remote_id,
+        localId: row.customer_local_id,
+      }),
       customerName: row.customer_name,
       assetId: row.asset_remote_id ?? stableLocalNumericId(row.asset_local_id),
+      assetPublicId: localRecordPublicId({
+        publicId: row.asset_public_id,
+        remoteId: row.asset_remote_id,
+        localId: row.asset_local_id,
+      }),
       assetName: row.asset_name,
       assetTag: row.asset_tag,
       serviceId:

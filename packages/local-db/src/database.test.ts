@@ -563,11 +563,14 @@ INSERT INTO services (
       data: [
         {
           id: 123,
+          publicId: "123",
           jobId: "CAL-2026-0001",
           certificateName: null,
           customerId: expect.any(Number),
+          customerPublicId: expect.any(String),
           customerName: "Acme Lab",
           assetId: expect.any(Number),
+          assetPublicId: expect.any(String),
           assetName: "Scale 01",
           assetTag: expect.any(String),
           serviceId: expect.any(Number),
