@@ -712,7 +712,7 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(national.notes.size).toBe(1);
   });
 
-  it("REQ-NFSE-ERR: without a usable certificate nothing is transmitted and the record says why", async () => {
+  it("REQ-NFSE-ERR: without a chosen certificate nothing is transmitted and the record says why", async () => {
     const missing = await seedSentRecord({ withCertificate: false });
     const national = simulator([]);
     await processNfseIssue(
@@ -724,9 +724,12 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect((await recordOf(missing.recordId)).lastError).toContain(
       "certificado",
     );
+    expect(national.calls).toEqual([]);
+  });
 
-    await truncateAll();
+  it("REQ-NFSE-ERR: a deactivated certificate transmits nothing", async () => {
     const inactive = await seedSentRecord({ certificateActive: false });
+    const national = simulator([]);
     await processNfseIssue(
       inactive.env,
       messageOf(inactive),
@@ -736,9 +739,12 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect((await recordOf(inactive.recordId)).lastError).toContain(
       "desativado",
     );
+    expect(national.calls).toEqual([]);
+  });
 
-    await truncateAll();
+  it("REQ-NFSE-ERR: without the custody key on the server nothing is transmitted", async () => {
     const noKey = await seedSentRecord();
+    const national = simulator([]);
     await processNfseIssue(
       { ...noKey.env, SIGNING_MASTER_KEY: undefined },
       messageOf(noKey),
