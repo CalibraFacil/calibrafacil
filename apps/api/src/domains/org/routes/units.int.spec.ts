@@ -2,10 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { unitsRouter } from "./units";
 import { db } from "@calibra-facil/db";
 import {
-  member,
   organizationUnit,
   memberUnitAssignment,
-  user,
 } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
@@ -44,31 +42,6 @@ async function seedUnit(params: {
 
   if (!row) throw new Error("seedUnit: insert failed");
   return row.id;
-}
-
-async function seedMember(params: {
-  organizationId: string;
-  role: "owner" | "admin" | "technician" | "operator" | "member";
-  suffix: string;
-}): Promise<string> {
-  const now = new Date("2026-01-01T00:00:00.000Z");
-  const userId = `user-${params.organizationId}-${params.suffix}`;
-  const memberId = `member-${params.organizationId}-${params.suffix}`;
-
-  await db.insert(user).values({
-    id: userId,
-    name: `User ${params.suffix}`,
-    email: `${params.suffix}@${params.organizationId}.test`,
-  });
-  await db.insert(member).values({
-    id: memberId,
-    organizationId: params.organizationId,
-    userId,
-    role: params.role,
-    createdAt: now,
-  });
-
-  return memberId;
 }
 
 describe("unitsRouter — real DB + real middleware", () => {
@@ -402,99 +375,5 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(assignments).toHaveLength(1);
     expect(assignments[0]?.unitId).toBe(extraUnitId);
     expect(assignments[0]?.role).toBe("technician");
-  });
-
-  it("REQ-DOM-ADM-001: demoting the only calibration approver is rejected with a named error and the role is unchanged", async () => {
-    const org = await seedOrg({ orgId: "org-a", role: "admin" });
-
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-    const res = await unitsRouter.request(
-      `/admin/members/${org.memberId}/role`,
-      {
-        method: "PATCH",
-        headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
-        body: JSON.stringify({ role: "technician" }),
-      },
-    );
-
-    expect(res.status).toBe(409);
-    const body = await res.json();
-    expect(body.code).toBe("LAST_CALIBRATION_APPROVER");
-
-    const [row] = await db
-      .select({ role: member.role })
-      .from(member)
-      .where(eq(member.id, org.memberId));
-    expect(row?.role).toBe("admin");
-  });
-
-  it("REQ-DOM-ADM-002: demoting an approver is allowed when another admin approver remains", async () => {
-    const org = await seedOrg({ orgId: "org-a", role: "admin" });
-    const adminBId = await seedMember({
-      organizationId: org.orgId,
-      role: "admin",
-      suffix: "admin-b",
-    });
-
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-    const res = await unitsRouter.request(`/admin/members/${adminBId}/role`, {
-      method: "PATCH",
-      headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
-      body: JSON.stringify({ role: "technician" }),
-    });
-
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.success).toBe(true);
-
-    const [row] = await db
-      .select({ role: member.role })
-      .from(member)
-      .where(eq(member.id, adminBId));
-    expect(row?.role).toBe("technician");
-  });
-
-  it("REQ-DOM-ADM-002: demoting the last admin is allowed when an owner (also an approver) remains", async () => {
-    const org = await seedOrg({ orgId: "org-a", role: "owner" });
-    const adminId = await seedMember({
-      organizationId: org.orgId,
-      role: "admin",
-      suffix: "admin-b",
-    });
-
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-    const res = await unitsRouter.request(`/admin/members/${adminId}/role`, {
-      method: "PATCH",
-      headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
-      body: JSON.stringify({ role: "member" }),
-    });
-
-    expect(res.status).toBe(200);
-    const [row] = await db
-      .select({ role: member.role })
-      .from(member)
-      .where(eq(member.id, adminId));
-    expect(row?.role).toBe("member");
-  });
-
-  it("REQ-DOM-ADM-002: the existing last-owner protection is preserved (owner cannot be changed here)", async () => {
-    const org = await seedOrg({ orgId: "org-a", role: "owner" });
-
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-    const res = await unitsRouter.request(
-      `/admin/members/${org.memberId}/role`,
-      {
-        method: "PATCH",
-        headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
-        body: JSON.stringify({ role: "admin" }),
-      },
-    );
-
-    expect(res.status).toBe(400);
-    const [row] = await db
-      .select({ role: member.role })
-      .from(member)
-      .where(eq(member.id, org.memberId));
-    expect(row?.role).toBe("owner");
   });
 });

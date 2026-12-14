@@ -10,7 +10,7 @@ import {
   organizationUnit,
   user,
 } from "@calibra-facil/db/schema";
-import { and, asc, count, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { ORGANIZATION_UNIT_MACHINE } from "@calibra-facil/schemas/machines";
 import {
   type AuthVariables,
@@ -30,13 +30,14 @@ import {
 } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
-import {
-  CALIBRATION_APPROVER_ROLES,
-  roleIsOneOf,
-} from "@calibra-facil/auth/access";
+import { MEMBERSHIP_ERRORS, createLabAuth } from "@calibra-facil/auth";
+import { toRecord } from "@calibra-facil/shared/record";
 
-function isCalibrationApprover(role: string): boolean {
-  return roleIsOneOf(role, CALIBRATION_APPROVER_ROLES);
+function authErrorMessage(error: unknown): string | null {
+  const record = toRecord(error);
+  const body = toRecord(record.body);
+  const message = body.message ?? record.message;
+  return typeof message === "string" ? message : null;
 }
 
 const CALIBRATING_BODY_FIELDS = [
@@ -812,65 +813,39 @@ mount(
       );
     }
 
-    await withOrg(memberData.organizationId, requestActor(c), async (ctx) => {
-      const targetMember = await requireLabMember(
-        targetMemberId,
-        memberData.organizationId,
-        ctx.o,
+    const targetMember = await orgDb(memberData.organizationId).transaction(
+      (tx) => requireLabMember(targetMemberId, memberData.organizationId, tx),
+    );
+
+    if (targetMember.role === "owner") {
+      throw invalid(
+        "invalid_request",
+        "O proprietário da organização não pode ser alterado aqui",
       );
+    }
 
-      if (targetMember.role === "owner") {
-        throw invalid(
-          "invalid_request",
-          "O proprietário da organização não pode ser alterado aqui",
-        );
-      }
-
-      if (targetMember.role === input.role) {
-        return;
-      }
-
-      if (
-        isCalibrationApprover(targetMember.role) &&
-        !isCalibrationApprover(input.role)
-      ) {
-        const [remainingApprovers] = await ctx.o
-          .select({ value: count() })
-          .from(member)
-          .where(
-            and(
-              eq(member.organizationId, memberData.organizationId),
-              ne(member.id, targetMemberId),
-              inArray(member.role, CALIBRATION_APPROVER_ROLES),
-            ),
-          );
-
-        if ((remainingApprovers?.value ?? 0) === 0) {
+    if (targetMember.role !== input.role) {
+      try {
+        await createLabAuth().api.updateMemberRole({
+          headers: c.req.raw.headers,
+          body: {
+            memberId: targetMemberId,
+            role: input.role,
+            organizationId: memberData.organizationId,
+          },
+        });
+      } catch (error) {
+        if (
+          authErrorMessage(error) === MEMBERSHIP_ERRORS.lastCalibrationApprover
+        ) {
           throw conflict(
             "LAST_CALIBRATION_APPROVER",
             "Não é possível rebaixar o último membro capaz de aprovar calibrações. A organização precisa manter ao menos um aprovador (separação de funções).",
           );
         }
+        throw error;
       }
-
-      await ctx.o
-        .update(member)
-        .set({ role: input.role })
-        .where(eq(member.id, targetMemberId));
-
-      await ctx.o.insert(organizationEventLog).values({
-        organizationId: memberData.organizationId,
-        actorUserId: ctx.actor.userId,
-        actorMemberId: memberData.id,
-        action: "member.role.updated",
-        entityType: "member",
-        entityId: targetMemberId,
-        details: {
-          before: { role: targetMember.role },
-          after: { role: input.role },
-        },
-      });
-    });
+    }
 
     return { success: true as const };
   },

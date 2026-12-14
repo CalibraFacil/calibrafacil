@@ -1,22 +1,14 @@
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { createRouter } from "../../../server/router";
 import { labSetupEndpoints } from "@calibra-facil/contracts";
-import { randomBytes } from "node:crypto";
 import { createLabAuth } from "@calibra-facil/auth";
 import {
   buildLabClaimUrl,
   normalizeLabAccessEmail,
   validateLabAccountSetupToken,
 } from "@calibra-facil/auth/lab-access";
-import {
-  invitation,
-  labAccountSetupToken,
-  member,
-  organization,
-  platformEventLog,
-  session as authSession,
-} from "@calibra-facil/db/schema";
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { labAccountSetupToken, organization } from "@calibra-facil/db/schema";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import {
   DomainError,
   forbidden,
@@ -67,6 +59,32 @@ async function logClaimEvent(input: {
     entityId: input.tokenId ?? null,
     details: input.details ?? null,
   });
+}
+
+async function consumeSetupToken(tokenId: string, organizationId: string) {
+  const consumed = await orgDb(organizationId).transaction((tx) =>
+    tx
+      .update(labAccountSetupToken)
+      .set({ consumedAt: new Date() })
+      .where(
+        and(
+          eq(labAccountSetupToken.id, tokenId),
+          isNull(labAccountSetupToken.consumedAt),
+          gt(labAccountSetupToken.expiresAt, new Date()),
+        ),
+      )
+      .returning({ id: labAccountSetupToken.id }),
+  );
+  return consumed.length > 0;
+}
+
+async function releaseSetupToken(tokenId: string, organizationId: string) {
+  await orgDb(organizationId).transaction((tx) =>
+    tx
+      .update(labAccountSetupToken)
+      .set({ consumedAt: null })
+      .where(eq(labAccountSetupToken.id, tokenId)),
+  );
 }
 
 const PREFIX = "/api/lab-setup";
@@ -254,138 +272,90 @@ mount(
       throw forbidden("forbidden", "Sessão não corresponde ao convite");
     }
 
-    try {
-      const laboratory = orgDb(validation.token.organizationId);
-      await laboratory.transaction(async (tx) => {
-        if (!validation.token.hasMembership) {
-          if (
-            validation.token.purpose !== "member_invite_claim" ||
-            !validation.token.invitationId
-          ) {
-            throw new Error("MEMBERSHIP_MISSING");
-          }
-
-          const [pendingInvitation] = await tx
-            .select({
-              id: invitation.id,
-              role: invitation.role,
-            })
-            .from(invitation)
-            .where(
-              and(
-                eq(invitation.id, validation.token.invitationId),
-                eq(invitation.organizationId, validation.token.organizationId),
-                eq(
-                  sql<string>`lower(${invitation.email})`,
-                  validation.token.email,
-                ),
-                eq(invitation.status, "pending"),
-                gt(invitation.expiresAt, new Date()),
-              ),
-            )
-            .limit(1);
-
-          if (!pendingInvitation) {
-            throw new Error("INVITATION_INVALID");
-          }
-
-          const [existingMembership] = await tx
-            .select({ id: member.id })
-            .from(member)
-            .where(
-              and(
-                eq(member.organizationId, validation.token.organizationId),
-                eq(member.userId, validation.token.userId),
-              ),
-            )
-            .limit(1);
-
-          if (!existingMembership) {
-            await tx.insert(member).values({
-              id: randomBytes(16).toString("hex"),
-              organizationId: validation.token.organizationId,
-              userId: validation.token.userId,
-              role: pendingInvitation.role ?? "member",
-              createdAt: new Date(),
-            });
-          }
-
-          await tx
-            .update(invitation)
-            .set({ status: "accepted" })
-            .where(eq(invitation.id, pendingInvitation.id));
-        }
-
-        const [consumed] = await tx
-          .update(labAccountSetupToken)
-          .set({ consumedAt: new Date() })
-          .where(
-            and(
-              eq(labAccountSetupToken.id, validation.token.id),
-              isNull(labAccountSetupToken.consumedAt),
-              gt(labAccountSetupToken.expiresAt, new Date()),
-            ),
-          )
-          .returning();
-
-        if (!consumed) {
-          throw new Error("TOKEN_CONSUMED");
-        }
-
-        await tx.insert(platformEventLog).values({
-          actorUserId: validation.token.userId,
-          targetUserId: validation.token.userId,
-          action: "lab_account.claim_completed",
-          entityType: "lab_account_setup_token",
-          entityId: validation.token.id,
-          details: {
-            organizationId: validation.token.organizationId,
-            invitationId: validation.token.invitationId,
-            purpose: validation.token.purpose,
-          },
-        });
-
-        await tx
-          .update(authSession)
-          .set({ activeOrganizationId: validation.token.organizationId })
-          .where(eq(authSession.id, session.session.id));
-      });
-
-      const [org] = await laboratory
-        .select({
-          cnpj: organization.cnpj,
-          email: organization.email,
-          phone: organization.phone,
-        })
-        .from(organization)
-        .where(eq(organization.id, validation.token.organizationId))
-        .limit(1);
-
-      return {
-        claimed: true as const,
-        organizationId: validation.token.organizationId,
-        needsOnboarding: !org?.cnpj || !org.email || !org.phone,
-      };
-    } catch (error) {
-      const message = errorMessage(error);
-      const status = message === "TOKEN_CONSUMED" ? 409 : 400;
-
+    const token = validation.token;
+    const laboratory = orgDb(token.organizationId);
+    if (!(await consumeSetupToken(token.id, token.organizationId))) {
       await logClaimEvent({
         action: "lab_account.claim_failed",
-        targetUserId: validation.token.userId,
-        tokenId: validation.token.id,
+        targetUserId: token.userId,
+        tokenId: token.id,
         details: {
-          reason: message,
-          organizationId: validation.token.organizationId,
-          invitationId: validation.token.invitationId,
+          reason: "TOKEN_CONSUMED",
+          organizationId: token.organizationId,
         },
       });
-
       throw new DomainError({
-        code: status === 409 ? "conflict" : "invalid_request",
-        status,
+        code: "conflict",
+        status: 409,
         message: "Não foi possível concluir o acesso",
       });
     }
+
+    try {
+      const headers = c.req.raw.headers;
+      const joined = token.hasMembership
+        ? await auth.api.setActiveOrganization({
+            headers,
+            body: { organizationId: token.organizationId },
+            returnHeaders: true,
+          })
+        : token.purpose === "member_invite_claim" && token.invitationId
+          ? await auth.api.acceptInvitation({
+              headers,
+              body: { invitationId: token.invitationId },
+              returnHeaders: true,
+            })
+          : null;
+      if (!joined) {
+        throw new Error("MEMBERSHIP_MISSING");
+      }
+      for (const cookie of joined.headers.getSetCookie()) {
+        c.header("set-cookie", cookie, { append: true });
+      }
+    } catch (error) {
+      await releaseSetupToken(token.id, token.organizationId);
+      await logClaimEvent({
+        action: "lab_account.claim_failed",
+        targetUserId: token.userId,
+        tokenId: token.id,
+        details: {
+          reason: errorMessage(error),
+          organizationId: token.organizationId,
+          invitationId: token.invitationId,
+        },
+      });
+      throw new DomainError({
+        code: "invalid_request",
+        status: 400,
+        message: "Não foi possível concluir o acesso",
+      });
+    }
+
+    await logClaimEvent({
+      action: "lab_account.claim_completed",
+      targetUserId: token.userId,
+      tokenId: token.id,
+      details: {
+        organizationId: token.organizationId,
+        invitationId: token.invitationId,
+        purpose: token.purpose,
+      },
+    });
+
+    const [org] = await laboratory
+      .select({
+        cnpj: organization.cnpj,
+        email: organization.email,
+        phone: organization.phone,
+      })
+      .from(organization)
+      .where(eq(organization.id, token.organizationId))
+      .limit(1);
+
+    return {
+      claimed: true as const,
+      organizationId: token.organizationId,
+      needsOnboarding: !org?.cnpj || !org.email || !org.phone,
+    };
   },
 );
