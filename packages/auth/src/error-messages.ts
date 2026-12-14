@@ -47,6 +47,16 @@ const AUTH_ERROR_MESSAGES = new Map([
   ],
   ["session_required", uiText("Entre novamente para cadastrar uma passkey.")],
   [
+    "last_calibration_approver",
+    uiText(
+      "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações.",
+    ),
+  ],
+  [
+    "client_organization_role",
+    uiText("A conta de um cliente só recebe acesso ao portal."),
+  ],
+  [
     "passkey_enrollment_closed",
     uiText(
       "Este link já não cria passkeys. Entre com a sua passkey ou peça um link de acesso por email.",

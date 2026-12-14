@@ -62,6 +62,9 @@ import {
   resolveWebBaseUrl,
 } from "./app-url";
 import { log } from "./log";
+import { membershipHooks } from "./membership-hooks";
+
+export { MEMBERSHIP_ERRORS } from "./membership-hooks";
 import {
   CLIENT_ADDRESS_HEADER,
   SURFACE_STORES,
@@ -1028,6 +1031,7 @@ function createOrganizationPlugin() {
       },
     },
     organizationHooks: {
+      ...membershipHooks,
       beforeCreateOrganization: async ({ user }) => {
         const provisioning = organizationProvisioning.getStore();
         if (!provisioning) {

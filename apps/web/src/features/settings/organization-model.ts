@@ -479,6 +479,11 @@ export function getGovernanceActivityLabel(event: GovernanceActivityEntry) {
     'unit.reactivated': t`Unidade reativada`,
     'unit.assignments.updated': t`Atribuições por unidade atualizadas`,
     'member.role.updated': t`Papel global atualizado`,
+    'member.invited': t`Convite enviado`,
+    'member.invitation_cancelled': t`Convite cancelado`,
+    'member.invitation_accepted': t`Convite aceito`,
+    'member.added': t`Membro adicionado`,
+    'member.removed': t`Membro removido`,
   }
 
   return labels[event.action] || event.action
@@ -529,6 +534,22 @@ export function getGovernanceActivityDescription(
     return nextRole
       ? t`Papel global definido como ${nextRoleLabel}.`
       : t`O papel global do membro foi ajustado.`
+  }
+
+  if (
+    event.action === 'member.invited' ||
+    event.action === 'member.invitation_cancelled' ||
+    event.action === 'member.invitation_accepted' ||
+    event.action === 'member.removed'
+  ) {
+    const email =
+      typeof event.details?.email === 'string' ? event.details.email : null
+    const role =
+      typeof event.details?.role === 'string'
+        ? getOrganizationRoleLabel(event.details.role)
+        : null
+    if (email && role) return t`${email}, com o papel ${role}.`
+    if (email) return t`${email}.`
   }
 
   const unitName = event.unit?.name
