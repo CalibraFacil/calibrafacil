@@ -1,5 +1,9 @@
 import { msg, plural, t } from '@lingui/core/macro'
 import { i18n, type MessageDescriptor } from '@lingui/core'
+import { NewRequestButton } from '@/features/create-flows/create-buttons'
+import { requestChannelPhrase } from '@/features/requests/channel-labels'
+import { usePeekCan } from '@/components/list/peek-access'
+import { useOptionalCreateDialogs } from '@/features/create-flows/create-dialogs'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -98,6 +102,9 @@ function requestStackedFacts(request: CalibrationRequestListItem) {
       other: '# instrumentos',
     }),
     t`Enviada em ${submittedOn}`,
+    ...[requestChannelPhrase(request.channel)].filter(
+      (phrase): phrase is string => phrase !== null,
+    ),
   ]
 }
 
@@ -135,9 +142,15 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
           </TruncatedText>
         }
         secondary={
-          row.original.submittedByName ? (
+          row.original.submittedByName ||
+          requestChannelPhrase(row.original.channel) ? (
             <TruncatedText className={FLEX_FILL}>
-              {row.original.submittedByName}
+              {[
+                row.original.submittedByName,
+                requestChannelPhrase(row.original.channel),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </TruncatedText>
           ) : null
         }
@@ -184,6 +197,8 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
 export function RequestsPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const createDialogs = useOptionalCreateDialogs()
+  const canLogRequest = usePeekCan()({ request: ['create'] })
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
@@ -368,7 +383,8 @@ export function RequestsPage() {
       media={<RecordIconTile kind="request" />}
       facts={facts}
       updatedAt={data && !isPlaceholderData ? dataUpdatedAt : undefined}
-      description={t`Pedidos de calibração enviados pelos clientes, para triar e converter em calibrações.`}
+      description={t`Pedidos de calibração dos clientes, pelo portal, telefone ou e-mail, para triar e converter em calibrações.`}
+      primaryAction={canLogRequest ? <NewRequestButton /> : undefined}
       secondaryActions={[
         {
           label: t`Nova calibração`,
@@ -444,11 +460,18 @@ export function RequestsPage() {
                 size="sm"
                 icon={CalibrationRequestIcon}
                 title={t`Nenhuma solicitação ainda`}
-                description={t`Os pedidos enviados pelos clientes pelo portal aparecem aqui, prontos para triagem.`}
-                primaryAction={{
-                  label: t`Nova OS`,
-                  render: <Link to="/dashboard/service-orders/new" />,
-                }}
+                description={t`Os pedidos enviados pelos clientes pelo portal, e os que o laboratório recebe por telefone ou e-mail, aparecem aqui prontos para triagem.`}
+                primaryAction={
+                  canLogRequest && createDialogs
+                    ? {
+                        label: t`Registrar solicitação`,
+                        onClick: () => createDialogs.openCreate('request'),
+                      }
+                    : {
+                        label: t`Nova OS`,
+                        render: <Link to="/dashboard/service-orders/new" />,
+                      }
+                }
               />
             )}
           </TableState>

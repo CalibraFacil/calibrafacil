@@ -103,6 +103,7 @@ describe('customer work and timeline', () => {
       id: 2,
       jobId: 'CAL-2',
       status: 'APPROVED' as const,
+      channel: 'portal' as const,
       createdAt: '2026-11-01T10:00:00.000Z',
       approvedAt: '2026-11-05T10:00:00.000Z',
       assetName: 'Manômetro',
@@ -112,6 +113,7 @@ describe('customer work and timeline', () => {
     {
       id: 9,
       status: 'PENDING' as const,
+      channel: 'portal' as const,
       observations: null,
       requestedDueDate: null,
       submittedAt: '2026-12-03T10:00:00.000Z',
@@ -127,6 +129,7 @@ describe('customer work and timeline', () => {
     {
       id: 8,
       status: 'CONVERTED' as const,
+      channel: 'portal' as const,
       observations: null,
       requestedDueDate: null,
       submittedAt: '2026-10-03T10:00:00.000Z',
