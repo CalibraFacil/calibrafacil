@@ -38,6 +38,7 @@ export {
   readDatabaseConfig,
   readDesktopConfig,
   readEmailConfig,
+  readInstrumentCatalogConfig,
   readJobsConfig,
   readNfseConfig,
   readObservabilityConfig,

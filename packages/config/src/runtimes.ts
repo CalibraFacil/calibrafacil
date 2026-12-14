@@ -11,6 +11,7 @@ import {
 } from "./groups/integrations";
 import { nfseGroup } from "./groups/nfse";
 import { jobsGroup } from "./groups/jobs";
+import { instrumentCatalogGroup } from "./groups/instrument-catalog";
 import { localServerGroup } from "./groups/local-server";
 import { originsGroup } from "./groups/origins";
 import { observabilityGroup, retentionGroup } from "./groups/retention";
@@ -86,6 +87,7 @@ export const apiRuntime = defineRuntime({
     storage: storageGroup,
     rendering: renderingGroup,
     jobs: jobsGroup,
+    instrumentCatalog: instrumentCatalogGroup,
     sync: syncGroup,
     integrations: integrationsGroup,
     nfse: nfseGroup,
@@ -132,6 +134,7 @@ export const workerRuntime = defineRuntime({
     storage: storageGroup,
     rendering: renderingGroup,
     jobs: jobsGroup,
+    instrumentCatalog: instrumentCatalogGroup,
     integrations: integrationsGroup,
     nfse: nfseGroup,
     outbound: outboundGroup,
@@ -183,6 +186,7 @@ export const readAuthConfig = defineReader(authGroup);
 export const readEmailConfig = defineReader(emailGroup);
 export const readStorageConfig = defineReader(storageGroup);
 export const readJobsConfig = defineReader(jobsGroup);
+export const readInstrumentCatalogConfig = defineReader(instrumentCatalogGroup);
 export const readSyncConfig = defineReader(syncGroup);
 export const readOutboundConfig = defineReader(outboundGroup);
 export const readSigningConfig = defineReader(signingGroup);
