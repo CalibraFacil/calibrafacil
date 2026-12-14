@@ -1,4 +1,4 @@
-import { readAuthConfig, readOriginsConfig } from "@calibra-facil/config";
+import { readAuthConfig } from "@calibra-facil/config";
 import {
   createLabAuth,
   createPortalAuth,
@@ -18,7 +18,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, eq, lt, ne, or, SQL } from "drizzle-orm";
 import { getPortalBaseUrlForClientOrganization } from "../org";
-import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
+import { defaultPortalBaseUrl } from "@calibra-facil/auth/portal-links";
 import { orgDb } from "../../lib/org-db";
 import { PortalServiceAccountError } from "../../lib/portal-service-account-error";
 import { toRecord } from "@calibra-facil/shared/record";
@@ -63,34 +63,6 @@ function getInvitationExpirationSeconds(): number {
   );
 }
 
-function getPortalAppUrlFallback(): string {
-  const origins = readOriginsConfig();
-  const explicit = origins.portalAppUrl;
-  if (explicit) {
-    return explicit.replace(/\/+$/, "");
-  }
-
-  const appUrl = origins.appUrl;
-  if (appUrl) {
-    try {
-      const url = new URL(appUrl);
-      const isLocalHost =
-        url.hostname === "localhost" ||
-        url.hostname === "127.0.0.1" ||
-        /^\d{1,3}(?:\.\d{1,3}){3}$/.test(url.hostname);
-
-      if (!isLocalHost) {
-        return `${url.protocol}//portal.${url.hostname.replace(/^www\./, "")}`;
-      }
-
-      url.port = "5174";
-      return url.toString().replace(/\/+$/, "");
-    } catch {}
-  }
-
-  return portalBaseUrl();
-}
-
 async function getInvitationUrl(
   organizationId: string,
   invitationId: string,
@@ -98,7 +70,7 @@ async function getInvitationUrl(
   const baseUrl =
     (await getPortalBaseUrlForClientOrganization(organizationId).catch(
       () => null,
-    )) ?? getPortalAppUrlFallback();
+    )) ?? defaultPortalBaseUrl();
 
   return `${baseUrl}/accept-invite?token=${invitationId}`;
 }

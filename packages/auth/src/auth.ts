@@ -5,7 +5,17 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
 import { getDb, getSystemDb } from "@calibra-facil/db";
 import * as schema from "@calibra-facil/db/schema";
-import { and, asc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  sql,
+} from "drizzle-orm";
 import { admin as adminPlugin, organization } from "better-auth/plugins";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -52,6 +62,14 @@ import {
   resolveWebBaseUrl,
 } from "./app-url";
 import { log } from "./log";
+import {
+  buildPortalMagicLinkEmailUrl,
+  choosePortalOrigin,
+  customPortalBaseUrl,
+  defaultPortalBaseUrl,
+  portalCallbackPath,
+  portalInvitationCallbackPath,
+} from "./portal-links";
 
 let devFallbackAuthSecret: string | null = null;
 
@@ -256,6 +274,7 @@ function getConfiguredTrustedOrigins(): string[] {
   return [
     originOf(configuredAppUrl()),
     originOf(readEnv("PORTAL_APP_URL")),
+    originOf(defaultPortalBaseUrl()),
     originOf(readEnv("SITE_URL")),
     ...readEnvList("AUTH_TRUSTED_ORIGINS").map((entry) => originOf(entry)),
   ].filter((origin): origin is string => origin !== null);
@@ -550,24 +569,115 @@ async function hasExistingPortalAccess(email: string): Promise<boolean> {
   return Boolean(existingPortalMember);
 }
 
-function buildPortalMagicLinkAccessUrl(magicLinkUrl: string): string {
-  try {
-    const verifyUrl = new URL(magicLinkUrl);
-    const token = verifyUrl.searchParams.get("token");
-    const callbackURL = verifyUrl.searchParams.get("callbackURL");
-    if (!token || !callbackURL) return magicLinkUrl;
+async function findLabOrganizationIdsForClientOrganizations(
+  clientOrganizationIds: readonly string[],
+): Promise<string[]> {
+  if (clientOrganizationIds.length === 0) return [];
 
-    const confirmUrl = new URL("/magic-link", new URL(callbackURL).origin);
-    confirmUrl.searchParams.set("token", token);
-    confirmUrl.searchParams.set("callbackURL", callbackURL);
-    return confirmUrl.toString();
-  } catch {
-    return magicLinkUrl;
-  }
+  const db = getSystemDb();
+  const [customers, groups] = await Promise.all([
+    db
+      .select({ labOrganizationId: schema.customer.labOrganizationId })
+      .from(schema.customer)
+      .where(
+        inArray(schema.customer.authOrganizationId, [...clientOrganizationIds]),
+      ),
+    db
+      .select({ labOrganizationId: schema.customerGroup.labOrganizationId })
+      .from(schema.customerGroup)
+      .where(
+        inArray(schema.customerGroup.authOrganizationId, [
+          ...clientOrganizationIds,
+        ]),
+      ),
+  ]);
+
+  return [
+    ...new Set([...customers, ...groups].map((row) => row.labOrganizationId)),
+  ];
+}
+
+async function findPortalClientOrganizationIdsForEmail(
+  email: string,
+): Promise<string[]> {
+  const rows = await getSystemDb()
+    .select({ organizationId: schema.member.organizationId })
+    .from(schema.member)
+    .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+    .innerJoin(
+      schema.organization,
+      eq(schema.member.organizationId, schema.organization.id),
+    )
+    .where(
+      and(
+        eq(schema.user.email, email),
+        eq(schema.organization.type, "CLIENT"),
+        inArray(schema.member.role, PORTAL_ACCESS_ROLES),
+      ),
+    );
+
+  return rows.map((row) => row.organizationId);
+}
+
+export async function findPortalBaseUrlsForLabs(
+  labOrganizationIds: readonly string[],
+): Promise<string[]> {
+  if (labOrganizationIds.length === 0) return [];
+
+  const domains = await getSystemDb()
+    .select({
+      organizationId: schema.organizationCustomDomain.organizationId,
+      hostname: schema.organizationCustomDomain.hostname,
+    })
+    .from(schema.organizationCustomDomain)
+    .where(
+      and(
+        inArray(schema.organizationCustomDomain.organizationId, [
+          ...labOrganizationIds,
+        ]),
+        eq(schema.organizationCustomDomain.isActive, true),
+        isNotNull(schema.organizationCustomDomain.verifiedAt),
+      ),
+    );
+
+  const hostnameByLab = new Map(
+    domains.map((domain) => [domain.organizationId, domain.hostname]),
+  );
+  const fallback = defaultPortalBaseUrl();
+
+  return [
+    ...new Set(
+      labOrganizationIds.map((labOrganizationId) => {
+        const hostname = hostnameByLab.get(labOrganizationId);
+        return hostname ? customPortalBaseUrl(hostname) : fallback;
+      }),
+    ),
+  ];
+}
+
+async function resolvePortalRecipientOrigin(params: {
+  email: string;
+  invitationOrganizationId: string | null;
+  requestedOrigin: string | null;
+}): Promise<string> {
+  const clientOrganizationIds = params.invitationOrganizationId
+    ? [params.invitationOrganizationId]
+    : await findPortalClientOrganizationIdsForEmail(params.email);
+  const labOrganizationIds = await findLabOrganizationIdsForClientOrganizations(
+    clientOrganizationIds,
+  );
+  const recipientPortalBaseUrls =
+    await findPortalBaseUrlsForLabs(labOrganizationIds);
+
+  return choosePortalOrigin({
+    recipientPortalBaseUrls,
+    requestedOrigin: params.requestedOrigin,
+    defaultPortalBaseUrl: defaultPortalBaseUrl(),
+  });
 }
 
 async function sendPortalMagicLink(
-  data: { email: string; url: string },
+  data: { email: string; url: string; token?: string },
   ctx?: unknown,
 ) {
   const normalizedEmail = data.email.trim().toLowerCase();
@@ -588,25 +698,37 @@ async function sendPortalMagicLink(
     return;
   }
 
+  const token = data.token ?? readTokenFromMagicLinkUrl(data.url);
+  if (!token) {
+    log.error("[Portal Auth] Magic link without a token; nothing sent");
+    return;
+  }
+
+  const requestedOrigin = originOf(callbackURL ?? undefined);
+  const portalOrigin = await resolvePortalRecipientOrigin({
+    email: normalizedEmail,
+    invitationOrganizationId: pendingInvitation?.organizationId ?? null,
+    requestedOrigin,
+  });
+
+  if (requestedOrigin && requestedOrigin !== portalOrigin) {
+    log.warn(
+      `[Portal Auth] Magic link for ${normalizedEmail} points at the recipient's portal, not the requested origin`,
+    );
+  }
+
+  const callbackPath = pendingInvitation
+    ? portalInvitationCallbackPath(pendingInvitation.id)
+    : portalCallbackPath(callbackURL, portalOrigin);
+  const magicLinkUrl = buildPortalMagicLinkEmailUrl({
+    portalOrigin,
+    token,
+    callbackPath,
+  });
+
   const subject = pendingInvitation
     ? sanitizeMailHeader(`Convite para ${pendingInvitation.organizationName}`)
     : "Acesse o Portal CalibraFácil";
-  let magicLinkUrl = data.url;
-
-  if (pendingInvitation && !invitationId && callbackURL) {
-    try {
-      const callbackOrigin = new URL(callbackURL).origin;
-      const invitationCallbackURL = `${callbackOrigin}/accept-invite?token=${pendingInvitation.id}`;
-      const url = new URL(data.url);
-      url.searchParams.set("callbackURL", invitationCallbackURL);
-      url.searchParams.set("newUserCallbackURL", invitationCallbackURL);
-      magicLinkUrl = url.toString();
-    } catch {
-      magicLinkUrl = data.url;
-    }
-  }
-
-  magicLinkUrl = buildPortalMagicLinkAccessUrl(magicLinkUrl);
 
   const labBrand = pendingInvitation
     ? await findLabBrandForClientOrganization(pendingInvitation.organizationId)
@@ -638,6 +760,14 @@ async function sendPortalMagicLink(
     subject,
     magicLinkUrl,
   });
+}
+
+function readTokenFromMagicLinkUrl(url: string): string | null {
+  try {
+    return new URL(url).searchParams.get("token");
+  } catch {
+    return null;
+  }
 }
 
 function readSetupTokenFromMagicLinkContext(ctx: unknown): string | undefined {
