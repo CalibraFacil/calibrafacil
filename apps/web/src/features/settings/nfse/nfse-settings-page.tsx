@@ -279,6 +279,7 @@ function NfseSettingsForm({
         }}
       >
         <SettingsSection
+          id="identificacao-fiscal"
           title={t`Identificação fiscal`}
           description={t`Como a unidade se identifica perante o município em cada nota.`}
           disabled={!canSave}
@@ -320,6 +321,7 @@ function NfseSettingsForm({
         </SettingsSection>
 
         <SettingsSection
+          id="regime-tributario"
           title={t`Regime tributário`}
           description={t`Quem decide é o contador do laboratório. Nenhuma opção vem escolhida.`}
           disabled={!canSave}
@@ -434,6 +436,7 @@ function NfseSettingsForm({
         </SettingsSection>
 
         <SettingsSection
+          id="certificado-digital"
           title={t`Certificado digital`}
           description={t`O e-CNPJ do laboratório, da carteira de certificados ICP da unidade, que assina a declaração e abre a conexão com o sistema nacional. Um e-CPF não é aceito.`}
           disabled={!canSave}
@@ -504,6 +507,7 @@ function NfseSettingsForm({
         </SettingsSection>
 
         <SettingsSection
+          id="emissao"
           title={t`Emissão`}
           description={t`Produção restrita é o ambiente de testes do sistema nacional: as notas não têm valor fiscal. A produção só é usada depois de uma confirmação explícita.`}
           disabled={!canSave}

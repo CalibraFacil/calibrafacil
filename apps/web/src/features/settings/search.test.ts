@@ -31,11 +31,15 @@ const pageSources: Record<string, ReadonlyArray<string>> = {
   'certificate-release': ['certificate-release-page.tsx'],
   'automatic-send': ['automatic-send-page.tsx'],
   'email-domain': ['email-domain-page.tsx'],
+  'certificate-language': ['certificate-language-page.tsx'],
+  nfse: ['nfse/nfse-settings-page.tsx', 'nfse/service-codes-section.tsx'],
 }
 
 const REGULATED_ANCHORS = [
   'organization#acreditacao',
   'organization#moeda',
+  'organization#fuso-horario',
+  'certificate-language#idioma-padrao',
   'organization#identificacao',
   'organization#responsavel-tecnico',
   'certificate-numbering#formato',

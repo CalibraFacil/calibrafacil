@@ -329,6 +329,10 @@ msgstr "{activeCount, plural, one {# active} other {# active}}"
 msgid "{activeCount, plural, =0 {Filtros (0 aplicados)} one {Filtros (# aplicado)} other {Filtros (# aplicados)}}"
 msgstr "{activeCount, plural, one {Filters (# applied)} other {Filters (# applied)}}"
 
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{activeCount, plural, =0 {Nenhuma ativa} one {# ativa} other {# ativas}}"
+msgstr "{activeCount, plural, =0 {None active} one {# active} other {# active}}"
+
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "{activeLabel} de {unitTotal}. Cada unidade tem seus próprios registros e equipe."
 msgstr "{activeLabel} of {unitTotal}. Each unit has its own records and team."
@@ -793,9 +797,25 @@ msgstr "{count, plural, =0 {No calibration was left unassigned.} one {Couldn't a
 msgid "{count, plural, =0 {Nenhuma fila vazia} one {# fila vazia} other {# filas vazias}}"
 msgstr "{count, plural, =0 {No empty queues} one {# empty queue} other {# empty queues}}"
 
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{count, plural, =0 {Nenhuma linha de CMC} one {# linha de CMC} other {# linhas de CMC}}"
+msgstr "{count, plural, =0 {No CMC lines} one {# CMC line} other {# CMC lines}}"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{count, plural, =0 {Nenhuma sessão ativa} one {# sessão ativa} other {# sessões ativas}}"
+msgstr "{count, plural, =0 {No active sessions} one {# active session} other {# active sessions}}"
+
 #: apps/web/src/features/assets/list-page.tsx
 msgid "{count, plural, =0 {Nenhuma tag copiada} one {# tag copiada} other {# tags copiadas}}"
 msgstr "{count, plural, =0 {No tags copied} one {# tag copied} other {# tags copied}}"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{count, plural, =0 {Nenhuma unidade} one {# unidade} other {# unidades}}"
+msgstr "{count, plural, =0 {No units} one {# unit} other {# units}}"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{count, plural, =0 {Nenhuma} one {# passkey} other {# passkeys}}"
+msgstr "{count, plural, =0 {None} one {# passkey} other {# passkeys}}"
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "{count, plural, =0 {padrões} one {padrão} other {padrões}}"
@@ -1017,14 +1037,38 @@ msgstr "{errors, plural, one {Preview with # error} other {Preview with # errors
 msgid "{eventCount} aguardando"
 msgstr "{eventCount} waiting"
 
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "{eventTitle}: aviso no app desligado"
+msgstr "{eventTitle}: in-app notice off"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "{eventTitle}: aviso no app ligado"
+msgstr "{eventTitle}: in-app notice on"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "{eventTitle}: email desligado"
+msgstr "{eventTitle}: email off"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "{eventTitle}: email ligado"
+msgstr "{eventTitle}: email on"
+
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "{every} · vence em {dueOn}"
 msgstr "{every} · due on {dueOn}"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{exceptionCount, plural, =0 {Só os limites padrão} one {# exceção por tipo} other {# exceções por tipo}}"
+msgstr "{exceptionCount, plural, =0 {Default limits only} one {# exception by type} other {# exceptions by type}}"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "{exceptions, plural, =0 {# exceções ativas} one {# exceção ativa} other {# exceções ativas}}"
 msgstr "{exceptions, plural, =0 {# active exceptions} one {# active exception} other {# active exceptions}}"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{exceptions, plural, =0 {Nenhuma exceção} one {# exceção} other {# exceções}}"
+msgstr "{exceptions, plural, =0 {No exceptions} one {# exception} other {# exceptions}}"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
@@ -1149,6 +1193,10 @@ msgstr "{hiddenItems, plural, one {and # more instrument} other {and # more inst
 #: apps/web/src/features/command-palette/palette-root.tsx
 msgid "{hitCount, plural, =0 {0 resultados} one {# resultado} other {# resultados}}"
 msgstr "{hitCount, plural, one {# result} other {# results}}"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{hostname} (pendente)"
+msgstr "{hostname} (pending)"
 
 #: apps/web/src/features/settings/organization-model.ts
 msgid "{hours, plural, =0 {0 horas} one {# hora} other {# horas}}"
@@ -1332,6 +1380,10 @@ msgstr "{memberCount, plural, one {# active user} other {# active users}}"
 msgid "{memberCount} com acesso. A função define o que cada uma pode fazer em todo o laboratório."
 msgstr "{memberCount} with access. The role defines what each one can do across the whole laboratory."
 
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{members, plural, =0 {Nenhum membro} one {# membro} other {# membros}}"
+msgstr "{members, plural, =0 {No members} one {# member} other {# members}}"
+
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "{memberTotal, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}"
 msgstr "{memberTotal, plural, =0 {# people} one {# person} other {# people}}"
@@ -1406,6 +1458,10 @@ msgstr "{n, plural, one {at least # open SO} other {at least # open SOs}}"
 #: apps/web/src/features/customers/open-work.ts
 msgid "{n, plural, =0 {ao menos 0 solicitações pendentes} one {ao menos # solicitação pendente} other {ao menos # solicitações pendentes}}"
 msgstr "{n, plural, one {at least # pending request} other {at least # pending requests}}"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{name} ativa"
+msgstr "{name} active"
 
 #: apps/web/src/features/settings/organization-model.ts
 msgid "{name} deixa de ser {fromLabel}: perde o acesso administrativo ao laboratório e passa a {toLabel}."
@@ -1762,6 +1818,10 @@ msgstr "{rowCount, plural, one {# service} other {# services}}"
 msgid "{rule} · leituras {points}"
 msgstr "{rule} · readings {points}"
 
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{rules, plural, =0 {Desligado} one {# regra} other {# regras}}"
+msgstr "{rules, plural, =0 {Off} one {# rule} other {# rules}}"
+
 #: apps/web/src/features/dashboard/page.tsx
 msgid "{salutation}, {firstName}"
 msgstr "{salutation}, {firstName}"
@@ -2038,6 +2098,10 @@ msgstr "{unreadCount, plural, one {Notifications, # unread} other {Notifications
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "{unsatisfactory, plural, =0 {0 resultados insatisfatórios} one {# resultado insatisfatório} other {# resultados insatisfatórios}}"
 msgstr "{unsatisfactory, plural, one {# unsatisfactory result} other {# unsatisfactory results}}"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "{valid, plural, =0 {Nenhum certificado válido} one {# certificado válido} other {# certificados válidos}}"
+msgstr "{valid, plural, =0 {No valid certificate} one {# valid certificate} other {# valid certificates}}"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "{value} · u {uncertainty}"
@@ -2633,6 +2697,10 @@ msgstr "The portal identity comes from the organization logo and name."
 msgid "A imagem da sua assinatura manuscrita, impressa nos certificados de calibração que você aprova."
 msgstr "The image of your handwritten signature, printed on the calibration certificates you approve."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "A imagem da sua assinatura nos certificados"
+msgstr "The image of your signature on certificates"
+
 #: apps/web/src/features/printing/web-usb.ts
 msgid "A impressora USB não expôs um endpoint de saída."
 msgstr "The USB printer did not expose an output endpoint."
@@ -2644,10 +2712,6 @@ msgstr "The uncertainty is in {declaredUnit} and the certified values are in {va
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "A integração é consultada em segundo plano porque não há webhooks ativos."
 msgstr "The integration is polled in the background because there are no active webhooks."
-
-#: apps/web/src/features/settings/appearance-page.tsx
-msgid "A interface muda na hora; não há nada para salvar."
-msgstr "The interface changes right away; there is nothing to save."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "A janela em que os preços valem e o prazo padrão das cobranças."
@@ -2753,6 +2817,10 @@ msgstr "The order leaves the ready queue, gets a billing document and goes on to
 msgid "A ordem só pode avançar com cliente selecionado."
 msgstr "The order can only move on with a customer selected."
 
+#: apps/web/src/features/settings/danger-page.tsx
+msgid "A organização é bloqueada e deixa de aparecer para os membros. Os registros regulados continuam guardados durante o período de retenção."
+msgstr "The organization is locked and no longer shown to its members. Regulated records stay stored for the retention period."
+
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "A organização é bloqueada e deixa de aparecer para os membros. Só o proprietário pode excluir. Os registros regulados continuam guardados durante o período de retenção."
 msgstr "The organization is locked and no longer shown to members. Only the owner can delete it. Regulated records stay stored for the retention period."
@@ -2768,6 +2836,10 @@ msgstr "The SO moves on to the final review when the calibration is completed."
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "A OS segue para retirada quando a revisão final for concluída."
 msgstr "The SO moves on to pickup when the final review is completed."
+
+#: apps/web/src/features/settings/appearance-page.tsx
+msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
+msgstr "The page reloads in the chosen language. Certificates and emails to customers stay in Portuguese."
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "A partir da próxima execução, esse tipo de instrumento volta a usar os limites padrão da unidade. Calibrações já feitas não mudam."
@@ -3354,7 +3426,7 @@ msgstr "Accessories"
 msgid "Acessórios recebidos"
 msgstr "Accessories received"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "acessos"
 msgstr "access"
 
@@ -3498,11 +3570,10 @@ msgstr "Follow what happens in the laboratory."
 msgid "Acordos recorrentes com venda/receita gerada no ERP."
 msgstr "Recurring agreements with sales/revenue generated in the ERP."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "acreditação"
 msgstr "accreditation"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -3537,6 +3608,10 @@ msgstr "Provider accreditation"
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Acreditação do provedor (opcional)"
 msgstr "Provider accreditation (optional)"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Acreditação e selo"
+msgstr "Accreditation and mark"
 
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Acreditação em vigor"
@@ -3692,6 +3767,10 @@ msgstr "Additions, deviations or exclusions from the method, if any"
 msgid "Admin. da unidade"
 msgstr "Unit admin"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "administrador"
+msgstr "administrator"
+
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Administrador"
@@ -3701,9 +3780,13 @@ msgstr "Administrator"
 msgid "Administrador da unidade"
 msgstr "Unit administrator"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "administradores"
 msgstr "administrators"
+
+#: apps/web/src/features/settings/landing-page.tsx
+msgid "Administradores"
+msgstr "Administrators"
 
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
@@ -3972,8 +4055,8 @@ msgstr "Also, at least {dueSoonCount} are due in {dueSoonDays} days."
 msgid "alerta"
 msgstr "alert"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "alertas"
 msgstr "alerts"
 
@@ -4225,6 +4308,10 @@ msgstr "Progress of queryable protocols."
 msgid "Anexo"
 msgstr "Attachment"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "ano"
+msgstr "year"
+
 #: apps/web/src/features/assets/forms.ts
 msgid "Ano de instalação"
 msgstr "Year of installation"
@@ -4294,7 +4381,7 @@ msgstr "at least {count} {noun}"
 msgid "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
 msgstr "Once you save, times are shown in the new time zone. No recorded date changes, and certificates already issued keep the time zone they were issued in."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "apagar"
 msgstr "delete"
 
@@ -4335,7 +4422,7 @@ msgstr "Only customers of this laboratory can be linked."
 msgid "Apenas grupos deste laboratório podem ser selecionados."
 msgstr "Only groups of this laboratory can be selected."
 
-#: apps/web/src/features/settings/automatic-send-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "Apenas manual"
 msgstr "Manual only"
 
@@ -4359,12 +4446,12 @@ msgstr "API key revoked"
 msgid "API key rotacionada"
 msgstr "API key rotated"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/authentication-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "API keys"
 msgstr "API keys"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "api pública"
 msgstr "public api"
 
@@ -4434,7 +4521,7 @@ msgstr "After the investigation"
 msgid "Após a verificação"
 msgstr "After the verification"
 
-#: apps/web/src/features/settings/automatic-send-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "Após aprovação do certificado"
 msgstr "After certificate approval"
 
@@ -4442,11 +4529,11 @@ msgstr "After certificate approval"
 msgid "Após criar, você irá para o rascunho para \"Solicitar aprovação\"."
 msgstr "After creating it, you go to the draft to \"Request approval\"."
 
-#: apps/web/src/features/settings/certificate-release-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "Após emissão da fatura"
 msgstr "After invoice issuance"
 
-#: apps/web/src/features/settings/automatic-send-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "Após entrega da OS"
 msgstr "After service order delivery"
 
@@ -4460,11 +4547,11 @@ msgstr "After adjustment"
 msgid "Após o envio"
 msgstr "After submission"
 
-#: apps/web/src/features/settings/certificate-release-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "Após pagamento integral"
 msgstr "After full payment"
 
-#: apps/web/src/features/settings/certificate-release-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "Após primeira parcela paga"
 msgstr "After first installment paid"
 
@@ -4489,7 +4576,7 @@ msgstr "App key ending in <0>{0}</0>"
 msgid "App secret"
 msgstr "App secret"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "aprovação"
 msgstr "approval"
 
@@ -4990,7 +5077,7 @@ msgstr "Digital signature is now required in this unit"
 msgid "Assinatura digital agora é opcional nesta unidade"
 msgstr "Digital signature is now optional in this unit"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "assinatura manuscrita"
 msgstr "handwritten signature"
 
@@ -5002,7 +5089,7 @@ msgstr "Signature not verified"
 msgid "Assinatura obrigatória"
 msgstr "Signature required"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "assinatura opcional"
 msgstr "optional signature"
 
@@ -5253,6 +5340,10 @@ msgstr "Late"
 msgid "Atribua um treinamento para a qualificação seguir adiante."
 msgstr "Assign training for the qualification to move forward."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "atribuições"
+msgstr "assignments"
+
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Atribuições atualizadas com sucesso"
 msgstr "Assignments updated"
@@ -5425,8 +5516,8 @@ msgstr "Authentication"
 msgid "Autenticação do token"
 msgstr "Token authentication"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Autorização de reparo"
 msgstr "Repair authorization"
 
@@ -5554,14 +5645,6 @@ msgstr "Assess whether any of these components applies to your process before de
 msgid "Avançado"
 msgstr "Advanced"
 
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "Avatar atualizado"
-msgstr "Avatar updated"
-
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "Avatar removido"
-msgstr "Avatar removed"
-
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Avisa você quando você mesmo atribui uma calibração a si."
 msgstr "Notifies you when you assign a calibration to yourself."
@@ -5582,7 +5665,7 @@ msgstr "7.10 notice and impact assessment"
 msgid "Aviso do resultado fora de tolerância ao cliente afetado e avaliação do impacto."
 msgstr "Notice of the out-of-tolerance result to the affected customer and impact assessment."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "avisos"
 msgstr "notices"
 
@@ -5590,6 +5673,14 @@ msgstr "notices"
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Avisos"
 msgstr "Notices"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "Avisos das suas próprias ações desligados"
+msgstr "Notices about your own actions off"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "Avisos das suas próprias ações ligados"
+msgstr "Notices about your own actions on"
 
 #: apps/web/src/features/notifications/inbox-page.tsx
 msgid "Avisos de calibrações, certificados e prazos do laboratório."
@@ -5685,7 +5776,7 @@ msgstr "Welcome back"
 msgid "Bindings usados pelas fórmulas compiladas."
 msgstr "Bindings used by the compiled formulas."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "biometria"
 msgstr "biometrics"
 
@@ -5727,9 +5818,17 @@ msgstr "Blocked for more than 7 days"
 msgid "Bloqueado para medições. Volta ao uso só com a renovação do certificado."
 msgstr "Blocked for measurements. Returns to use only after the certificate is renewed."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "bloquear"
+msgstr "block"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Bloquear emissão acreditada"
 msgstr "Block accredited issuance"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Bloqueia"
+msgstr "Blocks"
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Boa noite"
@@ -5755,7 +5854,7 @@ msgstr "Boolean"
 msgid "bounce"
 msgstr "bounce"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "branding"
 msgstr "branding"
 
@@ -5810,7 +5909,7 @@ msgstr "Search customer by name, CNPJ or email…"
 msgid "Buscar cliente…"
 msgstr "Search customer…"
 
-#: apps/web/src/components/settings-nav.tsx
+#: apps/web/src/features/settings/nav.tsx
 msgid "Buscar configuração"
 msgstr "Search settings"
 
@@ -5838,7 +5937,7 @@ msgstr "Search methods by name…"
 msgid "Buscar na lista"
 msgstr "Search the list"
 
-#: apps/web/src/components/settings-nav.tsx
+#: apps/web/src/features/settings/nav.tsx
 msgid "Buscar nas configurações"
 msgstr "Search in settings"
 
@@ -6570,14 +6669,14 @@ msgstr "Fields received during the calibration run."
 msgid "Canais"
 msgstr "Channels"
 
-#: apps/web/src/app/router/settings-search.ts
-msgid "Canais de notificação"
-msgstr "Notification channels"
-
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Canais metrológicos"
 msgstr "Metrological channels"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "canal"
+msgstr "channel"
 
 #: apps/web/src/features/methods/builder/variable-editor.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -7066,7 +7165,7 @@ msgstr "Wallet"
 msgid "Carteira de certificados"
 msgstr "Certificate wallet"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Carteira de certificados ICP"
 msgstr "ICP certificate wallet"
 
@@ -7203,8 +7302,8 @@ msgstr "Cert: {certificateNumber}"
 msgid "Cert. <0>{certificateNumber}</0>"
 msgstr "Cert. <0>{certificateNumber}</0>"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/jobs/detail-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "certificado"
 msgstr "certificate"
 
@@ -7264,11 +7363,12 @@ msgstr "NFS-e certificate"
 msgid "Certificado definido como padrão"
 msgstr "Certificate set as default"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "certificado digital"
 msgstr "digital certificate"
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Certificado digital"
 msgstr "Digital certificate"
 
@@ -7313,7 +7413,7 @@ msgstr "Certificate issued and signed."
 msgid "Certificado emitido."
 msgstr "Certificate issued."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "certificado icp"
 msgstr "icp certificate"
 
@@ -7333,7 +7433,7 @@ msgstr "Certificate not found."
 msgid "Certificado original"
 msgstr "Original certificate"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "certificado padrão"
 msgstr "default certificate"
 
@@ -7484,6 +7584,10 @@ msgstr "ICP certificates"
 msgid "Certificados ICP-Brasil"
 msgstr "ICP-Brasil certificates"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Certificados ICP-Brasil e política de assinatura"
+msgstr "ICP-Brasil certificates and signing policy"
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Certificados que não podem emitir NFS-e"
 msgstr "Certificates that cannot issue NFS-e"
@@ -7513,7 +7617,7 @@ msgstr "Key"
 msgid "Chave da sequência"
 msgstr "Sequence key"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "chave de acesso"
 msgstr "passkey"
 
@@ -7529,7 +7633,7 @@ msgstr "API key"
 msgid "Chave NF-e"
 msgstr "NF-e key"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "chaves"
 msgstr "keys"
 
@@ -7541,7 +7645,7 @@ msgstr "Keys to integrate external systems with the laboratory's public API. The
 msgid "Checklist de rollout antes de operar em produção."
 msgstr "Rollout checklist before going live."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "cidade"
 msgstr "city"
 
@@ -7552,11 +7656,20 @@ msgstr "city"
 msgid "Cidade"
 msgstr "City"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "claro"
+msgstr "light"
+
 #: apps/web/src/app/shell/account-menu.tsx
 #: apps/web/src/features/command-palette/groups/preference-groups.tsx
 #: apps/web/src/features/settings/appearance-page.tsx
+#: apps/web/src/features/settings/summaries.tsx
 msgid "Claro"
 msgstr "Light"
+
+#: apps/web/src/features/settings/appearance-page.tsx
+msgid "Claro, escuro ou o mesmo do computador."
+msgstr "Light, dark or the same as the computer."
 
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Classe"
@@ -7604,9 +7717,9 @@ msgstr "Client Secret"
 msgid "client_secret_basic"
 msgstr "client_secret_basic"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "cliente"
 msgstr "customer"
 
@@ -7728,7 +7841,7 @@ msgstr "Customer created successfully!"
 msgid "Cliente da OS não encontrado."
 msgstr "SO customer not found."
 
-#: apps/web/src/features/settings/certificate-release-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "Cliente de confiança (sempre liberar)"
 msgstr "Trusted customer (always release)"
 
@@ -7805,6 +7918,7 @@ msgstr "Customer, type and base unit are fixed at registration to preserve trace
 
 #: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "clientes"
 msgstr "customers"
 
@@ -7934,8 +8048,8 @@ msgstr "Charge for {serviceOrderNumber}"
 msgid "Cobranças vencidas"
 msgstr "Overdue charges"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/command-palette/use-record-scope.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "código"
 msgstr "code"
 
@@ -8020,7 +8134,7 @@ msgstr "Code verified. Signing in..."
 msgid "Código, categoria técnica e rastreabilidade física."
 msgstr "Code, technical category and physical traceability."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "códigos fiscais"
 msgstr "tax codes"
 
@@ -8029,6 +8143,7 @@ msgid "Códigos fiscais de {serviceName}"
 msgstr "Tax codes of {serviceName}"
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Códigos fiscais dos serviços"
 msgstr "Tax codes of the services"
 
@@ -8229,6 +8344,10 @@ msgstr "How to prepare"
 msgid "Como sai no certificado"
 msgstr "How it prints on the certificate"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Como se entra, SSO corporativo e API keys"
+msgstr "How you sign in, corporate SSO and API keys"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Como vendas, orçamentos, fiscal e protocolos são tratados."
 msgstr "How sales, quotes, tax and protocols are handled."
@@ -8240,6 +8359,10 @@ msgstr "How you sign in to the account and how the organization uses corporate s
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Como você aparece para a equipe e para os clientes."
 msgstr "How you appear to the team and to customers."
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "Como você assina calibrações e revisões."
+msgstr "How you sign calibrations and reviews."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Como você entra na sua conta."
@@ -8546,7 +8669,7 @@ msgstr "Apparent condition *"
 msgid "Condições"
 msgstr "Terms"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "condições ambientais"
 msgstr "environmental conditions"
 
@@ -8630,7 +8753,7 @@ msgstr "Connect a printer straight from the browser (Chrome/Edge, requires HTTPS
 msgid "Conecte uma integração financeira para enviar as ordens prontas."
 msgstr "Connect a financial integration to send the ready orders."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "conector"
 msgstr "connector"
 
@@ -8716,8 +8839,9 @@ msgid "Configuração removida. Os e-mails voltam ao remetente padrão."
 msgstr "Configuration removed. Emails go back to the default sender."
 
 #: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/components/settings-nav.tsx
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
+#: apps/web/src/features/settings/landing-page.tsx
+#: apps/web/src/features/settings/nav.tsx
 #: apps/web/src/features/settings/settings-nav-disclosure.tsx
 msgid "Configurações"
 msgstr "Settings"
@@ -9009,7 +9133,7 @@ msgstr "Check now"
 msgid "Consultas sob demanda quando não há webhooks ativos."
 msgstr "On-demand lookups when there are no active webhooks."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "conta"
 msgstr "account"
 
@@ -9039,6 +9163,10 @@ msgstr "Conta Azul disconnected"
 msgid "Conta Azul não conectada"
 msgstr "Conta Azul not connected"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Conta Azul, Omie e outros sistemas"
+msgstr "Conta Azul, Omie and other systems"
+
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Conta corrente"
 msgstr "Bank account"
@@ -9055,6 +9183,10 @@ msgstr "Financial account"
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Conta usada para baixas e recebíveis."
 msgstr "Account used for settlements and receivables."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "contador"
+msgstr "counter"
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Contagem parcial: {shown} aprovadas em 7 dias entre as {BOARD_APPROVED_LIMIT} aprovadas criadas mais recentemente, de {total}. <0>Ver na lista</0>"
@@ -9082,7 +9214,7 @@ msgstr "Financial accounts"
 msgid "Contas, referência bancária e caixa."
 msgstr "Accounts, bank reference and cash."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "contato"
 msgstr "contact"
 
@@ -9093,7 +9225,7 @@ msgstr "contact"
 msgid "Contato"
 msgstr "Contact"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Contato do laboratório"
 msgstr "Laboratory contact"
 
@@ -9302,6 +9434,10 @@ msgstr "Invited by"
 msgid "convidado por {inviter}"
 msgstr "invited by {inviter}"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "convidar"
+msgstr "invite"
+
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 msgid "Convidar gestor"
 msgstr "Invite manager"
@@ -9389,13 +9525,14 @@ msgstr "Invitation resent!"
 msgid "Convite rejeitado."
 msgstr "Invitation declined."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "convites"
 msgstr "invitations"
 
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Convites"
 msgstr "Invitations"
 
@@ -9515,7 +9652,7 @@ msgstr "Copy the values from the matching line of the scope published by Cgcre. 
 msgid "Copie os valores da linha correspondente do escopo publicado pelo organismo de acreditação. A CMC vale para k=2."
 msgstr "Copy the values from the matching line of the scope published by the accreditation body. The CMC applies at k=2."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "cores"
 msgstr "colors"
 
@@ -9947,6 +10084,10 @@ msgstr "Additional data"
 msgid "Dados da ação corretiva"
 msgstr "Corrective action details"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Dados da acreditação"
+msgstr "Accreditation details"
+
 #: apps/web/src/features/jobs/components/job-peek.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Dados da calibração"
@@ -10017,8 +10158,8 @@ msgstr "Standard data"
 msgid "Dados editados"
 msgstr "Data edited"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Dados fiscais"
 msgstr "Tax data"
 
@@ -10083,7 +10224,7 @@ msgstr "Data saved successfully!"
 msgid "das configurações da NFS-e"
 msgstr "to the NFS-e settings"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "data"
 msgstr "date"
 
@@ -10241,10 +10382,6 @@ msgstr "From 15 to 500 characters. It stays in the history, with your name and t
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Dê preço aos serviços"
 msgstr "Set prices for the services"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Dê um nome ao local ou setor. Depois você atribui os membros a ela."
-msgstr "Give the location or department a name. Then you assign members to it."
 
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Dê um nome ao método e confirme o tipo de instrumento."
@@ -10750,6 +10887,10 @@ msgstr "since {from}"
 msgid "Desfazer"
 msgstr "Undo"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Desligada, os certificados saem sem a acreditação. Os dados abaixo ficam guardados."
+msgstr "Off, certificates are issued without the accreditation. The details below are kept."
+
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/target-list.tsx
 msgid "Desligado"
@@ -11131,7 +11272,7 @@ msgstr "Dimensional"
 msgid "Diminuir quantidade"
 msgstr "Decrease quantity"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "dinheiro"
 msgstr "money"
 
@@ -11249,7 +11390,7 @@ msgstr "Disposition: {dispositionLower}"
 msgid "Dispositivo desconhecido"
 msgstr "Unknown device"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "dispositivos"
 msgstr "devices"
 
@@ -11266,7 +11407,7 @@ msgstr "Distribution"
 msgid "Divergência marcada como resolvida"
 msgstr "Discrepancy marked as resolved"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "divergências"
 msgstr "discrepancies"
 
@@ -11479,7 +11620,7 @@ msgstr "Recent documents"
 msgid "Documentos vencidos"
 msgstr "Overdue documents"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "domínio"
 msgstr "domain"
 
@@ -12014,7 +12155,7 @@ msgstr "Work email <0>(optional)</0>"
 msgid "Email do laboratório"
 msgstr "Laboratory email"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "email e código"
 msgstr "email and code"
 
@@ -12047,6 +12188,7 @@ msgstr "email@example.com"
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/peek-model.ts
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Emissão"
 msgstr "Issuance"
 
@@ -12073,7 +12215,7 @@ msgstr "Issuance and lookup"
 msgid "emissão original"
 msgstr "original issue"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "emissão sem assinatura"
 msgstr "issuance without signature"
 
@@ -12264,7 +12406,7 @@ msgstr "End other sessions"
 msgid "Encerrar registro"
 msgstr "Close record"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "encerrar sessão"
 msgstr "end session"
 
@@ -12288,8 +12430,8 @@ msgstr "We found a different value in DNS. Fix the record below and verify again
 msgid "Encontre clientes, instrumentos e calibrações de qualquer tela, também pelo atalho Ctrl+K (⌘K no Mac)."
 msgstr "Find customers, instruments and calibrations from any screen, also with the Ctrl+K shortcut (⌘K on Mac)."
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/command-palette/use-record-scope.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "endereço"
 msgstr "address"
 
@@ -12315,7 +12457,7 @@ msgstr "Base address of the HTTP middleware, with https."
 msgid "endereço com falha de entrega"
 msgstr "address with delivery failure"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Endereço do laboratório"
 msgstr "Laboratory address"
 
@@ -12330,6 +12472,10 @@ msgstr "Sender address"
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 msgid "Endereço ou descrição do local"
 msgstr "Address or description of the location"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Endereço padrão"
+msgstr "Default address"
 
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Endereço, acreditação e responsável técnico ficam em Configurações; o CNPJ preenche esses campos por lá."
@@ -12409,6 +12555,14 @@ msgstr "Tests, measurements and technical reports"
 msgid "Entendo que isto cria um RASCUNHO; o método não calibra até passar por Revisão técnica e Aprovação da qualidade (Publicado)."
 msgstr "I understand this creates a DRAFT; the method does not calibrate until it passes Technical review and Quality approval (Published)."
 
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Enter cria, Esc cancela. Depois você atribui os membros a ela."
+msgstr "Enter creates, Esc cancels. You assign members to it afterwards."
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Enter salva, Esc cancela. O identificador ({slug}) continua o mesmo."
+msgstr "Enter saves, Esc cancels. The identifier ({slug}) stays the same."
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/assets/components/record-service-orders-table.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
@@ -12444,7 +12598,7 @@ msgstr "Inputs"
 msgid "Entradas por período"
 msgstr "Inflows by period"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "entrar"
 msgstr "sign in"
 
@@ -12460,6 +12614,10 @@ msgstr "Sign in | CalibraFácil"
 #: apps/web/src/components/sign-in-form.tsx
 msgid "Entrar com {instanceSsoProviderName}"
 msgstr "Sign in with {instanceSsoProviderName}"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Entrar com biometria ou o gerenciador de senhas"
+msgstr "Sign in with biometrics or your password manager"
 
 #: apps/web/src/components/sign-in-code-step.tsx
 #: apps/web/src/features/auth/claim-account-page.tsx
@@ -12866,7 +13024,7 @@ msgstr "ERP export"
 msgid "Envio ao financeiro indisponível"
 msgstr "Sending to finance unavailable"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "envio automático"
 msgstr "automatic sending"
 
@@ -12890,7 +13048,7 @@ msgstr "PT"
 msgid "Equipamento"
 msgstr "Equipment"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "equipe"
 msgstr "team"
 
@@ -13257,8 +13415,8 @@ msgstr "Choose the theme…"
 msgid "escolhido para esta calibração"
 msgstr "chosen for this calibration"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "escopo"
 msgstr "scope"
 
@@ -13353,9 +13511,14 @@ msgstr "Scores calculated according to ISO 13528 from the provider's report."
 msgid "Escreva igual ao plano de participação para manter o histórico por escopo."
 msgstr "Write it the same as in the participation plan to keep the history by scope."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "escuro"
+msgstr "dark"
+
 #: apps/web/src/app/shell/account-menu.tsx
 #: apps/web/src/features/command-palette/groups/preference-groups.tsx
 #: apps/web/src/features/settings/appearance-page.tsx
+#: apps/web/src/features/settings/summaries.tsx
 msgid "Escuro"
 msgstr "Dark"
 
@@ -13811,7 +13974,7 @@ msgstr "Label generated successfully!"
 msgid "Evento"
 msgstr "Event"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "eventos"
 msgstr "events"
 
@@ -14224,7 +14387,7 @@ msgstr "E.g. XPE205…"
 msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01)."
 msgstr "Exactly as the body issued it, with dots, letters and dashes (e.g. 7486.01)."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "exceção"
 msgstr "exception"
 
@@ -14237,7 +14400,7 @@ msgstr "Exception"
 msgid "Exceção criada"
 msgstr "Exception created"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "exceções"
 msgstr "exceptions"
 
@@ -14250,7 +14413,7 @@ msgstr "Exceptions"
 msgid "Exceções de envio"
 msgstr "Sending exceptions"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Exceções de envio automático"
 msgstr "Automatic sending exceptions"
 
@@ -14258,7 +14421,7 @@ msgstr "Automatic sending exceptions"
 msgid "Exceções de liberação"
 msgstr "Release exceptions"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Exceções de liberação por cliente"
 msgstr "Release exceptions by customer"
 
@@ -14302,10 +14465,11 @@ msgstr "Delete competence"
 msgid "Excluir e bloquear"
 msgstr "Delete and lock"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "excluir laboratório"
 msgstr "delete laboratory"
 
+#: apps/web/src/features/settings/danger-page.tsx
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Excluir organização"
 msgstr "Delete organization"
@@ -14534,6 +14698,10 @@ msgstr "Manufacturer / model"
 #: apps/web/src/features/passkeys/components/passkey-nudge-banner.tsx
 msgid "Face ID, Touch ID ou o gerenciador de senhas, sem código por e-mail."
 msgstr "Face ID, Touch ID or your password manager, no email code."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "faixa"
+msgstr "range"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Faixa"
@@ -15203,9 +15371,13 @@ msgstr "Queues"
 msgid "Filas da qualidade"
 msgstr "Quality queues"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "filiais"
 msgstr "branches"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "filial"
+msgstr "branch"
 
 #: apps/web/src/features/services/new-page.tsx
 msgid "Filtra serviços ao criar uma ordem de serviço."
@@ -15351,7 +15523,7 @@ msgstr "Finish the execution"
 msgid "Finalizar execução"
 msgstr "Finish execution"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "financeiro"
 msgstr "finance"
 
@@ -15504,6 +15676,10 @@ msgstr "Off the catalog"
 msgid "Fora do controle de calibração do laboratório."
 msgstr "Outside the laboratory's calibration control."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "fora do escopo"
+msgstr "out of scope"
+
 #: apps/web/src/features/methods/components/method-record-header.tsx
 msgid "Fora do escopo acreditado"
 msgstr "Outside the accredited scope"
@@ -15559,7 +15735,7 @@ msgstr "Payment method"
 msgid "Forma de preenchimento"
 msgstr "Entry layout"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "formato"
 msgstr "format"
 
@@ -15569,8 +15745,13 @@ msgid "Formato"
 msgstr "Format"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Formato do número"
 msgstr "Number format"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Formato e sequência do número do certificado"
+msgstr "Format and sequence of the certificate number"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Formatos de exemplo"
@@ -15607,7 +15788,7 @@ msgstr "Normalized formulas"
 msgid "Fornecedores"
 msgstr "Suppliers"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "foto"
 msgstr "photo"
 
@@ -15615,9 +15796,17 @@ msgstr "photo"
 msgid "Foto"
 msgstr "Photo"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Foto do perfil"
 msgstr "Profile photo"
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "Foto do perfil atualizada"
+msgstr "Profile photo updated"
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "Foto do perfil removida"
+msgstr "Profile photo removed"
 
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Frequência (meses)"
@@ -15658,16 +15847,20 @@ msgstr "Invitee role"
 msgid "Função inválida"
 msgstr "Invalid role"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "funções"
 msgstr "roles"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
+msgid "fuso horário"
+msgstr "time zone"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Fuso horário"
 msgstr "Time zone"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Fuso horário do laboratório"
 msgstr "Laboratory time zone"
 
@@ -15804,6 +15997,10 @@ msgstr "Management"
 msgid "Gestor"
 msgstr "Manager"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "gestor da unidade"
+msgstr "unit manager"
+
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 msgid "Gestor removido!"
 msgstr "Manager removed!"
@@ -15824,11 +16021,12 @@ msgstr "Group managers"
 msgid "GL mínimo"
 msgstr "Minimum DoF"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "governança"
 msgstr "governance"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Governança por unidade"
 msgstr "Governance by unit"
 
@@ -15933,6 +16131,7 @@ msgid "Guarda a busca, os filtros e a exibição atuais como uma aba desta lista
 msgstr "Keeps the current search, filters and display as a tab of this list."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Guarda de emissão"
 msgstr "Issuance guard"
 
@@ -16088,12 +16287,16 @@ msgstr "today"
 msgid "Hoje"
 msgstr "Today"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "homologação"
+msgstr "test environment"
+
 #: apps/web/src/features/quality/nc-new-page.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Hora"
 msgstr "Time"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "horário"
 msgstr "time"
 
@@ -16131,11 +16334,15 @@ msgstr "I-MR (individuals)"
 msgid "Idade"
 msgstr "Age"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Identidade, acreditação, endereço e moeda"
+msgstr "Identity, accreditation, address and currency"
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Identifica o perfil e o laboratório nos números emitidos."
 msgstr "Identifies the profile and the laboratory in the numbers issued."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "identificação"
 msgstr "identification"
 
@@ -16147,7 +16354,6 @@ msgstr "identification"
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/services/new-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
-#: apps/web/src/features/settings/profile-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Identificação"
 msgstr "Identification"
@@ -16156,11 +16362,12 @@ msgstr "Identification"
 msgid "Identificação da rodada"
 msgstr "Round identification"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Identificação do laboratório"
 msgstr "Laboratory identification"
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Identificação fiscal"
 msgstr "Tax identification"
 
@@ -16170,6 +16377,7 @@ msgstr "Short identifier used in the organization's addresses."
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/command-palette/groups/preference-groups.tsx
+#: apps/web/src/features/settings/appearance-page.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Idioma"
 msgstr "Language"
@@ -16179,11 +16387,15 @@ msgctxt "certificate language"
 msgid "Idioma"
 msgstr "Language"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Idioma da interface"
+msgstr "Interface language"
+
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
 msgid "Idioma da retificação"
 msgstr "Language of the amendment"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "idioma do certificado"
 msgstr "certificate language"
 
@@ -16207,6 +16419,7 @@ msgid "idioma língua language langue idioma"
 msgstr "language idioma língua langue"
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Idioma padrão"
 msgstr "Default language"
 
@@ -16218,7 +16431,12 @@ msgstr "Language: {name}"
 msgid "Igual"
 msgstr "Same"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/appearance-page.tsx
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Igual ao sistema"
+msgstr "Same as system"
+
+#: apps/web/src/features/settings/registry.ts
 msgid "imagem"
 msgstr "image"
 
@@ -16226,9 +16444,17 @@ msgstr "image"
 msgid "Imagem"
 msgstr "Image"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Imagem cadastrada"
+msgstr "Image on file"
+
+#: apps/web/src/features/settings/registry.ts
 msgid "imagem da assinatura"
 msgstr "signature image"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Imagem da assinatura"
+msgstr "Signature image"
 
 #: apps/web/src/features/quality/chain-model.ts
 msgid "Impacto"
@@ -16332,6 +16558,10 @@ msgstr "Inactive"
 #: apps/web/src/features/standards/list-page.tsx
 msgid "Inativos"
 msgstr "Inactive"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "incerteza"
+msgstr "uncertainty"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
@@ -16822,7 +17052,7 @@ msgstr "Start of validity"
 msgid "Início: {agreementStart}"
 msgstr "Start: {agreementStart}"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "inmetro"
 msgstr "inmetro"
 
@@ -16834,9 +17064,13 @@ msgstr "Repeated input"
 msgid "Inscrição"
 msgstr "Registration"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "inscrição estadual"
 msgstr "state registration"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "inscrição municipal"
+msgstr "municipal registration"
 
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
@@ -17045,7 +17279,7 @@ msgstr "instruments are due"
 msgid "Instrumentos vinculados, seus identificadores e o próximo ciclo de calibração."
 msgstr "Linked instruments, their identifiers and the next calibration cycle."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "integração"
 msgstr "integration"
 
@@ -17054,6 +17288,10 @@ msgstr "integration"
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 msgid "Integrações"
 msgstr "Integrations"
+
+#: apps/web/src/features/settings/appearance-page.tsx
+msgid "Interface"
+msgstr "Interface"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Interna"
@@ -17280,7 +17518,7 @@ msgstr "Certificate k"
 msgid "kg…"
 msgstr "kg…"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "laboratório"
 msgstr "laboratory"
 
@@ -17487,7 +17725,7 @@ msgstr "Bring to the laboratory"
 msgid "Li os itens [VERIFICAR] e os componentes situacionais deste modelo."
 msgstr "I have read the [VERIFICAR] items and the situational components of this template."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "liberação ao cliente"
 msgstr "release to customer"
 
@@ -17538,7 +17776,7 @@ msgstr "Lower limit"
 msgid "Limite superior"
 msgstr "Upper limit"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "limites"
 msgstr "limits"
 
@@ -17546,11 +17784,11 @@ msgstr "limits"
 msgid "Limites"
 msgstr "Limits"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Limites ambientais padrão"
 msgstr "Default environmental limits"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Limites ambientais por tipo de instrumento"
 msgstr "Environmental limits by instrument type"
 
@@ -17561,6 +17799,10 @@ msgstr "Environmental limits saved"
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Limites de controle"
 msgstr "Control limits"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Limites de temperatura, umidade e pressão"
+msgstr "Temperature, humidity and pressure limits"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Limites padrão"
@@ -17583,6 +17825,7 @@ msgstr "Clear the selection"
 #: apps/web/src/features/customers/assets-page.tsx
 #: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/finance/new-document-page.tsx
+#: apps/web/src/features/settings/nav.tsx
 msgid "Limpar busca"
 msgstr "Clear search"
 
@@ -17615,7 +17858,7 @@ msgstr "Clear standard filter"
 msgid "Limpar filtros"
 msgstr "Clear filters"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "língua"
 msgstr "language"
 
@@ -17643,7 +17886,12 @@ msgstr "Financial timeline"
 msgid "Linha do tempo financeira indisponível no momento."
 msgstr "Financial timeline unavailable right now."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Linhas de CMC e a guarda de emissão"
+msgstr "CMC lines and the issuance guard"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Linhas de escopo"
 msgstr "Scope lines"
 
@@ -17768,7 +18016,7 @@ msgstr "Service location"
 msgid "Log de alterações de conformidade"
 msgstr "Compliance change log"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "login corporativo"
 msgstr "corporate sign-in"
 
@@ -17792,12 +18040,12 @@ msgstr "Organization logo removed"
 msgid "Logo de {name}"
 msgstr "Logo of {name}"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "logotipo"
 msgstr "logo"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Logotipo"
 msgstr "Logo"
 
@@ -17926,7 +18174,7 @@ msgstr "Field mapping"
 msgid "Mapeamento salvo"
 msgstr "Mapping saved"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "marca"
 msgstr "brand"
 
@@ -18308,8 +18556,8 @@ msgstr "Methods"
 msgid "Métodos aguardando decisão"
 msgstr "Methods awaiting a decision"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/authentication-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Métodos de acesso"
 msgstr "Sign-in methods"
 
@@ -18450,7 +18698,7 @@ msgstr "GUM models"
 msgid "Modo"
 msgstr "Mode"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "modo claro"
 msgstr "light mode"
 
@@ -18474,7 +18722,7 @@ msgstr "Quote mode"
 msgid "Modo de protocolos"
 msgstr "Protocol mode"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "modo escuro"
 msgstr "dark mode"
 
@@ -18490,7 +18738,7 @@ msgstr "Offline mode. Local changes will be synced when the connection returns."
 msgid "Módulos"
 msgstr "Modules"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "moeda"
 msgstr "currency"
 
@@ -18500,8 +18748,8 @@ msgstr "currency"
 msgid "Moeda"
 msgstr "Currency"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/organization/currency-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Moeda do laboratório"
 msgstr "Laboratory currency"
 
@@ -18512,6 +18760,10 @@ msgstr "Laboratory currency: {label}"
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Moeda em unidade"
 msgstr "Currency in units"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Moeda: {currency} · {seal}"
+msgstr "Currency: {currency} · {seal}"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Momento do envio de {target}"
@@ -18779,6 +19031,10 @@ msgstr "Move to"
 msgid "Movimentos entre contas financeiras."
 msgstr "Transfers between financial accounts."
 
+#: apps/web/src/features/settings/appearance-page.tsx
+msgid "Muda na hora; não há nada para salvar."
+msgstr "Changes right away; there is nothing to save."
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Muda quando a empresa ultrapassa um sublimite."
 msgstr "It changes when the company exceeds a sub-limit."
@@ -18847,7 +19103,7 @@ msgstr "Change policy"
 msgid "Mudar regra"
 msgstr "Change rule"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "municipal"
 msgstr "municipal"
 
@@ -18920,9 +19176,13 @@ msgstr "Nothing in progress among the {pageSize} most recent records; there may 
 msgid "nada em atraso"
 msgstr "nothing overdue"
 
-#: apps/web/src/components/settings-nav.tsx
+#: apps/web/src/features/settings/nav.tsx
 msgid "Nada encontrado para “{searchedQuery}”."
 msgstr "Nothing found for “{searchedQuery}”."
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "Nada foi alterado. Tente de novo."
+msgstr "Nothing was changed. Try again."
 
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Nada foi enviado ainda. Confira a declaração e confirme para emitir."
@@ -19775,6 +20035,10 @@ msgstr "Nature and magnitude of the deviation"
 #: apps/web/src/app/shell/app-shell.tsx
 msgid "Navegação"
 msgstr "Navigation"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "navegador"
+msgstr "browser"
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Navegador desconhecido"
@@ -20871,7 +21135,7 @@ msgstr "No one on the team can sign in"
 msgid "Ninguém será avisado."
 msgstr "Nobody will be notified."
 
-#: apps/web/src/features/settings/automatic-send-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"
 msgstr "On the contract anniversary"
 
@@ -20882,6 +21146,10 @@ msgstr "In the app"
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "No app é o sino, no rodapé da barra lateral (no cabeçalho, no celular). Email só chega com o canal de email ligado."
 msgstr "In the app it is the bell at the foot of the sidebar (in the header on a phone). Email only arrives when the email channel is on."
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "No app e por email"
+msgstr "In the app and by email"
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "No catálogo"
@@ -20971,11 +21239,10 @@ msgstr "Synced no."
 msgid "no total"
 msgstr "in total"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "nome"
 msgstr "name"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/assets/forms.ts
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/customer-groups/gestor-page.tsx
@@ -20988,6 +21255,7 @@ msgstr "name"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/profile-page.tsx
+#: apps/web/src/features/settings/registry.ts
 #: apps/web/src/features/standards/record-model.ts
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Nome"
@@ -21005,17 +21273,21 @@ msgstr "Name / Legal name"
 msgid "Nome / Razão social *"
 msgstr "Name / Legal name *"
 
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "Nome atualizado"
+msgstr "Name updated"
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Nome da chave"
 msgstr "Key name"
 
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Nome da nova unidade"
+msgstr "New unit name"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Nome da organização"
 msgstr "Organization name"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Nome da unidade"
-msgstr "Unit name"
 
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Nome da visão"
@@ -21055,7 +21327,7 @@ msgstr "Body name"
 msgid "Nome do perfil"
 msgstr "Profile name"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "nome do remetente"
 msgstr "sender name"
 
@@ -21076,7 +21348,7 @@ msgstr "Name and job title shown on calibration certificates."
 msgid "Nome é obrigatório"
 msgstr "Name is required"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "nome fantasia"
 msgstr "trade name"
 
@@ -21135,7 +21407,7 @@ msgstr "Test note removed"
 msgid "Nota do item {position} (opcional)"
 msgstr "Item {position} note (optional)"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "nota fiscal"
 msgstr "invoice"
 
@@ -21143,7 +21415,7 @@ msgstr "invoice"
 msgid "Nota fiscal de remessa e recados para o cliente e para a equipe."
 msgstr "Remittance invoice and notes for the customer and the team."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "nota fiscal de serviço"
 msgstr "service invoice"
 
@@ -21221,7 +21493,15 @@ msgstr "notifications notices go open"
 msgid "Notificações do recall"
 msgstr "Recall notifications"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "Notificações por email desligadas"
+msgstr "Email notifications off"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "Notificações por email ligadas"
+msgstr "Email notifications on"
+
+#: apps/web/src/features/settings/registry.ts
 msgid "Notificações por evento"
 msgstr "Notifications by event"
 
@@ -21234,6 +21514,7 @@ msgid "Notificar cliente (e-mail + PDF)"
 msgstr "Notify customer (email + PDF)"
 
 #: apps/web/src/features/settings/notifications-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Notificar minhas próprias ações"
 msgstr "Notify me about my own actions"
 
@@ -21345,6 +21626,10 @@ msgstr "New revision created"
 msgid "Nova solicitação de competência"
 msgstr "New competence request"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "nova unidade"
+msgstr "new unit"
+
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Nova unidade"
 msgstr "New unit"
@@ -21447,6 +21732,10 @@ msgstr "New method"
 msgid "Novo método a partir de modelo"
 msgstr "New method from template"
 
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Novo nome de {unit}"
+msgstr "New name for {unit}"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/standards/list-page.tsx
 #: apps/web/src/features/standards/new-page.tsx
@@ -21483,7 +21772,7 @@ msgstr "NSU, transfer number…"
 msgid "Numeração"
 msgstr "Numbering"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "numeração de certificados"
 msgstr "certificate numbering"
 
@@ -21492,8 +21781,8 @@ msgstr "certificate numbering"
 msgid "Numeração de certificados"
 msgstr "Certificate numbering"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/command-palette/use-record-scope.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "número"
 msgstr "number"
 
@@ -21506,7 +21795,7 @@ msgstr "number"
 msgid "Número"
 msgstr "Number"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "número da acreditação"
 msgstr "accreditation number"
 
@@ -21795,9 +22084,9 @@ msgstr "the portal domain"
 msgid "O e-CNPJ do laboratório, da carteira de certificados ICP da unidade, que assina a declaração e abre a conexão com o sistema nacional. Um e-CPF não é aceito."
 msgstr "The laboratory's e-CNPJ, from the branch's ICP certificate wallet, which signs the declaration and opens the connection to the national system. An e-CPF is not accepted."
 
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "O email é a sua identidade de acesso e não pode ser alterado no sistema. Para usar outro endereço, o administrador do laboratório precisa convidá-lo."
-msgstr "Your email is your sign-in identity and cannot be changed in the app. To use another address, the laboratory administrator has to invite it."
+#: apps/web/src/features/settings/registry.ts
+msgid "O endereço e a marca do portal do cliente"
+msgstr "The address and branding of the customer portal"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "O endereço em que os seus clientes acessam o portal, com a identidade do laboratório. O sistema do laboratório continua no domínio principal."
@@ -21890,6 +22179,10 @@ msgstr "The hostname the portal answers on. Changing the hostname generates a ne
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "o idioma dos certificados"
 msgstr "the certificate language"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "O idioma em que os certificados saem"
+msgstr "The language certificates are issued in"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "o instrumento"
@@ -22029,10 +22322,6 @@ msgstr "The reason can have at most 2000 characters."
 msgid "O navegador bloqueou a nova aba do comprovante"
 msgstr "The browser blocked the new receipt tab"
 
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "O nome aparece em calibrações, revisões e assinaturas."
-msgstr "The name appears on calibrations, reviews and signatures."
-
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "O nome aparece no cabeçalho dos certificados, no portal e nos emails."
 msgstr "The name appears in the certificate header, in the portal and in emails."
@@ -22048,10 +22337,6 @@ msgstr "the name of the {recordType} record ({recordName})"
 #: apps/web/src/features/settings/organization-save.ts
 msgid "O nome e o slug foram salvos, mas os dados do laboratório não: {message}"
 msgstr "The name and slug were saved, but the laboratory data was not: {message}"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "O nome muda em todo o sistema. O identificador (slug) continua o mesmo."
-msgstr "The name changes across the whole system. The identifier (slug) stays the same."
 
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "O Omie não fica ativo junto com outro ERP financeiro. Desative {otherActiveErpName} antes de conectar o Omie."
@@ -22195,6 +22480,10 @@ msgstr "What happens at issuance when the unit has no active certificate."
 msgid "O que aconteceu e de onde veio."
 msgstr "What happened and where it came from."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "O que avisa você, no app e por email"
+msgstr "What notifies you, in the app and by email"
+
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "O que é mantido"
 msgstr "What is kept"
@@ -22327,6 +22616,10 @@ msgstr "The local record stays on this computer, but this change leaves the queu
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado neste computador."
 msgstr "The local record stays on this computer, but this change leaves the queue and will not be sent to the cloud. The discard is recorded on this computer."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "O remetente dos emails aos clientes"
+msgstr "The sender of emails to customers"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
@@ -22671,6 +22964,10 @@ msgstr "Where and how the service starts."
 msgid "Onde o serviço foi prestado?"
 msgstr "Where was the service rendered?"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Onde sua conta está aberta"
+msgstr "Where your account is signed in"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Onde você opera hoje e o que consegue governar. Muda com a unidade escolhida no topo da barra lateral."
 msgstr "Where you operate today and what you can govern. It changes with the unit chosen at the top of the sidebar."
@@ -22967,6 +23264,10 @@ msgstr "Orders that hold up conversion to cash."
 msgid "Ordens, certificados e execuções vinculadas a este cliente."
 msgstr "Service orders, certificates and executions linked to this customer."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "organismo acreditador"
+msgstr "accreditation body"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Organismo de acreditação"
 msgstr "Accreditation body"
@@ -23121,6 +23422,10 @@ msgstr "Certificates you approve from now on go out without the signature image.
 msgid "Os certificados saem assinados com o padrão"
 msgstr "Certificates go out signed with the default"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Os certificados saem com a acreditação durante a vigência."
+msgstr "Certificates carry the accreditation while it is valid."
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Os clientes afetados são notificados pelo recall do padrão, na página do padrão."
 msgstr "Affected customers are notified by the standard recall, on the standard's page."
@@ -23164,6 +23469,10 @@ msgstr "The instrument's data is frozen on the receipt."
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Os dados fiscais da unidade para emitir a nota fiscal de serviço pelo sistema nacional. São decisões do contador do laboratório: o sistema não preenche nem sugere nenhum código."
 msgstr "The branch's tax data for issuing the service invoice through the national system. These are decisions of the laboratory's accountant: the system neither fills in nor suggests any code."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Os dados fiscais para emitir a NFS-e do laboratório"
+msgstr "The tax details for issuing the laboratory's NFS-e"
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Os dispositivos conectados à sua conta. Encerre os que você não reconhece."
@@ -23338,6 +23647,7 @@ msgstr "Other body"
 msgid "Outros status"
 msgstr "Other statuses"
 
+#: apps/web/src/features/settings/registry.ts
 #: apps/web/src/features/standards/list-page.tsx
 msgid "padrão"
 msgstr "standard"
@@ -23702,6 +24012,14 @@ msgstr "Finance dashboard"
 msgid "Paleta de comandos"
 msgstr "Command palette"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Papéis dos membros"
+msgstr "Member roles"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "papel"
+msgstr "role"
+
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 msgid "Papel"
 msgstr "Role"
@@ -24063,10 +24381,6 @@ msgstr "Profile {profile} ({profileClass})"
 msgid "Perfil atualizado"
 msgstr "Profile updated"
 
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "Perfil atualizado com sucesso!"
-msgstr "Profile updated!"
-
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Perfil criado"
 msgstr "Profile created"
@@ -24138,7 +24452,7 @@ msgstr "Period notified"
 msgid "Período selecionado"
 msgstr "Selected period"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "permissões"
 msgstr "permissions"
 
@@ -24283,7 +24597,7 @@ msgstr "It can be a plain domain; the system normalizes it to HTTPS."
 msgid "Pode ter afetado resultados ou o cumprimento de requisitos."
 msgstr "May have affected results or compliance with requirements."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "política"
 msgstr "policy"
 
@@ -24291,8 +24605,8 @@ msgstr "policy"
 msgid "Política atualizada"
 msgstr "Policy updated"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Política de assinatura"
 msgstr "Signing policy"
 
@@ -24304,7 +24618,7 @@ msgstr "Default policy"
 msgid "Política padrão da organização"
 msgstr "Organization default policy"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Política padrão de liberação"
 msgstr "Default release policy"
 
@@ -24513,8 +24827,8 @@ msgstr "Bearer *"
 msgid "Portador terceiro"
 msgstr "Third-party bearer"
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/quality/nc-model.ts
+#: apps/web/src/features/settings/registry.ts
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "portal"
 msgstr "portal"
@@ -24525,7 +24839,7 @@ msgstr "portal"
 msgid "Portal"
 msgstr "Portal"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "portal do cliente"
 msgstr "customer portal"
 
@@ -24541,9 +24855,13 @@ msgstr "Portal and integrations"
 msgid "portal.suaempresa.com.br"
 msgstr "portal.yourcompany.com"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "portaria"
 msgstr "ordinance"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "português"
+msgstr "portuguese"
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Posição do indicador"
@@ -24668,7 +24986,7 @@ msgstr "needs a decision"
 msgid "precisam de novo envio"
 msgstr "need to be sent again"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "preço"
 msgstr "price"
 
@@ -24759,7 +25077,7 @@ msgstr "Preferences"
 msgid "Preferências de notificação"
 msgstr "Notification preferences"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "prefixo"
 msgstr "prefix"
 
@@ -24775,7 +25093,7 @@ msgstr "Preparing your access…"
 msgid "Preparar nota"
 msgstr "Prepare note"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "pressão"
 msgstr "pressure"
 
@@ -24906,6 +25224,10 @@ msgstr "processing completed"
 msgid "Procurando o Zebra Browser Print..."
 msgstr "Looking for Zebra Browser Print..."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "produção"
+msgstr "production"
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Produção restrita é o ambiente de testes do sistema nacional: as notas não têm valor fiscal. A produção só é usada depois de uma confirmação explícita."
 msgstr "Produção restrita is the national system's test environment: its invoices have no tax value. Production is only used after an explicit confirmation."
@@ -25005,7 +25327,7 @@ msgstr "Ready to verify"
 msgid "Propostas antes da conversão em venda."
 msgstr "Proposals before conversion to a sale."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "próprias ações"
 msgstr "own actions"
 
@@ -25035,7 +25357,7 @@ msgstr "Tax protocols"
 msgid "Prove que o domínio é do laboratório com o registro abaixo."
 msgstr "Prove the domain belongs to the laboratory with the record below."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "provedor"
 msgstr "provider"
 
@@ -25150,6 +25472,10 @@ msgstr "Next legal verification"
 #: apps/web/src/features/onboarding/tour.ts
 msgid "Próximo"
 msgstr "Next"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Próximo número"
+msgstr "Next number"
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Próximo número da DPS"
@@ -25439,6 +25765,10 @@ msgstr "When the customer starts seeing the certificate in the portal. The defau
 msgid "Quando o cliente pede pelo portal para mudar a data de uma visita"
 msgstr "When the customer asks in the portal to change the date of a visit"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Quando o cliente vê o certificado"
+msgstr "When the customer sees the certificate"
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Quando o contador volta ao início e como ele avança."
 msgstr "When the counter goes back to the start and how it advances."
@@ -25535,6 +25865,10 @@ msgstr "When a new competence request is created"
 msgid "Quando uma ordem pronta para faturar segue sozinha ao financeiro. A regra padrão vale para todas as OS; exceções valem para um cliente, contrato ou serviço."
 msgstr "When an order that is ready to bill goes to finance on its own. The default rule applies to all service orders; exceptions apply to one customer, contract or service."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Quando uma OS pronta segue sozinha ao financeiro"
+msgstr "When a finished SO goes to finance on its own"
+
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Quando uma retificação é emitida, o certificado que ela substitui aparece aqui."
 msgstr "When an amendment is issued, the certificate it replaces appears here."
@@ -25587,6 +25921,10 @@ msgstr "Fourth section of the road scale platform"
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Quem acessa o laboratório e com qual função."
 msgstr "Who accesses the laboratory and with which role."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Quem acessa o laboratório e com qual papel"
+msgstr "Who accesses the laboratory and with which role"
 
 #: apps/web/src/features/settings/organization-page.tsx
 msgid "Quem acessa o laboratório, com qual papel, e convites pendentes."
@@ -25697,7 +26035,7 @@ msgstr "Calculation traceability"
 msgid "Rastreabilidade via padrões selecionados"
 msgstr "Traceability through the selected standards"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "razão social"
 msgstr "legal name"
 
@@ -25805,6 +26143,7 @@ msgid "Receber link de acesso"
 msgstr "Get an access link"
 
 #: apps/web/src/features/settings/notifications-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Receber notificações por email"
 msgstr "Receive email notifications"
 
@@ -26125,6 +26464,7 @@ msgid "Regime metrológico"
 msgstr "Metrological regime"
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Regime tributário"
 msgstr "Tax regime"
 
@@ -26348,8 +26688,8 @@ msgstr "Record a customer's negotiated prices and validity so that new calibrati
 msgid "Registre se o técnico está qualificado para este escopo. Aprovado, a competência fica ativa; reprovado, volta para “Treinamento atribuído” para nova capacitação."
 msgstr "Record whether the technician is qualified for this scope. If passed, the competence becomes active; if failed, it goes back to “Training assigned” for further training."
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/finance/components/finance-data-table.tsx
+#: apps/web/src/features/settings/registry.ts
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "registro"
 msgstr "record"
@@ -26451,7 +26791,7 @@ msgstr "Local records with no remote counterpart: the local object, the provider
 msgid "Registros relacionados"
 msgstr "Related records"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "regra"
 msgstr "rule"
 
@@ -26475,7 +26815,7 @@ msgstr "Decision rule:"
 msgid "Regra padrão da organização"
 msgstr "Organization default rule"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Regra padrão de envio automático"
 msgstr "Default automatic sending rule"
 
@@ -26494,6 +26834,10 @@ msgstr "Automatic sending rules"
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Regulamento (catálogo)"
 msgstr "Regulation (catalog)"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "reiniciar"
+msgstr "reset"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Reinício da sequência"
@@ -26542,7 +26886,7 @@ msgstr "Consolidated reports"
 msgid "Relatórios indisponíveis offline"
 msgstr "Reports unavailable offline"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "remetente"
 msgstr "sender"
 
@@ -26558,9 +26902,13 @@ msgstr "Current sender"
 msgid "Remetente configurado"
 msgstr "Sender configured"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "Remetente dos e-mails"
 msgstr "Email sender"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Remetente padrão"
+msgstr "Default sender"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Remetente padrão da plataforma"
@@ -26582,7 +26930,7 @@ msgstr "Remote missing"
 msgid "Remova o fundo em um editor de imagens."
 msgstr "Remove the background in an image editor."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "remover"
 msgstr "remove"
 
@@ -26910,10 +27258,6 @@ msgstr "Rendering PDF"
 msgid "Renomear"
 msgstr "Rename"
 
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Renomear {unit}"
-msgstr "Rename {unit}"
-
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 msgid "Renomear a passkey {displayName}"
 msgstr "Rename the passkey {displayName}"
@@ -26921,6 +27265,10 @@ msgstr "Rename the passkey {displayName}"
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 msgid "Renomear passkey"
 msgstr "Rename passkey"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "renomear unidade"
+msgstr "rename unit"
 
 #: apps/web/src/features/standards/edit-page.tsx
 msgid "Renovando..."
@@ -27082,8 +27430,8 @@ msgstr "Responsible"
 msgid "Responsável comercial padrão."
 msgstr "Default sales manager."
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Responsável técnico"
 msgstr "Technical manager"
 
@@ -27095,7 +27443,7 @@ msgstr "Technical Manager"
 msgid "Responsável técnico e data esperada para conclusão."
 msgstr "Technical manager and expected completion date."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "resposta"
 msgstr "reply"
 
@@ -27203,8 +27551,8 @@ msgid "Resultados com diagnósticos"
 msgstr "Results with diagnostics"
 
 #: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/components/settings-nav.tsx
 #: apps/web/src/features/search/search-page.tsx
+#: apps/web/src/features/settings/nav.tsx
 msgid "Resultados da busca"
 msgstr "Search results"
 
@@ -27535,7 +27883,7 @@ msgstr "Revoked"
 msgid "Revogado em"
 msgstr "Revoked on"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "revogar"
 msgstr "revoke"
 
@@ -27610,7 +27958,7 @@ msgstr "Composition label"
 msgid "Rótulo da faixa"
 msgstr "Range label"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "rua"
 msgstr "street"
 
@@ -27624,7 +27972,7 @@ msgstr "Street"
 msgid "Rua das Calibrações"
 msgstr "Rua das Calibrações"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "rubrica"
 msgstr "initials"
 
@@ -27657,6 +28005,10 @@ msgstr "Sign out everywhere"
 #: apps/web/src/features/settings/danger-page.tsx
 msgid "Sair de todos os dispositivos"
 msgstr "Sign out of all devices"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Sair de todos os dispositivos e excluir o laboratório"
+msgstr "Sign out of every device and delete the laboratory"
 
 #: apps/web/src/features/settings/danger-page.tsx
 msgid "Sair de todos os dispositivos?"
@@ -28226,6 +28578,10 @@ msgstr "Select..."
 msgid "Selecione…"
 msgstr "Select…"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "selo"
+msgstr "mark"
+
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Selo"
 msgstr "Mark"
@@ -28237,6 +28593,10 @@ msgstr "Mark active"
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Selo desativado"
 msgstr "Mark disabled"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Selo: {body}"
+msgstr "Mark: {body}"
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "sem a acreditação"
@@ -28255,6 +28615,10 @@ msgstr "No access"
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "sem acesso ao portal"
 msgstr "no portal access"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Sem acreditação"
+msgstr "No accreditation"
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem alertas"
@@ -28434,6 +28798,10 @@ msgstr "No group"
 msgid "Sem histórico"
 msgstr "No history"
 
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Sem imagem"
+msgstr "No image"
+
 #: apps/web/src/features/customers/components/oot-events-panel.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Sem impacto"
@@ -28569,6 +28937,7 @@ msgid "Sem permissão para faturar calibrações"
 msgstr "No permission to bill calibrations"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
+#: apps/web/src/features/settings/summaries.tsx
 msgid "Sem política padrão"
 msgstr "No default policy"
 
@@ -28632,7 +29001,7 @@ msgstr "No one responsible"
 msgid "sem resultados ainda"
 msgstr "no results yet"
 
-#: apps/web/src/features/settings/certificate-release-page.tsx
+#: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "Sem retenção por pagamento"
 msgstr "No payment hold"
 
@@ -28640,7 +29009,7 @@ msgstr "No payment hold"
 msgid "Sem saldo"
 msgstr "No balance"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "sem senha"
 msgstr "passwordless"
 
@@ -28751,7 +29120,7 @@ msgstr "Separation of duties"
 msgid "Separe os scopes por vírgula. O padrão é openid, email, profile."
 msgstr "Separate the scopes with commas. The default is openid, email, profile."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "sequência"
 msgstr "sequence"
 
@@ -28774,6 +29143,10 @@ msgstr "Serial: connected"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Serial: não conectada"
 msgstr "Serial: not connected"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "série"
+msgstr "series"
 
 #: apps/web/src/features/search/sources.ts
 msgid "série {serial}"
@@ -28886,6 +29259,7 @@ msgstr "Service without a linked method"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/services/list-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "serviços"
 msgstr "services"
 
@@ -28930,10 +29304,11 @@ msgstr "Session ended"
 msgid "Sessão expirada"
 msgstr "Session expired"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "sessões"
 msgstr "sessions"
 
+#: apps/web/src/features/settings/registry.ts
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Sessões ativas"
 msgstr "Active sessions"
@@ -28945,6 +29320,10 @@ msgstr "Your scope"
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Seu nome completo"
 msgstr "Your full name"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Seu nome e sua foto"
+msgstr "Your name and photo"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Seu papel"
@@ -29114,7 +29493,7 @@ msgstr "your-domain"
 msgid "Severidade"
 msgstr "Severity"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "signatário"
 msgstr "signatory"
 
@@ -29139,7 +29518,7 @@ msgstr "Symbol A"
 msgid "Símbolo B"
 msgstr "Symbol B"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
 msgstr "simples nacional"
 
@@ -29159,7 +29538,7 @@ msgstr "Signals the evaluation engine detected in the reading series."
 msgid "Sinal de CUSUM"
 msgstr "CUSUM signal"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "sincronização"
 msgstr "sync"
 
@@ -29240,19 +29619,22 @@ msgstr "Sync service orders"
 msgid "Sincronizar transportadoras"
 msgstr "Sync carriers"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "sino"
 msgstr "bell"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "sistema"
+msgstr "system"
 
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/record-model.ts
-#: apps/web/src/features/settings/appearance-page.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Sistema"
 msgstr "System"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "site"
 msgstr "website"
 
@@ -29328,6 +29710,10 @@ msgstr "Only {customerName} · {unitName}: another customer goes on another char
 msgid "Só administradores"
 msgstr "Administrators only"
 
+#: apps/web/src/features/settings/landing-page.tsx
+msgid "Só administradores do laboratório mudam estas configurações."
+msgstr "Only laboratory administrators change these settings."
+
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Só administradores gerenciam membros"
 msgstr "Only administrators manage members"
@@ -29344,6 +29730,10 @@ msgstr "Only templates with complete metrological context appear here. Check bac
 msgid "Só as que ainda estão em aberto recebem o técnico; as demais ficam como estão. Cada troca fica registrada no histórico."
 msgstr "Only the ones still open get the technician; the others stay as they are. Each change is recorded in the history."
 
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Só avisa"
+msgstr "Warns only"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Só avisar"
 msgstr "Warn only"
@@ -29351,6 +29741,10 @@ msgstr "Warn only"
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Só local"
 msgstr "Local only"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Só no app"
+msgstr "In the app only"
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Só nuvem"
@@ -29379,6 +29773,10 @@ msgstr "Number only; the CAL prefix is fixed on the mark."
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Só o padrão que a sua primeira calibração vai usar. Os demais podem entrar depois."
 msgstr "Only the standard your first calibration will use. The others can be added later."
+
+#: apps/web/src/features/settings/danger-page.tsx
+msgid "Só o proprietário do laboratório"
+msgstr "Laboratory owner only"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
@@ -29683,9 +30081,9 @@ msgstr "Read-only in this status"
 msgid "Somente leitura neste status."
 msgstr "Read-only in this status."
 
-#: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/components/sso-sign-in-form.tsx
 #: apps/web/src/features/settings/authentication-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "SSO corporativo"
 msgstr "Corporate SSO"
 
@@ -29770,6 +30168,10 @@ msgstr "Your signature"
 msgid "Sua configuração anterior continua funcionando. A remoção não exclui o domínio da sua conta no serviço de envio."
 msgstr "Your previous configuration keeps working. Removal does not delete the domain from your account on the sending service."
 
+#: apps/web/src/features/settings/landing-page.tsx
+msgid "Sua conta e o laboratório. Cada linha mostra como está agora."
+msgstr "Your account and the laboratory. Each row shows how it is set now."
+
 #: apps/web/src/features/dashboard/dashboard-access-states.tsx
 msgid "Sua conta foi criada, mas ainda não há um laboratório configurado para abrir o painel."
 msgstr "Your account was created, but there is no laboratory set up yet to open the dashboard."
@@ -29778,6 +30180,10 @@ msgstr "Your account was created, but there is no laboratory set up yet to open 
 msgid "Sua conta não pôde ser ligada a este provedor"
 msgstr "Your account could not be linked to this provider"
 
+#: apps/web/src/features/settings/landing-page.tsx
+msgid "Sua conta. As configurações do laboratório ficam com os administradores."
+msgstr "Your account. Laboratory settings are managed by administrators."
+
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "Sua decisão"
 msgstr "Your decision"
@@ -29785,6 +30191,10 @@ msgstr "Your decision"
 #: apps/web/src/features/settings/settings-page.tsx
 msgid "Sua função não permite consultar {what}. Peça a um administrador da organização."
 msgstr "Your role does not allow viewing {what}. Ask an organization administrator."
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "Sua identidade de acesso. Para usar outro endereço, o administrador do laboratório precisa convidá-lo."
+msgstr "Your sign-in identity. To use another address, the laboratory administrator has to invite it."
 
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 msgid "suas passkeys"
@@ -29920,6 +30330,10 @@ msgstr "Default tax taxonomy"
 msgid "teclas teclado ajuda atalhos"
 msgstr "keys keyboard help shortcuts"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "técnico"
+msgstr "technician"
+
 #: apps/web/src/features/assets/components/record-service-orders-table.tsx
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
@@ -29991,7 +30405,7 @@ msgstr "Operational screens keep using the most recent local cache; cloud-only s
 msgid "Telas operacionais usam dados locais sincronizados e atualizam a nuvem em segundo plano."
 msgstr "Operational screens use synced local data and update the cloud in the background."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "telefone"
 msgstr "phone"
 
@@ -30020,7 +30434,7 @@ msgstr "Are you sure you want to remove {userName} from the group portal? This a
 msgid "Tem certeza que deseja remover {userName} do portal? Esta ação não pode ser desfeita."
 msgstr "Are you sure you want to remove {userName} from the portal? This action cannot be undone."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "tema"
 msgstr "theme"
 
@@ -30030,19 +30444,23 @@ msgstr "theme"
 msgid "Tema"
 msgstr "Theme"
 
-#: apps/web/src/features/settings/appearance-page.tsx
-msgid "Tema alterado para {label}"
-msgstr "Theme changed to {label}"
-
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "tema claro escuro aparência cores"
 msgstr "theme light dark appearance colours"
 
-#: apps/web/src/features/settings/appearance-page.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Tema da interface"
 msgstr "Interface theme"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
+msgid "Tema e idioma da interface"
+msgstr "Interface theme and language"
+
+#: apps/web/src/features/settings/appearance-page.tsx
+msgid "Tema: {label}"
+msgstr "Theme: {label}"
+
+#: apps/web/src/features/settings/registry.ts
 msgid "temperatura"
 msgstr "temperature"
 
@@ -30611,7 +31029,7 @@ msgstr "Work in progress"
 msgid "Trabalho não conforme (ISO/IEC 17025, 7.10): registro, disposição e resolução."
 msgstr "Nonconforming work (ISO/IEC 17025, 7.10): registration, disposition and resolution."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "tradução"
 msgstr "translation"
 
@@ -31015,7 +31433,7 @@ msgstr "An independent sequence per key"
 msgid "Uma unidade que já teve certificado de assinatura não emite sem assinatura quando o certificado expira ou é revogado: a emissão fica bloqueada até um novo certificado. Ative só se o laboratório decidiu, de forma deliberada, deixar de assinar. A decisão exige justificativa, fica na trilha de auditoria e aparece em cada certificado emitido sem assinatura."
 msgstr "A unit that has had a signing certificate does not issue unsigned when the certificate expires or is revoked: issuance stays blocked until a new certificate is added. Turn this on only if the laboratory has deliberately decided to stop signing. The decision requires a justification, stays in the audit trail and appears on every certificate issued without a signature."
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "umidade"
 msgstr "humidity"
 
@@ -31094,6 +31512,10 @@ msgstr "Branch"
 msgid "Unidade (opcional)"
 msgstr "Unit (optional)"
 
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade {name} criada"
+msgstr "Unit {name} created"
+
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
 msgid "Unidade {unit} não suportada para composição de massa. Use mg, g ou kg."
 msgstr "Unit {unit} is not supported for mass composition. Use mg, g or kg."
@@ -31103,12 +31525,9 @@ msgid "Unidade #{unitId}"
 msgstr "Unit #{unitId}"
 
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade arquivada"
 msgstr "Unit archived"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Unidade atualizada com sucesso"
-msgstr "Unit updated"
 
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/components/asset-record-header.tsx
@@ -31122,10 +31541,6 @@ msgstr "Instrument base unit"
 
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Unidade criada"
-msgstr "Unit created"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Unidade criada com sucesso"
 msgstr "Unit created"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
@@ -31161,8 +31576,13 @@ msgid "Unidade padrão de produtos."
 msgstr "Default product unit."
 
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade reativada"
 msgstr "Unit reactivated"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade renomeada para {unitName}"
+msgstr "Unit renamed to {unitName}"
 
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Unidade vinculada ao grupo"
@@ -31182,6 +31602,7 @@ msgstr "units"
 #: apps/web/src/features/customer-groups/overview-page.tsx
 #: apps/web/src/features/reports/page.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgid "Unidades"
 msgstr "Branches"
 
@@ -31213,6 +31634,10 @@ msgstr "Units at risk"
 #: apps/web/src/features/settings/organization-page.tsx
 msgid "Unidades operacionais e quem governa cada uma."
 msgstr "Operational units and who governs each one."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Unidades operacionais e quem responde por cada uma"
+msgstr "Operating units and who answers for each"
 
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Unidades vinculadas"
@@ -31374,7 +31799,7 @@ msgstr "User removed from the portal"
 msgid "Usuário removido!"
 msgstr "User removed!"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "usuários"
 msgstr "users"
 
@@ -31455,7 +31880,7 @@ msgstr "Validations"
 msgid "Validada em {validatedAt}"
 msgstr "Validated on {validatedAt}"
 
-#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "validade"
 msgstr "validity"
 
@@ -32437,6 +32862,7 @@ msgstr "Multi-unit executive overview."
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 #: apps/web/src/features/settings/integrations/omie-card.tsx
+#: apps/web/src/features/settings/nav.tsx
 msgid "Visão geral"
 msgstr "Overview"
 
@@ -32773,510 +33199,3 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
-
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{activeCount, plural, =0 {Nenhuma ativa} one {# ativa} other {# ativas}}"
-msgstr "{activeCount, plural, =0 {None active} one {# active} other {# active}}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{count, plural, =0 {Nenhuma linha de CMC} one {# linha de CMC} other {# linhas de CMC}}"
-msgstr "{count, plural, =0 {No CMC lines} one {# CMC line} other {# CMC lines}}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{count, plural, =0 {Nenhuma sessão ativa} one {# sessão ativa} other {# sessões ativas}}"
-msgstr "{count, plural, =0 {No active sessions} one {# active session} other {# active sessions}}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{count, plural, =0 {Nenhuma unidade} one {# unidade} other {# unidades}}"
-msgstr "{count, plural, =0 {No units} one {# unit} other {# units}}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{count, plural, =0 {Nenhuma} one {# passkey} other {# passkeys}}"
-msgstr "{count, plural, =0 {None} one {# passkey} other {# passkeys}}"
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "{eventTitle}: aviso no app desligado"
-msgstr "{eventTitle}: in-app notice off"
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "{eventTitle}: aviso no app ligado"
-msgstr "{eventTitle}: in-app notice on"
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "{eventTitle}: email desligado"
-msgstr "{eventTitle}: email off"
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "{eventTitle}: email ligado"
-msgstr "{eventTitle}: email on"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{exceptionCount, plural, =0 {Só os limites padrão} one {# exceção por tipo} other {# exceções por tipo}}"
-msgstr "{exceptionCount, plural, =0 {Default limits only} one {# exception by type} other {# exceptions by type}}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{exceptions, plural, =0 {Nenhuma exceção} one {# exceção} other {# exceções}}"
-msgstr "{exceptions, plural, =0 {No exceptions} one {# exception} other {# exceptions}}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{hostname} (pendente)"
-msgstr "{hostname} (pending)"
-
-#: apps/web/src/app/shell/module-rail.tsx
-msgid "{label} · G {chord}"
-msgstr "{label} · G {chord}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{members, plural, =0 {Nenhum membro} one {# membro} other {# membros}}"
-msgstr "{members, plural, =0 {No members} one {# member} other {# members}}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{name} ativa"
-msgstr "{name} active"
-
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "{rangeStart}–{rangeEnd} de {rangeTotal}"
-msgstr "{rangeStart}–{rangeEnd} of {rangeTotal}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{rules, plural, =0 {Desligado} one {# regra} other {# regras}}"
-msgstr "{rules, plural, =0 {Off} one {# rule} other {# rules}}"
-
-#: apps/web/src/features/finance/components/finance-data-table.tsx
-msgid "{selectedCount, plural, =0 {0 selecionados} one {# selecionado} other {# selecionados}}"
-msgstr "{selectedCount, plural, one {# selected} other {# selected}}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "{valid, plural, =0 {Nenhum certificado válido} one {# certificado válido} other {# certificados válidos}}"
-msgstr "{valid, plural, =0 {No valid certificate} one {# valid certificate} other {# valid certificates}}"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "A imagem da sua assinatura nos certificados"
-msgstr "The image of your signature on certificates"
-
-#: apps/web/src/features/settings/danger-page.tsx
-msgid "A organização é bloqueada e deixa de aparecer para os membros. Os registros regulados continuam guardados durante o período de retenção."
-msgstr "The organization is locked and no longer shown to its members. Regulated records stay stored for the retention period."
-
-#: apps/web/src/features/settings/appearance-page.tsx
-msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
-msgstr "The page reloads in the chosen language. Certificates and emails to customers stay in Portuguese."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Acreditação e selo"
-msgstr "Accreditation and mark"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "administrador"
-msgstr "administrator"
-
-#: apps/web/src/features/settings/landing-page.tsx
-msgid "Administradores"
-msgstr "Administrators"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "ano"
-msgstr "year"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "atribuições"
-msgstr "assignments"
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "Avisos das suas próprias ações desligados"
-msgstr "Notices about your own actions off"
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "Avisos das suas próprias ações ligados"
-msgstr "Notices about your own actions on"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "bloquear"
-msgstr "block"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Bloqueia"
-msgstr "Blocks"
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "Buscar ({shortcut})"
-msgstr "Search ({shortcut})"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "canal"
-msgstr "channel"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Certificados ICP-Brasil e política de assinatura"
-msgstr "ICP-Brasil certificates and signing policy"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "claro"
-msgstr "light"
-
-#: apps/web/src/features/settings/appearance-page.tsx
-msgid "Claro, escuro ou o mesmo do computador."
-msgstr "Light, dark or the same as the computer."
-
-#: apps/web/src/features/assets/list-page.tsx
-msgid "Cliente: {label}"
-msgstr "Customer: {label}"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Como se entra, SSO corporativo e API keys"
-msgstr "How you sign in, corporate SSO and API keys"
-
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "Como você assina calibrações e revisões."
-msgstr "How you sign calibrations and reviews."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Conta Azul, Omie e outros sistemas"
-msgstr "Conta Azul, Omie and other systems"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "contador"
-msgstr "counter"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "convidar"
-msgstr "invite"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Dados da acreditação"
-msgstr "Accreditation details"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Desligada, os certificados saem sem a acreditação. Os dados abaixo ficam guardados."
-msgstr "Off, certificates are issued without the accreditation. The details below are kept."
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Endereço padrão"
-msgstr "Default address"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Enter cria, Esc cancela. Depois você atribui os membros a ela."
-msgstr "Enter creates, Esc cancels. You assign members to it afterwards."
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Enter salva, Esc cancela. O identificador ({slug}) continua o mesmo."
-msgstr "Enter saves, Esc cancels. The identifier ({slug}) stays the same."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Entrar com biometria ou o gerenciador de senhas"
-msgstr "Sign in with biometrics or your password manager"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "escuro"
-msgstr "dark"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "faixa"
-msgstr "range"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "filial"
-msgstr "branch"
-
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Filtrar por categoria"
-msgstr "Filter by category"
-
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Filtrar por severidade"
-msgstr "Filter by severity"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "fora do escopo"
-msgstr "out of scope"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Formato e sequência do número do certificado"
-msgstr "Format and sequence of the certificate number"
-
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "Foto do perfil atualizada"
-msgstr "Profile photo updated"
-
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "Foto do perfil removida"
-msgstr "Profile photo removed"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "gestor da unidade"
-msgstr "unit manager"
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Guarda a busca e os filtros atuais como uma aba desta lista. Só você vê, neste navegador."
-msgstr "Saves the current search and filters as a tab of this list. Only you see it, in this browser."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Identidade, acreditação, endereço e moeda"
-msgstr "Identity, accreditation, address and currency"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Idioma da interface"
-msgstr "Interface language"
-
-#: apps/web/src/features/settings/appearance-page.tsx
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Igual ao sistema"
-msgstr "Same as system"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Imagem cadastrada"
-msgstr "Image on file"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Imagem da assinatura"
-msgstr "Signature image"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "incerteza"
-msgstr "uncertainty"
-
-#: apps/web/src/features/settings/appearance-page.tsx
-msgid "Interface"
-msgstr "Interface"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Limites de temperatura, umidade e pressão"
-msgstr "Temperature, humidity and pressure limits"
-
-#: apps/web/src/features/finance/components/finance-data-table.tsx
-msgid "Limpar seleção"
-msgstr "Clear selection"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Linhas de CMC e a guarda de emissão"
-msgstr "CMC lines and the issuance guard"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Moeda: {currency} · {seal}"
-msgstr "Currency: {currency} · {seal}"
-
-#: apps/web/src/features/settings/appearance-page.tsx
-msgid "Muda na hora; não há nada para salvar."
-msgstr "Changes right away; there is nothing to save."
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "Nada foi alterado. Tente de novo."
-msgstr "Nothing was changed. Try again."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "navegador"
-msgstr "browser"
-
-#: apps/web/src/features/jobs/list-page.tsx
-msgid "Nenhuma calibração combina com a busca e os filtros aplicados."
-msgstr "No calibration matches the search and the filters applied."
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "No app e por email"
-msgstr "In the app and by email"
-
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "Nome atualizado"
-msgstr "Name updated"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Nome da nova unidade"
-msgstr "New unit name"
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "Notificações por email desligadas"
-msgstr "Email notifications off"
-
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "Notificações por email ligadas"
-msgstr "Email notifications on"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "nova unidade"
-msgstr "new unit"
-
-#: apps/web/src/app/shell/create-menu.tsx
-msgid "Novo (C)"
-msgstr "New (C)"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Novo nome de {unit}"
-msgstr "New name for {unit}"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "O endereço e a marca do portal do cliente"
-msgstr "The address and branding of the customer portal"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "O que avisa você, no app e por email"
-msgstr "What notifies you, in the app and by email"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "O remetente dos emails aos clientes"
-msgstr "The sender of emails to customers"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Onde sua conta está aberta"
-msgstr "Where your account is signed in"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "organismo acreditador"
-msgstr "accreditation body"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Os certificados saem com a acreditação durante a vigência."
-msgstr "Certificates carry the accreditation while it is valid."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Papéis dos membros"
-msgstr "Member roles"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "papel"
-msgstr "role"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "português"
-msgstr "portuguese"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Próximo número"
-msgstr "Next number"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Quando o cliente vê o certificado"
-msgstr "When the customer sees the certificate"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Quando uma OS pronta segue sozinha ao financeiro"
-msgstr "When a finished SO goes to finance on its own"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Quem acessa o laboratório e com qual papel"
-msgstr "Who accesses the laboratory and with which role"
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "Recolher painel ([)"
-msgstr "Collapse panel ([)"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "reiniciar"
-msgstr "reset"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Remetente padrão"
-msgstr "Default sender"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "renomear unidade"
-msgstr "rename unit"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Sair de todos os dispositivos e excluir o laboratório"
-msgstr "Sign out of every device and delete the laboratory"
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Salva só para você, neste navegador."
-msgstr "Saved just for you, in this browser."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "selo"
-msgstr "mark"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Selo: {body}"
-msgstr "Mark: {body}"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Sem acreditação"
-msgstr "No accreditation"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Sem imagem"
-msgstr "No image"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Seu nome e sua foto"
-msgstr "Your name and photo"
-
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Severidade: {severityLabel}"
-msgstr "Severity: {severityLabel}"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "sistema"
-msgstr "system"
-
-#: apps/web/src/features/settings/landing-page.tsx
-msgid "Só administradores do laboratório mudam estas configurações."
-msgstr "Only laboratory administrators change these settings."
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Só avisa"
-msgstr "Warns only"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Só no app"
-msgstr "In the app only"
-
-#: apps/web/src/features/settings/danger-page.tsx
-msgid "Só o proprietário do laboratório"
-msgstr "Laboratory owner only"
-
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "Sua caixa de entrada"
-msgstr "Your inbox"
-
-#: apps/web/src/features/settings/landing-page.tsx
-msgid "Sua conta e o laboratório. Cada linha mostra como está agora."
-msgstr "Your account and the laboratory. Each row shows how it is set now."
-
-#: apps/web/src/features/settings/landing-page.tsx
-msgid "Sua conta. As configurações do laboratório ficam com os administradores."
-msgstr "Your account. Laboratory settings are managed by administrators."
-
-#: apps/web/src/features/settings/profile-page.tsx
-msgid "Sua identidade de acesso. Para usar outro endereço, o administrador do laboratório precisa convidá-lo."
-msgstr "Your sign-in identity. To use another address, the laboratory administrator has to invite it."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "técnico"
-msgstr "technician"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Tema e idioma da interface"
-msgstr "Interface theme and language"
-
-#: apps/web/src/features/settings/appearance-page.tsx
-msgid "Tema: {label}"
-msgstr "Theme: {label}"
-
-#: apps/web/src/features/assets/list-page.tsx
-msgid "Tipo: {label}"
-msgstr "Type: {label}"
-
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Todas as categorias"
-msgstr "All categories"
-
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Todas as severidades"
-msgstr "All severities"
-
-#: apps/web/src/features/assets/list-page.tsx
-#: apps/web/src/features/quality/nc-list-page.tsx
-msgid "Todos os tipos"
-msgstr "All types"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Unidade {name} criada"
-msgstr "Unit {name} created"
-
-#: apps/web/src/features/settings/organization/units-section.tsx
-msgid "Unidade renomeada para {unitName}"
-msgstr "Unit renamed to {unitName}"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Unidades operacionais e quem responde por cada uma"
-msgstr "Operating units and who answers for each"
