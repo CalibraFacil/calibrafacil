@@ -12,6 +12,7 @@ import {
 } from './helpers'
 
 const JOB_PUBLIC_ID = fixturePublicId(7)
+const NC_PUBLIC_ID = fixturePublicId(1)
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -23,6 +24,7 @@ const NOW = '2026-12-10T12:00:00.000Z'
 
 const OPEN_NC = {
   id: 1,
+  publicId: NC_PUBLIC_ID,
   ncNumber: 'NC-2026-0001',
   organizationId: 'lab-1',
   jobId: null,
@@ -48,14 +50,15 @@ const OPEN_NC = {
   resolverName: null,
   capa: null,
   job: null,
+  standard: null,
   ageDays: 1,
 }
 
 async function mockOpenNc(page: Page) {
-  await page.route(/\/api\/nc\/1(\?.*)?$/, (route) =>
+  await page.route(`**/api/nc/${NC_PUBLIC_ID}`, (route) =>
     route.fulfill({ json: OPEN_NC }),
   )
-  await page.route(/\/api\/nc\/1\/audit-log(\?.*)?$/, (route) =>
+  await page.route(`**/api/nc/${NC_PUBLIC_ID}/audit-log*`, (route) =>
     route.fulfill({
       json: {
         data: [
@@ -92,10 +95,17 @@ test.describe('a record shows why a command or stage is blocked on touch', () =>
       activeOrganization: lab,
     })
     await mockOpenNc(page)
-    await page.goto('/dashboard/nc/1')
+    await page.goto(`/dashboard/nc/${NC_PUBLIC_ID}`)
+    await expect(page.locator('[data-slot="record-top-bar-code"]')).toHaveText(
+      'NC-2026-0001',
+      { timeout: 15_000 },
+    )
     await expect(
-      page.getByRole('region', { name: 'Dados da não conformidade' }),
-    ).toContainText('NC-2026-0001', { timeout: 15_000 })
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Leitura registrada fora da sequência do método',
+      }),
+    ).toBeVisible()
   })
 
   test('a tapped blocked stage tab keeps the open tab and shows its reason', async ({
@@ -143,7 +153,7 @@ test.describe('a record shows why a command or stage is blocked on touch', () =>
       'Seu papel não permite tratar não conformidades.',
     )
     await expect(note).toBeInViewport()
-    await expect(page).toHaveURL(/\/dashboard\/nc\/1$/)
+    await expect(page).toHaveURL(new RegExp(`/dashboard/nc/${NC_PUBLIC_ID}$`))
   })
 })
 
