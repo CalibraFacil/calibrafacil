@@ -1776,6 +1776,10 @@ msgid "Falha ao carregar o escopo acreditado"
 msgstr "No se pudo cargar el alcance de acreditación"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o idioma dos certificados"
+msgstr "No se pudo cargar el idioma de los certificados"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "No se pudo cargar el panel"
 
@@ -2182,6 +2186,10 @@ msgstr "No se pudo guardar el mapeo"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o aplicativo Conta Azul"
 msgstr "No se pudo guardar la aplicación Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o idioma dos certificados"
+msgstr "No se pudo guardar el idioma de los certificados"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar perfil"

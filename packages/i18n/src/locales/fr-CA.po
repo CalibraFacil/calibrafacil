@@ -1776,6 +1776,10 @@ msgid "Falha ao carregar o escopo acreditado"
 msgstr "Impossible de charger la portée d’accréditation"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o idioma dos certificados"
+msgstr "Échec du chargement de la langue des certificats"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Impossible de charger le tableau de bord"
 
@@ -2182,6 +2186,10 @@ msgstr "Impossible d’enregistrer la correspondance"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o aplicativo Conta Azul"
 msgstr "Impossible d’enregistrer l’application Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o idioma dos certificados"
+msgstr "Échec de l’enregistrement de la langue des certificats"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar perfil"

@@ -2199,6 +2199,11 @@ msgstr "Identification"
 msgid "Idioma"
 msgstr "Langue"
 
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Idioma do certificado"
+msgstr "Langue du certificat"
+
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Impacto contido"
 msgstr "Impact maîtrisé"
