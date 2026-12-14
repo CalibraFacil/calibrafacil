@@ -44,6 +44,7 @@ export type PtResultPoint = z.infer<typeof ptResultPointSchema>;
 
 const ptRoundSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   activityType: ptActivityTypeSchema,
   provider: z.string(),
   providerAccreditation: nullableString,
@@ -51,12 +52,14 @@ const ptRoundSchema = z.object({
   scopePart: z.string(),
   metrologyKind: nullableString,
   standardId: nullableNumber,
+  standardPublicId: nullableString,
   standardName: nullableString,
   registrationDate: nullableString,
   participationDate: nullableString,
   resultReportedAt: nullableString,
   overallStatus: ptOverallStatusSchema,
   capaId: nullableNumber,
+  capaPublicId: nullableString,
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -78,6 +81,7 @@ export type PtDetail = z.infer<typeof ptDetailSchema>;
 
 const ptRowSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   organizationId: z.string(),
   unitId: nullableNumber,
   activityType: ptActivityTypeSchema,

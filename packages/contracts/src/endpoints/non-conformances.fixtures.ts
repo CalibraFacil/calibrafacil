@@ -1,3 +1,4 @@
+import { fixturePublicId } from "../public-id.fixtures";
 import type {
   NonConformanceListItem,
   NonConformanceListResponse,
@@ -9,6 +10,7 @@ export function buildNonConformanceRecord(
 ): NonConformanceRecord {
   return {
     id: 1,
+    publicId: fixturePublicId(1),
     ncNumber: "NC-2026-001",
     organizationId: "org-1",
     jobId: null,
@@ -42,7 +44,14 @@ export function buildNonConformanceListItem(
     triggerSource: _triggerSource,
     ...row
   } = buildNonConformanceRecord();
-  return { ...row, detectedByName: "Técnica Alfa", ageDays: 3, ...overrides };
+  return {
+    ...row,
+    jobPublicId: null,
+    capaPublicId: null,
+    detectedByName: "Técnica Alfa",
+    ageDays: 3,
+    ...overrides,
+  };
 }
 
 export function buildNonConformanceListResponse(

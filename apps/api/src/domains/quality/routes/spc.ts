@@ -4,8 +4,11 @@ import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import {
+  calibrationJob,
   checkStandardReading,
   controlChart,
+  correctiveAction,
+  nonConformance,
   referenceStandard,
   user,
   type SpcChartParams,
@@ -158,7 +161,9 @@ mount(
       const charts = await tx
         .select({
           id: controlChart.id,
+          publicId: controlChart.publicId,
           standardId: controlChart.standardId,
+          standardPublicId: referenceStandard.publicId,
           standardName: referenceStandard.name,
           parameter: controlChart.parameter,
           chartType: controlChart.chartType,
@@ -167,14 +172,21 @@ mount(
           lastEvaluation: controlChart.lastEvaluation,
           lastEvaluatedAt: controlChart.lastEvaluatedAt,
           ncId: controlChart.ncId,
+          ncPublicId: nonConformance.publicId,
           capaId: controlChart.capaId,
+          capaPublicId: correctiveAction.publicId,
           createdAt: controlChart.createdAt,
           updatedAt: controlChart.updatedAt,
         })
         .from(controlChart)
-        .leftJoin(
+        .innerJoin(
           referenceStandard,
           eq(controlChart.standardId, referenceStandard.id),
+        )
+        .leftJoin(nonConformance, eq(controlChart.ncId, nonConformance.id))
+        .leftJoin(
+          correctiveAction,
+          eq(controlChart.capaId, correctiveAction.id),
         )
         .where(whereCondition)
         .orderBy(desc(controlChart.updatedAt))
@@ -200,7 +212,7 @@ mount(spcRouter, PREFIX, spcEndpoints.getChart, async (c, { params }) => {
   return await orgDb(member.organizationId).transaction(async (tx) => {
     const chart = await requireChart(id, member.organizationId, tx);
 
-    const [readings, [standard]] = await Promise.all([
+    const [readings, [standard], [nc], [capa]] = await Promise.all([
       tx
         .select({
           id: checkStandardReading.id,
@@ -208,9 +220,14 @@ mount(spcRouter, PREFIX, spcEndpoints.getChart, async (c, { params }) => {
           uncertainty: checkStandardReading.uncertainty,
           measuredAt: checkStandardReading.measuredAt,
           sourceJobId: checkStandardReading.sourceJobId,
+          sourceJobPublicId: calibrationJob.publicId,
           createdBy: checkStandardReading.createdBy,
         })
         .from(checkStandardReading)
+        .leftJoin(
+          calibrationJob,
+          eq(checkStandardReading.sourceJobId, calibrationJob.id),
+        )
         .where(
           and(
             eq(checkStandardReading.organizationId, member.organizationId),
@@ -223,15 +240,36 @@ mount(spcRouter, PREFIX, spcEndpoints.getChart, async (c, { params }) => {
           asc(checkStandardReading.id),
         ),
       tx
-        .select({ id: referenceStandard.id, name: referenceStandard.name })
+        .select({
+          id: referenceStandard.id,
+          name: referenceStandard.name,
+          publicId: referenceStandard.publicId,
+        })
         .from(referenceStandard)
         .where(eq(referenceStandard.id, chart.standardId))
         .limit(1),
+      chart.ncId === null
+        ? Promise.resolve([])
+        : tx
+            .select({ publicId: nonConformance.publicId })
+            .from(nonConformance)
+            .where(eq(nonConformance.id, chart.ncId))
+            .limit(1),
+      chart.capaId === null
+        ? Promise.resolve([])
+        : tx
+            .select({ publicId: correctiveAction.publicId })
+            .from(correctiveAction)
+            .where(eq(correctiveAction.id, chart.capaId))
+            .limit(1),
     ]);
 
     return {
       ...chart,
       standardName: standard?.name ?? null,
+      standardPublicId: standard?.publicId ?? String(chart.standardId),
+      ncPublicId: nc?.publicId ?? null,
+      capaPublicId: capa?.publicId ?? null,
       readings,
     };
   });
@@ -535,11 +573,16 @@ mount(
           uncertainty: checkStandardReading.uncertainty,
           measuredAt: checkStandardReading.measuredAt,
           sourceJobId: checkStandardReading.sourceJobId,
+          sourceJobPublicId: calibrationJob.publicId,
           createdBy: checkStandardReading.createdBy,
           createdByName: user.name,
           createdAt: checkStandardReading.createdAt,
         })
         .from(checkStandardReading)
+        .leftJoin(
+          calibrationJob,
+          eq(checkStandardReading.sourceJobId, calibrationJob.id),
+        )
         .leftJoin(user, eq(checkStandardReading.createdBy, user.id))
         .where(and(...conditions))
         .orderBy(

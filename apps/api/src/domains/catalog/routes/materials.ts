@@ -92,6 +92,7 @@ mount(
       const rows = await o
         .select({
           id: material.id,
+          publicId: material.publicId,
           name: material.name,
           description: material.description,
           sku: material.sku,

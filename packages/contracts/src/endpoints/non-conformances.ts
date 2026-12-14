@@ -25,6 +25,7 @@ export type NonConformanceDisposition = z.infer<typeof ncDispositionSchema>;
 
 const ncRowSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   ncNumber: z.string(),
   organizationId: z.string(),
   jobId: nullableNumber,
@@ -50,8 +51,10 @@ export type NonConformanceRecord = z.infer<typeof ncRowSchema>;
 
 const ncListItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   ncNumber: z.string(),
   jobId: nullableNumber,
+  jobPublicId: nullableString,
   type: NonConformanceTypeSchema,
   description: z.string(),
   detectedBy: z.string(),
@@ -65,6 +68,7 @@ const ncListItemSchema = z.object({
   resolvedBy: nullableString,
   status: NonConformanceStatusSchema,
   capaId: nullableNumber,
+  capaPublicId: nullableString,
   createdAt: z.string(),
   updatedAt: z.string(),
   detectedByName: nullableString,
@@ -98,7 +102,12 @@ export const ncDetailSchema = ncRowSchema.extend({
   resolverName: nullableString,
   capa: correctiveActionRowSchema.nullable(),
   job: z
-    .object({ id: z.number(), jobId: z.string(), status: z.string() })
+    .object({
+      id: z.number(),
+      publicId: z.string(),
+      jobId: z.string(),
+      status: z.string(),
+    })
     .nullable(),
   ageDays: z.number(),
 });

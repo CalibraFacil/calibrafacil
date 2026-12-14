@@ -209,6 +209,7 @@ const standardRecallSchema = z.object({
   id: z.number(),
   standardId: z.number(),
   ncId: z.number(),
+  ncPublicId: z.string(),
   ncNumber: z.string(),
   status: z.enum(STANDARD_RECALL_STATUS.states),
   fromDate: nullableString,

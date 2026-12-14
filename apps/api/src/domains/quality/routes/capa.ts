@@ -115,6 +115,7 @@ mount(
       const capas = await o
         .select({
           id: correctiveAction.id,
+          publicId: correctiveAction.publicId,
           capaNumber: correctiveAction.capaNumber,
           source: correctiveAction.source,
           sourceReference: correctiveAction.sourceReference,
@@ -275,6 +276,7 @@ mount(capaRouter, PREFIX, capaEndpoints.get, async (c, { params }) => {
     const linkedNCs = await o
       .select({
         id: nonConformance.id,
+        publicId: nonConformance.publicId,
         ncNumber: nonConformance.ncNumber,
         type: nonConformance.type,
         description: nonConformance.description,

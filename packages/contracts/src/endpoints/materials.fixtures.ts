@@ -1,3 +1,4 @@
+import { fixturePublicId } from "../public-id.fixtures";
 import type { MaterialRecord, MaterialsListResponse } from "./materials";
 
 export function buildMaterialRecord(
@@ -5,6 +6,7 @@ export function buildMaterialRecord(
 ): MaterialRecord {
   return {
     id: 1,
+    publicId: fixturePublicId(1),
     name: "Célula de carga 50kg",
     description: null,
     sku: "CEL-50",

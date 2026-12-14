@@ -17,6 +17,7 @@ const competenceStatusSchema = z.enum(COMPETENCE_STATUSES);
 
 const competenceRowSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   organizationId: z.string(),
   userId: nullableString,
   assetTypeId: z.number().nullable(),
@@ -39,6 +40,7 @@ export type CompetenceRecord = z.infer<typeof competenceRowSchema>;
 
 const competenceListItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   userId: nullableString,
   userName: z.string(),
   assetTypeId: z.number().nullable(),
@@ -68,6 +70,7 @@ export const competencesMatrixResponseSchema = z.object({
   competences: z.array(
     z.object({
       id: z.number(),
+      publicId: z.string(),
       userId: nullableString,
       assetTypeId: z.number().nullable(),
       status: competenceStatusSchema,

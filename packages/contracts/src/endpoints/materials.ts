@@ -12,6 +12,7 @@ import { endpoint, routeId, type EndpointGroup } from "./define";
 
 const materialSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   name: z.string(),
   description: nullableString,
   sku: nullableString,

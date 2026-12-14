@@ -57,6 +57,7 @@ export type CustomersListResponse = z.infer<typeof customersListResponseSchema>;
 
 const activeCommercialAgreementSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   agreementCode: nullableString,
   title: z.string(),
   effectiveFrom: z.string(),
@@ -123,6 +124,7 @@ const customerOotEventSchema = z.object({
   status: z.enum(ASSET_OOT_EVENT_STATUSES),
   detectedAt: z.string(),
   assetId: z.number(),
+  assetPublicId: z.string(),
   assetTag: z.string(),
   assetName: z.string(),
   jobId: z.number(),

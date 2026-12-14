@@ -66,6 +66,7 @@ async function getAgreementById(
   const [agreement] = await o
     .select({
       id: commercialAgreement.id,
+      publicId: commercialAgreement.publicId,
       organizationId: commercialAgreement.organizationId,
       customerId: commercialAgreement.customerId,
       customerName: customer.name,
@@ -255,6 +256,7 @@ mount(
       o
         .select({
           id: commercialAgreement.id,
+          publicId: commercialAgreement.publicId,
           customerId: commercialAgreement.customerId,
           customerName: customer.name,
           status: commercialAgreement.status,

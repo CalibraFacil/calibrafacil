@@ -107,6 +107,7 @@ export type CustomerFinancialSummary = {
 
 export type ActiveCommercialAgreementSummary = {
   id: number;
+  publicId: string;
   agreementCode: string | null;
   title: string;
   effectiveFrom: string;
@@ -388,6 +389,7 @@ export async function loadCustomerActiveCommercialAgreement(
   const [agreement] = await executor
     .select({
       id: commercialAgreement.id,
+      publicId: commercialAgreement.publicId,
       agreementCode: commercialAgreement.agreementCode,
       title: commercialAgreement.title,
       effectiveFrom: commercialAgreement.effectiveFrom,
