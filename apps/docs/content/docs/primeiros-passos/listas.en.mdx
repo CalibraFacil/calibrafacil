@@ -1,0 +1,127 @@
+---
+title: "Lists: filters, display, views and selection"
+description: "How to filter a list with chips, group it and pick its columns in Display, save views for yourself or the whole laboratory, select several rows and work from the keyboard."
+---
+
+Every list in the laboratory app (**Calibrations**, **Service orders**, **Requests**,
+**Instruments**, **Standards**, **Customers**, **Nonconformities**, **CAPA** and
+**Receivables**) works the same way. Above the table sit the search, the status tabs and the
+saved views; on the right, the **Filter** and **Display** buttons.
+
+## Each row's status
+
+The status shows as a **glyph and a word**. The glyph says where the record is in its
+lifecycle, the colour says whether it needs attention, and the word gives the exact state:
+
+| Glyph                       | Means                              | Examples                                         |
+| --------------------------- | ---------------------------------- | ------------------------------------------------ |
+| Dashed circle               | exists, not started yet            | Draft                                            |
+| Empty circle                | in a queue                         | Open SO, open NC, Awaiting calibration           |
+| Half-filled circle          | under way                          | In progress, Under investigation, Repair         |
+| Three-quarters circle       | waiting for a decision             | In review, Under analysis, Verification          |
+| Circle with clock hands     | waiting on someone outside         | Awaiting quote approval, Standard in calibration |
+| Circle with a dot           | in service                         | Active instrument or standard                    |
+| Circle with bars            | out of use for now                 | Under maintenance                                |
+| Filled circle with ✓        | done                               | Approved, Resolved, Closed, Received             |
+| Circle with a back arrow    | sent back                          | Returned, Warranty return                        |
+| Filled circle with ×        | refused                            | Quote refused, Request refused                   |
+| Struck-through circle       | canceled or void                   | Canceled, Void, Scrapped                         |
+| Filled circle with !        | needs attention now                | Issuing failed, Out of tolerance, Overdue        |
+
+The same glyphs appear on the status pills of record pages and of the preview.
+
+## Filter
+
+**Filter** (or the **F** key) opens the list's properties; each one shows its values and,
+when the list can count them, how many records each value has.
+
+![The Filter menu of the calibrations list: Due date open, with Overdue 10 and Due in 7 days 8](./listas-menu-filtro.en.webp)
+
+Each filter applied becomes a three-part **chip** that reads as a sentence:
+**Due date · is · Overdue**. Clicking the value changes it; the **×** removes that filter;
+**+ Filter** adds another and **Clear** removes them all. Under the rows, the list says how many
+records the filters hide, with **Clear filters** next to it.
+
+![The calibrations list filtered by Due date is Overdue: the chip, the ten overdue calibrations and the line 124 calibrations hidden by the filters](./listas-filtros.en.webp)
+
+The status tabs remain the main filter; the chips are the filters beyond them (due date,
+technician, type, severity, category, customer...). Everything lives in the URL: copying the
+address shares the list as you see it.
+
+## Display: grouping and columns
+
+**Display** gathers what changes the shape of the list, not what it contains:
+
+- **Group by** splits the rows into blocks, each with its glyph, name and count. Clicking a
+  block's name collapses it. Grouping applies to the rows loaded: while it is on, a page holds
+  up to 100 rows.
+- **Visible properties** turns columns on and off. The identifier and the status always stay.
+- In the calibrations list, **List · Board** swaps the table for the stage board.
+- When the display differs from the default, the button gets a blue dot and **Restore default**
+  appears.
+
+![Display open on the standards list, grouped by Certificate validity, with the visible properties](./listas-exibicao.en.webp)
+
+Each list's groupings: calibrations by **status**, **due date** or **technician**; service
+orders by **stage**; requests, nonconformities and CAPA by **status**; instruments by
+**status** or **next calibration**; standards by **certificate validity** or **status**;
+customers by **customer group**.
+
+![Standards grouped by certificate validity: Certificate due within 30 days and Certificate valid](./listas-agrupada.en.webp)
+
+## Saved views
+
+When the search, the filters or the display make the list differ from its tabs, the
+**Save view** button (the bookmark with a +) appears. A view keeps all of that under a name and
+becomes a tab of the list.
+
+![Save view on the calibrations list: Just for me or For the laboratory, and the view's name](./listas-salvar-visao.en.webp)
+
+- **Just for me**: only you see the view, on any computer you sign in on.
+- **For the laboratory**: the whole team sees the view. Only laboratory administrators (owner
+  and admin) create, rename or delete a laboratory view, and each change is recorded in the
+  laboratory's event log.
+
+The **⋯** next to the active view says who sees it and, for whoever may, renames or deletes it.
+Laboratory views come before your own.
+
+In the **desktop app**, views stay **on this computer** and are yours alone: laboratory views
+don't show while offline. Views you saved in the browser before move into your account the first
+time the list opens online.
+
+## Selecting several rows
+
+Hover a row (or press **X** on the focused row) to tick it; **Shift** and a click tick a range;
+the header box ticks the page. With anything ticked, a bar appears at the bottom centre with the
+count and the actions; **Esc** or **×** clears the selection.
+
+![Three calibrations ticked and the bar 3 selected, Assign technician, Copy numbers](./listas-selecao.en.webp)
+
+Bulk actions are only those that hold for each record:
+
+- **Calibrations**: **Assign technician** (for whoever may assign) applies the change to each
+  calibration still open, one by one, each change in its history; the button says how many of
+  the ticked ones accept it ("Assign technician (2 of 3)"). **Copy numbers**.
+- **Service orders, requests, NC and CAPA**: **Copy numbers**.
+- **Instruments**: **Copy tags**. **Standards**: **Copy standards** (name and serial number).
+  **Customers**: **Copy e-mails**.
+- **Finance**: each list's own actions (issue, export...), in the same bar.
+
+Approving, returning, canceling or closing is still done one record at a time: those changes
+need a reason, a review or a signature.
+
+## Keyboard
+
+| Key              | What it does                                 |
+| ---------------- | -------------------------------------------- |
+| **J** or **↓**   | next row                                     |
+| **K** or **↑**   | previous row                                 |
+| **Space**        | opens or closes the row's preview            |
+| **Enter**        | opens the record                             |
+| **X**            | ticks or unticks the row                     |
+| **Esc**          | clears the selection                         |
+| **F**            | opens the Filter menu                        |
+| **/**            | moves focus to the list's search             |
+
+No key acts while you type in a field. **F** and **/** follow the **Single-key shortcuts** switch
+([Command palette and shortcuts](./paleta-de-comandos.mdx)).
