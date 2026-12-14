@@ -71,7 +71,13 @@ export function InlineNameEditor({
           }}
         />
         <div className="flex shrink-0 items-center gap-2">
-          <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={onCancel}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={pending}
+            onClick={onCancel}
+          >
             {cancelLabel}
           </Button>
           <Button type="submit" size="sm" loading={pending} disabled={!trimmed}>
