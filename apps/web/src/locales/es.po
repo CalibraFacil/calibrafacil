@@ -34866,3 +34866,619 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (desviación estándar)"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "{count, plural, =0 {0 eventos} one {# evento} other {# eventos}}"
+msgstr "{count, plural, =0 {0 eventos} one {# evento} other {# eventos}}"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "{pointTotal, plural, =0 {{methodName} · 0 pontos} one {{methodName} · # ponto} other {{methodName} · # pontos}}"
+msgstr "{pointTotal, plural, =0 {{methodName} · 0 puntos} one {{methodName} · # punto} other {{methodName} · # puntos}}"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "{position} / {total} em {label}"
+msgstr "{position} / {total} en {label}"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS."
+msgstr "9 dígitos (p. ej.: 1.1404.42.00). Exigido con los campos de IBS y CBS."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação."
+msgstr "La aprobación solo procede con una justificación documentada y el certificado se emite sin la acreditación."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação."
+msgstr "La aprobación solo procede con una justificación documentada y el certificado se emite sin el símbolo de acreditación."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "a calibração foi executada sem padrão e não tem rastreabilidade"
+msgstr "la calibración se realizó sin patrón y no tiene trazabilidad"
+
+#: apps/web/src/features/jobs/components/job-activity.tsx
+msgid "A trilha de auditoria e os comentários ficam disponíveis online."
+msgstr "El registro de auditoría y los comentarios están disponibles en línea."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação."
+msgstr "La unidad no tiene líneas de alcance de acreditación (CMC) registradas, así que no se pudo verificar el alcance. El certificado se emitirá sin la acreditación."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação."
+msgstr "La sucursal no tiene líneas de alcance de acreditación (CMC) registradas, por lo que no se pudo verificar el alcance. El certificado se emitirá sin el símbolo de acreditación."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "abriu esta retificação"
+msgstr "abrió esta rectificación"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "abriu uma retificação"
+msgstr "abrió una rectificación"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Aceitação simples"
+msgstr "Aceptación simple"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "alterou a calibração"
+msgstr "modificó la calibración"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "ambiente"
+msgstr "ambiente"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Apenas avisar"
+msgstr "Solo advertir"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Aprovação revertida pelo sistema"
+msgstr "Aprobación revertida por el sistema"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Aprovar sem acreditação"
+msgstr "Aprobar sin acreditación"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Aprovar sem selo"
+msgstr "Aprobar sin símbolo"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "aprovou a calibração"
+msgstr "aprobó la calibración"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Aprovou e assinou em {approvedDay}"
+msgstr "Aprobó y firmó el {approvedDay}"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Aprovou em {approvedDay}"
+msgstr "Aprobó el {approvedDay}"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "as condições ambientais são registradas na execução"
+msgstr "las condiciones ambientales se registran en la ejecución"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+msgstr "Las líneas del alcance publicado por la Cgcre: magnitud, intervalo y la menor incertidumbre que el laboratorio puede declarar. Los certificados acreditados se verifican contra ellas al enviarlos y al firmarlos."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+msgstr "Las líneas del alcance publicado por el organismo de acreditación: magnitud, intervalo y la menor incertidumbre que el laboratorio puede declarar. Los certificados acreditados se verifican contra ellas en el envío y en la firma."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "atribuiu o técnico"
+msgstr "asignó el técnico"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Bancada"
+msgstr "Banco"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "bloquear"
+msgstr "bloquear"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Bloquear emissão acreditada"
+msgstr "Bloquear emisión acreditada"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Bloqueia"
+msgstr "Bloquea"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Calibrada em {performedDay}"
+msgstr "Calibrado el {performedDay}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "cancelou a calibração"
+msgstr "canceló la calibración"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "cancelou a retificação"
+msgstr "canceló la rectificación"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Certificado gerado pelo sistema"
+msgstr "Certificado generado por el sistema"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Certificado marcado como substituído"
+msgstr "Certificado marcado como reemplazado"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização."
+msgstr "Los certificados acreditados que incumplan el alcance (un punto fuera del intervalo o una incertidumbre menor que la CMC) dejan de bloquearse en la aprobación: el sistema solo muestra el aviso. En cualquier modo, un certificado con un punto desfavorable se emite sin la acreditación. El cambio se aplica a toda la organización."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
+msgstr "Los certificados acreditados que infrinjan el alcance (punto fuera del intervalo o incertidumbre por debajo de la CMC) dejan de bloquearse en la aprobación: el sistema solo muestra la advertencia. En cualquier modo, un certificado con un punto adverso se emite sin el símbolo de acreditación. El cambio se aplica a toda la organización."
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+msgstr "Los certificados emitidos con este método llevan el símbolo de acreditación NBR ISO/IEC 17025 cuando la acreditación del laboratorio está activa. Los métodos solo trazables deben mantener esta opción desactivada."
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+msgstr "Los certificados emitidos con este método llevan la acreditación ISO/IEC 17025 del laboratorio (el organismo y el número) cuando está activa. Los métodos solo trazables deben mantener esta opción desactivada."
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Código copiado"
+msgstr "Código copiado"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "com a acreditação"
+msgstr "con la acreditación"
+
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
+msgid "com alerta"
+msgstr "con advertencia"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Com desvios do método"
+msgstr "Con desviaciones respecto al método"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "com o símbolo de acreditação"
+msgstr "con el símbolo de acreditación"
+
+#: apps/web/src/features/service-orders/detail-model.tsx
+msgid "Comentário publicado"
+msgstr "Comentario publicado"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "comentou"
+msgstr "comentó"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC."
+msgstr "Cómo reacciona el sistema cuando un certificado acreditado infringe el alcance: punto fuera del intervalo o incertidumbre menor que la CMC."
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Copiar código"
+msgstr "Copiar código"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "criou a calibração"
+msgstr "creó la calibración"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Data e hora (UTC)"
+msgstr "Fecha y hora (UTC)"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Definir data da calibração"
+msgstr "Definir la fecha de la calibración"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Definir o local"
+msgstr "Definir el lugar"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Deixar a guarda só avisar?"
+msgstr "¿Dejar que el control solo advierta?"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "desvios do método"
+msgstr "desviaciones respecto al método"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "devolveu para correção"
+msgstr "devolvió para corrección"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Elegível para cobrança"
+msgstr "Facturable"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+msgstr "En cualquier modo, la acreditación solo se imprime cuando todos los puntos se compararon con el alcance y ninguno es desfavorable."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+msgstr "En cualquier modo, la acreditación solo se imprime cuando todos los puntos se compararon con el alcance y ninguno es desfavorable. Esta es la configuración predeterminada: los laboratorios con acreditación activa bloquean."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+msgstr "En cualquier modo, el símbolo solo se aplica cuando todos los puntos se compararon con el alcance y ninguno es adverso."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+msgstr "En cualquier modo, el símbolo solo se aplica cuando todos los puntos se compararon con el alcance y ninguno es adverso. Esta es la configuración predeterminada: los laboratorios con acreditación activa bloquean."
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "Emitido em {issuedAt}"
+msgstr "Emitido el {issuedAt}"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "Entrada do certificado"
+msgstr "Datos del certificado"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Entregue com atraso"
+msgstr "Entregado con retraso"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Entregue no prazo"
+msgstr "Entregado a tiempo"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "enviou para revisão"
+msgstr "envió a revisión"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Erro ao alterar o modo da guarda"
+msgstr "Error al cambiar el modo del control"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Escolher padrões"
+msgstr "Elegir patrones"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "escopo acreditado"
+msgstr "alcance acreditado"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/jobs/detail-model/record-checks.ts
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Escopo acreditado (CMC)"
+msgstr "Alcance de acreditación (CMC)"
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+#: apps/web/src/features/methods/components/method-record-header.tsx
+msgid "Escopo acreditado (RBC)"
+msgstr "Alcance de acreditación (RBC)"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "etiqueta"
+msgstr "etiqueta"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Evento calculado, fora da cadeia de auditoria"
+msgstr "Evento calculado, fuera de la cadena de auditoría"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Executou em {day}"
+msgstr "Ejecutó el {day}"
+
+#: apps/web/src/features/jobs/components/job-activity.tsx
+msgid "Exportar"
+msgstr "Exportar"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Faixa {deleteRangeMin} a {deleteRangeMax} {deleteRangeUnit}, CMC {deleteCmc}. Certificados acreditados nessa faixa deixam de ser conferidos contra ela e podem ser bloqueados."
+msgstr "Intervalo {deleteRangeMin} a {deleteRangeMax} {deleteRangeUnit}, CMC {deleteCmc}. Los certificados acreditados en este intervalo dejan de verificarse contra él y pueden bloquearse."
+
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
+msgid "falta"
+msgstr "falta"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "fases"
+msgstr "fases"
+
+#: apps/web/src/features/methods/components/method-record-header.tsx
+msgid "Fora do escopo acreditado"
+msgstr "Fuera del alcance de acreditación"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Fora do escopo acreditado (CMC)"
+msgstr "Fuera del alcance de acreditación (CMC)"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Guarda de emissão"
+msgstr "Control de emisión"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Guarda: apenas avisa"
+msgstr "Control: solo advierte"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Guarda: bloqueia emissão"
+msgstr "Control: bloquea la emisión"
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Histórico do documento"
+msgstr "Historial del documento"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Incerteza reportada menor que a CMC do escopo acreditado."
+msgstr "Incertidumbre reportada menor que la CMC del alcance de acreditación."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "justificativa de escopo"
+msgstr "justificación de alcance"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Justifique a emissão sem a acreditação…"
+msgstr "Justifique la emisión sin la acreditación…"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Justifique a emissão sem o selo de acreditação…"
+msgstr "Justifique la emisión sin el símbolo de acreditación…"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "leituras"
+msgstr "lecturas"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Linhas de CMC e a guarda de emissão"
+msgstr "Líneas de CMC y el control de emisión"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "local"
+msgstr "lugar"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Maior incerteza expandida: {quantity} em {at}, {coverage}."
+msgstr "Mayor incertidumbre expandida: {quantity} en {at}, {coverage}."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Maior incerteza expandida: {quantity} em {at}."
+msgstr "Mayor incertidumbre expandida: {quantity} en {at}."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Maior incerteza expandida: {quantity}."
+msgstr "Mayor incertidumbre expandida: {quantity}."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "maior U"
+msgstr "mayor U"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Motivo ou comentário"
+msgstr "Motivo o comentario"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "motor de cálculo"
+msgstr "motor de cálculo"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Não elegível para cobrança"
+msgstr "No facturable"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Não foi possível copiar."
+msgstr "No se pudo copiar."
+
+#: apps/web/src/features/jobs/components/job-activity.tsx
+msgid "Não foi possível ler a trilha de auditoria."
+msgstr "No se pudo leer el registro de auditoría."
+
+#: apps/web/src/components/record/use-record-comments.ts
+msgid "Não foi possível publicar o comentário."
+msgstr "No se pudo publicar el comentario."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+msgstr "No se pudo verificar automáticamente el alcance de acreditación (CMC) de este trabajo. El certificado se emitirá sin la acreditación. Revise manualmente los puntos y la incertidumbre contra el alcance antes de firmar."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+msgstr "No se pudo verificar automáticamente el alcance de acreditación (CMC) para este trabajo. El certificado se emitirá sin el símbolo de acreditación. Compare manualmente los puntos y la incertidumbre con el alcance antes de firmar."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "O método não define tolerância nem critérios de aceitação. O certificado declara erro e incerteza, sem declaração de conformidade."
+msgstr "El método no define tolerancia ni criterios de aceptación. El certificado declara error e incertidumbre, sin declaración de conformidad."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "O Omie não fica ativo junto com outro ERP financeiro. Desative {otherActiveErpName} antes de conectar o Omie."
+msgstr "Omie nunca está activo junto con otro ERP financiero. Desactive {otherActiveErpName} antes de conectar Omie."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "O prazo venceu"
+msgstr "El plazo venció"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "O quê"
+msgstr "Qué"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
+msgstr "El resultado incumple el alcance de acreditación del laboratorio. Para aprobarlo de todos modos, justifíquelo: el certificado se emitirá sin la acreditación."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem o selo de acreditação."
+msgstr "El resultado infringe el alcance de acreditación del laboratorio. Para aprobar de todos modos, justifíquelo: el certificado se emitirá sin el símbolo de acreditación."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição."
+msgstr "El sistema muestra el aviso y no impide la aprobación, pero el certificado que incumple el alcance se emite sin la acreditación. Úselo solo durante una transición."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição."
+msgstr "El sistema muestra la advertencia y no impide la aprobación, pero el certificado que infringe el alcance se emite sin el símbolo. Úselo solo durante una transición."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "os padrões são vinculados na execução"
+msgstr "los patrones se vinculan en la ejecución"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Padrões: {standardName}"
+msgstr "Patrones: {standardName}"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Padrões: {standardName} +{moreStandards}"
+msgstr "Patrones: {standardName} +{moreStandards}"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação."
+msgstr "Algunos puntos no se pudieron comparar con el alcance de acreditación (CMC). El certificado se emitirá sin la acreditación."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação."
+msgstr "Algunos puntos no se pudieron comparar con el alcance de acreditación (CMC). El certificado se emitirá sin el símbolo de acreditación."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "PDF assinado digitalmente"
+msgstr "PDF firmado digitalmente"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "pediu nova emissão"
+msgstr "pidió una nueva emisión"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Ponto calibrado fora do escopo acreditado (CMC)."
+msgstr "Punto calibrado fuera del alcance de acreditación (CMC)."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Posição"
+msgstr "Posición"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "prazo"
+msgstr "plazo"
+
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
+msgid "preenchido"
+msgstr "completado"
+
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
+msgid "Preparação da calibração"
+msgstr "Preparación de la calibración"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Próximo registro"
+msgstr "Registro siguiente"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Próximo registro da fila"
+msgstr "Registro siguiente de la cola"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Quem"
+msgstr "Quién"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
+msgstr "Borrador · No acreditado — requiere la verificación de su laboratorio antes del uso."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Reação a violação do escopo"
+msgstr "Reacción ante una infracción del alcance"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Registrado no aplicativo desktop"
+msgstr "Registrado en la aplicación de escritorio"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Registrado pela API"
+msgstr "Registrado por la API"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Registrar o ambiente"
+msgstr "Registrar el ambiente"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Registro anterior"
+msgstr "Registro anterior"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Registro anterior da fila"
+msgstr "Registro anterior de la cola"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "registrou {action}"
+msgstr "registró {action}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "registrou as leituras"
+msgstr "registró las lecturas"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "resultados"
+msgstr "resultados"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "retirou o certificado"
+msgstr "retiró el certificado"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Revisar a data da calibração"
+msgstr "Revisar la fecha de la calibración"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
+msgstr "Son los encuadres más comunes, cada uno con su fuente. Usar una sugerencia solo completa el código nacional y el NBS en este formulario: revíselos con el contador y con el municipio antes de guardar. No es asesoría tributaria."
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "sem a acreditação"
+msgstr "sin la acreditación"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Sem desvios do método"
+msgstr "Sin desviaciones respecto al método"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC."
+msgstr "Sin líneas registradas, los certificados acreditados se emiten sin verificar el alcance ni la CMC."
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "sem o símbolo de acreditação"
+msgstr "sin el símbolo de acreditación"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Separação de funções: executou {executor}, aprovou {approver}"
+msgstr "Separación de funciones: ejecutó {executor}, aprobó {approver}"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Só aparecem técnicos com competência válida para o serviço."
+msgstr "Solo aparecen técnicos con competencia vigente para el servicio."
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Só avisa"
+msgstr "Solo avisa"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Só avisar"
+msgstr "Solo advertir"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Só o administrador da organização altera a guarda."
+msgstr "Solo el administrador de la organización modifica el control."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Substituída por uma retificação"
+msgstr "Reemplazada por una rectificación"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
+msgstr "Todas las plantillas entran como <0>Borrador · No acreditado</0> y requieren la verificación de su laboratorio antes del uso."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Trilha de auditoria com eventos anteriores à cadeia · {events}"
+msgstr "Registro de auditoría con eventos anteriores a la cadena · {events}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Trilha de auditoria com quebra na posição #{at} · {events}"
+msgstr "Registro de auditoría con ruptura en la posición #{at} · {events}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Trilha de auditoria íntegra · {events}"
+msgstr "Registro de auditoría íntegro · {events}"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
+msgstr "Una línea por magnitud e intervalo, con la CMC declarada para k=2. Los intervalos con CMC escalonada se ingresan como líneas separadas."
