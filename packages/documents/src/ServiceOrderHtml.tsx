@@ -89,7 +89,7 @@ export type ServiceOrderTagData = {
   timeZone?: string;
 };
 
-export type ServiceOrderQuoteDocumentItem = ServiceOrderDocumentItem & {
+type ServiceOrderQuoteDocumentItem = ServiceOrderDocumentItem & {
   id?: number;
   code?: string | null;
   optional?: boolean;

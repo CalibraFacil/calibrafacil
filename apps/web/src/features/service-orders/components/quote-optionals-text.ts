@@ -1,6 +1,6 @@
 import { plural, t } from '@lingui/core/macro'
 
-export function optionalsCountLabel(count: number): string {
+function optionalsCountLabel(count: number): string {
   return plural(count, {
     0: 'sem opcionais',
     one: 'com # opcional',
