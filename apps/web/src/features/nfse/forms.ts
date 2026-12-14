@@ -479,7 +479,7 @@ export function statusDescription(status: NfseDocumentStatus): string {
   }
 }
 
-export type SendStageId = 'signed' | 'sent' | 'answer'
+type SendStageId = 'signed' | 'sent' | 'answer'
 
 export type SendStage = {
   id: SendStageId
