@@ -1524,7 +1524,7 @@ export type LabAuthOptions = {
   ssoIssuerOrigin?: string;
 };
 
-export function createLabAuth(options: LabAuthOptions = {}) {
+function buildLabAuth(options: LabAuthOptions = {}) {
   const sharedConfig = createSharedConfig(
     "lab",
     options.ssoIssuerOrigin ? [options.ssoIssuerOrigin] : [],
@@ -1620,7 +1620,7 @@ export function createLabAuth(options: LabAuthOptions = {}) {
   });
 }
 
-export function createPortalAuth() {
+function buildPortalAuth() {
   const sharedConfig = createSharedConfig("portal");
   const isProduction = isProductionRuntime();
   const baseURL = createBaseUrlConfig(isProduction);
@@ -1680,12 +1680,25 @@ export function createPortalAuth() {
   });
 }
 
-let _labAuth: ReturnType<typeof createLabAuth> | null = null;
-let _portalAuth: ReturnType<typeof createPortalAuth> | null = null;
+type LabAuth = ReturnType<typeof buildLabAuth>;
+type PortalAuth = ReturnType<typeof buildPortalAuth>;
 
-function getLabAuth() {
-  if (!_labAuth) {
-    _labAuth = createLabAuth();
+let cachedLabAuth: { key: string; auth: LabAuth } | null = null;
+let cachedPortalAuth: { key: string; auth: PortalAuth } | null = null;
+
+export function createLabAuth(options: LabAuthOptions = {}): LabAuth {
+  if (options.ssoIssuerOrigin) return buildLabAuth(options);
+  const key = environmentFingerprint();
+  if (cachedLabAuth?.key !== key) {
+    cachedLabAuth = { key, auth: buildLabAuth() };
   }
-  return _labAuth;
+  return cachedLabAuth.auth;
+}
+
+export function createPortalAuth(): PortalAuth {
+  const key = environmentFingerprint();
+  if (cachedPortalAuth?.key !== key) {
+    cachedPortalAuth = { key, auth: buildPortalAuth() };
+  }
+  return cachedPortalAuth.auth;
 }
