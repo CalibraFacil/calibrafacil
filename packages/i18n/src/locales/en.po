@@ -1508,10 +1508,6 @@ msgid "Este email já está em uso."
 msgstr "This email is already in use."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Este identificador já está na lista"
-msgstr "This identifier is already on the list"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
 msgstr "This feature depends on the desktop's local runtime. Restart the app if the local service is not available."
 
@@ -2456,10 +2452,6 @@ msgid "Formato do numero e obrigatorio"
 msgstr "The number format is required"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Formato não reconhecido"
-msgstr "Format not recognised"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Frequência"
 msgstr "Frequency"
 
@@ -2926,10 +2918,6 @@ msgstr "The national tax code has 6 digits (e.g. 17.09.01)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
 msgstr "The NBS code has 9 digits (e.g. 1.1404.42.00)"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O dígito verificador não confere"
-msgstr "The check digit doesn't match"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo acreditado não foi avaliado para este job."

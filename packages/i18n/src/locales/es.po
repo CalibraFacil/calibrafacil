@@ -1508,10 +1508,6 @@ msgid "Este email já está em uso."
 msgstr "Este correo electrónico ya está en uso."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Este identificador já está na lista"
-msgstr "Este identificador ya está en la lista"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
 msgstr "Este recurso depende del runtime local de escritorio. Reinicie la aplicación si el servicio local no está disponible."
 
@@ -2456,10 +2452,6 @@ msgid "Formato do numero e obrigatorio"
 msgstr "El formato del número es obligatorio"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Formato não reconhecido"
-msgstr "Formato no reconocido"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Frequência"
 msgstr "Frecuencia"
 
@@ -2926,10 +2918,6 @@ msgstr "El código de tributación nacional tiene 6 dígitos (p. ej.: 17.09.01)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
 msgstr "El código NBS tiene 9 dígitos (p. ej.: 1.1404.42.00)"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O dígito verificador não confere"
-msgstr "El dígito verificador no coincide"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo acreditado não foi avaliado para este job."
