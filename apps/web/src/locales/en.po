@@ -151,6 +151,10 @@ msgstr "“Use as is” and “concession” require a justification and a techn
 msgid "(abre em nova aba)"
 msgstr "(opens in a new tab)"
 
+#: apps/web/src/features/command-palette/groups/preference-groups.tsx
+msgid "(atual)"
+msgstr "(current)"
+
 #: apps/web/src/features/settings/domain-setup.tsx
 #: apps/web/src/shared/lifecycle-stepper.tsx
 msgid "(concluída)"
@@ -734,6 +738,10 @@ msgstr "{count, plural, one {Could not issue # document.} other {Could not issue
 msgid "{count, plural, =0 {Não foi possível enviar 0 documentos.} one {Não foi possível enviar # documento.} other {Não foi possível enviar # documentos.}}"
 msgstr "{count, plural, one {Could not send # document.} other {Could not send # documents.}}"
 
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "{count, plural, =0 {Nenhuma fila vazia} one {# fila vazia} other {# filas vazias}}"
+msgstr "{count, plural, =0 {No empty queues} one {# empty queue} other {# empty queues}}"
+
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "{count, plural, =0 {padrões} one {padrão} other {padrões}}"
 msgstr "{count, plural, one {standard} other {standards}}"
@@ -1161,10 +1169,6 @@ msgstr "{itemsTotal, plural, one {# instrument} other {# instruments}}"
 msgid "{jobsCreated} no período"
 msgstr "{jobsCreated} in the period"
 
-#: apps/web/src/app/shell/module-rail.tsx
-msgid "{label} · G {chord}"
-msgstr "{label} · G {chord}"
-
 #: apps/web/src/features/spc/forms.ts
 msgid "{label} “{typed}” não é um número"
 msgstr "{label} “{typed}” is not a number"
@@ -1172,6 +1176,10 @@ msgstr "{label} “{typed}” is not a number"
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "{label} (ainda não dispara)"
 msgstr "{label} (does not fire yet)"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "{label} copiado"
+msgstr "{label} copied"
 
 #: apps/web/src/features/customers/financial-timeline-model.ts
 msgid "{label} em {syncedAt}"
@@ -1947,6 +1955,10 @@ msgstr "{unjudged} without a tolerance"
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "{unreadCount, plural, =0 {0 não lidas} one {# não lida} other {# não lidas}}"
 msgstr "{unreadCount, plural, one {# unread} other {# unread}}"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "{unreadCount, plural, =0 {Nenhuma não lida} one {# não lida} other {# não lidas}}"
+msgstr "{unreadCount, plural, =0 {None unread} one {# unread} other {# unread}}"
 
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "{unreadCount, plural, =0 {Notificações, 0 não lidas} one {Notificações, # não lida} other {Notificações, # não lidas}}"
@@ -2811,6 +2823,10 @@ msgstr "The consolidated view is on. Select a unit in the sidebar selector to re
 msgid "A visita continua na data atual e o cliente será notificado com o motivo abaixo."
 msgstr "The visit stays on its current date and the customer will be notified with the reason below."
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "aba"
+msgstr "tab"
+
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Abatido do total da cobrança."
 msgstr "Deducted from the charge total."
@@ -2917,6 +2933,10 @@ msgstr "Opens a calibration for a customer's instrument."
 msgid "Abre uma não conformidade do tipo \"fora de tolerância\" para este resultado como encontrado e, se marcado, notifica o cliente."
 msgstr "Opens a nonconformity of type \"out of tolerance\" for this as-found result and, if checked, notifies the customer."
 
+#: apps/web/src/features/command-palette/palette-root.tsx
+msgid "abrir"
+msgstr "open"
+
 #: apps/web/src/features/dashboard/components/home-notices.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/notifications/notification-item.tsx
@@ -2940,6 +2960,10 @@ msgstr "Open {title} as PDF"
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Abrir avaliação"
 msgstr "Open evaluation"
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "Abrir caixa de entrada"
+msgstr "Open inbox"
 
 #: apps/web/src/components/ui/date-input.tsx
 msgid "Abrir calendário"
@@ -2998,6 +3022,7 @@ msgstr "Open contract in Finance"
 msgid "Abrir documento"
 msgstr "Open document"
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
 #: apps/web/src/features/search/result-actions.ts
 msgid "Abrir em nova aba"
 msgstr "Open in new tab"
@@ -3093,6 +3118,10 @@ msgstr "Open board"
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Abrir referência"
 msgstr "Open reference"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Abrir registro"
+msgstr "Open record"
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Abrir serviços"
@@ -4040,6 +4069,7 @@ msgstr "Year of installation"
 msgid "Ano-calendário (até o fim do ano seguinte)"
 msgstr "Calendar year (until the end of the following year)"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 #: apps/web/src/features/onboarding/tour.ts
 msgid "Anterior"
@@ -4812,8 +4842,13 @@ msgstr "Sign on white paper with a black or dark blue pen."
 msgid "Assumo o dever do meu laboratório de VERIFICAR e VALIDAR este método antes de usá-lo. <0>reconheço que marcar estas caixas NÃO constitui essa verificação.</0>"
 msgstr "I take on my laboratory's duty to VERIFY and VALIDATE this method before using it. <0>I acknowledge that ticking these boxes does NOT constitute that verification.</0>"
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "atalho"
+msgstr "shortcut"
+
 #: apps/web/src/app/shell/account-menu.tsx
 #: apps/web/src/app/shell/shortcuts-sheet.tsx
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "Atalhos de teclado"
 msgstr "Keyboard shortcuts"
 
@@ -5126,6 +5161,7 @@ msgstr "Service update — calibration in progress"
 msgid "Atualização necessária"
 msgstr "Update required"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Atualizações de calibrações, certificados e prazos aparecerão aqui."
 msgstr "Updates on calibrations, certificates and deadlines will appear here."
@@ -5366,6 +5402,10 @@ msgstr "notices"
 msgid "Avisos"
 msgstr "Notices"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Avisos de calibrações, certificados e prazos do laboratório."
+msgstr "Notices about the laboratory’s calibrations, certificates and deadlines."
+
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -5541,15 +5581,12 @@ msgstr "Looking up the CNPJ data."
 msgid "Buscando…"
 msgstr "Searching…"
 
+#: apps/web/src/app/router/route-boundaries.tsx
 #: apps/web/src/app/shell/app-shell.tsx
 #: apps/web/src/app/shell/views-panel.tsx
 #: apps/web/src/features/dashboard/components/home-member.tsx
 msgid "Buscar"
 msgstr "Search"
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "Buscar ({shortcut})"
-msgstr "Search ({shortcut})"
 
 #: apps/web/src/features/command-palette/result-actions-page.tsx
 msgid "Buscar ações"
@@ -5558,6 +5595,10 @@ msgstr "Search actions"
 #: apps/web/src/features/command-palette/result-actions-page.tsx
 msgid "Buscar ações…"
 msgstr "Search actions…"
+
+#: apps/web/src/app/shell/shortcuts-sheet.tsx
+msgid "Buscar atalhos"
+msgstr "Search shortcuts"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Buscar calibração ou cliente…"
@@ -5942,6 +5983,14 @@ msgstr "Open chains"
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Cadência operacionalizada pelo Ipem"
 msgstr "Interval operationalized by Ipem"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/shell/app-shell.tsx
+#: apps/web/src/app/shell/shortcuts.ts
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Caixa de entrada"
+msgstr "Inbox"
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Calculado, sem alertas"
@@ -6631,6 +6680,7 @@ msgstr "Loading materials..."
 msgid "Carregando não conformidades"
 msgstr "Loading nonconformities"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Carregando notificações"
 msgstr "Loading notifications"
@@ -7237,6 +7287,7 @@ msgid "Cidade"
 msgstr "City"
 
 #: apps/web/src/app/shell/account-menu.tsx
+#: apps/web/src/features/command-palette/groups/preference-groups.tsx
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "Claro"
 msgstr "Light"
@@ -7603,6 +7654,7 @@ msgid "Cobranças vencidas"
 msgstr "Overdue charges"
 
 #: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/command-palette/use-record-scope.tsx
 msgid "código"
 msgstr "code"
 
@@ -7885,6 +7937,10 @@ msgstr "Compare all"
 #: apps/web/src/features/reports/page.tsx
 msgid "Comparativo por unidade"
 msgstr "Comparison by unit"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "compartilhar"
+msgstr "share"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/app/shell/record-memory.ts
@@ -9019,9 +9075,17 @@ msgstr "Copied"
 msgid "Copiado: {subject}"
 msgstr "Copied: {subject}"
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "copiar"
+msgstr "copy"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Copiar"
 msgstr "Copy"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Copiar “{label}”"
+msgstr "Copy “{label}”"
 
 #: apps/web/src/shared/copy-button.tsx
 msgid "Copiar {subject}"
@@ -9034,6 +9098,10 @@ msgstr "Copy CNPJ"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Copiar convite"
 msgstr "Copy invitation"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Copiar link"
+msgstr "Copy link"
 
 #: apps/web/src/features/customers/new-page.tsx
 msgid "Copiar link de convite"
@@ -10041,6 +10109,10 @@ msgstr "Unpin"
 msgid "Desafixar {label}"
 msgstr "Unpin {label}"
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Desafixar do painel"
+msgstr "Unpin from the panel"
+
 #: apps/web/src/components/audit-timeline.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Desativado"
@@ -10807,6 +10879,7 @@ msgid "do seu perfil"
 msgstr "to your profile"
 
 #: apps/web/src/app/shell/account-menu.tsx
+#: apps/web/src/features/command-palette/groups/preference-groups.tsx
 msgid "Do sistema"
 msgstr "System"
 
@@ -11741,6 +11814,7 @@ msgid "Encontre clientes, instrumentos e calibrações de qualquer tela, também
 msgstr "Find customers, instruments and calibrations from any screen, also with the Ctrl+K shortcut (⌘K on Mac)."
 
 #: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/command-palette/use-record-scope.tsx
 msgid "endereço"
 msgstr "address"
 
@@ -12649,11 +12723,23 @@ msgstr "Choose a service for each instrument to enable conversion."
 msgid "Escolha uma linha de leituras para ver o resultado do ponto."
 msgstr "Choose a row of readings to see the point's result."
 
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Escolha uma notificação na lista para lê-la aqui."
+msgstr "Choose a notification in the list to read it here."
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Escolha uma unidade"
 msgstr "Choose a unit"
+
+#: apps/web/src/features/command-palette/command-palette.tsx
+msgid "Escolher o idioma…"
+msgstr "Choose the language…"
+
+#: apps/web/src/features/command-palette/command-palette.tsx
+msgid "Escolher o tema…"
+msgstr "Choose the theme…"
 
 #: apps/web/src/features/certificates/certificate-language.tsx
 msgid "escolhido para esta calibração"
@@ -12756,6 +12842,7 @@ msgid "Escreva igual ao plano de participação para manter o histórico por esc
 msgstr "Write it the same as in the participation plan to keep the history by scope."
 
 #: apps/web/src/app/shell/account-menu.tsx
+#: apps/web/src/features/command-palette/groups/preference-groups.tsx
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "Escuro"
 msgstr "Dark"
@@ -13035,6 +13122,10 @@ msgstr "This method is published and cannot be edited directly. Create a new dra
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "This browser does not offer passkeys in this context. Use one of the email methods below."
+
+#: apps/web/src/features/command-palette/commands.ts
+msgid "Este registro"
+msgstr "This record"
 
 #: apps/web/src/features/intake/components/detail-parts.tsx
 msgid "Este registro não está mais em nenhuma etapa da Entrada."
@@ -14499,9 +14590,17 @@ msgstr "Bill together ({selectedCount})"
 msgid "Fature o que foi aprovado"
 msgstr "Bill what was approved"
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "favorito"
+msgstr "favourite"
+
 #: apps/web/src/features/quality/labels.ts
 msgid "Fechada em {closedOn}"
 msgstr "Closed on {closedOn}"
+
+#: apps/web/src/features/command-palette/palette-root.tsx
+msgid "fechar"
+msgstr "close"
 
 #: apps/web/src/app/shell/shortcuts.ts
 #: apps/web/src/features/command-palette/command-palette.tsx
@@ -14589,6 +14688,7 @@ msgstr "Filter methods by status"
 msgid "Filtrar nesta página…"
 msgstr "Filter this page…"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Filtrar notificações"
 msgstr "Filter notifications"
@@ -14751,6 +14851,10 @@ msgstr "Pinned"
 msgid "Fixados e recentes"
 msgstr "Pinned and recent"
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "fixar"
+msgstr "pin"
+
 #: apps/web/src/app/shell/views-panel.tsx
 msgid "Fixar"
 msgstr "Pin"
@@ -14758,6 +14862,10 @@ msgstr "Pin"
 #: apps/web/src/app/shell/views-panel.tsx
 msgid "Fixar {label}"
 msgstr "Pin {label}"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Fixar no painel"
+msgstr "Pin to the panel"
 
 #: apps/web/src/features/auth/components/auth-shader-panel.tsx
 msgid "Fluxos de calibração, cálculo de incertezas e emissão de certificados ISO/IEC 17025 em uma única plataforma."
@@ -15497,6 +15605,7 @@ msgid "Identificador curto usado em endereços da organização."
 msgstr "Short identifier used in the organization's addresses."
 
 #: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/command-palette/groups/preference-groups.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Idioma"
 msgstr "Language"
@@ -15528,6 +15637,10 @@ msgstr "Certificate language"
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Idioma dos certificados salvo"
 msgstr "Certificate language saved"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "idioma língua language langue idioma"
+msgstr "language idioma língua langue"
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Idioma padrão"
@@ -16460,6 +16573,10 @@ msgstr "I saved it"
 msgid "já notificado"
 msgstr "already notified"
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "janela"
+msgstr "window"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Janela base"
 msgstr "Baseline window"
@@ -16877,6 +16994,10 @@ msgstr "Scope lines"
 msgid "Linhas do escopo acreditado"
 msgstr "Accredited scope lines"
 
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Link copiado"
+msgstr "Link copied"
+
 #: apps/web/src/features/customers/new-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Link copiado!"
@@ -17195,6 +17316,7 @@ msgstr "Mark as out of tolerance"
 msgid "Marcar resolvido"
 msgstr "Mark resolved"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Marcar todas como lidas"
 msgstr "Mark all as read"
@@ -18024,6 +18146,14 @@ msgstr "Change role"
 msgid "Mudar moeda"
 msgstr "Change currency"
 
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "Mudar o idioma…"
+msgstr "Change the language…"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "Mudar o tema…"
+msgstr "Change the theme…"
+
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Mudar política"
 msgstr "Change policy"
@@ -18444,6 +18574,7 @@ msgstr "Could not load the competences"
 msgid "Não foi possível carregar as não conformidades"
 msgstr "Could not load the nonconformities"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Não foi possível carregar as notificações."
 msgstr "Could not load the notifications."
@@ -18641,6 +18772,7 @@ msgstr "Could not look up the CNPJ. Fill it in manually."
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/command-palette/palette-root.tsx
+#: apps/web/src/features/command-palette/use-record-scope.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/search/search-page.tsx
 msgid "Não foi possível copiar"
@@ -18694,10 +18826,12 @@ msgid "Não foi possível listar as impressoras do Browser Print"
 msgstr "Could not list the Browser Print printers"
 
 #: apps/web/src/features/dashboard/components/home-notices.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Não foi possível marcar a notificação como lida. Tente novamente."
 msgstr "Could not mark the notification as read. Try again."
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Não foi possível marcar as notificações como lidas. Tente novamente."
 msgstr "Could not mark the notifications as read. Try again."
@@ -18786,10 +18920,12 @@ msgstr "Not started"
 msgid "não lida"
 msgstr "unread"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-item.tsx
 msgid "Não lida"
 msgstr "Unread"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Não lidas"
 msgstr "Unread"
@@ -18888,6 +19024,10 @@ msgstr "Navigation"
 msgid "Navegador desconhecido"
 msgstr "Unknown browser"
 
+#: apps/web/src/features/command-palette/palette-root.tsx
+msgid "navegar"
+msgstr "navigate"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/quality/components/nc-columns.tsx
@@ -18945,6 +19085,10 @@ msgstr "No revenue leakage alerts right now."
 #: apps/web/src/features/settings/integrations/conta-azul-app-form.ts
 msgid "Nenhum aplicativo Conta Azul configurado. Cadastre o Client ID e o Client Secret abaixo."
 msgstr "No Conta Azul application configured. Register the Client ID and Client Secret below."
+
+#: apps/web/src/app/shell/shortcuts-sheet.tsx
+msgid "Nenhum atalho para “{query}”."
+msgstr "No shortcut for “{query}”."
 
 #: apps/web/src/features/dashboard/components/home-notices.tsx
 msgid "Nenhum aviso por aqui."
@@ -19678,6 +19822,7 @@ msgstr "No customer notification was generated for this NC."
 msgid "Nenhuma notificação gerada."
 msgstr "No notification generated."
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Nenhuma notificação por aqui"
 msgstr "No notifications here"
@@ -19685,6 +19830,10 @@ msgstr "No notifications here"
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Nenhuma notificação registrada neste recall."
 msgstr "No notification recorded for this recall."
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Nenhuma notificação selecionada"
+msgstr "No notification selected"
 
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
 msgid "nenhuma ordem"
@@ -20171,6 +20320,7 @@ msgstr "Technical notes"
 msgid "Notas técnicas internas"
 msgstr "Internal technical notes"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Notificação"
 msgstr "Notification"
@@ -20179,15 +20329,25 @@ msgstr "Notification"
 msgid "Notificação 7.10"
 msgstr "7.10 notification"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Notificação anterior"
+msgstr "Previous notification"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "Notificação ao cliente"
 msgstr "Customer notification"
 
 #: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Notificações"
 msgstr "Notifications"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "notificações avisos ir abrir"
+msgstr "notifications notices go open"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Notificações do recall"
@@ -20343,10 +20503,6 @@ msgstr "New credentials"
 msgid "Novo"
 msgstr "New"
 
-#: apps/web/src/app/shell/create-menu.tsx
-msgid "Novo (C)"
-msgstr "New (C)"
-
 #: apps/web/src/features/methods/list-page.tsx
 msgid "Novo a partir de modelo"
 msgstr "New from template"
@@ -20469,6 +20625,7 @@ msgid "Numeração de certificados"
 msgstr "Certificate numbering"
 
 #: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/command-palette/use-record-scope.tsx
 msgid "número"
 msgstr "number"
 
@@ -22510,6 +22667,10 @@ msgstr "Payment: {terms}"
 msgid "Pagamentos"
 msgstr "Payments"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Página {page} de {totalPages}"
+msgstr "Page {page} of {totalPages}"
+
 #: apps/web/src/app/router/route-boundaries.tsx
 msgid "Página não encontrada"
 msgstr "Page not found"
@@ -23616,7 +23777,12 @@ msgstr "Fill from the standard"
 msgid "preferência do cliente"
 msgstr "customer preference"
 
+#: apps/web/src/features/command-palette/commands.ts
+msgid "Preferências"
+msgstr "Preferences"
+
 #: apps/web/src/app/shell/account-menu.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Preferências de notificação"
 msgstr "Notification preferences"
@@ -23936,6 +24102,7 @@ msgstr "Next {nextDate}"
 msgid "Próx. calibração"
 msgstr "Next calibration"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Próxima"
@@ -23969,6 +24136,10 @@ msgstr "Next calibration is required"
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Próxima execução: {nextRun}"
 msgstr "Next run: {nextRun}"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Próxima notificação"
+msgstr "Next notification"
 
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Próxima página"
@@ -24721,10 +24892,6 @@ msgstr "Collapse or open the views panel"
 #: apps/web/src/app/shell/views-panel.tsx
 msgid "Recolher painel"
 msgstr "Collapse panel"
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "Recolher painel ([)"
-msgstr "Collapse panel ([)"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Recolher recall"
@@ -27051,6 +27218,7 @@ msgstr "No customer"
 msgid "Sem componentes tipo B. Prefira declarar as fontes de incerteza em um modelo GUM."
 msgstr "No Type B components. Prefer declaring the uncertainty sources in a GUM model."
 
+#: apps/web/src/app/shell/connection-status.tsx
 #: apps/web/src/features/dashboard/page.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Sem conexão"
@@ -28446,10 +28614,6 @@ msgstr "Status: {scheduleStatus}"
 msgid "Sua assinatura"
 msgstr "Your signature"
 
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "Sua caixa de entrada"
-msgstr "Your inbox"
-
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Sua configuração anterior continua funcionando. A remoção não exclui o domínio da sua conta no serviço de envio."
 msgstr "Your previous configuration keeps working. Removal does not delete the domain from your account on the sending service."
@@ -28596,6 +28760,10 @@ msgstr "Invalid evaluation fee"
 msgid "Taxonomia fiscal padrão"
 msgstr "Default tax taxonomy"
 
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "teclas teclado ajuda atalhos"
+msgstr "keys keyboard help shortcuts"
+
 #: apps/web/src/features/assets/components/record-service-orders-table.tsx
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
@@ -28699,6 +28867,7 @@ msgid "tema"
 msgstr "theme"
 
 #: apps/web/src/app/shell/account-menu.tsx
+#: apps/web/src/features/command-palette/groups/preference-groups.tsx
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "Tema"
 msgstr "Theme"
@@ -28706,6 +28875,10 @@ msgstr "Theme"
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "Tema alterado para {label}"
 msgstr "Theme changed to {label}"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "tema claro escuro aparência cores"
+msgstr "theme light dark appearance colours"
 
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "Tema da interface"
@@ -28796,6 +28969,7 @@ msgstr "Voltage (DC)"
 msgid "tentar de novo"
 msgstr "try again"
 
+#: apps/web/src/app/shell/connection-status.tsx
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
@@ -28830,6 +29004,7 @@ msgstr "Try issuing again"
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/intake/components/detail-parts.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 #: apps/web/src/features/personnel/detail-layout.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
@@ -29085,6 +29260,7 @@ msgstr "Short title for the corrective action"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/jobs/list-page.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 #: apps/web/src/features/personnel/list-page.tsx
 #: apps/web/src/features/quality/capa-list-page.tsx
@@ -29117,6 +29293,7 @@ msgstr "All the stages of this SO have been completed."
 msgid "Todas as não conformidades estão resolvidas."
 msgstr "All nonconformities are resolved."
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Todas as notificações foram marcadas como lidas."
 msgstr "All notifications were marked as read."
@@ -29423,6 +29600,7 @@ msgstr "TSPL (TSC)"
 msgid "Tudo"
 msgstr "All"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Tudo em dia"
 msgstr "All caught up"
@@ -29882,12 +30060,17 @@ msgid "Unitário"
 msgstr "Unit price"
 
 #: apps/web/src/features/dashboard/components/home-notices.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-item.tsx
 #: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Urgente"
 msgstr "Urgent"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "url"
+msgstr "url"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "URL atual do portal"
@@ -30678,6 +30861,7 @@ msgstr "View receivables"
 msgid "Ver solicitações"
 msgstr "View requests"
 
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Ver todas"
 msgstr "See all"
@@ -30883,6 +31067,7 @@ msgid "Verificar novamente"
 msgstr "Verify again"
 
 #: apps/web/src/features/command-palette/palette-root.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/search/search-page.tsx
 msgid "Verifique a conexão e tente de novo."
 msgstr "Check your connection and try again."
@@ -31205,6 +31390,10 @@ msgstr "You were signed out successfully."
 msgid "Você governa apenas as unidades sob sua responsabilidade."
 msgstr "You only govern the units under your responsibility."
 
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Você já leu todas as notificações."
+msgstr "You have read every notification."
+
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Você já leu todas as notificações. Novas atualizações aparecerão aqui."
 msgstr "You have read all the notifications. New updates will appear here."
@@ -31382,196 +31571,3 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
-
-
-#: apps/web/src/features/command-palette/groups/preference-groups.tsx
-msgid "(atual)"
-msgstr "(current)"
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "{count, plural, =0 {Nenhuma fila vazia} one {# fila vazia} other {# filas vazias}}"
-msgstr "{count, plural, =0 {No empty queues} one {# empty queue} other {# empty queues}}"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "{label} copiado"
-msgstr "{label} copied"
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "{unreadCount, plural, =0 {Nenhuma não lida} one {# não lida} other {# não lidas}}"
-msgstr "{unreadCount, plural, =0 {None unread} one {# unread} other {# unread}}"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "aba"
-msgstr "tab"
-
-#: apps/web/src/features/command-palette/palette-root.tsx
-msgid "abrir"
-msgstr "open"
-
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "Abrir caixa de entrada"
-msgstr "Open inbox"
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Abrir registro"
-msgstr "Open record"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "atalho"
-msgstr "shortcut"
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Avisos de calibrações, certificados e prazos do laboratório."
-msgstr "Notices about the laboratory’s calibrations, certificates and deadlines."
-
-#: apps/web/src/app/shell/shortcuts-sheet.tsx
-msgid "Buscar atalhos"
-msgstr "Search shortcuts"
-
-#: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/app/shell/app-shell.tsx
-#: apps/web/src/app/shell/shortcuts.ts
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Caixa de entrada"
-msgstr "Inbox"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "CGCRE/Inmetro"
-msgstr "CGCRE/Inmetro"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "compartilhar"
-msgstr "share"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "copiar"
-msgstr "copy"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "Copiar “{label}”"
-msgstr "Copy “{label}”"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "Copiar link"
-msgstr "Copy link"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
-msgstr "RBC/Inmetro mark data. Outside the validity period, certificates are issued without the mark."
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "Desafixar do painel"
-msgstr "Unpin from the panel"
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Escolha uma notificação na lista para lê-la aqui."
-msgstr "Choose a notification in the list to read it here."
-
-#: apps/web/src/features/command-palette/command-palette.tsx
-msgid "Escolher o idioma…"
-msgstr "Choose the language…"
-
-#: apps/web/src/features/command-palette/command-palette.tsx
-msgid "Escolher o tema…"
-msgstr "Choose the theme…"
-
-#: apps/web/src/features/command-palette/commands.ts
-msgid "Este registro"
-msgstr "This record"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "favorito"
-msgstr "favourite"
-
-#: apps/web/src/features/command-palette/palette-root.tsx
-msgid "fechar"
-msgstr "close"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "fixar"
-msgstr "pin"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "Fixar no painel"
-msgstr "Pin to the panel"
-
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
-msgid "idioma língua language langue idioma"
-msgstr "language idioma língua langue"
-
-#: apps/web/src/features/settings/accreditation-seal-preview.tsx
-msgid "Informe o número de acreditação para concluir a ativação do selo."
-msgstr "Enter the accreditation number to finish activating the mark."
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "janela"
-msgstr "window"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "Link copiado"
-msgstr "Link copied"
-
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
-msgid "Mudar o idioma…"
-msgstr "Change the language…"
-
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
-msgid "Mudar o tema…"
-msgstr "Change the theme…"
-
-#: apps/web/src/features/command-palette/palette-root.tsx
-msgid "navegar"
-msgstr "navigate"
-
-#: apps/web/src/app/shell/shortcuts-sheet.tsx
-msgid "Nenhum atalho para “{query}”."
-msgstr "No shortcut for “{query}”."
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Nenhuma notificação selecionada"
-msgstr "No notification selected"
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Notificação anterior"
-msgstr "Previous notification"
-
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
-msgid "notificações avisos ir abrir"
-msgstr "notifications notices go open"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Órgão acreditador"
-msgstr "Accreditation body"
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Página {page} de {totalPages}"
-msgstr "Page {page} of {totalPages}"
-
-#: apps/web/src/features/command-palette/commands.ts
-msgid "Preferências"
-msgstr "Preferences"
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Próxima notificação"
-msgstr "Next notification"
-
-#: apps/web/src/features/finance/contract-detail-page.tsx
-msgid "Real (BRL)"
-msgstr "Real (BRL)"
-
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
-msgid "teclas teclado ajuda atalhos"
-msgstr "keys keyboard help shortcuts"
-
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
-msgid "tema claro escuro aparência cores"
-msgstr "theme light dark appearance colours"
-
-#: apps/web/src/features/command-palette/use-record-scope.tsx
-msgid "url"
-msgstr "url"
-
-#: apps/web/src/features/notifications/inbox-page.tsx
-msgid "Você já leu todas as notificações."
-msgstr "You have read every notification."
