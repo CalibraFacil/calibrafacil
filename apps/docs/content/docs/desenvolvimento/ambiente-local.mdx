@@ -140,10 +140,14 @@ Rode da raiz do repositório:
 | `pnpm check:cycles` | ciclos de import (`madge --circular`) no `src` de cada pacote                           |
 
 `pnpm check-types` usa o `tsrs`, a versão em Rust do compilador do TypeScript 7, com as mesmas
-opções e mensagens do `tsc` e bem mais rápido. Em sistemas sem binário do `tsrs` (Windows,
-macOS Intel), o script cai para o `tsc` nativo. `pnpm check-types:tsc` força o `tsc`; se os
-dois discordarem, vale o `tsc`. A exceção é `apps/docs`, que continua no TypeScript 6 e no
-`tsc` clássico, porque o Next.js usa a API do compilador.
+opções e mensagens do `tsc` e bem mais rápido. Ele é o único compilador de TypeScript do
+repositório e tem binário só para Linux (x64, arm64) e macOS arm64. No Windows ou num Mac
+Intel, a verificação de tipos para com uma mensagem: rode no WSL ou deixe a CI rodar. O
+`apps/docs` mantém o pacote `typescript` porque o Next.js exige para compilar, mas os tipos dele
+também são verificados pelo `tsrs`.
+
+No editor, o TypeScript que vem com o VS Code funciona sem pacote nenhum no repositório. O
+`tsrs` também tem um servidor de linguagem (`tsrs --lsp --stdio`) para editores que usam um.
 
 ## Testes
 

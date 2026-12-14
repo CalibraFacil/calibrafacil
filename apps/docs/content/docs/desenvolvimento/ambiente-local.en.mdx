@@ -139,10 +139,14 @@ Run these from the repository root:
 | `pnpm check:cycles` | import cycles (`madge --circular`) in each workspace's `src`                         |
 
 `pnpm check-types` runs `tsrs`, the Rust port of the TypeScript 7 compiler: same flags and
-diagnostics as `tsc`, much faster. On hosts with no `tsrs` binary (Windows, Intel macOS) the
-script falls back to the native `tsc`. `pnpm check-types:tsc` forces `tsc`; if the two
-disagree, `tsc` is the reference. The exception is `apps/docs`, which stays on TypeScript 6
-and the classic `tsc` because Next.js uses the compiler API.
+diagnostics as `tsc`, much faster. It is the only TypeScript compiler in the repository, and it
+has binaries for Linux (x64, arm64) and macOS arm64 only. On Windows or an Intel Mac the type
+check stops with a message: run it in WSL, or let CI run it. `apps/docs` keeps the
+`typescript` package because Next.js requires it to build, but its types are checked by
+`tsrs` too.
+
+In the editor, VS Code's bundled TypeScript works without any package in the repository.
+`tsrs` also has a language server (`tsrs --lsp --stdio`) for editors that can use one.
 
 ## Tests
 

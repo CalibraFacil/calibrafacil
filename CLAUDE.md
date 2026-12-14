@@ -82,17 +82,20 @@ over another migration).
   `apps/*/src/features` (a per-file ratchet that steers to `status-tone`).
 - **`as` type assertions are banned** (`consistent-type-assertions: never`). Use type guards,
   `satisfies`, or schema parsing instead.
-- **`check-types` runs `tsrs`**, the Rust port of the TypeScript 7 compiler (Cloudflare/VoidZero)
-  (`tsrs` npm package, pinned exactly in the root `package.json`; same flags and diagnostics as
-  `tsc`, 4-8x faster and 2-3x less memory on `apps/api`). Each package's script goes
-  through `scripts/typecheck.mjs`, which falls back to the native Go `tsc` (`typescript@7`, still
-  installed for editors and peer deps) on hosts without a tsrs binary (it ships linux x64/arm64
-  and macOS arm64 only: no Windows, no Intel macOS). `pnpm check-types:tsc` (or
-  `CHECK_TYPES_CHECKER=tsc`) forces `tsc` for a local parity check. If the two
-  disagree, `tsc` is the reference, so report it upstream (oxc-project/tsrs). Exit codes differ
-  on errors (tsc 1, tsrs 2); both are non-zero. Exception: the Next.js app (`apps/docs`) stays
-  on `typescript@6.0.3` and `tsc` — the classic JS build — because its tooling (`next typegen`)
-  imports the TypeScript compiler _API_, which the native `typescript@7` package does not ship.
+- **TypeScript is compiled by `tsrs` only**, the Rust port of the TypeScript 7 compiler
+  (oxc-project; the `tsrs` npm package, pinned exactly in the root `package.json`; same flags,
+  diagnostics and emit as `tsc`; on `apps/api` 2.9 s against 17.3 s for the Go `tsc` and 32.2 s
+  for TypeScript 6). Every `check-types` and `typecheck` script, and each package `build` that
+  ran `tsc` (some still emit `dist/`), runs `scripts/typecheck.mjs`, which runs `tsrs` and
+  nothing else; there is no `tsc` fallback and no `typescript@7` in the repo. tsrs ships binaries for linux x64/arm64 and macOS arm64 only, so on
+  Windows or Intel macOS those scripts fail with a message: type-check there in CI or WSL. Exit
+  code on type errors is 2. One exception: `apps/docs` (Next.js) keeps `typescript@6.0.3` as a
+  devDependency, because Next's setup check in `next build`/`dev`/`typegen` refuses to run
+  without a `typescript` package that has the compiler API (or a `tsc` bin answering
+  `--showConfig`, which tsrs lacks). Next only parses the tsconfig with it
+  (`typescript.ignoreBuildErrors`); the docs are type-checked by tsrs. Editors use their own
+  bundled TypeScript (VS Code's works without a workspace `typescript`), or the tsrs language
+  server (`tsrs --lsp --stdio`).
   The API `dev`/`start` and worker run under **Bun**; the web/portal/local-server run under
   Node + Vite/tsx.
 - The `overrides` in `pnpm-workspace.yaml` and `scripts/check-blocked-deps.mjs` pin/forbid specific dependency versions

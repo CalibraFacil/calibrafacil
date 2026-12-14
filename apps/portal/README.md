@@ -77,7 +77,7 @@ pnpm dev          # Dev server (:5174)
 pnpm build        # Production build
 pnpm preview      # Preview production build
 pnpm lint         # oxlint
-pnpm check-types  # native tsc (typescript@7) type-check
+pnpm check-types  # type-check with tsrs
 pnpm test         # Vitest
 ```
 
