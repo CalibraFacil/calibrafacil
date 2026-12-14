@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -21,7 +21,11 @@ import {
 
 import { calibraApi } from '@/utils/api'
 import { Button } from '@calibra-facil/ui/button'
+import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable } from '@calibra-facil/ui/data-table'
+import { ListDisplayOptions } from '@calibra-facil/ui/list-display-options'
+import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
+import { REFERENCE_STANDARD_STATUS } from '@calibra-facil/schemas/machines'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { TableState } from '@calibra-facil/ui/table'
 import {
@@ -30,6 +34,7 @@ import {
   ListPagination,
   ListSearch,
   ListToolbar,
+  ListToolbarEnd,
 } from '@calibra-facil/ui/list-frame'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { ListErrorState } from '@/components/list/list-states'
@@ -40,6 +45,16 @@ import {
   type SavedView,
 } from '@/components/list/saved-view-tabs'
 import { useListPeek } from '@/components/list/use-list-peek'
+import { CopySelectionAction } from '@/components/list/copy-selection-action'
+import { useListShortcuts } from '@/components/list/list-shortcuts'
+import {
+  LIST_DISPLAY_KEYS,
+  groupRows,
+  useListDisplay,
+  visibleRowsOf,
+} from '@/components/list/use-list-display'
+import { useListSelection } from '@/components/list/use-list-selection'
+import { useSavedViews } from '@/components/list/use-saved-views'
 import { StandardPeek } from '@/features/standards/components/standard-peek'
 import {
   ConfirmActionDialog,
@@ -69,11 +84,29 @@ import type {
   StandardStatus,
 } from '@/features/standards/types'
 import { standardKeys } from '@/features/standards/keys'
-import { STANDARD_EXPIRING_DAYS } from '@/features/standards/validity'
+import {
+  STANDARD_EXPIRING_DAYS,
+  describeStandardValidity,
+} from '@/features/standards/validity'
 
 type PendingAction =
   | { kind: 'delete'; standard: ReferenceStandard }
   | { kind: 'out-of-tolerance'; standard: ReferenceStandard }
+
+const STANDARD_PROPERTIES = [
+  'serialNumber',
+  'certificateNumber',
+  'metrology',
+  'nextCalibrationDate',
+] as const
+
+function standardValidityBucket(standard: ReferenceStandard) {
+  if (standard.isExpired) return 'expired'
+  return describeStandardValidity(standard.daysUntilExpiry, false)
+    .needsAttention
+    ? 'expiring'
+    : 'valid'
+}
 
 export function StandardsListPage({
   onboardingStep,
@@ -110,13 +143,24 @@ export function StandardsListPage({
     },
   })
   const listEnabled = Boolean(activeOrganizationId) && !isContextSwitching
+  const display = useListDisplay<'validity' | 'status'>({
+    groupings: ['validity', 'status'],
+    properties: STANDARD_PROPERTIES,
+  })
+  const pageSize = display.group === 'none' ? STANDARDS_LIST_LIMIT : 100
+  const savedViews = useSavedViews({
+    listKey: 'standards',
+    keys: ['status', 'query', ...LIST_DISPLAY_KEYS],
+    tabKey: 'status',
+  })
+  const searchInput = useRef<HTMLInputElement>(null)
 
   const { data, isPlaceholderData, error, refetch, dataUpdatedAt } =
     useStandardsListData({
       activeOrganizationId,
       enabled: listEnabled,
       page,
-      limit: STANDARDS_LIST_LIMIT,
+      limit: pageSize,
       search,
       statusFilter,
     })
@@ -206,7 +250,7 @@ export function StandardsListPage({
     isLoading,
   } = useClampedPage({
     page,
-    pageSize: STANDARDS_LIST_LIMIT,
+    pageSize,
     total,
     query: { data, isPlaceholderData },
     rowCount: rows.length,
@@ -260,8 +304,53 @@ export function StandardsListPage({
   }
   const openStandard = (id: string) =>
     navigate({ to: '/dashboard/standards/$id', params: { id } })
+  const groups =
+    display.group === 'none'
+      ? undefined
+      : display.group === 'status'
+        ? groupRows(
+            rows,
+            (standard) => standard.status,
+            REFERENCE_STANDARD_STATUS.states.map((status) => ({
+              id: status,
+              label: REFERENCE_STANDARD_STATUS.label(status),
+              leading: (
+                <StatusGlyph
+                  glyph={REFERENCE_STANDARD_STATUS.glyph(status)}
+                  tone={REFERENCE_STANDARD_STATUS.tone(status)}
+                />
+              ),
+            })),
+          )
+        : groupRows(rows, standardValidityBucket, [
+            {
+              id: 'expired',
+              label: t`Vencidos`,
+              leading: <StatusGlyph glyph="failed" tone="critical" />,
+            },
+            {
+              id: 'expiring',
+              label: t`Vencem em ${STANDARD_EXPIRING_DAYS} dias`,
+              leading: <StatusGlyph glyph="waiting" tone="warning" />,
+            },
+            {
+              id: 'valid',
+              label: t`Válidos`,
+              leading: <StatusGlyph glyph="done" tone="ok" />,
+            },
+          ])
+  const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
+  const selection = useListSelection({
+    rows: visibleRows,
+    getId: standardRouteId,
+  })
+  useListShortcuts({
+    onSearch: () => searchInput.current?.focus(),
+    onClearSelection: selection.count > 0 ? selection.clear : undefined,
+  })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
-    rows,
+    rows: visibleRows,
+    onToggleSelect: (id) => selection.toggle(id),
     getId: standardRouteId,
     label: t`Padrões de referência`,
     onOpenRecord: openStandard,
@@ -322,6 +411,7 @@ export function StandardsListPage({
         <ListFrame>
           <ListToolbar>
             <ListSearch
+              inputRef={searchInput}
               value={searchBox.value}
               onValueChange={searchBox.onChange}
               placeholder={t`Buscar por nome, série ou certificado…`}
@@ -332,7 +422,30 @@ export function StandardsListPage({
               onValueChange={changeFilter}
               views={filterItems}
               label={t`Filtrar padrões`}
+              personal={savedViews}
             />
+            <ListToolbarEnd>
+              <ListDisplayOptions
+                groupings={[
+                  { value: 'validity', label: t`Validade do certificado` },
+                  { value: 'status', label: t`Status` },
+                ]}
+                group={display.group}
+                onGroupChange={display.setGroup}
+                properties={[
+                  { id: 'name', label: t`Padrão`, locked: true },
+                  { id: 'serialNumber', label: t`Nº de série` },
+                  { id: 'certificateNumber', label: t`Certificado` },
+                  { id: 'metrology', label: t`Metrologia` },
+                  { id: 'nextCalibrationDate', label: t`Próxima calibração` },
+                  { id: 'status', label: t`Status`, locked: true },
+                ]}
+                hidden={display.hidden}
+                onHiddenChange={display.setHidden}
+                modified={display.modified}
+                onReset={display.reset}
+              />
+            </ListToolbarEnd>
           </ListToolbar>
 
           {error ? (
@@ -346,7 +459,7 @@ export function StandardsListPage({
               <EmptyState
                 size="sm"
                 icon={SearchIcon}
-                title={t`Nenhum resultado`}
+                title={t`Nenhum padrão com estes filtros`}
                 description={t`Nenhum padrão corresponde à busca e ao filtro escolhidos.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
@@ -361,6 +474,13 @@ export function StandardsListPage({
                 <DataTable
                   columns={standardsColumns}
                   data={rows}
+                  groups={groups}
+                  collapsedGroups={display.collapsed}
+                  onToggleGroup={display.toggleGroup}
+                  columnVisibility={display.columnVisibility}
+                  selection={selection.tableSelection(
+                    (standard) => t`Selecionar ${standard.name}`,
+                  )}
                   isLoading={isLoading}
                   density="rich"
                   meta={tableMeta}
@@ -369,7 +489,7 @@ export function StandardsListPage({
                 />
               </div>
               <StandardsMobileList
-                rows={rows}
+                rows={[...visibleRows]}
                 isLoading={isLoading}
                 meta={tableMeta}
               />
@@ -380,7 +500,7 @@ export function StandardsListPage({
             <ListFooter>
               <ListPagination
                 page={currentPage}
-                pageSize={STANDARDS_LIST_LIMIT}
+                pageSize={pageSize}
                 total={total}
                 onPageChange={setPage}
                 itemLabel={t`padrões`}
@@ -390,6 +510,29 @@ export function StandardsListPage({
           )}
         </ListFrame>
       )}
+      <BulkActionBar
+        count={selection.count}
+        label={plural(selection.count, {
+          0: 'Nenhum selecionado',
+          one: '# selecionado',
+          other: '# selecionados',
+        })}
+        onClear={selection.clear}
+      >
+        <CopySelectionAction
+          values={selection.selectedRows.map(
+            (standard) => `${standard.name}\t${standard.serialNumber}`,
+          )}
+          label={t`Copiar padrões`}
+          copied={(count) =>
+            plural(count, {
+              0: 'Nenhum padrão copiado',
+              one: '# padrão copiado',
+              other: '# padrões copiados',
+            })
+          }
+        />
+      </BulkActionBar>
 
       <StandardPeek
         peek={peekProps}
