@@ -97,13 +97,15 @@ export function useApproveQuote(
     mutationFn: ({
       quoteId,
       acceptedTerms,
+      optionalItemIds = [],
     }: {
       quoteId: number;
       acceptedTerms: boolean;
+      optionalItemIds?: number[];
     }) =>
       portalApi.serviceOrders.approveQuote({
         params: { id, quoteId },
-        body: { acceptedTerms },
+        body: { acceptedTerms, optionalItemIds },
       }),
     onSuccess: async () => {
       onSuccess();

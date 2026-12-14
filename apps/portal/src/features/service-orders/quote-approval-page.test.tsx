@@ -148,7 +148,72 @@ describe("QuoteApprovalPage", () => {
       expect(queryClient.getQueryState(list)?.isInvalidated).toBe(true);
     });
     expect(calls[0]?.url).toMatch(/\/quotes\/3\/approve$/);
-    expect(calls[0]?.body).toEqual({ acceptedTerms: true });
+    expect(calls[0]?.body).toEqual({
+      acceptedTerms: true,
+      optionalItemIds: [],
+    });
+  });
+
+  it("lets the customer choose the optionals, with a running total, and sends them", async () => {
+    const withOptionals = {
+      ...ORDER,
+      quotes: [
+        {
+          ...QUOTE,
+          items: [
+            ...QUOTE.items,
+            {
+              id: 2,
+              type: "part",
+              description: "Capa protetora",
+              quantity: 1,
+              unit: "un",
+              unitPriceCents: 8000,
+              totalPriceCents: 8000,
+              warrantyCovered: false,
+              optional: true,
+            },
+            {
+              id: 4,
+              type: "service",
+              description: "Limpeza interna",
+              quantity: 1,
+              unit: "un",
+              unitPriceCents: 5000,
+              totalPriceCents: 5000,
+              warrantyCovered: false,
+              optional: true,
+            },
+          ],
+        },
+      ],
+    };
+    const calls = stubFetch(withOptionals);
+    renderPage();
+
+    const status = await screen.findByRole("status");
+    const read = () => (status.textContent ?? "").replaceAll("\u00a0", " ");
+    expect(read()).toBe("Total aprovado: R$ 480,00 (sem opcionais)");
+    expect(screen.getByText("Total sem opcionais")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /Capa protetora/ }));
+    expect(read()).toBe("Total aprovado: R$ 560,00 (com 1 opcional)");
+    expect(
+      screen.getByText(
+        (content) =>
+          content.replaceAll("\u00a0", " ") ===
+          "Aprovar o orçamento de R$ 560,00, com o opcional Capa protetora?",
+      ),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /Li os itens/ }));
+    fireEvent.click(await approveButton());
+
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.body).toEqual({
+      acceptedTerms: true,
+      optionalItemIds: [2],
+    });
   });
 
   it("refuses only with a reason", async () => {
