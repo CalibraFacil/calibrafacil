@@ -24,6 +24,7 @@ import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import type {
   CalibrationProviderFacts,
   FrozenCalibratingBody,
+  FrozenPartyIdentity,
   FrozenSignatory,
   FrozenTraceability,
 } from "./frozen-content.js";
@@ -65,14 +66,14 @@ export type CertificateJobData = {
     technicalManagerName?: string | null;
     technicalManagerTitle?: string | null;
     timeZone?: string | null;
-  };
+  } & FrozenPartyIdentity;
   customer: {
     name: string;
     taxId?: string | null;
     phone?: string | null;
     email?: string | null;
     address: CustomerAddress | null;
-  };
+  } & Omit<FrozenPartyIdentity, "address">;
   asset: {
     name: string;
     serialNumber: string;
@@ -115,6 +116,13 @@ export type CustomerAddress = {
   neighbourhood?: string;
   city?: string;
   state?: string;
+  country?: string;
+  unit?: string;
+  locality?: string;
+  cityCode?: string;
+  subdivision?: string;
+  postalCode?: string;
+  addressLanguage?: "nl" | "fr" | "de";
 };
 
 type MethodInputField = {

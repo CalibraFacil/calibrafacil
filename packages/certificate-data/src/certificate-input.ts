@@ -12,6 +12,7 @@ import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import {
   evaluateTraceability,
   type FrozenCalibratingBody,
+  type FrozenPartyIdentity,
   type FrozenSignatory,
 } from "./frozen-content.js";
 import type {
@@ -165,14 +166,14 @@ export type CertificateJobSource = {
     technicalManagerName: string | null;
     technicalManagerTitle: string | null;
     timeZone?: string | null;
-  };
+  } & FrozenPartyIdentity;
   customer: {
     name: string;
     taxId: string | null;
     phone: string | null;
     email: string | null;
     address: CustomerAddress | null;
-  };
+  } & Omit<FrozenPartyIdentity, "address">;
   asset: {
     name: string;
     serialNumber: string;
@@ -194,6 +195,16 @@ export type CertificateJobSource = {
     accessories: string | null;
   } | null;
 };
+
+function partyIdentityOf(source: FrozenPartyIdentity): FrozenPartyIdentity {
+  return {
+    ...(source.country !== undefined ? { country: source.country } : {}),
+    ...(source.address !== undefined ? { address: source.address } : {}),
+    ...(source.identifiers !== undefined
+      ? { identifiers: source.identifiers }
+      : {}),
+  };
+}
 
 export function assembleCertificateJobData(
   source: CertificateJobSource,
@@ -233,6 +244,7 @@ export function assembleCertificateJobData(
       technicalManagerName: lab.technicalManagerName,
       technicalManagerTitle: lab.technicalManagerTitle,
       ...(lab.timeZone ? { timeZone: lab.timeZone } : {}),
+      ...partyIdentityOf(lab),
     },
     customer: {
       name: source.customer.name,
@@ -240,6 +252,10 @@ export function assembleCertificateJobData(
       phone: source.customer.phone,
       email: source.customer.email,
       address: source.customer.address,
+      ...partyIdentityOf({
+        country: source.customer.country,
+        identifiers: source.customer.identifiers,
+      }),
     },
     asset: {
       name: source.asset.name,

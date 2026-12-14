@@ -1,4 +1,6 @@
 import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
+import type { PostalAddress } from "@calibra-facil/shared/country";
+import type { FrozenIdentifier } from "./party-identity.js";
 import {
   calendarDateFromInput,
   calendarDateFromKey,
@@ -72,18 +74,26 @@ export type CalibratingBodyAddress = {
   cep: string | null;
 };
 
-export type FrozenCalibratingBody = CalibratingBodyAddress & {
-  source: "unit" | "organization";
-  unitId: number | null;
-  unitName: string | null;
-  legalName: string;
-  cnpj: string | null;
+export type FrozenPartyIdentity = {
+  country?: string | null;
+  address?: PostalAddress;
+  identifiers?: FrozenIdentifier[];
 };
 
-export type CalibratingBodySource = CalibratingBodyAddress & {
-  legalName: string | null;
-  cnpj: string | null;
-};
+export type FrozenCalibratingBody = CalibratingBodyAddress &
+  FrozenPartyIdentity & {
+    source: "unit" | "organization";
+    unitId: number | null;
+    unitName: string | null;
+    legalName: string;
+    cnpj: string | null;
+  };
+
+export type CalibratingBodySource = CalibratingBodyAddress &
+  FrozenPartyIdentity & {
+    legalName: string | null;
+    cnpj: string | null;
+  };
 
 function blankToNull(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
@@ -102,12 +112,34 @@ function addressOf(source: CalibratingBodyAddress): CalibratingBodyAddress {
   };
 }
 
+function identityOf(
+  source: FrozenPartyIdentity,
+  inheritedCountry: string | null | undefined,
+): FrozenPartyIdentity {
+  return {
+    ...(source.country !== undefined || inheritedCountry !== undefined
+      ? { country: source.country ?? inheritedCountry ?? null }
+      : {}),
+    ...(source.address !== undefined ? { address: source.address } : {}),
+    ...(source.identifiers !== undefined
+      ? { identifiers: source.identifiers }
+      : {}),
+  };
+}
+
+function hasOwnIdentity(source: CalibratingBodySource): boolean {
+  return (
+    Boolean(blankToNull(normalizeCnpj(source.cnpj))) ||
+    (source.identifiers?.length ?? 0) > 0
+  );
+}
+
 export function resolveCalibratingBody(params: {
   organization: CalibratingBodySource & { name: string | null };
   unit: (CalibratingBodySource & { id: number; name: string }) | null;
 }): FrozenCalibratingBody {
   const { organization, unit } = params;
-  if (unit && blankToNull(normalizeCnpj(unit.cnpj))) {
+  if (unit && hasOwnIdentity(unit)) {
     return {
       source: "unit",
       unitId: unit.id,
@@ -119,6 +151,7 @@ export function resolveCalibratingBody(params: {
         unit.name,
       cnpj: blankToNull(normalizeCnpj(unit.cnpj)),
       ...addressOf(unit),
+      ...identityOf(unit, organization.country),
     };
   }
   return {
@@ -131,6 +164,7 @@ export function resolveCalibratingBody(params: {
       "Laboratório de Calibração",
     cnpj: blankToNull(normalizeCnpj(organization.cnpj)),
     ...addressOf(organization),
+    ...identityOf(organization, undefined),
   };
 }
 

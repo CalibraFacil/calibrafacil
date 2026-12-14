@@ -283,6 +283,111 @@ describe("REQ-C2-1: the calibrating body", () => {
   });
 });
 
+describe("the calibrating body outside Brazil", () => {
+  const blankUnit = {
+    legalName: null,
+    cnpj: null,
+    street: null,
+    number: null,
+    complement: null,
+    neighbourhood: null,
+    city: null,
+    state: null,
+    cep: null,
+  };
+  const organization = {
+    ...blankUnit,
+    name: "Laboratoire Paris",
+    legalName: "Laboratoire Paris SAS",
+    street: "rue de la Paix",
+    number: "12",
+    city: "Paris",
+    country: "FR",
+    address: {
+      country: "FR",
+      street: "rue de la Paix",
+      number: "12",
+      city: "Paris",
+      postalCode: "75002",
+    },
+    identifiers: [
+      { scheme: "FR_SIREN", label: "SIREN", display: "732 829 320" },
+    ],
+  };
+
+  it("is the unit when the unit has its own primary identifier and no CNPJ", () => {
+    const body = resolveCalibratingBody({
+      organization,
+      unit: {
+        ...blankUnit,
+        id: 8,
+        name: "Établissement Lyon",
+        city: "Lyon",
+        country: null,
+        address: { country: "FR", city: "Lyon", postalCode: "69002" },
+        identifiers: [
+          { scheme: "FR_SIRET", label: "SIRET", display: "732 829 320 00074" },
+        ],
+      },
+    });
+    expect(body).toMatchObject({
+      source: "unit",
+      unitId: 8,
+      legalName: "Laboratoire Paris SAS",
+      cnpj: null,
+      country: "FR",
+      address: { country: "FR", city: "Lyon", postalCode: "69002" },
+      identifiers: [
+        { scheme: "FR_SIRET", label: "SIRET", display: "732 829 320 00074" },
+      ],
+    });
+  });
+
+  it("is the organization, with its identity, when the unit has no identifier", () => {
+    const body = resolveCalibratingBody({
+      organization,
+      unit: {
+        ...blankUnit,
+        id: 9,
+        name: "Annexe",
+        country: null,
+        address: {},
+        identifiers: [],
+      },
+    });
+    expect(body).toMatchObject({
+      source: "organization",
+      unitId: 9,
+      country: "FR",
+      identifiers: organization.identifiers,
+      address: organization.address,
+    });
+  });
+
+  it("freezes no new key when the caller passes no new field", () => {
+    const body = resolveCalibratingBody({
+      organization: { ...blankUnit, name: "Lab", cnpj: "11111111000111" },
+      unit: null,
+    });
+    expect(Object.keys(body).sort()).toEqual(
+      [
+        "cep",
+        "city",
+        "cnpj",
+        "complement",
+        "legalName",
+        "neighbourhood",
+        "number",
+        "source",
+        "state",
+        "street",
+        "unitId",
+        "unitName",
+      ].sort(),
+    );
+  });
+});
+
 describe("REQ-C1-2: the signatory comes from the authorized-signatory record", () => {
   const AT = new Date("2026-03-10T12:00:00.000Z");
   const ZONE = "America/Sao_Paulo";
