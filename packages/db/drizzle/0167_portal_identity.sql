@@ -178,6 +178,39 @@ ALTER TABLE "portal_session" DROP COLUMN IF EXISTS "active_organization_id";
 ALTER TABLE "portal_session" ADD COLUMN IF NOT EXISTS "active_access_id" integer
   REFERENCES "public"."customer_portal_access"("id") ON DELETE set null;
 --> statement-breakpoint
+ALTER TABLE "portal_export_job" ADD COLUMN IF NOT EXISTS "customer_id" integer;
+--> statement-breakpoint
+ALTER TABLE "portal_export_job" ADD COLUMN IF NOT EXISTS "customer_group_id" integer;
+--> statement-breakpoint
+ALTER TABLE "portal_export_job" DROP CONSTRAINT IF EXISTS "portal_export_job_customer_id_customer_id_fk";
+--> statement-breakpoint
+ALTER TABLE "portal_export_job" ADD CONSTRAINT "portal_export_job_customer_id_customer_id_fk"
+  FOREIGN KEY ("customer_id") REFERENCES "public"."customer"("id") ON DELETE cascade;
+--> statement-breakpoint
+ALTER TABLE "portal_export_job" DROP CONSTRAINT IF EXISTS "portal_export_job_customer_group_id_customer_group_id_fk";
+--> statement-breakpoint
+ALTER TABLE "portal_export_job" ADD CONSTRAINT "portal_export_job_customer_group_id_customer_group_id_fk"
+  FOREIGN KEY ("customer_group_id") REFERENCES "public"."customer_group"("id") ON DELETE cascade;
+--> statement-breakpoint
+ALTER TABLE "portal_export_job" ALTER COLUMN "auth_organization_id" DROP NOT NULL;
+--> statement-breakpoint
+UPDATE "portal_export_job" j
+SET "customer_id" = c."id"
+FROM "customer" c
+WHERE c."auth_organization_id" = j."auth_organization_id" AND j."customer_id" IS NULL;
+--> statement-breakpoint
+UPDATE "portal_export_job" j
+SET "customer_group_id" = g."id"
+FROM "customer_group" g
+WHERE g."auth_organization_id" = j."auth_organization_id"
+  AND j."customer_id" IS NULL AND j."customer_group_id" IS NULL;
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "portal_export_job_customer_idx" ON "portal_export_job" USING btree ("customer_id", "created_at");
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "portal_export_job_group_idx" ON "portal_export_job" USING btree ("customer_group_id", "created_at");
+--> statement-breakpoint
+ALTER TABLE "calibration_request" ALTER COLUMN "auth_organization_id" DROP NOT NULL;
+--> statement-breakpoint
 DO $$
 DECLARE
   before_row record;
