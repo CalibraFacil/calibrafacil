@@ -1,5 +1,7 @@
 import type { Context, Hono } from "hono";
 import { createLabAuth, createPortalAuth } from "@calibra-facil/auth";
+import { CLIENT_ADDRESS_HEADER } from "@calibra-facil/auth/surfaces";
+import { clientIp } from "../lib/client-ip";
 import { isAllowedAuthRoute, type AuthSurface } from "./auth-route-allowlist";
 import { getCorsOrigin } from "./cors";
 import type { Env } from "./env";
@@ -40,7 +42,18 @@ async function handleAuthRequest(
     );
   }
 
-  return await withCors(c, await handle(c.req.raw));
+  return await withCors(c, await handle(withClientAddress(c)));
+}
+
+export function withClientAddress(c: Context<{ Bindings: Env }>): Request {
+  const headers = new Headers(c.req.raw.headers);
+  const address = clientIp(c);
+  if (address) {
+    headers.set(CLIENT_ADDRESS_HEADER, address);
+  } else {
+    headers.delete(CLIENT_ADDRESS_HEADER);
+  }
+  return new Request(c.req.raw, { headers });
 }
 
 export function mountAuthRoutes(app: Hono<{ Bindings: Env }>) {
