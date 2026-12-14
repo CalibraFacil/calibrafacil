@@ -1,0 +1,127 @@
+---
+title: "Listas: filtros, exibição, visões e seleção"
+description: "Como filtrar uma lista com chips, agrupar e escolher as colunas em Exibição, salvar visões só suas ou do laboratório, selecionar várias linhas e trabalhar pelo teclado."
+---
+
+Toda lista do laboratório (**Calibrações**, **Ordens de serviço**, **Solicitações**,
+**Instrumentos**, **Padrões**, **Clientes**, **Não conformidades**, **CAPA** e **Recebíveis**)
+funciona do mesmo jeito. Acima da tabela ficam a busca, as abas de status e as visões salvas;
+à direita, os botões **Filtrar** e **Exibição**.
+
+## O status de cada linha
+
+O status aparece como um **símbolo e uma palavra**. O símbolo diz em que ponto do ciclo o
+registro está, a cor diz se pede atenção, e a palavra diz o estado exato:
+
+| Símbolo                     | Quer dizer                         | Exemplos                                        |
+| --------------------------- | ---------------------------------- | ----------------------------------------------- |
+| Círculo tracejado           | existe, ainda não começou          | Rascunho                                        |
+| Círculo vazio               | na fila                            | OS aberta, NC aberta, Aguardando calibração     |
+| Círculo meio cheio          | em andamento                       | Em execução, Em investigação, Reparo            |
+| Círculo três quartos cheio  | esperando uma decisão              | Em revisão, Em análise, Verificação             |
+| Círculo com ponteiros       | esperando alguém de fora           | Aguardando orçamento, Padrão em calibração      |
+| Círculo com ponto           | em uso                             | Instrumento ou padrão ativo                     |
+| Círculo com barras          | fora de uso por enquanto           | Em manutenção                                   |
+| Círculo cheio com ✓         | concluído                          | Aprovada, Resolvida, Fechada, Recebido          |
+| Círculo com seta de volta   | devolvido                          | Devolvida, Retorno em garantia                  |
+| Círculo cheio com ×         | recusado                           | Orçamento recusado, Solicitação recusada        |
+| Círculo cortado             | cancelado ou anulado               | Cancelada, Anulado, Descartado                  |
+| Círculo cheio com !         | precisa de atenção agora           | Falha na emissão, Fora de tolerância, Vencido   |
+
+Os mesmos símbolos aparecem nos selos de status das páginas de registro e da prévia.
+
+## Filtrar
+
+**Filtrar** (ou a tecla **F**) abre a lista de propriedades da lista; cada uma mostra os seus
+valores e, quando a lista sabe contar, quantos registros há em cada um.
+
+![O menu Filtrar da lista de calibrações: Prazo aberto, com Atrasadas 10 e Vencem em 7 dias 8](./listas-menu-filtro.webp)
+
+Cada filtro aplicado vira um **chip** de três partes, que se lê como uma frase:
+**Prazo · é · Atrasadas**. Clicar no valor troca o valor; o **×** retira aquele filtro;
+**+ Filtro** acrescenta outro e **Limpar** retira todos. Embaixo das linhas, a lista diz quantos
+registros os filtros estão escondendo, com **Limpar filtros** ao lado.
+
+![A lista de calibrações filtrada por Prazo é Atrasadas: o chip, as dez calibrações atrasadas e a linha 124 calibrações ocultas pelos filtros](./listas-filtros.webp)
+
+As abas de status continuam sendo o filtro principal; os chips são os filtros além delas
+(prazo, técnico, tipo, severidade, categoria, cliente...). Tudo fica na URL: copiar o endereço
+compartilha a lista como você a vê.
+
+## Exibição: agrupar e escolher colunas
+
+**Exibição** reúne o que muda a forma da lista, não o que ela contém:
+
+- **Agrupar por** separa as linhas em blocos, cada um com o seu símbolo, nome e contagem. Um
+  clique no nome do bloco o recolhe. O agrupamento vale para as linhas carregadas: com ele
+  ligado, a página traz até 100 linhas.
+- **Propriedades visíveis** liga e desliga colunas. O identificador e o status ficam sempre.
+- Na lista de calibrações, **Lista · Quadro** troca a tabela pelo quadro de etapas.
+- Quando a exibição difere da padrão, o botão ganha um ponto azul e aparece **Restaurar padrão**.
+
+![Exibição aberta na lista de padrões, agrupada por Validade do certificado, com as propriedades visíveis](./listas-exibicao.webp)
+
+Agrupamentos de cada lista: calibrações por **status**, **prazo** ou **técnico**; ordens de
+serviço por **etapa**; solicitações, não conformidades e CAPA por **status**; instrumentos por
+**status** ou **próxima calibração**; padrões por **validade do certificado** ou **status**;
+clientes por **grupo de clientes**.
+
+![Padrões agrupados por validade do certificado: Certificado vence em 30 dias e Certificado válido](./listas-agrupada.webp)
+
+## Visões salvas
+
+Quando a busca, os filtros ou a exibição deixam a lista diferente das abas, aparece o botão
+**Salvar visão** (o marcador com +). A visão guarda tudo isso com um nome e vira uma aba da
+lista.
+
+![Salvar visão na lista de calibrações: Só para mim ou Para o laboratório, e o nome da visão](./listas-salvar-visao.webp)
+
+- **Só para mim**: só você vê a visão, em qualquer computador em que entrar.
+- **Para o laboratório**: toda a equipe vê a visão. Só quem administra o laboratório
+  (proprietário e administrador) cria, renomeia ou exclui uma visão do laboratório, e cada
+  mudança fica no registro de eventos do laboratório.
+
+O **⋯** ao lado da visão ativa diz quem a vê e, para quem pode, renomeia ou exclui. As visões do
+laboratório aparecem antes das suas.
+
+No **aplicativo desktop**, as visões ficam **neste computador** e são só suas: as visões do
+laboratório não aparecem sem conexão. Visões que você salvou antes no navegador passam para a
+sua conta na primeira vez que a lista abre conectada.
+
+## Selecionar várias linhas
+
+Passe o mouse sobre uma linha (ou use a tecla **X** na linha em foco) para marcá-la; com
+**Shift** e um clique, marque um intervalo; a caixa do cabeçalho marca a página. Com algo
+marcado, uma barra aparece embaixo, no centro, com a contagem e as ações; **Esc** ou **×** limpa
+a seleção.
+
+![Três calibrações marcadas e a barra 3 selecionadas, Atribuir técnico, Copiar números](./listas-selecao.webp)
+
+As ações em lote são só as que valem para cada registro:
+
+- **Calibrações**: **Atribuir técnico** (para quem pode atribuir) aplica a troca a cada
+  calibração ainda em aberto, uma a uma, cada troca no histórico; o botão diz quantas das
+  marcadas aceitam ("Atribuir técnico (2 de 3)"). **Copiar números**.
+- **Ordens de serviço, solicitações, NC e CAPA**: **Copiar números**.
+- **Instrumentos**: **Copiar tags**. **Padrões**: **Copiar padrões** (nome e série).
+  **Clientes**: **Copiar e-mails**.
+- **Financeiro**: as ações de cada lista (emitir, exportar...), com a mesma barra.
+
+Aprovar, devolver, cancelar ou fechar continua sendo feito registro a registro: essas mudanças
+pedem motivo, revisão ou assinatura.
+
+## Teclado
+
+| Tecla            | O que faz                                    |
+| ---------------- | -------------------------------------------- |
+| **J** ou **↓**   | próxima linha                                |
+| **K** ou **↑**   | linha anterior                               |
+| **Espaço**       | abre ou fecha a prévia da linha              |
+| **Enter**        | abre o registro                              |
+| **X**            | marca ou desmarca a linha                    |
+| **Esc**          | limpa a seleção                              |
+| **F**            | abre o menu Filtrar                          |
+| **/**            | leva o foco para a busca da lista            |
+
+Nenhuma tecla age enquanto você digita em um campo. **F** e **/** respeitam a chave **Atalhos de
+uma tecla** ([Paleta de comandos e atalhos](./paleta-de-comandos.mdx)).
