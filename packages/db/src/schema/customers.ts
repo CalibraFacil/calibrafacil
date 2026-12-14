@@ -7,6 +7,7 @@ import {
   serial,
   jsonb,
   integer,
+  unique,
 } from "drizzle-orm/pg-core";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import { organization, user } from "./identity";
@@ -19,6 +20,13 @@ export type CustomerAddress = {
   neighbourhood?: string;
   city?: string;
   state?: string;
+  country?: string;
+  unit?: string;
+  locality?: string;
+  cityCode?: string;
+  subdivision?: string;
+  postalCode?: string;
+  addressLanguage?: "nl" | "fr" | "de";
 };
 
 export type CustomerCompliance = {
@@ -45,6 +53,7 @@ export const customer = pgTable(
     name: text("name").notNull(),
     tradeName: text("trade_name"),
     taxId: text("tax_id"),
+    country: text("country"),
     email: text("email"),
     phone: text("phone"),
     address: jsonb("address").$type<CustomerAddress>(),
@@ -72,6 +81,7 @@ export const customer = pgTable(
     index("customer_auth_org_id_idx").on(table.authOrganizationId),
     index("customer_lab_org_id_idx").on(table.labOrganizationId),
     index("customer_group_id_idx").on(table.groupId),
+    unique("customer_id_lab_org_uidx").on(table.id, table.labOrganizationId),
   ],
 );
 

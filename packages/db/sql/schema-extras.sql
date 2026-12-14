@@ -276,6 +276,50 @@ ALTER TABLE certificate_input DROP CONSTRAINT IF EXISTS certificate_input_langua
 ALTER TABLE certificate_input
   ADD CONSTRAINT certificate_input_language_known
   CHECK (language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en'));
+ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_country_iso;
+ALTER TABLE organization
+  ADD CONSTRAINT organization_country_iso CHECK (country IS NULL OR country ~ '^[A-Z]{2}$');
+ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_enabled_modules_array;
+ALTER TABLE organization
+  ADD CONSTRAINT organization_enabled_modules_array CHECK (jsonb_typeof(enabled_modules) = 'array');
+ALTER TABLE organization_unit DROP CONSTRAINT IF EXISTS organization_unit_country_iso;
+ALTER TABLE organization_unit
+  ADD CONSTRAINT organization_unit_country_iso CHECK (country IS NULL OR country ~ '^[A-Z]{2}$');
+ALTER TABLE customer DROP CONSTRAINT IF EXISTS customer_country_iso;
+ALTER TABLE customer
+  ADD CONSTRAINT customer_country_iso CHECK (country IS NULL OR country ~ '^[A-Z]{2}$');
+ALTER TABLE supplier DROP CONSTRAINT IF EXISTS supplier_country_iso;
+ALTER TABLE supplier
+  ADD CONSTRAINT supplier_country_iso CHECK (country IS NULL OR country ~ '^[A-Z]{2}$');
+ALTER TABLE party_identifier DROP CONSTRAINT IF EXISTS party_identifier_owner_check;
+ALTER TABLE party_identifier
+  ADD CONSTRAINT party_identifier_owner_check CHECK (
+    (owner_kind = 'organization' AND unit_id IS NULL AND customer_id IS NULL AND supplier_id IS NULL)
+    OR (owner_kind = 'unit' AND unit_id IS NOT NULL AND customer_id IS NULL AND supplier_id IS NULL)
+    OR (owner_kind = 'customer' AND customer_id IS NOT NULL AND unit_id IS NULL AND supplier_id IS NULL)
+    OR (owner_kind = 'supplier' AND supplier_id IS NOT NULL AND unit_id IS NULL AND customer_id IS NULL)
+  );
+ALTER TABLE party_identifier DROP CONSTRAINT IF EXISTS party_identifier_validation_state_known;
+ALTER TABLE party_identifier
+  ADD CONSTRAINT party_identifier_validation_state_known
+  CHECK (validation_state IN ('valid', 'checksum_warning', 'format_warning', 'unchecked'));
+ALTER TABLE party_identifier DROP CONSTRAINT IF EXISTS party_identifier_scheme_shape;
+ALTER TABLE party_identifier
+  ADD CONSTRAINT party_identifier_scheme_shape CHECK (scheme ~ '^[A-Z][A-Z0-9_]*$');
+ALTER TABLE party_identifier DROP CONSTRAINT IF EXISTS party_identifier_value_present;
+ALTER TABLE party_identifier
+  ADD CONSTRAINT party_identifier_value_present CHECK (btrim(value) <> '' AND btrim(display) <> '');
+ALTER TABLE party_identifier DROP CONSTRAINT IF EXISTS party_identifier_issuing_country_iso;
+ALTER TABLE party_identifier
+  ADD CONSTRAINT party_identifier_issuing_country_iso CHECK (issuing_country IS NULL OR issuing_country ~ '^[A-Z]{2}$');
+CREATE UNIQUE INDEX IF NOT EXISTS party_identifier_owner_scheme_value_uidx
+  ON party_identifier (organization_id, owner_kind, coalesce(unit_id, customer_id, supplier_id, 0), scheme, value);
+CREATE UNIQUE INDEX IF NOT EXISTS party_identifier_owner_primary_uidx
+  ON party_identifier (organization_id, owner_kind, coalesce(unit_id, customer_id, supplier_id, 0))
+  WHERE is_primary;
+ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_kind_shape;
+ALTER TABLE legal_metrology_authorization
+  ADD CONSTRAINT legal_metrology_authorization_kind_shape CHECK (kind ~ '^[A-Z][A-Z0-9_]*$');
 CREATE OR REPLACE FUNCTION calibra_org_purge_allowed()
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -1016,6 +1060,11 @@ DROP POLICY IF EXISTS tenant_isolation ON public."lab_account_setup_token";
 CREATE POLICY tenant_isolation ON public."lab_account_setup_token" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."legal_metrology_authorization" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."legal_metrology_authorization";
+CREATE POLICY tenant_isolation ON public."legal_metrology_authorization" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."list_view" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."list_view";
 CREATE POLICY tenant_isolation ON public."list_view" AS PERMISSIVE FOR ALL TO calibra_app
@@ -1139,6 +1188,11 @@ CREATE POLICY tenant_isolation ON public."organization_signing_certificate" AS P
 ALTER TABLE public."organization_unit" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."organization_unit";
 CREATE POLICY tenant_isolation ON public."organization_unit" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."party_identifier" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."party_identifier";
+CREATE POLICY tenant_isolation ON public."party_identifier" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."payment_receipt" ENABLE ROW LEVEL SECURITY;

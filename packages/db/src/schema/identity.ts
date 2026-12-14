@@ -219,6 +219,17 @@ export const organization = pgTable(
     city: text("city"),
     state: text("state"),
     cep: text("cep"),
+    country: text("country"),
+    countryConfirmed: boolean("country_confirmed").default(false).notNull(),
+    enabledModules: jsonb("enabled_modules")
+      .$type<string[]>()
+      .default([])
+      .notNull(),
+    postalCode: text("postal_code"),
+    subdivision: text("subdivision"),
+    locality: text("locality"),
+    cityCode: text("city_code"),
+    unitDetail: text("unit_detail"),
     phone: text("phone"),
     email: text("email"),
     website: text("website"),
@@ -391,6 +402,12 @@ export const organizationUnit = pgTable(
     city: text("city"),
     state: text("state"),
     cep: text("cep"),
+    country: text("country"),
+    postalCode: text("postal_code"),
+    subdivision: text("subdivision"),
+    locality: text("locality"),
+    cityCode: text("city_code"),
+    unitDetail: text("unit_detail"),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -734,6 +751,10 @@ export const organizationSigningCertificate = pgTable(
     issuerCn: text("issuer_cn").notNull(),
     subjectCn: text("subject_cn").notNull(),
     subjectCpfCnpj: text("subject_cpf_cnpj"),
+    subjectIdentifier: jsonb("subject_identifier").$type<{
+      scheme: string;
+      value: string;
+    }>(),
     validFrom: timestamp("valid_from").notNull(),
     validUntil: timestamp("valid_until").notNull(),
     encryptedP12: text("encrypted_p12").notNull(),

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import * as prettier from "prettier";
 import { describe, expect, it } from "vitest";
 import {
@@ -355,6 +355,15 @@ describe("REQ-ORG-3: composite (organization_id, parent_id) keys", () => {
         /\('([a-z_]+)', '([a-z_]+)', '([a-z_]+_id_org_uidx)'\)/g,
       ),
     ].map(([, table, orgColumn, name]) => `${name}:${table}.${orgColumn}`);
+    const addedLater = readdirSync(new URL("../drizzle/", import.meta.url))
+      .filter((file) => file.endsWith(".sql") && file > "0118")
+      .flatMap((file) => [
+        ...read(`../drizzle/${file}`).matchAll(
+          /ALTER TABLE "([a-z_]+)" ADD CONSTRAINT "([a-z_]+_id_[a-z_]*org_uidx)" UNIQUE \("id", "([a-z_]+)"\)/g,
+        ),
+      ])
+      .map(([, table, name, orgColumn]) => `${name}:${table}.${orgColumn}`);
+    uniques.push(...addedLater);
     const uniquesFromSchema = listTenancy()
       .filter((table) => !CREATED_AFTER_0118.includes(table.name))
       .flatMap((table) =>

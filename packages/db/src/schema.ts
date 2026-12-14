@@ -46,6 +46,7 @@ export * from "./schema/methods";
 export * from "./schema/catalog";
 export * from "./schema/standards";
 export * from "./schema/finance";
+export * from "./schema/parties";
 export * from "./schema/visits";
 export * from "./schema/service-orders";
 export * from "./schema/jobs";
