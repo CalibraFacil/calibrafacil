@@ -49,7 +49,11 @@ nacional dizem sobre cada ponto, com as fontes.
 **Configurações → NFS-e** é do proprietário e do administrador, e vale para a unidade selecionada
 (cada unidade é um estabelecimento).
 
-![Configurações → NFS-e: a identificação fiscal da unidade, o certificado escolhido e o ambiente em produção restrita](./nfse-configuracoes.webp)
+![Configurações → NFS-e: a situação da emissão no topo, depois a identificação fiscal da unidade, o certificado escolhido e o ambiente em produção restrita](./nfse-configuracoes.webp)
+
+**Situação da emissão**, no topo da página, diz se a unidade já pode emitir, em que ambiente, a
+série e o próximo número, o certificado com a validade e quantos serviços ativos têm códigos
+fiscais. O que estiver faltando aparece logo abaixo, com o atalho para a seção que resolve.
 
 1. **Identificação fiscal**: o CNPJ vem do cadastro da organização (ou da unidade, quando ela tem
    o seu). Informe a inscrição municipal, o código IBGE do município, a situação no Simples
@@ -76,12 +80,13 @@ regra de retenção do ISS.
 ![Códigos fiscais dos serviços: um serviço com o código 14.01.01 e outro sem códigos, marcado como não faturável](./nfse-codigos.webp)
 
 Na janela de cada serviço, **Sugestões para laboratórios de calibração** lista os enquadramentos
-mais comuns (calibração no subitem 17.09, manutenção no 14.01, treinamento no 8.02), cada um com a
-fonte. **Usar** só preenche o código nacional e o NBS no formulário: nada é salvo sem a sua
+mais comuns (calibração no subitem 17.09, manutenção no 14.01, treinamento no 8.02), cada um
+explicado em palavras simples; o **ⓘ** ao lado mostra a base legal. **Usar** só preenche o código
+nacional e o NBS no formulário (o botão passa a dizer **Aplicada**): nada é salvo sem a sua
 confirmação, a retenção e a alíquota continuam por sua conta, e nenhum código vem preenchido. São
 sugestões, não orientação tributária; o [guia fiscal](./nfse-guia-fiscal.mdx) explica cada uma.
 
-![As sugestões para laboratórios de calibração, abertas na janela dos códigos fiscais de um serviço: cada sugestão com o código nacional, o NBS, a fonte e o botão Usar](./nfse-sugestoes.webp)
+![As sugestões para laboratórios de calibração, abertas na janela dos códigos fiscais de um serviço: cada sugestão com o código nacional, o NBS, a explicação e o botão Usar](./nfse-sugestoes.webp)
 
 Com **ISS retido pelo tomador**, o sistema não prepara a nota de calibração, manutenção,
 assistência técnica ou treinamento quando o cliente é de outro município: o imposto desses
@@ -94,15 +99,21 @@ códigos; sem ele, um documento com linhas manuais não é emitido.
 ## Emitir a nota de um documento de cobrança
 
 A seção **NFS-e** aparece na página de um documento de cobrança **emitido** (não em rascunho nem
-anulado). **Emitir NFS-e** abre a preparação.
+anulado). Ela já diz o que dá para fazer: com tudo pronto, **Emitir NFS-e** abre a preparação.
 
-![Emitir NFS-e: o aviso do ambiente de testes e as duas perguntas, onde e quando o serviço foi prestado](./nfse-emitir.webp)
+1. Se a nota não pode ser emitida, a seção mostra **Antes de emitir a NFS-e** com **cada motivo**
+   (configuração incompleta, serviço sem códigos, linha de material, linha de valor negativo,
+   cliente sem CNPJ ou CPF válido, uma nota já vinculada) e, em cada um, o atalho para onde ele se
+   resolve: as configurações da NFS-e, o cadastro do cliente.
 
-1. O sistema diz se a nota pode ser emitida e, se não pode, **cada motivo**: configuração
-   incompleta, serviço sem códigos, linha de material, linha de valor negativo, cliente sem CNPJ
-   ou CPF válido, uma nota já vinculada, uma integração que já emite as notas.
+   ![Antes de emitir a NFS-e: três pendências, cada uma com o atalho para as configurações da NFS-e ou para o cadastro do cliente, e o botão Vincular NFS-e](./nfse-pendencias.webp)
+
 2. Informe **onde o serviço foi prestado** (no laboratório ou nas instalações do cliente) e a
-   **data em que foi concluído**. Nada vem preenchido.
+   **data em que foi concluído**. Nada vem preenchido; **Hoje** e **Ontem** são atalhos que só
+   preenchem a data quando você clica.
+
+   ![Emitir NFS-e: as três etapas, o aviso do ambiente de testes e as duas perguntas, onde e quando o serviço foi prestado](./nfse-emitir.webp)
+
 3. **Preparar nota** cria o rascunho. Nada é enviado.
 
 Um documento cujas linhas têm **códigos fiscais diferentes** vira uma nota por código, porque a
@@ -122,19 +133,33 @@ preparado.
 Se a integração financeira do laboratório envia as cobranças ao **Omie** como ordem de serviço, ou
 ao **Conta Azul** como venda, a NFS-e nasce lá. Emitir também por aqui daria duas notas para o
 mesmo serviço, então a emissão fica bloqueada enquanto a integração estiver ativa nesse modo: mude
-a integração para enviar só contas a receber, ou desative-a. Com a nota emitida no ERP, use
+a integração para enviar só contas a receber, ou desative-a. A seção troca o botão de emitir por
+esse aviso, com **Vincular NFS-e** e o atalho para a integração: com a nota emitida no ERP, use
 **Vincular NFS-e**. A regra vale para o laboratório inteiro, porque a integração é do laboratório
 e não de uma unidade.
 
 ### Conferir e enviar
 
-O rascunho abre a conferência: a declaração inteira, como será assinada e enviada.
+O rascunho abre a conferência: a declaração inteira, como será assinada e enviada, numa folha só,
+com o valor líquido em destaque e os mesmos grupos do emissor nacional (pessoas, serviço e
+valores).
 
-![Conferir e enviar a NFS-e: prestador, tomador, serviço e valores da declaração, e o botão de confirmação](./nfse-conferir.webp)
+![Conferir e enviar a NFS-e: o valor líquido em destaque, prestador e tomador lado a lado, o serviço, o que acontece ao confirmar e o botão com o valor da nota](./nfse-conferir.webp)
 
-Confira prestador, tomador, local e data do serviço, código de tributação, descrição e valores.
-**Confirmar** dá à declaração o próximo número, assina com o certificado e põe na fila de envio.
-Depois de autorizada, uma nota só é corrigida com cancelamento.
+Confira prestador, tomador, local e data do serviço, código de tributação, descrição e valores. O
+que não vai na nota (um endereço incompleto, por exemplo) aparece marcado. O botão de confirmação
+traz o valor (**Emitir nota de R$ 1.860,00**, ou **Enviar nota de teste de…** em produção
+restrita): ele dá à declaração o próximo número, assina com o certificado e envia. Depois de
+autorizada, uma nota só é corrigida com cancelamento. Se algo estiver errado, **Descartar
+rascunho** está na mesma janela: corrija o cadastro e prepare a nota de novo.
+
+Depois da confirmação a janela **continua aberta e acompanha a nota**: numerada e assinada,
+enviada, resposta do sistema nacional. Autorizada, ela mostra o número, a chave de acesso (com
+**Copiar**) e os botões **Baixar DANFSe** e **Baixar XML**. Você pode fechar antes: o envio
+continua e a resposta aparece na página. Num documento com mais de uma nota, **Conferir a próxima
+nota** abre o rascunho seguinte.
+
+![A janela depois da confirmação: as etapas do envio concluídas, a NFS-e nº 41 autorizada com a chave de acesso e os botões Baixar DANFSe e Baixar XML](./nfse-acompanhar.webp)
 
 ### Depois de enviar
 
@@ -146,6 +171,11 @@ Depois de autorizada, uma nota só é corrigida com cancelamento.
 | **Rejeitada** | O sistema nacional recusou a declaração; o código e a mensagem dele aparecem como vieram. Corrija a causa e emita de novo: é uma nova declaração, com outro número. |
 | **Cancelada** | A nota deixou de valer, e as linhas dela podem entrar em outra nota. |
 | **Substituída** | A nota foi trocada por outra, que cobre o mesmo serviço. As linhas continuam presas: vincule a nota substituta ao documento. |
+
+Uma nota **Rejeitada** mostra cada resposta do sistema nacional, com o código, e o botão **Emitir
+de novo** enquanto as linhas do documento estiverem livres.
+
+![Uma declaração rejeitada: os códigos e as mensagens do sistema nacional como vieram, a orientação de corrigir a causa e o botão Emitir de novo](./nfse-rejeitada.webp)
 
 Se o sistema nacional não responder (queda de conexão, indisponibilidade), a nota fica **Enviada**
 com o motivo e o botão **Enviar de novo**. Ele manda **a mesma declaração**: o sistema nacional
@@ -168,7 +198,8 @@ gravado como autorizado: a nota deste documento **não foi emitida**.
 Um registro nessa situação não se resolve sozinho, e as linhas dele continuam presas. Para
 liberá-las:
 
-1. Em **Configurações → NFS-e**, escolha uma série usada só por este sistema.
+1. Em **Configurações → NFS-e**, escolha uma série usada só por este sistema (o cartão do
+   registro tem o atalho).
 2. No documento, **Encerrar registro**. Só o **proprietário** ou um **administrador** pode fazer
    isso, e o **motivo** é obrigatório (15 a 500 caracteres).
 
@@ -183,7 +214,10 @@ Encerrado, o registro fica como **Rejeitada**, com o motivo, o seu nome e a chav
 encontrada no histórico, e as linhas voltam a poder entrar em uma nota: emita de novo, agora na
 série nova.
 
-![A seção NFS-e de um documento: uma nota autorizada, com a chave de acesso e os botões Baixar XML, Baixar DANFSe, Conferir no sistema nacional e Cancelar nota](./nfse-documento.webp)
+![A seção NFS-e de um documento: uma nota autorizada, com o valor, a chave de acesso com o botão Copiar, os botões Baixar DANFSe e Baixar XML, a consulta pública e o menu de mais ações](./nfse-documento.webp)
+
+Numa nota autorizada, **Baixar DANFSe** é a ação principal. **Conferir de novo**, **Cancelar
+nota** e **Remover nota de teste** ficam no menu **⋯**.
 
 ### DANFSe
 
@@ -204,7 +238,8 @@ o que libera as linhas para a nota de verdade.
 ## Vincular uma nota emitida fora
 
 **Vincular NFS-e** registra uma nota emitida em outro lugar. Informe a **chave de acesso** (50
-caracteres), envie o **XML**, ou os dois; o PDF do DANFSe é opcional. Nada é enviado ao sistema
+caracteres; o campo conta o que foi digitado e avisa quando a chave está completa), envie o
+**XML**, ou os dois; o PDF do DANFSe é opcional. Nada é enviado ao sistema
 nacional. O sistema confere que a nota é do laboratório (pelo CNPJ da chave) e avisa quando o
 tomador ou o valor diferem do documento.
 
@@ -229,8 +264,9 @@ muda de situação.
 
 ## Cancelar
 
-**Cancelar nota** está nas notas autorizadas. Escolha o motivo (**Erro na emissão**, **Serviço não
-prestado** ou **Outros**) e explique em 15 a 255 caracteres.
+**Cancelar nota** está no menu **⋯** das notas autorizadas. A janela mostra a nota que será
+cancelada; escolha o motivo (**Erro na emissão**, **Serviço não prestado** ou **Outros**) e
+explique em 15 a 255 caracteres (o campo conta os caracteres).
 
 ![Cancelar a NFS-e: os três motivos e o campo de explicação](./nfse-cancelar.webp)
 

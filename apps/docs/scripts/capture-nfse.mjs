@@ -351,6 +351,24 @@ const LINKED = note({
   draft: null,
 });
 
+const REJECTED = note({
+  id: 24,
+  publicId: "3b7d5e10-8c42-4a9f-9d61-7f0e2a4c8b15",
+  status: "REJECTED",
+  environment: "production",
+  dpsSeries: 1,
+  dpsNumber: 40,
+  draft: null,
+  sendAttempts: 1,
+  rejections: [
+    {
+      code: "E0312",
+      message:
+        "O código de tributação nacional informado não está administrado pelo município de incidência na competência da DPS.",
+    },
+  ],
+});
+
 const FOREIGN_KEY = `431340922${LAB_CNPJ}0000000000038261100001M4T91`;
 
 const HELD = note({
@@ -413,8 +431,42 @@ const responses = {
     noteCount: 1,
     blockers: [],
   }),
+  linesHeld: contracts.nfseEndpoints.checkIssue.response.parse({
+    canIssue: false,
+    environment: "production",
+    noteCount: 0,
+    blockers: [
+      {
+        code: "nothing_to_invoice",
+        message:
+          "Todas as linhas deste documento já têm NFS-e (em rascunho, enviada ou autorizada).",
+      },
+    ],
+  }),
+  pending: contracts.nfseEndpoints.checkIssue.response.parse({
+    canIssue: false,
+    environment: "restricted_production",
+    noteCount: 0,
+    blockers: [
+      {
+        code: "certificate_missing",
+        message:
+          "Nenhum certificado foi escolhido para assinar e transmitir a NFS-e.",
+      },
+      {
+        code: "lines_without_codes",
+        message:
+          "Há linhas sem códigos fiscais: o serviço delas não tem código de tributação nacional cadastrado e a unidade não definiu um serviço padrão. O sistema não escolhe um código fiscal: peça os códigos ao contador e cadastre-os em Configurações → NFS-e.",
+      },
+      {
+        code: "customer_tax_id_invalid",
+        message:
+          "O CNPJ ou CPF do cliente é inválido. Corrija o cadastro do cliente.",
+      },
+    ],
+  }),
 };
-for (const rows of [[], [note({})], [AUTHORIZED], [LINKED]]) {
+for (const rows of [[], [note({})], [AUTHORIZED], [LINKED], [REJECTED]]) {
   responses.notes(rows);
 }
 const danfseDir = await mkdtemp(join(tmpdir(), "capture-nfse-"));
@@ -455,9 +507,16 @@ async function guard(context, fixtures = []) {
   await context.route("**/*", (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (request.method() === "GET" && url.pathname.startsWith("/api/")) {
-      const fixture = fixtures.find(([pattern]) => pattern.test(url.pathname));
-      if (fixture) return route.fulfill({ json: fixture[1] });
+    if (url.pathname.startsWith("/api/")) {
+      const fixture = fixtures.find(
+        ([pattern, , method = "GET"]) =>
+          method === request.method() && pattern.test(url.pathname),
+      );
+      if (fixture) {
+        return route.fulfill({
+          json: typeof fixture[1] === "function" ? fixture[1]() : fixture[1],
+        });
+      }
     }
     if (request.method() === "GET" || request.method() === "HEAD") {
       return route.continue();
@@ -557,11 +616,52 @@ const settingsFixtures = [
   [SETTINGS_PATH, responses.settings],
   [SERVICE_CODES_PATH, responses.serviceCodes],
 ];
-const documentFixtures = (rows) => [
+const LIVE_STATUSES = new Set(["DRAFT", "SENT", "AUTHORIZED", "SUBSTITUTED"]);
+const documentFixtures = (
+  rows,
+  check = rows.some((row) => LIVE_STATUSES.has(row.status))
+    ? responses.linesHeld
+    : responses.issueCheck,
+) => [
   [DOCUMENT_PATH, responses.document],
-  [ISSUE_CHECK_PATH, responses.issueCheck],
+  [ISSUE_CHECK_PATH, check],
   [NOTES_PATH, responses.notes(rows)],
 ];
+
+const CONFIRM_PATH = /^\/api\/finance\/nfse\/documents\/\d+\/confirm$/;
+
+function followedFixtures() {
+  let confirmed = false;
+  const draft = note({
+    environment: "production",
+    draft: { ...DRAFT, environment: "production" },
+  });
+  return [
+    [DOCUMENT_PATH, responses.document],
+    [ISSUE_CHECK_PATH, responses.linesHeld],
+    [NOTES_PATH, () => responses.notes([confirmed ? AUTHORIZED : draft])],
+    [
+      CONFIRM_PATH,
+      () => {
+        confirmed = true;
+        return {
+          data: {
+            ...AUTHORIZED,
+            status: "SENT",
+            accessKey: null,
+            nfseNumber: null,
+            issuedAt: null,
+            hasXml: false,
+            hasPdf: false,
+            verifiedAt: null,
+            consultUrl: null,
+          },
+        };
+      },
+      "POST",
+    ],
+  ];
+}
 
 const SETTINGS_HEIGHT = 2600;
 
@@ -591,9 +691,7 @@ const SHOTS = [
     fixtures: settingsFixtures,
     height: SETTINGS_HEIGHT,
     region: async (page) => {
-      const first = page.getByText(
-        /^(Identificação fiscal|Tax identification)$/,
-      );
+      const first = page.getByText(/^(Situação da emissão|Issuing status)$/);
       const last = page.getByText(/^(Próximo número da DPS|Next DPS number)$/);
       await first.first().waitFor();
       await last.first().waitFor();
@@ -613,6 +711,19 @@ const SHOTS = [
       await title.first().waitFor();
       await last.first().waitFor();
       return innermost(page, title, last);
+    },
+  },
+  {
+    name: "pendencias",
+    url: DOCUMENT_URL,
+    fixtures: documentFixtures([], responses.pending),
+    region: async (page) => {
+      const section = nfseSection(page);
+      await section.waitFor();
+      await section
+        .getByText(/^(Antes de emitir a NFS-e|Before issuing the NFS-e)$/)
+        .waitFor();
+      return section;
     },
   },
   {
@@ -646,6 +757,39 @@ const SHOTS = [
       return openDialog(page);
     },
     pad: 24,
+  },
+  {
+    name: "acompanhar",
+    url: DOCUMENT_URL,
+    fixtures: followedFixtures,
+    region: async (page) => {
+      await page
+        .getByRole("button", { name: /^(Conferir e enviar|Review and send)$/ })
+        .first()
+        .click();
+      const review = await openDialog(page);
+      await review
+        .getByRole("button", { name: /^(Emitir nota de|Issue note of)/ })
+        .click();
+      const followed = page.getByRole("dialog", {
+        name: /(autorizada|authorised)$/,
+      });
+      await followed.waitFor();
+      await page.waitForTimeout(400);
+      return followed;
+    },
+    pad: 24,
+  },
+  {
+    name: "rejeitada",
+    url: DOCUMENT_URL,
+    fixtures: documentFixtures([REJECTED]),
+    region: async (page) => {
+      const section = nfseSection(page);
+      await section.waitFor();
+      await section.getByText("E0312").waitFor();
+      return section;
+    },
   },
   {
     name: "documento",
@@ -772,9 +916,12 @@ const SHOTS = [
     url: DOCUMENT_URL,
     fixtures: documentFixtures([AUTHORIZED]),
     region: async (page) => {
-      await page
-        .getByRole("button", { name: /^(Cancelar nota|Cancel note)$/ })
+      await nfseSection(page)
+        .getByRole("button", { name: /^(Mais ações|More actions)/ })
         .first()
+        .click();
+      await page
+        .getByRole("menuitem", { name: /^(Cancelar nota|Cancel note)$/ })
         .click();
       const dialog = await openDialog(page);
       await page
@@ -822,7 +969,8 @@ async function capture(browser, sessions, locale, shot) {
   const context = await newContext(browser, {
     locale,
     storageState: portal ? sessions.portal.state : sessions.lab,
-    fixtures: shot.fixtures,
+    fixtures:
+      typeof shot.fixtures === "function" ? shot.fixtures() : shot.fixtures,
     height: shot.height,
   });
   const page = await context.newPage();

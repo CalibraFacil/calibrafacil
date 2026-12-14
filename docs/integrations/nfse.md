@@ -135,7 +135,7 @@ DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` cover
 
 ## Retaking the docs screenshots
 
-`apps/docs/scripts/capture-nfse.mjs` retakes the images of the user guide (eleven screens per
+`apps/docs/scripts/capture-nfse.mjs` retakes the images of the user guide (fourteen screens per
 language and one rendered DANFSe) from this branch's own dev stack. The shared dev database does
 not have to carry the NFS-e tables, and must not be written to: run the stack on a throwaway
 Postgres (and object store) built from this schema.
@@ -153,8 +153,9 @@ node apps/docs/scripts/capture-nfse.mjs --web http://localhost:<web> --portal ht
 docker rm -f -v nfse-docs-pg nfse-docs-s3
 ```
 
-The script aborts every request that is not a GET (the sign-in calls aside) and answers the NFS-e
-GETs with fixtures parsed by the contracts: a fictitious laboratory and customer, no certificate,
+The script aborts every request that is not a GET (the sign-in calls aside, and the confirmation of
+the followed send, which a fixture answers) and answers the NFS-e GETs with fixtures parsed by the
+contracts: a fictitious laboratory and customer, no certificate,
 no call to the national system. The portal shot signs in as the demo customer's contact
 (`--portal-email`) and uses one of its real service orders. The DANFSe image is the page the worker
 would print, rendered by `buildDanfseHtml` under Bun from a fictitious production note.

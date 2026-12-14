@@ -49,7 +49,12 @@ national system state on each point, with the sources.
 **Settings → NFS-e** is for the owner and the administrator, and applies to the selected branch
 (each branch is an establishment).
 
-![Settings → NFS-e: the branch's fiscal identity, the chosen certificate and the environment in produção restrita](./nfse-configuracoes.en.webp)
+![Settings → NFS-e: the issuing status at the top, then the branch's fiscal identity, the chosen certificate and the environment in produção restrita](./nfse-configuracoes.en.webp)
+
+**Issuing status**, at the top of the page, says whether the branch can already issue, in which
+environment, the series and the next number, the certificate with its validity and how many active
+services have tax codes. Whatever is missing appears right below, with a shortcut to the section
+that resolves it.
 
 1. **Tax identification**: the CNPJ comes from the organization's profile (or from the branch, when it
    has its own). Enter the municipal registration, the IBGE code of the municipality, the Simples
@@ -76,12 +81,13 @@ withholding rule.
 
 In each service's window, **Suggestions for calibration laboratories** lists the most common
 classifications (calibration under subitem 17.09, maintenance under 14.01, training under 8.02),
-each with its source. **Use** only fills in the national code and the NBS on the form: nothing is
-saved without your confirmation, the withholding and the rate stay yours to decide, and no code
-comes filled in. They are suggestions, not tax advice; the [fiscal guide](./nfse-guia-fiscal.mdx)
-explains each one.
+each explained in plain words; the **ⓘ** beside it shows the legal basis. **Use** only fills in the
+national code and the NBS on the form (the button then says **Applied**): nothing is saved without
+your confirmation, the withholding and the rate stay yours to decide, and no code comes filled in.
+They are suggestions, not tax advice; the [fiscal guide](./nfse-guia-fiscal.mdx) explains each
+one.
 
-![The suggestions for calibration laboratories, open in the tax-codes window of a service: each suggestion with the national code, the NBS, the source and the Use button](./nfse-sugestoes.en.webp)
+![The suggestions for calibration laboratories, open in the tax-codes window of a service: each suggestion with the national code, the NBS, the explanation and the Use button](./nfse-sugestoes.en.webp)
 
 With **ISS withheld by the customer**, the system does not prepare the note of a calibration,
 maintenance, technical-assistance or training service when the customer is in another
@@ -95,16 +101,22 @@ codes; without it, a document with manual lines is not issued.
 ## Issue the note of a billing document
 
 The **NFS-e** section appears on the page of an **issued** billing document (not a draft, not
-void). **Issue NFS-e** opens the preparation.
+void). It already says what can be done: with everything ready, **Issue NFS-e** opens the
+preparation.
 
-![Issue NFS-e: the test-environment notice and the two questions, where and when the service was rendered](./nfse-emitir.en.webp)
+1. If the note cannot be issued, the section shows **Before issuing the NFS-e** with **every
+   reason** (incomplete settings, a service without codes, a material line, a line with a negative
+   amount, a customer without a valid CNPJ or CPF, a note already linked) and, on each, a shortcut
+   to where it is resolved: the NFS-e settings, the customer record.
 
-1. The system says whether the note can be issued and, if not, **every reason**: incomplete
-   settings, a service without codes, a material line, a line with a negative amount, a customer
-   without a valid CNPJ or CPF, a note already linked, an integration that already issues the
-   notes.
+   ![Before issuing the NFS-e: three pending items, each with a shortcut to the NFS-e settings or to the customer record, and the Link NFS-e button](./nfse-pendencias.en.webp)
+
 2. Say **where the service was rendered** (at the laboratory or at the customer's site) and the
-   **date it was completed**. Nothing comes filled in.
+   **date it was completed**. Nothing comes filled in; **Today** and **Yesterday** are shortcuts
+   that fill in the date only when you click them.
+
+   ![Issue NFS-e: the three steps, the test-environment notice and the two questions, where and when the service was rendered](./nfse-emitir.en.webp)
+
 3. **Prepare note** creates the draft. Nothing is sent.
 
 A document whose lines have **different fiscal codes** becomes one note per code, because the
@@ -123,19 +135,33 @@ that the prepared notes add up to the document's total; when they do not, nothin
 If the laboratory's financial integration sends billing to **Omie** as a service order, or to
 **Conta Azul** as a sale, the NFS-e is born there. Issuing from here as well would give the same
 service two notes, so issuing is blocked while the integration is active in that mode: switch the
-integration to send receivables only, or turn it off. With the note issued in the ERP, use **Link
-NFS-e**. The rule covers the whole laboratory, because the integration belongs to the laboratory
+integration to send receivables only, or turn it off. The section replaces the issue button with
+this notice, with **Link NFS-e** and a shortcut to the integration: with the note issued in the
+ERP, use **Link NFS-e**. The rule covers the whole laboratory, because the integration belongs to the laboratory
 and not to a unit.
 
 ### Review and send
 
-The draft opens the review: the whole declaration, as it will be signed and sent.
+The draft opens the review: the whole declaration, as it will be signed and sent, on a single
+sheet, with the net amount first and the same groups as the national emitter (people, service and
+amounts).
 
-![Review and send the NFS-e: provider, customer, service and amounts of the declaration, and the confirmation button](./nfse-conferir.en.webp)
+![Review and send the NFS-e: the net amount first, provider and customer side by side, the service, what happens on confirming and the button with the amount of the note](./nfse-conferir.en.webp)
 
 Check the provider, the customer, the place and date of the service, the tax code, the description
-and the amounts. **Confirm** gives the declaration the next number, signs it with the certificate
-and queues it for sending. Once authorized, a note can only be corrected by cancelling it.
+and the amounts. What does not go on the note (an incomplete address, for example) is marked. The
+confirmation button carries the amount (**Issue note of R$ 1,860.00**, or **Send test note of…**
+in produção restrita): it gives the declaration the next number, signs it with the certificate and
+sends it. Once authorized, a note can only be corrected by cancelling it. If something is wrong,
+**Discard draft** is in the same window: correct the record and prepare the note again.
+
+After the confirmation the window **stays open and follows the note**: numbered and signed, sent,
+answer of the national system. Once authorized, it shows the number, the access key (with
+**Copy**) and the **Download DANFSe** and **Download XML** buttons. You can close it earlier: the
+send continues and the answer appears on the page. On a document with more than one note, **Review
+the next note** opens the next draft.
+
+![The window after the confirmation: the steps of the send completed, NFS-e no. 41 authorized with its access key and the Download DANFSe and Download XML buttons](./nfse-acompanhar.en.webp)
 
 ### After sending
 
@@ -147,6 +173,11 @@ and queues it for sending. Once authorized, a note can only be corrected by canc
 | **Rejected** | The national system refused the declaration; its code and message are shown as they came. Fix the cause and issue again: it is a new declaration, with another number. |
 | **Canceled** | The note no longer stands, and its lines can go into another note. |
 | **Replaced** | The note was exchanged for another one, which covers the same service. The lines stay held: link the replacing note to the document. |
+
+A **Rejected** note shows each answer of the national system, with its code, and the **Issue
+again** button while the lines of the document are free.
+
+![A rejected declaration: the codes and messages of the national system as they came, the instruction to correct the cause and the Issue again button](./nfse-rejeitada.en.webp)
 
 If the national system does not answer (a dropped connection, an outage), the note stays **Sent**
 with the reason and the **Send again** button. It sends **the same declaration**: the national
@@ -168,7 +199,8 @@ and nothing is recorded as authorized: the note of this document **was not issue
 
 A record in that situation does not resolve by itself, and its lines stay held. To free them:
 
-1. In **Settings → NFS-e**, choose a series used by this system alone.
+1. In **Settings → NFS-e**, choose a series used by this system alone (the record's card has the
+   shortcut).
 2. On the document, **Close record**. Only the **owner** or an **administrator** can do it, and
    the **reason** is mandatory (15 to 500 characters).
 
@@ -182,7 +214,10 @@ document's note, or if there is no note any more, nothing changes and the screen
 Once closed, the record shows as **Rejected**, with the reason, your name and the key of the note
 found in the history, and its lines can go into a note again: issue again, now in the new series.
 
-![The NFS-e section of a document: an authorized note, with its access key and the buttons Download XML, Download DANFSe, Check in the national system and Cancel note](./nfse-documento.en.webp)
+![The NFS-e section of a document: an authorized note, with its amount, the access key with the Copy button, the Download DANFSe and Download XML buttons, the public lookup and the menu of more actions](./nfse-documento.en.webp)
+
+On an authorized note, **Download DANFSe** is the main action. **Check again**, **Cancel note**
+and **Remove test note** are in the **⋯** menu.
 
 ### DANFSe
 
@@ -203,8 +238,9 @@ the real note.
 
 ## Link a note issued elsewhere
 
-**Link NFS-e** records a note issued somewhere else. Enter the **access key** (50 characters),
-upload the **XML**, or both; the DANFSe PDF is optional. Nothing is sent to the national system.
+**Link NFS-e** records a note issued somewhere else. Enter the **access key** (50 characters; the
+field counts what was typed and says when the key is complete), upload the **XML**, or both; the
+DANFSe PDF is optional. Nothing is sent to the national system.
 The system checks that the note is the laboratory's (by the CNPJ in the key) and warns when the
 customer or the amount differ from the document.
 
@@ -229,8 +265,9 @@ record changes status.
 
 ## Cancel
 
-**Cancel note** is on authorized notes. Choose the reason (**Error in issuance**, **Service not
-rendered** or **Other**) and explain it in 15 to 255 characters.
+**Cancel note** is in the **⋯** menu of authorized notes. The window shows the note that will be
+cancelled; choose the reason (**Error in issuance**, **Service not rendered** or **Other**) and
+explain it in 15 to 255 characters (the field counts the characters).
 
 ![Cancel the NFS-e: the three reasons and the explanation field](./nfse-cancelar.en.webp)
 
