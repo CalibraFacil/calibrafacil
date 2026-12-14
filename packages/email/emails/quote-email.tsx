@@ -110,10 +110,6 @@ export interface QuoteEmailProps {
    */
   totalCents: number;
 
-  /**
-   * ISO 4217 code of every amount (the order's: the laboratory's currency
-   * when the order was opened). BRL when absent.
-   */
   currency?: string;
 
   // ---- REQ-SOEMAIL-023: Approval URL [HIGH RISK] ----
@@ -190,10 +186,6 @@ function groupItems(items: QuoteEmailItem[]): {
 // Rendering helpers
 // ---------------------------------------------------------------------------
 
-// REQ-SOEMAIL-024: money from integer cents through the shared formatting
-// layer (formatMoney, in the order's currency): "R$ 1.460,00" for 146000 —
-// no float drift.
-
 interface ItemRowProps {
   item: QuoteEmailItem;
   currency: string | undefined;
@@ -244,19 +236,6 @@ function ItemGroup({ label, items, subtotal, currency }: ItemGroupProps) {
 // Main template
 // ---------------------------------------------------------------------------
 
-/**
- * "Novo Orçamento" customer-facing email.
- *
- * REQ-SOEMAIL-021: header with OS number, customer name, CNPJ/CPF,
- * brand/model/code, intake date, capacity/division, serial, portaria, defect.
- * REQ-SOEMAIL-022: items grouped by type (Serviços / Peças / Opcionais) with
- * quantity, unit price, line total; subtotals and totalCents from persisted
- * values — NOT recomputed in JSX.
- * REQ-SOEMAIL-023: highlighted approval URL from captured public access token;
- * no internalNotes (no such prop on this component).
- * REQ-SOEMAIL-024: money from integer cents via formatMoney, in the order's
- * currency — no float drift.
- */
 export function QuoteEmail({
   brand,
   serviceOrderNumber,

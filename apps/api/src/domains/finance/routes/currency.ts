@@ -17,13 +17,6 @@ import {
 import { requestActor } from "../../../middleware/request-actor";
 import { readLabCurrency } from "../lab-currency";
 
-/**
- * The laboratory's currency (ISO 4217). Every member reads it (the money forms
- * default to it); an owner or admin changes it. A change moves only the
- * records created after it: a service, material, service order or agreement
- * keeps the currency it was created in, and no amount is converted. The change
- * is audited with its before and after.
- */
 const PREFIX = "/api/finance/currency";
 
 export const financeCurrencyRouter = createRouter<{

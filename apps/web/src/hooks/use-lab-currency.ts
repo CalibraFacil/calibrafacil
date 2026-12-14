@@ -5,7 +5,6 @@ import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 import { calibraApi } from '@/utils/api'
 import { sessionKeys } from '@/lib/query-keys'
 
-/** The laboratory's currency setting, as the settings page reads and writes it. */
 export function useLabCurrencyQuery() {
   const { data: activeOrg } = useActiveOrganization()
   return useQuery({
@@ -17,13 +16,6 @@ export function useLabCurrencyQuery() {
   })
 }
 
-/**
- * The currency a NEW money record (a service, a material, an agreement) is
- * created in, and the one the dashboards' totals are shown in: the
- * laboratory's setting (Settings → Organização). BRL while it loads or where
- * it cannot be read (the desktop offline). An existing record is always shown
- * in its own currency, never this one.
- */
 export function useLabCurrency(): string {
   const { data } = useLabCurrencyQuery()
   return data?.currency ?? DEFAULT_LAB_CURRENCY

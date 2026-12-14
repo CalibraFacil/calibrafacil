@@ -272,7 +272,6 @@ mount(
             methodId: input.methodId || null,
             assetTypeId: finalAssetTypeId || null,
             price: input.price ?? null,
-            // Named on the request, or the laboratory's currency of today.
             currency:
               input.currency ||
               (await readLabCurrency(ctx.o, member.organizationId)),

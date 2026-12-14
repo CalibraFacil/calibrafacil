@@ -27,21 +27,11 @@ import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 
 import { SettingsSection } from '../settings-page'
 
-/**
- * The currencies the select offers: the curated list, plus the current one
- * when the API set another ISO code, so the field never shows a value it
- * cannot list.
- */
 export function currencySelectOptions(current: string): string[] {
   const options: string[] = [...LAB_CURRENCY_OPTIONS]
   return options.includes(current) ? options : [current, ...options]
 }
 
-/**
- * The laboratory's currency (owner/admin). Saved on its own, after a
- * confirmation: it decides the currency of every service, material, agreement
- * and service order created afterwards, and of nothing that already exists.
- */
 export function OrganizationCurrencySection({
   organizationId,
 }: {
@@ -49,7 +39,6 @@ export function OrganizationCurrencySection({
 }) {
   const query = useLabCurrencyQuery()
   const saved = query.data?.currency ?? DEFAULT_LAB_CURRENCY
-  // The person's pick; null follows what is saved.
   const [picked, setPicked] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const queryClient = useQueryClient()

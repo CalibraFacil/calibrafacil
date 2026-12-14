@@ -14,11 +14,6 @@ import {
 
 export type BillingMode = 'single' | 'consolidated'
 
-/**
- * Integer cents in `currency`: the record's own (a document, an installment,
- * a term), or the laboratory's (`useLabCurrency`) for a dashboard total. BRL
- * when absent.
- */
 export function formatFinanceMoney(
   value: number,
   currency: string = DEFAULT_LAB_CURRENCY,
@@ -26,7 +21,6 @@ export function formatFinanceMoney(
   return formatMoney(value ?? 0, currency)
 }
 
-/** A currency for a label or an option: "Dólar canadense (CAD)" in pt-BR, "Canadian Dollar (CAD)" in en. */
 export function currencyLabel(code: string): string {
   const name = currencyName(code)
   return name === code ? code : `${name} (${code})`

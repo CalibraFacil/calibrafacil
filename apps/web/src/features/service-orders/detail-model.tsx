@@ -805,7 +805,6 @@ export function communicationEventLabel(eventKey: string): string {
   return eventKey
 }
 
-/** Integer cents in `currency` (the order's or its document's); BRL when absent. */
 export function money(cents: number, currency?: string) {
   return formatMoney(cents, currency)
 }
@@ -915,11 +914,6 @@ export function formatCentsForMoneyInput(
 // keeps these editable.
 export function materialToQuoteItemPatch(
   material: MaterialOption,
-  /**
-   * The order's currency. A material priced in another one leaves the price
-   * blank for the person to type: an amount is never carried across
-   * currencies.
-   */
   orderCurrency?: string,
 ): Pick<QuoteDraftItem, 'materialId' | 'description' | 'unit' | 'unitPrice'> {
   const sameCurrency =

@@ -65,10 +65,6 @@ const serviceOrderListItemSchema = z.object({
   openedAt: z.string(),
   quotedAt: nullableString,
   approvedAt: nullableString,
-  /**
-   * ISO 4217 code of the order's money (totals, quotes, items, fee). The
-   * desktop mirror does not keep it (absent there: the laboratory's).
-   */
   currency: z.string().optional(),
   totalApprovedCents: z.number(),
   totalQuotedCents: z.number(),
@@ -224,7 +220,6 @@ const serviceOrderDetailSchema = z.object({
   clientVisibleNotes: nullableString,
   internalNotes: nullableString,
   isExternalService: z.boolean().optional(),
-  /** ISO 4217 code of the order's money; absent in the desktop mirror. */
   currency: z.string().optional(),
   openedAt: z.string(),
   serviceStartedAt: nullableString.optional(),

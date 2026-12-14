@@ -46,7 +46,6 @@ export function ServiceTermsEditor({
   value: ServiceTermDraft[]
   onChange: (next: ServiceTermDraft[]) => void
   services: FinanceContractServiceOption[]
-  /** ISO 4217 code of the agreement's prices. */
   currency: string
   /** False while any price field holds text that is not an amount. */
   onValidityChange?: (valid: boolean) => void

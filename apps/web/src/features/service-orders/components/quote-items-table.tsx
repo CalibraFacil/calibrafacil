@@ -63,7 +63,6 @@ export function QuoteItemsTable({
 }: {
   items: ReadonlyArray<QuoteDraftItem>
   total: number
-  /** ISO 4217 code of the order's money; BRL when absent (the desktop mirror). */
   currency?: string
   /** The parts catalog is a cloud read; offline the rows stay free text. */
   catalogAvailable: boolean

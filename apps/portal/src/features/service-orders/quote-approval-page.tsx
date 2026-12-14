@@ -366,7 +366,6 @@ function QuoteItemsTable({
   currency,
 }: {
   quote: Quote;
-  /** ISO 4217 code of the order's money; BRL when absent. */
   currency: string | undefined;
 }) {
   const items = quote.items ?? [];

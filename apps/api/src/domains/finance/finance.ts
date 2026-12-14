@@ -158,11 +158,6 @@ export function evaluateOrderBlockers(input: {
    * product/service, so an unlinked part would fail the whole export.
    */
   unmappedCatalogPartCount?: number;
-  /**
-   * Why the order's prices cannot be billed in one currency (a calibration is
-   * priced in another currency than the order's own work, or two calibrations
-   * in different ones), or null.
-   */
   currencyConflict?: string | null;
 }): BillingBlocker[] {
   const blockers: BillingBlocker[] = [];
@@ -1221,7 +1216,6 @@ export type ServiceOrderBillingSource = {
   id: number;
   serviceOrderNumber: string;
   totalApprovedCents: number;
-  /** ISO 4217 code of the order's own work (its column); BRL when absent. */
   currency?: string;
   evaluationFeeApplied: boolean;
   evaluationFeeCents: number;
@@ -1454,12 +1448,8 @@ export async function planServiceOrderBilling(
       `${jobList(unpriced)} desta OS não ${unpriced.length > 1 ? "têm" : "tem"} preço de serviço. Defina o preço do serviço no catálogo antes de faturar a OS.`,
     );
   }
-  // One document, one currency: the order's own work is in the order's
-  // currency, and a calibration priced in another is never summed with it.
   const currency = resolveServiceOrderCurrency({
     // As readiness reads it (`serviceOrderBillingFacts`): own lines that
-    // charge nothing (a quote whose items total zero) put no money of the
-    // order's own on the document.
     hasOwnAmount: ownCents > 0,
     ownCurrency: order.currency,
     calibrations: pricedCurrencies,

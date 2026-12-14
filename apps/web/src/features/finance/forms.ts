@@ -33,7 +33,6 @@ const DEFAULT_PAYMENT_TERM_DAYS = 28
  */
 export function parseContractDraft(
   draft: ContractDraft,
-  /** The new agreement's currency: the laboratory's (`useLabCurrency`). */
   currency: string = DEFAULT_LAB_CURRENCY,
 ) {
   const errors: ContractFieldErrors = {}

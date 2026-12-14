@@ -42,28 +42,16 @@ import {
   extractRemoteId,
 } from "./remote-http";
 
-/** The currency a payload's amounts are in, or null when it carries none (a customer). */
 function payloadCurrency(payload: IntegrationSyncPayload): string | null {
   return "currency" in payload && typeof payload.currency === "string"
     ? payload.currency
     : null;
 }
 
-/**
- * Conta Azul books every amount in reais and its API takes no currency: a
- * record in another currency is refused before anything is sent, so 1.234,56
- * CAD never lands there as R$ 1.234,56.
- */
 function assertContaAzulCurrency(payload: IntegrationSyncPayload) {
   assertErpCurrency("A Conta Azul", payloadCurrency(payload));
 }
 
-/**
- * The generic connector sends what its mapping names. A record in another
- * currency than reais goes only when the mapping sends the record's
- * `currency` field (the billing document's mapping must); otherwise the
- * receiving ERP would read the amount as reais, and the record is refused.
- */
 function assertGenericCurrency(
   config: GenericFinancialErpConnectionConfig,
   target: IntegrationSyncTarget,

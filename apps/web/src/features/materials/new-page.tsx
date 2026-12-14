@@ -142,10 +142,6 @@ export function MaterialFormFields({
   formData: MaterialFormData
   errors: Partial<Record<MaterialFormField, string>>
   disabled: boolean
-  /**
-   * ISO 4217 code of the cost and price: the material's own when editing, the
-   * laboratory's when creating one. BRL when absent.
-   */
   currency?: string
   updateField: <TKey extends keyof MaterialFormData>(
     field: TKey,

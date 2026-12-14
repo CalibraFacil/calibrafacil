@@ -223,13 +223,6 @@ async function pushWithAdapter(params: {
   throw new Error(`O Omie não sincroniza o alvo ${params.target}`);
 }
 
-/**
- * Omie books every amount in reais and its API takes no currency: a service,
- * a billing document (its receivables or its OS) or any other record in
- * another currency is refused before a client is built or a call is made, so
- * 1.234,56 CAD never lands there as R$ 1.234,56. A customer carries no
- * amount and always goes.
- */
 function assertOmieCurrency(payload: IntegrationSyncPayload) {
   assertErpCurrency(
     "O Omie",

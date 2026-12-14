@@ -24,7 +24,6 @@ export const sessionKeys = {
   /** Finance access of the active organization (under the `finance` root). */
   financeAccess: (organizationId: string | undefined) =>
     ['finance', 'access', organizationId ?? 'no-org'] as const,
-  /** The laboratory's currency (under the `finance` root). */
   labCurrency: (organizationId: string | undefined) =>
     ['finance', 'currency', organizationId ?? 'no-org'] as const,
 }

@@ -320,8 +320,6 @@ ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_soft_delete_susp
 ALTER TABLE organization
   ADD CONSTRAINT organization_soft_delete_suspended
   CHECK (deleted_at IS NULL OR status = 'SUSPENDED');
--- The laboratory's currency and the two money tables that take it (migration 0148): an ISO
--- 4217 code, three upper-case letters.
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_currency_iso;
 ALTER TABLE organization
   ADD CONSTRAINT organization_currency_iso CHECK (currency ~ '^[A-Z]{3}$');

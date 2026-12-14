@@ -13,10 +13,6 @@ type ServiceOrderDocumentItem = {
 
 export type ServiceOrderDocumentData = {
   serviceOrderNumber: string;
-  /**
-   * ISO 4217 code of the order's money (quote and execution amounts): the
-   * laboratory's currency when the order was opened. BRL when absent.
-   */
   currency?: string | null;
   openedAt: Date | string;
   lab: {
