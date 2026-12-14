@@ -729,8 +729,21 @@ const SHOTS = [
         .getByText(/^(Treinamento e cursos|Training and courses)$/)
         .waitFor();
       await page.waitForTimeout(500);
-      return dialog;
+      return dialog
+        .locator("*")
+        .filter({
+          has: page.getByRole("button", {
+            name: /^(Sugestões para laboratórios de calibração|Suggestions for calibration laboratories)$/,
+          }),
+        })
+        .filter({
+          has: page.getByText(
+            /^(Locação de instrumentos|Renting out instruments)/,
+          ),
+        })
+        .last();
     },
+    pad: 8,
   },
   {
     name: "encerrar",
