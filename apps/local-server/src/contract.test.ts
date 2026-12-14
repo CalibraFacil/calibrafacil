@@ -542,6 +542,66 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     database.close();
   });
 
+  it("REQ-TC-4: customers list and get carry the cloud contract's country and identifiers", async () => {
+    const { app, database } = bootLocalServer();
+    const siret = {
+      id: 41,
+      scheme: "FR_SIRET",
+      value: "73282932000074",
+      display: "732 829 320 00074",
+      issuingCountry: "FR",
+      isPrimary: true,
+      validationState: "valid",
+      verification: null,
+    };
+    const bootstrap = cloudBootstrap();
+    applySyncBootstrap(database, {
+      ...bootstrap,
+      customers: [
+        ...bootstrap.customers,
+        {
+          id: 124,
+          name: "Métrologie Lyon",
+          taxId: siret.display,
+          country: "FR",
+          identifiers: [siret],
+          email: null,
+          phone: null,
+          address: null,
+          compliance: null,
+          updatedAt: NOW,
+        },
+      ],
+    });
+
+    const list = await parsedBody(
+      await app.request("/api/customers?query=73282932000074"),
+      customerEndpoints.list.response,
+    );
+    expect(list.data).toHaveLength(1);
+    expect(list.data[0]).toMatchObject({
+      id: 124,
+      taxId: siret.display,
+      country: "FR",
+      identifiers: [siret],
+    });
+    const detail = await parsedBody(
+      await app.request("/api/customers/124"),
+      customerEndpoints.get.response,
+    );
+    expect(detail.identifiers).toEqual([siret]);
+    const legacy = await parsedBody(
+      await app.request("/api/customers/123"),
+      customerEndpoints.get.response,
+    );
+    expect(legacy).toMatchObject({
+      taxId: "00.000.000/0001-00",
+      country: null,
+      identifiers: [],
+    });
+    database.close();
+  });
+
   it("REQ-TC-4: asset create, list and get parse", async () => {
     const { app, database } = bootLocalServer();
 
