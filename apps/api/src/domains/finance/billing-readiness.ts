@@ -80,9 +80,12 @@ export interface BillingReadinessQueue {
   items: BillingReadinessItem[];
 }
 
-async function isSaleExportModeActive(o: OrgDb, organizationId: string) {
+async function loadSaleExportModeScopes(o: OrgDb, organizationId: string) {
   const rows = await o
-    .select({ config: integrationConnection.config })
+    .select({
+      unitId: organizationIntegration.unitId,
+      config: integrationConnection.config,
+    })
     .from(organizationIntegration)
     .innerJoin(
       integrationConnection,
@@ -97,13 +100,17 @@ async function isSaleExportModeActive(o: OrgDb, organizationId: string) {
       ),
     );
 
-  return rows.some((row) => {
-    const config = normalizeContaAzulConnectionConfig(row.config);
-    return (
-      config.exportMode === "sale" ||
-      config.exportMode === "sale_and_receivable"
-    );
-  });
+  const scopes = rows
+    .filter((row) => {
+      const config = normalizeContaAzulConnectionConfig(row.config);
+      return (
+        config.exportMode === "sale" ||
+        config.exportMode === "sale_and_receivable"
+      );
+    })
+    .map((row) => row.unitId);
+  return (unitId: number) =>
+    scopes.some((scope) => scope === null || scope === unitId);
 }
 
 type BillingReadinessParams = {
@@ -179,32 +186,34 @@ async function readBillingReadinessQueue(
     organizationId,
     orderIds,
   );
-  const saleModeActive = orderIds.length
-    ? await isSaleExportModeActive(o, organizationId)
-    : false;
-  const unmappedPartRows =
-    saleModeActive && orderIds.length
-      ? await o
-          .select({
-            serviceOrderId: serviceOrderQuote.serviceOrderId,
-            total: count(),
-          })
-          .from(serviceOrderQuoteItem)
-          .innerJoin(
-            serviceOrderQuote,
-            eq(serviceOrderQuoteItem.quoteId, serviceOrderQuote.id),
-          )
-          .where(
-            and(
-              inArray(serviceOrderQuote.serviceOrderId, orderIds),
-              eq(serviceOrderQuote.status, "approved"),
-              eq(serviceOrderQuoteItem.type, "part"),
-              isNull(serviceOrderQuoteItem.materialId),
-              sql`(not ${serviceOrderQuoteItem.optional} or ${serviceOrderQuoteItem.id} = any(${serviceOrderQuote.approvedOptionalItemIds}))`,
-            ),
-          )
-          .groupBy(serviceOrderQuote.serviceOrderId)
-      : [];
+  const saleModeServes = orderIds.length
+    ? await loadSaleExportModeScopes(o, organizationId)
+    : () => false;
+  const saleModeOrderIds = billableOrders
+    .filter((order) => saleModeServes(order.unitId))
+    .map((order) => order.id);
+  const unmappedPartRows = saleModeOrderIds.length
+    ? await o
+        .select({
+          serviceOrderId: serviceOrderQuote.serviceOrderId,
+          total: count(),
+        })
+        .from(serviceOrderQuoteItem)
+        .innerJoin(
+          serviceOrderQuote,
+          eq(serviceOrderQuoteItem.quoteId, serviceOrderQuote.id),
+        )
+        .where(
+          and(
+            inArray(serviceOrderQuote.serviceOrderId, saleModeOrderIds),
+            eq(serviceOrderQuote.status, "approved"),
+            eq(serviceOrderQuoteItem.type, "part"),
+            isNull(serviceOrderQuoteItem.materialId),
+            sql`(not ${serviceOrderQuoteItem.optional} or ${serviceOrderQuoteItem.id} = any(${serviceOrderQuote.approvedOptionalItemIds}))`,
+          ),
+        )
+        .groupBy(serviceOrderQuote.serviceOrderId)
+    : [];
   const unmappedPartCountByOrder = new Map(
     unmappedPartRows.map((row) => [row.serviceOrderId, Number(row.total)]),
   );

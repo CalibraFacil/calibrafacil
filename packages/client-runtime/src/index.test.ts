@@ -2369,7 +2369,13 @@ describe("integrations runtime adapter", () => {
     const params = { id: "integration-1" };
     const message = "Integrações requer a API web/nuvem";
 
-    await expect(client.integrations.list()).resolves.toEqual({ data: [] });
+    await expect(client.integrations.list()).resolves.toEqual({
+      data: [],
+      units: [],
+    });
+    await expect(
+      client.integrations.setUnit({ params, body: { unitId: 1 } }),
+    ).rejects.toThrow(message);
     await expect(
       client.integrations.create({
         body: {
