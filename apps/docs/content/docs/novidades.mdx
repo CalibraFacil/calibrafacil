@@ -1,0 +1,112 @@
+---
+title: "Novidades"
+description: "O que mudou no CalibraFácil para quem usa o laboratório e o portal, da mudança mais recente para a mais antiga, com o link para a página de cada uma."
+---
+
+Esta página reúne as mudanças que a equipe do laboratório e os clientes notam, da mais recente
+para a mais antiga. Cada entrada leva à página que descreve a tela como ela é hoje.
+
+Cada laboratório roda a sua instalação, então o que vale para você é a versão instalada nela. A
+versão 0.5.1 é a última publicada; tudo o que está abaixo entra na 0.6.0. Quem opera a instalação
+encontra o que fazer ao atualizar em [Atualizações e migrações](./auto-hospedagem/atualizacoes.mdx),
+e quem integra por API, as mudanças de comportamento em [Mudanças da API](./integracoes/api/mudancas.mdx).
+A lista completa, commit a commit, fica no
+[`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md).
+
+## 2026-12-13: fuso horário do laboratório
+
+O laboratório escolhe o seu fuso em **Configurações → Organização** (**Fuso horário do
+laboratório**). Ele decide o dia e a hora de cada registro em todas as telas, no portal, nos
+e-mails, nas etiquetas e nos certificados, e o que é **hoje** para prazos, validades, relatórios e
+numeração. Todo laboratório começa em `America/Sao_Paulo`.
+
+- Uma data escolhida num campo de data (vencimento, validade, data de calibração) é gravada como
+  esse dia e aparece no mesmo dia em qualquer fuso.
+- Mudar o fuso não reescreve nada, e um certificado aprovado mantém o fuso da aprovação.
+- O aplicativo desktop sem conexão também conta o dia no fuso do laboratório.
+
+Veja [Fuso horário](./plataforma/organizacao-e-membros.mdx#fuso-horário).
+
+## 2026-12-13: moeda do laboratório
+
+A **Moeda do laboratório**, em **Configurações → Organização**, é a moeda dos preços, orçamentos e
+cobranças criados a partir da mudança; o padrão é o real. Nenhum valor é convertido: o que já
+existe fica na moeda em que foi criado, e cada valor aparece com o símbolo da própria moeda. Uma
+OS cobra numa moeda só. A Conta Azul e o Omie recebem só reais e recusam, com o motivo, um
+documento em outra moeda. Veja [Moeda](./plataforma/organizacao-e-membros.mdx#moeda).
+
+## 2026-12-13: acreditação por qualquer organismo
+
+Na seção **Acreditação** de **Configurações → Organização**, o laboratório escolhe o **Organismo de
+acreditação**. Com a Cgcre, o certificado sai com o selo RBC, como antes. Com qualquer outro
+organismo, sai o nome dele e o número como foi emitido (por exemplo `7486.01`), sem selo. A tela
+mostra uma prévia do que o certificado imprime. Veja
+[Organização e membros](./plataforma/organizacao-e-membros.mdx) e
+[Layout e numeração](./certificados/layout-e-numeracao.mdx).
+
+## 2026-12-13: Omie
+
+O laboratório pode ligar o ERP Omie em **Configurações → Integrações**: clientes, serviços e
+faturamento vão para o Omie, como contas a receber ou como ordem de serviço, e as baixas voltam
+como parcelas pagas. O cartão mostra o logotipo do Omie, como o da Conta Azul. Veja
+[Omie](./integracoes/omie.mdx).
+
+## 2026-12-13: SSO num botão
+
+Numa instalação que atende um laboratório só, a tela de entrada pode mostrar **Entrar com** e o
+nome do provedor (por exemplo, **Entrar com Microsoft**), sem slug nem e-mail. O login por SSO
+voltou a funcionar do começo ao fim, e um login recusado ou expirado volta à tela de entrada com
+o motivo, sem revelar quais laboratórios usam o sistema. Veja
+[SSO corporativo](./primeiros-passos/acesso.mdx#sso-corporativo).
+
+## 2026-12-13: francês do Canadá e espanhol
+
+A interface do laboratório e a do portal ganharam **Français (Canada)** e **Español**, além do
+português e do inglês. Datas e números seguem o idioma; no espanhol, seguem o país do navegador.
+A página inicial do projeto também existe em francês e em espanhol. Veja
+[Idioma e preferências](./primeiros-passos/idioma-e-preferencias.mdx).
+
+## 2026-12-13: números digitados no formato do idioma
+
+Um número digitado num formulário é lido no formato do idioma da tela: `1.234,5` em português,
+`1,234.5` em inglês, `1 234,5` em francês. Um número que possa ser lido de dois jeitos é
+recusado, com as leituras para escolher. Veja
+[O que muda com o idioma](./primeiros-passos/idioma-e-preferencias.mdx#o-que-muda-com-o-idioma).
+
+## 2026-12-13: interface em inglês e esta documentação
+
+A interface do laboratório e a do portal passaram a existir em inglês, com a escolha no menu da
+conta, no grupo **Idioma**. Esta documentação foi reescrita para o aplicativo de hoje, em
+português e em inglês, com uma seção para quem hospeda a própria instalação e outra para quem
+desenvolve. As mensagens do sistema não mandam mais procurar um suporte: elas indicam quem
+administra a instalação.
+
+## 2026-12-12: o aplicativo reorganizado
+
+O aplicativo do laboratório e o portal do cliente foram reorganizados:
+
+- a barra de módulos e o painel de visões: **Meu trabalho**, **Operação**, **Cadastros**,
+  **Laboratório**, **Qualidade**, **Financeiro** e **Relatórios**
+  ([Navegação](./primeiros-passos/navegacao.mdx));
+- **Meu trabalho** como primeira tela, com o que espera por você conforme o seu papel
+  ([Meu trabalho](./primeiros-passos/meu-trabalho.mdx));
+- a paleta de comandos, com **Ctrl+K** ([Paleta de comandos e atalhos](./primeiros-passos/paleta-de-comandos.mdx));
+- as páginas de registro num só formato, com o andamento dentro das abas de etapa;
+- no portal, **Início**, **Pedidos** (solicitações e ordens de serviço numa lista só), a aprovação
+  do orçamento e **Documentos** ([O portal visto pelo cliente](./portal-do-cliente/visao-geral.mdx));
+- a prévia do certificado em PDF dentro do aplicativo e do portal.
+
+## 2026-12-12: a OS cobra as calibrações dela, uma vez só
+
+Uma calibração aberta a partir de uma ordem de serviço, ou ligada a ela, é cobrada só pela OS: o
+documento da OS cobra os itens do orçamento e uma linha por calibração. Uma calibração não é
+cobrada duas vezes, e **Pronto para faturar** mostra cada linha que será cobrada antes do envio. O
+envio automático em **Certificado aprovado** passou a acontecer quando o certificado é emitido.
+Veja [Pronto para faturar](./financeiro/pronto-para-faturar.mdx).
+
+## 2026-12-12: uma regra para os números impressos
+
+A incerteza expandida sai com dois algarismos significativos, os erros e os valores de referência
+na casa decimal da incerteza, e as leituras na resolução do instrumento, do mesmo jeito na tela
+de resultados, no portal e no certificado. Veja
+[Cálculos de incerteza](./incerteza/motor-matematico.mdx).
