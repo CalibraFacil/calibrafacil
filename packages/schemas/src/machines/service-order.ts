@@ -1,7 +1,7 @@
 import {
   SERVICE_ORDER_STATUSES,
   type ServiceOrderStatus,
-} from "@calibra-facil/shared";
+} from "@calibra-facil/shared/service-orders";
 import { defineStateMachine, type Transition } from "../state-machine";
 
 const SERVICE_ORDER_COMMANDS = [
