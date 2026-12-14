@@ -9,13 +9,18 @@ permissions:
 
 jobs:
   integration:
-    name: Integration (${{ matrix.app }})
+    name: Integration (${{ matrix.app }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        app: [api, worker]
+        include:
+          - { app: api, shard: 1/4 }
+          - { app: api, shard: 2/4 }
+          - { app: api, shard: 3/4 }
+          - { app: api, shard: 4/4 }
+          - { app: worker, shard: "" }
     env:
       TZ: ${{ matrix.app == 'worker' && 'America/Sao_Paulo' || 'UTC' }}
 
@@ -44,4 +49,6 @@ jobs:
           major: ${{ steps.pg.outputs.major }}
 
       - name: Integration tests (apps/${{ matrix.app }})
-        run: pnpm --dir apps/${{ matrix.app }} test:integration
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: pnpm --dir apps/${{ matrix.app }} test:integration ${SHARD:+--shard="$SHARD"}
