@@ -30,6 +30,7 @@ function fetcher(id: string): SearchFetcher {
 function jobRow(overrides: Record<string, unknown>) {
   return {
     id: 1,
+    publicId: `job-${String(overrides.id ?? 1)}`,
     jobId: 'CAL-2026-0125',
     certificateName: null,
     status: 'REVIEW',
@@ -55,8 +56,8 @@ describe('jobs register', () => {
     expect(result.job?.hits[0]).toMatchObject({
       key: 'job:1',
       title: 'CAL-2026-0125',
-      href: '/dashboard/jobs/CAL-2026-0125',
-      peekId: 'CAL-2026-0125',
+      href: '/dashboard/jobs/job-1',
+      peekId: 'job-1',
       subtitle: 'Marte Indústria · Paquímetro 150 mm · Em revisão',
       codes: ['CAL-2026-0125'],
     })
@@ -80,7 +81,7 @@ describe('jobs register', () => {
     expect(result.certificate?.hits[0]).toMatchObject({
       type: 'certificate',
       title: 'Certificado 2026-0142',
-      href: '/dashboard/jobs/CAL-2026-0200',
+      href: '/dashboard/jobs/job-2',
       codes: ['Certificado 2026-0142'],
     })
     expect(result.job?.hits).toEqual([])
@@ -151,6 +152,7 @@ describe('other registers', () => {
       data: [
         {
           id: 12,
+          publicId: 'request-12',
           status: 'PENDING',
           customerName: 'Marte Indústria',
           itemCount: 3,
@@ -164,7 +166,7 @@ describe('other registers', () => {
     })
     expect(result.request?.hits[0]).toMatchObject({
       title: 'Solicitação #12',
-      href: '/dashboard/requests/12',
+      href: '/dashboard/requests/request-12',
       subtitle: 'Marte Indústria · 3 instrumentos · Pendente',
     })
     await fetcher('requests').run('Marte', 10)
@@ -178,6 +180,7 @@ describe('other registers', () => {
       data: [
         {
           id: 9,
+          publicId: 'asset-9',
           tag: 'PAQ-0042',
           name: 'Paquímetro 150 mm',
           assetTypeName: 'Paquímetro',
@@ -194,13 +197,14 @@ describe('other registers', () => {
       code: 'PAQ-0042',
       codes: ['PAQ-0042'],
       keys: ['SN-998'],
-      href: '/dashboard/assets/paq-0042',
+      href: '/dashboard/assets/asset-9',
     })
 
     mocks.customersList.mockResolvedValue({
       data: [
         {
           id: 3,
+          publicId: 'customer-3',
           name: 'Marte Indústria',
           tradeName: null,
           taxId: '12.345.678/0001-90',
@@ -213,7 +217,7 @@ describe('other registers', () => {
     expect(customer.customer?.hits[0]).toMatchObject({
       keys: ['12.345.678/0001-90'],
       subtitle: '12.345.678/0001-90 · lab@marte.test',
-      href: '/dashboard/clients/12-345-678-0001-90',
+      href: '/dashboard/clients/customer-3',
     })
   })
 
@@ -222,6 +226,7 @@ describe('other registers', () => {
       data: [
         {
           id: 4,
+          publicId: 'standard-4',
           name: 'Bloco padrão 10 mm',
           serialNumber: 'BP-10',
           certificateNumber: 'RBC-555',

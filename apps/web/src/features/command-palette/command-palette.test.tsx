@@ -137,6 +137,7 @@ function deferred<T>() {
 function jobRow(id: number, jobId: string, overrides = {}) {
   return {
     id,
+    publicId: `job-${id}`,
     jobId,
     certificateName: null,
     status: 'REVIEW',
@@ -368,7 +369,7 @@ it('a pasted calibration code is searched at the root and its exact match opens 
   )
   fireEvent.keyDown(input, { key: 'Enter' })
   expect(mocks.navigate).toHaveBeenCalledWith({
-    href: '/dashboard/jobs/CAL-2026-0125',
+    href: '/dashboard/jobs/job-1',
   })
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 })
@@ -406,7 +407,7 @@ it('after a new query the selection goes to its first result, not the row the us
   })
   fireEvent.keyDown(input, { key: 'Enter' })
   expect(mocks.navigate).toHaveBeenCalledWith({
-    href: '/dashboard/jobs/CAL-2026-0125',
+    href: '/dashboard/jobs/job-1',
   })
 })
 
@@ -751,7 +752,7 @@ it('Enter right after a paste opens the exact match once it resolves', async () 
   answer.resolve(page([jobRow(2, 'CAL-2026-0126'), jobRow(1, 'CAL-2026-0125')]))
   await waitFor(() =>
     expect(mocks.navigate).toHaveBeenCalledWith({
-      href: '/dashboard/jobs/CAL-2026-0125',
+      href: '/dashboard/jobs/job-1',
     }),
   )
 })
