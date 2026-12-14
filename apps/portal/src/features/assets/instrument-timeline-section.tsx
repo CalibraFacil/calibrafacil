@@ -44,7 +44,7 @@ function EventLink({
   link: InstrumentEventLink;
   children: ReactNode;
 }) {
-  const className = "font-mono font-normal hover:underline";
+  const className = "font-mono font-normal whitespace-nowrap hover:underline";
   switch (link.to) {
     case "/requests/$id":
       return (
@@ -72,7 +72,9 @@ function toTimelineItem(event: InstrumentEvent): TimelineItem {
     event.link ? (
       <EventLink link={event.link}>{event.code}</EventLink>
     ) : (
-      <span className="font-mono font-normal">{event.code}</span>
+      <span className="font-mono font-normal whitespace-nowrap">
+        {event.code}
+      </span>
     )
   ) : null;
   const certificate = event.certificate;
