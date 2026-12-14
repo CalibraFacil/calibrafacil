@@ -36303,10 +36303,10 @@ msgstr "The laboratory has already issued certificates or billing documents: the
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Certificados de assinatura e política de assinatura"
-msgstr"Signing certificates and signing policy"
+msgstr "Signing certificates and signing policy"
 
 #: apps/web/src/features/onboarding/country-step.tsx
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgctxt "paper size"
 msgid "Papel"
-msgstr"Paper"
+msgstr "Paper"

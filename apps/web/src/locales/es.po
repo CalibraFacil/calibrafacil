@@ -36303,10 +36303,10 @@ msgstr "El laboratorio ya emitió certificados o documentos de cobro: el país s
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Certificados de assinatura e política de assinatura"
-msgstr"Certificados de firma y política de firma"
+msgstr "Certificados de firma y política de firma"
 
 #: apps/web/src/features/onboarding/country-step.tsx
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgctxt "paper size"
 msgid "Papel"
-msgstr"Papel"
+msgstr "Papel"
