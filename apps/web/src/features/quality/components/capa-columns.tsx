@@ -124,6 +124,8 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
   {
     accessorKey: 'status',
     header: () => t`Status`,
-    cell: ({ row }) => <CapaStatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <CapaStatusBadge status={row.original.status} appearance="plain" />
+    ),
   },
 ]

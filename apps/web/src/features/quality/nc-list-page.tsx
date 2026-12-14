@@ -1,6 +1,8 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { i18n } from '@lingui/core'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
+import { useRef, useState } from 'react'
+import { ShapesIcon } from 'lucide-react'
 import {
   parseAsInteger,
   parseAsString,
@@ -11,11 +13,32 @@ import {
 import { NON_CONFORMANCE_STATUS } from '@calibra-facil/schemas/machines'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
+import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable } from '@calibra-facil/ui/data-table'
+import {
+  FilterBar,
+  FilterMenuButton,
+  type FilterProperty,
+} from '@calibra-facil/ui/filter-bar'
+import { ListDisplayOptions } from '@calibra-facil/ui/list-display-options'
+import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
+import { CopySelectionAction } from '@/components/list/copy-selection-action'
+import {
+  listShortcutHint,
+  useListShortcuts,
+} from '@/components/list/list-shortcuts'
+import { SavedViewTabs } from '@/components/list/saved-view-tabs'
+import {
+  LIST_DISPLAY_KEYS,
+  groupRows,
+  useListDisplay,
+  visibleRowsOf,
+} from '@/components/list/use-list-display'
+import { useListSelection } from '@/components/list/use-list-selection'
+import { useSavedViews } from '@/components/list/use-saved-views'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { TableState } from '@calibra-facil/ui/table'
 import {
-  ListFilterTabs,
   ListFooter,
   ListFrame,
   ListPagination,
@@ -27,13 +50,6 @@ import { NonconformityIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@calibra-facil/ui/select'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
@@ -70,6 +86,14 @@ import {
 } from '@/features/quality/types'
 
 const NC_LIST_LIMIT = 25
+
+const NC_PROPERTIES = [
+  'description',
+  'type',
+  'disposition',
+  'detectedAt',
+  'ageDays',
+] as const
 
 function statusTabs(): ReadonlyArray<{
   value: NonConformanceStatus | ''
@@ -128,6 +152,17 @@ export function NCListPage() {
     },
   })
   const committedSearch = search.trim()
+  const display = useListDisplay<'status'>({
+    groupings: ['status'],
+    properties: NC_PROPERTIES,
+  })
+  const savedViews = useSavedViews({
+    listKey: 'nc',
+    keys: ['status', 'query', 'type', ...LIST_DISPLAY_KEYS],
+    tabKey: 'status',
+  })
+  const searchInput = useRef<HTMLInputElement>(null)
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false)
 
   const organizationId = activeOrganizationId ?? 'no-org'
   const canLoad =
@@ -151,6 +186,51 @@ export function NCListPage() {
   })
 
   const rows = data?.data ?? []
+  const groups =
+    display.group === 'none'
+      ? undefined
+      : groupRows(
+          rows,
+          (nc) => nc.status,
+          NON_CONFORMANCE_STATUS.states.map((status) => ({
+            id: status,
+            label: NON_CONFORMANCE_STATUS.label(status),
+            leading: (
+              <StatusGlyph
+                glyph={NON_CONFORMANCE_STATUS.glyph(status)}
+                tone={NON_CONFORMANCE_STATUS.tone(status)}
+              />
+            ),
+          })),
+        )
+  const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
+  const selection = useListSelection({
+    rows: visibleRows,
+    getId: (nc) => String(nc.id),
+  })
+  useListShortcuts({
+    onFilter: () => setFilterMenuOpen(true),
+    onSearch: () => searchInput.current?.focus(),
+    onClearSelection: selection.count > 0 ? selection.clear : undefined,
+  })
+  const filterProperties: FilterProperty[] = [
+    {
+      id: 'type',
+      label: t`Tipo`,
+      icon: ShapesIcon,
+      options: NON_CONFORMANCE_TYPES.map((type) => ({
+        value: type,
+        label: labelOf(NC_TYPE_LABELS, type) ?? type,
+      })),
+    },
+  ]
+  const filterValues = { type: typeFilter ? [typeFilter] : [] }
+  const changeFilter = (id: string, values: ReadonlyArray<string>) => {
+    if (id !== 'type') return
+    const next = NON_CONFORMANCE_TYPES.find((type) => type === values.at(-1))
+    void setTypeFilter(next ?? '')
+    void setPage(1)
+  }
   const clamped = useClampedPage({
     page: urlPage,
     pageSize: NC_LIST_LIMIT,
@@ -249,55 +329,64 @@ export function NCListPage() {
       <ListFrame>
         <ListToolbar>
           <ListSearch
+            inputRef={searchInput}
             value={searchBox.value}
             onValueChange={searchBox.onChange}
             placeholder={t`Buscar por número ou descrição…`}
           />
-          <ListFilterTabs
+          <SavedViewTabs
             value={statusFilter}
             onValueChange={(value) => {
               void setStatusFilter(value)
               void setPage(1)
             }}
-            items={statusTabs().map((tab) => ({
+            views={statusTabs().map((tab) => ({
               value: tab.value,
               label: tab.label,
               count: tabCount(tab.value),
             }))}
+            label={t`Filtrar por status`}
+            personal={savedViews}
           />
-          <ListToolbarEnd>
-            <Select
-              value={typeFilter}
-              onValueChange={(value) => {
-                const next = NON_CONFORMANCE_TYPES.find(
-                  (item) => item === value,
-                )
-                void setTypeFilter(next ?? '')
-                void setPage(1)
-              }}
-            >
-              <SelectTrigger
-                size="sm"
-                aria-label={t`Filtrar por tipo`}
-                className="w-44"
-              >
-                <SelectValue>
-                  {typeFilter
-                    ? labelOf(NC_TYPE_LABELS, typeFilter)
-                    : t`Todos os tipos`}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">{t`Todos os tipos`}</SelectItem>
-                {NON_CONFORMANCE_TYPES.map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {labelOf(NC_TYPE_LABELS, type)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <ListToolbarEnd className="gap-1.5">
+            <FilterMenuButton
+              activeCount={typeFilter ? 1 : 0}
+              properties={filterProperties}
+              values={filterValues}
+              onChange={changeFilter}
+              open={filterMenuOpen}
+              onOpenChange={setFilterMenuOpen}
+              shortcut={listShortcutHint('filter')}
+            />
+            <ListDisplayOptions
+              groupings={[{ value: 'status', label: t`Status` }]}
+              group={display.group}
+              onGroupChange={display.setGroup}
+              properties={[
+                { id: 'ncNumber', label: t`NC`, locked: true },
+                { id: 'description', label: t`Descrição` },
+                { id: 'type', label: t`Tipo` },
+                { id: 'disposition', label: t`Disposição` },
+                { id: 'detectedAt', label: t`Detectada em` },
+                { id: 'ageDays', label: t`Idade` },
+                { id: 'status', label: t`Status`, locked: true },
+              ]}
+              hidden={display.hidden}
+              onHiddenChange={display.setHidden}
+              modified={display.modified}
+              onReset={display.reset}
+            />
           </ListToolbarEnd>
         </ListToolbar>
+        <FilterBar
+          properties={filterProperties}
+          values={filterValues}
+          onChange={changeFilter}
+          onClearAll={() => {
+            void setTypeFilter('')
+            void setPage(1)
+          }}
+        />
 
         {error ? (
           <ListErrorState
@@ -311,7 +400,7 @@ export function NCListPage() {
               <EmptyState
                 size="sm"
                 icon={NonconformityIcon}
-                title={t`Nenhum resultado`}
+                title={t`Nenhuma não conformidade com estes filtros`}
                 description={t`Nenhuma não conformidade combina com a busca e os filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
@@ -343,6 +432,13 @@ export function NCListPage() {
                 columns={ncColumns}
                 density="rich"
                 data={rows}
+                groups={groups}
+                collapsedGroups={display.collapsed}
+                onToggleGroup={display.toggleGroup}
+                columnVisibility={display.columnVisibility}
+                selection={selection.tableSelection(
+                  (nc) => t`Selecionar ${nc.ncNumber}`,
+                )}
                 isLoading={isLoading}
                 onRowClick={openNc}
                 itemName={t`não conformidades`}
@@ -353,7 +449,7 @@ export function NCListPage() {
                 <StackedRowsSkeleton label={t`Carregando não conformidades`} />
               ) : (
                 <StackedRows label={t`Não conformidades`}>
-                  {rows.map((nc) => (
+                  {visibleRows.map((nc) => (
                     <StackedRow
                       key={nc.id}
                       link={(props) => (
@@ -390,6 +486,27 @@ export function NCListPage() {
         )}
       </ListFrame>
       {urlSync}
+      <BulkActionBar
+        count={selection.count}
+        label={plural(selection.count, {
+          0: 'Nenhuma selecionada',
+          one: '# selecionada',
+          other: '# selecionadas',
+        })}
+        onClear={selection.clear}
+      >
+        <CopySelectionAction
+          values={selection.selectedRows.map((nc) => nc.ncNumber)}
+          label={t`Copiar números`}
+          copied={(count) =>
+            plural(count, {
+              0: 'Nenhum número copiado',
+              one: '# número copiado',
+              other: '# números copiados',
+            })
+          }
+        />
+      </BulkActionBar>
     </PageContainer>
   )
 }
