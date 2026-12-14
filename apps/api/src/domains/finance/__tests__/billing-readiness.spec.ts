@@ -308,7 +308,7 @@ describe("computeBillingReadinessQueue", () => {
       ],
       [],
       [],
-      [{ config: { exportMode: "sale" } }],
+      [{ unitId: null, config: { exportMode: "sale" } }],
       [{ serviceOrderId: 42, total: 2 }],
       [],
     );
@@ -336,6 +336,57 @@ describe("computeBillingReadinessQueue", () => {
         owner: "commercial",
         scope: "order",
       }),
+    );
+  });
+
+  it("does not block an order of a unit whose ERP does not export sales", async () => {
+    useDbResults(
+      [{ status: "ACTIVE" }],
+      [
+        {
+          id: 42,
+          number: "OS-42",
+          status: "delivered",
+          closingReason: null,
+          customerId: 10,
+          customerName: "Cliente A",
+          taxId: "12345678000190",
+          email: "financeiro@cliente.test",
+          address: { city: "Sao Paulo", state: "SP" },
+          unitId: 7,
+          unitName: "Matriz",
+          amountApprovedCents: 120_00,
+          evaluationFeeApplied: false,
+          evaluationFeeCents: 0,
+          readyAt: null,
+          deliveredAt: new Date("2026-05-20T00:00:00.000Z"),
+          closedAt: null,
+          billingDocumentId: null,
+        },
+      ],
+      [],
+      [],
+      [{ unitId: 8, config: { exportMode: "sale" } }],
+      [],
+    );
+
+    const queue = await orgDb("org-1").transaction((o) =>
+      computeBillingReadinessQueue(
+        {
+          organizationId: "org-1",
+          scope: {
+            activeUnitId: 7,
+            accessibleUnitIds: [7],
+            selectedUnitScope: "unit",
+          },
+        },
+        o,
+      ),
+    );
+
+    expect(queue.items).toHaveLength(1);
+    expect(queue.items[0]?.blockers).not.toContainEqual(
+      expect.objectContaining({ code: "BLOCKED_BY_UNMAPPED_SERVICE" }),
     );
   });
 });
