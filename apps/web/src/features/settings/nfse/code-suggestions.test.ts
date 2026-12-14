@@ -9,7 +9,7 @@ import {
   fiscalGuideUrl,
   serviceCodeSuggestions,
 } from './code-suggestions'
-import { serviceCodeFormFrom } from './forms'
+import { parseServiceCodeForm, serviceCodeFormFrom } from './forms'
 import {
   LEGAL_REFERENCE_RECORDS,
   legalReferenceCitation,
@@ -78,6 +78,11 @@ describe('fiscal code suggestions for calibration laboratories', () => {
       nbsCode: '114044200',
       issRatePercent: '',
       issRetention: '',
+      simplesActivityCode: '09',
+      ibsCbsOperationAtLab: '050101',
+      ibsCbsOperationOnSite: '050102',
+      ibsCbsCst: '000',
+      ibsCbsClassCode: '000001',
     })
     expect(
       applyServiceCodeSuggestion(
@@ -87,6 +92,11 @@ describe('fiscal code suggestions for calibration laboratories', () => {
           nbsCode: '',
           issRatePercent: '2,5',
           issRetention: 'retained_by_customer',
+          simplesActivityCode: '',
+          ibsCbsOperationAtLab: '',
+          ibsCbsOperationOnSite: '',
+          ibsCbsCst: '',
+          ibsCbsClassCode: '',
         },
         calibration,
       ),
@@ -95,6 +105,38 @@ describe('fiscal code suggestions for calibration laboratories', () => {
       issRatePercent: '2,5',
       issRetention: 'retained_by_customer',
     })
+  })
+
+  it('every suggestion carries its IBS/CBS codes and their source, and they pass the form checks', () => {
+    for (const suggestion of serviceCodeSuggestions()) {
+      const filled = applyServiceCodeSuggestion(
+        { ...serviceCodeFormFrom(null), issRetention: 'not_retained' },
+        suggestion,
+      )
+      expect(parseServiceCodeForm(filled).ok, suggestion.id).toBe(true)
+      const item = lc116ItemOf(suggestion.nationalTaxCode)?.replace(/^0/, '')
+      expect(legalReferenceCitation(suggestion.ibsCbs.reference)).toContain(
+        `item ${item}`,
+      )
+      const record = LEGAL_REFERENCE_RECORDS[suggestion.ibsCbs.reference]
+      expect(record.officialText).toContain(suggestion.ibsCbs.operationAtLab)
+      expect(record.officialText).toContain(suggestion.ibsCbs.operationOnSite)
+      expect(record.officialText).toContain(
+        `${Number(suggestion.ibsCbs.simplesActivityCode)} – `,
+      )
+      expect(record.officialText).toContain(suggestion.ibsCbs.classCode)
+      expect(record.source).toMatch(/^https:\/\/www\.gov\.br\/nfse\//)
+      expect(suggestion.ibsCbs.basis).not.toMatch(
+        /\bLC\s?\d|Lei\b|art\.|subitem|§|Anexo/,
+      )
+      expect(
+        suggestion.ibsCbs.classCode.startsWith(suggestion.ibsCbs.cst),
+      ).toBe(true)
+    }
+    const maintenance = serviceCodeSuggestions().find(
+      (suggestion) => suggestion.id === 'maintenance',
+    )
+    expect(maintenance?.ibsCbs.simplesActivityCode).toBe('07')
   })
 
   it('links the guide in Portuguese, and in English for every other language', () => {

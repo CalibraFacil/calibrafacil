@@ -8,7 +8,9 @@ import {
   ServiceFiscalCodeInputSchema,
   type NfseEnvironment,
   type NfseFiscalProfileInput,
+  type NfseIbsCbsSimplesRegime,
   type NfseIssRetention,
+  type NfseSimplesActivity,
   type NfseSimplesOption,
   type NfseSimplesTaxRegime,
   type NfseSpecialTaxRegime,
@@ -25,6 +27,7 @@ export type NfseProfileForm = {
   municipalityCode: string
   simplesOption: NfseSimplesOption | ''
   simplesTaxRegime: NfseSimplesTaxRegime | ''
+  ibsCbsSimplesRegime: NfseIbsCbsSimplesRegime | ''
   specialTaxRegime: NfseSpecialTaxRegime
   signingCertificateId: string
   environment: NfseEnvironment
@@ -64,6 +67,7 @@ export function profileFormFrom(
     municipalityCode: profile?.municipalityCode ?? '',
     simplesOption: profile?.simplesOption ?? '',
     simplesTaxRegime: profile?.simplesTaxRegime ?? '',
+    ibsCbsSimplesRegime: profile?.ibsCbsSimplesRegime ?? '',
     specialTaxRegime: profile?.specialTaxRegime ?? 'none',
     signingCertificateId:
       profile?.signingCertificateId == null
@@ -85,6 +89,7 @@ const PROFILE_FIELDS: readonly (keyof NfseProfileForm)[] = [
   'municipalityCode',
   'simplesOption',
   'simplesTaxRegime',
+  'ibsCbsSimplesRegime',
   'specialTaxRegime',
   'signingCertificateId',
   'environment',
@@ -123,6 +128,10 @@ export function parseProfileForm(
     simplesTaxRegime:
       form.simplesOption === 'me_epp' && form.simplesTaxRegime !== ''
         ? form.simplesTaxRegime
+        : null,
+    ibsCbsSimplesRegime:
+      form.simplesOption === 'me_epp' && form.ibsCbsSimplesRegime !== ''
+        ? form.ibsCbsSimplesRegime
         : null,
     specialTaxRegime: form.specialTaxRegime,
     signingCertificateId: idOrNull(form.signingCertificateId),
@@ -163,6 +172,11 @@ export type ServiceCodeForm = {
   nbsCode: string
   issRatePercent: string
   issRetention: NfseIssRetention | ''
+  simplesActivityCode: NfseSimplesActivity | ''
+  ibsCbsOperationAtLab: string
+  ibsCbsOperationOnSite: string
+  ibsCbsCst: string
+  ibsCbsClassCode: string
 }
 
 export function serviceCodeFormFrom(
@@ -174,6 +188,11 @@ export function serviceCodeFormFrom(
     nbsCode: code?.nbsCode ?? '',
     issRatePercent: percentText(code?.issRateBps ?? null),
     issRetention: code?.issRetention ?? '',
+    simplesActivityCode: code?.simplesActivityCode ?? '',
+    ibsCbsOperationAtLab: code?.ibsCbsOperationAtLab ?? '',
+    ibsCbsOperationOnSite: code?.ibsCbsOperationOnSite ?? '',
+    ibsCbsCst: code?.ibsCbsCst ?? '',
+    ibsCbsClassCode: code?.ibsCbsClassCode ?? '',
   }
 }
 
@@ -182,6 +201,11 @@ const SERVICE_CODE_FIELDS: readonly (keyof ServiceCodeForm)[] = [
   'municipalTaxCode',
   'nbsCode',
   'issRetention',
+  'simplesActivityCode',
+  'ibsCbsOperationAtLab',
+  'ibsCbsOperationOnSite',
+  'ibsCbsCst',
+  'ibsCbsClassCode',
 ]
 
 function serviceCodeField(path: PropertyKey | undefined) {
@@ -195,6 +219,9 @@ export function parseServiceCodeForm(
   const errors: FormErrors<ServiceCodeForm> = {}
   if (form.nationalTaxCode.trim() === '') {
     errors.nationalTaxCode = t`Informe o código de tributação nacional`
+  }
+  if (form.nbsCode.trim() === '') {
+    errors.nbsCode = t`Informe o código NBS: a nota que declara IBS e CBS exige`
   }
   if (form.issRetention === '') {
     errors.issRetention = t`Escolha a regra de retenção do ISS`
@@ -210,6 +237,12 @@ export function parseServiceCodeForm(
     nbsCode: form.nbsCode,
     issRateBps: issRateBps ?? null,
     issRetention: form.issRetention === '' ? undefined : form.issRetention,
+    simplesActivityCode:
+      form.simplesActivityCode === '' ? null : form.simplesActivityCode,
+    ibsCbsOperationAtLab: form.ibsCbsOperationAtLab,
+    ibsCbsOperationOnSite: form.ibsCbsOperationOnSite,
+    ibsCbsCst: form.ibsCbsCst,
+    ibsCbsClassCode: form.ibsCbsClassCode,
   })
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {

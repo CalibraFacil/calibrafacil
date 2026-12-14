@@ -56,6 +56,7 @@ import {
   type FormErrors,
   type NfseProfileForm,
 } from './forms'
+import { IbsCbsRegimeField } from './ibs-cbs-fields'
 import {
   nfseSettingsKeys,
   nfseSettingsQueryOptions,
@@ -386,6 +387,14 @@ function NfseSettingsForm({
                 </SelectContent>
               </Select>
             </Field>
+          ) : null}
+          {form.simplesOption === 'me_epp' ? (
+            <IbsCbsRegimeField
+              value={form.ibsCbsSimplesRegime}
+              error={errors.ibsCbsSimplesRegime}
+              readOnly={frozen}
+              onChange={(regime) => set('ibsCbsSimplesRegime', regime)}
+            />
           ) : null}
           <SettingsFormRow>
             <Field label={t`Regime especial de tributação municipal`}>

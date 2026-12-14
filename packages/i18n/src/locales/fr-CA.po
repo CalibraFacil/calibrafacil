@@ -16,8 +16,28 @@ msgid "A alíquota do ISS vai de 0% a 5%"
 msgstr "Le taux de l’ISS va de 0 % à 5 %"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A atividade 10 do Simples é a do transporte municipal de passageiros, e só vale para ele"
+msgstr "L’activité 10 du Simples est le transport municipal de passagers, et ne vaut que pour lui"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A atividade 11 do Simples é a da locação de bens móveis (99.04.01), e só vale para ela"
+msgstr "L’activité 11 du Simples est la location de biens meubles (99.04.01), et ne vaut que pour elle"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "a atividade do Simples Nacional, nos códigos fiscais do serviço"
+msgstr "l’activité du Simples Nacional, dans les codes fiscaux du service"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A chave de acesso deve ter 44 dígitos"
 msgstr "La clé d’accès doit comporter 44 chiffres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A classificação tributária começa pelos 3 dígitos da situação tributária"
+msgstr "La classification fiscale commence par les 3 chiffres de la situation fiscale"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A classificação tributária tem 6 dígitos (ex.: 000001)"
+msgstr "La classification fiscale a 6 chiffres (ex. : 000001)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A data de emissão está fora da vigência da acreditação do laboratório."
@@ -34,6 +54,14 @@ msgstr "L’émission a été autorisée avec une justification d’écart par r
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A fila local de envio existe apenas no desktop"
 msgstr "La file d’envoi locale n’existe que dans l’application de bureau"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A forma de pagar o IBS e a CBS no Simples Nacional só se aplica a ME/EPP"
+msgstr "Le mode de paiement de l’IBS et de la CBS dans le Simples Nacional ne s’applique qu’aux ME/EPP"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "a forma de pagar o IBS e a CBS no Simples Nacional, nas configurações da unidade"
+msgstr "le mode de paiement de l’IBS et de la CBS dans le Simples Nacional, dans les paramètres de l’unité"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A frequência deve ser maior que zero"
@@ -94,6 +122,14 @@ msgstr "Le mot de passe est trop long. Utilisez un mot de passe plus court."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A série da DPS vai de 1 a 49999 para emissão por aplicativo"
 msgstr "La série de la DPS va de 1 à 49999 pour l’émission par application"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "a situação e a classificação tributária do IBS e da CBS, nos códigos fiscais do serviço"
+msgstr "la situation et la classification fiscales de l’IBS et de la CBS, dans les codes fiscaux du service"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A situação tributária do IBS e da CBS tem 3 dígitos (ex.: 000)"
+msgstr "La situation fiscale de l’IBS et de la CBS a 3 chiffres (ex. : 000)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A tecnologia do instrumento é obrigatória"
@@ -208,6 +244,10 @@ msgid "Arquivado"
 msgstr "Archivé"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "As atividades 12 e 13 do Simples são as da construção civil (7.02 e 7.05), e só valem para elas"
+msgstr "Les activités 12 et 13 du Simples sont celles de la construction (7.02 et 7.05), et ne valent que pour elles"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
 msgstr "Les paramètres fiscaux de la NFS-e ne sont pas encore remplis pour cette succursale."
 
@@ -298,6 +338,10 @@ msgstr "CAPA introuvable"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Carta de controle não encontrada"
 msgstr "Carte de contrôle introuvable"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CBS dentro do Simples Nacional e IBS fora dele (sublimite ultrapassado)"
+msgstr "CBS dans le Simples Nacional et IBS hors de celui-ci (sous-plafond dépassé)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Certificado ainda não aprovado"
@@ -438,6 +482,14 @@ msgstr "Les conflits locaux ne sont disponibles que dans l’application de bure
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Conformidade do cliente"
 msgstr "Conformité du client"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Construção civil, Anexo III"
+msgstr "Construction, Anexo III"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Construção civil, Anexo IV"
+msgstr "Construction, Anexo IV"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Consulta fiscal indisponível"
@@ -1446,6 +1498,10 @@ msgstr "Échec de l’opération"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro na renovação"
 msgstr "Échec du renouvellement"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado."
+msgstr "Choix fait avec le comptable pour que le client profite du crédit complet. À partir de 2027, l’IBS et la CBS s’ajoutent au total de la note, qui devient supérieur au montant facturé."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
@@ -2492,6 +2548,14 @@ msgid "Há recebimentos parciais registrados."
 msgstr "Des encaissements partiels ont été enregistrés."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "IBS e CBS pagos dentro do Simples Nacional"
+msgstr "IBS et CBS payés dans le Simples Nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "IBS e CBS pagos fora do Simples Nacional"
+msgstr "IBS et CBS payés hors du Simples Nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Ignorado (versão anterior)"
 msgstr "Ignoré (version antérieure)"
 
@@ -2526,6 +2590,10 @@ msgstr "Indiquez la clé d’accès ou envoyez le XML de la NFS-e"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a frequência em meses"
 msgstr "Indiquez la fréquence en mois"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a situação tributária e a classificação tributária juntas"
+msgstr "Indiquez la situation fiscale et la classification fiscale ensemble"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe ao menos um item para conversao"
@@ -2638,6 +2706,10 @@ msgstr "Lien expiré. Demandez un nouveau lien."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Link inválido ou expirado. Solicite um novo link."
 msgstr "Lien invalide ou expiré. Demandez un nouveau lien."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Locação de bens móveis e operações sem ISS (Anexo III)"
+msgstr "Location de biens meubles et opérations sans ISS (Anexo III)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Local da calibração é obrigatório"
@@ -2912,8 +2984,28 @@ msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
 msgstr "Le code NBS a 9 chiffres (p. ex. 1.1404.42.00)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "o código NBS, nos códigos fiscais do serviço"
+msgstr "le code NBS, dans les codes fiscaux du service"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo acreditado não foi avaliado para este job."
 msgstr "La portée d’accréditation n’a pas été évaluée pour cette tâche."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos."
+msgstr "L’IBS et la CBS entrent dans le bordereau unique du Simples. Le total de la note reste égal au montant facturé. C’est le cas de la plupart des petits laboratoires."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "o indicador da operação para o local do serviço, nos códigos fiscais do serviço"
+msgstr "l’indicateur d’opération pour le lieu du service, dans les codes fiscaux du service"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O indicador da operação tem 6 dígitos (ex.: 050101)"
+msgstr "L’indicateur d’opération a 6 chiffres (ex. : 050101)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O indicador da operação tem 6 dígitos (ex.: 050102)"
+msgstr "L’indicateur d’opération a 6 chiffres (ex. : 050102)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O início da vigência não pode ser posterior ao fim"
@@ -2988,6 +3080,10 @@ msgid "Operação com a passkey cancelada."
 msgstr "Opération avec la clé d’accès annulée."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Operações não tributadas"
+msgstr "Opérations non imposées"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Operador"
 msgstr "Opérateur"
 
@@ -3042,6 +3138,10 @@ msgstr "Paiement partiel"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Pago"
 msgstr "Payé"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Para quem passou do sublimite estadual do Simples: a CBS continua na guia única e o IBS é calculado à parte. A partir de 2027 o IBS soma-se ao total da nota."
+msgstr "Pour qui a dépassé le sous-plafond de l’État du Simples : la CBS reste dans le bordereau unique et l’IBS est calculé à part. À partir de 2027, l’IBS s’ajoute au total de la note."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Parâmetro/ponto de medição é obrigatório"
@@ -3364,6 +3464,22 @@ msgid "Serviço sem preço ou mapeamento"
 msgstr "Service sans prix ni correspondance"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Serviços com ISS tributados só pelo Anexo III"
+msgstr "Services avec ISS imposés seulement selon l’Anexo III"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviços contábeis com ISS em valor fixo (Anexo III)"
+msgstr "Services comptables avec ISS à montant fixe (Anexo III)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviços do Anexo IV"
+msgstr "Services de l’Anexo IV"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviços sujeitos ao fator R (Anexo III ou V)"
+msgstr "Services soumis au fator R (Anexo III ou V)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Sincronizada"
 msgstr "Synchronisée"
 
@@ -3486,6 +3602,10 @@ msgstr "Toutes les succursales"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Torque"
 msgstr "Couple"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Transporte municipal de passageiros (Anexo III)"
+msgstr "Transport municipal de passagers (Anexo III)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Treinamento atribuído"

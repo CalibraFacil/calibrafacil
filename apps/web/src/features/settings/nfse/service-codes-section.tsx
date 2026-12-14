@@ -68,6 +68,7 @@ import {
   type FormErrors,
   type ServiceCodeForm,
 } from './forms'
+import { ServiceIbsCbsFields } from './ibs-cbs-fields'
 import { LegalReferenceHint } from './legal-reference-hint'
 import { nfseSettingsKeys } from './queries'
 
@@ -311,7 +312,7 @@ function ServiceCodeDialog({
           <CollapsiblePanel>
             <div className="flex flex-col gap-3 pt-3">
               <p className="text-muted-foreground text-sm">
-                {t`São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária.`}{' '}
+                {t`São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional, o NBS e os campos de IBS e CBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária.`}{' '}
                 <a
                   className="underline"
                   href={fiscalGuideUrl(i18n.locale)}
@@ -327,6 +328,10 @@ function ServiceCodeDialog({
                     suggestion.nationalTaxCode,
                   )
                   const nbsCode = formatNbsCode(suggestion.nbsCode)
+                  const activity = suggestion.ibsCbs.simplesActivityCode
+                  const atLab = suggestion.ibsCbs.operationAtLab
+                  const onSite = suggestion.ibsCbs.operationOnSite
+                  const classification = `${suggestion.ibsCbs.cst} / ${suggestion.ibsCbs.classCode}`
                   return (
                     <li
                       key={suggestion.id}
@@ -344,6 +349,15 @@ function ServiceCodeDialog({
                           {suggestion.basis}{' '}
                           <LegalReferenceHint id={suggestion.reference} />
                         </span>
+                        <span className="font-mono text-sm tabular-nums">
+                          {t`IBS e CBS · atividade ${activity} · ${atLab} / ${onSite} · ${classification}`}
+                        </span>
+                        <span className="text-muted-foreground text-xs">
+                          {suggestion.ibsCbs.basis}{' '}
+                          <LegalReferenceHint
+                            id={suggestion.ibsCbs.reference}
+                          />
+                        </span>
                       </div>
                       <Button
                         type="button"
@@ -360,6 +374,11 @@ function ServiceCodeDialog({
                             ...previous,
                             nationalTaxCode: undefined,
                             nbsCode: undefined,
+                            simplesActivityCode: undefined,
+                            ibsCbsOperationAtLab: undefined,
+                            ibsCbsOperationOnSite: undefined,
+                            ibsCbsCst: undefined,
+                            ibsCbsClassCode: undefined,
                           }))
                         }}
                       >
@@ -409,7 +428,7 @@ function ServiceCodeDialog({
         </Field>
         <Field
           label={t`Código NBS`}
-          description={t`9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS.`}
+          description={t`9 dígitos (ex.: 1.1404.42.00). Obrigatório: a nota que declara IBS e CBS exige o NBS.`}
           error={errors.nbsCode}
         >
           <Input
@@ -471,6 +490,13 @@ function ServiceCodeDialog({
             </SelectContent>
           </Select>
         </Field>
+
+        <ServiceIbsCbsFields
+          form={form}
+          errors={errors}
+          readOnly={frozen}
+          set={set}
+        />
 
         {saveMutation.error ? (
           <Alert variant="error">

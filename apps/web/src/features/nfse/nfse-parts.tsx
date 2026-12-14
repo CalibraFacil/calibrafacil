@@ -122,18 +122,6 @@ function FixLink({
       </Link>
     )
   }
-  if (fix.kind === 'national_issuer') {
-    return (
-      <a
-        href={fix.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
-        {content}
-      </a>
-    )
-  }
   if (fix.kind === 'erp') {
     return (
       <Link to="/dashboard/finance/erp" className={className}>
