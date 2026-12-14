@@ -28,28 +28,51 @@ cabeçalho conta as OS e diz quantas aguardam a aprovação do orçamento.
 
 ## Nova OS
 
-**Nova OS** abre o formulário de entrada. Quem pode abrir uma OS: proprietário, administrador,
-operador e membro. Os campos marcados com \* são obrigatórios.
+**Nova OS** abre uma janela por cima da tela em que você está: no botão da lista de OS, na
+[Entrada](./entrada-e-triagem.mdx), no seu início, no menu **Novo** (tecla C) e na busca (Ctrl+K).
+Quem pode abrir uma OS: proprietário, administrador, operador e membro. Os campos marcados com \*
+são obrigatórios. O ícone de expandir, no canto da janela, leva à página completa com o cliente e o
+instrumento já escolhidos.
 
-| Seção                        | Campos                                                                                                                                                                                                         |
-| :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Instrumento**              | **Cliente** \* e **Instrumento** \*. Você pode cadastrar (**Novo cliente**, **Novo instrumento**) ou **Editar** sem sair do formulário. Um cliente suspenso não recebe OS nova até regularizar a qualificação. |
-| **Atendimento**              | **Local do serviço** (**No laboratório** ou **No cliente**), **Tipo de entrada**, **Devolução** e **Prioridade**.                                                                                              |
-| **Estado na entrada**        | **Defeito reclamado** \*, **Condição aparente** \*, **Acessórios recebidos**, **Taxa de avaliação** (opcional) e **Marca de selagem retirada**.                                                                |
-| **Documentos e observações** | **NF de remessa**, **Chave NF-e**, **Observação visível ao cliente** e **Observação interna**.                                                                                                                 |
+1. **Instrumento.** O título da janela é a busca: digite a tag, o número de série, o nome ou o
+   cliente. A busca percorre todos os clientes e agrupa os instrumentos por cliente; o cliente vem
+   junto com o instrumento escolhido. Ao lado de cada instrumento aparece o estado dele: **em dia**,
+   **vencida há N dias**, **vence em N dias** ou **no laboratório** com o número da OS aberta.
+   Se ele não existir, a última linha, **Cadastrar instrumento**, abre um cadastro mínimo com a tag
+   já preenchida, e o instrumento fica escolhido ao salvar.
+
+   ![Janela Nova OS: a busca LCB-BAL-0 lista os instrumentos do cliente Laticínios Coxilha Branca, um deles no laboratório na OS-2026-000003](./nova-os-busca.webp)
+
+2. **Defeito reclamado** \* e **Condição aparente** \*, os dois textos da entrada.
+3. **Propriedades.** O resto fica numa linha de botões, com o valor de cada um: **Local do
+   serviço** (**No laboratório** ou **No cliente**), **Tipo de entrada**, **Devolução**,
+   **Prioridade**, **Acessórios**, **Taxa de avaliação** e **Mais** (**NF de remessa**, **Chave
+   NF-e**, **Marca de selagem retirada** quando o instrumento é de metrologia legal, **Observação
+   visível ao cliente** e **Observação interna**). Cada botão abre uma lista que dá para filtrar
+   digitando; as setas e Enter escolhem, e os números 1 a 9 escolhem direto.
+
+   ![Janela Nova OS preenchida: Tipo de entrada Transportadora aberto, com o campo obrigatório Transportadora preenchido com Braspress](./nova-os-preenchida.webp)
 
 O **Tipo de entrada** pode ser **Balcão**, **Transportadora**, **Portador terceiro**, **Interna** ou
-**Retorno em garantia**. Com **Transportadora**, informe a transportadora (obrigatória) e o
-documento dela. Com **Portador terceiro**, informe o portador (obrigatório), o documento e o
-telefone. A **Devolução** é **Retirada no laboratório**, **Envio ao cliente** ou **Retirada por
-terceiro**. A **Prioridade** é **Normal**, **Urgente**, **Contrato** ou **Garantia**.
+**Retorno em garantia**. Com **Transportadora**, a própria lista pede a transportadora
+(obrigatória) e o documento dela. Com **Portador terceiro**, pede o portador (obrigatório), o
+documento e o telefone. A **Devolução** é **Retirada no laboratório**, **Envio ao cliente** ou
+**Retirada por terceiro**. A **Prioridade** é **Normal**, **Urgente**, **Contrato** ou **Garantia**.
+Um cliente suspenso não recebe OS nova até regularizar a qualificação.
 
-Clique em **Salvar** (Ctrl+Enter) para abrir a OS, ou em **Salvar e abrir outra** (Ctrl+Shift+Enter)
-para abrir a OS seguinte do mesmo balcão sem sair da tela. Ao salvar, o sistema gera o número da OS
-(por exemplo, OS-2026-000005), o **comprovante de recebimento** e a **etiqueta do instrumento**. Os
-dados do instrumento ficam congelados no comprovante. A OS nasce em **Aguardando avaliação do
-técnico**, ou em **Retorno em garantia** quando o tipo de entrada é **Retorno em garantia**. O
-cliente recebe um e-mail de confirmação.
+O rodapé diz o que falta (por exemplo, **Falta: defeito reclamado, condição aparente**), e **Criar
+OS** só fica disponível quando não falta nada. Ctrl+Enter cria a OS de qualquer campo. Com **Criar
+mais** ligado, a janela continua aberta depois de criar: o cliente, o tipo de entrada e a devolução
+ficam, o instrumento e os textos são limpos, a busca recebe o foco e o rodapé lista as OS **Criadas
+agora**. É o atendimento de balcão com vários instrumentos do mesmo cliente. Esc fecha a janela.
+
+Ao criar, o sistema gera o número da OS (por exemplo, OS-2026-000005), o **comprovante de
+recebimento** e a **etiqueta do instrumento**. Os dados do instrumento ficam congelados no
+comprovante. A OS nasce em **Aguardando avaliação do técnico**, ou em **Retorno em garantia** quando
+o tipo de entrada é **Retorno em garantia**. O cliente recebe um e-mail de confirmação.
+
+No aplicativo desktop sem conexão, a janela funciona igual: a busca usa os instrumentos guardados no
+computador, e a OS e o cadastro mínimo vão para a fila de sincronização.
 
 ## A página da OS
 

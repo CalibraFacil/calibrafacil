@@ -14,12 +14,36 @@ na página [Entrada](./entrada-e-triagem.mdx).
 
 - **Portal do cliente.** Em **Pedidos → Nova solicitação**, o cliente envia o pedido. É o caminho
   normal. Veja [O portal visto pelo cliente](../portal-do-cliente/visao-geral.mdx).
+- **Telefone ou e-mail.** Quando o cliente pede por telefone ou e-mail, o laboratório registra o
+  pedido como solicitação. Veja [Registrar uma solicitação recebida](#registrar-uma-solicitação-recebida).
 - API pública. Um sistema do cliente pode criar e alterar solicitações com uma chave de API.
   Veja [Conceitos da API](../integracoes/api/conceitos.mdx).
 
-O laboratório não cria solicitações. Quando o trabalho começa dentro do laboratório, abra uma
-[ordem de serviço](./ordens-de-servico.mdx) (**Nova OS**) ou uma calibração avulsa (**Nova
-calibração**, na própria lista de solicitações).
+A lista mostra, ao lado de quem enviou, como cada solicitação chegou: **recebida por telefone**,
+**recebida por e-mail** ou **recebida pela API**. Quando o instrumento já está no balcão, não é
+preciso passar por uma solicitação: abra direto uma [ordem de serviço](./ordens-de-servico.mdx)
+(**Nova OS**) ou uma calibração avulsa (**Nova calibração**, na própria lista de solicitações).
+
+## Registrar uma solicitação recebida
+
+**Registrar solicitação** fica na lista de solicitações, no menu **Novo** (tecla C) e na busca
+(Ctrl+K). Quem pode registrar: proprietário, administrador e operador. Só funciona online.
+
+1. **Cliente** \*: busque por nome, CNPJ/CPF ou e-mail.
+2. **Quais instrumentos vão para calibração?** \* Em **Adicionar instrumento**, marque os
+   instrumentos ativos do cliente; a lista separa **Vencidos e a vencer** dos **Em dia**. Quando
+   o cliente tem instrumentos vencidos ou a vencer, um atalho adiciona todos de uma vez. Cada
+   instrumento escolhido aparece como uma etiqueta que dá para remover.
+3. **Observações**: quem pediu, o que pediu, o prazo combinado.
+4. **Propriedades**: o canal (**Por telefone** ou **Por e-mail**), o **Envio** (**Cliente leva
+   ao laboratório**, **Transportadora**, com o nome dela, ou **No local do cliente**) e o **Prazo
+   desejado**.
+
+![Janela Registrar solicitação: cliente Laticínios Coxilha Branca, os instrumentos vencidos e a vencer marcados na lista, canal Por telefone](./registrar-solicitacao.webp)
+
+Ctrl+Enter registra. A solicitação entra como **Pendente**, com o canal guardado, e segue a mesma
+triagem das que vêm do portal. Um instrumento que já está numa solicitação aberta do mesmo cliente
+não entra em outra. O registro fica no histórico da solicitação, com quem registrou.
 
 ## O que o cliente envia
 
@@ -141,6 +165,10 @@ a calibração termina e o certificado é liberado.
 | Solicitação aprovada                  | O cliente que enviou                                       |
 | Solicitação recusada                  | O cliente que enviou, com o motivo                         |
 | Solicitação convertida em calibrações | O cliente que enviou, com os códigos das calibrações       |
+
+Uma solicitação que o laboratório registrou (por telefone ou e-mail) não gera avisos: ninguém da
+equipe é avisado do registro, e os avisos ao cliente não são enviados, porque quem a registrou é do
+laboratório. Avise o cliente pelo mesmo canal em que ele pediu.
 
 Quem faz a ação não recebe o próprio aviso. Cada pessoa liga ou desliga esses avisos em
 [Notificações](../plataforma/notificacoes.mdx). Os avisos por e-mail saem em português.

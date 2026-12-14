@@ -29,28 +29,52 @@ serial number. The header counts the orders and says how many are awaiting quote
 
 ## New service order
 
-**New service order** opens the intake form. Owners, admins, operators and members can open an SO.
-Fields marked with \* are required.
+**New service order** opens a window over the screen you are on: from the button on the service
+order list, on [Intake](./entrada-e-triagem.mdx), on your home, in the **New** menu (C key) and in
+search (Ctrl+K). Owners, admins, operators and members can open an SO. Fields marked with \* are
+required. The expand icon in the window's corner takes you to the full page with the customer and
+the instrument already chosen.
 
-| Section                 | Fields                                                                                                                                                                                                                |
-| :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Instrument**          | **Customer** \* and **Instrument** \*. You can register (**New customer**, **New instrument**) or **Edit** without leaving the form. A suspended customer cannot get a new SO until the qualification is regularized. |
-| **Service**             | **Service location** (**At the laboratory** or **At the customer**), **Intake type**, **Return** and **Priority**.                                                                                                    |
-| **Condition at intake** | **Claimed defect** \*, **Apparent condition** \*, **Accessories received**, **Evaluation fee** (optional) and **Seal mark removed**.                                                                                  |
-| **Documents and notes** | **Remittance invoice**, **NF-e key**, **Note visible to the customer** and **Internal note**.                                                                                                                         |
+1. **Instrument.** The window's title is the search: type the tag, the serial number, the name or
+   the customer. The search covers every customer and groups the instruments by customer; the
+   customer comes with the instrument you pick. Next to each instrument is its state: **up to
+   date**, **overdue by N days**, **due in N days** or **in the lab** with the number of the open
+   SO. If it does not exist, the last row, **Register instrument**, opens a minimal record with the
+   tag already filled in, and the instrument is picked when you save.
+
+   ![The New service order window: the search LCB-BAL-0 lists the instruments of the customer Laticínios Coxilha Branca, one of them in the lab under OS-2026-000003](./nova-os-busca.en.webp)
+
+2. **Claimed defect** \* and **Apparent condition** \*, the two texts of the intake.
+3. **Properties.** Everything else is a row of buttons, each showing its value: **Service
+   location** (**At the laboratory** or **At the customer**), **Intake type**, **Return**,
+   **Priority**, **Accessories**, **Evaluation fee** and **More** (**Remittance invoice**, **NF-e
+   key**, **Seal mark removed** when the instrument is under legal metrology, **Note visible to
+   the customer** and **Internal note**). Each button opens a list you can filter by typing; the
+   arrows and Enter pick, and the numbers 1 to 9 pick directly.
+
+   ![The New service order window filled in: Intake type Carrier open, with the required Carrier field set to Braspress](./nova-os-preenchida.en.webp)
 
 The **Intake type** can be **Counter**, **Carrier**, **Third-party bearer**, **Internal** or
-**Warranty return**. With **Carrier**, give the carrier (required) and its document. With
-**Third-party bearer**, give the bearer (required), the document and the phone. **Return** is
-**Pickup at the laboratory**, **Shipment to the customer** or **Pickup by a third party**.
-**Priority** is **Normal**, **Urgent**, **Contract** or **Warranty**.
+**Warranty return**. With **Carrier**, the list itself asks for the carrier (required) and its
+document. With **Third-party bearer**, it asks for the bearer (required), the document and the
+phone. **Return** is **Pickup at the laboratory**, **Shipment to the customer** or **Pickup by a
+third party**. **Priority** is **Normal**, **Urgent**, **Contract** or **Warranty**. A suspended
+customer cannot get a new SO until the qualification is regularized.
 
-Click **Save** (Ctrl+Enter) to open the SO, or **Save and open another** (Ctrl+Shift+Enter) to open
-the next order at the same counter without leaving the screen. On save, the system generates the
-SO number (for example OS-2026-000005), the **intake receipt** and the **instrument tag**. The
-instrument's data is frozen in the receipt. The SO starts as **Awaiting technician evaluation**, or
-as **Warranty return** when the intake type is **Warranty return**. The customer gets a
-confirmation email.
+The footer says what is missing (for example **Missing: claimed defect, apparent condition**), and
+**Create service order** is available only when nothing is. Ctrl+Enter creates the SO from any
+field. With **Create more** on, the window stays open after creating: the customer, the intake type
+and the return stay, the instrument and the texts are cleared, the search gets the focus and the
+footer lists the orders **Created now**. That is the counter visit with several instruments from
+the same customer. Esc closes the window.
+
+On create, the system generates the SO number (for example OS-2026-000005), the **intake receipt**
+and the **instrument tag**. The instrument's data is frozen in the receipt. The SO starts as
+**Awaiting technician evaluation**, or as **Warranty return** when the intake type is **Warranty
+return**. The customer gets a confirmation email.
+
+In the desktop app without a connection, the window works the same: the search uses the instruments
+kept on the computer, and the SO and the minimal record go to the sync queue.
 
 ## The service order page
 

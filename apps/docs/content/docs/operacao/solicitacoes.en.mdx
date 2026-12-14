@@ -15,12 +15,36 @@ See requests under **Operations → All requests**, or next to newly opened serv
 
 - **Customer portal.** Under **Requests → New request**, the customer sends the request. This is
   the usual path. See [The portal as customers see it](../portal-do-cliente/visao-geral.mdx).
+- **Phone or email.** When the customer asks by phone or email, the lab logs the request as a
+  request. See [Logging a request received](#logging-a-request-received).
 - Public API. A customer's system can create and change requests with an API key. See
   [API concepts](../integracoes/api/conceitos.mdx).
 
-The lab does not create requests. When the work starts inside the lab, open a
-[service order](./ordens-de-servico.mdx) (**New service order**) or a standalone calibration
-(**New calibration**, on the requests list itself).
+Next to who sent it, the list shows how each request arrived: **received by phone**, **received by
+email** or **received through the API**. When the instrument is already at the counter, there is
+no need for a request: open a [service order](./ordens-de-servico.mdx) (**New service order**)
+or a standalone calibration (**New calibration**, on the requests list itself) directly.
+
+## Logging a request received
+
+**Log request** is on the requests list, in the **New** menu (C key) and in search (Ctrl+K).
+Owners, admins and operators can log one. It works online only.
+
+1. **Customer** \*: search by name, tax ID or email.
+2. **Which instruments are going for calibration?** \* Under **Add instrument**, tick the
+   customer's active instruments; the list separates **Overdue and due soon** from **Up to
+   date**. When the customer has instruments overdue or due soon, a shortcut adds them all at
+   once. Each chosen instrument shows as a tag you can remove.
+3. **Notes**: who asked, what they asked for, the agreed due date.
+4. **Properties**: the channel (**By phone** or **By email**), **Shipping** (**Customer brings it
+   to the lab**, **Carrier**, with its name, or **At the customer's site**) and the **Desired due
+   date**.
+
+![The Log request window: customer Laticínios Coxilha Branca, the overdue and due-soon instruments ticked in the list, channel By phone](./registrar-solicitacao.en.webp)
+
+Ctrl+Enter logs it. The request comes in as **Pending**, with its channel kept, and goes through
+the same triage as the ones from the portal. An instrument already in an open request of the same
+customer cannot go into another. The record is in the request's history, with who logged it.
 
 ## What the customer sends
 
@@ -142,6 +166,10 @@ the calibration is finished and the certificate is released.
 | Request approved                    | The customer who submitted it                             |
 | Request declined                    | The customer who submitted it, with the reason            |
 | Request converted into calibrations | The customer who submitted it, with the calibration codes |
+
+A request the lab logged (by phone or email) sends no notices: nobody on the team is notified
+of the record, and the customer notices are not sent, because the person who logged it is from
+the lab. Answer the customer through the channel they asked on.
 
 Whoever performs the action does not get their own notice. Each person turns these on or off in
 [Notifications](../plataforma/notificacoes.mdx). Emails are sent in Brazilian Portuguese. Visits
