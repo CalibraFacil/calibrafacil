@@ -19,7 +19,7 @@ export const storageGroup = defineGroup({
       env: "R2_ENDPOINT",
       description:
         "S3-compatible endpoint of any non-R2 store (the local container, MinIO, AWS S3). Takes precedence over R2_ACCOUNT_ID.",
-      example: example.active("http://localhost:59000"),
+      example: example.active("http://localhost:7070"),
     }),
     publicEndpoint: url({
       env: "R2_PUBLIC_ENDPOINT",

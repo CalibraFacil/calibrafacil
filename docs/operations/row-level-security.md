@@ -49,8 +49,8 @@ since the cutover (P2-18k) **enforcement is the normal setup**:
   well: `CREATE ROLE calibra_api LOGIN PASSWORD '...' IN ROLE calibra_app;` (keep `INHERIT`, the default).
 
 - **Development.** `pnpm setup:dev` does the same against the compose Postgres: `apps/api/.env` and
-  `apps/worker/.env` carry `DATABASE_URL=postgres://calibra_app:calibra_app@localhost:55432/calibra` and
-  `DATABASE_OWNER_URL=postgres://calibra:calibra@localhost:55432/calibra`; `packages/db/.env` stays the owner
+  `apps/worker/.env` carry `DATABASE_URL=postgres://calibra_app:calibra_app@localhost:5442/calibra` and
+  `DATABASE_OWNER_URL=postgres://calibra:calibra@localhost:5442/calibra`; `packages/db/.env` stays the owner
   (drizzle-kit, the seeds). An `.env` from before the cutover is rewritten that way by `pnpm setup:dev`.
 
 **Start-up refuses a connection that would hide data or skip the wall.** The API and the worker run one catalog

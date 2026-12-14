@@ -74,6 +74,11 @@ The addresses become `http://app.localhost`, `http://portal.localhost` and
 `http://files.localhost`, and every e-mail lands in a test inbox at <http://localhost:8025>
 instead of being delivered.
 
+If port 443 is taken on that computer (a CI runner, another proxy), add `HTTPS_BIND=8443` to
+`deploy/.env`: the trial addresses are plain `http://` and never use the HTTPS port. The
+Safety net workflow does this for its self-hosted job, where `docker compose up` failed
+intermittently with `failed to bind host port 0.0.0.0:443/tcp: address already in use`.
+
 ### Images
 
 Each release publishes the images to the GitHub Container Registry

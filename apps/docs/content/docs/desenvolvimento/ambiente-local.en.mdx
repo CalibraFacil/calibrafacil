@@ -51,18 +51,27 @@ and starts over; `pnpm setup:dev --no-demo` skips the demo lab.
 
 ### The Docker services
 
-| Service     | Stands in for                       | Local address                          |
-| :---------- | :---------------------------------- | :------------------------------------- |
-| `postgres`  | PostgreSQL 17                       | `localhost:55432`                      |
-| `s3`        | object storage (S3 API)             | `http://localhost:59000`               |
-| `mailpit`   | SMTP server and inbox               | `http://localhost:8025` (SMTP `:1025`) |
-| `gotenberg` | PDF rendering (HTML to PDF)         | `http://localhost:3001`                |
+| Service     | Stands in for               | Local address                          |
+| :---------- | :-------------------------- | :------------------------------------- |
+| `postgres`  | PostgreSQL 17               | `localhost:5442`                       |
+| `s3`        | object storage (S3 API)     | `http://localhost:7070`                |
+| `mailpit`   | SMTP server and inbox       | `http://localhost:8025` (SMTP `:1025`) |
+| `gotenberg` | PDF rendering (HTML to PDF) | `http://localhost:3001`                |
 
 The ports are deliberately uncommon so they don't clash with services you already run. Each
 one can be changed with a variable (`CALIBRA_POSTGRES_PORT`, `CALIBRA_S3_PORT`,
 `CALIBRA_MAILPIT_PORT`, `CALIBRA_MAILPIT_SMTP_PORT`, `CALIBRA_GOTENBERG_PORT`), for example in
 a root-level `.env` that Docker Compose reads. `pnpm services:up`, `pnpm services:down` and
 `pnpm services:logs` control the containers without touching the data.
+
+The defaults sit below 32768, the start of the range Linux hands out to outgoing connections
+(`net.ipv4.ip_local_port_range`), so a connection of the machine can't take the port first. The
+Postgres default used to be `55432` and the object store's `59000`; they are now `5442` and
+`7070`. A setup that already has a `.env` keeps its ports: `pnpm setup:dev` and `pnpm services:up`
+read them from `DATABASE_OWNER_URL` and `R2_ENDPOINT`. To move an existing setup, change the port
+in those URLs (in `apps/api/.env`, `apps/worker/.env` and `packages/db/.env`) and run
+`pnpm services:up` again. Plain `docker compose up` doesn't read those files: set
+`CALIBRA_POSTGRES_PORT` and `CALIBRA_S3_PORT` for it.
 
 The local Postgres has two roles, as in production: `calibra` owns the tables (migrations,
 seeds, `DATABASE_OWNER_URL`) and the application connects as `calibra_app` (`DATABASE_URL`),

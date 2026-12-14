@@ -172,6 +172,10 @@ jobs:
         working-directory: deploy
         run: ./setup.sh --local
 
+      - name: Publish HTTPS on 8443, a port the runner does not use
+        working-directory: deploy
+        run: echo "HTTPS_BIND=8443" >> .env
+
       - name: Build the images and start the stack
         working-directory: deploy
         run: docker compose -f compose.yaml -f compose.build.yaml up --detach --build

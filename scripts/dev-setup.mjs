@@ -20,6 +20,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { tsImport } from "tsx/esm/api";
+import { composePorts } from "./compose-ports.mjs";
 import { run as runCommand } from "./lib/script-helpers.mjs";
 import { splitDatabaseRoles } from "./role-split.mjs";
 
@@ -164,12 +165,22 @@ const ownerUrl = apiEnv.DATABASE_OWNER_URL || dbEnv.DATABASE_URL;
 }
 
 // ── 3. services ───────────────────────────────────────────────────────────────
+const composeEnv = {
+  ...process.env,
+  ...composePorts({
+    ownerUrl,
+    r2Endpoint: apiEnv.R2_ENDPOINT,
+    environment: process.env,
+  }),
+};
 if (reset) {
   step("Removing containers and volumes (--reset)");
-  run("docker", ["compose", "down", "--volumes", "--remove-orphans"]);
+  run("docker", ["compose", "down", "--volumes", "--remove-orphans"], {
+    env: composeEnv,
+  });
 }
 step("Starting Docker services");
-run("docker", ["compose", "up", "--detach", "--wait"]);
+run("docker", ["compose", "up", "--detach", "--wait"], { env: composeEnv });
 
 // ── 4. schema ─────────────────────────────────────────────────────────────────
 step("Waiting for Postgres to accept connections");

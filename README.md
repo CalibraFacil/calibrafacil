@@ -121,8 +121,8 @@ a smaller history). All names, e-mails and documents are fictional.
 
 | Service     | Replaces                        | Address                                |
 | ----------- | ------------------------------- | -------------------------------------- |
-| `postgres`  | managed PostgreSQL              | `localhost:55432`                      |
-| `s3`        | Cloudflare R2 / S3              | `http://localhost:59000`               |
+| `postgres`  | managed PostgreSQL              | `localhost:5442`                       |
+| `s3`        | Cloudflare R2 / S3              | `http://localhost:7070`                |
 | `mailpit`   | SMTP server + inbox for e-mails | <http://localhost:8025> (SMTP `:1025`) |
 | `gotenberg` | PDF rendering                   | `http://localhost:3001`                |
 

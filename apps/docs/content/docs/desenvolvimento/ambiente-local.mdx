@@ -50,18 +50,27 @@ volumes e começa do zero; `pnpm setup:dev --no-demo` pula o laboratório de dem
 
 ### Os serviços do Docker
 
-| Serviço     | Faz o papel de                        | Endereço local                            |
-| :---------- | :------------------------------------ | :---------------------------------------- |
-| `postgres`  | PostgreSQL 17                         | `localhost:55432`                         |
-| `s3`        | armazenamento de objetos (API S3)     | `http://localhost:59000`                  |
-| `mailpit`   | servidor SMTP e caixa de entrada      | `http://localhost:8025` (SMTP na `:1025`) |
-| `gotenberg` | geração de PDF (HTML para PDF)        | `http://localhost:3001`                   |
+| Serviço     | Faz o papel de                    | Endereço local                            |
+| :---------- | :-------------------------------- | :---------------------------------------- |
+| `postgres`  | PostgreSQL 17                     | `localhost:5442`                          |
+| `s3`        | armazenamento de objetos (API S3) | `http://localhost:7070`                   |
+| `mailpit`   | servidor SMTP e caixa de entrada  | `http://localhost:8025` (SMTP na `:1025`) |
+| `gotenberg` | geração de PDF (HTML para PDF)    | `http://localhost:3001`                   |
 
 As portas são incomuns de propósito, para não colidir com serviços que você já tenha. Cada uma
 pode ser trocada por variável (`CALIBRA_POSTGRES_PORT`, `CALIBRA_S3_PORT`,
 `CALIBRA_MAILPIT_PORT`, `CALIBRA_MAILPIT_SMTP_PORT`, `CALIBRA_GOTENBERG_PORT`), por exemplo
 num `.env` na raiz que o Docker Compose lê. `pnpm services:up`, `pnpm services:down` e
 `pnpm services:logs` controlam os contêineres sem mexer nos dados.
+
+Os padrões ficam abaixo de 32768, onde começa a faixa que o Linux usa para conexões de saída
+(`net.ipv4.ip_local_port_range`), então uma conexão da própria máquina não ocupa a porta antes.
+O padrão do Postgres era `55432` e o do armazenamento de objetos `59000`; agora são `5442` e
+`7070`. Quem já tem `.env` mantém as portas: `pnpm setup:dev` e `pnpm services:up` as leem de
+`DATABASE_OWNER_URL` e `R2_ENDPOINT`. Para mudar uma instalação existente, troque a porta nessas
+URLs (em `apps/api/.env`, `apps/worker/.env` e `packages/db/.env`) e rode `pnpm services:up` de
+novo. O `docker compose up` direto não lê esses arquivos: defina `CALIBRA_POSTGRES_PORT` e
+`CALIBRA_S3_PORT` para ele.
 
 O Postgres local tem dois papéis, como em produção: `calibra` é o dono das tabelas
 (migrações, seeds, `DATABASE_OWNER_URL`) e a aplicação conecta como `calibra_app`
@@ -84,13 +93,13 @@ de demonstração entra do mesmo jeito, por exemplo `qualidade@coxilhabranca.exa
 
 ## Rodar as aplicações
 
-| Comando             | O que sobe                                                                 |
-| :------------------ | :------------------------------------------------------------------------- |
-| `pnpm dev`          | API (:3000), app do laboratório (:5173) e portal (:5174)                   |
-| `pnpm dev:isolated` | os mesmos três, nas portas próprias desta cópia do repositório             |
-| `pnpm dev:all`      | todo app com script `dev` (e-mail, worker, docs, site, desktop...)         |
-| `pnpm dev:desktop`  | app do laboratório e o aplicativo desktop (Electron)                       |
-| `pnpm dev:docs`     | esta documentação, em http://localhost:4321/docs                           |
+| Comando             | O que sobe                                                         |
+| :------------------ | :----------------------------------------------------------------- |
+| `pnpm dev`          | API (:3000), app do laboratório (:5173) e portal (:5174)           |
+| `pnpm dev:isolated` | os mesmos três, nas portas próprias desta cópia do repositório     |
+| `pnpm dev:all`      | todo app com script `dev` (e-mail, worker, docs, site, desktop...) |
+| `pnpm dev:desktop`  | app do laboratório e o aplicativo desktop (Electron)               |
+| `pnpm dev:docs`     | esta documentação, em http://localhost:4321/docs                   |
 
 Para um app só: `pnpm turbo dev --filter=@calibra-facil/api` (ou o nome de outro pacote).
 
@@ -122,13 +131,13 @@ As migrações são escritas à mão; as regras estão em
 
 Rode da raiz do repositório:
 
-| Comando             | O que verifica                                                                                  |
-| :------------------ | :---------------------------------------------------------------------------------------------- |
-| `pnpm lint`         | oxlint em todo o monorepo, incluindo as regras de arquitetura do plugin `calibra`               |
-| `pnpm format`       | Prettier em `**/*.{ts,tsx,md}` (`pnpm format:check` só confere)                                 |
-| `pnpm check-types`  | tipos de todos os pacotes com `tsrs`                                                            |
-| `pnpm knip`         | arquivos e dependências sem uso, dependências não declaradas e imports que não resolvem         |
-| `pnpm check:cycles` | ciclos de import (`madge --circular`) no `src` de cada pacote                                   |
+| Comando             | O que verifica                                                                          |
+| :------------------ | :-------------------------------------------------------------------------------------- |
+| `pnpm lint`         | oxlint em todo o monorepo, incluindo as regras de arquitetura do plugin `calibra`       |
+| `pnpm format`       | Prettier em `**/*.{ts,tsx,md}` (`pnpm format:check` só confere)                         |
+| `pnpm check-types`  | tipos de todos os pacotes com `tsrs`                                                    |
+| `pnpm knip`         | arquivos e dependências sem uso, dependências não declaradas e imports que não resolvem |
+| `pnpm check:cycles` | ciclos de import (`madge --circular`) no `src` de cada pacote                           |
 
 `pnpm check-types` usa o `tsrs`, a versão em Rust do compilador do TypeScript 7, com as mesmas
 opções e mensagens do `tsc` e bem mais rápido. Em sistemas sem binário do `tsrs` (Windows,

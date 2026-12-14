@@ -17,7 +17,7 @@ export const databaseGroup = defineGroup({
       secret: true,
       requiredInProduction: ["api", "worker"],
       example: example.active(
-        "postgres://calibra_app:calibra_app@localhost:55432/calibra",
+        "postgres://calibra_app:calibra_app@localhost:5442/calibra",
       ),
     }),
     configuredPoolMax: integer({
@@ -51,7 +51,7 @@ export const databaseGroup = defineGroup({
         "Connection string of the table OWNER, for the system path (`systemDb`): the few statements that are cross-organization by design (the portal scope resolver, the lookups that learn which laboratory a request belongs to, Better Auth, asset_type writes). Required while DATABASE_RLS_MODE=enforced (the default): start-up refuses to run without it, because the application role would silently see nothing on those paths. Migrations (`db:migrate`, `db:bootstrap`) run as the owner too.",
       secret: true,
       example: example.active(
-        "postgres://calibra:calibra@localhost:55432/calibra",
+        "postgres://calibra:calibra@localhost:5442/calibra",
       ),
     }),
     rlsMode: choice({
