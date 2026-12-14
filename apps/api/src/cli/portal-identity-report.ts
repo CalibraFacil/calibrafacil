@@ -6,13 +6,15 @@ import {
 
 const USAGE = `Usage: portal-identity-report [--json]
 
-Runs the portal identity migration inside a transaction against DATABASE_OWNER_URL,
-prints what it would move (people, customer accesses, pending invitations,
+Runs the pending migrations up to and including the portal identity migration inside a
+transaction against DATABASE_OWNER_URL, prints what it would move (people, customer accesses, pending invitations,
 notifications), then rolls everything back. Nothing is written.`;
 
 function printReport(report: PortalIdentityReport) {
   const lines = [
     "Portal identity migration, dry run (nothing written)",
+    "",
+    `  migrations run in the dry run  ${report.migrations.join(", ") || "none"}`,
     "",
     `  people with portal access      ${report.before.people} -> ${report.after.portal_users} portal users`,
     `    of whom also laboratory staff ${report.after.shared_people} (get a separate portal identity)`,
