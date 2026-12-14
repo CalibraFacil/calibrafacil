@@ -26,7 +26,7 @@ import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { buildUnitScopeCondition } from "../../lib/units";
 
-export const MODEL_APPROVAL_SPEC_KEY = "portaria";
+const MODEL_APPROVAL_SPEC_KEY = "portaria";
 
 const jobTechnician = alias(user, "job_technician");
 

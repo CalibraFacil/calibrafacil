@@ -30,7 +30,7 @@ function isoOf(value: Date | string): string {
   return Number.isNaN(date.getTime()) ? '' : date.toISOString()
 }
 
-export function commentEntries(
+function commentEntries(
   comments: ReadonlyArray<RecordComment>,
 ): TimelineComment[] {
   return comments.map((comment) => ({
@@ -42,7 +42,7 @@ export function commentEntries(
   }))
 }
 
-export function recordHistoryCsv(
+function recordHistoryCsv(
   code: string,
   entries: ReadonlyArray<TimelineEntry>,
 ): string {

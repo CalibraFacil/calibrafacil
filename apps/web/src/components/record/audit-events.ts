@@ -95,7 +95,7 @@ function readChanges(
   return { shown, raw }
 }
 
-export const COMMENT_AUDIT_ACTION = 'comment'
+const COMMENT_AUDIT_ACTION = 'comment'
 
 export function buildRecordTimelineEvents(
   logs: ReadonlyArray<AuditLogRow>,

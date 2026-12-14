@@ -65,7 +65,7 @@ export type ServiceOrderQuoteItem = {
   optional?: boolean
 }
 
-export type ServiceOrderCalibration = {
+type ServiceOrderCalibration = {
   id: number
   jobId: string
   status: JobStatus
