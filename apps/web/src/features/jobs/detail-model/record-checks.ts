@@ -192,7 +192,7 @@ export function buildRecordChecks(input: {
   if (input.scopeWarnings.length > 0) {
     checks.push({
       id: 'scope',
-      label: t`Escopo acreditado (CMC)`,
+      label: t`Escopo da acreditação (CMC)`,
       detail: input.scopeWarnings.map((item) => item.message).join(' · '),
       tone: 'warning',
     })

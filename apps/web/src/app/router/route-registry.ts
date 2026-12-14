@@ -655,7 +655,7 @@ export const dashboardNavViews = [
     module: 'laboratory',
     kind: 'register',
     to: '/dashboard/settings/accredited-scope',
-    label: msg`Escopo acreditado`,
+    label: msg`Escopo da acreditação`,
     icon: 'scope',
     audience: REVIEWERS,
   },
@@ -1160,7 +1160,7 @@ export const dashboardRoutes = {
     settingsNav: { group: 'laboratory' },
   },
   '/dashboard/settings/accredited-scope': {
-    title: msg`Escopo acreditado (CMC)`,
+    title: msg`Escopo da acreditação (CMC)`,
     headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },

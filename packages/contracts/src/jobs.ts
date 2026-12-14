@@ -494,7 +494,7 @@ const scopeComplianceFindingSchema = z.object({
   rowIndex: nullableNumber.optional(),
 });
 
-const jobScopeAssessmentSchema = z.object({
+export const jobScopeAssessmentSchema = z.object({
   verdict: scopeVerdictSchema,
   status: scopeComplianceStatusSchema.nullable(),
   findings: z.array(scopeComplianceFindingSchema),
