@@ -343,6 +343,7 @@ describe("checking whether the NFS-e of a billing document can be issued", () =>
         gapsOnSite: ["nbs", "operation", "classification"],
         addsToTotal: false,
       },
+      erpIssuingNotes: null,
     });
   });
 
@@ -1367,6 +1368,12 @@ describe("what else stops a second note for the same service", () => {
     const omie = await blockersOf(lab, document.id);
     expect(omie.codes).toEqual(["erp_issues_notes"]);
     expect(omie.body.blockers[0].message).toContain("Omie");
+    expect(omie.body.erpIssuingNotes).toMatchObject({
+      provider: "omie",
+      erpName: "Omie",
+      scope: "all_units",
+      unitId: null,
+    });
     const refused = await prepare(lab, document.id);
     expect(refused.status).toBe(422);
     expect(await db.select().from(nfseDocument)).toHaveLength(0);
