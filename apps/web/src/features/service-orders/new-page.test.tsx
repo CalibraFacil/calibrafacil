@@ -265,7 +265,9 @@ describe('new service order: counter flow', () => {
         .value,
     ).toBe('')
 
-    expect(document.activeElement).toBe(input(ASSET_PLACEHOLDER))
+    await waitFor(() =>
+      expect(document.activeElement).toBe(input(ASSET_PLACEHOLDER)),
+    )
     expect(mocks.navigate).not.toHaveBeenCalled()
     expect(mocks.toastSuccess).toHaveBeenCalledWith(
       'OS-2026-0001 criada',
