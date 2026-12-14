@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { systemDb as ownerDb } from "@calibra-facil/db";
-import { session } from "@calibra-facil/db/schema";
+import { portalSession, session } from "@calibra-facil/db/schema";
 import { inArray } from "drizzle-orm";
 
 import { createApiApp } from "../../app";
@@ -113,13 +113,14 @@ export async function createSeedApi(): Promise<SeedApi> {
   }
 
   const portalCookies = new Map<string, string>();
+  const portalTokens: string[] = [];
   const portalCookie = async (userId: string, organizationId: string) => {
     const key = `${userId}@${organizationId}`;
     const known = portalCookies.get(key);
     if (known) return known;
     const token = randomBytes(24).toString("base64url");
     const now = new Date();
-    await ownerDb.insert(session).values({
+    await ownerDb.insert(portalSession).values({
       id: randomBytes(12).toString("hex"),
       token,
       userId,
@@ -128,7 +129,7 @@ export async function createSeedApi(): Promise<SeedApi> {
       createdAt: now,
       updatedAt: now,
     });
-    tokens.push(token);
+    portalTokens.push(token);
     const cookie = signedCookie("portal", token);
     portalCookies.set(key, cookie);
     return cookie;
@@ -193,6 +194,11 @@ export async function createSeedApi(): Promise<SeedApi> {
     async close() {
       if (tokens.length > 0) {
         await ownerDb.delete(session).where(inArray(session.token, tokens));
+      }
+      if (portalTokens.length > 0) {
+        await ownerDb
+          .delete(portalSession)
+          .where(inArray(portalSession.token, portalTokens));
       }
     },
   };
