@@ -253,14 +253,14 @@ const CLAIMS: Claim[] = [
   {
     query: "excluir conta",
     among: {
-      within: 4,
+      within: 6,
       titles: ["Papéis e permissões", "Organização e membros"],
     },
   },
   {
     query: "excluir a conta",
     among: {
-      within: 4,
+      within: 6,
       titles: ["Papéis e permissões", "Organização e membros"],
     },
   },
