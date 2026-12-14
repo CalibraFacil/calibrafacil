@@ -36,8 +36,12 @@ describe("buildCatalog", () => {
         })),
     );
     const built = buildCatalog(acts);
-    expect(built.counts.acts).toBe(20);
-    expect(built.approvals).toHaveLength(20 - built.counts.outOfScope);
+    const unique = new Set(acts.map((act) => act.listing.seqAto));
+    expect(built.counts.acts).toBe(unique.size);
+    expect(unique.size).toBeGreaterThan(20);
+    expect(built.approvals).toHaveLength(
+      built.counts.acts - built.counts.outOfScope,
+    );
     expect(built.models.length).toBeGreaterThan(10);
     const inove = built.models.find((model) => model.name.startsWith("INPSC"));
     expect(inove).toMatchObject({

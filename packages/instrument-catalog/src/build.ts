@@ -114,7 +114,14 @@ function hasPlate(plate: ModelPlate | null | undefined): plate is ModelPlate {
 }
 
 export function buildCatalog(acts: readonly ReadAct[]): BuiltCatalog {
-  const sorted = [...acts].sort(byDateThenSeq);
+  const firstOfEach = new Map<number, ReadAct>();
+  for (const act of acts) {
+    const known = firstOfEach.get(act.listing.seqAto);
+    if (!known || (!known.text && act.text)) {
+      firstOfEach.set(act.listing.seqAto, act);
+    }
+  }
+  const sorted = [...firstOfEach.values()].sort(byDateThenSeq);
   const seqByRef = new Map<string, number[]>();
   for (const act of sorted) {
     const key = `${act.listing.number}/${act.listing.year}`;

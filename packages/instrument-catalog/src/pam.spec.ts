@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  INMETRO_FIXTURE_DIR,
-  readCachedPages,
-  readGoldenAct,
-} from "./fixtures";
+import { readGoldenAct, readGoldenPage } from "./fixtures";
 import {
   actCategoryOf,
   actNumber,
@@ -21,9 +17,9 @@ import {
   scopeOf,
 } from "./pam";
 
-const pages = readCachedPages(INMETRO_FIXTURE_DIR);
-const scalePage = pages.find((page) => page.list === "balanca")?.html ?? "";
-const waterPage = pages.find((page) => page.list === "hidrometro")?.html ?? "";
+const scalePage = readGoldenPage("balanca-1.html");
+const waterPage = readGoldenPage("hidrometro-1.html");
+const livePage = readGoldenPage("balanca-1-2026-12-14.html");
 const names = (ementa: string) => modelsIn(ementa).map((model) => model.name);
 
 describe("result pages", () => {
@@ -44,6 +40,13 @@ describe("result pages", () => {
     expect(rows.map((row) => row.number)).toEqual([
       530, 507, 494, 499, 475, 457, 449, 371, 421, 432,
     ]);
+  });
+
+  it("still reads the page as the site serves it today", () => {
+    const rows = parseResultPage(livePage);
+    expect(rows).toHaveLength(10);
+    expect(rows[0]).toMatchObject({ seqAto: 8935, number: 698, year: 2026 });
+    expect(rows.every((row) => row.hasPdf)).toBe(true);
   });
 
   it("reads the water meters' page the same way", () => {

@@ -73,6 +73,9 @@ describe("names and units", () => {
     expect(familyStem("LAxxx/A")).toBe("LA…/A");
     expect(modelDisplayName("VTX-xxx", true)).toBe("VTX…");
     expect(modelDisplayName("9094", false)).toBe("9094");
+    expect(modelDisplayName("INPSC-XXXX-ID-12B 4.0", true)).toBe(
+      "INPSC-…-ID-12B 4.0",
+    );
   });
 
   it("builds a family's pattern", () => {

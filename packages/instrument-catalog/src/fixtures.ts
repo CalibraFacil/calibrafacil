@@ -14,7 +14,7 @@ export function readCachedPages(folder: string): CachedPage[] {
   const pagesDir = join(folder, "pages");
   return readdirSync(pagesDir)
     .flatMap((name): CachedPage[] => {
-      const match = /^([a-z]+)-(\d+)\.html$/.exec(name);
+      const match = /^([a-z]+)-(\d+)(?:-[\w-]+)?\.html$/.exec(name);
       const list = match?.[1];
       if (!match || !isPamList(list)) return [];
       return [
@@ -41,4 +41,8 @@ export function readCachedActTexts(folder: string): Map<number, string> {
 
 export function readGoldenAct(name: string): string {
   return readFileSync(join(INMETRO_FIXTURE_DIR, "acts", name), "utf8");
+}
+
+export function readGoldenPage(name: string): string {
+  return readFileSync(join(INMETRO_FIXTURE_DIR, "pages", name), "utf8");
 }
