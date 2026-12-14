@@ -1590,10 +1590,6 @@ msgstr "{providerLabel} · last check {checkedLabel} · last sync {syncedLabel}"
 msgid "{railLabel} ({label})"
 msgstr "{railLabel} ({label})"
 
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "{rangeStart}–{rangeEnd} de {rangeTotal}"
-msgstr "{rangeStart}–{rangeEnd} of {rangeTotal}"
-
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgid "{readingCount, plural, =0 {# leituras} one {# leitura} other {# leituras}}"
