@@ -124,9 +124,9 @@ the same formatters as before, in the certificate's language (`CERTIFICATE_FORMA
   superscript o, spells "Numéro de série".
 - Lists ("A, B e C", "A, B and C", "A, B et C", "A, B y C", "A e Inés") use `Intl.ListFormat`
   through `formatList`.
-- **Time zone**: dates are written in the lab's zone, as before. The lab time zone is becoming a
-  setting (separate work); when it is frozen in the input, the layout takes it from there, inside
-  the same scope.
+- **Time zone**: dates are written in the laboratory's time zone as frozen in the input
+  (`job.lab.timeZone`, read through `resolveLabTimeZone`), the same zone in every language: the
+  language decides how a date is written, never which day it is.
 
 ## How the text is translated on the server
 
@@ -185,8 +185,15 @@ bilingual certificate prints the French and the English one). A golden test take
 from the pt-BR golden and requires the same bytes in every language. The "not covered by the
 accreditation" sentence, which the norm does not prescribe, is translated only; so are the other
 statements. The standard's designation (ABNT NBR ISO/IEC 17025) and the body's name stay as
-written. The per-body seal (other accreditation bodies) is separate work: its blocks are not
-prescribed by Cgcre and are not affected; their fixed text goes through the same catalog.
+written.
+
+A laboratory accredited by another body prints a text mark instead of the seal (#416). Cgcre
+prescribes none of its text, so the running header ("accredited according to ISO/IEC 17025 by
+the accreditation body A2LA, under number 7486.01"), the mark's number label ("Accreditation
+No.") and the "not covered by the laboratory's accreditation (A2LA)" sentence are translated
+like the rest (`runningHeaderAccreditedBody`, `accreditationMarkNumberLabel`,
+`declarationNotCoveredBody`); a bilingual certificate prints the French, then the English. The
+body's name and the number print as stored.
 
 ## Code
 
