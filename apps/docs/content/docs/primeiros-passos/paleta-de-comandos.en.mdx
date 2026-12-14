@@ -1,6 +1,6 @@
 ---
 title: "Command palette and shortcuts"
-description: "Find records and jump to any page with Ctrl+K, the search results page, and every keyboard shortcut."
+description: "Find records and jump to any page with Ctrl+K, the open record's actions, the search results page, and every keyboard shortcut."
 ---
 
 The **Command palette** is a single box that does three things: it searches records across
@@ -17,14 +17,40 @@ every module, takes you to a page, and creates something new. Open it with **Ctr
 
 With an empty box, the palette lists:
 
+- **This record**, when you are on a record's page (see below);
 - **Pinned** and **Recent**: the records you pinned or opened last
   ([Navigation](./navegacao.mdx#pinned-and-recent));
 - **Actions on this page**: what the open page offers, when it offers anything;
 - **Create**: **New calibration**, **New service order**, **Register instrument** and
   **Record nonconformity**, whichever your role can create;
-- **Go to**: one command per module (**My work**, **Operations**, **Records**...);
+- **Go to**: one command per module (**My work**, **Operations**, **Records**...), each with
+  its shortcut on the right (**G** then **O**, for example);
 - **Account**: **Switch laboratory**, which opens a second page listing your laboratories
   (**Back** returns), and **Sign out**.
+
+As you type, **Inbox** also appears and, under **Preferences**, **Change the theme…**,
+**Change the language…** and **Keyboard shortcuts**. Theme and language open a second page
+with the options (the current one has a check mark); **Backspace** in an empty box goes back.
+The footer reminds you of the keys: the arrows move, **Enter** opens, **Esc** closes.
+
+A command only shows a shortcut when that shortcut works right now: with single-key shortcuts
+turned off, the **G** shortcuts leave the list.
+
+### On a record's page
+
+Opened over a calibration, a service order, an instrument, a customer or another record, the
+palette shows a chip with the record's type and code at the top (**Calibration
+CAL-2026-0134**) and starts with the **This record** group:
+
+![The palette open over calibration CAL-2026-0134: the record chip at the top and the This record group with Copy, Copy link, Open in new tab and Pin to the panel](./paleta-registro.en.webp)
+
+- **Copy “CAL-2026-0134”**: copies the code (the name, for a customer or an instrument);
+- **Copy link**: copies the page's address;
+- **Open in new tab**;
+- **Pin to the panel** (or **Unpin from the panel**): puts the record under **Pinned**.
+
+None of these changes the record: approving, releasing or signing stays on the page itself,
+with your confirmation.
 
 ## Searching
 
@@ -90,8 +116,13 @@ to the record's full list.
 
 ## Keyboard shortcuts
 
-The **?** key, or the **Keyboard shortcuts** item in the account menu, opens the **Keyboard
-shortcuts** sheet. It lists everything the app answers to:
+The **?** key, the **Keyboard shortcuts** item in the account menu or the palette command of
+the same name open the **Keyboard shortcuts** sheet on the right of the screen. It lists what
+the app answers to at that moment: a page with keys of its own, such as the
+[Inbox](../plataforma/notificacoes.mdx#the-inbox), adds them while it is open. The **Search
+shortcuts** field filters by name or group.
+
+![The Keyboard shortcuts sheet: the Search shortcuts field, the General and Go to groups with their keys on the right, and the Single-key shortcuts switch](./atalhos.en.webp)
 
 | Shortcut            | What it does                                       |
 | :------------------ | :------------------------------------------------- |
@@ -102,29 +133,35 @@ shortcuts** sheet. It lists everything the app answers to:
 | **?**               | **Show shortcuts**                                 |
 | **Esc**             | **Close**                                          |
 
-Under **Go to**, the sheet lists one shortcut per module you can see:
+Under **Go to**, the sheet lists the inbox and one shortcut per module you can see:
 
-| Shortcut | Module            |
-| :------: | :---------------- |
-| G M      | **My work**       |
-| G O      | **Operations**    |
-| G C      | **Records**       |
-| G L      | **Laboratory**    |
-| G Q      | **Quality**       |
-| G F      | **Finance**       |
-| G R      | **Reports**       |
-| G S      | **Settings**      |
+| Shortcut   | Goes to           |
+| :--------: | :---------------- |
+| G then I   | **Inbox**         |
+| G then M   | **My work**       |
+| G then O   | **Operations**    |
+| G then C   | **Records**       |
+| G then L   | **Laboratory**    |
+| G then Q   | **Quality**       |
+| G then F   | **Finance**       |
+| G then R   | **Reports**       |
+| G then S   | **Settings**      |
 
 The **G** shortcuts are a sequence: press **G**, release it and, within a second and a half,
-press the module's letter. No single-key shortcut works while you type in a field or hold
-**Ctrl**, **Alt** or **⌘**.
+press the letter. No single-key shortcut works while you type in a field, while a menu, a
+list of options or a dialog is open, or while you hold **Ctrl**, **Alt** or **⌘** (**AltGr**
+included, which types **/**, **?** and **°** on a Brazilian keyboard).
+
+The same shortcuts appear where the buttons are: hover a module in the bar, **Search**,
+**New** or **Collapse panel** and the tooltip shows the keys.
 
 <Aside type="tip" title="Single-key shortcuts">
   The single-key shortcuts (**G**, **C**, **/**, **[** and **?**) only navigate: none approves,
   releases, signs, cancels or deletes. If you use voice input or type by accident, you can
-  turn them off with the **Single-key shortcuts** switch at the top of the sheet. Search
+  turn them off with the **Single-key shortcuts** switch at the foot of the sheet. Search
   (**Ctrl K** or **⌘K**) and shortcuts with a modifier key stay active. The switch also turns
-  off **J** and **K** on the **Decisions** page. The choice applies to this browser.
+  off **J** and **K** on the **Decisions** page and in the inbox. The choice applies to this
+  browser.
 </Aside>
 
 ### Other keys

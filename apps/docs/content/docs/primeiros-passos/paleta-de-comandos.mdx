@@ -1,6 +1,6 @@
 ---
 title: "Paleta de comandos e atalhos"
-description: "Buscar registros e ir a qualquer página com Ctrl+K, a página de resultados da busca e todos os atalhos de teclado."
+description: "Buscar registros e ir a qualquer página com Ctrl+K, as ações do registro aberto, a página de resultados da busca e todos os atalhos de teclado."
 ---
 
 A **Paleta de comandos** é uma caixa única que faz três coisas: busca registros em todos os
@@ -16,14 +16,40 @@ qualquer tela, ou com o botão **Buscar** do painel de visões.
 
 Com a caixa vazia, a paleta lista:
 
+- **Este registro**, quando você está na página de um registro (veja abaixo);
 - **Fixados** e **Recentes**: os registros que você fixou ou abriu por último
   ([Navegação](./navegacao.mdx#fixados-e-recentes));
 - **Ações desta página**: o que a página aberta oferece, quando oferece algo;
 - **Criar**: **Nova calibração**, **Nova ordem de serviço**, **Registrar instrumento** e
   **Registrar não conformidade**, os que o seu papel pode criar;
-- **Ir para**: um comando por módulo (**Meu trabalho**, **Operação**, **Cadastros**...);
+- **Ir para**: um comando por módulo (**Meu trabalho**, **Operação**, **Cadastros**...), cada
+  um com o seu atalho à direita (**G** então **O**, por exemplo);
 - **Conta**: **Trocar de laboratório**, que abre uma segunda página com a lista dos seus
   laboratórios (**Voltar** retorna), e **Sair**.
+
+Digitando, aparecem também **Caixa de entrada** e, em **Preferências**, **Mudar o tema…**,
+**Mudar o idioma…** e **Atalhos de teclado**. Tema e idioma abrem uma segunda página com as
+opções (a atual leva um visto); **Backspace** com a caixa vazia volta. No rodapé, a paleta
+lembra as teclas: as setas navegam, **Enter** abre, **Esc** fecha.
+
+Um comando só mostra um atalho quando esse atalho funciona agora: com os atalhos de uma tecla
+desligados, os atalhos **G** somem da lista.
+
+### Na página de um registro
+
+Aberta sobre uma calibração, uma OS, um instrumento, um cliente ou outro registro, a paleta
+mostra no alto uma etiqueta com o tipo e o código do registro (**Calibração CAL-2026-0134**) e
+começa pelo grupo **Este registro**:
+
+![A paleta aberta sobre a calibração CAL-2026-0134: a etiqueta do registro no alto e o grupo Este registro com Copiar, Copiar link, Abrir em nova aba e Fixar no painel](./paleta-registro.webp)
+
+- **Copiar “CAL-2026-0134”**: copia o código (o nome, para um cliente ou instrumento);
+- **Copiar link**: copia o endereço da página;
+- **Abrir em nova aba**;
+- **Fixar no painel** (ou **Desafixar do painel**): põe o registro em **Fixados**.
+
+Nenhuma dessas ações muda o registro: aprovar, liberar ou assinar continua na própria página,
+com a sua confirmação.
 
 ## Buscar
 
@@ -87,8 +113,13 @@ leva à lista completa do registro.
 
 ## Atalhos de teclado
 
-A tecla **?**, ou o item **Atalhos de teclado** do menu da conta, abre a folha
-**Atalhos de teclado**. Ela lista tudo o que o aplicativo responde:
+A tecla **?**, o item **Atalhos de teclado** do menu da conta ou o comando de mesmo nome na
+paleta abrem a folha **Atalhos de teclado**, à direita da tela. Ela lista o que o aplicativo
+responde naquele momento: uma página que tem teclas próprias, como a
+[Caixa de entrada](../plataforma/notificacoes.mdx#a-caixa-de-entrada), acrescenta as suas
+enquanto está aberta. O campo **Buscar atalhos** filtra pelo nome ou pelo grupo.
+
+![A folha Atalhos de teclado: o campo Buscar atalhos, os grupos Geral e Ir para com as teclas à direita, e a chave Atalhos de uma tecla](./atalhos.webp)
 
 | Atalho              | O que faz                                          |
 | :------------------ | :------------------------------------------------- |
@@ -99,29 +130,34 @@ A tecla **?**, ou o item **Atalhos de teclado** do menu da conta, abre a folha
 | **?**               | **Mostrar os atalhos**                             |
 | **Esc**             | **Fechar**                                         |
 
-Em **Ir para**, a folha lista um atalho por módulo que você vê:
+Em **Ir para**, a folha lista a caixa de entrada e um atalho por módulo que você vê:
 
-| Atalho | Módulo              |
-| :----: | :------------------ |
-| G M    | **Meu trabalho**    |
-| G O    | **Operação**        |
-| G C    | **Cadastros**       |
-| G L    | **Laboratório**     |
-| G Q    | **Qualidade**       |
-| G F    | **Financeiro**      |
-| G R    | **Relatórios**      |
-| G S    | **Configurações**   |
+| Atalho      | Destino              |
+| :---------: | :------------------- |
+| G então I   | **Caixa de entrada** |
+| G então M   | **Meu trabalho**     |
+| G então O   | **Operação**         |
+| G então C   | **Cadastros**        |
+| G então L   | **Laboratório**      |
+| G então Q   | **Qualidade**        |
+| G então F   | **Financeiro**       |
+| G então R   | **Relatórios**       |
+| G então S   | **Configurações**    |
 
 Os atalhos **G** são uma sequência: pressione **G**, solte e, em até um segundo e meio,
-pressione a letra do módulo. Nenhum atalho de uma tecla funciona enquanto você digita em um
-campo ou mantém **Ctrl**, **Alt** ou **⌘** apertada.
+pressione a letra. Nenhum atalho de uma tecla funciona enquanto você digita em um campo, com
+um menu, uma lista de opções ou uma janela aberta, ou com **Ctrl**, **Alt** ou **⌘**
+apertada (**AltGr** inclusive, que no teclado brasileiro digita **/**, **?** e **°**).
+
+Os mesmos atalhos aparecem onde os botões estão: passe o mouse sobre um módulo da barra, sobre
+**Buscar**, **Novo** ou **Recolher painel** e a dica mostra as teclas.
 
 <Aside type="tip" title="Atalhos de uma tecla">
   Os atalhos de uma tecla (**G**, **C**, **/**, **[** e **?**) só navegam: nenhum aprova,
   libera, assina, cancela ou exclui. Quem usa entrada por voz ou digita sem querer pode
-  desligá-los com a chave **Atalhos de uma tecla**, no alto da folha. A busca (**Ctrl K** ou
+  desligá-los com a chave **Atalhos de uma tecla**, no pé da folha. A busca (**Ctrl K** ou
   **⌘K**) e os atalhos com modificador continuam ativos. A chave também desliga **J** e **K** na
-  página **Decisões**. A escolha vale para este navegador.
+  página **Decisões** e na caixa de entrada. A escolha vale para este navegador.
 </Aside>
 
 ### Outras teclas
