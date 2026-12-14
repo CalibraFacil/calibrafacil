@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import * as prettier from "prettier";
 import { describe, expect, it } from "vitest";
 import {
+  COMPOSITE_KEYS_ADDED_AFTER_0118,
   CREATED_AFTER_0118,
   GLOBAL_TABLES,
   ORGANIZATION_BACKFILL,
@@ -309,6 +310,24 @@ describe("REQ-ORG-3: composite (organization_id, parent_id) keys", () => {
     }
   });
 
+  it("REQ-ORG-3: a composite key added after 0118 is created by the migration that names it, with the schema's columns and delete action", () => {
+    const fromSchema = listTenancy().flatMap((table) =>
+      table.compositeKeys.filter(
+        (key) => key.name in COMPOSITE_KEYS_ADDED_AFTER_0118,
+      ),
+    );
+    expect(fromSchema.map((key) => key.name).toSorted()).toEqual(
+      Object.keys(COMPOSITE_KEYS_ADDED_AFTER_0118).toSorted(),
+    );
+    for (const key of fromSchema) {
+      const tag = COMPOSITE_KEYS_ADDED_AFTER_0118[key.name];
+      const migration = read(`../drizzle/${tag}.sql`);
+      expect(migration, key.name).toContain(
+        `ADD CONSTRAINT "${key.name}"\n    FOREIGN KEY ("${key.column}", "organization_id") REFERENCES "${key.parent}"("id", "${key.parentOrgColumn}") ON DELETE ${key.onDelete.toLowerCase()};`,
+      );
+    }
+  });
+
   it("REQ-ORG-3: the migration adds the same unique constraints and composite keys as schema.ts", () => {
     const composites = [
       ...new Set(
@@ -321,10 +340,12 @@ describe("REQ-ORG-3: composite (organization_id, parent_id) keys", () => {
     const fromSchema = listTenancy()
       .filter((table) => !CREATED_AFTER_0118.includes(table.name))
       .flatMap((table) =>
-        table.compositeKeys.map(
-          (key) =>
-            `${key.name}:${key.table}.${key.column}>${key.parent}.${key.parentOrgColumn}:${key.onDelete.toUpperCase()}`,
-        ),
+        table.compositeKeys
+          .filter((key) => !(key.name in COMPOSITE_KEYS_ADDED_AFTER_0118))
+          .map(
+            (key) =>
+              `${key.name}:${key.table}.${key.column}>${key.parent}.${key.parentOrgColumn}:${key.onDelete.toUpperCase()}`,
+          ),
       );
     expect(composites.toSorted()).toEqual(fromSchema.toSorted());
     expect(composites.length).toBeGreaterThan(20);

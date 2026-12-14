@@ -286,7 +286,7 @@ Parents that expose 15 `UNIQUE (id, organization)` targets:
 - `service_order_execution`: `service_order_execution_id_org_uidx` on (`id`, `organization_id`)
 - `service_order_quote`: `service_order_quote_id_org_uidx` on (`id`, `organization_id`)
 
-37 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
+38 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
 
 - `asset_oot_impact_assessment`.`event_id` → `asset_oot_event` (`id`, `lab_organization_id`): CASCADE
 - `automatic_send_open_order`.`service_order_id` → `service_order` (`id`, `organization_id`): CASCADE
@@ -308,6 +308,7 @@ Parents that expose 15 `UNIQUE (id, organization)` targets:
 - `nfse_document`.`unit_id` → `organization_unit` (`id`, `organization_id`): RESTRICT
 - `nfse_document_line`.`nfse_document_id` → `nfse_document` (`id`, `organization_id`): CASCADE
 - `nfse_fiscal_profile`.`unit_id` → `organization_unit` (`id`, `organization_id`): CASCADE
+- `organization_integration`.`unit_id` → `organization_unit` (`id`, `organization_id`): CASCADE
 - `payment_receipt`.`installment_id` → `receivable_installment` (`id`, `organization_id`): CASCADE
 - `receivable_installment`.`document_id` → `billing_document` (`id`, `organization_id`): CASCADE
 - `service_fiscal_code`.`service_id` → `service` (`id`, `organization_id`): CASCADE
