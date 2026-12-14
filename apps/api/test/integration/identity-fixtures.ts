@@ -1,14 +1,16 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import {
   member,
   organization,
+  portalVerification,
   session as authSession,
   user,
   verification,
 } from "@calibra-facil/db/schema";
 import { createLabAuth, createPortalAuth } from "@calibra-facil/auth";
+import { magicLinkVerificationIdentifier } from "@calibra-facil/auth/surfaces";
 import { asApplicationRole } from "./application-role";
 import { withStatusRepair } from "./state-fixtures";
 
@@ -62,14 +64,19 @@ export async function seedMember(
   });
 }
 
-async function seedMagicLinkToken(email: string) {
+export async function seedMagicLinkToken(
+  email: string,
+  surface: "lab" | "portal" = "lab",
+) {
   const token = randomBytes(24).toString("base64url");
-  await db.insert(verification).values({
-    id: randomBytes(8).toString("hex"),
-    identifier: `magic-link:${createHash("sha256").update(token).digest("base64url")}`,
-    value: JSON.stringify({ type: "magic-link", email, name: "" }),
-    expiresAt: FUTURE,
-  });
+  await db
+    .insert(surface === "portal" ? portalVerification : verification)
+    .values({
+      id: randomBytes(8).toString("hex"),
+      identifier: magicLinkVerificationIdentifier(token),
+      value: JSON.stringify({ type: "magic-link", email, name: "" }),
+      expiresAt: FUTURE,
+    });
   return token;
 }
 
@@ -99,7 +106,7 @@ export async function signInWithPortalMagicLink(email: string): Promise<{
   cookie: string;
   status: number;
 }> {
-  const token = await seedMagicLinkToken(email);
+  const token = await seedMagicLinkToken(email, "portal");
   return asApplicationRole(async () => {
     const response = await createPortalAuth().handler(
       new Request(

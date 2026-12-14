@@ -1,5 +1,5 @@
 import { createRouter } from "../../../server/router";
-import { createHash } from "node:crypto";
+import { magicLinkVerificationIdentifier } from "@calibra-facil/auth/surfaces";
 import {
   findLiveVerificationValue,
   findUserByExactEmail,
@@ -12,12 +12,13 @@ export const magicLinkRouter = createRouter().get("/preview", async (c) => {
     return c.json({ found: false });
   }
 
-  const organizationType =
-    c.req.query("surface") === "portal" ? "CLIENT" : "LAB";
+  const surface = c.req.query("surface") === "portal" ? "portal" : "lab";
+  const organizationType = surface === "portal" ? "CLIENT" : "LAB";
 
-  const hashedToken = createHash("sha256").update(token).digest("base64url");
-
-  const value = await findLiveVerificationValue(`magic-link:${hashedToken}`);
+  const value = await findLiveVerificationValue(
+    surface,
+    magicLinkVerificationIdentifier(token),
+  );
   if (value === null) {
     return c.json({ found: false });
   }
