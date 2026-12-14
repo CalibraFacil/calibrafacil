@@ -31,18 +31,6 @@ msgstr "— se aplica cuando: {condition}"
 msgid "— sem e-mail"
 msgstr "— sin correo"
 
-#: apps/web/src/features/jobs/bench/bench-steps.tsx
-msgid ", bloqueada"
-msgstr ", bloqueada"
-
-#: apps/web/src/features/jobs/bench/bench-steps.tsx
-msgid ", concluída"
-msgstr ", completada"
-
-#: apps/web/src/features/jobs/bench/bench-steps.tsx
-msgid ", etapa atual"
-msgstr ", etapa actual"
-
 #: apps/web/src/features/dashboard/components/home-notices.tsx
 msgid ", não lida"
 msgstr ", no leída"
@@ -715,6 +703,10 @@ msgstr "{count, plural, =0 {0 documentos emitidos} one {# documento emitido} oth
 msgid "{count, plural, =0 {0 documentos enviados ao ERP} one {# documento enviado ao ERP} other {# documentos enviados ao ERP}}"
 msgstr "{count, plural, =0 {0 documentos enviados al ERP} one {# documento enviado al ERP} other {# documentos enviados al ERP}}"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "{count, plural, =0 {0 eventos} one {# evento} other {# eventos}}"
+msgstr "{count, plural, =0 {0 eventos} one {# evento} other {# eventos}}"
+
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 msgid "{count, plural, =0 {0 fórmulas, como o motor calculou} one {# fórmula, como o motor calculou} other {# fórmulas, como o motor calculou}}"
 msgstr "{count, plural, =0 {0 fórmulas, como las calculó el motor} one {# fórmula, como la calculó el motor} other {# fórmulas, como las calculó el motor}}"
@@ -987,10 +979,6 @@ msgstr "{description} También es lo que se aplica cuando no hay política."
 msgid "{description} O método não declara regra de decisão: vale a aceitação simples."
 msgstr "{description} El método no declara una regla de decisión: rige la aceptación simple."
 
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "{description} Regra de decisão: {rule}."
-msgstr "{description} Regla de decisión: {rule}."
-
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "{description}{noWait} Vale para {scopeText}; o que já está no ciclo de liberação é reavaliado na próxima atualização."
 msgstr "{description}{noWait} Se aplica a {scopeText}; lo que ya está en el ciclo de liberación se reevalúa en la próxima actualización."
@@ -1242,10 +1230,6 @@ msgstr "{groupTotal, plural, =0 {# clases} one {# clase} other {# clases}}: {cla
 msgid "{hidden, plural, =0 {Mais 0 solicitações em andamento.} one {Mais # solicitação em andamento.} other {Mais # solicitações em andamento.}}"
 msgstr "{hidden, plural, =0 {0 solicitudes más en curso.} one {# solicitud más en curso.} other {# solicitudes más en curso.}}"
 
-#: apps/web/src/components/event-timeline.tsx
-msgid "{hiddenCount, plural, =0 {Mostrar mais 0 eventos} one {Mostrar mais # evento} other {Mostrar mais # eventos}}"
-msgstr "{hiddenCount, plural, =0 {Mostrar 0 eventos más} one {Mostrar # evento más} other {Mostrar # eventos más}}"
-
 #: apps/web/src/features/jobs/list-page.tsx
 msgid "{hiddenCount, plural, =0 {Nenhuma calibração oculta pelos filtros} one {# calibração oculta pelos filtros} other {# calibrações ocultas pelos filtros}}"
 msgstr "{hiddenCount, plural, =0 {Ninguna calibración oculta por los filtros} one {# calibración oculta por los filtros} other {# calibraciones ocultas por los filtros}}"
@@ -1443,10 +1427,6 @@ msgstr "{low} a {high}"
 #: apps/web/src/features/assets/list-page.tsx
 msgid "{maintenanceCount} em manutenção"
 msgstr "{maintenanceCount} en mantenimiento"
-
-#: apps/web/src/features/jobs/components/execute-measurement-card.tsx
-msgid "{manualFieldCount, plural, =0 {0 campos} one {# campo} other {# campos}}"
-msgstr "{manualFieldCount, plural, =0 {0 campos} one {# campo} other {# campos}}"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "{marginShare} da receita"
@@ -1789,6 +1769,14 @@ msgstr "{pointName}: ingrese el {fieldLabel}"
 msgid "{pointsRecorded, plural, =0 {0 pontos registrados até agora. Resultados provisórios até o envio.} one {# ponto registrado até agora. Resultados provisórios até o envio.} other {# pontos registrados até agora. Resultados provisórios até o envio.}}"
 msgstr "{pointsRecorded, plural, =0 {0 puntos registrados hasta ahora. Resultados provisionales hasta el envío.} one {# punto registrado hasta ahora. Resultados provisionales hasta el envío.} other {# puntos registrados hasta ahora. Resultados provisionales hasta el envío.}}"
 
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "{pointTotal, plural, =0 {{methodName} · 0 pontos} one {{methodName} · # ponto} other {{methodName} · # pontos}}"
+msgstr "{pointTotal, plural, =0 {{methodName} · 0 puntos} one {{methodName} · # punto} other {{methodName} · # puntos}}"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "{position} / {total} em {label}"
+msgstr "{position} / {total} en {label}"
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "{previews, plural, =0 {# prévias} one {# prévia} other {# prévias}}"
 msgstr "{previews, plural, =0 {# vistas previas} one {# vista previa} other {# vistas previas}}"
@@ -2031,7 +2019,7 @@ msgstr "{signalCount, plural, =0 {0 cartas con señal} one {# carta con señal} 
 msgid "{signalLabel} · prazo {date}"
 msgstr "{signalLabel} · fecha límite {date}"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "{sourceCount} fonte(s) congelada(s)"
 msgstr "{sourceCount} fuente(s) congelada(s)"
 
@@ -2357,10 +2345,6 @@ msgstr "<0>{toVerify}</0> por verificar"
 msgid "<0>Enter</0> adiciona"
 msgstr "<0>Enter</0> agrega"
 
-#: apps/web/src/features/jobs/bench/bench-steps.tsx
-msgid "<0>Esc</0> fora de um campo volta à calibração; num campo, cancela a edição. Colar uma coluna de planilha preenche os pontos."
-msgstr "<0>Esc</0> fuera de un campo vuelve a la calibración; dentro de un campo, cancela la edición. Pegar una columna de hoja de cálculo completa los puntos."
-
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 msgid "<0>U</0>: incerteza expandida do padrão. <1>k</1>: fator de abrangência; k = 2 corresponde a cerca de 95% de confiança. Soma-se ao orçamento de incerteza desta calibração."
 msgstr "<0>U</0>: incertidumbre expandida del patrón. <1>k</1>: factor de cobertura; k = 2 corresponde a cerca de 95% de confianza. Se suma al presupuesto de incertidumbre de esta calibración."
@@ -2581,8 +2565,8 @@ msgid "A calibração foi cancelada antes de ter leituras."
 msgstr "La calibración se canceló antes de tener lecturas."
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "A calibração foi executada sem padrão: não tem rastreabilidade."
-msgstr "La calibración se ejecutó sin patrón: no tiene trazabilidad."
+msgid "a calibração foi executada sem padrão e não tem rastreabilidade"
+msgstr "la calibración se realizó sin patrón y no tiene trazabilidad"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "A calibração já criada não é removida."
@@ -2782,6 +2766,7 @@ msgstr "Por definir"
 msgid "A determinar"
 msgstr "Por determinar"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/peek-model.ts
 msgid "A emissão do certificado falhou"
 msgstr "La emisión del certificado falló"
@@ -3162,6 +3147,10 @@ msgstr "su firma"
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "A tabela não possui colunas definidas."
 msgstr "La tabla no tiene columnas definidas."
+
+#: apps/web/src/features/jobs/components/job-activity.tsx
+msgid "A trilha de auditoria e os comentários ficam disponíveis online."
+msgstr "El registro de auditoría y los comentarios están disponibles en línea."
 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "A última leitura ({when}) falhou e será tentada na próxima semana."
@@ -3592,9 +3581,13 @@ msgstr "Abrir servicios"
 msgid "Abrir solicitação"
 msgstr "Abrir solicitud"
 
-#: apps/web/src/features/customers/compliance-page.tsx
-msgid "Ação"
-msgstr "Acción"
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "abriu esta retificação"
+msgstr "abrió esta rectificación"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "abriu uma retificação"
+msgstr "abrió una rectificación"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Ação corretiva"
@@ -3619,6 +3612,10 @@ msgstr "Acción recomendada"
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Aceita apenas: {allowedIps}"
 msgstr "Acepta solo: {allowedIps}"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Aceitação simples"
+msgstr "Aceptación simple"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "aceitar"
@@ -4212,6 +4209,7 @@ msgid "Aguardando revisão técnica"
 msgstr "En espera de revisión técnica"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
+#: apps/web/src/features/jobs/detail-model/record.ts
 msgid "Aguardando sua decisão"
 msgstr "Esperando su decisión"
 
@@ -4456,6 +4454,10 @@ msgstr "Cambiar entre cobro por OS y consolidado borra la OS ya seleccionada. Us
 msgid "Alternar entre cobrança por OS e consolidada limpa as {selectedCountLabel} OS já selecionadas. Você escolhe de novo depois da troca."
 msgstr "Cambiar entre cobro por OS y consolidado borra las {selectedCountLabel} OS ya seleccionadas. Usted vuelve a elegir después del cambio."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "alterou a calibração"
+msgstr "modificó la calibración"
+
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Alvo"
 msgstr "Objetivo"
@@ -4476,6 +4478,10 @@ msgstr "mañana"
 #: apps/web/src/features/dashboard/home-insights.ts
 msgid "Amanhã"
 msgstr "Mañana"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "ambiente"
+msgstr "ambiente"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
@@ -4858,6 +4864,7 @@ msgid "aprovação"
 msgstr "aprobación"
 
 #: apps/web/src/features/certificates/record-page.tsx
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/methods/components/method-record-header.tsx
 #: apps/web/src/features/reports/page.tsx
 msgid "Aprovação"
@@ -4887,6 +4894,10 @@ msgstr "Aprobación en el mes"
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Aprovação registrada. O certificado está sendo gerado e assinado; este aviso muda quando o servidor confirmar."
 msgstr "Aprobación registrada. El certificado se está generando y firmando; este aviso cambia cuando el servidor lo confirme."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Aprovação revertida pelo sistema"
+msgstr "Aprobación revertida por el sistema"
 
 #: apps/web/src/features/methods/record-model.ts
 msgid "Aprovação solicitada"
@@ -4972,13 +4983,13 @@ msgstr "Aprobadas en el mes"
 msgid "Aprovadas nos últimos {windowDays} dias"
 msgstr "Aprobadas en los últimos {windowDays} días"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/jobs/detail-model/approved-record.ts
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Aprovado"
 msgstr "Aprobado"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Aprovado (Qualidade)"
 msgstr "Aprobado (Calidad)"
 
@@ -5072,6 +5083,18 @@ msgstr "Aprobar calidad"
 msgid "Aprovar recall"
 msgstr "Aprobar recall"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "aprovou a calibração"
+msgstr "aprobó la calibración"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Aprovou e assinou em {approvedDay}"
+msgstr "Aprobó y firmó el {approvedDay}"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Aprovou em {approvedDay}"
+msgstr "Aprobó el {approvedDay}"
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Área própria da API a mapear por OpenAPI."
 msgstr "Área propia de la API por mapear mediante OpenAPI."
@@ -5087,7 +5110,7 @@ msgstr "Archivada"
 msgid "Arquivada em {date}"
 msgstr "Archivada el {date}"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Arquivado"
 msgstr "Archivado"
 
@@ -5250,8 +5273,8 @@ msgid "As cobranças emitidas podem seguir para o seu ERP sem redigitação."
 msgstr "Los cobros emitidos pueden pasar a su ERP sin volver a digitarlos."
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "As condições ambientais são registradas na execução."
-msgstr "Las condiciones ambientales se registran en la ejecución."
+msgid "as condições ambientais são registradas na execução"
+msgstr "las condiciones ambientales se registran en la ejecución"
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "as configurações da NFS-e"
@@ -5589,7 +5612,6 @@ msgstr "Active el envío"
 msgid "Ative primeiro um contrato comercial no Financeiro para poder registrar o reconhecimento formal do cliente."
 msgstr "Primero active un contrato comercial en Finanzas para poder registrar el reconocimiento formal del cliente."
 
-#: apps/web/src/components/record/record-section.tsx
 #: apps/web/src/features/assets/detail-page.tsx
 #: apps/web/src/features/customers/overview-page.tsx
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
@@ -5599,8 +5621,7 @@ msgstr "Primero active un contrato comercial en Finanzas para poder registrar el
 msgid "Atividade"
 msgstr "Actividad"
 
-#: apps/web/src/features/jobs/components/approved-job-record.tsx
-#: apps/web/src/features/jobs/detail-page.tsx
+#: apps/web/src/features/jobs/components/job-activity.tsx
 msgid "Atividade da calibração"
 msgstr "Actividad de la calibración"
 
@@ -5727,7 +5748,7 @@ msgstr "Asignaciones por sucursal actualizadas"
 msgid "Atribuídas a mim"
 msgstr "Asignadas a mí"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Atribuído"
 msgstr "Asignado"
 
@@ -5741,6 +5762,7 @@ msgid "Atribuir selecionados"
 msgstr "Asignar seleccionados"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 #: apps/web/src/features/jobs/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -5759,6 +5781,10 @@ msgstr "Asignar técnico..."
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 msgid "Atribuir treinamento"
 msgstr "Asignar capacitación"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "atribuiu o técnico"
+msgstr "asignó el técnico"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/settings/integrations/target-list.tsx
@@ -5815,7 +5841,7 @@ msgstr "Las actualizaciones de calibraciones, certificados y plazos aparecerán 
 msgid "atualizada"
 msgstr "actualizada"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Atualizado"
 msgstr "Actualizado"
 
@@ -6069,7 +6095,7 @@ msgstr "Barrio"
 msgid "Baixa integral da parcela de {shownCustomer}. A parcela passa a recebida e o documento é atualizado."
 msgstr "Pago total de la cuota de {shownCustomer}. La cuota pasa a cobrada y el documento se actualiza."
 
-#: apps/web/src/features/finance/document-timeline.tsx
+#: apps/web/src/features/finance/document-activity.tsx
 #: apps/web/src/features/finance/mutations.ts
 msgid "Baixa registrada"
 msgstr "Pago registrado"
@@ -6131,6 +6157,10 @@ msgstr "pagos registrados"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Balcão"
 msgstr "Mostrador"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Bancada"
+msgstr "Banco"
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Barômetro"
@@ -6764,6 +6794,7 @@ msgstr "calibración"
 #: apps/web/src/features/customers/components/oot-events-panel.tsx
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
+#: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/search/types.ts
@@ -6928,7 +6959,6 @@ msgstr "calibraciones"
 #: apps/web/src/features/customers/components/customer-peek.tsx
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/jobs/new-page.tsx
@@ -7024,6 +7054,10 @@ msgstr "Calibraciones en este dispositivo"
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Calibrações, certificados e trilhas de auditoria"
 msgstr "Calibraciones, certificados y registros de auditoría"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Calibrada em {performedDay}"
+msgstr "Calibrado el {performedDay}"
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/standards/components/standard-peek.tsx
@@ -7177,7 +7211,7 @@ msgstr "Cancelada. Puede reabrirse en la etapa en que se detuvo."
 msgid "Canceladas"
 msgstr "Canceladas"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Cancelado"
 msgstr "Cancelado"
 
@@ -7304,6 +7338,14 @@ msgstr "Cancelar revisión"
 msgid "Cancelar visita"
 msgstr "Cancelar visita"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "cancelou a calibração"
+msgstr "canceló la calibración"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "cancelou a retificação"
+msgstr "canceló la rectificación"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/app/shell/create-menu.tsx
 #: apps/web/src/app/shell/record-memory.ts
@@ -7364,10 +7406,6 @@ msgstr "CAPA no disponible sin conexión"
 #: apps/web/src/features/quality/overview-page.tsx
 msgid "CAPA vinculada"
 msgstr "CAPA vinculada"
-
-#: apps/web/src/features/jobs/bench/bench-header.tsx
-msgid "Características do instrumento"
-msgstr "Características del instrumento"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 #: apps/web/src/features/dashboard/home-model.ts
@@ -7775,6 +7813,7 @@ msgstr "Cert.: {certificateNumber}"
 msgid "Cert. <0>{certificateNumber}</0>"
 msgstr "Cert. <0>{certificateNumber}</0>"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/detail-page.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "certificado"
@@ -7812,10 +7851,6 @@ msgstr "Certificado {jobId}"
 #: apps/web/src/features/standards/peek-model.ts
 msgid "Certificado {validityLabel}: renove-o para seguir usando o padrão."
 msgstr "Certificado {validityLabel}: renuévelo para seguir usando el patrón."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Certificado <0>{certificateNumber}</0>"
-msgstr "Certificado <0>{certificateNumber}</0>"
 
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Certificado <0>{previousCertificate}</0>"
@@ -7887,6 +7922,10 @@ msgstr "Certificado emitido y firmado."
 msgid "Certificado emitido."
 msgstr "Certificado emitido."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Certificado gerado pelo sistema"
+msgstr "Certificado generado por el sistema"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "certificado icp"
 msgstr "certificado icp"
@@ -7898,6 +7937,10 @@ msgstr "Certificado ya modificado."
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "Certificado liberado com exceção"
 msgstr "Certificado liberado por excepción"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Certificado marcado como substituído"
+msgstr "Certificado marcado como reemplazado"
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Certificado não encontrado."
@@ -7923,7 +7966,7 @@ msgstr "Certificado listo"
 msgid "Certificado pronto: emitido e assinado."
 msgstr "Certificado listo: emitido y firmado."
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/standards/record-model.ts
 msgid "Certificado renovado"
 msgstr "Certificado renovado"
@@ -7932,7 +7975,7 @@ msgstr "Certificado renovado"
 msgid "Certificado renovado com sucesso."
 msgstr "Certificado renovado correctamente."
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Certificado retificado"
 msgstr "Certificado modificado"
@@ -7941,7 +7984,7 @@ msgstr "Certificado modificado"
 msgid "Certificado Retificado"
 msgstr "Certificado modificado"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
 #: apps/web/src/features/jobs/detail-model/record.ts
@@ -8560,6 +8603,10 @@ msgstr "Código {code}"
 msgid "Código / tag *"
 msgstr "Código / etiqueta *"
 
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Código copiado"
+msgstr "Código copiado"
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Código de acesso validado"
 msgstr "Código de acceso validado"
@@ -8731,6 +8778,10 @@ msgstr "Con la CAPA abierta"
 msgid "Com a Cgcre, o certificado sai sem o símbolo: um certificado com o símbolo só pode ter resultados dentro do escopo. Quem aprova confirma."
 msgstr "Con la Cgcre, el certificado se emite sin el símbolo: un certificado con el símbolo solo puede contener resultados dentro del alcance. Quien aprueba confirma."
 
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
+msgid "com alerta"
+msgstr "con advertencia"
+
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "com avisos"
 msgstr "con advertencias"
@@ -8740,6 +8791,10 @@ msgstr "con advertencias"
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Com dependências"
 msgstr "Con dependencias"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Com desvios do método"
+msgstr "Con desviaciones respecto al método"
 
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 msgid "Com e-mail informado, o convite do portal é enviado automaticamente."
@@ -8776,6 +8831,14 @@ msgstr "Vuelva a empezar en esta pestaña. Si vuelve a ocurrir, verifique que el
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Comece por um modelo do catálogo: grandezas, fórmulas e orçamento de incerteza já vêm prontos para revisar."
 msgstr "Comience por un modelo del catálogo: magnitudes, fórmulas y presupuesto de incertidumbre ya vienen listos para revisar."
+
+#: apps/web/src/features/service-orders/detail-model.tsx
+msgid "Comentário publicado"
+msgstr "Comentario publicado"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "comentou"
+msgstr "comentó"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Comercial"
@@ -9184,7 +9247,6 @@ msgstr "condiciones ambientales"
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 #: apps/web/src/features/jobs/bench/bench-model.ts
-#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 #: apps/web/src/features/jobs/components/execute-environment-card.tsx
 #: apps/web/src/features/review/review-model.ts
 #: apps/web/src/features/settings/environment-page.tsx
@@ -10130,6 +10192,10 @@ msgstr "Copiar {subject}"
 msgid "Copiar CNPJ"
 msgstr "Copiar CNPJ"
 
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Copiar código"
+msgstr "Copiar código"
+
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Copiar convite"
 msgstr "Copiar invitación"
@@ -10138,6 +10204,7 @@ msgstr "Copiar invitación"
 msgid "Copiar e-mails"
 msgstr "Copiar correos"
 
+#: apps/web/src/components/record/record-top-bar.tsx
 #: apps/web/src/features/command-palette/use-record-scope.tsx
 msgid "Copiar link"
 msgstr "Copiar enlace"
@@ -10281,12 +10348,12 @@ msgstr "Creada, aún sin medición. El técnico asignado mide en el banco de tra
 msgid "Criadas agora:"
 msgstr "Creadas ahora:"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/jobs/detail-model/approved-record.ts
 msgid "Criado"
 msgstr "Creado"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Criado a partir do modelo “{fromTemplate}”"
 msgstr "Creado a partir de la plantilla “{fromTemplate}”"
 
@@ -10493,6 +10560,10 @@ msgstr "Cree una cuenta si aún no tiene una."
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 msgid "Crie uma passkey para entrar mais rápido e com mais segurança, sem precisar de senha ou código por email."
 msgstr "Cree una passkey para ingresar más rápido y con más seguridad, sin necesidad de contraseña ni código por correo."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "criou a calibração"
+msgstr "creó la calibración"
 
 #: apps/web/src/features/jobs/components/review-render-helpers.tsx
 msgid "Critério"
@@ -10800,7 +10871,6 @@ msgstr "fecha"
 #: apps/web/src/components/ui/date-input.tsx
 #: apps/web/src/features/assets/components/asset-calibration-history.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
-#: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/visits/detail-page.tsx
@@ -10886,6 +10956,10 @@ msgstr "La fecha del informe del proveedor es obligatoria"
 #: apps/web/src/features/nfse/forms.ts
 msgid "Data do serviço"
 msgstr "Fecha del servicio"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Data e hora (UTC)"
+msgstr "Fecha y hora (UTC)"
 
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Data e hora ISO"
@@ -11104,6 +11178,10 @@ msgstr "Definir como certificado predeterminado"
 msgid "Definir como padrão"
 msgstr "Definir como predeterminado"
 
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Definir data da calibração"
+msgstr "Definir la fecha de la calibración"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Definir disposição"
@@ -11116,6 +11194,10 @@ msgstr "Definir tratamiento de la {code}"
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Definir disposição na página da NC"
 msgstr "Definir el tratamiento en la página de la NC"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Definir o local"
+msgstr "Definir el lugar"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Definir política"
@@ -11261,7 +11343,7 @@ msgstr "Desfijar {label}"
 msgid "Desafixar do painel"
 msgstr "Desfijar del panel"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Desativado"
 msgstr "Desactivado"
@@ -11581,6 +11663,10 @@ msgstr "Desviación ≤ 10% de la banda de tolerancia del cliente — desviacion
 msgid "Desvio isolado, sem risco aos resultados já emitidos."
 msgstr "Desviación aislada, sin riesgo para los resultados ya emitidos."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "desvios do método"
+msgstr "desviaciones respecto al método"
+
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Desvios em relação ao método"
 msgstr "Desviaciones respecto al método"
@@ -11595,6 +11681,7 @@ msgstr "Detalle técnico"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
+#: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/personnel/detail-layout.tsx
 #: apps/web/src/features/personnel/detail-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
@@ -11758,6 +11845,10 @@ msgstr "¿Devolver para corrección?"
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Devolver sem reparo"
 msgstr "Devolver sin reparación"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "devolveu para correção"
+msgstr "devolvió para corrección"
 
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "Devolvida ao técnico"
@@ -12127,12 +12218,12 @@ msgstr "documento en espera de envío"
 msgid "documento ainda não emitido"
 msgstr "documento aún no emitido"
 
+#: apps/web/src/features/finance/document-activity.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
-#: apps/web/src/features/finance/document-timeline.tsx
 msgid "Documento anulado"
 msgstr "Documento anulado"
 
-#: apps/web/src/features/finance/document-timeline.tsx
+#: apps/web/src/features/finance/document-activity.tsx
 msgid "Documento criado"
 msgstr "Documento creado"
 
@@ -12162,8 +12253,8 @@ msgstr "Documento del certificado"
 msgid "Documento do recebedor"
 msgstr "Documento del receptor"
 
+#: apps/web/src/features/finance/document-activity.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
-#: apps/web/src/features/finance/document-timeline.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Documento emitido"
 msgstr "Documento emitido"
@@ -12527,8 +12618,8 @@ msgid "Ele pode ter sido removido ou você não tem acesso a ele."
 msgstr "Puede haber sido eliminado o usted no tiene acceso a él."
 
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "elegível para cobrança"
-msgstr "elegible para cobro"
+msgid "Elegível para cobrança"
+msgstr "Facturable"
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Elétrico"
@@ -12853,7 +12944,7 @@ msgstr "emisión {issuedOn}"
 msgid "Emissão do certificado (fora da conta em aberto)"
 msgstr "Emisión del certificado (fuera del conteo pendiente)"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 #: apps/web/src/features/jobs/detail-page.tsx
 #: apps/web/src/features/review/components/calibration-decision.tsx
@@ -12908,6 +12999,10 @@ msgstr "Emitido"
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Emitido em"
 msgstr "Emitido el"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "Emitido em {issuedAt}"
+msgstr "Emitido el {issuedAt}"
 
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Emitidos"
@@ -13262,6 +13357,10 @@ msgstr "Ingreso · {lane}"
 msgid "Entrada · triagem"
 msgstr "Ingreso · clasificación"
 
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "Entrada do certificado"
+msgstr "Datos del certificado"
+
 #: apps/web/src/app/router/route-registry.ts
 msgid "Entrada e triagem"
 msgstr "Ingreso y clasificación"
@@ -13411,16 +13510,16 @@ msgid "Entregue ao cliente. Falta apenas encerrar a OS."
 msgstr "Entregada al cliente. Solo falta cerrar la OS."
 
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "entregue com atraso"
-msgstr "entregada con retraso"
+msgid "Entregue com atraso"
+msgstr "Entregado con retraso"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Entregue em {deliveredAtLabel}."
 msgstr "Entregado el {deliveredAtLabel}."
 
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "entregue no prazo"
-msgstr "entregada a tiempo"
+msgid "Entregue no prazo"
+msgstr "Entregado a tiempo"
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Envelhecimento"
@@ -13506,7 +13605,7 @@ msgstr "Enviado a finanzas sin factura emitida"
 msgid "enviado em {exportedOn}"
 msgstr "enviado el {exportedOn}"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Enviado para revisão"
 msgstr "Enviado a revisión"
 
@@ -13746,6 +13845,10 @@ msgstr "Envío por su dominio activado"
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "Envios ao ERP"
 msgstr "Envíos al ERP"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "enviou para revisão"
+msgstr "envió a revisión"
 
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 msgid "EP"
@@ -14135,6 +14238,10 @@ msgstr "Elegir el idioma…"
 msgid "Escolher o tema…"
 msgstr "Elegir el tema…"
 
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Escolher padrões"
+msgstr "Elegir patrones"
+
 #: apps/web/src/features/certificates/certificate-language.tsx
 msgid "escolhido para esta calibração"
 msgstr "elegido para esta calibración"
@@ -14155,6 +14262,10 @@ msgstr "alcance"
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Escopo"
 msgstr "Ámbito"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "escopo acreditado"
+msgstr "alcance acreditado"
 
 #: apps/web/src/features/methods/record-model.ts
 msgid "Escopo acreditado"
@@ -14710,6 +14821,10 @@ msgstr "Etapas de la solicitud"
 msgid "Etapas executadas"
 msgstr "Etapas ejecutadas"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "etiqueta"
+msgstr "etiqueta"
+
 #: apps/web/src/features/printing/label-menu-button.tsx
 msgid "Etiqueta"
 msgstr "Etiqueta"
@@ -14726,6 +14841,7 @@ msgstr "Etiqueta enviada para generación"
 msgid "Etiqueta enviada para impressão."
 msgstr "Etiqueta enviada a impresión."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Etiqueta gerada"
 msgstr "Etiqueta generada"
@@ -14737,6 +14853,10 @@ msgstr "¡Etiqueta generada con éxito!"
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Evento"
 msgstr "Evento"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Evento calculado, fora da cadeia de auditoria"
+msgstr "Evento calculado, fuera de la cadena de auditoría"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "eventos"
@@ -15206,7 +15326,7 @@ msgstr "Excepciones por tipo de instrumento"
 msgid "Excede em {excess} {unit}"
 msgstr "Excede en {excess} {unit}"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Excluído"
 msgstr "Eliminado"
 
@@ -15319,7 +15439,7 @@ msgstr "Ejecutada por {technician} el {when}."
 msgid "Executada por <0>{technicianName}</0>."
 msgstr "Ejecutada por <0>{technicianName}</0>."
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/jobs/detail-model/approved-record.ts
 msgid "Executado"
 msgstr "Ejecutado"
@@ -15343,6 +15463,10 @@ msgstr "Ejecute la validación del health endpoint."
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Execute o plano e registre a implementação com as evidências."
 msgstr "Ejecute el plan y registre la implementación con las evidencias."
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Executou em {day}"
+msgstr "Ejecutó el {day}"
 
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Exemplo"
@@ -15390,7 +15514,7 @@ msgstr "Expira hoy"
 msgid "expirado"
 msgstr "expirada"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/customers/due-model.ts
 #: apps/web/src/features/finance/contract-detail-page.tsx
@@ -15426,9 +15550,13 @@ msgstr "Exportación de ventas e ítems comerciales."
 msgid "Exportações ERP pendentes"
 msgstr "Exportaciones ERP pendientes"
 
-#: apps/web/src/features/finance/document-timeline.tsx
+#: apps/web/src/features/finance/document-activity.tsx
 msgid "Exportado para o ERP"
 msgstr "Exportado al ERP"
+
+#: apps/web/src/features/jobs/components/job-activity.tsx
+msgid "Exportar"
+msgstr "Exportar"
 
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "expressão"
@@ -15944,7 +16072,7 @@ msgstr "Falla de un instrumento o ítem fuera de tolerancia."
 msgid "Falha na emissão"
 msgstr "Error en la emisión"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Falha na emissão do certificado"
 msgstr "Error en la emisión del certificado"
 
@@ -15983,6 +16111,10 @@ msgstr "Fallas, componentes afectados o evidencias observadas."
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Falhou"
 msgstr "Falló"
+
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
+msgid "falta"
+msgstr "falta"
 
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 msgid "Falta a especificação obrigatória “{label}”."
@@ -16055,6 +16187,10 @@ msgstr "Familia"
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 msgid "Fase no certificado"
 msgstr "Fase en el certificado"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "fases"
+msgstr "fases"
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Fator de abrangência"
@@ -17038,9 +17174,6 @@ msgid "Higrômetro"
 msgstr "Higrómetro"
 
 #: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/components/audit-timeline.tsx
-#: apps/web/src/components/event-timeline.tsx
-#: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 #: apps/web/src/features/personnel/detail-layout.tsx
@@ -17080,6 +17213,10 @@ msgstr "Historial de invitaciones enviadas a los gestores del grupo."
 #: apps/web/src/features/customers/users-page.tsx
 msgid "Histórico de convites enviados para novos usuários."
 msgstr "Historial de invitaciones enviadas a nuevos usuarios."
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Histórico do documento"
+msgstr "Historial del documento"
 
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/dashboard/home-insights.ts
@@ -17939,6 +18076,7 @@ msgstr "Instalado el"
 msgid "Instrução, treinamento e avaliação de conhecimentos. NBS 1.2205.19.00 (outros serviços de educação, inclusive treinamento)."
 msgstr "Instrucción, capacitación y evaluación de conocimientos. NBS 1.2205.19.00 (otros servicios de educación, incluida la capacitación)."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/service-orders/forms.ts
 msgid "instrumento"
 msgstr "instrumento"
@@ -18352,6 +18490,10 @@ msgstr "Justificación (obligatoria)"
 msgid "Justificativa da alteração"
 msgstr "Justificación del cambio"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "justificativa de escopo"
+msgstr "justificación de alcance"
+
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Justificativa de risco (opcional)"
 msgstr "Justificación de riesgo (opcional)"
@@ -18391,6 +18533,7 @@ msgstr "laboratorio"
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/auth/magic-link-confirm-page.tsx
 #: apps/web/src/features/intake/components/request-detail.tsx
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/onboarding/interface-tour.ts
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
@@ -18505,9 +18648,13 @@ msgstr "Lectura eliminada"
 msgid "Leitura semanal do Inmetro"
 msgstr "Lectura semanal del Inmetro"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "leituras"
+msgstr "lecturas"
+
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/bench/bench-model.ts
-#: apps/web/src/features/jobs/components/execute-measurement-card.tsx
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
 #: apps/web/src/features/jobs/components/job-record-panels.tsx
 #: apps/web/src/features/jobs/components/review-evidence-aside.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
@@ -18778,6 +18925,7 @@ msgstr "Líneas de alcance"
 msgid "Linhas do escopo acreditado"
 msgstr "Líneas del alcance de acreditación"
 
+#: apps/web/src/components/record/record-top-bar.tsx
 #: apps/web/src/features/command-palette/use-record-scope.tsx
 msgid "Link copiado"
 msgstr "Enlace copiado"
@@ -18864,6 +19012,10 @@ msgstr "Enumere servicios y piezas con precio y plazo."
 msgid "Locação de instrumentos não tem ISS e usa um código próprio (99.04.01), que este sistema ainda não emite: emita pelo emissor nacional e vincule a nota."
 msgstr "El alquiler de instrumentos no tiene ISS y usa un código propio (99.04.01), que este sistema aún no emite: emítalo en el emisor nacional y vincule la nota."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "local"
+msgstr "lugar"
+
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgctxt "missing item"
 msgid "local"
@@ -18948,12 +19100,20 @@ msgid "Maior"
 msgstr "Mayor"
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Maior incerteza expandida"
-msgstr "Mayor incertidumbre expandida"
+msgid "Maior incerteza expandida: {quantity} em {at}, {coverage}."
+msgstr "Mayor incertidumbre expandida: {quantity} en {at}, {coverage}."
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Maior incerteza expandida ({at})"
-msgstr "Mayor incertidumbre expandida ({at})"
+msgid "Maior incerteza expandida: {quantity} em {at}."
+msgstr "Mayor incertidumbre expandida: {quantity} en {at}."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Maior incerteza expandida: {quantity}."
+msgstr "Mayor incertidumbre expandida: {quantity}."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "maior U"
+msgstr "mayor U"
 
 #: apps/web/src/features/reports/page.tsx
 msgid "Maior volume"
@@ -19786,10 +19946,6 @@ msgstr "Mostrar aprobadas en los últimos 7 días ({approvedCount}, conteo parci
 msgid "Mostrar aprovadas nos últimos 7 dias ({approvedCount})"
 msgstr "Mostrar aprobadas en los últimos 7 días ({approvedCount})"
 
-#: apps/web/src/components/event-timeline.tsx
-msgid "Mostrar menos"
-msgstr "Mostrar menos"
-
 #: apps/web/src/features/onboarding/step-hint.tsx
 msgid "Mostrar onde"
 msgstr "Mostrar dónde"
@@ -19814,7 +19970,6 @@ msgstr "Mostrar solo las más recientes"
 msgid "Mostrar todas as {count} leituras"
 msgstr "Mostrar las {count} lecturas"
 
-#: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/finance/certificate-release.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
@@ -19930,6 +20085,10 @@ msgstr "El motivo es obligatorio para los cambios de conformidad."
 msgid "Motivo obrigatório para enviar à revisão."
 msgstr "Motivo obligatorio para enviar a revisión."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Motivo ou comentário"
+msgstr "Motivo o comentario"
+
 #: apps/web/src/features/jobs/components/job-amendment-banner.tsx
 msgid "Motivo:"
 msgstr "Motivo:"
@@ -19946,6 +20105,10 @@ msgstr "Motor {version} · huella {fingerprint}"
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Motor {version} · fingerprint {fingerprint} · avaliado em {evaluatedAt}"
 msgstr "Motor {version} · huella {fingerprint} · evaluado el {evaluatedAt}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "motor de cálculo"
+msgstr "motor de cálculo"
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
@@ -20174,14 +20337,6 @@ msgid "Não"
 msgstr "No"
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
-msgid "Não aceito no envio · validade não informada"
-msgstr "No aceptado en el envío · validez no informada"
-
-#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
-msgid "Não aceito no envio · válido até {date}"
-msgstr "No aceptado en el envío · válido hasta el {date}"
-
-#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "Não atendido"
 msgstr "No cumplido"
 
@@ -20339,8 +20494,8 @@ msgid "Não eficaz"
 msgstr "No eficaz"
 
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "não elegível para cobrança"
-msgstr "no elegible para cobro"
+msgid "Não elegível para cobrança"
+msgstr "No facturable"
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Não encontramos sessões abertas para esta conta."
@@ -20722,6 +20877,10 @@ msgstr "No se pudieron copiar los números"
 msgid "Não foi possível copiar para a área de transferência"
 msgstr "No se pudo copiar al portapapeles"
 
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Não foi possível copiar."
+msgstr "No se pudo copiar."
+
 #: apps/web/src/shared/copy-button.tsx
 msgid "Não foi possível copiar. Selecione o texto e copie à mão."
 msgstr "No se pudo copiar. Seleccione el texto y cópielo manualmente."
@@ -20769,6 +20928,10 @@ msgstr "No se pudo generar el comprobante"
 msgid "Não foi possível iniciar a execução"
 msgstr "No se pudo iniciar la ejecución"
 
+#: apps/web/src/features/jobs/components/job-activity.tsx
+msgid "Não foi possível ler a trilha de auditoria."
+msgstr "No se pudo leer el registro de auditoría."
+
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Não foi possível ler a última calibração."
 msgstr "No se pudo leer la última calibración."
@@ -20795,6 +20958,10 @@ msgstr "No se pudieron marcar las notificaciones como leídas. Intente de nuevo.
 #: apps/web/src/runtime/use-local-partition.ts
 msgid "Não foi possível preparar os dados locais desta conta neste computador."
 msgstr "No se pudieron preparar los datos locales de esta cuenta en esta computadora."
+
+#: apps/web/src/components/record/use-record-comments.ts
+msgid "Não foi possível publicar o comentário."
+msgstr "No se pudo publicar el comentario."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "Não foi possível reenviar {code}"
@@ -20958,7 +21125,6 @@ msgid "Não registrada."
 msgstr "No registrada."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
-#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "Não registradas"
 msgstr "No registradas"
 
@@ -21261,17 +21427,6 @@ msgstr "Ningún evento fuera de tolerancia registrado para este cliente."
 msgid "Nenhum evento no período mostrado."
 msgstr "No hay eventos en el período mostrado."
 
-#: apps/web/src/components/event-timeline.tsx
-#: apps/web/src/features/proficiency-tests/detail-page.tsx
-#: apps/web/src/features/requests/detail-page.tsx
-#: apps/web/src/features/visits/detail-page.tsx
-msgid "Nenhum evento registrado"
-msgstr "No hay eventos registrados"
-
-#: apps/web/src/features/finance/document-timeline.tsx
-msgid "Nenhum evento registrado ainda."
-msgstr "Aún no hay eventos registrados."
-
 #: apps/web/src/features/customers/overview-page.tsx
 msgid "Nenhum evento registrado para este cliente."
 msgstr "Ningún evento registrado para este cliente."
@@ -21409,10 +21564,6 @@ msgstr "Ningún patrón coincide con la búsqueda y el filtro elegidos."
 msgid "Nenhum padrão rastreável"
 msgstr "Ningún patrón trazable"
 
-#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
-msgid "Nenhum padrão selecionado."
-msgstr "Ningún patrón seleccionado."
-
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Nenhum padrão vinculado"
@@ -21469,10 +21620,6 @@ msgstr "Ningún punto seleccionado"
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Nenhum preço negociado neste contrato."
 msgstr "Ningún precio negociado en este contrato."
-
-#: apps/web/src/features/customers/compliance-page.tsx
-msgid "Nenhum registro"
-msgstr "Ningún registro"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Nenhum registro candidato neste momento."
@@ -21762,10 +21909,6 @@ msgstr "No hay ninguna discrepancia pendiente."
 #: apps/web/src/components/specifications-display.tsx
 msgid "Nenhuma especificação registrada."
 msgstr "No hay especificaciones registradas."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Nenhuma especificação técnica foi congelada nesta calibração."
-msgstr "No se congeló ninguna especificación técnica en esta calibración."
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
@@ -22185,6 +22328,7 @@ msgstr "En la app y por correo"
 msgid "No catálogo"
 msgstr "En el catálogo"
 
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/service-orders/components/record-header.tsx
@@ -22691,7 +22835,7 @@ msgstr "Nueva sucursal"
 msgid "Nova versão"
 msgstr "Nueva versión"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/methods/edit-page.tsx
 #: apps/web/src/features/methods/list-page.tsx
 msgid "Nova versão criada"
@@ -23393,7 +23537,6 @@ msgid "O método não define a conformidade por ponto; os critérios de aceitaç
 msgstr "El método no define la conformidad por punto; los criterios de aceptación de abajo se aplican a la calibración."
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
 #: apps/web/src/features/jobs/components/review-evidence-aside.tsx
 msgid "O método não define critérios de aceitação."
 msgstr "El método no define criterios de aceptación."
@@ -23403,12 +23546,8 @@ msgid "O método não define tolerância nem critério de aceitação: o certifi
 msgstr "El método no define tolerancia ni criterio de aceptación: el certificado presenta los resultados y la incertidumbre, sin declarar conformidad."
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "O método não define tolerância nem critérios de aceitação: o certificado declara erro e incerteza, sem declaração de conformidade. Regra de decisão: {rule}."
-msgstr "El método no define tolerancia ni criterios de aceptación: el certificado declara error e incertidumbre, sin declaración de conformidad. Regla de decisión: {rule}."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "O método não define tolerância nem critérios de aceitação. Vale a aceitação simples: o certificado declara erro e incerteza, sem declaração de conformidade."
-msgstr "El método no define tolerancia ni criterios de aceptación. Rige la aceptación simple: el certificado declara error e incertidumbre, sin declaración de conformidad."
+msgid "O método não define tolerância nem critérios de aceitação. O certificado declara erro e incerteza, sem declaração de conformidade."
+msgstr "El método no define tolerancia ni criterios de aceptación. El certificado declara error e incertidumbre, sin declaración de conformidad."
 
 #: apps/web/src/features/services/new-page.tsx
 msgid "O método publicado define o cálculo e o certificado; o tipo de instrumento filtra o serviço ao abrir uma ordem."
@@ -23593,6 +23732,10 @@ msgstr "El portal muestra ambos en cuanto se crea la aplicación. CalibraFácil 
 msgid "O portal passa a responder no seu endereço."
 msgstr "El portal pasa a responder en su dirección."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "O prazo venceu"
+msgstr "El plazo venció"
+
 #: apps/web/src/features/methods/builder/sample-data.ts
 msgid "O preview precisa de um objeto JSON"
 msgstr "La vista previa necesita un objeto JSON"
@@ -23604,6 +23747,10 @@ msgstr "El proveedor de identidad no está configurado correctamente"
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O provedor de identidade recusou o acesso"
 msgstr "El proveedor de identidad rechazó el acceso"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "O quê"
+msgstr "Qué"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "O que acontece na emissão quando a unidade não tem certificado ativo."
@@ -24157,6 +24304,7 @@ msgstr "Opcionales que el cliente aceptó"
 msgid "Opcionais, fora do total"
 msgstr "Opcionales, fuera del total"
 
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 #: apps/web/src/features/service-orders/components/quote-version-details.tsx
@@ -24749,8 +24897,8 @@ msgid "Os números e a lista consideram os {listLimit} documentos emitidos mais 
 msgstr "Las cifras y la lista consideran los {listLimit} documentos emitidos más recientes."
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Os padrões são vinculados na execução: sem eles não há rastreabilidade."
-msgstr "Los patrones se vinculan en la ejecución: sin ellos no hay trazabilidad."
+msgid "os padrões são vinculados na execução"
+msgstr "los patrones se vinculan en la ejecución"
 
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Os pedidos enviados pelos clientes pelo portal, e os que o laboratório recebe por telefone ou e-mail, aparecem aqui prontos para triagem."
@@ -24830,6 +24978,7 @@ msgstr "Otras sesiones cerradas"
 msgid "Outro"
 msgstr "Otro"
 
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Outro local"
 msgstr "Otro lugar"
@@ -25031,6 +25180,7 @@ msgstr "Patrón eliminado"
 msgid "Padrão vinculado"
 msgstr "Patrón vinculado"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/standards/list-page.tsx
 msgid "padrões"
 msgstr "patrones"
@@ -25081,10 +25231,6 @@ msgstr "Patrones de referencia"
 msgid "Padrões e equipamentos de referência do laboratório, com validade do certificado e rastreabilidade."
 msgstr "Patrones y equipos de referencia del laboratorio, con validez del certificado y trazabilidad."
 
-#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
-msgid "Padrões em uso"
-msgstr "Patrones en uso"
-
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Padrões fora de tolerância"
@@ -25117,6 +25263,14 @@ msgstr "Patrones por vencer"
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Padrões volumétricos e vidrarias."
 msgstr "Patrones volumétricos y material de vidrio."
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Padrões: {standardName}"
+msgstr "Patrones: {standardName}"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Padrões: {standardName} +{moreStandards}"
+msgstr "Patrones: {standardName} +{moreStandards}"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Pagamento: {terms}"
@@ -25308,7 +25462,7 @@ msgstr "Parámetro o punto de medición"
 msgid "Parâmetros aplicados durante a calibração do instrumento."
 msgstr "Parámetros aplicados durante la calibración del instrumento."
 
-#: apps/web/src/features/finance/document-timeline.tsx
+#: apps/web/src/features/finance/document-activity.tsx
 msgid "Parâmetros atualizados"
 msgstr "Parámetros actualizados"
 
@@ -25461,6 +25615,10 @@ msgstr "PDF aún no disponible"
 msgid "PDF assinado"
 msgstr "PDF firmado"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "PDF assinado digitalmente"
+msgstr "PDF firmado digitalmente"
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "PDF de venda e documentos remotos disponíveis."
 msgstr "PDF de venta y documentos remotos disponibles."
@@ -25478,6 +25636,7 @@ msgid "PDF pendente"
 msgstr "PDF pendiente"
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+#: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "PDF sem assinatura digital"
 msgstr "PDF sin firma digital"
 
@@ -25546,6 +25705,10 @@ msgstr "Pedidos de calibración de los clientes, por el portal, teléfono o corr
 #: apps/web/src/features/customers/orders-page.tsx
 msgid "Pedidos de calibração enviados pelo cliente, com a situação da análise."
 msgstr "Solicitudes de calibración enviadas por el cliente, con la situación del análisis."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "pediu nova emissão"
+msgstr "pidió una nueva emisión"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Pela portaria digitada"
@@ -26023,10 +26186,6 @@ msgstr "Puntos incompletos"
 msgid "Pontos na tolerância"
 msgstr "Puntos dentro de tolerancia"
 
-#: apps/web/src/components/audit-timeline.tsx
-msgid "por {actor}"
-msgstr "por {actor}"
-
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Por e-mail"
 msgstr "Por correo electrónico"
@@ -26142,6 +26301,10 @@ msgstr "resolución"
 msgid "português"
 msgstr "portugués"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Posição"
+msgstr "Posición"
+
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Posição do indicador"
 msgstr "Posición del indicador"
@@ -26154,6 +26317,10 @@ msgstr "Posición del indicador de la balanza"
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Posição financeira"
 msgstr "Posición financiera"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "prazo"
+msgstr "plazo"
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
@@ -26367,6 +26534,10 @@ msgstr "Completamos los campos que estaban en blanco. Revíselos antes de guarda
 msgid "Preencher a partir do padrão"
 msgstr "Completar a partir del patrón"
 
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
+msgid "preenchido"
+msgstr "completado"
+
 #: apps/web/src/features/certificates/certificate-language.tsx
 msgid "preferência do cliente"
 msgstr "preferencia del cliente"
@@ -26388,6 +26559,10 @@ msgstr "prefijo"
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Preparação"
 msgstr "Preparación"
+
+#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
+msgid "Preparação da calibração"
+msgstr "Preparación de la calibración"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Preparada e ainda não enviada. Confira a declaração e confirme para emitir."
@@ -26649,6 +26824,7 @@ msgid "Propriedade"
 msgstr "Propiedad"
 
 #: apps/web/src/components/record/properties-list.tsx
+#: apps/web/src/components/record/property-rows.tsx
 msgid "Propriedades"
 msgstr "Propiedades"
 
@@ -26823,6 +26999,14 @@ msgstr "Punto siguiente"
 msgid "próximo prazo {when}"
 msgstr "próximo plazo {when}"
 
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Próximo registro"
+msgstr "Registro siguiente"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Próximo registro da fila"
+msgstr "Registro siguiente de la cola"
+
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Próximo vencimento"
 msgstr "Próximo vencimiento"
@@ -26884,7 +27068,7 @@ msgstr "Publicación"
 msgid "Publicação: {summary}"
 msgstr "Publicación: {summary}"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Publicado"
 msgstr "Publicado"
 
@@ -27258,6 +27442,10 @@ msgstr "Cuánto debería ingresar en los próximos 90 días, por período de ven
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Quarta seção da plataforma rodoviária"
 msgstr "Cuarta sección de la plataforma de la báscula camionera"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Quem"
+msgstr "Quién"
 
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Quem acessa o laboratório e com qual função."
@@ -27636,11 +27824,11 @@ msgstr "Reconocimiento MRA"
 msgid "Reconhecimentos (registrados na trilha de auditoria)"
 msgstr "Reconocimientos (registrados en la pista de auditoría)"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "reconhecimentos registrados"
 msgstr "reconocimientos registrados"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "reconhecimentos registrados ({accepted} ref. [VERIFICAR])"
 msgstr "reconocimientos registrados ({accepted} ref. [VERIFICAR])"
 
@@ -27885,6 +28073,14 @@ msgstr "registrado"
 msgid "Registrado"
 msgstr "Registrado"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Registrado no aplicativo desktop"
+msgstr "Registrado en la aplicación de escritorio"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Registrado pela API"
+msgstr "Registrado por la API"
+
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "Registrado por"
 msgstr "Registrado por"
@@ -27999,6 +28195,10 @@ msgstr "Registrar NC"
 msgid "Registrar NC de fora de tolerância"
 msgstr "Registrar NC por fuera de tolerancia"
 
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Registrar o ambiente"
+msgstr "Registrar el ambiente"
+
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Registrar os resultados do ensaio?"
 msgstr "¿Registrar los resultados del ensayo?"
@@ -28081,11 +28281,21 @@ msgid "registro"
 msgstr "registro"
 
 #: apps/web/src/app/shell/record-memory.ts
+#: apps/web/src/components/record/property-rows.tsx
+#: apps/web/src/components/record/record-top-bar.tsx
 #: apps/web/src/features/quality/nc-record-model.ts
 #: apps/web/src/features/settings/automatic-send-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Registro"
 msgstr "Registro"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Registro anterior"
+msgstr "Registro anterior"
+
+#: apps/web/src/components/record/record-top-bar.tsx
+msgid "Registro anterior da fila"
+msgstr "Registro anterior de la cola"
 
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/quality/capa-record-model.ts
@@ -28177,6 +28387,14 @@ msgstr "Registros locales sin correspondiente remoto: el objeto local, el provee
 msgid "Registros relacionados"
 msgstr "Registros relacionados"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "registrou {action}"
+msgstr "registró {action}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "registrou as leituras"
+msgstr "registró las lecturas"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "regra"
 msgstr "regla"
@@ -28238,7 +28456,7 @@ msgstr "Rechazadas"
 msgid "rejeitadas (bounce)"
 msgstr "rechazadas (rebote)"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Rejeitado"
 msgstr "Rechazado"
 
@@ -28926,6 +29144,10 @@ msgstr "Resultado: <0>{name}</0>"
 msgid "Resultado: <0>{name}</0> ({unit})"
 msgstr "Resultado: <0>{name}</0> ({unit})"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "resultados"
+msgstr "resultados"
+
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/jobs/components/review-evidence-aside.tsx
 #: apps/web/src/features/methods/builder/compile-preview-panel.tsx
@@ -29012,14 +29234,15 @@ msgid "Retenção do ISS"
 msgstr "Retención del ISS"
 
 #: apps/web/src/features/certificates/record-page.tsx
+#: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "retificação"
 msgstr "modificación"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Retificação cancelada (o certificado segue válido)"
 msgstr "Modificación cancelada (el certificado sigue vigente)"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Retificação criada"
 msgstr "Modificación creada"
 
@@ -29036,7 +29259,7 @@ msgstr "Modificación de certificado · versión {version}"
 msgid "Retificação em andamento"
 msgstr "Modificación en curso"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Retificação iniciada (o certificado segue válido)"
 msgstr "Modificación iniciada (el certificado sigue vigente)"
 
@@ -29104,6 +29327,10 @@ msgstr "Retirando..."
 msgid "Retirar certificado"
 msgstr "Retirar certificado"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "retirou o certificado"
+msgstr "retiró el certificado"
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Retornar {methodName} para rascunho?"
 msgstr "¿Devolver {methodName} a borrador?"
@@ -29122,7 +29349,7 @@ msgstr "Devolución en garantía"
 msgid "Retorno em garantia, aguardando um técnico avaliar o defeito relatado."
 msgstr "Retorno en garantía, en espera de que un técnico evalúe el defecto informado."
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/methods/record-model.ts
 msgid "Retornou para rascunho"
 msgstr "Volvió a borrador"
@@ -29187,7 +29414,7 @@ msgstr "Revisión"
 msgid "Revisão gerencial"
 msgstr "Revisión por la dirección"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/methods/components/method-record-header.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Revisão técnica"
@@ -29216,6 +29443,10 @@ msgstr "Revisión, reparación, mantenimiento y conservación de aparatos y equi
 #: apps/web/src/runtime/sync-status.tsx
 msgid "Revisar"
 msgstr "Revisar"
+
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Revisar a data da calibração"
+msgstr "Revisar la fecha de la calibración"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Revisar avaliação"
@@ -29587,6 +29818,7 @@ msgstr "Guardar perfil"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Salvar rascunho"
 msgstr "Guardar borrador"
@@ -30172,6 +30404,10 @@ msgstr "Sin declaración de conformidad"
 msgid "Sem destaque"
 msgstr "Sin destacados"
 
+#: apps/web/src/features/jobs/components/execute-job-form.tsx
+msgid "Sem desvios do método"
+msgstr "Sin desviaciones respecto al método"
+
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "sem diagnósticos"
 msgstr "sin diagnósticos"
@@ -30575,6 +30811,10 @@ msgstr "Sensibilidad"
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "Separação de funções"
 msgstr "Separación de funciones"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Separação de funções: executou {executor}, aprovou {approver}"
+msgstr "Separación de funciones: ejecutó {executor}, aprobó {approver}"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Separe os scopes por vírgula. O padrão é openid, email, profile."
@@ -31210,6 +31450,10 @@ msgstr "Solo los administradores globales gestionan integraciones"
 msgid "Só aparecem aqui os modelos com contexto metrológico completo. Volte em breve — o catálogo cresce conforme novos modelos são validados."
 msgstr "Aquí solo aparecen las plantillas con contexto metrológico completo. Vuelva pronto — el catálogo crece a medida que se validan nuevas plantillas."
 
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "Só aparecem técnicos com competência válida para o serviço."
+msgstr "Solo aparecen técnicos con competencia vigente para el servicio."
+
 #. placeholder {0}: integration.unitName ?? ''
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
 msgid "Só as cobranças de {0} vão para esta conta; as outras unidades não enviam nada para ela."
@@ -31555,7 +31799,7 @@ msgstr "Solicitada por"
 msgid "Solicitado por"
 msgstr "Solicitado por"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Solicitou aprovação"
 msgstr "Solicitó aprobación"
 
@@ -31650,7 +31894,7 @@ msgstr "SSO corporativo"
 msgid "Status"
 msgstr "Estado"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/standards/record-model.ts
 msgid "Status alterado"
@@ -31726,6 +31970,10 @@ msgstr "sus passkeys"
 msgid "Subgrupo"
 msgstr "Subgrupo"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Substituída por uma retificação"
+msgstr "Reemplazada por una rectificación"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Substituída por uma retificação; o certificado novo é o que vale."
 msgstr "Sustituida por una modificación; el certificado nuevo es el válido."
@@ -31779,7 +32027,7 @@ msgstr "Suspender"
 msgid "Suspender a competência de {subject}?"
 msgstr "¿Suspender la competencia de {subject}?"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/customers/due-model.ts
 #: apps/web/src/features/finance/contract-detail-page.tsx
@@ -31882,6 +32130,7 @@ msgstr "Taxonomía fiscal predeterminada"
 msgid "teclas teclado ajuda atalhos"
 msgstr "teclas teclado ayuda atajos"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/settings/registry.ts
 msgid "técnico"
 msgstr "técnico"
@@ -32242,7 +32491,6 @@ msgstr "Textos y bloques que acompañan a los certificados generados."
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
@@ -32657,12 +32905,12 @@ msgstr "Tratada y resuelta."
 msgid "tratada sem CAPA"
 msgstr "tratada sin CAPA"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 msgid "Treinamento atribuído"
 msgstr "Capacitación asignada"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Treinamento concluído"
 msgstr "Capacitación concluida"
 
@@ -32674,7 +32922,7 @@ msgstr "Capacitación concluida: evaluar la competencia y registrar el resultado
 msgid "Treinamento e cursos"
 msgstr "Capacitación y cursos"
 
-#: apps/web/src/components/audit-timeline.tsx
+#: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Treinamento iniciado"
 msgstr "Capacitación iniciada"
 
@@ -32716,9 +32964,21 @@ msgstr "Tributos aproximados"
 msgid "Tributos aproximados (%)"
 msgstr "Tributos aproximados (%)"
 
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
+#: apps/web/src/components/record/record-top-bar.tsx
 msgid "Trilha"
 msgstr "Ruta de navegación"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Trilha de auditoria com eventos anteriores à cadeia · {events}"
+msgstr "Registro de auditoría con eventos anteriores a la cadena · {events}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Trilha de auditoria com quebra na posição #{at} · {events}"
+msgstr "Registro de auditoría con ruptura en la posición #{at} · {events}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Trilha de auditoria íntegra · {events}"
+msgstr "Registro de auditoría íntegro · {events}"
 
 #: apps/web/src/features/command-palette/groups/organization-group.tsx
 msgid "Trocando organização..."
@@ -32760,6 +33020,7 @@ msgstr "Cambiar logotipo"
 msgid "Trocar o modo da cobrança?"
 msgstr "¿Cambiar el modo de cobro?"
 
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "Trocar técnico"
 msgstr "Cambiar técnico"
@@ -33388,7 +33649,6 @@ msgstr "Use un valor de {min} a {max}"
 msgid "Uso como está"
 msgstr "Uso tal como está"
 
-#: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
 msgid "Usuário"
 msgstr "Usuario"
@@ -33406,6 +33666,7 @@ msgid "Usuário não encontrado"
 msgstr "Usuario no encontrado"
 
 #: apps/web/src/features/customers/compliance-page.tsx
+#: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Usuário removido"
 msgstr "Usuario eliminado"
 
@@ -33533,7 +33794,6 @@ msgstr "Vigencia del predeterminado"
 msgid "Validade dos resultados em risco"
 msgstr "Validez de los resultados en riesgo"
 
-#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Validade não informada"
 msgstr "Validez no informada"
@@ -33567,7 +33827,6 @@ msgstr "Válido"
 msgid "Válido até"
 msgstr "Válido hasta"
 
-#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Válido até {date}"
 msgstr "Válido hasta el {date}"
@@ -34866,619 +35125,3 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (desviación estándar)"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "{count, plural, =0 {0 eventos} one {# evento} other {# eventos}}"
-msgstr "{count, plural, =0 {0 eventos} one {# evento} other {# eventos}}"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "{pointTotal, plural, =0 {{methodName} · 0 pontos} one {{methodName} · # ponto} other {{methodName} · # pontos}}"
-msgstr "{pointTotal, plural, =0 {{methodName} · 0 puntos} one {{methodName} · # punto} other {{methodName} · # puntos}}"
-
-#: apps/web/src/components/record/record-top-bar.tsx
-msgid "{position} / {total} em {label}"
-msgstr "{position} / {total} en {label}"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS."
-msgstr "9 dígitos (p. ej.: 1.1404.42.00). Exigido con los campos de IBS y CBS."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação."
-msgstr "La aprobación solo procede con una justificación documentada y el certificado se emite sin la acreditación."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação."
-msgstr "La aprobación solo procede con una justificación documentada y el certificado se emite sin el símbolo de acreditación."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "a calibração foi executada sem padrão e não tem rastreabilidade"
-msgstr "la calibración se realizó sin patrón y no tiene trazabilidad"
-
-#: apps/web/src/features/jobs/components/job-activity.tsx
-msgid "A trilha de auditoria e os comentários ficam disponíveis online."
-msgstr "El registro de auditoría y los comentarios están disponibles en línea."
-
-#: apps/web/src/features/jobs/detail-model/review-model.ts
-msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação."
-msgstr "La unidad no tiene líneas de alcance de acreditación (CMC) registradas, así que no se pudo verificar el alcance. El certificado se emitirá sin la acreditación."
-
-#: apps/web/src/features/jobs/detail-model/review-model.ts
-msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação."
-msgstr "La sucursal no tiene líneas de alcance de acreditación (CMC) registradas, por lo que no se pudo verificar el alcance. El certificado se emitirá sin el símbolo de acreditación."
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "abriu esta retificação"
-msgstr "abrió esta rectificación"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "abriu uma retificação"
-msgstr "abrió una rectificación"
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Aceitação simples"
-msgstr "Aceptación simple"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "alterou a calibração"
-msgstr "modificó la calibración"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "ambiente"
-msgstr "ambiente"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Apenas avisar"
-msgstr "Solo advertir"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Aprovação revertida pelo sistema"
-msgstr "Aprobación revertida por el sistema"
-
-#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
-msgid "Aprovar sem acreditação"
-msgstr "Aprobar sin acreditación"
-
-#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
-msgid "Aprovar sem selo"
-msgstr "Aprobar sin símbolo"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "aprovou a calibração"
-msgstr "aprobó la calibración"
-
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "Aprovou e assinou em {approvedDay}"
-msgstr "Aprobó y firmó el {approvedDay}"
-
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "Aprovou em {approvedDay}"
-msgstr "Aprobó el {approvedDay}"
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "as condições ambientais são registradas na execução"
-msgstr "las condiciones ambientales se registran en la ejecución"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
-msgstr "Las líneas del alcance publicado por la Cgcre: magnitud, intervalo y la menor incertidumbre que el laboratorio puede declarar. Los certificados acreditados se verifican contra ellas al enviarlos y al firmarlos."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
-msgstr "Las líneas del alcance publicado por el organismo de acreditación: magnitud, intervalo y la menor incertidumbre que el laboratorio puede declarar. Los certificados acreditados se verifican contra ellas en el envío y en la firma."
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "atribuiu o técnico"
-msgstr "asignó el técnico"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Bancada"
-msgstr "Banco"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "bloquear"
-msgstr "bloquear"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Bloquear emissão acreditada"
-msgstr "Bloquear emisión acreditada"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Bloqueia"
-msgstr "Bloquea"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Calibrada em {performedDay}"
-msgstr "Calibrado el {performedDay}"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "cancelou a calibração"
-msgstr "canceló la calibración"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "cancelou a retificação"
-msgstr "canceló la rectificación"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Certificado gerado pelo sistema"
-msgstr "Certificado generado por el sistema"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Certificado marcado como substituído"
-msgstr "Certificado marcado como reemplazado"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização."
-msgstr "Los certificados acreditados que incumplan el alcance (un punto fuera del intervalo o una incertidumbre menor que la CMC) dejan de bloquearse en la aprobación: el sistema solo muestra el aviso. En cualquier modo, un certificado con un punto desfavorable se emite sin la acreditación. El cambio se aplica a toda la organización."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
-msgstr "Los certificados acreditados que infrinjan el alcance (punto fuera del intervalo o incertidumbre por debajo de la CMC) dejan de bloquearse en la aprobación: el sistema solo muestra la advertencia. En cualquier modo, un certificado con un punto adverso se emite sin el símbolo de acreditación. El cambio se aplica a toda la organización."
-
-#: apps/web/src/features/methods/builder/method-builder.tsx
-msgid "Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
-msgstr "Los certificados emitidos con este método llevan el símbolo de acreditación NBR ISO/IEC 17025 cuando la acreditación del laboratorio está activa. Los métodos solo trazables deben mantener esta opción desactivada."
-
-#: apps/web/src/features/methods/builder/method-builder.tsx
-msgid "Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
-msgstr "Los certificados emitidos con este método llevan la acreditación ISO/IEC 17025 del laboratorio (el organismo y el número) cuando está activa. Los métodos solo trazables deben mantener esta opción desactivada."
-
-#: apps/web/src/components/record/record-top-bar.tsx
-msgid "Código copiado"
-msgstr "Código copiado"
-
-#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
-msgid "com a acreditação"
-msgstr "con la acreditación"
-
-#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
-msgid "com alerta"
-msgstr "con advertencia"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Com desvios do método"
-msgstr "Con desviaciones respecto al método"
-
-#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
-msgid "com o símbolo de acreditação"
-msgstr "con el símbolo de acreditación"
-
-#: apps/web/src/features/service-orders/detail-model.tsx
-msgid "Comentário publicado"
-msgstr "Comentario publicado"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "comentou"
-msgstr "comentó"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC."
-msgstr "Cómo reacciona el sistema cuando un certificado acreditado infringe el alcance: punto fuera del intervalo o incertidumbre menor que la CMC."
-
-#: apps/web/src/components/record/record-top-bar.tsx
-msgid "Copiar código"
-msgstr "Copiar código"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "criou a calibração"
-msgstr "creó la calibración"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Data e hora (UTC)"
-msgstr "Fecha y hora (UTC)"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Definir data da calibração"
-msgstr "Definir la fecha de la calibración"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Definir o local"
-msgstr "Definir el lugar"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Deixar a guarda só avisar?"
-msgstr "¿Dejar que el control solo advierta?"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "desvios do método"
-msgstr "desviaciones respecto al método"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "devolveu para correção"
-msgstr "devolvió para corrección"
-
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "Elegível para cobrança"
-msgstr "Facturable"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
-msgstr "En cualquier modo, la acreditación solo se imprime cuando todos los puntos se compararon con el alcance y ninguno es desfavorable."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
-msgstr "En cualquier modo, la acreditación solo se imprime cuando todos los puntos se compararon con el alcance y ninguno es desfavorable. Esta es la configuración predeterminada: los laboratorios con acreditación activa bloquean."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso."
-msgstr "En cualquier modo, el símbolo solo se aplica cuando todos los puntos se compararon con el alcance y ninguno es adverso."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
-msgstr "En cualquier modo, el símbolo solo se aplica cuando todos los puntos se compararon con el alcance y ninguno es adverso. Esta es la configuración predeterminada: los laboratorios con acreditación activa bloquean."
-
-#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
-msgid "Emitido em {issuedAt}"
-msgstr "Emitido el {issuedAt}"
-
-#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
-msgid "Entrada do certificado"
-msgstr "Datos del certificado"
-
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "Entregue com atraso"
-msgstr "Entregado con retraso"
-
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "Entregue no prazo"
-msgstr "Entregado a tiempo"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "enviou para revisão"
-msgstr "envió a revisión"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Erro ao alterar o modo da guarda"
-msgstr "Error al cambiar el modo del control"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Escolher padrões"
-msgstr "Elegir patrones"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "escopo acreditado"
-msgstr "alcance acreditado"
-
-#: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/features/jobs/detail-model/record-checks.ts
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Escopo acreditado (CMC)"
-msgstr "Alcance de acreditación (CMC)"
-
-#: apps/web/src/features/methods/builder/method-builder.tsx
-#: apps/web/src/features/methods/components/method-record-header.tsx
-msgid "Escopo acreditado (RBC)"
-msgstr "Alcance de acreditación (RBC)"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "etiqueta"
-msgstr "etiqueta"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Evento calculado, fora da cadeia de auditoria"
-msgstr "Evento calculado, fuera de la cadena de auditoría"
-
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "Executou em {day}"
-msgstr "Ejecutó el {day}"
-
-#: apps/web/src/features/jobs/components/job-activity.tsx
-msgid "Exportar"
-msgstr "Exportar"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Faixa {deleteRangeMin} a {deleteRangeMax} {deleteRangeUnit}, CMC {deleteCmc}. Certificados acreditados nessa faixa deixam de ser conferidos contra ela e podem ser bloqueados."
-msgstr "Intervalo {deleteRangeMin} a {deleteRangeMax} {deleteRangeUnit}, CMC {deleteCmc}. Los certificados acreditados en este intervalo dejan de verificarse contra él y pueden bloquearse."
-
-#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
-msgid "falta"
-msgstr "falta"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "fases"
-msgstr "fases"
-
-#: apps/web/src/features/methods/components/method-record-header.tsx
-msgid "Fora do escopo acreditado"
-msgstr "Fuera del alcance de acreditación"
-
-#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
-msgid "Fora do escopo acreditado (CMC)"
-msgstr "Fuera del alcance de acreditación (CMC)"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-#: apps/web/src/features/settings/registry.ts
-msgid "Guarda de emissão"
-msgstr "Control de emisión"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Guarda: apenas avisa"
-msgstr "Control: solo advierte"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Guarda: bloqueia emissão"
-msgstr "Control: bloquea la emisión"
-
-#: apps/web/src/features/finance/document-detail-page.tsx
-msgid "Histórico do documento"
-msgstr "Historial del documento"
-
-#: apps/web/src/features/jobs/detail-model/review-model.ts
-msgid "Incerteza reportada menor que a CMC do escopo acreditado."
-msgstr "Incertidumbre reportada menor que la CMC del alcance de acreditación."
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "justificativa de escopo"
-msgstr "justificación de alcance"
-
-#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
-msgid "Justifique a emissão sem a acreditação…"
-msgstr "Justifique la emisión sin la acreditación…"
-
-#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
-msgid "Justifique a emissão sem o selo de acreditação…"
-msgstr "Justifique la emisión sin el símbolo de acreditación…"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "leituras"
-msgstr "lecturas"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Linhas de CMC e a guarda de emissão"
-msgstr "Líneas de CMC y el control de emisión"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "local"
-msgstr "lugar"
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Maior incerteza expandida: {quantity} em {at}, {coverage}."
-msgstr "Mayor incertidumbre expandida: {quantity} en {at}, {coverage}."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Maior incerteza expandida: {quantity} em {at}."
-msgstr "Mayor incertidumbre expandida: {quantity} en {at}."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "Maior incerteza expandida: {quantity}."
-msgstr "Mayor incertidumbre expandida: {quantity}."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "maior U"
-msgstr "mayor U"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Motivo ou comentário"
-msgstr "Motivo o comentario"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "motor de cálculo"
-msgstr "motor de cálculo"
-
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "Não elegível para cobrança"
-msgstr "No facturable"
-
-#: apps/web/src/components/record/record-top-bar.tsx
-msgid "Não foi possível copiar."
-msgstr "No se pudo copiar."
-
-#: apps/web/src/features/jobs/components/job-activity.tsx
-msgid "Não foi possível ler a trilha de auditoria."
-msgstr "No se pudo leer el registro de auditoría."
-
-#: apps/web/src/components/record/use-record-comments.ts
-msgid "Não foi possível publicar o comentário."
-msgstr "No se pudo publicar el comentario."
-
-#: apps/web/src/features/jobs/detail-model/review-model.ts
-msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
-msgstr "No se pudo verificar automáticamente el alcance de acreditación (CMC) de este trabajo. El certificado se emitirá sin la acreditación. Revise manualmente los puntos y la incertidumbre contra el alcance antes de firmar."
-
-#: apps/web/src/features/jobs/detail-model/review-model.ts
-msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
-msgstr "No se pudo verificar automáticamente el alcance de acreditación (CMC) para este trabajo. El certificado se emitirá sin el símbolo de acreditación. Compare manualmente los puntos y la incertidumbre con el alcance antes de firmar."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "O método não define tolerância nem critérios de aceitação. O certificado declara erro e incerteza, sem declaração de conformidade."
-msgstr "El método no define tolerancia ni criterios de aceptación. El certificado declara error e incertidumbre, sin declaración de conformidad."
-
-#: apps/web/src/features/settings/integrations/omie-card.tsx
-msgid "O Omie não fica ativo junto com outro ERP financeiro. Desative {otherActiveErpName} antes de conectar o Omie."
-msgstr "Omie nunca está activo junto con otro ERP financiero. Desactive {otherActiveErpName} antes de conectar Omie."
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "O prazo venceu"
-msgstr "El plazo venció"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "O quê"
-msgstr "Qué"
-
-#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
-msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
-msgstr "El resultado incumple el alcance de acreditación del laboratorio. Para aprobarlo de todos modos, justifíquelo: el certificado se emitirá sin la acreditación."
-
-#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
-msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem o selo de acreditação."
-msgstr "El resultado infringe el alcance de acreditación del laboratorio. Para aprobar de todos modos, justifíquelo: el certificado se emitirá sin el símbolo de acreditación."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição."
-msgstr "El sistema muestra el aviso y no impide la aprobación, pero el certificado que incumple el alcance se emite sin la acreditación. Úselo solo durante una transición."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição."
-msgstr "El sistema muestra la advertencia y no impide la aprobación, pero el certificado que infringe el alcance se emite sin el símbolo. Úselo solo durante una transición."
-
-#: apps/web/src/features/jobs/components/job-record-evidence.tsx
-msgid "os padrões são vinculados na execução"
-msgstr "los patrones se vinculan en la ejecución"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Padrões: {standardName}"
-msgstr "Patrones: {standardName}"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Padrões: {standardName} +{moreStandards}"
-msgstr "Patrones: {standardName} +{moreStandards}"
-
-#: apps/web/src/features/jobs/detail-model/review-model.ts
-msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação."
-msgstr "Algunos puntos no se pudieron comparar con el alcance de acreditación (CMC). El certificado se emitirá sin la acreditación."
-
-#: apps/web/src/features/jobs/detail-model/review-model.ts
-msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação."
-msgstr "Algunos puntos no se pudieron comparar con el alcance de acreditación (CMC). El certificado se emitirá sin el símbolo de acreditación."
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "PDF assinado digitalmente"
-msgstr "PDF firmado digitalmente"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "pediu nova emissão"
-msgstr "pidió una nueva emisión"
-
-#: apps/web/src/features/jobs/detail-model/review-model.ts
-msgid "Ponto calibrado fora do escopo acreditado (CMC)."
-msgstr "Punto calibrado fuera del alcance de acreditación (CMC)."
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Posição"
-msgstr "Posición"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "prazo"
-msgstr "plazo"
-
-#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
-msgid "preenchido"
-msgstr "completado"
-
-#: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
-msgid "Preparação da calibração"
-msgstr "Preparación de la calibración"
-
-#: apps/web/src/components/record/record-top-bar.tsx
-msgid "Próximo registro"
-msgstr "Registro siguiente"
-
-#: apps/web/src/components/record/record-top-bar.tsx
-msgid "Próximo registro da fila"
-msgstr "Registro siguiente de la cola"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Quem"
-msgstr "Quién"
-
-#: apps/web/src/features/methods/from-template-page.tsx
-msgid "Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
-msgstr "Borrador · No acreditado — requiere la verificación de su laboratorio antes del uso."
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Reação a violação do escopo"
-msgstr "Reacción ante una infracción del alcance"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Registrado no aplicativo desktop"
-msgstr "Registrado en la aplicación de escritorio"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Registrado pela API"
-msgstr "Registrado por la API"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Registrar o ambiente"
-msgstr "Registrar el ambiente"
-
-#: apps/web/src/components/record/record-top-bar.tsx
-msgid "Registro anterior"
-msgstr "Registro anterior"
-
-#: apps/web/src/components/record/record-top-bar.tsx
-msgid "Registro anterior da fila"
-msgstr "Registro anterior de la cola"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "registrou {action}"
-msgstr "registró {action}"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "registrou as leituras"
-msgstr "registró las lecturas"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "resultados"
-msgstr "resultados"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "retirou o certificado"
-msgstr "retiró el certificado"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Revisar a data da calibração"
-msgstr "Revisar la fecha de la calibración"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
-msgstr "Son los encuadres más comunes, cada uno con su fuente. Usar una sugerencia solo completa el código nacional y el NBS en este formulario: revíselos con el contador y con el municipio antes de guardar. No es asesoría tributaria."
-
-#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
-msgid "sem a acreditação"
-msgstr "sin la acreditación"
-
-#: apps/web/src/features/jobs/components/execute-job-form.tsx
-msgid "Sem desvios do método"
-msgstr "Sin desviaciones respecto al método"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC."
-msgstr "Sin líneas registradas, los certificados acreditados se emiten sin verificar el alcance ni la CMC."
-
-#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
-msgid "sem o símbolo de acreditação"
-msgstr "sin el símbolo de acreditación"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Separação de funções: executou {executor}, aprovou {approver}"
-msgstr "Separación de funciones: ejecutó {executor}, aprobó {approver}"
-
-#: apps/web/src/features/jobs/components/job-record-frame.tsx
-msgid "Só aparecem técnicos com competência válida para o serviço."
-msgstr "Solo aparecen técnicos con competencia vigente para el servicio."
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Só avisa"
-msgstr "Solo avisa"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Só avisar"
-msgstr "Solo advertir"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Só o administrador da organização altera a guarda."
-msgstr "Solo el administrador de la organización modifica el control."
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Substituída por uma retificação"
-msgstr "Reemplazada por una rectificación"
-
-#: apps/web/src/features/methods/from-template-page.tsx
-msgid "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
-msgstr "Todas las plantillas entran como <0>Borrador · No acreditado</0> y requieren la verificación de su laboratorio antes del uso."
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Trilha de auditoria com eventos anteriores à cadeia · {events}"
-msgstr "Registro de auditoría con eventos anteriores a la cadena · {events}"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Trilha de auditoria com quebra na posição #{at} · {events}"
-msgstr "Registro de auditoría con ruptura en la posición #{at} · {events}"
-
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "Trilha de auditoria íntegra · {events}"
-msgstr "Registro de auditoría íntegro · {events}"
-
-#: apps/web/src/features/settings/accredited-scope-page.tsx
-msgid "Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
-msgstr "Una línea por magnitud e intervalo, con la CMC declarada para k=2. Los intervalos con CMC escalonada se ingresan como líneas separadas."

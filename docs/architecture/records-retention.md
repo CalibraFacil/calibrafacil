@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-77 evidence tables out of 155; 443 foreign keys in schema.ts, 125 of them ON DELETE CASCADE.
+78 evidence tables out of 156; 445 foreign keys in schema.ts, 125 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -245,7 +245,7 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
   - `performed_by` to `user`: NO ACTION. blocks the delete of the parent.
 
-### Event logs (4)
+### Event logs (5)
 
 - `integration_event_log`: no foreign keys (soft references only).
 - `organization_event_log`
@@ -255,6 +255,9 @@ Each entry lists the foreign keys the table itself carries, which are the only w
 - `platform_event_log` Platform-level: never purged with an organization.
   - `actor_user_id` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
   - `target_user_id` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+- `record_comment`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `author_id` to `user`: NO ACTION. blocks the delete of the parent.
 - `service_order_event_log`: no foreign keys (soft references only).
 
 ### Reference standards and their certificates (3)
@@ -477,7 +480,7 @@ Rows Postgres deletes along with it (51 tables by CASCADE): `accredited_scope_li
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **10**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **99**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **100**.
 
 Nulled:
 
@@ -563,6 +566,7 @@ Refused by:
 - `organization` ⇒ `pt_plan_item.organization_id` RESTRICT (`pt_plan_item`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `pt_plan_item.unit_id` RESTRICT (`pt_plan_item`)
 - `organization` ⇒ `receivable_installment.organization_id` RESTRICT (`receivable_installment`)
+- `organization` ⇒ `record_comment.organization_id` RESTRICT (`record_comment`)
 - `organization` ⇒ `reference_standard.organization_id` RESTRICT (`reference_standard`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `reference_standard.unit_id` RESTRICT (`reference_standard`)
 - `organization` ⇒ `reference_standard_audit_log.organization_id` RESTRICT (`reference_standard_audit_log`)
@@ -648,7 +652,7 @@ Rows Postgres deletes along with it (14 tables by CASCADE): `account`, `invitati
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **45**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **57**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **58**.
 
 Nulled:
 
@@ -744,6 +748,7 @@ Refused by:
 - `user` ⇒ `proficiency_test.created_by` RESTRICT (`proficiency_test`)
 - `user` ⇒ `proficiency_test_audit_log.performed_by` NO ACTION (`proficiency_test_audit_log`)
 - `user` ⇒ `pt_plan_item.created_by` RESTRICT (`pt_plan_item`)
+- `user` ⇒ `record_comment.author_id` NO ACTION (`record_comment`)
 - `user` ⇒ `reference_standard.created_by` RESTRICT (`reference_standard`)
 - `user` ⇒ `reference_standard_audit_log.performed_by` NO ACTION (`reference_standard_audit_log`)
 - `user` ⇒ `service_audit_log.performed_by` NO ACTION (`service_audit_log`)
