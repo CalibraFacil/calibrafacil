@@ -5,6 +5,7 @@ import {
   member,
   organization,
   platformEventLog,
+  portalUser,
   portalVerification,
   session as sessionTable,
   ssoProvider,
@@ -29,6 +30,20 @@ export async function findUserByExactEmail(email: string) {
     .where(eq(user.email, email))
     .limit(1);
   return account ?? null;
+}
+
+export async function findPortalUserByExactEmail(email: string) {
+  const [person] = await systemDb
+    .select({
+      id: portalUser.id,
+      name: portalUser.name,
+      email: portalUser.email,
+      image: portalUser.image,
+    })
+    .from(portalUser)
+    .where(eq(portalUser.email, email.trim().toLowerCase()))
+    .limit(1);
+  return person ?? null;
 }
 
 export async function findUserImage(userId: string) {
