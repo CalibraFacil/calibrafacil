@@ -8,8 +8,8 @@
   "scripts": {
     "dev": "bun --watch src/bun.ts",
     "dev:bun": "bun --watch src/bun.ts",
-    "build": "tsc --project tsconfig.build.json --noEmit",
-    "typecheck": "tsc --noEmit",
+    "build": "node ../../scripts/typecheck.mjs --project tsconfig.build.json --noEmit",
+    "typecheck": "node ../../scripts/typecheck.mjs --noEmit",
     "start": "bun src/bun.ts",
     "init": "bun src/cli/init.ts",
     "create-lab": "bun src/cli/create-lab.ts",
@@ -62,7 +62,6 @@
     "@types/node": "^24.13.0",
     "@vitejs/plugin-react": "6.0.2",
     "@vitest/coverage-v8": "^4.1.12",
-    "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }
 }

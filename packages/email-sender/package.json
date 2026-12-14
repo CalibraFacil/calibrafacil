@@ -7,8 +7,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc",
+    "build": "node ../../scripts/typecheck.mjs",
+    "typecheck": "node ../../scripts/typecheck.mjs",
     "check-types": "node ../../scripts/typecheck.mjs --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
@@ -32,7 +32,6 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:^",
     "@types/node": "^24.13.0",
-    "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }
 }

@@ -16,8 +16,7 @@
       "dependsOn": ["^lint"]
     },
     "check-types": {
-      "dependsOn": ["^check-types"],
-      "env": ["CHECK_TYPES_CHECKER"]
+      "dependsOn": ["^check-types"]
     },
     "test": {
       "inputs": ["$TURBO_DEFAULT$", "**/*.test.ts", "**/*.test.tsx"],

@@ -53,8 +53,7 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types",
-    "check-types:tsc": "node scripts/typecheck.mjs --turbo"
+    "check-types": "turbo run check-types"
   },
   "devDependencies": {
     "@lingui/cli": "6.12.0",
@@ -68,7 +67,6 @@
     "tsrs": "0.18.0-ts7.1.0-dev.20260929",
     "tsx": "^4.23.15",
     "turbo": "^2.9.16",
-    "typescript": "7.0.2",
     "yaml": "2.9.1"
   },
   "packageManager": "pnpm@11.3.0+sha512.2c403d6594527287672b1f7056343a1f7c3634036a67ffabfcc2b3d7595d843768f8787148d1b57cf7956c90606bbd192857c363af19e96d2d0ec9ec5741d215",
