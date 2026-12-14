@@ -12,6 +12,11 @@ import {
 } from "@calibra-facil/db/schema";
 import { truncateAll } from "../../../../test/integration/db";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
+import {
+  seedPortalAccess,
+  seedPortalUser,
+} from "../../../../test/integration/identity-fixtures";
 
 function rawMagicToken(): string {
   return randomBytes(24).toString("base64url");
@@ -54,7 +59,7 @@ async function seedUserWithOrg(params: {
   name: string;
   orgId: string;
   orgName: string;
-  orgType: "LAB" | "CLIENT";
+  orgType: "LAB";
   orgLogo?: string | null;
   memberCreatedAt?: Date;
 }): Promise<void> {
@@ -183,18 +188,25 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
   });
 
   it("REQ-ML-003: preview returns the documented shape, rejects expired tokens, and honours the surface param", async () => {
-    await seedUserWithOrg({
-      userId: "u-cli",
-      email: "cliente@portal.test",
-      name: "Cliente Portal",
-      orgId: "client-acme",
-      orgName: "ACME Indústria",
-      orgType: "CLIENT",
-      orgLogo: null,
+    const lab = await seedOrg({ orgId: "lab-acme", role: "admin" });
+    await withStatusRepair((tx) =>
+      tx
+        .update(organization)
+        .set({ logo: "https://cdn.test/lab-acme.png" })
+        .where(eq(organization.id, lab.orgId)),
+    );
+    const customerId = await seedCustomer({
+      labOrganizationId: lab.orgId,
+      name: "ACME Indústria",
+    });
+    await seedPortalUser("u-cli", "cliente@portal.test");
+    await seedPortalAccess({
+      labOrganizationId: lab.orgId,
+      portalUserId: "u-cli",
+      customerId,
     });
     const portalToken = await seedMagicToken({
       email: "cliente@portal.test",
-      name: "Cliente Portal",
       surface: "portal",
     });
 
@@ -205,11 +217,11 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
     const portalBody = await portalRes.json();
     expect(portalBody).toStrictEqual({
       found: true,
-      name: "Cliente Portal",
+      name: "Portal u-cli",
       email: "cliente@portal.test",
-      image: "https://cdn.test/u-cli.png",
+      image: null,
       organizationName: "ACME Indústria",
-      organizationLogo: null,
+      organizationLogo: "https://cdn.test/lab-acme.png",
     });
 
     const portalTokenAtLab = await magicLinkRouter.request(
@@ -222,19 +234,12 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
       )}`,
     );
     expect((await labTokenAtPortal.json()).found).toBe(false);
-
-    const labSurfaceRes = await magicLinkRouter.request(
+    const portalPersonAtLab = await magicLinkRouter.request(
       `/preview?token=${encodeURIComponent(
-        await seedMagicToken({
-          email: "cliente@portal.test",
-          name: "Cliente Portal",
-        }),
+        await seedMagicToken({ email: "cliente@portal.test" }),
       )}`,
     );
-    const labSurfaceBody = await labSurfaceRes.json();
-    expect(labSurfaceBody.found).toBe(true);
-    expect(labSurfaceBody.email).toBe("cliente@portal.test");
-    expect(labSurfaceBody.organizationName).toBeNull();
+    expect(await portalPersonAtLab.json()).toStrictEqual({ found: false });
 
     await seedUserWithOrg({
       userId: "u-exp",
