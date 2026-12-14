@@ -1,4 +1,5 @@
 import { getUserName, adminsAndOwners } from "./lookups";
+import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
 
 export const ncRecipes = {
@@ -36,7 +37,7 @@ export const ncRecipes = {
           entityType: "nc",
           entityId: ncId,
         },
-        actionUrl: `/dashboard/nc/${ncId}`,
+        actionUrl: await recordPath(organizationId, "nc", ncId),
         emailContext: {
           type: "nc",
           data: {
@@ -70,7 +71,7 @@ export const ncRecipes = {
           entityType: "nc",
           entityId: ncId,
         },
-        actionUrl: `/dashboard/nc/${ncId}`,
+        actionUrl: await recordPath(organizationId, "nc", ncId),
       };
     }
   },
@@ -101,7 +102,7 @@ export const ncRecipes = {
           entityType: "capa",
           entityId: capaId,
         },
-        actionUrl: `/dashboard/capa/${capaId}`,
+        actionUrl: await recordPath(organizationId, "capa", capaId),
         emailContext: {
           type: "nc",
           data: {

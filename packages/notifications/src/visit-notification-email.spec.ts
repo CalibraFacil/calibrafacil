@@ -33,6 +33,8 @@ vi.mock("@calibra-facil/db/schema", () => ({
   referenceStandard: {},
   paymentHistory: {},
   personnelCompetence: {},
+  correctiveAction: {},
+  nonConformance: {},
   calibrationRequest: {
     submittedBy: "submittedBy",
     authOrganizationId: "authOrganizationId",

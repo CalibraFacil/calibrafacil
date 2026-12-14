@@ -21,6 +21,7 @@ import {
 import { inOrg } from "../lab-scope";
 import { buildLegalVerificationMessage } from "../legal-verification-message";
 import { getDaysRemaining, getLabTimeZone, adminsAndOwners } from "./lookups";
+import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
 
 const AUDIT_CHAIN_BREAK_LABEL: Record<string, string> = {
@@ -88,7 +89,7 @@ export const complianceRecipes = {
           entityType: "asset",
           entityId: assetId,
         },
-        actionUrl: `/dashboard/assets/${assetId}`,
+        actionUrl: await recordPath(organizationId, "assets", assetId),
         emailContext: {
           type: "compliance",
           data: {
@@ -174,7 +175,7 @@ export const complianceRecipes = {
           entityType: "asset",
           entityId: assetId,
         },
-        actionUrl: `/dashboard/assets/${assetId}`,
+        actionUrl: await recordPath(organizationId, "assets", assetId),
         emailContext: {
           type: "compliance",
           data: {
@@ -233,7 +234,7 @@ export const complianceRecipes = {
           entityType: "standard",
           entityId: standardId,
         },
-        actionUrl: `/dashboard/standards/${standardId}`,
+        actionUrl: await recordPath(organizationId, "standards", standardId),
         emailContext: {
           type: "compliance",
           data: {
@@ -344,7 +345,7 @@ export const complianceRecipes = {
           entityType: "standard",
           entityId: standardId,
         },
-        actionUrl: `/dashboard/standards/${standardId}`,
+        actionUrl: await recordPath(organizationId, "standards", standardId),
         emailContext: {
           type: "compliance",
           data: {

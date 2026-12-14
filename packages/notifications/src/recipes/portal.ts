@@ -16,6 +16,7 @@ import {
   getCustomerPortalContact,
   getLabTimeZone,
 } from "./lookups";
+import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
 
 export const portalRecipes = {
@@ -245,7 +246,11 @@ export const portalRecipes = {
           entityId: amendedJobId,
           jobId: amendedJob.jobIdentifier,
         },
-        actionUrl: `/dashboard/jobs/${amendedJobId}`,
+        actionUrl: await recordPath(
+          originalJob.organizationId,
+          "jobs",
+          amendedJobId,
+        ),
         emailContext: {
           type: "certificate",
           data: {
@@ -254,7 +259,11 @@ export const portalRecipes = {
             assetName: assetData?.name,
             customerName: customerData.name,
             reason,
-            portalUrl: `/dashboard/jobs/${amendedJobId}`,
+            portalUrl: await recordPath(
+              originalJob.organizationId,
+              "jobs",
+              amendedJobId,
+            ),
           },
         },
       };

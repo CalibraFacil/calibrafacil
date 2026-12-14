@@ -13,6 +13,7 @@ import {
   adminsAndOwners,
   getLabTimeZone,
 } from "./lookups";
+import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
 
 export const jobRecipes = {
@@ -39,7 +40,7 @@ export const jobRecipes = {
           entityId: jobId,
           jobId: job.jobIdentifier,
         },
-        actionUrl: `/dashboard/jobs/${jobId}`,
+        actionUrl: await recordPath(job.organizationId, "jobs", jobId),
         emailContext: {
           type: "job",
           data: {
@@ -74,7 +75,7 @@ export const jobRecipes = {
         entityId: jobId,
         jobId: job.jobIdentifier,
       },
-      actionUrl: `/dashboard/jobs/${jobId}`,
+      actionUrl: await recordPath(job.organizationId, "jobs", jobId),
       emailContext: {
         type: "job",
         data: {
@@ -108,7 +109,7 @@ export const jobRecipes = {
         entityId: jobId,
         jobId: job.jobIdentifier,
       },
-      actionUrl: `/dashboard/jobs/${jobId}`,
+      actionUrl: await recordPath(job.organizationId, "jobs", jobId),
       emailContext: {
         type: "job",
         data: {
@@ -156,7 +157,7 @@ export const jobRecipes = {
         entityId: jobId,
         jobId: job.jobIdentifier,
       },
-      actionUrl: `/dashboard/jobs/${jobId}`,
+      actionUrl: await recordPath(job.organizationId, "jobs", jobId),
       emailContext: {
         type: "job",
         data: {
@@ -218,7 +219,7 @@ export const jobRecipes = {
           entityId: jobId,
           jobId: jobData.jobIdentifier,
         },
-        actionUrl: `/dashboard/jobs/${jobId}`,
+        actionUrl: await recordPath(jobData.organizationId, "jobs", jobId),
         emailContext: {
           type: "job",
           data: {
