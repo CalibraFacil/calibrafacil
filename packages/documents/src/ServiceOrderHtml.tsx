@@ -17,7 +17,7 @@ type ServiceOrderDocumentItem = {
   type?: string;
 };
 
-export type DocumentPrintedIdentifier = {
+type DocumentPrintedIdentifier = {
   label: string;
   display: string;
 };

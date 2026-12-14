@@ -94,7 +94,7 @@ export function freezeIdentifiers(
   }));
 }
 
-export function isGenericIdentifier(identifier: { scheme: string }): boolean {
+function isGenericIdentifier(identifier: { scheme: string }): boolean {
   return GENERIC_SCHEMES.has(identifier.scheme);
 }
 
@@ -121,7 +121,7 @@ function printedLabel(identifier: FrozenIdentifier): string {
   return blankToNull(identifier.label) ?? identifier.scheme;
 }
 
-export function identifiersPrintedFor(
+function identifiersPrintedFor(
   identifiers: readonly FrozenIdentifier[] | null | undefined,
   schemes: readonly string[],
 ): PrintedIdentifier[] {
