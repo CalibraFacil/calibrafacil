@@ -34611,3 +34611,396 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (desvio-padrão)"
+
+#. placeholder {0}: ibsCbs.totalServices
+#: apps/web/src/features/settings/nfse/nfse-readiness.tsx
+msgid "{0, plural, =0 {Nenhum serviço ativo} one {{ibsCbsComplete} de # serviço com IBS e CBS completos} other {{ibsCbsComplete} de # serviços com IBS e CBS completos}}"
+msgstr "{0, plural, =0 {Nenhum serviço ativo} one {{ibsCbsComplete} de # serviço com IBS e CBS completos} other {{ibsCbsComplete} de # serviços com IBS e CBS completos}}"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "3 dígitos (ex.: 000, tributação integral)."
+msgstr "3 dígitos (ex.: 000, tributação integral)."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "6 dígitos, começando pelos 3 da situação (ex.: 000001)."
+msgstr "6 dígitos, começando pelos 3 da situação (ex.: 000001)."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "6 dígitos, para o serviço feito nas instalações do cliente (ex.: 050102). A nota usa um ou outro conforme o local informado ao emitir."
+msgstr "6 dígitos, para o serviço feito nas instalações do cliente (ex.: 050102). A nota usa um ou outro conforme o local informado ao emitir."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "6 dígitos. Diz onde o IBS e a CBS são devidos quando o serviço é feito no laboratório (ex.: 050101)."
+msgstr "6 dígitos. Diz onde o IBS e a CBS são devidos quando o serviço é feito no laboratório (ex.: 050101)."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "9 dígitos (ex.: 1.1404.42.00). Obrigatório: a nota que declara IBS e CBS exige o NBS."
+msgstr "9 dígitos (ex.: 1.1404.42.00). Obrigatório: a nota que declara IBS e CBS exige o NBS."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação."
+msgstr "A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação."
+msgstr "A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "A nota declara só a classificação; os valores são calculados pelo sistema nacional."
+msgstr "A nota declara só a classificação; os valores são calculados pelo sistema nacional."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação."
+msgstr "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação."
+msgstr "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Apenas avisar"
+msgstr "Apenas avisar"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Aprovar sem acreditação"
+msgstr "Aprovar sem acreditação"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Aprovar sem selo"
+msgstr "Aprovar sem selo"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+msgstr "As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+msgstr "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Atividade do Simples"
+msgstr "Atividade do Simples"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Atividade do Simples Nacional"
+msgstr "Atividade do Simples Nacional"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "bloquear"
+msgstr "bloquear"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Bloquear emissão acreditada"
+msgstr "Bloquear emissão acreditada"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Bloqueia"
+msgstr "Bloqueia"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Calculados pelo sistema nacional na autorização"
+msgstr "Calculados pelo sistema nacional na autorização"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização."
+msgstr "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
+msgstr "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+msgstr "Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+msgstr "Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Classificação tributária do IBS e da CBS"
+msgstr "Classificação tributária do IBS e da CBS"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "com a acreditação"
+msgstr "com a acreditação"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "com o símbolo de acreditação"
+msgstr "com o símbolo de acreditação"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Como a empresa paga o IBS e a CBS a partir de 2027. É uma escolha feita com o contador; sem ela, as notas de 2027 não podem ser emitidas aqui."
+msgstr "Como a empresa paga o IBS e a CBS a partir de 2027. É uma escolha feita com o contador; sem ela, as notas de 2027 não podem ser emitidas aqui."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC."
+msgstr "Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Confirme como o IBS e a CBS entram na nota"
+msgstr "Confirme como o IBS e a CBS entram na nota"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Deixar a guarda só avisar?"
+msgstr "Deixar a guarda só avisar?"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+msgstr "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+msgstr "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+msgstr "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+msgstr "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Entendi: emitir a nota com o IBS e a CBS somados ao valor cobrado"
+msgstr "Entendi: emitir a nota com o IBS e a CBS somados ao valor cobrado"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Erro ao alterar o modo da guarda"
+msgstr "Erro ao alterar o modo da guarda"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/jobs/detail-model/record-checks.ts
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Escopo acreditado (CMC)"
+msgstr "Escopo acreditado (CMC)"
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+#: apps/web/src/features/methods/components/method-record-header.tsx
+msgid "Escopo acreditado (RBC)"
+msgstr "Escopo acreditado (RBC)"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Faixa {deleteRangeMin} a {deleteRangeMax} {deleteRangeUnit}, CMC {deleteCmc}. Certificados acreditados nessa faixa deixam de ser conferidos contra ela e podem ser bloqueados."
+msgstr "Faixa {deleteRangeMin} a {deleteRangeMax} {deleteRangeUnit}, CMC {deleteCmc}. Certificados acreditados nessa faixa deixam de ser conferidos contra ela e podem ser bloqueados."
+
+#: apps/web/src/features/settings/nfse/nfse-readiness.tsx
+msgid "Falta escolher como o IBS e a CBS são pagos, no regime tributário."
+msgstr "Falta escolher como o IBS e a CBS são pagos, no regime tributário."
+
+#: apps/web/src/features/methods/components/method-record-header.tsx
+msgid "Fora do escopo acreditado"
+msgstr "Fora do escopo acreditado"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Fora do escopo acreditado (CMC)"
+msgstr "Fora do escopo acreditado (CMC)"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Forma de pagar no Simples"
+msgstr "Forma de pagar no Simples"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Guarda de emissão"
+msgstr "Guarda de emissão"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Guarda: apenas avisa"
+msgstr "Guarda: apenas avisa"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Guarda: bloqueia emissão"
+msgstr "Guarda: bloqueia emissão"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "IBS e CBS"
+msgstr "IBS e CBS"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "IBS e CBS · atividade {activity} · {atLab} / {onSite} · {classification}"
+msgstr "IBS e CBS · atividade {activity} · {atLab} / {onSite} · {classification}"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "IBS e CBS (notas a partir de 2027)"
+msgstr "IBS e CBS (notas a partir de 2027)"
+
+#: apps/web/src/features/settings/nfse/nfse-readiness.tsx
+msgid "IBS e CBS (notas de 2027)"
+msgstr "IBS e CBS (notas de 2027)"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "IBS e CBS no Simples Nacional"
+msgstr "IBS e CBS no Simples Nacional"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Incerteza reportada menor que a CMC do escopo acreditado."
+msgstr "Incerteza reportada menor que a CMC do escopo acreditado."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Indicador da operação"
+msgstr "Indicador da operação"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Indicador da operação, serviço no cliente"
+msgstr "Indicador da operação, serviço no cliente"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Indicador da operação, serviço no laboratório"
+msgstr "Indicador da operação, serviço no laboratório"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe o código NBS: a nota que declara IBS e CBS exige"
+msgstr "Informe o código NBS: a nota que declara IBS e CBS exige"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Justifique a emissão sem a acreditação…"
+msgstr "Justifique a emissão sem a acreditação…"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Justifique a emissão sem o selo de acreditação…"
+msgstr "Justifique a emissão sem o selo de acreditação…"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Linhas de CMC e a guarda de emissão"
+msgstr "Linhas de CMC e a guarda de emissão"
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Nota Técnica SE/CGNFS-e nº 009, Anexo VI (versão 1.04.02), campo do regime do IBS e da CBS no Simples Nacional"
+msgstr "Nota Técnica SE/CGNFS-e nº 009, Anexo VI (versão 1.04.02), campo do regime do IBS e da CBS no Simples Nacional"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O documento de cobrança cobra {billed}. Nesta nota o IBS e a CBS são pagos fora do Simples Nacional e somam-se a esse valor: o total da nota será {billed} mais o IBS e a CBS, que o sistema nacional calcula na autorização. O cliente passa a dever mais que o valor cobrado. O sistema não altera a cobrança: se for o caso, ajuste-a depois de ver o total na nota."
+msgstr "O documento de cobrança cobra {billed}. Nesta nota o IBS e a CBS são pagos fora do Simples Nacional e somam-se a esse valor: o total da nota será {billed} mais o IBS e a CBS, que o sistema nacional calcula na autorização. O cliente passa a dever mais que o valor cobrado. O sistema não altera a cobrança: se for o caso, ajuste-a depois de ver o total na nota."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O documento de cobrança cobra {billed}. Nesta nota o IBS é pago fora do Simples Nacional e soma-se a esse valor: o total da nota será {billed} mais o IBS, que o sistema nacional calcula na autorização. O cliente passa a dever mais que o valor cobrado. O sistema não altera a cobrança: se for o caso, ajuste-a depois de ver o total na nota."
+msgstr "O documento de cobrança cobra {billed}. Nesta nota o IBS é pago fora do Simples Nacional e soma-se a esse valor: o total da nota será {billed} mais o IBS, que o sistema nacional calcula na autorização. O cliente passa a dever mais que o valor cobrado. O sistema não altera a cobrança: se for o caso, ajuste-a depois de ver o total na nota."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+msgstr "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+msgstr "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
+msgstr "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem o selo de acreditação."
+msgstr "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem o selo de acreditação."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição."
+msgstr "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição."
+msgstr "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "O total da nota será maior que o valor cobrado"
+msgstr "O total da nota será maior que o valor cobrado"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, e faltam dados para isso: {missing}. Complete-os em Configurações → NFS-e, ou emita a nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento."
+msgstr "Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, e faltam dados para isso: {missing}. Complete-os em Configurações → NFS-e, ou emita a nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação."
+msgstr "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação."
+msgstr "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Ponto calibrado fora do escopo acreditado (CMC)."
+msgstr "Ponto calibrado fora do escopo acreditado (CMC)."
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
+msgstr "Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Reação a violação do escopo"
+msgstr "Reação a violação do escopo"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional, o NBS e os campos de IBS e CBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
+msgstr "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional, o NBS e os campos de IBS e CBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "sem a acreditação"
+msgstr "sem a acreditação"
+
+#: apps/web/src/features/settings/nfse/nfse-readiness.tsx
+msgid "Sem esses dados, as notas com data de 2027 não podem ser emitidas aqui."
+msgstr "Sem esses dados, as notas com data de 2027 não podem ser emitidas aqui."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC."
+msgstr "Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC."
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "sem o símbolo de acreditação"
+msgstr "sem o símbolo de acreditação"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Serviço feito sobre um bem do cliente: o IBS e a CBS são devidos onde o serviço é prestado, com um indicador para o laboratório e outro para fora dele. Tributação integral do IBS e da CBS."
+msgstr "Serviço feito sobre um bem do cliente: o IBS e a CBS são devidos onde o serviço é prestado, com um indicador para o laboratório e outro para fora dele. Tributação integral do IBS e da CBS."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Situação e classificação"
+msgstr "Situação e classificação"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Situação tributária do IBS e da CBS"
+msgstr "Situação tributária do IBS e da CBS"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Só avisa"
+msgstr "Só avisa"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Só avisar"
+msgstr "Só avisar"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Só o administrador da organização altera a guarda."
+msgstr "Só o administrador da organização altera a guarda."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Só para ME/EPP. O anexo do Simples em que a receita deste serviço é tributada."
+msgstr "Só para ME/EPP. O anexo do Simples em que a receita deste serviço é tributada."
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 14.01"
+msgstr "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 14.01"
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 14.02"
+msgstr "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 14.02"
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 17.09"
+msgstr "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 17.09"
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 8.02"
+msgstr "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 8.02"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
+msgstr "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Treinamento presencial: o IBS e a CBS são devidos onde a aula é dada, com um indicador para o laboratório e outro para fora dele. Um curso a distância usa outro indicador: confirme com o contador."
+msgstr "Treinamento presencial: o IBS e a CBS são devidos onde a aula é dada, com um indicador para o laboratório e outro para fora dele. Um curso a distância usa outro indicador: confirme com o contador."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
+msgstr "Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
