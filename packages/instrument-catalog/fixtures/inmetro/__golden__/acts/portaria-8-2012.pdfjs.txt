@@ -1,0 +1,381 @@
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR - MDIC 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Diretoria de Metrologia Legal – Dimel
+Divisão de Instrumentos de Medição de Massa – Dimas
+Endereço: Av. Nossa Senhora das Graças, 50 – Xerém - Duque de Caxias /RJ - CEP: 25.250-020
+Telefones: (0xx21) 2679-9138   Fax.: (0xx21) 2679-9164 E-mail:   dimas@inmetro.gov.br 
+1/5 
+Portaria Inmetro/Dimel nº 0008, de 05 de janeiro de 2012. 
+O   Diretor   de   Metrologia   Legal   do   Instituto   Nacional   de   Metrologia,   Qualidade   e 
+Tecnologia   -   Inmetro , no exercício da delegação de competência outorgada pelo Senhor   Presidente do 
+Inmetro, através da   Portaria nº 257, de 12 de novembro de 1991, conferindo - lhe as atribuiçãos dispostas 
+no subitem 4.1, alínea “g”, da regulamentação metrológica aprovada pela Resolução n.º 11,de 12 outubro 
+de 1988, do Conmetro, 
+De acordo com o Regulamento Técnico Metrológic o, para instrumentos de pesagem não 
+automáticos, aprovado pela Portaria Inmetro nº 236/1994, resolve: 
+Aprovar a família de modelos   AD , de instrumento de pesagem não automático, de 
+equilíbrio automático, eletrônico, digital, contador   de peças, classe de exatidão   , marca MARTE,
+com uso interditado para venda direta ao público, e condições de aprovação a seguir especificadas:
+1 REQUERENTE 
+Nome:   Marte Científica & Instrumentação Industrial Ltda . 
+Endereço: Avenida Franci sco Andrade Ribeiro, 430   –   Família Andrade 
+CEP: 37540 - 000   –   Santa Rita do Sapucaí, MG 
+2 FABRICANTE 
+Nome: Marte Científica & Instrumentação Industrial Ltda.
+Endereço: Avenida Francisco Andrade Ribeiro, 430 – Família Andrade
+CEP: 37540-000 – Santa Rita do Sapucaí, MG 
+3 IDENTIFICAÇÃO DO MODELO 
+Instrumento de medição: Instrumento de pesagem não automático.
+Marca: MARTE
+Modelo: Família de modelos AD
+Classe de exatidão: 
+País de origem: Brasil
+4 CARACTERÍSTICAS METROLÓGICAS 
+Os modelos a que se   refere a presente Portaria possuem as características conforme tabela em anexo. 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR - MDIC 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Diretoria de Metrologia Legal – Dimel
+Divisão de Instrumentos de Medição de Massa – Dimas
+Endereço: Av. Nossa Senhora das Graças, 50 – Xerém - Duque de Caxias /RJ - CEP: 25.250-020
+Telefones: (0xx21) 2679-9138   Fax.: (0xx21) 2679-9164 E-mail:   dimas@inmetro.gov.br 
+2/5 
+Continuação da Portaria   Inmetro /Dimel   nº   0008 , de   05   de   janeiro de 2012 . 
+5 DESCRIÇÃO FUNCIONAL 
+I nstrumento de pesagem de funcionamento não automático, de equilíbrio automá tico, eletrônico, digital, 
+contador de peças, constituído basicamente por dispositivo receptor de carga, prato em aço inoxidável, 
+dispositivo de equilíbrio de carga   (sensor de compensação eletromagnética)   e dispositivo indicador 
+contendo um mostrador. 
+5. 1 Dispositivo indicador:   Eletrônico digital, do tipo   cristal líquido (LCD),   com   8 (oito)   dígitos de   07 
+(sete)   segmentos,   que fornece as seguintes indicações principais : 
+5.1.1 Teste de inicialização: Quando da energização, o instrumento apresentará   por   alguns   segundos 
+uma série de indicações, sendo que após apresentará no mostrador a indicação zero. 
+5.1.2 Massa medida: Indicada por meio de até 8 (oito) dígitos. 
+5.1.3   PMP: indicado por meio de até 8 (oito) dígitos. 
+5.1.4 Quantidade de Peças: indic ado por meio de até 8 (oito) dígitos. 
+5.1.5 Sobrecarga: Indicada através da visualização do segmento superior de cada dígito. 
+5.1.6 Subcarga: Indicada através da visualização do segmento inferior de cada dígito. 
+5.2 Legendas: 
+a) STDBY   –   que o instrumento   está desligado, porém energizado. 
+b)   *   -   que   a indicação da massa medida é   instável . 
+c )   Auto   Cal   –   Indicação de calibração para manutenção. Não é permitida a calibração pelo usuário. 
+d ) PCS   –   que o instrumento se encontra no modo contagem de peças. 
+e ) G   –   sem função . 
+f ) N   –   sem função. 
+g ) T   –   que o instrumento tem o valor de tara de um eventual recipiente registrado. 
+h ) Z   –   sem função . 
+i ) Ct   –   que a massa medida está sendo expressa em quilate métrico. 
+j ) lb   –   sem função. 
+l) oz   –   sem função. 
+m) ozt   –   sem fu nção. 
+n) dwt   –   sem fun ç ão. 
+o) %   -   que o instrumento se encontra no modo percentagem. 
+p) kg   –   que a massa medida está sendo expressa em quilograma. 
+q) mg   –   que a massa medida está sendo expressa em miligrama. 
+r) g   –   que a massa medida está sendo expressa em   grama. 
+5.3 Dispositivos complementares: 
+5.3.1 Teclas: 
+a)   – para ligar e desligar o instrumento.
+b)   – para acionar o dispositivo de retorno a zero semi-automático e tara semi-automática
+combinado.
+c)   – para acessar o modo contagem de peças ou percentagem.
+d)   – para sair do modo contagem de peças ou percentagem e retorna ao modo pesagem.
+e)   – para acessar o dispositivo impressor, opcional. 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR - MDIC 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Diretoria de Metrologia Legal – Dimel
+Divisão de Instrumentos de Medição de Massa – Dimas
+Endereço: Av. Nossa Senhora das Graças, 50 – Xerém - Duque de Caxias /RJ - CEP: 25.250-020
+Telefones: (0xx21) 2679-9138   Fax.: (0xx21) 2679-9164 E-mail:   dimas@inmetro.gov.br 
+3/5 
+Continuação da Portaria   Inmetro /Dimel   nº   0008 , de   05   de   janeiro de 2012 . 
+5.3.2   Dispositivo   de   retorno   a   zero   semi - automático   e   tara   semi - automática   do   tipo   subtrativo 
+combinados. 
+5.3.3   -   Dispositivo de manutenção de zero. 
+5.3.4   -   Dispositivo de nivelamento, constituído por pés reguláveis e indicador de nível do tipo bolha. 
+5.4 Outros dispositivos: 
+5 .4. 1   Interfaces: serial RS - 232C. 
+6 FORMA, DIMENSÕES E QUALIDADE DOS MATERIAIS 
+6.1 Conforme memorial descritivo, desenhos, diagramas esquemáticos e documentação constante s   do 
+processo Inmetro nº   52600.042695/2011 . 
+7 CONDIÇÕES PARTICULARES DE CONSTRUÇÃO, IN STALAÇÃO E UTILIZAÇÃO 
+7.1 Os modelos   a que se refere a presente portaria, terão uso interditado para venda direta ao público. 
+7.2 A entrada em operação de qualquer função não verificada e prevista no processo de aprovação de 
+modelo, a ser efetuada ou inici ada através da interface de comunicação de entrada e/ou saída de dados 
+com   dispositivos   periféricos   conectados   ao   instrumento,   fica   condicionada   à   prévia   apreciação   e 
+autorização do Inmetro, devendo ser observado o atendimento ao disposto em 5.3.6 e demais   disposições 
+pertinentes do regulamento técnico metrológico aprovado   p ela Portaria Inmetro nº 236/9 4, naquilo que 
+for aplicável. 
+7.3 As unidades de medida de massa autorizada nos modelos a que se refere a presente portaria são 
+aquelas constantes do subitem   2.1 do RTM aprovado pela Portaria Inmetro nº 236/1994, no que for 
+aplicável. 
+7.4 A calibração do instrumento por meio de pesos externos não é permitida ao usuário. 
+8 INSCRIÇÕES OBRIGATÓRIAS 
+8.1 Os modelos, a que se refere a presente Portaria, devem portar , em local de fácil visibilidade, as 
+seguintes inscrições: 
+a) marca ou nome do fabricante; 
+b ) designação do modelo; 
+c ) número de série e ano de fabricação; 
+d ) número da portaria de aprovação de modelo, na forma: Portaria Inmetro/Dimel nº ...; 
+e ) classe de   exatidão, na forma:   ; 
+f ) carga máxima, na forma: Max...; 
+g ) carga mínima, na forma: Min....; 
+h ) valor de divisão de verificação, na forma: e=....; 
+i ) limites particulares de temperatura, na forma: 10ºC/40ºC; e, 
+j ) interditado para ve nda direta ao público. 
+8.2 As inscrições relativas às alíneas   “f”, "g" e “h”, do subitem 8.1, devem constar no instrumento,
+próximas   à   indicação   do   resultado   da   pesagem,   conforme   o   estabelecido   no   subitem   7.1.4   do
+R egulamento Técnico Metrológico   aprovado   pela Portaria   Inmetro   nº 236/1994, sendo que a inscrição 
+relativa à alínea " j " deve constar perto do mostrador, em conformidade com o estabelecido no subitem 
+4.16 do referido   Regulamento Técnico Metrológico . 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR - MDIC 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Diretoria de Metrologia Legal – Dimel
+Divisão de Instrumentos de Medição de Massa – Dimas
+Endereço: Av. Nossa Senhora das Graças, 50 – Xerém - Duque de Caxias /RJ - CEP: 25.250-020
+Telefones: (0xx21) 2679-9138   Fax.: (0xx21) 2679-9164 E-mail:   dimas@inmetro.gov.br 
+4/5 
+Continuação da Portaria   Inmetro /Dimel   nº   0008 ,   de   05   de   janeiro de 2012 . 
+9 CONTROLE LEGAL DOS INSTRUMENTOS 
+9.1   Verificações e erros máximos admissíveis: Conforme Portaria   Inmetro   nº 236/1994 e normas de 
+procedimentos pertinentes. 
+9.2 Marca de selagem: Nas verificações, serão selados os pontos indica dos no desenho anexo à presente 
+portaria. 
+10 ANEXOS 
+Anexo 1   -   Tabela   –   Características Metrológicas. 
+Anexo   2   –   Perspectiva dos modelos   AD200, AD200 - R, AD500   e   AD500 - R . 
+Anexo 3   –   Vista frontal dos modelos   AD200, AD200 - R, AD500   e   AD500 - R . 
+Anexo 4   –   Vista p osterior dos modelos AD200, AD200 - R, AD500   e   AD500 - R . 
+Anexo 5   –   Vista lateral   dos modelos AD200, AD200 - R, AD500   e   AD500 - R . 
+Anexo 6   –   Vista do plano de selagem dos modelos   AD 200,   AD   200 - R,   AD   500 e   AD   500 - R. 
+Anexo   7   –   Perspectiva dos modelos   AD1000, AD100 0 - R, AD2000, AD2000 - R ,   AD5000, AD5000 - R, 
+AD5002, AD5002 - R, AD6000   e   AD6000 - R . 
+Anexo   8   –   Vista frontal dos modelos   AD1000, AD1000 - R, AD2000, AD2000 - R, AD5000, AD5000 - R, 
+AD5002, AD5002 - R, AD6000   e   AD6000 - R . 
+Anexo   9   –   Vista posterior dos modelos AD1000, AD100 0 - R, AD2000, AD2000 - R, AD5000, AD5000 - R, 
+AD5002, AD5002 - R, AD6000   e   AD6000 - R . 
+Anexo   10   –   Vista   lateral dos modelos AD1000, AD1000 - R, AD2000, AD2000 - R, AD5000, AD5000 - R, 
+AD5002, AD5002 - R, AD6000   e   AD6000 - R . 
+Anexo 1 1   –   Vista   do plano de selagem dos modelos A D1000, AD1000 - R, AD2000, AD2000 - R, AD5000, 
+AD5000 - R, AD5002, AD5002 - R, AD6000 e AD6000 - R . 
+Anexo 1 2   –   Perspectiva dos modelos AD10K, AD10K - R, AD16K, AD16K - R, AD50K e AD50K - R. 
+Anexo 1 3   –   Vista   frontal dos modelos AD10K, AD10K - R, AD16K, AD16K - R, AD50K e AD50 K - R . 
+Anexo 1 4   –   Vista do plano de selagem dos modelos AD10K, AD10K - R,   AD16K, AD16K - R, AD50K e 
+D50K - R . 
+Anexo 1 5   –   Vista frontal do “display” da família de modelos AD. 
+Anexo 1 6   –   Vista da placa de identificação   da   família de modelos AD. 
+11 VALIDADE 
+A aprova ção de modelos a que se refere a presente Portaria tem validade de 10 (dez)   anos. 
+12 VIGÊNCIA 
+Esta Portaria entrará em vigor na data de sua publicação. 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA E COMÉRCIO EXTERIOR - MDIC 
+INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA- INMETRO 
+Diretoria de Metrologia Legal – Dimel
+Divisão de Instrumentos de Medição de Massa – Dimas
+Endereço: Av. Nossa Senhora das Graças, 50 – Xerém - Duque de Caxias /RJ - CEP: 25.250-020
+Telefones: (0xx21) 2679-9138   Fax.: (0xx21) 2679-9164 E-mail:   dimas@inmetro.gov.br 
+5/5 
+Continuação da Portaria   Inmetro /Dimel   nº   0008 , de   05   de   janeiro de 2012 . 
+ANEXO 1 - TABELA - Características Metrológicas 
+Modelos   Classe
+de
+Exatidão 
+Carga
+Máxima
+Max
+(g) 
+Valor de
+Divisão de
+Verificação
+(e) 
+(g) 
+Valor
+de
+Divisão
+Real (d) 
+(g) 
+Carga
+Mínima
+(Min) 
+(g) 
+Limites
+Particulares
+de
+Temperatura:
+....ºC/....ºC 
+Dimensões do
+Dispositivo
+Receptor de
+Carga 
+(mm x mm) 
+AD200   210   0,01   0,001   0,02 
+10 / 40 
+Ø100 
+AD200R   210   0,01   0,001   0,02   Ø100 
+AD500   510   0,01   0,001   0,02   Ø100 
+AD500-R   510   0,01   0,001   0,02   Ø100 
+AD1000   1010   0,1   0,01   0,5   202 x 156 
+AD1000-R   1010   0,1   0,01   0,5   202 x 156 
+AD2000   2010   0,1   0,01   0,5   202 x 156 
+AD2000-R   2010   0,1   0,01   0,5   202 x 156 
+AD5000   5010   1   0,1   5   202x156 
+AD5000-R   5010   1   0,1   5   202x156 
+AD5002   5010   0,1   0,01   0,5   202 x 156 
+AD5002-R   5010   0,1   0,01   0,5   202 x 156 
+AD6000   6010   1   0,1   5   202x156 
+AD6000-R   6010   1   0,1   5   202x156 
+AD10K   10200   1   0,1   5   360 x 270 
+AD10K-R   10200   1   0,1   5   360 x 270 
+AD16K   16200   1   0,1   5   360x270 
+AD16K-R   16200   1   0,1   5   360x270 
+AD50K   51000   10   1   50   410 x 300 
+AD50K-R   51000   10   1   50   410 x 300 
+MAURÍCIO EVANGELISTA DA SILVA
+Diretor Substituto de Metrologia Legal do Inmetro 
+Dimel/Dimas 
+CT/ct 
+P 042695-11 Dimas.doc 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA . 
+COTAS EM: 
+PERSPECTIVA DOS MODELOS AD200, AD200-R, AD500 e
+AD500-R. 
+ESCALA: 
+ANEXO: 01 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+VISTA FRONTAL DOS MODELOS AD200, AD200-R, AD500 e
+AD500-R. 
+ESCALA: 
+ANEXO: 02 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+VISTA POSTERIOR DOS MODELOS AD200, AD200-R, AD500 e
+AD500-R. 
+ESCALA: 
+ANEXO: 03 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+VISTA LATERAL DOS MODELOS AD200, AD200-R, AD500 e
+AD500-R 
+ESCALA: 
+ANEXO: 04 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE:   MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+VISTA DO PLANO DE SELAGEM DOS MODELOS   AD 200,   AD 
+200 - R,   AD 500 E   AD 500 - R. 
+ESCALA: 
+ANEXO: 05 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+PERSPECTIVA DOS MODELOS AD1000, AD1000-R, AD2000,
+AD2000-R, AD5000, AD5000-R, AD5002, AD5002-R, AD6000 e
+AD6000-R. 
+ESCALA: 
+ANEXO: 06 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+VISTA FRONTAL DOS MODELOS AD1000, AD1000-R,
+AD2000, AD2000-R, AD5000, AD5000-R, AD5002, AD5002-R,
+AD6000 e AD6000-R 
+ESCALA: 
+ANEXO: 07 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+VISTA POSTERIOR DOS MODELOS AD1000, AD1000-R,
+AD2000, AD2000-R, AD5000, AD5000-R, AD5002, AD5002-R,
+AD6000 e AD6000-R. 
+ESCALA: 
+ANEXO: 08 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+VISTA LATERAL DOS MODELOS AD1000, AD1000-R,
+AD2000, AD2000-R, AD5000, AD5000-R, AD5002, AD5002-R,
+AD6000 e AD6000-R. 
+ESCALA: 
+ANEXO: 09 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE:   MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+VISTA DO PLANO DE SELAGEM DOS MODELOS AD1000,
+AD1000-R, AD2000, AD2000-R, AD5000, AD5000-R, AD5002,
+AD5002-R, AD6000 e AD6000-R. 
+ESCALA: 
+ANEXO: 10 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA. 
+COTAS EM: 
+PERSPECTIVA DOS MODELOS AD10K, AD10K-R, AD16K,
+AD16K-R, AD50K e AD50K-R. 
+ESCALA: 
+ANEXO: 11 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE:   MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA . 
+COTAS EM: 
+VISTA FRONTAL DOS MODELOS AD10K, AD10K-R, AD16K,
+AD16K-R, AD50K e AD50K-R. 
+ESCALA: 
+ANEXO: 12 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA . 
+COTAS EM: 
+VISTA DO PLANO DE SELAGEM DOS MODELOS AD10K,
+AD10K-R, AD16K, AD16K-R, AD50K e D50K-R. 
+ESCALA: 
+ANEXO: 13 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE:   MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA . 
+COTAS EM: 
+VISTA FRONTAL DO “DISPLAY” DA FAMÍLIA DE MODELOS
+AD. 
+ESCALA: 
+ANEXO: 14 
+DESENHO ANEXO À PORTARIA INMETRO/DIMEL Nº   0008, DE 05 DE JANEIRO DE 2012. 
+FABRICANTE: MARTE CIENTÍFICA E INSTRUMENTAÇÃO
+INDUSTRIAL LTDA . 
+COTAS EM: 
+VISTA DA PLACA DE IDENTIFICAÇÃO DA FAMÍLIA DE
+MODELOS AD. 
+ESCALA: 
+ANEXO: 15 

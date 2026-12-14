@@ -1,0 +1,124 @@
+Serviço Público Federal 
+MINISTÉRIO DO DESENVOLVIMENTO, INDÚSTRIA, COMÉRCIO E SERVIÇOS 
+INSTITUTO NACIONAL DE METROLOGIA , QUALIDADE E TECNOLOGIA - INMETRO 
+Portaria   n.º 424, de 06 de julho de 2026 
+O PRESIDENTE DO INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA - INMETRO , no exercício da
+competência que lhe foi outorgada pelo artigo 4º, § 2º, da Lei n.º 5.966, de 11 de dezembro de 1973, combinado com o disposto nos
+artigos 18, inciso XI, do Anexo I ao Decreto n.º 11.221, de 05 de outubro de 2022, bem como a Lei n.º 9.784, de 29 de janeiro de 1999
+e a Portaria Inmetro n.º 436, de 02 de outubro de 2023; 
+De acordo com o Regulamento Técnico Metrológico   aprovado pela Portaria Inmetro n.º   157/2022; e 
+Considerando os elementos   constantes do Processo Inmetro n.º 0052600.006910/2025-05   e do sistema Orquestra n.º
+3429354,   resolve : 
+Art. 1º   Aprovar os modelos da   família   VTX-xxx   de   instrumentos de pesagem não automáticos, classe de exatidão III,
+marca Mettler Toledo,   e condições de aprovação a seguir especi fi cadas: 
+1 REQUERENTE 
+Nome:   Mettler-Toledo Indústria e Comércio Ltda 
+Endereço:   Avenida Tamboré n.º 418,   Tamboré -   Barueri/SP - CEP:   06460-000 
+CNPJ:   49.372.576/0001-79 
+2 FABRICANTE 
+Nome:   Mettler - Toledo, LLC 
+Endereço:   6600 Huntley Road Columbus, OH, 43229 - EUA 
+3 CARACTERÍSTICAS METROLÓGICAS 
+Os modelos a que se refere   a presente portaria possuem características metrológicas descritas na Tabela   1, abaixo: 
+Tabela 1 – Características Metrológicas dos modelos da   família   VTX-xxx 
+Família   VTX-xxx (Faixa simples)   VTX-xxx (Múltiplos valores de divisão) 
+Carga Máxima (Max)   50.000 kg   ≤ Max   ≤ 250.000   kg   50.000 kg   ≤ Max i   ≤ 250.000   kg (*) 
+Valor de Divisão de Veri fi cação   (e)   e   ≥ 5   kg   e i   ≥ 5   kg (*) 
+Valor de Divisão real   (d)   d   = e   d i   =e i   (*) 
+Carga Mínima (Min)   20.e   20.e 1 
+Número de Valores de Divisão de Veri fi cação 
+(n) = Max/e   n i   ≤ 10.000   n i   ≤ 10.000 (*) 
+Dimensões do Dispositivo Receptor de Carga   3,4   m x 30   m   3,4   m x 30   m 
+Área máxima   do Dispositivo Receptor de Carga   102 m 2   102 m 2 
+Faixa de Temperatura   -10   °C / 40   °C   -10   °C / 40   °C 
+Classe de Exatidão 
+Nota 1:   Nos modelos da família VTX-xxx, o "x" pode representar qualquer variável alfa numérica, desde que as
+características metrológicas do modelo estejam de acordo com a portaria ora aprovada. 
+Nota 2:   (*) i é o índice de cada valor de divisão. Família aprovada com uso de até 03 divisões. 
+4 DESCRIÇÃO FUNCIONAL 
+Instrumentos de pesagem de funcionamento não automático, de equilíbrio automático, eletrônicos, digitais. 
+Constituídos basicamente de: 
+a) Dispositivo receptor de carga: do tipo plataforma rodoviária; 
+b) Dispositivo de equilíbrio de carga: conjunto de no máximo 12   células de carga; 
+c) Dispositivo indicador: dispositivo indicador de modelo aprovado, com classe de exatidão compatível com a do
+instrumento de pesagem não automático (IPNA) e com o número máximo de valores de divisão de veri fi cação (n max ) maior ou igual,
+ao valor de "n" obtido da relação (n=Max/e) dos modelos de IPNA que se refere a presente portaria. 
+5 CONDIÇÕES PARTICULARES DE CONSTRUÇÃO, INSTALAÇÃO, UTILIZAÇÃO 
+Conforme o dispositivo indicador de modelo aprovado, com classe de exatidão compatível com a do instrumento de
+pesagem não automático (IPNA) e com o número máximo de valores de divisão de veri fi cação (n max ) maior ou igual, ao valor de "n"
+obtido da relação (n=Max/e) dos modelos de IPNA que se refere a presente portaria. 
+6 ANEXOS 
+Anexo 1 - Vista em perspectiva, com instalação opcional do tipo embutido,   construção opcional em concreto, metal ou
+misto (concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx 
+Anexo 2 - Vistas lateral, frontal e superior, com instalação opcional do tipo embutido, construção opcional em
+concreto, metal ou misto (concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx 
+Anexo 3 - Vista em perspectiva, com instalação opcional do tipo semi embutido,   construção opcional em concreto,
+metal ou misto (concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx 
+Anexo 4 - Vistas lateral, frontal e superior, com instalação opcional do tipo semi embutido, construção opcional em
+concreto, metal ou misto (concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx 
+Anexo 5 -   Vista em perspectiva, com instalação opcional do tipo sobre piso, construção opcional em concreto, metal ou
+misto (concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx 
+Anexo 6 -   Vistas lateral, frontal e superior, com instalação opcional do tipo sobre piso, construção opcional em
+concreto, metal ou misto (concreto e metal) e com guarda corpo opcional, dos modelos da família VTX-xxx 
+Anexo 7 -   Vista lateral, com uso opcional   de até duas   caixas de junção, para as instalações   opcionais   do tipo sobre piso,
+embutido ou   semi embutido, dos modelos da família VTX-xxx 
+Anexo 8 -   Vista superior, com localização do plano de selagem da caixa de junção, opcional, dos modelos da família
+VTX-xxx 
+Anexo 9 -   Vista frontal da placa de identi fi cação dos modelos da família VTX-xxx. 
+Art. 2º   Esta portaria entra em vigor na data de sua publicação no Diário O fi cial da União. 
+DOCUMENTO ASSINADO ELETRONICAMENTE COM FUNDAMENTO NO 
+ART. 6º, § 1º, DO   DECRETO Nº 8.539, DE 8 DE OUTUBRO DE 2015   EM 
+15/07/2026, ÀS 14:54, CONFORME HORÁRIO OFICIAL DE BRASÍLIA, POR 
+MARCIO ANDRE OLIVEIRA BRITO 
+Presidente 
+A autenticidade deste documento pode ser conferida no
+site 
+https://sei.inmetro.gov.br/sei/controlador_externo.php?
+acao=documento_conferir&id_orgao_acesso_externo=0 ,
+informando o código veri fi cador   2515216   e o código CRC 
+30F76B93 . 
+ANEXOS   À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+QUADRO ANEXO À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vista em perspectiva, com instalação opcional do tipo embutido,   construção opcional em concreto, metal ou misto
+(concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx. 
+ANEXO 1 
+QUADRO ANEXO À PORTARIA N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vistas lateral, frontal e superior, com instalação opcional do tipo embutido, construção opcional em concreto, metal
+ou misto (concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx. 
+ANEXO 2 
+QUADRO ANEXO À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vista em perspectiva, com instalação opcional do tipo semi embutido,   construção opcional em concreto, metal ou
+misto (concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx. 
+ANEXO 3 
+QUADRO ANEXO À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vistas lateral, frontal e superior, com instalação opcional do tipo semi embutido, construção opcional em concreto,
+metal ou misto (concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx. 
+ANEXO 4 
+QUADRO ANEXO À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vista em perspectiva, com instalação opcional do tipo sobre piso, construção opcional em concreto, metal ou misto
+(concreto e metal)   e com guarda corpo opcional, dos modelos da família VTX-xxx. 
+ANEXO 5 
+QUADRO ANEXO À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vistas lateral, frontal e superior, com instalação opcional do tipo sobre piso, construção opcional em concreto,
+metal ou misto (concreto e metal) e com guarda corpo opcional, dos modelos da família VTX-xxx. 
+ANEXO 6 
+QUADRO ANEXO À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vista lateral, com uso opcional   de até duas   caixas de junção, para as instalações   opcionais   do tipo sobre piso,
+embutido ou   semi embutido, dos modelos da família VTX-xxx. 
+ANEXO 7 
+QUADRO ANEXO À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vista superior, com localização do plano de selagem da caixa de junção, opcional, dos modelos da família VTX-xxx. 
+ANEXO 8 
+QUADRO ANEXO À PORTARIA   N.º   424, DE 06 DE JULHO DE 2026 
+REQUERENTE:   METTLER-TOLEDO INDÚSTRIA E COMÉRCIO LTDA. 
+Vista frontal da placa de identi fi cação dos modelos da família VTX-xxx. 
+ANEXO 9 
+Apresentação de Portaria do Inmetro   - Rev.04 - Publicado Out/2011 - Responsabilidade: Profe   - Referência NIG-Profe-001 
