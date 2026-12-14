@@ -26,10 +26,6 @@ export type ServiceFormData = {
 
 export type ServiceFormField = keyof ServiceFormData
 
-/**
- * The create payload. `currency` is the new service's: the laboratory's
- * (`useLabCurrency`).
- */
 export function parseServiceForm(
   data: ServiceFormData,
   currency: string = DEFAULT_LAB_CURRENCY,
@@ -37,10 +33,6 @@ export function parseServiceForm(
   return parseServicePayload(data, CreateServiceSchema, currency)
 }
 
-/**
- * The update payload. `currency` is the service's own, sent back unchanged: an
- * edit never moves a price into another currency.
- */
 export function parseServiceEditForm(
   data: ServiceFormData,
   currency: string = DEFAULT_LAB_CURRENCY,

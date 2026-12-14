@@ -111,8 +111,6 @@ export function NewFinanceDocumentPage() {
     onError: (error) => toast.error(error.message),
   })
 
-  // One document, one currency: the selected calibrations' (the API refuses
-  // a consolidation across currencies), or the laboratory's before any is.
   const documentCurrency = selectedJobs[0]?.currency ?? labCurrency
   const selectedTotal = selectedJobs.reduce(
     (sum, job) => sum + job.priceCents,

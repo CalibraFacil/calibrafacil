@@ -141,8 +141,6 @@ export async function pushRecord(
     payload: SyncPayload;
   },
 ) {
-  // A record in another currency than reais goes only when the mapping sends
-  // its `currency`: otherwise the ERP would book the amount as reais.
   const refusal = erpCurrencyRefusal(
     "O conector de ERP",
     "currency" in params.payload && typeof params.payload.currency === "string"

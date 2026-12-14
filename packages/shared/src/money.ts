@@ -77,12 +77,6 @@ export type ParseMoneyOptions = {
    * affected.
    */
   locale?: string;
-  /**
-   * The ISO 4217 code of the amount (the record's). Its symbol in `locale`
-   * ("CA$", "US$" in pt-BR, "$" in en) and the code itself are read as a
-   * prefix or a suffix, as "R$" always is. Without it, only "R$" is: a bare
-   * "$" stays an error rather than a guess at which dollar.
-   */
   currency?: string;
 };
 
@@ -177,11 +171,6 @@ function withoutCurrencySuffix(text: string): string | null {
   return text.slice(0, -2).trimEnd();
 }
 
-/**
- * The currency markers `currency` may be typed with, longest first: its
- * symbol in `locale` and its ISO code ("CA$", "CAD"). "R$" is always read
- * (`CURRENCY_PREFIX`).
- */
 function currencyMarkers(
   currency: string | undefined,
   locale: string | undefined,
@@ -193,14 +182,12 @@ function currencyMarkers(
     .sort((a, b) => b.length - a.length);
 }
 
-/** `text` without a leading `marker` (case-insensitive), or null. */
 function stripLeading(text: string, marker: string): string | null {
   return text.toUpperCase().startsWith(marker.toUpperCase())
     ? text.slice(marker.length).trimStart()
     : null;
 }
 
-/** `text` without a trailing `marker` (case-insensitive), or null. */
 function stripTrailing(text: string, marker: string): string | null {
   return text.toUpperCase().endsWith(marker.toUpperCase())
     ? text.slice(0, text.length - marker.length).trimEnd()
@@ -312,7 +299,6 @@ export function parseMoneyToCents(
     negative = true;
     text = text.slice(1).trimStart();
   }
-  // A trailing symbol or code ("12,50 CAD", "12,50 €"), never after a prefix.
   if (!prefixed) {
     const amount = withoutCurrencySuffix(text);
     if (amount !== null) {

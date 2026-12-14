@@ -518,8 +518,6 @@ export async function createInitialServiceOrderRecords(
     tx,
   );
 
-  // The order's money (quotes, items, the evaluation fee) is in the
-  // laboratory's currency of today, kept when the setting changes later.
   const currency =
     params.values.currency ??
     (await readLabCurrency(tx, params.organizationId));

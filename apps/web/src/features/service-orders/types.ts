@@ -115,7 +115,6 @@ export type ServiceOrderDetail = {
   /** Opaque id the dashboard routes by; the serial never reaches a URL. */
   publicId: string
   serviceOrderNumber: string
-  /** ISO 4217 code of the order's money; absent in the desktop mirror (BRL). */
   currency?: string
   // Present in the read-model payload; needed to open a pre-filled calibration
   // from a repair OS (DOM-02) without re-selecting customer/asset.

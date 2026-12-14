@@ -33,7 +33,6 @@ type Reader = Pick<OrgExecutor, "select">;
 export type ServiceOrderOwnSource = {
   serviceOrderNumber: string;
   totalApprovedCents: number;
-  /** ISO 4217 code of the order's own work; BRL when absent. */
   currency?: string;
   evaluationFeeApplied: boolean;
   evaluationFeeCents: number;

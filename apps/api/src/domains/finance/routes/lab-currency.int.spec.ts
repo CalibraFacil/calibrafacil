@@ -1,18 +1,3 @@
-/**
- * lab-currency.int.spec.ts: the laboratory's currency (GitHub discussion #416),
- * against real Postgres, every request as `calibra_app` under row-level
- * security.
- *
- *   REQ-CUR-010  GET /api/finance/currency answers BRL for a laboratory that
- *                never chose, to any member.
- *   REQ-CUR-011  Only an owner or admin changes it; an invalid code is refused;
- *                the change is audited with its before and after.
- *   REQ-CUR-012  [HIGH RISK] A service, material, agreement (and its terms) and
- *                service order created after the change take the new currency;
- *                the ones created before keep theirs (nothing is converted).
- *   REQ-CUR-013  Migration 0148 is idempotent on a database that holds rows:
- *                they read BRL, and the CHECK refuses a non-ISO code.
- */
 import { readFileSync } from "node:fs";
 
 import { beforeEach, describe, expect, it } from "vitest";
@@ -146,7 +131,6 @@ describe("the laboratory currency setting", () => {
       },
     ]);
 
-    // The technician's laboratory was never touched.
     const [other] = await db
       .select({ currency: organization.currency })
       .from(organization)
@@ -182,7 +166,6 @@ describe("the laboratory currency setting", () => {
 
     expect((await putCurrency("CAD")).status).toBe(200);
 
-    // A new service without a currency takes the laboratory's.
     const createdService = await servicesRouter.request("/", {
       method: "POST",
       headers,
@@ -193,7 +176,6 @@ describe("the laboratory currency setting", () => {
       await createdService.json();
     expect(newService.currency).toBe("CAD");
 
-    // A service that names its currency keeps it.
     const named = await servicesRouter.request("/", {
       method: "POST",
       headers,
@@ -266,7 +248,6 @@ describe("the laboratory currency setting", () => {
       .where(eq(serviceOrder.id, order.id));
     expect(orderRow?.currency).toBe("CAD");
 
-    // What existed before the change is untouched, amounts included.
     const [oldService] = await db
       .select({ currency: service.currency })
       .from(service)
@@ -281,7 +262,6 @@ describe("the laboratory currency setting", () => {
       .where(eq(material.id, oldMaterial.id));
     expect(oldMaterialRow).toEqual({ currency: "BRL", unitPriceCents: 10_000 });
 
-    // Editing the old service does not move it into the new currency.
     const edited = await servicesRouter.request(`/${before}`, {
       method: "PUT",
       headers,

@@ -303,7 +303,6 @@ mount(
           input,
         );
 
-        // Named on the request, or the laboratory's currency of today.
         const currency =
           input.currency ??
           (await readLabCurrency(ctx.o, member.organizationId));
@@ -428,7 +427,6 @@ financeContractsRouter.put(
             agreementCode: input.agreementCode?.trim() || null,
             title: input.title,
             externalReference: input.externalReference?.trim() || null,
-            // An agreement keeps its currency unless the request names one.
             currency: input.currency ?? existing.currency,
             effectiveFrom: new Date(input.effectiveFrom),
             effectiveTo: input.effectiveTo ? new Date(input.effectiveTo) : null,

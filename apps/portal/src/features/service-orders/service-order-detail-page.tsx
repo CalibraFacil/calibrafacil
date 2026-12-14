@@ -156,7 +156,6 @@ function LineItem({
   currency,
 }: {
   item: ExecutionItem;
-  /** ISO 4217 code of the order's money; BRL when absent. */
   currency: string | undefined;
 }) {
   return (

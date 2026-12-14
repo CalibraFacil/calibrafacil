@@ -1,10 +1,3 @@
-/**
- * Omie and the laboratory currency (REQ-CUR-ERP-OMIE): Omie books every amount
- * in reais and its API takes no currency, so a service or a billing document
- * (its receivables or its OS) in another currency is refused with
- * `erp_currency_unsupported` before any client is built or any call is made.
- * A customer carries no amount and always goes.
- */
 import { describe, expect, it, vi } from "vitest";
 import {
   normalizeOmieConnectionConfig,
@@ -100,7 +93,6 @@ function service(currency: string): IntegrationCatalogItemPayload {
   };
 }
 
-/** A real OmieClient whose transport records every call. */
 function recordingClient(calls: string[]) {
   const fetchImpl: typeof fetch = async (_input, init) => {
     const body = JSON.parse(String(init?.body));

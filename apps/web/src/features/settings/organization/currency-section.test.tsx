@@ -29,9 +29,6 @@ vi.mock('@calibra-facil/auth/client', () => ({
   useActiveOrganization: () => ({ data: { id: 'org-1' } }),
 }))
 
-// Base UI's select opens and picks on pointer events jsdom does not produce: a
-// minimal stand-in (the trigger toggles the list, an option calls
-// `onValueChange`).
 vi.mock('@calibra-facil/ui/select', async () => {
   const React = await import('react')
   type Ctx = {

@@ -29,12 +29,6 @@ type CurrencyInputProps = Omit<
    * an error.
    */
   onValidityChange?: (valid: boolean) => void
-  /**
-   * ISO 4217 code of the amount: the record's (an existing one), or the
-   * laboratory's (`useLabCurrency`) for a new one. Its symbol in the UI's
-   * language prefixes the field ("R$", "CA$", "US$" / "$"), and a typed
-   * symbol or code of it is read. BRL when absent.
-   */
   currency?: string
 }
 

@@ -1,43 +1,3 @@
-// Captures the screenshots of the laboratory currency setting
-// (<name>.webp for pt-BR, <name>.en.webp for English, next to the page that
-// shows each one) from the real lab app.
-//
-// What it captures, in each language, light theme, 1440 px wide, 2x:
-//
-//   plataforma/moeda-select    Settings → Organization → Currency, the select open
-//   plataforma/moeda-cad       the same section with CAD picked: the sample amount
-//                              and the warning that Conta Azul takes reais only
-//   plataforma/moeda-confirm   the "Change the currency to …?" confirmation
-//   plataforma/moeda-input     a new service's price field with the lab's CA$
-//   financeiro/moeda-documento a billing document in CAD (header and totals)
-//   integracoes/omie-moeda     the Omie card's Activity: a CAD billing document
-//                              refused (erp_currency_unsupported) next to the
-//                              documents in reais that went
-//
-// The lab currency, the billing document and the Omie integration are answered
-// with fixtures: fictitious data shaped by the contracts (packages/contracts),
-// every fixture parsed with its endpoint's response schema before the browser
-// starts. The refusal text is the one the API writes on the failed item
-// (`erpCurrencyRefusal`, packages/shared/src/currency.ts). Everything else
-// (session, permissions, the app shell, the service form) is the real dev stack.
-//
-// Requirements: this branch's dev stack (`pnpm dev:isolated`, which prints the
-// web port) on a database with its schema and the dev lab
-// (`packages/db` db:bootstrap + scripts/seed-dev-lab.ts), Mailpit on :8025 for
-// the sign-in code, Chromium (CHROMIUM, default /usr/bin/chromium). Playwright
-// is loaded from apps/web, sharp from apps/docs' Next.js, tsx (for the
-// contract schemas) from the workspace root.
-//
-//   node apps/docs/scripts/capture-currency.mjs --web http://localhost:5283
-//
-//   --locale pt-BR|en|all   which page's shots (default all)
-//   --only moeda-select,... a subset of the shots
-//
-// It only reads. The dev database may be shared with other sessions, so every
-// request that is not a GET is aborted, except the sign-in calls
-// (/api/auth/...); nothing is created, changed or deleted. Picking a currency
-// and opening the confirmation happen in the page only; the confirmation is
-// never accepted.
 /* oxlint-disable no-await-in-loop -- one shot at a time: the dev stack and its
    database are shared, and the captures must not race each other. */
 import { mkdir, writeFile } from "node:fs/promises";
@@ -83,10 +43,6 @@ const SCALE = 2;
 const CLOCK = new Date("2026-12-12T15:00:00-03:00");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// ---------------------------------------------------------------------------
-// Fixtures, parsed with the endpoints' response schemas.
-// ---------------------------------------------------------------------------
 
 const finance = await tsImport(
   "../../../packages/contracts/src/endpoints/finance.ts",
@@ -179,8 +135,6 @@ const DOCUMENT = {
   },
 };
 
-// The Omie integration of a laboratory that billed in reais and now bills in
-// CAD: the run sent the documents in reais and refused the one in CAD.
 const INTEGRATION_ID = "5d0f6c2e-8a41-4e0b-9f3a-2c7d1b6e4a90";
 const REFUSAL = currency.erpCurrencyRefusal("O Omie", "CAD");
 const RUN = {
@@ -267,11 +221,6 @@ const responses = {
 };
 console.log("fixtures match the contracts");
 
-// ---------------------------------------------------------------------------
-// The browser
-// ---------------------------------------------------------------------------
-
-/** The newest Mailpit message to `to` received after `since`. */
 async function waitForMail(to, since) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const response = await fetch(
@@ -288,7 +237,6 @@ async function waitForMail(to, since) {
   throw new Error(`no e-mail to ${to} arrived`);
 }
 
-/** Only GETs reach the dev stack (and the sign-in calls); a shot's GETs get its fixtures. */
 async function guard(context, fixtures = []) {
   await context.route("**/*", (route) => {
     const request = route.request();
@@ -330,7 +278,6 @@ async function newContext(
   return context;
 }
 
-/** Signs in to the lab app with the e-mailed code; returns the storage state. */
 async function labSession(browser) {
   const context = await newContext(browser, { locale: "pt-BR" });
   const page = await context.newPage();
@@ -351,17 +298,12 @@ async function labSession(browser) {
   return state;
 }
 
-// ---------------------------------------------------------------------------
-// The shots
-// ---------------------------------------------------------------------------
-
 const CURRENCY_PATH = /^\/api\/finance\/currency$/;
 const DOCUMENT_PATH = new RegExp(`^/api/finance/documents/${DOCUMENT_ID}$`);
 const INTEGRATIONS_PATH = /^\/api\/integrations$/;
 const RUN_ITEMS_PATH = /^\/api\/integrations\/[^/]+\/runs\/[^/]+\/items$/;
 const CURRENCY_LABEL = /^(Moeda do laboratório|Laboratory currency)$/;
 
-/** The region that holds every one of `locators` (page coordinates). */
 function union(...locators) {
   return {
     async boundingBox() {
@@ -379,7 +321,6 @@ function union(...locators) {
   };
 }
 
-/** The currency section of Settings → Organization, scrolled into view. */
 async function currencySection(page) {
   const section = page.locator("#moeda");
   await section.waitFor();
@@ -391,7 +332,6 @@ async function currencySection(page) {
   return section;
 }
 
-/** Opens the select and picks CAD (in the page only: nothing is saved). */
 async function pickCad(page) {
   await page.getByRole("combobox", { name: CURRENCY_LABEL }).click();
   await page.getByRole("option", { name: /\(CAD\)/ }).click();
@@ -414,8 +354,6 @@ const SHOTS = [
       await page.waitForTimeout(300);
       return union(section, list);
     },
-    // The popup stays open: no scrolling after it opened. The list shows
-    // about six currencies and scrolls to the rest, as in the app.
     keepScroll: true,
   },
   {
@@ -457,7 +395,6 @@ const SHOTS = [
     region: async (page) => {
       const price = page.locator("#price");
       await price.waitFor();
-      // The addon follows the lab currency once it loads.
       await page.getByText("CA$", { exact: true }).first().waitFor();
       await price.fill(
         (await page.evaluate(() => localStorage.getItem("locale"))) === "en"
@@ -481,7 +418,6 @@ const SHOTS = [
     region: async (page) => {
       await page.locator("h1", { hasText: "FAT-2026-0064" }).first().waitFor();
       await page.getByText(/CA\$/).first().waitFor();
-      // The header and the whole totals strip (Total, Received, Open).
       const tile = (label) =>
         page
           .locator("main")
@@ -544,9 +480,6 @@ async function capture(browser, storageState, locale, shot) {
   const rect = await region.boundingBox();
   if (!rect) throw new Error(`${shot.name}: no region`);
   const pad = shot.pad ?? 16;
-  // An open popup or a dialog closes when a full-page screenshot resizes the
-  // viewport, and a dialog is fixed to it: those shots clip the viewport as it
-  // is. The others may be taller than the viewport: capture the full page.
   const png = shot.keepScroll
     ? await page.screenshot({
         clip: {

@@ -27,7 +27,6 @@ export interface MaterialsTableMeta {
   onReactivate?: (material: Material) => void
 }
 
-/** A material's cost or price in its own currency (BRL when absent), or "Sob consulta". */
 export function formatMaterialMoney(
   valueInCents: number | null,
   currency: string = DEFAULT_LAB_CURRENCY,

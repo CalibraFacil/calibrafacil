@@ -58,7 +58,6 @@ export interface OrcamentoAprovadoEmailDispatchInput {
    * approval time. Passed as-is — never recomputed here.
    */
   totalApprovedCents: number;
-  /** ISO 4217 code of the total (the order's); BRL when absent. */
   currency?: string;
 }
 

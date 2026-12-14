@@ -6,8 +6,6 @@ import {
 } from "@calibra-facil/shared";
 import { mappingSendsCurrency } from "@calibra-facil/shared/currency";
 
-// The Conta Azul adapter must never be built for a refused record: a refusal
-// happens before any credential or network work.
 const adapterFactory = vi.hoisted(() => vi.fn());
 vi.mock("../integrations/conta-azul-auth", () => ({
   createContaAzulAdapterForRecord: adapterFactory,
@@ -158,7 +156,6 @@ describe("ERP connectors and currency (REQ-CUR-ERP)", () => {
     });
     expect(String(error)).toContain("CAD");
     expect(String(error)).toContain("reais");
-    // The generic connector carries the currency when its mapping sends it.
     expect(() =>
       assertErpCurrency("O conector de ERP", "CAD", true),
     ).not.toThrow();

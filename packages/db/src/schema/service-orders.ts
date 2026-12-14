@@ -318,9 +318,6 @@ export const serviceOrder = pgTable(
       .notNull(),
     internalNotes: text("internal_notes"),
     clientVisibleNotes: text("client_visible_notes"),
-    // ISO 4217 code of the order's own money (its quotes and their items, the
-    // execution items, the evaluation fee, the totals): the laboratory's
-    // currency when the order was opened (migration 0148). Never converted.
     currency: text("currency").default("BRL").notNull(),
     totalQuotedCents: integer("total_quoted_cents").default(0).notNull(),
     totalApprovedCents: integer("total_approved_cents").default(0).notNull(),

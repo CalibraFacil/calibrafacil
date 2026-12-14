@@ -50,7 +50,6 @@ export function InstallmentsBlock({
   const paidCount = summary.paidCount
   const voidCount = summary.voidCount
   const payableCount = summary.total - summary.voidCount
-  // A document's installments share its one currency.
   const currency = sorted[0]?.currency
   const openAmount = formatMoney(summary.openCents, currency)
   const overdueAmount = formatMoney(summary.overdueCents, currency)

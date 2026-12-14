@@ -205,7 +205,6 @@ export function ServiceFormFields({
   updateMethodId,
   currency,
 }: {
-  /** ISO 4217 code of the price: the service's own, or the laboratory's for a new one. */
   currency: string
   formData: ServiceFormData
   errors: Partial<Record<ServiceFormField, string>>

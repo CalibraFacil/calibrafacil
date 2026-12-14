@@ -109,7 +109,6 @@ const AgreementServiceTermSchema = z.object({
   serviceId: z.number().int().positive(),
   unitId: z.number().int().positive().nullable().optional(),
   priceCents: z.number().int().nonnegative(),
-  /** Absent: the agreement's currency. */
   currency: CurrencyCodeSchema.optional(),
   tatDays: z.number().int().nonnegative().nullable().optional(),
   isActive: z.boolean().default(true),
@@ -120,7 +119,6 @@ export const CreateAgreementSchema = z.object({
   title: z.string().trim().min(3).max(120),
   agreementCode: z.string().trim().max(60).optional(),
   externalReference: z.string().trim().max(120).optional(),
-  /** Absent: the laboratory's currency (Settings). */
   currency: CurrencyCodeSchema.optional(),
   effectiveFrom: z.string().datetime(),
   effectiveTo: z.string().datetime().optional(),
@@ -421,7 +419,6 @@ const receiptRowSchema = z.object({
   customerName: z.string(),
   dueDate: z.string(),
   amountCents: z.number(),
-  /** ISO 4217 code of the installment. */
   currency: z.string().optional(),
   installmentStatus: installmentStatusSchema,
   paidAt: nullableString,
@@ -467,7 +464,6 @@ export const financeOverviewSchema = z.object({
       status: documentStatusSchema,
       exportStatus: exportStatusSchema,
       totalCents: z.number(),
-      /** ISO 4217 code of the document. */
       currency: z.string().optional(),
       dueDate: z.string(),
       issueDate: nullableString,
@@ -849,16 +845,10 @@ export const marginDashboardsSchema = z.object({
 });
 export type MarginEnvelope = z.infer<typeof marginDashboardsSchema>;
 
-/** PUT /api/finance/currency */
 export const UpdateLabCurrencySchema = z.object({
   currency: CurrencyCodeSchema,
 });
 
-/**
- * GET/PUT /api/finance/currency: the laboratory's currency (ISO 4217). New
- * money records take it; existing ones keep theirs. `erpSupported` says
- * whether the ERP connectors (BRL only) can book documents in it.
- */
 export const labCurrencySchema = z.object({
   currency: z.string(),
   erpSupported: z.boolean(),
@@ -876,7 +866,6 @@ const idResultSchema = dataSchema(z.object({ id: z.number() }));
 const DESKTOP_LABEL = "Financeiro";
 
 export const financeEndpoints = {
-  /** Any member of the laboratory reads it: the money forms default to it. */
   getLabCurrency: endpoint({
     method: "get",
     path: "/api/finance/currency",

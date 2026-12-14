@@ -19,22 +19,10 @@ export interface QuoteApprovedEmailProps {
   /** OS number, e.g. "OS-2026-042". */
   serviceOrderNumber: string;
   customerName: string;
-  /**
-   * REQ-SOEMAIL-031: The approved total from serviceOrder.totalApprovedCents.
-   * Rendered from integer cents in `currency` — no recomputation.
-   */
   totalApprovedCents: number;
-  /** ISO 4217 code of the total (the order's). BRL when absent. */
   currency?: string;
 }
 
-/**
- * "Orçamento Aprovado" customer-facing email (REQ-SOEMAIL-031).
- *
- * Sent when a quote is approved — either manually (approveServiceOrderQuoteManually)
- * or via the portal (approveServiceOrderQuoteByPortalUser).
- * Displays the approved total (totalApprovedCents) in the order's currency.
- */
 export function QuoteApprovedEmail({
   brand,
   serviceOrderNumber,

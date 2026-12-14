@@ -183,7 +183,6 @@ mount(
               unit: input.unit || "un",
               unitCostCents: input.unitCostCents ?? null,
               unitPriceCents: input.unitPriceCents ?? null,
-              // The laboratory's currency of today; kept when it changes.
               currency: await readLabCurrency(ctx.o, member.organizationId),
               controlsStock: input.controlsStock ?? false,
               isActive: input.isActive ?? true,

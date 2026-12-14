@@ -365,7 +365,6 @@ describe('service order detail model', () => {
       unit: 'un',
       unitPrice: '',
     })
-    // A material without a currency (an older answer) is in reais.
     const { currency: _currency, ...legacy } = cadMaterial
     expect(materialToQuoteItemPatch(legacy, 'BRL').unitPrice).toBe('19,90')
   })

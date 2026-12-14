@@ -154,8 +154,6 @@ const OrcamentoSentOutboxPayloadSchema = z.object({
   freightCents: z.number().int(),
   discountCents: z.number().int(),
   totalCents: z.number().int(),
-  // ISO 4217 code of the amounts (the order's). OPTIONAL: rows enqueued
-  // before the laboratory currency setting carry none and are reais.
   currency: z.string().min(3).optional(),
   publicAccessToken: z.string().min(1),
   // REQ-QPUB-020/021: human-typeable approval code captured at send time.
@@ -199,7 +197,6 @@ const QuoteApprovedOutboxPayloadSchema = z.object({
   customerName: z.string().min(1),
   customerEmail: nullableString,
   totalApprovedCents: z.number().int(),
-  // ISO 4217 code of the total; absent on rows enqueued before it (reais).
   currency: z.string().min(3).optional(),
 });
 

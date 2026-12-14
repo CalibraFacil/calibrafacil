@@ -587,11 +587,6 @@ export function serviceOrderOwnAmountCents(order: {
   return order.evaluationFeeApplied ? order.evaluationFeeCents : 0;
 }
 
-/**
- * The currency of an order's own work (its quotes, items and evaluation fee)
- * when the caller does not read the order's `currency` column: every order
- * opened before the laboratory currency setting (migration 0148) is in reais.
- */
 export const SERVICE_ORDER_OWN_CURRENCY = "BRL";
 
 /**
@@ -601,7 +596,6 @@ export const SERVICE_ORDER_OWN_CURRENCY = "BRL";
  */
 export function serviceOrderBillingFacts(
   order: Parameters<typeof serviceOrderOwnAmountCents>[0] & {
-    /** The order's own currency (its column); BRL when absent. */
     currency?: string;
   },
   calibrations: readonly ServiceOrderCalibration[],
@@ -624,25 +618,14 @@ export function serviceOrderBillingFacts(
     certificateJobStatuses: calibrations.map((job) => job.status),
     unpricedCalibrationCount: billed.filter((job) => job.priceCents === null)
       .length,
-    /** The document's currency; the order's own when its currencies conflict. */
     currency: currency.ok ? currency.currency : ownCurrency,
     /** Why the order cannot be billed in one currency, or null. */
     currencyConflict: currency.ok ? null : currency.message,
   };
 }
 
-/**
- * The one currency of an order's document (spec §3.6): the order's own work is
- * in the order's currency (the laboratory's when it was opened; reais for every
- * order opened before the setting), and each calibration is priced in its
- * snapshot's (or service's) currency. A document carries one currency, so an
- * order whose prices are in more than one is refused
- * (`service_order_currency_mixed`) instead of summing two currencies; an order
- * with no own amount bills in its calibrations' one currency.
- */
 export function resolveServiceOrderCurrency(input: {
   hasOwnAmount: boolean;
-  /** The order's own currency; BRL when absent. */
   ownCurrency?: string;
   calibrations: readonly { jobNumber: string; currency: string }[];
 }): { ok: true; currency: string } | { ok: false; message: string } {
