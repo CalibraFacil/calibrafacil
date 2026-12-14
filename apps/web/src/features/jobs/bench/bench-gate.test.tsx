@@ -268,3 +268,20 @@ function benchJob(overrides: Partial<JobData> = {}): JobData {
     ...overrides,
   }
 }
+
+describe('the draft shortcut', () => {
+  it('Ctrl+S saves the draft, even while a reading has the focus', async () => {
+    renderBench(benchJob())
+    const reading = document.querySelector(
+      '[data-bench-field="pontos"][data-bench-row="0"]',
+    )
+    const input =
+      reading instanceof HTMLInputElement
+        ? reading
+        : reading?.querySelector('input')
+    if (!input) throw new Error('the first point has no reading input')
+    input.focus()
+    fireEvent.keyDown(input, { key: 's', ctrlKey: true })
+    await waitFor(() => expect(apiMocks.saveExecution).toHaveBeenCalled())
+  })
+})
