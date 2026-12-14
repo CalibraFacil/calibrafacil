@@ -345,7 +345,11 @@ export function OrganizationMembersSection({
 
   return (
     <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4" aria-label={t`Membros`}>
+      <section
+        id="membros"
+        className="flex scroll-mt-16 flex-col gap-4 md:scroll-mt-4"
+        aria-label={t`Membros`}
+      >
         <BlockTitle
           title={t`Membros`}
           description={
@@ -461,7 +465,11 @@ export function OrganizationMembersSection({
       </section>
 
       {invitationsLoading || invitationsError || invitations.length > 0 ? (
-        <section className="flex flex-col gap-4" aria-label={t`Convites`}>
+        <section
+          id="convites"
+          className="flex scroll-mt-16 flex-col gap-4 md:scroll-mt-4"
+          aria-label={t`Convites`}
+        >
           <BlockTitle
             title={t`Convites`}
             description={

@@ -17,7 +17,8 @@ import {
 import { Button } from '@calibra-facil/ui/button'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { FormActions } from '@calibra-facil/ui/form-actions'
-import { FormSection } from '@calibra-facil/ui/form-section'
+import type { FormSection } from '@calibra-facil/ui/form-section'
+import { Fieldset, FieldsetLegend } from '@calibra-facil/ui/fieldset'
 import { PageHeader, type PageHeaderProps } from '@calibra-facil/ui/page-header'
 import { cn } from '@calibra-facil/ui/utils'
 
@@ -47,16 +48,50 @@ export function SettingsPage({
 }
 
 export function SettingsSection({
+  title,
+  description,
+  disabled,
   className,
+  children,
   ...props
 }: ComponentProps<typeof FormSection>) {
   return (
-    <FormSection
+    <Fieldset
+      data-slot="settings-section"
       {...props}
+      render={<fieldset disabled={disabled} />}
+      disabled={disabled}
       className={cn(
-        'scroll-mt-16 md:scroll-mt-4 lg:grid-cols-1 @3xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]',
+        'flex min-w-0 scroll-mt-16 flex-col gap-3 py-4 md:scroll-mt-4',
         className,
       )}
+    >
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <FieldsetLegend className="font-semibold text-sm">
+          {title}
+        </FieldsetLegend>
+        {description ? (
+          <p className="text-pretty text-muted-foreground text-sm">
+            {description}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex min-w-0 flex-col gap-5">{children}</div>
+    </Fieldset>
+  )
+}
+
+export function SettingsFormCard({
+  className,
+  ...props
+}: ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-5 rounded-xl border bg-card p-4 @lg:p-5',
+        className,
+      )}
+      {...props}
     />
   )
 }

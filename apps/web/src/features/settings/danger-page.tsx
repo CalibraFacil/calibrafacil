@@ -3,6 +3,7 @@ import { LogOutIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { Button } from '@calibra-facil/ui/button'
+import { SettingValue } from '@calibra-facil/ui/setting-rows'
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 
 import { useSettings } from '@/contexts/settings-context'
@@ -65,7 +66,15 @@ export function DangerSettingsPage() {
         />
         {isOwner && activeOrg ? (
           <DeleteOrganizationCard organizationName={activeOrg.name} />
-        ) : null}
+        ) : (
+          <DangerRow
+            title={t`Excluir organização`}
+            description={t`A organização é bloqueada e deixa de aparecer para os membros. Os registros regulados continuam guardados durante o período de retenção.`}
+            action={
+              <SettingValue>{t`Só o proprietário do laboratório`}</SettingValue>
+            }
+          />
+        )}
       </DangerZone>
 
       <ConfirmActionDialog

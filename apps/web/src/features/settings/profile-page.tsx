@@ -13,7 +13,11 @@ import {
   type UnsavedChangesGate,
 } from '@/lib/unsaved-changes-gate'
 import { formValuesEqual } from '@/shared/forms/form-equality'
-import { Field } from '@calibra-facil/ui/field'
+import {
+  SettingRow,
+  SettingValue,
+  SettingsCard,
+} from '@calibra-facil/ui/setting-rows'
 import { Input } from '@calibra-facil/ui/input'
 import { Button } from '@calibra-facil/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@calibra-facil/ui/avatar'
@@ -25,7 +29,6 @@ import {
   SettingsFormActions,
   useSavedAt,
   SettingsPage,
-  SettingsSection,
   SettingsEmpty,
 } from './settings-page'
 
@@ -108,7 +111,7 @@ function ProfileSettingsForm({
     onSuccess: async (data) => {
       await updateProfile({ image: data.imageUrl })
       setPreviewUrl(null)
-      toast.success(t`Avatar atualizado`)
+      toast.success(t`Foto do perfil atualizada`)
     },
     onError: (error) => {
       setPreviewUrl(null)
@@ -124,7 +127,7 @@ function ProfileSettingsForm({
       await updateProfile({ image: '' })
       setPreviewUrl(null)
       setConfirmRemove(false)
-      toast.success(t`Avatar removido`)
+      toast.success(t`Foto do perfil removida`)
     },
     onError: (error) => {
       toast.error(
@@ -171,7 +174,7 @@ function ProfileSettingsForm({
     try {
       await updateProfile({ name: name.trim() })
       markSaved()
-      toast.success(t`Perfil atualizado com sucesso!`)
+      toast.success(t`Nome atualizado`)
     } catch (err) {
       const message =
         err instanceof Error ? err.message : t`Falha ao atualizar perfil`
@@ -187,85 +190,99 @@ function ProfileSettingsForm({
       description={i18n._(PAGE_DESCRIPTION)}
     >
       <form onSubmit={handleSubmit} className="flex flex-col">
-        <SettingsSection
-          id="foto"
-          title={t`Foto`}
-          description={t`Aparece na navegação do laboratório e do portal. PNG, JPG ou WebP, até 2 MB.`}
-        >
-          <div className="flex flex-wrap items-center gap-4">
-            <Avatar className="size-16">
-              <AvatarImage
-                src={previewUrl || user.image || ''}
-                alt={user.name ?? ''}
-              />
-              <AvatarFallback className="text-lg">
-                {getInitials(user.name ?? 'U')}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex flex-wrap gap-2">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                aria-label={t`Arquivo do avatar`}
-                onChange={(event) => {
-                  const file = event.target.files?.[0]
-                  if (file) {
-                    handleAvatarSelect(file)
-                  }
-                  event.currentTarget.value = ''
-                }}
-              />
-              <Button
-                ref={uploadButtonRef}
-                type="button"
-                variant="outline"
-                loading={uploadMutation.isPending}
-                {...keepFocusWhenDisabled(busy, uploadMutation.isPending)}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <CloudUploadIcon />
-                {user.image ? t`Trocar foto` : t`Enviar foto`}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy || !hasAvatar}
-                onClick={() => setConfirmRemove(true)}
-              >
-                <Trash2Icon />
-                {t`Remover`}
-              </Button>
-            </div>
-          </div>
-        </SettingsSection>
-
-        <SettingsSection
-          id="identificacao"
-          title={t`Identificação`}
-          description={t`O nome aparece em calibrações, revisões e assinaturas.`}
-        >
-          <Field label={t`Nome`} error={formError}>
-            <Input
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-                setFormError(null)
-              }}
-              readOnly={busy}
-              aria-busy={busy || undefined}
-              autoComplete="name"
-              placeholder={t`Seu nome completo`}
+        <div className="py-4">
+          <SettingsCard>
+            <SettingRow
+              id="foto"
+              label={t`Foto`}
+              help={t`Aparece na navegação do laboratório e do portal. PNG, JPG ou WebP, até 2 MB.`}
+              control={
+                <>
+                  <Avatar className="size-10">
+                    <AvatarImage
+                      src={previewUrl || user.image || ''}
+                      alt={user.name ?? ''}
+                    />
+                    <AvatarFallback>
+                      {getInitials(user.name ?? 'U')}
+                    </AvatarFallback>
+                  </Avatar>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    aria-label={t`Arquivo do avatar`}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      if (file) {
+                        handleAvatarSelect(file)
+                      }
+                      event.currentTarget.value = ''
+                    }}
+                  />
+                  <Button
+                    ref={uploadButtonRef}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    loading={uploadMutation.isPending}
+                    {...keepFocusWhenDisabled(busy, uploadMutation.isPending)}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <CloudUploadIcon />
+                    {user.image ? t`Trocar foto` : t`Enviar foto`}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy || !hasAvatar}
+                    onClick={() => setConfirmRemove(true)}
+                  >
+                    <Trash2Icon />
+                    {t`Remover`}
+                  </Button>
+                </>
+              }
             />
-          </Field>
-          <Field
-            label={t`Email`}
-            description={t`O email é a sua identidade de acesso e não pode ser alterado no sistema. Para usar outro endereço, o administrador do laboratório precisa convidá-lo.`}
-          >
-            <Input value={user.email} disabled readOnly />
-          </Field>
-        </SettingsSection>
+            <SettingRow
+              id="identificacao"
+              htmlFor="profile-name"
+              label={t`Nome`}
+              help={
+                formError ? (
+                  <span role="alert" className="text-destructive-foreground">
+                    {formError}
+                  </span>
+                ) : (
+                  t`Como você assina calibrações e revisões.`
+                )
+              }
+              control={
+                <Input
+                  id="profile-name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value)
+                    setFormError(null)
+                  }}
+                  readOnly={busy}
+                  aria-busy={busy || undefined}
+                  aria-invalid={formError ? true : undefined}
+                  autoComplete="name"
+                  placeholder={t`Seu nome completo`}
+                  className="@md/settings:w-72"
+                />
+              }
+            />
+            <SettingRow
+              label={t`Email`}
+              help={t`Sua identidade de acesso. Para usar outro endereço, o administrador do laboratório precisa convidá-lo.`}
+              control={<SettingValue>{user.email}</SettingValue>}
+            />
+          </SettingsCard>
+        </div>
 
         <SettingsFormActions
           dirty={dirty}

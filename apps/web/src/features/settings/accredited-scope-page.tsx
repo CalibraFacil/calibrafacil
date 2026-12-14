@@ -319,6 +319,7 @@ export function AccreditedScopeSettingsPage() {
     >
       <div className="flex flex-col">
         <SettingsSection
+          id="guarda-de-emissao"
           title={t`Guarda de emissão`}
           description={t`Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC.`}
         >
@@ -358,6 +359,7 @@ export function AccreditedScopeSettingsPage() {
         </SettingsSection>
 
         <SettingsSection
+          id="linhas-de-escopo"
           title={t`Linhas de escopo`}
           description={t`Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas.`}
         >
