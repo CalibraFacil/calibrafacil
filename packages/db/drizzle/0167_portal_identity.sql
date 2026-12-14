@@ -13,16 +13,16 @@ CREATE TABLE IF NOT EXISTS "portal_user" (
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "customer_portal_access" (
   "id" serial PRIMARY KEY NOT NULL,
-  "lab_organization_id" text NOT NULL REFERENCES "public"."organization"("id") ON DELETE cascade,
-  "customer_id" integer REFERENCES "public"."customer"("id") ON DELETE cascade,
-  "customer_group_id" integer REFERENCES "public"."customer_group"("id") ON DELETE cascade,
-  "portal_user_id" text NOT NULL REFERENCES "public"."portal_user"("id") ON DELETE cascade,
+  "lab_organization_id" text NOT NULL CONSTRAINT "customer_portal_access_lab_organization_id_organization_id_fk" REFERENCES "public"."organization"("id") ON DELETE cascade,
+  "customer_id" integer CONSTRAINT "customer_portal_access_customer_id_customer_id_fk" REFERENCES "public"."customer"("id") ON DELETE cascade,
+  "customer_group_id" integer CONSTRAINT "customer_portal_access_customer_group_id_customer_group_id_fk" REFERENCES "public"."customer_group"("id") ON DELETE cascade,
+  "portal_user_id" text NOT NULL CONSTRAINT "customer_portal_access_portal_user_id_portal_user_id_fk" REFERENCES "public"."portal_user"("id") ON DELETE cascade,
   "status" text DEFAULT 'active' NOT NULL,
-  "invited_by_user_id" text REFERENCES "public"."user"("id") ON DELETE set null,
+  "invited_by_user_id" text CONSTRAINT "customer_portal_access_invited_by_user_id_user_id_fk" REFERENCES "public"."user"("id") ON DELETE set null,
   "invited_at" timestamp DEFAULT now() NOT NULL,
   "accepted_at" timestamp,
   "revoked_at" timestamp,
-  "revoked_by_user_id" text REFERENCES "public"."user"("id") ON DELETE set null,
+  "revoked_by_user_id" text CONSTRAINT "customer_portal_access_revoked_by_user_id_user_id_fk" REFERENCES "public"."user"("id") ON DELETE set null,
   "created_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
@@ -36,14 +36,14 @@ CREATE INDEX IF NOT EXISTS "customer_portal_access_group_idx" ON "customer_porta
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "portal_invitation" (
   "id" text PRIMARY KEY NOT NULL,
-  "lab_organization_id" text NOT NULL REFERENCES "public"."organization"("id") ON DELETE cascade,
-  "customer_id" integer REFERENCES "public"."customer"("id") ON DELETE cascade,
-  "customer_group_id" integer REFERENCES "public"."customer_group"("id") ON DELETE cascade,
+  "lab_organization_id" text NOT NULL CONSTRAINT "portal_invitation_lab_organization_id_organization_id_fk" REFERENCES "public"."organization"("id") ON DELETE cascade,
+  "customer_id" integer CONSTRAINT "portal_invitation_customer_id_customer_id_fk" REFERENCES "public"."customer"("id") ON DELETE cascade,
+  "customer_group_id" integer CONSTRAINT "portal_invitation_customer_group_id_customer_group_id_fk" REFERENCES "public"."customer_group"("id") ON DELETE cascade,
   "email" text NOT NULL,
   "status" text DEFAULT 'pending' NOT NULL,
   "expires_at" timestamp NOT NULL,
-  "invited_by_user_id" text REFERENCES "public"."user"("id") ON DELETE set null,
-  "accepted_portal_user_id" text REFERENCES "public"."portal_user"("id") ON DELETE set null,
+  "invited_by_user_id" text CONSTRAINT "portal_invitation_invited_by_user_id_user_id_fk" REFERENCES "public"."user"("id") ON DELETE set null,
+  "accepted_portal_user_id" text CONSTRAINT "portal_invitation_accepted_portal_user_id_portal_user_id_fk" REFERENCES "public"."portal_user"("id") ON DELETE set null,
   "accepted_at" timestamp,
   "created_at" timestamp DEFAULT now() NOT NULL
 );
@@ -176,6 +176,7 @@ ALTER TABLE "portal_session" ADD CONSTRAINT "portal_session_user_id_portal_user_
 ALTER TABLE "portal_session" DROP COLUMN IF EXISTS "active_organization_id";
 --> statement-breakpoint
 ALTER TABLE "portal_session" ADD COLUMN IF NOT EXISTS "active_access_id" integer
+  CONSTRAINT "portal_session_active_access_id_customer_portal_access_id_fk"
   REFERENCES "public"."customer_portal_access"("id") ON DELETE set null;
 --> statement-breakpoint
 ALTER TABLE "portal_export_job" ADD COLUMN IF NOT EXISTS "customer_id" integer;
