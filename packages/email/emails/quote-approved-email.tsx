@@ -18,6 +18,8 @@ export interface QuoteApprovedEmailProps {
   serviceOrderNumber: string;
   customerName: string;
   totalApprovedCents: number;
+  acceptedOptionals?: { description: string; totalPriceCents: number }[];
+  optionalsOffered?: number;
   currency?: string;
 }
 
@@ -26,6 +28,8 @@ export function QuoteApprovedEmail({
   serviceOrderNumber,
   customerName,
   totalApprovedCents,
+  acceptedOptionals = [],
+  optionalsOffered = 0,
   currency,
 }: QuoteApprovedEmailProps) {
   const labName = emailBrandName(brand);
@@ -56,6 +60,34 @@ export function QuoteApprovedEmail({
           </Text>
         </Section>
 
+        {optionalsOffered > 0 ? (
+          <Section className="mb-6 rounded-[10px] bg-bg px-5 py-5 text-left shadow-sm">
+            <Text className="m-0 mb-2 font-sans text-[11px] font-bold uppercase leading-[1.5] tracking-[0.08em] text-fg-3">
+              Opcionais
+            </Text>
+            {acceptedOptionals.length === 0 ? (
+              <Text className="m-0 font-sans text-[14px] font-[420] leading-[1.4] text-fg">
+                Aprovado sem opcionais.
+              </Text>
+            ) : (
+              <>
+                <Text className="m-0 mb-2 font-sans text-[14px] font-[420] leading-[1.4] text-fg">
+                  Aprovado, com os opcionais aceitos:
+                </Text>
+                {acceptedOptionals.map((optional, index) => (
+                  <Text
+                    key={`${index}-${optional.description}`}
+                    className="m-0 font-sans text-[13px] font-[420] leading-[1.4] text-fg-3"
+                  >
+                    {optional.description} —{" "}
+                    {formatMoney(optional.totalPriceCents, currency)}
+                  </Text>
+                ))}
+              </>
+            )}
+          </Section>
+        ) : null}
+
         <Paragraph>
           Entraremos em contato quando o serviço for concluído. Obrigado pela
           confiança!
@@ -68,7 +100,11 @@ export function QuoteApprovedEmail({
 QuoteApprovedEmail.PreviewProps = {
   serviceOrderNumber: "OS-2026-042",
   customerName: "Maria Silva",
-  totalApprovedCents: 45000,
+  totalApprovedCents: 54000,
+  acceptedOptionals: [
+    { description: "Capa protetora de acrílico", totalPriceCents: 9000 },
+  ],
+  optionalsOffered: 1,
 } satisfies QuoteApprovedEmailProps;
 
 export default QuoteApprovedEmail;
