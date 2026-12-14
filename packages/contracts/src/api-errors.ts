@@ -234,6 +234,8 @@ export const API_ERROR_CODES = [
   "api_key_not_found",
   "list_view_not_found",
   "list_view_forbidden",
+  "record_not_found",
+  "record_comment_forbidden",
   "email_domain_not_found",
   "email_domain_not_verified",
   "email_domain_provider_failed",

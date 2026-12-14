@@ -602,6 +602,7 @@ const SERVICE_ORDER_EVENT_LABELS: Record<
   'service_order.portal_viewed': msg`Visualizada no portal do cliente`,
   'service_order.public_link_viewed': msg`Link público acessado`,
   'service_order.public_code_redeemed': msg`Código de acesso validado`,
+  'service_order.comment_added': msg`Comentário publicado`,
 }
 
 function isServiceOrderEventType(

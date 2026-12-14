@@ -216,6 +216,10 @@ export type JobEvent =
   | (JobEventBase & {
       action: "label_generated";
       changes: { labelUrl: Change<string | null> };
+    })
+  | (JobEventBase & {
+      action: "comment";
+      changes: { commentId: number; bodySha256: string };
     });
 
 export type JobEventTransaction = {

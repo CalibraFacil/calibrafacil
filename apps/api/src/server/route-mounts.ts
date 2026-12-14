@@ -59,6 +59,7 @@ import {
 } from "../domains/finance/routes";
 import { runApiHealthCheck } from "./health";
 import { methodsRouter } from "../domains/methods/routes";
+import { recordCommentsRouter } from "../domains/records/routes";
 import {
   notificationsRouter,
   webhooksRouter,
@@ -177,6 +178,7 @@ export function mountApiRoutes(
     .route("/api/sso", ssoRouter)
     .route("/api/api-keys", apiKeysRouter)
     .route("/api/list-views", listViewsRouter)
+    .route("/api/records", recordCommentsRouter)
     .route("/api/portal-domains", portalDomainsRouter)
     .route("/api/email-domains", emailDomainsRouter)
     .route("/api/certificate-numbering", certificateNumberingRouter)

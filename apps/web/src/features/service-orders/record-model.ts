@@ -245,6 +245,7 @@ const OTHER_EVENTS = new Set([
   'service_order.portal_viewed',
   'service_order.public_link_viewed',
   'service_order.public_code_redeemed',
+  'service_order.comment_added',
 ])
 
 function timelineType(eventType: string): TimelineEventType {
