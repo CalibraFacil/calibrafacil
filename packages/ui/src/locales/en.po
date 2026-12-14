@@ -39,6 +39,11 @@ msgstr ", by {actor}"
 msgid "(vazio)"
 msgstr "(empty)"
 
+#. placeholder {0}: labels.length
+#: packages/ui/src/components/filter-bar.tsx
+msgid "{0} valores"
+msgstr "{0} values"
+
 #: packages/ui/src/components/pdf-viewer.tsx
 msgid "{currentPage} de {pageCount}"
 msgstr "{currentPage} of {pageCount}"
@@ -84,6 +89,18 @@ msgstr "Open PDF"
 msgid "Ações"
 msgstr "Actions"
 
+#: packages/ui/src/components/bulk-action-bar.tsx
+msgid "Ações na seleção"
+msgstr "Selection actions"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Adicionar filtro"
+msgstr "Add filter"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Agrupar por"
+msgstr "Group by"
+
 #: packages/ui/src/components/pdf-viewer.tsx
 msgid "Ajustar à largura"
 msgstr "Fit to width"
@@ -95,6 +112,10 @@ msgstr "Alert"
 #: packages/ui/src/components/record-timeline.tsx
 msgid "Alteração"
 msgstr "Change"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Alterar {name}: {valueText}"
+msgstr "Change {name}: {valueText}"
 
 #: packages/ui/src/components/sidebar.tsx
 msgid "Alternar barra lateral"
@@ -224,9 +245,21 @@ msgstr "Document"
 msgid "documento.pdf"
 msgstr "document.pdf"
 
+#: packages/ui/src/components/filter-bar.tsx
+msgid "é"
+msgstr "is"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "é um de"
+msgstr "is any of"
+
 #: packages/ui/src/components/shortcuts.tsx
 msgid "então"
 msgstr "then"
+
+#: packages/ui/src/components/bulk-action-bar.tsx
+msgid "Esc"
+msgstr "Esc"
 
 #: packages/ui/src/components/keyboard.ts
 msgid "Espaço"
@@ -243,6 +276,14 @@ msgstr "Event"
 #: packages/ui/src/components/action-panel.tsx
 msgid "executar"
 msgstr "run"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Exibição"
+msgstr "Display"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Exibição (alterada)"
+msgstr "Display (changed)"
 
 #: packages/ui/src/components/data-table-view-options.tsx
 msgid "Exibir colunas"
@@ -263,9 +304,33 @@ msgstr "Close"
 msgid "Fechar prévia"
 msgstr "Close preview"
 
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtrar"
+msgstr "Filter"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtrar ({activeCount} aplicados)"
+msgstr "Filter ({activeCount} applied)"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtrar por"
+msgstr "Filter by"
+
 #: packages/ui/src/components/list-frame.tsx
 msgid "Filtrar por status"
 msgstr "Filter by status"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtro"
+msgstr "Filter"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtro: {summary}"
+msgstr "Filter: {summary}"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtros aplicados"
+msgstr "Applied filters"
 
 #: packages/ui/src/components/language-menu.tsx
 msgid "Idioma"
@@ -289,6 +354,7 @@ msgstr "items"
 
 #: packages/ui/src/components/autocomplete.tsx
 #: packages/ui/src/components/combobox.tsx
+#: packages/ui/src/components/filter-bar.tsx
 msgid "Limpar"
 msgstr "Clear"
 
@@ -299,6 +365,14 @@ msgstr "Clear search"
 #: packages/ui/src/components/data-table-faceted-filter.tsx
 msgid "Limpar filtro"
 msgstr "Clear filter"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Limpar filtros"
+msgstr "Clear filters"
+
+#: packages/ui/src/components/bulk-action-bar.tsx
+msgid "Limpar seleção"
+msgstr "Clear selection"
 
 #: packages/ui/src/components/breadcrumb.tsx
 msgid "Mais"
@@ -440,6 +514,10 @@ msgstr "pending"
 msgid "Prévia"
 msgstr "Preview"
 
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Propriedades visíveis"
+msgstr "Visible properties"
+
 #: packages/ui/src/components/pagination.tsx
 msgid "Próxima"
 msgstr "Next"
@@ -453,6 +531,18 @@ msgstr "Next page"
 msgid "Remover"
 msgstr "Remove"
 
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Remover filtro"
+msgstr "Remove filter"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Remover filtro {name}"
+msgstr "Remove filter {name}"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Restaurar padrão"
+msgstr "Restore default"
+
 #: packages/ui/src/components/revision-stamp.tsx
 msgid "Rev. {revision}"
 msgstr "Rev. {revision}"
@@ -465,6 +555,10 @@ msgstr "revision {revision}"
 msgid "Salvar"
 msgstr "Save"
 
+#: packages/ui/src/components/data-table.tsx
+msgid "Selecionar todas desta página"
+msgstr "Select all on this page"
+
 #: packages/ui/src/components/date-range-picker.tsx
 msgid "Selecione um período"
 msgstr "Select a period"
@@ -472,6 +566,10 @@ msgstr "Select a period"
 #: packages/ui/src/components/date-picker.tsx
 msgid "Selecione uma data"
 msgstr "Select a date"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Sem agrupamento"
+msgstr "No grouping"
 
 #: packages/ui/src/components/table-cells.tsx
 msgid "sem valor"
@@ -496,101 +594,3 @@ msgstr "view details"
 #: packages/ui/src/components/pdf-viewer.tsx
 msgid "Zoom"
 msgstr "Zoom"
-
-
-#. placeholder {0}: labels.length
-#: packages/ui/src/components/filter-bar.tsx
-msgid "{0} valores"
-msgstr "{0} values"
-
-#: packages/ui/src/components/bulk-action-bar.tsx
-msgid "Ações na seleção"
-msgstr "Selection actions"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Adicionar filtro"
-msgstr "Add filter"
-
-#: packages/ui/src/components/list-display-options.tsx
-msgid "Agrupar por"
-msgstr "Group by"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Alterar {name}: {valueText}"
-msgstr "Change {name}: {valueText}"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "é"
-msgstr "is"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "é um de"
-msgstr "is any of"
-
-#: packages/ui/src/components/bulk-action-bar.tsx
-msgid "Esc"
-msgstr "Esc"
-
-#: packages/ui/src/components/list-display-options.tsx
-msgid "Exibição"
-msgstr "Display"
-
-#: packages/ui/src/components/list-display-options.tsx
-msgid "Exibição (alterada)"
-msgstr "Display (changed)"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Filtrar"
-msgstr "Filter"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Filtrar ({activeCount} aplicados)"
-msgstr "Filter ({activeCount} applied)"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Filtrar por"
-msgstr "Filter by"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Filtro"
-msgstr "Filter"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Filtro: {summary}"
-msgstr "Filter: {summary}"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Filtros aplicados"
-msgstr "Applied filters"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Limpar filtros"
-msgstr "Clear filters"
-
-#: packages/ui/src/components/bulk-action-bar.tsx
-msgid "Limpar seleção"
-msgstr "Clear selection"
-
-#: packages/ui/src/components/list-display-options.tsx
-msgid "Propriedades visíveis"
-msgstr "Visible properties"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Remover filtro"
-msgstr "Remove filter"
-
-#: packages/ui/src/components/filter-bar.tsx
-msgid "Remover filtro {name}"
-msgstr "Remove filter {name}"
-
-#: packages/ui/src/components/list-display-options.tsx
-msgid "Restaurar padrão"
-msgstr "Restore default"
-
-#: packages/ui/src/components/data-table.tsx
-msgid "Selecionar todas desta página"
-msgstr "Select all on this page"
-
-#: packages/ui/src/components/list-display-options.tsx
-msgid "Sem agrupamento"
-msgstr "No grouping"
