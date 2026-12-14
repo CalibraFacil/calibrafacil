@@ -1,0 +1,166 @@
+---
+title: "Identifiers and addresses"
+description: "The numbers that identify the laboratory, its units and its customers in each country, what each check state means, what blocks saving, where each number prints and each country's address."
+---
+
+**Identifiers** are a company's official numbers: the CNPJ in Brazil, the SIREN and the VAT number in
+France, the USt-IdNr. in Germany, the EIN in the United States. The laboratory, each unit and each
+customer have their own list, and each one's country decides which numbers it offers and how they
+are checked. The laboratory's country is chosen in [The laboratory's country](./pais-do-laboratorio.mdx).
+
+## The identifiers list
+
+For the laboratory, the list is in **Settings → Organization**, **Legal identity** section. It starts
+with the numbers the country expects and has **Add identifier** for the others.
+
+![Legal identity of a laboratory in France: SIREN marked Main, TVA intracommunautaire and RCS, each with the state Valid or Not checked and the label Prints on invoices](./identidade-fr.en.webp)
+
+Each row shows:
+
+- the number's **local name** (SIREN, USt-IdNr., EIN) and, below it, what it is;
+- the value, typed with or without dots and spaces. The system stores the number without separators
+  and shows it in the country's usual format;
+- where it prints: **Prints on invoices** and **Prints on certificates** (see
+  [Where each number prints](#where-each-number-prints));
+- the check **state**, on the right;
+- in the **⋯** menu, **Make primary** and **Remove**. With more than one number, one is **Main**: it is
+  the one the customer list, the search and the documents show first.
+
+In a laboratory in Brazil the list starts with the **CNPJ** and nothing else is asked. As before,
+entering a valid CNPJ fills the blank address and contact fields.
+
+### The states
+
+![List with three numbers: SIREN Valid, TVA intracommunautaire with Check digit doesn't match and the note that you can still save, and RCS Not checked](./identificadores-estados.en.webp)
+
+| State                         | What it means                                                                                                          |
+| :---------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| **Valid**                     | The format matches and, when the number has a check digit, so does the check.                                          |
+| **Check digit doesn't match** | The format is right but the check-digit calculation fails. It may be a typo.                                           |
+| **Format not recognised**     | The number does not have the length or characters the country uses for it.                                             |
+| **Not checked**               | The number has no rule the system checks (a trade-register mention, a state permit number) or its type is not set yet. |
+
+The check runs only in your browser and on the CalibraFácil server: it **does not query** any official
+register. **Valid** means the number is well formed, not that the company exists. Some rows
+add a note about the check, for example when the country uses two different calculations for the same
+number or when known genuine numbers fail the published calculation.
+
+### What blocks and what only warns
+
+Most problems **only warn**: the row says **Check it; you can still save.** and the number is saved.
+The system **refuses to save** (**Fix it to save.**) only when the number's rule is published by the
+authority, was checked against examples and has no known exception:
+
+| Country | Numbers that block                                                                                                                  |
+| :------ | :---------------------------------------------------------------------------------------------------------------------------------- |
+| Brazil  | **CNPJ** and **CPF** in a list with more than one number. On its own, a CNPJ or CPF with wrong digits only warns, as it always did. |
+| Germany | **USt-IdNr.**                                                                                                                       |
+| Austria | **UID** and **Firmenbuchnummer**                                                                                                    |
+| Poland  | **NIP**, the EU VAT number (**NIP UE**) and the **REGON**                                                                           |
+| Spain   | **NIF** of an individual (DNI and NIE). A company's NIF only warns.                                                                 |
+
+![Customer in Germany with USt-IdNr. in red, Check digit doesn't match and Fix it to save, Steuernummer with Format not recognised and Handelsregister Not checked](./identificador-bloqueia.en.webp)
+
+Every other number (SIREN and SIRET, the UK VAT number, the Canadian BN, the Mexican RFC, the Belgian
+and Dutch numbers…) only warns, because genuine numbers are known to fail the calculation.
+
+### Numbers the system does not store
+
+Some numbers identify a **person** and do not belong in a laboratory's records: the French social
+security number (NIR), the German Steuer-ID, the Dutch BSN, the Polish PESEL, the UK National Insurance
+number, the Irish PPS, the US SSN, the Canadian SIN. The **Add identifier** menu lists them under
+**Don't store this number**, disabled, with the reason.
+
+![Add identifier menu of a laboratory in France: SIRET, Country tax identifier and, under Don't store this number, NIR with the reason Social security number](./identificadores-nao-guarde.en.webp)
+
+## Where each number prints
+
+**Prints on invoices** marks the numbers the country expects on business documents. In a laboratory
+outside Brazil they print in the header of the **service order** and of the **out-of-tolerance
+notice**, each under its local name. **Prints on certificates** marks what the calibration certificate
+prints.
+
+| Laboratory's country | On business documents                             | On the certificate                                |
+| :------------------- | :------------------------------------------------ | :------------------------------------------------ |
+| Brazil               | the laboratory's CNPJ; the customer's CNPJ or CPF | the laboratory's CNPJ; the customer's CNPJ or CPF |
+| Mexico               | RFC                                               | the customer's RFC                                |
+| Canada               | GST/HST, QST, PST                                 | none                                              |
+| United States        | UEI, state sales tax permit                       | none                                              |
+| France               | SIREN, TVA intracommunautaire, RCS                | none                                              |
+| United Kingdom       | VAT number, Company number                        | none                                              |
+| Germany              | USt-IdNr., Steuernummer, Handelsregister          | none                                              |
+| Spain                | NIF, NIF-IVA                                      | none                                              |
+| Belgium              | VAT number, enterprise number (KBO/BCE)           | the laboratory's enterprise number                |
+| Austria              | UID, Firmenbuchnummer                             | none                                              |
+| Netherlands          | btw-id, KvK-nummer                                | none                                              |
+| Italy                | Partita IVA, Codice Fiscale, REA                  | none                                              |
+| Portugal             | NIF, NIF-IVA                                      | none                                              |
+| Ireland              | VAT number, CRO number                            | none                                              |
+| Poland               | NIP, NIP UE                                       | none                                              |
+
+In a laboratory in Brazil the certificate and the service order stay as they were. A customer from
+another country prints with its main number under the local name (for example **USt-IdNr.** instead of
+**CNPJ**).
+
+<Aside type="note">
+  An issued certificate or document **keeps** the numbers and address it was
+  issued with. Changing an identifier later does not change what was issued; a
+  new render comes out the same. See [Snapshots and
+  immutability](../conceitos/snapshots-e-imutabilidade.mdx).
+</Aside>
+
+## Each country's address
+
+The address form follows the country: the fields, their order, the postal-code label and whether the
+region is required. A laboratory in Brazil keeps **CEP** (which fills street, neighbourhood, city and
+state), **Street**, **Number**, **Complement**, **Neighborhood**, **City** and **State**:
+
+![Address section of a laboratory in Brazil: CEP 13054-750, Rua das Indústrias, number 1200, Galpão 3, Distrito Industrial, Campinas, SP](./endereco-br.en.webp)
+
+In France the address has two lines, the optional **lieu-dit**, the **Code postal** and the city, with
+no state or region, and accepts a CEDEX suffix:
+
+![Address section of a laboratory in France: Address line 1 12 rue des Acacias, Bâtiment B, Code postal 69003 and Lyon](./endereco-fr.en.webp)
+
+| Country              | Postal code            | Region                       |
+| :------------------- | :--------------------- | :--------------------------- |
+| Brazil               | CEP, fills in the rest | state (UF)                   |
+| Mexico               | Código postal          | state, required; colonia     |
+| Canada               | Postal code            | province, required           |
+| United States        | ZIP Code               | state, required              |
+| France               | Code postal            | not asked; optional lieu-dit |
+| United Kingdom       | Postcode               | nation, optional             |
+| Germany, Austria     | PLZ                    | not asked                    |
+| Spain                | Código postal          | province, optional           |
+| Belgium, Netherlands | Postcode               | not asked                    |
+| Italy                | CAP                    | province, required; frazione |
+| Portugal             | Código postal          | district, optional           |
+| Ireland              | Eircode, optional      | county, optional; townland   |
+| Poland               | Kod pocztowy           | not asked                    |
+
+A postal code outside the country's format **only warns** (**… format not recognised. Check it; you
+can still save.**). A field the country requires says it **is required in this country**.
+
+## A unit's identity
+
+A unit can have its own numbers and address: in France each establishment has its own SIRET; in
+Brazil a branch has its own CNPJ. In **Settings → Units and governance**, the unit's **Identity and
+address** button opens:
+
+![Identity and address of Lyon: Unit in another country off, Unit legal name blank, SIRET 732 829 320 00074 Valid and the unit's French address](./unidade-identidade.en.webp)
+
+- **Unit legal name**, only if it differs from the laboratory's;
+- the unit's **Identifiers** (SIRET in France, CNPJ in Brazil, the 14-digit REGON in Poland…);
+- the unit's **Address**, in its country's format.
+
+Left blank, the laboratory's apply. When the unit has its own identifier, a certificate it issues
+carries the unit's identity and address.
+
+**Unit in another country** is for a group with units in more than one country: turned on, you choose
+the **Unit country**, and the unit's identifiers, address and documents then follow that country, not
+the laboratory's.
+
+## Next steps
+
+- [Customers from other countries](../cadastros/clientes.mdx#customers-from-other-countries)
+- [The laboratory's country](./pais-do-laboratorio.mdx)
