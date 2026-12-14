@@ -461,7 +461,7 @@ function evaluateIssue(
 }
 
 /** The builder's input: a draft plus what it gets when confirmed. */
-export function dpsInputFromDraft(
+function dpsInputFromDraft(
   draft: NfseDpsDraft,
   assigned: { issuedAt: Date; series: number; number: number },
 ): DpsInput {

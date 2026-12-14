@@ -60,7 +60,7 @@ export type NationalTransport = (
 /** 1 MB: far above a fiscal XML, far below anything worth buffering. */
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 
-export const DEFAULT_TIMEOUT_MS = 30_000;
+const DEFAULT_TIMEOUT_MS = 30_000;
 
 /**
  * A transport over `node:https` with the certificate as the TLS client

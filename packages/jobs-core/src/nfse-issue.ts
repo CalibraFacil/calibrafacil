@@ -58,7 +58,7 @@ export type NfseIssueDeps = {
   providerFor(credential: NfseCredential): NfseProvider;
 };
 
-export const defaultNfseIssueDeps: NfseIssueDeps = {
+const defaultNfseIssueDeps: NfseIssueDeps = {
   providerFor(credential) {
     const config = readNfseConfig();
     return createNationalNfseProvider({
