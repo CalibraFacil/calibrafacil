@@ -136,6 +136,24 @@ describe("createShortcutMatcher", () => {
     expect(read.match(key("k", { ctrlKey: true }))?.id).toBe("search");
   });
 
+  it("keeps Escape when single-key shortcuts are off", () => {
+    const entries = [
+      {
+        id: "clear",
+        binding: { keys: ["Escape"] },
+        label: "Limpar",
+        group: "Lista",
+        run: () => {},
+        token: 1,
+      },
+    ];
+    const read = createShortcutMatcher({
+      entries: () => entries,
+      singleKeysEnabled: () => false,
+    });
+    expect(read.match(key("Escape"))?.id).toBe("clear");
+  });
+
   it("never matches a display-only entry", () => {
     expect(matcher().match(key("Escape"))).toBeNull();
   });

@@ -1,15 +1,15 @@
+import { useEffectEvent } from 'react'
 import { msg } from '@lingui/core/macro'
-import type { MessageDescriptor } from '@lingui/core'
+import { i18n, type MessageDescriptor } from '@lingui/core'
 
+import { matchesShortcut, type Shortcut } from '@calibra-facil/ui/keyboard'
+import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 import {
-  hasCommandModifier,
-  isEditableTarget,
-  matchesShortcut,
-  useWindowKeydown,
-  type Shortcut,
-} from '@calibra-facil/ui/keyboard'
+  registerShortcuts,
+  type ShortcutDefinition,
+} from '@calibra-facil/ui/shortcuts'
 
-import { useSingleKeyShortcuts } from '@/app/shell/shell-preferences'
+import { filterShortcut } from '@/app/shell/shortcuts'
 
 export type ListShortcutId =
   | 'next'
@@ -108,38 +108,65 @@ export function matchesListShortcut(
   )
 }
 
-function insideDialog(target: EventTarget | null) {
-  return (
-    target instanceof Element &&
-    target.closest('[role=dialog],[role=alertdialog],[role=menu]') !== null
-  )
-}
-
-export function useListShortcuts({
-  onFilter,
-  onSearch,
-  onClearSelection,
-}: {
+type ListShortcutHandlers = {
   onFilter?: () => void
   onSearch?: () => void
   onClearSelection?: () => void
-}) {
-  const singleKey = useSingleKeyShortcuts()
-  useWindowKeydown((event) => {
-    if (event.defaultPrevented || isEditableTarget(event.target)) return
-    if (insideDialog(event.target)) return
-    if (onClearSelection && matchesListShortcut(event, 'clearSelection')) {
-      event.preventDefault()
-      onClearSelection()
-      return
+}
+
+function handlerFor(
+  handlers: ListShortcutHandlers,
+  id: ListShortcutId,
+): (() => void) | undefined {
+  if (id === 'filter') return handlers.onFilter
+  if (id === 'search') return handlers.onSearch
+  if (id === 'clearSelection') return handlers.onClearSelection
+  return undefined
+}
+
+const RUNNABLE: ReadonlySet<ListShortcutId> = new Set([
+  'filter',
+  'search',
+  'clearSelection',
+])
+
+function shownKey(key: string): string {
+  return key === ' ' ? 'Space' : key
+}
+
+export function listShortcutDefinitions(
+  available: ReadonlySet<ListShortcutId>,
+  run: (id: ListShortcutId) => boolean,
+): ShortcutDefinition[] {
+  const group = i18n._(msg`Lista`)
+  return LIST_SHORTCUTS.flatMap((shortcut, order): ShortcutDefinition[] => {
+    const runnable = RUNNABLE.has(shortcut.id)
+    if (runnable && !available.has(shortcut.id)) return []
+    if (shortcut.id === 'search') return [filterShortcut(() => run('search'))]
+    const definition: ShortcutDefinition = {
+      id: `list.${shortcut.id}`,
+      binding: { keys: [shownKey(shortcut.keys[0]?.key ?? '')] },
+      label: i18n._(shortcut.label),
+      group,
+      order,
     }
-    if (!singleKey || hasCommandModifier(event)) return
-    if (onFilter && matchesListShortcut(event, 'filter')) {
-      event.preventDefault()
-      onFilter()
-    } else if (onSearch && matchesListShortcut(event, 'search')) {
-      event.preventDefault()
-      onSearch()
-    }
+    return [
+      runnable ? { ...definition, run: () => run(shortcut.id) } : definition,
+    ]
   })
+}
+
+export function useListShortcuts(handlers: ListShortcutHandlers) {
+  const fire = useEffectEvent((id: ListShortcutId): boolean => {
+    const handler = handlerFor(handlers, id)
+    if (!handler) return false
+    handler()
+    return true
+  })
+  const available = new Set<ListShortcutId>(['clearSelection'])
+  if (handlers.onFilter) available.add('filter')
+  if (handlers.onSearch) available.add('search')
+  useMountEffect(() =>
+    registerShortcuts(listShortcutDefinitions(available, (id) => fire(id))),
+  )
 }

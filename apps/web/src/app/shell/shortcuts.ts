@@ -51,14 +51,7 @@ export function shellShortcuts(
       order: 2,
       run: () => handlers.onCreate(),
     },
-    {
-      id: SHELL_SHORTCUT.filter,
-      binding: { keys: ['/'] },
-      label: t`Filtrar a lista`,
-      group: general,
-      order: 3,
-      run: () => handlers.onFocusFilter(),
-    },
+    filterShortcut(() => handlers.onFocusFilter()),
     {
       id: SHELL_SHORTCUT.togglePanel,
       binding: { keys: ['['] },
@@ -111,6 +104,17 @@ export function searchShortcut(run: () => boolean | void): ShortcutDefinition {
     group: shellGroupLabels().general,
     order: 1,
     anywhere: true,
+    run: () => run(),
+  }
+}
+
+export function filterShortcut(run: () => boolean | void): ShortcutDefinition {
+  return {
+    id: SHELL_SHORTCUT.filter,
+    binding: { keys: ['/'] },
+    label: t`Filtrar a lista`,
+    group: shellGroupLabels().general,
+    order: 3,
     run: () => run(),
   }
 }

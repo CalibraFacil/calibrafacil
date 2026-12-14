@@ -17702,6 +17702,7 @@ msgstr "Lien public consulté"
 msgid "Liquidação, juros, desconto e valor pago."
 msgstr "Règlement, intérêts, escompte et montant payé."
 
+#: apps/web/src/components/list/list-shortcuts.ts
 #: apps/web/src/features/jobs/board/jobs-view-switch.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 #: apps/web/src/features/personnel/list-page.tsx

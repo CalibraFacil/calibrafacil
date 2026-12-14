@@ -436,7 +436,7 @@ describe('jobs list page states', () => {
         name: 'Atribuir técnico (1 de 2)',
       }),
     ).toHaveProperty('disabled', false)
-    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.keyDown(document.body, { key: 'Escape' })
     await waitFor(() =>
       expect(
         screen.queryByRole('toolbar', { name: 'Ações na seleção' }),
