@@ -585,6 +585,50 @@ for (const scheme of SCHEMES) {
   })
 }
 
+test.describe('table system: grouped rows', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test('calibrations grouped by status: each group is its own rounded card under a header on the tray', async ({
+    page,
+  }) => {
+    const list = listCase('calibrations')
+    await gotoList(page, { ...list, path: `${list.path}?grouping=status` })
+    const header = page.locator('main [data-slot=table-group-header]').first()
+    await expect(header).toBeVisible()
+    const report = await page.evaluate(() => {
+      const headers = [
+        ...document.querySelectorAll('main [data-slot=table-group-header] th'),
+      ]
+      const bodies = [
+        ...document.querySelectorAll('main [data-slot=table-group-body]'),
+      ]
+      return {
+        headerFills: headers.map((th) => getComputedStyle(th).backgroundColor),
+        corners: bodies.map((body) => {
+          const first = body.querySelector('tr:first-child > td:first-child')
+          const last = body.querySelector('tr:last-child > td:last-child')
+          if (!first || !last) return [0, 0]
+          return [
+            Number.parseFloat(getComputedStyle(first).borderTopLeftRadius),
+            Number.parseFloat(getComputedStyle(last).borderBottomRightRadius),
+          ]
+        }),
+      }
+    })
+    expect(report.corners.length).toBeGreaterThan(0)
+    for (const fill of report.headerFills) expect(fill).toBe('rgba(0, 0, 0, 0)')
+    for (const [top, bottom] of report.corners) {
+      expect(top).toBeGreaterThan(0)
+      expect(bottom).toBeGreaterThan(0)
+    }
+    await header.getByRole('button').click()
+    await expect(header.getByRole('button')).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+})
+
 test.describe('table system: lists fit at 1280 px', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
   for (const name of [

@@ -289,6 +289,8 @@ test.describe('at 1720px, view switch', () => {
     await expect(
       page.getByRole('heading', { name: 'Calibrações' }),
     ).toBeVisible()
+    await page.getByRole('button', { name: 'Exibição' }).focus()
+    await page.keyboard.press('Enter')
     await page.getByText('Quadro', { exact: true }).click()
     await expect(page).toHaveURL(/view=board/)
   })
