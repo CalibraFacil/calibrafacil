@@ -83,9 +83,7 @@ function mustPsql(database: string, input: string): string {
 }
 
 function revertToMain(): string {
-  const later = CREATED_AFTER_0118.map(
-    (table) => `DROP TABLE IF EXISTS ${table};`,
-  );
+  const later = [`DROP TABLE IF EXISTS ${CREATED_AFTER_0118.join(", ")};`];
   const chain = [
     "DROP TRIGGER IF EXISTS job_audit_log_hash_chain ON job_audit_log;",
     "ALTER TABLE job_audit_log DROP COLUMN IF EXISTS chain_seq, DROP COLUMN IF EXISTS prev_hash, DROP COLUMN IF EXISTS row_hash;",
