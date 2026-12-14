@@ -38,6 +38,7 @@ export const jobKeys = {
     ] as const,
   detail: (id: string | number) => ['jobs', id] as const,
   label: (id: string | number) => ['jobs', id, 'label'] as const,
+  activity: (id: string | number) => ['jobs', id, 'activity'] as const,
   certificateDownloadUrl: (jobId: string | number, certificateUrl: unknown) =>
     ['jobs', jobId, 'certificate-download-url', certificateUrl] as const,
   technicians: ['jobs', 'technicians'] as const,

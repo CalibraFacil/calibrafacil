@@ -62,6 +62,8 @@ import {
   visibleRowsOf,
 } from '@/components/list/use-list-display'
 import { useListPeek } from '@/components/list/use-list-peek'
+import { rememberRecordQueue } from '@/lib/record-queue'
+import { JOB_RECORD_QUEUE } from './record-queue-kind'
 import { useListSelection } from '@/components/list/use-list-selection'
 import { useSavedViews } from '@/components/list/use-saved-views'
 import { jobRouteId } from '@/lib/route-identifiers'
@@ -423,12 +425,22 @@ function JobsList({
     void setDueFilter(filter.due ?? '')
     void setPage(1)
   }
-  const openJob = (id: string) =>
-    navigate({ to: '/dashboard/jobs/$id', params: { id } })
-
   const groups =
     display.group === 'none' ? undefined : jobGroups(rows, display.group)
   const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
+  const queueLabel = statusFilter
+    ? i18n._(FILTER_LABEL[statusFilter])
+    : dueFilter
+      ? i18n._(DUE_LABEL[dueFilter])
+      : t`Calibrações`
+  const openJob = (id: string) => {
+    rememberRecordQueue({
+      kind: JOB_RECORD_QUEUE,
+      label: queueLabel,
+      ids: visibleRows.map(jobRouteId),
+    })
+    return navigate({ to: '/dashboard/jobs/$id', params: { id } })
+  }
   const selection = useListSelection({ rows: visibleRows, getId: jobRouteId })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows: visibleRows,

@@ -31,7 +31,20 @@ vi.mock('@tanstack/react-router', () => ({
 
 vi.mock('@/features/jobs/queries', () => queryMocks)
 
-vi.mock('@/utils/api', () => ({ calibraApi: { jobs: {} } }))
+vi.mock('@/utils/api', () => ({
+  calibraApi: {
+    recordComments: {
+      list: vi.fn(async () => ({ data: [] })),
+      create: vi.fn(),
+    },
+    jobs: {
+      activity: vi.fn(async () => ({
+        data: [],
+        chain: { state: 'intact', links: 0, firstBreakSeq: null },
+      })),
+    },
+  },
+}))
 
 vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: { error: vi.fn(), success: vi.fn() },

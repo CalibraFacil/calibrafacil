@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { CircleCheckIcon, TriangleAlertIcon } from 'lucide-react'
 
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import { parseNumberInput } from '@calibra-facil/shared/number-input'
@@ -17,7 +18,7 @@ import {
   MeasuringInstrumentIcon,
   ReferenceStandardIcon,
 } from '@calibra-facil/ui/metrology-icons'
-import { Readout } from '@calibra-facil/ui/readout'
+import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import {
@@ -34,11 +35,8 @@ import {
   AlignedCell,
   copyWithAsciiMinus,
 } from '@/components/record/decimal-align'
-import {
-  RecordItem,
-  RecordItemList,
-  RecordSection,
-} from '@/components/record/record-section'
+import { RecordSection } from '@/components/record/record-section'
+import { RelationRow, RelationSection } from '@/components/record/relation-rows'
 import type { JobVerdict } from '@/features/jobs/detail-model'
 import type { PointResultsTable } from '../detail-model/point-results'
 import { standardValidity } from '../detail-model/record-checks'
@@ -51,26 +49,21 @@ import {
 } from './review-render-helpers'
 import { decisionRuleText, environmentReadings } from './verdict-evidence'
 
-const LINK_CLASS = 'text-link hover:underline'
-
-function splitQuantity(text: string): { value: string; unit?: string } {
-  const space = text.indexOf(' ')
-  return space > 0
-    ? { value: text.slice(0, space), unit: text.slice(space + 1) }
-    : { value: text }
-}
-
-function largestUncertaintyPoint(table: PointResultsTable | null) {
+function largestUncertaintyRow(table: PointResultsTable | null) {
   if (!table) return null
-  let best: { label: string; value: number } | null = null
+  let best: { key: string; label: string; value: number } | null = null
   for (const row of table.rows) {
     const value = parseNumberInput(row.cells.uncertainty ?? '')
     if (value === null) continue
     if (!best || value > best.value) {
-      best = { label: row.cells.point ?? '', value }
+      best = { key: row.key, label: row.cells.point ?? '', value }
     }
   }
-  return best?.label ?? null
+  return best
+}
+
+function largestUncertaintyPoint(table: PointResultsTable | null) {
+  return largestUncertaintyRow(table)?.label ?? null
 }
 
 export function JobVerdictSummary({
@@ -85,45 +78,67 @@ export function JobVerdictSummary({
   const presentation = VERDICT_PRESENTATION[verdict.level]
   const rule = decisionRuleText(job, verdict)
   const uncertainty = verdict.expandedUncertainty
-    ? splitQuantity(verdict.expandedUncertainty)
-    : null
   const at = largestUncertaintyPoint(pointResults)
-  const caption = [
-    at ? t`Maior incerteza expandida (${at})` : t`Maior incerteza expandida`,
-    verdict.coverageFactor,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const coverage = verdict.coverageFactor
 
   return (
     <section
       aria-label={t`Veredito de conformidade`}
-      className="@container min-w-0"
+      className="flex min-w-0 max-w-prose flex-col items-start gap-2"
       data-slot="job-verdict"
     >
-      <div className="flex min-w-0 flex-col gap-4 @2xl:flex-row @2xl:items-start @2xl:justify-between">
-        <div className="flex min-w-0 max-w-prose flex-col items-start gap-2">
-          <StatusBadge tone={presentation.tone}>
-            {presentation.label}
-          </StatusBadge>
-          <p className="text-pretty text-muted-foreground text-sm">
-            {verdictSentence(verdict.level, presentation.description, rule)}
-          </p>
-        </div>
-        {uncertainty ? (
-          <Readout
-            className="shrink-0 @2xl:items-end @2xl:text-end"
-            label={t`Maior incerteza expandida`}
-            showLabel={false}
-            size="md"
-            value={uncertainty.value}
-            unit={uncertainty.unit}
-            caption={caption}
-          />
-        ) : null}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <StatusBadge tone={presentation.tone}>{presentation.label}</StatusBadge>
+        {verdict.level === 'incompleto' ? null : (
+          <span className="text-muted-foreground text-sm">
+            {rule ?? t`Aceitação simples`}
+          </span>
+        )}
       </div>
+      <p className="text-pretty text-foreground text-sm leading-6">
+        {verdictSentence(verdict.level, presentation.description, rule)}
+        {uncertainty ? (
+          <>
+            {' '}
+            <UncertaintySentence
+              value={uncertainty}
+              at={at}
+              coverage={coverage}
+            />
+          </>
+        ) : null}
+      </p>
     </section>
   )
+}
+
+function UncertaintySentence({
+  value,
+  at,
+  coverage,
+}: {
+  value: string
+  at: string | null
+  coverage: string | null
+}) {
+  const quantity = (
+    <span className="whitespace-nowrap font-mono tabular-nums">{value}</span>
+  )
+  if (at && coverage) {
+    return (
+      <Trans>
+        Maior incerteza expandida: {quantity} em {at}, {coverage}.
+      </Trans>
+    )
+  }
+  if (at) {
+    return (
+      <Trans>
+        Maior incerteza expandida: {quantity} em {at}.
+      </Trans>
+    )
+  }
+  return <Trans>Maior incerteza expandida: {quantity}.</Trans>
 }
 
 function verdictSentence(
@@ -133,12 +148,10 @@ function verdictSentence(
 ): string {
   if (level === 'incompleto') return description
   if (level === 'nao_avaliado') {
-    return rule
-      ? t`O método não define tolerância nem critérios de aceitação: o certificado declara erro e incerteza, sem declaração de conformidade. Regra de decisão: ${rule}.`
-      : t`O método não define tolerância nem critérios de aceitação. Vale a aceitação simples: o certificado declara erro e incerteza, sem declaração de conformidade.`
+    return t`O método não define tolerância nem critérios de aceitação. O certificado declara erro e incerteza, sem declaração de conformidade.`
   }
   return rule
-    ? t`${description} Regra de decisão: ${rule}.`
+    ? description
     : t`${description} O método não declara regra de decisão: vale a aceitação simples.`
 }
 
@@ -185,8 +198,20 @@ export function JobPointResults({
     )
   }
 
+  const largest = table.rows.length > 1 ? largestUncertaintyRow(table) : null
+  const count = table.rows.length
   return (
-    <RecordSection title={title} description={description}>
+    <RecordSection
+      title={
+        <>
+          {title}
+          <span className="ms-2 font-normal text-muted-foreground text-sm tabular-nums">
+            {count}
+          </span>
+        </>
+      }
+      description={description}
+    >
       <TableFrame
         label={title}
         headerTint
@@ -233,7 +258,21 @@ export function JobPointResults({
                       column.key === 'point' ? 'font-medium' : 'font-mono',
                     )}
                   >
-                    <AlignedCell value={row.cells[column.key] ?? ''} />
+                    {column.key === 'uncertainty' &&
+                    largest?.key === row.key ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Badge
+                          variant="secondary"
+                          size="sm"
+                          className="font-sans"
+                        >
+                          {t`maior U`}
+                        </Badge>
+                        <AlignedCell value={row.cells[column.key] ?? ''} />
+                      </span>
+                    ) : (
+                      <AlignedCell value={row.cells[column.key] ?? ''} />
+                    )}
                   </TableCell>
                 ),
               )}
@@ -277,12 +316,13 @@ function RawEvidence({
       )
 
   return (
-    <Accordion className="rounded-xl border bg-card px-4 shadow-xs/5 not-dark:bg-clip-padding">
-      <AccordionItem value="raw-evidence">
-        <AccordionTrigger className="min-h-12 py-3 hover:no-underline">
-          <span className="flex min-w-0 flex-col text-start">
-            <span className="font-medium text-foreground text-sm">{title}</span>
-            <span className="text-pretty font-normal text-muted-foreground text-xs">
+    <Accordion>
+      <AccordionItem value="raw-evidence" className="border-none">
+        <AccordionTrigger className="min-h-9 justify-start gap-2 py-1.5 hover:no-underline [&>svg]:order-first [&>svg]:-rotate-90 [&[data-panel-open]>svg]:rotate-0">
+          <span className="min-w-0 text-pretty text-start text-sm">
+            <span className="font-medium text-foreground">{title}</span>
+            <span className="font-normal text-muted-foreground">
+              {' · '}
               {detail}
             </span>
           </span>
@@ -348,6 +388,22 @@ function RawEvidence({
   )
 }
 
+function Verified({ ok, label }: { ok: boolean; label: string }) {
+  return ok ? (
+    <CircleCheckIcon
+      role="img"
+      aria-label={label}
+      className={cn('size-4', STATUS_TONE.ok.icon)}
+    />
+  ) : (
+    <TriangleAlertIcon
+      role="img"
+      aria-label={label}
+      className={cn('size-4', STATUS_TONE.warning.icon)}
+    />
+  )
+}
+
 export function JobTraceability({
   job,
   review,
@@ -363,115 +419,111 @@ export function JobTraceability({
   const criteria = review.reviewValidations
 
   return (
-    <RecordSection title={t`Rastreabilidade`}>
-      <RecordItemList label={t`Rastreabilidade`}>
-        {review.reviewStandards.length === 0 ? (
-          <RecordItem
-            icon={<ReferenceStandardIcon />}
-            title={
-              performed ? (
-                <span className={STATUS_TONE.critical.text}>
-                  <Trans>Nenhum padrão vinculado</Trans>
-                </span>
-              ) : (
-                t`Nenhum padrão vinculado ainda`
-              )
-            }
-            detail={
-              performed
-                ? t`A calibração foi executada sem padrão: não tem rastreabilidade.`
-                : t`Os padrões são vinculados na execução: sem eles não há rastreabilidade.`
-            }
-          />
-        ) : (
-          review.reviewStandards.map((standard) => {
-            const validity = standardValidity(standard, {
-              performedAt: performed,
-            })
-            const certificateNumber = standard.certificateNumber
-            return (
-              <RecordItem
-                key={standard.id}
-                icon={<ReferenceStandardIcon />}
-                title={
-                  <Link
-                    to="/dashboard/standards/$id"
-                    params={{ id: standardRouteId(standard) }}
-                    className={LINK_CLASS}
-                  >
-                    {standard.name}
-                  </Link>
-                }
-                detail={
-                  <>
-                    <Trans>
-                      Certificado{' '}
-                      <span className="font-mono tabular-nums">
-                        {certificateNumber}
-                      </span>
-                    </Trans>
-                    {standard.uncertainty != null
-                      ? ` · U = ${formatCalibrationValue(standard.uncertainty)}${standard.uncertaintyUnit ? ` ${standard.uncertaintyUnit}` : ''} (k = ${formatCalibrationValue(standard.coverageFactor)})`
-                      : ''}
-                    {' · '}
-                    <span
-                      className={
-                        validity.tone === 'neutral'
-                          ? undefined
-                          : STATUS_TONE[validity.tone].text
-                      }
-                    >
-                      {validity.label}
-                    </span>
-                  </>
-                }
-              />
-            )
-          })
-        )}
-        <RecordItem
-          icon={<EnvironmentalConditionsIcon />}
+    <RelationSection title={t`Rastreabilidade`}>
+      {review.reviewStandards.length === 0 ? (
+        <RelationRow
+          icon={<ReferenceStandardIcon />}
           title={
-            withinLimits === false ? (
-              <span className={STATUS_TONE.warning.text}>
-                <Trans>Ambiente fora dos limites</Trans>
+            performed ? (
+              <span className={STATUS_TONE.critical.text}>
+                <Trans>Nenhum padrão vinculado</Trans>
               </span>
-            ) : withinLimits === true && performed ? (
-              t`Ambiente dentro dos limites`
-            ) : environment ? (
-              t`Ambiente registrado`
             ) : (
-              t`Ambiente não registrado`
+              t`Nenhum padrão vinculado ainda`
             )
           }
-          detail={
-            environment ??
-            t`As condições ambientais são registradas na execução.`
+          meta={
+            performed
+              ? t`a calibração foi executada sem padrão e não tem rastreabilidade`
+              : t`os padrões são vinculados na execução`
           }
         />
-        <RecordItem
+      ) : (
+        review.reviewStandards.map((standard) => {
+          const validity = standardValidity(standard, {
+            performedAt: performed,
+          })
+          const certificateNumber = standard.certificateNumber
+          return (
+            <RelationRow
+              key={standard.id}
+              icon={<ReferenceStandardIcon />}
+              title={
+                <Link
+                  to="/dashboard/standards/$id"
+                  params={{ id: standardRouteId(standard) }}
+                  className="hover:underline"
+                >
+                  {standard.name}
+                </Link>
+              }
+              meta={
+                <>
+                  <span className="font-mono text-[0.8125rem] tabular-nums">
+                    {certificateNumber}
+                  </span>
+                  {standard.uncertainty != null
+                    ? ` · U = ${formatCalibrationValue(standard.uncertainty)}${standard.uncertaintyUnit ? ` ${standard.uncertaintyUnit}` : ''} (k = ${formatCalibrationValue(standard.coverageFactor)})`
+                    : ''}
+                  {' · '}
+                  <span
+                    className={
+                      validity.tone === 'neutral'
+                        ? undefined
+                        : STATUS_TONE[validity.tone].text
+                    }
+                  >
+                    {validity.label}
+                  </span>
+                </>
+              }
+              trailing={<Verified ok={validity.valid} label={validity.label} />}
+            />
+          )
+        })
+      )}
+      <RelationRow
+        icon={<EnvironmentalConditionsIcon />}
+        title={
+          withinLimits === false ? (
+            <span className={STATUS_TONE.warning.text}>
+              <Trans>Ambiente fora dos limites</Trans>
+            </span>
+          ) : withinLimits === true && performed ? (
+            t`Ambiente dentro dos limites`
+          ) : environment ? (
+            t`Ambiente registrado`
+          ) : (
+            t`Ambiente não registrado`
+          )
+        }
+        meta={
+          environment ?? t`as condições ambientais são registradas na execução`
+        }
+        trailing={
+          withinLimits === true && performed ? (
+            <Verified ok label={t`Ambiente dentro dos limites`} />
+          ) : withinLimits === false ? (
+            <Verified ok={false} label={t`Ambiente fora dos limites`} />
+          ) : null
+        }
+      />
+      {review.equipmentSpecItems.length > 0 ? (
+        <RelationRow
           icon={<MeasuringInstrumentIcon />}
           title={t`Especificações do instrumento`}
-          detail={
-            review.equipmentSpecItems.length > 0
-              ? review.equipmentSpecItems
-                  .map((item) => `${item.label}: ${item.value}`)
-                  .join(' · ')
-              : t`Nenhuma especificação técnica foi congelada nesta calibração.`
-          }
+          meta={review.equipmentSpecItems
+            .map((item) => `${item.label}: ${item.value}`)
+            .join(' · ')}
         />
-        {showCriteria ? (
-          <RecordItem
-            icon={<CalibrationMethodIcon />}
-            title={t`Critérios de aceitação do método`}
-            detail={
-              criteria.length > 0
-                ? criteria.map((criterion) => criterion.message).join(' · ')
-                : t`O método não define critérios de aceitação.`
-            }
-          />
-        ) : null}
-      </RecordItemList>
-    </RecordSection>
+      ) : null}
+      {showCriteria && criteria.length > 0 ? (
+        <RelationRow
+          icon={<CalibrationMethodIcon />}
+          title={t`Critérios de aceitação do método`}
+          meta={criteria.map((criterion) => criterion.message).join(' · ')}
+        />
+      ) : null}
+    </RelationSection>
   )
 }

@@ -72,7 +72,9 @@ function currentCaption(job: StageInput): string {
     case 'REJECTED':
       return t`Devolvida ao técnico`
     case 'REVIEW':
-      return t`Aguardando aprovação`
+      return job.awaitingYourDecision
+        ? t`Aguardando sua decisão`
+        : t`Aguardando aprovação`
     case 'GENERATING_PDF':
       return t`Emitindo`
     case 'RENDER_FAILED':
@@ -91,6 +93,7 @@ function currentCaption(job: StageInput): string {
 type StageInput = Pick<JobDetail, 'status'> & {
   certificateLifecycle?: JobDetail['certificateLifecycle']
   pointsRecorded?: number
+  awaitingYourDecision?: boolean
 }
 
 export function buildJobStageTabs(job: StageInput): StageTab<JobStageValue>[] {

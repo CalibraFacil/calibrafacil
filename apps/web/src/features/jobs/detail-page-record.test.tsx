@@ -21,7 +21,14 @@ const queryMocks = vi.hoisted(() => ({
   useJobDetailData: vi.fn(),
   useJobTechniciansData: vi.fn(),
 }))
-const apiMocks = vi.hoisted(() => ({ approve: vi.fn(), reject: vi.fn() }))
+const apiMocks = vi.hoisted(() => ({
+  approve: vi.fn(),
+  reject: vi.fn(),
+  activity: vi.fn(async () => ({
+    data: [],
+    chain: { state: 'intact', links: 0, firstBreakSeq: null },
+  })),
+}))
 
 vi.mock('@/features/methods/runtime/math-runtime', () => ({
   normalizeMethodValidations: (validations: unknown) =>
@@ -34,7 +41,15 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
 }))
 vi.mock('@/features/jobs/queries', () => queryMocks)
-vi.mock('@/utils/api', () => ({ calibraApi: { jobs: apiMocks } }))
+vi.mock('@/utils/api', () => ({
+  calibraApi: {
+    recordComments: {
+      list: vi.fn(async () => ({ data: [] })),
+      create: vi.fn(),
+    },
+    jobs: apiMocks,
+  },
+}))
 vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
