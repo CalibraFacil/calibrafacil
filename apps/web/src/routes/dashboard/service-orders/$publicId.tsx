@@ -1,10 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { ServiceOrderDetailPage } from '@/features/service-orders/detail-page'
-import {
-  loadServiceOrderDetailData,
-  loadServiceOrderRef,
-} from '@/features/service-orders/queries'
+import { loadServiceOrderDetailData } from '@/features/service-orders/queries'
 import { redirectLegacyRecordRef } from '@/app/router/legacy-record-ref'
 import { parseSyncConflictReturnSearch } from '@/runtime/sync-conflict-return'
 import { routeHead } from '@/app/router/route-registry'
@@ -14,7 +11,10 @@ export const Route = createFileRoute('/dashboard/service-orders/$publicId')({
   beforeLoad: ({ params, location }) =>
     redirectLegacyRecordRef({
       ref: params.publicId,
-      load: loadServiceOrderRef,
+      load: (ref) =>
+        import('@/features/service-orders/queries').then((module) =>
+          module.loadServiceOrderRef(ref),
+        ),
       location,
     }),
   loader: ({ context, params }) =>

@@ -4,13 +4,15 @@ import { EditStandardPage } from '@/features/standards/edit-page'
 import { loadStandardDetailData } from '@/features/standards/queries'
 import { routeHead } from '@/app/router/route-registry'
 import { redirectLegacyRecordRef } from '@/app/router/legacy-record-ref'
-import { loadStandardRef } from '@/features/standards/queries'
 
 export const Route = createFileRoute('/dashboard/standards/$id/edit')({
   beforeLoad: ({ params, location }) =>
     redirectLegacyRecordRef({
       ref: params.id,
-      load: loadStandardRef,
+      load: (ref) =>
+        import('@/features/standards/queries').then((module) =>
+          module.loadStandardRef(ref),
+        ),
       location,
     }),
   validateSearch: (search: Record<string, unknown>): { renew?: boolean } =>

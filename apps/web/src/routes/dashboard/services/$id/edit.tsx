@@ -4,11 +4,17 @@ import { EditServicePage } from '@/features/services/edit-page'
 import { loadServiceEditData } from '@/features/services/queries'
 import { routeHead } from '@/app/router/route-registry'
 import { redirectLegacyRecordRef } from '@/app/router/legacy-record-ref'
-import { loadServiceRef } from '@/features/services/queries'
 
 export const Route = createFileRoute('/dashboard/services/$id/edit')({
   beforeLoad: ({ params, location }) =>
-    redirectLegacyRecordRef({ ref: params.id, load: loadServiceRef, location }),
+    redirectLegacyRecordRef({
+      ref: params.id,
+      load: (ref) =>
+        import('@/features/services/queries').then((module) =>
+          module.loadServiceRef(ref),
+        ),
+      location,
+    }),
   head: () => routeHead('/dashboard/services/$id/edit'),
   loader: ({ context, params }) =>
     loadServiceEditData(context.queryClient, params.id),

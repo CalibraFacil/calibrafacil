@@ -3,13 +3,15 @@ import { createFileRoute } from '@tanstack/react-router'
 import { NCDetailPage } from '@/features/quality/nc-detail-page'
 import { routeHead } from '@/app/router/route-registry'
 import { redirectLegacyRecordRef } from '@/app/router/legacy-record-ref'
-import { loadNonConformanceRef } from '@/features/quality/queries'
 
 export const Route = createFileRoute('/dashboard/nc/$id/')({
   beforeLoad: ({ params, location }) =>
     redirectLegacyRecordRef({
       ref: params.id,
-      load: loadNonConformanceRef,
+      load: (ref) =>
+        import('@/features/quality/queries').then((module) =>
+          module.loadNonConformanceRef(ref),
+        ),
       location,
     }),
   head: () => routeHead('/dashboard/nc/$id'),
