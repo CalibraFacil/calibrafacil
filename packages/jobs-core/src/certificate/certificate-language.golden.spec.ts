@@ -515,18 +515,20 @@ describe.each([
   }
 });
 
+function withoutNumbers(html: string): string {
+  return html
+    .replace(/lang="es(-MX)?"/g, 'lang="es"')
+    .replace(/-?\d[\d., ]*\d|\d/g, "#");
+}
+
 describe("es-MX is es with Mexico's numbers", () => {
   for (const scenario of SCENARIOS) {
     if (scenario.contentRules === "legacy") continue;
     it(`${scenario.name}: the same text, only the number separators differ`, () => {
-      const words = (html: string) =>
-        html
-          .replace(/lang="es(-MX)?"/g, 'lang="es"')
-          .replace(/-?\d[\d., ]*\d|\d/g, "#");
       const es = renderGolden(scenario, "es");
       const mx = renderGolden(scenario, "es-MX");
       expect(mx).not.toBe(es);
-      expect(words(mx)).toBe(words(es));
+      expect(withoutNumbers(mx)).toBe(withoutNumbers(es));
       expect(mx).toContain("2.00");
       expect(es).toContain("2,00");
       if (scenario.job.environmentalSnapshot) {

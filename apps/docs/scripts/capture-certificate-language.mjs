@@ -62,14 +62,17 @@ async function webp(png) {
   return sharp(png).webp({ lossless: true, effort: 6 }).toBuffer();
 }
 
-function certificateJob(text) {
-  const formula = (outputKey, role, group, extra = {}) => ({
+function formula(outputKey, role, group, extra = {}) {
+  return {
     outputKey,
     expression: "x",
     scope: { kind: "table_row", tableKey: "pontos" },
     reporting: { role, group },
     ...extra,
-  });
+  };
+}
+
+function certificateJob(text) {
   return {
     jobId: "CAL-2026-0418",
     verificationToken: "3f6c2a9e-8b1d-4f7a-9c35-0d2e6b8a1f47",
