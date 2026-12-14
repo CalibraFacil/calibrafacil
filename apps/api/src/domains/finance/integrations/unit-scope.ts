@@ -12,10 +12,8 @@ import {
   and,
   desc,
   eq,
-  exists,
   isNull,
   ne,
-  notExists,
   or,
   sql,
   type AnyColumn,
@@ -52,13 +50,7 @@ export function customerInUnitCondition(
   unitId: IntegrationUnitScope,
 ): SQL | undefined {
   if (unitId === null) return undefined;
-  return sql`(${exists(
-    sql`select 1 from ${billingDocument} where ${billingDocument.organizationId} = ${organizationId} and ${billingDocument.customerId} = ${customerIdColumn} and ${billingDocument.unitId} = ${unitId}`,
-  )} or ${exists(
-    sql`select 1 from ${serviceOrder} where ${serviceOrder.organizationId} = ${organizationId} and ${serviceOrder.customerId} = ${customerIdColumn} and ${serviceOrder.unitId} = ${unitId}`,
-  )} or ${exists(
-    sql`select 1 from ${calibrationJob} where ${calibrationJob.organizationId} = ${organizationId} and ${calibrationJob.customerId} = ${customerIdColumn} and ${calibrationJob.unitId} = ${unitId}`,
-  )})`;
+  return sql`(exists (select 1 from ${billingDocument} where ${billingDocument.organizationId} = ${organizationId} and ${billingDocument.customerId} = ${customerIdColumn} and ${billingDocument.unitId} = ${unitId}) or exists (select 1 from ${serviceOrder} where ${serviceOrder.organizationId} = ${organizationId} and ${serviceOrder.customerId} = ${customerIdColumn} and ${serviceOrder.unitId} = ${unitId}) or exists (select 1 from ${calibrationJob} where ${calibrationJob.organizationId} = ${organizationId} and ${calibrationJob.customerId} = ${customerIdColumn} and ${calibrationJob.unitId} = ${unitId}))`;
 }
 
 export function agreementInUnitCondition(
@@ -67,14 +59,7 @@ export function agreementInUnitCondition(
   unitId: IntegrationUnitScope,
 ): SQL | undefined {
   if (unitId === null) return undefined;
-  return or(
-    notExists(
-      sql`select 1 from ${commercialAgreementUnitScope} where ${commercialAgreementUnitScope.organizationId} = ${organizationId} and ${commercialAgreementUnitScope.agreementId} = ${agreementIdColumn}`,
-    ),
-    exists(
-      sql`select 1 from ${commercialAgreementUnitScope} where ${commercialAgreementUnitScope.organizationId} = ${organizationId} and ${commercialAgreementUnitScope.agreementId} = ${agreementIdColumn} and ${commercialAgreementUnitScope.unitId} = ${unitId}`,
-    ),
-  );
+  return sql`(not exists (select 1 from ${commercialAgreementUnitScope} where ${commercialAgreementUnitScope.organizationId} = ${organizationId} and ${commercialAgreementUnitScope.agreementId} = ${agreementIdColumn}) or exists (select 1 from ${commercialAgreementUnitScope} where ${commercialAgreementUnitScope.organizationId} = ${organizationId} and ${commercialAgreementUnitScope.agreementId} = ${agreementIdColumn} and ${commercialAgreementUnitScope.unitId} = ${unitId}))`;
 }
 
 export async function lockFinancialErpScopes(
