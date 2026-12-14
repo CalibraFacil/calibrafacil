@@ -863,6 +863,7 @@ export const supplier = pgTable(
       .references(() => organization.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     taxId: text("tax_id"),
+    country: text("country"),
     email: text("email"),
     phone: text("phone"),
     kind: text("kind").$type<SupplierKind>().default("other").notNull(),
@@ -874,5 +875,6 @@ export const supplier = pgTable(
   (table) => [
     index("supplier_org_idx").on(table.organizationId),
     index("supplier_org_name_idx").on(table.organizationId, table.name),
+    unique("supplier_id_org_uidx").on(table.id, table.organizationId),
   ],
 );
