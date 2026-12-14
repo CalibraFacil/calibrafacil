@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { findClauseCitation } from "@calibra-facil/shared/clause-citations";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 
@@ -16,34 +17,6 @@ const EMAIL_TEMPLATES = "packages/email/emails";
 const REFERENCE_REGISTRY_FILES = new Set([
   "packages/shared/src/standard-references.ts",
 ]);
-
-const STANDARD = String.raw`(?:ISO|IEC|NBR|ABNT|IATF)`;
-const CLAUSE = String.raw`(?:[4-9]|10)\.[1-9]\d?(?:\.[1-9]\d?){0,3}`;
-
-const CITATION_PATTERNS: readonly RegExp[] = [
-  new RegExp(String.raw`\(\s*§?\s*${CLAUSE}[a-z]?\s*\)`),
-  new RegExp(String.raw`§\s*\d+(?:\.\d+)+`),
-  new RegExp(
-    String.raw`\b${STANDARD}\b[^.;\n]{0,24}?\b\d{4,5}\b\s*(?:,|§|\s)\s*(?:(?:item|cláusula|requisito|seção|clause|section)\s+)?${CLAUSE}`,
-    "i",
-  ),
-  new RegExp(
-    String.raw`\b${STANDARD}\b[^.;\n]{0,24}?\b\d{4,5}:(?:19|20)\d{2}\b`,
-    "i",
-  ),
-  new RegExp(
-    String.raw`(?:^|[^\p{L}])(?:item|itens|cláusula|cláusulas|requisito|requisitos|clause|notificação|impacto|aviso|nc|recall)\s+${CLAUSE}\b`,
-    "iu",
-  ),
-];
-
-export function findClauseCitation(text: string): string | null {
-  for (const pattern of CITATION_PATTERNS) {
-    const match = pattern.exec(text);
-    if (match) return match[0].trim();
-  }
-  return null;
-}
 
 type SourceMessage = { id: string; files: string[] };
 

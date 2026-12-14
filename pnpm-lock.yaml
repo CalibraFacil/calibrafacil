@@ -1416,6 +1416,9 @@ importers:
         specifier: workspace:^
         version: link:../schemas
     devDependencies:
+      '@calibra-facil/shared':
+        specifier: workspace:^
+        version: link:../shared
       '@repo/typescript-config':
         specifier: workspace:^
         version: link:../typescript-config
