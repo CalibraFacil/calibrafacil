@@ -2652,8 +2652,12 @@ msgid "O método não está no escopo acreditado."
 msgstr "La méthode ne fait pas partie de la portée accréditée."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "O número da acreditação não está preenchido nas configurações do laboratório."
-msgstr "Le numéro d’accréditation n’est pas renseigné dans les paramètres du laboratoire."
+msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
+msgstr "Le numéro d’accréditation accepte des lettres, des chiffres, des espaces et les séparateurs . , - / ( ) # :"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
+msgstr "L’organisme ou le numéro d’accréditation n’est pas renseigné dans les paramètres du laboratoire."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O serviço local do desktop não está disponível. Reinicie o aplicativo e tente novamente."
@@ -2702,6 +2706,10 @@ msgstr "Soumission du bon de travail"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Orçamento recusado"
 msgstr "Soumission refusée"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Organismo de acreditação desconhecido"
+msgstr "Organisme d’accréditation inconnu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Organização não encontrada."

@@ -2201,6 +2201,10 @@ msgid "A aprovação já foi registrada; falta emitir o certificado."
 msgstr "L’approbation est déjà enregistrée; il reste à émettre le certificat."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação."
+msgstr "L’approbation ne passe qu’avec une justification documentée, et le certificat est émis sans l’accréditation."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação."
 msgstr "L’approbation ne passe qu’avec une justification documentée, et le certificat est émis sans le symbole d’accréditation."
 
@@ -2729,6 +2733,10 @@ msgstr "La succursale ne fait plus partie du groupe et disparaît de la vue cons
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "A unidade já teve certificado: sem um padrão válido, a emissão é bloqueada"
 msgstr "La succursale a déjà eu un certificat : sans certificat par défaut valide, l’émission est bloquée"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação."
+msgstr "L’unité n’a aucune ligne de portée d’accréditation (CMC); la portée n’a donc pas pu être vérifiée. Le certificat sera émis sans l’accréditation."
 
 #: apps/web/src/features/jobs/detail-model/review-model.ts
 msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação."
@@ -3311,6 +3319,7 @@ msgid "acreditação"
 msgstr "accréditation"
 
 #: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/standards/components/standard-record-header.tsx
@@ -3325,6 +3334,14 @@ msgstr "Accréditation active"
 msgid "Acreditação ativa. O selo será emitido nos certificados de métodos com escopo acreditado."
 msgstr "Accréditation active. Le symbole sera apposé sur les certificats des méthodes de la portée d’accréditation."
 
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Acreditação ativa. Os certificados de métodos com escopo acreditado trazem este bloco, com o organismo e o número como você os digitou."
+msgstr "Accréditation active. Les certificats des méthodes dont la portée est accréditée portent ce bloc, avec l’organisme et le numéro tels que vous les avez saisis."
+
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Acreditação desativada"
+msgstr "Accréditation désactivée"
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditação do laboratório (nº)"
 msgstr "Accréditation du laboratoire (nº)"
@@ -3336,6 +3353,10 @@ msgstr "Accréditation du fournisseur"
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Acreditação do provedor (opcional)"
 msgstr "Accréditation du fournisseur (facultatif)"
+
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Acreditação em vigor"
+msgstr "Accréditation en vigueur"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditado por organismo signatário do ILAC MRA (Cgcre/RBC)"
@@ -4445,6 +4466,10 @@ msgid "Aprovar recall"
 msgstr "Approuver le rappel"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Aprovar sem acreditação"
+msgstr "Approuver sans accréditation"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Aprovar sem selo"
 msgstr "Approuver sans symbole"
 
@@ -4652,6 +4677,10 @@ msgstr "Les lectures, les résultats, les étalons et les conditions ambiantes s
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
 msgstr "Les lignes de la portée publiée par la Cgcre : grandeur, étendue et la plus petite incertitude que le laboratoire peut déclarer. Les certificats accrédités sont vérifiés par rapport à elles à la soumission et à la signature."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+msgstr "Les lignes de la portée publiée par l’organisme d’accréditation : grandeur, étendue et la plus petite incertitude que le laboratoire peut déclarer. Les certificats accrédités sont vérifiés par rapport à elles à la soumission et à la signature."
 
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "As mais antigas podem estar ocultas"
@@ -4879,6 +4908,10 @@ msgstr "Activer l’envoi par {activateHostname}?"
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Ative a acreditação para emitir o selo nos certificados de métodos com escopo acreditado."
 msgstr "Activez l’accréditation pour apposer le symbole sur les certificats des méthodes de la portée d’accréditation."
+
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Ative a acreditação para imprimir o organismo e o número nos certificados de métodos com escopo acreditado."
+msgstr "Activez l’accréditation pour imprimer l’organisme et le numéro sur les certificats des méthodes dont la portée est accréditée."
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Ative apenas os domínios necessários para o seu fluxo."
@@ -7081,6 +7114,10 @@ msgid "Certificados A1 desta unidade. O padrão assina os certificados de calibr
 msgstr "Certificats A1 de cette succursale. Celui par défaut signe les certificats d’étalonnage."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização."
+msgstr "Les certificats accrédités qui ne respectent pas la portée (point hors de l’étendue ou incertitude inférieure à la CMC) ne sont plus bloqués à l’approbation : le système affiche seulement l’avertissement. Dans les deux modes, un certificat avec un point défavorable est émis sans l’accréditation. Le changement s’applique à toute l’organisation."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
 msgstr "Les certificats accrédités qui enfreignent la portée (point hors de l’étendue ou incertitude inférieure à la CMC) ne sont plus bloqués à l’approbation : le système affiche seulement l’avertissement. Dans les deux modes, un certificat avec un point défavorable est émis sans le symbole d’accréditation. Le changement s’applique à toute l’organisation."
 
@@ -7114,6 +7151,10 @@ msgstr "Les certificats émis restent vérifiables sur la page publique de véri
 msgid "Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
 msgstr "Les certificats émis avec cette méthode portent le symbole d’accréditation NBR ISO/IEC 17025 lorsque l’accréditation du laboratoire est active. Les méthodes seulement traçables doivent garder cette option désactivée."
 
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+msgstr "Les certificats émis avec cette méthode portent l’accréditation ISO/IEC 17025 du laboratoire (l’organisme et le numéro) lorsqu’elle est active. Les méthodes seulement traçables doivent garder cette option désactivée."
+
 #: apps/web/src/app/router/route-registry.ts
 msgid "Certificados ICP"
 msgstr "Certificats ICP"
@@ -7130,10 +7171,6 @@ msgstr "Certificats remplacés par une modification : le certificat de la modif
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "certificados.seulaboratorio.com.br"
 msgstr "certificados.seulaboratorio.com.br"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "CGCRE/Inmetro"
-msgstr "CGCRE/Inmetro"
 
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "chave"
@@ -7682,6 +7719,14 @@ msgstr "avec {discountAmount} de remise"
 msgid "Com {first}"
 msgstr "Avec {first}"
 
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "com a acreditação"
+msgstr "avec l’accréditation"
+
+#: apps/web/src/features/certificates/record-page.tsx
+msgid "Com a acreditação"
+msgstr "Avec l’accréditation"
+
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Com a CAPA aberta"
 msgstr "Avec la CAPA ouverte"
@@ -7747,6 +7792,10 @@ msgstr "Comment l’efficacité a été vérifiée et ce qui a été observé."
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Como a peça aparece no catálogo e nos itens das ordens de serviço."
 msgstr "La façon dont la pièce apparaît dans le catalogue et dans les articles des bons de travail."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Como aparece no certificado de acreditação"
+msgstr "Tel qu’il figure sur le certificat d’accréditation"
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Como aparece no certificado, sobre o papel branco"
@@ -8998,6 +9047,10 @@ msgstr "Copiez le nom et la valeur ci-dessous. La propagation prend de quelques 
 msgid "Copie os valores da linha correspondente do escopo publicado pela Cgcre. A CMC vale para k=2."
 msgstr "Copiez les valeurs de la ligne correspondante de la portée publiée par la Cgcre. La CMC s’applique à k=2."
 
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Copie os valores da linha correspondente do escopo publicado pelo organismo de acreditação. A CMC vale para k=2."
+msgstr "Copiez les valeurs de la ligne correspondante de la portée publiée par l’organisme d’accréditation. La CMC s’applique à k=2."
+
 #: apps/web/src/app/router/settings-search.ts
 msgid "cores"
 msgstr "couleurs"
@@ -9495,10 +9548,6 @@ msgstr "Données de la méthode"
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Dados do padrão"
 msgstr "Données de l’étalon"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
-msgstr "Données du symbole RBC/Inmetro. Hors de la période de validité, les certificats sont émis sans le symbole."
 
 #: apps/web/src/features/standards/record-model.ts
 msgid "Dados editados"
@@ -11342,6 +11391,14 @@ msgid "Em produção"
 msgstr "En production"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+msgstr "Dans les deux modes, l’accréditation n’est imprimée que lorsque tous les points ont été comparés à la portée et qu’aucun n’est défavorable."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+msgstr "Dans les deux modes, l’accréditation n’est imprimée que lorsque tous les points ont été comparés à la portée et qu’aucun n’est défavorable. C’est le réglage par défaut : les laboratoires dont l’accréditation est active bloquent."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso."
 msgstr "Dans les deux modes, le symbole n’est apposé que lorsque tous les points ont été comparés à la portée et qu’aucun n’est défavorable."
 
@@ -12504,6 +12561,10 @@ msgstr "Choisissez la portée de l’exception"
 msgid "Escolha o motivo e descreva o que corrigir."
 msgstr "Choisissez le motif et décrivez ce qu’il faut corriger."
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Escolha o organismo"
+msgstr "Choisissez l’organisme"
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Escolha o padrão e o ponto monitorado. Os limites de controle são calculados automaticamente a partir das primeiras leituras."
 msgstr "Choisissez l’étalon et le point surveillé. Les limites de contrôle sont calculées automatiquement à partir des premières lectures."
@@ -12577,6 +12638,7 @@ msgid "Escopo"
 msgstr "Portée"
 
 #: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/record-model.ts
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Escopo acreditado"
@@ -13490,6 +13552,10 @@ msgstr "Ex. : Formation interne en étalonnage"
 msgid "Ex.: XPE205…"
 msgstr "Ex. : XPE205…"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01)."
+msgstr "Exactement tel que l’organisme l’a délivré, avec les points, les lettres et les traits d’union (ex. : 7486.01)."
+
 #: apps/web/src/app/router/settings-search.ts
 msgid "exceção"
 msgstr "exception"
@@ -14289,8 +14355,17 @@ msgid "Falta o motivo da etapa"
 msgstr "Le motif de l’étape manque"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Falta o nome do organismo"
+msgstr "Nom de l’organisme manquant"
+
+#: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Falta o número"
 msgstr "Numéro manquant"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Falta o organismo"
+msgstr "Organisme manquant"
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
@@ -15802,8 +15877,8 @@ msgid "Informe o nome ou razão social do cliente."
 msgstr "Indiquez le nom ou la raison sociale du client."
 
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
-msgid "Informe o número de acreditação para concluir a ativação do selo."
-msgstr "Saisissez le numéro d’accréditation pour terminer l’activation du symbole."
+msgid "Informe o organismo e o número de acreditação para concluir a ativação."
+msgstr "Indiquez l’organisme et le numéro d’accréditation pour terminer l’activation."
 
 #: apps/web/src/features/spc/forms.ts
 msgid "Informe o parâmetro ou ponto de medição"
@@ -16345,6 +16420,10 @@ msgstr "Justification de la vérification non indépendante"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Justificativa:"
 msgstr "Justification :"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Justifique a emissão sem a acreditação…"
+msgstr "Justifiez l’émission sans l’accréditation…"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Justifique a emissão sem o selo de acreditação…"
@@ -19745,6 +19824,10 @@ msgstr "Au laboratoire"
 msgid "No local do cliente"
 msgstr "Chez le client"
 
+#: apps/web/src/features/settings/organization-model.ts
+msgid "No máximo {ACCREDITATION_NUMBER_MAX_LENGTH} caracteres."
+msgstr "{ACCREDITATION_NUMBER_MAX_LENGTH} caractères au maximum."
+
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "No Omie: developer.omie.com.br → Meus aplicativos → o aplicativo da sua empresa. O CalibraFácil testa as credenciais antes de salvar."
 msgstr "Dans Omie : developer.omie.com.br → Mes applications → l’application de votre entreprise. CalibraFácil teste les identifiants avant d’enregistrer."
@@ -19839,6 +19922,10 @@ msgstr "Nom du matériel *"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Nome do método"
 msgstr "Nom de la méthode"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Nome do organismo"
+msgstr "Nom de l’organisme"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Nome do perfil"
@@ -20568,6 +20655,10 @@ msgid "o escopo acreditado"
 msgstr "la portée d’accréditation"
 
 #: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+msgstr "La portée d’accréditation (CMC) n’a pas pu être vérifiée automatiquement pour ce travail. Le certificat sera émis sans l’accréditation. Vérifiez manuellement les points et l’incertitude par rapport à la portée avant de signer."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
 msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
 msgstr "La portée d’accréditation (CMC) n’a pas pu être vérifiée automatiquement pour cette tâche. Le certificat sera émis sans le symbole d’accréditation. Vérifiez manuellement les points et l’incertitude par rapport à la portée avant de signer."
 
@@ -20809,6 +20900,10 @@ msgstr "La soumission a été approuvée; le service peut commencer."
 msgid "O orçamento v{quoteVersion} foi enviado; a OS segue quando o cliente aprovar ou recusar."
 msgstr "La soumission v{quoteVersion} a été envoyée; le BT avance lorsque le client l’approuve ou la refuse."
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "O organismo que acreditou o laboratório, o número e a vigência. Fora da vigência, os certificados saem sem a acreditação."
+msgstr "L’organisme qui a accrédité le laboratoire, le numéro et la période de validité. Hors de la période de validité, les certificats sont émis sans l’accréditation."
+
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "O padrão {name} ainda não possui PDF do certificado original."
 msgstr "L’étalon {name} n’a pas encore de PDF du certificat original."
@@ -21041,6 +21136,10 @@ msgid "O registro local permanece neste computador, mas esta alteração sai da 
 msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modification sort de la file et ne sera pas envoyée au nuage. L’abandon est consigné sur cet ordinateur."
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
+msgstr "Le résultat ne respecte pas la portée d’accréditation du laboratoire. Pour approuver quand même, justifiez-le : le certificat sera émis sans l’accréditation."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem o selo de acreditação."
 msgstr "Le résultat dépasse la portée d’accréditation du laboratoire. Pour approuver quand même, justifiez : le certificat sera émis sans le symbole d’accréditation."
 
@@ -21051,6 +21150,10 @@ msgstr "Le réviseur l’a retourné avec un motif. Le technicien corrige et le 
 #: apps/web/src/features/dashboard/components/home-management.tsx
 msgid "O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica."
 msgstr "Le rythme s’affiche ici à mesure que des étalonnages sont approuvés ou retournés en revue technique."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "O selo da Cgcre (RBC) é o único símbolo implementado."
+msgstr "Le symbole de la Cgcre (RBC) est le seul symbole pris en charge."
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "O serviço de envio ainda não confirmou os registros DNS."
@@ -21071,6 +21174,10 @@ msgstr "Le serveur n’a pas répondu comme prévu. Réessayez dans un instant. 
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 msgid "O servidor recusa o envio enquanto houver um padrão que não vale mais. Substitua-o na bancada e envie de lá."
 msgstr "Le serveur refuse la soumission tant qu’un étalon n’est plus valide. Remplacez-le au banc et soumettez à partir de là."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição."
+msgstr "Le système affiche l’avertissement et n’empêche pas l’approbation, mais le certificat qui ne respecte pas la portée est émis sans l’accréditation. À utiliser seulement pendant une transition."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição."
@@ -21626,6 +21733,10 @@ msgstr "Bons de travail qui bloquent la conversion en encaisse."
 msgid "Ordens, certificados e execuções vinculadas a este cliente."
 msgstr "Bons de travail, certificats et exécutions liés à ce client."
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Organismo de acreditação"
+msgstr "Organisme d’accréditation"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/organization-page.tsx
 msgid "Organização"
@@ -21655,10 +21766,6 @@ msgstr "Organisations"
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Organize redes de clientes multiunidade. O gestor do grupo vê todas as unidades de forma consolidada no portal."
 msgstr "Organisez les réseaux de clients à plusieurs succursales. Le gestionnaire du groupe voit toutes les succursales de façon consolidée dans le portail."
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Órgão acreditador"
-msgstr "Organisme d’accréditation"
 
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
@@ -21975,6 +22082,10 @@ msgstr "Autre lieu"
 #: apps/web/src/features/review/review-model.ts
 msgid "Outro motivo"
 msgstr "Autre motif"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Outro organismo"
+msgstr "Autre organisme"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Outros status"
@@ -22447,6 +22558,10 @@ msgstr "Partie de la portée"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Parte do escopo é obrigatória"
 msgstr "La partie de la portée est obligatoire"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação."
+msgstr "Certains points n’ont pas pu être comparés à la portée d’accréditation (CMC). Le certificat sera émis sans l’accréditation."
 
 #: apps/web/src/features/jobs/detail-model/review-model.ts
 msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação."
@@ -26687,13 +26802,21 @@ msgstr "Sélectionner…"
 msgid "Selo"
 msgstr "Symbole"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization-model.ts
 msgid "Selo ativo"
 msgstr "Symbole actif"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization-model.ts
 msgid "Selo desativado"
 msgstr "Symbole désactivé"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "sem a acreditação"
+msgstr "sans l’accréditation"
+
+#: apps/web/src/features/certificates/record-page.tsx
+msgid "Sem a acreditação"
+msgstr "Sans l’accréditation"
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/settings/organization-model.ts
@@ -27779,6 +27902,10 @@ msgstr "Le numéro seulement; le préfixe CAL est fixe sur le symbole."
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Só o padrão que a sua primeira calibração vai usar. Os demais podem entrar depois."
 msgstr "Seulement l’étalon que votre premier étalonnage utilisera. Les autres pourront être ajoutés plus tard."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
+msgstr "Seul le symbole de la Cgcre (RBC) est pris en charge. Avec un autre organisme, le certificat ne porte aucun symbole : il imprime le nom de l’organisme et le numéro, sous forme de texte."
 
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Só um aprovador abre a retificação."
@@ -29640,6 +29767,10 @@ msgstr "USB : non connectée"
 msgid "Use {token} para inserir o número gerado."
 msgstr "Utilisez {token} pour insérer le numéro généré."
 
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Use letras, números, espaços e os separadores . , - / ( ) # :"
+msgstr "Utilisez des lettres, des chiffres, des espaces et les séparateurs . , - / ( ) # :"
+
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Use link mágico ou código por email para concluir o acesso."
 msgstr "Utilisez un lien magique ou un code par courriel pour finaliser l’accès."
@@ -30628,6 +30759,10 @@ msgid "Vigência contratual"
 msgstr "Durée du contrat"
 
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Vigência da acreditação expirada (ou ainda não iniciada). Certificados são emitidos SEM a acreditação até a janela ser atualizada."
+msgstr "Période de validité de l’accréditation expirée (ou pas encore commencée). Les certificats sont émis SANS l’accréditation jusqu’à la mise à jour de la période."
+
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Vigência da acreditação expirada (ou ainda não iniciada). Certificados são emitidos SEM o selo até a janela ser atualizada."
 msgstr "Période de validité de l’accréditation expirée (ou pas encore commencée). Les certificats sont émis SANS le symbole jusqu’à la mise à jour de la période."
 
@@ -30639,7 +30774,7 @@ msgstr "En vigueur depuis le {effectiveFrom}"
 msgid "Vigência e pagamento"
 msgstr "Validité et paiement"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization-model.ts
 msgid "Vigência expirada"
 msgstr "Validité expirée"
 
