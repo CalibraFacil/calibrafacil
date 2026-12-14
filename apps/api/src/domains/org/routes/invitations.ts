@@ -1,21 +1,17 @@
 import { createRouter } from "../../../server/router";
 import { publicInvitationEndpoints } from "@calibra-facil/contracts";
-import { randomBytes } from "node:crypto";
-import { createLabAuth, sendLabAccountSetupEmail } from "@calibra-facil/auth";
+import { ensureAuthUser, sendLabAccountSetupEmail } from "@calibra-facil/auth";
 import {
   buildLabClaimUrl,
   createLabAccountSetupToken,
 } from "@calibra-facil/auth/lab-access";
-import { userCreateErrorWasDuplicate } from "../auth-user-errors";
 import { invalid, notFound } from "../../../lib/domain-errors";
 import {
   findLabInvitationForSetupLink,
   findPublicInvitation,
-  findUserByEmail,
   recordPlatformEvent,
   setupLinkSentSince,
 } from "../identity";
-import { toRecord } from "@calibra-facil/shared/record";
 import { mount } from "../../../lib/endpoint-mount";
 import { resolveTrustedAppUrl } from "../trusted-app-url";
 
@@ -32,72 +28,8 @@ function displayNameFromEmail(email: string) {
   );
 }
 
-async function findInvitationUser(email: string) {
-  return findUserByEmail(normalizeEmail(email));
-}
-
-function invitationUserFromAuthResponse(value: unknown) {
-  const candidate = toRecord(value);
-  const nestedUser = toRecord(candidate.user);
-  const createdUser =
-    Object.keys(nestedUser).length > 0 ? nestedUser : candidate;
-
-  if (
-    typeof createdUser.id !== "string" ||
-    typeof createdUser.email !== "string" ||
-    typeof createdUser.name !== "string"
-  ) {
-    throw new Error("Lab auth returned an invalid user payload");
-  }
-
-  return {
-    id: createdUser.id,
-    name: createdUser.name,
-    email: createdUser.email,
-  };
-}
-
 async function ensureInvitationUser(email: string) {
-  const existing = await findInvitationUser(email);
-
-  if (existing) {
-    return {
-      created: false,
-      user: existing,
-    };
-  }
-
-  const auth = createLabAuth();
-
-  try {
-    const created = await auth.api.createUser({
-      body: {
-        name: displayNameFromEmail(email),
-        email,
-        password: randomBytes(24).toString("base64url"),
-        role: "user",
-      },
-    });
-
-    return {
-      created: true,
-      user: invitationUserFromAuthResponse(created),
-    };
-  } catch (error) {
-    if (!userCreateErrorWasDuplicate(error)) {
-      throw error;
-    }
-
-    const reloaded = await findInvitationUser(email);
-    if (!reloaded) {
-      throw error;
-    }
-
-    return {
-      created: false,
-      user: reloaded,
-    };
-  }
+  return ensureAuthUser({ name: displayNameFromEmail(email), email });
 }
 
 const PREFIX = "/api/invitations";

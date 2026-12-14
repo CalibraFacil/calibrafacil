@@ -1,44 +1,20 @@
 import { slugify } from "@calibra-facil/shared/text";
 import { randomBytes } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import { createLabAuth, provisionOrganization } from "@calibra-facil/auth";
+import {
+  createLabAuth,
+  ensureAuthUser,
+  provisionOrganization,
+} from "@calibra-facil/auth";
 import { db } from "@calibra-facil/db";
-import {
-  member,
-  organization,
-  user as userTable,
-} from "@calibra-facil/db/schema";
+import { member, organization } from "@calibra-facil/db/schema";
 
-import {
-  authErrorSignals,
-  userCreateErrorWasDuplicate,
-} from "./auth-user-errors";
+import { authErrorSignals } from "./auth-user-errors";
 import { orgDb } from "../../lib/org-db";
 import { removeLabOrganization } from "./records-retention";
 import { toRecord } from "@calibra-facil/shared/record";
 import { reportServerError } from "../../lib/observability";
-
-function platformUserFromUnknown(value: unknown) {
-  const candidate = toRecord(value);
-  const nested = toRecord(candidate.user);
-  const user = Object.keys(nested).length > 0 ? nested : candidate;
-  if (
-    typeof user.id !== "string" ||
-    typeof user.email !== "string" ||
-    typeof user.name !== "string"
-  ) {
-    throw new HTTPException(502, {
-      message: "Auth returned an invalid user payload",
-    });
-  }
-
-  return {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-  };
-}
 
 function labSlugCandidate(
   input: { name: string; slug?: string },
@@ -129,65 +105,11 @@ export async function createLabOrganizationWithUniqueSlug(input: {
   });
 }
 
-async function findLabProvisioningUser(email: string) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const existing = await db.query.user.findFirst({
-    where: eq(sql<string>`lower(${userTable.email})`, normalizedEmail),
-  });
-
-  if (!existing) return null;
-
-  return {
-    id: existing.id,
-    name: existing.name,
-    email: existing.email,
-  };
-}
-
 export async function ensureLabProvisioningUser(input: {
   name: string;
   email: string;
 }) {
-  const existing = await findLabProvisioningUser(input.email);
-
-  if (existing) {
-    return {
-      created: false,
-      user: existing,
-    };
-  }
-
-  const auth = createLabAuth();
-
-  try {
-    const createdUser = await auth.api.createUser({
-      body: {
-        name: input.name,
-        email: input.email,
-        password: randomBytes(24).toString("base64url"),
-        role: "user",
-      },
-    });
-
-    return {
-      created: true,
-      user: platformUserFromUnknown(createdUser),
-    };
-  } catch (error) {
-    if (!userCreateErrorWasDuplicate(error)) {
-      throw error;
-    }
-
-    const reloaded = await findLabProvisioningUser(input.email);
-    if (!reloaded) {
-      throw error;
-    }
-
-    return {
-      created: false,
-      user: reloaded,
-    };
-  }
+  return ensureAuthUser(input);
 }
 
 async function ensureOwnerMembership(input: {

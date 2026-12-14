@@ -6,11 +6,6 @@ import {
   memberAc,
   ownerAc,
 } from "better-auth/plugins/organization/access";
-import {
-  adminAc as platformAdminAc,
-  defaultStatements as platformDefaultStatements,
-  userAc as platformUserAc,
-} from "better-auth/plugins/admin/access";
 import type { JobStatus } from "@calibra-facil/schemas";
 import {
   canTransition,
@@ -537,29 +532,3 @@ export function roleIsOneOf(
 ): boolean {
   return allowed.some((candidate) => candidate === role);
 }
-
-const platformStatements = {
-  ...platformDefaultStatements,
-} as const;
-
-export const platformAc = createAccessControl(platformStatements);
-
-const platformUser = platformAc.newRole({
-  ...platformUserAc.statements,
-});
-
-const platformOperator = platformAc.newRole({
-  ...platformUserAc.statements,
-  user: ["list", "impersonate"],
-  session: ["list", "revoke"],
-});
-
-const platformAdmin = platformAc.newRole({
-  ...platformAdminAc.statements,
-});
-
-export const platformRoles = {
-  user: platformUser,
-  platform_operator: platformOperator,
-  platform_admin: platformAdmin,
-} as const;

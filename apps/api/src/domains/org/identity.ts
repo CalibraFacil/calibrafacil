@@ -11,20 +11,11 @@ import {
   user,
   verification,
 } from "@calibra-facil/db/schema";
-import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { orgDb } from "../../lib/org-db";
 
 const inviter = alias(user, "inviter");
-
-export async function findUserByEmail(email: string) {
-  const [existing] = await db
-    .select({ id: user.id, name: user.name, email: user.email })
-    .from(user)
-    .where(eq(sql<string>`lower(${user.email})`, email.trim().toLowerCase()))
-    .limit(1);
-  return existing ?? null;
-}
 
 export async function findUserByExactEmail(email: string) {
   const [account] = await db

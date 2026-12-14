@@ -1,7 +1,6 @@
 // oxlint-disable-next-line typescript/triple-slash-reference
 /// <reference path="./vite-env.d.ts" />
 import {
-  adminClient,
   emailOTPClient,
   magicLinkClient,
   organizationClient,
@@ -9,7 +8,7 @@ import {
 import { passkeyClient } from "@better-auth/passkey/client";
 import { createAuthClient as createBetterAuthClient } from "better-auth/react";
 import { ssoClient } from "@better-auth/sso/client";
-import { ac, platformAc, platformRoles, roles } from "./access";
+import { ac, roles } from "./access";
 
 function getApiBaseURL(): string {
   if (typeof window !== "undefined") {
@@ -132,10 +131,6 @@ export const labAuthClient = createBetterAuthClient({
     passkeyClient(),
     magicLinkClient(),
     emailOTPClient(),
-    adminClient({
-      ac: platformAc,
-      roles: platformRoles,
-    }),
     organizationPluginConfig,
     ssoClient({ domainVerification: { enabled: true } }),
   ],
