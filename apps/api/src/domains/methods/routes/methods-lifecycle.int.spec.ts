@@ -97,7 +97,11 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
 
     const label = await methodsRouter.request(`/${v1}/label`);
     expect(label.status).toBe(200);
-    expect(await label.json()).toEqual({ id: v1, label: "Pesagem" });
+    expect(await label.json()).toEqual({
+      id: v1,
+      publicId: expect.any(String),
+      label: "Pesagem",
+    });
 
     const versions = await methodsRouter.request(`/${v1}/versions`);
     expect(versions.status).toBe(200);

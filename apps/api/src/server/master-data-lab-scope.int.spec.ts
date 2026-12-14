@@ -256,6 +256,7 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
       expect(label.status).toBe(200);
       expect(await label.json()).toEqual({
         id: a.serviceId,
+        publicId: expect.any(String),
         label: "Service org-a",
       });
 
