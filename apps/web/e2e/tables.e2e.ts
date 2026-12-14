@@ -783,6 +783,9 @@ async function openStandardDetail(page: Page) {
   await routeJson(page, `**/api/standards/${STANDARD_PUBLIC_ID}/recall`, {
     body: { data: null },
   })
+  await routeJson(page, `**/api/standards/${STANDARD_PUBLIC_ID}/usage`, {
+    body: { data: { inUse: [], inUseTotal: 0, issuedCount: 0 } },
+  })
   await routeJson(
     page,
     `**/api/standards/${STANDARD_PUBLIC_ID}/impacted-certificates*`,
