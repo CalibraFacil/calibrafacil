@@ -583,6 +583,7 @@ function OrganizationForms({
         <RegionSection
           country={lab.country}
           savedCountry={baseline.lab.country}
+          countryLocked={profile?.countryLocked === true}
           onCountryChange={(country) =>
             setLab((current) => ({ ...current, country }))
           }

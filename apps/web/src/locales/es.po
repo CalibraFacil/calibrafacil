@@ -36296,3 +36296,7 @@ msgstr "Vacío"
 #: apps/web/src/shared/country/identifiers-list.tsx
 msgid "Verificado · {verifiedAt}"
 msgstr "Verificado · {verifiedAt}"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O laboratório já emitiu certificados ou documentos de cobrança: o país só muda pelo suporte, e os documentos emitidos mantêm os dados da emissão."
+msgstr "El laboratorio ya emitió certificados o documentos de cobro: el país solo se cambia a través del soporte, y los documentos emitidos conservan los datos de su emisión."
