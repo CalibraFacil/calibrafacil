@@ -3,13 +3,17 @@ import { z } from "zod";
 import {
   CancelNfseInputSchema,
   CloseHeldNfseInputSchema,
+  ConfirmNfseInputSchema,
   LinkNfseInputSchema,
   NFSE_CERTIFICATE_REFUSALS,
   NFSE_DOCUMENT_SOURCES,
   NFSE_DOCUMENT_STATUSES,
   NFSE_ENVIRONMENTS,
+  NFSE_IBSCBS_GAPS,
+  NFSE_IBSCBS_SIMPLES_REGIMES,
   NFSE_ISS_RETENTIONS,
   NFSE_PROFILE_BLOCKERS,
+  NFSE_SIMPLES_ACTIVITIES,
   NFSE_SIMPLES_OPTIONS,
   NFSE_SIMPLES_TAX_REGIMES,
   NFSE_SPECIAL_TAX_REGIMES,
@@ -34,6 +38,7 @@ const fiscalProfileSchema = z.object({
   municipalityCode: z.string(),
   simplesOption: z.enum(NFSE_SIMPLES_OPTIONS),
   simplesTaxRegime: z.enum(NFSE_SIMPLES_TAX_REGIMES).nullable(),
+  ibsCbsSimplesRegime: z.enum(NFSE_IBSCBS_SIMPLES_REGIMES).nullable(),
   specialTaxRegime: z.enum(NFSE_SPECIAL_TAX_REGIMES),
   signingCertificateId: nullableNumber,
   environment: z.enum(NFSE_ENVIRONMENTS),
@@ -84,6 +89,11 @@ const serviceFiscalCodeSchema = z.object({
   nbsCode: nullableString,
   issRateBps: nullableNumber,
   issRetention: z.enum(NFSE_ISS_RETENTIONS),
+  simplesActivityCode: z.enum(NFSE_SIMPLES_ACTIVITIES).nullable(),
+  ibsCbsOperationAtLab: nullableString,
+  ibsCbsOperationOnSite: nullableString,
+  ibsCbsCst: nullableString,
+  ibsCbsClassCode: nullableString,
   updatedAt: z.string(),
 });
 
@@ -207,6 +217,12 @@ const nfseIssueCheckResponseSchemaShape = z.object({
   environment: z.enum(NFSE_ENVIRONMENTS).nullable(),
   noteCount: z.number(),
   blockers: z.array(z.object({ code: z.string(), message: z.string() })),
+  ibsCbs: z.object({
+    requiredFrom: z.string(),
+    gapsAtLab: z.array(z.enum(NFSE_IBSCBS_GAPS)),
+    gapsOnSite: z.array(z.enum(NFSE_IBSCBS_GAPS)),
+    addsToTotal: z.boolean(),
+  }),
 });
 export interface NfseIssueCheckResponse extends z.infer<
   typeof nfseIssueCheckResponseSchemaShape
@@ -332,6 +348,7 @@ export const nfseEndpoints = {
     method: "post",
     path: "/api/finance/nfse/documents/:id/confirm",
     params: nfseDocumentIdParams,
+    body: ConfirmNfseInputSchema,
     response: nfseDocumentResponseSchema,
     failure: uiText("Erro ao enviar a NFS-e"),
     policy: "cloud-only",

@@ -42,6 +42,7 @@ import {
   LAB_CNPJ,
   NFSE_ENV,
   NFSE_FIXTURE_ACCESS_KEY,
+  NFSE_RELEASE_ENV,
   OTHER_CNPJ,
   memoryNfseStore,
   nfseFixtureXml,
@@ -134,19 +135,25 @@ import { financeRouter } from "./index";
 async function call(
   target: BillingLab,
   path: string,
-  init: { method?: string; body?: unknown } = {},
+  init: {
+    method?: string;
+    body?: unknown;
+    env?: Record<string, string>;
+  } = {},
 ) {
   const res = await financeRouter.request(
     `/nfse${path}`,
     {
       method: init.method ?? "GET",
       headers: {
-        "content-type": "application/json",
+        ...(init.body === undefined
+          ? {}
+          : { "content-type": "application/json" }),
         "x-active-unit-id": String(target.unitId),
       },
       ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
     },
-    NFSE_ENV,
+    init.env ?? NFSE_ENV,
   );
   const text = await res.text();
   return { status: res.status, body: text ? JSON.parse(text) : null };
@@ -639,7 +646,8 @@ describe("a competence date from 2027-01-01", () => {
     expect(refused.status).toBe(422);
     expect(
       refused.body.details.blockers.map((b: { code: string }) => b.code),
-    ).toEqual(["competence_requires_ibscbs"]);
+    ).toEqual(["ibscbs_settings_incomplete"]);
+    expect(refused.body.error).toContain("Configurações → NFS-e");
     expect(refused.body.error).toContain("Emissor Nacional");
     expect(await db.select().from(nfseDocument)).toEqual([]);
 
@@ -676,6 +684,235 @@ describe("a competence date from 2027-01-01", () => {
     const [profile] = await db.select().from(nfseFiscalProfile);
     expect(profile?.nextDpsNumber).toBe(5);
     expect(await queuedIssueJobs()).toEqual([]);
+  });
+});
+
+describe("IBS and CBS from competence 2027-01-01", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const IBSCBS_CODES = {
+    nbsCode: "114044200",
+    simplesActivityCode: "09",
+    ibsCbsOperationAtLab: "050101",
+    ibsCbsOperationOnSite: "050102",
+    ibsCbsCst: "000",
+    ibsCbsClassCode: "000001",
+  } as const;
+
+  async function readyLab(
+    regime: "inside_simples" | "cbs_inside_ibs_regular" | "outside_simples",
+  ) {
+    const lab = await seedIssuingLab("org-a", {
+      profile: { ibsCbsSimplesRegime: regime },
+    });
+    await db
+      .update(serviceFiscalCode)
+      .set(IBSCBS_CODES)
+      .where(eq(serviceFiscalCode.serviceId, lab.serviceId));
+    return lab;
+  }
+
+  function inJanuary() {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-04T13:00:00.000Z"));
+  }
+
+  it("REQ-NFSE-IBSCBS-1: the check says what is missing for each place, before anything is prepared", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    inJanuary();
+    const check = await call(
+      lab,
+      `/documents/issue-check?billingDocumentId=${document.id}`,
+      { env: NFSE_RELEASE_ENV },
+    );
+    expect(check.body.ibsCbs).toEqual({
+      requiredFrom: "2027-01-01",
+      gapsAtLab: [
+        "simples_regime",
+        "simples_activity",
+        "nbs",
+        "operation",
+        "classification",
+      ],
+      gapsOnSite: [
+        "simples_regime",
+        "simples_activity",
+        "nbs",
+        "operation",
+        "classification",
+      ],
+      addsToTotal: false,
+    });
+    expect(check.body.blockers.map((b: { code: string }) => b.code)).toEqual([
+      "ibscbs_simples_regime_missing",
+      "simples_activity_missing",
+    ]);
+
+    await db
+      .update(serviceFiscalCode)
+      .set({ ...IBSCBS_CODES, ibsCbsOperationOnSite: null })
+      .where(eq(serviceFiscalCode.serviceId, lab.serviceId));
+    await db
+      .update(nfseFiscalProfile)
+      .set({ ibsCbsSimplesRegime: "inside_simples" });
+    const partial = await call(
+      lab,
+      `/documents/issue-check?billingDocumentId=${document.id}`,
+      { env: NFSE_RELEASE_ENV },
+    );
+    expect(partial.body.canIssue).toBe(true);
+    expect(partial.body.ibsCbs.gapsAtLab).toEqual([]);
+    expect(partial.body.ibsCbs.gapsOnSite).toEqual(["operation"]);
+
+    const onSite = await call(lab, "/documents/prepare", {
+      method: "POST",
+      body: {
+        billingDocumentId: document.id,
+        servicePlace: "customer",
+        competenceDate: "2027-01-02",
+      },
+      env: NFSE_RELEASE_ENV,
+    });
+    expect(onSite.status).toBe(422);
+    expect(
+      onSite.body.details.blockers.map((b: { code: string }) => b.code),
+    ).toEqual(["ibscbs_settings_incomplete"]);
+    expect(onSite.body.error).toContain("indicador da operação");
+  });
+
+  for (const place of ["provider", "customer"] as const) {
+    it(`REQ-NFSE-IBSCBS-2: a note done ${place === "provider" ? "at the lab" : "on site"} declares the group and the Simples fields, valid against the schema`, async () => {
+      const lab = await readyLab("inside_simples");
+      const document = await seedIssuedBillingDocument(lab);
+      inJanuary();
+      const prepared = await call(lab, "/documents/prepare", {
+        method: "POST",
+        body: {
+          billingDocumentId: document.id,
+          servicePlace: place,
+          competenceDate: "2027-01-02",
+        },
+        env: NFSE_RELEASE_ENV,
+      });
+      expect(prepared.status).toBe(201);
+      const operationCode = place === "provider" ? "050101" : "050102";
+      expect(prepared.body.data[0].draft).toMatchObject({
+        provider: { ibsCbsSimplesRegime: "inside_simples" },
+        service: { simplesActivityCode: "09", nbsCode: "114044200" },
+        ibsCbs: { operationCode, cst: "000", classCode: "000001" },
+      });
+
+      const id: number = prepared.body.data[0].id;
+      const confirmed = await call(lab, `/documents/${id}/confirm`, {
+        method: "POST",
+        env: NFSE_RELEASE_ENV,
+      });
+      expect(confirmed.status).toBe(200);
+      const dpsXml = (await recordOf(id)).dpsXml ?? "";
+      const validation = await validateAgainstXsd(
+        dpsXml,
+        "DPS",
+        "v1.02+nt009-release4",
+      );
+      expect(validation.errors).toEqual([]);
+      expect(verifyDpsSignature(dpsXml)).toBe(true);
+      expect(dpsXml).toContain("<regApIBSCBSSN>1</regApIBSCBSSN>");
+      expect(dpsXml).toContain("<cAtvSN>09</cAtvSN>");
+      expect(dpsXml).toContain(
+        `<IBSCBS><cIndOp>${operationCode}</cIndOp><valores><trib><CST>000</CST><cClassTrib>000001</cClassTrib></trib></valores></IBSCBS>`,
+      );
+    });
+  }
+
+  it("REQ-NFSE-IBSCBS-3: with the Simples fields switched off, the group alone is sent, valid against today's official schema", async () => {
+    const lab = await readyLab("inside_simples");
+    const document = await seedIssuedBillingDocument(lab);
+    inJanuary();
+    const prepared = await call(lab, "/documents/prepare", {
+      method: "POST",
+      body: {
+        billingDocumentId: document.id,
+        servicePlace: "provider",
+        competenceDate: "2027-01-02",
+      },
+    });
+    const id: number = prepared.body.data[0].id;
+    const confirmed = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(confirmed.status).toBe(200);
+    const dpsXml = (await recordOf(id)).dpsXml ?? "";
+    expect((await validateAgainstXsd(dpsXml, "DPS")).errors).toEqual([]);
+    expect(dpsXml).toContain("<IBSCBS>");
+    expect(dpsXml).not.toContain("regApIBSCBSSN");
+  });
+
+  it("REQ-NFSE-IBSCBS-4: when IBS and CBS are paid outside the Simples, the note is sent only after an explicit decision, and the billing is left alone", async () => {
+    const lab = await readyLab("outside_simples");
+    const document = await seedIssuedBillingDocument(lab);
+    inJanuary();
+    const check = await call(
+      lab,
+      `/documents/issue-check?billingDocumentId=${document.id}`,
+      { env: NFSE_RELEASE_ENV },
+    );
+    expect(check.body.ibsCbs.addsToTotal).toBe(true);
+    const prepared = await call(lab, "/documents/prepare", {
+      method: "POST",
+      body: {
+        billingDocumentId: document.id,
+        servicePlace: "provider",
+        competenceDate: "2027-01-02",
+      },
+      env: NFSE_RELEASE_ENV,
+    });
+    const id: number = prepared.body.data[0].id;
+
+    const silent = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+      env: NFSE_RELEASE_ENV,
+    });
+    expect(silent.status).toBe(422);
+    expect(silent.body.code).toBe("nfse_ibscbs_on_top_not_accepted");
+    expect((await recordOf(id)).status).toBe("DRAFT");
+    const [profile] = await db.select().from(nfseFiscalProfile);
+    expect(profile?.nextDpsNumber).toBe(5);
+
+    const accepted = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+      body: { acceptIbsCbsOnTop: true },
+      env: NFSE_RELEASE_ENV,
+    });
+    expect(accepted.status).toBe(200);
+    expect((await recordOf(id)).dpsXml).toContain(
+      "<regApIBSCBSSN>3</regApIBSCBSSN>",
+    );
+    const [billed] = await db
+      .select({ totalCents: billingDocument.totalCents })
+      .from(billingDocument)
+      .where(eq(billingDocument.id, document.id));
+    expect(billed?.totalCents).toBe(document.total);
+    const audit = await db
+      .select({ changes: financialAuditLog.changes })
+      .from(financialAuditLog)
+      .where(eq(financialAuditLog.action, "nfse.sent"));
+    expect(audit[0]?.changes).toMatchObject({ ibsCbsOnTopAccepted: true });
+  });
+
+  it("REQ-NFSE-IBSCBS-5: a note with a 2026 competence keeps the old declaration, with no group", async () => {
+    const lab = await readyLab("outside_simples");
+    const document = await seedIssuedBillingDocument(lab);
+    const prepared = await prepare(lab, document.id);
+    expect(prepared.body.data[0].draft.ibsCbs).toBeNull();
+    const id: number = prepared.body.data[0].id;
+    const confirmed = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(confirmed.status).toBe(200);
+    expect((await recordOf(id)).dpsXml).not.toContain("<IBSCBS>");
   });
 });
 

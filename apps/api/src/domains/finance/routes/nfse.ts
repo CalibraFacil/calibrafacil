@@ -5,7 +5,7 @@ import {
   service,
   serviceFiscalCode,
 } from "@calibra-facil/db/schema";
-import { lc116ItemOf } from "@calibra-facil/schemas";
+import { lc116ItemOf, simplesActivityMismatch } from "@calibra-facil/schemas";
 import { and, eq } from "drizzle-orm";
 import {
   conflict,
@@ -43,6 +43,7 @@ import {
   checkNfseIssue,
   confirmNfseDraft,
   prepareNfseDrafts,
+  type NfseDpsReadingEnv,
   resendNfse,
 } from "../nfse/issue";
 import {
@@ -78,7 +79,7 @@ import {
 } from "../nfse/storage";
 import { log } from "../../../lib/logger";
 
-type NfseEnv = NfseSigningEnv;
+type NfseEnv = NfseSigningEnv & NfseDpsReadingEnv;
 
 const PREFIX = "/api/finance/nfse";
 
@@ -238,6 +239,12 @@ mount(
           municipalityCode: input.municipalityCode,
           simplesOption: input.simplesOption,
           simplesTaxRegime: input.simplesTaxRegime ?? null,
+          ibsCbsSimplesRegime:
+            input.simplesOption !== "me_epp"
+              ? null
+              : input.ibsCbsSimplesRegime === undefined
+                ? (existing?.ibsCbsSimplesRegime ?? null)
+                : input.ibsCbsSimplesRegime,
           specialTaxRegime: input.specialTaxRegime,
           signingCertificateId,
           environment: input.environment,
@@ -268,6 +275,7 @@ mount(
                 municipalityCode: existing.municipalityCode,
                 simplesOption: existing.simplesOption,
                 simplesTaxRegime: existing.simplesTaxRegime,
+                ibsCbsSimplesRegime: existing.ibsCbsSimplesRegime,
                 specialTaxRegime: existing.specialTaxRegime,
                 signingCertificateId: existing.signingCertificateId,
                 environment: existing.environment,
@@ -368,13 +376,50 @@ mount(
           .limit(1)
           .for("update");
 
+        const kept = <T>(given: T | undefined, stored: T | null | undefined) =>
+          given === undefined ? (stored ?? null) : given;
         const values = {
           nationalTaxCode: input.nationalTaxCode,
           municipalTaxCode: input.municipalTaxCode,
           nbsCode: input.nbsCode,
           issRateBps: input.issRateBps,
           issRetention: input.issRetention,
+          simplesActivityCode: kept(
+            input.simplesActivityCode,
+            existing?.simplesActivityCode,
+          ),
+          ibsCbsOperationAtLab: kept(
+            input.ibsCbsOperationAtLab,
+            existing?.ibsCbsOperationAtLab,
+          ),
+          ibsCbsOperationOnSite: kept(
+            input.ibsCbsOperationOnSite,
+            existing?.ibsCbsOperationOnSite,
+          ),
+          ibsCbsCst: kept(input.ibsCbsCst, existing?.ibsCbsCst),
+          ibsCbsClassCode: kept(
+            input.ibsCbsClassCode,
+            existing?.ibsCbsClassCode,
+          ),
         };
+        if (
+          (values.ibsCbsCst === null) !== (values.ibsCbsClassCode === null) ||
+          (values.ibsCbsCst !== null &&
+            values.ibsCbsClassCode !== null &&
+            !values.ibsCbsClassCode.startsWith(values.ibsCbsCst))
+        ) {
+          throw invalid(
+            "nfse_ibscbs_classification_invalid",
+            "A situação tributária e a classificação tributária do IBS e da CBS vão juntas, e a classificação começa pelos 3 dígitos da situação",
+          );
+        }
+        const activityMismatch = simplesActivityMismatch(
+          values.nationalTaxCode,
+          values.simplesActivityCode,
+        );
+        if (activityMismatch) {
+          throw invalid("nfse_simples_activity_mismatch", activityMismatch);
+        }
         const [saved] = existing
           ? await ctx.o
               .update(serviceFiscalCode)
@@ -406,6 +451,11 @@ mount(
                   nbsCode: existing.nbsCode,
                   issRateBps: existing.issRateBps,
                   issRetention: existing.issRetention,
+                  simplesActivityCode: existing.simplesActivityCode,
+                  ibsCbsOperationAtLab: existing.ibsCbsOperationAtLab,
+                  ibsCbsOperationOnSite: existing.ibsCbsOperationOnSite,
+                  ibsCbsCst: existing.ibsCbsCst,
+                  ibsCbsClassCode: existing.ibsCbsClassCode,
                 }
               : null,
             after: values,
@@ -536,7 +586,7 @@ mount(
 mount(financeNfseRouter, PREFIX, nfseEndpoints.checkIssue, async (c, input) => {
   const member = c.get("member");
   return orgDb(member.organizationId).transaction((o) =>
-    checkNfseIssue(o, member, input.query.billingDocumentId),
+    checkNfseIssue(o, member, input.query.billingDocumentId, new Date(), c.env),
   );
 });
 
@@ -547,7 +597,7 @@ mount(
   async (c, { body: input }) => {
     const member = c.get("member");
     const data = await withOrg(member.organizationId, requestActor(c), (ctx) =>
-      prepareNfseDrafts(ctx, member, input),
+      prepareNfseDrafts(ctx, member, input, new Date(), c.env),
     );
     return { data };
   },
@@ -557,18 +607,25 @@ mount(
   financeNfseRouter,
   PREFIX,
   nfseEndpoints.confirmIssue,
-  async (c, { params }) => {
+  async (c, { params, body }) => {
     const member = c.get("member");
     const data = await withOrg(member.organizationId, requestActor(c), (ctx) =>
-      confirmNfseDraft(ctx, member, params.id, async (unitId) => {
-        const opened = await loadUnitNfseCredential(
-          ctx.o,
-          c.env,
-          ctx.org,
-          unitId,
-        );
-        return opened.credential;
-      }),
+      confirmNfseDraft(
+        ctx,
+        member,
+        params.id,
+        async (unitId) => {
+          const opened = await loadUnitNfseCredential(
+            ctx.o,
+            c.env,
+            ctx.org,
+            unitId,
+          );
+          return opened.credential;
+        },
+        new Date(),
+        { acceptIbsCbsOnTop: body?.acceptIbsCbsOnTop, env: c.env },
+      ),
     );
     return { data };
   },
