@@ -1,7 +1,15 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 import { useRouter } from '@tanstack/react-router'
-import { Building2Icon, LogOutIcon, type LucideIcon } from 'lucide-react'
+import {
+  BellIcon,
+  Building2Icon,
+  KeyboardIcon,
+  LanguagesIcon,
+  LogOutIcon,
+  SunMoonIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import {
   CalibrationIcon,
   EnvironmentalConditionsIcon,
@@ -27,9 +35,13 @@ import type { DashboardRouteId } from '@/app/router/route-registry'
 import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
 import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { moduleShortcutId, SHELL_SHORTCUT } from '@/app/shell/shortcuts'
+import { INBOX_PATH } from '@/features/notifications/inbox-path'
 
 import type { PaletteCommand } from './commands'
 import { useCommandPalette } from './command-context'
+import { PALETTE_PAGE } from './palette-pages'
+import { useRecordScope } from './use-record-scope'
 
 function words(text: string): string[] {
   return text.split(' ')
@@ -85,7 +97,9 @@ const CREATE_COMMANDS: readonly CreateCommand[] = [
 
 export function usePaletteCommands(): PaletteCommand[] {
   const router = useRouter()
-  const { contextActions, setPages, setSearchValue } = useCommandPalette()
+  const { contextActions, setPages, setSearchValue, setShortcutsOpen } =
+    useCommandPalette()
+  const recordScope = useRecordScope()
   const role = useCurrentRole()
   const isLabManager = useIsLabManager()
   const financeAvailable = useFinanceModuleAvailable()
@@ -99,15 +113,25 @@ export function usePaletteCommands(): PaletteCommand[] {
     checkRolePermission(role, permission)
   const go = (href: string) => () => void router.navigate({ href })
 
-  const commands: PaletteCommand[] = contextActions.map((action) => ({
-    id: `context-${action.id}`,
-    section: 'context',
-    label: action.label,
-    icon: action.icon,
-    keywords: action.keywords ?? [],
-    featured: true,
-    run: action.onSelect,
-  }))
+  const openPage = (page: string) => () => {
+    setSearchValue('')
+    setPages((previous) => [...previous, page])
+  }
+
+  const commands: PaletteCommand[] = [...(recordScope?.commands ?? [])]
+  commands.push(
+    ...contextActions.map(
+      (action): PaletteCommand => ({
+        id: `context-${action.id}`,
+        section: 'context',
+        label: action.label,
+        icon: action.icon,
+        keywords: action.keywords ?? [],
+        featured: true,
+        run: action.onSelect,
+      }),
+    ),
+  )
 
   for (const create of CREATE_COMMANDS) {
     if (!can(create.needs)) continue
@@ -142,6 +166,7 @@ export function usePaletteCommands(): PaletteCommand[] {
         icon: icon(navIcons[module.icon]),
         keywords: words(t`ir abrir módulo`),
         featured: true,
+        shortcutId: moduleShortcutId(module.id),
         run: go(module.home),
       })
     }
@@ -161,6 +186,20 @@ export function usePaletteCommands(): PaletteCommand[] {
     }
   }
 
+  if (!offline) {
+    commands.push({
+      id: 'go-inbox',
+      section: 'go',
+      label: t`Caixa de entrada`,
+      hint: t`Notificações`,
+      icon: icon(BellIcon),
+      keywords: words(t`notificações avisos ir abrir`),
+      featured: false,
+      shortcutId: SHELL_SHORTCUT.inbox,
+      run: go(INBOX_PATH),
+    })
+  }
+
   if (isLabManager && !offline) {
     commands.push({
       id: 'go-environment',
@@ -174,6 +213,39 @@ export function usePaletteCommands(): PaletteCommand[] {
     })
   }
 
+  commands.push(
+    {
+      id: 'preferences-theme',
+      section: 'preferences',
+      label: t`Mudar o tema…`,
+      icon: icon(SunMoonIcon),
+      keywords: words(t`tema claro escuro aparência cores`),
+      featured: false,
+      keepOpen: true,
+      run: openPage(PALETTE_PAGE.theme),
+    },
+    {
+      id: 'preferences-language',
+      section: 'preferences',
+      label: t`Mudar o idioma…`,
+      icon: icon(LanguagesIcon),
+      keywords: words(t`idioma língua language langue idioma`),
+      featured: false,
+      keepOpen: true,
+      run: openPage(PALETTE_PAGE.language),
+    },
+    {
+      id: 'preferences-shortcuts',
+      section: 'preferences',
+      label: t`Atalhos de teclado`,
+      icon: icon(KeyboardIcon),
+      keywords: words(t`teclas teclado ajuda atalhos`),
+      featured: false,
+      shortcutId: SHELL_SHORTCUT.help,
+      run: () => setShortcutsOpen(true),
+    },
+  )
+
   commands.push({
     id: 'switch-organization',
     section: 'account',
@@ -182,10 +254,7 @@ export function usePaletteCommands(): PaletteCommand[] {
     keywords: words(t`organização unidade alternar`),
     featured: true,
     keepOpen: true,
-    run: () => {
-      setSearchValue('')
-      setPages((previous) => [...previous, 'organizations'])
-    },
+    run: openPage(PALETTE_PAGE.organizations),
   })
   commands.push({
     id: 'sign-out',

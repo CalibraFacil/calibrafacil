@@ -1,100 +1,116 @@
 import { t } from '@lingui/core/macro'
+import type { ShortcutDefinition } from '@calibra-facil/ui/shortcuts'
 
 import type { DashboardModuleId } from '@/app/router/route-meta'
-import { isKeyOwningTarget } from '@/lib/keyboard-targets'
+import { INBOX_SHORTCUT_ID } from '@/features/notifications/inbox-path'
 
-export type ShellShortcut =
-  | { type: 'module'; module: DashboardModuleId }
-  | { type: 'togglePanel' }
-  | { type: 'create' }
-  | { type: 'focusFilter' }
-  | { type: 'help' }
+export const SHELL_SHORTCUT = {
+  search: 'shell.search',
+  create: 'shell.create',
+  filter: 'shell.filter',
+  togglePanel: 'shell.toggle-panel',
+  help: 'shell.help',
+  inbox: INBOX_SHORTCUT_ID,
+  close: 'shell.close',
+} as const
 
-export type ShortcutKeyEvent = {
-  key: string
-  metaKey: boolean
-  ctrlKey: boolean
-  altKey: boolean
-  inEditableContext: boolean
-  timeStamp: number
+export function moduleShortcutId(module: DashboardModuleId): string {
+  return `shell.go.${module}`
 }
 
-export const CHORD_TIMEOUT_MS = 1500
+export const INBOX_CHORD = 'i'
 
-export function createShortcutReader(
-  chords: ReadonlyArray<{ module: DashboardModuleId; key: string }>,
-) {
-  let pendingSince: number | null = null
-
-  return function read(event: ShortcutKeyEvent): ShellShortcut | null {
-    if (
-      event.inEditableContext ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey
-    ) {
-      pendingSince = null
-      return null
-    }
-    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-
-    if (
-      pendingSince !== null &&
-      event.timeStamp - pendingSince <= CHORD_TIMEOUT_MS
-    ) {
-      pendingSince = null
-      const chord = chords.find((entry) => entry.key === key)
-      return chord ? { type: 'module', module: chord.module } : null
-    }
-    pendingSince = null
-
-    switch (key) {
-      case 'g':
-        pendingSince = event.timeStamp
-        return null
-      case '[':
-        return { type: 'togglePanel' }
-      case 'c':
-        return { type: 'create' }
-      case '/':
-        return { type: 'focusFilter' }
-      case '?':
-        return { type: 'help' }
-      default:
-        return null
-    }
-  }
+export function shellGroupLabels() {
+  return { general: t`Geral`, goTo: t`Ir para` }
 }
 
-export const isEditableTarget = isKeyOwningTarget
-
-export type ShortcutSheetGroup = {
-  label: string
-  items: ReadonlyArray<{ keys: readonly string[]; label: string }>
+export type ShellShortcutHandlers = {
+  onModule: (module: DashboardModuleId) => boolean | void
+  onTogglePanel: () => boolean | void
+  onCreate: () => boolean | void
+  onFocusFilter: () => boolean | void
+  onHelp: () => boolean | void
+  onInbox: () => boolean | void
 }
 
-export function shortcutSheetGroups(
-  modules: ReadonlyArray<{ label: string; chord: string }>,
-  isMac: boolean,
-): ShortcutSheetGroup[] {
+export function shellShortcuts(
+  modules: ReadonlyArray<{
+    id: DashboardModuleId
+    label: string
+    chord: string
+  }>,
+  handlers: ShellShortcutHandlers,
+): ShortcutDefinition[] {
+  const { general, goTo } = shellGroupLabels()
   return [
     {
-      label: t`Geral`,
-      items: [
-        { keys: [isMac ? '⌘' : 'Ctrl', 'K'], label: t`Buscar ou ir para…` },
-        { keys: ['C'], label: t`Criar (menu Novo)` },
-        { keys: ['/'], label: t`Filtrar a lista` },
-        { keys: ['['], label: t`Recolher ou abrir o painel de visões` },
-        { keys: ['?'], label: t`Mostrar os atalhos` },
-        { keys: ['Esc'], label: t`Fechar` },
-      ],
+      id: SHELL_SHORTCUT.create,
+      binding: { keys: ['c'] },
+      label: t`Criar (menu Novo)`,
+      group: general,
+      order: 2,
+      run: () => handlers.onCreate(),
     },
     {
-      label: t`Ir para`,
-      items: modules.map((module) => ({
-        keys: ['G', module.chord.toUpperCase()],
-        label: module.label,
-      })),
+      id: SHELL_SHORTCUT.filter,
+      binding: { keys: ['/'] },
+      label: t`Filtrar a lista`,
+      group: general,
+      order: 3,
+      run: () => handlers.onFocusFilter(),
     },
+    {
+      id: SHELL_SHORTCUT.togglePanel,
+      binding: { keys: ['['] },
+      label: t`Recolher ou abrir o painel de visões`,
+      group: general,
+      order: 4,
+      run: () => handlers.onTogglePanel(),
+    },
+    {
+      id: SHELL_SHORTCUT.help,
+      binding: { keys: ['?'] },
+      label: t`Mostrar os atalhos`,
+      group: general,
+      order: 5,
+      run: () => handlers.onHelp(),
+    },
+    {
+      id: SHELL_SHORTCUT.close,
+      binding: { keys: ['Escape'] },
+      label: t`Fechar`,
+      group: general,
+      order: 6,
+    },
+    {
+      id: SHELL_SHORTCUT.inbox,
+      binding: { keys: ['g', INBOX_CHORD] },
+      label: t`Caixa de entrada`,
+      group: goTo,
+      order: 0,
+      run: () => handlers.onInbox(),
+    },
+    ...modules.map(
+      (module, index): ShortcutDefinition => ({
+        id: moduleShortcutId(module.id),
+        binding: { keys: ['g', module.chord] },
+        label: module.label,
+        group: goTo,
+        order: index + 1,
+        run: () => handlers.onModule(module.id),
+      }),
+    ),
   ]
+}
+
+export function searchShortcut(run: () => boolean | void): ShortcutDefinition {
+  return {
+    id: SHELL_SHORTCUT.search,
+    binding: { keys: ['k'], mod: true },
+    label: t`Buscar ou ir para…`,
+    group: shellGroupLabels().general,
+    order: 1,
+    anywhere: true,
+    run: () => run(),
+  }
 }

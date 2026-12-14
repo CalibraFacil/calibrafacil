@@ -1,11 +1,12 @@
 import { t } from '@lingui/core/macro'
-import { useEffectEvent, useState, type ReactNode } from 'react'
-import { MenuIcon, SearchIcon } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { BellIcon, MenuIcon, SearchIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation, useMatches, useRouter } from '@tanstack/react-router'
 
 import { useSession } from '@calibra-facil/auth/client'
 import { Sheet, SheetPopup, SheetTitle } from '@calibra-facil/ui/sheet'
+import { KeyboardShortcuts } from '@calibra-facil/ui/shortcuts'
 import { useIsMobile } from '@calibra-facil/ui/use-mobile'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 
@@ -25,6 +26,8 @@ import { toRouteTo, type DashboardRouteId } from '@/app/router/route-registry'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { useCommandPalette } from '@/features/command-palette/command-context'
 import { NotificationCenter } from '@/features/notifications/notification-center'
+import { INBOX_PATH } from '@/features/notifications/inbox-path'
+import { useUnreadNotificationsData } from '@/features/notifications/queries'
 import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
 import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
 import {
@@ -42,7 +45,7 @@ import { ModuleRail, type RailModule } from './module-rail'
 import { PanelFootNudges } from './panel-foot-nudges'
 import {
   modulesNeedingAttention,
-  useNavCounts,
+  useNavCountState,
   type NavCount,
 } from './nav-counts'
 import { isNavViewAvailableOffline } from './offline-views'
@@ -63,11 +66,7 @@ import {
   setSingleKeyShortcuts,
   useSingleKeyShortcuts,
 } from './shell-preferences'
-import {
-  createShortcutReader,
-  isEditableTarget,
-  shortcutSheetGroups,
-} from './shortcuts'
+import { shellShortcuts } from './shortcuts'
 import { ShortcutsSheet } from './shortcuts-sheet'
 import { UnitSwitcher } from './unit-switcher'
 import { useIsMacPlatform } from './use-mac-platform'
@@ -85,6 +84,7 @@ function setCollapsed(next: boolean) {
 
 const ANONYMOUS_RECORDS_KEY = 'calibra:shell:records:anonymous'
 
+/** Where a rail button goes: the module home, or its first offline view. */
 function moduleHref(
   module: { home: DashboardRouteId },
   views: readonly NavView[],
@@ -99,6 +99,11 @@ function moduleHref(
     : { href: module.home, unavailable: true }
 }
 
+/**
+ * Records every record page the user opens into Recentes. Keyed by the
+ * storage key by its parent, so a new user or laboratory starts a new
+ * subscription with the right key.
+ */
 function RecordVisitTracker({ storageKey }: { storageKey: string }) {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -125,77 +130,6 @@ function RecordVisitTracker({ storageKey }: { storageKey: string }) {
   return null
 }
 
-function ShellKeyboard({
-  modules,
-  onModule,
-  onTogglePanel,
-  onCreate,
-  onHelp,
-}: {
-  modules: readonly RailModule[]
-  onModule: (module: RailModule) => void
-  onTogglePanel: () => void
-  onCreate: () => void
-  onHelp: () => void
-}) {
-  const handle = useEffectEvent(
-    (event: KeyboardEvent, read: ReturnType<typeof createShortcutReader>) => {
-      if (event.defaultPrevented || event.repeat || event.isComposing) return
-      const shortcut = read({
-        key: event.key,
-        metaKey: event.metaKey,
-        ctrlKey: event.ctrlKey,
-        altKey: event.altKey,
-        inEditableContext: isEditableTarget(event.target),
-        timeStamp: event.timeStamp,
-      })
-      if (!shortcut) return
-      switch (shortcut.type) {
-        case 'module': {
-          const module = modules.find((entry) => entry.id === shortcut.module)
-          if (!module || module.unavailable) return
-          event.preventDefault()
-          onModule(module)
-          return
-        }
-        case 'togglePanel':
-          event.preventDefault()
-          onTogglePanel()
-          return
-        case 'create':
-          event.preventDefault()
-          onCreate()
-          return
-        case 'help':
-          event.preventDefault()
-          onHelp()
-          return
-        case 'focusFilter': {
-          const field = document.querySelector<HTMLElement>(
-            '#conteudo input[type="search"], #conteudo [data-list-filter]',
-          )
-          if (!field) return
-          event.preventDefault()
-          field.focus()
-          return
-        }
-      }
-    },
-  )
-  useMountEffect(() => {
-    const read = createShortcutReader(
-      listNavModules().map((module) => ({
-        module: module.id,
-        key: module.chord,
-      })),
-    )
-    const onKeyDown = (event: KeyboardEvent) => handle(event, read)
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  })
-  return null
-}
-
 function DesktopSyncRow() {
   const sync = useSyncStatus()
   if (!sync.isDesktop) return null
@@ -212,6 +146,11 @@ function recordFallbackLabel(record: RememberedRecord) {
   return record.id.length <= 8 ? `${noun} ${record.id}` : noun
 }
 
+/**
+ * The lab app's two-tier shell (spec §2.1, decision D4): a 56 px module rail
+ * and the 240 px views panel of the active module, with no top bar. On a
+ * phone both move into a drawer behind a slim top bar.
+ */
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter()
   const isMobile = useIsMobile()
@@ -238,7 +177,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     null,
   )
   const [createOpen, setCreateOpen] = useState(false)
-  const [helpOpen, setHelpOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const collapsed = useLocalStore(panelCollapsedStore, PANEL_COLLAPSED_KEY)
 
@@ -250,7 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     ]),
   )
   const allViews = [...viewsByModule.values()].flat()
-  const counts = useNavCounts(allViews)
+  const { counts, empty: emptyViews } = useNavCountState(allViews)
   const attention = modulesNeedingAttention(allViews, counts, access.audience)
 
   const railModules: RailModule[] = visibleModules.map((module) => ({
@@ -259,6 +197,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     attention: attention.has(module.id),
   }))
 
+  // The module whose panel shows: the one the user picked a view in, while
+  // the page is still that view; otherwise the module that owns the route.
   const currentRoute = toRouteTo(leafRouteId || pathname)
   const location = { routeId: currentRoute, search }
   const stickyMatch = stickyModule
@@ -274,6 +214,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const moduleViews = viewsByModule.get(activeModuleId) ?? []
   const activeView = findActiveNavView(moduleViews, location)
 
+  // — Fixados / Recentes —
   const memoryKey = recordMemoryKey(session?.user.id, activeOrganizationId)
   const memory = useLocalStore(
     recordMemoryStore,
@@ -307,6 +248,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     )
   }
 
+  const onInbox = pathname === INBOX_PATH
+  const unreadNotifications = useUnreadNotificationsData({
+    organizationKey: activeOrganizationId ?? 'no-org',
+    enabled: Boolean(activeOrganizationId) && !isContextSwitching && !offline,
+  })
+  const unreadCount = unreadNotifications.data?.count ?? 0
   const toItem = (view: NavView): PanelItem => {
     const count: NavCount | undefined = counts.get(view.id)
     return {
@@ -314,7 +261,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: view.label,
       href: navViewHref(view),
       icon: navIcons[view.icon],
-      active: activeView?.id === view.id,
+      active: !onInbox && activeView?.id === view.id,
+      empty: emptyViews.has(view.id),
       ...(count ? { count } : {}),
       unavailable: offline && !isNavViewAvailableOffline(view),
       ...(view.id === 'op-service-orders'
@@ -322,17 +270,33 @@ export function AppShell({ children }: { children: ReactNode }) {
         : {}),
     }
   }
+  const inboxItem: PanelItem = {
+    id: 'inbox',
+    label: t`Caixa de entrada`,
+    href: INBOX_PATH,
+    icon: BellIcon,
+    active: onInbox,
+    unavailable: offline,
+    ...(unreadCount > 0
+      ? { count: { value: unreadCount, tone: 'neutral' as const } }
+      : {}),
+  }
   const panelForRoute = activeModuleId !== 'settings'
   const groups: PanelGroup[] = [
     {
-      items: moduleViews.filter((view) => view.kind === 'home').map(toItem),
+      items: [
+        ...moduleViews.filter((view) => view.kind === 'home').map(toItem),
+        ...(activeModuleId === 'work' ? [inboxItem] : []),
+      ],
     },
     {
+      // A technician's queues in Meu trabalho are their own (technician=me).
       label:
         activeModuleId === 'work' && access.audience === 'technician'
           ? t`Minhas filas`
           : t`Filas`,
       items: moduleViews.filter((view) => view.kind === 'queue').map(toItem),
+      foldEmpty: true,
     },
     {
       label: t`Registros`,
@@ -343,15 +307,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isMac = useIsMacPlatform()
   const singleKeyShortcuts = useSingleKeyShortcuts()
   const searchShortcut = isMac ? '⌘K' : 'Ctrl K'
+  // Desktop: the panel shows unless collapsed or on a settings page. On a
+  // phone it lives in the drawer, settings pages excepted.
   const panelShown = panelForRoute && (isMobile || !collapsed)
-  const sheetGroups = shortcutSheetGroups(
-    visibleModules.map((module) => ({
-      label: module.label,
-      chord: module.chord,
-    })),
-    isMac,
-  )
-
   const selectModule = (module: RailModule) => {
     setStickyModule(module.id)
     if (module.id === activeModuleId && collapsed) setCollapsed(false)
@@ -369,6 +327,43 @@ export function AppShell({ children }: { children: ReactNode }) {
     setDrawerOpen(false)
     commandPalette.setOpen(true)
   }
+
+  const focusListFilter = () => {
+    const field = document.querySelector<HTMLElement>(
+      '#conteudo input[type="search"], #conteudo [data-list-filter]',
+    )
+    if (!field) return false
+    field.focus()
+    return true
+  }
+  const keyboardShortcuts = shellShortcuts(
+    railModules.map((module) => ({
+      id: module.id,
+      label: module.label,
+      chord: module.chord,
+    })),
+    {
+      onModule: (moduleId) => {
+        const module = railModules.find((entry) => entry.id === moduleId)
+        if (!module || module.unavailable) return false
+        goToModule(module)
+      },
+      onTogglePanel: () => {
+        if (isMobile) return false
+        setCollapsed(!panelCollapsedStore.get(PANEL_COLLAPSED_KEY))
+      },
+      onCreate: () => {
+        if (isMobile) setDrawerOpen(true)
+        setCreateOpen(true)
+      },
+      onFocusFilter: focusListFilter,
+      onHelp: () => commandPalette.setShortcutsOpen(true),
+      onInbox: () => {
+        if (offline) return false
+        void router.navigate({ to: INBOX_PATH })
+      },
+    },
+  )
 
   const createMenu = (compact: boolean) => (
     <CreateMenu
@@ -418,6 +413,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         setDrawerOpen(false)
       }}
       tools={
+        // Search and create stay one click away while the panel that holds
+        // them is hidden (collapsed, or on a settings page), so `C` always
+        // has a menu to open.
         panelShown ? null : (
           <>
             <SearchButton
@@ -432,16 +430,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       footer={
         <>
           {isMobile ? null : <NotificationCenter indicator="dot" />}
-          <AccountMenu onShowShortcuts={() => setHelpOpen(true)} />
+          <AccountMenu
+            onShowShortcuts={() => commandPalette.setShortcutsOpen(true)}
+          />
         </>
       }
       className={isMobile ? 'h-full' : 'sticky top-0 h-svh'}
     />
   )
-
-  const moduleSignature = railModules
-    .map((module) => `${module.id}:${module.href}:${module.unavailable}`)
-    .join('|')
 
   return (
     <>
@@ -451,22 +447,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t`Pular para o conteúdo`}
       </a>
-      {singleKeyShortcuts ? (
-        <ShellKeyboard
-          key={moduleSignature}
-          modules={railModules}
-          onModule={goToModule}
-          onTogglePanel={() => {
-            if (isMobile) return
-            setCollapsed(!panelCollapsedStore.get(PANEL_COLLAPSED_KEY))
-          }}
-          onCreate={() => {
-            if (isMobile) setDrawerOpen(true)
-            setCreateOpen(true)
-          }}
-          onHelp={() => setHelpOpen(true)}
-        />
-      ) : null}
+      <KeyboardShortcuts shortcuts={keyboardShortcuts} />
       {memoryKey ? (
         <RecordVisitTracker key={memoryKey} storageKey={memoryKey} />
       ) : null}
@@ -538,9 +519,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <ShortcutsSheet
-        open={helpOpen}
-        onOpenChange={setHelpOpen}
-        groups={sheetGroups}
+        open={commandPalette.shortcutsOpen}
+        onOpenChange={commandPalette.setShortcutsOpen}
         singleKeyEnabled={singleKeyShortcuts}
         onSingleKeyChange={setSingleKeyShortcuts}
       />

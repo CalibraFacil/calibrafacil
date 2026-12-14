@@ -11,6 +11,7 @@ import {
   FileTextIcon,
   TriangleAlertIcon,
   UserPlusIcon,
+  type LucideIcon,
 } from 'lucide-react'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { buttonVariants } from '@calibra-facil/ui/button-variants'
@@ -73,15 +74,21 @@ const notificationTones: Record<string, SignalTone> = {
   COMPETENCE_APPROVED: 'ok',
 }
 
+export function notificationVisual(type: string): {
+  icon: LucideIcon
+  tone: SignalTone
+} {
+  const icon =
+    Object.entries(notificationIcons).find(([entry]) => entry === type)?.[1] ??
+    BellIcon
+  return { icon, tone: notificationTones[type] ?? 'neutral' }
+}
+
 export function NotificationItem({
   notification,
   onClick,
 }: NotificationItemProps) {
-  const Icon =
-    Object.entries(notificationIcons).find(
-      ([type]) => type === notification.type,
-    )?.[1] ?? BellIcon
-  const tone = notificationTones[notification.type] ?? 'neutral'
+  const { icon: Icon, tone } = notificationVisual(notification.type)
   const isUnread = notification.status === 'UNREAD'
 
   const timeAgo = formatDistanceToNow(new Date(notification.createdAt), {
@@ -92,7 +99,7 @@ export function NotificationItem({
   const content = (
     <div
       className={cn(
-        'group flex items-start gap-3 rounded-lg px-3 py-3 transition-colors motion-reduce:transition-none hover:bg-accent/60',
+        'group flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors motion-reduce:transition-none hover:bg-accent/60',
       )}
     >
       <div
@@ -103,7 +110,7 @@ export function NotificationItem({
       >
         <Icon className="size-4" aria-hidden="true" />
       </div>
-      <div className="flex-1 min-w-0 space-y-1">
+      <div className="flex-1 min-w-0 space-y-0.5">
         <div className="flex items-start justify-between gap-2">
           <p
             className={cn(
@@ -120,10 +127,10 @@ export function NotificationItem({
             />
           )}
         </div>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="line-clamp-2 text-sm text-muted-foreground">
           {notification.message}
         </p>
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <time
             dateTime={notification.createdAt}
             title={formatInstant(notification.createdAt, 'date-time')}

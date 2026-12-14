@@ -26,13 +26,8 @@ import {
   TabsTrigger,
   TabsContent,
 } from '@calibra-facil/ui/tabs'
-import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-  EmptyDescription,
-} from '@calibra-facil/ui/empty'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { ShortcutHint } from '@calibra-facil/ui/shortcuts'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Separator } from '@calibra-facil/ui/separator'
@@ -40,6 +35,7 @@ import { Spinner } from '@calibra-facil/ui/spinner'
 import { calibraApi } from '@/utils/api'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { notificationKeys } from '@/features/notifications/keys'
+import { INBOX_PATH, INBOX_SHORTCUT_ID } from './inbox-path'
 
 export function NotificationCenter({
   indicator = 'count',
@@ -208,7 +204,7 @@ function ScopedNotificationCenter({
             setFilter(String(value))
             setPage(1)
           }}
-          className="min-h-0 gap-0"
+          className="min-h-0 flex-1 gap-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-3">
             <TabsList variant="underline" aria-label={t`Filtrar notificações`}>
@@ -242,7 +238,7 @@ function ScopedNotificationCenter({
             <TabsContent
               key={value}
               value={value}
-              className="min-h-0 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2"
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2"
             >
               {inbox.isPending ? (
                 <div role="status" className="flex flex-col gap-5 p-5">
@@ -276,39 +272,32 @@ function ScopedNotificationCenter({
                   </Alert>
                 </div>
               ) : notifications.length === 0 ? (
-                <Empty className="min-h-64 px-6 py-10">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      {filter === 'unread' ? (
-                        <CircleCheckIcon aria-hidden="true" />
-                      ) : (
-                        <BellIcon aria-hidden="true" />
-                      )}
-                    </EmptyMedia>
-                    <EmptyTitle>
-                      {filter === 'unread'
-                        ? t`Tudo em dia`
-                        : t`Nenhuma notificação por aqui`}
-                    </EmptyTitle>
-                    <EmptyDescription>
-                      {filter === 'unread'
-                        ? t`Você já leu todas as notificações. Novas atualizações aparecerão aqui.`
-                        : t`Atualizações de calibrações, certificados e prazos aparecerão aqui.`}
-                    </EmptyDescription>
-                  </EmptyHeader>
-                  {filter === 'unread' && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setFilter('all')
-                        setPage(1)
-                      }}
-                    >
-                      {t`Ver todas`}
-                    </Button>
-                  )}
-                </Empty>
+                <EmptyState
+                  size="sm"
+                  className="min-h-64"
+                  icon={filter === 'unread' ? CircleCheckIcon : BellIcon}
+                  title={
+                    filter === 'unread'
+                      ? t`Tudo em dia`
+                      : t`Nenhuma notificação por aqui`
+                  }
+                  description={
+                    filter === 'unread'
+                      ? t`Você já leu todas as notificações. Novas atualizações aparecerão aqui.`
+                      : t`Atualizações de calibrações, certificados e prazos aparecerão aqui.`
+                  }
+                  {...(filter === 'unread'
+                    ? {
+                        primaryAction: {
+                          label: t`Ver todas`,
+                          onClick: () => {
+                            setFilter('all')
+                            setPage(1)
+                          },
+                        },
+                      }
+                    : {})}
+                />
               ) : (
                 <ul
                   className="flex flex-col gap-1 p-2"
@@ -337,14 +326,25 @@ function ScopedNotificationCenter({
         </Tabs>
         <Separator />
         <div className="flex shrink-0 items-center justify-between gap-3 bg-muted/30 px-5 py-3">
-          <p
-            role="status"
-            className="text-xs text-muted-foreground tabular-nums"
-          >
-            {pagination && pagination.total > 0
-              ? t`${rangeStart}–${rangeEnd} de ${rangeTotal}`
-              : t`Sua caixa de entrada`}
-          </p>
+          <div className="flex min-w-0 items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="-ms-2"
+              render={<Link to={INBOX_PATH} onClick={() => setIsOpen(false)} />}
+            >
+              {t`Abrir caixa de entrada`}
+              <ShortcutHint id={INBOX_SHORTCUT_ID} />
+            </Button>
+            {pagination && pagination.total > 0 ? (
+              <p
+                role="status"
+                className="text-xs text-muted-foreground tabular-nums max-sm:hidden"
+              >
+                {t`${rangeStart}–${rangeEnd} de ${rangeTotal}`}
+              </p>
+            ) : null}
+          </div>
           <div className="flex gap-1">
             <Button
               variant="ghost"

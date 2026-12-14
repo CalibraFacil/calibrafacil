@@ -191,7 +191,9 @@ describe('ViewsPanel', () => {
     renderPanel(onSearch, onTogglePin)
     const search = screen.getByRole('button', { name: /^Buscar/ })
     expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K')
-    expect(search.textContent).toContain('Ctrl K')
+    expect(search.querySelector('[data-slot=shortcut-keys]')?.textContent).toBe(
+      'CtrlK',
+    )
     fireEvent.click(search)
     expect(onSearch).toHaveBeenCalled()
     fireEvent.click(

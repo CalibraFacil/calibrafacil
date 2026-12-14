@@ -1,6 +1,7 @@
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import { useId, type ReactNode } from 'react'
 import {
+  ChevronRightIcon,
   ClockIcon,
   PanelLeftIcon,
   PinIcon,
@@ -10,12 +11,19 @@ import {
 } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
-import { Kbd } from '@calibra-facil/ui/kbd'
+import { ShortcutKeys } from '@calibra-facil/ui/shortcuts'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 
 import type { NavCount } from './nav-counts'
 import { NavAnchor } from './nav-anchor'
+import {
+  emptyQueuesOpenStore,
+  EMPTY_QUEUES_OPEN_KEY,
+} from './shell-preferences'
+import { ShellTooltip } from './shell-tooltip'
+import { SHELL_SHORTCUT } from './shortcuts'
+import { useLocalStore } from './local-store'
 
 export type PanelItem = {
   id: string
@@ -25,12 +33,14 @@ export type PanelItem = {
   active: boolean
   count?: NavCount
   unavailable?: boolean
+  empty?: boolean
   tourId?: string
 }
 
 export type PanelGroup = {
   label?: string
   items: readonly PanelItem[]
+  foldEmpty?: boolean
 }
 
 export type PanelRecord = {
@@ -173,22 +183,29 @@ export function SearchButton({
   onSearch: () => void
   compact?: boolean
 }) {
-  const keyshortcuts = shortcut === '⌘K' ? 'Meta+K' : 'Control+K'
+  const mac = shortcut === '⌘K'
+  const keyshortcuts = mac ? 'Meta+K' : 'Control+K'
   if (compact) {
     return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        onClick={onSearch}
-        aria-label={t`Buscar`}
-        aria-keyshortcuts={keyshortcuts}
-        title={t`Buscar (${shortcut})`}
-        data-tour="search"
-        className="text-sidebar-foreground"
-      >
-        <SearchIcon aria-hidden />
-      </Button>
+      <ShellTooltip
+        label={t`Buscar`}
+        shortcutId={SHELL_SHORTCUT.search}
+        side="right"
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onSearch}
+            aria-label={t`Buscar`}
+            aria-keyshortcuts={keyshortcuts}
+            data-tour="search"
+            className="text-sidebar-foreground"
+          >
+            <SearchIcon aria-hidden />
+          </Button>
+        }
+      />
     )
   }
   return (
@@ -202,9 +219,63 @@ export function SearchButton({
     >
       <SearchIcon aria-hidden />
       <span className="flex-1 text-start">{t`Buscar`}</span>
-      <Kbd aria-hidden>{shortcut}</Kbd>
+      <ShortcutKeys aria-hidden binding={{ keys: ['k'], mod: true }} />
     </Button>
   )
+}
+
+function FoldedQueues({
+  items,
+  onNavigate,
+}: {
+  items: readonly PanelItem[]
+  onNavigate: () => void
+}) {
+  const open = useLocalStore(emptyQueuesOpenStore, EMPTY_QUEUES_OPEN_KEY)
+  const listId = useId()
+  const count = items.length
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => emptyQueuesOpenStore.set(EMPTY_QUEUES_OPEN_KEY, !open)}
+        className={cn(ROW, 'text-muted-foreground')}
+      >
+        <ChevronRightIcon
+          aria-hidden
+          className={cn('transition-transform', open && 'rotate-90')}
+        />
+        <span className="min-w-0 flex-1 truncate text-start">
+          {plural(count, {
+            one: '# fila vazia',
+            other: '# filas vazias',
+          })}
+        </span>
+      </button>
+      <ul id={listId} hidden={!open} className="flex flex-col gap-0.5 pt-0.5">
+        {items.map((item) => (
+          <li key={item.id}>
+            <PanelRow item={item} onNavigate={onNavigate} />
+          </li>
+        ))}
+      </ul>
+    </li>
+  )
+}
+
+export function splitEmptyQueues(group: PanelGroup): {
+  shown: PanelItem[]
+  folded: PanelItem[]
+} {
+  if (!group.foldEmpty) return { shown: [...group.items], folded: [] }
+  const folded = group.items.filter((item) => item.empty && !item.active)
+  if (folded.length < 2) return { shown: [...group.items], folded: [] }
+  return {
+    shown: group.items.filter((item) => !folded.includes(item)),
+    folded,
+  }
 }
 
 export function ViewsPanel({
@@ -250,18 +321,23 @@ export function ViewsPanel({
             {title}
           </p>
           {collapsible && onCollapse ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              onClick={onCollapse}
-              aria-label={t`Recolher painel`}
-              aria-keyshortcuts="["
-              title={t`Recolher painel ([)`}
-              className="text-muted-foreground"
-            >
-              <PanelLeftIcon aria-hidden />
-            </Button>
+            <ShellTooltip
+              label={t`Recolher painel`}
+              shortcutId={SHELL_SHORTCUT.togglePanel}
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={onCollapse}
+                  aria-label={t`Recolher painel`}
+                  aria-keyshortcuts="["
+                  className="text-muted-foreground"
+                >
+                  <PanelLeftIcon aria-hidden />
+                </Button>
+              }
+            />
           ) : null}
         </div>
         <div className="flex items-center gap-2">
@@ -277,11 +353,17 @@ export function ViewsPanel({
               key={group.label ?? `group-${index}`}
               {...(group.label ? { label: group.label } : {})}
             >
-              {group.items.map((item) => (
+              {splitEmptyQueues(group).shown.map((item) => (
                 <li key={item.id}>
                   <PanelRow item={item} onNavigate={onNavigate} />
                 </li>
               ))}
+              {splitEmptyQueues(group).folded.length > 0 ? (
+                <FoldedQueues
+                  items={splitEmptyQueues(group).folded}
+                  onNavigate={onNavigate}
+                />
+              ) : null}
             </PanelSection>
           ) : null,
         )}

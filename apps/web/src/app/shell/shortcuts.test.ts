@@ -1,104 +1,137 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it } from 'vitest'
-
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  CHORD_TIMEOUT_MS,
-  createShortcutReader,
-  isEditableTarget,
-  shortcutSheetGroups,
-  type ShortcutKeyEvent,
+  configureShortcuts,
+  groupShortcuts,
+  registerShortcuts,
+  type RegisteredShortcut,
+} from '@calibra-facil/ui/shortcuts'
+
+import { filterShortcuts } from './shortcuts-sheet'
+import {
+  moduleShortcutId,
+  searchShortcut,
+  SHELL_SHORTCUT,
+  shellShortcuts,
 } from './shortcuts'
 
-const key = (
-  value: string,
-  timeStamp: number,
-  extra: Partial<ShortcutKeyEvent> = {},
-): ShortcutKeyEvent => ({
-  key: value,
-  metaKey: false,
-  ctrlKey: false,
-  altKey: false,
-  inEditableContext: false,
-  timeStamp,
-  ...extra,
-})
-
-const chords = [
-  { module: 'work', key: 'm' },
-  { module: 'operation', key: 'o' },
-  { module: 'registers', key: 'c' },
+const modules = [
+  { id: 'work', label: 'Meu trabalho', chord: 'm' },
+  { id: 'operation', label: 'Operação', chord: 'o' },
+  { id: 'registers', label: 'Cadastros', chord: 'c' },
 ] as const
 
-describe('createShortcutReader', () => {
-  it('opens a module with G and its letter', () => {
-    const read = createShortcutReader(chords)
-    expect(read(key('g', 0))).toBeNull()
-    expect(read(key('o', 200))).toEqual({ type: 'module', module: 'operation' })
+function handlers() {
+  return {
+    onModule: vi.fn(),
+    onTogglePanel: vi.fn(),
+    onCreate: vi.fn(),
+    onFocusFilter: vi.fn(),
+    onHelp: vi.fn(),
+    onInbox: vi.fn(),
+  }
+}
+
+describe('shellShortcuts', () => {
+  it('declares one G chord per module and the inbox', () => {
+    const list = shellShortcuts(modules, handlers())
+    expect(
+      list.find((entry) => entry.id === moduleShortcutId('operation'))?.binding,
+    ).toEqual({ keys: ['g', 'o'] })
+    expect(
+      list.find((entry) => entry.id === SHELL_SHORTCUT.inbox)?.binding,
+    ).toEqual({ keys: ['g', 'i'] })
   })
 
-  it('reads G C as Cadastros, and C alone as the create menu', () => {
-    const read = createShortcutReader(chords)
-    read(key('g', 0))
-    expect(read(key('c', 100))).toEqual({
-      type: 'module',
-      module: 'registers',
-    })
-    expect(read(key('c', 300))).toEqual({ type: 'create' })
+  it('never binds a letter that a chord already starts with', () => {
+    const list = shellShortcuts(modules, handlers())
+    const singles = list
+      .filter((entry) => entry.binding.keys.length === 1)
+      .map((entry) => entry.binding.keys[0])
+    expect(singles).not.toContain('g')
   })
 
-  it('drops a chord that waited too long', () => {
-    const read = createShortcutReader(chords)
-    read(key('g', 0))
-    expect(read(key('o', CHORD_TIMEOUT_MS + 1))).toBeNull()
-  })
-
-  it('ignores typing and modified keys', () => {
-    const read = createShortcutReader(chords)
-    expect(read(key('c', 0, { inEditableContext: true }))).toBeNull()
-    expect(read(key('c', 0, { metaKey: true }))).toBeNull()
-    read(key('g', 10))
-    expect(read(key('o', 20, { inEditableContext: true }))).toBeNull()
-    expect(read(key('o', 30))).toBeNull()
-  })
-
-  it('answers the panel, filter and help keys', () => {
-    const read = createShortcutReader(chords)
-    expect(read(key('[', 0))).toEqual({ type: 'togglePanel' })
-    expect(read(key('/', 0))).toEqual({ type: 'focusFilter' })
-    expect(read(key('?', 0))).toEqual({ type: 'help' })
-    expect(read(key('a', 0))).toBeNull()
-  })
-})
-
-describe('isEditableTarget', () => {
-  it('treats fields, editors and open dialogs as typing', () => {
-    document.body.innerHTML = `
-      <input id="field" />
-      <div role="dialog"><button id="in-dialog">ok</button></div>
-      <div contenteditable="true" id="editor"></div>
-      <button id="plain">ok</button>`
-    expect(isEditableTarget(document.getElementById('field'))).toBe(true)
-    expect(isEditableTarget(document.getElementById('in-dialog'))).toBe(true)
-    expect(isEditableTarget(document.getElementById('editor'))).toBe(true)
-    expect(isEditableTarget(document.getElementById('plain'))).toBe(false)
-    expect(isEditableTarget(null)).toBe(false)
-  })
-})
-
-describe('shortcutSheetGroups', () => {
-  it('lists the modules the user has, with their chords', () => {
-    const groups = shortcutSheetGroups(
-      [
-        { label: 'Meu trabalho', chord: 'm' },
-        { label: 'Operação', chord: 'o' },
-      ],
-      false,
+  it('keeps single keys to navigation and menus', () => {
+    const ids = shellShortcuts(modules, handlers()).map((entry) => entry.id)
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        SHELL_SHORTCUT.create,
+        SHELL_SHORTCUT.filter,
+        SHELL_SHORTCUT.togglePanel,
+        SHELL_SHORTCUT.help,
+      ]),
     )
-    expect(groups[0]?.items[0]?.keys).toEqual(['Ctrl', 'K'])
-    expect(groups[1]?.items).toEqual([
-      { keys: ['G', 'M'], label: 'Meu trabalho' },
-      { keys: ['G', 'O'], label: 'Operação' },
+    expect(
+      ids.some((id) => /approve|sign|release|delete|cancel/.test(id)),
+    ).toBe(false)
+  })
+
+  it('runs the handler of the chord the user typed', () => {
+    const calls = handlers()
+    const list = shellShortcuts(modules, calls)
+    const event = new KeyboardEvent('keydown')
+    list
+      .find((entry) => entry.id === moduleShortcutId('registers'))
+      ?.run?.(event)
+    expect(calls.onModule).toHaveBeenCalledWith('registers')
+  })
+
+  it('opens search anywhere, even from a field', () => {
+    const shortcut = searchShortcut(() => {})
+    expect(shortcut.binding).toEqual({ keys: ['k'], mod: true })
+    expect(shortcut.anywhere).toBe(true)
+  })
+})
+
+describe('the registered shell keys', () => {
+  afterEach(() => configureShortcuts({ singleKeysEnabled: () => true }))
+
+  it('goes to a module with G then its letter, and creates with C alone', () => {
+    const calls = handlers()
+    const off = registerShortcuts(shellShortcuts(modules, calls))
+    const press = (key: string) =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      )
+    press('g')
+    press('c')
+    expect(calls.onModule).toHaveBeenCalledWith('registers')
+    expect(calls.onCreate).not.toHaveBeenCalled()
+    press('c')
+    expect(calls.onCreate).toHaveBeenCalledTimes(1)
+    configureShortcuts({ singleKeysEnabled: () => false })
+    press('c')
+    expect(calls.onCreate).toHaveBeenCalledTimes(1)
+    off()
+  })
+})
+
+describe('filterShortcuts', () => {
+  const list: RegisteredShortcut[] = [
+    {
+      id: 'a',
+      binding: { keys: ['g', 'o'] },
+      label: 'Operação',
+      group: 'Ir para',
+      singleKey: true,
+    },
+    {
+      id: 'b',
+      binding: { keys: ['k'], mod: true },
+      label: 'Buscar ou ir para…',
+      group: 'Geral',
+      singleKey: false,
+    },
+  ]
+
+  it('matches label and group words without accents', () => {
+    expect(filterShortcuts(list, 'operacao').map((entry) => entry.id)).toEqual([
+      'a',
     ])
+    expect(
+      filterShortcuts(list, 'geral buscar').map((entry) => entry.id),
+    ).toEqual(['b'])
+    expect(groupShortcuts(filterShortcuts(list, ''))).toHaveLength(2)
   })
 })
