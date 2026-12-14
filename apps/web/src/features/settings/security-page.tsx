@@ -152,7 +152,6 @@ export function SecuritySettingsPage() {
         />
       ) : sessions.length === 0 ? (
         <SettingsEmpty
-          icon={MonitorIcon}
           title={t`Nenhuma sessão ativa`}
           description={t`Não encontramos sessões abertas para esta conta.`}
         />

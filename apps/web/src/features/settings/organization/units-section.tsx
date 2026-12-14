@@ -1,13 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import {
-  ArchiveIcon,
-  NetworkIcon,
-  PencilLineIcon,
-  PlusIcon,
-  UsersIcon,
-} from 'lucide-react'
+import { ArchiveIcon, PencilLineIcon, PlusIcon } from 'lucide-react'
 import { plural, t } from '@lingui/core/macro'
 
 import { calibraApi } from '@/utils/api'
@@ -363,10 +357,11 @@ export function OrganizationUnitsSection({
             onRetry={onRetryUnits}
           />
         ) : units.length === 0 && creating ? (
-          <RowList aria-label={t`Unidades do laboratório`}>{createEditor}</RowList>
+          <RowList aria-label={t`Unidades do laboratório`}>
+            {createEditor}
+          </RowList>
         ) : units.length === 0 ? (
           <SettingsEmpty
-            icon={NetworkIcon}
             title={t`Nenhuma unidade ainda`}
             description={t`Crie a primeira unidade para separar a operação do laboratório por local.`}
             actions={
@@ -487,8 +482,6 @@ export function OrganizationUnitsSection({
             </div>
           ) : governanceMembers.length === 0 ? (
             <SettingsEmpty
-              size="sm"
-              icon={UsersIcon}
               title={t`Nenhum membro no seu escopo`}
               description={t`Quando houver membros nas unidades que você governa, as atribuições aparecem aqui.`}
             />

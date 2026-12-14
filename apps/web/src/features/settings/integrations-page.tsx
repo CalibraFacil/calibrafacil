@@ -2,7 +2,7 @@ import { i18n } from '@lingui/core'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronDownIcon, LockIcon, ServerIcon, UnlinkIcon } from 'lucide-react'
+import { ChevronDownIcon, ServerIcon, UnlinkIcon } from 'lucide-react'
 import { msg, plural, t } from '@lingui/core/macro'
 
 import { useActiveOrganization, useSession } from '@calibra-facil/auth/client'
@@ -58,7 +58,6 @@ export function IntegrationsSettingsPage({
         description={i18n._(PAGE_DESCRIPTION)}
       >
         <SettingsEmpty
-          icon={LockIcon}
           title={t`Só administradores globais gerenciam integrações`}
           description={t`Apenas administradores globais podem gerenciar integrações.`}
         />

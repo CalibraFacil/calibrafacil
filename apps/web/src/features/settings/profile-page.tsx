@@ -2,7 +2,7 @@ import { i18n } from '@lingui/core'
 import { useRef, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation } from '@tanstack/react-query'
-import { CloudUploadIcon, Trash2Icon, UserIcon } from 'lucide-react'
+import { CloudUploadIcon, Trash2Icon } from 'lucide-react'
 import { msg, t } from '@lingui/core/macro'
 
 import { useSettings } from '@/contexts/settings-context'
@@ -54,7 +54,6 @@ export function ProfileSettingsPage({
         description={i18n._(PAGE_DESCRIPTION)}
       >
         <SettingsEmpty
-          icon={UserIcon}
           title={t`Usuário não encontrado`}
           description={t`Entre novamente para carregar o seu perfil.`}
         />
