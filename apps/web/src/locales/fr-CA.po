@@ -5799,6 +5799,10 @@ msgstr "Chaque document est envoyé à l’intégration financière et est marqu
 msgid "Cada emissão gera uma nova versão; a mais recente aparece primeiro."
 msgstr "Chaque émission crée une nouvelle version; la plus récente apparaît en premier."
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
+msgstr "Chaque langue écrit les nombres et les dates à sa façon; les unités et les symboles (U, k, ν(eff), SI) sont les mêmes dans toutes."
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Cada instrumento é uma calibração, executada no local do cliente."
 msgstr "Chaque instrument est un étalonnage, exécuté sur le site du client."
@@ -7850,6 +7854,10 @@ msgstr "Comment le système réagit lorsqu’un certificat accrédité enfreint 
 msgid "Como preparar"
 msgstr "Comment la préparer"
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Como sai no certificado"
+msgstr "Tel qu’imprimé sur le certificat"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Como vendas, orçamentos, fiscal e protocolos são tratados."
 msgstr "Comment les ventes, les soumissions, la fiscalité et les protocoles sont traités."
@@ -9639,6 +9647,7 @@ msgstr "date"
 #: apps/web/src/features/assets/components/asset-calibration-history.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
+#: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
@@ -9882,6 +9891,11 @@ msgstr "Définitions"
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Definida"
 msgstr "Défini"
+
+#: apps/web/src/features/certificates/certificate-language.tsx
+#: apps/web/src/features/certificates/record-page.tsx
+msgid "definido na aprovação"
+msgstr "fixée à l’approbation"
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Definido no cadastro do instrumento; esta posição não é alterada durante a execução."
@@ -11426,6 +11440,10 @@ msgstr "Dans les deux modes, le symbole n’est apposé que lorsque tous les poi
 msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
 msgstr "Dans les deux modes, le symbole n’est apposé que lorsque tous les points ont été comparés à la portée et qu’aucun n’est défavorable. C’est le paramètre par défaut : les laboratoires dont l’accréditation est active bloquent."
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Em que idioma o laboratório emite os certificados de calibração. Um cliente pode ter o seu próprio idioma; um certificado já emitido nunca muda de idioma."
+msgstr "La langue dans laquelle le laboratoire émet les certificats d’étalonnage. Un client peut avoir sa propre langue; un certificat déjà émis ne change jamais de langue."
+
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Em que o laboratório vai participar e como a rodada é identificada."
 msgstr "Ce à quoi le laboratoire participera et comment la ronde est identifiée."
@@ -12466,6 +12484,7 @@ msgstr "Erreur lors du retrait du certificat"
 msgid "Erro ao sair"
 msgstr "Erreur lors de la déconnexion"
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Erro ao salvar"
 msgstr "Impossible d’enregistrer"
@@ -12639,6 +12658,10 @@ msgstr "Choisissez une ligne de lectures pour voir le résultat du point."
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Escolha uma unidade"
 msgstr "Choisissez une succursale"
+
+#: apps/web/src/features/certificates/certificate-language.tsx
+msgid "escolhido para esta calibração"
+msgstr "choisie pour cet étalonnage"
 
 #: apps/web/src/app/router/settings-search.ts
 #: apps/web/src/features/settings/accredited-scope-page.tsx
@@ -14420,6 +14443,10 @@ msgstr "Manquants"
 msgid "Fase no certificado"
 msgstr "Phase dans le certificat"
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Fator de abrangência"
+msgstr "Facteur d’élargissement"
+
 #: apps/web/src/features/methods/reporting-roles.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
@@ -15472,6 +15499,43 @@ msgstr "Identification du laboratoire"
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Identificador curto usado em endereços da organização."
 msgstr "Identifiant court utilisé dans les adresses de l’organisation."
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Idioma"
+msgstr "Langue"
+
+#: apps/web/src/features/certificates/record-page.tsx
+msgctxt "certificate language"
+msgid "Idioma"
+msgstr "Langue"
+
+#: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
+msgid "Idioma da retificação"
+msgstr "Langue de la modification"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "idioma do certificado"
+msgstr "langue du certificat"
+
+#: apps/web/src/features/certificates/certificate-language.tsx
+msgid "Idioma do certificado: <0>{name}</0> ({source})."
+msgstr "Langue du certificat : <0>{name}</0> ({source})."
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/customers/components/customer-create-form.tsx
+#: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Idioma dos certificados"
+msgstr "Langue des certificats"
+
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Idioma dos certificados salvo"
+msgstr "Langue des certificats enregistrée"
+
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Idioma padrão"
+msgstr "Langue par défaut"
 
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
@@ -16784,6 +16848,10 @@ msgstr "Effacer les filtres"
 #: apps/web/src/features/finance/components/finance-data-table.tsx
 msgid "Limpar seleção"
 msgstr "Effacer la sélection"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "língua"
+msgstr "langue"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Linguagem"
@@ -20410,6 +20478,7 @@ msgstr "numéro"
 
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -20544,6 +20613,10 @@ msgstr "Le certificat est mis à disposition lorsque le premier versement est pa
 #: apps/web/src/features/jobs/peek-model.ts
 msgid "O certificado está sendo gerado."
 msgstr "Le certificat est en cours de génération."
+
+#: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
+msgid "O certificado original foi emitido em {originalLanguageName}. A retificação mantém esse idioma, a menos que você escolha outro."
+msgstr "Le certificat d’origine a été émis en {originalLanguageName}. La modification garde cette langue, sauf si vous en choisissez une autre."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "O certificado padrão não pode assinar"
@@ -20772,6 +20845,10 @@ msgstr "L’historique des modifications apparaîtra ici."
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "O hostname em que o portal responde. Trocar o hostname gera um novo token de verificação."
 msgstr "Le nom d’hôte sur lequel le portail répond. Changer le nom d’hôte génère un nouveau jeton de vérification."
+
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "o idioma dos certificados"
+msgstr "la langue des certificats"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "o instrumento"
@@ -21217,6 +21294,10 @@ msgstr "Le rythme s’affiche ici à mesure que des étalonnages sont approuvés
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "O selo da Cgcre (RBC) é o único símbolo implementado."
 msgstr "Le symbole de la Cgcre (RBC) est le seul symbole pris en charge."
+
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "O separador decimal segue o idioma"
+msgstr "Le séparateur décimal suit la langue"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "O serviço de envio ainda não confirmou os registros DNS."
@@ -21929,6 +22010,11 @@ msgstr "les certificats de {target}"
 msgid "os certificados desta unidade"
 msgstr "les certificats de cette succursale"
 
+#: apps/web/src/features/customers/components/customer-create-form.tsx
+#: apps/web/src/features/customers/components/customer-edit-form.tsx
+msgid "Os certificados deste cliente são emitidos neste idioma. Sem escolha, vale o padrão do laboratório. Um certificado já emitido não muda de idioma."
+msgstr "Les certificats de ce client sont émis dans cette langue. Sans choix, la langue par défaut du laboratoire s’applique. Un certificat déjà émis ne change pas de langue."
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Os certificados emitidos a partir de agora e o portal deixam de mostrar o logotipo. Certificados já emitidos não mudam. Você pode enviar outro logo depois."
 msgstr "Les certificats émis à partir de maintenant et le portail n’affichent plus le logo. Les certificats déjà émis ne changent pas. Vous pourrez téléverser un autre logo plus tard."
@@ -22273,6 +22359,15 @@ msgstr "Étalon de référence arrivant à échéance"
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Padrão de referência vencido"
 msgstr "Étalon de référence échu"
+
+#: apps/web/src/features/certificates/certificate-language.tsx
+msgid "padrão do laboratório"
+msgstr "langue par défaut du laboratoire"
+
+#: apps/web/src/features/customers/components/customer-create-form.tsx
+#: apps/web/src/features/customers/components/customer-edit-form.tsx
+msgid "Padrão do laboratório"
+msgstr "Langue par défaut du laboratoire"
 
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Padrão do modelo: <0>{templateAssetType}</0>. Ajuste se este método se aplica a outro tipo."
@@ -23520,6 +23615,10 @@ msgstr "Nous avons rempli les champs qui étaient vides. Vérifiez avant d’enr
 #: apps/web/src/features/methods/runtime/standard-value-cell.tsx
 msgid "Preencher a partir do padrão"
 msgstr "Remplir à partir de l’étalon"
+
+#: apps/web/src/features/certificates/certificate-language.tsx
+msgid "preferência do cliente"
+msgstr "préférence du client"
 
 #: apps/web/src/app/shell/account-menu.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
@@ -26455,6 +26554,10 @@ msgstr "Enregistrer et tester"
 msgid "Salvar e verificar"
 msgstr "Enregistrer et vérifier"
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Salvar idioma"
+msgstr "Enregistrer la langue"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Salvar impressora"
 msgstr "Enregistrer l’imprimante"
@@ -27966,6 +28069,10 @@ msgstr "Seul l’administrateur de l’organisation modifie la garde."
 msgid "Só o administrador da organização altera a numeração. Você pode consultar o perfil atual e o exemplo."
 msgstr "Seul l’administrateur de l’organisation modifie la numérotation. Vous pouvez consulter le profil actuel et l’exemple."
 
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Só o administrador da organização altera o idioma padrão. Você pode consultar o atual."
+msgstr "Seul l’administrateur de l’organisation modifie la langue par défaut. Vous pouvez consulter la langue actuelle."
+
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Só o hostname, como portal.suaempresa.com.br."
 msgstr "Le nom d’hôte seulement, comme portal.suaempresa.com.br."
@@ -29184,6 +29291,10 @@ msgstr "Travail en cours"
 msgid "Trabalho não conforme (ISO/IEC 17025, 7.10): registro, disposição e resolução."
 msgstr "Travail non conforme (ISO/IEC 17025, 7.10) : enregistrement, traitement et résolution."
 
+#: apps/web/src/app/router/settings-search.ts
+msgid "tradução"
+msgstr "traduction"
+
 #: apps/web/src/features/finance/payment-methods.ts
 msgid "Transferência bancária"
 msgstr "Virement bancaire"
@@ -29944,6 +30055,10 @@ msgstr "v{latestQuoteVersion} · {latestQuoteStatusLabel}"
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Vale para as OS de {target}"
 msgstr "S’applique aux BT de {target}"
+
+#: apps/web/src/features/settings/certificate-language-page.tsx
+msgid "Vale para os clientes sem idioma próprio (no cadastro do cliente) e é decidido na aprovação: mudar aqui não altera certificados já aprovados."
+msgstr "S’applique aux clients sans langue propre (dans la fiche du client) et est fixée à l’approbation : la modifier ici ne change pas les certificats déjà approuvés."
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Vale para todas as OS sem exceção"
