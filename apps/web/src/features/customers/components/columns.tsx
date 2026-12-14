@@ -108,10 +108,10 @@ export const clientsColumns: ColumnDef<Client>[] = [
     ),
   },
   {
-    accessorKey: 'authOrganizationId',
+    accessorKey: 'hasPortalAccess',
     header: () => t`Portal`,
     cell: ({ row }) => (
-      <PortalBadge linked={Boolean(row.original.authOrganizationId)} />
+      <PortalBadge linked={row.original.hasPortalAccess === true} />
     ),
   },
 ]

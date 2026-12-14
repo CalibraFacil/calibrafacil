@@ -62,7 +62,7 @@ const CUSTOMER_PROPERTIES = [
   'email',
   'groupName',
   'qualification',
-  'authOrganizationId',
+  'hasPortalAccess',
 ] as const
 
 export function ClientsPage({
@@ -253,7 +253,7 @@ export function ClientsPage({
                   { id: 'email', label: t`Contato` },
                   { id: 'groupName', label: t`Grupo` },
                   { id: 'qualification', label: t`Qualificação` },
-                  { id: 'authOrganizationId', label: t`Portal` },
+                  { id: 'hasPortalAccess', label: t`Portal` },
                 ]}
                 hidden={display.hidden}
                 onHiddenChange={display.setHidden}
@@ -325,7 +325,7 @@ export function ClientsPage({
                         subtitle={client.tradeName ?? client.email}
                         badge={
                           <PortalBadge
-                            linked={Boolean(client.authOrganizationId)}
+                            linked={client.hasPortalAccess === true}
                           />
                         }
                         facts={[client.taxId, client.groupName]}
