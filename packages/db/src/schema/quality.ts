@@ -161,6 +161,10 @@ export const correctiveAction = pgTable(
   "corrective_action",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     capaNumber: text("capa_number").notNull(),
     organizationId: text("organization_id")
       .notNull()
@@ -294,6 +298,10 @@ export const nonConformance = pgTable(
   "non_conformance",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     ncNumber: text("nc_number").notNull(),
     organizationId: text("organization_id")
       .notNull()
@@ -373,6 +381,10 @@ export const personnelCompetence = pgTable(
   "personnel_competence",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     organizationId: text("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "restrict" }),
@@ -607,6 +619,10 @@ export const proficiencyTest = pgTable(
   "proficiency_test",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     organizationId: text("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "restrict" }),
@@ -800,6 +816,10 @@ export const controlChart = pgTable(
   "control_chart",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     organizationId: text("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "restrict" }),

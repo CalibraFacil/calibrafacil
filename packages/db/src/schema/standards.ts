@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type {
   MassProfileStatus,
   ReferenceStandardStatus,
@@ -119,6 +120,10 @@ export const referenceStandard = pgTable(
   "reference_standard",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     unitId: integer("unit_id")
       .notNull()
       .references(() => organizationUnit.id, { onDelete: "restrict" }),

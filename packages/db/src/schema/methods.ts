@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { MethodStatus } from "@calibra-facil/schemas/machines";
 import type { MethodMeasurementModel } from "@calibra-facil/schemas";
 import type { UNCERTAINTY_DISTRIBUTIONS } from "@calibra-facil/shared";
@@ -211,6 +212,10 @@ export const calibrationMethod = pgTable(
   "calibration_method",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     organizationId: text("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),

@@ -20,6 +20,10 @@ export const service = pgTable(
   "service",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     unitId: integer("unit_id")
       .notNull()
       .references(() => organizationUnit.id, { onDelete: "restrict" }),
@@ -85,6 +89,10 @@ export const material = pgTable(
   "material",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     unitId: integer("unit_id")
       .notNull()
       .references(() => organizationUnit.id, { onDelete: "restrict" }),

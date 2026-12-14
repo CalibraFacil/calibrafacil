@@ -330,6 +330,10 @@ export const calibrationJob = pgTable(
   "calibration_job",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     jobId: text("job_id").notNull(),
     certificateName: text("certificate_name"),
     certificateNumberingSnapshot: jsonb(
