@@ -28,7 +28,7 @@ export type ListShortcut = {
   scope: 'row' | 'list'
 }
 
-export const LIST_SHORTCUTS: readonly ListShortcut[] = [
+const LIST_SHORTCUTS: readonly ListShortcut[] = [
   {
     id: 'next',
     keys: [{ key: 'j' }, { key: 'ArrowDown' }],
@@ -79,7 +79,7 @@ export const LIST_SHORTCUTS: readonly ListShortcut[] = [
   },
 ]
 
-export function listShortcut(id: ListShortcutId): ListShortcut {
+function listShortcut(id: ListShortcutId): ListShortcut {
   const found = LIST_SHORTCUTS.find((shortcut) => shortcut.id === id)
   if (!found) throw new Error(`Unknown list shortcut: ${id}`)
   return found
