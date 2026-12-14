@@ -444,7 +444,6 @@ export type PortalServiceOrderNfseResponse = z.infer<
   typeof portalServiceOrderNfseResponseSchema
 >;
 
-/** POST .../quotes/:quoteId/approve and /reject. */
 export const portalQuoteDecisionResponseSchema = z.object({
   ok: z.literal(true),
 });

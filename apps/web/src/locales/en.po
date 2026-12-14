@@ -466,6 +466,10 @@ msgstr "{certifiedCount, plural, one {# certified value} other {# certified valu
 msgid "{certifiedCount, plural, =0 {0 valores} one {# valor} other {# valores}}"
 msgstr "{certifiedCount, plural, one {# value} other {# values}}"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
+msgstr "{changed} The note's events could not be read; check that it was not canceled."
+
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "{channelCount, plural, =0 {0 canais metrológicos} one {# canal metrológico} other {# canais metrológicos}}"
 msgstr "{channelCount, plural, one {# metrological channel} other {# metrological channels}}"
@@ -502,6 +506,10 @@ msgstr "{code} · new issuance requested; its progress appears in the “Last de
 #: apps/web/src/features/review/review-model.ts
 msgid "{code} · o motivo ficou no histórico."
 msgstr "{code} · the reason stays in the history."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "{code} (item {lc116} da LC 116)"
+msgstr "{code} (item {lc116} of LC 116)"
 
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "{code} aprovada."
@@ -1364,6 +1372,10 @@ msgstr "{name}, has pending items"
 msgid "{names} serão avisados."
 msgstr "{names} will be notified."
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "{nationalCode} · NBS {nbsCode}"
+msgstr "{nationalCode} · NBS {nbsCode}"
+
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "{negativeCount} com margem negativa"
 msgstr "{negativeCount} with negative margin"
@@ -2129,6 +2141,10 @@ msgstr "203 dpi"
 msgid "20kg-M1"
 msgstr "20kg-M1"
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "3 dígitos, quando o município exige um código complementar."
+msgstr "3 digits, when the municipality requires a complementary code."
+
 #: apps/web/src/features/settings/integrations/omie-model.ts
 msgid "30 · Terceira etapa"
 msgstr "30 · Third stage"
@@ -2158,6 +2174,14 @@ msgstr "5 whys"
 msgid "50 · Faturar (o Omie fatura a OS)"
 msgstr "50 · Bill (Omie bills the SO)"
 
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "50 caracteres, como no DANFSe. Com o XML, a chave é lida do arquivo."
+msgstr "50 characters, as on the DANFSe. With the XML, the key is read from the file."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "6 dígitos: item e subitem da LC 116 mais o desdobro nacional (ex.: 17.09.01)."
+msgstr "6 digits: the LC 116 item and subitem plus the national breakdown (e.g. 17.09.01)."
+
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "61–90 dias"
 msgstr "61–90 days"
@@ -2165,6 +2189,14 @@ msgstr "61–90 days"
 #: apps/web/src/features/reports/model.ts
 msgid "7 dias"
 msgstr "7 days"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "7 dígitos. É o município emissor da nota."
+msgstr "7 digits. It is the municipality that issues the invoice."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS."
+msgstr "9 digits (e.g. 1.1404.42.00). Required with the IBS and CBS fields."
 
 #: apps/web/src/features/dashboard/components/home-management.tsx
 #: apps/web/src/features/reports/model.ts
@@ -2328,6 +2360,10 @@ msgstr "The CAPA went back to implementation."
 msgid "A carta é reavaliada sem esta leitura: limites, regras e o status podem mudar. A leitura removida não pode ser recuperada."
 msgstr "The chart is re-evaluated without this reading: limits, rules and the status may change. A removed reading cannot be recovered."
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A carteira desta unidade está vazia. Envie o e-CNPJ A1 do laboratório em Configurações → Certificados ICP."
+msgstr "This branch's wallet is empty. Upload the laboratory's A1 e-CNPJ in Settings → ICP certificates."
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "A chave atual para de funcionar na hora e uma nova é gerada, exibida uma única vez. Atualize o sistema que a usa antes de fechar."
 msgstr "The current key stops working immediately and a new one is generated, shown only once. Update the system that uses it before closing."
@@ -2335,6 +2371,10 @@ msgstr "The current key stops working immediately and a new one is generated, sh
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "a chave criada"
 msgstr "the created key"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A chave de acesso tem 50 caracteres; confira o que foi digitado"
+msgstr "The access key has 50 characters; check what was typed"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "A chave para de funcionar na hora e não pode ser reativada. Os sistemas que a usam perdem o acesso à API."
@@ -2412,6 +2452,10 @@ msgstr "The execution date cannot be in the future"
 msgid "A data de validade não é posterior à data de calibração. Confira as duas no certificado."
 msgstr "The due date is not after the calibration date. Check both on the certificate."
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "A data do serviço não pode ser futura"
+msgstr "The service date cannot be in the future"
+
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "A data é anterior ao limite sem justificativa."
 msgstr "The date is before the limit without a justification."
@@ -2423,6 +2467,10 @@ msgstr "To decide"
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "A decisão roda na página do registro, com a confirmação e o motivo que ela exige. Ao voltar, a fila mostra o estado confirmado pelo servidor."
 msgstr "The decision runs on the record's page, with the confirmation and reason it requires. When you come back, the queue shows the state the server confirmed."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A declaração foi encerrada sem nota"
+msgstr "The declaration was closed without a note"
 
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -2477,6 +2525,14 @@ msgstr "The label is being generated."
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "A execução é o início do fluxo desta calibração."
 msgstr "Execution is the start of this calibration's workflow."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A explicação tem no máximo 255 caracteres"
+msgstr "The explanation has at most 255 characters"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A explicação tem no máximo 500 caracteres"
+msgstr "The explanation takes at most 500 characters"
 
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 msgid "a faturar"
@@ -2574,6 +2630,18 @@ msgstr "The NC moves to “Under review” and the decision enters the history. 
 msgid "A NC passa a “Resolvida” e deixa de aceitar alterações: a correção fica registrada, com autor e data, e não pode ser reaberta."
 msgstr "The NC becomes “Resolved” and stops accepting changes: the correction is recorded, with author and date, and cannot be reopened."
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A nota ainda não foi autorizada"
+msgstr "The note has not been authorized yet"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A nota ainda não foi conferida no sistema nacional."
+msgstr "The invoice has not been checked against the national system yet."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A nota foi emitida no ambiente de testes e não tem valor fiscal. O registro sai deste documento e as linhas ficam livres para a nota de verdade."
+msgstr "The note was issued in the test environment and has no fiscal value. The record leaves this document and its lines become free for the real note."
+
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 msgid "A nuvem não aceitará estas alterações como estão, então elas saíram da fila de envio. Corrija o problema e tente novamente, ou descarte a alteração."
 msgstr "The cloud will not accept these changes as they are, so they left the send queue. Fix the problem and try again, or discard the change."
@@ -2658,6 +2726,10 @@ msgstr "from {minText} {unit}"
 msgid "A partir de agora os e-mails de OS, orçamentos e portal saem de {fromAddress}, no lugar do remetente padrão da plataforma."
 msgstr "From now on, service order, quote and portal emails are sent from {fromAddress}, instead of the platform's default sender."
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A partir de agora, cada nota emitida por esta unidade tem valor fiscal e vale como confissão dos tributos declarados. Confirme com o contador os dados desta página e os códigos de cada serviço antes de continuar."
+msgstr "From now on, every invoice this branch issues is a real tax document and counts as a declaration of the taxes on it. Check the data on this page and each service's codes with your accountant before you continue."
+
 #: apps/web/src/app/router/route-registry.ts
 msgid "A partir de modelo"
 msgstr "From template"
@@ -2722,6 +2794,10 @@ msgstr "Revision v{version} is published and offered in new calibrations. It can
 msgid "A seleção do instrumento filtra os serviços compatíveis."
 msgstr "The instrument you select filters the compatible services."
 
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "A série e o número desta declaração pertencem a uma NFS-e de outro emissor (chave {foreignKey}). A nota deste documento não foi emitida."
+msgstr "The series and number of this declaration belong to an NFS-e of another issuer (key {foreignKey}). The note of this document was not issued."
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "A sessão conectada em {pendingWhen} sai da sua conta agora e precisará entrar de novo. As demais sessões continuam abertas."
 msgstr "The session connected on {pendingWhen} is signed out of your account now and will need to sign in again. The other sessions stay open."
@@ -2749,6 +2825,10 @@ msgstr "the unit"
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "A unidade deixa de fazer parte do grupo e some da visão consolidada do gestor no portal. O cliente e seus instrumentos não são excluídos, e dá para vincular de novo depois."
 msgstr "The branch is no longer part of the group and disappears from the manager's consolidated view in the portal. The customer and their instruments are not deleted, and you can link it again later."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "A unidade está no ambiente de testes do sistema nacional: a nota não tem valor fiscal."
+msgstr "The branch is in the national system's test environment: the note has no fiscal value."
 
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "A unidade já teve certificado: sem um padrão válido, a emissão é bloqueada"
@@ -2810,6 +2890,10 @@ msgstr "To verify before use"
 #: apps/web/src/runtime/sync-conflict-discard.ts
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "The cloud version is kept and this change leaves the queue: it will not be resent. The discard is recorded with your name and the date."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A visão consolidada está ativa. A identidade fiscal é de cada unidade: selecione uma no seletor da barra lateral para configurar a NFS-e."
+msgstr "The consolidated view is on. Each branch has its own tax identity: pick one in the sidebar selector to set up the NFS-e."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "A visão consolidada está ativa. Selecione uma unidade no seletor da barra lateral para editar o escopo acreditado dela."
@@ -3620,6 +3704,10 @@ msgstr "Waiting for the instrument calibration"
 msgid "Aguardando a calibração no laboratório. Um técnico assume a calibração."
 msgstr "Waiting for the calibration in the laboratory. A technician takes the calibration."
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Aguardando a resposta do sistema nacional."
+msgstr "Waiting for the national system's answer."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Aguardando a revisão final"
 msgstr "Waiting for the final review"
@@ -3850,6 +3938,10 @@ msgstr "Something went wrong loading this page"
 msgid "Alguns registros não responderam"
 msgstr "Some registers did not respond"
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Alíquota do ISS (%)"
+msgstr "ISS rate (%)"
+
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 msgid "Alteração colocada de volta na fila de envio."
 msgstr "Change put back in the send queue."
@@ -3981,12 +4073,17 @@ msgstr "Tomorrow"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
 #: apps/web/src/features/quality/labels.ts
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Ambiente"
 msgstr "Environment"
 
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Ambiente {status}."
 msgstr "Environment {status}."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Ambiente de testes do sistema nacional: a nota não tem valor fiscal."
+msgstr "The national system's test environment: the note has no fiscal value."
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
@@ -4086,6 +4183,10 @@ msgstr "Before approving"
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Antes de conectar, cadastre o aplicativo do laboratório"
 msgstr "Before connecting, register the laboratory's application"
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "Antes de encerrar, o sistema consulta de novo o sistema nacional. O registro só é encerrado se a nota encontrada continuar não sendo a desta declaração; se for a nota deste documento, ou se não houver mais nota, nada muda e a tela diz o que fazer."
+msgstr "Before closing, the system asks the national system again. The record is closed only if the note found is still not this declaration's; if it is this document's note, or if there is no note any more, nothing changes and the screen says what to do."
 
 #: apps/web/src/features/onboarding/activation-checklist.tsx
 msgid "Antes disso: {blockedBy}."
@@ -4688,6 +4789,10 @@ msgstr "Issued charges can go to your ERP without retyping."
 msgid "As condições ambientais são registradas na execução."
 msgstr "Environmental conditions are recorded during execution."
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "as configurações da NFS-e"
+msgstr "the NFS-e settings"
+
 #: apps/web/src/features/review/review-page.tsx
 msgid "As decisões (aprovar calibrações, publicar métodos, dispor NC, verificar CAPA e avaliar competências) são do administrador ou do proprietário do laboratório."
 msgstr "Decisions (approving calibrations, publishing methods, disposing of NCs, verifying CAPAs and evaluating competences) belong to the laboratory's administrator or owner."
@@ -4727,6 +4832,10 @@ msgstr "The lines of the scope published by the accreditation body: quantity, ra
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "As mais antigas podem estar ocultas"
 msgstr "The oldest ones may be hidden"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "As notas desta unidade são emitidas em produção e têm valor fiscal."
+msgstr "This branch's notes are issued in production and have fiscal value."
 
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 msgid "As ordens concluídas aparecem aqui conforme avançam até o recebimento."
@@ -4845,6 +4954,10 @@ msgstr "Signature saved!"
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Assine em papel branco com caneta preta ou azul escura."
 msgstr "Sign on white paper with a black or dark blue pen."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Assistência técnica"
+msgstr "Technical assistance"
 
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Assumo o dever do meu laboratório de VERIFICAR e VALIDAR este método antes de usá-lo. <0>reconheço que marcar estas caixas NÃO constitui essa verificação.</0>"
@@ -5448,6 +5561,10 @@ msgstr "Download certificate"
 msgid "Baixar certificado {name}"
 msgstr "Download certificate {name}"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Baixar DANFSe"
+msgstr "Download DANFSe"
+
 #: apps/web/src/features/jobs/components/issued-record-overlays.tsx
 msgid "Baixar etiqueta QR"
 msgstr "Download QR label"
@@ -5459,6 +5576,10 @@ msgstr "Download PDF"
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "Baixar PDF com QR"
 msgstr "Download PDF with QR"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Baixar XML"
+msgstr "Download XML"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Baixas"
@@ -5944,6 +6065,10 @@ msgstr "Register the reference standards and equipment with their calibration ce
 msgid "Cadastre os pesos de cada classe (M1, F1…) uma vez; as calibrações de massa usam o catálogo para montar a referência."
 msgstr "Register the weights of each class (M1, F1…) once; mass calibrations use the catalog to build the reference."
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Cadastre os serviços da unidade para informar os códigos fiscais de cada um."
+msgstr "Add the branch's services to enter the tax codes of each one."
+
 #: apps/web/src/features/services/list-page.tsx
 msgid "Cadastre os serviços que o laboratório oferece, ligando cada um a um método e a um tipo de instrumento, para usá-los em orçamentos e ordens de serviço."
 msgstr "Add the services the laboratory offers, linking each one to a method and an instrument type, to use them in quotes and service orders."
@@ -6118,6 +6243,14 @@ msgstr "Calibration canceled."
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Calibração criada"
 msgstr "Calibration created"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Calibração de instrumentos com certificado (massa, temperatura, pressão, dimensional e outras grandezas físicas)"
+msgstr "Calibration of instruments with a certificate (mass, temperature, pressure, dimensional and other physical quantities)"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Calibração de instrumentos de grandezas elétricas"
+msgstr "Calibration of instruments for electrical quantities"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Calibração desvinculada"
@@ -6444,6 +6577,8 @@ msgstr "Remote cancellation, deletion and deactivation."
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/detail-page.tsx
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 #: apps/web/src/features/service-orders/components/evaluation-revision-dialog.tsx
@@ -6456,6 +6591,7 @@ msgstr "Remote cancellation, deletion and deactivation."
 #: apps/web/src/features/settings/environment-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 #: apps/web/src/features/settings/organization/members-section.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
@@ -6481,6 +6617,14 @@ msgstr "Cancel “{contractTitle}”?"
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "Cancelar a competência de {subject}?"
 msgstr "Cancel {subject}'s competence?"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Cancelar a NFS-e nº {number}"
+msgstr "Cancel NFS-e no. {number}"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Cancelar a nota"
+msgstr "Cancel the note"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Cancelar a visita de {dayLabel}?"
@@ -6523,6 +6667,10 @@ msgstr "Cancel invitation for {invEmail}"
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Cancelar esta calibração?"
 msgstr "Cancel this calibration?"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Cancelar nota"
+msgstr "Cancel note"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Cancelar revisão"
@@ -7026,6 +7174,10 @@ msgstr "Certificate added!"
 msgid "Certificado aprovado"
 msgstr "Certificate approved"
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificado da NFS-e"
+msgstr "NFS-e certificate"
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Certificado definido como padrão"
 msgstr "Certificate set as default"
@@ -7033,6 +7185,10 @@ msgstr "Certificate set as default"
 #: apps/web/src/app/router/settings-search.ts
 msgid "certificado digital"
 msgstr "digital certificate"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificado digital"
+msgstr "Digital certificate"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Certificado disponível"
@@ -7234,6 +7390,10 @@ msgstr "ICP certificates"
 msgid "Certificados ICP-Brasil"
 msgstr "ICP-Brasil certificates"
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificados que não podem emitir NFS-e"
+msgstr "Certificates that cannot issue NFS-e"
+
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Certificados substituídos por uma retificação: vale o certificado da retificação, e o substituído fica no registro, sem validade. Um certificado retirado (cancelado, sem substituto) não aparece aqui."
 msgstr "Certificates superseded by an amendment: the amendment's certificate is the valid one, and the superseded one stays on record, no longer valid. A withdrawn certificate (canceled, with no replacement) does not appear here."
@@ -7262,6 +7422,10 @@ msgstr "Sequence key"
 #: apps/web/src/app/router/settings-search.ts
 msgid "chave de acesso"
 msgstr "passkey"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Chave de acesso"
+msgstr "Access key"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Chave de API"
@@ -7602,6 +7766,10 @@ msgstr "CMC"
 msgid "CMC(x) = a + b·x, com x em {formRangeUnit} e o resultado em {formCmcUnit}, ou seja, b em {formCmcUnit} por {formRangeUnit}."
 msgstr "CMC(x) = a + b·x, with x in {formRangeUnit} and the result in {formCmcUnit}, that is, b in {formCmcUnit} per {formRangeUnit}."
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "CNPJ"
+msgstr "CNPJ"
+
 #. placeholder {0}: formatCnpj(config.connectedCompanyCnpj)
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "CNPJ {0}"
@@ -7615,6 +7783,10 @@ msgstr "CNPJ copied"
 msgid "CNPJ do laboratório. Ao informar um CNPJ válido preenchemos os campos em branco do endereço e do contato."
 msgstr "The laboratory's CNPJ. When you enter a valid CNPJ, we fill in the blank address and contact fields."
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "CNPJ do perfil da organização"
+msgstr "CNPJ from the organization profile"
+
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 msgid "CNPJ inválido — verifique os dígitos. Você ainda pode salvar."
@@ -7627,6 +7799,14 @@ msgstr "Invalid CNPJ. Check the digits. You can still save."
 #: apps/web/src/lib/cnpj-lookup.ts
 msgid "CNPJ não encontrado na Receita Federal. Preencha manualmente."
 msgstr "CNPJ not found at the Receita Federal. Fill it in manually."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "CNPJ ou CPF"
+msgstr "CNPJ or CPF"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "CNPJ próprio da unidade"
+msgstr "The branch's own CNPJ"
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -7687,6 +7867,16 @@ msgstr "Access code validated"
 msgid "Código de serviço municipal padrão"
 msgstr "Default municipal service code"
 
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código de tributação municipal"
+msgstr "Municipal tax code"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código de tributação nacional"
+msgstr "National tax code"
+
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Código do contrato"
 msgstr "Contract code"
@@ -7707,10 +7897,18 @@ msgstr "Default project code"
 msgid "Código enviado"
 msgstr "Code sent"
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Código IBGE do município"
+msgstr "IBGE code of the municipality"
+
 #: apps/web/src/components/sign-in-form.tsx
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Código inválido."
 msgstr "Invalid code."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código NBS"
+msgstr "NBS code"
 
 #: apps/web/src/components/sign-in-code-step.tsx
 #: apps/web/src/features/auth/claim-account-page.tsx
@@ -7728,6 +7926,26 @@ msgstr "Code verified. Signing in..."
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Código, categoria técnica e rastreabilidade física."
 msgstr "Code, technical category and physical traceability."
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "códigos fiscais"
+msgstr "tax codes"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais de {serviceName}"
+msgstr "Tax codes of {serviceName}"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais dos serviços"
+msgstr "Tax codes of the services"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais removidos"
+msgstr "Tax codes removed"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais salvos"
+msgstr "Tax codes saved"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Coeficiente"
@@ -7864,6 +8082,10 @@ msgstr "How the effectiveness was verified and what was observed."
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Como a peça aparece no catálogo e nos itens das ordens de serviço."
 msgstr "How the part appears in the catalog and in service order items."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Como a unidade se identifica perante o município em cada nota."
+msgstr "How the branch identifies itself to the municipality on each invoice."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Como aparece no certificado de acreditação"
@@ -8348,9 +8570,29 @@ msgstr "Checks the engine's calculation — not your laboratory's measurement pr
 msgid "Conferência, acessórios devolvidos ou observações do cliente."
 msgstr "Verification, returned accessories or customer remarks."
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferida em {verifiedAt}"
+msgstr "Checked on {verifiedAt}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir de novo"
+msgstr "Check again"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir e enviar"
+msgstr "Review and send"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Conferir e enviar a NFS-e"
+msgstr "Review and send the NFS-e"
+
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Conferir endereço do cliente"
 msgstr "Check the customer's address"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir no sistema nacional"
+msgstr "Check in the national system"
 
 #: apps/web/src/app/router/route-registry.ts
 msgid "Config."
@@ -8386,6 +8628,10 @@ msgstr "Configuration removed. Emails go back to the default sender."
 #: apps/web/src/features/settings/settings-nav-disclosure.tsx
 msgid "Configurações"
 msgstr "Settings"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Configurações da NFS-e salvas"
+msgstr "NFS-e settings saved"
 
 #: apps/web/src/routes/dashboard/settings/route.tsx
 msgid "Configurações da sua conta CalibraFácil"
@@ -8503,6 +8749,14 @@ msgstr "Confirm payment"
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Confirmar disposição"
 msgstr "Confirm disposition"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Confirmar e emitir a nota"
+msgstr "Confirm and issue the note"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Confirmar e enviar a nota de teste"
+msgstr "Confirm and send the test note"
 
 #: apps/web/src/features/quality/components/capa-verify-dialog.tsx
 msgid "Confirmar eficácia"
@@ -8625,6 +8879,10 @@ msgstr "Payment checking on"
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Consulta fiscal concluída"
 msgstr "Tax lookup completed"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Consulta pública"
+msgstr "Public lookup"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Consulta validada"
@@ -9706,6 +9964,11 @@ msgstr "Details that identify the customer on quotes, orders and certificates."
 msgid "Dados salvos com sucesso!"
 msgstr "Data saved successfully!"
 
+#. Completes "As alterações ___ ainda não foram salvas" (unsaved changes)
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "das configurações da NFS-e"
+msgstr "to the NFS-e settings"
+
 #: apps/web/src/app/router/settings-search.ts
 msgid "data"
 msgstr "date"
@@ -9801,6 +10064,10 @@ msgstr "Provider report date"
 msgid "Data do relatório do provedor é obrigatória"
 msgstr "Provider report date is required"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Data do serviço"
+msgstr "Service date"
+
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Data e hora ISO"
 msgstr "ISO date and time"
@@ -9812,6 +10079,10 @@ msgstr "Date and technician set. The laboratory completes the visit after the fi
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Data em que o cliente reconheceu formalmente os requisitos de qualidade do contrato ativo."
 msgstr "Date on which the customer formally acknowledged the quality requirements of the active contract."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Data em que o serviço foi concluído"
+msgstr "Date the service was completed"
 
 #: apps/web/src/lib/status-help.ts
 msgid "Data proposta, ainda não confirmada. O laboratório confirma a data e o técnico."
@@ -9840,6 +10111,18 @@ msgstr "From"
 #: apps/web/src/features/reports/page.tsx
 msgid "de {unitsIncluded}"
 msgstr "of {unitsIncluded}"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "De 1 a 49999, a faixa de emissão por aplicativo. Use uma série que nenhum outro emissor do laboratório usa."
+msgstr "From 1 to 49999, the range for issuing from an application. Use a series no other issuer of the laboratory uses."
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "De 15 a 255 caracteres. Vai no registro do cancelamento."
+msgstr "15 to 255 characters. It goes on the cancellation record."
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "De 15 a 500 caracteres. Fica no histórico, com o seu nome e a chave da nota encontrada."
+msgstr "From 15 to 500 characters. It stays in the history, with your name and the key of the note found."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Dê preço aos serviços"
@@ -10156,6 +10439,7 @@ msgid "Descartado. A classificação pode ser revertida."
 msgstr "Discarded. The classification can be reverted."
 
 #: apps/web/src/features/jobs/components/execution-unsaved-guard.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
 #: apps/web/src/features/settings/settings-page.tsx
 #: apps/web/src/features/settings/staged-choice.tsx
 #: apps/web/src/features/sync/components/blocked-events-section.tsx
@@ -10177,6 +10461,10 @@ msgstr "Discard this calibration's readings?"
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Descartar esta alteração?"
 msgstr "Discard this change?"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Descartar este rascunho?"
+msgstr "Discard this draft?"
 
 #: apps/web/src/runtime/sync-conflict-discard.ts
 msgid "Descartar leituras"
@@ -10208,6 +10496,10 @@ msgstr "Disconnect"
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Desconto"
 msgstr "Discount"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Desconto incondicionado"
+msgstr "Unconditional discount"
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Descontos acordados, exceções ou notas operacionais. Não aparecem para o cliente."
@@ -10290,6 +10582,7 @@ msgstr "Describe the repair, adjustment or procedure performed."
 #: apps/web/src/features/methods/builder/diagnostics.ts
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/record-model.ts
+#: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/components/nc-columns.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
@@ -10379,6 +10672,10 @@ msgstr "Handling"
 msgid "Destinatário"
 msgstr "Recipient"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Desvincular"
+msgstr "Unlink"
+
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Desvincular {branchName}"
 msgstr "Unlink {branchName}"
@@ -10386,6 +10683,10 @@ msgstr "Unlink {branchName}"
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Desvincular {removeName}?"
 msgstr "Unlink {removeName}?"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Desvincular esta NFS-e?"
+msgstr "Unlink this NFS-e?"
 
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Desvincular unidade"
@@ -11137,6 +11438,10 @@ msgstr "Remote drift"
 msgid "e {restNumbers}"
 msgstr "and {restNumbers}"
 
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "É a data de competência da nota."
+msgstr "It is the note's competence date."
+
 #: apps/web/src/features/review/components/point-map.tsx
 msgid "E mais {moreExceptions} nas leituras abaixo."
 msgstr "And {moreExceptions} more in the readings below."
@@ -11180,6 +11485,7 @@ msgstr "Editing for a local conflict"
 #: apps/web/src/features/services/detail-page.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/environment-page.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/record-model.ts
 msgid "Editar"
@@ -11425,6 +11731,10 @@ msgstr "Blank = \"On request\"."
 msgid "Em branco = \"un\"."
 msgstr "Blank = \"un\"."
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota. Com retenção pelo tomador, informe a alíquota efetiva de ISS do mês anterior ao do serviço (LC 123, art. 21, § 4º) e atualize-a todo mês: sem ela na nota, o tomador retém 5%."
+msgstr "Leave blank for a Simples Nacional taxpayer that computes the ISS inside the regime: the note does not state the rate. With withholding by the customer, enter the effective ISS rate of the month before the service (LC 123, art. 21, § 4º) and update it every month: without it on the note, the customer withholds 5%."
+
 #: apps/web/src/features/reports/page.tsx
 msgid "em breve"
 msgstr "soon"
@@ -11500,6 +11810,10 @@ msgstr "Being prepared by the laboratory; the customer only receives it once it 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Em produção"
 msgstr "In production"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Em produção desde {productionSince}."
+msgstr "In production since {productionSince}."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
@@ -11614,6 +11928,7 @@ msgstr "email@example.com"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/peek-model.ts
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Emissão"
 msgstr "Issuance"
 
@@ -11655,6 +11970,18 @@ msgstr "Issue the first charge from the service orders that are ready to bill."
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "Emite sem assinar"
 msgstr "Issues unsigned"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Emitente"
+msgstr "Issuer"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitida em {issuedAt}"
+msgstr "Issued on {issuedAt}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitida fora do sistema"
+msgstr "Issued outside the system"
 
 #: apps/web/src/features/finance/console/console-vitals.tsx
 #: apps/web/src/features/jobs/detail-model/record.ts
@@ -11699,6 +12026,15 @@ msgstr "Issue document"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Emitir documentos"
 msgstr "Issue documents"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitir NFS-e"
+msgstr "Issue NFS-e"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Emitir NFS-e em produção?"
+msgstr "Issue NFS-e in production?"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Emitir o orçamento v{draftVersion}"
@@ -11789,6 +12125,14 @@ msgstr "End the session on {deviceLabel}, connected on {when}"
 msgid "Encerrar a sessão em {pendingDevice}?"
 msgstr "End the session on {pendingDevice}?"
 
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "Encerrar este registro sem nota"
+msgstr "Close this record without a note"
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "Encerrar libera as linhas do documento para uma nova nota. Faça isso depois de escolher, em Configurações → NFS-e, uma série usada só por este sistema."
+msgstr "Closing frees the document's lines for a new note. Do it after choosing, in Settings → NFS-e, a series used by this system alone."
+
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "encerrar logout desconectar"
 msgstr "end logout disconnect"
@@ -11796,6 +12140,11 @@ msgstr "end logout disconnect"
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Encerrar outras sessões"
 msgstr "End other sessions"
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Encerrar registro"
+msgstr "Close record"
 
 #: apps/web/src/app/router/settings-search.ts
 msgid "encerrar sessão"
@@ -11829,6 +12178,7 @@ msgstr "address"
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/record-model.ts
+#: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -11932,6 +12282,10 @@ msgstr "Proficiency tests"
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "Ensaios de proficiência indisponíveis offline"
 msgstr "Proficiency tests unavailable offline"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Ensaios, medições e laudos técnicos"
+msgstr "Tests, measurements and technical reports"
 
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Entendo que isto cria um RASCUNHO; o método não calibra até passar por Revisão técnica e Aprovação da qualidade (Publicado)."
@@ -12254,6 +12608,18 @@ msgstr "Upload signature"
 msgid "Enviar convite"
 msgstr "Send invitation"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Enviar de novo"
+msgstr "Send again"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Enviar de novo consulta o sistema nacional outra vez; encerrar o registro libera as linhas, e só o proprietário ou um administrador pode fazer isso."
+msgstr "Send again asks the national system once more; closing the record frees the lines, and only the owner or an administrator can do that."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Enviar de novo manda a mesma declaração e nunca cria uma segunda nota."
+msgstr "Sending again transmits the same declaration and never creates a second note."
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
@@ -12564,6 +12930,7 @@ msgstr "Error signing out"
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Erro ao salvar"
 msgstr "Could not save"
 
@@ -12657,6 +13024,14 @@ msgstr "Escalate to CAPA"
 msgid "Escale para CAPA se a causa precisar de ação corretiva."
 msgstr "Escalate to a CAPA if the cause needs a corrective action."
 
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Escolha a regra de retenção do ISS"
+msgstr "Choose the ISS withholding rule"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Escolha a situação perante o Simples Nacional"
+msgstr "Choose the Simples Nacional status"
+
 #: apps/web/src/features/settings/staged-choice.tsx
 msgid "Escolha ainda não aplicada"
 msgstr "Choice not applied yet"
@@ -12673,6 +13048,11 @@ msgstr "Choose the customer and the instrument to create the SO."
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Escolha o escopo da exceção"
 msgstr "Choose the exception scope"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+#: apps/web/src/features/nfse/forms.ts
+msgid "Escolha o motivo do cancelamento"
+msgstr "Choose the reason for the cancellation"
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "Escolha o motivo e descreva o que corrigir."
@@ -12738,8 +13118,14 @@ msgstr "Choose a notification in the list to read it here."
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/features/settings/environment-page.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Escolha uma unidade"
 msgstr "Choose a unit"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Escolha…"
+msgstr "Choose…"
 
 #: apps/web/src/features/command-palette/command-palette.tsx
 msgid "Escolher o idioma…"
@@ -12915,6 +13301,10 @@ msgstr "This calibration will supersede the original certificate when it is issu
 msgid "Esta configuração usa a sua própria conta do serviço de envio."
 msgstr "This configuration uses your own account on the sending service."
 
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Esta é a declaração que será assinada com o certificado do laboratório e enviada ao sistema nacional. Confira cada valor: depois de autorizada, uma nota só é corrigida com cancelamento."
+msgstr "This is the declaration that will be signed with the laboratory's certificate and sent to the national system. Check every value: once authorized, a note can only be corrected by cancelling it."
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "está em conflito e precisa de uma decisão"
 msgstr "is in conflict and needs a decision"
@@ -12951,9 +13341,18 @@ msgstr "This change requires {label} on the calibration's page."
 msgid "Esta mudança não existe no fluxo da calibração."
 msgstr "This change does not exist in the calibration workflow."
 
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Esta nota ainda não pode ser emitida"
+msgstr "This note cannot be issued yet"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Esta nota tem valor fiscal: ao confirmar, ela é emitida de verdade."
+msgstr "This note has fiscal value: confirming issues it for real."
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/features/settings/environment-page.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Esta organização ainda não tem uma unidade ativa para configurar."
 msgstr "This organization does not have an active unit to configure yet."
 
@@ -12976,6 +13375,10 @@ msgstr "This week"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Esta unidade agora emite sem assinatura digital"
 msgstr "This unit now issues without a digital signature"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Esta unidade ainda não pode emitir NFS-e"
+msgstr "This branch cannot issue NFS-e yet"
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Esta versão do aplicativo não envia arquivos de anexo. Atualize o aplicativo e reenvie o anexo."
@@ -13074,6 +13477,10 @@ msgstr "This device"
 msgid "Este documento não tem itens."
 msgstr "This document has no items."
 
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Este documento tem serviços com códigos fiscais diferentes e vira {noteCount} notas, uma por código. Cada uma é conferida e confirmada à parte."
+msgstr "This document has services with different fiscal codes and becomes {noteCount} notes, one per code. Each is reviewed and confirmed on its own."
+
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "este domínio"
 msgstr "this domain"
@@ -13130,6 +13537,10 @@ msgstr "This method is published and cannot be edited directly. Create a new dra
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "This browser does not offer passkeys in this context. Use one of the email methods below."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
+msgstr "This draft can no longer be sent. Discard it and prepare the NFS-e again."
 
 #: apps/web/src/features/command-palette/commands.ts
 msgid "Este registro"
@@ -13935,6 +14346,14 @@ msgstr "expired"
 msgid "Expirado"
 msgstr "Expired"
 
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Explicação"
+msgstr "Explanation"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Explique o motivo com pelo menos 15 caracteres"
+msgstr "Explain the reason in at least 15 characters"
+
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Explique o registro retroativo"
 msgstr "Explain the backdated entry"
@@ -13942,6 +14361,10 @@ msgstr "Explain the backdated entry"
 #: apps/web/src/features/jobs/execute-page-helpers.ts
 msgid "explique o registro retroativo."
 msgstr "explain the backdated entry."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Explique por que o registro está sendo encerrado, com pelo menos 15 caracteres"
+msgstr "Explain why the record is being closed, in at least 15 characters"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Exportação de vendas e itens comerciais."
@@ -14616,6 +15039,7 @@ msgstr "close"
 #: apps/web/src/features/command-palette/result-actions-page.tsx
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 #: apps/web/src/features/onboarding/tour.ts
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Fechar"
@@ -14902,6 +15326,10 @@ msgstr "Data source: cloud"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Fonte, cabo, maleta, adaptadores"
 msgstr "Power supply, cable, case, adapters"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Fonte:"
+msgstr "Source:"
 
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
@@ -15612,6 +16040,10 @@ msgstr "Round identification"
 msgid "Identificação do laboratório"
 msgstr "Laboratory identification"
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Identificação fiscal"
+msgstr "Tax identification"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Identificador curto usado em endereços da organização."
 msgstr "Short identifier used in the organization's addresses."
@@ -15771,6 +16203,7 @@ msgstr "inactive"
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
 #: apps/web/src/features/settings/integrations/omie-card.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Inativo"
 msgstr "Inactive"
 
@@ -15975,9 +16408,17 @@ msgstr "Information"
 msgid "Informações do cliente"
 msgstr "Customer information"
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Informar códigos"
+msgstr "Enter codes"
+
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
 msgid "Informativo"
 msgstr "Informational"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe a alíquota em percentual, ou deixe em branco"
+msgstr "Enter the rate as a percentage, or leave it blank"
 
 #: apps/web/src/features/settings/integrations/omie-model.ts
 msgid "Informe a app key e o app secret do Omie."
@@ -15986,6 +16427,10 @@ msgstr "Enter the Omie app key and app secret."
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Informe a Base URL do conector."
 msgstr "Enter the connector's Base URL."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Informe a chave de acesso ou envie o XML da NFS-e"
+msgstr "Enter the access key or upload the NFS-e XML"
 
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Informe a condição aparente de recebimento"
@@ -16007,6 +16452,10 @@ msgstr "Enter the detection date"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Informe a data do relatório"
 msgstr "Enter the report date"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Informe a data em que o serviço foi concluído"
+msgstr "Enter the date the service was completed"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Informe a descrição de todos os itens."
@@ -16044,6 +16493,10 @@ msgstr "Enter the {fieldLabel}"
 msgid "Informe o CNPJ do cliente: razão social, endereço e contato vêm preenchidos."
 msgstr "Enter the customer's CNPJ: legal name, address and contact come filled in."
 
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe o código de tributação nacional"
+msgstr "Enter the national tax code"
+
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Informe o defeito reclamado"
 msgstr "Enter the claimed defect"
@@ -16063,6 +16516,10 @@ msgstr "Enter the start of the validity."
 #: apps/web/src/features/jobs/execute-page-helpers.ts
 msgid "informe o local da calibração."
 msgstr "enter the calibration location."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Informe o local real. É o município do local da prestação na nota; onde o ISS é devido, o sistema nacional calcula pelo código do serviço (para calibração e manutenção, o município do laboratório)."
+msgstr "Give the actual place. It is the municipality of the place of service on the note; where the ISS is due, the national system computes from the service code (for calibration and maintenance, the laboratory's municipality)."
 
 #: apps/web/src/features/settings/organization/delete-organization-form.ts
 msgid "Informe o motivo da exclusão (mínimo de {SOFT_DELETE_REASON_MIN_LENGTH} caracteres)"
@@ -16122,6 +16579,11 @@ msgstr "Enter where the calibration was performed"
 msgid "Informe onde o módulo de display/indicador está localizado no instrumento."
 msgstr "Say where the display/indicator module is located on the instrument."
 
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Informe onde o serviço foi prestado"
+msgstr "Say where the service was rendered"
+
 #: apps/web/src/components/sign-in-form.tsx
 msgid "Informe seu email para receber o acesso."
 msgstr "Enter your email to get access."
@@ -16153,6 +16615,14 @@ msgstr "Enter a number"
 #: apps/web/src/features/spc/forms.ts
 msgid "Informe um número inteiro"
 msgstr "Enter a whole number"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe um número inteiro a partir de 1"
+msgstr "Enter a whole number, 1 or higher"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe um percentual entre 0 e 99,99, ou deixe em branco"
+msgstr "Enter a percentage between 0 and 99.99, or leave it blank"
 
 #: apps/web/src/features/quality/forms.ts
 msgid "Informe um valor maior que zero"
@@ -16247,6 +16717,11 @@ msgstr "Registration"
 #: apps/web/src/app/router/settings-search.ts
 msgid "inscrição estadual"
 msgstr "state registration"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Inscrição municipal"
+msgstr "Municipal registration"
 
 #: apps/web/src/features/methods/runtime/measurement-number-cell.tsx
 msgid "Inserir valor certificado"
@@ -16516,6 +16991,14 @@ msgstr "Go to home"
 msgid "Ir para o painel"
 msgstr "Go to the dashboard"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "ISS"
+msgstr "ISS"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "ISS {rate}"
+msgstr "ISS {rate}"
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Issuer"
 msgstr "Issuer"
@@ -16548,6 +17031,10 @@ msgstr "Items"
 #: apps/web/src/features/finance/billing-lines.tsx
 msgid "Itens da cobrança"
 msgstr "Charge items"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Itens de orçamento e taxa de avaliação não têm serviço. Os códigos fiscais do serviço escolhido valem para essas linhas; sem escolha, elas não podem ser faturadas em NFS-e."
+msgstr "Quote items and the evaluation fee have no service. The tax codes of the service chosen here apply to those lines; with none chosen, they cannot be invoiced on an NFS-e."
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Itens do documento"
@@ -16726,6 +17213,30 @@ msgstr "CL"
 msgid "LC (linha central)"
 msgstr "CL (centre line)"
 
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 14.01 (revisão, conserto, manutenção e conservação de aparelhos e equipamentos). As peças e partes empregadas ficam sujeitas ao ICMS e vão em NF-e, fora da NFS-e. NBS 1.2001.82.00 (manutenção e reparação de instrumentos de precisão)."
+msgstr "LC 116, subitem 14.01 (servicing, repair, maintenance and conservation of devices and equipment). The parts used are subject to ICMS and go on a goods invoice (NF-e), outside the NFS-e. NBS 1.2001.82.00 (maintenance and repair of precision instruments)."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 14.02 (assistência técnica)."
+msgstr "LC 116, subitem 14.02 (technical assistance)."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 17.09 (perícias, laudos, exames técnicos e análises técnicas). A lista não nomeia calibração; a CNAE 7120-1/00 (testes e análises técnicas) inclui os serviços de calibração de instrumentos. Há municípios que tratam calibração como 14.01: confirme."
+msgstr "LC 116, subitem 17.09 (expert reports, technical examinations and technical analyses). The list does not name calibration; CNAE 7120-1/00 (technical testing and analysis) includes instrument calibration services. Some municipalities treat calibration as 14.01: confirm."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 17.09. NBS 1.1404.43.00 (análise e exames técnicos de sistemas elétricos e mecânicos), na tabela de correlação do sistema nacional."
+msgstr "LC 116, subitem 17.09. NBS 1.1404.43.00 (technical analysis and examination of electrical and mechanical systems), in the national system's correlation table."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 17.09. NBS 1.1404.49.00 (análise e exames técnicos não classificados em outras posições)."
+msgstr "LC 116, subitem 17.09. NBS 1.1404.49.00 (technical analysis and examination not classified elsewhere)."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 8.02 (instrução, treinamento e avaliação de conhecimentos). NBS 1.2205.19.00 (outros serviços de educação, inclusive treinamento)."
+msgstr "LC 116, subitem 8.02 (instruction, training and assessment of knowledge). NBS 1.2205.19.00 (other education services, including training)."
+
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgid "LC: linha central"
 msgstr "CL: centre line"
@@ -16733,6 +17244,10 @@ msgstr "CL: centre line"
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgid "Legenda da carta"
 msgstr "Chart legend"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Lei 12.741/2012. Em branco, a nota não declara o percentual."
+msgstr "Lei 12.741/2012. Left blank, the invoice declares no percentage."
 
 #: apps/web/src/features/jobs/components/repeatability-table.tsx
 #: apps/web/src/features/spc/components/control-chart.tsx
@@ -16836,6 +17351,10 @@ msgstr "On-site visit reminder"
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Lente"
 msgstr "Lens"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Ler o guia fiscal"
+msgstr "Read the fiscal guide"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -17087,6 +17606,10 @@ msgstr "List replaced parts, codes and quantities."
 msgid "Liste serviços e peças com valor e prazo."
 msgstr "List services and parts with price and lead time."
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Locação de instrumentos não tem ISS (Súmula Vinculante 31) e usa um código próprio (99.04.01), que este sistema ainda não emite: emita pelo emissor nacional e vincule a nota."
+msgstr "Renting out instruments carries no ISS (Súmula Vinculante 31) and uses a code of its own (99.04.01), which this system does not issue yet: issue on the national emitter and link the note."
+
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgctxt "missing item"
 msgid "local"
@@ -17105,6 +17628,10 @@ msgstr "Local"
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 msgid "Local da calibração"
 msgstr "Calibration location"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Local da prestação"
+msgstr "Place of service"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Local do serviço"
@@ -17245,6 +17772,10 @@ msgstr "Keep calibration"
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Manual"
 msgstr "Manual"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Manutenção, ajuste e conserto de instrumentos"
+msgstr "Maintenance, adjustment and repair of instruments"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Mão de obra:\n"
@@ -17977,6 +18508,8 @@ msgstr "Show all {count} readings"
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/finance/certificate-release.tsx
 #: apps/web/src/features/methods/detail-page.tsx
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Motivo"
 msgstr "Reason"
@@ -18064,6 +18597,10 @@ msgstr "Reason the block was not performed"
 msgid "Motivo do cancelamento"
 msgstr "Cancellation reason"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Motivo do cancelamento:"
+msgstr "Reason for cancellation:"
+
 #: apps/web/src/runtime/sync-conflict-discard.ts
 msgid "Motivo do descarte (obrigatório)"
 msgstr "Reason for the discard (required)"
@@ -18113,6 +18650,10 @@ msgstr "Move to"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Movimentos entre contas financeiras."
 msgstr "Transfers between financial accounts."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Muda quando a empresa ultrapassa um sublimite."
+msgstr "It changes when the company exceeds a sub-limit."
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Mudanças recentes em unidades, papéis e atribuições dentro do seu escopo."
@@ -18166,6 +18707,10 @@ msgstr "Change the language…"
 msgid "Mudar o tema…"
 msgstr "Change the theme…"
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Mudar para produção"
+msgstr "Switch to production"
+
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Mudar política"
 msgstr "Change policy"
@@ -18177,6 +18722,15 @@ msgstr "Change rule"
 #: apps/web/src/app/router/settings-search.ts
 msgid "municipal"
 msgstr "municipal"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "municipal {municipalCode}"
+msgstr "municipal {municipalCode}"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Município"
+msgstr "Municipality"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Na entrada"
@@ -18237,6 +18791,14 @@ msgstr "nothing overdue"
 #: apps/web/src/components/settings-nav.tsx
 msgid "Nada encontrado para “{searchedQuery}”."
 msgstr "Nothing found for “{searchedQuery}”."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nada foi enviado ainda. Confira a declaração e confirme para emitir."
+msgstr "Nothing has been sent yet. Review the declaration and confirm to issue."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nada foi enviado ao sistema nacional. As linhas do documento ficam livres para uma nova nota."
+msgstr "Nothing was sent to the national system. The document's lines become free for a new note."
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 msgid "Nada impede o envio."
@@ -18310,6 +18872,10 @@ msgstr "Not connected"
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Não conectado"
 msgstr "Not connected"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Não conferida"
+msgstr "Not checked"
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Não configurada"
@@ -18833,6 +19399,10 @@ msgstr "Could not start the execution"
 msgid "Não foi possível ler a última calibração."
 msgstr "Could not read the last calibration."
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não foi possível ler o arquivo"
+msgstr "Could not read the file"
+
 #: apps/web/src/features/printing/browser-print.ts
 msgid "Não foi possível listar as impressoras do Browser Print"
 msgstr "Could not list the Browser Print printers"
@@ -18905,8 +19475,13 @@ msgstr "There are no indication points to summarize."
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Não informada"
 msgstr "Not provided"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informada na nota"
+msgstr "Not stated on the note"
 
 #: apps/web/src/components/list/record-peek.tsx
 msgid "não informado"
@@ -18916,8 +19491,17 @@ msgstr "not provided"
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Não informado"
 msgstr "Not provided"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informado na nota (o cadastro do cliente está incompleto)"
+msgstr "Not stated on the note (the customer's record is incomplete)"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informados na nota"
+msgstr "Not stated on the note"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "não iniciada"
@@ -18958,6 +19542,14 @@ msgstr "Not needed"
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 msgid "Não pode ser alterado após o cadastro."
 msgstr "Cannot be changed after registration."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Não pode ser faturado em NFS-e"
+msgstr "Cannot be invoiced on an NFS-e"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Não pode voltar dentro da mesma série. Saltos não são problema: uma declaração recusada gasta o seu número, e o sistema nacional só exige que a identificação não se repita."
+msgstr "It cannot go back within the same series. Gaps are not a problem: a refused declaration spends its number, and the national system only requires that the identification never repeats."
 
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
@@ -19040,6 +19632,14 @@ msgstr "Unknown browser"
 msgid "navegar"
 msgstr "navigate"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "NBS"
+msgstr "NBS"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "NBS {nbs}"
+msgstr "NBS {nbs}"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/quality/components/nc-columns.tsx
@@ -19083,6 +19683,7 @@ msgstr "NCs ({linkedCount})"
 #: apps/web/src/features/jobs/components/review-evidence-aside.tsx
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Nenhum"
 msgstr "None"
 
@@ -19531,6 +20132,10 @@ msgstr "none selected"
 msgid "Nenhum selecionado"
 msgstr "None selected"
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Nenhum serviço cadastrado"
+msgstr "No services yet"
+
 #: apps/web/src/features/services/list-page.tsx
 msgid "Nenhum serviço corresponde à busca ou ao filtro aplicado."
 msgstr "No service matches the search or the applied filter."
@@ -19826,6 +20431,10 @@ msgstr "No nonconformities yet"
 msgid "Nenhuma não conformidade combina com a busca e os filtros aplicados."
 msgstr "No nonconformity matches the search and filters applied."
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nenhuma NFS-e para este documento. Emita a nota por aqui, ou vincule uma nota emitida fora do sistema para guardá-la e entregá-la ao cliente pelo portal."
+msgstr "No NFS-e for this document. Issue the note here, or link one issued outside the system to keep it and deliver it to the customer through the portal."
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Nenhuma notificação ao cliente foi gerada para esta NC."
 msgstr "No customer notification was generated for this NC."
@@ -19967,6 +20576,7 @@ msgstr "No units yet"
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/features/settings/environment-page.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Nenhuma unidade ativa encontrada"
 msgstr "No active unit found"
 
@@ -20025,6 +20635,56 @@ msgstr "NF-e and NFS-e"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "NF-e, NFS-e, status, chave e vínculos."
 msgstr "NF-e, NFS-e, status, key and links."
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/nfse/nfse-section.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "NFS-e"
+msgstr "NFS-e"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e cancelada"
+msgstr "NFS-e canceled"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NFS-e conferida: o registro confere com a nota."
+msgstr "NFS-e checked: the record matches the note."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NFS-e conferida: os dados do registro foram atualizados com os da nota."
+msgstr "NFS-e checked: the record was updated with the note's data."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e desvinculada"
+msgstr "NFS-e unlinked"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e em rascunho"
+msgstr "Draft NFS-e"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e enviada ao sistema nacional"
+msgstr "NFS-e sent to the national system"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e enviada de novo ao sistema nacional"
+msgstr "NFS-e sent to the national system again"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e nº {number}"
+msgstr "NFS-e no. {number}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e sem número"
+msgstr "NFS-e with no number"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e vinculada"
+msgstr "NFS-e linked"
+
+#: apps/web/src/app/router/route-registry.ts
+msgid "NFS-e: dados fiscais"
+msgstr "NFS-e: tax settings"
 
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Ninguém da equipe consegue entrar"
@@ -20144,6 +20804,7 @@ msgstr "name"
 #: apps/web/src/features/methods/builder/diagnostics.ts
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/record-model.ts
+#: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -20287,13 +20948,29 @@ msgstr "Note (optional)"
 msgid "Nota da confirmação"
 msgstr "Confirmation note"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nota de teste removida"
+msgstr "Test note removed"
+
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Nota do item {position} (opcional)"
 msgstr "Item {position} note (optional)"
 
+#: apps/web/src/app/router/settings-search.ts
+msgid "nota fiscal"
+msgstr "invoice"
+
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nota fiscal de remessa e recados para o cliente e para a equipe."
 msgstr "Remittance invoice and notes for the customer and the team."
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "nota fiscal de serviço"
+msgstr "service invoice"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nota vinculada. Confira:"
+msgstr "Invoice linked. Check:"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/components/capa-verify-dialog.tsx
@@ -20723,6 +21400,10 @@ msgstr "Cloud"
 msgid "O acesso ao serviço de envio foi recusado. Confira a RESEND_API_KEY na configuração do servidor."
 msgstr "Access to the sending service was denied. Check RESEND_API_KEY in the server configuration."
 
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "O arquivo da nota autorizada. É o documento fiscal: fica guardado e o cliente pode baixá-lo no portal."
+msgstr "The file of the authorized invoice. It is the tax document: it is kept, and the customer can download it in the portal."
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O arquivo deste anexo é maior que o limite de 25 MB."
 msgstr "This attachment's file is larger than the 25 MB limit."
@@ -20823,6 +21504,10 @@ msgstr "The customer declined the quote. The instrument goes back to the custome
 msgid "O CNPJ preenche razão social, endereço e contato."
 msgstr "The CNPJ fills in legal name, address and contact."
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "O código de tributação nacional (item da LC 116), o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu."
+msgstr "The national tax code (LC 116 item), the NBS, the ISS rate and the ISS withholding of each service, as the accountant defined them."
+
 #: apps/web/src/components/sign-in-code-step.tsx
 msgid "O código tem {codeLength} dígitos e expira em 10 minutos."
 msgstr "The code has {codeLength} digits and expires in 10 minutes."
@@ -20865,6 +21550,10 @@ msgstr "The contract takes effect from its start date: the customer's new calibr
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "O DANFSe está sendo gerado e aparece aqui em instantes"
 msgstr "The DANFSe is being generated and will appear here shortly"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "O desconto do documento vai na nota como desconto incondicionado, que reduz a base de cálculo do ISS. Um desconto que depende de algo futuro, como o pagamento em dia, é condicionado e não deve ser lançado como desconto do documento."
+msgstr "The document's discount goes on the note as an unconditional discount, which reduces the ISS tax base. A discount that depends on something in the future, such as paying on time, is conditional and must not be entered as the document's discount."
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O desktop está atualizando o cache local com os dados da nuvem."
@@ -20922,6 +21611,10 @@ msgstr "the email domain"
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "o domínio do portal"
 msgstr "the portal domain"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "O e-CNPJ do laboratório, da carteira de certificados ICP da unidade, que assina a declaração e abre a conexão com o sistema nacional. Um e-CPF não é aceito."
+msgstr "The laboratory's e-CNPJ, from the branch's ICP certificate wallet, which signs the declaration and opens the connection to the national system. An e-CPF is not accepted."
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "O email é a sua identidade de acesso e não pode ser alterado no sistema. Para usar outro endereço, o administrador do laboratório precisa convidá-lo."
@@ -21255,6 +21948,10 @@ msgstr "The certificate PDF is not available yet."
 msgid "O PDF do certificado de calibração fica guardado com o padrão."
 msgstr "The calibration certificate PDF is stored with the standard."
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "O PDF do DANFSe tem no máximo 2 MB"
+msgstr "The DANFSe PDF can be up to 2 MB"
+
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "O PDF emitido, como o cliente o recebe. Clique na página para ver todas."
 msgstr "The issued PDF, as the customer receives it. Click the page to see them all."
@@ -21266,6 +21963,10 @@ msgstr "The PDF was not generated. The approval stays recorded: issue it again o
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "O PDF não foi gerado. A aprovação continua registrada: tente emitir de novo ou devolva a calibração para correção."
 msgstr "The PDF was not generated. The approval stays recorded: try issuing again or return the calibration for correction."
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "O pedido de cancelamento é assinado e enviado ao sistema nacional. O prazo e as condições são do município da nota: se ele não permitir mais o cancelamento, a resposta do sistema nacional aparece aqui e nada muda."
+msgstr "The cancellation request is signed and sent to the national system. The deadline and the conditions are set by the note's municipality: if it no longer allows the cancellation, the national system's answer appears here and nothing changes."
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-form.ts
 msgid "O pedido de conexão expirou ou não é mais válido. Clique em Conectar de novo."
@@ -21436,6 +22137,10 @@ msgstr "This calibration's record is incomplete."
 msgid "O registro dos padrões usados nesta calibração está incompleto."
 msgstr "The record of the standards used in this calibration is incomplete."
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O registro e os arquivos guardados saem deste documento. A nota em si não muda: ela continua válida onde foi emitida."
+msgstr "The record and its stored files leave this document. The invoice itself does not change: it stays valid where it was issued."
+
 #: apps/web/src/features/sync/components/blocked-events-section.tsx
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado com seu nome e a data."
 msgstr "The local record stays on this computer, but this change leaves the queue and will not be sent to the cloud. The discard is recorded with your name and the date."
@@ -21496,6 +22201,22 @@ msgstr "The system shows the warning and does not stop the approval, but a certi
 msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição."
 msgstr "The system shows the warning and does not prevent approval, but a certificate that violates the scope is issued without the mark. Use only during a transition."
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado."
+msgstr "The national system reports that this NFS-e was canceled. The record was updated."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."
+msgstr "The national system reports that this NFS-e was replaced by another. The record was updated."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O sistema nacional recusou a declaração"
+msgstr "The national system refused the declaration"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "O sistema prepara a nota a partir deste documento e mostra tudo o que será declarado. Nada é enviado antes de você conferir e confirmar."
+msgstr "The system prepares the note from this document and shows everything that will be declared. Nothing is sent before you review and confirm."
+
 #: apps/web/src/features/visits/forms.ts
 msgid "o solicitante"
 msgstr "the requester"
@@ -21532,6 +22253,10 @@ msgstr "The text appears in the list and in the NC history."
 msgid "O tipo define quais especificações o instrumento carrega."
 msgstr "The type defines which specifications the instrument carries."
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "O tomador da nota é diferente do cliente deste documento."
+msgstr "The customer on the invoice is different from this document's customer."
+
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "o TXT encontrado {position} de {total}"
 msgstr "the TXT found {position} of {total}"
@@ -21543,6 +22268,14 @@ msgstr "The published TXT is not the expected one"
 #: apps/web/src/features/settings/domain-setup.tsx
 msgid "o valor do registro {recordType} ({recordName})"
 msgstr "the value of the {recordType} record ({recordName})"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O valor do serviço na nota é diferente do total deste documento."
+msgstr "The service amount on the invoice is different from this document's total."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O XML da NFS-e tem no máximo 512 KB"
+msgstr "The NFS-e XML can be up to 512 KB"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "O Zebra Browser Print não foi detectado neste computador. Instale o aplicativo gratuito da Zebra e mantenha-o em execução para imprimir etiquetas térmicas diretamente do navegador."
@@ -21755,6 +22488,10 @@ msgstr "Where each completed order stands between billing and payment."
 msgid "Onde e como o serviço começa."
 msgstr "Where and how the service starts."
 
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Onde o serviço foi prestado?"
+msgstr "Where was the service rendered?"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Onde você opera hoje e o que consegue governar. Muda com a unidade escolhida no topo da barra lateral."
 msgstr "Where you operate today and what you can govern. It changes with the unit chosen at the top of the sidebar."
@@ -21789,6 +22526,10 @@ msgstr "Optional"
 msgid "Opcional agora: pode ser preenchida depois, durante a investigação."
 msgstr "Optional for now: it can be filled in later, during the investigation."
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Opcional no leiaute nacional; alguns municípios exigem."
+msgstr "Optional in the national layout; some municipalities require it."
+
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Opcional, aplicada se o orçamento for recusado."
 msgstr "Optional, applied if the quote is rejected."
@@ -21802,6 +22543,7 @@ msgid "Opcional: a conta em que os recebimentos caem."
 msgstr "Optional: the account payments land in."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Opcional."
 msgstr "Optional."
@@ -22208,6 +22950,10 @@ msgstr "Affected customers are notified by the standard recall, on the standard'
 msgid "Os clientes veem este endereço e o nome do laboratório. As respostas vão para o e-mail de contato da organização."
 msgstr "Customers see this address and the laboratory name. Replies go to the organization's contact email."
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "os códigos fiscais dos serviços"
+msgstr "the services' tax codes"
+
 #: apps/web/src/features/intake/lanes.ts
 msgid "OS com orçamento aguardando o cliente ou recusado."
 msgstr "SOs with a quote awaiting the customer or rejected."
@@ -22235,6 +22981,10 @@ msgstr "This change's data is incomplete or invalid for the cloud."
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Os dados do instrumento ficam congelados no comprovante."
 msgstr "The instrument's data is frozen on the receipt."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Os dados fiscais da unidade para emitir a nota fiscal de serviço pelo sistema nacional. São decisões do contador do laboratório: o sistema não preenche nem sugere nenhum código."
+msgstr "The branch's tax data for issuing the service invoice through the national system. These are decisions of the laboratory's accountant: the system neither fills in nor suggests any code."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Os dispositivos conectados à sua conta. Encerre os que você não reconhece."
@@ -22792,6 +23542,10 @@ msgstr "Global role updated"
 msgid "Papel global definido como {nextRoleLabel}."
 msgstr "Global role set to {nextRoleLabel}."
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Para calibração, manutenção, assistência técnica e treinamento o ISS é devido no município do laboratório, também quando o serviço é feito no cliente. O tomador só retém quando fica nesse mesmo município e a lei municipal o torna responsável; fora disso o sistema nacional recusa a nota (regra E0031)."
+msgstr "For calibration, maintenance, technical assistance and training the ISS is due in the laboratory's municipality, also when the service is done at the customer's site. The customer withholds only when it is in that same municipality and the municipal law makes it liable; otherwise the national system refuses the note (rule E0031)."
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Para CMC percentual da leitura, use a = 0 e b igual à fração (0,02% = 0,0002)."
 msgstr "For a percentage-of-reading CMC, use a = 0 and b equal to the fraction (0.02% = 0.0002)."
@@ -22815,6 +23569,10 @@ msgstr "For billing to flow"
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Para trocar o técnico, use Atribuir na página da calibração."
 msgstr "To change the technician, use Assign on the calibration's page."
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Para uma nota já emitida fora do sistema, no emissor nacional ou pelo contador. Informe a chave de acesso, envie o XML, ou os dois. Nada é enviado ao sistema nacional."
+msgstr "For an invoice already issued outside the system, on the national emitter or by the accountant. Enter the access key, upload the XML, or both. Nothing is sent to the national system."
 
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
 msgid "Parada há"
@@ -22979,6 +23737,10 @@ msgstr "Signed PDF"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "PDF de venda e documentos remotos disponíveis."
 msgstr "Sales PDF and available remote documents."
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "PDF do DANFSe"
+msgstr "DANFSe PDF"
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "PDF emitido"
@@ -23769,6 +24531,10 @@ msgstr "Fill in {fieldLabel}"
 msgid "preencha as leituras obrigatórias."
 msgstr "fill in the required readings."
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Preencha com os códigos confirmados pelo contador do laboratório para este serviço neste município. Nenhum código vem preenchido, e o sistema não confere a classificação."
+msgstr "Fill in the codes the laboratory's accountant confirmed for this service in this municipality. No code comes filled in, and the system does not check the classification."
+
 #: apps/web/src/features/settings/accredited-scope-forms.ts
 msgid "Preencha faixa e CMC com valores numéricos"
 msgstr "Fill in the range and CMC with numeric values"
@@ -23815,6 +24581,10 @@ msgstr "Preparation"
 msgid "Preparando seu acesso…"
 msgstr "Preparing your access…"
 
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Preparar nota"
+msgstr "Prepare note"
+
 #: apps/web/src/app/router/settings-search.ts
 msgid "pressão"
 msgstr "pressure"
@@ -23845,6 +24615,10 @@ msgstr "Gauge pressure"
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Pressão: {reading} hPa (limite: {low}–{high} hPa)"
 msgstr "Pressure: {reading} hPa (limit: {low}–{high} hPa)"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Prestador"
+msgstr "Provider"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/labels.ts
@@ -23937,6 +24711,10 @@ msgstr "processing completed"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Procurando o Zebra Browser Print..."
 msgstr "Looking for Zebra Browser Print..."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Produção restrita é o ambiente de testes do sistema nacional: as notas não têm valor fiscal. A produção só é usada depois de uma confirmação explícita."
+msgstr "Produção restrita is the national system's test environment: its invoices have no tax value. Production is only used after an explicit confirmation."
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Produtos"
@@ -24172,6 +24950,10 @@ msgstr "Next legal verification"
 #: apps/web/src/features/onboarding/tour.ts
 msgid "Próximo"
 msgstr "Next"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Próximo número da DPS"
+msgstr "Next DPS number"
 
 #: apps/web/src/features/jobs/detail-page.tsx
 #: apps/web/src/features/methods/detail-page.tsx
@@ -24618,6 +25400,10 @@ msgstr "Who signs the contract and how it appears on the charges."
 msgid "Quem atua em cada unidade e com qual papel. Administradores e proprietários têm acesso global e não dependem de atribuição."
 msgstr "Who works in each unit and with which role. Administrators and owners have global access and do not depend on an assignment."
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Quem decide é o contador do laboratório. Nenhuma opção vem escolhida."
+msgstr "The laboratory's accountant decides. No option comes preselected."
+
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Quem é o proprietário e que tipo de instrumento está sendo cadastrado."
 msgstr "Who owns it and what type of instrument is being registered."
@@ -24664,6 +25450,10 @@ msgstr "Draft of the analysis (not recorded yet)."
 msgid "Rascunho de cobrança criado"
 msgstr "Charge draft created"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Rascunho descartado"
+msgstr "Draft discarded"
+
 #: apps/web/src/features/methods/record-model.ts
 msgid "Rascunho editado"
 msgstr "Draft edited"
@@ -24708,6 +25498,8 @@ msgid "razão social"
 msgstr "legal name"
 
 #: apps/web/src/features/customers/record-model.ts
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Razão social"
 msgstr "Legal name"
 
@@ -25113,12 +25905,24 @@ msgstr "Refine the search to see the others."
 msgid "Regime"
 msgstr "Regime"
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime de apuração do Simples Nacional"
+msgstr "Simples Nacional tax computation regime"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime especial de tributação municipal"
+msgstr "Special municipal tax regime"
+
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 #: apps/web/src/features/assets/record-model.ts
 msgid "Regime metrológico"
 msgstr "Metrological regime"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime tributário"
+msgstr "Tax regime"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Registra que o cliente confirmou a notificação 7.10 por outro canal. O registro entra no histórico e não pode ser desfeito."
@@ -25378,6 +26182,10 @@ msgstr "SSO verification DNS record"
 msgid "Registro do certificado"
 msgstr "Certificate record"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Registro encerrado; as linhas estão livres"
+msgstr "Record closed; the lines are free"
+
 #: apps/web/src/features/customers/record-model.ts
 msgid "Registro excluído"
 msgstr "Record deleted"
@@ -25578,11 +26386,13 @@ msgstr "remove"
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
 #: apps/web/src/features/jobs/components/execute-stale-standards-alert.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/profile-page.tsx
 #: apps/web/src/features/standards/components/columns.tsx
@@ -25679,6 +26489,10 @@ msgstr "Remove signature"
 msgid "Remover canal"
 msgstr "Remove channel"
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Remover códigos"
+msgstr "Remove codes"
+
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Remover coluna"
 msgstr "Remove column"
@@ -25710,6 +26524,10 @@ msgstr "Remove domain"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Remover entrada"
 msgstr "Remove input"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Remover esta nota de teste?"
+msgstr "Remove this test note?"
 
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 msgid "Remover esta passkey?"
@@ -25777,6 +26595,10 @@ msgstr "Remove member"
 msgid "Remover modelo"
 msgstr "Remove model"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Remover nota de teste"
+msgstr "Remove test note"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Remover o aplicativo Conta Azul?"
 msgstr "Remove the Conta Azul application?"
@@ -25792,6 +26614,10 @@ msgstr "Remove the profile {deletingKey}?"
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Remover o provedor SSO?"
 msgstr "Remove the SSO provider?"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Remover os códigos fiscais deste serviço?"
+msgstr "Remove this service's tax codes?"
 
 #: apps/web/src/features/standards/detail-page.tsx
 #: apps/web/src/features/standards/list-page.tsx
@@ -26228,6 +27054,10 @@ msgstr "Objective summary that may appear in communication with the customer."
 msgid "Retangular"
 msgstr "Rectangular"
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Retenção do ISS"
+msgstr "ISS withholding"
+
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "retificação"
 msgstr "amendment"
@@ -26471,6 +27301,11 @@ msgstr "Review the impact before notifying"
 msgid "Revise o pedido e decida. Aprovar libera a conversão dos instrumentos em calibrações."
 msgstr "Review the request and decide. Approving enables converting the instruments into calibrations."
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Revise os campos destacados"
+msgstr "Review the highlighted fields"
+
 #: apps/web/src/features/finance/forms.ts
 msgid "Revise os dados do contrato."
 msgstr "Review the contract data."
@@ -26709,9 +27544,17 @@ msgstr "Save assignments"
 msgid "Salvar avaliação"
 msgstr "Save assessment"
 
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Salvar códigos"
+msgstr "Save codes"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Salvar configuração"
 msgstr "Save configuration"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Salvar configurações"
+msgstr "Save settings"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Salvar domínio"
@@ -26831,6 +27674,10 @@ msgstr "Saved on the device · syncs when connected"
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 msgid "Salvo no dispositivo <0>{savedAt}</0>"
 msgstr "Saved on the device <0>{savedAt}</0>"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
+msgstr "These are the most common classifications, each with its source. Using a suggestion only fills in the national code and the NBS on this form: check with the accountant and the municipality before saving. This is not tax advice."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "São Paulo"
@@ -27229,6 +28076,14 @@ msgstr "Without a certificate, issuance goes out unsigned"
 #: apps/web/src/features/search/sources.ts
 msgid "Sem cliente"
 msgstr "No customer"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Sem códigos fiscais"
+msgstr "No tax codes"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Sem códigos fiscais, o serviço deixa de poder ser faturado em NFS-e até que sejam informados de novo."
+msgstr "Without tax codes, the service can no longer be invoiced on an NFS-e until they are entered again."
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Sem componentes tipo B. Prefira declarar as fontes de incerteza em um modelo GUM."
@@ -27698,6 +28553,10 @@ msgstr "serial <0>{serialNumber}</0>"
 msgid "Série <0>{serialNumber}</0>"
 msgstr "Serial <0>{serialNumber}</0>"
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Série da DPS"
+msgstr "DPS series"
+
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/services/list-page.tsx
 msgid "serviço"
@@ -27713,6 +28572,7 @@ msgstr "service"
 #: apps/web/src/features/jobs/components/job-peek.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/services/components/columns.tsx
@@ -27746,6 +28606,10 @@ msgstr "Service completed, waiting for final review before release for pickup."
 #: apps/web/src/features/services/new-page.tsx
 msgid "Serviço criado com sucesso!"
 msgstr "Service created successfully!"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Serviço das linhas sem serviço do catálogo"
+msgstr "Service for lines with no catalog service"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Serviço de envio indisponível"
@@ -28040,6 +28904,14 @@ msgstr "Symbol A"
 msgid "Símbolo B"
 msgstr "Symbol B"
 
+#: apps/web/src/app/router/settings-search.ts
+msgid "simples nacional"
+msgstr "simples nacional"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Simples Nacional"
+msgstr "Simples Nacional"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Sinais ativos"
 msgstr "Active signals"
@@ -28185,6 +29057,10 @@ msgstr "Notification status"
 msgid "Situação do certificado"
 msgstr "Certificate status"
 
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Situação perante o Simples Nacional"
+msgstr "Simples Nacional status"
+
 #: apps/web/src/features/customer-groups/overview-page.tsx
 msgid "Situação por unidade"
 msgstr "Status by branch"
@@ -28268,6 +29144,10 @@ msgstr "Only the standard your first calibration will use. The others can be add
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
 msgstr "Only the Cgcre (RBC) seal is implemented. With another body, the certificate carries no mark: it prints the body's name and the number as text."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
+msgstr "Only owners and admins change the tax data. You can see what is set up."
 
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Só um aprovador abre a retificação."
@@ -28686,6 +29566,10 @@ msgstr "Scrap"
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Sugerir composição"
 msgstr "Suggest composition"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Sugestões para laboratórios de calibração"
+msgstr "Suggestions for calibration laboratories"
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Superior"
@@ -29429,6 +30313,10 @@ msgstr "Tolerance"
 msgid "Tolerância do cliente"
 msgstr "Customer tolerance"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Tomador"
+msgstr "Customer"
+
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "Toque nos padrões usados nesta calibração; eles formam a cadeia de rastreabilidade do certificado."
 msgstr "Tap the standards used in this calibration; they form the certificate's traceability chain."
@@ -29536,6 +30424,10 @@ msgstr "Training completed"
 msgid "Treinamento concluído: avaliar a competência e registrar o resultado, que habilita ou não a pessoa."
 msgstr "Training completed: evaluate the competence and record the result, which authorizes the person or not."
 
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Treinamento e cursos"
+msgstr "Training and courses"
+
 #: apps/web/src/components/audit-timeline.tsx
 msgid "Treinamento iniciado"
 msgstr "Training started"
@@ -29561,6 +30453,18 @@ msgstr "Triage"
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Triar solicitação"
 msgstr "Triage request"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Tributação nacional {nationalCode}"
+msgstr "National tax code {nationalCode}"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Tributos aproximados"
+msgstr "Approximate taxes"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Tributos aproximados (%)"
+msgstr "Approximate taxes (%)"
 
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Trilha"
@@ -30121,6 +31025,7 @@ msgid "Usando cache local"
 msgstr "Using local cache"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Usar"
 msgstr "Use"
 
@@ -30500,9 +31405,17 @@ msgstr "Lab value"
 msgid "Valor do padrão"
 msgstr "Standard value"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valor do serviço"
+msgstr "Service amount"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Valor fixo"
 msgstr "Fixed value"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valor líquido"
+msgstr "Net amount"
 
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/spc/forms.ts
@@ -30536,6 +31449,10 @@ msgstr "Unit price of item \"{itemDescription}\": {failureReason}"
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Valor unitário do item {position}"
 msgstr "Unit price of item {position}"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valores"
+msgstr "Amounts"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Valores absolutos"
@@ -31205,6 +32122,15 @@ msgstr "Link"
 msgid "Vincular método"
 msgstr "Link method"
 
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Vincular NFS-e"
+msgstr "Link NFS-e"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Vincular nota"
+msgstr "Link invoice"
+
 #: apps/web/src/features/services/detail-page.tsx
 msgid "Vincular um método permite cálculo automatizado de incerteza e geração de certificados padronizados."
 msgstr "Linking a method enables automated uncertainty calculation and standardized certificate generation."
@@ -31463,6 +32389,9 @@ msgstr "Back in use with the new certificate."
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "Voltar"
 msgstr "Back"
@@ -31555,6 +32484,10 @@ msgstr "WECO · point beyond 3σ"
 msgid "X̄-R (subgrupos)"
 msgstr "X̄-R (subgroups)"
 
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "XML da NFS-e"
+msgstr "NFS-e XML"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Zebra da bancada"
 msgstr "Bench Zebra"
@@ -31587,1021 +32520,3 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
-
-#: apps/web/src/app/shell/module-rail.tsx
-msgid "{label} · G {chord}"
-msgstr "{label} · G {chord}"
-
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "{rangeStart}–{rangeEnd} de {rangeTotal}"
-msgstr "{rangeStart}–{rangeEnd} of {rangeTotal}"
-
-#: apps/web/src/features/settings/integrations/omie-model.ts
-msgid "30 · Terceira etapa"
-msgstr "30 · Third stage"
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "3 dígitos, quando o município exige um código complementar."
-msgstr "3 digits, when the municipality requires a complementary code."
-
-#: apps/web/src/features/settings/integrations/omie-model.ts
-msgid "50 · Faturar (o Omie fatura a OS)"
-msgstr "50 · Bill (Omie bills the SO)"
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "6 dígitos: item e subitem da LC 116 mais o desdobro nacional (ex.: 17.09.01)."
-msgstr "6 digits: the LC 116 item and subitem plus the national breakdown (e.g. 17.09.01)."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "7 dígitos. É o município emissor da nota."
-msgstr "7 digits. It is the municipality that issues the invoice."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS."
-msgstr "9 digits (e.g. 1.1404.42.00). Required with the IBS and CBS fields."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "A carteira desta unidade está vazia. Envie o e-CNPJ A1 do laboratório em Configurações → Certificados ICP."
-msgstr "This branch's wallet is empty. Upload the laboratory's A1 e-CNPJ in Settings → ICP certificates."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "A partir de agora, cada nota emitida por esta unidade tem valor fiscal e vale como confissão dos tributos declarados. Confirme com o contador os dados desta página e os códigos de cada serviço antes de continuar."
-msgstr "From now on, every invoice this branch issues is a real tax document and counts as a declaration of the taxes on it. Check the data on this page and each service's codes with your accountant before you continue."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "A visão consolidada está ativa. A identidade fiscal é de cada unidade: selecione uma no seletor da barra lateral para configurar a NFS-e."
-msgstr "The consolidated view is on. Each branch has its own tax identity: pick one in the sidebar selector to set up the NFS-e."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Alíquota do ISS (%)"
-msgstr "ISS rate (%)"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "as configurações da NFS-e"
-msgstr "the NFS-e settings"
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "Buscar ({shortcut})"
-msgstr "Search ({shortcut})"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Cadastre os serviços da unidade para informar os códigos fiscais de cada um."
-msgstr "Add the branch's services to enter the tax codes of each one."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Certificado da NFS-e"
-msgstr "NFS-e certificate"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Certificado digital"
-msgstr "Digital certificate"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Certificados que não podem emitir NFS-e"
-msgstr "Certificates that cannot issue NFS-e"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "CNPJ do perfil da organização"
-msgstr "CNPJ from the organization profile"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "CNPJ próprio da unidade"
-msgstr "The branch's own CNPJ"
-
-#: apps/web/src/features/settings/integrations/omie-card.tsx
-msgid "Código de serviço municipal padrão"
-msgstr "Default municipal service code"
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Código de tributação municipal"
-msgstr "Municipal tax code"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Código de tributação nacional"
-msgstr "National tax code"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Código IBGE do município"
-msgstr "IBGE code of the municipality"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Código NBS"
-msgstr "NBS code"
-
-#: apps/web/src/app/router/settings-search.ts
-msgid "códigos fiscais"
-msgstr "tax codes"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Códigos fiscais de {serviceName}"
-msgstr "Tax codes of {serviceName}"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Códigos fiscais dos serviços"
-msgstr "Tax codes of the services"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Códigos fiscais removidos"
-msgstr "Tax codes removed"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Códigos fiscais salvos"
-msgstr "Tax codes saved"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Como aparece no certificado de acreditação"
-msgstr "As it appears on the accreditation certificate"
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Como a unidade se identifica perante o município em cada nota."
-msgstr "How the branch identifies itself to the municipality on each invoice."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Configurações da NFS-e salvas"
-msgstr "NFS-e settings saved"
-
-#. Completes "As alterações ___ ainda não foram salvas" (unsaved changes)
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "das configurações da NFS-e"
-msgstr "to the NFS-e settings"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "De 1 a 49999, a faixa de emissão por aplicativo."
-msgstr "From 1 to 49999, the range for invoices issued by an application."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota."
-msgstr "Leave blank for a Simples Nacional company that pays ISS inside the regime: the invoice shows no rate."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Em produção desde {productionSince}."
-msgstr "In production since {productionSince}."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Emitente"
-msgstr "Issuer"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Emitir NFS-e em produção?"
-msgstr "Issue NFS-e in production?"
-
-#: apps/web/src/features/settings/nfse/forms.ts
-msgid "Escolha a regra de retenção do ISS"
-msgstr "Choose the ISS withholding rule"
-
-#: apps/web/src/features/settings/nfse/forms.ts
-msgid "Escolha a situação perante o Simples Nacional"
-msgstr "Choose the Simples Nacional status"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Escolha…"
-msgstr "Choose…"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Esta unidade ainda não pode emitir NFS-e"
-msgstr "This branch cannot issue NFS-e yet"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Identificação fiscal"
-msgstr "Tax identification"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Informar códigos"
-msgstr "Enter codes"
-
-#: apps/web/src/features/settings/integrations/omie-model.ts
-msgid "Informe a app key e o app secret do Omie."
-msgstr "Enter the Omie app key and app secret."
-#: apps/web/src/features/settings/nfse/forms.ts
-msgid "Informe a alíquota em percentual, ou deixe em branco"
-msgstr "Enter the rate as a percentage, or leave it blank"
-
-#: apps/web/src/features/settings/nfse/forms.ts
-msgid "Informe o código de tributação nacional"
-msgstr "Enter the national tax code"
-
-#: apps/web/src/features/settings/nfse/forms.ts
-msgid "Informe um número inteiro a partir de 1"
-msgstr "Enter a whole number, 1 or higher"
-
-#: apps/web/src/features/settings/nfse/forms.ts
-msgid "Informe um percentual entre 0 e 99,99, ou deixe em branco"
-msgstr "Enter a percentage between 0 and 99.99, or leave it blank"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Inscrição municipal"
-msgstr "Municipal registration"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "ISS {rate}"
-msgstr "ISS {rate}"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Itens de orçamento e taxa de avaliação não têm serviço. Os códigos fiscais do serviço escolhido valem para essas linhas; sem escolha, elas não podem ser faturadas em NFS-e."
-msgstr "Quote items and the evaluation fee have no service. The tax codes of the service chosen here apply to those lines; with none chosen, they cannot be invoiced on an NFS-e."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Lei 12.741/2012. Em branco, a nota não declara o percentual."
-msgstr "Lei 12.741/2012. Left blank, the invoice declares no percentage."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Muda quando a empresa ultrapassa um sublimite."
-msgstr "It changes when the company exceeds a sub-limit."
-
-#: apps/web/src/features/settings/organization/currency-section.tsx
-msgid "Mudar moeda"
-msgstr "Change currency"
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Mudar para produção"
-msgstr "Switch to production"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "municipal {municipalCode}"
-msgstr "municipal {municipalCode}"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Município"
-msgstr "Municipality"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Não pode ser faturado em NFS-e"
-msgstr "Cannot be invoiced on an NFS-e"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Não pode voltar dentro da mesma série."
-msgstr "It cannot go back within the same series."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "NBS {nbs}"
-msgstr "NBS {nbs}"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Nenhum serviço cadastrado"
-msgstr "No services yet"
-
-#: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "NFS-e"
-msgstr "NFS-e"
-
-#: apps/web/src/app/router/route-registry.ts
-msgid "NFS-e: dados fiscais"
-msgstr "NFS-e: tax settings"
-
-#: apps/web/src/app/router/settings-search.ts
-msgid "nota fiscal"
-msgstr "invoice"
-
-#: apps/web/src/app/router/settings-search.ts
-msgid "nota fiscal de serviço"
-msgstr "service invoice"
-
-#: apps/web/src/app/shell/create-menu.tsx
-msgid "Novo (C)"
-msgstr "New (C)"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "O código de tributação nacional (item da LC 116), o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu."
-msgstr "The national tax code (LC 116 item), the NBS, the ISS rate and the ISS withholding of each service, as the accountant defined them."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "O e-CNPJ do laboratório, da carteira de certificados ICP da unidade, que assina a declaração e abre a conexão com o sistema nacional. Um e-CPF não é aceito."
-msgstr "The laboratory's e-CNPJ, from the branch's ICP certificate wallet, which signs the declaration and opens the connection to the national system. An e-CPF is not accepted."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Opcional no leiaute nacional; alguns municípios exigem."
-msgstr "Optional in the national layout; some municipalities require it."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "os códigos fiscais dos serviços"
-msgstr "the services' tax codes"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Os dados fiscais da unidade para emitir a nota fiscal de serviço pelo sistema nacional. São decisões do contador do laboratório: o sistema não preenche nem sugere nenhum código."
-msgstr "The branch's tax data for issuing the service invoice through the national system. These are decisions of the laboratory's accountant: the system neither fills in nor suggests any code."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Preencha com os códigos que o contador do laboratório indicou para este serviço neste município. O sistema não sugere nem confere a classificação."
-msgstr "Enter the codes the laboratory's accountant gave for this service in this municipality. The system neither suggests nor checks the classification."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Produção restrita é o ambiente de testes do sistema nacional: as notas não têm valor fiscal. A produção só é usada depois de uma confirmação explícita."
-msgstr "Produção restrita is the national system's test environment: its invoices have no tax value. Production is only used after an explicit confirmation."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Próximo número da DPS"
-msgstr "Next DPS number"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Quem decide é o contador do laboratório. Nenhuma opção vem escolhida."
-msgstr "The laboratory's accountant decides. No option comes preselected."
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "Recolher painel ([)"
-msgstr "Collapse panel ([)"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Regime de apuração do Simples Nacional"
-msgstr "Simples Nacional tax computation regime"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Regime especial de tributação municipal"
-msgstr "Special municipal tax regime"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Regime tributário"
-msgstr "Tax regime"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Remover códigos"
-msgstr "Remove codes"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Remover os códigos fiscais deste serviço?"
-msgstr "Remove this service's tax codes?"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Retenção do ISS"
-msgstr "ISS withholding"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Revise os campos destacados"
-msgstr "Review the highlighted fields"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Salvar códigos"
-msgstr "Save codes"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Salvar configurações"
-msgstr "Save settings"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Sem códigos fiscais"
-msgstr "No tax codes"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Sem códigos fiscais, o serviço deixa de poder ser faturado em NFS-e até que sejam informados de novo."
-msgstr "Without tax codes, the service can no longer be invoiced on an NFS-e until they are entered again."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Série da DPS"
-msgstr "DPS series"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Serviço das linhas sem serviço do catálogo"
-msgstr "Service for lines with no catalog service"
-
-#: apps/web/src/app/router/settings-search.ts
-msgid "simples nacional"
-msgstr "simples nacional"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Situação perante o Simples Nacional"
-msgstr "Simples Nacional status"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
-msgstr "Only the Cgcre (RBC) seal is implemented. With another body, the certificate carries no mark: it prints the body's name and the number as text."
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
-msgstr "Only owners and admins change the tax data. You can see what is set up."
-
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "Sua caixa de entrada"
-msgstr "Your inbox"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Tributação nacional {nationalCode}"
-msgstr "National tax code {nationalCode}"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Tributos aproximados (%)"
-msgstr "Approximate taxes (%)"
-
-#: apps/web/src/features/settings/integrations/omie-model.ts
-msgid "50 · Faturar (o Omie fatura a OS)"
-msgstr "50 · Bill (Omie bills the SO)"
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-msgid "50 caracteres, como no DANFSe. Com o XML, a chave é lida do arquivo."
-msgstr "50 characters, as on the DANFSe. With the XML, the key is read from the file."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "6 dígitos: item e subitem da LC 116 mais o desdobro nacional (ex.: 17.09.01)."
-msgstr "6 digits: the LC 116 item and subitem plus the national breakdown (e.g. 17.09.01)."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "A chave de acesso tem 50 caracteres; confira o que foi digitado"
-msgstr "The access key has 50 characters; check what was typed"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "A nota ainda não foi conferida no sistema nacional."
-msgstr "The invoice has not been checked against the national system yet."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Baixar DANFSe"
-msgstr "Download DANFSe"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Baixar XML"
-msgstr "Download XML"
-
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-msgid "Chave de acesso"
-msgstr "Access key"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Conferida em {verifiedAt}"
-msgstr "Checked on {verifiedAt}"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Consulta pública"
-msgstr "Public lookup"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Desvincular"
-msgstr "Unlink"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Desvincular esta NFS-e?"
-msgstr "Unlink this NFS-e?"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Emitida em {issuedAt}"
-msgstr "Issued on {issuedAt}"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Emitida fora do sistema"
-msgstr "Issued outside the system"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Informe a chave de acesso ou envie o XML da NFS-e"
-msgstr "Enter the access key or upload the NFS-e XML"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Motivo do cancelamento:"
-msgstr "Reason for cancellation:"
-
-#: apps/web/src/features/settings/integrations/omie-card.tsx
-msgid "Não conectado"
-msgstr "Not connected"
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Não conferida"
-msgstr "Not checked"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Não foi possível ler o arquivo"
-msgstr "Could not read the file"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Nenhuma NFS-e para este documento. Vincule uma nota emitida fora do sistema para guardá-la aqui e entregá-la ao cliente pelo portal."
-msgstr "No NFS-e for this document. Link an invoice issued outside the system to keep it here and hand it to the customer through the portal."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "NFS-e desvinculada"
-msgstr "NFS-e unlinked"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "NFS-e nº {number}"
-msgstr "NFS-e no. {number}"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "NFS-e sem número"
-msgstr "NFS-e with no number"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "NFS-e vinculada"
-msgstr "NFS-e linked"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Nota vinculada. Confira:"
-msgstr "Invoice linked. Check:"
-
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-msgid "O arquivo da nota autorizada. É o documento fiscal: fica guardado e o cliente pode baixá-lo no portal."
-msgstr "The file of the authorized invoice. It is the tax document: it is kept, and the customer can download it in the portal."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "O PDF do DANFSe tem no máximo 2 MB"
-msgstr "The DANFSe PDF can be up to 2 MB"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "O registro e os arquivos guardados saem deste documento. A nota em si não muda: ela continua válida onde foi emitida."
-msgstr "The record and its stored files leave this document. The invoice itself does not change: it stays valid where it was issued."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "O sistema nacional recusou a declaração"
-msgstr "The national system refused the declaration"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "O tomador da nota é diferente do cliente deste documento."
-msgstr "The customer on the invoice is different from this document's customer."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "O valor do serviço na nota é diferente do total deste documento."
-msgstr "The service amount on the invoice is different from this document's total."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "O XML da NFS-e tem no máximo 512 KB"
-msgstr "The NFS-e XML can be up to 512 KB"
-
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-msgid "Para uma nota já emitida fora do sistema, no emissor nacional ou pelo contador. Informe a chave de acesso, envie o XML, ou os dois. Nada é enviado ao sistema nacional."
-msgstr "For an invoice already issued outside the system, on the national emitter or by the accountant. Enter the access key, upload the XML, or both. Nothing is sent to the national system."
-
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-msgid "PDF do DANFSe"
-msgstr "DANFSe PDF"
-
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Vincular NFS-e"
-msgstr "Link NFS-e"
-
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-msgid "Vincular nota"
-msgstr "Link invoice"
-
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-msgid "XML da NFS-e"
-msgstr "NFS-e XML"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
-msgstr "{changed} The note's events could not be read; check that it was not canceled."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Conferir de novo"
-msgstr "Check again"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Conferir no sistema nacional"
-msgstr "Check in the national system"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "NFS-e conferida: o registro confere com a nota."
-msgstr "NFS-e checked: the record matches the note."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "NFS-e conferida: os dados do registro foram atualizados com os da nota."
-msgstr "NFS-e checked: the record was updated with the note's data."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado."
-msgstr "The national system reports that this NFS-e was canceled. The record was updated."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."
-msgstr "The national system reports that this NFS-e was replaced by another. The record was updated."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "{code} (item {lc116} da LC 116)"
-msgstr "{code} (item {lc116} of LC 116)"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "A data do serviço não pode ser futura"
-msgstr "The service date cannot be in the future"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "A explicação tem no máximo 255 caracteres"
-msgstr "The explanation has at most 255 characters"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "A nota ainda não foi autorizada"
-msgstr "The note has not been authorized yet"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "A nota foi emitida no ambiente de testes e não tem valor fiscal. O registro sai deste documento e as linhas ficam livres para a nota de verdade."
-msgstr "The note was issued in the test environment and has no fiscal value. The record leaves this document and its lines become free for the real note."
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "A unidade está no ambiente de testes do sistema nacional: a nota não tem valor fiscal."
-msgstr "The branch is in the national system's test environment: the note has no fiscal value."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Aguardando a resposta do sistema nacional."
-msgstr "Waiting for the national system's answer."
-
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Ambiente de testes do sistema nacional: a nota não tem valor fiscal."
-msgstr "The national system's test environment: the note has no fiscal value."
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "As notas desta unidade são emitidas em produção e têm valor fiscal."
-msgstr "This branch's notes are issued in production and have fiscal value."
-
-#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
-msgid "Cancelar a NFS-e nº {number}"
-msgstr "Cancel NFS-e no. {number}"
-
-#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
-msgid "Cancelar a nota"
-msgstr "Cancel the note"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Cancelar nota"
-msgstr "Cancel note"
-
-#. placeholder {0}: formatCnpj(config.connectedCompanyCnpj)
-#: apps/web/src/features/settings/integrations/omie-card.tsx
-msgid "CNPJ {0}"
-msgstr "CNPJ {0}"
-#: apps/web/src/features/nfse/forms.ts
-msgid "CNPJ"
-msgstr "CNPJ"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "CNPJ ou CPF"
-msgstr "CNPJ or CPF"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Conferir e enviar"
-msgstr "Review and send"
-
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Conferir e enviar a NFS-e"
-msgstr "Review and send the NFS-e"
-
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Confirmar e emitir a nota"
-msgstr "Confirm and issue the note"
-
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Confirmar e enviar a nota de teste"
-msgstr "Confirm and send the test note"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Data do serviço"
-msgstr "Service date"
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "Data em que o serviço foi concluído"
-msgstr "Date the service was completed"
-
-#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
-msgid "De 15 a 255 caracteres. Vai no registro do cancelamento."
-msgstr "15 to 255 characters. It goes on the cancellation record."
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "Define o município do local da prestação na nota."
-msgstr "Sets the municipality of the place of service on the note."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Descartar este rascunho?"
-msgstr "Discard this draft?"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Desconto incondicionado"
-msgstr "Unconditional discount"
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "É a data de competência da nota."
-msgstr "It is the note's competence date."
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Emitir NFS-e"
-msgstr "Issue NFS-e"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Enviar de novo"
-msgstr "Send again"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Enviar de novo manda a mesma declaração e nunca cria uma segunda nota."
-msgstr "Sending again transmits the same declaration and never creates a second note."
-
-#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
-#: apps/web/src/features/nfse/forms.ts
-msgid "Escolha o motivo do cancelamento"
-msgstr "Choose the reason for the cancellation"
-
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Esta é a declaração que será assinada com o certificado do laboratório e enviada ao sistema nacional. Confira cada valor: depois de autorizada, uma nota só é corrigida com cancelamento."
-msgstr "This is the declaration that will be signed with the laboratory's certificate and sent to the national system. Check every value: once authorized, a note can only be corrected by cancelling it."
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "Esta nota ainda não pode ser emitida"
-msgstr "This note cannot be issued yet"
-
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Esta nota tem valor fiscal: ao confirmar, ela é emitida de verdade."
-msgstr "This note has fiscal value: confirming issues it for real."
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "Este documento tem serviços com códigos fiscais diferentes e vira {noteCount} notas, uma por código. Cada uma é conferida e confirmada à parte."
-msgstr "This document has services with different fiscal codes and becomes {noteCount} notes, one per code. Each is reviewed and confirmed on its own."
-
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
-msgstr "This draft can no longer be sent. Discard it and prepare the NFS-e again."
-
-#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
-msgid "Explicação"
-msgstr "Explanation"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Explique o motivo com pelo menos 15 caracteres"
-msgstr "Explain the reason in at least 15 characters"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Informe a data em que o serviço foi concluído"
-msgstr "Enter the date the service was completed"
-
-#: apps/web/src/features/nfse/forms.ts
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "Informe onde o serviço foi prestado"
-msgstr "Say where the service was rendered"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "ISS"
-msgstr "ISS"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Local da prestação"
-msgstr "Place of service"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Nada foi enviado ainda. Confira a declaração e confirme para emitir."
-msgstr "Nothing has been sent yet. Review the declaration and confirm to issue."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Nada foi enviado ao sistema nacional. As linhas do documento ficam livres para uma nova nota."
-msgstr "Nothing was sent to the national system. The document's lines become free for a new note."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Não informada na nota"
-msgstr "Not stated on the note"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Não informado na nota (o cadastro do cliente está incompleto)"
-msgstr "Not stated on the note (the customer's record is incomplete)"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Não informados na nota"
-msgstr "Not stated on the note"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "NBS"
-msgstr "NBS"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Nenhuma NFS-e para este documento. Emita a nota por aqui, ou vincule uma nota emitida fora do sistema para guardá-la e entregá-la ao cliente pelo portal."
-msgstr "No NFS-e for this document. Issue the note here, or link one issued outside the system to keep it and deliver it to the customer through the portal."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "NFS-e cancelada"
-msgstr "NFS-e canceled"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "NFS-e em rascunho"
-msgstr "Draft NFS-e"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "NFS-e enviada ao sistema nacional"
-msgstr "NFS-e sent to the national system"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "NFS-e enviada de novo ao sistema nacional"
-msgstr "NFS-e sent to the national system again"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Nota de teste removida"
-msgstr "Test note removed"
-
-#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
-msgid "O pedido de cancelamento é assinado e enviado ao sistema nacional. O prazo e as condições são do município da nota: se ele não permitir mais o cancelamento, a resposta do sistema nacional aparece aqui e nada muda."
-msgstr "The cancellation request is signed and sent to the national system. The deadline and the conditions are set by the note's municipality: if it no longer allows the cancellation, the national system's answer appears here and nothing changes."
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "O sistema prepara a nota a partir deste documento e mostra tudo o que será declarado. Nada é enviado antes de você conferir e confirmar."
-msgstr "The system prepares the note from this document and shows everything that will be declared. Nothing is sent before you review and confirm."
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "Onde o serviço foi prestado?"
-msgstr "Where was the service rendered?"
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "Preparar nota"
-msgstr "Prepare note"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Prestador"
-msgstr "Provider"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Rascunho descartado"
-msgstr "Draft discarded"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Remover esta nota de teste?"
-msgstr "Remove this test note?"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Remover nota de teste"
-msgstr "Remove test note"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Simples Nacional"
-msgstr "Simples Nacional"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Tomador"
-msgstr "Customer"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Tributos aproximados"
-msgstr "Approximate taxes"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Valor do serviço"
-msgstr "Service amount"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Valor líquido"
-msgstr "Net amount"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Valores"
-msgstr "Amounts"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "3 dígitos, quando o município exige um código complementar."
-msgstr "3 digits, when the municipality requires a complementary code."
-
-#: apps/web/src/features/nfse/link-nfse-dialog.tsx
-msgid "50 caracteres, como no DANFSe. Com o XML, a chave é lida do arquivo."
-msgstr "50 characters, as on the DANFSe. With the XML, the key is read from the file."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "CNPJ"
-msgstr "CNPJ"
-
-#: apps/web/src/features/nfse/forms.ts
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Código de tributação municipal"
-msgstr "Municipal tax code"
-
-#: apps/web/src/features/settings/nfse/forms.ts
-msgid "Informe a alíquota em percentual, ou deixe em branco"
-msgstr "Enter the rate as a percentage, or leave it blank"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Não conferida"
-msgstr "Not checked"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Como a unidade se identifica perante o município em cada nota."
-msgstr "How the branch identifies itself to the municipality on each invoice."
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Mudar para produção"
-msgstr "Switch to production"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
-msgstr "Only owners and admins change the tax data. You can see what is set up."
-
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "{nationalCode} · NBS {nbsCode}"
-msgstr "{nationalCode} · NBS {nbsCode}"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "A declaração foi encerrada sem nota"
-msgstr "The declaration was closed without a note"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "A explicação tem no máximo 500 caracteres"
-msgstr "The explanation takes at most 500 characters"
-
-#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
-msgid "A série e o número desta declaração pertencem a uma NFS-e de outro emissor (chave {foreignKey}). A nota deste documento não foi emitida."
-msgstr "The series and number of this declaration belong to an NFS-e of another issuer (key {foreignKey}). The note of this document was not issued."
-
-#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
-msgid "Antes de encerrar, o sistema consulta de novo o sistema nacional. O registro só é encerrado se a nota encontrada continuar não sendo a desta declaração; se for a nota deste documento, ou se não houver mais nota, nada muda e a tela diz o que fazer."
-msgstr "Before closing, the system asks the national system again. The record is closed only if the note found is still not this declaration's; if it is this document's note, or if there is no note any more, nothing changes and the screen says what to do."
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "Assistência técnica"
-msgstr "Technical assistance"
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "Calibração de instrumentos com certificado (massa, temperatura, pressão, dimensional e outras grandezas físicas)"
-msgstr "Calibration of instruments with a certificate (mass, temperature, pressure, dimensional and other physical quantities)"
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "Calibração de instrumentos de grandezas elétricas"
-msgstr "Calibration of instruments for electrical quantities"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "De 1 a 49999, a faixa de emissão por aplicativo. Use uma série que nenhum outro emissor do laboratório usa."
-msgstr "From 1 to 49999, the range for issuing from an application. Use a series no other issuer of the laboratory uses."
-
-#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
-msgid "De 15 a 500 caracteres. Fica no histórico, com o seu nome e a chave da nota encontrada."
-msgstr "From 15 to 500 characters. It stays in the history, with your name and the key of the note found."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota. Com retenção pelo tomador, informe a alíquota efetiva de ISS do mês anterior ao do serviço (LC 123, art. 21, § 4º) e atualize-a todo mês: sem ela na nota, o tomador retém 5%."
-msgstr "Leave blank for a Simples Nacional taxpayer that computes the ISS inside the regime: the note does not state the rate. With withholding by the customer, enter the effective ISS rate of the month before the service (LC 123, art. 21, § 4º) and update it every month: without it on the note, the customer withholds 5%."
-
-#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
-msgid "Encerrar este registro sem nota"
-msgstr "Close this record without a note"
-
-#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
-msgid "Encerrar libera as linhas do documento para uma nova nota. Faça isso depois de escolher, em Configurações → NFS-e, uma série usada só por este sistema."
-msgstr "Closing frees the document's lines for a new note. Do it after choosing, in Settings → NFS-e, a series used by this system alone."
-
-#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Encerrar registro"
-msgstr "Close record"
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "Ensaios, medições e laudos técnicos"
-msgstr "Tests, measurements and technical reports"
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Enviar de novo consulta o sistema nacional outra vez; encerrar o registro libera as linhas, e só o proprietário ou um administrador pode fazer isso."
-msgstr "Send again asks the national system once more; closing the record frees the lines, and only the owner or an administrator can do that."
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Explique por que o registro está sendo encerrado, com pelo menos 15 caracteres"
-msgstr "Explain why the record is being closed, in at least 15 characters"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Fonte:"
-msgstr "Source:"
-
-#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
-msgid "Informe o local real. É o município do local da prestação na nota; onde o ISS é devido, o sistema nacional calcula pelo código do serviço (para calibração e manutenção, o município do laboratório)."
-msgstr "Give the actual place. It is the municipality of the place of service on the note; where the ISS is due, the national system computes from the service code (for calibration and maintenance, the laboratory's municipality)."
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "LC 116, subitem 14.01 (revisão, conserto, manutenção e conservação de aparelhos e equipamentos). As peças e partes empregadas ficam sujeitas ao ICMS e vão em NF-e, fora da NFS-e. NBS 1.2001.82.00 (manutenção e reparação de instrumentos de precisão)."
-msgstr "LC 116, subitem 14.01 (servicing, repair, maintenance and conservation of devices and equipment). The parts used are subject to ICMS and go on a goods invoice (NF-e), outside the NFS-e. NBS 1.2001.82.00 (maintenance and repair of precision instruments)."
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "LC 116, subitem 14.02 (assistência técnica)."
-msgstr "LC 116, subitem 14.02 (technical assistance)."
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "LC 116, subitem 17.09 (perícias, laudos, exames técnicos e análises técnicas). A lista não nomeia calibração; a CNAE 7120-1/00 (testes e análises técnicas) inclui os serviços de calibração de instrumentos. Há municípios que tratam calibração como 14.01: confirme."
-msgstr "LC 116, subitem 17.09 (expert reports, technical examinations and technical analyses). The list does not name calibration; CNAE 7120-1/00 (technical testing and analysis) includes instrument calibration services. Some municipalities treat calibration as 14.01: confirm."
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "LC 116, subitem 17.09. NBS 1.1404.43.00 (análise e exames técnicos de sistemas elétricos e mecânicos), na tabela de correlação do sistema nacional."
-msgstr "LC 116, subitem 17.09. NBS 1.1404.43.00 (technical analysis and examination of electrical and mechanical systems), in the national system's correlation table."
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "LC 116, subitem 17.09. NBS 1.1404.49.00 (análise e exames técnicos não classificados em outras posições)."
-msgstr "LC 116, subitem 17.09. NBS 1.1404.49.00 (technical analysis and examination not classified elsewhere)."
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "LC 116, subitem 8.02 (instrução, treinamento e avaliação de conhecimentos). NBS 1.2205.19.00 (outros serviços de educação, inclusive treinamento)."
-msgstr "LC 116, subitem 8.02 (instruction, training and assessment of knowledge). NBS 1.2205.19.00 (other education services, including training)."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Ler o guia fiscal"
-msgstr "Read the fiscal guide"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Locação de instrumentos não tem ISS (Súmula Vinculante 31) e usa um código próprio (99.04.01), que este sistema ainda não emite: emita pelo emissor nacional e vincule a nota."
-msgstr "Renting out instruments carries no ISS (Súmula Vinculante 31) and uses a code of its own (99.04.01), which this system does not issue yet: issue on the national emitter and link the note."
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "Manutenção, ajuste e conserto de instrumentos"
-msgstr "Maintenance, adjustment and repair of instruments"
-
-#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
-msgid "Não pode voltar dentro da mesma série. Saltos não são problema: uma declaração recusada gasta o seu número, e o sistema nacional só exige que a identificação não se repita."
-msgstr "It cannot go back within the same series. Gaps are not a problem: a refused declaration spends its number, and the national system only requires that the identification never repeats."
-
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "O desconto do documento vai na nota como desconto incondicionado, que reduz a base de cálculo do ISS. Um desconto que depende de algo futuro, como o pagamento em dia, é condicionado e não deve ser lançado como desconto do documento."
-msgstr "The document's discount goes on the note as an unconditional discount, which reduces the ISS tax base. A discount that depends on something in the future, such as paying on time, is conditional and must not be entered as the document's discount."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Para calibração, manutenção, assistência técnica e treinamento o ISS é devido no município do laboratório, também quando o serviço é feito no cliente. O tomador só retém quando fica nesse mesmo município e a lei municipal o torna responsável; fora disso o sistema nacional recusa a nota (regra E0031)."
-msgstr "For calibration, maintenance, technical assistance and training the ISS is due in the laboratory's municipality, also when the service is done at the customer's site. The customer withholds only when it is in that same municipality and the municipal law makes it liable; otherwise the national system refuses the note (rule E0031)."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Preencha com os códigos confirmados pelo contador do laboratório para este serviço neste município. Nenhum código vem preenchido, e o sistema não confere a classificação."
-msgstr "Fill in the codes the laboratory's accountant confirmed for this service in this municipality. No code comes filled in, and the system does not check the classification."
-
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "Registro encerrado; as linhas estão livres"
-msgstr "Record closed; the lines are free"
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
-msgstr "These are the most common classifications, each with its source. Using a suggestion only fills in the national code and the NBS on this form: check with the accountant and the municipality before saving. This is not tax advice."
-
-#: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "Sugestões para laboratórios de calibração"
-msgstr "Suggestions for calibration laboratories"
-
-#: apps/web/src/features/settings/nfse/code-suggestions.ts
-msgid "Treinamento e cursos"
-msgstr "Training and courses"

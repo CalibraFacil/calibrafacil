@@ -73,7 +73,6 @@ export function useServiceOrderNfse(id: string) {
   });
 }
 
-/** What a quote decision changes: the order, the lists that show its status and the dashboard counters. */
 function useInvalidateAfterQuoteDecision(id: string) {
   const queryClient = useQueryClient();
   const keys = usePortalKeys();

@@ -536,7 +536,7 @@ function NfseCard({
             variant="ghost"
             size="sm"
             render={
-              // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Button renders its children into the anchor.
+              // oxlint-disable-next-line jsx-a11y/anchor-has-content
               <a href={note.consultUrl} target="_blank" rel="noreferrer" />
             }
           >

@@ -1,5 +1,4 @@
-/* oxlint-disable no-await-in-loop -- one shot at a time: the dev stack and its
-   database are shared, and the captures must not race each other. */
+/* oxlint-disable no-await-in-loop */
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
