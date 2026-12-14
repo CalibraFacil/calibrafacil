@@ -8,10 +8,6 @@ msgstr ""
 "Language: fr-CA\n"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A acreditação do laboratório não está ativa nas configurações."
-msgstr "L’accréditation du laboratoire n’est pas active dans les paramètres."
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "A alíquota do ISS vai de 0% a 5%"
 msgstr "Le taux de l’ISS va de 0 % à 5 %"
 
@@ -20,16 +16,12 @@ msgid "A chave de acesso deve ter 44 dígitos"
 msgstr "La clé d’accès doit comporter 44 chiffres"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A data de emissão está fora da vigência da acreditação do laboratório."
-msgstr "La date d’émission est hors de la période de validité de l’accréditation du laboratoire."
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "A data de execução não pode estar no futuro"
 msgstr "La date d’exécution ne peut pas être dans le futur"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A emissão foi liberada com justificativa de desvio do escopo acreditado."
-msgstr "L’émission a été autorisée avec une justification d’écart par rapport à la portée d’accréditation."
+msgid "A emissão foi confirmada fora do escopo da acreditação, com justificativa."
+msgstr "L’émission a été confirmée hors de la portée d’accréditation, avec justification."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A fila local de envio existe apenas no desktop"
@@ -38,10 +30,6 @@ msgstr "La file d’envoi locale n’existe que dans l’application de bureau"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A frequência deve ser maior que zero"
 msgstr "La fréquence doit être supérieure à zéro"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A incerteza expandida reportada é menor que a CMC do escopo acreditado."
-msgstr "L’incertitude élargie déclarée est inférieure à la CMC de la portée d’accréditation."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A incerteza não pode ser negativa"
@@ -100,8 +88,8 @@ msgid "A tecnologia do instrumento é obrigatória"
 msgstr "La technologie de l’instrument est obligatoire"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
-msgstr "La succursale n’a aucune ligne de portée d’accréditation (CMC) enregistrée; la portée n’a pas pu être vérifiée."
+msgid "A UKAS só aceita resultados fora do escopo num certificado acreditado como exceção: quando são uma parte muito pequena da calibração e as funções principais do instrumento estão dentro do escopo."
+msgstr "L’UKAS n’accepte des résultats hors portée sur un certificat accrédité qu’à titre exceptionnel : lorsqu’ils sont une très petite partie de l’étalonnage et que les fonctions principales de l’instrument sont dans la portée."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A validade deste certificado ainda não começou."
@@ -390,6 +378,18 @@ msgstr "La colonne est obligatoire"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Colunas são obrigatórias para campos do tipo 'table'"
 msgstr "Les colonnes sont obligatoires pour les champs de type « table »"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a ACCREDIA, um certificado de calibração acreditado não pode trazer pontos fora da tabela de acreditação. Registre os pontos fora do escopo numa calibração separada."
+msgstr "Avec ACCREDIA, un certificat d’étalonnage accrédité ne peut pas contenir de points hors du tableau d’accréditation. Enregistrez les points hors portée dans un étalonnage séparé."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a Cgcre, um certificado com o símbolo só pode conter resultados dentro do escopo. Para emitir com o símbolo os pontos que estão dentro do escopo, registre-os numa calibração separada."
+msgstr "Avec la Cgcre, un certificat portant le symbole ne peut contenir que des résultats dans la portée. Pour émettre avec le symbole les points dans la portée, enregistrez-les dans un étalonnage séparé."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a ema, um informe de calibração acreditado só pode conter calibrações dentro das grandezas, faixas e incertezas acreditadas."
+msgstr "Avec l’ema, un rapport d’étalonnage accrédité ne peut contenir que des étalonnages dans les grandeurs, étendues et incertitudes accréditées."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comercial"
@@ -1576,10 +1576,6 @@ msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Étendue invalide : la limite supérieure doit être plus grande que la limite inférieure"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao alterar o modo da guarda de escopo"
-msgstr "Impossible de changer le mode de la garde de portée"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao anexar arquivo local"
 msgstr "Impossible de joindre le fichier local"
 
@@ -2436,6 +2432,18 @@ msgid "Fora de tolerância"
 msgstr "Hors tolérance"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a incerteza expandida reportada é menor que a CMC do escopo."
+msgstr "Hors de la portée d’accréditation : l’incertitude élargie déclarée est inférieure à la CMC de la portée."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cadastradas."
+msgstr "Hors de la portée d’accréditation : l’unité n’a aucune ligne de portée enregistrée."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
+msgstr "Hors de la portée d’accréditation : un point étalonné n’est couvert par aucune ligne de la portée (grandeur, étendue, type d’instrument ou méthode)."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Força"
 msgstr "Force"
 
@@ -2482,10 +2490,6 @@ msgstr "Cet enregistrement a des modifications locales en attente d’envoi. Syn
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Há parcelas vencidas."
 msgstr "Des versements sont échus."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo)."
-msgstr "Un point étalonné est hors de la portée d’accréditation (étendue ou grandeur sans ligne de portée)."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Há recebimentos parciais registrados."
@@ -2808,7 +2812,7 @@ msgid "Nenhum certificado foi escolhido para assinar e transmitir a NFS-e."
 msgstr "Aucun certificat n’a été choisi pour signer et transmettre la NFS-e."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
+msgid "Nenhum ponto pôde ser comparado ao escopo da acreditação."
 msgstr "Aucun point n’a pu être comparé à la portée d’accréditation."
 
 #: packages/i18n/src/ui-text.generated.ts
@@ -2912,8 +2916,8 @@ msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
 msgstr "Le code NBS a 9 chiffres (p. ex. 1.1404.42.00)"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "O escopo acreditado não foi avaliado para este job."
-msgstr "La portée d’accréditation n’a pas été évaluée pour cette tâche."
+msgid "O escopo da acreditação não foi avaliado para esta calibração."
+msgstr "La portée d’accréditation n’a pas été évaluée pour cet étalonnage."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O início da vigência não pode ser posterior ao fim"
@@ -2928,8 +2932,8 @@ msgid "O limite de membros da organização foi atingido."
 msgstr "La limite de membres de l’organisation a été atteinte."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "O método não está no escopo acreditado."
-msgstr "La méthode ne fait pas partie de la portée accréditée."
+msgid "O método estava marcado como fora do escopo da acreditação."
+msgstr "La méthode était marquée comme hors de la portée d’accréditation."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
@@ -2938,10 +2942,6 @@ msgstr "Le numéro d’accréditation accepte des lettres, des chiffres, des esp
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O orçamento precisa de ao menos um item que não seja opcional."
 msgstr "La soumission doit avoir au moins un élément qui n’est pas en option."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
-msgstr "L’organisme ou le numéro d’accréditation n’est pas renseigné dans les paramètres du laboratoire."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O PDF do DANFSe tem no máximo 2 MB"
@@ -3056,8 +3056,12 @@ msgid "Parte do escopo é obrigatória"
 msgstr "La partie de la portée est obligatoire"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza)."
-msgstr "Une partie des points n’a pas pu être comparée à la portée accréditée (unité incompatible avec la CMC ou point sans incertitude)."
+msgid "Parte dos pontos está fora do escopo da acreditação: um certificado com o símbolo só pode conter resultados dentro do escopo."
+msgstr "Une partie des points est hors de la portée d’accréditation : un certificat portant le symbole ne peut contenir que des résultats dans la portée."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo da acreditação (unidade incompatível com a CMC ou ponto sem incerteza)."
+msgstr "Une partie des points n’a pas pu être comparée à la portée d’accréditation (unité incompatible avec la CMC ou point sans incertitude)."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Passkey não encontrada para esta conta."
@@ -3326,6 +3330,18 @@ msgstr "Sélectionnez au moins une formation"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Selecione um cliente"
 msgstr "Sélectionnez un client"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: a data de emissão está fora da vigência da acreditação do laboratório."
+msgstr "Sans accréditation : la date d’émission est hors de la période de validité de l’accréditation du laboratoire."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: o laboratório não tem acreditação ativa nas configurações."
+msgstr "Sans accréditation : le laboratoire n’a pas d’accréditation active dans les paramètres."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: o organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
+msgstr "Sans accréditation : l’organisme ou le numéro d’accréditation n’est pas renseigné dans les paramètres du laboratoire."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sem conexão com o servidor. Tente de novo."

@@ -8,10 +8,6 @@ msgstr ""
 "Language: en\n"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A acreditação do laboratório não está ativa nas configurações."
-msgstr "The lab's accreditation is not active in the settings."
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "A alíquota do ISS vai de 0% a 5%"
 msgstr "The ISS rate goes from 0% to 5%"
 
@@ -20,16 +16,12 @@ msgid "A chave de acesso deve ter 44 dígitos"
 msgstr "The access key must have 44 digits"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A data de emissão está fora da vigência da acreditação do laboratório."
-msgstr "The issue date is outside the lab's accreditation validity period."
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "A data de execução não pode estar no futuro"
 msgstr "The execution date cannot be in the future"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A emissão foi liberada com justificativa de desvio do escopo acreditado."
-msgstr "Issuance was allowed with a justification for deviating from the accredited scope."
+msgid "A emissão foi confirmada fora do escopo da acreditação, com justificativa."
+msgstr "The issuance was confirmed outside the scope of accreditation, with a justification."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A fila local de envio existe apenas no desktop"
@@ -38,10 +30,6 @@ msgstr "The local send queue exists only on the desktop"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A frequência deve ser maior que zero"
 msgstr "The frequency must be greater than zero"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A incerteza expandida reportada é menor que a CMC do escopo acreditado."
-msgstr "The reported expanded uncertainty is smaller than the CMC of the accredited scope."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A incerteza não pode ser negativa"
@@ -100,8 +88,8 @@ msgid "A tecnologia do instrumento é obrigatória"
 msgstr "The instrument technology is required"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
-msgstr "The unit has no accredited scope (CMC) lines registered; the scope could not be checked."
+msgid "A UKAS só aceita resultados fora do escopo num certificado acreditado como exceção: quando são uma parte muito pequena da calibração e as funções principais do instrumento estão dentro do escopo."
+msgstr "UKAS only accepts results outside the scope on an accredited certificate as an exception: when they are a very small part of the calibration and the instrument's main functions are within the scope."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A validade deste certificado ainda não começou."
@@ -390,6 +378,18 @@ msgstr "Column is required"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Colunas são obrigatórias para campos do tipo 'table'"
 msgstr "Columns are required for fields of type 'table'"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a ACCREDIA, um certificado de calibração acreditado não pode trazer pontos fora da tabela de acreditação. Registre os pontos fora do escopo numa calibração separada."
+msgstr "With ACCREDIA, an accredited calibration certificate may not carry points outside the accreditation table. Record the points outside the scope in a separate calibration."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a Cgcre, um certificado com o símbolo só pode conter resultados dentro do escopo. Para emitir com o símbolo os pontos que estão dentro do escopo, registre-os numa calibração separada."
+msgstr "With Cgcre, a certificate with the symbol may only contain results within the scope. To issue the points within the scope with the symbol, record them in a separate calibration."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a ema, um informe de calibração acreditado só pode conter calibrações dentro das grandezas, faixas e incertezas acreditadas."
+msgstr "With ema, an accredited calibration report may only contain calibrations within the accredited quantities, ranges and uncertainties."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comercial"
@@ -1576,10 +1576,6 @@ msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Invalid range: the upper limit must be greater than the lower one"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao alterar o modo da guarda de escopo"
-msgstr "Could not change the scope guard mode"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao anexar arquivo local"
 msgstr "Could not attach the local file"
 
@@ -2436,6 +2432,18 @@ msgid "Fora de tolerância"
 msgstr "Out of tolerance"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a incerteza expandida reportada é menor que a CMC do escopo."
+msgstr "Outside the scope of accreditation: the reported expanded uncertainty is smaller than the scope's CMC."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cadastradas."
+msgstr "Outside the scope of accreditation: the unit has no scope lines registered."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
+msgstr "Outside the scope of accreditation: a calibrated point is covered by no scope line (quantity, range, instrument type or method)."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Força"
 msgstr "Force"
 
@@ -2482,10 +2490,6 @@ msgstr "This record has local changes waiting to be sent. Sync before running th
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Há parcelas vencidas."
 msgstr "There are overdue installments."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo)."
-msgstr "A calibrated point is outside the accredited scope (range or quantity with no scope line)."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Há recebimentos parciais registrados."
@@ -2808,8 +2812,8 @@ msgid "Nenhum certificado foi escolhido para assinar e transmitir a NFS-e."
 msgstr "No certificate was chosen to sign and transmit the NFS-e."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
-msgstr "No point could be compared with the accredited scope."
+msgid "Nenhum ponto pôde ser comparado ao escopo da acreditação."
+msgstr "No point could be compared with the scope of accreditation."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "No laboratório"
@@ -2912,8 +2916,8 @@ msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
 msgstr "The NBS code has 9 digits (e.g. 1.1404.42.00)"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "O escopo acreditado não foi avaliado para este job."
-msgstr "The accredited scope was not assessed for this job."
+msgid "O escopo da acreditação não foi avaliado para esta calibração."
+msgstr "The scope of accreditation was not assessed for this calibration."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O início da vigência não pode ser posterior ao fim"
@@ -2928,8 +2932,8 @@ msgid "O limite de membros da organização foi atingido."
 msgstr "The organization's member limit was reached."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "O método não está no escopo acreditado."
-msgstr "The method is not in the accredited scope."
+msgid "O método estava marcado como fora do escopo da acreditação."
+msgstr "The method was marked as outside the scope of accreditation."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
@@ -2938,10 +2942,6 @@ msgstr "The accreditation number accepts letters, digits, spaces and the separat
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O orçamento precisa de ao menos um item que não seja opcional."
 msgstr "The quote needs at least one item that is not optional."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
-msgstr "The accreditation body or number is not filled in the laboratory settings."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O PDF do DANFSe tem no máximo 2 MB"
@@ -3056,8 +3056,12 @@ msgid "Parte do escopo é obrigatória"
 msgstr "Scope part is required"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza)."
-msgstr "Some points could not be compared with the accredited scope (unit incompatible with the CMC, or point without uncertainty)."
+msgid "Parte dos pontos está fora do escopo da acreditação: um certificado com o símbolo só pode conter resultados dentro do escopo."
+msgstr "Some points are outside the scope of accreditation: a certificate with the symbol may only contain results within the scope."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo da acreditação (unidade incompatível com a CMC ou ponto sem incerteza)."
+msgstr "Some points could not be compared with the scope of accreditation (a unit incompatible with the CMC, or a point without uncertainty)."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Passkey não encontrada para esta conta."
@@ -3326,6 +3330,18 @@ msgstr "Select at least one training"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Selecione um cliente"
 msgstr "Select a customer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: a data de emissão está fora da vigência da acreditação do laboratório."
+msgstr "No accreditation: the issue date is outside the laboratory's accreditation validity."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: o laboratório não tem acreditação ativa nas configurações."
+msgstr "No accreditation: the laboratory has no active accreditation in the settings."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: o organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
+msgstr "No accreditation: the accreditation body or number is not filled in in the laboratory's settings."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sem conexão com o servidor. Tente de novo."
