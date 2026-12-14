@@ -76,6 +76,9 @@ export function buildIntegrationSummary(
     provider: "generic_http",
     name: "ERP financeiro",
     status: "ACTIVE",
+    unitId: null,
+    unitName: null,
+    companyCheck: { status: "unavailable", accountCnpj: null, units: [] },
     lastValidatedAt: "2026-02-01T10:00:00.000Z",
     lastValidationError: null,
     createdAt: "2026-01-10T12:00:00.000Z",
@@ -209,8 +212,9 @@ export function buildIntegrationSummary(
 
 export function buildIntegrationsResponse(
   data: IntegrationSummary[] = [buildIntegrationSummary()],
+  units: IntegrationsResponse["units"] = [],
 ): IntegrationsResponse {
-  return { data };
+  return { data, units };
 }
 
 export function buildContaAzulAppSummary(

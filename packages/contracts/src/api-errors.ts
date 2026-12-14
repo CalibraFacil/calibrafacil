@@ -223,6 +223,7 @@ export const API_ERROR_CODES = [
   "conta_azul_app_rejected",
   "conta_azul_oauth_unavailable",
   "integration_erp_already_active",
+  "integration_unit_invalid",
   "omie_credentials_rejected",
   "omie_unavailable",
 

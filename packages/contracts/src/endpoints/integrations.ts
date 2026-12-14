@@ -137,8 +137,17 @@ const MappingsInputSchema = z.object({
   payable: TargetMappingSchema.optional(),
 });
 
+const UnitScopeSchema = z
+  .number()
+  .int()
+  .positive()
+  .nullable()
+  .optional()
+  .transform((value) => value ?? null);
+
 const IntegrationBodySchema = z.object({
   name: z.string().trim().min(3).max(80),
+  unitId: UnitScopeSchema,
   baseUrl: BaseUrlSchema,
   authToken: z.string().trim().min(8),
   healthPath: z.string().trim().optional(),
@@ -169,6 +178,11 @@ const ToggleSchema = z.object({
   enabled: z.boolean(),
 });
 
+const SetUnitSchema = z.object({
+  unitId: z.number().int().positive().nullable(),
+});
+export type IntegrationUnitInput = z.input<typeof SetUnitSchema>;
+
 const ScheduleSchema = z.object({
   target: syncTargetSchema,
   mode: runModeSchema,
@@ -176,6 +190,7 @@ const ScheduleSchema = z.object({
 });
 
 const OAuthStartBodySchema = z.object({
+  unitId: UnitScopeSchema,
   returnTo: z
     .string()
     .trim()
@@ -295,6 +310,7 @@ const ContaAzulConfigBodySchema = z.object({
 const OmieCredentialsBodySchema = z.object({
   appKey: z.string().trim().min(6).max(64),
   appSecret: z.string().trim().min(6).max(128),
+  unitId: UnitScopeSchema,
 });
 export type OmieCredentialsInput = z.input<typeof OmieCredentialsBodySchema>;
 
@@ -586,12 +602,47 @@ const eventSchema = z.object({
   createdAt: z.string(),
 });
 
+const integrationProviderSchema = z.enum([
+  "generic_http",
+  "conta_azul",
+  "omie",
+]);
+
+const companyCheckSchema = z.object({
+  status: z.enum(["match", "mismatch", "unknown", "unavailable"]),
+  accountCnpj: nullableString,
+  units: z.array(
+    z.object({
+      unitId: z.number(),
+      unitName: z.string(),
+      cnpj: nullableString,
+      matches: z.boolean().nullable(),
+    }),
+  ),
+});
+export type IntegrationCompanyCheck = z.infer<typeof companyCheckSchema>;
+
+const unitCoverageSchema = z.object({
+  unitId: z.number(),
+  unitName: z.string(),
+  cnpj: nullableString,
+  integrationId: nullableString,
+  integrationName: nullableString,
+  provider: integrationProviderSchema.nullable(),
+  scope: z.enum(["unit", "all_units"]).nullable(),
+  nfseIssuedByErp: z.boolean(),
+});
+export type IntegrationUnitCoverage = z.infer<typeof unitCoverageSchema>;
+
 const integrationSummarySchema = z.object({
   id: z.string(),
   type: z.literal("financial_erp"),
-  provider: z.enum(["generic_http", "conta_azul", "omie"]),
+  provider: integrationProviderSchema,
   name: z.string(),
   status: integrationStatusSchema,
+  unitId: nullableNumber,
+  unitName: nullableString,
+  companyCheck: companyCheckSchema,
   lastValidatedAt: nullableString,
   lastValidationError: nullableString,
   createdAt: z.string(),
@@ -605,12 +656,19 @@ const integrationSummarySchema = z.object({
   recentEvents: z.array(eventSchema),
   overview: overviewSchema,
 });
-export type IntegrationSummary = z.infer<typeof integrationSummarySchema>;
+export interface IntegrationSummary extends z.infer<
+  typeof integrationSummarySchema
+> {}
 
-const integrationsResponseSchema = z.object({
+const integrationsResponseSchemaShape = z.object({
   data: z.array(integrationSummarySchema),
+  units: z.array(unitCoverageSchema),
 });
-export type IntegrationsResponse = z.infer<typeof integrationsResponseSchema>;
+export interface IntegrationsResponse extends z.infer<
+  typeof integrationsResponseSchemaShape
+> {}
+const integrationsResponseSchema: z.ZodType<IntegrationsResponse> =
+  integrationsResponseSchemaShape;
 
 const contaAzulAppSummarySchema = z.object({
   source: z.enum(["organization", "server"]).nullable(),
@@ -842,6 +900,14 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/validate",
     response: successResponseSchema,
     failure: uiText("Falha ao validar conexão"),
+    ...cloudOnly,
+  }),
+  setUnit: endpoint({
+    method: "put",
+    path: "/api/integrations/:id/unit",
+    body: SetUnitSchema,
+    response: integrationsResponseSchema,
+    failure: uiText("Falha ao mudar a unidade da integração"),
     ...cloudOnly,
   }),
   toggle: endpoint({
