@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { CommandIcon, InboxIcon } from "lucide-react";
+import { CommandIcon, InboxIcon, ListFilterIcon } from "lucide-react";
 
 import { cn } from "@calibra-facil/ui/utils";
 
@@ -20,6 +20,12 @@ function dailyFeatures(): Feature[] {
       icon: InboxIcon,
       title: t`Uma caixa de entrada para os avisos`,
       text: t`Os avisos de cada pessoa numa página só, com os não lidos, os urgentes e o registro a um clique.`,
+    },
+    {
+      key: "lists",
+      icon: ListFilterIcon,
+      title: t`Listas que guardam o seu jeito`,
+      text: t`Filtros em chips, agrupamento e colunas à escolha, visões salvas só suas ou do laboratório, várias linhas selecionadas de uma vez e a prévia de um registro sem sair da lista.`,
     },
   ];
 }

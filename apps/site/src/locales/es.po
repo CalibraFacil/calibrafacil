@@ -285,6 +285,10 @@ msgstr "Cerrar menú"
 msgid "Feito para o trabalho de todo dia"
 msgstr "Hecho para el trabajo de todos los días"
 
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Filtros em chips, agrupamento e colunas à escolha, visões salvas só suas ou do laboratório, várias linhas selecionadas de uma vez e a prévia de um registro sem sair da lista."
+msgstr "Filtros en chips, agrupación y columnas a elección, vistas guardadas solo para usted o para todo el laboratorio, varias filas seleccionadas a la vez y la vista previa de un registro sin salir de la lista."
+
 #: apps/site/src/head.ts
 msgid "Fluxo de calibração, incerteza conforme o GUM, certificados com verificação pública e portal do cliente, em quatro idiomas. Licença MIT."
 msgstr "Flujo de calibración, incertidumbre conforme al GUM, certificados con verificación pública y portal del cliente, en cuatro idiomas. Licencia MIT."
@@ -344,6 +348,10 @@ msgstr "Las lecturas se ingresan y se muestran con la coma o el punto decimal de
 #: apps/site/src/components/landing/run-section.tsx
 msgid "Ler a documentação"
 msgstr "Leer la documentación"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Listas que guardam o seu jeito"
+msgstr "Listas que recuerdan su forma de trabajar"
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "Login único (SSO) por OIDC, com o provedor de identidade do laboratório. Numa instalação de um só laboratório, a tela de entrada pode ser um botão só."
