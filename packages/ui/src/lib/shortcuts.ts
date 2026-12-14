@@ -142,7 +142,11 @@ export function createShortcutMatcher(options: {
         return found ?? null;
       }
 
-      if (event.altKey || typing || !options.singleKeysEnabled()) {
+      if (
+        event.altKey ||
+        typing ||
+        (!options.singleKeysEnabled() && event.key !== "Escape")
+      ) {
         pending = null;
         return null;
       }
