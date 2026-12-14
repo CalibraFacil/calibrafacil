@@ -20,6 +20,7 @@ import { plural, t } from '@lingui/core/macro'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
+import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable, type DataTableRowProps } from '@calibra-facil/ui/data-table'
 import { DataTableColumnHeader } from '@calibra-facil/ui/data-table-column-header'
 import {
@@ -452,77 +453,45 @@ export function FinanceDataTable<TData>({
   return (
     <ListFrame>
       <ListToolbar>
-        {hasSelection ? (
-          <div className="flex min-h-8 w-full flex-wrap items-center gap-2 px-1">
-            <span className="font-medium text-sm tabular-nums">
-              {plural(selectedCount, {
-                0: '0 selecionados',
-                one: '# selecionado',
-                other: '# selecionados',
-              })}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => table.resetRowSelection()}
-            >
-              {t`Limpar seleção`}
-            </Button>
-            <div className="ms-auto flex flex-wrap items-center gap-2">
-              {bulkActions(selectedRows, {
-                clear: () => table.resetRowSelection(),
-                keepOnly: (rowIds) =>
-                  table.setRowSelection(
-                    Object.fromEntries(rowIds.map((id) => [id, true])),
-                  ),
-              })}
-            </div>
-          </div>
-        ) : (
-          <>
-            {enableSearch ? (
-              <ListSearch
-                value={searchBox.value}
-                onValueChange={searchBox.onChange}
-                placeholder={searchPlaceholder}
-              />
-            ) : null}
-            {primaryFilter &&
-            primaryCounts &&
-            primaryFilter.showTabs !== false ? (
-              <ListFilterTabs
-                value={primaryValue}
-                onValueChange={setPrimary}
-                aria-label={primaryFilter.ariaLabel ?? t`Filtrar por situação`}
-                items={[
-                  {
-                    value: ALL,
-                    label: primaryFilter.allLabel ?? t`Todos`,
-                    count: primaryCounts.all,
-                  },
-                  ...primaryFilter.options.map((option) => ({
-                    value: option.value,
-                    label: option.label,
-                    count: primaryCounts.byValue.get(option.value) ?? 0,
-                  })),
-                  ...(combinedTab ? [combinedTab] : []),
-                ]}
-              />
-            ) : null}
-            {facets.map((facet) => (
-              <DataTableFacetedFilter
-                key={facet.columnId}
-                column={table.getColumn(facet.columnId)}
-                title={facet.title}
-                options={facet.options}
-              />
-            ))}
-            <ListToolbarEnd>
-              {toolbarEnd}
-              <DataTableViewOptions table={table} />
-            </ListToolbarEnd>
-          </>
-        )}
+        {enableSearch ? (
+          <ListSearch
+            value={searchBox.value}
+            onValueChange={searchBox.onChange}
+            placeholder={searchPlaceholder}
+          />
+        ) : null}
+        {primaryFilter && primaryCounts && primaryFilter.showTabs !== false ? (
+          <ListFilterTabs
+            value={primaryValue}
+            onValueChange={setPrimary}
+            aria-label={primaryFilter.ariaLabel ?? t`Filtrar por situação`}
+            items={[
+              {
+                value: ALL,
+                label: primaryFilter.allLabel ?? t`Todos`,
+                count: primaryCounts.all,
+              },
+              ...primaryFilter.options.map((option) => ({
+                value: option.value,
+                label: option.label,
+                count: primaryCounts.byValue.get(option.value) ?? 0,
+              })),
+              ...(combinedTab ? [combinedTab] : []),
+            ]}
+          />
+        ) : null}
+        {facets.map((facet) => (
+          <DataTableFacetedFilter
+            key={facet.columnId}
+            column={table.getColumn(facet.columnId)}
+            title={facet.title}
+            options={facet.options}
+          />
+        ))}
+        <ListToolbarEnd>
+          {toolbarEnd}
+          <DataTableViewOptions table={table} />
+        </ListToolbarEnd>
       </ListToolbar>
 
       {filteredCount === 0 ? (
@@ -569,6 +538,25 @@ export function FinanceDataTable<TData>({
           </ListFooter>
         </>
       )}
+      {hasSelection ? (
+        <BulkActionBar
+          count={selectedCount}
+          label={plural(selectedCount, {
+            0: 'Nenhum selecionado',
+            one: '# selecionado',
+            other: '# selecionados',
+          })}
+          onClear={() => table.resetRowSelection()}
+        >
+          {bulkActions(selectedRows, {
+            clear: () => table.resetRowSelection(),
+            keepOnly: (rowIds) =>
+              table.setRowSelection(
+                Object.fromEntries(rowIds.map((id) => [id, true])),
+              ),
+          })}
+        </BulkActionBar>
+      ) : null}
     </ListFrame>
   )
 }
