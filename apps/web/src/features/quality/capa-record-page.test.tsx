@@ -296,7 +296,7 @@ describe('CAPA record (record direction B)', () => {
     const rail = screen.getByRole('complementary', {
       name: 'Próximo passo e propriedades',
     })
-    expect(within(rail).getByText('atrasada')).toBeTruthy()
+    expect(within(rail).getByText('Atrasada')).toBeTruthy()
     expect(within(rail).getByText('Ana Souza')).toBeTruthy()
     const chain = screen.getByRole('list', {
       name: 'Etapas da cadeia da qualidade',
