@@ -3,16 +3,18 @@ import type { z } from "zod";
 
 import {
   portalAssetDetailResponseSchema,
-  portalBrandingResponseSchema,
   portalCalendarResponseSchema,
   portalFleetAssetSchema,
   portalFleetAssetsResponseSchema,
   portalIntervalInsightSchema,
-  portalAccessesResponseSchema,
   portalInvitationSummarySchema,
   portalUnitsResponseSchema,
   portalUnitsSummaryResponseSchema,
 } from "./portal-fleet";
+import {
+  portalAccessesResponseSchema,
+  portalBrandingResponseSchema,
+} from "./portal-shell";
 import {
   portalAuditPackRequestedResponseSchema,
   portalAuditPackSchema,

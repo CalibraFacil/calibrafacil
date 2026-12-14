@@ -1,4 +1,4 @@
-import { CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines";
+import { CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines/calibration-request";
 import { z } from "zod";
 
 const nullableString = z.string().nullable();

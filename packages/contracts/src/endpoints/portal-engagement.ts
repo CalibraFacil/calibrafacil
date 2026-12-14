@@ -2,15 +2,19 @@ import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
   ApproveServiceOrderQuotePortalSchema,
+  ListServiceOrdersQuerySchema,
+  RejectServiceOrderQuotePortalSchema,
+} from "@calibra-facil/schemas/service-orders";
+import {
   CreateCalibrationRequestSchema,
   ListCalibrationRequestsQuerySchema,
-  ListServiceOrdersQuerySchema,
+} from "@calibra-facil/schemas/calibration-request-input";
+import {
   MarkNotificationsReadSchema,
   PortalListNotificationsQuerySchema,
   PortalUpdateNotificationPreferencesSchema,
-  PortalVisitRescheduleRequestSchema,
-  RejectServiceOrderQuotePortalSchema,
-} from "@calibra-facil/schemas";
+} from "@calibra-facil/schemas/notification-preferences";
+import { PortalVisitRescheduleRequestSchema } from "@calibra-facil/schemas/visit-reschedule";
 
 import {
   portalFinancialSummaryResponseSchema,
@@ -32,8 +36,7 @@ import {
   portalVisitsResponseSchema,
 } from "../portal-engagement";
 import { endpoint, type EndpointGroup } from "./define";
-
-const PORTAL_DESKTOP_LABEL = "Portal do cliente";
+import { PORTAL_DESKTOP_LABEL } from "./portal-shell";
 
 const portalServiceOrderParamsSchema = z.object({
   id: z.string().trim().min(1),

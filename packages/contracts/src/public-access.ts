@@ -1,10 +1,10 @@
 import { z } from "zod";
+import { CERTIFICATE_LIFECYCLE_STATUS } from "@calibra-facil/schemas/certificate-lifecycle";
+import { CertificateLanguageSchema } from "@calibra-facil/schemas/certificate-language";
 import {
-  CERTIFICATE_LIFECYCLE_STATUS,
-  CertificateLanguageSchema,
   PublicServiceOrderAccessViewSchema,
   RedeemServiceOrderAccessCodeResponseSchema,
-} from "@calibra-facil/schemas";
+} from "@calibra-facil/schemas/service-orders";
 
 import { nullableString, scopeVerdictSchema } from "./common";
 

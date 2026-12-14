@@ -1,21 +1,21 @@
+import { CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines/calibration-request";
+import { NOTIFICATION_STATUSES } from "@calibra-facil/schemas/machines/tenancy";
+import { OOT_NOTIFICATION_STATUSES } from "@calibra-facil/schemas/machines/quality";
 import {
-  CALIBRATION_REQUEST_STATUSES,
-  NOTIFICATION_STATUSES,
-  OOT_NOTIFICATION_STATUSES,
   VISIT_RESCHEDULE_REQUEST_STATUSES,
   VISIT_STATUSES,
-} from "@calibra-facil/schemas/machines";
-import { z } from "zod";
+} from "@calibra-facil/schemas/machines/visits";
+import { CalibrationRequestDeliveryMethodSchema } from "@calibra-facil/schemas/calibration-request-input";
 import {
-  CalibrationRequestDeliveryMethodSchema,
   DigestFrequencySchema,
   NotificationPrioritySchema,
-  VisitReschedulePreferredPeriodSchema,
-  AddressSchema,
-} from "@calibra-facil/schemas";
+} from "@calibra-facil/schemas/notification-preferences";
+import { VisitReschedulePreferredPeriodSchema } from "@calibra-facil/schemas/visit-reschedule";
+import { AddressSchema } from "@calibra-facil/schemas/address";
+import { ServiceOrderStatusSchema } from "@calibra-facil/schemas/service-orders";
+import { z } from "zod";
 
 import { nullableNumber, nullableString, paginationSchema } from "./common";
-import { serviceOrderStatusSchema } from "./endpoints/service-orders";
 
 const portalNotificationItemSchema = z.object({
   id: z.number(),
@@ -243,7 +243,7 @@ const portalServiceOrderListItemSchema = z.object({
   id: z.number(),
   publicId: z.string(),
   serviceOrderNumber: z.string(),
-  status: serviceOrderStatusSchema,
+  status: ServiceOrderStatusSchema,
   statusLabel: z.string(),
   openedAt: z.string(),
   readyAt: nullableString,

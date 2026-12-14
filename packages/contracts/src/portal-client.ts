@@ -1,4 +1,5 @@
 export * from "./portal";
+export * from "./portal-shell";
 export * from "./portal-fleet";
 export * from "./portal-certificates";
 export * from "./portal-engagement";

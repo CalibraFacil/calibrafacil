@@ -2,22 +2,21 @@ import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
   FleetAnalyticsQuerySchema,
-  ListAssetsQuerySchema,
   RecordOotImpactAssessmentSchema,
+} from "@calibra-facil/schemas/portal-fleet";
+import {
+  ListAssetsQuerySchema,
   SetCalibrationIntervalSchema,
-} from "@calibra-facil/schemas";
-import { ASSET_OOT_EVENT_STATUSES } from "@calibra-facil/schemas/machines";
+} from "@calibra-facil/schemas/asset-query";
+import { ASSET_OOT_EVENT_STATUSES } from "@calibra-facil/schemas/machines/quality";
 
 import {
   portalAssetDetailResponseSchema,
-  portalBrandingResponseSchema,
   portalCalendarResponseSchema,
   portalFleetAssetsResponseSchema,
   portalIntervalInsightSchema,
   portalIntervalUpdateResponseSchema,
-  portalAccessesResponseSchema,
   portalInvitationSummarySchema,
-  portalSetActiveAccessRequestSchema,
   portalUnitsResponseSchema,
   portalUnitsSummaryResponseSchema,
 } from "../portal-fleet";
@@ -36,8 +35,9 @@ import {
 } from "../portal-reliability";
 import { portalOverviewResponseSchema } from "../portal";
 import { endpoint, type EndpointGroup } from "./define";
+import { PORTAL_DESKTOP_LABEL } from "./portal-shell";
 
-const PORTAL_DESKTOP_LABEL = "Portal do cliente";
+export { portalShellEndpoints } from "./portal-shell";
 
 const calendarDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -102,34 +102,6 @@ export const PortalOotEventsQuerySchema = z.object({
   status: z.enum(ASSET_OOT_EVENT_STATUSES).optional(),
   unitId: z.coerce.number().int().positive().optional(),
 });
-
-export const portalShellEndpoints = {
-  branding: endpoint({
-    method: "get",
-    path: "/api/portal/branding",
-    response: portalBrandingResponseSchema,
-    failure: uiText("Falha ao carregar a identidade do laboratório."),
-    policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
-  }),
-  accesses: endpoint({
-    method: "get",
-    path: "/api/portal/accesses",
-    response: portalAccessesResponseSchema,
-    failure: uiText("Falha ao carregar os acessos"),
-    policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
-  }),
-  setActiveAccess: endpoint({
-    method: "post",
-    path: "/api/portal/accesses/active",
-    body: portalSetActiveAccessRequestSchema,
-    response: z.object({ activeAccessId: z.number() }),
-    failure: uiText("Falha ao trocar de cliente"),
-    policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
-  }),
-} as const satisfies EndpointGroup;
 
 export const portalInvitationEndpoints = {
   get: endpoint({
