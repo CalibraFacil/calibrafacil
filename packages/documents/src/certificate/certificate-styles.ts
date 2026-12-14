@@ -287,8 +287,6 @@ export const CERTIFICATE_PAGE_STYLES = `
 `;
 
 export const CERTIFICATE_LANGUAGE_STYLES = `
-  /* A sentence Cgcre prescribes in Portuguese is printed as written, then
-     its translation: smaller, italic, under it, marked as a translation. */
   .prescribed-translation {
     display: block;
     text-indent: 0;
@@ -296,11 +294,6 @@ export const CERTIFICATE_LANGUAGE_STYLES = `
     font-size: 0.94em;
   }
 
-  /* ── the bilingual certificate (fr-CA+en) ──────────────────────────────
-     French first; the English of each item right under it, smaller and
-     grey, so the eye reads the French down the page and finds the English
-     under every label. Section titles and the end mark keep one line, the
-     English after a slash. */
   .l2 {
     display: block;
     font-weight: 400;
@@ -323,10 +316,6 @@ export const CERTIFICATE_LANGUAGE_STYLES = `
   .end-mark .l2--inline { font-weight: inherit; letter-spacing: inherit; text-transform: inherit; }
   .verify__label .l2--inline, .callout__label .l2--inline { text-transform: inherit; letter-spacing: inherit; }
 
-  /* Two languages need more room. A slightly smaller body, a tighter
-     second line under each label and tighter rows keep the identity page
-     close to one page; the closing statements may split between items
-     (each item stays whole) instead of moving to a page of their own. */
   html[data-bilingual] body { font-size: 7.8pt; line-height: 1.15; }
   html[data-bilingual] .field__label { flex-basis: 31mm; font-size: 7.5pt; }
   html[data-bilingual] .field__label .l2 { font-size: 0.82em; line-height: 1.05; }
