@@ -313,7 +313,7 @@ const governance: MetrologyGovernance = {
       title: "EA-4/02",
       edition: "M:2022",
       section:
-        "§5.1 (k=2 normal+confiável) + §5.3 + Apêndice E2(b) (Tipo B ⇒ ν=∞) + Tabela E.1 (ν=∞ ⇒ k=2,00)",
+        "k=2 para distribuição normal e confiável + Apêndice E (Tipo B ⇒ ν=∞) + Tabela E.1 (ν=∞ ⇒ k=2,00)",
       url: "https://www.enac.es/documents/7020/635abf3f-262a-4b3b-952f-10336cdfae9e",
     },
   ],
@@ -331,8 +331,8 @@ const governance: MetrologyGovernance = {
       note: "O conjunto 6,112/17,62/243,12 é o de Sonntag-1990 (SA90); seu erro relativo máximo é 0,597 % sobre −40 a 50 °C (pior caso perto de −35 °C). É um LIMITE de desvio, modelado como meia-largura retangular a = 0,597 % ⇒ u = a/√3 (ν = ∞) sobre a UR de referência. Esse número NÃO consta do anexo da WMO.",
     },
     {
-      ref: "EA-4/02 M:2022 §5.1 + Apêndice E + Tabela E.1",
-      note: "Fator de abrangência DECIDIDO: como nenhuma entrada é do Tipo A com poucas observações, a §5.3 dá confiabilidade suficiente; sendo todas do Tipo B, ν_eff = ∞ (E2(b)) e a Tabela E.1 dá k = 2,00, compatível com a §5.1 (normal + confiável). Por isso k é fixado em 2 no modelo.",
+      ref: "EA-4/02 M:2022 Apêndice E + Tabela E.1",
+      note: "Fator de abrangência DECIDIDO: como nenhuma entrada é do Tipo A com poucas observações, a EA-4/02 considera a estimativa suficientemente confiável; sendo todas do Tipo B, ν_eff = ∞ (Apêndice E) e a Tabela E.1 dá k = 2,00, compatível com o k = 2 que a EA-4/02 admite para distribuição normal e confiável. Por isso k é fixado em 2 no modelo.",
     },
     {
       ref: "EA-4/02 M:2022",
@@ -363,7 +363,7 @@ const governance: MetrologyGovernance = {
       fieldKeys: ["leitura_ur", "temperatura", "ponto_orvalho"],
     },
     {
-      ref: "EA-4/02 M:2022 §5.1 + Apêndice E",
+      ref: "EA-4/02 M:2022 Apêndice E",
       item: "k = 2 é decidido (todas as entradas Tipo B ⇒ ν_eff = ∞ ⇒ Tabela E.1 dá 2,00), não presumido. Se um dia entrar um termo Tipo A com poucas observações (p.ex. coluna de leituras repetidas), remova o coverageFactor fixo para o motor derivar k por t-Student (ν_eff).",
       severity: "info",
     },
