@@ -49,6 +49,8 @@ import {
   roles,
 } from "./access";
 import {
+  closeLabAccountSetupEnrollment,
+  closeLabAccountSetupEnrollmentsForUser,
   hasActiveLabMembership,
   hasPendingLabInvitation,
   hasValidLabSetupTokenForEmail,
@@ -1468,6 +1470,12 @@ function createLabPasskeyPluginOptions(isProduction: boolean) {
             });
           }
 
+          if (!validation.token.passkeyEnrollmentOpen) {
+            throw new APIError("FORBIDDEN", {
+              message: "passkey_enrollment_closed",
+            });
+          }
+
           return {
             id: validation.token.userId,
             name: validation.token.email,
@@ -1475,9 +1483,11 @@ function createLabPasskeyPluginOptions(isProduction: boolean) {
           };
         },
         afterVerification: async ({
+          ctx,
           user,
           context,
         }: {
+          ctx: unknown;
           user: { id: string };
           context?: string | null;
         }) => {
@@ -1496,6 +1506,16 @@ function createLabPasskeyPluginOptions(isProduction: boolean) {
             if (validation.token.userId !== user.id) {
               throw new APIError("FORBIDDEN", {
                 message: "Link de configuração não pertence a este usuário",
+              });
+            }
+
+            if (
+              signedInUserId(ctx) !== user.id &&
+              (!validation.token.passkeyEnrollmentOpen ||
+                !(await closeLabAccountSetupEnrollment(validation.token.id)))
+            ) {
+              throw new APIError("FORBIDDEN", {
+                message: "passkey_enrollment_closed",
               });
             }
           }
@@ -1535,6 +1555,12 @@ function createLabPasskeyPluginOptions(isProduction: boolean) {
       },
     } satisfies Parameters<typeof passkey>[0];
   }
+}
+
+function signedInUserId(ctx: unknown): string | null {
+  const session = toRecord(toRecord(toRecord(ctx).context).session);
+  const userId = toRecord(session.user).id;
+  return typeof userId === "string" ? userId : null;
 }
 
 export type LabAuthOptions = {
@@ -1587,6 +1613,14 @@ export function createLabAuth(options: LabAuthOptions = {}) {
           },
           async after(session: CreatedAuthSessionRecord) {
             await logAuthSessionCreated("lab", session);
+            await closeLabAccountSetupEnrollmentsForUser(session.userId).catch(
+              (error: unknown) => {
+                log.error(
+                  "[Lab Auth] Failed to close account setup enrolment at sign-in",
+                  { error },
+                );
+              },
+            );
           },
         },
       },

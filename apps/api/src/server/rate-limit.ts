@@ -34,6 +34,8 @@ const WINDOW_MS = 60_000;
 const PUBLIC_PREFIXES = [
   "/api/verify",
   "/api/magic-link",
+  "/api/invitations",
+  "/api/lab-setup",
   "/api/public/oot-ack",
   "/api/public/service-order-access",
 ];

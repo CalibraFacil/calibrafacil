@@ -8,6 +8,7 @@ const LAB_SETUP_STATUSES = [
   "invalid",
   "expired",
   "consumed",
+  "superseded",
   "user_invalid",
   "email_mismatch",
   "organization_invalid",
@@ -22,6 +23,7 @@ export const labSetupMetadataSchema = z.object({
   organizationSlug: z.string().optional(),
   expiresAt: z.string().optional(),
   passkeyPreferred: z.literal(true),
+  passkeyEnrollmentOpen: z.boolean().optional(),
   fallbackMethods: z.array(z.enum(["magic_link", "email_otp"])),
 });
 export type LabSetupMetadata = z.infer<typeof labSetupMetadataSchema>;

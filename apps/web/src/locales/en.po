@@ -13079,6 +13079,10 @@ msgstr "Inputs"
 msgid "Entradas por período"
 msgstr "Inflows by period"
 
+#: apps/web/src/features/auth/claim-account-page.tsx
+msgid "Entrando..."
+msgstr "Signing in..."
+
 #: apps/web/src/features/settings/registry.ts
 msgid "entrar"
 msgstr "sign in"
@@ -13106,6 +13110,7 @@ msgid "Entrar com código"
 msgstr "Sign in with code"
 
 #: apps/web/src/components/sign-in-form.tsx
+#: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Entrar com passkey"
 msgstr "Sign in with passkey"
 
@@ -14098,6 +14103,10 @@ msgstr "This calibration will supersede the original certificate when it is issu
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Esta configuração usa a sua própria conta do serviço de envio."
 msgstr "This configuration uses your own account on the sending service."
+
+#: apps/web/src/features/auth/claim-account-page.tsx
+msgid "Esta conta já tem uma forma de entrar. Use a sua passkey ou receba um link por email para concluir o acesso."
+msgstr "This account already has a way to sign in. Use your passkey or get a link by email to finish."
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Esta é a declaração que será assinada com o certificado do laboratório e enviada ao sistema nacional. Confira cada valor."
@@ -20396,6 +20405,10 @@ msgstr "Could not create the passkey."
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "Não foi possível encerrar a sessão."
 msgstr "Could not end the session."
+
+#: apps/web/src/features/auth/claim-account-page.tsx
+msgid "Não foi possível entrar com a passkey."
+msgstr "Could not sign in with the passkey."
 
 #: apps/web/src/components/sign-in-form.tsx
 msgid "Não foi possível entrar com passkey."
@@ -32345,6 +32358,10 @@ msgstr "One moment while we check the link."
 #: apps/web/src/features/customers/new-page.tsx
 msgid "Um link de convite foi gerado para o cliente acessar o portal. Copie e envie para o cliente."
 msgstr "An invitation link was generated for the customer to access the portal. Copy it and send it to the customer."
+
+#: apps/web/src/features/auth/claim-account-page.tsx
+msgid "Um link mais recente foi enviado para este email. Use o link do email mais recente."
+msgstr "A newer link was sent to this email. Use the link in the most recent email."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Um nome para identificar este certificado"

@@ -51,6 +51,10 @@ function statusMessage(status: string | undefined) {
     return t`Este link de acesso já foi utilizado.`
   }
 
+  if (status === 'superseded') {
+    return t`Um link mais recente foi enviado para este email. Use o link do email mais recente.`
+  }
+
   if (status === 'email_mismatch') {
     return t`Este link pertence a outro email. Solicite um novo link para a conta correta.`
   }
@@ -180,6 +184,41 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
     }
   }
 
+  async function handlePasskeySignIn() {
+    if (!token) return
+    setAuthStatus(null)
+    setIsPasskeyLoading(true)
+
+    try {
+      const signIn = await labAuthClient.signIn.passkey()
+
+      if (signIn.error) {
+        setAuthStatus({
+          tone: 'error',
+          title: translateUiText(
+            translateAuthErrorMessage(
+              signIn.error.message,
+              t`Não foi possível entrar com a passkey.`,
+            ),
+          ),
+        })
+        return
+      }
+
+      await finishClaim()
+    } catch (err) {
+      setAuthStatus({
+        tone: 'error',
+        title:
+          err instanceof Error
+            ? err.message
+            : t`Não foi possível entrar com a passkey.`,
+      })
+    } finally {
+      setIsPasskeyLoading(false)
+    }
+  }
+
   async function handleMagicLink() {
     if (!token) return
     setAuthStatus(null)
@@ -299,6 +338,7 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
 
   const organizationName = metadata.organizationName ?? ''
   const email = metadata.email ?? ''
+  const passkeyEnrollmentOpen = metadata.passkeyEnrollmentOpen !== false
 
   return (
     <ClaimShell>
@@ -335,22 +375,45 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
             </div>
           ) : null}
 
+          {!passkeyEnrollmentOpen ? (
+            <div className="rounded-md border p-3 text-sm text-muted-foreground">
+              {t`Esta conta já tem uma forma de entrar. Use a sua passkey ou receba um link por email para concluir o acesso.`}
+            </div>
+          ) : null}
+
           <FieldGroup>
             <Field>
-              <Button
-                type="button"
-                onClick={handleCreatePasskey}
-                disabled={isPasskeyLoading || !webAuthnSupported}
-              >
-                {isPasskeyLoading ? (
-                  <>
-                    <Spinner className="mr-2" />
-                    {t`Criando passkey...`}
-                  </>
-                ) : (
-                  t`Criar passkey e acessar`
-                )}
-              </Button>
+              {passkeyEnrollmentOpen ? (
+                <Button
+                  type="button"
+                  onClick={handleCreatePasskey}
+                  disabled={isPasskeyLoading || !webAuthnSupported}
+                >
+                  {isPasskeyLoading ? (
+                    <>
+                      <Spinner className="mr-2" />
+                      {t`Criando passkey...`}
+                    </>
+                  ) : (
+                    t`Criar passkey e acessar`
+                  )}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={handlePasskeySignIn}
+                  disabled={isPasskeyLoading || !webAuthnSupported}
+                >
+                  {isPasskeyLoading ? (
+                    <>
+                      <Spinner className="mr-2" />
+                      {t`Entrando...`}
+                    </>
+                  ) : (
+                    t`Entrar com passkey`
+                  )}
+                </Button>
+              )}
             </Field>
 
             <div className="grid gap-2 sm:grid-cols-2">

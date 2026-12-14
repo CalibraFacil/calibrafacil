@@ -1508,6 +1508,10 @@ msgid "Este email já está em uso."
 msgstr "This email is already in use."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Este link já não cria passkeys. Entre com a sua passkey ou peça um link de acesso por email."
+msgstr "This link can no longer create passkeys. Sign in with your passkey or ask for a sign-in link by email."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
 msgstr "This feature depends on the desktop's local runtime. Restart the app if the local service is not available."
 

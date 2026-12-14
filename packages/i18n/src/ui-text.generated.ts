@@ -379,6 +379,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Este e-CNPJ é de outra empresa: a raiz do CNPJ do certificado difere da raiz do CNPJ emitente.`,
   msg`Este email ainda não possui acesso provisionado.`,
   msg`Este email já está em uso.`,
+  msg`Este link já não cria passkeys. Entre com a sua passkey ou peça um link de acesso por email.`,
   msg`Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível.`,
   msg`Este registro ainda não foi enviado para a nuvem. Sincronize antes de executar esta ação.`,
   msg`Este serviço não tem códigos fiscais. Sem eles não é possível emitir NFS-e: peça os códigos ao contador do laboratório e preencha em Configurações → NFS-e.`,
