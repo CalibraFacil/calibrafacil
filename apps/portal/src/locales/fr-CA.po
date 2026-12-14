@@ -1256,8 +1256,8 @@ msgid "Confirmar recusa"
 msgstr "Confirmer le refus"
 
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
-msgid "Confirmar registra apenas que você recebeu o aviso. A avaliação de impacto (ISO 9001 §7.1.5.2) é feita na página do instrumento."
-msgstr "La confirmation indique seulement que vous avez reçu l’avis. L’évaluation de l’impact (ISO 9001 §7.1.5.2) se fait à la page de l’instrument."
+msgid "Confirmar registra apenas que você recebeu o aviso. A avaliação de impacto é feita na página do instrumento."
+msgstr "Confirmer consigne seulement que vous avez reçu l’avis. L’évaluation de l’impact se fait sur la page de l’instrument."
 
 #: apps/portal/src/features/auth/magic-link-page.tsx
 msgid "Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos."
