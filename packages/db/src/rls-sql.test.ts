@@ -20,7 +20,6 @@ function read(path: string): string {
 const MIGRATIONS_DIR = new URL("../drizzle/", import.meta.url);
 const MIGRATION = "0123_rls_shadow_mode.sql";
 
-/** The block between the generated markers of `text`, markers included. */
 function blockOf(text: string): string | null {
   const begin = text.indexOf(RLS_SQL_BEGIN);
   if (begin === -1) return null;
@@ -29,7 +28,6 @@ function blockOf(text: string): string | null {
   return text.slice(begin, end + RLS_SQL_END.length);
 }
 
-/** Tables that `ENABLE ROW LEVEL SECURITY` in a block, in order. */
 function enabledTables(block: string): string[] {
   return Array.from(
     block.matchAll(
@@ -39,7 +37,6 @@ function enabledTables(block: string): string[] {
   );
 }
 
-/** Tables that get the tenant_isolation policy in a block. */
 function policiedTables(block: string): string[] {
   return Array.from(
     block.matchAll(/^CREATE POLICY tenant_isolation ON public\."([^"]+)"/gm),
@@ -84,7 +81,6 @@ describe("row-level security SQL, generated from the tenancy classification", ()
     expect(block).toContain(
       `USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)`,
     );
-    // Every policy has both halves.
     const using = block.match(/^ {2}USING \(/gm) ?? [];
     const check = block.match(/^ {2}WITH CHECK \(/gm) ?? [];
     expect(using).toHaveLength(rlsTables().length);
@@ -183,12 +179,10 @@ describe("row-level security SQL, generated from the tenancy classification", ()
     expect(migration.indexOf(RLS_MIGRATION_GUARD_SQL)).toBeLessThan(
       migration.indexOf(RLS_SQL_BEGIN),
     );
-    // Superuser, BYPASSRLS and the owner (through pg_has_role) pass.
     expect(RLS_MIGRATION_GUARD_SQL).toContain("rolsuper");
     expect(RLS_MIGRATION_GUARD_SQL).toContain("rolbypassrls");
     expect(RLS_MIGRATION_GUARD_SQL).toContain("pg_has_role(current_user");
     expect(RLS_MIGRATION_GUARD_SQL).toContain("DEPLOYMENT.md");
-    // The seed file for an empty database builds as its owner: no guard there.
     expect(read("../sql/schema-extras.sql")).not.toContain(
       RLS_MIGRATION_GUARD_SQL,
     );

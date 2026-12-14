@@ -1,20 +1,3 @@
-/**
- * The §7.10 out-of-tolerance email drain against a real Postgres. Only the
- * mail transport is replaced (`sendOotCustomerEmail`); the outbox, the
- * notification, the suppression list and the row-level-security paths run for
- * real, and each case reads the rows back.
- *
- *  - REQ-OOT-DRAIN-1: a sent notice marks the row processed and the notification SENT,
- *    with the ack link; a recall batch renders the recall variant.
- *  - REQ-OOT-DRAIN-2: no PDF yet defers without spending an attempt; a failed send
- *    releases (attempts + 1) and the exhausting one dead-letters; production without
- *    storage never sends the notice without its PDF.
- *  - REQ-OOT-DRAIN-3: an acknowledged notice, a suppressed address or an address
- *    that is not one end the row without sending, and an ACKNOWLEDGED notice never
- *    regresses.
- *  - REQ-OOT-DRAIN-4: a row leased a moment ago is left alone, a stale lease is taken
- *    over, and one row throwing does not abort the batch.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -44,7 +27,6 @@ vi.mock("@calibra-facil/notifications", async (importOriginal) => {
   };
 });
 
-// The real template, observed: what the drain hands it is what the e-mail says.
 vi.mock("@calibra-facil/email", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@calibra-facil/email")>();
   return {
@@ -67,7 +49,6 @@ async function seedWorld() {
 
 let sequence = 0;
 
-/** One owed e-mail: a nonconformity, its notification and the outbox row. */
 async function seedOwed(
   world: World,
   overrides: {

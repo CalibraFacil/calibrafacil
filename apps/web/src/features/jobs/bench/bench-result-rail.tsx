@@ -22,12 +22,7 @@ export type BenchStandardInUse = {
   id: number
   name: string
   certificateNumber: string
-  /**
-   * "YYYY-MM-DD" (or an instant) the certificate is valid through; null when
-   * neither the standards list nor the job's snapshot says.
-   */
   validThrough: string | null
-  /** The submit would refuse it (expired on the calibration date, inactive). */
   problem: string | null
 }
 
@@ -58,7 +53,6 @@ function RailSection({
   )
 }
 
-/** The note on why the preview is not definite, then the rule it applies. */
 function decisionRuleText({
   note,
   rule,
@@ -89,7 +83,6 @@ function criterionStatus(result: ValidationResult): {
   return { tone: 'neutral', label: t`Aguardando` }
 }
 
-/** "Válido até …", led by "Não aceito no envio" when the submit refuses it. */
 function standardValidityText(standard: BenchStandardInUse) {
   const validThrough = standard.validThrough
   if (validThrough) {
@@ -103,11 +96,6 @@ function standardValidityText(standard: BenchStandardInUse) {
     : t`Validade não informada`
 }
 
-/**
- * The live result of the active point: its error with U and k, the
- * conformity preview (text and tone, never colour alone) and the uncertainty
- * budget behind it. Engine output only, as computed on the bench.
- */
 function PointResult({
   readout,
   pointCount,
@@ -136,7 +124,6 @@ function PointResult({
         detail: readout.decision.detail,
         rule: decisionRuleText({
           note: readout.decision.note,
-          // Without a declared rule the decision's own note says so.
           rule: decisionRule ?? undefined,
         }),
       }
@@ -162,7 +149,6 @@ function PointResult({
           caption={readout.value.label}
         />
       ) : (
-        // No main value for the point: the verdict still shows, never dropped.
         <div
           role="group"
           aria-label={label}
@@ -274,11 +260,6 @@ function PointResult({
   )
 }
 
-/**
- * The bench's right rail (a bottom sheet on phones): the active point's live
- * result, the method's acceptance criteria and decision rule, the standards
- * in use with their validity, and the recorded conditions.
- */
 export function BenchResultRail({
   readout,
   pointCount,
@@ -290,14 +271,12 @@ export function BenchResultRail({
 }: {
   readout: BenchPointReadout | null
   pointCount: number
-  /** The method has readings tables (a per-point result can exist). */
   hasPoints: boolean
   decisionRule: string | null
   criteria: ValidationResult[]
   standards: BenchStandardInUse[]
   environment: { summary: string | null; warnings: readonly string[] }
 }) {
-  // The rule already reads under the point's verdict.
   const ruleShownWithPoint = hasPoints && readout?.decision !== undefined
   return (
     <div className="flex flex-col gap-5">

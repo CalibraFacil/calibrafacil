@@ -11,23 +11,8 @@ import {
   seedPortalCustomer,
 } from "../test/integration/seed-audit-pack";
 
-// Real-DB integration tier for the worker's AUDIT_PACK handler.
-// processBackgroundJob({type:"AUDIT_PACK",exportId,userId}) routes straight to
-// processAuditPackJob. We seed the portal_export_job row + the certificate
-// graph via drizzle, invoke the PUBLIC `processBackgroundJob` entrypoint, and
-// assert the DB EFFECTS (export row status/columns) plus the actual ZIP bytes
-// written to the fake R2 bucket (unzipped with fflate) — never "it ran".
-//
-// The tests deliberately request `fleetReport: false` in most cases: the
-// fleet-report PDF renders through Gotenberg (GOTENBERG_URL is unset in
-// makeTestEnv), and the gate/scope semantics under test are independent of it.
+const FAKE_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]);
 
-const FAKE_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]); // "%PDF-"
-
-// The worker's index.ts statically imports the notification functions, which
-// transitively pull React-Email JSX into the module graph; the node-only
-// integration config has no JSX transform. Mock the package to sever the JSX
-// import AND to keep the ready-notification a no-op side effect.
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => {}),
 }));
@@ -35,7 +20,6 @@ vi.mock("@calibra-facil/notifications", () => ({
 import { processBackgroundJob } from "@calibra-facil/jobs-core";
 import { notify } from "@calibra-facil/notifications";
 
-// ---- row-reader helpers (no `as`; same pattern as the sibling specs) ----
 function toRows(result: unknown): unknown[] {
   if (result && typeof result === "object" && "rows" in result) {
     const inner = Reflect.get(result, "rows");
@@ -73,7 +57,6 @@ async function exportRow(exportId: number) {
   };
 }
 
-/** Record every documents-bucket put so the test can find + unzip the pack. */
 function makeRecordingEnv(): { env: Env; puts: Map<string, Uint8Array> } {
   const base = makeTestEnv();
   const puts = new Map<string, Uint8Array>();
@@ -134,7 +117,6 @@ describe("processAuditPackJob (worker real-DB integration)", () => {
       jobNumber: "CAL-2026-0001",
       releaseStatus: "RELEASED",
     });
-    // No release row at all -> defaults to RELEASED (legacy jobs).
     const legacy = await seedApprovedCertificate({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -142,7 +124,6 @@ describe("processAuditPackJob (worker real-DB integration)", () => {
       customerId,
       jobNumber: "CAL-2026-0002",
     });
-    // Held for payment -> MUST be excluded from the ZIP and the index.
     const held = await seedApprovedCertificate({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -170,7 +151,6 @@ describe("processAuditPackJob (worker real-DB integration)", () => {
       userId: org.userId,
     });
 
-    // Export row: COMPLETED with the released set only, expiry + size recorded.
     const after = await exportRow(exportId);
     expect(after.status).toBe("COMPLETED");
     expect(after.certificate_count).toBe(2);
@@ -182,8 +162,6 @@ describe("processAuditPackJob (worker real-DB integration)", () => {
       new RegExp(`^org/.*-${org.orgId}/portal-exports/${exportId}/.*\\.zip$`),
     );
 
-    // The actual ZIP: two certificate PDFs, the index, the README — and NO
-    // trace of the held certificate anywhere.
     const zip = findZip(puts);
     expect(zip.key).toBe(asString(after.r2_key));
     expect(Number(after.file_size_bytes)).toBeGreaterThan(0);
@@ -240,7 +218,6 @@ describe("processAuditPackJob (worker real-DB integration)", () => {
       });
     }
 
-    // The frozen scope only carries customer A.
     const { exportId } = await seedAuditPackExport({
       organizationId: org.orgId,
       userId: org.userId,
@@ -359,9 +336,6 @@ describe("processAuditPackJob (worker real-DB integration)", () => {
       organizationId: org.orgId,
     });
 
-    // A certificate whose PDF bytes were never uploaded is SKIPPED (not fatal),
-    // so to exercise the failure path we corrupt the params: an empty
-    // customerIds array fails parseAuditPackParams.
     const { exportId } = await seedAuditPackExport({
       organizationId: org.orgId,
       userId: org.userId,
@@ -408,7 +382,6 @@ describe("processAuditPackJob (worker real-DB integration)", () => {
       jobNumber: "CAL-2026-0001",
       releaseStatus: "RELEASED",
     });
-    // Seeded in the DB, but its PDF is never uploaded to the fake bucket.
     await seedApprovedCertificate({
       organizationId: org.orgId,
       unitId: org.unitId,

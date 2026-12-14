@@ -11,12 +11,10 @@ import {
   type JobStatusBreakdown,
 } from './use-job-status-counts'
 
-/** What in the lab's calibration queue needs someone, for the list header. */
 export type JobsAttention = {
   overdue: number
   inReview: number
   renderFailed: number
-  /** Unfiltered per-status counts of the in-flight statuses. */
   breakdown: JobStatusBreakdown
 }
 
@@ -35,14 +33,8 @@ export function jobsAttentionFromStats(stats: DashboardStats): JobsAttention {
   }
 }
 
-/**
- * Read from the dashboard aggregate the sidebar badges already hold (same
- * cache, same unit scope); like the sidebar this observer never polls. The
- * aggregate is cloud-only: offline on the desktop there is nothing to show.
- */
 export function useJobsAttention({ enabled }: { enabled: boolean }): {
   attention: JobsAttention | undefined
-  /** The aggregate is being read and will answer (not unavailable). */
   pending: boolean
 } {
   const { activeOrganizationId, isContextSwitching } =

@@ -1,41 +1,3 @@
--- Certificate lifecycle as an append-only event stream, and one amendment in progress per
--- certificate (roadmap 2 B3; ISO/IEC 17025 §7.8.8 amendments, §7.10 nonconforming work).
---
---   1. issued_certificate_status_event: ISSUED / SUPERSEDED / WITHDRAWN / REINSTATED rows,
---      written by the issuance, by the amendment's issuance (the original's SUPERSEDED,
---      in the same transaction that issues the replacement) and by the new withdraw
---      command. The state of a certificate is its LATEST event. issued_certificate_snapshot
---      already had status / superseded_by_id / voided_* columns, but the append-only
---      trigger of migration 0115 makes them unwritable, so nothing could ever record a
---      supersession or a withdrawal. The columns stay (no data is dropped) and are
---      deprecated; nothing reads them.
---      Append-only: a trigger refuses UPDATE and DELETE (same function as the other
---      evidence tables) and the application role loses UPDATE, DELETE and TRUNCATE on it
---      (the generated evidence-grants block below, from packages/db/src/evidence-tables.ts).
---      CHECKs: a known event, a written reason for WITHDRAWN and REINSTATED, and the
---      replacement job for SUPERSEDED.
---   2. Backfill: every existing certificate gets its ISSUED row, and every superseded
---      original its SUPERSEDED row (source = 'migration'), so the stream is complete
---      from the first read.
---   3. job_supersedes_id_uidx becomes partial: it no longer counts a CANCELED amendment.
---      The original now stays APPROVED (the valid certificate) while its amendment is in
---      progress and is superseded only when the replacement is issued; cancelling the
---      amendment must let the original be amended again, and a terminal CANCELED job is
---      not "in progress". REJECTED stays in the index on purpose: a rejected amendment
---      can be fixed and resubmitted, so it still occupies the slot until it is cancelled.
---      No calibration_job_status_guard change: APPROVED -> SUPERSEDED already exists, the
---      amendment only moves it from creation time to issuance time.
---
--- Existing rows are not re-validated. Originals that an earlier release superseded at
--- creation time and whose amendment was then cancelled stay as they are (SUPERSEDED, with
--- a CANCELED replacement): the immutability triggers make that status irreversible, and
--- repairing it is an audited, human decision (see docs/architecture-roadmap-2.md, B3).
---
--- Functions and triggers are not expressible in schema.ts, so the same objects are
--- repeated in sql/schema-extras.sql (used to build new databases). Idempotent, because
--- this project applies migration DDL by hand and the drizzle bookkeeping table lags
--- behind it. The RLS block below is the generated one (`pnpm --filter @calibra-facil/db
--- gen:rls-sql`), now including the new tenant table.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "issued_certificate_status_event" (
@@ -119,15 +81,12 @@ CREATE INDEX IF NOT EXISTS "issued_certificate_status_event_job_idx" ON "issued_
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "issued_certificate_status_event_org_idx" ON "issued_certificate_status_event" USING btree ("organization_id");
 --> statement-breakpoint
--- Append-only, with the same guard as the other evidence tables (migration 0115).
 DROP TRIGGER IF EXISTS issued_certificate_status_event_append_only ON public.issued_certificate_status_event;
 --> statement-breakpoint
 CREATE TRIGGER issued_certificate_status_event_append_only
   BEFORE UPDATE OR DELETE ON public.issued_certificate_status_event
   FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
 --> statement-breakpoint
--- Backfill (source = 'migration'): ISSUED for every existing certificate, then SUPERSEDED for
--- every original an amendment already replaced, so the later event wins.
 INSERT INTO "issued_certificate_status_event"
   ("organization_id", "certificate_id", "job_id", "event", "actor_user_id", "source", "occurred_at")
 SELECT s."organization_id", s."id", s."job_id", 'ISSUED', s."issued_by", 'migration', s."issued_at"
@@ -152,16 +111,12 @@ SELECT s."organization_id", s."id", s."job_id", 'SUPERSEDED', j."superseded_by_i
    )
  ORDER BY s."id";
 --> statement-breakpoint
--- One amendment in progress per certificate: the unique index stops counting a CANCELED one.
 DROP INDEX IF EXISTS "job_supersedes_id_uidx";
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "job_supersedes_id_uidx"
   ON "calibration_job" ("supersedes_id")
   WHERE "supersedes_id" IS NOT NULL AND "status" <> 'CANCELED';
 --> statement-breakpoint
--- Row-level security: the generated block now carries issued_certificate_status_event, and the
--- evidence grants (generated from packages/db/src/evidence-tables.ts) revoke UPDATE, DELETE and
--- TRUNCATE on it from calibra_app, right after the blanket GRANT of the role statement.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'calibra_app') THEN

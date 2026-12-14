@@ -2,33 +2,12 @@ import { formatCalibrationValue } from "@calibra-facil/shared";
 import { formatExpandedUncertainty as formatUncertaintyDigits } from "@calibra-facil/shared/measurement-report";
 import { parseNumericValue } from "@calibra-facil/shared/units";
 
-/**
- * Compact, customer-facing calibration verdict for the client portal.
- *
- * The lab dashboard derives the at-a-glance approval verdict (points within
- * tolerance + expanded uncertainty) on the client from the frozen `results`
- * jsonb (see `apps/web/src/features/jobs/detail-model/`). The portal must not pull that
- * method-runtime graph in, so we recompute the same numbers server-side from
- * the already-frozen `results` and expose only the summary the customer needs.
- *
- * Conformance mirrors the dashboard: a measurement point is "within" when its
- * post-adjustment tolerance margin (`margem_conformidade_apos`) is >= 0.
- */
-
 type CertificateConformity = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
 
 export type PortalCertificateVerdict = {
-  /** Overall conformance; UNKNOWN when the method declares no tolerance. */
   conformity: CertificateConformity;
-  /** Total tolerance-checked measurement points (0 when none declared). */
   pointsTotal: number;
-  /** Points whose post-adjustment margin is within tolerance. */
   pointsWithin: number;
-  /**
-   * Pre-formatted expanded uncertainty (e.g. "±0,12 g"), or null: two
-   * significant digits with their zeros ("±0,20 g"), as the certificate and the
-   * lab's record print it (`@calibra-facil/shared/measurement-report`, rule 1).
-   */
   expandedUncertainty: string | null;
 };
 
@@ -37,7 +16,6 @@ type FormulaLike = {
   unit?: string | null;
 };
 
-/** Flatten nested arrays of point values into a flat list of finite numbers. */
 function numericValues(value: unknown): number[] {
   if (Array.isArray(value)) {
     return value.flatMap((item) => numericValues(item));

@@ -7,22 +7,8 @@ import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
 
-/**
- * Renders a template's metrology governance — the "informed, not trust-me"
- * surface a lab reviews before adopting: the measurand/model, the open
- * [VERIFICAR] items (promoted to the top, action-first), the situational
- * components, the cited sources, conformance notes, and a provenance-aware worked
- * example. Content is served verbatim from the catalog; nothing is invented here.
- */
-
 type VerificarSeverity = MethodGovernance['verificarItems'][number]['severity']
 
-/**
- * Visible treatment per severity. No "platform"/destructive branch — that item is
- * gone from the data (it never applied to the single-scalar platform templates),
- * so nothing here screams "do not use". `action` reads as a warning to act on;
- * everything else reads neutral.
- */
 function severityMeta(severity: VerificarSeverity): {
   label: string
   tone: SignalTone
@@ -51,9 +37,6 @@ export function TemplateGovernancePanel({
       ? t`Modelo GUM (motor)`
       : t`Fórmulas explícitas`
 
-  // Promote action items to the top — they are the most actionable content.
-  // Spread first so the original array is not mutated (no toSorted: the web
-  // tsconfig lib target predates ES2023).
   const verificarItems = [...governance.verificarItems].sort(
     (a, b) =>
       (a.severity === 'action' ? 0 : 1) - (b.severity === 'action' ? 0 : 1),

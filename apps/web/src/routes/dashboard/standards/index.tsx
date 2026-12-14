@@ -17,10 +17,6 @@ export const Route = createFileRoute('/dashboard/standards/')({
   component: StandardsListPageRoute,
 })
 
-/**
- * Thin adapter: the feature module never reads router state itself, so the
- * activation-checklist step arrives as a prop.
- */
 function StandardsListPageRoute() {
   const { onboarding } = Route.useSearch()
 

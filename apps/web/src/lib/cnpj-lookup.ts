@@ -17,18 +17,10 @@ export type CnpjLookupStatus =
   | 'not-found'
   | 'error'
 
-/** Keep a user-entered value; only fall back to the looked-up one when the field is blank. */
 export function keepOrFill(current: string, incoming: string | null): string {
   return current.trim() ? current : (incoming ?? '')
 }
 
-/**
- * Server-side CNPJ lookup hook. Mirrors `useViaCepLookup`: debounced, dedupes via the
- * query cache, and ignores stale results. It calls our own API (which fans out to the
- * Receita Federal mirrors) rather than fetching an external service from the browser.
- *
- * The lookup is a non-blocking convenience: failures never stop manual entry.
- */
 export function useCnpjLookup({
   cnpj,
   disabled = false,
@@ -58,7 +50,6 @@ export function useCnpjLookup({
 
       const normalized = normalizeCnpj(nextCnpj)
 
-      // CPFs (11 chars) and partials never trigger a lookup — CNPJ only.
       if (disabled || !isValidCnpj(normalized)) {
         latestRef.current = ''
         setStatus('idle')
@@ -71,7 +62,6 @@ export function useCnpjLookup({
         setStatus('loading')
 
         try {
-          // react-doctor-disable-next-line react-doctor/async-defer-await -- the post-await staleness guard cannot run before the await
           const result = await queryClient.fetchQuery({
             queryKey: lookupKeys.cnpj(normalized),
             queryFn: () =>
@@ -79,7 +69,6 @@ export function useCnpjLookup({
             staleTime: 24 * 60 * 60 * 1000,
           })
 
-          // A newer CNPJ was typed while this was in flight — drop the result.
           if (latestRef.current !== normalized) {
             return
           }

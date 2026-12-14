@@ -10,11 +10,6 @@ import { db, truncateAll } from "../test/integration/db";
 import { seedOrg } from "../test/integration/seed";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 
-// Real-DB tier for the crash dead-letter: a job that kills the worker process
-// never reaches failQueueJob, so its lease expires with attempts == max_attempts.
-// drainQueue's lease reclaim must dead-letter it (FAILED, not PENDING — else it
-// is re-claimed forever) and reject the certificate it left in GENERATING_PDF.
-
 const { workerQueue } = vi.hoisted(() => ({ workerQueue: vi.fn() }));
 
 vi.mock("@calibra-facil/jobs-core", () => ({
@@ -89,7 +84,6 @@ describe("drainQueue dead-letters a worker crash on the final attempt", () => {
 
     const processed = await drainQueue(makeTestEnv(), CONFIG);
 
-    // The worker was never handed the crashed row again.
     expect(processed).toBe(0);
     expect(workerQueue).not.toHaveBeenCalled();
 
@@ -118,7 +112,6 @@ describe("drainQueue dead-letters a worker crash on the final attempt", () => {
       changes: { status: { old: "GENERATING_PDF", new: "RENDER_FAILED" } },
     });
 
-    // A second drain finds nothing to do: no loop, no second audit row.
     await drainQueue(makeTestEnv(), CONFIG);
     expect(workerQueue).not.toHaveBeenCalled();
     expect(
@@ -184,9 +177,6 @@ describe("drainQueue dead-letters a worker crash on the final attempt", () => {
   });
 });
 
-// Rows are claimed one at a time: a row queued behind a slow job must stay
-// PENDING (no lease at all) until its own turn, so the lease reclaim can never
-// dead-letter it — and reject a healthy certificate — while it merely waits.
 async function seedPending(
   jobId: number,
   userId: string,
@@ -227,7 +217,6 @@ describe("drainQueue claims one row at a time", () => {
         secondWhileFirstRuns = await queueRow(second.id);
       })
       .mockImplementationOnce(async () => {
-        // Its own turn: only now is the row claimed.
         expect((await queueRow(second.id)).status).toBe("PROCESSING");
       });
 
@@ -252,15 +241,12 @@ describe("drainQueue claims one row at a time", () => {
       userId: org.userId,
     });
     await seedPending(1, org.userId);
-    // Claiming this row makes attempts 3 of 3: its final attempt.
     const waiting = await seedPending(job.jobId, org.userId, 2);
     let reclaimed: { released: number; deadLettered: unknown[] } | undefined;
     let waitingDuring: Awaited<ReturnType<typeof queueRow>> | undefined;
 
     workerQueue
       .mockImplementationOnce(async () => {
-        // The first job is slow. Another drainer / the backstop cron reclaims
-        // meanwhile, long after the whole batch would have been claimed.
         reclaimed = await releaseStaleQueueJobs(0);
         waitingDuring = await queueRow(waiting.id);
       })
@@ -268,15 +254,11 @@ describe("drainQueue claims one row at a time", () => {
 
     await drainQueue(makeTestEnv(), CONFIG);
 
-    // The reclaim only touched the running first row (a 0ms lease counts it as
-    // expired, and it has attempts left); the waiting row was PENDING, so it was
-    // never dead-lettered.
     expect(reclaimed?.deadLettered).toEqual([]);
     expect(waitingDuring?.status).toBe("PENDING");
     const finished = await queueRow(waiting.id);
     expect(finished.status).toBe("COMPLETED");
     expect(finished.attempts).toBe(3);
-    // Its certificate was not rejected.
     const [certificate] = await db
       .select()
       .from(calibrationJob)

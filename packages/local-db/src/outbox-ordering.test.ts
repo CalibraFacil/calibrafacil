@@ -43,7 +43,6 @@ type Database = ReturnType<typeof createDatabase>;
 
 let counter = 0;
 
-/** Queues one event the way the writers do: a domain event plus its outbox row. */
 function queue(
   database: Database,
   input: {
@@ -51,7 +50,6 @@ function queue(
     id: string;
     operation: string;
     payload?: Record<string, unknown>;
-    /** The device clock: deliberately unrelated to the order they were written in. */
     createdAt?: string;
     actor?: string;
   },
@@ -147,7 +145,6 @@ WHERE outbox.event_id = @eventId
 describe("REQ-E1-1: the outbox is pushed in per-aggregate order by the local sequence", () => {
   it("lists events in sequence order across aggregates, whatever the device clock said", () => {
     const database = createDatabase();
-    // A clock that went backwards: created_at says the opposite of the order written in.
     const a1 = queue(database, {
       kind: "asset",
       id: "asset:a",
@@ -202,12 +199,9 @@ describe("REQ-E1-1: the outbox is pushed in per-aggregate order by the local seq
     });
     markOutboxEventsFailedForRetry(database, [first], "offline");
 
-    // A scheduled run: the first is not due, so the second (a newer autosave of the SAME job)
-    // must not overtake it; the other job is unaffected.
     expect(ids(listPendingOutboxEvents(database))).toEqual([other]);
     expect(countDeferredOutbox(database)).toBe(2);
 
-    // A deliberate sync tries the delayed one too, and keeps the record's order.
     expect(
       ids(listPendingOutboxEvents(database, 50, { includeDeferred: true })),
     ).toEqual([other, first, second]);
@@ -264,11 +258,9 @@ describe("REQ-E1-1: the outbox is pushed in per-aggregate order by the local seq
     ).toEqual([
       [create, 0],
       [edit, 1],
-      // A row this desktop only pulled has no version to expect: legacy comparison.
       [pulledEdit, null],
     ]);
 
-    // The cloud confirms the first one only (the second was refused as a conflict).
     applySyncPushResult(database, response({ accepted: [accept(create, 1)] }));
     expect(getStoredAggregateVersion(database, "asset", "asset:new")).toBe(1);
 
@@ -379,7 +371,6 @@ describe("REQ-E1-2: a poison event is isolated and its dependents wait (blocked_
     expect(outboxRow(database, later)).toMatchObject({
       status: "pending",
       blocked_by_event_id: poison,
-      // Not an attempt of its own: it was never looked at.
       attempt_count: 0,
     });
     expect(outboxRow(database, unrelated)?.blocked_by_event_id).toBeNull();
@@ -465,7 +456,6 @@ describe("REQ-E1-2: a poison event is isolated and its dependents wait (blocked_
     expect(outboxRow(database, later)?.blocked_by_event_id).toBe(conflicted);
     expect(listPendingOutboxEvents(database)).toEqual([]);
 
-    // Keep the local change: the conflicting event is pending again, ahead of its dependent.
     resolveSyncConflict(database, "desktop-conflict:asset:1", "resolved");
 
     expect(outboxRow(database, later)?.blocked_by_event_id).toBeNull();
@@ -516,8 +506,6 @@ describe("REQ-E1-2: a poison event is isolated and its dependents wait (blocked_
 
     reject(database, createCustomer, "DOMAIN_VALIDATION_FAILED");
 
-    // Grandchildren too: the asset (child of the customer) is blocked, and what refers to
-    // the asset is blocked behind the same root cause.
     for (const dependent of [createAsset, intake, notes, photo]) {
       expect(
         outboxRow(database, dependent)?.blocked_by_event_id,
@@ -532,7 +520,6 @@ describe("REQ-E1-2: a poison event is isolated and its dependents wait (blocked_
 
   it("a dead edit does not block the children of a record the cloud already has", () => {
     const database = createDatabase();
-    // The customer was created and acknowledged earlier.
     const created = queue(database, {
       kind: "customer",
       id: "customer-local-1",
@@ -668,7 +655,6 @@ describe("REQ-E1-3: discarding is audited and final", () => {
       resolvedAt: expect.any(String),
     });
     expect(outboxRow(database, edit)).toMatchObject({
-      // Not "synced": the cloud never received it. Kept, with the audit trail.
       status: "discarded",
       sync_state: "discarded",
       discarded_by: "user-1",
@@ -678,7 +664,6 @@ describe("REQ-E1-3: discarding is audited and final", () => {
     expect(
       listPendingOutboxEvents(database, 50, { includeDeferred: true }),
     ).toEqual([]);
-    // It is still in the local audit trace.
     expect(
       database
         .prepare<
@@ -688,7 +673,6 @@ describe("REQ-E1-3: discarding is audited and final", () => {
         .get()?.total,
     ).toBe(1);
 
-    // Nothing brings it back: not a later push result, not a recompute, not a requeue.
     applySyncPushResult(database, response({}));
     recomputeBlockedOutbox(database);
     expect(requeueDeadOutboxEvent(database, edit)).toBe(false);
@@ -737,7 +721,6 @@ describe("REQ-E1-3: discarding is audited and final", () => {
         reason: "   ",
       }),
     ).toThrow(SyncConflictReasonRequiredError);
-    // Refused whole: still open, still held.
     expect(outboxRow(database, submit)?.status).toBe("conflict");
 
     expect(
@@ -816,8 +799,6 @@ describe("REQ-E1-3: discarding is audited and final", () => {
 
     discardDeadOutboxEvent(database, create, { discardedBy: "user-1" });
 
-    // The edit can never apply: it stays blocked by the discarded creation (not retried for
-    // ever) and is listed so the user can decide about it.
     expect(outboxRow(database, edit)?.blocked_by_event_id).toBe(create);
     expect(listBlockedOutboxEvents(database)[0]).toMatchObject({
       eventId: edit,
@@ -926,8 +907,6 @@ VALUES (@id, @eventId, 'update_local_asset', '{}', @key, @status, '2026-01-01T00
         .all()
         .map((row) => row.status),
     ).toEqual(["conflict", "dead", "failed", "pending", "synced"]);
-    // The old queue is still sendable: nothing is blocked, and the due events are listed
-    // with no expectation (the upgraded desktop knows no version yet).
     recomputeBlockedOutbox(database);
     expect(countBlockedOutbox(database)).toBe(0);
     expect(

@@ -8,8 +8,6 @@ import {
   type SigningCertificateExpiryInput,
 } from "./signing-certificate-expiry";
 
-// Signing certificates alert at 30, 14 and 7 days: every case below is
-// about them, so the windows are fixed here once.
 function decideSigningCertificateExpiryAlert(
   input: Omit<SigningCertificateExpiryInput, "leadDays">,
 ) {
@@ -19,9 +17,6 @@ function decideSigningCertificateExpiryAlert(
   });
 }
 
-// Pure decider for the ICP-Brasil A1 signing-certificate
-// expiry alert — exercised directly (no DB / no mock), with fixed dates under
-// TZ=UTC. Reads `validUntil` only; never touches signing crypto.
 const NOW = new Date("2026-07-03T08:00:00.000Z");
 
 function daysFromNow(days: number): Date {
@@ -57,7 +52,6 @@ describe("decideSigningCertificateExpiryAlert (CMP-02)", () => {
       const decision = decideSigningCertificateExpiryAlert({
         validUntil: daysFromNow(12),
         now: NOW,
-        // Already warned at the 30-day window; the 14-day window is fresh.
         alreadyAlertedLeadDays: [30],
       });
 
@@ -129,7 +123,6 @@ describe("decideSigningCertificateExpiryAlert (CMP-02)", () => {
       const decision = decideSigningCertificateExpiryAlert({
         validUntil: daysFromNow(24),
         now: NOW,
-        // The 30-day window already fired on a previous cron run.
         alreadyAlertedLeadDays: [30],
       });
 
@@ -162,7 +155,6 @@ describe("decideSigningCertificateExpiryAlert (CMP-02)", () => {
 
     it("the other validity alerts keep their 30/15/7 windows", () => {
       expect(DEFAULT_EXPIRY_LEAD_DAYS).toEqual([30, 15, 7]);
-      // No `leadDays`: 12 days out is still the 15-day window.
       expect(
         decideWithLeadDays({
           validUntil: daysFromNow(12),

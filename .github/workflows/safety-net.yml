@@ -1,15 +1,5 @@
 name: Safety net
 
-# Everything a dependency or infrastructure change can break that the CI job
-# cannot see: the real-database integration tier, the development stack with
-# the demo laboratory exercised in a browser, the self-hosted stack built from
-# the Dockerfiles, the desktop app, the web e2e suite and the site build.
-#
-# A pull request runs only the checks whose inputs it touches; dependency,
-# lockfile, toolchain and workflow changes run them all, and so do main and the
-# nightly run (which also catches drift in images and registries). The final
-# "Safety net" job is the one branch protection requires: it fails if any check
-# failed or was cancelled, and passes when the rest had nothing to check.
 on:
   pull_request:
     branches: [main]
@@ -22,9 +12,6 @@ on:
 permissions:
   contents: read
 
-# A newer push to a pull request supersedes the older run. A push to main never
-# does: each merged commit keeps its own complete verdict (a cancelled run would
-# leave the commit red in the history although nothing failed).
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -64,8 +51,6 @@ jobs:
           echo "Changed files:"
           cat changed.txt
 
-          # Dependencies, the lockfile, toolchain pins and CI itself can break
-          # any of the checks.
           everything='(^|/)package\.json$|^pnpm-(lock|workspace)\.yaml$|^\.nvmrc$|^turbo\.json$|^\.github/workflows/'
           decide() {
             if grep -qE "$everything|$2" changed.txt; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"
@@ -113,9 +98,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Compose services, schema, catalogs and the demo laboratory, which is
-      # filled through the real API routes and has its certificates rendered by
-      # the worker through Gotenberg. Under CI a failed demo seed fails here.
       - name: Set up the development stack
         run: pnpm setup:dev
 
@@ -138,8 +120,6 @@ jobs:
       - name: Install Chromium for Playwright
         run: pnpm --dir apps/web exec playwright install --with-deps chromium
 
-      # Sign in to the lab and the portal through the e-mailed links, open every
-      # main page, and download an issued certificate.
       - name: Browser checks against the stack
         run: pnpm --dir apps/web test:stack
 
@@ -166,8 +146,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # The trial configuration from DEPLOYMENT.md: http://*.localhost
-      # addresses and a Mailpit inbox on :8025.
       - name: Configure a local trial
         working-directory: deploy
         run: ./setup.sh --local
@@ -180,7 +158,6 @@ jobs:
         working-directory: deploy
         run: docker compose -f compose.yaml -f compose.build.yaml up --detach --build
 
-      # Through Caddy, once `init` has prepared the database and storage.
       - name: Wait for the API
         run: |
           for _ in $(seq 1 90); do
@@ -196,11 +173,6 @@ jobs:
         working-directory: deploy
         run: docker compose exec -T api bun src/cli/create-lab.ts --name "Laboratório CI" --email admin@ci.example
 
-      # The shipped compose configures storage with R2_ENDPOINT only (no
-      # R2_ACCOUNT_ID). Every storage reader must accept that: the health probe
-      # must really run (a skipped probe fails), a probe object must round-trip
-      # through both buckets, and the certificate-drift cron must run instead
-      # of reporting a clean empty sweep.
       - name: Prove the object storage is wired
         working-directory: deploy
         run: docker compose exec -T api bun src/cli/check-storage.ts
@@ -225,11 +197,6 @@ jobs:
           STACK_LAB_EMAIL: admin@ci.example
         run: pnpm --dir apps/web test:stack --project sign-in
 
-      # Hardening of the compose file and the proxy: every
-      # service that declares a healthcheck gets healthy, the pages carry a
-      # Content-Security-Policy and the other browser security headers, the
-      # scheduled-job endpoints are not reachable from outside, and the app
-      # containers do not run as root.
       - name: Check healthchecks, headers and users
         working-directory: deploy
         run: |
@@ -257,10 +224,6 @@ jobs:
             [ "$code" = 404 ] || exit 1
           done
 
-      # The backup service dumps the live database and mirrors the buckets, and
-      # restore.sh (compose mode) puts the dump back over it with --force, applies
-      # migrations and verifies the audit chains. The weekly restore drill
-      # (restore-drill.yml) covers the dump/restore round trip in depth.
       - name: Back up and restore the stack
         working-directory: deploy
         env:
@@ -300,9 +263,6 @@ jobs:
           node-version-file: .nvmrc
           cache: "pnpm"
 
-      # A virtual display for Electron, the headers the usb module compiles
-      # against, and the user namespaces Ubuntu's AppArmor withholds from
-      # Chromium's sandbox by default.
       - name: Desktop build prerequisites
         run: |
           sudo apt-get update
@@ -312,10 +272,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Electron and the electron-builder tools are GitHub release downloads:
-      # keep them between runs so a GitHub download outage (a 504 on a release
-      # asset) does not fail the package step. Keyed on the lockfile, which
-      # pins both versions.
       - name: Cache the Electron downloads
         uses: actions/cache@v6
         with:
@@ -325,8 +281,6 @@ jobs:
           key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: electron-${{ runner.os }}-
 
-      # Bundles the local server, builds main, preload and the web renderer,
-      # and rebuilds the native modules for Electron.
       - name: Package the desktop app
         run: pnpm --dir apps/desktop package
 
@@ -402,7 +356,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The site build also exports the documentation into dist/docs.
       - name: Build the site
         run: pnpm --dir apps/site build
 

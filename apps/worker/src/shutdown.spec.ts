@@ -25,7 +25,6 @@ describe("worker shutdown plan", () => {
         await new Promise<void>((resolve) => {
           finishJob = resolve;
         });
-        // The batch loop checks this before claiming the next row.
         if (!isStopping()) claimedAfterStop += 1;
       },
       onError: vi.fn(),

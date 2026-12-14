@@ -1,26 +1,3 @@
-/**
- * finance-lab-scope.int.spec.ts — success paths of the finance routes and libs
- * that the per-router specs do not reach, each with a cross-laboratory
- * negative: laboratory B's id used in laboratory A's session answers 404 (or an
- * `ok: false` result), with nothing read or written for B.
- *
- * Real DB + real RBAC (only the better-auth session is mocked, see
- * test/integration/setup.ts; the ERP's HTTP endpoint is a stubbed `fetch`). The
- * handlers run every statement in `orgDb(lab).transaction`, so this file is what
- * the RLS shadow report (`pnpm --filter @calibra-facil/api rls:shadow-report
- * --files ...`) replays as `calibra_app` to prove the money paths carry the
- * laboratory in every statement.
- *
- *   REQ-FINLAB-DOC   documents: POST, GET list / eligible-jobs / :id, PUT, issue, void
- *   REQ-FINLAB-REC   receipts: GET list, POST installment receive
- *   REQ-FINLAB-CON   contracts: GET list / :id, PUT, activate, cancel
- *   REQ-FINLAB-RDY   billing readiness: GET queue, POST send (document + ERP export)
- *   REQ-FINLAB-ERP   ERP: GET exports, POST document export
- *   REQ-FINLAB-DASH  operations-to-cash, revenue leakage, cash forecast, margins
- *   REQ-FINLAB-FCST  cash forecast by unit scope (standalone documents count lab-wide)
- *   REQ-FINLAB-POL   certificate-release policy PUT, automatic-send rule GET / PUT
- *   REQ-FINLAB-ENG   automatic-send engine (trigger + job lookup)
- */
 import { orgDb } from "../../../lib/org-db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
@@ -101,7 +78,6 @@ async function twoLabs(): Promise<{ a: BillingLab; b: BillingLab }> {
   return { a, b };
 }
 
-/** A billing document written directly (no job, no snapshot). */
 async function seedDocument(
   lab: BillingLab,
   params: {
@@ -165,7 +141,6 @@ async function documentRow(id: number) {
   return row;
 }
 
-/** Creates a draft document for one job of `lab` through the API. */
 async function createDraftThroughApi(jobId: number) {
   const { status, body } = await call({
     path: "/documents",
@@ -181,8 +156,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
 
   beforeEach(async () => {
     await truncateAll();
-    // The ERP export goes through safeOutboundFetch: route it through the
-    // stubbed global fetch so the remote system stays a mock.
     restoreOutbound = routeOutboundThroughGlobalFetch();
   });
 
@@ -190,10 +163,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     restoreOutbound();
     vi.unstubAllGlobals();
   });
-
-  // ===========================================================================
-  // documents
-  // ===========================================================================
 
   it("REQ-FINLAB-DOC-001 [HIGH RISK]: POST /documents bills the laboratory's approved job at its snapshot price; another laboratory's job answers 404 and creates nothing", async () => {
     const { a, b } = await twoLabs();
@@ -235,7 +204,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     expect(audit.map((row) => row.action)).toEqual(
       expect.arrayContaining(["document.create", "snapshot.create"]),
     );
-    // Laboratory B has no row of any kind.
     expect(
       await db
         .select()
@@ -278,7 +246,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       "JOB-A-2",
     ]);
     expect(res.body.data[0].priceCents).toBe(SERVICE_PRICE_CENTS);
-    // The eligible listing creates the snapshot of the laboratory's own jobs only.
     const snapshots = await db
       .select({ organizationId: jobCommercialSnapshot.organizationId })
       .from(jobCommercialSnapshot);
@@ -370,7 +337,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       SERVICE_PRICE_CENTS,
     );
 
-    // The numbering sequence is per laboratory: B's first document is also 0001.
     loginAs({ userId: b.userId, organizationId: b.orgId });
     const issuedB = await call({
       path: `/documents/${docB.id}/issue`,
@@ -416,10 +382,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     expect(voided.body.data.voidReason).toBe("Faturado em duplicidade");
     expect(voided.body.data.installments[0].status).toBe("VOID");
   });
-
-  // ===========================================================================
-  // receipts
-  // ===========================================================================
 
   it("REQ-FINLAB-REC-001 [HIGH RISK]: GET /receipts lists only the laboratory's installments; POST /installments/:id/receive settles it in full, another laboratory's installment answers 404 and stays open", async () => {
     const { a, b } = await twoLabs();
@@ -484,10 +446,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       .where(eq(financialAuditLog.organizationId, a.orgId));
     expect(audit.map((row) => row.action)).toContain("receipt.record");
   });
-
-  // ===========================================================================
-  // contracts
-  // ===========================================================================
 
   async function seedAgreement(lab: BillingLab, title: string) {
     const [agreement] = await withStatusRepair((tx) =>
@@ -612,11 +570,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     expect(clearedCustomer?.compliance?.contractAgreementId).toBeUndefined();
   });
 
-  // ===========================================================================
-  // billing readiness + ERP
-  // ===========================================================================
-
-  /** A generic-HTTP financial ERP connection (its secret encrypted at rest). */
   async function seedErp(lab: BillingLab) {
     const integrationId = `erp-${lab.orgId}`;
     await withStatusRepair((tx) =>
@@ -689,7 +642,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       ),
     ).toEqual([orderA]);
     expect(queue.body.data[0].readinessStatus).toBe("READY");
-    // The order's own approved total plus its calibration (spec §3.6).
     expect(queue.body.data[0].amountCents).toBe(20_000 + SERVICE_PRICE_CENTS);
 
     const denied = await call({
@@ -849,7 +801,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     expect(after?.exportStatus).toBe("EXPORTED");
     expect(after?.exportedAt).not.toBeNull();
 
-    // A second export updates the remote document it already created (PUT).
     const again = await call({
       path: `/erp/documents/${docA.id}/export`,
       method: "POST",
@@ -885,10 +836,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     );
   });
 
-  // ===========================================================================
-  // dashboards
-  // ===========================================================================
-
   it("REQ-FINLAB-DASH-001: operations-to-cash, revenue-leakage, cash-forecast and margin-dashboards read only the laboratory's data", async () => {
     const { a, b } = await twoLabs();
     const jobA = await seedApprovedJob(a, "JOB-A-1");
@@ -896,7 +843,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     const soon = new Date();
     soon.setUTCDate(soon.getUTCDate() + 3);
     soon.setUTCHours(0, 0, 0, 0);
-    // The forecast counts the installments of documents that an order points at.
     const docA = await seedDocument(a, {
       status: "ISSUED",
       documentNumber: "FIN-2026-0001",
@@ -982,7 +928,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
         dueDate: soon,
         withInstallment: true,
       });
-    // No service order points at this document.
     await installmentDoc(5_000, "FIN-2026-0001");
     const inFirstUnit = await installmentDoc(7_000, "FIN-2026-0002");
     const inOtherUnit = await installmentDoc(11_000, "FIN-2026-0003");
@@ -1009,15 +954,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     expect(await confirmedFor(String(other.id))).toBe(11_000);
   });
 
-  // ===========================================================================
-  // rollback: a failure after partial writes leaves nothing behind
-  // ===========================================================================
-
-  /**
-   * Makes every insert into the financial audit log fail, for `run`. The failure
-   * is an internal error (XX000), not P0001: the app's error handler reads a
-   * P0001 as a trigger's refusal and answers 409.
-   */
   async function withFailingAuditInsert<T>(run: () => Promise<T>): Promise<T> {
     await db.execute(sql`
       create function test_fail_financial_audit() returns trigger as $$
@@ -1091,10 +1027,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       .where(eq(receivableInstallment.id, doc.installmentId ?? 0));
     expect(installment?.status).toBe("OPEN");
   });
-
-  // ===========================================================================
-  // policies and rules
-  // ===========================================================================
 
   it("REQ-FINLAB-POL-001: PUT /certificate-release-policies/:id changes the laboratory's policy; another laboratory's id answers 404 and stays untouched", async () => {
     const { a, b } = await twoLabs();
@@ -1214,10 +1146,6 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       .where(eq(automaticSendRule.id, ruleA.id));
     expect(changed?.milestone).toBe("certificate_approved");
   });
-
-  // ===========================================================================
-  // automatic-send engine (the certificate approval calls it)
-  // ===========================================================================
 
   it("REQ-FINLAB-ENG-001: the engine matches the laboratory's rule, calls the invoker and writes one audit row; another laboratory's order is 'service_order_not_found'", async () => {
     const { a, b } = await twoLabs();

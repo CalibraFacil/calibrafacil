@@ -15,12 +15,6 @@ export type TimelineItem = {
   icon?: LucideIcon;
 };
 
-/**
- * A vertical lifecycle rail for requests, service orders and equipment history.
- * `done` steps get a filled tone dot (a check by default), `current` a ringed
- * dot (no looping animation: motion is for state changes),
- * `upcoming` is a hollow placeholder.
- */
 export function Timeline({
   items,
   className,
@@ -28,7 +22,6 @@ export function Timeline({
 }: {
   items: Array<TimelineItem>;
   className?: string;
-  /** Accessible name of the list ("Linha do tempo do instrumento"). */
   label?: string;
 }) {
   return (

@@ -18,7 +18,6 @@ import {
 } from "./desktop-event-support";
 import { collectCompositionStandardIds } from "./snapshot-parsers";
 
-/** The sync outcome (rejection or reviewable conflict) of a command that did not write. */
 export async function desktopExecutionRefusal(
   input: ApplyDesktopSyncEventInput,
   jobId: number,
@@ -95,7 +94,6 @@ export async function desktopExecutionRefusal(
   }
 }
 
-/** The sync rejection for a job whose frozen compiled method could not be run. */
 function desktopOfficialExecutionRejection(failure: OfficialExecutionFailure): {
   ok: false;
   code: OutboxRejectionCode;
@@ -132,12 +130,6 @@ function desktopOfficialExecutionRejection(failure: OfficialExecutionFailure): {
   }
 }
 
-/**
- * The job changed (status, or organization) between the apply's read and its
- * compare-and-set write: reject exactly as the pre-check would have had it seen
- * the new row, so the desktop keeps the event queued and shows the same
- * status_transition conflict.
- */
 async function rejectLostDesktopExecutionRace(
   input: ApplyDesktopSyncEventInput,
   jobId: number,
@@ -163,10 +155,6 @@ async function rejectLostDesktopExecutionRace(
     };
   }
 
-  // The status is what the command read: the job changed without changing
-  // status (someone else saved it between the stale-base check and the write).
-  // The same concurrent_update conflict the check itself answers, with nothing
-  // written.
   const baseUpdatedAt = input.event.baseUpdatedAt;
   if (
     current.status === statusAtRead &&
@@ -208,14 +196,6 @@ async function rejectLostDesktopExecutionRace(
 
 type DesktopPayloadRefusal = { code: OutboxRejectionCode; reason: string };
 
-/**
- * The checks of a desktop execution payload that need no database: the standard
- * snapshot is internally consistent and carries what the data uses (mass
- * composition items must be in the snapshot, with certified values). The
- * judgement of the standards themselves (active, not deleted, certificate
- * valid on the performed day) is the cloud's one judgement, run by the
- * submit/execute command.
- */
 export function validateDesktopExecutionStandardsPayload(
   standardsSnapshot: StandardSnapshot[] | null,
   data: Record<string, unknown>,
@@ -271,7 +251,6 @@ export function validateDesktopExecutionStandardsPayload(
   return null;
 }
 
-/** The sync rejection (code + reason) the desktop sees for a judgement refusal. */
 function desktopStandardsRejection(refusal: StandardsRefusal): {
   ok: false;
   code: OutboxRejectionCode;

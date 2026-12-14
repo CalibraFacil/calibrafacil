@@ -1,9 +1,3 @@
--- Backoffice migration-importer audit (operations-console gap #12, preview-only).
--- One row per dry-run validation of an uploaded spreadsheet: entity, file,
--- pass/fail counts, the column mapping and an error sample, plus who ran it.
--- No domain records are written in this scope; the COMMITTED status is reserved
--- for the gated follow-up. Additive only.
-
 CREATE TABLE "import_run" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

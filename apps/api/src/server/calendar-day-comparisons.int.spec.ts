@@ -1,15 +1,3 @@
-/**
- * calendar-day-comparisons.int.spec.ts: real-Postgres proof that a column which
- * names a calendar day (a job's due_date, a standard's next_calibration_date)
- * is compared with "today" by CALENDAR DAYS in America/Sao_Paulo, including in
- * the 21:00-24:00 window where the UTC clock is already tomorrow.
- *
- *   REQ-CAL-003  overdue / due-today / due-soon / expired judged by lab days
- *   REQ-CAL-001  a Date written at any hour of the due day is that day
- *
- * D = 2026-10-15. "23:30 on D" is 02:30Z on the 16th; "00:10 on D+1" is 03:10Z.
- */
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -39,12 +27,10 @@ import { standardsRouter } from "../domains/standards/routes/standards";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
-// The portal resolves the host lab from the request Origin; a local host is the
-// clean path (scope comes from the customer's auth organization).
 const LOCAL_ORIGIN = { origin: "http://localhost" };
 
-const LAST_EVENING = new Date("2026-10-15T23:30:00-03:00"); // 02:30Z on the 16th
-const NEXT_MORNING = new Date("2026-10-16T00:10:00-03:00"); // 03:10Z on the 16th
+const LAST_EVENING = new Date("2026-10-15T23:30:00-03:00");
+const NEXT_MORNING = new Date("2026-10-16T00:10:00-03:00");
 
 const METHOD_SNAPSHOT = {
   methodId: 1,
@@ -112,7 +98,6 @@ async function seedJobs(fixture: Fixture) {
     status: "DRAFT" as const,
     methodSnapshot: METHOD_SNAPSHOT,
   };
-  // Three different ways the same day D arrives, and the day before.
   await db.insert(calibrationJob).values([
     {
       ...base,
@@ -177,7 +162,7 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
       });
       const stats = await res.json();
       expect(stats.overdueJobs).toBe(1);
-      expect(stats.dueToday).toBe(4); // today's three plus the overdue one
+      expect(stats.dueToday).toBe(4);
       expect(stats.dueNextSevenDays).toBe(3);
     });
 
@@ -186,7 +171,6 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
       vi.setSystemTime(LAST_EVENING);
       const fixture = await seedFixture();
       await seedJobs(fixture);
-      // The same due days, but approved / cancelled: no deadline left to meet.
       await withStatusRepair((tx) =>
         tx.insert(calibrationJob).values([
           {
@@ -267,8 +251,6 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
       } = await res.json();
       const byId = new Map(body.data.map((job) => [job.jobId, job]));
 
-      // 23:30 on the due day: due today, zero days left, not overdue (UTC is
-      // already the 16th: reading it by instants would say overdue).
       expect(byId.get("DUE-D-MIDNIGHT")).toMatchObject({
         isOverdue: false,
         daysUntilDue: 0,
@@ -363,10 +345,6 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
   });
 
   describe("raw SQL 'today'", () => {
-    // The database clock is UTC: between 21:00 and 24:00 in Sao Paulo
-    // `now()`, `CURRENT_DATE` and `now() at time zone 'utc'` all name tomorrow.
-    // LAB_TODAY_SQL is the one expression raw queries use instead; here its
-    // `now()` is replaced by fixed instants to prove the window.
     async function labTodayAt(instant: string): Promise<string> {
       const expression = LAB_TODAY_SQL.replace(
         "now()",
@@ -387,10 +365,6 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
     });
 
     it("REQ-CAL-003: the portal counts an instrument due today as due soon, not overdue, whatever the hour", async () => {
-      // Seeded relative to the laboratory's own today, so it holds at any hour;
-      // in the 21:00-24:00 window it is exactly the case the UTC clock got
-      // wrong (the overview counts through LAB_TODAY_SQL, the list filters
-      // through labToday()).
       const ctx = await seedPortalContext();
       const [type] = await db
         .insert(assetType)
@@ -422,9 +396,9 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
       ).json();
       expect(overview.equipment).toMatchObject({
         total: 4,
-        overdue: 1, // yesterday
-        dueSoon: 2, // today and today + 30
-        scheduled: 1, // today + 31
+        overdue: 1,
+        dueSoon: 2,
+        scheduled: 1,
       });
 
       const overdueList: { data: Array<{ name: string }> } = await (

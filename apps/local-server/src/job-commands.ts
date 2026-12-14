@@ -24,29 +24,11 @@ import type { LocalServerConfig } from "./bootstrap";
 import { executeLocalCompiledMethod } from "./execution";
 import { getLocalRequestContext } from "./request-context";
 
-/**
- * The desktop's execute (draft save) and submit commands for a job. The same
- * request schemas as the cloud routes decide what is accepted, and the same
- * execution core (`@calibra-facil/method-definition`) builds the frozen
- * records and runs the official execution; what is left here is the local
- * store: which rows to read and what to save.
- *
- * Only the cloud-parity answers that are not errors live here (200, the 400 of
- * an invalid body, the 404 of a missing job). A refusal deeper down is a thrown
- * `LocalDomainError` / `LocalUnprocessableError` and any other throw is our bug:
- * `handleLocalServerError` (`http-errors.ts`) answers 400/404/422 and 500.
- */
-
 type JobCommandResult = {
   status: 200 | 400 | 404;
   body: Record<string, unknown>;
 };
 
-/**
- * The cloud's submit body, plus the deviations note: the cloud ignores it on a
- * submit (the worksheet saved it with the draft), the local store applies it
- * with the submit so it cannot be lost offline.
- */
 const submitBodySchema = SubmitForReviewSchema.extend({
   methodDeviations: ExecuteJobSchema.shape.methodDeviations,
 });
@@ -81,15 +63,11 @@ export function executeLocalJob(
     storedPhases(current.calibrationPhaseSnapshot),
     recordedBy,
   );
-  // The cloud's draft rule: a standard of the saved snapshot that went
-  // stale is kept (and reported in `warnings`); one the save adds is judged.
   const { snapshot: standardsSnapshot, warnings } = resolveLocalDraftStandards(
     database,
     {
       selectedStandardIds: input.selectedStandardIds,
       data: input.data,
-      // Judged on the day the work is recorded as performed (a draft keeps
-      // the date already saved).
       performedAt: localStandardsPerformedAt(
         input.performedAt,
         current.performedAt,
@@ -150,7 +128,6 @@ export function submitLocalJob(
     storedPhases(current.calibrationPhaseSnapshot),
     recordedBy,
   );
-  // The cloud's rule, the same function the local database applies again.
   const calibrationRecordError = validateCalibrationRecordForSubmit({
     location: calibrationLocationSnapshot,
     phases: calibrationPhaseSnapshot,
@@ -158,8 +135,6 @@ export function submitLocalJob(
   if (calibrationRecordError) {
     return { status: 400, body: { error: calibrationRecordError } };
   }
-  // The cloud's rules for the performed date, answered the same way (400):
-  // not in the future, and a reason once it is more than 7 days back.
   const performedAtError = resolveExecutionPerformedAt({
     performedAt: input.performedAt,
     backdateReason: input.backdateReason,
@@ -171,7 +146,6 @@ export function submitLocalJob(
     database,
     input.selectedStandardIds,
     input.data,
-    // Judged on the day the work is recorded as performed (the cloud rule).
     localStandardsPerformedAt(input.performedAt, null),
   );
   const results = executeFrozenMethod(database, current, {
@@ -206,13 +180,11 @@ export function submitLocalJob(
 
 type LocalJob = NonNullable<ReturnType<typeof getLocalJobDetail>>;
 
-/** The official execution of the job's frozen method over the data of a save. */
 function executeFrozenMethod(
   database: LocalDatabase,
   job: LocalJob,
   params: {
     data: Record<string, unknown>;
-    /** What this save froze; `undefined` keeps the job's own. */
     standardsSnapshot: unknown;
     fallbackResults: Record<string, unknown> | undefined;
     environment:
@@ -246,12 +218,6 @@ function executeFrozenMethod(
   });
 }
 
-/**
- * The compiled method currently published locally for a job's frozen snapshot,
- * used only to re-point that snapshot when a desktop release moved the engine
- * under it (see `executeLocalCompiledMethod`). Resolved by the snapshot's own
- * method id and version, so a newer published version is never substituted.
- */
 function currentPublishedCompiledMethod(
   database: LocalDatabase,
   methodSnapshot: Record<string, unknown>,
@@ -285,7 +251,6 @@ function jobNotFound(): JobCommandResult {
   return { status: 404, body: { error: "Job nao encontrado" } };
 }
 
-/** The cloud validates the same body with the same schema and answers 400. */
 function invalidBody(issues: readonly unknown[]): JobCommandResult {
   return {
     status: 400,

@@ -17,20 +17,6 @@ import {
 } from '@/features/customers/queries'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 
-/**
- * A customer picker that searches on the server: what the user types is sent
- * to the customers list after a pause (one request per pause, not per key),
- * and the matches are not filtered again in the browser.
- *
- * The input shows the selected customer's name until the user types; from the
- * first key it shows their text (so it can be replaced, trimmed or cleared),
- * and it goes back to the name when a customer is picked or the popup closes.
- * The name is shown even when the customer is not among the current matches (a
- * `?customerId=` link, a pick followed by another search): it comes from the
- * pick itself, then from the matches, then from the customer record, which is
- * fetched only when the matches have answered without it.
- * `excludeIds` hides customers that cannot be picked (already linked).
- */
 export function CustomerSearchCombobox({
   value,
   onValueChange,
@@ -64,15 +50,12 @@ export function CustomerSearchCombobox({
   const customers = (searchData?.data ?? []).filter(
     (customer) => !excludeIds?.has(customer.id),
   )
-  // The list holds the first page of matches only: when every one of them is
-  // excluded there can still be pickable customers further down.
   const hasMore =
     searchData !== undefined &&
     searchData.pagination.total > searchData.data.length
 
   const inResults = customers.find((customer) => customer.id === value)
   const needsRecord = value !== null && !inResults && picked?.id !== value
-  // Not before the matches have answered: they usually contain the customer.
   const { data: record } = useQuery({
     ...customerDetailQueryOptions(String(value ?? 0)),
     enabled: needsRecord && searchData !== undefined,

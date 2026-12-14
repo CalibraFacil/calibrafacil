@@ -19,25 +19,8 @@ import {
   type ExecutionFormValues,
 } from '@/features/jobs/execution-draft'
 
-/** Quiet period after the last edit before the draft is written. */
 export const EXECUTION_DRAFT_DEBOUNCE_MS = 800
 
-/**
- * Keeps a dirty worksheet recoverable. Render it with a `key` derived from the
- * form values, the dirty flag and `suspended`: every change remounts it, which
- * is what restarts the debounce — no effect with a dependency list involved.
- *
- * While the worksheet is dirty it:
- * - writes the draft once the technician stops typing for
- *   {@link EXECUTION_DRAFT_DEBOUNCE_MS},
- * - writes it immediately if the page is hidden/unloaded, and
- * - arms the browser `beforeunload` prompt (reload, tab close, desktop window
- *   close), which in-app routing cannot intercept.
- *
- * When the worksheet is clean it removes any stale draft, except while a
- * restore offer is pending (`suspended`), when the stored draft is the thing
- * being offered and must survive until the technician decides.
- */
 export function ExecutionDraftSync({
   scope,
   values,
@@ -64,8 +47,6 @@ export function ExecutionDraftSync({
     }
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       flush()
-      // Both are needed: preventDefault for spec-compliant browsers,
-      // returnValue for the rest (and Electron's will-prevent-unload).
       event.preventDefault()
       event.returnValue = ''
     }
@@ -84,10 +65,6 @@ export function ExecutionDraftSync({
   return null
 }
 
-/**
- * Blocks in-app navigation through the router-provided gate while
- * `shouldBlock()` holds, and asks the technician what to do.
- */
 export function ExecutionNavigationGuard({
   Gate,
   shouldBlock,
@@ -97,7 +74,6 @@ export function ExecutionNavigationGuard({
   Gate: UnsavedChangesGate
   shouldBlock: () => boolean
   draftKept: boolean
-  /** Runs right before a confirmed "leave without saving" (e.g. flush draft). */
   onBeforeLeave: () => void
 }) {
   return (
@@ -120,7 +96,6 @@ export function ExecutionNavigationGuard({
   )
 }
 
-/** Confirm shown when in-app navigation is blocked by unsaved readings. */
 function ExecutionLeaveDialog({
   open,
   draftKept,
@@ -128,7 +103,6 @@ function ExecutionLeaveDialog({
   onLeave,
 }: {
   open: boolean
-  /** True when a local draft is being kept, so the copy can reassure. */
   draftKept: boolean
   onStay: () => void
   onLeave: () => void
@@ -164,7 +138,6 @@ function ExecutionLeaveDialog({
   )
 }
 
-/** Offer to restore (never auto-apply) a local draft newer than the server data. */
 export function ExecutionDraftRestoreDialog({
   open,
   onRestore,
@@ -175,12 +148,7 @@ export function ExecutionDraftRestoreDialog({
   onDiscard: () => void
 }) {
   return (
-    <AlertDialog
-      open={open}
-      // Deliberately not dismissible: the technician must choose, otherwise the
-      // offered draft and the on-screen values would silently diverge.
-      onOpenChange={() => {}}
-    >
+    <AlertDialog open={open} onOpenChange={() => {}}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>

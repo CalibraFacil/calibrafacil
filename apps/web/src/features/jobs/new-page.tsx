@@ -48,8 +48,6 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  // REQ-DOM-REP-002: when opened from a repair OS, seed customer + asset (and
-  // carry the source OS id) so the technician does not re-enter them.
   const [formData, setFormData] = useState<JobFormData>(() =>
     buildInitialJobFormData(search),
   )
@@ -91,7 +89,6 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
     return servicesData.data.find((s) => s.id === formData.serviceId) || null
   }, [formData.serviceId, servicesData])
 
-  // Computed display values for combobox inputs
   const selectedCustomerName = useMemo(() => {
     return selectedCustomer?.name || ''
   }, [selectedCustomer])
@@ -159,8 +156,6 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
     setFormData((prev) => {
       const newData = { ...prev, [field]: value }
 
-      // Reset dependent fields. Changing customer or asset diverges from the
-      // source repair OS, so drop the (now-stale) back-link (DOM-02).
       if (field === 'customerId') {
         newData.assetId = null
         newData.serviceId = null

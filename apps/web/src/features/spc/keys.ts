@@ -1,4 +1,3 @@
-/** Query keys of the SPC feature. See `assets/keys.ts`. */
 export type SpcChartListKeyInput = {
   organizationId: string
   page: number
@@ -7,7 +6,6 @@ export type SpcChartListKeyInput = {
 }
 
 export const spcKeys = {
-  /** Every chart list. */
   all: ['spc-charts'] as const,
   list: (input: SpcChartListKeyInput) =>
     [

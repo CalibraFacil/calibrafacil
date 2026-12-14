@@ -14,13 +14,6 @@ import {
 } from "./index";
 import { currentLocalDbSchemaVersion } from "./migrations";
 
-// Legal-metrology offline / local-db parity.
-// Spec: specs/legal-metrology-offline-parity/spec.md (REQ-OFFLINE-001..004).
-// The cloud Postgres asset columns (metrology_regime, regulated_interval,
-// next_legal_verification_date, installed_at) must mirror into the offline SQLite
-// store + the sync upsert so a desktop/offline lab carries the legal-metrology
-// regime + install anchor and reconciles them to the cloud.
-
 const tempDirectories: string[] = [];
 
 function createTempDatabasePath() {
@@ -42,8 +35,6 @@ function assetColumns(database: LocalDatabase): string[] {
     .map((column) => column.name);
 }
 
-// A shape-faithful structured regulated interval (RegulatedIntervalSchema /
-// `fixed_months`) — the round-trip MUST preserve the nested object, not flatten it.
 const regulatedInterval = {
   kind: "fixed_months",
   valueMonths: 12,
@@ -114,7 +105,6 @@ describe("legal-metrology offline parity", () => {
     expect(created.nextLegalVerificationDate).toBe("2027-12-31T00:00:00.000Z");
     expect(created.installedAt).toBe("2026-01-01T00:00:00.000Z");
 
-    // Read it back through a fresh query (list + detail) — write→read identity.
     const listed = listLocalAssets(database, { page: 1, limit: 20 }).data.find(
       (item) => item.tag === "BAL-LMR-1",
     );
@@ -235,7 +225,6 @@ describe("legal-metrology offline parity", () => {
       deviceId: "device-1",
     });
 
-    // Second run on the SAME open connection MUST NOT error or duplicate columns.
     expect(() => runLocalMigrations(first)).not.toThrow();
 
     const countOf = (column: string) =>
@@ -247,8 +236,6 @@ describe("legal-metrology offline parity", () => {
 
     first.close();
 
-    // Re-opening also re-runs the migration runner (real client lifecycle) and
-    // MUST preserve the existing row with its legal-metrology fields intact.
     const second = openLocalDatabase({ filePath: databasePath });
     const preserved = getLocalAssetDetail(second, "BAL-LMR-3");
     expect(preserved?.metrologyRegime).toBe("LEGAL");

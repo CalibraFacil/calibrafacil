@@ -7,7 +7,6 @@ import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 
 import type { SignatureVerdictOverall } from "./queries";
 
-/** The state of the signature check, as the hero needs to read it. */
 export type HeroSignature =
   | { state: "not-signed" }
   | { state: "pending" }
@@ -17,18 +16,10 @@ export type HeroSignature =
 export type HeroState = {
   tone: SignalTone;
   title: string;
-  /** What the headline rests on, one short line under the lab sentence. */
   note: string | null;
   icon: "authentic" | "found" | "warning";
 };
 
-/**
- * What the public verification headline may claim. A found record alone is
- * not authenticity: "Certificado autêntico" appears only when the signature
- * verdict says VALID. An integrity failure (altered document, revoked signer)
- * outranks everything, then the lifecycle (withdrawn, superseded), then the
- * verdict; while the verdict is on its way the headline stays neutral.
- */
 export function describeHero(
   lifecycle: CertificateLifecycleStatus,
   signature: HeroSignature,
@@ -81,8 +72,6 @@ export function describeHero(
         icon: "warning",
       };
     }
-    // A verdict only exists for a record that says it is signed, so UNSIGNED
-    // here means the file does not carry the signature the record names.
     return {
       tone: "warning",
       title: t`Autenticidade não confirmada`,

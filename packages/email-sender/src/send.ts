@@ -1,15 +1,3 @@
-/**
- * Send-with-fallback core.
- *
- * One attempt via the lab's own Resend account when a usable sender resolves;
- * on any key/domain-class failure the SAME call re-renders and re-sends via
- * the platform sender (fall-back-now), so a dead lab key can never stall a
- * queue or lose an email. Only genuinely transient failures (network/5xx)
- * surface as retryable — the service-order outbox drain's release/retry path
- * then handles them exactly as before. The platform sender is whichever
- * transport (SMTP or Resend) transport.ts resolves from the environment.
- */
-
 import { Resend, type CreateEmailOptions } from "resend";
 import {
   classifyResendErrorName,
@@ -18,24 +6,16 @@ import {
 import { reportEmailError } from "./report";
 import { sendPlatformEmail } from "./transport";
 
-/** The lab's own sending identity, resolved by whoever owns the tenant's e-mail domain. */
 export interface LabEmailCredential {
   apiKey: string;
   fromAddress: string;
   hostname: string;
 }
 
-/**
- * What the sender needs to know about a laboratory's own sending domain. The
- * state lives with the tenant's e-mail domains (the database), not in this
- * transport: the caller passes an implementation in.
- */
 export interface LabSenderResolver {
-  /** The decrypted credential, or `undefined` to use the platform sender. */
   getCredential(
     organizationId: string,
   ): Promise<LabEmailCredential | undefined>;
-  /** Record a key/domain-class failure seen at send time. Best-effort, never throws. */
   recordKeyFailure(
     organizationId: string,
     failureClass: ResendFailureClass,
@@ -43,20 +23,11 @@ export interface LabSenderResolver {
   ): Promise<void>;
 }
 
-/** Passed to the payload builder when the lab variant is being rendered. */
 interface LabSenderContext {
   fromAddress: string;
   hostname: string;
 }
 
-/**
- * Builds the full Resend payload for one variant:
- *  - `sender` set  → lab variant: from the lab's own domain, brand without the
- *    "via CalibraFácil" wording.
- *  - `sender` null → platform variant: existing RESEND_FROM_EMAIL formatting.
- * Called again for the platform variant on fallback so the rendered HTML
- * always matches the envelope it is actually sent from.
- */
 export type EmailPayloadBuilder = (
   sender: LabSenderContext | null,
 ) => Promise<CreateEmailOptions> | CreateEmailOptions;
@@ -65,9 +36,7 @@ export type SendEmailOutcome =
   | {
       sent: true;
       emailId?: string;
-      /** True when the email left through the lab's own Resend account. */
       usedLabSender: boolean;
-      /** True when a lab attempt failed and the platform sender delivered. */
       fellBack: boolean;
     }
   | { sent: false; retryable: boolean; error: string };
@@ -93,16 +62,6 @@ async function sendOnce(
   }
 }
 
-/**
- * Send an email from the lab's own domain when possible, falling back to the
- * platform sender per the fallback matrix below. Never throws.
- *
- * @param params.organizationId lab org whose sender should be tried; pass
- *   `undefined` to send via the platform directly (non-white-label mail).
- * @param params.labSender resolves the lab's credential and records its
- *   failures; without it every message leaves through the platform sender.
- * @param params.buildPayload see {@link EmailPayloadBuilder}.
- */
 export async function sendEmailWithLabSender(params: {
   organizationId: string | undefined;
   labSender?: LabSenderResolver;
@@ -141,11 +100,9 @@ export async function sendEmailWithLabSender(params: {
 
     const failureClass = classifyResendErrorName(labResult.errorName);
     if (failureClass === "transient") {
-      // Platform delivery would ride the same failing path — retry later.
       return { sent: false, retryable: true, error: labResult.message };
     }
 
-    // Key/domain-class failure: record it and resend via the platform NOW.
     reportEmailError(
       `Lab sender failed for org ${params.organizationId} (${labResult.errorName}: ${labResult.message}); falling back to the platform sender`,
       undefined,

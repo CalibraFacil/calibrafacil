@@ -8,11 +8,8 @@ import { brandingQueryOptions, type PortalBranding } from "./queries";
 const DEFAULT_BRAND_NAME = "CalibraFácil";
 
 export interface ResolvedBranding {
-  /** Always present — the lab name, or the CalibraFácil default. */
   name: string;
-  /** Lab logo URL, or null to fall back to the CalibraFácil mark. */
   logo: string | null;
-  /** True when this host carries a real lab identity (custom domain). */
   isCustom: boolean;
 }
 
@@ -38,15 +35,6 @@ function resolveBranding(data: PortalBranding | undefined): ResolvedBranding {
   };
 }
 
-/**
- * Reflects the resolved branding into the document chrome (tab title +
- * favicon). Branding is prefetched at startup but never awaited past a short
- * budget, so it can land after first render; the component is keyed on the
- * resolved identity (see BrandingProvider), so a mount-only sync re-runs
- * exactly when the brand or the page title changes. The tab reads
- * "<page> | <brand>" on a page the route registry titles, else
- * "<brand> | Portal do Cliente".
- */
 function BrandedDocument({
   branding,
   pageTitle,
@@ -64,7 +52,6 @@ function BrandedDocument({
       document.querySelector<HTMLLinkElement>("link[rel='icon']");
     if (!iconLink) return;
     iconLink.href = branding.logo;
-    // Let the browser sniff the type from the response (logo may be png/svg/…).
     iconLink.removeAttribute("type");
   });
 
@@ -76,7 +63,6 @@ export function BrandingProvider({
   pageTitle,
 }: {
   children: React.ReactNode;
-  /** The current page's title (the route registry's), if it has one. */
   pageTitle?: string;
 }) {
   const { data } = useQuery(brandingQueryOptions());

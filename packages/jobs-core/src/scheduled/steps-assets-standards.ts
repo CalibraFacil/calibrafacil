@@ -22,7 +22,6 @@ export async function processAssetsDueForRecalibration(
 ): Promise<number> {
   let assetsProcessed = 0;
 
-  // 1. Process assets due for recalibration (with pagination)
   let assetOffset = 0;
   let assetBatch: AssetDueRow[];
 
@@ -62,10 +61,6 @@ export async function processAssetsDueForRecalibration(
       }
     }
 
-    // Successful rows leave the NOT-EXISTS window (recordScheduledNotification
-    // sets sent_at), so the next page must start where the FAILED rows left
-    // off — advancing by the full batch size skipped up to BATCH_SIZE
-    // still-due rows per pass.
     assetOffset += batchFailures;
   } while (assetBatch.length === BATCH_SIZE);
 
@@ -77,8 +72,6 @@ export async function processAssetsDueForLegalVerification(
 ): Promise<number> {
   let legalVerificationsProcessed = 0;
 
-  // 1b. Process LEGAL-metrology instruments due for regulation-fixed
-  // VERIFICATION (Track 2 — Inmetro / RBMLQ-I), INDEPENDENT of recalibration.
   let legalOffset = 0;
   let legalBatch: AssetLegalVerificationDueRow[];
 
@@ -121,10 +114,6 @@ export async function processAssetsDueForLegalVerification(
       }
     }
 
-    // Successful rows leave the NOT-EXISTS window (recordScheduledNotification
-    // sets sent_at), so the next page must start where the FAILED rows left
-    // off — advancing by the full batch size skipped up to BATCH_SIZE
-    // still-due rows per pass.
     legalOffset += batchFailures;
   } while (legalBatch.length === BATCH_SIZE);
 
@@ -136,7 +125,6 @@ export async function processStandardsExpiring(
 ): Promise<number> {
   let standardsProcessed = 0;
 
-  // 2. Process expiring reference standards (with pagination)
   let standardOffset = 0;
   let standardBatch: StandardExpiringRow[];
 
@@ -178,10 +166,6 @@ export async function processStandardsExpiring(
       }
     }
 
-    // Successful rows leave the NOT-EXISTS window (recordScheduledNotification
-    // sets sent_at), so the next page must start where the FAILED rows left
-    // off — advancing by the full batch size skipped up to BATCH_SIZE
-    // still-due rows per pass.
     standardOffset += batchFailures;
   } while (standardBatch.length === BATCH_SIZE);
 
@@ -193,7 +177,6 @@ export async function processStandardsExpired(
 ): Promise<number> {
   let standardsExpiredProcessed = 0;
 
-  // 3. Process EXPIRED reference standards - ISO 17025 Clause 6.4.6 (with pagination)
   let expiredOffset = 0;
   let expiredBatch: StandardExpiredRow[];
 
@@ -232,10 +215,6 @@ export async function processStandardsExpired(
       }
     }
 
-    // Successful rows leave the NOT-EXISTS window (recordScheduledNotification
-    // sets sent_at), so the next page must start where the FAILED rows left
-    // off — advancing by the full batch size skipped up to BATCH_SIZE
-    // still-due rows per pass.
     expiredOffset += batchFailures;
   } while (expiredBatch.length === BATCH_SIZE);
 
@@ -245,7 +224,6 @@ export async function processStandardsExpired(
 export async function processOverdueJobs(lab: OrgSession): Promise<number> {
   let jobsProcessed = 0;
 
-  // 4. Process overdue jobs (with pagination)
   let jobOffset = 0;
   let jobBatch: OverdueJobRow[];
 
@@ -278,10 +256,6 @@ export async function processOverdueJobs(lab: OrgSession): Promise<number> {
       }
     }
 
-    // Successful rows leave the NOT-EXISTS window (recordScheduledNotification
-    // sets sent_at), so the next page must start where the FAILED rows left
-    // off — advancing by the full batch size skipped up to BATCH_SIZE
-    // still-due rows per pass.
     jobOffset += batchFailures;
   } while (jobBatch.length === BATCH_SIZE);
 

@@ -2,7 +2,6 @@ import { t } from '@lingui/core/macro'
 import { CreateAgreementSchema } from '@calibra-facil/contracts'
 import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 
-/** What the "Novo contrato comercial" form holds while it is being filled. */
 export type ContractDraft = {
   customerId: string
   title: string
@@ -26,11 +25,6 @@ export type ContractFieldErrors = Partial<Record<ContractField, string>>
 
 const DEFAULT_PAYMENT_TERM_DAYS = 28
 
-/**
- * UI state → the create-agreement payload, or the field errors to show. The
- * contract schema is the last guard: whatever the field checks let through
- * still has to parse.
- */
 export function parseContractDraft(
   draft: ContractDraft,
   currency: string = DEFAULT_LAB_CURRENCY,

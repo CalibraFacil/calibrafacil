@@ -1,32 +1,8 @@
-/**
- * Batch translation of the catalogs: exports the messages a locale has not
- * translated yet as small JSON batches, and merges the translated batches
- * back into every catalog's `.po` file. Used to bring up `fr-CA` and `es`,
- * and for every top-up after new pt-BR strings land (docs/architecture/i18n.md).
- *
- *   pnpm i18n:extract
- *   pnpm --filter @calibra-facil/i18n translations export fr-CA /tmp/i18n-fr
- *   # translate /tmp/i18n-fr/batch-*.json into /tmp/i18n-fr/out/batch-*.json
- *   pnpm --filter @calibra-facil/i18n translations merge fr-CA /tmp/i18n-fr/out
- *   pnpm i18n:extract                      # re-writes the .po files in Lingui's format
- *   pnpm --filter @calibra-facil/i18n translations status
- *
- * A message is keyed by its context and its pt-BR text, so a message several
- * catalogs share (the portal and the lab app both say "Salvar") is exported
- * once and merged into all of them; one a catalog already translates is copied
- * to the others without being exported.
- *
- * Each exported batch is `{ locale, items: [{ key, context?, source, en?,
- * notes?, files }] }`, `source` the pt-BR message, `en` its English
- * translation for reference, `files` where it is used. A translated batch is a
- * JSON object `{ [key]: translation }`; keys it omits stay untranslated.
- */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 
-/** Every catalog of lingui.config.ts (catalogs.test.ts checks the same list). */
 const CATALOGS = [
   "packages/i18n/src/locales",
   "packages/ui/src/locales",
@@ -48,7 +24,6 @@ function unquote(text: string): string {
   return typeof value === "string" ? value : "";
 }
 
-/** The blocks of a .po file, as written by Lingui (one blank line apart). */
 function readBlocks(file: string): string[] {
   return readFileSync(file, "utf8").split(/\n\s*\n/);
 }
@@ -95,7 +70,6 @@ function catalogFile(catalog: string, locale: string): string {
   return path.join(ROOT, catalog, `${locale}.po`);
 }
 
-/** Every translation `locale` already has, by message key, across catalogs. */
 function knownTranslations(locale: string): Map<string, string> {
   const known = new Map<string, string>();
   for (const catalog of CATALOGS) {
@@ -106,10 +80,6 @@ function knownTranslations(locale: string): Map<string, string> {
   return known;
 }
 
-/**
- * Writes `translations` (by message key) into the empty msgstr of every
- * catalog of `locale`. Returns how many entries were filled per catalog.
- */
 function fillCatalogs(
   locale: string,
   translations: Map<string, string>,
@@ -124,8 +94,6 @@ function fillCatalogs(
       const translation = translations.get(keyOf(entry));
       if (translation === undefined || !translation.trim()) return block;
       count += 1;
-      // The msgstr is one line (Lingui writes it so; a later
-      // `pnpm i18n:extract` re-writes the whole file in its own format).
       const lines = block.split("\n");
       const start = lines.findIndex((line) => line.startsWith("msgstr "));
       let end = start + 1;
@@ -149,7 +117,6 @@ type ExportItem = {
 };
 
 function exportBatches(locale: string, outDir: string, size: number): void {
-  // Copy what another catalog already translates before exporting.
   const known = knownTranslations(locale);
   fillCatalogs(locale, known);
 
@@ -183,9 +150,7 @@ function exportBatches(locale: string, outDir: string, size: number): void {
   }
 
   mkdirSync(outDir, { recursive: true });
-  // By the file that uses each message, so a batch holds whole screens and its
-  // translator sees what a label sits next to.
-  // oxlint-disable-next-line unicorn/no-array-sort -- sorts a fresh copy (the lib target has no toSorted)
+  // oxlint-disable-next-line unicorn/no-array-sort
   const items = [...pending.values()].sort((a, b) =>
     (a.files[0] ?? "").localeCompare(b.files[0] ?? ""),
   );
@@ -215,12 +180,6 @@ function isStringRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/**
- * French typography (OQLF), applied on merge so a translator types plain
- * spaces: a no-break space before a colon and inside « », none before ; ? !
- * (Quebec practice), and the typographic apostrophe (a straight one before
- * `{` would start an ICU quote).
- */
 function frenchTypography(text: string): string {
   return text
     .replace(/[ \u00a0]+([;?!])/g, "$1")

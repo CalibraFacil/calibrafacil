@@ -14,13 +14,6 @@ import { formatStandardDate } from '@/features/standards/dates'
 import type { StandardDetail } from '@/features/standards/types'
 import type { StandardValidity } from '@/features/standards/validity'
 
-/**
- * The header of a reference standard (direction B): the name as the title,
- * the serial muted beside it, the one status badge, `⋯` with every command
- * (the primary first), and one identity line: the quantity, the type, the
- * make and model. The certificate facts are in `StandardProperties`, the
- * validity in the rail's card, the values in the evidence.
- */
 export function StandardRecordHeader({
   standard,
   kindLabel,
@@ -29,7 +22,6 @@ export function StandardRecordHeader({
 }: {
   standard: StandardDetail
   kindLabel: string
-  /** The action in `actions` the rail's primary stands for (Enter runs it). */
   primaryId?: string
   actions: ReadonlyArray<ActionPanelAction>
 }) {
@@ -59,10 +51,6 @@ export function StandardRecordHeader({
   )
 }
 
-/**
- * "Válido até 21/12/2026 (vence em 10 dias)." The relative part only when it
- * needs attention, in its tone.
- */
 export function standardValiditySentence(
   standard: StandardDetail,
   validity: StandardValidity,
@@ -99,12 +87,6 @@ export function standardValiditySentence(
   )
 }
 
-/**
- * The standard's certificate and traceability facts, each once: the
- * certificate number and date, who calibrated it and their accreditation, the
- * distribution and drift. The values, U and k are in the evidence; the
- * validity in the rail's card.
- */
 export function StandardProperties({
   standard,
   distributionLabel,

@@ -2,12 +2,6 @@ import { Trans } from "@lingui/react/macro";
 import { Checkbox } from "@calibra-facil/ui/checkbox";
 import { Label } from "@calibra-facil/ui/label";
 
-/**
- * The explicit acknowledgement that unlocks "Aprovar orçamento": the customer
- * read the items and authorizes the service at the stated total. Shared by
- * the in-portal quote page and the public (e-mail link) quote page, so both
- * approval paths ask the same thing before an approval goes out.
- */
 export function QuoteAcknowledgement({
   checked,
   onCheckedChange,
@@ -17,7 +11,6 @@ export function QuoteAcknowledgement({
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
-  /** The quote's total, formatted ("R$ 1.234,00"). */
   total: string;
 }) {
   return (

@@ -25,7 +25,6 @@ import { applyJobTimeline } from "./timeline";
 import type { DemoCustomer } from "./customers";
 import { DEMO_CUSTOMERS } from "./customers";
 
-/** Standards a method's worksheet relies on; they depend on the instrument, never on the draw. */
 function standardKeysFor(
   templateKey: PlannedJob["templateKey"],
   specs: SeededAsset["specifications"],
@@ -33,7 +32,6 @@ function standardKeysFor(
   return buildExecutionData(templateKey, specs, createRng(0)).standardKeys;
 }
 
-/** In-progress worksheets are only partly filled. */
 function limitRows(
   data: Record<string, unknown>,
   planned: PlannedJob,
@@ -51,7 +49,6 @@ function limitRows(
   return data;
 }
 
-/** Error diagnostics the engine attached to a saved worksheet. */
 function calculationErrors(body: unknown): unknown[] {
   const data = isRecord(body) ? body.data : undefined;
   const results = isRecord(data) ? data.results : undefined;
@@ -98,13 +95,6 @@ async function findJobForAsset(assetId: number) {
   return row;
 }
 
-/**
- * The whole calibration history. Every job is created and moved through the real
- * lifecycle by the same routes the web app calls (create, execute, submit,
- * approve/reject); approved jobs then have their certificate rendered by the
- * worker's own code (Gotenberg, and signing when a certificate is configured).
- * Afterwards the timestamps are rewritten to the planned timeline.
- */
 export async function seedJobs(
   ctx: SeedContext,
   assets: readonly SeededAsset[],
@@ -135,7 +125,6 @@ export async function seedJobs(
     status: string;
   };
 
-  // 1. Create every job, one at a time: job and certificate numbers follow creation order.
   const slots: Slot[] = [];
   for (const planned of plan) {
     const asset = assetByTag.get(planned.assetTag);
@@ -180,10 +169,6 @@ export async function seedJobs(
     `  jobs: ${slots.length} created in ${Math.round((Date.now() - t0) / 1000)}s`,
   );
 
-  // Only the newest approvals get a rendered PDF unless asked otherwise: each
-  // one is a Chromium render, and the history older than a couple of weeks is
-  // never opened in a demo. Older approvals are still approved and still have
-  // their results; they just carry no certificate file.
   const approvedNewestFirst = slots
     .filter((slot) => slot.planned.final === "APPROVED")
     .sort(
@@ -198,12 +183,9 @@ export async function seedJobs(
     ).map((slot) => slot.planned.slot),
   );
 
-  // 2. Walk each job through its lifecycle, a few at a time.
   const advance = async (slot: Slot): Promise<SeedJob> => {
     const { planned, asset, jobId } = slot;
     let status = slot.status;
-    // Each slot draws from its own generator, so what a re-run skips never
-    // shifts the data of the slots after it.
     const slotRng = dataRng.fork(`slot-${planned.slot}`);
     const selectedStandardIds = standardKeysFor(
       planned.templateKey,
@@ -229,8 +211,6 @@ export async function seedJobs(
         : { type: "lab", addressText: LAB_ADDRESS };
 
     if (status === "DRAFT" && planned.final !== "DRAFT") {
-      // The exact-decimal engine can refuse an unlucky set of readings; the
-      // technician "re-measures" until the worksheet calculates.
       let saved = false;
       for (let attempt = 0; attempt < 12 && !saved; attempt += 1) {
         const execution = buildExecutionData(
@@ -322,9 +302,6 @@ export async function seedJobs(
       status = "GENERATING_PDF";
     }
 
-    // The planned timeline goes in before the certificate is drawn, so the PDF
-    // carries the planned dates; the render itself adds a few "now" stamps that
-    // are rewritten afterwards.
     await applyJobTimeline(jobId, asset.id, planned, startedAt);
     if (
       status === "GENERATING_PDF" &&
@@ -381,7 +358,6 @@ async function customerIdOfAsset(assetId: number): Promise<number> {
   return row.customerId;
 }
 
-/** Closes the approval of a job whose certificate file is not rendered (see `renderSlots`). */
 async function markIssuedWithoutRender(jobId: number): Promise<void> {
   await ownerDb
     .update(calibrationJob)
@@ -422,8 +398,6 @@ async function renderCertificate(
     .limit(1);
   if (job?.status !== "GENERATING_PDF") return;
   await processBackgroundJob(env, { jobId, userId });
-  // The row the approval queued is now served: close it so a worker run later
-  // does not render the same certificate again.
   await completeQueuedCertificate(jobId);
   const [after] = await ownerDb
     .select({ status: calibrationJob.status })
@@ -437,11 +411,6 @@ async function renderCertificate(
   }
 }
 
-/**
- * The seed raises one notification per step for the demo users, all stamped
- * "now". Keep the ones that belong to work still open (so the bell is not
- * empty) and drop the rest: the history they would describe is weeks old.
- */
 export async function tidyNotifications(
   seeded: readonly SeedJob[],
 ): Promise<void> {

@@ -10,13 +10,6 @@ import { withStatusRepair } from "../../../test/integration/state-fixtures";
 import { orgDb } from "../../lib/org-db";
 import { fleetDueCountsByCustomer, fleetDueStatusCondition } from "./fleet-due";
 
-/**
- * REQ-FLEET-DUE: the one definition of overdue / due soon / scheduled /
- * unscheduled. The counts (portal overview, unit summary, customer-group
- * summary) and the list filter (portal assets) must agree on every boundary day:
- * yesterday is overdue, today and today + FLEET_DUE_SOON_DAYS are due soon, the
- * day after is scheduled, no date is unscheduled.
- */
 describe("fleet due status", () => {
   beforeEach(async () => {
     await truncateAll();

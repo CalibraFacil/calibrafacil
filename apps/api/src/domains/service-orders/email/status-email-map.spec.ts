@@ -1,9 +1,3 @@
-/**
- * The outbox enqueue side (STATUS_EMAIL_MAP) and the email package's
- * per-status template table are two lists of "which statuses send a status
- * email". This pins them together: a status the template table covers must
- * enqueue, and a status that enqueues must have a template.
- */
 import { describe, expect, it } from "vitest";
 import { SERVICE_ORDER_STATUSES } from "@calibra-facil/shared/service-orders";
 import {

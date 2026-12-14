@@ -2,11 +2,6 @@ import { t } from '@lingui/core/macro'
 
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 
-/**
- * A value on a record that failed to load: "não carregou · tentar de novo".
- * Never a "—" or an empty sentence, which would read as "there is none".
- * The retry stops propagation, so a clickable row does not also open.
- */
 export function InlineLoadError({
   onRetry,
   pending = false,
@@ -14,7 +9,6 @@ export function InlineLoadError({
 }: {
   onRetry: () => void
   pending?: boolean
-  /** What failed, when the context does not say it ("os eventos"). */
   what?: string
 }) {
   return (

@@ -12,21 +12,9 @@ import {
   type InstrumentTimelineSources,
 } from "./instrument-timeline";
 
-/**
- * How many of the customer's most recent requests the instrument page opens to
- * find the ones naming this instrument. The request list does not say which
- * instruments a request holds (only its detail does) and takes no `assetId`
- * filter [API], so the page reads one detail per request: bounded here.
- */
 export const TIMELINE_REQUEST_LIMIT = 20;
 const SERVICE_ORDER_LIMIT = 50;
 
-/**
- * The sources of the instrument timeline (`buildInstrumentTimeline`). Each
- * query shares its key and response shape with the page that owns it (the
- * request and service-order lists and details, the out-of-tolerance lists),
- * so opening one of those pages next reads from the cache.
- */
 export function useInstrumentTimelineSources(asset: Asset) {
   const keys = usePortalKeys();
 
@@ -55,8 +43,6 @@ export function useInstrumentTimelineSources(asset: Asset) {
     })),
   });
 
-  // The list searches the instrument's serial (or its name when it has none)
-  // server-side; the exact match is `serviceOrderMatchesAsset`.
   const search = asset.serialNumber.trim() || asset.name.trim();
   const orderFilters = {
     page: 1,
@@ -119,22 +105,15 @@ export function useInstrumentTimelineSources(asset: Asset) {
 
   return {
     sources,
-    /** Some source has not answered yet (the timeline shows a skeleton row). */
     isLoading: queries.some((query) => query.isPending && query.isFetching),
-    /** Some source failed: the timeline says it may be incomplete. */
     isError: queries.some((query) => query.isError),
     retry: () => {
       for (const query of queries) {
         if (query.isError) void query.refetch();
       }
     },
-    /** The customer has more requests than the page opened. */
     requestsTruncated:
       (requestsQuery.data?.pagination.total ?? 0) > TIMELINE_REQUEST_LIMIT,
-    /**
-     * The sources the rail's next action reads (orders, out-of-tolerance
-     * events and notices) have answered, or failed.
-     */
     actionReady: [ordersQuery, ootEventsQuery, ootNoticesQuery].every(
       (query) => !query.isPending,
     ),

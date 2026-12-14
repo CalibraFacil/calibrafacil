@@ -74,8 +74,6 @@ export function ServicesListPage() {
     'status',
     parseAsStringLiteral([...SERVICES_LIST_STATUSES, '']).withDefault(''),
   )
-  // The box follows the keys; the list and count requests follow the committed
-  // (URL) value, which trails the last key by the debounce.
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -132,8 +130,6 @@ export function ServicesListPage() {
 
   const rows = data?.data ?? []
   const total = data?.pagination.total ?? 0
-  // Only a real answer to the current request: a placeholder carries another
-  // query's total.
   const settled = data !== undefined && !isPlaceholderData
   const { page, urlSync, isLoading } = useClampedPage({
     page: urlPage,

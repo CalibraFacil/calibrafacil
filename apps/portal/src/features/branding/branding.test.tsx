@@ -85,7 +85,6 @@ describe("portal branding", () => {
     await wait;
     expect(settled).toBe(true);
 
-    // The default brand renders while the request is still pending.
     renderProvider(queryClient);
     expect(screen.getByTestId("brand").textContent).toBe("CalibraFácil:false");
   });
@@ -104,7 +103,6 @@ describe("portal branding", () => {
         "Lab Metrologia:true",
       ),
     );
-    // The tab title follows the brand that landed after first render.
     await waitFor(() =>
       expect(document.title).toBe("Lab Metrologia | Portal do Cliente"),
     );

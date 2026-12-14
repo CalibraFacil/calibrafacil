@@ -4,16 +4,6 @@ import { msg } from '@lingui/core/macro'
 import { settingsNavGroupsFor } from './route-meta'
 import type { SettingsNavRouteId } from './route-registry'
 
-/**
- * The client-side index behind the settings search (spec §2.6): every settings
- * page plus the individual settings (the titled sections of a page) the person
- * is allowed to see, each with the words people use for it.
- *
- * A setting with an `anchor` deep-links to the `id` of that section on its
- * page; the page owns the id (see `settings-search.test.ts`, which fails when
- * an index anchor has no element behind it).
- */
-/** A search word: a message, or a plain string where every language writes it alike ("api", "dns"). */
 type SettingsKeyword = MessageDescriptor | string
 
 function keywordText(keyword: SettingsKeyword): string {
@@ -22,13 +12,11 @@ function keywordText(keyword: SettingsKeyword): string {
 
 export type SettingsSetting = {
   to: SettingsNavRouteId
-  /** The `id` of the section on the page. */
   anchor: string
   label: MessageDescriptor
   keywords?: ReadonlyArray<SettingsKeyword>
 }
 
-/** Words that find a page whose own title does not carry them. */
 export const SETTINGS_PAGE_KEYWORDS: Record<
   SettingsNavRouteId,
   ReadonlyArray<SettingsKeyword>
@@ -156,7 +144,6 @@ export const SETTINGS_PAGE_KEYWORDS: Record<
     msg`conector`,
     'webhook',
     msg`financeiro`,
-    // Its "Divergências" page sits under Integrações, outside the nav.
     msg`divergências`,
     'drift',
     msg`sincronização`,
@@ -169,10 +156,6 @@ export const SETTINGS_PAGE_KEYWORDS: Record<
   ],
 }
 
-/**
- * The individual settings: a titled section of a page, reached by its `id`.
- * Keep the labels equal to the section titles on the page.
- */
 export const SETTINGS_SETTINGS: ReadonlyArray<SettingsSetting> = [
   {
     to: '/dashboard/settings/profile',
@@ -343,10 +326,8 @@ export const SETTINGS_SETTINGS: ReadonlyArray<SettingsSetting> = [
 export type SettingsSearchResult = {
   kind: 'page' | 'setting'
   to: SettingsNavRouteId
-  /** The section `id` to scroll to, for a setting. */
   anchor?: string
   label: string
-  /** "Conta › Perfil": where the result lives. */
   path: string
 }
 
@@ -356,7 +337,6 @@ type IndexEntry = {
   labelKey: string
 }
 
-/** Lower-case and strip accents, so "numeracao" finds "Numeração". */
 export function normalizeSearchText(value: string): string {
   return value
     .normalize('NFD')
@@ -423,12 +403,6 @@ function indexFor(isLabManager: boolean): IndexEntry[] {
   return built
 }
 
-/**
- * Pages and settings matching every word of `query` (accent- and
- * case-insensitive), best first: a label that starts with the query, then one
- * that contains it, then a keyword match; a page before its settings. Only what
- * the role is shown (spec §2.5).
- */
 export function searchSettings(
   query: string,
   isLabManager: boolean,
@@ -448,8 +422,6 @@ export function searchSettings(
         : terms.every((term) => entry.labelKey.includes(term))
           ? 2
           : 3
-    // A keyword-only match is more useful on the specific setting than on the
-    // page that merely holds it; otherwise the page comes first.
     const specificFirst = score === 3
     const tie = specificFirst === (entry.result.kind === 'setting') ? 0 : 1
     scored.push({ entry, score: score * 2 + tie })

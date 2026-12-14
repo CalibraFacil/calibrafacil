@@ -1,9 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-// The seeded demo laboratory, through the real API: every main page renders
-// without a server error or an uncaught exception, and an issued certificate
-// downloads as a PDF from storage.
-
 const pages = [
   '/dashboard',
   '/dashboard/jobs',
@@ -25,14 +21,12 @@ const pages = [
 
 test('the dashboard shows the seeded laboratory', async ({ page }) => {
   await page.goto('/dashboard')
-  // "Meu trabalho": a greeting for the hour with the member's first name.
   await expect(
     page.getByRole('heading', {
       name: /^(Bom dia|Boa tarde|Boa noite)(, .+)?$|^Meu trabalho$/,
       level: 1,
     }),
   ).toBeVisible()
-  // The manager lenses, and the seeded calibrations awaiting review.
   await expect(page.getByRole('tab', { name: 'Revisão' })).toBeVisible()
   await expect(
     page.getByRole('main').getByText('Calibrações em revisão').first(),
@@ -82,7 +76,6 @@ test('an issued certificate downloads as a PDF', async ({ page }) => {
       : []
   expect(ids.length).toBeGreaterThan(0)
 
-  // The newest approvals carry a rendered certificate; older seeded ones may not.
   let signedUrl: string | undefined
   for (const id of ids) {
     const download = await page.request.get(`/api/jobs/${id}/download`)

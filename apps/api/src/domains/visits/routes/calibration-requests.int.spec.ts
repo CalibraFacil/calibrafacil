@@ -1,44 +1,3 @@
-/**
- * calibration-requests.int.spec.ts — Real-DB + real-RBAC integration tests for
- * the calibration request workflow (approve → convert → calibration_job).
- *
- * ONLY the better-auth session and notification side-effects are mocked (see
- * test/integration/setup.ts for the session mock). requireLabAuth →
- * requireOrganization → withLabPermission and buildUnitScopeCondition run for
- * real against the seeded Postgres.
- *
- * Proven properties (oracle):
- *   REQ-CREQ-001  [HIGH RISK] Tenant isolation: org A cannot approve/convert/GET
- *                 org B's request → 404; org B's request unchanged; GET / returns
- *                 only org A's requests with definite count.
- *   REQ-CREQ-002  [HIGH RISK] State machine: approve PENDING → 200 + APPROVED +
- *                 approvedBy (DB-verified); approve APPROVED/CONVERTED/REJECTED → 400;
- *                 reject CONVERTED → 400; reject already-REJECTED → 400.
- *   REQ-CREQ-003  [HIGH RISK] Convert state + immutability: convert APPROVED →
- *                 2xx + CONVERTED + calibration_job created (DB-verified); convert
- *                 PENDING → 400; re-convert CONVERTED → 400.
- *   REQ-CREQ-004  [HIGH RISK] RBAC dual-gate: approve as member → 403; convert as
- *                 member → 403; convert as technician (has both perms) on APPROVED → 2xx.
- *   REQ-CREQ-005  Unauthenticated approve/convert → 401.
- *
- * ESCALATIONS:
- *   1. IDENTITY-SEPARATION: The route enforces role-based RBAC only; NO
- *      four-eyes-by-identity (unlike jobs.ts). The submitter can approve and convert
- *      their own request. ISO §6.2.4 / §7.2 impartiality — flagged for human review.
- *   2. REQ-CREQ-004 OPERATOR GATE: The mini-spec states "convert as OPERATOR → 403
- *      (has request:convert but NOT calibration:create)". This premise is INCORRECT per
- *      packages/auth/src/access.ts (line 359): the operator role DOES have
- *      calibration:["create", "read", "assign_technician", "execute", "submit"].
- *      No role in the current RBAC has request:convert without also having
- *      calibration:create — the AND-gate cannot be isolated with existing roles.
- *      The test below proves the member → 403 path (lacks BOTH) and the
- *      technician → 2xx path (has BOTH). The "operator as 403" subtest described
- *      in the spec is unfounded against the actual access.ts and was NOT asserted.
- *   3. CONCURRENT-CAS (409): The optimistic-concurrency check (CAS) exists in
- *      the route but is not exercised here — hard to reproduce deterministically
- *      in a serial test suite without racing two concurrent transactions.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { organizationOf } from "../../../../test/integration/organization-of";
 import { calibrationRequestsRouter } from "./calibration-requests";
@@ -65,21 +24,11 @@ import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// ---------------------------------------------------------------------------
-// Mock notification side-effects — no email/SMS during workflow tests.
-// ---------------------------------------------------------------------------
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn().mockResolvedValue(undefined),
 }));
 
-// ---------------------------------------------------------------------------
-
 const JSON_HEADERS = { "content-type": "application/json" };
-
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline so this file is fully self-contained.
-// ---------------------------------------------------------------------------
 
 type CalibrationRequestStatus =
   | "PENDING"
@@ -88,7 +37,6 @@ type CalibrationRequestStatus =
   | "REJECTED"
   | "CONVERTED";
 
-/** Insert a minimal CLIENT org (required for customer.authOrganizationId FK). */
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -102,10 +50,6 @@ async function seedClientOrg(clientOrgId: string): Promise<void> {
   );
 }
 
-/**
- * Seed a customer owned by a LAB org.
- * Returns customer.id.
- */
 async function seedCustomer(params: {
   labOrgId: string;
   clientOrgId: string;
@@ -123,7 +67,6 @@ async function seedCustomer(params: {
   return row.id;
 }
 
-/** Seed an assetType. Returns assetType.id. */
 async function seedAssetType(slug: string): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -133,7 +76,6 @@ async function seedAssetType(slug: string): Promise<number> {
   return row.id;
 }
 
-/** Seed an asset. Returns asset.id. */
 async function seedAsset(params: {
   unitId: number;
   customerId: number;
@@ -146,7 +88,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.unitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: "Test Instrument",
@@ -159,18 +100,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/**
- * Seed a PUBLISHED calibration method with a minimal compiled artifact that
- * satisfies validatePublishedMethodCompiledArtifact in apps/api/src/domains/jobs/jobs.ts.
- * Returns method.id.
- *
- * Requires:
- *  - compiledMethod.methodFingerprint === methodFingerprint (string)
- *  - compiledMethod.normalizedMethodJson (string)
- *  - compiledMethod.engine.version === methodEngine.version
- *  - compiledMethod.engine.optionsFingerprint === methodEngine.optionsFingerprint
- *  - publicationEvidence (truthy)
- */
 async function seedPublishedMethod(params: {
   organizationId: string;
   assetTypeId: number;
@@ -217,10 +146,6 @@ async function seedPublishedMethod(params: {
   return row.id;
 }
 
-/**
- * Seed an active service linked to a published method.
- * Returns service.id.
- */
 async function seedService(params: {
   organizationId: string;
   unitId: number;
@@ -240,10 +165,6 @@ async function seedService(params: {
   return row.id;
 }
 
-/**
- * Seed a calibration_request + one request item.
- * Returns { requestId, itemId }.
- */
 async function seedRequest(params: {
   organizationId: string;
   unitId: number;
@@ -286,10 +207,6 @@ async function seedRequest(params: {
   return { requestId: reqRow.id, itemId: itemRow.id };
 }
 
-/**
- * Full fixture for one org: LAB org + client org + customer + assetType +
- * asset + published method + service + member.
- */
 async function seedRequestFixture(params: {
   orgId: string;
   userId: string;
@@ -340,16 +257,11 @@ async function seedRequestFixture(params: {
   };
 }
 
-// ---------------------------------------------------------------------------
-
 describe("calibrationRequestsRouter — request → job workflow", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // =========================================================================
-  // REQ-CREQ-001 [HIGH RISK] Tenant isolation
-  // =========================================================================
   it("REQ-CREQ-001: org A cannot approve/convert/GET org B's request → 404; DB unchanged; GET / returns only org A's with exact count", async () => {
     const orgA = await seedRequestFixture({
       orgId: "org-a",
@@ -362,7 +274,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       tagSuffix: "b",
     });
 
-    // Seed 1 PENDING request in org A (so the list returns exactly 1)
     const { requestId: reqAId } = await seedRequest({
       organizationId: "org-a",
       unitId: orgA.unitId,
@@ -373,7 +284,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       status: "PENDING",
     });
 
-    // Seed 1 PENDING request in org B (target for cross-tenant attacks)
     const { requestId: reqBId } = await seedRequest({
       organizationId: "org-b",
       unitId: orgB.unitId,
@@ -386,13 +296,11 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
 
     loginAs({ userId: "user-a", organizationId: "org-a" });
 
-    // 1a: GET /:id cross-tenant → 404 (org scope excludes org B's record)
     const getRes = await calibrationRequestsRouter.request(`/${reqBId}`, {
       headers: JSON_HEADERS,
     });
     expect(getRes.status).toBe(404);
 
-    // 1b: approve org B's request as org A → 404 (scope check in transaction)
     const approveRes = await calibrationRequestsRouter.request(
       `/${reqBId}/approve`,
       {
@@ -403,14 +311,12 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     );
     expect(approveRes.status).toBe(404);
 
-    // 1c: DB: org B's request must still be PENDING
     const [bRow] = await db
       .select({ status: calibrationRequest.status })
       .from(calibrationRequest)
       .where(eq(calibrationRequest.id, reqBId));
     expect(bRow?.status).toBe("PENDING");
 
-    // 1d: GET / returns only org A's requests — exact count = 1
     const listRes = await calibrationRequestsRouter.request("/", {
       headers: JSON_HEADERS,
     });
@@ -419,7 +325,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(listBody.pagination.total).toBe(1);
     expect(listBody.data[0].id).toBe(reqAId);
 
-    // 1e: attempt cross-tenant convert (item 9999 cannot exist in org B's scope)
     const convertRes = await calibrationRequestsRouter.request(
       `/${reqBId}/convert`,
       {
@@ -430,10 +335,8 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
         }),
       },
     );
-    // Route resolves by org scope → request not found → 404
     expect(convertRes.status).toBe(404);
 
-    // DB: no calibration_job was created for org B
     const jobs = await db
       .select({ id: calibrationJob.id })
       .from(calibrationJob)
@@ -441,9 +344,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(jobs).toHaveLength(0);
   });
 
-  // =========================================================================
-  // REQ-CREQ-002 [HIGH RISK] State machine — approve and reject guards
-  // =========================================================================
   it("REQ-CREQ-002: approve PENDING → 200 + APPROVED + approvedBy DB-verified; approve APPROVED/CONVERTED/REJECTED → 400; reject CONVERTED → 400; reject already-REJECTED → 400", async () => {
     const fixture = await seedRequestFixture({
       orgId: "org-a",
@@ -453,7 +353,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
 
     loginAs({ userId: "user-a", organizationId: "org-a" });
 
-    // 2a: PENDING → 200 + APPROVED + approvedBy set
     const { requestId: pendingId } = await seedRequest({
       organizationId: "org-a",
       unitId: fixture.unitId,
@@ -476,7 +375,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     const approveBody = await approveRes.json();
     expect(approveBody.success).toBe(true);
 
-    // DB: persisted as APPROVED with approvedBy
     const [approvedDbRow] = await db
       .select({
         status: calibrationRequest.status,
@@ -487,7 +385,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(approvedDbRow?.status).toBe("APPROVED");
     expect(approvedDbRow?.approvedBy).toBe("user-a");
 
-    // 2b: approve an already-APPROVED request → 400
     const { requestId: alreadyApprovedId } = await seedRequest({
       organizationId: "org-a",
       unitId: fixture.unitId,
@@ -506,14 +403,12 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       },
     );
     expect(approveApprovedRes.status).toBe(400);
-    // DB unchanged
     const [stillApproved] = await db
       .select({ status: calibrationRequest.status })
       .from(calibrationRequest)
       .where(eq(calibrationRequest.id, alreadyApprovedId));
     expect(stillApproved?.status).toBe("APPROVED");
 
-    // 2c: approve a CONVERTED request → 400
     const { requestId: convertedId } = await seedRequest({
       organizationId: "org-a",
       unitId: fixture.unitId,
@@ -533,7 +428,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     );
     expect(approveConvertedRes.status).toBe(400);
 
-    // 2d: approve a REJECTED request → 400
     const { requestId: rejectedId } = await seedRequest({
       organizationId: "org-a",
       unitId: fixture.unitId,
@@ -553,7 +447,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     );
     expect(approveRejectedRes.status).toBe(400);
 
-    // 2e: reject a CONVERTED request → 400 with message "convertidas"
     const { requestId: convertedId2 } = await seedRequest({
       organizationId: "org-a",
       unitId: fixture.unitId,
@@ -575,7 +468,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     const rejectConvertedBody = await rejectConvertedRes.json();
     expect(rejectConvertedBody.error).toMatch(/convertidas/i);
 
-    // 2f: reject an already-REJECTED request → 400 with message "rejeitada"
     const { requestId: rejectedId2 } = await seedRequest({
       organizationId: "org-a",
       unitId: fixture.unitId,
@@ -598,9 +490,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(rejectRejectedBody.error).toMatch(/rejeitada/i);
   });
 
-  // =========================================================================
-  // REQ-CREQ-003 [HIGH RISK] Convert state + immutability
-  // =========================================================================
   it("REQ-CREQ-003: convert APPROVED → 2xx + CONVERTED + calibration_job in DB; convert PENDING → 400; re-convert CONVERTED → 400", async () => {
     const fixture = await seedRequestFixture({
       orgId: "org-a",
@@ -610,7 +499,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
 
     loginAs({ userId: "user-a", organizationId: "org-a" });
 
-    // 3a: convert an APPROVED request → 2xx + calibration_job created
     const { requestId: approvedId, itemId: approvedItemId } = await seedRequest(
       {
         organizationId: "org-a",
@@ -644,7 +532,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(convertBody.success).toBe(true);
     expect(convertBody.jobs).toHaveLength(1);
 
-    // DB: request is now CONVERTED with convertedBy set
     const [convertedDbRow] = await db
       .select({
         status: calibrationRequest.status,
@@ -655,21 +542,18 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(convertedDbRow?.status).toBe("CONVERTED");
     expect(convertedDbRow?.convertedBy).toBe("user-a");
 
-    // DB: a calibration_job row was created for org-a
     const createdJobs = await db
       .select({ id: calibrationJob.id, orgId: calibrationJob.organizationId })
       .from(calibrationJob)
       .where(eq(calibrationJob.organizationId, "org-a"));
     expect(createdJobs).toHaveLength(1);
 
-    // DB: the request item now has convertedJobId set (not null)
     const [itemRow] = await db
       .select({ convertedJobId: calibrationRequestItem.convertedJobId })
       .from(calibrationRequestItem)
       .where(eq(calibrationRequestItem.id, approvedItemId));
     expect(itemRow?.convertedJobId).not.toBeNull();
 
-    // 3b: convert a PENDING request → 400 "aprovadas"
     const { requestId: pendingId, itemId: pendingItemId } = await seedRequest({
       organizationId: "org-a",
       unitId: fixture.unitId,
@@ -694,7 +578,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     const convertPendingBody = await convertPendingRes.json();
     expect(convertPendingBody.error).toMatch(/aprovadas/i);
 
-    // DB: pending request still PENDING, no additional jobs
     const [pendingRow] = await db
       .select({ status: calibrationRequest.status })
       .from(calibrationRequest)
@@ -705,10 +588,8 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       .select({ id: calibrationJob.id })
       .from(calibrationJob)
       .where(eq(calibrationJob.organizationId, "org-a"));
-    expect(jobsAfterPendingAttempt).toHaveLength(1); // still only the one from 3a
+    expect(jobsAfterPendingAttempt).toHaveLength(1);
 
-    // 3c: re-convert the already-CONVERTED request → 400
-    // approvedId is now CONVERTED (status !== "APPROVED") so the guard fires
     const reConvertRes = await calibrationRequestsRouter.request(
       `/${approvedId}/convert`,
       {
@@ -729,7 +610,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     const reConvertBody = await reConvertRes.json();
     expect(reConvertBody.error).toMatch(/aprovadas/i);
 
-    // DB: no extra jobs created
     const jobsAfterReConvert = await db
       .select({ id: calibrationJob.id })
       .from(calibrationJob)
@@ -779,18 +659,13 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(jobs).toHaveLength(0);
   });
 
-  // =========================================================================
-  // REQ-CREQ-004 [HIGH RISK] RBAC dual-gate
-  // =========================================================================
   it("REQ-CREQ-004: member → 403 on approve (lacks request:update); member → 403 on convert (lacks request:convert + calibration:create); technician (has both) on APPROVED request → 2xx convert", async () => {
-    // Admin seeds the org fixture (LAB org with published method + service)
     const fixture = await seedRequestFixture({
       orgId: "org-a",
       userId: "user-admin",
       tagSuffix: "a",
     });
 
-    // Seed a MEMBER user (has only request:read — no update, no convert)
     await db.insert(user).values({
       id: "user-member",
       name: "Member User",
@@ -804,7 +679,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
     });
 
-    // Seed a TECHNICIAN user (has calibration:create + request:convert — both legs)
     await db.insert(user).values({
       id: "user-tech",
       name: "Technician User",
@@ -818,7 +692,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
     });
 
-    // A PENDING request for the approve-gate test
     const { requestId: pendingId } = await seedRequest({
       organizationId: "org-a",
       unitId: fixture.unitId,
@@ -829,7 +702,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       status: "PENDING",
     });
 
-    // An APPROVED request for the convert-gate test
     const { requestId: approvedId, itemId: approvedItemId } = await seedRequest(
       {
         organizationId: "org-a",
@@ -842,7 +714,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       },
     );
 
-    // 4a: member → 403 on approve (lacks request:update)
     loginAs({ userId: "user-member", organizationId: "org-a" });
     const memberApproveRes = await calibrationRequestsRouter.request(
       `/${pendingId}/approve`,
@@ -854,14 +725,12 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     );
     expect(memberApproveRes.status).toBe(403);
 
-    // DB: pending request untouched
     const [pendingRowAfterMember] = await db
       .select({ status: calibrationRequest.status })
       .from(calibrationRequest)
       .where(eq(calibrationRequest.id, pendingId));
     expect(pendingRowAfterMember?.status).toBe("PENDING");
 
-    // 4b: member → 403 on convert (lacks request:convert + calibration:create)
     const memberConvertRes = await calibrationRequestsRouter.request(
       `/${approvedId}/convert`,
       {
@@ -874,7 +743,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     );
     expect(memberConvertRes.status).toBe(403);
 
-    // DB: approved request untouched; no job created
     const [approvedRowAfterMember] = await db
       .select({ status: calibrationRequest.status })
       .from(calibrationRequest)
@@ -886,7 +754,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       .where(eq(calibrationJob.organizationId, "org-a"));
     expect(jobsAfterMember).toHaveLength(0);
 
-    // 4c: technician (has calibration:create + request:convert — both legs) → 2xx
     loginAs({ userId: "user-tech", organizationId: "org-a" });
     const techConvertRes = await calibrationRequestsRouter.request(
       `/${approvedId}/convert`,
@@ -909,7 +776,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(techConvertBody.success).toBe(true);
     expect(techConvertBody.jobs).toHaveLength(1);
 
-    // DB: a calibration_job row was created
     const jobsAfterTech = await db
       .select({ id: calibrationJob.id })
       .from(calibrationJob)
@@ -917,9 +783,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
     expect(jobsAfterTech).toHaveLength(1);
   });
 
-  // =========================================================================
-  // REQ-CREQ-005 Unauthenticated → 401
-  // =========================================================================
   it("REQ-CREQ-005: unauthenticated approve → 401; unauthenticated convert → 401", async () => {
     logout();
 
@@ -941,10 +804,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Foreign-id (tenant-refs) guard: the on-site visit technician named in the
-// convert body must be a member of the caller's organization.
-// ---------------------------------------------------------------------------
 describe("calibrationRequestsRouter — convert: visit.technicianId is tenant-scoped", () => {
   beforeEach(async () => {
     await truncateAll();

@@ -1,12 +1,5 @@
 import type { ReportPeriod } from "@calibra-facil/contracts";
 
-/**
- * What the dashboard's consolidated reports and the public API's v2 reports
- * say the same way: the period's label, the unit filter, the scope summary and
- * the health verdict with its reason. One place, so an integrator's report and
- * the lab's dashboard cannot disagree.
- */
-
 type HealthStatus = "healthy" | "attention" | "critical";
 
 type UnitSummary = {
@@ -41,7 +34,6 @@ export function getPeriodLabel(period: ReportPeriod) {
   }
 }
 
-/** "1 unidade" / "3 unidades": a count with its noun in the right number. */
 function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
 }

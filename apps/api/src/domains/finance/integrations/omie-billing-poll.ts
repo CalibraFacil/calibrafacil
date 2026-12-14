@@ -60,7 +60,6 @@ export const OMIE_POLL_EVENTS = {
   failed: "integration.omie.payment_poll.failed",
 } as const;
 
-/** The billing document a matched Omie receivable belongs to. */
 async function resolveDocumentId(params: {
   organizationId: string;
   integrationId: string;
@@ -91,12 +90,6 @@ async function resolveDocumentId(params: {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-/**
- * Applies one Omie receivable to our installment (status, paid date, receipt)
- * and the document (status its installments add up to), in one org-bound
- * transaction — the Conta Azul poll's rules (`sync_remote`, never a document
- * the lab voided).
- */
 async function reconcileReceivable(params: {
   organizationId: string;
   recordedBy: string;
@@ -142,7 +135,6 @@ async function reconcileReceivable(params: {
     await o
       .update(receivableInstallment)
       .set({
-        // `sync_remote` of RECEIVABLE_INSTALLMENT_MACHINE: the ERP's status.
         status:
           mapped.installmentStatus === local.status
             ? local.status
@@ -205,11 +197,6 @@ async function reconcileReceivable(params: {
   });
 }
 
-/**
- * Checks a few linked receivables Omie no longer knows (deleted there): their
- * link gets `metadata.drift = remote_missing`, which the shared drift queue
- * (Settings → Integrations → Divergências) lists.
- */
 async function checkReceivableDrift(params: {
   client: OmieClient;
   integrationId: string;
@@ -281,11 +268,6 @@ async function checkReceivableDrift(params: {
   return { checked: links.length, missing };
 }
 
-/**
- * Reads the receivables Omie changed since the last poll and applies their
- * status to our installments and documents. Omie filters by day, so each poll
- * re-reads the last day; the reconciliation is idempotent.
- */
 export async function pollOmieReceivables(params: {
   integrationId: string;
   organizationId: string;
@@ -373,7 +355,7 @@ export async function pollOmieReceivables(params: {
   const warnings: string[] = [];
   for (const receivable of items) {
     const match = matchOmieReceivable(receivable);
-    if (!match) continue; // a receivable that is not ours
+    if (!match) continue;
     const label =
       typeof receivable.codigo_lancamento_integracao === "string" &&
       receivable.codigo_lancamento_integracao
@@ -462,8 +444,6 @@ export async function pollOmieReceivables(params: {
     );
   }
 
-  // The watermark moves to the day this poll started only once every page of
-  // the window was read; a cut window resumes from its next page.
   const completed = nextPage === null;
   const nextWatermark = completed ? now : from;
   const cursor: IntegrationSyncCursor = {
@@ -522,7 +502,6 @@ export async function pollOmieReceivables(params: {
   return { processedCount: items.length, updatedCount, cursor, warnings };
 }
 
-/** Whether the scheduled receivables poll of a connection is due. */
 export async function isOmiePaymentPollDue(params: {
   integrationId: string;
   organizationId: string;

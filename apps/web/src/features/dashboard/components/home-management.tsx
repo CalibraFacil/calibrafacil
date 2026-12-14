@@ -39,11 +39,6 @@ function trendChartConfig(): ChartConfig {
   }
 }
 
-/**
- * The stage holding most open calibrations: the one line "Gargalo do
- * pipeline" of the Gestão lens. The API has no time-in-stage, so this is the
- * busiest stage, and the copy says so.
- */
 function busiestStage(stages: readonly PipelineStage[]) {
   return stages.reduce<PipelineStage | null>(
     (best, stage) =>
@@ -59,14 +54,11 @@ export function PipelineCard({
   loading,
 }: {
   stages: PipelineStage[]
-  /** The states after the approval: listed, outside the open base. */
   issuing: PipelineStage[]
-  /** Unknown while the returned count loads. */
   open: number | undefined
   loading: boolean
 }) {
   const busiest = open === undefined ? null : busiestStage(stages)
-  // Until the returned count is known the stage counts would be short.
   const counting = loading || open === undefined
   const busiestLabel = busiest?.label
   const busiestTotal = busiest?.count ?? 0

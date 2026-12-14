@@ -1,37 +1,4 @@
 #!/bin/sh
-# The scheduled backup of the `backup` compose profile (see compose.yaml and
-# docs/operations/backup-restore.md). One run:
-#
-#   1. pg_dump of the database, custom format, taken as the table owner so row-level
-#      security does not hide rows. It is checked with `pg_restore --list` before it
-#      counts, optionally encrypted with age, and given a sha256 sidecar.
-#   2. A mirror of the object-store buckets (certificate PDFs and uploads) into
-#      $BACKUP_DIR/files. The mirror only ever adds: an object deleted from the
-#      store stays in the mirror. It runs AFTER the dump, so every object a row of
-#      the dump points to is in the mirror (objects are never overwritten).
-#   3. Optionally, a copy of both to an off-site S3-compatible bucket.
-#   4. Retention: dumps older than BACKUP_RETENTION_DAYS go, but the newest
-#      BACKUP_KEEP_MIN always stay.
-#
-# Usage (the container's command):
-#   backup.sh loop            run daily at BACKUP_SCHEDULE (UTC), and once at start
-#   backup.sh once            one run now, exit non-zero on failure
-#   backup.sh list            the dumps on disk
-#   backup.sh restore-files   copy the mirror back into the (empty) buckets
-#
-# Settings (environment; deploy/.env, mapped by compose.yaml):
-#   DATABASE_OWNER_URL                        required
-#   BACKUP_DIR                                default /backups
-#   BACKUP_SCHEDULE                           HH:MM, UTC; default 02:30
-#   BACKUP_ON_START                           default true
-#   BACKUP_RETENTION_DAYS, BACKUP_KEEP_MIN    default 14 and 3
-#   BACKUP_AGE_RECIPIENT                      age public key(s), comma-separated; empty = no encryption
-#   BACKUP_FILES                              default true: mirror the buckets
-#   R2_ENDPOINT or R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_REGION,
-#   R2_BUCKET_NAME, R2_MEDIA_BUCKET_NAME      the object store (the same variables as the API)
-#   BACKUP_OFFSITE_URI                        s3://bucket/prefix of an off-site copy; empty = none
-#   BACKUP_OFFSITE_ENDPOINT, BACKUP_OFFSITE_ACCESS_KEY_ID,
-#   BACKUP_OFFSITE_SECRET_ACCESS_KEY, BACKUP_OFFSITE_REGION
 set -eu
 umask 077
 
@@ -46,8 +13,6 @@ log() { printf '%s [backup] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 
 is_number() { case "$1" in '' | *[!0-9]*) return 1 ;; *) return 0 ;; esac; }
 
-# ── Object store ────────────────────────────────────────────────────────────────
-
 store_endpoint() {
   if [ -n "${R2_ENDPOINT:-}" ]; then
     printf '%s' "$R2_ENDPOINT"
@@ -56,7 +21,6 @@ store_endpoint() {
   fi
 }
 
-# The object store of the application, with its credentials.
 store_aws() {
   endpoint=$(store_endpoint)
   if [ -n "$endpoint" ]; then set -- --endpoint-url "$endpoint" "$@"; fi
@@ -68,7 +32,6 @@ store_aws() {
     aws "$@"
 }
 
-# The off-site bucket, with its own credentials.
 offsite_aws() {
   if [ -n "${BACKUP_OFFSITE_ENDPOINT:-}" ]; then
     set -- --endpoint-url "$BACKUP_OFFSITE_ENDPOINT" "$@"
@@ -88,10 +51,7 @@ buckets() {
   return 0
 }
 
-# Path-style addressing: the bundled gateway, MinIO and R2 all accept it.
 printf '[default]\ns3 =\n    addressing_style = path\n' > /tmp/aws-config
-
-# ── One run ─────────────────────────────────────────────────────────────────────
 
 dump_database() {
   [ -n "${DATABASE_OWNER_URL:-}" ] || {
@@ -109,7 +69,6 @@ dump_database() {
     log "ERROR: pg_dump failed"
     return 1
   fi
-  # A dump that cannot be listed cannot be restored: do not keep it.
   if ! pg_restore --list "$partial" > /dev/null || [ ! -s "$partial" ]; then
     rm -f "$partial"
     log "ERROR: the dump is not a readable archive"
@@ -188,7 +147,6 @@ prune() {
       log "retention: removed dumps/$entry"
     fi
   done
-  # A partial file left by a killed run.
   find "$DUMPS" -name '.partial-*' -mmin +1440 -exec rm -f {} + 2> /dev/null || true
 }
 
@@ -199,15 +157,12 @@ run_once() {
   }
   mkdir -p "$DUMPS" "$FILES"
   dump_database || return 1
-  # Order matters: the mirror comes after the dump (see the header).
   mirror_files || return 1
   offsite_copy || return 1
   prune
   touch "$BACKUP_DIR/.last-success"
   log "backup finished"
 }
-
-# ── Schedule ────────────────────────────────────────────────────────────────────
 
 seconds_until() {
   hour=$(expr "${1%%:*}" + 0)
@@ -219,7 +174,6 @@ seconds_until() {
   printf '%s' "$wait_for"
 }
 
-# sleep in the background and wait on it, so SIGTERM ends the container at once.
 pause() {
   sleep "$1" &
   wait $!
@@ -246,8 +200,6 @@ loop() {
     run_once || log "the backup failed; the next attempt is at $SCHEDULE"
   done
 }
-
-# ── Commands ────────────────────────────────────────────────────────────────────
 
 case "${1:-loop}" in
   loop) loop ;;

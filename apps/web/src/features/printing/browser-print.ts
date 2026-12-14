@@ -1,20 +1,5 @@
 import { t } from '@lingui/core/macro'
 import { toRecord } from '@calibra-facil/shared/record'
-/**
- * Zebra Browser Print integration — cloud-mode thermal printing.
- *
- * The lab installs Zebra's free Browser Print agent, which exposes a local HTTP
- * service. We talk to it with plain `fetch` (no SDK bundle). The agent listens
- * on http://localhost:9100 and https://localhost:9101; we must match the page's
- * protocol or the browser blocks it as mixed content — so an HTTPS app uses
- * :9101, which requires the user to trust the agent's self-signed certificate
- * once (visit https://localhost:9101 and accept it).
- *
- * API (reverse-engineered from Zebra's BrowserPrint SDK):
- *   GET  /available            -> { printer: Device[], ... }
- *   GET  /default?type=printer -> Device | ""
- *   POST /write                -> body { device: Device, data: string }
- */
 
 export interface BrowserPrintDevice {
   name: string
@@ -76,7 +61,6 @@ async function agentFetch(
   }
 }
 
-/** True if the Browser Print agent is reachable (installed + cert trusted). */
 export async function isBrowserPrintAvailable(): Promise<boolean> {
   try {
     const response = await agentFetch('/available')
@@ -157,15 +141,9 @@ export function setPreferredBrowserPrintDeviceUid(uid: string | null): void {
     } else {
       window.localStorage.removeItem(PREFERRED_DEVICE_KEY)
     }
-  } catch {
-    // Ignore storage failures (private mode, disabled storage).
-  }
+  } catch {}
 }
 
-/**
- * Pick the device to print to: the user's saved preference if still present,
- * else the agent default, else the first available device.
- */
 export async function resolveBrowserPrintDevice(): Promise<BrowserPrintDevice | null> {
   const devices = await listBrowserPrintDevices()
   if (devices.length === 0) {

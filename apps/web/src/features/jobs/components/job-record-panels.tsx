@@ -22,11 +22,6 @@ import {
 import type { JobReviewModel } from './review-render-helpers'
 import { environmentReadings } from './verdict-evidence'
 
-/**
- * What every state of the calibration record is drawn from, derived once:
- * the review model (readings, results, verdict via `decidePoint`), the
- * per-point table, and the checks the decision card summarizes.
- */
 export function useJobRecordModel(job: JobDetailData | null | undefined) {
   return useMemo(() => (job ? buildJobRecordModel(job) : null), [job])
 }
@@ -64,11 +59,6 @@ function buildJobRecordModel(job: JobDetailData) {
 
 export type JobRecordModel = ReturnType<typeof buildJobRecordModel>
 
-/**
- * The evidence a decision rests on, in reading order (principle 9): the
- * verdict and the hero readout, the per-point results (raw readings and the
- * budget behind one disclosure), then the traceability.
- */
 export function JobDecisionEvidence({
   job,
   model,
@@ -89,11 +79,6 @@ export function JobDecisionEvidence({
   )
 }
 
-/**
- * The Execução stage while the job is being executed (or was returned): why
- * it came back, the readings so far (provisional until it is sent), and the
- * traceability the bench will rely on (a standard expiring soon is flagged).
- */
 export function JobExecutionInWork({
   job,
   model,
@@ -150,11 +135,6 @@ export function JobExecutionInWork({
   )
 }
 
-/**
- * The Execução stage once it is done: who executed it and when, and what the
- * execution rested on (the method's criteria, standards, environment,
- * specifications). The readings are the next stage's evidence.
- */
 export function JobExecutionDone({
   job,
   review,
@@ -173,14 +153,12 @@ export function JobExecutionDone({
   )
 }
 
-/** "Devolvida em 12/12/2026 14:02 por Rui". */
 function returnedText(when: string, rejectorName: string | null | undefined) {
   return rejectorName
     ? t`Devolvida em ${when} por ${rejectorName}`
     : t`Devolvida em ${when}`
 }
 
-/** "Executada por Tina em 12/12/2026 14:02.", or "Execução concluída.". */
 function executedText(
   job: Pick<JobDetailData, 'performedAt' | 'technicianName'>,
 ) {

@@ -1,22 +1,3 @@
-/**
- * The content decisions of a certificate that are taken ONCE, at approval, and
- * frozen with the certificate input:
- *
- *   - the signatory, from the approver's authorized-signatory record
- *     (ISO/IEC 17025 §6.2.6, §7.8.2.1(o)), not from the lab profile's free text
- *     and not from whoever is signed in;
- *   - the calibrating body: the legal name, CNPJ and address of the laboratory
- *     or unit that performed the calibration (§7.8.2.1(a));
- *   - whether metrological traceability was VERIFIED (§6.5.1, ILAC P10): every
- *     standard used had a calibration certificate, valid on the calibration
- *     day, from a provider recorded as accredited by an ILAC-MRA signatory
- *     (in Brazil: Cgcre, RBC). The certificate asserts SI traceability only
- *     when this is true.
- *
- * All pure: no clock, no database. The API (`loadCertificateJobSource`) reads
- * the rows; these functions decide.
- */
-
 import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import {
   calendarDateFromKey,
@@ -25,18 +6,10 @@ import {
   resolveLabTimeZone,
 } from "@calibra-facil/shared/calendar-date";
 
-// ── signatory ───────────────────────────────────────────────────────────────
-
-/**
- * The approver's authorized-signatory record as it was when the job was
- * approved. `title` is the role printed under the signature; it is the record's
- * own, never the lab profile's technical-manager title.
- */
 export type FrozenSignatory = {
   recordId: number;
   name: string;
   title: string | null;
-  /** Null = authorized for every scope (org-wide). */
   assetTypeId: number | null;
   scopeDescription: string | null;
   authorizedAt: string;
@@ -51,12 +24,6 @@ export type SignatoryRecordCandidate = {
   expiresAt: Date | string | null;
 };
 
-/**
- * The record that authorizes `approver` to sign a job on `assetTypeId` at `at`:
- * an ACTIVE, unexpired record for exactly that asset type, else the org-wide
- * one. Null when none covers the scope (the caller prints the name alone).
- * Records are expected pre-filtered to the approver, ACTIVE and not deleted.
- */
 export function pickSignatoryRecord(
   records: readonly SignatoryRecordCandidate[],
   assetTypeId: number | null,
@@ -92,8 +59,6 @@ export function freezeSignatory(
   };
 }
 
-// ── calibrating body ────────────────────────────────────────────────────────
-
 export type CalibratingBodyAddress = {
   street: string | null;
   number: string | null;
@@ -104,11 +69,6 @@ export type CalibratingBodyAddress = {
   cep: string | null;
 };
 
-/**
- * The legal entity and place that performed the calibration. `source` says
- * where it came from: a unit that declares its own establishment (its own
- * CNPJ), or the organization's profile.
- */
 export type FrozenCalibratingBody = CalibratingBodyAddress & {
   source: "unit" | "organization";
   unitId: number | null;
@@ -139,13 +99,6 @@ function addressOf(source: CalibratingBodyAddress): CalibratingBodyAddress {
   };
 }
 
-/**
- * The calibrating body of a job. A unit that declares its own CNPJ is a
- * distinct establishment (a branch): ITS legal name, CNPJ and address are used
- * as a block, never mixed with the organization's, because a branch with a
- * missing address must not borrow the head office's. Otherwise the
- * organization's profile is the calibrating body.
- */
 export function resolveCalibratingBody(params: {
   organization: CalibratingBodySource & { name: string | null };
   unit: (CalibratingBodySource & { id: number; name: string }) | null;
@@ -178,7 +131,6 @@ export function resolveCalibratingBody(params: {
   };
 }
 
-/** One print-ready address line, "Rua X, 10 — Bairro — Cidade/UF — CEP", or null. */
 export function calibratingBodyAddressText(
   body: CalibratingBodyAddress,
 ): string | null {
@@ -196,14 +148,6 @@ export function calibratingBodyAddressText(
   return full || null;
 }
 
-// ── traceability ────────────────────────────────────────────────────────────
-
-/**
- * What the standards data records about who calibrated the standard: the
- * provider's accreditation number, and whether the provider is accredited by a
- * body that signed the ILAC MRA (Cgcre/RBC in Brazil). Both are the lab's own
- * entry on the standard, frozen in the job's standards snapshot.
- */
 export type CalibrationProviderFacts = {
   accreditationNumber?: string | null;
   mraRecognized?: boolean | null;
@@ -229,13 +173,9 @@ const TRACEABILITY_FAILURE_REASONS = [
 type TraceabilityFailureReason = (typeof TRACEABILITY_FAILURE_REASONS)[number];
 
 export type FrozenTraceability = {
-  /** True only when every standard used passed every check. */
   verified: boolean;
-  /** The instant the decision was taken (the approval instant). */
   evaluatedAt: string;
-  /** Distinct calibration providers (name and accreditation), when verified. */
   providers: Array<{ name: string; accreditationNumber: string }>;
-  /** Why it is not verified; empty when it is. `standardId` null = job-wide. */
   failures: Array<{
     standardId: number | null;
     reason: TraceabilityFailureReason;
@@ -255,15 +195,6 @@ function dayKeyOf(
   return Number.isNaN(date.getTime()) ? null : calendarDateKey(date, timeZone);
 }
 
-/**
- * Decides whether SI traceability may be asserted (ILAC P10; ISO/IEC 17025
- * §6.5.1). Every standard must carry a certificate number, name its calibration
- * provider, have that provider recorded as accredited by an ILAC-MRA signatory
- * with an accreditation number, and have a certificate valid on the day of the
- * calibration (`calibrationDate <= day <= nextCalibrationDate`, laboratory
- * calendar days). Anything missing means "not verified": the certificate then
- * omits the sentence rather than asserting it.
- */
 export function evaluateTraceability(params: {
   standards: readonly TraceabilityStandard[] | null | undefined;
   performedAt: Date | string | null | undefined;

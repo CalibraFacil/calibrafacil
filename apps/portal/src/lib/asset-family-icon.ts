@@ -19,12 +19,6 @@ import {
   WeighingScaleIcon,
 } from "@calibra-facil/ui/metrology-icons";
 
-/**
- * Instrument family → metrology icon, keyed by a fragment of the asset type
- * slug or name (first match wins; unknown types get the generic instrument).
- * The portal's copy of the lab app's `shared/asset-family-icon.ts`, which the
- * portal cannot import: keep the two lists in step.
- */
 const FAMILY_ICONS: ReadonlyArray<readonly [string, LucideIcon]> = [
   ["analitica", AnalyticalBalanceIcon],
   ["balanca", WeighingScaleIcon],
@@ -63,7 +57,6 @@ function normalizeSlug(value: string): string {
     .replace(/[^a-z0-9]+/g, "-");
 }
 
-/** The icon of an instrument family, from its type slug or name. */
 export function assetFamilyIcon(
   slugOrName: string | null | undefined,
 ): LucideIcon {

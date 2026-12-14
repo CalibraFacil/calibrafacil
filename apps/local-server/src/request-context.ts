@@ -4,11 +4,6 @@ import {
 } from "@calibra-facil/local-db";
 import type { LocalServerConfig } from "./bootstrap";
 
-/**
- * Who is acting and in which lab: the explicit configuration first, else the
- * latest tenant snapshot pulled from the cloud. Every route and the sync
- * runtime read it through here.
- */
 export function getLocalRequestContext(
   config: LocalServerConfig,
   database: LocalDatabase,

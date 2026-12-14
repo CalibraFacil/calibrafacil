@@ -1,20 +1,6 @@
-/**
- * Tests for REQ-SOEMAIL-001 through REQ-SOEMAIL-006
- * Mini-spec A: Foundation — customer-facing dispatch + shared template
- *
- * These tests run WITHOUT a real database or Resend account.
- * All DB calls and Resend are mocked via vi.mock.
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { EmailBrand } from "../../email/emails/service-order-email-layout";
 
-// ---------------------------------------------------------------------------
-// Hoist mocks before any imports that touch the module graph
-// ---------------------------------------------------------------------------
-
-// Mock DB + schema — must be hoisted so the import inside the module under
-// test resolves the mock, not the real drizzle client.
 vi.mock("@calibra-facil/db", () => ({
   db: {
     select: vi.fn(),
@@ -26,14 +12,11 @@ vi.mock("@calibra-facil/db/schema", () => ({
   customer: { id: "id", email: "email", name: "name" },
 }));
 
-// Mock Resend — vi.hoisted so the variable is available inside the vi.mock factory
-// (vi.mock calls are hoisted to the top of the file by Vitest's transformer).
 const { resendSendMock } = vi.hoisted(() => ({
   resendSendMock: vi.fn().mockResolvedValue({ data: { id: "email_id_1" } }),
 }));
 
 vi.mock("resend", () => {
-  // Use a regular function (not arrow) so `new Resend(...)` works in Vitest.
   function MockResend(_apiKey: string) {
     return { emails: { send: resendSendMock } };
   }
@@ -42,24 +25,16 @@ vi.mock("resend", () => {
   };
 });
 
-// Mock @react-email/render
 vi.mock("@react-email/render", () => ({
   render: vi.fn().mockResolvedValue("<html>rendered email</html>"),
 }));
 
-// ---------------------------------------------------------------------------
-// Now import the module under test
-// ---------------------------------------------------------------------------
 import {
   resolveServiceOrderRecipient,
   sendServiceOrderCustomerEmail,
   type ServiceOrderEmailInput,
   type ServiceOrderCustomerEmailResult,
 } from "./service-order-customer-email";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function makeSO(
   overrides: Partial<ServiceOrderEmailInput["serviceOrder"]> = {},
@@ -96,11 +71,6 @@ function makeBrand() {
     isWhiteLabel: true as const,
   };
 }
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-001: resolve recipient from clientContactSnapshot.email then
-// fallback to customer.email
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-001: recipient resolution", () => {
   it("resolves from clientContactSnapshot.email when present and valid", () => {
@@ -158,10 +128,6 @@ describe("REQ-SOEMAIL-001: recipient resolution", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-002: no valid recipient → no-op, no throw
-// ---------------------------------------------------------------------------
-
 describe("REQ-SOEMAIL-002: no valid recipient → skip, no throw", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -188,7 +154,6 @@ describe("REQ-SOEMAIL-002: no valid recipient → skip, no throw", () => {
 
     expect(result?.sent).toBe(false);
     expect(result?.skipped).toBe(true);
-    // Type-narrow to the skipped variant before checking skipReason
     if (result && !result.sent && result.skipped) {
       expect(result.skipReason).toMatch(/no.*recipient|address/i);
     } else {
@@ -213,10 +178,6 @@ describe("REQ-SOEMAIL-002: no valid recipient → skip, no throw", () => {
     expect(resendSendMock).not.toHaveBeenCalled();
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-003: apply lab white-label brand
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-003: apply lab white-label brand", () => {
   beforeEach(() => {
@@ -270,10 +231,6 @@ describe("REQ-SOEMAIL-003: apply lab white-label brand", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-004: tenant isolation — only own org data [HIGH RISK]
-// ---------------------------------------------------------------------------
-
 describe("REQ-SOEMAIL-004: tenant isolation [HIGH RISK]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -298,7 +255,6 @@ describe("REQ-SOEMAIL-004: tenant isolation [HIGH RISK]", () => {
 
     await sendServiceOrderCustomerEmail(input);
 
-    // Verify renderEmail was called with the correct scoped data
     expect(renderEmail).toHaveBeenCalledWith(
       expect.objectContaining({
         serviceOrder: expect.objectContaining({ organizationId: "org-MINE" }),
@@ -308,14 +264,6 @@ describe("REQ-SOEMAIL-004: tenant isolation [HIGH RISK]", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-005: Resend transport throw → failure result, no propagation
-// [HIGH RISK]
-// ---------------------------------------------------------------------------
-
-// A stub string — strings are valid React.ReactNode and require no type assertions.
-// @react-email/render is mocked to return a string regardless, so the actual
-// value does not matter as long as it is non-null/non-undefined (truthy).
 const STUB_ELEMENT = "stub-email-content";
 
 describe("REQ-SOEMAIL-005: Resend throw → failure result, no propagation [HIGH RISK]", () => {
@@ -375,19 +323,11 @@ describe("REQ-SOEMAIL-005: Resend throw → failure result, no propagation [HIGH
     };
 
     const result = await sendServiceOrderCustomerEmail(input);
-    // A transport error returns { sent: false, error: "..." } — NOT a skip
     expect(result.skipped).toBeFalsy();
   });
 });
 
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-006: shared service-order email layout renders white-label header
-// ---------------------------------------------------------------------------
-
 describe("REQ-SOEMAIL-006: shared service-order email layout", () => {
-  // Render to REAL HTML — vi.importActual bypasses the module-level
-  // @react-email/render mock so these assertions observe actual output, not a
-  // constant. (Tautology guard: a layout that dropped the brand would now fail.)
   async function renderToHtml(brand: EmailBrand | undefined): Promise<string> {
     const { ServiceOrderEmailLayout } =
       await import("../../email/emails/service-order-email-layout");
@@ -412,7 +352,6 @@ describe("REQ-SOEMAIL-006: shared service-order email layout", () => {
     isWhiteLabel: true,
   };
 
-  // Platform pitch line rendered by EmailLayout when NOT white-label.
   const PLATFORM_MARKETING = "documentos e atendimento";
 
   it("renders the lab company header (name, CNPJ, address, website, logo) from the brand", async () => {
@@ -426,11 +365,7 @@ describe("REQ-SOEMAIL-006: shared service-order email layout", () => {
 
   it("suppresses the CalibraFácil platform marketing branding when isWhiteLabel is set", async () => {
     const html = await renderToHtml(labBrand);
-    // The platform pitch line must NOT appear on a white-label email.
     expect(html).not.toContain(PLATFORM_MARKETING);
-    // White-label footer attributes the message to the lab (a minimal
-    // "via CalibraFácil" attribution remains by design across all platform
-    // emails — see spec REQ-SOEMAIL-006).
     expect(html).toContain("Esta mensagem foi enviada por Acme Metrologia");
   });
 

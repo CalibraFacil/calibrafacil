@@ -6,11 +6,6 @@ import { truncateAll } from "../../../test/integration/db";
 import { seedOrg } from "../../../test/integration/seed";
 import { tenantSqlGuardForTests } from "../../../test/integration/tenant-sql-guard";
 
-// End-to-end proof that the integration tier's tenant SQL guard is live: it
-// sees real statements issued through the real db, attributes them to app vs
-// harness code, and flags an app statement that touches a tenant table with no
-// organization predicate.
-
 describe("tenant SQL guard (integration tier)", () => {
   beforeEach(async () => {
     await truncateAll();

@@ -3,12 +3,6 @@ import { msg, t } from '@lingui/core/macro'
 
 import { createLocalStore } from './local-store'
 
-/**
- * Fixados and Recentes (spec §2.1): the records a user pinned or opened last,
- * per user and laboratory, in localStorage. Only records, never lists: a
- * record is the `/dashboard/<section>/<id>` page of one of the kinds below.
- */
-
 export type RecordKind =
   | 'customer'
   | 'asset'
@@ -23,13 +17,10 @@ export type RecordKind =
 
 type RecordSection = {
   kind: RecordKind
-  /** What the record is called while its own name is unknown. */
   noun: MessageDescriptor
-  /** Static child routes that share the id position (`/clients/groups`). */
   staticSegments: readonly string[]
 }
 
-// The dashboard section whose second segment is a record id.
 const RECORD_SECTIONS: Record<string, RecordSection> = {
   clients: {
     kind: 'customer',
@@ -44,7 +35,6 @@ const RECORD_SECTIONS: Record<string, RecordSection> = {
   },
   jobs: { kind: 'job', noun: msg`Calibração`, staticSegments: ['new'] },
   services: { kind: 'service', noun: msg`Serviço`, staticSegments: ['new'] },
-  // The segment is the opaque public id; the label is the OS number.
   'service-orders': {
     kind: 'serviceOrder',
     noun: msg`Ordem de serviço`,
@@ -71,11 +61,9 @@ const RECORD_SECTIONS: Record<string, RecordSection> = {
 export type RecordRef = {
   kind: RecordKind
   id: string
-  /** The record's own page (`/dashboard/jobs/42`), without its sub-tabs. */
   path: string
 }
 
-/** The record a pathname shows, if it shows one. */
 export function recordRefFromPath(pathname: string): RecordRef | null {
   const [empty, root, section, id] = pathname.split('/')
   if (empty !== '' || root !== 'dashboard' || !section || !id) return null
@@ -92,7 +80,6 @@ export function recordNoun(kind: RecordKind): string {
 }
 
 export type RememberedRecord = RecordRef & {
-  /** The record's name when it was last seen; null until known. */
   label: string | null
 }
 
@@ -101,7 +88,6 @@ export type RecordMemory = {
   recent: RememberedRecord[]
 }
 
-/** How many of each the panel lists (spec: up to 5 each). */
 export const RECORD_MEMORY_LIMIT = 5
 
 const RECORD_KINDS: ReadonlySet<string> = new Set(
@@ -141,13 +127,8 @@ export function parseRecordMemory(raw: unknown): RecordMemory | undefined {
   }
 }
 
-/** Every user's and laboratory's Fixados/Recentes start with this. */
 const RECORD_MEMORY_PREFIX = 'calibra:shell:records:'
 
-/**
- * Forgets every remembered record on this browser. Called on sign-out: the
- * names of customers and instruments must not stay on a shared bench PC.
- */
 export function forgetRecordMemory() {
   recordMemoryStore.removeByPrefix(RECORD_MEMORY_PREFIX)
 }
@@ -157,7 +138,6 @@ export const recordMemoryStore = createLocalStore<RecordMemory>({
   fallback: EMPTY,
 })
 
-/** Records are tenant data: one list per user and laboratory. */
 export function recordMemoryKey(
   userId: string | null | undefined,
   organizationId: string | null | undefined,
@@ -170,7 +150,6 @@ function sameRecord(a: RecordRef, b: RecordRef) {
   return a.kind === b.kind && a.id === b.id
 }
 
-/** A visit: the record moves to the top of Recentes (and refreshes its name). */
 export function withVisit(
   memory: RecordMemory,
   record: RememberedRecord,
@@ -188,7 +167,6 @@ export function withVisit(
   }
 }
 
-/** Pins or unpins a record; the newest pin goes first. */
 export function withPinToggled(
   memory: RecordMemory,
   record: RememberedRecord,

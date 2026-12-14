@@ -42,7 +42,6 @@ export function NewCompetencePage() {
   >({})
   const fieldId = useId()
   const inputId = (field: CompetenceRequestFormField) => `${fieldId}-${field}`
-  // Editing a field clears its own refusal.
   const edit = (patch: Partial<CompetenceRequestFormData>) => {
     setErrors((current) => {
       const next = { ...current }
@@ -79,8 +78,6 @@ export function NewCompetencePage() {
     event.preventDefault()
     const parsed = parseCompetenceRequestForm(formData)
     if (!parsed.success) {
-      // The refusal sits on its field, not in a toast on top of it; the first
-      // refused input (page order) takes focus.
       setErrors(
         Object.fromEntries(
           parsed.fieldErrors.map((error) => [error.field, error.message]),

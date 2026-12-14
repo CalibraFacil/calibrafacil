@@ -1,4 +1,3 @@
-/** Query keys of the calibration-requests feature. See `assets/keys.ts`. */
 export type RequestListKeyInput = {
   organizationId: string
   page: number
@@ -18,7 +17,6 @@ export const requestKeys = {
     ] as const,
   listScope: (organizationId: string) =>
     ['calibration-requests', organizationId] as const,
-  /** Row totals behind the status filter tabs; under `listScope`, so any list invalidation refreshes them. */
   count: (organizationId: string, search: string, statusFilter: string) =>
     [
       'calibration-requests',

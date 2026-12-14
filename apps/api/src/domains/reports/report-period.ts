@@ -3,11 +3,6 @@ import { startOfLabMonth } from "@calibra-facil/shared/calendar-date";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * The window a report covers, ending now. "month" begins at midnight on the
- * 1st in the laboratory's time zone; the server clock runs in UTC, so reading
- * the month there would start it three hours into the previous evening.
- */
 export function resolvePeriodRange(
   period: ReportPeriod,
   now = new Date(),

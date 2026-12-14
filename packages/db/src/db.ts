@@ -1,15 +1,12 @@
 import { readDatabaseConfig } from "@calibra-facil/config";
 
-// dotenv outside production (the API and worker also load their own env files)
 if (
   typeof process !== "undefined" &&
   readDatabaseConfig().nodeEnv !== "production"
 ) {
   try {
     await import("dotenv/config");
-  } catch {
-    // dotenv not installed: the environment is already set
-  }
+  } catch {}
 }
 
 import { drizzle as drizzlePostgres } from "drizzle-orm/postgres-js";
@@ -27,17 +24,6 @@ export {
 
 type Database = ReturnType<typeof drizzlePostgres<typeof schema>>;
 
-/**
- * Test-only statement observer. Off by default: with no observer installed the
- * hooks below are no-ops, so production behaviour is unchanged. The API
- * integration tier installs one to assert every tenant-table statement carries
- * an organization predicate (see apps/api/test/integration/tenant-sql-guard.ts).
- *
- * - `onAccess` runs synchronously whenever calling code obtains the database
- *   (`db.<member>` or `getDb()`), i.e. while the caller's stack is still live,
- *   so an observer can attribute the statements that follow to their call site.
- * - `onQuery` receives every SQL statement (parameterized text) at execution.
- */
 export type QueryObserver = {
   onAccess?: () => void;
   onQuery: (query: string, params: unknown[]) => void;
@@ -57,20 +43,12 @@ const observingLogger = {
 
 type CachedDatabase = { key: string; database: Database };
 let cachedDatabase: CachedDatabase | null = null;
-// The system path's own pool (`DATABASE_OWNER_URL`): a second slot, so asking for
-// it never evicts the application pool and the other way round.
 let cachedSystemDatabase: CachedDatabase | null = null;
 
 async function closeDatabase(database: Database): Promise<void> {
   await database.$client.end();
 }
 
-/**
- * Closes the connection pools this process opened (the application pool and the
- * system path's), for a graceful shutdown: once nothing runs, release the
- * connections instead of leaving the server to reap them. A later `db` access
- * opens a new pool. Idempotent.
- */
 export async function closeDatabases(): Promise<void> {
   const open = [cachedDatabase, cachedSystemDatabase];
   cachedDatabase = null;
@@ -103,7 +81,6 @@ function cacheSystemDatabase(
   return database;
 }
 
-/** Server-side limits of a session, in milliseconds (0 or absent: none). */
 type SessionTimeouts = {
   statementTimeoutMs?: number;
   idleInTransactionTimeoutMs?: number;
@@ -118,12 +95,7 @@ function createPostgresJsDatabase(
     max: poolMax,
     fetch_types: false,
     connection: {
-      // Naive `timestamp` columns and the date arithmetic in SQL are written for a
-      // UTC session; assertRlsStartup checks it took.
       TimeZone: "UTC",
-      // A runaway statement or a transaction left open cannot hold
-      // a connection of the (small) pool indefinitely. Per connection rather than
-      // on the role, so no CREATEROLE is needed on a managed database.
       ...(timeouts.statementTimeoutMs
         ? { statement_timeout: timeouts.statementTimeoutMs }
         : {}),
@@ -138,17 +110,10 @@ function createPostgresJsDatabase(
   return drizzlePostgres(sql, { schema, logger: observingLogger });
 }
 
-/** The application pool (`DATABASE_URL`): postgres.js, one cached pool per configuration. */
 export function getDb(): Database {
   queryObserver?.onAccess?.();
   const config = readDatabaseConfig();
   const isProduction = config.nodeEnv === "production";
-  // Guard (development and test only): the instance is the pool, not the open
-  // transaction. Code that asks for it while a transaction scope is open (a
-  // library that builds its own adapter, as better-auth does) works on a second
-  // connection: with a pool of one it waits for the connection the scope holds,
-  // forever, and what it writes survives a rollback of the scope. Run such work
-  // before the scope, or after it (`afterTransactionCommit`).
   if (!isProduction && currentTransactionScope()) {
     throw new Error(
       "getDb() was called inside a transaction scope: that is a second database connection. Do the work before the scope opens or in afterTransactionCommit.",
@@ -169,30 +134,9 @@ export function getDb(): Database {
   throw new Error("No database connection configured. Set DATABASE_URL.");
 }
 
-/**
- * The SYSTEM path: the connection of the table owner, for the statements
- * that are cross-organization by design and so cannot run under a policy that
- * names one organization per transaction (`calibra.organization_id`, migration
- * 0123): the lookup that LEARNS the laboratory of a request (portal host name,
- * the portal scope resolver, a session's memberships), reads over a bounded SET
- * of laboratories, and writes to the global `asset_type` catalog (a trigger fans
- * them out to every laboratory's change log, which `calibra_app` may not do).
- *
- * `DATABASE_OWNER_URL` names that connection. Unset, the system path IS the
- * application connection: while `DATABASE_RLS_MODE=shadow` the application
- * connects as the owner, so there is nothing to split yet. Set it together with
- * the role split (docs/operations/row-level-security.md).
- *
- * Every use is named (`systemDb`) and carries a comment saying why; routes may
- * not import it (the `no-raw-db-in-routes` rule), only lib modules may, and each
- * is a reviewed entry of tenant-sql-allowlist.ts. It deliberately ignores a
- * transaction scope: it is another connection by design.
- */
 export function getSystemDb(): Database {
   const config = readDatabaseConfig();
   const ownerUrl = config.ownerUrl;
-  // Unset: the application connection. `getDb()` reports the access itself, so
-  // the observer sees exactly one access per call on either branch.
   if (!ownerUrl) return getDb();
   queryObserver?.onAccess?.();
   return cacheSystemDatabase(`owner:${ownerUrl}:${config.poolMax}`, () =>
@@ -200,7 +144,6 @@ export function getSystemDb(): Database {
   );
 }
 
-/** `getSystemDb()` as a stable import, like `db` for the application pool. */
 const systemProxyTarget: Database = Object.create(null);
 
 export const systemDb = new Proxy(systemProxyTarget, {
@@ -209,19 +152,10 @@ export const systemDb = new Proxy(systemProxyTarget, {
   },
 });
 
-/**
- * Runs `work` in ONE database transaction that every `db` access in its async
- * call chain joins (see transaction-scope.ts). It commits when `work` resolves
- * and rolls back, discarding the deferred `afterTransactionCommit` callbacks,
- * when it throws. Called inside a scope it just runs `work`: the outer
- * transaction owns the commit.
- */
 export const runInTransactionScope = createTransactionScopeRunner((callback) =>
   getDb().transaction(callback),
 );
 
-// For backwards compatibility - creates a fresh request-safe DB instance on access.
-// Inside `runInTransactionScope` it resolves to the open transaction instead.
 const dbProxyTarget: Database = Object.create(null);
 
 export const db = new Proxy(dbProxyTarget, {
@@ -230,9 +164,6 @@ export const db = new Proxy(dbProxyTarget, {
     if (scope) {
       queryObserver?.onAccess?.();
       const member = Reflect.get(scope.tx, prop);
-      // Bound to the transaction, not to this proxy: drizzle reads its own
-      // members (`this.session`) while building a query, and each of those
-      // reads would otherwise come back through here.
       return typeof member === "function" ? member.bind(scope.tx) : member;
     }
     return Reflect.get(getDb(), prop);

@@ -16,18 +16,6 @@ import {
   useOptionalSyncStatus,
 } from '@/runtime/sync-status'
 
-/**
- * Wraps a product action with the reason it is currently unavailable.
- *
- * The point is not the tooltip; it is that the *same* boolean drives the
- * control's disabled state and the explanation. Before this existed, desktop
- * hid or silently no-op'd actions with no reason and no way forward, which is
- * how "approve" became a button that threw an error telling the user to go
- * open the web app.
- *
- * This is availability only. Permission gating stays with the server and with
- * the existing role hooks — never fold it in here.
- */
 export function ActionAvailabilityGate({
   availability,
   children,
@@ -60,11 +48,6 @@ export function ActionAvailabilityGate({
   )
 }
 
-/**
- * Only offered when a sync could actually clear the blocker *and* there is a
- * sync surface to drive. Outside the dashboard shell the hint would be a
- * button that does nothing.
- */
 function ManualSyncAffordance({
   availability,
 }: {
@@ -99,10 +82,6 @@ function ManualSyncHint({ sync }: { sync: SyncStatusContextValue }) {
   )
 }
 
-/**
- * Block-level counterpart for a section whose whole purpose is unavailable —
- * a panel body, an empty list, a dialog that cannot be filled in yet.
- */
 export function OperationUnavailableNotice({
   availability,
   className,

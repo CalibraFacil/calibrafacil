@@ -10,7 +10,6 @@ import {
   searchSettings,
 } from './settings-search'
 
-// The files whose sections carry the anchors of the index.
 const pageSources: Record<string, ReadonlyArray<string>> = {
   profile: ['profile-page.tsx'],
   notifications: ['notifications-page.tsx'],

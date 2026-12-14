@@ -73,7 +73,6 @@ export function getStandardSnapshotsResult(
   const normalized: StandardSnapshot[] = [];
   const seenIds = new Set<number>();
   for (const standard of parseResult.data) {
-    // A standard listed twice is one standard: keep its first entry.
     if (seenIds.has(standard.id)) continue;
     seenIds.add(standard.id);
     const calibrationDate = parseSnapshotDate(standard.calibrationDate);
@@ -124,8 +123,6 @@ export function getMethodDeviationsOrNull(
 ): string | null {
   const value = row[key];
   if (typeof value !== "string") return null;
-  // Same cap the cloud's own ExecuteJobSchema applies. A desktop client that
-  // skipped the check must not be able to write past it on sync.
   return value.trim().slice(0, METHOD_DEVIATIONS_MAX_LENGTH) || null;
 }
 

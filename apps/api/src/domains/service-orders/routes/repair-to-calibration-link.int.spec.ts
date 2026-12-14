@@ -1,24 +1,3 @@
-/**
- * repair-to-calibration-link.int.spec.ts — link a repair service
- * order to the calibration job opened as its follow-up.
- *
- * Real-DB + real-RBAC integration tier. Only the better-auth session and
- * notification side-effects are mocked (see test/integration/setup.ts). The
- * queue route runs through the real withLabPermission → requireOrganization →
- * unit-scope middleware; the link path runs the real createCalibrationJob
- * (published-method gauntlet + org-scoped source-OS resolution) against seeded
- * Postgres.
- *
- * Proven properties (oracle):
- *   REQ-DOM-REP-003  createCalibrationJob records source_service_order_id when the
- *                    source OS is in the caller's org; a cross-tenant source id is
- *                    dropped to null (never linked across the tenant boundary).
- *   REQ-DOM-REP-001  GET /pending-calibration returns finalized OSs flagged
- *                    calibrationRequiredAfterRepair with no calibration opened yet,
- *                    org+unit scoped. Not-finalized, not-flagged, already-linked and
- *                    cross-tenant OSs are all excluded.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { organizationOf } from "../../../../test/integration/organization-of";
 import { serviceOrdersRouter } from "./service-orders";
@@ -43,19 +22,11 @@ import { seedOrg } from "../../../../test/integration/seed";
 import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn().mockResolvedValue(undefined),
 }));
 
 const JSON_HEADERS = { "content-type": "application/json" };
-
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline so this file is fully self-contained and
-// parallel worktrees cannot conflict with the shared seed.ts.
-// ---------------------------------------------------------------------------
 
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
@@ -108,7 +79,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.unitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: "Test Instrument",
@@ -123,10 +93,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/**
- * Seed a PUBLISHED method with a compiled artifact consistent enough to pass
- * validatePublishedMethodCompiledArtifact in apps/api/src/domains/jobs/jobs.ts.
- */
 async function seedPublishedMethod(params: {
   organizationId: string;
   assetTypeId: number;
@@ -185,7 +151,6 @@ async function seedService(params: {
   return row.id;
 }
 
-/** Full fixture for one org needed by createCalibrationJob. */
 async function seedJobFixture(params: {
   orgId: string;
   userId: string;
@@ -250,7 +215,6 @@ async function seedServiceOrder(params: {
   return row.id;
 }
 
-/** Seed the execution row that carries the calibrationRequiredAfterRepair flag. */
 async function seedExecution(params: {
   serviceOrderId: number;
   startedByUserId: string;
@@ -268,16 +232,11 @@ async function seedExecution(params: {
   });
 }
 
-// ---------------------------------------------------------------------------
-
 describe("DOM-02 — repair OS → calibration link", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // =========================================================================
-  // REQ-DOM-REP-003: the created calibration job records the source OS link
-  // =========================================================================
   it("REQ-DOM-REP-003: createCalibrationJob persists source_service_order_id for a same-org OS", async () => {
     const orgA = await seedJobFixture({ orgId: "org-a", userId: "user-a" });
 
@@ -326,7 +285,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
       tagSuffix: "b",
     });
 
-    // A service order that belongs to org B.
     const foreignSoId = await seedServiceOrder({
       organizationId: orgB.orgId,
       unitId: orgB.unitId,
@@ -336,7 +294,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
       serviceOrderNumber: "OS-B-0001",
     });
 
-    // org A opens a calibration but passes org B's OS id — must not link.
     const newJob = await withOrg(
       orgA.orgId,
       { userId: orgA.userId, ipAddress: null },
@@ -361,9 +318,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
     expect(persisted?.sourceServiceOrderId).toBeNull();
   });
 
-  // =========================================================================
-  // REQ-DOM-REP-001: pending-after-repair queue (org + unit scoped)
-  // =========================================================================
   it("REQ-DOM-REP-001: GET /pending-calibration lists only finalized, flagged, not-yet-opened OSs of the caller's org", async () => {
     const orgA = await seedJobFixture({
       orgId: "org-a",
@@ -386,7 +340,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
         serviceOrderNumber: n,
       });
 
-    // (1) finalized + flagged + no calibration opened → SHOULD appear.
     const pendingSo = await mkOrderA("OS-A-PENDING");
     await seedExecution({
       serviceOrderId: pendingSo,
@@ -395,7 +348,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
       finished: true,
     });
 
-    // (2) flagged but NOT finalized → excluded.
     const notFinishedSo = await mkOrderA("OS-A-UNFINISHED");
     await seedExecution({
       serviceOrderId: notFinishedSo,
@@ -404,7 +356,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
       finished: false,
     });
 
-    // (3) finalized but NOT flagged → excluded.
     const noFlagSo = await mkOrderA("OS-A-NOFLAG");
     await seedExecution({
       serviceOrderId: noFlagSo,
@@ -413,8 +364,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
       finished: true,
     });
 
-    // (4) finalized + flagged, but a calibration was ALREADY opened from it
-    //     (calibration_job.sourceServiceOrderId set) → excluded (link consumed).
     const linkedSo = await mkOrderA("OS-A-LINKED");
     await seedExecution({
       serviceOrderId: linkedSo,
@@ -434,7 +383,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
       }),
     );
 
-    // (5) org B: finalized + flagged → must never appear for org A.
     const foreignSo = await seedServiceOrder({
       organizationId: orgB.orgId,
       unitId: orgB.unitId,
@@ -461,7 +409,6 @@ describe("DOM-02 — repair OS → calibration link", () => {
     expect(body.data).toHaveLength(1);
     expect(body.data[0].id).toBe(pendingSo);
     expect(body.data[0].serviceOrderNumber).toBe("OS-A-PENDING");
-    // The prefill link fields the OS detail button needs.
     expect(body.data[0].customerId).toBe(orgA.customerId);
     expect(body.data[0].assetId).toBe(orgA.assetId);
 

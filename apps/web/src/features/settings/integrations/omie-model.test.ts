@@ -57,7 +57,6 @@ describe('getOmieSetupSteps', () => {
     expect(steps.map((step) => [step.key, step.done])).toEqual([
       ['connected', true],
       ['category', false],
-      // The fixture has one customer without a link.
       ['customers', false],
       ['polling', true],
     ])

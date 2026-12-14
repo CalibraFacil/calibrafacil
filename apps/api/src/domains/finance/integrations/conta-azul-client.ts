@@ -1,15 +1,10 @@
 import { CONTA_AZUL_API_BASE_URL } from "@calibra-facil/shared";
 import { isRecord } from "@calibra-facil/shared/record";
 
-// Conta Azul's OpenAPI specs restrict `tamanho_pagina` to this enum across
-// every paginated endpoint. Requests outside the set are rejected with 400.
 const CONTA_AZUL_PAGE_SIZES = [10, 20, 50, 100, 200, 500, 1000] as const;
 
 export type ContaAzulPageSize = (typeof CONTA_AZUL_PAGE_SIZES)[number];
 
-// Snap an arbitrary positive integer to the largest allowed page size ≤ the
-// request (clamping below 10 to 10 and above 1000 to 1000). Use this at every
-// paginated call site that takes a dynamic page size from outside this file.
 export function clampContaAzulPageSize(value: number): ContaAzulPageSize {
   let result: ContaAzulPageSize = CONTA_AZUL_PAGE_SIZES[0];
   for (const size of CONTA_AZUL_PAGE_SIZES) {
@@ -78,9 +73,6 @@ export type ContaAzulProductPayload = {
   descricao?: string;
   estoque?: {
     valor_venda?: number;
-    // Absolute on-hand quantity. Catalog upserts must NEVER send this —
-    // saída happens via the exported sale. Only the explicit stock-adjust
-    // action writes it (Conta Azul records a movement equal to the diff).
     quantidade?: number;
   };
   fiscal?: {
@@ -121,9 +113,6 @@ export type ContaAzulProductSearchResponse = {
   itens_totais?: number;
 };
 
-// Catálogo de serviços (POST/PATCH /v1/servicos). Distinct from
-// ContaAzulServiceInvoice* which models notas-fiscais-servico.
-// Schema: https://developers.contaazul.com/_bundle/open-api-docs/open-api-service.yaml
 type ContaAzulServicoStatus = "ATIVO" | "INATIVO";
 type ContaAzulServicoTipo = "PRESTADO" | "TOMADO" | "AMBOS";
 
@@ -196,9 +185,6 @@ type ContaAzulPaymentMethod =
   | "CASHBACK"
   | "PIX"
   | "PIX_PAGAMENTO_INSTANTANEO"
-  // PIX_COBRANCA is the financial-event/baixa spelling; COBRANCA_PIX is the
-  // commercial (venda/contrato) spelling. LINK_PAGAMENTO is the commercial
-  // payment-link value (vs CARTAO_CREDITO_VIA_LINK on the financial side).
   | "PIX_COBRANCA"
   | "COBRANCA_PIX"
   | "LINK_PAGAMENTO"
@@ -400,9 +386,6 @@ export type ContaAzulBinaryResponse = {
   contentType: string | null;
 };
 
-// The live API returns the async-event creation protocol as
-// { protocolo, status, data_criacao }. `protocolId`/`createdAt` are the
-// previously-assumed (documented) aliases, kept optional for back-compat.
 export type ContaAzulProtocolResponse = {
   protocolo?: string;
   protocolId?: string;
@@ -733,12 +716,6 @@ export class ContaAzulClient {
     this.onUnauthorized = options.onUnauthorized;
   }
 
-  /**
-   * The one request loop of the client: wait for the rate-limit slot, send,
-   * refresh the token once on a 401, retry a 429/5xx up to `maxRetries` times
-   * (the server's `Retry-After`, else a linear backoff), turn any other failure
-   * into a `ContaAzulApiError`, and read a success with `read`.
-   */
   private async execute<T>(
     method: string,
     path: string,
@@ -841,11 +818,6 @@ export class ContaAzulClient {
   }
 
   patchPessoa(id: string, payload: Partial<ContaAzulPessoaPayload>) {
-    // Per Conta Azul docs (PATCH /v1/pessoas/{id}) the success response is 204
-    // No Content — the request helper that expects JSON would either throw
-    // "respondeu sem JSON" or return {} (which then trips "não retornou id
-    // remoto" downstream). Use the no-content variant; the caller already
-    // knows the remote id it just patched.
     return this.requestNoContent(
       "PATCH",
       `/v1/pessoas/${encodeURIComponent(id)}`,
@@ -868,8 +840,6 @@ export class ContaAzulClient {
   }
 
   patchProduct(id: string, payload: Partial<ContaAzulProductPayload>) {
-    // Same 204 No Content pattern as patchPessoa — the no-content helper
-    // avoids the JSON-body assumption baked into request().
     return this.requestNoContent(
       "PATCH",
       `/v1/produtos/${encodeURIComponent(id)}`,
@@ -888,7 +858,6 @@ export class ContaAzulClient {
   }
 
   patchServico(id: string, payload: Partial<ContaAzulServicoPayload>) {
-    // PATCH /v1/servicos/{id} returns 204 No Content per the OpenAPI spec.
     return this.requestNoContent(
       "PATCH",
       `/v1/servicos/${encodeURIComponent(id)}`,
@@ -1099,15 +1068,6 @@ export class ContaAzulClient {
     );
   }
 
-  // The methods below — protocol polling and the parcela/baixa (acquittance)
-  // surface — are NOT in any public OpenAPI spec at
-  // https://developers.contaazul.com. Their request/response shapes
-  // (including the `versao` field on PATCH baixa) were observed against a
-  // live developer account and the integration is verified end-to-end in
-  // `apps/api/src/domains/finance/integrations/__tests__/conta-azul-client.spec.ts` and the
-  // financial-erp-adapters tests. If Conta Azul changes these endpoints
-  // unannounced, expect drift here first. Last verified: 2026-05-28.
-
   getProtocol<T = ContaAzulProtocolStatusResponse>(id: string) {
     return this.request<T>("GET", `/v1/protocolo/${encodeURIComponent(id)}`);
   }
@@ -1174,9 +1134,6 @@ export class ContaAzulClient {
   }
 
   deleteAcquittance(acquittanceId: string) {
-    // The baixa DELETE returns a 2xx with an empty, non-JSON body (observed
-    // against the live API: not 204, no JSON). Use the text path so it neither
-    // tries to parse JSON nor asserts a specific no-content status.
     return this.requestText(
       "DELETE",
       `/v1/financeiro/eventos-financeiros/parcelas/baixa/${encodeURIComponent(

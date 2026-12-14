@@ -1,14 +1,5 @@
 name: Restore drill
 
-# A backup nobody has restored is a hope. This workflow takes a backup with the
-# real `backup` image of deploy/compose.yaml from a freshly built and seeded
-# database, restores it into a new database with deploy/restore.sh (which also
-# runs the migrations and verify-audit-chain) and requires every table to have
-# exactly the same number of rows; then it checks the refusals (non-empty target,
-# damaged or tampered dump). The same steps run by hand: deploy/backup/drill.sh.
-#
-# It runs weekly, and on any change to what a restore depends on: deploy/**,
-# the schema extras, the audit-chain CLI and this file. It takes a few minutes.
 on:
   schedule:
     - cron: "23 4 * * 1"
@@ -65,14 +56,9 @@ jobs:
         with:
           bun-version-file: .bun-version
 
-      # Only what bootstrap and create-lab need, not the whole monorepo.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --filter "@calibra-facil/db..." --filter "@calibra-facil/api..."
 
-      # The same PostgreSQL the production compose file runs. Its client tools
-      # (psql, pg_restore) must be that major or newer to talk to it; the
-      # runner's are older, so install them (see integration.yml), and age for
-      # the encrypted leg.
       - name: Read the server image
         id: pg
         run: |
@@ -80,9 +66,6 @@ jobs:
           echo "image=$image" >> "$GITHUB_OUTPUT"
           echo "major=$(echo "$image" | sed -E 's/^postgres:([0-9]+).*/\1/')" >> "$GITHUB_OUTPUT"
 
-      # Always the PostgreSQL project's repository: the dump comes from the
-      # image's newest minor, whose archive format (1.16 since 17.6) an older
-      # minor of the same major (the runner's, or Ubuntu's) cannot read.
       - uses: ./.github/actions/postgres-client
         with:
           major: ${{ steps.pg.outputs.major }}
@@ -105,8 +88,6 @@ jobs:
           docker logs drill-postgres
           exit 1
 
-      # What a real instance has: the schema and the calibra_app role (the same
-      # bootstrap `init` runs), and a laboratory with its administrator.
       - name: Build and seed the source database
         run: |
           pnpm --dir packages/db db:bootstrap

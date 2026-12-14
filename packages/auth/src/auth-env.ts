@@ -11,7 +11,6 @@ export function getRequiredEnv(name: string): string {
   return value;
 }
 
-/** Comma-separated env list, trimmed, empty entries dropped. */
 export function readEnvList(name: string): string[] {
   return (readEnv(name) ?? "")
     .split(",")

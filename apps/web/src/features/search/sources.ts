@@ -26,16 +26,9 @@ import { calibraApi } from '@/utils/api'
 import { compactText, normalizeText } from './ranking'
 import type { SearchHit, SearchSourceResult, SearchType } from './types'
 
-/**
- * A register the search asks: the list endpoint behind it, who may read it,
- * and the types of hit its rows become. The jobs list feeds two types (a
- * calibration and, once a certificate was issued, the certificate).
- */
 export type SearchFetcher = {
   id: string
-  /** The `calibraApi` namespace whose `list` is called (its data policy decides offline). */
   namespace: CalibraApiNamespace
-  /** The permission of that list endpoint (`ENDPOINT_GROUPS.<ns>.list.permission`). */
   permission: PermissionCheck
   types: readonly SearchType[]
   run: (query: string, limit: number) => Promise<SearchResults>
@@ -43,7 +36,6 @@ export type SearchFetcher = {
 
 type SearchResults = Partial<Record<SearchType, SearchSourceResult>>
 
-/** A request's title in the results: its number. */
 function requestTitle(id: number | string): string {
   return t`Solicitação #${id}`
 }
@@ -103,9 +95,6 @@ const jobsFetcher: SearchFetcher = {
       const customer = job.customerName ?? t`Sem cliente`
       const instrument = job.assetName ?? job.assetTag
       const href = `/dashboard/jobs/${jobRouteId(job)}`
-      // One record, one row: a code that matches is the calibration (its
-      // certificate number usually contains the code); a certificate number
-      // that the code does not contain finds the certificate.
       const asCertificate =
         certificateMatches && !codeMatches && certificate !== null
       if (!asCertificate) {
@@ -142,8 +131,6 @@ const jobsFetcher: SearchFetcher = {
       }
     }
     return {
-      // The register's count, less the rows listed as certificates instead, so
-      // a record is counted once.
       job: {
         hits: jobs,
         total: Math.max(
@@ -151,8 +138,6 @@ const jobsFetcher: SearchFetcher = {
           result.pagination.total - certificates.length,
         ),
       },
-      // Certificates are found among the calibrations read: when the register
-      // holds more rows than were read, more may exist.
       certificate: {
         hits: certificates,
         total: certificates.length,
@@ -205,7 +190,6 @@ const requestsFetcher: SearchFetcher = {
   permission: { request: ['read'] },
   types: ['request'],
   async run(query, limit) {
-    // A request is found by its number: "SOL-12" and "#12" mean "12".
     const number = compactText(query).replace(/^(?:sol|solicitacao)(?=\d)/, '')
     const result = await calibraApi.calibrationRequests.list({
       query: {
@@ -438,7 +422,6 @@ const capasFetcher: SearchFetcher = {
   },
 }
 
-/** Every register the search can ask, in the order its groups tie. */
 export const SEARCH_FETCHERS: readonly SearchFetcher[] = [
   jobsFetcher,
   serviceOrdersFetcher,

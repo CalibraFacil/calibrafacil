@@ -7,14 +7,9 @@ import {
 } from "./content-security-policy";
 import { formatErrorMessage } from "./renderer-diagnostics";
 
-/** The scheme and host a packaged build serves its UI from. */
 export const desktopAppScheme = "app";
 export const desktopAppHost = "calibra-facil";
 
-/**
- * Declare the app scheme privileged. Has to run before the app is ready, which
- * is why it is separate from {@link registerPackagedRendererProtocol}.
- */
 export function declarePackagedRendererScheme() {
   protocol.registerSchemesAsPrivileged([
     {
@@ -29,9 +24,7 @@ export function declarePackagedRendererScheme() {
   ]);
 }
 
-/** Serve the built web app from `app://calibra-facil/`, with the CSP attached. */
 export function registerPackagedRendererProtocol(options: {
-  /** Directory holding the built web app (`index.html` and its assets). */
   rendererRoot: string;
   localServerHost: string;
   cloudApiUrls: string[];

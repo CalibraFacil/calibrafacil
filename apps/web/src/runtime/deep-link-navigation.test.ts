@@ -24,7 +24,6 @@ function createBridge() {
   return {
     bridge,
     unsubscribe,
-    /** How many listeners existed at each `notifyDeepLinkReady` call. */
     readyCalls,
     emit(path: string) {
       for (const listener of listeners) listener(path)
@@ -56,8 +55,6 @@ describe('subscribeToDeepLinks', () => {
   })
 
   it('announces readiness only after the listener is attached', () => {
-    // If this order flips, a link buffered during a cold launch is flushed
-    // into a renderer that is not subscribed yet and is silently lost.
     const bridge = createBridge()
 
     subscribeToDeepLinks({ navigate: vi.fn() }, bridge.bridge)
@@ -85,7 +82,6 @@ describe('subscribeToDeepLinks', () => {
     await Promise.resolve()
     bridge.emit('/dashboard/jobs/12')
 
-    // A failed announcement must not cost us warm links.
     expect(router.navigate).toHaveBeenCalledOnce()
   })
 })

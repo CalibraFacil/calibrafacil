@@ -93,7 +93,6 @@ function buildHeaders(secret: string) {
   };
 }
 
-// The base URL is whatever the laboratory configured: SSRF-safe helper.
 const outboundFetch = createOutboundFetch(REMOTE_API_OUTBOUND_OPTIONS);
 
 async function callRemoteJson(url: string, init: RequestInit) {
@@ -125,11 +124,6 @@ function extractRemoteId(data: unknown): string | null {
   return null;
 }
 
-/**
- * Pushes one record to the remote ERP. The remote HTTP call NEVER runs inside a
- * transaction: the existing link is read in a short transaction of its own, the
- * call is made with none open, and the link is written in another.
- */
 export async function pushRecord(
   lab: OrgSession,
   params: {

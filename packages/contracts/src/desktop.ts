@@ -6,10 +6,6 @@ export const syncStateSchema = z.enum([
   "syncing",
   "error",
   "conflict",
-  /**
-   * The cloud answered 401: the desktop's session expired or was revoked. Not a
-   * failure to retry: the user signs in again.
-   */
   "auth_required",
 ]);
 
@@ -34,27 +30,8 @@ export const localServerBootstrapConfigSchema = z.object({
   appVersion: z.string().min(1),
   localServerVersion: z.string().min(1),
   dbPath: z.string().min(1),
-  /**
-   * Root under which per-partition databases live. When set *and* an identity
-   * is configured, the local server derives its own file beneath this and
-   * ignores `dbPath` — so the host cannot point one account's partition at
-   * another's file. Absent in dev and test runs, which use `dbPath` directly.
-   */
   dataRoot: z.string().min(1).nullable().optional(),
-  /**
-   * Refuse to open an unpartitioned database.
-   *
-   * The unpartitioned path exists so `pnpm dev` and the test suites can run a
-   * local server without a signed-in account. That convenience must not be
-   * reachable in a packaged build, where it would be a database belonging to
-   * nobody — and therefore readable by whoever opens the app next.
-   */
   requirePartition: z.boolean().optional(),
-  /**
-   * The single pre-partition database, if this installation upgraded from a
-   * build that had one. Adopted into its owner's partition on first use, so
-   * work queued before the upgrade is not orphaned.
-   */
   legacyDbPath: z.string().min(1).nullable().optional(),
   storageRoot: z.string().min(1),
   deviceId: z.string().min(1),
@@ -63,11 +40,6 @@ export const localServerBootstrapConfigSchema = z.object({
   unitId: z.number().int().nullable(),
   userId: z.string().nullable(),
   syncEnabled: z.boolean(),
-  /**
-   * The user's `autoStartSync` preference. When false the scheduler stays
-   * dormant until sync is started explicitly — a managed installation that
-   * turned automatic sync off must not begin uploading on every launch.
-   */
   autoStartSync: z.boolean().optional(),
   bootstrapToken: z.string().nullable(),
   cloudApiUrl: z.string().url().nullable(),
@@ -116,11 +88,6 @@ export const syncActionResultSchema = z.object({
   message: z.string().optional(),
 });
 
-/**
- * What woke the continuous sync scheduler. Reported so support surfaces can
- * distinguish "we polled" from "the user pressed sync" from "a local write
- * landed" without reading logs.
- */
 export const syncTriggerSchema = z.enum([
   "startup",
   "local-mutation",
@@ -135,79 +102,28 @@ const syncSchedulerStateSchema = z.object({
   syncing: z.boolean(),
   consecutiveFailures: z.number().int().nonnegative(),
   lastTrigger: syncTriggerSchema.nullable(),
-  /** When the next run is planned, or null when nothing is scheduled. */
   nextRunAt: z.string().datetime().nullable(),
 });
 
 export const syncStatusSnapshotSchema = z.object({
   state: syncStateSchema,
   pendingOutboxCount: z.number().int().nonnegative(),
-  /**
-   * How many of `pendingOutboxCount` were recorded by a different user than the
-   * one signed in. They are not sent (the cloud would attribute them to the
-   * signed-in session) and wait, unchanged, until their author signs in.
-   * Absent from builds that predate it: read as 0.
-   */
   pendingForOtherUserCount: z.number().int().nonnegative().optional(),
-  /**
-   * How many of `pendingOutboxCount` are waiting out a retry delay (a transient
-   * failure): they are not due yet, so a drain loop must not spin on them.
-   * Absent from builds that predate it: read as 0.
-   */
   deferredOutboxCount: z.number().int().nonnegative().optional(),
-  /**
-   * Events the cloud refused for good. They are not part of
-   * `pendingOutboxCount` and are never retried: they wait for the user to
-   * discard or re-queue them. Absent from builds that predate it: read as 0.
-   */
   deadOutboxCount: z.number().int().nonnegative().optional(),
-  /**
-   * How many of `pendingOutboxCount` wait for another change (an earlier edit of
-   * the same record, or its parent) that was refused or is in conflict. They are
-   * not sent until that change is resolved, so a drain loop must not spin on
-   * them. Absent from builds that predate it: read as 0.
-   */
   blockedOutboxCount: z.number().int().nonnegative().optional(),
   conflictCount: z.number().int().nonnegative(),
   lastSyncedAt: z.string().datetime().nullable(),
   activeRunId: z.string().nullable().optional(),
   lastRunId: z.string().nullable().optional(),
   lastError: z.string().nullable().optional(),
-  /**
-   * The minimum desktop version the cloud answered "update required" with: this
-   * build can no longer push. Its queued changes are kept untouched and are
-   * sent once the app is updated. Null/absent when the cloud accepts this build.
-   */
   updateRequiredVersion: z.string().nullable().optional(),
-  /**
-   * Absent when the local server runs without continuous sync (standalone dev,
-   * or `CALIBRA_SYNC_ENABLED=false`).
-   */
   scheduler: syncSchedulerStateSchema.nullable().optional(),
 });
 
-/**
- * What the renderer hands the host so it can drive the OS surfaces: the unread
- * count for the badge, and the current feed page so the host can decide which
- * entries deserve a native notification.
- *
- * The renderer is already polling this for the in-app notification centre —
- * the host deliberately does not open a second source of truth.
- */
 export const desktopNotificationsPublishSchema = z.object({
-  /**
-   * The scope these notifications belong to. The host keeps its
-   * already-announced set per scope, so switching organizations cannot
-   * announce the new one's backlog or let a slow in-flight response from the
-   * previous one overwrite the badge.
-   */
   organizationKey: z.string().min(1),
   unreadCount: z.number().int().nonnegative(),
-  /**
-   * Highest notification id known to exist at priming time. Ids are
-   * monotonic, so anything at or below this predates the session even if it
-   * was never on the first page.
-   */
   highWaterMarkId: z.number().int().nullable(),
   entries: z
     .array(
@@ -222,16 +138,6 @@ export const desktopNotificationsPublishSchema = z.object({
     .max(100),
 });
 
-/**
- * Which account and organization a desktop local database belongs to.
- *
- * The pair, not the organization alone: two accounts can belong to one
- * organization with different permissions, so an organization-wide cache would
- * still let the second read everything the first downloaded.
- *
- * Lives in contracts because the Electron host, the local server and the
- * renderer all have to agree on it.
- */
 export const localDatabasePartitionSchema = z.object({
   userId: z.string().min(1),
   organizationId: z.string().min(1),
@@ -239,10 +145,6 @@ export const localDatabasePartitionSchema = z.object({
 
 export const localPartitionActivationRequestSchema = z.object({
   partition: localDatabasePartitionSchema.nullable(),
-  /**
-   * `true` only when the renderer reached the cloud to confirm this identity
-   * in this attempt. A session restored from a cookie cache is not verified.
-   */
   identityVerified: z.boolean(),
 });
 
@@ -253,7 +155,6 @@ export const localPartitionActivationResultSchema = z.discriminatedUnion(
     z.object({
       status: z.literal("active"),
       partition: localDatabasePartitionSchema,
-      /** The renderer must drop cached data when this is true. */
       switched: z.boolean(),
     }),
     z.object({

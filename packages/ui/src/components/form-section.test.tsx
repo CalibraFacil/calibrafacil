@@ -19,8 +19,6 @@ describe("FormSection", () => {
         .getByRole("group", { name: "Identificação" })
         .hasAttribute("disabled"),
     ).toBe(true);
-    // A control inherits a disabled fieldset through :disabled (its own
-    // `disabled` property only reflects its own attribute).
     expect(
       screen.getByRole("button", { name: "Plain button" }).matches(":disabled"),
     ).toBe(true);

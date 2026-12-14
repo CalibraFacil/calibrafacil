@@ -28,16 +28,6 @@ const TEXT_STATUS_HINTS: Partial<
   expired: msg`Vigência da acreditação expirada (ou ainda não iniciada). Certificados são emitidos SEM a acreditação até a janela ser atualizada.`,
 }
 
-/**
- * Live preview of what the issued certificate prints for the accreditation,
- * for the ISO 17025 settings card.
- *
- * Cgcre (or no body chosen yet): the canonical seal, dimmed while the
- * accreditation is inactive/incomplete; once active it gains the holographic
- * tilt treatment (presentation only — issued documents always receive the
- * canonical artwork). Any other body: the text block the certificate prints
- * instead (no artwork outside Cgcre), dimmed the same way while inactive.
- */
 export function AccreditationSealPreview({
   status,
   accreditationNumber,
@@ -46,9 +36,7 @@ export function AccreditationSealPreview({
 }: {
   status: AccreditationStatus
   accreditationNumber: string
-  /** '' = not chosen yet. */
   bodyCode: string
-  /** The free-text name, for 'other'. */
   bodyName: string
 }) {
   const isText = bodyCode !== '' && bodyCode !== 'cgcre'

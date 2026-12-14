@@ -20,7 +20,6 @@ function limitText(value: number | null): string {
   return formatNumber(value, { maxDecimals: 6, grouping: false, empty: '' })
 }
 
-/** The method's limits as the placeholder ("20–25", "20,5–23,5" in pt-BR). */
 function limitsPlaceholder(min: number | null, max: number | null): string {
   return `${limitText(min)}–${limitText(max)}`
 }
@@ -137,7 +136,7 @@ export function ExecuteEnvironmentCard({
               className="rounded-r-none"
             />
             <span className="inline-flex items-center px-3 text-sm text-muted-foreground bg-muted border border-l-0 border-input rounded-r-md">
-              {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- unit symbol, same in every language */}
+              {/* oxlint-disable-next-line calibra/no-unlocalized-strings */}
               %RH
             </span>
           </div>

@@ -1,43 +1,12 @@
-/**
- * The status vocabulary shared by the lab app and the client portal.
- *
- * Every status in the product is one of five tones. `STATUS_TONE` maps a tone
- * to the Tailwind utility classes that paint it, so a status never reaches for
- * a raw palette colour:
- *
- * | Tone       | Meaning                        | Colour                  |
- * | :--------- | :----------------------------- | :---------------------- |
- * | `ok`       | scheduled / healthy / released | `success` token         |
- * | `critical` | overdue / breached / rejected  | `destructive` token     |
- * | `warning`  | due soon / attention           | `warning` token         |
- * | `info`     | in progress / informational    | `info` token            |
- * | `neutral`  | unscheduled / inert            | `muted` token           |
- *
- * The tokens are the coss/ui status set: a solid colour (`--success`,
- * `--warning`, `--info`, `--destructive`) for dots, icons, borders and tints,
- * and a `-foreground` step for text on a tinted surface. Every class below
- * resolves to a CSS variable, never a fixed colour, so each app re-themes the
- * vocabulary by overriding variables (see `tokens.css`). The classes
- * are literal strings on purpose: Tailwind finds them by scanning this file
- * (`tokens.css` registers the package as a source).
- */
-
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 
 export type StatusToneClasses = {
-  /** Filled pill / chip: tinted background plus readable text. */
   surface: string;
-  /** Text colour only. */
   text: string;
-  /** Solid indicator dot. */
   dot: string;
-  /** Tinted background for a metric tile (no text colour). */
   tile: string;
-  /** Large numeric value inside a tile. */
   value: string;
-  /** Icon glyph. */
   icon: string;
-  /** Bordered, tinted callout (alert) with the leading icon coloured. */
   alert: string;
 };
 

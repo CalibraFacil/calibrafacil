@@ -1,20 +1,3 @@
-/**
- * Verify the audit-trail hash chain on demand:
- *
- *   pnpm --dir apps/api verify-audit-chain                 every laboratory
- *   pnpm --dir apps/api verify-audit-chain --slug lab-x    one laboratory, by slug
- *   pnpm --dir apps/api verify-audit-chain --org <id>      one laboratory, by organization id
- *   pnpm --dir apps/api verify-audit-chain --record        also write the checkpoint / the
- *                                                          break events and notify the admins
- *
- * It recomputes each laboratory's chain of `job_audit_log` (migration 0131) and prints the first
- * break of each broken one: the kind, the position in the chain and the row to look at. Read-only
- * unless `--record` (what the daily `audit-chain-verify` cron does). Exit code 0 when every chain is
- * intact, 1 when any is broken, 2 on a usage error. Nothing is repaired.
- *
- * An operator tool: it runs as the table owner (`systemDb`) like the cron, and reads the same
- * environment as the API (DATABASE_URL, DATABASE_OWNER_URL).
- */
 import { parseArgs } from "node:util";
 import { systemDb as ownerDb } from "@calibra-facil/db";
 import { organization } from "@calibra-facil/db/schema";

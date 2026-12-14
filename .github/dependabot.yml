@@ -1,17 +1,5 @@
-# Dependabot keeps GitHub Actions, the Dockerfiles' base images, the Compose
-# services and the dev container features current, and opens a pull request
-# as soon as a security advisory affects an npm package. npm version updates
-# are made by hand: on this pnpm workspace a version-update run regenerates
-# the lockfile once per outdated package and runs out of time. See
-# CONTRIBUTING.md ("Dependencies").
-#
-# A release is proposed three days after it is published (cooldown); security
-# fixes do not wait. Patch, minor and security pull requests merge themselves
-# once every required check passes (workflows/dependabot-auto-merge.yml).
 version: 2
 updates:
-  # Security fixes only. A limit of 0 turns version updates off, while
-  # security updates still use the group below: one pull request per run.
   - package-ecosystem: npm
     directories:
       - /
@@ -43,8 +31,6 @@ updates:
       actions:
         patterns: ["*"]
 
-  # Node.js majors are left out: odd majors never become LTS, and moving to a
-  # new LTS (.nvmrc, @types/node, the images) is a deliberate change.
   - package-ecosystem: docker
     directories:
       - /
@@ -59,8 +45,6 @@ updates:
     ignore:
       - dependency-name: node
         update-types: ["version-update:semver-major"]
-      # deploy/backup runs pg_dump/pg_restore of the database's own major
-      # (PostgreSQL 17 in both compose files): it moves with them, not alone.
       - dependency-name: postgres
         update-types: ["version-update:semver-major"]
     commit-message:
@@ -70,9 +54,6 @@ updates:
       images:
         patterns: ["*"]
 
-  # docker-compose.yml for development, deploy/ for self-hosting. A new
-  # PostgreSQL major cannot open an older data directory: it needs a dump and
-  # restore (DEPLOYMENT.md, Backups), so it is left out too.
   - package-ecosystem: docker-compose
     directories:
       - /

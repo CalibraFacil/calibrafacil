@@ -1,22 +1,3 @@
-/**
- * job-status-transition-guard.int.spec.ts — Real-Postgres proof that the
- * calibration_job status machine is enforced by the database too, not only by
- * the app writers that read packages/schemas/src/job-transitions.ts
- * (migration 0119):
- *
- *   REQ-TRX-1 [HIGH RISK]  an UPDATE of calibration_job.status that is not a move
- *                          of JOB_TRANSITIONS (and not a no-op) raises
- *                          `calibra: illegal job transition A -> B` (SQLSTATE CF001)
- *   REQ-TRX-2              an INSERT is accepted only in the status `create` lands in
- *   REQ-TRX-4              `SET LOCAL calibra.allow_status_repair = 'on'` (or the
- *                          seed hatch) lifts the guard for one transaction only
- *
- * Every pair is exercised through raw SQL: the point is a writer that does NOT
- * go through the app modules. The harness builds the schema from schema.ts and
- * applies sql/schema-extras.sql, so this also proves the trigger is in a
- * freshly built database.
- */
-
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
@@ -32,7 +13,6 @@ const STATUSES = JobStatusSchema.options;
 
 type PgFailure = { code: string | null; message: string };
 
-/** Runs a write and returns the Postgres error it raised (walking drizzle's wrapper). */
 async function failureOf(run: () => PromiseLike<unknown>): Promise<PgFailure> {
   try {
     await run();
@@ -94,11 +74,6 @@ async function statusOf(id: number): Promise<string | undefined> {
   return Array.from(rows)[0]?.status;
 }
 
-/**
- * Puts a job in `status` the way an audited repair does: transaction-local
- * hatches. Both are needed to start from APPROVED / SUPERSEDED, whose frozen
- * content is guarded separately by calibration_job_immutable_guard (0115).
- */
 async function forceStatus(id: number, status: JobStatus): Promise<void> {
   await db.transaction(async (tx) => {
     await tx.execute(sql`set local calibra.allow_status_repair = 'on'`);
@@ -110,7 +85,6 @@ async function forceStatus(id: number, status: JobStatus): Promise<void> {
   });
 }
 
-/** The raw statement a stray script would run. APPROVED -> SUPERSEDED carries its amendment link. */
 function rawMove(fixture: Fixture, from: JobStatus, to: JobStatus) {
   if (from === "APPROVED" && to === "SUPERSEDED") {
     return db.execute(sql`
@@ -126,10 +100,6 @@ function rawMove(fixture: Fixture, from: JobStatus, to: JobStatus) {
 
 const FROZEN = new Set<JobStatus>(["APPROVED", "SUPERSEDED"]);
 
-/**
- * The raw move with calibration_job_immutable_guard switched off, in a
- * transaction that is rolled back: what this trigger answers on its own.
- */
 async function failureWithoutImmutabilityGuard(
   fixture: Fixture,
   from: JobStatus,
@@ -170,7 +140,6 @@ describe("calibration_job status transition guard (migration 0119)", () => {
         // eslint-disable-next-line no-await-in-loop
         await forceStatus(fixture.jobId, from);
         if (to === from) {
-          // A no-op rewrite is never a transition.
           // eslint-disable-next-line no-await-in-loop
           await rawMove(fixture, from, to);
           // eslint-disable-next-line no-await-in-loop
@@ -184,10 +153,8 @@ describe("calibration_job status transition guard (migration 0119)", () => {
           // eslint-disable-next-line no-await-in-loop
           const failure = await failureOf(() => rawMove(fixture, from, to));
           if (FROZEN.has(from)) {
-            // calibration_job_immutable_guard (0115) answers first for a frozen job.
             expect(failure.code, `${from} -> ${to}`).toBe("P0001");
             expect(failure.message).toContain("column status is frozen");
-            // ...and this guard refuses the same move on its own.
             // eslint-disable-next-line no-await-in-loop
             const alone = await failureWithoutImmutabilityGuard(
               fixture,
@@ -204,7 +171,6 @@ describe("calibration_job status transition guard (migration 0119)", () => {
               `calibra: illegal job transition ${from} -> ${to}`,
             );
           }
-          // The statement failed as a whole: the row did not move.
           // eslint-disable-next-line no-await-in-loop
           expect(await statusOf(fixture.jobId), `${from} -> ${to}`).toBe(from);
         }
@@ -219,11 +185,9 @@ describe("calibration_job status transition guard (migration 0119)", () => {
         sql`update calibration_job set status = 'DRAFT' where id = ${fixture.jobId}`,
       ),
     );
-    // The immutability trigger (0115) answers first for a frozen job...
     expect(failure.code).toBe("P0001");
     expect(failure.message).toContain("column status is frozen");
     expect(await statusOf(fixture.jobId)).toBe("APPROVED");
-    // ...and this guard refuses it on its own too.
     const alone = await failureWithoutImmutabilityGuard(
       fixture,
       "APPROVED",
@@ -334,7 +298,6 @@ describe("calibration_job status transition guard (migration 0119)", () => {
 
     it("REQ-TRX-4: SET LOCAL outside a transaction does nothing", async () => {
       await forceStatus(fixture.jobId, "CANCELED");
-      // Each statement is its own transaction, so the hatch is gone before the UPDATE.
       await db.execute(sql`set local calibra.allow_status_repair = 'on'`);
       const failure = await failureOf(() => db.execute(illegal(fixture.jobId)));
       expect(failure.code).toBe("CF001");

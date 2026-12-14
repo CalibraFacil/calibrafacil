@@ -1,14 +1,4 @@
 import { formatInstant } from "@calibra-facil/shared/format";
-/**
- * Calibration-interval optimization report (Phase E2, REQ-ENGINE-REPORT-001/002).
- * A self-contained, print-optimized HTML report of the reliability analysis (ILAC-G24 /
- * NCSL RP-1) the customer can save as a PDF from the browser. It is a plain string
- * template (no React render) so it can be served straight from the API.
- *
- * It is DELIBERATELY NOT a calibration certificate: no certificate number, no signature,
- * no accreditation seal — it carries a §7.8.4.3 disclaimer instead. The interval is the
- * customer's decision; this is an indicative analysis only.
- */
 
 export type IntervalReportData = {
   assetName: string;

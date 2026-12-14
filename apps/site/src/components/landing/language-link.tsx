@@ -6,27 +6,18 @@ import { cn } from "@calibra-facil/ui/utils";
 
 import { HOME_PATHS, HREFLANGS, pageLocale } from "@/i18n";
 
-/*
- * The ways to the page in the other languages. Each language is named in
- * itself, as a reader of it looks for it, and each link says which language
- * the page it opens is in (hreflang) and which its own name is in (lang).
- * The URL is the only switch: nothing is stored and nothing redirects.
- */
-
-// Language names in their own language: never translated.
 const NAMES = {
-  // oxlint-disable-next-line calibra/no-unlocalized-strings -- a language named in itself
+  // oxlint-disable-next-line calibra/no-unlocalized-strings
   "pt-BR": "Português",
   en: "English",
-  // oxlint-disable-next-line calibra/no-unlocalized-strings -- a language named in itself
+  // oxlint-disable-next-line calibra/no-unlocalized-strings
   "fr-CA": "Français",
-  // oxlint-disable-next-line calibra/no-unlocalized-strings -- a language named in itself
+  // oxlint-disable-next-line calibra/no-unlocalized-strings
   es: "Español",
 } as const satisfies Record<Locale, string>;
 
 type Language = { locale: Locale; href: string; name: string };
 
-/** Every other language's page: its locale, its address and its own name. */
 function otherLanguages(): Language[] {
   const current = pageLocale();
   return LOCALES.filter((locale) => locale !== current).map((locale) => ({
@@ -58,7 +49,6 @@ function LanguageAnchor({
   );
 }
 
-/** One link per other language, in a row (the footer). */
 export function LanguageLinks({ className }: { className?: string }) {
   return (
     <ul
@@ -80,7 +70,6 @@ export function LanguageLinks({ className }: { className?: string }) {
   );
 }
 
-/** The other languages as items of a list (the phone menu). */
 export function LanguageListItems({
   className,
   onClick,
@@ -99,10 +88,6 @@ export function LanguageListItems({
   ));
 }
 
-/**
- * The bar's language switch: the page's own language, opening the others. A
- * native disclosure, so it works before the page hydrates.
- */
 export function LanguageMenu({ className }: { className?: string }) {
   const current = pageLocale();
   const name = NAMES[current];

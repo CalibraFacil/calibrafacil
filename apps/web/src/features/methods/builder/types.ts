@@ -26,12 +26,6 @@ type MethodDraftStatus = MethodStatus
 
 export type MethodDraftInputType = (typeof METHOD_INPUT_FIELD_TYPES)[number]
 
-/**
- * Semantic role of a numeric field/column. Delta-valued roles
- * (correction/tolerance/uncertainty/resolution) convert factor-only for affine
- * kinds (temperature) — see DELTA_QUANTITY_KINDS in @calibra-facil/shared.
- * The list is METHOD_QUANTITY_KINDS in @calibra-facil/shared.
- */
 export const methodDraftQuantityKinds = METHOD_QUANTITY_KINDS
 
 export type MethodDraftQuantityKind = (typeof methodDraftQuantityKinds)[number]
@@ -242,7 +236,6 @@ export type MethodDraftCertificateContent = {
   massCompositionDisplay?: 'full' | 'hidden'
   uncertaintyBudgetDisplay?: 'full' | 'hidden'
   decisionRuleStatement?: string
-  /** ISO/IEC 17025 7.8.6 / ILAC-G8; absent: undeclared. */
   decisionRuleKind?: DecisionRuleKind
   sections?: Array<
     | {
@@ -340,7 +333,6 @@ export interface MethodPreviewResult {
   normalizedData?: Record<string, unknown>
 }
 
-/** A new draft (built per call: its default field label follows the UI language). */
 export function emptyMethodDraft(): MethodDraft {
   return {
     name: '',

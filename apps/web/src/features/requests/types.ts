@@ -1,7 +1,5 @@
 import type { CalibrationRequestStatus } from '@calibra-facil/contracts'
 
-// The calibration request DTOs are the contract's (`@calibra-facil/contracts`,
-// `endpoints/calibration-requests.ts`).
 export type {
   CalibrationRequestDetail,
   CalibrationRequestItem,

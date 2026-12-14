@@ -4,12 +4,6 @@ import { JobStatusSchema } from "@calibra-facil/schemas";
 
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory dashboard: one aggregated read. The response schema is the
- * wire body written from what `apps/api/src/domains/reports/routes/dashboard.ts` returns.
- * Cloud-only: the desktop shell has no dashboard offline.
- */
-
 const dashboardJobSchema = z.object({
   id: z.number(),
   jobId: z.string(),
@@ -24,7 +18,6 @@ const dashboardJobSchema = z.object({
 });
 export type DashboardJob = z.infer<typeof dashboardJobSchema>;
 
-/** GET /api/dashboard/stats */
 export const dashboardStatsSchema = z.object({
   pendingCalibrations: z.number(),
   approvedThisMonth: z.number(),
@@ -52,7 +45,6 @@ export const dashboardStatsSchema = z.object({
     z.object({ date: z.string(), approved: z.number(), rejected: z.number() }),
   ),
   recentJobs: z.array(dashboardJobSchema),
-  // Cross-domain operational signals (org-scoped)
   openNonConformances: z.number(),
   nonConformancesAwaitingDisposition: z.number(),
   capasOpen: z.number(),

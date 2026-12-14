@@ -1,19 +1,5 @@
 import type { StatementKind } from "./tenant-sql-analyzer";
 
-// Legitimate unscoped access to a tenant-scoped table, one entry per
-// (file, table) pair, each with a reason. Everything the tenant SQL guard
-// flags that is NOT listed here fails the integration test that issued it.
-//
-// Matching: an entry covers a finding when `file` is a suffix of the path of
-// the application file that issued the statement (repo-relative, e.g.
-// "apps/api/src/domains/portal/routes/portal.ts"), every table of the finding is in `tables`,
-// `kinds` (if given) contains the statement kind, and `sql` (if given) matches
-// the normalized statement. Prefer narrow entries: name the table and, when the
-// file mixes scoped and unscoped statements, a `sql` pattern.
-//
-// Do NOT allowlist a statement just to silence it: if request-scoped data can
-// be reached by an id from another tenant, add the organization predicate.
-
 export type AllowCategory =
   | "auth-session"
   | "public-token"
@@ -35,9 +21,6 @@ export type AllowEntry = {
 };
 
 export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
-  // -------------------------------------------------------------------------
-  // auth-session: identity is established BEFORE any organization is known.
-  // -------------------------------------------------------------------------
   {
     category: "auth-session",
     file: "apps/api/src/middleware/api-key-auth.ts",
@@ -120,10 +103,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     reason:
       "System path (P2-18j, systemDb): the change-log retention cron lists which laboratories hold entries older than the window (organization ids only); the delete and the purge horizon of each laboratory then run in withOrg(laboratory) with an explicit organization_id predicate.",
   },
-  // -------------------------------------------------------------------------
-  // public-token: the unguessable token/secret is the credential; the
-  // organization comes from the row the token resolves to.
-  // -------------------------------------------------------------------------
   {
     category: "public-token",
     file: "apps/api/src/domains/service-orders/service-order.tokens.ts",
@@ -142,8 +121,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
       "customer",
       "service",
       "issued_certificate_snapshot",
-      // The seal decision frozen at approval (`certificate_input.seal`), joined
-      // on the job AND its organization; only the `seal` key is selected.
       "certificate_input",
     ],
     kinds: ["select"],
@@ -182,9 +159,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     reason:
       "System path (P2-18j, getSystemDb): setup-token lookup by id (and the single-use consume by id) while the token's own row is what names the laboratory; the membership and invitation checks that follow run in forOrg(laboratory).transaction.",
   },
-  // -------------------------------------------------------------------------
-  // cron-queue: runs across all tenants by design.
-  // -------------------------------------------------------------------------
   {
     category: "cron-queue",
     file: "packages/jobs-core/src/email-domain-health.ts",
@@ -369,15 +343,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     reason:
       "System path (P2-18h): a notification sender is called with the id of the entity the caller just operated on (already authorised and scoped there); this one-column lookup learns the laboratory of that id. The entity itself, the recipients and the notification rows are then read and written in inOrg(laboratory / recipient organization).",
   },
-  // -------------------------------------------------------------------------
-  // portal-cross-org: the portal's data statements all run through the
-  // org-bound handle (forOrg / forOrgs, packages/db/src/for-org.ts), so they
-  // carry the organization predicate and need no entry. What stays is the
-  // lookup that LEARNS the laboratory (or the set of laboratories) of a portal
-  // session, which cannot be bound to one yet: it starts from the signed-in
-  // user or from the CLIENT organization, both of which are outside any
-  // laboratory.
-  // -------------------------------------------------------------------------
   {
     category: "portal-cross-org",
     file: "apps/api/src/domains/portal/portal-customer-scope.ts",
@@ -420,11 +385,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     reason:
       "getPortalCustomerForAuthOrganization: the portal service-order scope resolver. It maps the session's CLIENT organization (customer.auth_organization_id) to its customer and therefore to the laboratory every following portal service-order statement is bound to (forOrg), like portal-customer-scope.ts for the other portal routes.",
   },
-  // -------------------------------------------------------------------------
-  // ownership-checked-in-code: the row is read by id and its organization is
-  // compared in application code before anything is used or written; another
-  // tenant's row answers exactly like a missing one.
-  // -------------------------------------------------------------------------
   {
     category: "ownership-checked-in-code",
     file: "apps/api/src/domains/jobs/jobs.ts",
@@ -455,9 +415,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     reason:
       "Request->job conversion runs createCalibrationJob (see domains/jobs/jobs.ts entry); the item/asset listing is keyed by request ids a scoped read returned.",
   },
-  // -------------------------------------------------------------------------
-  // unit-scoped
-  // -------------------------------------------------------------------------
   {
     category: "unit-scoped",
     file: "apps/api/src/domains/assets/routes/assets.ts",
@@ -467,12 +424,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     reason:
       "Asset listing is scoped by unit_id from resolveMemberUnitScope (the member's organization-bound unit ids); organization_id is implied by the unit.",
   },
-  // -------------------------------------------------------------------------
-  // pk-after-scoped-read: the id comes from a row an organization-scoped
-  // statement in the same handler just returned (the guard proves the cases
-  // where the id was a bound parameter; these are the ones where it was a
-  // column value read from a result row, which a statement log cannot see).
-  // -------------------------------------------------------------------------
   {
     category: "pk-after-scoped-read",
     file: "apps/api/src/domains/assets/asset-calibration-advance.ts",

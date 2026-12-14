@@ -6,11 +6,6 @@ import type { CertificateLifecycleStatus } from '@calibra-facil/schemas'
 
 export type { JobStatus } from '@calibra-facil/schemas'
 
-/**
- * §7.10: as-found conformity computed from the pre-adjustment margins.
- * NON_CONFORMING means the instrument arrived out of tolerance and the
- * customer may need to be notified.
- */
 export type AsFoundConformity = 'CONFORMING' | 'NON_CONFORMING' | 'UNKNOWN'
 
 export type ReviewMethodColumn = {
@@ -19,7 +14,6 @@ export type ReviewMethodColumn = {
   type: 'text' | 'number'
   unit?: string | null
   phase?: string | null
-  /** What the column holds ("indication", "reference", "resolution"…). */
   quantityKind?: string | null
 }
 
@@ -42,7 +36,6 @@ export type ReviewFormula = {
   expression?: string
   label?: string | null
   unit?: string | null
-  /** The method's declared role (U, k, a budget component…), when it has one. */
   reporting?: { role?: string | null } | null
 }
 
@@ -62,7 +55,6 @@ export type ReviewStandardSnapshot = {
   type?: string | null
   certificateNumber: string
   calibrationDate: string
-  /** When the standard's own calibration expires (its validity). */
   nextCalibrationDate?: string | null
   uncertainty: number | null
   uncertaintyUnit: string | null
@@ -103,11 +95,6 @@ export type ApprovedJobRecordData = {
   performedAt: string | null
   createdAt: string
   certificateUrl?: string | null
-  /**
-   * Whether the certificate PDF carries an ICP-Brasil signature (false when it
-   * was issued without an A1 certificate); absent when the source does not say
-   * (the desktop local server).
-   */
   certificateSigned?: boolean
   labelUrl?: string | null
   supersededById?: number | null
@@ -115,29 +102,20 @@ export type ApprovedJobRecordData = {
   amendmentNumber?: number | null
   amendmentReason?: string | null
   supersededAt?: string | null
-  /**
-   * The lifecycle of the issued certificate (ISO/IEC 17025 §7.8.8, §7.10),
-   * from its status events: ISSUED, SUPERSEDED once an amendment was issued,
-   * WITHDRAWN. Absent for a job read from the desktop local server.
-   */
   certificateLifecycle?: {
     status: CertificateLifecycleStatus
     changedAt: string | null
     reason: string | null
   } | null
-  /** The open amendment of this certificate: it stays valid until that one is issued. */
   amendmentInProgress?: { id: number; jobId: string; status: string } | null
-  /** What the signed-in member may do; absent on the desktop. */
   allowedActions?: JobAllowedActions
   asFoundConformity?: AsFoundConformity | null
   asFoundMargins?: number[] | null
   scopeOverrideJustification?: string | null
-  /** The seal decision frozen at approval; null/absent for records approved before it was frozen. */
   accreditationSeal?: {
     accredited: boolean
     withheldReason: string | null
     evaluatedAt: string
-    /** The accrediting body frozen with the certificate (absent: Cgcre). */
     bodyCode?: string
   } | null
 }
@@ -159,7 +137,6 @@ export type AdjustmentSummaryRow = {
   afterError: unknown
   beforeMargin: number | null
   afterMargin: number | null
-  /** U of the same phase, when it shares the margin's unit (else null/absent). */
   beforeUncertainty?: number | null
   afterUncertainty?: number | null
 }
@@ -182,11 +159,6 @@ export type ReviewJobDetailData = {
   scopeComplianceFindings?: ScopeComplianceFindingData[] | null
 }
 
-/**
- * Accredited-scope (CMC) finding frozen on the job by the server-side guard
- * (ISO/IEC 17025 §7.6/§7.8.3). Mirrors `ScopeComplianceFinding` in
- * `@calibra-facil/shared`, tolerant of missing fields on older records.
- */
 export type ScopeComplianceFindingData = {
   kind?: string | null
   message?: string | null

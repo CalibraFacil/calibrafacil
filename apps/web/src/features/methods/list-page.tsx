@@ -65,14 +65,10 @@ type PendingArchive = { method: Method; open: boolean }
 export function MethodsListPage({
   onboardingStep,
 }: {
-  /** Set when the laboratory arrived here from the activation checklist. */
   onboardingStep?: ActivationStepId
 } = {}) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  // The template catalogue and method authoring are cloud commands. They used
-  // to be hidden outright on desktop, which removed a supported discovery path
-  // from a connected app; now they show, and say why when they cannot run.
   const fromTemplateAvailability = useOperationAvailability(
     'methods',
     'listMethodTemplates',
@@ -89,8 +85,6 @@ export function MethodsListPage({
     'status',
     parseAsStringLiteral([...METHOD_STATUS.states, '']).withDefault(''),
   )
-  // The open flag is separate from the subject: the dialog keeps naming the
-  // method while it animates out.
   const [pendingArchive, setPendingArchive] = useState<PendingArchive | null>(
     null,
   )
@@ -99,8 +93,6 @@ export function MethodsListPage({
       current ? { ...current, open: false } : null,
     )
 
-  // The box follows the keys; the list and count requests follow the committed
-  // value (URL), which trails the last key by the debounce.
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -145,7 +137,6 @@ export function MethodsListPage({
       })
       return {
         ...result,
-        // The API answers with the bare stored row: no joined asset type name.
         assetTypeName: null,
         methodEngine: result.methodEngine ?? null,
         status: METHOD_STATUS.require(result.status),
@@ -184,8 +175,6 @@ export function MethodsListPage({
 
   const rows = data?.data ?? []
   const total = data?.pagination.total ?? 0
-  // A stale `?page=` is clamped (and written back to the URL) once the list
-  // answers; `isLoading` also covers that gap, so it never reads as "empty".
   const {
     page: currentPage,
     urlSync,
@@ -199,8 +188,6 @@ export function MethodsListPage({
     onPageChange: setPage,
   })
   const isFiltered = Boolean(search) || statusFilter !== ''
-  // Only a real answer says "no methods yet": a disabled query (the org is
-  // still resolving or switching) has no data yet and shows the skeleton.
   const hasNothingAtAll =
     !error && !isLoading && !isPlaceholderData && total === 0 && !isFiltered
 
@@ -378,7 +365,6 @@ export function MethodsListPage({
   )
 }
 
-/** Phone layout: one stacked row per method (the table needs width). */
 function MethodsMobileList({
   rows,
   isLoading,

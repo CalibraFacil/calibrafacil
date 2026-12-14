@@ -1,17 +1,3 @@
-/**
- * Adapter from a raw method *record* (the persisted DB shape and the
- * create/update request payloads — `dataFields` / `formulas` /
- * `measurementModels` / `variableBindings`) to the dimensional checker's generic
- * input.
- *
- * Unlike {@link ./method-adapter}, which consumes an already-parsed
- * {@link MethodDraft}, this adapter is deliberately TOLERANT: it never throws on
- * partial/undefined units or on incomplete draft rows. A missing or unparseable
- * unit simply becomes a wildcard inside the checker (sound — never a false
- * positive). This is what lets the same code path serve the write-time gate
- * (create/update/publish) and the read-only audit of already-stored methods.
- */
-
 import {
   checkMethodDimensions,
   type CheckMethodDimensionsInput,
@@ -36,12 +22,6 @@ function unitOrNull(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }
 
-/**
- * Flatten a raw method record's declared symbols and formulas into a
- * {@link CheckMethodDimensionsInput}. Mirrors the {@link MethodDraft} adapter's
- * coverage (scalar/table inputs, measurement-model quantities, display formulas
- * and measurement-model formulas) but from the untyped persisted/payload shape.
- */
 export function dimensionalInputFromMethodRecord(
   record: MethodDimensionalRecord,
 ): CheckMethodDimensionsInput {
@@ -114,10 +94,6 @@ export function dimensionalInputFromMethodRecord(
   return { fields, quantities, formulas };
 }
 
-/**
- * Run the dimensional checker over a raw method record. Returns an empty array
- * when the method is dimensionally coherent (or has nothing to check).
- */
 export function checkMethodRecordDimensions(
   record: MethodDimensionalRecord,
 ): DimensionalDiagnostic[] {

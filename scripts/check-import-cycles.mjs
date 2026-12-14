@@ -1,16 +1,3 @@
-// Fails when a workspace's source has an import cycle (`madge --circular`).
-//
-// madge is run through `pnpm dlx` with an explicit TypeScript 5.x rather than as
-// a devDependency: madge parses with the TypeScript compiler API, which the
-// native TypeScript 7 this repo type-checks with does not ship. Pinning both
-// versions here keeps the check reproducible without touching the lockfile.
-//
-// It runs once per workspace so each gets its own tsconfig (the `@/` aliases in
-// apps/web and apps/portal only resolve against their own tsconfig). Edges that
-// cross a package boundary go through node_modules and are not followed, which
-// is the point: a cycle inside one package is a design smell, while the package
-// graph itself is a DAG enforced by the workspace dependencies.
-
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -48,7 +35,6 @@ for (const dir of sourceDirs()) {
     "--no-spinner",
     "--extensions",
     "ts,tsx",
-    // Declaration files and generated route trees are not source of truth.
     "--exclude",
     String.raw`\.d\.ts$|routeTree\.gen\.ts$`,
     ...(existsSync(path.join(repoRoot, tsconfig))

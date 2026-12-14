@@ -1,26 +1,3 @@
-/**
- * approval-sod-gates.int.spec.ts [HIGH RISK].
- *
- * The approval gates that make the release a real second pair of eyes, run through
- * the real routes (cloud `POST /jobs/:id/approve`, public API `POST /v2/jobs/:id/approve`),
- * the real RBAC middleware and a real Postgres, as the application role `calibra_app`
- * (only the better-auth session, R2, the queue and the notifications are faked; the
- * CMC classification is neutral).
- *
- *   REQ-B5-1  separation of duties on the ACTUAL submitter (`submitted_by`): the person
- *             who submitted the job for review cannot approve it, even when another
- *             member is the assigned technician; the technician check stays.
- *   REQ-B5-2  the gates are mandatory for an accredited laboratory: an empty
- *             authorized-signatory roster refuses (fail closed, pt-BR message); the
- *             "no other approver exists" exemption of a solo lab does not apply. A
- *             non-accredited laboratory keeps its behaviour.
- *   REQ-B5-3  the reference standards are re-judged at approval, on the date the work
- *             was performed: expired then, deleted or recalled (out of tolerance)
- *             refuses the approval; a standard retired (INACTIVE) or sent for
- *             calibration after the measurement is a normal lifecycle step and does not.
- *   REQ-B5-5  deny paths end to end, including cross-laboratory access.
- */
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -77,8 +54,6 @@ vi.mock("../../../lib/storage", async (importOriginal) => {
   };
 });
 
-// The CMC classification has its own specs; here it is neutral, so an accredited
-// laboratory is not stopped by the scope guard and only the gates under test decide.
 vi.mock("../../quality/scope-compliance", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../../quality/scope-compliance")>();
@@ -94,9 +69,7 @@ vi.mock("../../quality/scope-compliance", async (importOriginal) => {
 const JSON_HEADERS = { "content-type": "application/json" };
 const ORG = "org-sod";
 const OTHER_ORG = "org-sod-other";
-// The technician assigned to the job (a technician role: cannot approve).
 const TECHNICIAN = "user-sod-technician";
-// The admin who submitted the job for review while someone else is assigned.
 const SUBMITTER = "user-sod-submitter";
 const CHECKER = "user-sod-checker";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -118,7 +91,6 @@ async function seedWorld() {
     unitId: org.unitId,
     createdBy: TECHNICIAN,
   });
-  // The helper's own job is a DRAFT used as the template for customer/asset/service.
   const [template] = await db
     .select()
     .from(calibrationJob)
@@ -215,14 +187,11 @@ async function approveCloud(
     body: JSON.stringify({}),
   });
   if (res.status === 200) return { approved: true };
-  // The RBAC middleware answers a role refusal in plain text, the handler in JSON.
   const text = await res.text();
   let body: { code?: string; error?: string } = { error: text };
   try {
     body = JSON.parse(text);
-  } catch {
-    // keep the plain-text body
-  }
+  } catch {}
   return {
     approved: false,
     status: res.status,
@@ -337,7 +306,6 @@ async function seedReviewJobWithStandard(
   return jobId;
 }
 
-/** A refusal leaves the job exactly in REVIEW, with no release written. */
 async function expectNotReleased(jobId: number) {
   expect(await readJob(jobId)).toMatchObject({
     status: "REVIEW",
@@ -425,7 +393,6 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
       const job = await readJob(jobId);
       expect(job.status).toBe("GENERATING_PDF");
       expect(job.approvedBy).toBe(CHECKER);
-      // The submitter on record is untouched by the approval.
       expect(job.submittedBy).toBe(SUBMITTER);
     });
 
@@ -456,7 +423,6 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
     });
 
     it("REQ-B5-1 [HIGH RISK]: end to end, the submit route records the submitter and that person cannot then approve", async () => {
-      // A job in progress, assigned to the technician; the ADMIN submits it.
       const [row] = await insertJobs({
         jobId: "CAL-SOD-E2E",
         organizationId: ORG,
@@ -724,8 +690,6 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
     });
 
     it("REQ-C3-2 (roadmap 2 C3): the standard is judged by the certificate valid on the performed date, from its history", async () => {
-      // Current certificate (renewed): 2026-07-01 .. +1 year. History: the
-      // created certificate 2026-01-10 .. 2026-06-30, then the renewal.
       const standard = await seedStandard(world, {
         certificateNumber: "CERT-2",
         calibrationDate: new Date("2026-07-01T15:00:00.000Z"),
@@ -760,7 +724,6 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
           ),
         ]);
 
-      // Done under CERT-1 (before the renewal): released.
       const underFirst = await seedReviewJobWithStandard(world, standard, {
         performedAt: new Date("2026-06-10T15:00:00.000Z"),
       });
@@ -768,7 +731,6 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
         approved: true,
       });
 
-      // Done before the first calibration: no certificate covered it.
       const beforeAny = await seedReviewJobWithStandard(world, standard, {
         performedAt: new Date("2025-12-01T15:00:00.000Z"),
       });

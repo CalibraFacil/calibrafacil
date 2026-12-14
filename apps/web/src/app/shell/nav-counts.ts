@@ -17,20 +17,13 @@ import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 import { useListCountsModule } from './list-counts-loader'
 import { isNavViewAvailableOffline } from './offline-views'
 
-/** A number at the end of a views-panel row. */
 export type NavCount = {
   value: number
-  /** `critical` only when the view is late or blocking and not empty. */
   tone: Extract<SignalTone, 'critical' | 'warning' | 'neutral'>
 }
 
 export type NavCountInputs = {
-  /** The dashboard aggregate; absent offline on the desktop or while loading. */
   stats?: DashboardStats
-  /**
-   * The list totals of the views counted from their list, by view id
-   * (`count: { from: 'list' }`); a missing id is loading or unavailable.
-   */
   lists: ReadonlyMap<string, number>
 }
 
@@ -43,10 +36,6 @@ function valueOf(view: NavView, inputs: NavCountInputs): number | undefined {
       return typeof value === 'number' ? value : undefined
     }
     case 'jobStatus': {
-      // `statusBreakdown` counts every job per in-flight status (the
-      // `reviewQueue` rows are only the first five) and drops the zeros. The
-      // panel renders on every page, so a partial aggregate (an older API, a
-      // stub) shows no number instead of taking the shell down.
       const breakdown: unknown = inputs.stats?.statusBreakdown
       if (!Array.isArray(breakdown)) return undefined
       const row: unknown = breakdown.find(
@@ -63,11 +52,6 @@ function valueOf(view: NavView, inputs: NavCountInputs): number | undefined {
   }
 }
 
-/**
- * The numbers of the views panel. A zero, or a number still loading, shows
- * nothing: a panel full of zeros stops being read. Red only for views marked
- * critical (late or blocking today).
- */
 export function buildNavCounts(
   views: readonly NavView[],
   inputs: NavCountInputs,
@@ -81,22 +65,10 @@ export function buildNavCounts(
   return counts
 }
 
-/**
- * Whether a view's late or blocking count waits on this user. Owner/admin
- * decide on every queue of the laboratory. Everyone else acts on their own
- * queues in Meu trabalho: a technician cannot dispose of an NC, close an
- * overdue CAPA or retry a render, so a lab-wide count elsewhere is something
- * to read, not a call to act, and raises no dot.
- */
 function waitsOnUser(view: NavView, audience: DashboardAudience): boolean {
   return audience === 'manager' || view.module === 'work'
 }
 
-/**
- * The modules with something late or blocking that waits on this user (a
- * critical view with a count, see `waitsOnUser`): the rail shows a dot there,
- * never a number (spec §2.1: "something here waits on you").
- */
 export function modulesNeedingAttention(
   views: readonly NavView[],
   counts: ReadonlyMap<string, NavCount>,
@@ -110,11 +82,6 @@ export function modulesNeedingAttention(
   return modules
 }
 
-/**
- * The views to count from their list. Offline on the desktop, a view the
- * local store cannot answer (a cloud-only list, a filter it ignores) is left
- * out: its number would count rows the view does not open.
- */
 export function listCountedViews(
   views: readonly NavView[],
   offline: boolean,
@@ -126,13 +93,6 @@ export function listCountedViews(
   )
 }
 
-/**
- * Live counts for every view the user can see, across modules (the rail's
- * dots need them all). Existing reads only: the dashboard aggregate the home
- * page loads (same query and cache; cloud-only, so absent offline on the
- * desktop) and a `limit=1` read of each counted list under the view's own
- * filter (the same query the list's status tabs use).
- */
 export function useNavCounts(views: readonly NavView[]): Map<string, NavCount> {
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
@@ -145,17 +105,11 @@ export function useNavCounts(views: readonly NavView[]): Map<string, NavCount> {
   )
   const { data: stats } = useQuery({
     ...dashboardStatsQueryOptions(organizationId),
-    // The aggregate runs 40+ queries and the panel is on every page: it never
-    // polls on its own, it reads the cache and refetches at most every five
-    // minutes (on mount or focus). The home page keeps its own 60 s poll,
-    // which refreshes these numbers too while it is open.
     refetchInterval: false,
     staleTime: 5 * 60_000,
     enabled: enabled && usesStats && !cloudOnlyUnavailable,
   })
 
-  // Lazy (see `list-counts-loader`): until it loads, no list count shows,
-  // the same as while the reads themselves load.
   const listCounts = useListCountsModule()
   const counted = listCounts
     ? listCountedViews(views, cloudOnlyUnavailable).flatMap((view) => {
@@ -170,8 +124,6 @@ export function useNavCounts(views: readonly NavView[]): Map<string, NavCount> {
         return options ? [{ id: view.id, options }] : []
       })
     : []
-  // Two views can ask for the same count (one list under two lenses): one
-  // query per distinct key (TanStack warns about duplicates in `useQueries`).
   const distinct = new Map<string, (typeof counted)[number]['options']>()
   for (const { options } of counted) {
     const key = JSON.stringify(options.queryKey)

@@ -68,7 +68,6 @@ describe('CurrencyInput', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/ambíguo/)
     expect(field().getAttribute('aria-invalid')).toBe('true')
     expect(onValidityChange).toHaveBeenLastCalledWith(false)
-    // The parent keeps its last valid amount, not 0.
     expect(screen.getByTestId('cents').textContent).toBe('5000')
 
     fireEvent.blur(field())

@@ -17,13 +17,6 @@ import type {
   StandardsListResponse,
 } from "./endpoints/standards";
 
-/**
- * Contract-valid example payloads for the reference-standards and
- * environmental-limits endpoints, for tests in any package. Same rules as
- * `jobs.fixtures.ts`: every value mirrors what the handlers return today, and
- * `fixtures.test.ts` parses every builder against its response schema.
- */
-
 export function buildStandardCertificateDocument(
   overrides: Partial<StandardCertificateDocument> = {},
 ): StandardCertificateDocument {

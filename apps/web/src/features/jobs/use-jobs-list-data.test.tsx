@@ -92,7 +92,6 @@ describe('useJobsListData', () => {
 
     rerender({ organizationId: 'org-1', page: 2 })
 
-    // Page 2 is still in flight: page 1 rows stay, nothing flashes to loading.
     await waitFor(() => expect(listMock).toHaveBeenCalledTimes(2))
     expect(result.current.isLoading).toBe(false)
     expect(result.current.isPlaceholderData).toBe(true)

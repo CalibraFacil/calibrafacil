@@ -1,26 +1,3 @@
-/**
- * Retention of regulated records:
- * technical records, certificates, audit logs and event logs are kept at least
- * 10 years, configurable per organization, never below 5 years
- * (`organization.retention_years`). Nothing is purged until an operator enables
- * it.
- *
- * This module is the single, schema-derived description of WHAT is evidence and
- * HOW the rest of the data model may reach it:
- *
- *   - `EVIDENCE_REGISTRY` names the evidence tables (the audit / event logs are
- *     recognised by their name);
- *   - `listForeignKeys()` reads every foreign key straight from `schema.ts`;
- *   - `findEvidenceDeleteViolations()` is the invariant the test suite enforces:
- *     no foreign key may CASCADE a delete into evidence unless it is a listed
- *     owned-part edge of an evidence aggregate;
- *   - `buildRetentionInventory()` feeds docs/architecture/records-retention.md
- *     (see scripts/records-retention-inventory.ts) so the document cannot drift;
- *   - `organizationFootprint()` / `organizationScopeSql()` describe the rows that
- *     belong to an organization, used by the purge job.
- *
- * It only reads drizzle metadata: it never touches a database.
- */
 import { is, sql, type SQL } from "drizzle-orm";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
@@ -68,16 +45,10 @@ export const EVIDENCE_CATEGORY_LABELS: Record<EvidenceCategory, string> = {
   finance: "Finance documents and agreements",
 };
 
-/** Default and floor of `organization.retention_years`. */
 export const DEFAULT_RETENTION_YEARS = 10;
 export const MINIMUM_RETENTION_YEARS = 5;
 
-/**
- * Evidence tables that are not audit/event logs. The audit and event logs are
- * recognised by name (`*_audit_log`, `*_event_log`, see `evidenceCategory`).
- */
 export const EVIDENCE_REGISTRY: Readonly<Record<string, EvidenceCategory>> = {
-  // technical records
   calibration_job: "technical-record",
   job_standard: "technical-record",
   check_standard_reading: "technical-record",
@@ -88,24 +59,19 @@ export const EVIDENCE_REGISTRY: Readonly<Record<string, EvidenceCategory>> = {
   asset_oot_impact_assessment: "technical-record",
   oot_impact_assessment: "technical-record",
   oot_notification: "technical-record",
-  // certificates
   issued_certificate_snapshot: "certificate",
   certificate_input: "certificate",
   issued_certificate_status_event: "certificate",
   certificate_release: "certificate",
   certificate_numbering_sequence: "certificate",
-  // reference standards
   reference_standard: "reference-standard",
   reference_standard_certificate_document: "reference-standard",
   standard_recall: "reference-standard",
-  // NC / CAPA
   non_conformance: "nc-capa",
   corrective_action: "nc-capa",
-  // personnel (ISO/IEC 17025 §6.2)
   personnel_competence: "personnel",
   training_record: "personnel",
   authorized_signatory: "personnel",
-  // service orders, requests, visits
   calibration_request: "service-order",
   calibration_request_item: "service-order",
   calibration_visit: "service-order",
@@ -123,7 +89,6 @@ export const EVIDENCE_REGISTRY: Readonly<Record<string, EvidenceCategory>> = {
   service_order_quote: "service-order",
   service_order_quote_item: "service-order",
   service_order_numbering_sequence: "service-order",
-  // finance
   billing_document: "finance",
   billing_document_item: "finance",
   receivable_installment: "finance",
@@ -144,14 +109,6 @@ export function isEvidenceTable(table: string): boolean {
   return evidenceCategory(table) !== null;
 }
 
-/**
- * Owned-part edges: an evidence row that exists only as a part of another
- * evidence row keeps its ON DELETE CASCADE towards that owner. The owner's own
- * deletion is guarded (an APPROVED job is undeletable, its organization /
- * customer / asset / unit / standard FKs are RESTRICT), so the cascade can only
- * ever remove the parts of a record that is itself removable. Every other
- * cascade into evidence is a retention hole and must be RESTRICT.
- */
 export type OwnedPartEdge = {
   table: string;
   column: string;
@@ -288,12 +245,6 @@ export const OWNED_PART_EDGES: readonly OwnedPartEdge[] = [
   },
 ];
 
-/**
- * Audit logs that point at the entity they document through a plain column with
- * NO foreign key (CMP-06 / CMP-07 soft references). Since migration 0118 each of
- * them also carries its own organization_id (tenancy.ts), which the purge job
- * uses; the entity pointer stays the way to reach the entity the row documents.
- */
 export type SoftReference = { table: string; column: string; entity: string };
 
 export const SOFT_REFERENCE_LOGS: readonly SoftReference[] = [
@@ -359,13 +310,8 @@ export const SOFT_REFERENCE_LOGS: readonly SoftReference[] = [
   { table: "visit_audit_log", column: "visit_id", entity: "calibration_visit" },
 ];
 
-/** Organization columns that name the LAB tenant that owns a row. */
 const LAB_ORGANIZATION_COLUMNS = ["organization_id", "lab_organization_id"];
 
-/**
- * Timestamp columns that date a record. The newest of them, over every
- * evidence row of an organization, starts that organization's retention clock.
- */
 const RECORD_DATE_COLUMNS = [
   "created_at",
   "updated_at",
@@ -385,19 +331,13 @@ const RECORD_DATE_COLUMNS = [
   "captured_at",
 ];
 
-/**
- * Evidence that belongs to the platform, not to one organization: it has no
- * organization column and is never purged with an organization.
- */
 export const PLATFORM_EVIDENCE_TABLES: readonly string[] = [
   "platform_event_log",
 ];
 
 export type ForeignKeyEdge = {
-  /** Referencing (child) table. */
   table: string;
   columns: readonly string[];
-  /** Referenced (parent) table. */
   parent: string;
   parentColumns: readonly string[];
   onDelete: ReferentialAction;
@@ -422,7 +362,6 @@ function referentialAction(value: string | undefined): ReferentialAction {
     case "no action":
       return value;
     default:
-      // Postgres' default when no action is written.
       return "no action";
   }
 }
@@ -432,9 +371,6 @@ function readTables(): readonly TableMeta[] {
   for (const value of Object.values(schema)) {
     if (!is(value, PgTable)) continue;
     const config = getTableConfig(value);
-    // The composite (organization_id, parent_id) keys of migration 0118 repeat
-    // the action of the single-column key next to them: they pair a child with
-    // its parent's tenant (tenancy.ts), they are not another delete edge.
     const foreignKeys = config.foreignKeys
       .filter((foreignKey) => !foreignKey.getName().endsWith(TENANT_FK_SUFFIX))
       .map((foreignKey): ForeignKeyEdge => {
@@ -484,11 +420,6 @@ function isOwnedPart(edge: ForeignKeyEdge): boolean {
   );
 }
 
-/**
- * Foreign keys that would CASCADE a delete into evidence although they are not
- * owned-part edges. Must be empty (enforced by records-retention.test.ts, and by
- * migration 0117 on existing databases).
- */
 export function findEvidenceDeleteViolations(): readonly ForeignKeyEdge[] {
   return listForeignKeys().filter(
     (edge) =>
@@ -498,7 +429,6 @@ export function findEvidenceDeleteViolations(): readonly ForeignKeyEdge[] {
   );
 }
 
-/** Owned-part edges that are declared but absent from, or not CASCADE in, schema.ts. */
 export function findStaleOwnedPartEdges(): readonly OwnedPartEdge[] {
   const edges = listForeignKeys();
   return OWNED_PART_EDGES.filter(
@@ -514,21 +444,13 @@ export function findStaleOwnedPartEdges(): readonly OwnedPartEdge[] {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Inventory (docs/architecture/records-retention.md)
-// ---------------------------------------------------------------------------
-
-/** Roots whose deletion the inventory follows. */
 const RETENTION_ROOTS = ["organization", "customer", "asset", "user"] as const;
 
 export type RetentionRoot = (typeof RETENTION_ROOTS)[number];
 
-/** How deleting a root reaches one evidence table. */
 export type EvidenceImpact = {
   evidence: string;
-  /** Cascade chain from the root to the table that references the evidence. */
   chain: readonly ForeignKeyEdge[];
-  /** The final edge into the evidence table. */
   edge: ForeignKeyEdge;
   effect: "deletes" | "blocks" | "nulls";
 };
@@ -550,13 +472,6 @@ export function edgeLabel(edge: ForeignKeyEdge): string {
   return describeEdge(edge);
 }
 
-/**
- * Every FK path by which deleting `root` could delete, null or be blocked by an
- * evidence table. A path is a chain of CASCADE edges starting at the root (the
- * tables Postgres deletes along with it) followed by one final edge into an
- * evidence table: `cascade` there would delete the evidence, `set null` nulls a
- * column of it, `restrict` / `no action` makes Postgres refuse the whole delete.
- */
 export function evidenceImpactOf(
   root: RetentionRoot,
 ): readonly EvidenceImpact[] {
@@ -568,8 +483,6 @@ export function evidenceImpactOf(
     byParent.set(edge.parent, list);
   }
 
-  // Breadth-first over CASCADE edges (shortest chain per table). A cascade into
-  // an evidence table is reported but not followed further.
   const chains = new Map<string, readonly ForeignKeyEdge[]>([[root, []]]);
   const queue: string[] = [root];
   const impacts: EvidenceImpact[] = [];
@@ -675,10 +588,6 @@ export function buildRetentionInventory(): RetentionInventory {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Organization footprint (purge)
-// ---------------------------------------------------------------------------
-
 function labOrganizationColumn(table: TableMeta): string | null {
   return (
     LAB_ORGANIZATION_COLUMNS.find((column) => table.columns.includes(column)) ??
@@ -696,18 +605,12 @@ function computeScopeSources(table: string): readonly ScopeSource[] {
   if (!meta || table === "organization") return [];
   const sources: ScopeSource[] = [];
   const direct = labOrganizationColumn(meta);
-  // A table with its own organization column belongs to exactly that
-  // organization, whatever its foreign keys point at: a row of laboratory B that
-  // (wrongly) references a unit of laboratory A must block A's purge, not be
-  // swept up by it.
   if (direct) return [{ kind: "direct", column: direct }];
   for (const edge of meta.foreignKeys) {
     const [column] = edge.columns;
     const [parentColumn] = edge.parentColumns;
     if (edge.columns.length !== 1 || !column || !parentColumn) continue;
     if (edge.parent === "organization" || edge.parent === table) continue;
-    // Direct tenants win: a user, an asset type or a catalog row is not owned
-    // by one organization just because it is referenced by one.
     if (scopeSourcesOf(edge.parent).length === 0) continue;
     sources.push({ kind: "parent", column, parent: edge.parent, parentColumn });
   }
@@ -726,7 +629,6 @@ function computeScopeSources(table: string): readonly ScopeSource[] {
 const scopeMemo = new Map<string, readonly ScopeSource[]>();
 const scopeInProgress = new Set<string>();
 
-/** Every way a row of `table` is tied to one LAB organization (memoized). */
 export function scopeSourcesOf(table: string): readonly ScopeSource[] {
   const cached = scopeMemo.get(table);
   if (cached) return cached;
@@ -738,12 +640,6 @@ export function scopeSourcesOf(table: string): readonly ScopeSource[] {
   return result;
 }
 
-/**
- * SQL predicate selecting the rows of `table` that belong to the LAB
- * organization `organizationId`: its own organization column, a foreign key to
- * a row that belongs to it, or the soft-referenced entity of an audit log.
- * Returns null for tables that are not tenant data (user, catalogs, ...).
- */
 export function organizationScopeSql(
   table: string,
   organizationId: string,
@@ -769,18 +665,12 @@ export function organizationScopeSql(
   return sql.join(clauses, sql` OR `);
 }
 
-/** Tables holding rows of one LAB organization, in no particular order. */
 export function organizationFootprint(): readonly string[] {
   return TABLES.filter((table) => scopeSourcesOf(table.name).length > 0).map(
     (table) => table.name,
   );
 }
 
-/**
- * Deletion order for the footprint: referencing tables before the tables they
- * reference. Edges that do not block a delete (SET NULL / SET DEFAULT) are
- * ignored. Throws on a cycle among the remaining edges.
- */
 export function organizationErasureOrder(): readonly string[] {
   const footprint = new Set(organizationFootprint());
   const blockers = new Map<string, Set<string>>();
@@ -790,7 +680,6 @@ export function organizationErasureOrder(): readonly string[] {
     if (edge.table === edge.parent) continue;
     if (edge.onDelete === "set null" || edge.onDelete === "set default")
       continue;
-    // `edge.table` must be deleted before `edge.parent`.
     blockers.get(edge.parent)?.add(edge.table);
   }
   const order: string[] = [];
@@ -816,7 +705,6 @@ export function organizationErasureOrder(): readonly string[] {
   return order;
 }
 
-/** Record-date columns present on `table`, for the newest-evidence scan. */
 export function recordDateColumns(table: string): readonly string[] {
   const meta = TABLES_BY_NAME.get(table);
   if (!meta) return [];

@@ -1,15 +1,3 @@
-/**
- * spc.int.spec.ts — Real-DB + real-RBAC integration tests for the ISO/IEC
- * 17025 §7.7.1 check-standard SPC module.
- *
- * REQ-SPC-001  Tenant isolation on charts
- * REQ-SPC-002  Reading ingestion re-evaluates the chart:
- *              insufficient_data → in_control → out_of_control (3σ breach)
- * REQ-SPC-003  Escalation opens ONE CAPA (source=spc_signal); in-control
- *              charts and already-escalated charts are rejected
- * REQ-SPC-004  RBAC: member (read-only) cannot record readings
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { spcRouter } from "./spc";
 import { db } from "@calibra-facil/db";
@@ -26,7 +14,6 @@ import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
 
 const JSON_HEADERS = { "content-type": "application/json" } as const;
 
-/** Stable in-control series (same fixture as the engine spec). */
 const STABLE = [
   10.01, 9.99, 10.02, 9.98, 10.0, 10.01, 9.99, 10.02, 9.98, 10.0, 10.01, 9.99,
 ];
@@ -123,7 +110,6 @@ describe("spc router (integration)", () => {
     expect(detail.lastEvaluation.limits.centerline).toBeCloseTo(10.0, 3);
     expect(detail.lastEvaluation.fingerprint).toMatch(/^sha256:/);
 
-    // 3σ breach (baseline frozen to the first 12 readings by baselineWindow)
     await postReading(standardId, 10.6, STABLE.length);
     detailRes = await spcRouter.request(`/charts/${chart.id}`, {
       headers: JSON_HEADERS,
@@ -147,7 +133,6 @@ describe("spc router (integration)", () => {
     });
     const chart = await createChart(standardId);
 
-    // insufficient_data → cannot escalate
     const early = await spcRouter.request(`/charts/${chart.id}/escalate`, {
       method: "POST",
       headers: JSON_HEADERS,

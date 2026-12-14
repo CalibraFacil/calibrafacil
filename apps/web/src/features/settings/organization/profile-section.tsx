@@ -86,8 +86,6 @@ import {
   SettingsSection,
 } from '../settings-page'
 
-// The vigência drafts stay "yyyy-MM-dd" strings (what buildOrganizationIsoPayload
-// consumes); DateInput is controlled by a local Date, so convert at the edge.
 function draftToDate(value: string): Date | undefined {
   if (!value) return undefined
   const parsed = parse(value, 'yyyy-MM-dd', new Date())
@@ -219,11 +217,6 @@ function ScopeSection({
   )
 }
 
-/**
- * Identity, logo and the ISO 17025 data in one form: the identity and the
- * laboratory profile are written by different routes, so Save sends only the
- * blocks that changed, identity first.
- */
 function OrganizationForms({
   activeOrg,
   UnsavedChangesGate,
@@ -246,7 +239,6 @@ function OrganizationForms({
   )
   const [confirmLogoRemoval, setConfirmLogoRemoval] = useState(false)
   const logoInputRef = useRef<HTMLInputElement>(null)
-  // Where focus goes once "Remover" (now disabled: no logo) has done its job.
   const uploadButtonRef = useRef<HTMLButtonElement>(null)
 
   const setField = <K extends keyof OrganizationIsoDraft>(
@@ -260,10 +252,6 @@ function OrganizationForms({
   )
   const zoneChanging = timeZoneChanged(iso, baseline.iso)
 
-  // The same lookup the customer cadastro has used for a while, pointed at the
-  // laboratory's own record. It fills only blank fields, so it can never
-  // overwrite something the lab typed, and a failure is silent: manual entry
-  // was always the path and stays the path.
   const handleCnpjResolved = useCallback((result: CnpjLookupResult) => {
     setName((current) => keepOrFill(current, result.name))
     setIso((current) => ({
@@ -334,8 +322,6 @@ function OrganizationForms({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // The sections stay editable while saving (disabling them would drop focus
-    // from the field being typed in), so Enter can submit a second time.
     if (isSaving) return
     setNameError(null)
 
@@ -343,7 +329,6 @@ function OrganizationForms({
       setNameError(t`Nome é obrigatório`)
       return
     }
-    // The field shows why; the server would refuse it too.
     if (isoDirty && accreditationNumberError(iso)) return
 
     setIsSaving(true)
@@ -371,23 +356,16 @@ function OrganizationForms({
           )
         }
       },
-      // The accreditation claim and the profile are written by the
-      // laboratory's own route (Better Auth's organization.update no longer
-      // takes them).
       updateProfile: async (body) => {
         await calibraApi.organizationProfile.update({ body })
       },
     })
 
-    // What reached the server stays the baseline, even when a later block was
-    // refused: the form must not claim to be dirty over something saved, nor
-    // clean over something that was not.
     if (outcome.saved.includes('identity')) {
       setBaseline((current) => ({ ...current, identity: { name, slug } }))
     }
     if (outcome.saved.includes('iso')) {
       setBaseline((current) => ({ ...current, iso }))
-      // The active organization is read through Better Auth: refetch it.
       labAuthClient.$store.notify('$activeOrgSignal')
     }
 

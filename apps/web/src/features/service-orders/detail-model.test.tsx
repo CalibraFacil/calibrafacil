@@ -62,11 +62,9 @@ describe('service order communications (#343)', () => {
     expect(communicationEventLabel('status_email:something_new')).toBe(
       'Atualização de status',
     )
-    // a status the label table lacks is named by the status vocabulary
     expect(communicationEventLabel('status_email:opened')).toBe(
       'Atualização de status — Aberta',
     )
-    // unknown namespaces fall back to the raw key rather than hiding the entry
     expect(communicationEventLabel('future_event:1')).toBe('future_event:1')
   })
 
@@ -104,7 +102,6 @@ describe('service order detail model', () => {
     expect(line('12.50')).toBe(1250)
     expect(line('R$ 12,50')).toBe(1250)
     expect(line('0,00')).toBe(0)
-    // Unreadable or ambiguous prices are not totalled (and never read as 0).
     expect(line('abc')).toBeNull()
     expect(line('1.234.56')).toBeNull()
     expect(line('')).toBeNull()
@@ -264,7 +261,6 @@ describe('service order detail model', () => {
       unitPrice: '1.234,56',
       materialId: 91,
     })
-    // The draft round-trips back to an API payload keeping the catalog reference.
     expect(toApiItems([draftWithMaterial])[0].materialId).toBe(91)
 
     const draftFreeForm = quoteDraftItemFromApiItem({
@@ -411,7 +407,6 @@ describe('service order detail model', () => {
       expect(label.trim().length).toBeGreaterThan(0)
     }
 
-    // The regression that started this: the customer-side events were absent.
     expect(serviceOrderEventLabel('service_order.public_link_viewed')).toBe(
       'Link público acessado',
     )
@@ -525,8 +520,6 @@ describe('service order detail model', () => {
     expect(html).toContain('Lab Calibra')
     expect(html).toContain('Garantia')
     expect(html).toContain('Balança snapshot')
-    // The printed lab copy names this field exactly as the dashboard does, so
-    // the form a technician fills in matches the screen they fill it from.
     expect(html).toContain('Início da avaliação')
     expect(html).not.toContain('Início do serviço')
     consoleError.mockRestore()
@@ -750,7 +743,6 @@ describe('service order workflow stages', () => {
     )
 
     expect(stages[0]).toMatchObject({ state: 'done', hint: 'Reparo' })
-    // Sent but not approved: the quote stage is where the work still sits.
     expect(stages[1]).toMatchObject({ state: 'current', hint: 'v2 · Enviado' })
     expect(stages[2].state).toBe('pending')
   })
@@ -801,8 +793,6 @@ describe('service order workflow stages', () => {
   })
 
   it('reads the quote of an order that needed none as skipped, not current', () => {
-    // The evaluation sent the order to the shelf: no quote exists and none is
-    // asked for, so the stepper must not stop on it.
     const stages = buildServiceOrderWorkflowStages(
       stagesInput({
         evaluations: [evaluation()],
@@ -828,7 +818,6 @@ describe('service order workflow stages', () => {
       records: Partial<StagesInput>
       skipped: boolean
     }> = [
-      // No repair on the way to the calibration, the final review or the shelf.
       { status: 'awaiting_calibration', records: evaluated, skipped: true },
       { status: 'calibration_in_progress', records: evaluated, skipped: true },
       { status: 'awaiting_final_review', records: evaluated, skipped: true },
@@ -839,7 +828,6 @@ describe('service order workflow stages', () => {
         skipped: true,
       },
       { status: 'closed', records: evaluated, skipped: true },
-      // Still on its way to the bench, or repaired: not skipped.
       { status: 'under_evaluation', records: evaluated, skipped: false },
       {
         status: 'quote_approved',
@@ -873,7 +861,6 @@ describe('service order workflow stages', () => {
           current: false,
           hint: 'Não necessário',
         })
-        // A record, never "bloqueada": there is nothing to unlock.
         expect(affordance, status).toBe('record')
         expect(stageStateLabel(stage.state, affordance), status).toBe(
           'não necessária',
@@ -886,8 +873,6 @@ describe('service order workflow stages', () => {
   })
 })
 
-// Mirrors CalibraApiError's shape (message + status) without importing the
-// transport class into a feature test.
 function apiError(message: string, status: number) {
   const error = new Error(message)
   Reflect.set(error, 'status', status)
@@ -926,7 +911,6 @@ describe('service order stage affordances', () => {
     )
 
     expect(affordances.quote).toBe('editable')
-    // Still editable: nothing has been shown to the customer yet.
     expect(affordances.evaluation).toBe('editable')
   })
 
@@ -951,8 +935,6 @@ describe('service order stage affordances', () => {
   })
 
   it('closes the evaluation as a revisable record once the order is past the evaluation stages', () => {
-    // Saving never runs `evaluate`: a live form there would let a "Reparo"
-    // recommendation sit on an order that stays on its way to the calibration.
     for (const status of SERVICE_ORDER_STATUSES) {
       if (isServiceOrderFinalStatus(status)) continue
       const affordance = buildServiceOrderStageAffordances(
@@ -972,8 +954,6 @@ describe('service order stage affordances', () => {
   })
 
   it('asks for a revision reason only once a quote has left the lab', () => {
-    // Revisable without a quote sent (resting past the evaluation): the reason
-    // is optional, as the API accepts the update without one.
     expect(evaluationRevisionNeedsReason({ quotes: [] })).toBe(false)
     expect(evaluationRevisionNeedsReason({ quotes: [quote()] })).toBe(false)
     expect(
@@ -998,14 +978,12 @@ describe('service order stage affordances', () => {
   })
 
   it('opens execution only where the lifecycle allows starting it', () => {
-    // under_evaluation cannot reach repair_in_progress in one step.
     expect(
       buildServiceOrderStageAffordances(
         base({ evaluations: [evaluation()], status: 'under_evaluation' }),
       ).execution,
     ).toBe('locked')
 
-    // quote_approved -> repair_in_progress is a permitted edge.
     expect(
       buildServiceOrderStageAffordances(
         base({
@@ -1086,7 +1064,6 @@ describe('service order next step', () => {
   const approvedQuote = { quotes: [quote({ status: 'approved' })] }
   const finished = { execution: runningExecution('2026-05-21T15:00:00.000Z') }
 
-  // One row per status, with the records an order in that status really has.
   const table: Array<{
     status: ServiceOrderStatus
     records: Partial<AffordanceInput>
@@ -1190,7 +1167,6 @@ describe('service order next step', () => {
       title: /revisão final/,
     },
     {
-      // An evaluation that needs no quote: no quote exists, and none is asked for.
       status: 'ready_for_pickup',
       records: evaluated,
       tone: 'action',
@@ -1231,7 +1207,6 @@ describe('service order next step', () => {
       const step = buildServiceOrderNextStep(base({ status, ...records }))
       expect(step).toMatchObject({ tone, stage })
       expect(step.title).toMatch(title)
-      // An action label exists exactly when there is a stage to open.
       expect(step.actionLabel === null).toBe(step.stage === null)
     },
   )
@@ -1270,7 +1245,6 @@ describe('service order next step', () => {
   })
 
   it('drops the action instead of opening a locked stage', () => {
-    // Delivery is locked until the order is ready for pickup.
     const step = buildServiceOrderNextStep(
       base({
         status: 'awaiting_final_review',
@@ -1305,8 +1279,6 @@ describe('the stepper follows the next step', () => {
   const evaluated = { evaluations: [evaluation()] }
   const approved = { quotes: [quote({ status: 'approved' })] }
   const finished = { execution: runningExecution('2026-05-21T15:00:00.000Z') }
-  // The records an order in each status plausibly carries, including the ones
-  // that skip the quote (evaluation → bench / shelf) and the ones that did not.
   const recordSets: Array<Partial<AffordanceInput>> = [
     {},
     evaluated,
@@ -1336,7 +1308,6 @@ describe('the stepper follows the next step', () => {
         expect(current[0].state, status).not.toBe('skipped')
         expect(affordances[current[0].value], status).not.toBe('locked')
 
-        // Nothing but the current stage is ever filled.
         for (const candidate of stages) {
           if (candidate.state === 'current') {
             expect(candidate.value, status).toBe(current[0].value)
@@ -1356,20 +1327,15 @@ describe('the stepper follows the next step', () => {
     expect(buildServiceOrderNextStep(order).stage).toBeNull()
     expect(currentWorkflowStage(order)).toBe('execution')
     const stages = buildServiceOrderWorkflowStages(order)
-    // Resting is where the order stands, not work left to do: stays "done".
     expect(stages[2]).toMatchObject({ state: 'done', current: true })
   })
 
   it('never offers the quote for editing where sending would rewind the order', () => {
-    // Where sending a quote moves the order (the machine's send_quote rows)...
     const sendQuoteMoves = SERVICE_ORDER_STATUSES.filter((status) =>
       SERVICE_ORDER_MACHINE.targetsOf(status, 'send_quote').some(
         (target) => target !== status,
       ),
     )
-    // ...minus the stages at or before the customer's decision, where that move
-    // is the forward step: the evaluation stages, the wait for the answer, and
-    // the statuses the answer itself lands on.
     const decided = new Set<ServiceOrderStatus>(
       SERVICE_ORDER_STATUSES.flatMap((status) => [
         ...SERVICE_ORDER_MACHINE.targetsOf(status, 'approve_quote'),
@@ -1382,8 +1348,6 @@ describe('the stepper follows the next step', () => {
         !SERVICE_ORDER_MACHINE.canTransition(status, 'approve_quote') &&
         !decided.has(status),
     )
-    // The shelf and the delivery are the stages left: past the decision, yet
-    // send_quote would pull the order back to the customer.
     expect(rewinding.length).toBeGreaterThan(0)
 
     for (const status of rewinding) {
@@ -1410,7 +1374,6 @@ describe('the stepper follows the next step', () => {
         status,
       ).toBe('record')
     }
-    // A mid-job re-quote on the bench stays possible when a quote exists.
     expect(
       buildServiceOrderStageAffordances(
         base({
@@ -1448,7 +1411,6 @@ describe('service order action errors', () => {
   })
 
   it('does NOT treat a validation 400 as a lifecycle conflict', () => {
-    // zValidator also answers 400; suggesting a refresh there would be wrong.
     const error = apiError('deliveredToName: obrigatório', 400)
 
     expect(isServiceOrderLifecycleError(error)).toBe(false)

@@ -1,10 +1,3 @@
-/**
- * Reusable editor for a contract's negotiated price table. Controlled: the
- * parent owns the `value` array, the editor emits the next array on every
- * change. Rows carry a stable `id` so React keys are not array indices, and
- * selecting a service auto-fills its catalog price. Price is held as integer
- * cents via CurrencyInput — no raw-cents or free-text parsing at the call site.
- */
 import { useState } from 'react'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
@@ -47,11 +40,8 @@ export function ServiceTermsEditor({
   onChange: (next: ServiceTermDraft[]) => void
   services: FinanceContractServiceOption[]
   currency: string
-  /** False while any price field holds text that is not an amount. */
   onValidityChange?: (valid: boolean) => void
 }) {
-  // Ids of the rows whose price text does not parse: those rows keep their
-  // last valid cents in `value`, so the parent has to hold its save.
   const [invalidIds, setInvalidIds] = useState<string[]>([])
 
   function setTermValidity(id: string, valid: boolean) {

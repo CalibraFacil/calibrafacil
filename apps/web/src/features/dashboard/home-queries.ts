@@ -27,18 +27,10 @@ import {
 } from '@/lib/technician-scope'
 import { calibraApi } from '@/utils/api'
 
-/**
- * The reads behind the home's sections. Each one is the first page of the
- * list a section's "Ver todos" opens, built by that list's own URL reader, so
- * the rows and the total are exactly what the link shows (and share the list
- * page's cache entry).
- */
-
 function linkUrl(link: HomeLink): URL {
   return new URL(navViewHref(link), 'https://calibra.invalid')
 }
 
-/** `null` while a `technician=me` link waits for the session user. */
 export function jobsSectionQueryOptions(
   link: HomeLink,
   organizationId: string,
@@ -85,11 +77,6 @@ export function standardsSectionQueryOptions(
   )
 }
 
-/**
- * The first page of the visits list in a scope (the user's own, or the
- * unit's), the same request and key as the visits page's unfiltered tab. The
- * list has no date filter: the section keeps the visits scheduled today.
- */
 export function visitsSectionQueryOptions(
   organizationId: string,
   scope: 'mine' | 'unit',
@@ -113,10 +100,6 @@ export function visitsSectionQueryOptions(
   })
 }
 
-/**
- * The finance billing queue filtered to READY, the same request and key as
- * the "Pronto para faturar" page under `?status=READY`.
- */
 export function billingReadySectionQueryOptions() {
   return queryOptions({
     queryKey: financeKeys.billingReadinessFor('READY'),

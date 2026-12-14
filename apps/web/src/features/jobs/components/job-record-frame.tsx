@@ -32,12 +32,6 @@ const LOCATION_LABEL = {
   other: msg`Outro local`,
 } as const
 
-/**
- * The calibration's header (direction B): the instrument as the human title,
- * the code muted beside it, the one status badge, and one identity line with
- * the three facts that tell this calibration apart (customer, instrument tag,
- * serial). Everything else is in `JobProperties`, once.
- */
 export function JobRecordHeader({
   job,
   status,
@@ -47,7 +41,6 @@ export function JobRecordHeader({
 }: {
   job: JobDetailData
   status: ReactNode
-  /** A badge that changes how the record is read ("Fora de tolerância (como encontrado)"). */
   badges?: ReactNode
   actions: ReadonlyArray<ActionPanelAction>
   primaryId?: string
@@ -82,8 +75,6 @@ export function JobRecordHeader({
       node: (
         <Link
           to="/dashboard/assets/$id"
-          // The tag is the instrument's route id; a legacy instrument
-          // without one still resolves by its number.
           params={{
             id: job.assetTag
               ? assetRouteId({ tag: job.assetTag })
@@ -143,7 +134,6 @@ export function JobRecordHeader({
   )
 }
 
-/** "entregue no prazo" / "entregue com atraso" for an issued job with a due date. */
 function deliveryNote(job: JobDetailData): string | null {
   if (!job.dueDate || !job.approvedAt) return null
   const due = calendarDateKey(new Date(job.dueDate))
@@ -151,13 +141,6 @@ function deliveryNote(job: JobDetailData): string | null {
   return approved <= due ? t`entregue no prazo` : t`entregue com atraso`
 }
 
-/**
- * The calibration's properties, each fact once (principle 3): the deadline,
- * the technician, the frozen method, the service, the instrument type, where
- * it is calibrated and the billing state. The customer, the instrument tag
- * and the serial are in the header's identity line; the standards and the
- * environment in Rastreabilidade; the approval in the certificate.
- */
 export function JobProperties({ job }: { job: JobDetailData }) {
   const signal = jobDueSignal(job)
   const issued = job.status === 'APPROVED' || job.status === 'SUPERSEDED'

@@ -13,7 +13,6 @@ import { createPortalKeys } from "@/lib/portal-keys";
 import { portalQueryKey } from "@/lib/portal-query-keys";
 import { QuoteApprovalPage } from "./quote-approval-page";
 
-// Rendered without an organization provider: keys are scoped to "no organization".
 const keys = createPortalKeys((...parts) => portalQueryKey(null, ...parts));
 
 function json(body: unknown): Response {

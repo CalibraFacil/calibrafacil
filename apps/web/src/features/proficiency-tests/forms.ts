@@ -19,7 +19,6 @@ import {
 } from '@/shared/forms/validation'
 import type { PtActivityType, PtScoreType } from './types'
 
-/** The issues of a schema in the active language (the schema's text is pt-BR). */
 function translatedIssues(
   issues: Array<{ path: Array<PropertyKey>; message: string }>,
 ) {
@@ -115,13 +114,6 @@ export function parsePtRoundForm(
   return { success: true, data: parsed.data }
 }
 
-/**
- * A number typed in a result field, read in the UI's language with grouping
- * (`readNumberInput`): in pt-BR "1.000,0011" is 1000.0011, as the app shows
- * it, and "1.000" is refused rather than read as 1 (a reader may mean one
- * thousand); in en "1,000.0011" reads and "1,000" is refused the same way. A
- * proficiency result must not change value silently.
- */
 export function parseResultNumber(
   text: string,
 ): { ok: true; value: number } | { ok: false; reason: string } {
@@ -151,12 +143,6 @@ const RESULT_NUMBER_FIELDS = [
 
 export type PtResultNumberKey = (typeof RESULT_NUMBER_FIELDS)[number]['key']
 
-/**
- * THE rule for which number fields a point has, by score type: the form shows
- * exactly these inputs and the parser reads and sends exactly these, so a value
- * typed before the score type changed (a stale uncertainty on a z point) is
- * neither refused nor sent. Mirrors the schema's `superRefine`.
- */
 export function ptResultFieldApplies(
   scoreType: PtScoreType,
   key: PtResultNumberKey,
@@ -176,12 +162,9 @@ export function ptResultFieldApplies(
   }
 }
 
-/** The schema's own issue path for a point, narrowed to a field we render. */
 export type PtResultFieldRef = {
-  /** Index of the point in `results`. */
   index: number
   field: PtResultNumberKey | 'label'
-  /** What is wrong with that input alone, short enough for its error line. */
   message: string
 }
 
@@ -189,7 +172,6 @@ export type PtResultsParseFailure = {
   success: false
   message: string
   fieldErrors: Array<{ field: PtResultsFormField; message: string }>
-  /** The point and input that failed, so the form can mark and focus it. */
   point?: PtResultFieldRef
 }
 
@@ -209,7 +191,6 @@ function ptResultFieldRef(
   return match ? { index, field: match.key, message } : undefined
 }
 
-/** "Ponto 2 (1 kg nominal)": names the point in a failure message. */
 export function ptPointName(index: number, label: string): string {
   const trimmed = label.trim()
   const position = index + 1
@@ -232,7 +213,6 @@ export function parsePtResultsForm(
   for (const [index, row] of data.results.entries()) {
     const point: (typeof numbers)[number] = {}
     for (const field of RESULT_NUMBER_FIELDS) {
-      // A field the score type does not use is not read, whatever it holds.
       if (!ptResultFieldApplies(row.scoreType, field.key)) continue
       const text = row[field.key]
       const fieldLabel = i18n._(field.label)
@@ -283,7 +263,6 @@ export function parsePtResultsForm(
     const issues = translatedIssues(parsed.error.issues)
     const failure = zodFormError(issues, ['resultReportedAt', 'results'])
     const fieldErrors = failure.success ? [] : failure.fieldErrors
-    // A point's failure names the point; the schema's own wording follows.
     const first = issues[0]
     const pointIndex = first?.path[0] === 'results' ? first.path[1] : undefined
     const row =

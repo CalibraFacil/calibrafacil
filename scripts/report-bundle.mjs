@@ -1,5 +1,3 @@
-// Prints the initial-graph size and largest chunks of a built Vite app.
-// Usage: node scripts/report-bundle.mjs <path-to-dist>
 import path from "node:path";
 import process from "node:process";
 

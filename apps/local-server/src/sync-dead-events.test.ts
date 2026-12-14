@@ -131,7 +131,6 @@ function pushedEventIds(body: BodyInit | null | undefined): string[] {
   });
 }
 
-/** A cloud that accepts every pushed event and records what it was sent. */
 function recordingCloud() {
   const pushes: string[][] = [];
   const fetchImpl: typeof fetch = async (input, init) => {

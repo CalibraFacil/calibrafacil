@@ -14,7 +14,6 @@ import type {
   HomeStandard,
 } from '@/features/dashboard/components/home-section'
 
-/** One list-backed section's rows and total, as the home renders them. */
 export type ListState<T> = {
   rows: T[]
   total: number | undefined
@@ -54,10 +53,6 @@ export function sumTotals(states: ReadonlyArray<ListState<unknown>>) {
 
 export type SectionLists = ReturnType<typeof useSectionLists>
 
-/**
- * The first page of every list-backed section, one `useQueries` per list
- * type. The same reads (and cache entries) as the lists the sections link to.
- */
 export function useSectionLists(
   sections: readonly HomeSectionDef[],
   {

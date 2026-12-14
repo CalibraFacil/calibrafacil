@@ -32,7 +32,6 @@ function dialog(props: Partial<Parameters<typeof RecordActionDialog>[0]> = {}) {
   )
 }
 
-/** The Base UI backdrop: a click outside the popup lands here. */
 function backdrop(): HTMLElement {
   const element = document.querySelector<HTMLElement>(
     '[data-slot="dialog-backdrop"]',
@@ -71,14 +70,12 @@ describe('RecordActionDialog', () => {
     fireEvent.click(cancel)
     expect(onOpenChange).not.toHaveBeenCalled()
     expect(cancel.hasAttribute('disabled')).toBe(true)
-    // No close button either.
     expect(screen.queryByRole('button', { name: 'Fechar' })).toBeNull()
   })
 
   it('stays open after a failed request and shows the failure in the dialog as an alert', () => {
     const onOpenChange = vi.fn()
     const { rerender } = render(dialog({ pending: true, onOpenChange }))
-    // The request failed: pending is over, the error arrives.
     rerender(
       dialog({
         pending: false,
@@ -89,7 +86,6 @@ describe('RecordActionDialog', () => {
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toContain('Nao conformidade ja foi resolvida')
     expect(onOpenChange).not.toHaveBeenCalled()
-    // What was typed is still there.
     expect(screen.getByRole('dialog')).toBeTruthy()
     expect(screen.getByLabelText('Justificativa')).toBeTruthy()
   })
@@ -101,7 +97,6 @@ describe('RecordActionDialog', () => {
     )
     const submit = screen.getByRole('button', { name: /Confirmar/ })
     expect(submit.hasAttribute('data-loading')).toBe(false)
-    // Still inert: the other outcome cannot be sent while one is in flight.
     expect(submit.getAttribute('aria-disabled')).toBe('true')
 
     rerender(dialog({ pending: true, footerExtra: extra }))
@@ -122,7 +117,6 @@ describe('RecordActionDialog', () => {
   it('does not submit on Enter when submitOnEnter is false, only the button does', () => {
     const onSubmit = vi.fn()
     render(dialog({ onSubmit, submitOnEnter: false }))
-    // The browser's implicit submission fires the form's submit event.
     fireEvent.submit(screen.getByLabelText('Justificativa'))
     expect(onSubmit).not.toHaveBeenCalled()
 
@@ -149,7 +143,6 @@ describe('RecordActionDialog', () => {
       const finalFocus = () => target
       const { rerender } = render(dialog({ finalFocus }))
       expect(document.activeElement).not.toBe(target)
-      // The mutation succeeded and the caller closed the dialog.
       rerender(dialog({ open: false, finalFocus }))
       await waitFor(() => expect(document.activeElement).toBe(target))
     } finally {

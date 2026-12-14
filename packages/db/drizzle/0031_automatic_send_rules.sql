@@ -1,11 +1,3 @@
--- Phase 2 slice 4: automatic send rules by milestone.
---
--- Mirrors the certificate-release-policy shape so the policy +
--- override resolution logic can be shared across slices. Triggered
--- by certificate-approval / SO-delivery / contract-anniversary
--- events and fires the existing sendServiceOrdersToFinance pathway.
--- Additive only.
-
 CREATE TABLE "automatic_send_rule" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,
@@ -36,8 +28,6 @@ CREATE INDEX "automatic_send_rule_agreement_idx" ON "automatic_send_rule" USING 
 --> statement-breakpoint
 CREATE INDEX "automatic_send_rule_category_idx" ON "automatic_send_rule" USING btree ("organization_id","service_category");
 --> statement-breakpoint
--- One active org-default rule per organization. Same pattern as the
--- certificate-release-policy default uniqueness.
 CREATE UNIQUE INDEX "automatic_send_rule_org_default_uidx"
   ON "automatic_send_rule" ("organization_id")
   WHERE "customer_id" IS NULL
@@ -74,7 +64,6 @@ CREATE INDEX "automatic_send_audit_so_idx" ON "automatic_send_audit_log" USING b
 CREATE INDEX "automatic_send_audit_created_idx" ON "automatic_send_audit_log" USING btree ("created_at");
 --> statement-breakpoint
 
--- Backfill: every existing organization gets a manual_only org default.
 INSERT INTO "automatic_send_rule" ("organization_id", "milestone", "priority")
 SELECT "id", 'manual_only', 0 FROM "organization"
 ON CONFLICT DO NOTHING;

@@ -6,17 +6,6 @@ import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { cn } from "@calibra-facil/ui/utils";
 import { BrandLockup } from "@/features/branding/brand";
 
-/**
- * The frame of every portal page a person reaches outside the app shell:
- * magic-link confirmation, invitation, access code, the public quote and the
- * certificate verification. The lab's brand lockup on top, the content on a
- * quiet muted surface, so these one-off screens read as one family with the
- * sign-in page (same shape as the lab app's `AuthShell`).
- *
- * `align="center"` centres a single card vertically (status screens);
- * `"top"` lets a longer document (a quote, a verification) start under the
- * lockup and scroll.
- */
 export function PublicShell({
   children,
   align = "center",
@@ -26,9 +15,7 @@ export function PublicShell({
 }: {
   children: ReactNode;
   align?: "center" | "top";
-  /** `sm` for one card, `lg` for a document page. */
   width?: "sm" | "lg";
-  /** Small print under the content ("Verificação oferecida por …"). */
   footer?: ReactNode;
   className?: string;
 }) {
@@ -58,10 +45,6 @@ export function PublicShell({
   );
 }
 
-/**
- * A one-message card for those pages: a toned icon, the outcome as a title,
- * one or two sentences of what happens next, and the way forward.
- */
 export function PublicStatusCard({
   icon: Icon,
   tone = "neutral",
@@ -74,7 +57,6 @@ export function PublicStatusCard({
   tone?: SignalTone;
   title: ReactNode;
   description?: ReactNode;
-  /** The actions (full-width buttons) or extra content under the text. */
   children?: ReactNode;
   className?: string;
 }) {

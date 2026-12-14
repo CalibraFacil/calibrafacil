@@ -59,7 +59,6 @@ describe("instrumentNextCalibration", () => {
   });
 });
 
-/** describeDueDate classifies an instrument's next-calibration date. */
 describe("describeDueDate", () => {
   it("returns null when there is no due date", () => {
     expect(describeDueDate(null, NOW)).toBeNull();
@@ -150,7 +149,6 @@ describe("buildScalarResults", () => {
     formulas: [
       { outputKey: "erro_maximo", label: "Erro máximo", unit: "g" },
       { outputKey: "tendencia", label: "Tendência", unit: null },
-      // Per-point / headline outputs are excluded from the scalar list.
       { outputKey: "margem_conformidade_apos", label: "Margem", unit: "g" },
       { outputKey: "incerteza_expandida_apos", label: "U", unit: "g" },
     ],

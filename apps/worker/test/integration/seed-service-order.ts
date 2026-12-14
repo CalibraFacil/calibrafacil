@@ -16,15 +16,6 @@ import {
 import { eq } from "drizzle-orm";
 import { withStatusRepair } from "./state-fixtures";
 
-// Seed helpers SPECIFIC to the worker's SERVICE_ORDER document handlers
-// (processServiceOrderIntakeDocument / Tag / Quote / DeliveryReceipt). These read
-// a service_order + its customer + asset (and a frozen asset snapshot) + the lab
-// organization, render an HTML document, push the PDF to R2, and write the
-// resulting pdf_r2_key (plus issued_at/printed_at + the acting user) back onto the
-// relevant document/tag/quote row. We DO NOT touch the shared seed.ts — these
-// helpers live alongside it and reuse the same drizzle singleton. Use `seedOrg`
-// from seed.ts for the org/unit/user, then call seedServiceOrder here.
-
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 
 export type SeededServiceOrder = {
@@ -36,13 +27,6 @@ export type SeededServiceOrder = {
   assetName: string;
 };
 
-/**
- * Seed one service_order for an org, with the customer + asset + asset snapshot
- * the document handlers read. Distinct customerName / assetName / serviceOrderNumber
- * per call let a tenant-scope test assert org-A's data renders and org-B's never
- * does. `openedAt` is fixed to EPOCH so the year/month partition in the R2 key is
- * deterministic (2026/01).
- */
 export async function seedServiceOrder(params: {
   organizationId: string;
   unitId: number;
@@ -50,7 +34,6 @@ export async function seedServiceOrder(params: {
   serviceOrderNumber: string;
   customerName: string;
   assetName: string;
-  /** Lab-controlled intake terms surfaced on the printed intake doc. */
   intakeTerms?: string;
 }): Promise<SeededServiceOrder> {
   const [customerRow] = await db
@@ -85,7 +68,6 @@ export async function seedServiceOrder(params: {
       .values({
         unitId: params.unitId,
         customerId: customerRow.id,
-        // The asset carries its lab organization (the seeded customer's).
         labOrganizationId: params.organizationId,
         assetTypeId: assetTypeRow.id,
         name: params.assetName,
@@ -149,7 +131,6 @@ export async function seedServiceOrder(params: {
   };
 }
 
-/** The laboratory that owns a seeded service order (children carry it too). */
 async function organizationOfServiceOrder(
   serviceOrderId: number,
 ): Promise<string> {
@@ -162,10 +143,6 @@ async function organizationOfServiceOrder(
   return row.organizationId;
 }
 
-/**
- * Pre-create a service_order_intake_document row (no pdf yet) so the INTAKE
- * handler takes the UPDATE branch (sets pdf_r2_key + issued_at + issued_by).
- */
 export async function seedIntakeDocument(params: {
   serviceOrderId: number;
   serviceOrderNumber: string;
@@ -185,10 +162,6 @@ export async function seedIntakeDocument(params: {
   return { documentId: row.id };
 }
 
-/**
- * Pre-create a service_order_tag row (no pdf yet) so the TAG handler takes the
- * UPDATE branch (sets pdf_r2_key + printed_at + printed_by).
- */
 export async function seedTag(params: {
   serviceOrderId: number;
   serviceOrderNumber: string;
@@ -207,10 +180,6 @@ export async function seedTag(params: {
   return { tagId: row.id, tagNumber };
 }
 
-/**
- * Pre-create a service_order_quote (+ one part item + one service item) row (no
- * pdf yet) so the QUOTE handler renders + sets pdf_r2_key on it.
- */
 export async function seedQuote(params: {
   serviceOrderId: number;
   serviceOrderNumber: string;
@@ -270,11 +239,6 @@ export async function seedQuote(params: {
   return { quoteId: row.id, quoteNumber };
 }
 
-/**
- * Pre-create a service_order_delivery_document row (no pdf yet) + a finished
- * execution so the DELIVERY handler renders + sets pdf_r2_key + issued_at +
- * issued_by on the document.
- */
 export async function seedDeliveryDocument(params: {
   serviceOrderId: number;
   serviceOrderNumber: string;

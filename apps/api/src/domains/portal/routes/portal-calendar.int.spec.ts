@@ -1,14 +1,3 @@
-/**
- * portal-calendar.int.spec.ts: GET /calendar and the `assetId` filter of GET /certificates,
- * against a real Postgres and the real portal middleware (only the portal session is mocked).
- *
- *   REQ-PCAL-1  the window is validated (date format, order, range cap) and the host must be
- *               recognized
- *   REQ-PCAL-2  the calendar lists the customer's calibration dues inside the window and nothing
- *               else: not another customer's assets, not dues outside it, not a customer linked
- *               to a different laboratory than the portal host
- *   REQ-PCAL-3  /certificates?assetId= scopes the list to that asset and rejects a non-number
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -144,7 +133,6 @@ describe("portal GET /calendar", () => {
       "EQ-OUT",
       new Date("2026-08-01T00:00:00.000Z"),
     );
-    // Another customer of the same laboratory, due inside the window: not ours.
     const otherCustomer = await seedPortalCustomer({
       labOrgId: fleet.ctx.labOrgId,
       clientOrgId: "portal-client-b",
@@ -173,7 +161,6 @@ describe("portal GET /calendar", () => {
       "EQ-IN",
       new Date("2026-06-12T00:00:00.000Z"),
     );
-    // The host belongs to another laboratory (verified, active custom domain).
     await withStatusRepair((tx) =>
       tx.insert(organization).values({
         id: "lab-other",

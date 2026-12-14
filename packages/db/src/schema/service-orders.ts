@@ -1,4 +1,3 @@
-// Tables of the "service-orders" area. Part of the schema entry packages/db/src/schema.ts.
 import { sql } from "drizzle-orm";
 import { calendarDate } from "../calendar-date";
 import {
@@ -41,8 +40,6 @@ export const automaticSendAuditLog = pgTable(
   "automatic_send_audit_log",
   {
     id: serial("id").primaryKey(),
-    // Evidence trail: a soft reference on purpose (no FK, like the other
-    // audit tables), so the row survives deletion of its organization.
     organizationId: text("organization_id").notNull(),
     serviceOrderId: integer("service_order_id").references(
       () => serviceOrder.id,
@@ -62,11 +59,6 @@ export const automaticSendAuditLog = pgTable(
       string,
       unknown
     > | null>(),
-    /**
-     * The calibration whose certificate issuance fired the evaluation
-     * (`certificate_approved`). A soft reference, like the organization: one
-     * row per (order, calibration) keeps an issuance from firing twice.
-     */
     calibrationJobId: integer("calibration_job_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
@@ -81,17 +73,6 @@ export const automaticSendAuditLog = pgTable(
   ],
 );
 
-/**
- * The automatic send's open work: one row per order whose latest evaluation
- * was NOT final (deferred, left for review, blocked by data a person fixes).
- * Mutable state, not evidence (the audit log above keeps the history): the
- * `automatic-send` cron reads only these rows, oldest evaluation first
- * (rotation), and re-runs an order's send only when `input_fingerprint` (a
- * hash of what the send reads: the order, its quote, its calibrations, the
- * customer, prices) changed, or a day after its send last ran
- * (`last_full_evaluation_at`). A final outcome deletes the row (migration
- * 0145).
- */
 export const automaticSendOpenOrder = pgTable(
   "automatic_send_open_order",
   {
@@ -103,20 +84,12 @@ export const automaticSendOpenOrder = pgTable(
       .notNull()
       .references(() => serviceOrder.id, { onDelete: "cascade" }),
     milestone: text("milestone").$type<AutomaticSendMilestone>().notNull(),
-    /** The latest (non-final) outcome. */
     outcome: text("outcome").$type<AutomaticSendOutcome>().notNull(),
-    /** What the send read at its latest evaluation; null evaluates it next run. */
     inputFingerprint: text("input_fingerprint"),
-    /** Who the send acts as (the issuance's actor). */
     actorUserId: text("actor_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
-    /** The cron's last look at it (rotation: oldest first). */
     lastEvaluatedAt: timestamp("last_evaluated_at").defaultNow().notNull(),
-    /**
-     * When its send last ran (not an unchanged look): the safety net sends an
-     * unchanged order again a day after this (migration 0146).
-     */
     lastFullEvaluationAt: timestamp("last_full_evaluation_at")
       .defaultNow()
       .notNull(),
@@ -172,11 +145,6 @@ export const billingGroupServiceOrder = pgTable(
   ],
 );
 
-// Outsourced calibration cost capture so margin per
-// service order is visible. expected_cost_cents is set by the operator
-// before dispatch; actual_cost_cents + payable_link_id are populated
-// when the Conta Azul payable poll reconciles a matching payable.
-
 export const serviceOrderOutsourcedCost = pgTable(
   "service_order_outsourced_cost",
   {
@@ -207,10 +175,6 @@ export const serviceOrderOutsourcedCost = pgTable(
   ],
 );
 
-// =============================================================================
-// SERVICE ORDER - Operational intake, repair, quote and delivery workflow
-// =============================================================================
-
 export type ServiceOrderNumberingScope = "organization" | "unit";
 
 export type ServiceOrderSignatureData = {
@@ -230,9 +194,6 @@ export const serviceOrder = pgTable(
       .notNull()
       .references(() => organizationUnit.id, { onDelete: "restrict" }),
     serviceOrderNumber: text("service_order_number").notNull(),
-    // Opaque, non-sequential identifier for client-facing URLs (the portal
-    // routes by this instead of the enumerable serial id). Mirrors
-    // calibrationJob.verificationToken / billingDocument.publicId.
     publicId: text("public_id")
       .notNull()
       .unique()
@@ -252,9 +213,6 @@ export const serviceOrder = pgTable(
       .default("counter")
       .notNull(),
     sourceServiceOrderId: integer("source_service_order_id"),
-    // External / in-loco service order: the technician travels to the client
-    // to perform the work. Drives rendering the client service address on the
-    // lab print copy.
     isExternalService: boolean("is_external_service").default(false).notNull(),
     status: text("status")
       .$type<ServiceOrderStatus>()
@@ -265,8 +223,6 @@ export const serviceOrder = pgTable(
       .default("normal")
       .notNull(),
     openedAt: timestamp("opened_at").defaultNow().notNull(),
-    // When the technician actually started the budget/service work. Distinct
-    // from openedAt (OS creation); nullable and editable, not auto-set.
     serviceStartedAt: timestamp("service_started_at"),
     openedByUserId: text("opened_by_user_id")
       .notNull()
@@ -292,12 +248,8 @@ export const serviceOrder = pgTable(
     claimedDefect: text("claimed_defect").notNull(),
     intakeCondition: text("intake_condition").notNull(),
     accessories: text("accessories"),
-    // Marca de selagem (Inmetro; "lacre" coloquial) numbers: retirada na
-    // entrada / aposta na saída.
     removedSealingMarkNumber: text("removed_sealing_mark_number"),
     affixedSealingMarkNumber: text("affixed_sealing_mark_number"),
-    // Marca de Reparo (Inmetro / RBMLQ-I) — the glued repair mark applied by
-    // the permissionária.
     inmetroRepairMarkNumber: text("inmetro_repair_mark_number"),
     inmetroRepairMarkIssuedAt: timestamp("inmetro_repair_mark_issued_at"),
     inmetroRepairMarkAppliedAt: timestamp("inmetro_repair_mark_applied_at"),
@@ -355,7 +307,6 @@ export const serviceOrder = pgTable(
     index("service_order_technician_idx").on(table.responsibleTechnicianId),
     index("service_order_source_idx").on(table.sourceServiceOrderId),
     index("service_order_billing_document_idx").on(table.billingDocumentId),
-    // Target of the composite (id, organization) foreign keys of tenant children.
     unique("service_order_id_org_uidx").on(table.id, table.organizationId),
   ],
 );
@@ -387,10 +338,6 @@ export const serviceOrderAssetSnapshot = pgTable(
     observedIdentification: text("observed_identification"),
     photos: jsonb("photos").$type<string[]>().default([]).notNull(),
     specifications: jsonb("specifications").$type<Record<string, unknown>>(),
-    // Blueprint-driven instrument specs, frozen at intake as an ordered, printable
-    // [{label, value}] list so the printed OS renders any asset type's specs
-    // (not just weighing). Null for snapshots created before migration 0056 —
-    // the doc renderer falls back to the live asset-type blueprint for those.
     displaySpecs:
       jsonb("display_specs").$type<{ label: string; value: string }[]>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -438,7 +385,6 @@ export const serviceOrderIntakeDocument = pgTable(
   },
   (table) => [
     index("service_order_intake_document_order_idx").on(table.serviceOrderId),
-    // Numbers derive from the per-laboratory order number: unique per laboratory (migration 0125).
     uniqueIndex("service_order_intake_document_org_number_version_uidx").on(
       table.organizationId,
       table.documentNumber,
@@ -474,7 +420,6 @@ export const serviceOrderTag = pgTable(
   },
   (table) => [
     index("service_order_tag_order_idx").on(table.serviceOrderId),
-    // Numbers derive from the per-laboratory order number: unique per laboratory (migration 0125).
     uniqueIndex("service_order_tag_org_number_uidx").on(
       table.organizationId,
       table.tagNumber,
@@ -515,7 +460,6 @@ export const serviceOrderDeliveryDocument = pgTable(
   },
   (table) => [
     index("service_order_delivery_document_order_idx").on(table.serviceOrderId),
-    // Numbers derive from the per-laboratory order number: unique per laboratory (migration 0125).
     uniqueIndex("service_order_delivery_document_org_number_version_uidx").on(
       table.organizationId,
       table.documentNumber,
@@ -646,7 +590,6 @@ export const serviceOrderQuote = pgTable(
       table.serviceOrderId,
       table.version,
     ),
-    // Numbers derive from the per-laboratory order number: unique per laboratory (migration 0125).
     uniqueIndex("service_order_quote_org_number_version_uidx").on(
       table.organizationId,
       table.quoteNumber,
@@ -659,7 +602,6 @@ export const serviceOrderQuote = pgTable(
       foreignColumns: [serviceOrder.id, serviceOrder.organizationId],
       name: "service_order_quote_service_order_id_tenant_fk",
     }).onDelete("cascade"),
-    // Target of the composite (id, organization) foreign keys of tenant children.
     unique("service_order_quote_id_org_uidx").on(
       table.id,
       table.organizationId,
@@ -679,7 +621,6 @@ export const serviceOrderQuoteItem = pgTable(
       .references(() => serviceOrderQuote.id, { onDelete: "cascade" }),
     type: text("type").$type<ServiceOrderItemType>().notNull(),
     description: text("description").notNull(),
-    // Optional catalog reference for "part" items; free-form items keep null
     materialId: integer("material_id").references(() => material.id, {
       onDelete: "set null",
     }),
@@ -753,7 +694,6 @@ export const serviceOrderExecution = pgTable(
       foreignColumns: [serviceOrder.id, serviceOrder.organizationId],
       name: "service_order_execution_service_order_id_tenant_fk",
     }).onDelete("cascade"),
-    // Target of the composite (id, organization) foreign keys of tenant children.
     unique("service_order_execution_id_org_uidx").on(
       table.id,
       table.organizationId,
@@ -777,7 +717,6 @@ export const serviceOrderExecutionItem = pgTable(
     ),
     type: text("type").$type<ServiceOrderItemType>().notNull(),
     description: text("description").notNull(),
-    // Optional catalog reference for "part" items; free-form items keep null
     materialId: integer("material_id").references(() => material.id, {
       onDelete: "set null",
     }),
@@ -812,10 +751,7 @@ export const serviceOrderEventLog = pgTable(
   "service_order_event_log",
   {
     id: serial("id").primaryKey(),
-    // Evidence trail: a soft reference on purpose (no FK, like the other
-    // audit tables), so the row survives deletion of its organization.
     organizationId: text("organization_id").notNull(),
-    // Soft references (no FK): the event trail outlives the order and its unit.
     unitId: integer("unit_id").notNull(),
     serviceOrderId: integer("service_order_id").notNull(),
     actorType: text("actor_type").$type<ServiceOrderActorType>().notNull(),
@@ -951,11 +887,6 @@ export const serviceOrderNumberingSequence = pgTable(
   ],
 );
 
-/**
- * Why a public access token stopped granting access:
- * - "decided": the quote it grants access to was approved or rejected.
- * - "superseded": a newer quote version was sent for the same service order.
- */
 export type ServiceOrderTokenRevokedReason = "decided" | "superseded";
 
 export const serviceOrderPublicAccessToken = pgTable(
@@ -972,10 +903,6 @@ export const serviceOrderPublicAccessToken = pgTable(
       onDelete: "cascade",
     }),
     tokenHash: text("token_hash").notNull(),
-    // Peppered HMAC-SHA-256 of the human-typeable approval code. Only set on
-    // the grant minted at quote send; redemption-minted sibling tokens keep it
-    // NULL. Nullable + unique is safe: Postgres unique indexes admit multiple
-    // NULLs.
     codeHash: text("code_hash"),
     scope: text("scope").default("service_order").notNull(),
     expiresAt: timestamp("expires_at"),
@@ -999,12 +926,6 @@ export const serviceOrderPublicAccessToken = pgTable(
   ],
 );
 
-/**
- * Per-IP failed-attempt counter for the public approval-code redemption
- * endpoint. Fixed-window buckets: one row per (ip_hash, window_starts_at).
- * The IP is stored as a SHA-256 hash (no raw PII at rest); the row carries no
- * organization/FK because the traffic is pre-auth and unattributable.
- */
 export const publicCodeRedeemThrottle = pgTable(
   "public_code_redeem_throttle",
   {
@@ -1022,19 +943,6 @@ export const publicCodeRedeemThrottle = pgTable(
   ],
 );
 
-// =============================================================================
-// SERVICE ORDER EMAIL LOG - Idempotency / dedup (REQ-SOEMAIL-007)
-// =============================================================================
-
-/**
- * Records each sent transition email keyed by (serviceOrderId, eventKey).
- * A UNIQUE constraint on (service_order_id, event_key) enforces at-most-once
- * dispatch per service-order lifecycle event (REQ-SOEMAIL-008).
- *
- * The send-once helper in apps/api claims a row before dispatch and deletes it
- * on failure so a retry can resend (REQ-SOEMAIL-009). Only apps/api has DB
- * access; packages/notifications remains DB-free (preserves REQ-004 boundary).
- */
 export const serviceOrderEmailLog = pgTable(
   "service_order_email_log",
   {
@@ -1045,9 +953,7 @@ export const serviceOrderEmailLog = pgTable(
     serviceOrderId: integer("service_order_id")
       .notNull()
       .references(() => serviceOrder.id, { onDelete: "cascade" }),
-    /** Stable event key, e.g. "nova_os", "orcamento_sent:42". */
     eventKey: text("event_key").notNull(),
-    /** Resolved recipient address at send time (informational). */
     recipientEmail: text("recipient_email"),
     sentAt: timestamp("sent_at").defaultNow().notNull(),
   },
@@ -1066,13 +972,6 @@ export const serviceOrderEmailLog = pgTable(
   ],
 );
 
-// =============================================================================
-// SERVICE ORDER EMAIL OUTBOX - Transactional outbox for customer status emails
-// =============================================================================
-// Rows are written in the SAME database transaction as the triggering status
-// change so that a rollback never produces an orphaned email dispatch.
-// A separate worker drains this table and sends the actual email.
-
 export const serviceOrderEmailOutbox = pgTable(
   "service_order_email_outbox",
   {
@@ -1080,38 +979,21 @@ export const serviceOrderEmailOutbox = pgTable(
     organizationId: text("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
-    // Nullable to match how events store unitId — some paths may not have it.
     unitId: integer("unit_id"),
     serviceOrderId: integer("service_order_id")
       .notNull()
       .references(() => serviceOrder.id, { onDelete: "cascade" }),
-    // Stable per-transition dedup key, e.g. "status_email:repair_in_progress".
     eventKey: text("event_key").notNull(),
-    // The service-order status that triggered this outbox entry.
     targetStatus: text("target_status").notNull(),
-    // Minimal snapshot needed to send later; worker may re-load the order.
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
     attempts: integer("attempts").default(0).notNull(),
     lastError: text("last_error"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
-    // Terminal "done" marker — set only when the row is successfully sent (or
-    // gracefully skipped). A NULL processedAt means the row is still owed.
     processedAt: timestamp("processed_at"),
-    // Explicit dead-letter marker (REQ-REL-OBS-003) — set when a release pushes
-    // `attempts` to `maxAttempts`, i.e. the row will never be drained again.
-    // Before this, an exhausted row simply stopped being selected (silently);
-    // now it is a queryable state. Distinct from processedAt (which means
-    // "succeeded").
     deadLetterAt: timestamp("dead_letter_at"),
-    // Lease marker — set when a drain claims the row for in-flight processing.
-    // The drain reclaims a row whose lease is older than the lease window, so a
-    // run killed mid-send (claimedAt set, processedAt still NULL) auto-recovers
-    // instead of stranding. Cleared on send failure (released for retry).
     claimedAt: timestamp("claimed_at"),
   },
   (table) => [
-    // At most one outbox row per (service order, transition event). INSERT with
-    // onConflictDoNothing prevents duplicates on re-entry / retries.
     unique("service_order_email_outbox_order_event_uidx").on(
       table.serviceOrderId,
       table.eventKey,

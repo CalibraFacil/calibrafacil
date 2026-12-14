@@ -6,58 +6,21 @@ import {
   type DataPolicy,
 } from "./data-policy";
 
-/**
- * Operation availability, derived instead of hand-maintained.
- *
- * "Can I do this?" is not a single `isDesktop` boolean: it is three independent
- * questions:
- *
- * 1. **Capability** — does this host implement the mechanism at all?
- * 2. **Availability** — are the cloud, the local process and the local cache
- *    ready, and is the target entity synchronized?
- * 3. **Authorization** — may this identity do this here? The server stays
- *    authoritative for that one; nothing in this module replaces a permission
- *    check.
- *
- * This module answers only (2), and it answers it from
- * `calibraApiPolicyRegistry` plus a runtime health snapshot — so reclassifying
- * a method's data policy moves its availability with it, and no second
- * registry has to be kept in sync.
- */
-
-/** Cloud reachability as *observed*, never as `navigator.onLine` reports it. */
 export type CloudReachability = "reachable" | "unreachable" | "unknown";
 
-/** Health of the local desktop server process (`apps/local-server`). */
 export type LocalRuntimeHealth = "healthy" | "unavailable" | "unknown";
 
 export type RuntimeHealthSnapshot = {
   isDesktop: boolean;
   cloud: CloudReachability;
   localRuntime: LocalRuntimeHealth;
-  /** The local cache finished its first bootstrap (a sync cursor exists). */
   localCacheBootstrapped: boolean;
   pendingOutboxCount: number;
   conflictCount: number;
 };
 
-/**
- * What the caller knows about the entity a command targets. Both fields are
- * optional: omitting them means "not applicable / not known", and the
- * evaluator will not invent a blocker from missing information.
- */
 export type OperationTargetState = {
-  /**
-   * `false` when the record was created offline and has no canonical cloud id
-   * yet. Sending a cloud command for it would 404 — or, worse, create a
-   * duplicate alongside the queued creation.
-   */
   synced?: boolean;
-  /**
-   * `true` when this record has local writes the cloud has not acknowledged.
-   * A cloud command would then decide against stale server state, which for a
-   * regulated transition (approve, deliver, issue) is not an acceptable race.
-   */
   hasPendingLocalChanges?: boolean;
 };
 
@@ -68,7 +31,6 @@ type OperationUnavailableReason =
   | "entity-not-synced"
   | "entity-has-pending-changes";
 
-/** Where an available operation will actually execute. */
 type OperationSource =
   | "cloud"
   | "local-cache"
@@ -80,7 +42,6 @@ export type OperationAvailability =
       available: true;
       source: OperationSource;
       policy: DataPolicy;
-      /** Set when the operation runs, but against data that may be stale. */
       staleness?: "local-cache-may-lag-cloud";
     }
   | {
@@ -88,7 +49,6 @@ export type OperationAvailability =
       reason: OperationUnavailableReason;
       policy: DataPolicy;
       message: string;
-      /** A manual sync can plausibly clear this blocker. */
       resolvableBySync: boolean;
     };
 
@@ -125,13 +85,6 @@ export type EvaluateOperationAvailabilityInput<
   target?: OperationTargetState;
 };
 
-/**
- * Decide whether a product API method can run right now, and say why not in
- * terms the UI can act on. Never returns "unavailable" from an *unknown*
- * signal: an unobserved cloud or an unknown local runtime is treated as
- * optimistically available, because failing a real request produces a better
- * error than pre-emptively hiding a working action.
- */
 export function evaluateOperationAvailability<
   TNamespace extends CalibraApiNamespace,
 >({
@@ -168,11 +121,6 @@ function evaluatePolicyAvailability(
   }
 }
 
-/**
- * One product API method a UI section needs, with its data policy resolved.
- * Build it with {@link operation} so the namespace and method are checked
- * against `CalibraApi` and an unknown pair fails at compile time.
- */
 export type OperationRef = {
   namespace: CalibraApiNamespace;
   method: string;
@@ -190,14 +138,6 @@ export function operation<TNamespace extends CalibraApiNamespace>(
   };
 }
 
-/**
- * Whether a section that renders from (or acts through) every one of
- * `operations` can run right now. The first blocker wins, so the caller can
- * show its reason; when all are available the result describes the first.
- * Replaces runtime sniffing (`isDesktopRuntime()`) as the way to decide that a
- * feature is shown: the answer follows the data-policy registry, so moving a
- * method between policies moves every section that calls it.
- */
 export function evaluateOperationsAvailability({
   operations,
   health,
@@ -227,9 +167,6 @@ function evaluateBrowserAvailability(
   policy: DataPolicy,
   health: RuntimeHealthSnapshot,
 ): OperationAvailability {
-  // The browser has no local runtime; everything is a cloud call. Only an
-  // *observed* unreachable cloud blocks, and the browser does not observe one
-  // today, so this is effectively always available.
   if (health.cloud === "unreachable") {
     return unavailable(policy, "cloud-unreachable");
   }
@@ -246,8 +183,6 @@ function evaluateCloudCommand(
     return unavailable(policy, "cloud-unreachable");
   }
 
-  // Entity-level blockers only matter when the command can actually run;
-  // reporting them while offline would bury the real reason.
   if (target?.synced === false) {
     return unavailable(policy, "entity-not-synced");
   }
@@ -272,8 +207,6 @@ function evaluateLocalFirstRead(
     };
   }
 
-  // No usable cache yet: the read falls through to the cloud, so it lives or
-  // dies with cloud reachability.
   if (health.cloud === "unreachable") {
     return unavailable(
       policy,

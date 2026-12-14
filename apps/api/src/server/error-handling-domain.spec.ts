@@ -13,9 +13,6 @@ import {
 import { applyErrorHandling, type ErrorHandlingDeps } from "./error-handling";
 import type { Env } from "./env";
 
-// REQ-DE-2: applyErrorHandling maps any thrown DomainError to
-// { error, code, details? } with its status; only 5xx is a reported defect.
-
 function makeDeps(): ErrorHandlingDeps {
   return { report: vi.fn(), flush: vi.fn(async () => {}) };
 }

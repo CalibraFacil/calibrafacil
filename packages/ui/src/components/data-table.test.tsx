@@ -69,8 +69,6 @@ describe("DataTable row interactions", () => {
           {
             id: "menu",
             header: "Ações",
-            // A menu popup or dialog renders outside the row's DOM, but React
-            // still bubbles its events through the row.
             cell: () => createPortal(<div>Remover padrão</div>, document.body),
           },
         ]}
@@ -110,10 +108,6 @@ describe("DataTable row interactions", () => {
     expect(first?.tabIndex).toBe(0);
     expect(second?.tabIndex).toBe(-1);
     expect(second?.getAttribute("aria-current")).toBe("true");
-    // The current row's look is keyed on that attribute in tables.css, one
-    // box-shadow writer per cell: the selection bar composes with the focus
-    // ring (top and bottom kept on the first cell), and the fill is the card
-    // with the selection tint over it (opaque, never the tray).
     const css = readFileSync(
       join(import.meta.dirname, "..", "styles", "tables.css"),
       "utf8",
@@ -125,12 +119,10 @@ describe("DataTable row interactions", () => {
       /tr\[aria-current="true"\]:focus-visible\s*> td:first-child \{[^}]*inset 0 2px var\(--ring\),[^}]*inset 0 -2px var\(--ring\),[^}]*inset 4px 0 var\(--select\);/,
     );
 
-    // The caller's key handler replaces the built-in Enter → onRowClick.
     fireEvent.keyDown(first!, { key: "Enter" });
     expect(onKeyDown).toHaveBeenCalledOnce();
     expect(onRowClick).not.toHaveBeenCalled();
 
-    // A click runs the caller's handler, then onRowClick.
     fireEvent.click(first!);
     expect(onClick).toHaveBeenCalledOnce();
     expect(onRowClick).toHaveBeenCalledWith({ id: 1, name: "NC-001" });
@@ -160,17 +152,13 @@ describe("DataTable surfaces (table system T1)", () => {
       <DataTable columns={orderColumns} data={orders} itemName="ordens" />,
     );
     expect(container.querySelector('[data-slot="data-table"]')).not.toBeNull();
-    // A descendant rule keyed on the slots, outside any layer so it beats the
-    // frame's own utilities: a `hidden md:block` wrapper does not matter.
     const css = readFileSync(
       join(import.meta.dirname, "..", "styles", "tables.css"),
       "utf8",
     );
-    // Unindented: a top-level rule, not one inside `@layer base`.
     expect(css).toMatch(
       /\n\[data-slot="list-frame"\] \[data-slot="data-table"\] \{\s*background-color: transparent;\s*padding: 0;/,
     );
-    // No fixed minimum width forcing sideways scroll on narrow tables.
     expect(container.innerHTML).not.toContain("min-w-[48rem]");
   });
 
@@ -179,7 +167,6 @@ describe("DataTable surfaces (table system T1)", () => {
       <DataTable columns={orderColumns} data={orders} itemName="ordens" />,
     );
     expect(screen.getByRole("table", { name: "Ordens" })).toBeTruthy();
-    // The region is named always, not only while it overflows.
     expect(
       screen.getByRole("region", { name: "Tabela de ordens" }),
     ).toBeTruthy();
@@ -257,7 +244,6 @@ describe("DataTable states (table system T5)", () => {
     const rows = container.querySelectorAll('[data-slot="table-skeleton-row"]');
     expect(rows).toHaveLength(3);
     expect(rows[0]?.querySelectorAll("td")).toHaveLength(3);
-    // The skeleton cells are ordinary cells: same height token as real rows.
     expect(rows[0]?.querySelector("td")?.getAttribute("data-slot")).toBe(
       "table-cell",
     );
@@ -302,7 +288,6 @@ describe("DataTable footer (table system T5)", () => {
     );
     expect(screen.getByText("1–2 de 2 ordens")).toBeTruthy();
     expect(screen.queryByRole("navigation")).toBeNull();
-    // The same footer component a list page renders on its tray.
     expect(container.querySelector('[data-slot="list-footer"]')).not.toBeNull();
   });
 

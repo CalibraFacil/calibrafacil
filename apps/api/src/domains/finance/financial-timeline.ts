@@ -38,11 +38,6 @@ import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { getFinancialIntegrationState } from "./billing-readiness";
 import { isRecord } from "@calibra-facil/shared/record";
 
-/**
- * What the builders read through: an org-bound transaction handle
- * (`orgDb(org).transaction((tx) => ...)`), so every statement runs under the
- * organization the caller named for row-level security.
- */
 type FinancialReader = Pick<OrgExecutor, "select">;
 import {
   evaluateOrderBlockers,
@@ -177,7 +172,6 @@ function mapFiscalDocument(input: {
   const hasEvidence = Boolean(
     textValue(fiscal.number) ?? textValue(fiscal.accessKey),
   );
-  // Fiscal availability follows the centralized financial freshness threshold.
   const availability =
     input.freshness.status === "stale" || input.freshness.status === "unknown"
       ? "WARNINGS"
@@ -420,9 +414,6 @@ function matchFiscalLinksToDocument(input: {
     const metadata = link.metadata ?? null;
     const saleRemoteId = linkFiscalSaleRemoteId(metadata);
     const contractRemoteId = linkFiscalContractRemoteId(metadata);
-    // Exact sale/contract linkage is required for row-level fiscal confidence.
-    // Conta Azul NF-e product-invoice metadata currently has no sale linkage, so
-    // those links remain unattached instead of falling back to customer names.
     if (saleRemoteId && saleRemoteIds.has(saleRemoteId)) return true;
     if (contractRemoteId && saleRemoteIds.has(contractRemoteId)) return true;
     return false;
@@ -492,7 +483,6 @@ export async function buildServiceOrderFinancialStatus(params: {
 
   if (!order) return null;
 
-  // The order's calibrations, opened from it or linked to it (spec §3.6).
   const calibrationsByOrder = await loadServiceOrderCalibrations(
     executor,
     params.organizationId,
@@ -511,12 +501,8 @@ export async function buildServiceOrderFinancialStatus(params: {
     params.organizationId,
     executor,
   );
-  // The billing-readiness resolver intentionally ignores VOID documents, so a
-  // voided service-order document can return to the ready/blocker path here.
   const resolved = resolvedLinks.get(order.id) ?? null;
 
-  // A calibration billed alone (or by another order) blocks the order until
-  // that document is voided; it is not the order's document.
   const billedElsewhere = resolved
     ? []
     : ((
@@ -527,8 +513,6 @@ export async function buildServiceOrderFinancialStatus(params: {
         )
       ).get(order.id) ?? []);
 
-  // What the order's document will charge, before it is billed (the send
-  // writes it with no draft), and the quote-repeats-calibration check.
   const preview = resolved
     ? null
     : (
@@ -758,8 +742,6 @@ export async function buildCustomerFinancialTimeline(params: {
       and(
         eq(billingDocument.organizationId, params.organizationId),
         eq(billingDocument.customerId, params.customerId),
-        // The customer itself resolves at org scope, but financial amounts stay
-        // unit-scoped so restricted users cannot infer other units' balances.
         buildUnitScopeCondition(billingDocument.unitId, params.scope),
       ),
     )

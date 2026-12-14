@@ -20,7 +20,6 @@ export function SectionCard({
   actionLabel: string
   onAction: () => void
   count?: number
-  /** Shown instead of the body while `count` is 0. */
   emptyText?: string
   children: ReactNode
 }) {

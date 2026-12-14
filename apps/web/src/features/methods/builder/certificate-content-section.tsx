@@ -58,13 +58,6 @@ export function CertificateContentSection({
             }
           />
         </Field>
-        {/* Only the budget toggle is offered, because only the budget is
-            rendered. `certifiedValuesDisplay`, `massCompositionDisplay` and
-            `decisionRuleStatement` are still persisted — the templates carry
-            the laboratory's intent for them — but the fixed layout does not
-            draw those blocks yet, and a switch that changes nothing is worse
-            than an absent one: it reads as a certificate feature the lab has
-            configured and can rely on. Restore the controls with the blocks. */}
         <div className="grid gap-3 md:grid-cols-3">
           <CertificateDisplaySelect
             label={t`Orçamento de incerteza`}
@@ -124,11 +117,6 @@ export function CertificateContentSection({
 
 const UNDECLARED = 'undeclared'
 
-/**
- * The decision rule of the method (ISO/IEC 17025 7.8.6, ILAC-G8):
- * the as-found verdict and the customer's out-of-tolerance alert follow it.
- * The guard-band rules use the per-point `incerteza_expandida_antes`.
- */
 function DecisionRuleSelect({
   value,
   onChange,

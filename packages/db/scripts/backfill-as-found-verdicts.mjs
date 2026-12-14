@@ -1,24 +1,3 @@
-/**
- * Backfill the AS-FOUND reliability verdict (`as_found_conformity` +
- * `as_found_margins`) for calibration jobs approved BEFORE the columns existed
- * (migration 0065 added them nullable; only new approvals populate them).
- *
- * The frozen `results` jsonb of historical jobs already carries the as-found
- * margin key, so this unlocks the ILAC-G24 / NCSL RP-1 interval analysis for
- * past cycles instead of waiting years for ≥3 new ones per asset.
- *
- * The verdict logic MIRRORS apps/api/src/domains/jobs/as-found-reliability-verdict.ts
- * exactly: read ONLY `margem_conformidade_antes` (never the as-left `_apos`
- * key), flatten nested point arrays, tolerate comma decimals; zero points →
- * UNKNOWN. Keep the two in lock-step.
- *
- * Idempotent: only touches rows where `as_found_conformity IS NULL` and the
- * job has actually been approved (`approved_at IS NOT NULL`).
- *
- * Dry-run by default. Pass --apply to write.
- *   DATABASE_URL=<env> node packages/db/scripts/backfill-as-found-verdicts.mjs
- *   DATABASE_URL=<env> node packages/db/scripts/backfill-as-found-verdicts.mjs --apply
- */
 import "dotenv/config";
 import postgres from "postgres";
 

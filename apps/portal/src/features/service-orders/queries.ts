@@ -14,7 +14,6 @@ export type ServiceOrdersFilters = {
   statusFilter: ServiceOrderStatus | "";
 };
 
-/** One page of the customer's service orders; the previous page stays while the next loads. */
 export function useServiceOrders(
   filters: ServiceOrdersFilters,
   { enabled = true }: { enabled?: boolean } = {},
@@ -37,7 +36,6 @@ export function useServiceOrders(
   });
 }
 
-/** `id` is the order's opaque `publicId`. */
 export function useServiceOrderDetail(id: string) {
   const keys = usePortalKeys();
   return useQuery({
@@ -63,7 +61,6 @@ export function useServiceOrderFinancialSummary(id: string) {
   });
 }
 
-/** What a quote decision changes: the order, the lists that show its status and the dashboard counters. */
 function useInvalidateAfterQuoteDecision(id: string) {
   const queryClient = useQueryClient();
   const keys = usePortalKeys();
@@ -85,8 +82,6 @@ export function useApproveQuote(
 ) {
   const invalidate = useInvalidateAfterQuoteDecision(id);
   return useMutation({
-    // `acceptedTerms` is the customer's explicit acknowledgement (the
-    // checkbox of the approval page), sent as it was ticked.
     mutationFn: ({
       quoteId,
       acceptedTerms,

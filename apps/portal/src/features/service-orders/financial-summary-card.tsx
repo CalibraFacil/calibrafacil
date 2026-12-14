@@ -28,8 +28,6 @@ function financialSummaryLabel(state: PortalFinancialSummary["state"]) {
 }
 
 function financialSummaryDescription(summary: PortalFinancialSummary) {
-  // The due day is a calendar date (stored at UTC midnight); paid and
-  // available-at are real moments, shown on the laboratory's day.
   const dueDate = formatCalendarDate(summary.dueDate, "date-long", {
     empty: "",
   });
@@ -74,13 +72,6 @@ function financialSummaryTone(summary: PortalFinancialSummary): SignalTone {
 
 const CARD_CLASS = "rounded-xl border bg-card shadow-xs/5";
 
-/**
- * The rail's "Financeiro" block, in the same surface as the other rail
- * sections. It decides before it shows: while the summary loads, and when the
- * laboratory shares none (`visible: false`, or no state), it renders nothing,
- * so no loading card appears only to vanish and shift the rail. A failed load
- * says so and offers a retry.
- */
 export function FinancialSummaryCard({
   summary,
   isError,
@@ -183,8 +174,6 @@ export function FinancialSummaryCard({
                         {content}
                       </a>
                     ) : (
-                      // No customer-safe link: the document exists but only the
-                      // laboratory hands it over, and the row says so.
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg border px-3 py-2 text-sm">
                         <span>{document.label}</span>
                         <span className="text-muted-foreground">

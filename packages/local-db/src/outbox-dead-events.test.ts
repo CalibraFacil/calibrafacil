@@ -270,7 +270,6 @@ describe("REQ-OB-3: discarding and re-queueing dead events", () => {
     expect(readOutbox(database, eventId)?.discarded_at).toEqual(
       expect.any(String),
     );
-    // The event itself is still on disk: only the queue entry is gone.
     expect(
       database
         .prepare<
@@ -499,7 +498,6 @@ INSERT INTO outbox (
       status: "failed",
       error_code: null,
     });
-    // A row already backing off was not a dead-on-arrival one: left alone.
     expect(
       readOutbox(database, "event:backing-off-permanent-code"),
     ).toMatchObject({ status: "failed", error_code: null });

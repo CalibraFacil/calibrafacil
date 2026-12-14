@@ -1,4 +1,3 @@
-// Entity reads and recipient lookups the recipes share.
 import {
   asset,
   calibrationJob,
@@ -13,9 +12,6 @@ import { labDaysUntil, resolveLabTimeZone } from "@calibra-facil/shared";
 import { getRecipientsByRole } from "../delivery";
 import { findJobLaboratory, inOrg } from "../lab-scope";
 
-/**
- * Get job details for notification context
- */
 export async function getJobDetails(jobId: number): Promise<{
   jobIdentifier: string;
   organizationId: string;
@@ -45,9 +41,6 @@ export async function getJobDetails(jobId: number): Promise<{
   return job ?? null;
 }
 
-/**
- * Get asset details for notification context
- */
 export async function getAssetDetails(
   organizationId: string,
   assetId: number,
@@ -73,7 +66,6 @@ export async function getAssetDetails(
   return assetData ?? null;
 }
 
-/** A user's display name, or `fallback` when the user is gone. */
 export async function getUserName(
   userId: string,
   fallback: string,
@@ -87,12 +79,10 @@ export async function getUserName(
   return row?.name ?? fallback;
 }
 
-/** The lab members who run the laboratory: the usual audience of a compliance alert. */
 export function adminsAndOwners(organizationId: string): Promise<string[]> {
   return getRecipientsByRole(organizationId, ["admin", "owner"]);
 }
 
-/** Every member of an organization (a portal customer's CLIENT organization, for instance). */
 export async function listMemberIds(organizationId: string): Promise<string[]> {
   const members = await inOrg(organizationId, (o) =>
     o
@@ -103,7 +93,6 @@ export async function listMemberIds(organizationId: string): Promise<string[]> {
   return members.map((m) => m.userId);
 }
 
-/** The portal organization and name of a customer of `laboratoryId`, when it has a portal. */
 export async function getCustomerPortalContact(
   laboratoryId: string,
   customerId: number,
@@ -121,10 +110,6 @@ export async function getCustomerPortalContact(
   return row;
 }
 
-/**
- * Calculate whole laboratory days remaining until a calendar date (0 on the
- * day itself, negative once past).
- */
 export function getDaysRemaining(dueDate: Date, timeZone?: string): number {
   return labDaysUntil(dueDate, new Date(), timeZone);
 }

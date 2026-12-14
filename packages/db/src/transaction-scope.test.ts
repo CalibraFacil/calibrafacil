@@ -8,12 +8,6 @@ import {
   type OpenTransaction,
 } from "./transaction-scope";
 
-// The transaction scope, against a fake database: what the scope itself
-// promises (which transaction `db` resolves to, when deferred work runs, what a
-// stray continuation sees). That the real Postgres commits, rolls back and
-// nests savepoints as the fake models is proved in apps/api
-// (src/lib/transaction-scope.int.spec.ts and the sync specs).
-
 type FakeTx = {
   marker: string;
   select: () => string;
@@ -64,7 +58,6 @@ const sleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 beforeEach(() => {
-  // Nothing connects: the driver is lazy, and the unscoped branch only builds it.
   vi.stubEnv("DATABASE_URL", "postgres://u:p@127.0.0.1:1/unused");
 });
 
@@ -96,7 +89,7 @@ describe("what `db` resolves to", () => {
       run(async () => {
         const markers: unknown[] = [marker()];
         for (const delay of delays) {
-          // oxlint-disable-next-line eslint/no-await-in-loop -- the interleaving is the point.
+          // oxlint-disable-next-line eslint/no-await-in-loop
           await sleep(delay);
           markers.push(marker());
         }
@@ -145,7 +138,6 @@ describe("savepoints", () => {
           throw new Error("inner failed");
         }),
       ).rejects.toThrow("inner failed");
-      // Work after the failed part still runs on the same transaction.
       expect(marker()).toBe("tx-1");
     });
 

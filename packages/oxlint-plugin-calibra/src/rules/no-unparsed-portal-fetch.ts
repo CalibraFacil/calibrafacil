@@ -7,25 +7,12 @@ import {
   type UnknownRecord,
 } from "../lib/rule-support.ts";
 
-// The client portal reads every API answer through ONE module,
-// apps/portal/src/lib/api-fetch.ts (`fetchPortalJson`, `fetchPortalResponse` +
-// `readPortalJson`/`readPortalJsonResult`, `fetchExternalJson`). It checks the
-// JSON body against a @calibra-facil/contracts schema (strict in development
-// and tests, warn in production), so a server/portal shape mismatch fails where
-// it is introduced instead of showing up as `undefined` in a page.
-//
-// A raw `fetch(...)` or a `<response>.json()` anywhere else under
-// apps/portal/src is an unparsed (`any`) read: it is what the ~55 pre-contract
-// call sites were. This rule keeps new ones out. The helper module itself and
-// tests are exempt.
-
 const PORTAL_SRC_PATTERN = /(^|\/)apps\/portal\/src\//;
 const HELPER_PATTERN = /(^|\/)apps\/portal\/src\/lib\/api-fetch\.ts$/;
 
 const MESSAGE =
   "Do not call fetch() or read .json() directly in the portal. Use fetchPortalJson(path, schema, { errorMessage }) from @/lib/api-fetch (or fetchPortalResponse + readPortalJson / readPortalJsonResult when the HTTP status decides what to render) with a schema from @calibra-facil/contracts, so the response is validated.";
 
-/** `fetch(...)` / `globalThis.fetch(...)` / `window.fetch(...)`. */
 function isFetchCall(callee: UnknownRecord | null): boolean {
   if (!callee) return false;
   if (callee.type === "Identifier") return callee.name === "fetch";
@@ -41,7 +28,6 @@ function isFetchCall(callee: UnknownRecord | null): boolean {
   );
 }
 
-/** `<anything>.json()`, with no arguments (a Response body read). */
 function isBodyJsonCall(callee: UnknownRecord | null, args: unknown): boolean {
   if (callee?.type !== "MemberExpression" || callee.computed === true) {
     return false;

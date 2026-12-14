@@ -119,7 +119,6 @@ describe("Field", () => {
     expect(screen.getByLabelText("Título").tagName).toBe("INPUT");
     expect(screen.getByLabelText("Observações").tagName).toBe("TEXTAREA");
     expect(screen.getByLabelText("Prazo").tagName).toBe("SELECT");
-    // Two fields never share an id.
     expect(screen.getByLabelText("Título").id).not.toBe(
       screen.getByLabelText("Observações").id,
     );

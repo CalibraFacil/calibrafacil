@@ -1,16 +1,3 @@
-/**
- * Customer-facing §7.10 out-of-tolerance notification email dispatcher.
- *
- * Sibling to sendServiceOrderCustomerEmail — same contract:
- *  - Recipient/brand are resolved by the caller (the oot email-outbox drain),
- *    which loads everything from the notification's own org scope.
- *  - The caller supplies the rendered React element, keeping this dispatcher
- *    template-agnostic.
- *  - Transport errors never propagate; the drain decides retry/dead-letter
- *    from the returned result.
- *  - Supports attaching the generated notification PDF (the §7.10 letter).
- */
-
 import { render } from "@react-email/render";
 import {
   formatFromEmail,
@@ -25,15 +12,10 @@ import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
 export interface OotCustomerEmailInput {
-  /** Already-validated recipient address (the notification's snapshot). */
   recipientEmail: string;
-  /** Brand resolved via getLabEmailBrand(notification.organizationId). */
   brand: EmailBrand | undefined;
-  /** Email subject line (pt-BR). */
   subject: string;
-  /** The email React element (OotNotificationEmail). */
   email: React.ReactNode;
-  /** Optional PDF attachment — the generated §7.10 notification letter. */
   attachment?: { filename: string; content: Uint8Array };
 }
 

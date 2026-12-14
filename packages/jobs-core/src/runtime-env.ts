@@ -10,7 +10,6 @@ import type { Env, ObjectBucket } from "./runtime-types";
 type WorkerConfig = ReturnType<typeof loadWorkerConfig>;
 type StorageSettings = WorkerConfig["storage"];
 
-/** One bucket of the configured S3-compatible store, reduced to the two calls the handlers make. */
 export function createObjectBucket(
   storage: StorageSettings,
   bucketName: string,
@@ -58,12 +57,6 @@ export function createObjectBucket(
   };
 }
 
-/**
- * The handlers' `Env` from the validated worker configuration. The one mapping:
- * the always-on worker and the API's in-process runner (cron, the development
- * `local` mode) both build their environment here, so a field a handler starts to
- * need is added once and reaches both.
- */
 export function createJobsEnv(config: WorkerConfig): Env {
   const { storage } = config;
 
@@ -75,7 +68,6 @@ export function createJobsEnv(config: WorkerConfig): Env {
     MEDIA_BUCKET: createObjectBucket(storage, storage.mediaBucketName ?? ""),
     GOTENBERG_URL: config.rendering.gotenbergUrl,
     GOTENBERG_TOKEN: config.rendering.gotenbergToken,
-    // The master key and every SIGNING_TSA_* variable.
     ...workerSigningEnv(config.signing),
     INTEGRATIONS_MASTER_KEY: config.integrations.masterKey,
     PUBLIC_API_MASTER_KEY: config.integrations.publicApiMasterKey,

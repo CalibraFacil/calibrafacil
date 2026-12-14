@@ -19,7 +19,6 @@ function row(
 }
 
 describe("buildIntervalInsight", () => {
-  // Falling margin across ~6-month cycles → DRIFTING (mirrors the engine, through the row map).
   it("classifies a falling margin as DRIFTING and shapes the trend series", () => {
     const rows = [
       row("2024-01-01T00:00:00.000Z", "CONFORMING", [1.0]),
@@ -43,9 +42,6 @@ describe("buildIntervalInsight", () => {
     expect(insight.fingerprint).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
-  // REQ-MLR-050: the insight is regime-agnostic — there is no LEGAL_FIXED path and no
-  // legal-metrology input; a healthy history yields a real STABLE recommendation (a legal
-  // instrument is no longer silenced — its verification periodicity is a separate track).
   it("yields a STABLE recommendation regardless of regime (no LEGAL_FIXED)", () => {
     const rows = Array.from({ length: 10 }, (_, i) =>
       row(
@@ -63,7 +59,6 @@ describe("buildIntervalInsight", () => {
     expect(insight.recommendation).not.toBeNull();
   });
 
-  // REQ-ENGINE-002/INSIGHT: UNKNOWN cycles drop out of R but still appear in the series.
   it("excludes UNKNOWN from reliability but keeps it in the trend", () => {
     const rows = [
       row("2024-01-01T00:00:00.000Z", "CONFORMING", [0.5]),
@@ -74,7 +69,7 @@ describe("buildIntervalInsight", () => {
       rows,
       currentIntervalMonths: null,
     });
-    expect(insight.reliability).toBe(1); // 2 of 2 KNOWN conforming
+    expect(insight.reliability).toBe(1);
     expect(insight.coverage).toBeCloseTo(2 / 3, 10);
     expect(insight.series).toHaveLength(3);
     expect(insight.series[1]?.minMargin).toBeNull();
@@ -114,9 +109,9 @@ describe("buildFamilyStats", () => {
         asFoundConformity: "UNKNOWN",
       },
     ]);
-    expect(stats?.populationN).toBe(3); // 2 conforming + 1 non-conforming; UNKNOWN dropped
+    expect(stats?.populationN).toBe(3);
     expect(stats?.conformingS).toBe(2);
-    expect(stats?.meanTimeSinceCalMonths).toBeCloseTo(12, 0); // asset 1: ~12 months apart
+    expect(stats?.meanTimeSinceCalMonths).toBeCloseTo(12, 0);
   });
 
   it("returns null when there is no KNOWN cycle", () => {
@@ -142,7 +137,7 @@ describe("buildIntervalInsight with family (REQ-ENGINE-FAMILY-001)", () => {
       asFoundConformity: "CONFORMING" as const,
     }));
     const insight = buildIntervalInsight({
-      rows: [row("2025-01-01T00:00:00.000Z", "CONFORMING", [0.5])], // 1 known < 3
+      rows: [row("2025-01-01T00:00:00.000Z", "CONFORMING", [0.5])],
       currentIntervalMonths: 12,
       familyRows,
     });

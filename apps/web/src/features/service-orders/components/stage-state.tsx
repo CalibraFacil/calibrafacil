@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react'
 
-/**
- * A stage that is now a record, as plain label/value pairs (no tinted box,
- * no inner borders): "this happened". The stage's own section says when.
- */
 export function StageRecordGrid({ children }: { children: ReactNode }) {
   return (
     <dl className="grid min-w-0 gap-x-6 gap-y-4 text-sm md:grid-cols-2">
@@ -12,7 +8,6 @@ export function StageRecordGrid({ children }: { children: ReactNode }) {
   )
 }
 
-/** One label/value pair inside a stage record. */
 export function StageRecordField({
   label,
   children,

@@ -1,21 +1,3 @@
-/**
- * Daily health sweep for lab-owned email sending domains.
- *
- * DKIM records rotate and Resend API keys get revoked silently; without this
- * sweep those lapses are only discovered when a send fails over to the
- * platform sender. For every organization_email_domain row the worker asks
- * Resend (with the LAB's own key) for the domain's current verdict and
- * refreshes status, verification timestamps, DNS snapshot and key health.
- *
- * Rules mirror the send-time fallback semantics:
- *  - a successful round-trip proves the key works → keyStatus resets to "ok"
- *    (daily quota exhaustion also clears itself this way after the reset);
- *  - an invalid_key-class rejection flips keyStatus to "invalid" (audited on
- *    transition) so the settings UI shows the banner before any send fails;
- *  - transient/rate-limit failures leave the row untouched — next sweep
- *    retries.
- */
-
 import { readEmailConfig } from "@calibra-facil/config";
 import { db, systemDb } from "@calibra-facil/db";
 import { forOrg, type OrgExecutor } from "@calibra-facil/db/for-org";
@@ -48,7 +30,6 @@ function resolveApiKey(
   if (row.mode === "managed") {
     return readEmailConfig().resendApiKey;
   }
-  // Legacy byok rows only. The key columns are nullable since managed mode.
   if (!masterKey || !row.resendApiKeyEncrypted || !row.resendApiKeyIv) {
     return undefined;
   }
@@ -67,25 +48,13 @@ function resolveApiKey(
   }
 }
 
-/**
- * The two connections the sweep uses. The defaults are the real ones; a test
- * passes a `calibra_app` session as `application` to prove the sweep names the
- * laboratory on every statement it runs there.
- */
 export type EmailDomainHealthConnections = {
-  /** Per-laboratory work: runs under `calibra.organization_id` (row-level security). */
   application: OrgExecutor;
-  /** Only the listing of every laboratory's sender domain (cross-laboratory by design). */
   system: Pick<OrgExecutor, "select">;
 };
 
 type AuditEvent = { action: string; details: Record<string, unknown> };
 
-/**
- * One row's write: the update and its audit events commit together, in one
- * short transaction that names the row's laboratory. It runs AFTER the Resend
- * round-trip, never around it.
- */
 async function applyRowWrite(
   application: OrgExecutor,
   row: EmailDomainRow,
@@ -154,8 +123,6 @@ async function checkRow(
       return;
     }
 
-    // sender_config here means Resend no longer knows the domain (deleted in
-    // the lab's dashboard) — record it as unverified so sends stop trying.
     if (details.failureClass === "sender_config") {
       await applyRowWrite(
         application,
@@ -181,7 +148,6 @@ async function checkRow(
       return;
     }
 
-    // Transient / rate-limited: leave the row as-is; the next sweep retries.
     result.skipped++;
     return;
   }
@@ -248,18 +214,11 @@ export async function processEmailDomainHealth(
   };
 
   const masterKey = getEmailDomainMasterKey();
-  // The sweep is a cron job: no request names a laboratory. Every laboratory's
-  // sender domain is listed here, in ONE statement on the system path (the owner
-  // connection), because row-level security names one laboratory per
-  // transaction. Each row's write then runs in a transaction that names the
-  // row's own laboratory, after the Resend call, never around it.
   const rows = await connections.system.select().from(organizationEmailDomain);
 
-  // Sequential on purpose: one Resend call per LAB account, so there's no
-  // fan-out win, and staying serial keeps each account under its rate limit.
   for (const row of rows) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- serial per-account polling
+      // oxlint-disable-next-line no-await-in-loop
       await checkRow(connections.application, row, masterKey, result);
     } catch (error) {
       log.error(

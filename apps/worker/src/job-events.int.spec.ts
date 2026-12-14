@@ -6,14 +6,6 @@ import { makeTestEnv } from "../test/integration/env";
 import { seedOrg } from "../test/integration/seed";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 
-/**
- * REQ-AUD-2 / REQ-AUD-4 — the worker writes job_audit_log through appendJobEvent
- * (Drizzle over its own pg client, inside the BEGIN the worker opened). Each
- * action the worker owns is read back from the real table and compared whole:
- * the stored columns and the `changes` JSON are what production rows already
- * hold, written against the user the worker acts for.
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));

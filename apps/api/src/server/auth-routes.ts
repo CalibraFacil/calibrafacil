@@ -22,11 +22,6 @@ function withCors(c: Context<{ Bindings: Env }>, res: Response) {
   })();
 }
 
-/**
- * Forward a request to a Better Auth instance only when the surface exposes that
- * endpoint (`auth-route-allowlist.ts`); everything else is a 404 and never reaches
- * Better Auth. The path is read from the same parsed URL Better Auth routes on.
- */
 async function handleAuthRequest(
   c: Context<{ Bindings: Env }>,
   surface: AuthSurface,

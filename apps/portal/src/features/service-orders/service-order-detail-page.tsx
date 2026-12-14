@@ -65,15 +65,12 @@ const RESULT_META: Record<
   sent_to_third_party: { label: msg`Enviado a terceiros`, tone: "warning" },
 };
 
-/** The order's events the customer sees, in their words; anything else is left out. */
 const EVENT_LABEL: Record<string, MessageDescriptor> = {
   "service_order.created": msg`Ordem de serviço aberta`,
   "service_order.technician_assigned": msg`Técnico designado`,
   "service_order.intake_document_issued": msg`Comprovante de entrada emitido`,
   "service_order.evaluation_started": msg`Avaliação iniciada`,
   "service_order.evaluation_completed": msg`Avaliação concluída`,
-  // No "service_order.quote_created": a quote drafted at the lab is internal
-  // until it is sent.
   "service_order.quote_sent": msg`Orçamento enviado para aprovação`,
   "service_order.quote_approved_by_client": msg`Orçamento aprovado por você`,
   "service_order.quote_approved_manually": msg`Orçamento aprovado`,
@@ -100,11 +97,6 @@ const QUOTE_STATE_LABEL: Record<
   rejected: { label: msg`Recusado`, tone: "critical" },
 };
 
-/**
- * A paragraph of free text under its label. Without a label (the section's
- * own title already names it: "Diagnóstico", "Serviço realizado") the text
- * stands alone instead of repeating the heading.
- */
 function TextBlock({
   label,
   value,
@@ -125,7 +117,6 @@ function TextBlock({
   );
 }
 
-/** A flat section of the page: a heading and its content, no card around it. */
 function Section({
   title,
   meta,
@@ -199,13 +190,6 @@ function certificateId(link: {
   return link.jobId || String(link.certificateJobId);
 }
 
-/**
- * One service order, one focus: the status card says where it stands in the
- * customer's words and what to do next (answer the quote, download the
- * certificate, pick the instrument up). The story below (diagnosis, repair,
- * how it arrived) and the rail (instrument, money, documents) are read-only;
- * the history is the last section.
- */
 export function ServiceOrderDetailPage({ id }: { id: string }) {
   const orderQuery = useServiceOrderDetail(id);
   const financialSummaryQuery = useServiceOrderFinancialSummary(id);
@@ -227,8 +211,6 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
     );
   }
 
-  // Full-page error only when there is nothing to show: a failed background
-  // refetch keeps the loaded order and says so inline.
   if (orderQuery.error && !order && !isPortalNotFound(orderQuery.error)) {
     return (
       <PortalPage>
@@ -265,8 +247,6 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
   const execution = order.execution;
   const quoteWaiting = latestQuote?.status === "sent";
   const certificates = order.certificateLinks ?? [];
-  // A quote sent on an order already under way does not hold the service:
-  // only what it covers waits (the quote page says the same).
   const summary = !quoteWaiting
     ? serviceOrderSummary(order.status)
     : isMidJobQuote(order.status)
@@ -311,8 +291,6 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
     order.clientVisibleNotes,
   ].some((value) => value?.trim());
 
-  // The next step the customer takes, in place of an estimate the API does
-  // not give: answer the quote, or (once ready) get the certificate.
   const ready = order.status === "ready_for_pickup";
   const delivered = order.status === "delivered" || order.status === "closed";
   const action: ReactNode = quoteWaiting ? (

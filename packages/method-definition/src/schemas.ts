@@ -88,7 +88,6 @@ const TableColumnSchema = z
     role: z.enum(METHOD_TABLE_COLUMN_ROLES).optional(),
     quantityKind: z.enum(METHOD_QUANTITY_KINDS).optional(),
     phase: z.enum(METHOD_COLUMN_PHASES).optional(),
-    /** Presentation: false keeps a calc-input column out of the certificate grid. */
     includeInCertificate: z.boolean().optional(),
     massComposition: z
       .object({
@@ -218,11 +217,6 @@ const MethodFormulaSchema = z
         includeInCertificate: z.boolean().optional(),
         role: z.enum(FORMULA_REPORTING_ROLES).optional(),
         group: z.enum(FORMULA_REPORTING_GROUPS).optional(),
-        /**
-         * Presentation phase for table_row outputs: lets the certificate
-         * grid split "como recebido" / "após ajuste" tables (a *_antes/_apos
-         * outputKey suffix carries no structural meaning).
-         */
         phase: z.enum(["before", "after"]).optional(),
       })
       .strict()
@@ -461,12 +455,6 @@ const NormalizedAcceptanceCriterionSchema =
     criterionFingerprint: z.string(),
   }).strip();
 
-/**
- * The compiled method a job freezes (`methodSnapshot.compiledMethod`) and the
- * desktop pushes back: what the executor reads, proved field by field, with the
- * same sub-schemas the draft is validated with. The top level tolerates keys a
- * later compiler adds; the parts the engine reads do not.
- */
 const CompiledMethodSchema = z
   .object({
     methodId: z.string(),
@@ -490,13 +478,11 @@ const CompiledMethodSchema = z
   })
   .strip();
 
-/** The compiled method a stored or pushed value really is, or null. */
 export function parseCompiledMethod(value: unknown): CompiledMethod | null {
   const parsed = CompiledMethodSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
 
-/** The preview scenario a stored value really is, or null (evidence read back from a method row). */
 export function parseMethodPreviewScenario(
   value: unknown,
 ): MethodPreviewScenario | null {

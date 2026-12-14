@@ -227,7 +227,6 @@ describe('service order stage tabs', () => {
         }),
       ),
     ).toEqual({
-      // A short label like every record; the sentence says who has the ball.
       title: 'Próximo passo',
       description:
         'O orçamento v1 foi enviado; a OS segue quando o cliente aprovar ou recusar.',
@@ -280,7 +279,6 @@ describe('service order primary command', () => {
       status: 'under_evaluation',
       ...evaluated,
     })
-    // No draft yet: sending waits on the editor's saved draft, and says so.
     expect(buildServiceOrderPrimaryAction(evaluatedOrder, admin)).toEqual({
       kind: 'stage-command',
       stage: 'quote',
@@ -288,7 +286,6 @@ describe('service order primary command', () => {
       label: 'Emitir orçamento',
       needs: 'Monte os itens e salve o rascunho do orçamento antes de emitir.',
     })
-    // A role that may not quote reads whose it is.
     expect(buildServiceOrderPrimaryAction(evaluatedOrder, operator)).toEqual({
       kind: 'stage-command',
       stage: 'quote',
@@ -401,7 +398,6 @@ describe('service order primary command', () => {
       command: 'deliver',
       label: 'Registrar entrega',
     })
-    // Delivery is an owner/admin command: the operator reads why.
     expect(buildServiceOrderPrimaryAction(ready, operator)).toMatchObject({
       kind: 'stage-command',
       stage: 'delivery',
@@ -418,9 +414,6 @@ describe('service order primary command', () => {
   })
 
   it('never offers a command that is not legal for the machine at that status', () => {
-    // The primary is derived from the next step, which the machine bounds: a
-    // finished status has none, and a stage command appears only where the
-    // stage is reachable.
     for (const status of SERVICE_ORDER_STATUSES) {
       const primary = buildServiceOrderPrimaryAction(
         order({ status, ...evaluated }),

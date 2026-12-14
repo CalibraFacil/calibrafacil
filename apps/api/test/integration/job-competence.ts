@@ -8,13 +8,6 @@ import {
 import { eq } from "drizzle-orm";
 import { withStatusRepair } from "./state-fixtures";
 
-/**
- * Make the job's service carry an instrument type and give `competentUserId`
- * an ACTIVE competence for it, so the organization "keeps competence records"
- * and the ISO/IEC 17025 §6.2.5 gate of assigning a technician is live: every
- * other technician is then refused. `seedJobForOrg` leaves the service
- * without an instrument type, which switches the gate off.
- */
 export async function requireCompetenceForJob(params: {
   jobId: number;
   organizationId: string;

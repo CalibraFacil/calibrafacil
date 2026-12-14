@@ -9,17 +9,6 @@ import { DOCS_URL, REPOSITORY_URL } from "@/lib/site";
 
 import { Container, EXTERNAL, PROOF_LINK } from "./section";
 
-/*
- * The one 404 page. Cloudflare serves /404.html for every missing path
- * (wrangler.jsonc, not_found_handling), the ones under /en/, /fr/ and /es/
- * included, and
- * a static page cannot tell which language the reader came from. So it is the
- * pt-BR page, the site's default, with one line in each other language under
- * it that leads to that language's home page; it never guesses from the
- * browser.
- */
-
-// Written in each language itself, as the page cannot activate three at once.
 const OTHER_LANGUAGES = [
   {
     lang: "en",

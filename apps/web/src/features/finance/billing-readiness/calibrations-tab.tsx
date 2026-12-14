@@ -50,7 +50,6 @@ type CreatedDocument = Awaited<
   ReturnType<typeof calibraApi.finance.createDocument>
 >['data']
 
-/** What the last confirmed request created, as the server returned it. */
 type Created = {
   document: CreatedDocument
   customerName: string
@@ -192,7 +191,6 @@ function makeJobColumns({
   ]
 }
 
-/** The tab for someone without `financial:document_create`: why it is closed. */
 export function CalibrationsTabLocked() {
   return (
     <TableState>
@@ -206,15 +204,6 @@ export function CalibrationsTabLocked() {
   )
 }
 
-/**
- * "Calibrações avulsas": approved calibrations of no service order and with
- * no billing document yet, as the API lists them. A calibration opened from an
- * order or linked to it is charged on the order's own document (spec §3.6), so
- * the API leaves it out here and refuses to bill it alone.
- * "Faturar" creates one document for a row; a selection of one customer's
- * rows creates one consolidated document. Nothing is shown as done until the
- * server answers with the document it created.
- */
 export function CalibrationsTab({
   jobs,
   isLoading,
@@ -250,15 +239,12 @@ export function CalibrationsTab({
       setSelection({})
       setRefused(false)
       setRequest(null)
-      // The billed jobs leave the list only once the server lists them again.
       void queryClient.invalidateQueries({ queryKey: financeKeys.documents })
       void queryClient.invalidateQueries({
         queryKey: financeKeys.billingReadiness,
       })
       void queryClient.invalidateQueries({ queryKey: financeKeys.overview })
     },
-    // A refusal (a row linked to an order or billed since the list loaded)
-    // stays in the dialog; the list is read again so the row leaves.
     onError: () => {
       void queryClient.invalidateQueries({ queryKey: financeKeys.documents })
     },
@@ -270,7 +256,6 @@ export function CalibrationsTab({
     setRefused(result.refused)
   }
 
-  // A dialog opens without the last request's failure.
   const resetCreate = createMutation.reset
   const openRequest = useCallback(
     (toBill: FinanceEligibleJob[]) => {
@@ -280,8 +265,6 @@ export function CalibrationsTab({
     [resetCreate],
   )
 
-  // Stable while the selection's group is: a new function each render would
-  // rebuild the table's column model.
   const canSelectRow = useCallback(
     (row: Row<FinanceEligibleJob>) => canSelectJob(row.original, anchor),
     [anchor],

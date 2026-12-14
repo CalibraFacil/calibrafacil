@@ -24,8 +24,6 @@ const mocks = vi.hoisted(
 );
 
 vi.mock("@calibra-facil/db", () => {
-  // `orgDb(...).transaction(...)` runs its callback on this same double (the
-  // organization setting is a statement that needs no canned result).
   const database = {
     select: vi.fn(() => ({
       from: vi.fn(() => ({
@@ -64,8 +62,6 @@ beforeEach(() => {
 
 describe("evaluateReleaseStatus", () => {
   it("agrees with MODE_HOLDS_FOR_PAYMENT (the map the settings copy reads) for every mode", () => {
-    // A certificate with no billing document and nothing paid is the worst
-    // case: a mode "holds for payment" exactly when it can leave it held.
     expect(Object.keys(MODE_HOLDS_FOR_PAYMENT).sort()).toEqual(
       [...CERTIFICATE_RELEASE_POLICY_MODES].sort(),
     );

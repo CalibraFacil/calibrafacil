@@ -17,7 +17,6 @@ import {
   type FeatureFormValidationResult,
 } from '@/shared/forms/validation'
 
-/** The issues of a schema in the active language (the schema's text is pt-BR). */
 function translatedIssues(
   issues: Array<{ path: Array<PropertyKey>; message: string }>,
 ) {
@@ -27,7 +26,6 @@ function translatedIssues(
   }))
 }
 
-/** The per-field issues of a refused payload (`zodFormError`'s `fieldErrors`). */
 function zodFormErrors<TField extends string>(
   issues: Array<{ path: Array<PropertyKey>; message: string }>,
   fields: readonly TField[],
@@ -76,7 +74,6 @@ export type ImpactAssessmentFormData = {
 }
 
 export type NonConformanceFormField = keyof NonConformanceFormData
-/** The form's inputs: its fields plus the two day pickers kept beside it. */
 export type CapaFormField = keyof CapaFormData | 'detectionDate' | 'dueDate'
 export type ImpactAssessmentFormField = keyof ImpactAssessmentFormData
 
@@ -154,8 +151,6 @@ export function parseCapaForm(
         'rootCauseAnalysisMethod',
         'preventiveMeasures',
       ])
-  // The two days are not form inputs: name each missing one on its picker
-  // (the schema's own wording for a missing date is English).
   const dayErrors: Array<{ field: CapaFormField; message: string }> = []
   if (!detectionDate) {
     dayErrors.push({
@@ -185,10 +180,6 @@ export function parseCapaForm(
   return { success: true, data: parsed.data }
 }
 
-/**
- * A day field's "2026-05-20" as the picker's local-midnight Date (not the UTC
- * midnight `new Date("2026-05-20")` gives, a day early in Brazil).
- */
 export function dayStringToDate(day: string): Date | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(day)
   if (!match) return undefined
@@ -200,7 +191,6 @@ export function dayStringToDate(day: string): Date | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date
 }
 
-/** The picker's Date as the "2026-05-20" the API takes (local calendar day). */
 export function dateToDayString(date: Date | undefined): string {
   if (!date) return ''
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -208,7 +198,6 @@ export function dateToDayString(date: Date | undefined): string {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
-/** An item row's refusal: which row, and what is wrong with it. */
 export type ImpactAssessmentItemError = { index: number; message: string }
 
 export type ImpactAssessmentParseResult =
@@ -217,7 +206,6 @@ export type ImpactAssessmentParseResult =
       success: false
       message: string
       fieldErrors: Array<{ field: ImpactAssessmentFormField; message: string }>
-      /** The rows of `items` the schema refused, by position. */
       itemErrors: ImpactAssessmentItemError[]
     }
 
@@ -225,11 +213,6 @@ type Measurement =
   | { ok: true; value: number | undefined }
   | { ok: false; message: string }
 
-/**
- * A deviation or tolerance as the lab types it ("0,02" in pt-BR, "0.02" in
- * en), read in the UI's language with grouping. Blank is allowed (both are
- * optional); zero and negatives are not (the schema wants a positive value).
- */
 function optionalPositiveMeasurement(text: string): Measurement {
   if (text.trim() === '') return { ok: true, value: undefined }
   const parsed = readTypedNumber(text, { grouping: true })

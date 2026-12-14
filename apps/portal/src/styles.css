@@ -3,13 +3,10 @@
 @import "@calibra-facil/ui/tokens.css";
 @source not "../../../packages/ui/src/components/{accordion,action-panel,alert-dialog,autocomplete,checkbox-group,combobox,command,context-menu,data-plate,data-table-faceted-filter,data-table-view-options,date-picker,drawer,field,fieldset,focus-shell,form,form-section,group,meter,number-field,pagination,peek,preview-card,progress,radio-group,readout,record-timeline,revision-stamp,slider,split-view,stage-tabs,toggle,toggle-group,toolbar}.tsx";
 @source not "../../../packages/ui/src/components/record-styles.ts";
-/* Tests are not the app: their class strings never reach a user. */
 @source not "../../../packages/ui/src/**/*.test.{ts,tsx}";
 @source not "./**/*.test.{ts,tsx}";
 @import "@fontsource-variable/geist-mono";
 
-/* Geist Sans: Latin covers every pt-BR diacritic; Latin Extended is fetched
-   only when a name needs it (unicode-range). */
 @font-face {
   font-family: "Geist Variable";
   font-style: normal;
@@ -38,12 +35,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Core coss tokens live in @calibra-facil/ui/tokens.css; the portal only
-   adds its chart series. */
 :root {
-  /* Data-viz tokens — validated (dataviz skill six-checks) against the light
-     card surface #ffffff: CVD worst-pair ΔE 73.6; chart-2 is 2.8:1 so any
-     chart using it must carry direct labels or a legend (relief rule). */
   --chart-1: #2a78d6;
   --chart-2: #1baf7a;
   --chart-3: #4a3aa7;
@@ -53,7 +45,6 @@
 }
 
 .dark {
-  /* Same hues re-stepped for the dark card surface #18181b — all ≥3:1. */
   --chart-1: #3987e5;
   --chart-2: #199e70;
   --chart-3: #9085e9;
@@ -65,8 +56,6 @@
   --font-mono:
     "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
-  /* Large-monitor breakpoints (FHD+/ultrawide, e.g. 1920px and 2560×1080).
-     Enables `3xl:`/`4xl:` variants in addition to the page shells below. */
   --breakpoint-3xl: 1920px;
   --breakpoint-4xl: 2560px;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -117,7 +106,6 @@
   html {
     @apply font-sans;
   }
-  /* Headings breathe better balanced; body text avoids orphans. */
   h1,
   h2,
   h3 {
@@ -125,19 +113,12 @@
   }
 }
 
-/* Page shells — centered content that caps on normal screens but expands on
-   very wide monitors (ultrawide / 2560×1080) so the portal isn't stranded in a
-   thin column. `portal-shell` for lists/dashboards, `portal-shell-sm` for
-   focused detail/forms. Applied to every page root. */
 .portal-shell {
   @apply mx-auto w-full max-w-6xl;
 }
 .portal-shell-sm {
   @apply mx-auto w-full max-w-4xl;
 }
-/* Progressive expansion — thresholds sit below real monitor widths so they fire
-   even with browser chrome / display scaling. By the 2400px tier the content
-   effectively fills the inset frame on a 2560-wide display. */
 @media (width >= 1536px) {
   .portal-shell {
     max-width: 84rem;

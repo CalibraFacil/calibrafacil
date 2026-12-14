@@ -1,10 +1,3 @@
--- #584 Lab-owned email sending domain (white-label transactional email).
--- One row per lab org. BYOK model: the lab's own Resend API key is stored
--- AES-256-GCM encrypted (EMAIL_DOMAIN_MASTER_KEY); only the last 4 chars are
--- ever exposed. `mode` keeps the future shared-account "managed" switch a data
--- change. `status` mirrors Resend's domain-status vocabulary; `key_status`
--- tracks credential health so sends can fall back to the platform sender.
--- Additive — no existing query is affected.
 CREATE TABLE IF NOT EXISTS "organization_email_domain" (
 	"id" text PRIMARY KEY NOT NULL,
 	"organization_id" text NOT NULL,

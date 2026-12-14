@@ -1,45 +1,3 @@
-/**
- * Organization-bound data handle.
- *
- * `forOrg(db, organizationId)` returns a handle with the same query surface as
- * Drizzle (`select`, `selectDistinct`, `selectDistinctOn`, `insert`, `update`,
- * `delete`, `transaction`) in which every tenant table (tenancy.ts: a table with
- * `organization_id` / `lab_organization_id`) is scoped to that organization
- * without the caller writing the predicate:
- *
- *   - `select`: the `from()` table gets `<org column> = $org` in the WHERE, ANDed
- *     with whatever `.where()` the caller adds (a later `.where()` replaces the
- *     caller's condition, never the organization's); an inner/left joined tenant
- *     table gets it in its ON clause;
- *   - `update` / `delete`: same WHERE rule; `set()` cannot touch the organization
- *     column, so a row cannot be moved to another organization;
- *   - `insert`: every row gets the organization column; a row addressed to
- *     another organization throws. `onConflictDoUpdate` cannot set the
- *     organization column and only updates a conflicting row of the bound
- *     organization (the predicate is ANDed into its WHERE).
- *
- * Global tables (no organization column: `organization`, `user`, `asset_type`...)
- * pass through untouched. Shapes that cannot be scoped fail closed instead of
- * running unscoped: a non-table `from`/join source (subquery, `sql`), right/full/
- * cross/lateral joins, `update ... from`, `insert ... select`, and the set
- * operators (`union`, `intersect`, `except`, with or without `all`).
- *
- * What the handle CANNOT scope: raw `sql` fragments. A `sql` template inside
- * select fields or a `where` (a correlated subquery, `exists (...)`) is passed
- * to Postgres as written; it must be correlated to the scoped parent row (or
- * built from handle builders), and reviewers check that. `advisoryXactLock` is
- * the one raw statement the handle runs itself, and it reads no tenant row.
- *
- * The handle is a thin Proxy over the Drizzle builders, so every query keeps its
- * Drizzle result type. It works on the global `db` and on the `tx` of
- * `db.transaction` alike: `forOrg(tx, organizationId)`, or `o.transaction(...)`
- * for a transaction that stays bound.
- *
- * `forOrgs(db, ids)` binds a bounded SET of organizations (`IN (...)`): for the
- * portal certificate endpoints, which list across every laboratory the signed-in
- * customer user belongs to. It is READ-ONLY: it has no insert, update or delete
- * (a write must name the one organization it writes to, with `forOrg`).
- */
 import { and, eq, getTableColumns, inArray, is, SQL, sql } from "drizzle-orm";
 import {
   PgTable,
@@ -50,7 +8,6 @@ import {
 import type * as schema from "./schema";
 import { TENANT_COLUMNS } from "./tenancy";
 
-/** What a handle needs from the global `db` or a transaction. */
 export type OrgExecutor = Pick<
   PgDatabase<PgQueryResultHKT, typeof schema>,
   | "select"
@@ -70,16 +27,9 @@ type ScopedSurface = Pick<
   "select" | "selectDistinct" | "selectDistinctOn" | "update" | "delete"
 >;
 
-/** Handle bound to ONE organization (reads, writes and inserts). */
 export type OrgDb = ScopedSurface &
   Pick<OrgExecutor, "insert"> & {
     readonly organizationId: string;
-    /**
-     * `pg_advisory_xact_lock(key1, key2)`: serialises concurrent transactions on
-     * a pair of keys (e.g. customer and asset). It locks no table and reads no
-     * tenant row, so it is the one piece of raw SQL the handle offers. Only
-     * meaningful inside `transaction()`.
-     */
     advisoryXactLock(key1: number, key2: number): Promise<void>;
     transaction<R>(
       run: (tx: OrgDb) => Promise<R>,
@@ -87,7 +37,6 @@ export type OrgDb = ScopedSurface &
     ): Promise<R>;
   };
 
-/** Handle bound to a bounded SET of organizations: reads only. */
 export type OrgSetDb = Pick<
   OrgExecutor,
   "select" | "selectDistinct" | "selectDistinctOn"
@@ -106,8 +55,6 @@ const MESSAGE_PREFIX = "forOrg:";
 function refuse(what: string): never {
   throw new Error(`${MESSAGE_PREFIX} ${what}`);
 }
-
-// --- tenant column lookup ----------------------------------------------------
 
 const tenantColumnCache = new WeakMap<object, PgColumn | null>();
 
@@ -145,8 +92,6 @@ function requireTable(source: unknown, where: string): PgTable {
   );
 }
 
-// --- generic proxy plumbing --------------------------------------------------
-
 type Hook<T extends object> = (proxy: T, target: T) => unknown;
 
 function invoke(target: object, method: string, args: unknown[]): unknown {
@@ -157,11 +102,6 @@ function invoke(target: object, method: string, args: unknown[]): unknown {
   return Reflect.apply(fn, target, args);
 }
 
-/**
- * A Proxy of a Drizzle builder in which `hooks` replace methods and every other
- * method runs on the real builder. A method that returns the builder itself
- * (Drizzle's chaining) returns the proxy instead, so the hooks survive the chain.
- */
 function intercept<T extends object>(
   target: T,
   hooks: ReadonlyMap<string, Hook<T>>,
@@ -181,10 +121,6 @@ function intercept<T extends object>(
   return proxy;
 }
 
-/**
- * A where/on condition as SQL. Anything else is refused: dropping an unknown
- * condition would silently widen the query.
- */
 function asCondition(value: unknown): SQL | undefined {
   if (value === undefined) return undefined;
   if (is(value, SQL)) return value;
@@ -200,7 +136,6 @@ function blocked(what: string): Hook<object> {
   return () => () => refuse(`${what} is not supported (it cannot be scoped)`);
 }
 
-/** `where(condition)` with the organization predicate ANDed in. */
 function scopedWhere(base: SQL | undefined): Hook<object> {
   return (proxy, target) => (condition: unknown) => {
     let result: unknown;
@@ -219,15 +154,10 @@ function scopedWhere(base: SQL | undefined): Hook<object> {
   };
 }
 
-// --- select ------------------------------------------------------------------
-
 function scopedJoin(name: string, scope: Scope): Hook<object> {
   return (proxy, target) => (table: unknown, on: unknown) => {
     const joined = requireTable(table, `${name}()`);
     const predicate = predicateFor(joined, scope);
-    // The organization goes in the ON clause: for an inner join it filters the
-    // joined rows, for a left join it keeps the left row and nulls the other
-    // organization's match.
     const scopedOn =
       predicate === undefined
         ? on
@@ -292,7 +222,6 @@ function scopeSelectBuilder(builder: object, scope: Scope): object {
             invoke(builder, "from", [source]),
             "from()",
           );
-          // Preset: a query that never calls .where() still carries it.
           if (base) invoke(query, "where", [base]);
           return intercept(query, selectQueryHooks(base, scope));
         },
@@ -300,8 +229,6 @@ function scopeSelectBuilder(builder: object, scope: Scope): object {
     ]),
   );
 }
-
-// --- update / delete ---------------------------------------------------------
 
 function scopeUpdateBuilder(
   builder: object,
@@ -353,8 +280,6 @@ function scopeDeleteQuery(query: object, table: PgTable, scope: Scope): object {
   );
 }
 
-// --- insert ------------------------------------------------------------------
-
 function withOrganization(
   row: unknown,
   key: string,
@@ -379,12 +304,6 @@ function recordOf(value: unknown, what: string): Record<string, unknown> {
   return refuse(`${what} must be an object`);
 }
 
-/**
- * `insert(...).values(...)` returns the builder that takes `onConflict*`. Its
- * DO UPDATE may only touch a conflicting row of the bound organization (a unique
- * key that is not per organization could otherwise match another laboratory's
- * row) and may not move the row to another organization.
- */
 function scopeUpsertBuilder(
   inserted: object,
   base: SQL | undefined,
@@ -409,8 +328,6 @@ function scopeUpsertBuilder(
             const result = invoke(target, "onConflictDoUpdate", [config]);
             return result === target ? proxy : result;
           }
-          // `where` is the deprecated spelling of `setWhere`; Drizzle refuses
-          // both together, so fold it into the one slot.
           const { where: legacyWhere, setWhere, ...rest } = given;
           const scoped = {
             ...rest,
@@ -455,12 +372,6 @@ function scopeInsertBuilder(
     ]),
   );
 }
-
-// --- the handles -------------------------------------------------------------
-//
-// Every member is read from the executor when the handle's member is USED, not
-// when the handle is built: a handle is cheap, and it only ever touches the
-// executor members the caller actually calls.
 
 function scopedSelect(
   executor: OrgExecutor,
@@ -557,19 +468,6 @@ async function advisoryXactLock(
   await executor.execute(sql`select pg_advisory_xact_lock(${key1}, ${key2})`);
 }
 
-/**
- * Names the organization of the running transaction for row-level security
- * (migration 0123): `set_config('calibra.organization_id', $org, true)`. The
- * third argument is `is_local`, so the value ends with the transaction (commit
- * or rollback) and never reaches the next one on the same pooled connection, which
- * also makes it safe behind a pooler in transaction mode. One round trip: it
- * returns the value it replaced (a `MATERIALIZED` CTE reads it before the
- * `set_config` of the outer select runs), '' when there was none.
- *
- * Only a transaction sets it. A statement on the handle outside one carries no
- * setting, so under `calibra_app` it matches nothing (fail closed); under the
- * owner, which RLS does not bind, it behaves as before.
- */
 export async function setTransactionOrganization(
   executor: Pick<OrgExecutor, "execute">,
   organizationId: string,
@@ -619,10 +517,6 @@ function bindOne(executor: OrgExecutor, organizationId: string): OrgDb {
       const orgBound = async (tx: Parameters<TransactionCallback>[0]) => {
         const previous = await setTransactionOrganization(tx, organizationId);
         const result = await run(bindOne(tx, organizationId));
-        // A savepoint inside a bigger transaction (a transaction scope, or a
-        // caller's own `db.transaction`): the setting outlives the savepoint
-        // when it is released, so put the outer organization back. A rollback
-        // of the savepoint restores it by itself.
         if (previous !== "" && previous !== organizationId) {
           await setTransactionOrganization(tx, previous);
         }
@@ -654,10 +548,6 @@ function bindSet(
   };
 }
 
-/**
- * Handle bound to one organization. `executor` is the global `db` or the `tx`
- * of a `db.transaction`.
- */
 export function forOrg(executor: OrgExecutor, organizationId: string): OrgDb {
   if (organizationId.length === 0) {
     return refuse("organizationId must not be empty");
@@ -665,10 +555,6 @@ export function forOrg(executor: OrgExecutor, organizationId: string): OrgDb {
   return bindOne(executor, organizationId);
 }
 
-/**
- * Handle bound to a bounded set of organizations: reads with `IN (...)`, and
- * nothing else (no insert, update or delete). An empty set matches no row.
- */
 export function forOrgs(
   executor: OrgExecutor,
   organizationIds: readonly string[],

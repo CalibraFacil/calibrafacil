@@ -19,10 +19,6 @@ import {
   processJobApprovedNotification,
 } from "./approval-notifications.js";
 
-// one capture site covering every run mode (the always-on worker, the API's
-// in-process `local` runner): a failing job is reported with structural tags
-// before the error continues into the caller's retry path. Flush is bounded so
-// a shutting-down process doesn't wait on an event still in flight.
 export async function processBackgroundJob(
   env: Env,
   message: BackgroundJobMessage,
@@ -69,7 +65,6 @@ async function processBackgroundJobUnreported(
     case "SERVICE_ORDER_QUOTE":
     case "SERVICE_ORDER_DELIVERY_RECEIPT":
     case "OOT_NOTIFICATION":
-      // HTML/label documents render through the hosted Gotenberg service.
       return processDocumentMessage(env, message, delivery);
     default:
       return assertNever(message);

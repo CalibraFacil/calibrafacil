@@ -5,13 +5,6 @@ import {
   type OutboundFetch,
 } from "@calibra-facil/shared/safe-outbound-fetch";
 
-/**
- * The one way the integrations talk to a generic HTTP ERP: bearer headers, a
- * JSON-or-text call through the SSRF-safe fetch and the remote id of a
- * response. The base URL is whatever the laboratory configured, so every call
- * goes through `createOutboundFetch` (private addresses refused, pinned DNS,
- * bounded); a caller that needs another transport (a test) passes `fetchImpl`.
- */
 export function buildAuthHeaders(secret: string) {
   return {
     Authorization: `Bearer ${secret}`,

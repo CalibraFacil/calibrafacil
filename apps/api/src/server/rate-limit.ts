@@ -3,25 +3,6 @@ import type { Context, Hono } from "hono";
 import { clientIp } from "../lib/client-ip";
 import type { Env } from "./env";
 
-/**
- * Request rate limits: one fixed one-minute window per
- * caller, answered 429 with `Retry-After` once spent.
- *
- * The caller is the client address (lib/client-ip.ts) until the request has
- * proved a credential: an API key or session cookie gets a counter of its own
- * only once an earlier request carrying it was accepted by the authentication
- * middleware (`VerifiedCredentials`). A credential the limiter merely finds in a
- * header or cookie is attacker-chosen text: keying on it would let a caller who
- * sends a different fake value each time escape every counter. The
- * unauthenticated endpoints (certificate verification, magic links, the
- * out-of-tolerance acknowledgement, service-order access codes) have a stricter
- * limit of their own, per client address.
- *
- * The counters live in this process: each API replica counts on its own, so the
- * effective limit is the configured one times the number of replicas. That is the
- * deliberate trade-off for a self-hosted deployment of one or two replicas; a
- * shared limiter would need a shared store.
- */
 export function applyRateLimit(app: Hono<{ Bindings: Env }>) {
   const limiter = new FixedWindowLimiter();
   const verified = new VerifiedCredentials();
@@ -50,7 +31,6 @@ export function applyRateLimit(app: Hono<{ Bindings: Env }>) {
 
 const WINDOW_MS = 60_000;
 
-/** The endpoints a visitor reaches without signing in. */
 const PUBLIC_PREFIXES = [
   "/api/verify",
   "/api/magic-link",
@@ -83,7 +63,6 @@ function limitKeyOf(
 
 type Credential = { kind: "key" | "session"; id: string };
 
-/** The credential a request presents (not yet believed): its API key, else its session cookie. */
 function credentialOf(c: Context<{ Bindings: Env }>): Credential | null {
   const apiKey =
     c.req.header("x-api-key") ?? bearerTokenOf(c.req.header("authorization"));
@@ -95,11 +74,6 @@ function credentialOf(c: Context<{ Bindings: Env }>): Credential | null {
   return null;
 }
 
-/**
- * Whether the authentication middleware accepted the request, by the same kind
- * of credential the limiter read: a request authenticated by its session says
- * nothing about a fake API key it also carried.
- */
 function wasAuthenticatedBy(
   c: Context<{ Bindings: Env }>,
   kind: Credential["kind"],
@@ -130,7 +104,6 @@ function sessionCookieOf(header: string | undefined): string | null {
   return null;
 }
 
-/** FNV-1a: keeps credentials out of the counter map's keys. */
 function fingerprint(value: string): string {
   let hash = 0x811c9dc5;
   for (let index = 0; index < value.length; index += 1) {
@@ -168,7 +141,6 @@ export class FixedWindowLimiter {
     };
   }
 
-  /** Drops the windows that ended, once the map grows (bounded memory). */
   private sweep(now: number) {
     if (this.windows.size < 10_000) return;
     for (const [key, window] of this.windows) {
@@ -180,11 +152,6 @@ export class FixedWindowLimiter {
 const VERIFIED_TTL_MS = 5 * 60_000;
 const VERIFIED_MAX = 10_000;
 
-/**
- * Fingerprints of credentials the authentication middleware accepted, for a few
- * minutes. Bounded: the oldest entry goes first once the map is full, so a flood
- * of valid credentials cannot grow it either.
- */
 export class VerifiedCredentials {
   private readonly expiry = new Map<string, number>();
 

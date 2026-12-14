@@ -44,7 +44,6 @@ function seedLegacy(
       .run(identity);
   }
 
-  // Queued work: the thing that must survive the upgrade.
   database
     .prepare(
       `INSERT INTO outbox (
@@ -67,8 +66,6 @@ function pendingCount(filePath: string) {
 
 describe("adoptLegacyLocalDatabase", () => {
   it("moves the legacy database into its owner's partition", () => {
-    // The upgrade case: work queued before partitioning existed must not be
-    // orphaned on disk.
     const root = createRoot();
     const legacyPath = path.join(root, "local-data", "calibra.sqlite");
     const partitionPath = path.join(
@@ -106,8 +103,6 @@ describe("adoptLegacyLocalDatabase", () => {
   });
 
   it("leaves a legacy database belonging to another account alone", () => {
-    // Handing it to whoever signs in first is precisely the exposure
-    // partitioning exists to close.
     const root = createRoot();
     const legacyPath = path.join(root, "local-data", "calibra.sqlite");
     const partitionPath = path.join(
@@ -130,7 +125,6 @@ describe("adoptLegacyLocalDatabase", () => {
   });
 
   it("leaves a database that names nobody alone", () => {
-    // Never bootstrapped, so nothing says whose it is.
     const root = createRoot();
     const legacyPath = path.join(root, "local-data", "calibra.sqlite");
     const partitionPath = path.join(
@@ -182,8 +176,6 @@ describe("adoptLegacyLocalDatabase", () => {
   });
 
   it("prefers an explicit ownership claim over the tenant snapshot", () => {
-    // A database already claimed by partitioning is authoritative about its
-    // owner, whatever an older snapshot row says.
     const root = createRoot();
     const legacyPath = path.join(root, "local-data", "calibra.sqlite");
     const partitionPath = path.join(

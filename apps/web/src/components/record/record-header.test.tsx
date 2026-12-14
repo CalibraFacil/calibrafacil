@@ -35,7 +35,6 @@ describe('RecordHeader on a phone', () => {
     expect(text?.className).toContain('max-sm:hidden')
     const compact = screen.getByLabelText('Voltar para Não conformidades')
     expect(compact.className).toContain('sm:hidden')
-    // Same destination, inside the title's own section (no extra row).
     expect(compact.getAttribute('href')).toBe('/nc')
     expect(compact.closest('[data-slot="record-header"]')).not.toBeNull()
   })

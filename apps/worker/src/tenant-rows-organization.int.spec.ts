@@ -13,13 +13,6 @@ import {
   seedUser,
 } from "../test/integration/seed-scheduled";
 
-/**
- * REQ-ORG-5 (worker): every tenant child / audit row the worker writes carries the
- * laboratory of the row it documents, written explicitly (VALUES with the
- * organization the worker already holds), so an audit row is never silently skipped.
- * Migration 0118, docs/architecture/tenancy.md.
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));
@@ -88,7 +81,6 @@ describe("REQ-ORG-5: the worker's tenant child and audit rows carry the lab orga
         sql`SELECT organization_id FROM job_audit_log WHERE job_id = ${job.jobId} AND action = 'certificate_generated'`,
       ),
     );
-    // Written, not skipped, and attributed to the job's laboratory.
     expect(audit).toEqual([org.orgId]);
     expect(audit).not.toContain(other.orgId);
   });

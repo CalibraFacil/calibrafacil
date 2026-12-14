@@ -16,8 +16,6 @@ import { DEPLOY_SECTIONS } from "./deploy";
 import { renderApiEnvExample, renderDeployEnvExample } from "./env-example";
 import { loadApiConfig } from "./index";
 
-// The generator cases start real processes (tsx); under a parallel `turbo test`
-// the default 5s is not enough.
 vi.setConfig({ testTimeout: 60_000 });
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,7 +40,6 @@ function rootVersion(): string {
   throw new Error("package.json has no version");
 }
 
-/** `NAME=value` lines of a dotenv-style file (commented lines ignored). */
 function parseEnvFile(contents: string): Record<string, string> {
   const env: Record<string, string> = {};
   for (const line of contents.split(/\r?\n/)) {
@@ -152,8 +149,6 @@ describe("REQ-CFG-4 the deployment files use only declared variables", () => {
   it("REQ-CFG-4: every variable setup.sh sets exists in deploy/.env.example", () => {
     const documented = parseEnvFile(read("deploy/.env.example"));
     const setup = read("deploy/setup.sh");
-    // `set_value` appends keys the example does not list (COMPOSE_PROFILES), so
-    // only the generated secrets are required to exist.
     for (const match of setup.matchAll(
       /^set_value ([A-Z][A-Z0-9_]*) "\$\((?:random|token)/gm,
     )) {
@@ -173,7 +168,6 @@ describe("REQ-CFG-4 the generator script", () => {
     }
   });
 
-  /** A throwaway repo root holding the committed examples and package.json. */
   function scratchRoot(): string {
     const root = mkdtempSync(join(tmpdir(), "calibra-config-"));
     scratch.push(root);

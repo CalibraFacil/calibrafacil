@@ -13,12 +13,6 @@ import {
   type EndpointTransport,
 } from "../transport/endpoint-client";
 
-/**
- * The lab-setup client is its endpoint group (`labSetupEndpoints` in
- * `@calibra-facil/contracts`) plus the one thing that is client-side logic: a
- * refused token answers 400, 404 or 410 with the metadata body saying why
- * (`status`), which `get` hands back instead of throwing.
- */
 export type LabSetupApi = Omit<
   EndpointClient<typeof labSetupEndpoints>,
   "get"

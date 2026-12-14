@@ -12,17 +12,11 @@ function daysAgo(now: Date, days: number): string {
   return new Date(now.getTime() - days * DAY_MS).toISOString();
 }
 
-/**
- * ISO/IEC 17025 clauses 7.7 and 8.7: non-conformances, corrective actions,
- * proficiency testing and the control chart of a check standard. Two NCs and one
- * CAPA are left open (the dashboard's quality row); the rest is closed history.
- */
 export async function seedQuality(
   ctx: SeedContext,
   jobs: readonly SeedJob[],
 ): Promise<void> {
   const rng = ctx.rng.fork("quality");
-  // Re-run guard: quality records have no natural key, so one count decides.
   const [existing] = await ownerDb
     .select({ id: nonConformance.id })
     .from(nonConformance)
@@ -39,7 +33,6 @@ export async function seedQuality(
   const midApproved = approved[Math.floor(approved.length / 2)];
   const rejectedJob = rejected[rejected.length - 1];
 
-  // Open NC awaiting a disposition.
   await ctx.api.call("technician", "POST", "/api/nc", {
     type: "equipment",
     description:
@@ -48,7 +41,6 @@ export async function seedQuality(
     jobId: recentApproved?.jobId,
   });
 
-  // Open NC under review, with a disposition already set.
   const underReview = await ctx.api.call("technician", "POST", "/api/nc", {
     type: "work",
     description:
@@ -63,7 +55,6 @@ export async function seedQuality(
     { disposition: "rework" },
   );
 
-  // Resolved documentation NC.
   const documentation = await ctx.api.call("reviewer", "POST", "/api/nc", {
     type: "documentation",
     description:
@@ -86,7 +77,6 @@ export async function seedQuality(
     },
   );
 
-  // An NC that became the lab's one open corrective action.
   const escalated = await ctx.api.call("technician", "POST", "/api/nc", {
     type: "equipment",
     description:
@@ -118,7 +108,6 @@ export async function seedQuality(
       "Calibrações afetadas reavaliadas; condições ambientais restabelecidas dentro do limite.",
   });
 
-  // A corrective action carried all the way to closure.
   const closed = await ctx.api.call("reviewer", "POST", "/api/capa", {
     title:
       "Atualizar o procedimento de verificação intermediária dos pesos padrão",
@@ -150,7 +139,6 @@ export async function seedQuality(
   });
   await ctx.api.call("owner", "POST", `/api/capa/${closedId}/close`, {});
 
-  // Proficiency testing: a satisfactory round and the participation plan.
   const pt = await ctx.api.call("reviewer", "POST", "/api/proficiency-tests", {
     activityType: "proficiency_test",
     provider: "Provedor de Ensaios de Proficiência Exemplo",
@@ -205,7 +193,6 @@ export async function seedQuality(
     lastSatisfactoryAt: daysAgo(ctx.now, 300),
   });
 
-  // Control chart of a check standard, ending in a signal.
   const [weights] = await ownerDb
     .select({ id: referenceStandard.id })
     .from(referenceStandard)
@@ -221,7 +208,6 @@ export async function seedQuality(
     const readings: number[] = [];
     for (let i = 0; i < 22; i += 1)
       readings.push(rng.normal(100.00012, 0.00005));
-    // The last readings drift upward: a trending signal for the quality manager.
     readings.push(100.00042, 100.00051);
     for (const [index, value] of readings.entries()) {
       // eslint-disable-next-line no-await-in-loop

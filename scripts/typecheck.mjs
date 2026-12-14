@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-// Type-check driver behind every package's `check-types` script.
-//
-//   node ../../scripts/typecheck.mjs --noEmit [tsc flags...]
-//
-// Runs `tsrs` (the Rust port of the TypeScript 7 compiler) by default. tsrs
-// ships binaries only for linux x64/arm64 and macOS arm64 (no Windows, no Intel
-// macOS), so other hosts fall back to the native `tsc` from `typescript@7`.
-// Set CHECK_TYPES_CHECKER=tsc to force `tsc` (the parity check, and the
-// fallback if a tsrs release regresses); `pnpm check-types:tsc` does that for
-// the whole repo. The flags are shared: tsrs is a drop-in for the tsc CLI.
-//
-//   node scripts/typecheck.mjs --turbo   # run `turbo run check-types` with tsc
 
 import { spawnSync } from "node:child_process";
 import path from "node:path";

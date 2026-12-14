@@ -32,7 +32,6 @@ function schemaTables(): string[] {
   return names;
 }
 
-/** The tables the append-only trigger of migration 0115 is attached to. */
 function appendOnlyTriggerTables(): string[] {
   const migration = read("../drizzle/0115_db_immutability.sql");
   const array = migration.slice(
@@ -40,8 +39,6 @@ function appendOnlyTriggerTables(): string[] {
     migration.indexOf("] LOOP"),
   );
   const tables = Array.from(array.matchAll(/'([a-z_]+)'/g), (m) => m[1] ?? "");
-  // platform_event_log has its own trigger statement (signup reservation).
-  // A table added later attaches the same guard in its own migration.
   const later = readdirSync(MIGRATIONS_DIR)
     .filter((name) => name.endsWith(".sql") && name > "0115")
     .flatMap((name) =>
@@ -64,7 +61,6 @@ describe("evidence tables: privileges classification", () => {
     for (const table of appendOnlyTriggerTables()) {
       expect(classified.has(table), `${table} is not classified`).toBe(true);
     }
-    // And the other way round: nothing is listed as append-only without the trigger.
     const guarded = new Set(appendOnlyTriggerTables());
     for (const table of APPEND_ONLY_EVIDENCE_TABLES) {
       expect(guarded.has(table), `${table} has no append-only trigger`).toBe(
@@ -110,7 +106,6 @@ describe("evidence tables: privileges classification", () => {
       expect(reason.length, table).toBeGreaterThan(40);
       expect(block, table).not.toContain(`public."${table}"`);
     }
-    // certificate_input is deleted by the revert of an approval: UPDATE goes, DELETE stays.
     expect(block).toContain(
       `REVOKE UPDATE, TRUNCATE ON public."certificate_input" FROM ${APP_ROLE};`,
     );
@@ -132,7 +127,6 @@ describe("evidence grants SQL, generated from evidence-tables.ts", () => {
     expect([...revoked].sort()).toEqual(
       [...APPEND_ONLY_EVIDENCE_TABLES].sort(),
     );
-    // INSERT and SELECT are never revoked, and no GRANT is generated.
     expect(block).not.toMatch(/REVOKE[^;]*\b(INSERT|SELECT)\b/);
     expect(block).not.toMatch(/^GRANT/m);
   });
@@ -149,8 +143,6 @@ describe("evidence grants SQL, generated from evidence-tables.ts", () => {
   });
 
   it("REQ-EVID-2: the newest migration that defines the block carries exactly the current one, and the grants migration is journaled after 0129", () => {
-    // The list grows with the evidence tables (a new migration repeats the block
-    // right after the blanket GRANT), so the NEWEST definition is the current one.
     const defining = readdirSync(MIGRATIONS_DIR)
       .filter((name) => name.endsWith(".sql"))
       .sort()
@@ -164,7 +156,6 @@ describe("evidence grants SQL, generated from evidence-tables.ts", () => {
     expect(migration.slice(begin, end + EVIDENCE_GRANTS_END.length)).toBe(
       evidenceGrantsBlock(),
     );
-    // Lock timeout first, so it fails fast instead of queueing traffic.
     const body = migration
       .split("\n")
       .filter((line) => !line.startsWith("--"))
@@ -203,20 +194,15 @@ describe("escape hatch is gated on role (migration 0130)", () => {
     expect(extras).toMatch(
       /calibra_org_purge_allowed\(\)[\s\S]{0,200}public\.calibra_session_is_owner\(\)/,
     );
-    // The status-repair hatch cannot be set by the application either.
     expect(extras).toMatch(
       /calibra_session_is_owner\(\)\s+AND coalesce\(current_setting\('calibra\.allow_status_repair'/,
     );
-    // Both the session user and the current user must be the owner.
     expect(extras).toMatch(/pg_has_role\(\s*session_user/);
     expect(extras).toMatch(/pg_has_role\(\s*current_user/);
   });
 
   it("REQ-EVID-3: no GUC alone lifts a guard in any function the application role can reach", () => {
     const extras = read("../sql/schema-extras.sql");
-    // Every place that reads one of the hatch settings goes through the owner check.
-    // (The owner-only audit-chain backfill saves the previous value of the setting
-    // to put it back; it reads it into `v_was` and gates itself on the owner.)
     const uses = Array.from(
       extras.matchAll(
         /current_setting\('calibra\.allow_(audit_rewrite|status_repair|org_purge)'/g,
@@ -227,7 +213,6 @@ describe("escape hatch is gated on role (migration 0130)", () => {
           .slice(Math.max(0, (use.index ?? 0) - 40), use.index)
           .includes("v_was text :="),
     );
-    // The three hand-written hatches plus one per generated status guard.
     expect(uses).toHaveLength(3 + STATUS_GUARDED_COLUMNS.length);
     for (const use of uses) {
       const before = extras.slice(

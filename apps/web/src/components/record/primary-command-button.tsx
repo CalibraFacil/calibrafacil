@@ -16,36 +16,11 @@ import {
   TooltipTrigger,
 } from '@calibra-facil/ui/tooltip'
 
-/**
- * Where a blocked (or waiting) primary shows its reason, provided by the
- * `NextActionCard` under its commands: `note` is the visible line, `live` a
- * visually hidden live line that repeats the reason when the command is
- * tapped (so it is not announced on load, only when asked). Without a slot,
- * a tap opens the tooltip instead.
- */
 export const BlockedCommandNoteSlot = createContext<{
   note: HTMLElement | null
   live: HTMLElement | null
 } | null>(null)
 
-/**
- * A record page's one primary button (spec §4: the legal next command). A
- * command this role may not run stays on the page with its reason (spec §1.3):
- * never hidden, and never only on hover. The blocked button stays focusable
- * (`aria-disabled`, not `disabled`) and is described by its reason:
- *
- * - inside a `NextActionCard` (it provides the note slot) the reason is
- *   visible text under the commands from the start, in the phone bar too; a
- *   tap, a click or Enter repeats it in the live line, so a screen reader
- *   hears it again;
- * - elsewhere, hover shows it in a tooltip and a tap opens the tooltip.
- *
- * A command that is only waiting for an input the user can give on this page
- * ("Preencha o diagnóstico") is not blocked: pass `missingInput`. The button
- * stays enabled, the note says what is missing, and a click runs
- * `missingInput.onPoint` (the page focuses the missing field) instead of the
- * command. Pass `render` to make it a link.
- */
 export function PrimaryCommandButton({
   children,
   onClick,
@@ -61,20 +36,12 @@ export function PrimaryCommandButton({
   render?: ComponentProps<typeof Button>['render']
   disabled?: boolean
   disabledReason?: string
-  /**
-   * The command waits for an input on this page: `reason` is shown under the
-   * commands, and a click calls `onPoint` (focus the missing field) instead of
-   * `onClick`.
-   */
   missingInput?: { reason: string; onPoint: () => void }
   pending?: boolean
-  /** `outline` for the visible secondary command beside the primary. */
   variant?: 'outline'
 }) {
   const reasonId = useId()
   const slot = useContext(BlockedCommandNoteSlot)
-  // Bumped by every tap on a blocked command: the note remounts inside the
-  // live line, so the reason is announced again.
   const [asked, setAsked] = useState(0)
   const [tooltipOpen, setTooltipOpen] = useState(false)
 
@@ -157,7 +124,6 @@ export function PrimaryCommandButton({
   )
 }
 
-/** The visible note, and the live repeat once the command was tapped. */
 function SlotNotes({
   asked,
   kind,

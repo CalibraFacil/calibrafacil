@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const routerMocks = vi.hoisted(() => ({
   pathname: '/dashboard',
   routeId: '/dashboard/',
-  /** The leaf route's `staticData.focus` (a focus surface, e.g. the bench). */
   focus: false,
 }))
 
@@ -88,9 +87,6 @@ import { DASHBOARD_ORG_KEY } from '@calibra-facil/shared/client-storage-keys'
 import { DashboardLayout } from './dashboard-shell'
 
 function renderDashboard() {
-  // The shell resolves the desktop local-database partition through React
-  // Query. In the browser that query is disabled, so this only supplies the
-  // client the hook requires.
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -204,7 +200,6 @@ describe('DashboardLayout bootstrap workflow', () => {
 
     renderDashboard()
 
-    // The bench is field capture: it stays available offline.
     expect(screen.getByText('dashboard outlet')).toBeTruthy()
     expect(screen.queryByText('shell')).toBeNull()
   })

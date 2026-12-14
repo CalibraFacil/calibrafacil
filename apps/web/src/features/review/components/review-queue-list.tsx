@@ -11,13 +11,6 @@ import { cn } from '@calibra-facil/ui/utils'
 import type { ReviewSourceState } from '../queries'
 import { daysSinceLabel, type ReviewItem } from '../review-model'
 
-/**
- * The queue (spec §3.4, list 330 px): one listbox over every group of the tab
- * (calibrations: "Em revisão", then "Falha na emissão"), J/K and the arrows
- * move, the selection lives in the URL. Rows are text only (ARIA listbox): the
- * decision is in the panel, never a control in the row. Each group says when
- * its list holds more than its first page, with a link to that list.
- */
 export function ReviewQueueList({
   label,
   sources,
@@ -31,7 +24,6 @@ export function ReviewQueueList({
   sources: readonly ReviewSourceState[]
   selectedId: string | null
   onSelect: (id: string) => void
-  /** Window-wide J/K (off when single-key shortcuts are off). */
   keyboard: boolean
   empty: string
   now: Date
@@ -76,8 +68,6 @@ export function ReviewQueueList({
   )
 
   return (
-    // `relative`: absolutely placed descendants (screen-reader text) stay
-    // inside the scrolling pane instead of stretching the document.
     <div className="relative flex flex-col">
       <div {...navigation.listProps} className="flex flex-col outline-none">
         {shown.map((source) => {

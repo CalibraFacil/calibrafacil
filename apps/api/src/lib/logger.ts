@@ -1,8 +1,3 @@
-/**
- * The API's structured log: one JSON object per line
- * on stdout (info) or stderr (warn, error), so `docker compose logs` and any log
- * shipper read the same fields. Nothing leaves the host; there is no SDK.
- */
 export type LogLevel = "info" | "warn" | "error";
 
 export type LogFields = Record<string, string | number | boolean | null>;

@@ -5,10 +5,6 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-// The standard record (spec §4): the plate, the one primary command (the legal
-// next command for this role) and the recall promoted above the tabs. The data
-// hooks are replaced; the page's own decisions are under test.
-
 const state = vi.hoisted(
   (): { standard: unknown; recall: unknown; role: string } => ({
     standard: null,
@@ -141,12 +137,10 @@ describe('standard record page', () => {
     expect(within(header).getByText('Ativo')).toBeTruthy()
     expect(within(header).getByText('SN-0042')).toBeTruthy()
     expect(within(header).getByText('Mettler XS')).toBeTruthy()
-    // The certificate is a property, not a header fact, and appears once.
     expect(within(header).queryByText('LRM-2026-001')).toBeNull()
     const properties = screen.getByRole('region', { name: 'Propriedades' })
     expect(within(properties).getByText('LRM-2026-001')).toBeTruthy()
     expect(screen.getAllByText('LRM-2026-001')).toHaveLength(1)
-    // The validity is the rail card's sentence.
     const card = screen.getByRole('region', { name: 'Validade do certificado' })
     expect(card.textContent).toContain('Válido até 10/01/2027')
   })
@@ -169,10 +163,8 @@ describe('standard record page', () => {
       screen.getByRole('button', { name: 'Avaliar impacto e recall' }),
     ).toBeTruthy()
     const header = screen.getByRole('region', { name: 'Dados do padrão' })
-    // One status badge: the recall stage is the panel's, not a second chip.
     expect(within(header).getByText('Fora de tolerância')).toBeTruthy()
     expect(within(header).queryByText('Recall a avaliar')).toBeNull()
-    // The recall panel opens the evidence, before the certified values.
     const recallPanel = screen.getByRole('region', { name: 'Recall e impacto' })
     const values = screen.getByRole('region', { name: 'Valores certificados' })
     expect(
@@ -192,7 +184,6 @@ describe('standard record page', () => {
     expect(
       screen.getByRole('link', { name: 'Renovar certificado' }),
     ).toBeTruthy()
-    // The sent campaign stays reachable in its panel.
     expect(
       screen.getByRole('region', { name: 'Recall e impacto' }),
     ).toBeTruthy()
@@ -202,7 +193,6 @@ describe('standard record page', () => {
     renderPage('ACTIVE', 'technician')
 
     const renew = screen.getByRole('button', { name: 'Renovar certificado' })
-    // Blocked, not hidden: focusable with its reason (aria-disabled).
     expect(renew.getAttribute('aria-disabled')).toBe('true')
   })
 
@@ -259,12 +249,10 @@ describe('standard record page', () => {
       },
     })
     const values = screen.getByRole('region', { name: 'Valores certificados' })
-    // One heading: the section's; the channel and its points are its line.
     expect(values.querySelectorAll('h2, h3, h4')).toHaveLength(1)
     expect(values.textContent).toContain(
       'Força de compressão · 1 ponto calibrado',
     )
-    // The all-empty channel summary and the empty columns are not drawn.
     expect(
       within(values).queryByRole('table', { name: 'Canais metrológicos' }),
     ).toBeNull()
@@ -273,7 +261,6 @@ describe('standard record page', () => {
       .map((cell) => cell.textContent)
     expect(headers.some((text) => text?.startsWith('Média'))).toBe(false)
     expect(headers).not.toContain('Graus de liberdade')
-    // The unit sits under the label (the calibration's form), not "(N)".
     expect(headers[0]).toBe('ReferênciaN')
     expect(headers.some((text) => text?.includes('('))).toBe(false)
   })
@@ -297,14 +284,9 @@ describe('standard record page', () => {
         .getAllByRole('cell')
         .map((cell) => cell.textContent ?? ''),
     )
-    // Printed digits only (the filler is an empty box, so the DOM, a reader
-    // and a copy hold exactly what the formatter gave): no trailing zeros.
     expect(cells[0]?.[1]).toBe('1,0000001')
     expect(cells[1]?.[1]).toBe('20,000002')
-    // A negative number has U+2212, not a hyphen.
     expect(cells[2]?.[1]?.startsWith('\u22120,5')).toBe(true)
-    // Each column's cells end on the same decimals: the shorter ones carry an
-    // empty filler box sized in ch, never a printed digit.
     const fillers = values.querySelectorAll('[data-slot="decimal-filler"]')
     expect(fillers.length).toBeGreaterThan(0)
     for (const filler of fillers) {

@@ -1,22 +1,7 @@
 import { formatNumber } from "@calibra-facil/shared/format";
 
-/**
- * pt-BR decimal formatting for certificate values.
- *
- * The decimal count is not derived from `String(value).split(".")[1]?.length`:
- * that is wrong for scientific-notation values — `5e-7` has no "." so it would
- * fall back to 1 decimal and render as "0,0", silently dropping sub-microgram
- * metrology values (buoyancy, max error) on the certificate.
- */
-
-/**
- * Count of fractional decimal digits, correct for scientific notation.
- * `5e-7` → 7, `1e-9` → 9, `9999.99` → 2, integers → 0.
- */
 export function fractionDigitsOf(value: number): number {
   if (Number.isInteger(value)) return 0;
-  // toExponential() always contains an "e"; slice avoids array-index access so
-  // this stays sound under noUncheckedIndexedAccess (the API's strict build).
   const exponential = Math.abs(value).toExponential();
   const eIndex = exponential.indexOf("e");
   const mantissa = exponential.slice(0, eIndex);

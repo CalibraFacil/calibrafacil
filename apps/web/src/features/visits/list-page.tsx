@@ -60,7 +60,6 @@ type VisitRow = VisitsListData['data'][number]
 
 const STATUS_FILTERS = ['', ...VISIT_STATUS.states] as const
 
-/** The signals a visit row carries next to its status. */
 function VisitSignals({ visit }: { visit: VisitRow }) {
   if (visit.rescheduleRequested) {
     return (
@@ -84,8 +83,6 @@ const columns: ColumnDef<VisitRow>[] = [
       <Link
         to="/dashboard/visits/$id"
         params={{ id: String(row.original.id) }}
-        // The row is the tab stop (Enter opens it); the link stays for
-        // Cmd/Ctrl-click and a new tab.
         tabIndex={-1}
         className="font-medium tabular-nums hover:underline"
       >
@@ -152,8 +149,6 @@ export function VisitsPage() {
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
-  // Page, status tab, scope and the reschedule toggle live in the URL (the
-  // route validates them), so a filtered list is shareable and Back returns to it.
   const [urlPage, setPage] = useQueryState(
     'page',
     parseAsInteger.withDefault(1),
@@ -170,8 +165,6 @@ export function VisitsPage() {
     'reschedule',
     parseAsBoolean.withDefault(false),
   )
-  // The visits API has no search parameter: the box filters the rows of the
-  // page on screen, so it applies at once (no request to debounce).
   const [search, setSearch] = useState('')
   const query = search.trim()
   const mine = scope === 'mine'
@@ -302,7 +295,6 @@ export function VisitsPage() {
             }))}
           />
           <ListToolbarEnd>
-            {/* An exception queue: offered only while one exists (or is on). */}
             {rescheduleCount || rescheduleRequested ? (
               <Toggle
                 variant="outline"
@@ -462,8 +454,6 @@ export function VisitsPage() {
                   pageSize={VISITS_LIST_LIMIT}
                   total={data.pagination.total}
                   onPageChange={(next) => void setPage(next)}
-                  // The search narrows only the page on screen (the API
-                  // has no search): say how many of its rows match.
                   itemLabel={
                     query
                       ? t`visitas · ${visibleCount} de ${pageRowCount} nesta página`

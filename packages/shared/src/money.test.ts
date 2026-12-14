@@ -67,7 +67,6 @@ describe("parseMoneyToCents: accepted forms", () => {
   );
 
   it("is exact where float arithmetic is not", () => {
-    // 0.29 * 100 = 28.999999999999996, 1.15 * 100 = 114.99999999999999
     expect(cents("0,29")).toEqual(ok(29));
     expect(cents("1,15")).toEqual(ok(115));
     expect(cents("4.35")).toEqual(ok(435));
@@ -169,7 +168,6 @@ describe("parseMoneyToCents: negatives only when allowed", () => {
 
   it("negative zero is plain zero, allowed or not", () => {
     expect(cents("-0,00")).toEqual(ok(0));
-    // toEqual tells -0 from 0, so this also pins the sign of zero.
     expect(cents("-0", true)).toEqual(ok(0));
   });
 });
@@ -196,11 +194,6 @@ describe("formatCentsForEditing", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Round trips against the formatters. A small seeded generator (mulberry32)
-// keeps the "property" runs reproducible without a dependency.
-// ---------------------------------------------------------------------------
-
 function mulberry32(seed: number) {
   let state = seed;
   return () => {
@@ -218,8 +211,6 @@ function sampleCents(count: number) {
     999999, 1000000, 100000000, 123456789,
   ];
   for (let i = 0; i < count; i += 1) {
-    // Log-uniform magnitude so every digit count (and grouping) is covered,
-    // up to R$ 10 billion (1e12 cents; far inside float64's exact range).
     const magnitude = Math.floor(random() * 13);
     values.push(Math.floor(random() * 10 ** magnitude));
   }

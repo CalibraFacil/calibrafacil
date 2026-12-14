@@ -1,67 +1,3 @@
-/**
- * order-bills-calibrations.int.spec.ts — "the order bills it" (spec §3.6).
- *
- * A calibration opened from a service order ("Abrir calibração", which writes
- * `calibration_job.source_service_order_id`) or linked to it belongs to the
- * order: the order's one billing document charges the order's own work (the
- * approved quote's items) plus each of its calibrations at the calibration's
- * service price, on both order paths (close with billing, readiness
- * "Enviar"). The calibration is never avulsa.
- *
- * Real DB + real RBAC (only the better-auth session is mocked, see
- * test/integration/setup.ts); every request runs as `calibra_app`. The
- * calibrations are created through POST /jobs with `sourceServiceOrderId`,
- * the request the web's "Abrir calibração" makes.
- *
- *   REQ-OBC-001  a calibration opened from an order is not in eligible-jobs and
- *                POST /documents refuses it (`billing_jobs_in_service_order`)
- *   REQ-OBC-002  close with billing writes ONE document: the quote's items plus
- *                one item per calibration (opened from or linked to the order,
- *                canceled ones left out), total = quote + calibrations
- *   REQ-OBC-003  readiness shows quote + calibrations and the calibrations as
- *                certificate refs; "Enviar" writes the same one document
- *   REQ-OBC-004  an order with no quote but an approved calibration is billable
- *                and bills the calibration
- *   REQ-OBC-005  a calibration not yet approved blocks the order (readiness
- *                blocker, "Enviar" and close refuse, nothing is written);
- *                canceling it lets the order bill without it
- *   REQ-OBC-006  an approved calibration with no price blocks the order
- *   REQ-OBC-007  an order whose calibration is billed elsewhere (alone, before
- *                the rule, or by another order) reads BLOCKED naming the
- *                calibration and the document, never BILLED; its amount is what
- *                the order would charge; voiding the document makes it READY
- *   REQ-OBC-008  an amendment (retificação) is never billed: not in
- *                eligible-jobs, POST /documents refuses it
- *                (`billing_job_is_amendment`) whether or not its original is of
- *                an order, and the order's calibrations leave it out
- *   REQ-OBC-009  a billed order takes no new calibration: "Abrir calibração"
- *                and linking refuse (`service_order_billed_late_calibration`);
- *                re-linking one the order has is allowed; voiding the order's
- *                document lifts it
- *   REQ-OBC-010  certificate release reads the order a calibration was opened
- *                from (not only links): its document gates the release
- *   REQ-OBC-011  concurrency, serialised on the order's row lock (and the
- *                claimed calibrations' locks): two "Enviar" at once, "Enviar"
- *                with close-with-billing, and two orders that claim one
- *                calibration each write ONE live charge; a calibration opened
- *                while the order bills is charged or refused, never left out
- *   REQ-OBC-012  one document, one currency: a calibration priced in another
- *                currency than the order's own work (reais), or two in
- *                different ones, blocks the order (`service_order_currency_mixed`,
- *                readiness blocker); an order of one foreign currency bills in it,
- *                and quote items that total zero put no reais on the document
- *   REQ-OBC-013  close with billing bills again after the order's own document
- *                was voided (a voided pointer is not reused)
- *   REQ-OBC-014  a snapshot captured with no price takes the service's price
- *                on billing, written onto the snapshot with a `snapshot.reprice`
- *                audit row
- *   REQ-OBC-015  linking a calibration another non-canceled order claims is
- *                refused (`service_order_certificate_already_claimed`)
- *   REQ-OBC-016  a calibration with no commercial snapshot is priced in
- *                readiness as the document will charge it (its agreement term,
- *                not the catalog price): the readiness amount and lines equal
- *                the written document
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jobCreateResponseSchema } from "@calibra-facil/contracts";
 import { db } from "@calibra-facil/db";
@@ -132,7 +68,6 @@ async function call(probe: { path: string; method?: string; body?: unknown }) {
   return { status: res.status, body: await res.json() };
 }
 
-/** A billing lab whose service runs a published method, so POST /jobs works. */
 async function lab(): Promise<BillingLab> {
   const a = await seedBillingLab("org-a");
   const [method] = await withStatusRepair((tx) =>
@@ -177,10 +112,6 @@ async function lab(): Promise<BillingLab> {
   return a;
 }
 
-/**
- * "Abrir calibração" on the order: POST /jobs with `sourceServiceOrderId`,
- * then the job is placed in `status` (the fixture walks the machine).
- */
 async function openCalibrationFromOrder(
   a: BillingLab,
   serviceOrderId: number,
@@ -201,7 +132,6 @@ async function openCalibrationFromOrder(
   return { id: created.id, jobId: created.jobId };
 }
 
-/** POST /jobs with `sourceServiceOrderId`, the raw response. */
 async function postJobFromOrder(a: BillingLab, serviceOrderId: number) {
   const res = await jobsRouter.request("/", {
     method: "POST",
@@ -215,7 +145,6 @@ async function postJobFromOrder(a: BillingLab, serviceOrderId: number) {
   return { status: res.status, body: await res.json() };
 }
 
-/** The link route on the order (`POST /:id/certificates/:jobId/link`). */
 async function linkThroughRoute(serviceOrderId: number, jobId: number) {
   const res = await serviceOrdersRouter.request(
     `/${serviceOrderId}/certificates/${jobId}/link`,
@@ -225,7 +154,6 @@ async function linkThroughRoute(serviceOrderId: number, jobId: number) {
   return { status: res.status, body: await res.json() };
 }
 
-/** A link written directly: the data a link made before the guards leaves. */
 async function linkDirectly(a: BillingLab, orderId: number, jobId: number) {
   await db.insert(serviceOrderCertificateLink).values({
     organizationId: organizationOf("service_order", orderId),
@@ -235,7 +163,6 @@ async function linkDirectly(a: BillingLab, orderId: number, jobId: number) {
   });
 }
 
-/** Bills one job on its own through the API (a draft document); its id. */
 async function billAlone(jobId: number): Promise<number> {
   const res = await call({
     path: "/documents",
@@ -265,11 +192,6 @@ function voidDocument(documentId: number) {
   });
 }
 
-/**
- * An amendment (retificação) of `originalId`: a new job with `supersedes_id`,
- * as POST /jobs/:id/amend writes it, placed in `status`. When it is APPROVED
- * the original is SUPERSEDED (the issuance that replaces its certificate).
- */
 async function seedAmendment(
   a: BillingLab,
   originalId: number,
@@ -319,7 +241,6 @@ async function jobCount(orgId: string) {
   ).length;
 }
 
-/** An approved quote with a repair and a part, on the order. */
 async function seedApprovedQuote(a: BillingLab, orderId: number) {
   const [quote] = await withStatusRepair((tx) =>
     tx
@@ -368,7 +289,6 @@ function closeWithBilling(a: BillingLab, serviceOrderId: number) {
   );
 }
 
-/** "Enviar" in the readiness queue (one request). */
 function sendOrders(serviceOrderIds: number[]) {
   return call({
     path: "/billing-readiness/send",
@@ -377,7 +297,6 @@ function sendOrders(serviceOrderIds: number[]) {
   });
 }
 
-/** The close route with billing (`POST /service-orders/:id/close`). */
 async function closeThroughRoute(serviceOrderId: number) {
   const res = await serviceOrdersRouter.request(
     `/${serviceOrderId}/close`,
@@ -394,11 +313,6 @@ async function closeThroughRoute(serviceOrderId: number) {
   return { status: res.status, body: await res.json() };
 }
 
-/**
- * Runs `work` while every billing document insert takes 300 ms, so two
- * billings started together are both past their reads before either commits:
- * a guard that reads without the lock would let both write.
- */
 async function withSlowDocumentInsert<T>(work: () => Promise<T>): Promise<T> {
   await db.execute(sql`
     CREATE OR REPLACE FUNCTION obc_test_slow_document() RETURNS trigger AS $$
@@ -421,7 +335,6 @@ async function withSlowDocumentInsert<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-/** The live billing items that charge `jobId`, in every document. */
 async function liveChargesOf(jobId: number) {
   return (
     await db
@@ -446,7 +359,6 @@ async function pointerOf(serviceOrderId: number) {
   return row?.billingDocumentId ?? null;
 }
 
-/** Re-prices a job's commercial snapshot (another currency, or no price). */
 async function setSnapshot(
   jobId: number,
   values: { currency?: string; priceCents?: number | null },
@@ -492,7 +404,6 @@ async function readinessRow(orderId: number) {
   );
 }
 
-/** The order's quote items and one item per calibration, in that order. */
 function expectedItems(
   orderId: number,
   calibrationIds: readonly number[],
@@ -554,7 +465,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     expect(refused.body.error).toContain("OS-10");
     expect(await liveDocuments(a.orgId)).toHaveLength(0);
 
-    // A canceled order no longer claims it: it bills on its own.
     await withStatusRepair((tx) =>
       tx
         .update(serviceOrder)
@@ -576,8 +486,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     await seedApprovedQuote(a, order);
     const opened = await openCalibrationFromOrder(a, order);
     const canceled = await openCalibrationFromOrder(a, order, "CANCELED");
-    // A second calibration linked to the order (and also opened from it, so
-    // both claims name the same job: it is charged once).
     const linked = await openCalibrationFromOrder(a, order);
     await db.insert(serviceOrderCertificateLink).values({
       organizationId: organizationOf("service_order", order),
@@ -602,7 +510,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     );
     expect(items.map((item) => item.jobId)).not.toContain(canceled.id);
 
-    // Billed through the order: still never avulsa.
     const eligible = await call({ path: "/documents/eligible-jobs" });
     expect(eligible.body.data).toEqual([]);
   });
@@ -632,8 +539,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
       body: { serviceOrderIds: [order] },
     });
     expect(sent.status).toBe(200);
-    // No ERP integration in this lab: the document is written and issued,
-    // then the export reports that no integration is active.
     expect(sent.body.data[0].error ?? "").not.toContain(opened.jobId);
 
     const docs = await liveDocuments(a.orgId);
@@ -771,7 +676,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     });
     expect(await liveDocuments(a.orgId)).toHaveLength(0);
 
-    // The snapshot captured no price; the service's price now unblocks it.
     await db
       .update(service)
       .set({ price: SERVICE_PRICE_CENTS })
@@ -791,10 +695,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
       totalApprovedCents: QUOTE_TOTAL_CENTS,
     });
     await seedApprovedQuote(a, order);
-    // Opened from the order and billed alone before "the order bills it":
-    // the job is written avulsa first (POST /documents refuses it now), then
-    // given the order it came from (an audited rewrite: the column is frozen
-    // on an approved job).
     const job = await seedApprovedJob(a, "CAL-OLD-1");
     const standaloneId = await billAlone(job);
     await db.transaction(async (tx) => {
@@ -804,7 +704,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
         .set({ sourceServiceOrderId: order })
         .where(eq(calibrationJob.id, job));
     });
-    // A draft has no number yet.
     const draftRow = await readinessRow(order);
     expect(draftRow.readinessStatus).toBe("BLOCKED");
     expect(draftRow.blockers).toContainEqual(
@@ -885,11 +784,8 @@ describe("the order bills its calibrations (spec §3.6)", () => {
 
   it("REQ-OBC-008 [HIGH RISK]: an amendment is never billed: eligible-jobs leaves it out and POST /documents refuses it, whether or not its original is of an order", async () => {
     const a = await lab();
-    // The original of no order: it is the one billed alone.
     const original = await seedApprovedJob(a, "CAL-ORIG");
     const amendment = await seedAmendment(a, original, "CAL-ORIG-R1");
-    // The original of an order: the order bills it; its amendment is no
-    // more avulsa than the original.
     const order = await seedBillableOrder(a, {
       number: "OS-80",
       totalApprovedCents: QUOTE_TOTAL_CENTS,
@@ -923,7 +819,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     }
     expect(await liveDocuments(a.orgId)).toHaveLength(0);
 
-    // The original (SUPERSEDED: its certificate was re-issued) still bills.
     await billAlone(original);
   });
 
@@ -943,7 +838,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
       "CAL-R2",
       "DRAFT",
     );
-    // Linked to the order too (an amendment of the order's calibration).
     await linkDirectly(a, order, issuedAmendment);
     await linkDirectly(a, order, draftAmendment);
 
@@ -995,8 +889,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
         .where(eq(serviceOrderCertificateLink.certificateJobId, late)),
     ).toHaveLength(0);
 
-    // The order's own calibration (opened from it) is charged already:
-    // linking it too changes nothing and is allowed.
     const relinked = await linkThroughRoute(order, before.id);
     expect(relinked.status).toBeLessThan(300);
 
@@ -1045,8 +937,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     expect(released.status).toBe(200);
     expect(released.body.data.status).toBe("RELEASED");
 
-    // The reconciliation hook recomputes the calibrations opened from the
-    // order the document bills, not only the linked ones.
     const recomputed = await recomputeCertificateReleasesForBillingDocument({
       organizationId: a.orgId,
       billingDocumentId,
@@ -1072,10 +962,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     expect(docs).toHaveLength(1);
     expect(await pointerOf(order)).toBe(docs[0]?.id);
     expect(await liveChargesOf(job.id)).toHaveLength(1);
-    // Serialised, not merely caught: the second send waited for the first
-    // and reused its document, instead of losing the pointer's
-    // compare-and-set. Both are billed; only the export after it finds no
-    // ERP here, which the result says apart from a failure.
     expect(results.map((res) => res.body.data[0])).toEqual([
       expect.objectContaining({
         ok: true,
@@ -1134,16 +1020,12 @@ describe("the order bills its calibrations (spec §3.6)", () => {
 
     const docs = await liveDocuments(a.orgId);
     if (opened.status === 201) {
-      // The open won the order's lock: the billing then saw a calibration not
-      // yet approved and refused, writing nothing.
       expect(docs).toHaveLength(0);
     } else {
-      // The billing won: the open is refused as late, nothing written.
       expect(opened.status).toBe(400);
       expect(opened.body.code).toBe("service_order_billed_late_calibration");
       expect(docs).toHaveLength(1);
     }
-    // Whatever the order: every live calibration of a billed order is charged.
     const calibrations = await db
       .select({ id: calibrationJob.id, status: calibrationJob.status })
       .from(calibrationJob)
@@ -1151,7 +1033,7 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     expect(calibrations.length).toBeGreaterThan(0);
     if (docs.length > 0) {
       for (const calibration of calibrations) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- a couple of reads, in order.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         const charges = await liveChargesOf(calibration.id);
         expect(charges, String(calibration.id)).toHaveLength(1);
       }
@@ -1170,7 +1052,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
       totalApprovedCents: QUOTE_TOTAL_CENTS,
     });
     await seedApprovedQuote(a, second);
-    // A link from before the guard: the second order claims it too.
     await linkDirectly(a, second, job.id);
 
     const results = await withSlowDocumentInsert(() =>
@@ -1468,7 +1349,6 @@ describe("the order bills its calibrations (spec §3.6)", () => {
       totalApprovedCents: QUOTE_TOTAL_CENTS,
     });
     await seedApprovedQuote(a, order);
-    // Linked before the snapshot existed (legacy data): no snapshot row.
     const job = await seedApprovedJob(a, "JOB-SEM-SNAPSHOT");
     await linkDirectly(a, order, job);
     const AGREEMENT_CENTS = 12_000;

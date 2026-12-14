@@ -34,7 +34,6 @@ const columns: ColumnDef<JobListItem>[] = [
   {
     accessorKey: 'certificateName',
     header: () => t`Certificado`,
-    // The row opens the certificate's own record (the issued document).
     cell: ({ row }) =>
       row.original.certificateName ? (
         <Link
@@ -113,12 +112,6 @@ const columns: ColumnDef<JobListItem>[] = [
   },
 ]
 
-/**
- * Certificados (spec §2.6, new customer tab): the customer's issued
- * certificates (its approved calibrations), newest first, searchable by
- * number, each with its PDF. Release, delivery and withdrawal state per row
- * are not in the list ([API], spec D12): the calibration's page shows them.
- */
 export function ClientCertificatesTab({ id }: { id: string }) {
   const navigate = useNavigate()
   const { data: customer } = useCustomerDetailData(id)

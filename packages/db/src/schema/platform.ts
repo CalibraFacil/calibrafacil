@@ -1,4 +1,3 @@
-// Tables of the "platform" area. Part of the schema entry packages/db/src/schema.ts.
 import type { NotificationType, QueueJobType } from "@calibra-facil/schemas";
 import type {
   PortalExportJobStatus,
@@ -20,30 +19,16 @@ import {
 } from "drizzle-orm/pg-core";
 import { organization, user } from "./identity";
 
-// =============================================================================
-// =============================================================================
-// =============================================================================
-// EMAIL SUPPRESSION - unsubscribe / complaint / hard-bounce suppression list
-// =============================================================================
-
-/** Whether an address is suppressed for marketing-class email only, or all. */
 export type EmailSuppressionScope = "marketing" | "all";
 
-/** Why the address was suppressed. */
 export type EmailSuppressionReason =
   | "unsubscribed"
   | "complaint"
   | "hard_bounce"
   | "manual";
 
-/** What recorded the suppression. */
 export type EmailSuppressionSource = "resend_webhook" | "admin" | "api";
 
-/**
- * Addresses that must not be emailed (at a given scope). Driven by Resend
- * complaint/hard-bounce webhooks plus manual/API opt-outs. Email is stored
- * lowercased/trimmed; UNIQUE (email, scope) makes the suppress upsert idempotent.
- */
 export const emailSuppression = pgTable(
   "email_suppression",
   {
@@ -68,11 +53,6 @@ export const emailSuppression = pgTable(
   ],
 );
 
-/**
- * Minimal dedup ledger for inbound Resend (Svix-signed) webhook deliveries.
- * Delivery is at-least-once, so the unique `svix_id` lets a redelivery be
- * recognized and skipped before the suppression side effect is applied again.
- */
 export const emailWebhookEvent = pgTable("email_webhook_event", {
   id: serial("id").primaryKey(),
   svixId: text("svix_id").notNull().unique(),
@@ -81,23 +61,10 @@ export const emailWebhookEvent = pgTable("email_webhook_event", {
   receivedAt: timestamp("received_at").defaultNow().notNull(),
 });
 
-/**
- * Notification priority levels
- */
 export type NotificationPriority = "HIGH" | "MEDIUM" | "LOW";
 
-/**
- * Notification status values
- */
-
-/**
- * Notification delivery channel
- */
 export type NotificationChannel = "IN_APP" | "EMAIL";
 
-/**
- * Related entity reference for deep linking
- */
 export type NotificationRelatedEntity = {
   entityType:
     | "job"
@@ -113,13 +80,9 @@ export type NotificationRelatedEntity = {
     | "audit_pack"
     | "pt_plan_item";
   entityId: number | string;
-  jobId?: string; // Human-readable job ID for display
+  jobId?: string;
 };
 
-/**
- * Notification table - Stores all notifications for users.
- * Never hard-delete for ISO 17025 audit compliance - use ARCHIVED status.
- */
 export const notification = pgTable(
   "notification",
   {
@@ -160,9 +123,6 @@ export const notification = pgTable(
   ],
 );
 
-/**
- * Notification preference per notification type
- */
 export type NotificationPreferenceMap = {
   [K in NotificationType]?: {
     inApp: boolean;
@@ -170,15 +130,8 @@ export type NotificationPreferenceMap = {
   };
 };
 
-/**
- * Digest frequency for email notifications
- */
 export type DigestFrequency = "NONE" | "DAILY" | "WEEKLY";
 
-/**
- * Notification Preference table - User preferences for notification delivery.
- * One record per user with JSONB preferences map.
- */
 export const notificationPreference = pgTable(
   "notification_preference",
   {
@@ -207,25 +160,16 @@ export const notificationPreference = pgTable(
   ],
 );
 
-/**
- * Scheduled notification entity type
- */
 export type ScheduledNotificationEntityType =
   | "asset"
   | "standard"
   | "job"
   | "competence"
   | "visit"
-  | "signing_certificate" // CMP-02 - ICP-Brasil A1 signing-certificate expiry alert
-  | "organization_accreditation" // #647 - entity_id is the constant 0 (one accreditation per org)
+  | "signing_certificate"
+  | "organization_accreditation"
   | "accredited_scope_line";
 
-// #427 Phase 2 - entity_id is accredited_scope_line.id
-
-/**
- * Scheduled Notification table - Tracks scheduled compliance alerts.
- * Prevents duplicate alerts by using unique constraint on entity + type + lead time.
- */
 export const scheduledNotification = pgTable(
   "scheduled_notification",
   {
@@ -264,10 +208,6 @@ export const scheduledNotification = pgTable(
   ],
 );
 
-// =============================================================================
-// APP QUEUE JOBS - Postgres-backed background queue
-// =============================================================================
-
 export const appQueueJob = pgTable(
   "app_queue_job",
   {
@@ -297,20 +237,6 @@ export const appQueueJob = pgTable(
   ],
 );
 
-/**
- * Idempotency ledger for queue consumers.
- *
- * Delivery is at-least-once (the app_queue_job stale-lease reclaim re-runs
- * rows), so a consumer can see
- * the same DELIVERY UNIT twice. Each unit claims a receipt keyed by
- * (job_type, idempotency_key) before running: `app-queue-<rowId>` for DB-queue
- * rows. A COMPLETED receipt means
- * the work already ran to success and the duplicate is skipped (enforce mode).
- *
- * Deliberately keyed by delivery unit and NOT by business ids (jobId /
- * serviceOrderId): a user re-requesting the same certificate is a NEW logical
- * dispatch and must run — a business-id key would wrongly skip it.
- */
 export const queueJobReceipt = pgTable(
   "queue_job_receipt",
   {
@@ -321,9 +247,7 @@ export const queueJobReceipt = pgTable(
       .$type<QueueJobReceiptStatus>()
       .default("RUNNING")
       .notNull(),
-    /** Claim attempts observed for this delivery unit (1 = first run). */
     attempts: integer("attempts").default(1).notNull(),
-    /** Claim lease: an unexpired RUNNING receipt means another worker owns it. */
     lockedUntil: timestamp("locked_until").notNull(),
     completedAt: timestamp("completed_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -338,24 +262,11 @@ export const queueJobReceipt = pgTable(
   ],
 );
 
-// =============================================================================
-// PORTAL EXPORT JOBS - customer-requested bulk exports (audit packs)
-// =============================================================================
-
 export type PortalExportJobKind = "AUDIT_PACK";
 
-/**
- * Audit-pack request parameters, frozen at enqueue time. `customerIds` is the
- * resolved portal scope (branch customer ids, already unit-filtered) so the
- * worker never re-derives tenant scope from mutable membership state; the
- * certificate release gate, by contrast, IS re-evaluated inside the worker at
- * generation time (statuses can change between enqueue and run).
- */
 export type PortalAuditPackParams = {
-  /** Inclusive approval-date window (YYYY-MM-DD, America/Sao_Paulo). */
   dateFrom: string;
   dateTo: string;
-  /** Branch customer id when the group cockpit narrowed to one unit. */
   unitId: number | null;
   include: {
     certificates: boolean;
@@ -365,12 +276,6 @@ export type PortalAuditPackParams = {
   customerIds: number[];
 };
 
-/**
- * A customer-facing export produced asynchronously by the worker.
- * Rows are listed in the portal by the requesting CLIENT org
- * (`authOrganizationId`), so every portal user of that branch/group sees and
- * can re-download the pack until `expiresAt`.
- */
 export const portalExportJob = pgTable(
   "portal_export_job",
   {
@@ -379,11 +284,9 @@ export const portalExportJob = pgTable(
       .$type<PortalExportJobKind>()
       .default("AUDIT_PACK")
       .notNull(),
-    /** The lab whose documents are exported (tenant / host-domain scope). */
     labOrganizationId: text("lab_organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
-    /** The CLIENT org (branch customer or customer group) that requested it. */
     authOrganizationId: text("auth_organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
@@ -395,14 +298,11 @@ export const portalExportJob = pgTable(
       .$type<PortalExportJobStatus>()
       .default("PENDING")
       .notNull(),
-    /** Released certificates included in the pack (set by the worker). */
     certificateCount: integer("certificate_count"),
-    /** calibration_job ids in the pack — re-gated on every download. */
     includedJobIds: jsonb("included_job_ids").$type<number[]>(),
     r2Key: text("r2_key"),
     fileSizeBytes: integer("file_size_bytes"),
     failureReason: text("failure_reason"),
-    /** Download availability window; the pack is regenerate-on-demand after. */
     expiresAt: timestamp("expires_at"),
     completedAt: timestamp("completed_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -421,13 +321,6 @@ export const portalExportJob = pgTable(
   ],
 );
 
-/**
- * Heartbeat + lease-lock for the cron dispatcher (one row per
- * /api/cron/* job). The dispatcher records each run's outcome here so a
- * silently-failing or never-firing cron is detectable from the DB, and takes a
- * short `lockedUntil` row-lease to prevent overlapping runs. Treated as
- * best-effort / fail-open by the dispatcher (see apps/api/src/cron/cron-run.ts).
- */
 export const cronRun = pgTable("cron_run", {
   job: text("job").primaryKey(),
   lockedUntil: timestamp("locked_until", { withTimezone: true }),

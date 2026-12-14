@@ -3,7 +3,6 @@ import { Trans } from '@lingui/react/macro'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import type { JobDetailData } from '../job-detail-types'
 
-/** Amendment info banner - ISO 17025 Clause 7.8.4.1 */
 export function JobAmendmentBanner({ job }: { job: JobDetailData }) {
   const version = job.amendmentNumber || 1
   return (

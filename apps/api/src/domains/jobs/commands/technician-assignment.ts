@@ -16,20 +16,6 @@ import { isAssignableTechnician } from "../../../lib/tenant-refs";
 
 type Reader = Pick<OrgExecutor, "select">;
 
-/**
- * The two questions every command that puts a technician on a job asks: may
- * this person be assigned work in the job's unit, and do they hold an active
- * competence for the instrument type. Shared by `assignJob`, `editJob` and the
- * submit's competence gate so the rule lives once.
- */
-
-/**
- * The technician to assign, or null when they may not be: not a member of the
- * organization (also null for another tenant's user: one generic answer), or
- * an organization member without a technician / unit_admin assignment in the
- * job's unit (org admins and owners need none). This is the ONE
- * rule, for `assignJob` and `editJob` alike.
- */
 export async function findAssignableTechnician(
   params: {
     organizationId: string;
@@ -53,13 +39,6 @@ export async function findAssignableTechnician(
   return found ?? null;
 }
 
-/**
- * Is the technician authorized for this instrument type (ISO/IEC 17025
- * §6.2.5)? Auto-detected like the assignment gate: it only applies once the
- * organization keeps competence records at all. A competence is judged on
- * `performedAt`: the day the work was performed for a submit, now for an
- * assignment.
- */
 export function technicianHasCompetence(
   params: {
     organizationId: string;
@@ -121,14 +100,6 @@ async function competenceHeld(
   );
 }
 
-/**
- * The competence gate of putting a technician on a job (ISO/IEC 17025 §6.2.5):
- * shared by `assignJob` and `editJob`, so every way of naming a
- * technician asks the same question. The instrument type is the job's
- * service's; a service without one has nothing to check. Like the submit's
- * gate it applies once the organization keeps competence records at all, and
- * an assignment is judged now.
- */
 export async function technicianCompetentForJobService(
   params: {
     organizationId: string;
@@ -159,7 +130,6 @@ export async function technicianCompetentForJobService(
   );
 }
 
-/** The refusal both commands answer with when the competence gate says no. */
 export function technicianCompetenceMissing() {
   return invalid(
     "technician_competence_missing",
@@ -167,7 +137,6 @@ export function technicianCompetenceMissing() {
   );
 }
 
-/** The refusal both commands answer with when the technician may not be assigned. */
 export function technicianNotFound() {
   return invalid(
     "technician_not_found",

@@ -18,21 +18,13 @@ import type { JobVerdict } from '@/features/jobs/detail-model'
 import type { JobDetailData } from '@/features/jobs/job-detail-types'
 import { VERDICT_PRESENTATION } from '@/features/jobs/verdict-presentation'
 
-/**
- * The verdict of a calibration as Decisões shows it (spec §7.1 #9: rows,
- * hairlines, one Readout, never tinted tiles): the conformity as a status badge with its sentence, the expanded
- * uncertainty with k beside it, and the decision rule as a muted line under
- * a hairline. The record draws the same `JobVerdict` (`JobVerdictSummary`).
- */
 export function VerdictRow({
   verdict,
   decisionRule,
   headingId: headingIdProp,
 }: {
   verdict: JobVerdict
-  /** What `decisionRuleText` returns for the job. */
   decisionRule: string | null
-  /** The heading's id; a unique one per instance when omitted. */
   headingId?: string
 }) {
   const generatedId = useId()
@@ -80,19 +72,11 @@ export function VerdictRow({
   )
 }
 
-/**
- * What the verdict rests on, as plain rows: points and criteria (counts in
- * mono), the environment and the traceability. A finding (a point out of
- * tolerance, a failed criterion, an environment out of limits, no standard)
- * is written out in its tone's text colour; nothing is a tinted tile.
- * Unboxed (Decisões): rows and hairlines, no card around them.
- */
 export function VerdictFacts({
   verdict,
   environment,
 }: {
   verdict: JobVerdict
-  /** What `environmentReadings` returns for the job. */
   environment: string | null
 }) {
   return (
@@ -169,10 +153,6 @@ export function VerdictFacts({
   )
 }
 
-/**
- * A `DetailsList` without its card: no outer border, fill or shadow, only
- * the 1 px row dividers (Decisões reads as one column of evidence).
- */
 export const UNBOXED_DETAILS_LIST =
   'rounded-none border-0 bg-transparent px-0 shadow-none'
 
@@ -184,7 +164,6 @@ function conditionalText(count: number) {
   return t`${count} com veredito condicional`
 }
 
-/** "3 padrões", the count in tabular figures. */
 function StandardsCount({ count }: { count: number }) {
   return (
     <span>
@@ -213,11 +192,6 @@ function FactValue({
   )
 }
 
-/**
- * The decision rule line: the method's own statement when it writes one,
- * else the name of the rule it declares; null when it declares none (simple
- * acceptance applies, as in the approval).
- */
 export function decisionRuleText(
   job: Pick<JobDetailData, 'methodSnapshot'>,
   verdict: Pick<JobVerdict, 'decisionRule'>,
@@ -230,11 +204,6 @@ export function decisionRuleText(
     : null
 }
 
-/**
- * "22,0 °C · 53 %UR · 1.014 hPa" with each value in the foreground and its
- * unit muted (X2), from the text `environmentReadings` writes ("value unit"
- * parts joined by " · "), so every caller keeps passing that one string.
- */
 function EnvironmentReadings({ text }: { text: string }) {
   const parts = text.split(' · ')
   return (
@@ -261,7 +230,6 @@ function EnvironmentReadings({ text }: { text: string }) {
   )
 }
 
-/** The environment's readings ("20,1 °C · 45 %UR"), or null when none. */
 export function environmentReadings(
   job: Pick<JobDetailData, 'environmentalSnapshot'>,
 ): string | null {

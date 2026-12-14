@@ -3,20 +3,6 @@ import { createHash } from "node:crypto";
 
 import { SigningError } from "./types.js";
 
-/**
- * signAndTimestampPdf — the PAdES-T orchestration.
- *
- * REQ-CMP-LTV-001: with a TSA configured, the signer embeds an RFC 3161
- *                  timestamp and the metadata reflects it (incl. the honest
- *                  icpBrasilConformant flag and a pdfHash recomputed over the
- *                  FINAL timestamped bytes — the artifact that gets stored).
- * REQ-CMP-LTV-003: TSA configured but stamping fails => SigningError
- *                  TIMESTAMP_FAILED (fail closed; never silently emit an
- *                  unstamped certificate).
- *
- * signPdf and pdf-rfc3161 are mocked: the real signer is covered by
- * signer.spec.ts and the live TSA round-trip is integration-only.
- */
 const SIGNED_BYTES = new Uint8Array([1, 2, 3, 4]);
 const STAMPED_BYTES = new Uint8Array([1, 2, 3, 4, 9, 9]);
 
@@ -82,13 +68,10 @@ describe("signAndTimestampPdf", () => {
     });
 
     expect(result.signedPdf).toBe(STAMPED_BYTES);
-    // The stored hash must describe the artifact that is uploaded/verified —
-    // the TIMESTAMPED bytes, not the pre-stamp signature.
     expect(result.metadata.pdfHash).toBe(sha256Hex(STAMPED_BYTES));
     expect(result.metadata.timestamped).toBe(true);
     expect(result.metadata.timestampIcpBrasilConformant).toBe(true);
 
-    // The TSA endpoint + auth headers flow through to pdf-rfc3161.
     expect(timestampPdfMock).toHaveBeenCalledWith(
       expect.objectContaining({
         tsa: expect.objectContaining({

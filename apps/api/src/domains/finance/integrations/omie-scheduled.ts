@@ -37,12 +37,6 @@ export type OmieSyncMessage = {
   trigger: IntegrationSyncTrigger;
 };
 
-/**
- * Starts an Omie sync in this process and returns without waiting for it, as
- * `dispatchContaAzulSync` does for Conta Azul: the Omie client lives in the
- * API's integrations module, not in `@calibra-facil/jobs-core`, so these runs
- * are never `app_queue_job` rows. The run row carries the outcome.
- */
 export function dispatchOmieSync(message: OmieSyncMessage) {
   queueMicrotask(() => {
     runIntegrationSync({ ...message, env: createWorkerRuntimeEnv() }).catch(
@@ -135,7 +129,6 @@ async function scheduleDueSyncs(params: {
         }),
       }),
     );
-    // The schedule advance, the run row and its event commit together.
     const runId = await lab.transaction(async (o) => {
       await o
         .update(integrationConnection)
@@ -191,12 +184,6 @@ async function scheduleDueSyncs(params: {
   return started;
 }
 
-/**
- * The Omie cron sweep (`runIntegrations`): for every laboratory with an
- * active Omie connection, the targets whose schedule is due get a run, and
- * the receivables poll runs every 30 minutes. One laboratory failing does not
- * stop the others; a failure is recorded on its integration.
- */
 export async function processScheduledOmieWork(params: {
   env: IntegrationsEnv;
   now?: Date;

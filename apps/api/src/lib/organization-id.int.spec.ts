@@ -1,14 +1,3 @@
-/**
- * organization-id.int.spec.ts: real-Postgres proof that every tenant table
- * carries its organization (migration 0118,
- * docs/architecture/tenancy.md).
- *
- *   REQ-ORG-2  organization_id is NOT NULL, a foreign key to organization with
- *              ON DELETE RESTRICT (the migration itself is exercised against
- *              representative data in organization-id-migration.int.spec.ts)
- *   REQ-ORG-3  a child cannot point at another tenant's parent: the composite
- *              (organization_id, parent_id) key refuses it
- */
 import { z } from "zod";
 import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq, sql } from "drizzle-orm";
@@ -80,7 +69,6 @@ describe("organization_id on every tenant table (migration 0118)", () => {
           auditLogs.has(row.table_name) ? "YES" : "NO",
         );
       }
-      // ... and each of those carries the CHECK, which stays NOT VALID.
       const checks = executeRows(
         await db.execute(sql`
           select conrelid::regclass::text as table_name, convalidated as validated
@@ -110,7 +98,6 @@ describe("organization_id on every tenant table (migration 0118)", () => {
         ORGANIZATION_BACKFILL.map((entry) => entry.table).toSorted(),
       );
       for (const row of rows) {
-        // 'r' = RESTRICT
         expect(row.action, row.table_name).toBe("r");
       }
     });
@@ -122,7 +109,6 @@ describe("organization_id on every tenant table (migration 0118)", () => {
           sql`insert into job_audit_log (job_id, action, performed_by) values (${t.jobId}, 'x', ${t.userId})`,
         ),
       );
-      // 23514 = check_violation: the audit logs refuse a NEW row without an organization.
       expect(missing.code).toBe("23514");
       expect(missing.constraint).toBe("job_audit_log_organization_id_required");
       const missingChild = await rejection(
@@ -153,8 +139,6 @@ describe("organization_id on every tenant table (migration 0118)", () => {
         action: "create",
         performedBy: t.userId,
       });
-      // Past the purge-only guard of the organization itself, the RESTRICT
-      // foreign keys of the evidence refuse the delete.
       const refused = await rejection(hardDeleteOrganizationAsPurge(t.orgId));
       expect(["23001", "23503"]).toContain(refused.code);
       const [row] = executeRows(
@@ -357,10 +341,6 @@ describe("organization_id on every tenant table (migration 0118)", () => {
   });
 });
 
-/**
- * A VALUES list that gives every NOT NULL column without a default of `table` a
- * placeholder of its type, so a probe row can be written without knowing the table.
- */
 async function fillerRow(
   table: string,
   explicit: Record<string, string>,
@@ -431,7 +411,6 @@ async function fillerRow(
 
 const COMPOSITE_KEYS = listTenancy().flatMap((table) => table.compositeKeys);
 
-/** Filler values a table's CHECK constraints need (the generic 'x' would fail them). */
 const CHECKED_FILLERS: Record<string, Record<string, string>> = {
   issued_certificate_status_event: { event: "'ISSUED'", source: "'api'" },
 };
@@ -447,20 +426,11 @@ describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (al
     );
     expect(migration0118).toHaveLength(29);
     expect(new Set(migration0118.map((key) => key.name)).size).toBe(29);
-    // later tables carry their own, and are held to the same refusal below
     expect(new Set(COMPOSITE_KEYS.map((key) => key.name)).size).toBe(
       COMPOSITE_KEYS.length,
     );
   });
 
-  /**
-   * Per key, in a transaction that is always rolled back: with the foreign keys
-   * switched off for the session, store a probe parent of laboratory A and a probe
-   * child of laboratory B that points at it; then switch them back on and re-create
-   * the key from its own catalog definition. Re-creating validates the stored rows:
-   * the cross-tenant child must make Postgres name this very constraint, and a child
-   * of the parent's own laboratory must pass (the key is not vacuous).
-   */
   async function recreateKeyOver(
     key: (typeof COMPOSITE_KEYS)[number],
     childOrganization: string,
@@ -520,7 +490,6 @@ describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (al
       });
     } catch (error) {
       if (!(error instanceof Rollback)) {
-        // The drop/add failed: that is the refusal being measured; anything else is a bug.
         if (outcome === null) throw error;
       }
     }
@@ -533,7 +502,6 @@ describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (al
       const crossTenant = await recreateKeyOver(key, "org-xt-b");
       expect(crossTenant?.code).toBe("23503");
       expect(crossTenant?.constraint).toBe(key.name);
-      // Same laboratory as the parent: re-creating the key succeeds (no rejection recorded).
       await expect(recreateKeyOver(key, "org-xt-a")).rejects.toThrow(
         "expected Postgres to refuse the statement",
       );

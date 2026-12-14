@@ -1,46 +1,3 @@
-/**
- * identity-lab-scope.int.spec.ts [HIGH RISK].
- *
- * Identity runs BEFORE an organization is chosen (sign-in, sessions, invitations,
- * claiming an account, provisioning a laboratory) and across a person's
- * memberships, so it is the slice that breaks login if the role split is wrong.
- * These specs run the REAL Better Auth lab instance and the real routes with the
- * application connection as `calibra_app` (bound by the `tenant_isolation`
- * policies) and `DATABASE_OWNER_URL` as the owner, the way the API runs after the
- * split (test/integration/application-role.ts). Seeding and assertions are the
- * owner's.
- *
- *   REQ-18J-AUTH-1  A magic-link sign-in creates a session whose active laboratory
- *                   is the oldest non-deleted LAB membership (never a portal
- *                   client organization), and the platform audit row is written.
- *   REQ-18J-AUTH-2  Lab switching: the real organization plugin lists the
- *                   person's memberships and sets the active laboratory; a
- *                   laboratory the person does not belong to is refused and the
- *                   session is unchanged.
- *   REQ-18J-AUTH-3  The sign-in gate (a member e-mail or a pending invitation)
- *                   answers across laboratories and never for a soft-deleted one.
- *   REQ-18J-INV-1   Claiming an invited account: the invitation is accepted into
- *                   the laboratory its token names, the membership, the
- *                   invitation and the token change together, the session lands
- *                   on that laboratory.
- *   REQ-18J-INV-2   An invitation of ANOTHER laboratory cannot be redeemed with a
- *                   token of this one: no membership appears anywhere and the
- *                   token stays unconsumed.
- *   REQ-18J-INV-3   The public invitation page resolves an invitation by its id
- *                   alone and exposes only that laboratory.
- *   REQ-18J-PROV-2  A failed provisioning is cleaned up as calibra_app: a laboratory
- *                   that holds nothing is hard-deleted (advisory lock, purge-only
- *                   setting, cascade), one that holds evidence is soft-deleted.
- *   REQ-18J-PROV-1  Provisioning creates the laboratory and its first member (the
- *                   owner) under the role split, and a failed provisioning is
- *                   cleaned up.
- *   REQ-18J-USER-1  Deleting a person preserves their regulated records in EVERY
- *                   laboratory they belonged to, in one transaction.
- *   REQ-18J-SWEEP-1 The change-log retention sweep purges each laboratory in its
- *                   own transaction: its own old entries only, its own horizon.
- *   REQ-18J-SWEEP-2 The auth maintenance sweep (global tables) works as
- *                   calibra_app.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -96,8 +53,6 @@ import {
 import { getActivationChecklist } from "./activation-checklist";
 import { withStatusRepair } from "../../../test/integration/state-fixtures";
 
-// This file runs the REAL Better Auth lab instance: the harness's fake
-// `createLabAuth` (only `getSession`) is replaced by the real module.
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
 
 describe("identity as calibra_app (P2-18j)", () => {
@@ -113,8 +68,6 @@ describe("identity as calibra_app (P2-18j)", () => {
     await seedLab("lab-older");
     await seedLab("lab-deleted", "LAB", new Date("2025-12-01T00:00:00.000Z"));
     void inviter;
-    // The CLIENT membership is the oldest of all and the soft-deleted lab is older
-    // than the live ones: neither may become the default laboratory.
     await seedMember("client-oldest", person.id, new Date("2020-01-01"));
     await seedMember("lab-deleted", person.id, new Date("2020-06-01"));
     await seedMember("lab-older", person.id, new Date("2021-01-01"));
@@ -130,7 +83,6 @@ describe("identity as calibra_app (P2-18j)", () => {
       .from(platformEventLog)
       .where(eq(platformEventLog.action, "auth.session_created"));
     expect(audit?.targetUserId).toBe(person.id);
-    // The helper the session hook uses answers the same on the application role.
     expect(
       await asApplicationRole(() =>
         findDefaultActiveOrganizationId(person.id, "LAB"),
@@ -171,8 +123,6 @@ describe("identity as calibra_app (P2-18j)", () => {
       "lab-b",
     );
 
-    // Not a member of lab-c: refused (Better Auth also clears the active laboratory
-    // of the session on such an attempt): the person is never switched into lab-c.
     await expect(
       asApplicationRole(() =>
         createLabAuth().api.setActiveOrganization({
@@ -267,7 +217,6 @@ describe("identity as calibra_app (P2-18j)", () => {
           and(eq(member.userId, person.id), eq(member.organizationId, "lab-a")),
         );
       expect(membership?.role).toBe("technician");
-      // Only the laboratory of the token: lab-b still has no member of this person.
       const others = await db
         .select()
         .from(member)
@@ -297,7 +246,6 @@ describe("identity as calibra_app (P2-18j)", () => {
 
     it("REQ-18J-INV-2 [HIGH RISK]: another laboratory's invitation cannot be redeemed with this laboratory's token", async () => {
       const { person } = await seedInvitedPerson();
-      // A token of lab-a that points at lab-b's invitation (same e-mail).
       const crossed = await asApplicationRole(() =>
         createLabAccountSetupToken({
           userId: person.id,
@@ -380,7 +328,6 @@ describe("identity as calibra_app (P2-18j)", () => {
       [provisioned.owner.id, "owner"],
     ]);
 
-    // The same laboratory name takes the next slug; nothing of the first changes.
     const second = await asApplicationRole(() =>
       provisionLabAccount({
         lab: { name: "Laboratório Provisionado" },
@@ -433,7 +380,6 @@ describe("identity as calibra_app (P2-18j)", () => {
         withEvidence: await create("Lab Com Registro"),
       };
     });
-    // The second laboratory already holds an audit entry: evidence.
     await db.insert(organizationEventLog).values({
       organizationId: withEvidence.id,
       action: "test.evidence",
@@ -446,14 +392,12 @@ describe("identity as calibra_app (P2-18j)", () => {
       await cleanupFailedLabProvisioning({ organizationId: withEvidence.id });
     });
 
-    // Hard delete: the organization and its (owner) membership are gone.
     expect(
       await db.select().from(organization).where(eq(organization.id, empty.id)),
     ).toEqual([]);
     expect(
       await db.select().from(member).where(eq(member.organizationId, empty.id)),
     ).toEqual([]);
-    // Soft delete: kept, suspended, stamped.
     const [kept] = await db
       .select()
       .from(organization)
@@ -534,9 +478,6 @@ describe("identity as calibra_app (P2-18j)", () => {
         .returning({ id: service.id });
       return Number(row?.id);
     };
-    // BOTH laboratories hold old entries (A one service, B two) and recent ones, so
-    // a purge that ignored the laboratory could not pass: each laboratory's horizon
-    // must be ITS OWN newest purged entry, and each keeps exactly its recent entries.
     const oldA = [await addService(labA, "old-a")];
     const oldB = [
       await addService(labB, "old-b1"),

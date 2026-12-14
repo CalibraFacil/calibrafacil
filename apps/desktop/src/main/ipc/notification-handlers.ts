@@ -3,7 +3,6 @@ import type { NativeNotificationHost } from "../native-notification-host";
 import type { NotificationAnnouncer } from "../notification-announcer";
 import type { HandlersFor } from "./handler-types";
 
-/** Deep links and notifications, the two things the host pushes at the user. */
 export function notificationHandlers(deps: {
   deepLinks: Pick<DeepLinkInbox, "markRendererReady">;
   announcer: Pick<NotificationAnnouncer, "observe">;

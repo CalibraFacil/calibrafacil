@@ -6,10 +6,6 @@ import {
   resolveVisitJobRemoval,
 } from "../visit-jobs";
 
-// =============================================================================
-// canAddJobToVisit — REQ-VISITJOB-003
-// =============================================================================
-
 describe("canAddJobToVisit", () => {
   it("REQ-VISITJOB-003: allows adding when visit is PROPOSED", () => {
     const result = canAddJobToVisit({ status: "PROPOSED", customerId: 1 });
@@ -49,10 +45,6 @@ describe("canAddJobToVisit", () => {
   });
 });
 
-// =============================================================================
-// assertAssetBelongsToVisitCustomer — REQ-VISITJOB-004
-// =============================================================================
-
 describe("assertAssetBelongsToVisitCustomer", () => {
   it("REQ-VISITJOB-004: allows when asset customerId matches visit customerId", () => {
     const result = assertAssetBelongsToVisitCustomer(
@@ -74,10 +66,6 @@ describe("assertAssetBelongsToVisitCustomer", () => {
     }
   });
 });
-
-// =============================================================================
-// resolveVisitJobRemoval — REQ-VISITJOB-006,007,008,009
-// =============================================================================
 
 describe("resolveVisitJobRemoval", () => {
   const draftJob = { status: "DRAFT" as const, visitId: 5 };

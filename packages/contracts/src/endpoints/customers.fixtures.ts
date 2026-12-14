@@ -4,12 +4,6 @@ import type {
   CustomersListResponse,
 } from "./customers";
 
-/**
- * Contract-valid example payloads for the customers endpoints, for tests in any
- * package. Every value mirrors what the handlers return today;
- * `customers.test.ts` parses every builder against its response schema.
- */
-
 export function buildCustomerRecord(
   overrides: Partial<CustomerRecord> = {},
 ): CustomerRecord {

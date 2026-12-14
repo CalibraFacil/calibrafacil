@@ -13,58 +13,14 @@ import {
   seedTag,
 } from "../test/integration/seed-service-order";
 
-// Real-DB integration tier for the worker's SERVICE_ORDER document handlers.
-// processBackgroundJob({type:"SERVICE_ORDER_INTAKE_DOCUMENT" | "_TAG" | "_QUOTE"
-// | "_DELIVERY_RECEIPT", serviceOrderId, userId, ...}) routes through
-// processDocumentMessage (index.ts:2546) -> the per-type handler
-// (index.ts:1799/1871/1954/2038). Each handler:
-//   READS  an org-scoped service_order + its customer/asset snapshot + the lab
-//          organization (fetchServiceOrderDocumentData index.ts:1641 / inline
-//          SQL), resolving the org from the SO's OWN organization_id
-//          (fetchServiceOrderOrg index.ts:1853 / fetchOrgRefById index.ts:401).
-//   RENDERS an HTML document (renderToString of the @calibra-facil/documents
-//          ServiceOrder*Html component) and converts it to a PDF via Gotenberg
-//          (generatePdfFromHtml -> gotenbergHtmlToPdf -> global `fetch`,
-//          index.ts:2348).
-//   WRITES the PDF to R2 under an ORG-PARTITIONED key (serviceOrderDocKey ->
-//          org/<slug-id>/<year>/<month>/...), then persists that pdf_r2_key
-//          (plus issued_at/printed_at + the acting user) onto the relevant
-//          document/tag/quote row.
-//
-// The DB-assertable surface IS real (not just an R2 put): each handler writes
-// pdf_r2_key + timestamps + the acting user back onto a DB row. We assert those
-// writes AND that the org-partitioned key embeds the SO's own org.
-//
-// STUBBING (only the PDF converter — NEVER the DB, the data resolution, or the
-// render):
-//  * gotenbergHtmlToPdf POSTs the rendered HTML to a Gotenberg service via the
-//    global `fetch`. There is no Gotenberg in-test, so we stub `globalThis.fetch`
-//    to RECORD the rendered HTML body and return a fake PDF response. This keeps
-//    the REAL data resolution + REAL React-to-HTML render in the loop — so the
-//    captured HTML is the genuine rendered payload, which is exactly what the
-//    cross-tenant assertion inspects (org-A's customer/asset/SO-number appear;
-//    org-B's never do).
-//  * R2 buckets are the in-memory fakes from makeTestEnv; SERVICE_ORDER_DOC keys
-//    map to the "documents" bucket -> env.CERTIFICATES_BUCKET. We wrap its `put`
-//    to record the written keys.
-//  * GOTENBERG_URL is set via makeTestEnv overrides so requireGotenbergUrl
-//    (index.ts:2341) does not throw before the stubbed fetch is reached.
+const FAKE_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]);
 
-const FAKE_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]); // "%PDF-"
-
-// The SO handlers do not call `notify`, but importing ./index pulls
-// the whole worker module graph (incl. the certificate path that does). Mock the
-// package to a no-op so the worker's node-only integration config never has to
-// transform the React-Email JSX templates that package transitively imports.
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => {}),
 }));
 
-// vitest hoists vi.mock above the imports. processBackgroundJob is the PUBLIC
-// queue entrypoint (index.ts:3600).
 import { processBackgroundJob } from "@calibra-facil/jobs-core";
 
-// ---- row-reader helpers (no `as`; same pattern as certificate-issuance spec) ----
 function toRows(result: unknown): unknown[] {
   if (result && typeof result === "object" && "rows" in result) {
     const inner = Reflect.get(result, "rows");
@@ -130,9 +86,6 @@ async function deliveryDocRow(documentId: number) {
   };
 }
 
-// Stub globalThis.fetch: record each rendered HTML body, return a fake PDF. The
-// handler reads only `response.ok` + `response.arrayBuffer()`. We capture the
-// HTML so the cross-tenant test can inspect the genuine rendered payload.
 function installFetchRecorder(): { htmlBodies: string[] } {
   const htmlBodies: string[] = [];
   vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
@@ -153,9 +106,6 @@ function installFetchRecorder(): { htmlBodies: string[] } {
   return { htmlBodies };
 }
 
-// makeTestEnv's fake bucket keeps its Map private; wrap CERTIFICATES_BUCKET.put
-// (SERVICE_ORDER_DOC -> "documents" -> CERTIFICATES_BUCKET) to record the keys
-// while still delegating to the real fake. Also set GOTENBERG_URL.
 function makeRecordingEnv(): { env: Env; putKeys: string[] } {
   const base = makeTestEnv({ GOTENBERG_URL: "http://gotenberg.test" });
   const putKeys: string[] = [];
@@ -206,20 +156,17 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
       userId: org.userId,
     });
 
-    // DB effect: the intake document row now carries the pdf key + issuance stamp.
     const after = await intakeDocRow(intake.documentId);
     expect(after.pdf_r2_key).toBeTruthy();
     expect(after.issued_at).toBeTruthy();
     expect(after.issued_by_user_id).toBe(org.userId);
 
-    // The persisted key is org-partitioned and matches what was put to R2.
     const key = asString(after.pdf_r2_key);
-    expect(key).toContain(`org/${org.orgId}-${org.orgId}/`); // slug-id partition
+    expect(key).toContain(`org/${org.orgId}-${org.orgId}/`);
     expect(key).toContain("/2026/01/");
     expect(key).toMatch(/intake-v\d+\.pdf$/);
     expect(putKeys).toContain(key);
 
-    // The rendered HTML is the SO's own data (proves render ran, not a stub echo).
     expect(htmlBodies).toHaveLength(1);
     expect(htmlBodies[0]).toContain("Cliente Intake");
     expect(htmlBodies[0]).toContain("Balança Intake");
@@ -341,7 +288,6 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
     const { env } = makeRecordingEnv();
     const { htmlBodies } = installFetchRecorder();
     const org = await seedOrg({ orgId: "org-1", userId: "user-org-1" });
-    // Permissionária authorization (RBMLQ-I): number + UF, composed as "<nº>/<UF>".
     await db
       .update(organization)
       .set({
@@ -374,8 +320,6 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
   });
 
   it("REQ-WSOD-002 INTAKE persists the EXACT R2 put key onto the intake row (write integrity)", async () => {
-    // The DB write must record the SAME key the PDF was put under (not a stale or
-    // mismatched key). This pins the persisted pdf_r2_key to the single R2 put.
     const { env, putKeys } = makeRecordingEnv();
     installFetchRecorder();
     const org = await seedOrg({ orgId: "org-1", userId: "user-org-1" });
@@ -399,7 +343,6 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
       userId: org.userId,
     });
 
-    // Exactly one PDF put, and the intake row stores precisely that key.
     expect(putKeys).toHaveLength(1);
     const after = await intakeDocRow(intake.documentId);
     expect(asString(after.pdf_r2_key)).toBe(putKeys[0]);
@@ -409,8 +352,6 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
     const { env, putKeys } = makeRecordingEnv();
     const { htmlBodies } = installFetchRecorder();
 
-    // org-A is the target; org-B is a separate tenant with its own SO + intake doc
-    // that must NEVER appear in org-A's render or be touched by org-A's job.
     const orgA = await seedOrg({ orgId: "org-A", userId: "user-A" });
     const soA = await seedServiceOrder({
       organizationId: orgA.orgId,
@@ -439,7 +380,6 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
       serviceOrderNumber: soB.serviceOrderNumber,
     });
 
-    // Run org-A's intake-document job ONLY.
     await processBackgroundJob(env, {
       type: "SERVICE_ORDER_INTAKE_DOCUMENT",
       serviceOrderId: soA.serviceOrderId,
@@ -447,7 +387,6 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
       userId: orgA.userId,
     });
 
-    // The rendered HTML carries org-A's data and NONE of org-B's.
     expect(htmlBodies).toHaveLength(1);
     const html = asString(htmlBodies[0]);
     expect(html).toContain("Cliente Alpha");
@@ -457,9 +396,6 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
     expect(html).not.toContain("Balanca Beta");
     expect(html).not.toContain("OS-B-0001");
 
-    // The written R2 key + the persisted key are partitioned under org-A, never B.
-    // orgPartition = `${slugify(slug)}-${id}` (slug lowercased, id verbatim), so
-    // org "org-A" partitions as "org-a-org-A".
     const afterA = await intakeDocRow(intakeA.documentId);
     const keyA = asString(afterA.pdf_r2_key);
     expect(keyA).toContain("org/org-a-org-A/");
@@ -468,7 +404,6 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
     expect(keyA).not.toContain("Beta");
     expect(putKeys).toEqual([keyA]);
 
-    // org-B's intake doc is COMPLETELY untouched: no pdf key, no issuance stamp.
     const afterB = await intakeDocRow(intakeB.documentId);
     expect(afterB.pdf_r2_key).toBeNull();
     expect(afterB.issued_at).toBeNull();

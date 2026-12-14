@@ -74,9 +74,6 @@ function validJobForm(): JobFormData {
   }
 }
 
-// The execution form's performed date follows the cloud's submit rules (the
-// shared `resolveExecutionPerformedAt` in @calibra-facil/schemas), so the form
-// and the desktop/cloud APIs cannot disagree about what is acceptable.
 describe('parseExecutionPerformedAt', () => {
   const now = new Date(2026, 2, 20, 9, 0, 0)
 
@@ -157,10 +154,8 @@ describe('parseExecutionPerformedAt', () => {
     expect(result).toMatchObject({
       valid: false,
       payload: null,
-      // A draft save still remembers the day while the reason is missing.
       instant: new Date(2026, 2, 10, 12, 0, 0).toISOString(),
       requiresBackdateReason: true,
-      // Noon of the day 10 back, seen from 09:00: nine whole days.
       backdateDays: 9,
       field: 'backdateReason',
       message: 'Motivo obrigatório para lançamentos com mais de 7 dias',

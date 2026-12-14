@@ -66,12 +66,10 @@ export function serviceOrdersListQueryOptions(
   })
 }
 
-/** Row total of one status filter (page of one): the counts on the status tabs. */
 export function serviceOrderCountQueryOptions(
   organizationId: string,
   search: string,
   statusFilter: ServiceOrderStatus | '',
-  /** Only the orders assigned to this user (`?technician=me`). */
   technicianId?: string,
 ) {
   return queryOptions({
@@ -94,18 +92,12 @@ export function serviceOrderCountQueryOptions(
       return result.pagination.total
     },
     staleTime: 30_000,
-    // A new search or scope keeps the last number on screen until the fresh
-    // one lands, so the tabs do not blink.
     placeholderData: keepPreviousDataInScope(
       serviceOrderKeys.listScope(organizationId),
     ),
   })
 }
 
-/**
- * Totals for the status tabs (`''` = all), following the search so a tab never
- * promises more rows than it opens. Missing keys are still loading.
- */
 export function useServiceOrderStatusCounts({
   activeOrganizationId,
   enabled,
@@ -139,11 +131,6 @@ export function useServiceOrderStatusCounts({
   return counts
 }
 
-/**
- * Keyed and fetched by the OPAQUE publicId — the dashboard routes with it so a
- * URL never carries the enumerable serial. Mutations still take the numeric id,
- * which callers read off the loaded detail.
- */
 export function serviceOrderDetailQueryOptions(publicId: string) {
   return queryOptions({
     queryKey: serviceOrderKeys.detail(publicId),
@@ -225,10 +212,6 @@ export function newServiceOrderAssetsQueryOptions({
 
 const SERVICE_ORDER_MATERIAL_PICKER_LIMIT = 20
 
-// Typeahead over the active material catalog for the SO part-item picker.
-// Keyed on the typed query so the debounce is data-driven (no useEffect). On
-// desktop/offline `calibraApi.materials.list` returns `{ data: [] }`, so the
-// picker degrades to free-text with no error surfaced.
 export function fetchServiceOrderMaterials(
   search = '',
 ): Promise<MaterialsListData> {
@@ -275,7 +258,6 @@ export async function getServiceOrderDeliveryDocumentUrl(id: string) {
 async function getServiceOrdersIndexEssentialQueries(url?: URL) {
   const organizationId = await getStableDashboardOrganizationIdForRouteData()
   if (!organizationId) return []
-  // `?technician=me` needs the session user, which the page resolves.
   if (technicianScopeFromUrl(url)) return []
 
   return [

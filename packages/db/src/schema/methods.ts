@@ -1,4 +1,3 @@
-// Tables of the "methods" area. Part of the schema entry packages/db/src/schema.ts.
 import type { MethodStatus } from "@calibra-facil/schemas/machines";
 import type { MethodMeasurementModel } from "@calibra-facil/schemas";
 import type { UNCERTAINTY_DISTRIBUTIONS } from "@calibra-facil/shared";
@@ -16,19 +15,6 @@ import {
 import type { MeasurementUnit } from "@calibra-facil/shared";
 import { organization, user } from "./identity";
 import { assetType } from "./assets";
-
-// =============================================================================
-// CALIBRATION METHOD - ISO 17025 Validated Calibration Templates
-// =============================================================================
-
-/**
- * Method status values for versioning workflow
- * - DRAFT: Work in progress, can be edited
- * - PENDING_APPROVAL: Submitted for review, locked for edits
- * - TECHNICAL_REVIEWED: Approved by technical reviewer, pending quality approval
- * - PUBLISHED: Active and immutable, used for calibrations
- * - ARCHIVED: No longer active, kept for historical reference
- */
 
 export type MethodInputSource = "manual" | "asset_spec";
 
@@ -73,20 +59,14 @@ export type MassCompositionConfig = {
   quantityMode?: "linear_per_item_then_rss" | "profile_linear";
 };
 
-/**
- * Input field definition for method data collection.
- * Defines what the technician types during calibration.
- */
 export type MethodInputField = {
-  key: string; // Variable name, e.g., "reading_1"
-  label: string; // Display label, e.g., "Reading 1"
+  key: string;
+  label: string;
   type: "text" | "number" | "select" | "table";
-  unit?: string; // e.g., "mm", "°C"
-  // Semantic role; delta-valued roles (correction/uncertainty/resolution/…)
-  // convert factor-only for affine kinds. See DELTA_QUANTITY_KINDS in shared.
+  unit?: string;
   quantityKind?: string;
   required?: boolean;
-  options?: string[]; // For select type
+  options?: string[];
   defaultValue?: string | number;
   source?: MethodInputSource;
   assetSpecKey?: string;
@@ -95,7 +75,6 @@ export type MethodInputField = {
   weighingRangeResolver?: WeighingRangeResolverConfig;
   phaseBlockKey?: string;
   phaseBlockLabel?: string;
-  // For table type only:
   columns?: Array<{
     key: string;
     label: string;
@@ -105,12 +84,6 @@ export type MethodInputField = {
     quantityKind?: string;
     phase?: "before" | "after" | "always";
     massComposition?: MassCompositionConfig;
-    // NOTE: the `standard_value` per-row binding config (`standardValue`) is
-    // deliberately NOT enumerated here. `data_fields` is a jsonb column, so it
-    // round-trips the config either way; the authoritative validator is
-    // @calibra-facil/schemas' MethodTableColumnSchema (which DOES carry it).
-    // Adding the optional field to this view-only type pushes the API's inferred
-    // Hono AppType past the TS7056 serialization limit.
   }>;
 };
 
@@ -127,31 +100,23 @@ export type MethodFormulaReporting = {
   group?: "calibration_result" | "uncertainty_budget" | "raw_calculation";
 };
 
-/**
- * Formula definition for computed values.
- * Defines how results are calculated from inputs.
- */
 export type MethodFormula = {
-  outputKey: string; // Variable name for result, e.g., "error"
-  expression: string; // Math expression, e.g., "reading_1 - nominal"
+  outputKey: string;
+  expression: string;
   scope?: { kind: "scalar" } | { kind: "table_row"; tableKey: string };
-  label?: string; // Display label, e.g., "Measurement Error"
+  label?: string;
   unit?: string;
   reporting?: MethodFormulaReporting;
   metadata?: Record<string, unknown>;
 };
 
-/**
- * Validation rule for pass/fail criteria.
- * Defines acceptance criteria per ISO 17025.
- */
 export type MethodValidationOperator = "<" | "<=" | ">" | ">=" | "==" | "!=";
 
 export type MethodValidation = {
   leftExpression: string;
   operator: MethodValidationOperator;
   rightExpression: string;
-  message: string; // Message shown on failure
+  message: string;
   severity: "error" | "warning";
   metadata?: Record<string, unknown>;
 };
@@ -205,10 +170,6 @@ export type MethodVariableBinding =
         | "drift";
     };
 
-/**
- * Default Type B uncertainty component for the method.
- * Pre-configured systematic uncertainty sources.
- */
 export type MethodTypeBComponent = {
   name: string;
   value: number;
@@ -242,21 +203,10 @@ export type MethodCertificateContent = {
   massCompositionDisplay?: "full" | "hidden";
   uncertaintyBudgetDisplay?: "full" | "hidden";
   decisionRuleStatement?: string;
-  /** ISO/IEC 17025 7.8.6 / ILAC-G8; absent: undeclared (simple acceptance). */
   decisionRuleKind?: "simple_acceptance" | "guarded_acceptance" | "non_binary";
   sections?: MethodCertificateContentSection[];
 };
 
-/**
- * Calibration Method table - Versioned calibration templates
- * ISO 17025:2017 Clause 7.2 - Method Validation
- *
- * Key concepts:
- * - Methods are organization-scoped (each lab owns their methods)
- * - Published methods are immutable for ISO compliance
- * - Editing a published method creates a new version (clone)
- * - Version chain tracked via parentId
- */
 export const calibrationMethod = pgTable(
   "calibration_method",
   {
@@ -269,10 +219,7 @@ export const calibrationMethod = pgTable(
     description: text("description"),
     version: integer("version").default(1).notNull(),
     status: text("status").$type<MethodStatus>().default("DRAFT").notNull(),
-    // ISO 17025 accredited scope: certificates issued from this method may
-    // carry the accreditation seal (traceable-only methods keep this off).
     accreditedScope: boolean("accredited_scope").default(false).notNull(),
-    // JSONB fields for method definition
     dataFields: jsonb("data_fields").$type<MethodInputField[]>().notNull(),
     variableBindings: jsonb("variable_bindings")
       .$type<MethodVariableBinding[]>()
@@ -299,14 +246,9 @@ export const calibrationMethod = pgTable(
     methodEngine: jsonb("method_engine").$type<unknown>(),
     methodCompiledAt: timestamp("method_compiled_at"),
     publicationEvidence: jsonb("publication_evidence").$type<unknown>(),
-    // Version chain - links to the parent version
     parentId: integer("parent_id"),
-    // Provenance when created from a curated template (packages/method-templates).
-    // Informational only — never part of methodFingerprint (so adopting or
-    // upgrading a template never changes a method's reproducible fingerprint).
     templateKey: text("template_key"),
     templateVersion: integer("template_version"),
-    // Timestamps and actors
     createdAt: timestamp("created_at").defaultNow().notNull(),
     createdBy: text("created_by")
       .notNull()
@@ -339,38 +281,22 @@ export const calibrationMethod = pgTable(
   ],
 );
 
-// =============================================================================
-// METHOD AUDIT LOG - ISO 17025:2017 Clause 8.4 (Control of records)
-// =============================================================================
-
-/**
- * Audit log for method changes.
- * Tracks all modifications for compliance and traceability.
- * Critical for ISO 17025 Clause 7.2 (Method Validation) audits.
- */
 export const methodAuditLog = pgTable(
   "method_audit_log",
   {
     id: serial("id").primaryKey(),
-    // Nullable only for the orphans of migration 0118 (audit rows of an entity that
-    // was hard-deleted before the column existed); the CHECK
-    // `<table>_organization_id_required ... NOT VALID` (migration 0118,
-    // sql/schema-extras.sql) refuses every new row without it.
     organizationId: text("organization_id").references(() => organization.id, {
       onDelete: "restrict",
     }),
-    // Soft reference on purpose — NO FK. The audit trail is
-    // append-only (ISO/IEC 17025 §7.2): the "delete" row must survive the
-    // deletion of the method it documents, so it keeps the id as a plain integer.
     methodId: integer("method_id").notNull(),
-    action: text("action").notNull(), // 'create', 'update', 'request_approval', 'technical_review', 'quality_approve', 'return_to_draft', 'publish', 'archive', 'new_version'
-    changes: jsonb("changes"), // { field: { old: x, new: y } }
+    action: text("action").notNull(),
+    changes: jsonb("changes"),
     performedBy: text("performed_by")
       .notNull()
       .references(() => user.id),
     performedAt: timestamp("performed_at").defaultNow().notNull(),
     ipAddress: text("ip_address"),
-    reason: text("reason"), // Optional reason for change
+    reason: text("reason"),
   },
   (table) => [
     index("method_audit_log_method_id_idx").on(table.methodId),

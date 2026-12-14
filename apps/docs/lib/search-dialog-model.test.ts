@@ -118,7 +118,6 @@ describe("destinationOf", () => {
       destinationOf("/conceitos/glossario#calibra%C3%A7%C3%A3o", "/docs").id,
       "calibração",
     );
-    // A malformed escape is kept as written.
     assert.equal(destinationOf("/p#%E0%A4%A", "/docs").id, "%E0%A4%A");
   });
 

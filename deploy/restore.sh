@@ -1,43 +1,4 @@
 #!/bin/sh
-# Restore a database dump made by the `backup` profile (or by pg_dump -Fc) into a
-# FRESH database, then check the result. See docs/operations/backup-restore.md.
-#
-#   ./restore.sh [options] DUMP
-#
-#   DUMP                    a dump file: calibra-<time>.dump, or the .dump.age that
-#                           BACKUP_AGE_RECIPIENT produces, or `backups/dumps/latest`.
-#
-#   --force                 overwrite a database that already has tables (its public
-#                           and drizzle schemas are dropped first). Without it the
-#                           script refuses and touches nothing.
-#   --identity FILE         the age identity (private key) for a .age dump
-#                           (default: $BACKUP_AGE_IDENTITY_FILE).
-#   --target-url URL        restore into the database at URL, with the psql and
-#                           pg_restore on PATH (the owner's connection URL; the
-#                           client major must be at least the server's). Default
-#                           ($RESTORE_DATABASE_URL, else the compose mode below).
-#   --migrate-cmd CMD       run after the restore to prove the schema is current
-#                           (default: `pnpm db:migrate` of this checkout).
-#   --no-migrate            skip it.
-#   --audit-cmd CMD         run to verify the audit-trail hash chains (default:
-#                           `pnpm --dir apps/api verify-audit-chain`).
-#   --no-audit              skip it.
-#   --expect-counts FILE    compare the restored row counts with FILE (lines of
-#                           `schema.table|count`, as backup/row-counts.sql prints them).
-#   --counts-out FILE       also write the restored row counts to FILE.
-#
-# Two ways to reach the database:
-#
-#   Compose mode (no --target-url, run from deploy/ next to compose.yaml): the work
-#   is done in the `postgres` service, the API and worker must be stopped, and the
-#   follow-up checks run as `docker compose run --rm init` (applies pending
-#   migrations, like `pnpm db:migrate`) and the API image's verify-audit-chain.
-#
-#   Direct mode (--target-url): for a managed PostgreSQL, another host, or the CI
-#   drill. CMD runs with DATABASE_URL and DATABASE_OWNER_URL set to the target.
-#
-# Exit status: 0 restored and every check passed; 1 a step or check failed;
-# 2 usage error, or a refusal (non-empty database without --force).
 set -eu
 umask 077
 
@@ -101,8 +62,6 @@ if [ -z "$target_url" ]; then
   command -v docker > /dev/null || refuse "docker is not installed (or use --target-url)"
 fi
 
-# ── Reaching the database ───────────────────────────────────────────────────────
-
 if [ "$mode" = compose ]; then
   cd "$here"
   psql_run() { docker compose exec -T postgres psql -U calibra -d calibra -X -q -v ON_ERROR_STOP=1 "$@"; }
@@ -129,8 +88,6 @@ dump_stream() {
 }
 
 scalar() { psql_run -At -c "$1"; }
-
-# ── 1. The dump ─────────────────────────────────────────────────────────────────
 
 say "checking the dump: $dump"
 if [ -f "$dump.sha256" ]; then
@@ -165,8 +122,6 @@ entries=$(dump_stream | list_run | grep -c ' TABLE DATA ' || true)
 [ "${entries:-0}" -gt 0 ] || fail "$dump is not a readable pg_dump archive with table data (wrong file, or wrong identity?)"
 echo "    readable archive: $entries tables with data"
 
-# ── 2. The target must be fresh ─────────────────────────────────────────────────
-
 say "checking the target database"
 existing=$(scalar "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public', 'drizzle') and c.relkind in ('r', 'p')")
 if [ "$existing" -gt 0 ]; then
@@ -179,16 +134,11 @@ else
   echo "    empty: nothing to overwrite"
 fi
 
-# ── 3. Restore ──────────────────────────────────────────────────────────────────
-
-# The dump's grants name this role (global objects are not in a pg_dump).
 psql_run -c "do \$\$ begin if not exists (select 1 from pg_roles where rolname = 'calibra_app') then create role calibra_app nologin; end if; end \$\$"
 
 say "restoring (one transaction: all or nothing)"
 dump_stream | restore_run --no-owner --exit-on-error --single-transaction \
   || fail "pg_restore failed; the database was left as it was (single transaction)"
-
-# ── 4. Verify ───────────────────────────────────────────────────────────────────
 
 say "verifying the restored database"
 counts=$(mktemp)
@@ -222,9 +172,6 @@ if [ -n "$expect_counts" ]; then
   fi
 fi
 
-# ── 5. Is it current? Is the audit trail intact? ────────────────────────────────
-
-# Runs CMD with the target as DATABASE_URL and DATABASE_OWNER_URL (direct mode).
 run_with_target() {
   DATABASE_URL=$target_url DATABASE_OWNER_URL=$target_url sh -c "$1"
 }

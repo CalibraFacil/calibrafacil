@@ -57,11 +57,6 @@ export function resolveCloudApiUrl(pathOrUrl?: string): string {
   return new URL(pathOrUrl, baseUrl).toString()
 }
 
-/**
- * Endpoint discovery for the local server. Both the port and the bootstrap
- * token change between runs, so neither may be resolved once and trusted for
- * the life of the window — see `local-api-endpoint.ts`.
- */
 const localApiEndpointResolver = createLocalApiEndpointResolver({
   bridge: typeof window === 'undefined' ? null : (window.calibraBridge ?? null),
   fallbackBaseUrl: getLocalApiBaseURL(),
@@ -79,14 +74,6 @@ export async function getDesktopLocalApiToken() {
   return (await localApiEndpointResolver.resolve()).token
 }
 
-/**
- * API responses are checked against their `@calibra-facil/contracts` schemas.
- * A mismatch throws in development and tests (drift fails where it is
- * introduced) and only logs a structured warning in production, so a contract
- * slip never takes the UI down. `VITE_RESPONSE_VALIDATION=warn` opts a dev
- * server into the production behavior. The mocked-API Playwright run does not:
- * its fixtures are contract-valid (`@calibra-facil/contracts/fixtures`).
- */
 const RESPONSE_VALIDATION =
   import.meta.env.PROD || import.meta.env.VITE_RESPONSE_VALIDATION === 'warn'
     ? 'warn'
@@ -101,9 +88,6 @@ const calibraClient = isDesktopRuntime()
         responseValidation: RESPONSE_VALIDATION,
       },
       local: {
-        // A starting point only. The real origin is discovered from the host
-        // and applied by `desktopLocalFetch`, because the local server picks a
-        // different port whenever the default one is taken.
         baseUrl: getLocalApiBaseURL(),
         tokenProvider: getDesktopLocalApiToken,
         fetch: desktopLocalFetch,
@@ -147,10 +131,6 @@ async function encodeDesktopCloudRequestBody(request: Request) {
     return null
   }
 
-  // Checked *before* buffering wherever the size is already known. Reading the
-  // body first and validating afterwards defeats the guard entirely: a large
-  // enough upload exhausts the renderer during `arrayBuffer()`, long before
-  // any length check could run.
   assertDesktopRequestBodyWithinLimit(declaredRequestBodyBytes(request))
 
   return {
@@ -159,13 +139,6 @@ async function encodeDesktopCloudRequestBody(request: Request) {
   }
 }
 
-/**
- * The body size the request already knows, without consuming it.
- *
- * `Content-Length` covers what `fetch` set from a Blob, File or string body —
- * which is every upload path in this app. Returns null for a streamed body of
- * unknown length, where there is nothing to check up front.
- */
 function declaredRequestBodyBytes(request: Request): number | null {
   const header = request.headers.get('content-length')
   if (!header) return null

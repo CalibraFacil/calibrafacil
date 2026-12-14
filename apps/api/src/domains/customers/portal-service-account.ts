@@ -9,9 +9,6 @@ import {
   PORTAL_MANAGEABLE_MEMBER_ROLES,
   isPortalManageableMemberRole,
 } from "@calibra-facil/auth/access";
-// `db` below only touches the GLOBAL identity tables `user` and `organization`
-// (no organization column, no policy); every statement on a tenant table of a
-// CLIENT organization (`member`, `invitation`) goes through `orgDb(...).transaction`.
 import { db } from "@calibra-facil/db";
 import {
   invitation,
@@ -26,13 +23,8 @@ import { orgDb } from "../../lib/org-db";
 import { PortalServiceAccountError } from "../../lib/portal-service-account-error";
 import { toRecord } from "@calibra-facil/shared/record";
 
-const DEFAULT_INVITATION_EXPIRATION_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const DEFAULT_INVITATION_EXPIRATION_SECONDS = 60 * 60 * 24 * 7;
 
-/**
- * Create the portal service account if it does not exist yet. Client
- * organizations are owned by this user, so the portal cannot work without it;
- * `init` and `create-lab` (src/cli) call this so no install inserts it by hand.
- */
 export async function ensurePortalServiceUser(): Promise<{
   id: string;
   created: boolean;
@@ -43,8 +35,6 @@ export async function ensurePortalServiceUser(): Promise<{
     .values({
       id: userId,
       name: "Conta de serviço do portal",
-      // .invalid is reserved (RFC 2606): this account can never receive mail,
-      // so nobody can sign in as it.
       email: `${userId}@calibrafacil.invalid`,
       emailVerified: true,
     })
@@ -90,15 +80,12 @@ function getPortalAppUrlFallback(): string {
         /^\d{1,3}(?:\.\d{1,3}){3}$/.test(url.hostname);
 
       if (!isLocalHost) {
-        // Convention: the portal lives on the "portal." subdomain of the app.
         return `${url.protocol}//portal.${url.hostname.replace(/^www\./, "")}`;
       }
 
       url.port = "5174";
       return url.toString().replace(/\/+$/, "");
-    } catch {
-      // Fall through to the environment default below.
-    }
+    } catch {}
   }
 
   return portalBaseUrl();
@@ -167,7 +154,6 @@ async function sendPortalInvitationEmail(params: {
 export async function createClientOrganizationAsServiceOwner(params: {
   name: string;
   slug: string;
-  /** Stored with the organization (better-auth `metadata`). */
   metadata?: Record<string, unknown>;
 }) {
   const serviceUser = await getPortalServiceUser();
@@ -226,8 +212,6 @@ export async function enforceClientPortalMembershipBoundary(
     };
   }
 
-  // `member` rows of a CLIENT organization carry that organization as their own
-  // tenant column, so the client organization is the one the transaction names.
   return orgDb(organizationId).transaction(async (clientOrg) => {
     const [existingServiceMembership] = await clientOrg
       .select({ id: member.id, role: member.role })
@@ -311,8 +295,6 @@ export async function createPortalInvitationAsService(params: {
     );
   }
 
-  // The membership and invitation rows of a CLIENT organization carry that
-  // organization as their tenant column; the e-mail goes out after the commit.
   const { invitationId, expiresAt } = await orgDb(
     params.organizationId,
   ).transaction(async (clientOrg) => {

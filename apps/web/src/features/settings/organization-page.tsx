@@ -45,7 +45,6 @@ export function OrganizationSettingsRoute({
   UnsavedChangesGate = NoUnsavedChangesGate,
 }: {
   section?: OrganizationSection
-  /** Router-owned guard for the identity form (injected by the route). */
   UnsavedChangesGate?: UnsavedChangesGate
 } = {}) {
   const { data: activeOrg, isPending: isLoadingOrg } = useActiveOrganization()
@@ -76,11 +75,6 @@ export function OrganizationSettingsRoute({
   )
 }
 
-/**
- * Thin composition over the per-section modules in ./organization — the page
- * derives the shared permission flags (governance viewer)
- * and hands each route section to the component that owns its state.
- */
 function OrganizationSettingsPage({
   activeOrg,
   section,

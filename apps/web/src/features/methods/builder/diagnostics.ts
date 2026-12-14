@@ -2,14 +2,11 @@ import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 import type { MethodDiagnostic } from './types'
 
-/** A diagnostic as the panel shows it: a readable line, the raw text apart. */
 export interface DiagnosticView {
   message: string
-  /** The server's own text, offered behind a disclosure when we rewrote it. */
   detail?: string
 }
 
-/** Shapes of the server's schema-validation issue list we know how to read. */
 interface ShapeIssue {
   path: string
   message: string
@@ -17,7 +14,6 @@ interface ShapeIssue {
 
 const MAX_NAMED_FIELDS = 3
 
-/** The draft's fields as the builder labels them; unknown keys pass through. */
 const FIELD_LABELS: Record<string, MessageDescriptor> = {
   name: msg`Nome`,
   description: msg`Descrição`,
@@ -36,7 +32,6 @@ const FIELD_LABELS: Record<string, MessageDescriptor> = {
   expression: msg`expressão`,
 }
 
-/** "inputs › 0 › key" → "Entradas › 1 › chave" (items numbered from 1). */
 function labelPath(segments: string[]): string {
   return segments
     .map((segment) => {
@@ -73,12 +68,6 @@ function readShapeIssues(message: string): ShapeIssue[] | null {
   return issues
 }
 
-/**
- * `METHOD_SHAPE_INVALID` carries the raw (English) schema-validation issues as
- * a JSON string. The lab user gets a pt-BR summary naming where the draft is
- * incomplete; the raw text stays available as `detail`. Any other diagnostic is
- * shown as the server wrote it.
- */
 export function describeDiagnostic(
   diagnostic: Pick<MethodDiagnostic, 'code' | 'message'>,
 ): DiagnosticView {

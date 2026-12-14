@@ -1,31 +1,3 @@
-/**
- * notifications-sweeps-lab-scope.int.spec.ts [HIGH RISK].
- *
- * Notifications, the portal due-digest, the e-mail drains and the Conta Azul
- * scheduled sync run outside a request: nobody names a laboratory. Each of them
- * learns the laboratory from the row it works on and then runs in a transaction
- * that names it (the recipient's organization for a notification row). Proves,
- * against the real database and with the application connection of the work
- * itself as `calibra_app` (bound by the `tenant_isolation` policies; the seeding
- * and the assertions keep the owner connection):
- *
- *   REQ-18H-NOTIF-1  A notification for laboratory A reaches laboratory A's
- *                    people and nobody in laboratory B (job events, compliance
- *                    reminders, a reminder asked with the wrong laboratory).
- *   REQ-18H-NOTIF-2  A portal notification is written under the CLIENT
- *                    organization of the customer, for that customer's users
- *                    only.
- *   REQ-18H-NOTIF-3  The portal due-digest lists the opted-in users of every
- *                    laboratory and sends each one the instruments of THEIR
- *                    customer, never another laboratory's.
- *   REQ-18H-DRAIN-1  The service-order e-mail drain claims, loads and finishes
- *                    the rows of every laboratory in their own laboratory; an
- *                    outbox row that points at another laboratory's service
- *                    order sends nothing.
- *   REQ-18H-CONTA-1  The Conta Azul scheduled sync reaches every laboratory's
- *                    connection and writes each run and event under that
- *                    laboratory.
- */
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@calibra-facil/schemas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
@@ -49,8 +21,6 @@ const appRole = vi.hoisted(() => {
   return state;
 });
 
-// `db` resolves to a `calibra_app` session while `asApp` runs; the specs' own
-// seeding and assertions (outside it) keep the owner connection.
 vi.mock("@calibra-facil/db", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@calibra-facil/db")>();
   const db = new Proxy(actual.db, {
@@ -62,9 +32,6 @@ vi.mock("@calibra-facil/db", async (importOriginal) => {
 });
 
 const sendMock = vi.hoisted(() => vi.fn());
-// Every e-mail leaves through one of two seams of the sender package (the
-// platform transport for the digest, the lab-sender layer for the service-order
-// mails): capture what each would send.
 vi.mock("@calibra-facil/email-sender", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@calibra-facil/email-sender")>()),
   sendPlatformEmail: sendMock,
@@ -141,7 +108,6 @@ async function seedPortalUser(
   return userId;
 }
 
-/** What an organization's notification feed holds, as (recipient, type). */
 async function notificationsIn(organizationId: string) {
   return db
     .select({
@@ -177,7 +143,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
       createdBy: a.userId,
     });
 
-    // The approver is somebody else, so the job's creator (lab A) is notified.
     await asApp(() =>
       notify("JOB_APPROVED", {
         jobId: jobA,
@@ -189,7 +154,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
     ]);
     expect(await notificationsIn(b.orgId)).toEqual([]);
 
-    // A compliance reminder for A's standard, asked in A: A's admin.
     await asApp(() =>
       notify("STANDARD_EXPIRING", {
         standardId: standardA,
@@ -200,7 +164,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
       (await notificationsIn(a.orgId)).map((row) => row.type).toSorted(),
     ).toEqual(["JOB_APPROVED", "STANDARD_EXPIRING"]);
 
-    // The same standard asked with lab B's organization resolves nothing there.
     await asApp(() =>
       notify("STANDARD_EXPIRING", {
         standardId: standardA,
@@ -210,14 +173,11 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
     expect(await notificationsIn(b.orgId)).toEqual([]);
     expect(await notificationsIn(a.orgId)).toHaveLength(2);
 
-    // Sanity: the same session with no organization named sees no notification,
-    // so the passes above are not an artefact of a bypassing connection.
     const unscoped = await asApp(() =>
       db.select({ id: notification.id }).from(notification),
     );
     expect(unscoped).toEqual([]);
 
-    // The recipients of a role are the laboratory's own members.
     expect(await asApp(() => getRecipientsByRole(a.orgId, ["admin"]))).toEqual([
       a.userId,
     ]);
@@ -251,7 +211,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
     const b = await seedBillingLab("lab-b");
     await seedPortalUser(a, { digest: true });
     await seedPortalUser(b, { digest: true });
-    // Both customers have an instrument that is due within the digest window.
     await db
       .update(asset)
       .set({ nextCalibrationDate: new Date("2026-06-28T00:00:00.000Z") })
@@ -291,8 +250,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
       targetStatus: status,
       payload: {},
     });
-    // A's own order, B's own order, and a row of lab A that points at lab B's
-    // service order (a corrupt or forged reference): lab A's load must not see it.
     await db
       .insert(serviceOrderEmailOutbox)
       .values([
@@ -305,7 +262,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
 
     expect(result.errors).toBe(0);
     expect(result.processed).toBe(3);
-    // One mail per own-lab row; the cross row sends nothing.
     expect(sendMock).toHaveBeenCalledTimes(2);
     const mails = sendMock.mock.calls.map((call) => Object(call[0]));
     const toA = mails.filter((mail) => mail.to === "financeiro@lab-a.test");
@@ -314,11 +270,9 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
     expect(toB).toHaveLength(1);
     const text = (mail: { subject?: unknown; html?: unknown }) =>
       `${String(mail.subject)} ${String(mail.html)}`;
-    // Non-vacuous: the own order's number and customer are in the mail ...
     expect(text(toA[0])).toContain("OS-A-1");
     expect(text(toA[0])).toContain("Customer lab-a");
     expect(text(toB[0])).toContain("OS-B-1");
-    // ... and nothing of the other laboratory is.
     for (const mail of toA) {
       expect(text(mail)).not.toContain("OS-B-1");
       expect(text(mail)).not.toContain("Customer lab-b");
@@ -327,7 +281,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
       expect(text(mail)).not.toContain("OS-A-1");
       expect(text(mail)).not.toContain("Customer lab-a");
     }
-    // The ledger holds only the two sends, each under its own laboratory.
     const ledger = await db
       .select({
         organizationId: serviceOrderEmailLog.organizationId,
@@ -458,8 +411,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
   it("REQ-18H-CONTA-2: the Conta Azul poll sweep records each lab's runs and events under that lab, a failing lab included", async () => {
     const a = await seedBillingLab("lab-a");
     const b = await seedBillingLab("lab-b");
-    // Lab A has payment polling on (its stored token cannot be decrypted, so the
-    // poll fails before any remote call); lab B has every poll off.
     for (const [lab, paymentPolling] of [
       [a, true],
       [b, false],
@@ -515,7 +466,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
         event: integrationEventLog.event,
       })
       .from(integrationEventLog);
-    // Every event names the integration of its own laboratory.
     expect(
       events.every(
         (event) => event.integrationId === `int-${event.organizationId}`,

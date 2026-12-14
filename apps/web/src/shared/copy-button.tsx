@@ -8,23 +8,6 @@ import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 
 const FEEDBACK_MS = 1800
 
-/**
- * Copies `value` to the clipboard from a button that says what it copies.
- *
- * - The accessible name stays `Copiar {subject}` (it does not swap to
- *   "Copiado": a changed name on the focused button is not reliably
- *   announced); a polite live region says `Copiado: {subject}` instead, and
- *   the icon turns into a check for a moment for everyone else.
- * - `subject` names the record ("o valor do registro TXT de portal.lab.com"),
- *   so a list of copy buttons is not a list of identical "Copiar".
- * - A blocked or missing clipboard says so. With `selectOnFailure` pointing at
- *   the element that shows the value, the value is selected for Ctrl+C
- *   instead of leaving the user with a bare error.
- * - The feedback timer is cleared when the button unmounts.
- *
- * `text` shows a visible label next to the icon (`{ idle: 'Copiar', done:
- * 'Copiado' }`); without it the button is icon-only.
- */
 export function CopyButton({
   value,
   subject,
@@ -33,7 +16,6 @@ export function CopyButton({
   className,
 }: {
   value: string
-  /** What is copied, in the middle of a sentence: "o nome do registro CNAME". */
   subject: string
   text?: { idle: string; done: string }
   selectOnFailure?: RefObject<HTMLElement | null>
@@ -57,7 +39,6 @@ export function CopyButton({
   }
 
   const copy = async () => {
-    // Without a secure context there is no clipboard API at all.
     if (!navigator.clipboard) {
       fail()
       return

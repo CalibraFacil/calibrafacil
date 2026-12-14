@@ -42,7 +42,6 @@ describe("buildFleetReliabilitySummary", () => {
         row({ asFoundConformity: "CONFORMING" }),
         row({ asFoundConformity: "NON_CONFORMING" }),
         row({ asFoundConformity: "UNKNOWN" }),
-        // pre-column job: null verdict must count as UNKNOWN
         row({ asFoundConformity: null }),
       ],
       { bucket: "quarter" },
@@ -50,9 +49,7 @@ describe("buildFleetReliabilitySummary", () => {
     expect(summary.totals.jobs).toBe(5);
     expect(summary.totals.known).toBe(3);
     expect(summary.totals.unknown).toBe(2);
-    // 1 non-conforming of 3 known = 33.3%
     expect(summary.totals.ootRatePct).toBeCloseTo(33.3, 5);
-    // 3 of 5 with signal = 60%
     expect(summary.totals.coveragePct).toBeCloseTo(60, 5);
   });
 
@@ -115,7 +112,6 @@ describe("buildFleetReliabilitySummary", () => {
 
   it("ranks worst offenders by failure count then rate, capped at maxOffenders", () => {
     const rows: FleetJobRow[] = [
-      // asset 1: 2 failures of 3 known
       row({
         assetId: 1,
         assetTag: "EQ-1",
@@ -128,13 +124,11 @@ describe("buildFleetReliabilitySummary", () => {
         approvedAt: new Date("2026-03-01T00:00:00Z"),
       }),
       row({ assetId: 1, assetTag: "EQ-1" }),
-      // asset 2: 1 failure of 1 known (higher rate, lower count)
       row({
         assetId: 2,
         assetTag: "EQ-2",
         asFoundConformity: "NON_CONFORMING",
       }),
-      // asset 3: clean — must not appear
       row({ assetId: 3, assetTag: "EQ-3" }),
     ];
     const summary = buildFleetReliabilitySummary(rows, {
@@ -175,10 +169,8 @@ describe("buildAssetDriftSeries", () => {
     const first = result.points[0];
     expect(first?.series).toHaveLength(3);
     expect(first?.regression).not.toBeNull();
-    // margin falls 0.2/year toward 0 → negative slope, clean fit → drifting
     expect(first?.regression?.slope).toBeLessThan(0);
     expect(first?.drifting).toBe(true);
-    // stable second point must not drift
     expect(result.points[1]?.drifting).toBe(false);
     expect(result.coverage).toEqual({ totalCycles: 3, cyclesWithMargins: 3 });
   });

@@ -12,11 +12,6 @@ import {
 
 const STATUSES: readonly JobStatus[] = JobStatusSchema.options;
 
-/**
- * The documented machine, written out independently of the module under test:
- * every command with the exact `from -> to` pairs it performs today. A change
- * to JOB_TRANSITIONS that is not a deliberate change to this table fails.
- */
 const DOCUMENTED_MACHINE: Record<
   JobCommand,
   ReadonlyArray<readonly [JobStatus | null, JobStatus]>
@@ -125,7 +120,6 @@ describe("job transition table", () => {
     ]);
     expect(allowedFrom("approve")).toEqual(["REVIEW"]);
     expect(allowedFrom("amend")).toEqual(["APPROVED"]);
-    // A technician is assigned only while the job is still open.
     expect(allowedFrom("assign")).toEqual([
       "DRAFT",
       "IN_PROGRESS",

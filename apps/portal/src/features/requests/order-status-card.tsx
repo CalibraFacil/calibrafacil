@@ -18,17 +18,6 @@ const OWNER_LABEL: Record<
   none: null,
 };
 
-/**
- * The pedido's state in the customer's words (Inspora C1): the title is the
- * state as they would say it, one sentence explains it, then the stage
- * track. There is no estimate line because the portal API gives no estimate
- * for either a request or a service order; when the pedido is ready, the
- * caller passes the action (download, pickup) in its place.
- *
- * Who acts next is the one coloured mark. Everything else is plain text, so
- * the card is the page's single focus and the facts below it are not
- * repeated here.
- */
 export function OrderStatusCard({
   summary,
   stages,
@@ -38,18 +27,13 @@ export function OrderStatusCard({
 }: {
   summary: OrderStatusSummary;
   stages: ReadonlyArray<Stage>;
-  /** Accessible name of the track ("Etapas do pedido"). */
   trackLabel: string;
-  /** The next step the customer takes (approve, download, pick up). */
   action?: ReactNode;
-  /** A short line under the explanation (a refusal reason). */
   children?: ReactNode;
 }) {
   const isMobile = useIsMobile();
   const ownerLabel = OWNER_LABEL[summary.owner];
   const owner = ownerLabel ? i18n._(ownerLabel) : null;
-  // The title already says the current sub-state: its caption under the
-  // track would repeat it.
   const track = stages.map((stage) =>
     stage.detail === summary.title ? { ...stage, detail: undefined } : stage,
   );

@@ -1,12 +1,4 @@
 #!/bin/sh
-# Writes deploy/.env for compose.yaml: a copy of .env.example with every secret
-# filled in with fresh random values.
-#
-#   ./setup.sh           for a server: then edit .env (addresses, e-mail)
-#   ./setup.sh --local   to try it on this computer: http://*.localhost
-#                        addresses and a test inbox at http://localhost:8025
-#
-# An existing .env is never overwritten.
 set -eu
 cd "$(dirname "$0")"
 
@@ -18,7 +10,6 @@ fi
 random() { head -c "$1" /dev/urandom | base64 | tr -d '\n'; }
 token() { random "$1" | tr '+/' '-_' | tr -d '='; }
 
-# set KEY VALUE: replace the KEY= line, or append it when missing.
 set_value() {
   if grep -q "^$1=" .env.tmp; then
     awk -v key="$1" -v value="$2" '

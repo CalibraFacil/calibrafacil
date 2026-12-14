@@ -10,16 +10,6 @@ import { jobPeekEvents } from '@/features/jobs/peek-model'
 
 import type { JobStatus } from './types'
 
-// ---------------------------------------------------------------------------
-// The calibration record's stage tabs (spec §4, workflow object): the job
-// machine's work in three stages (`job-transitions.ts`), each tab saying where
-// it stands. The history is not a tab: it is the record's Atividade section.
-//
-//   Execução    DRAFT · IN_PROGRESS · REJECTED (the loop back from review)
-//   Revisão     REVIEW
-//   Certificado GENERATING_PDF · RENDER_FAILED · APPROVED · SUPERSEDED
-// ---------------------------------------------------------------------------
-
 export type JobStageValue = 'execution' | 'review' | 'certificate'
 
 const STAGE_LABEL: Record<JobStageValue, MessageDescriptor> = {
@@ -28,14 +18,12 @@ const STAGE_LABEL: Record<JobStageValue, MessageDescriptor> = {
   certificate: msg`Certificado`,
 }
 
-/** The caption of a stage the job has not reached: when it opens. */
 const LOCKED_CAPTION: Record<JobStageValue, MessageDescriptor> = {
   execution: msg`Bloqueada`,
   review: msg`Após o envio`,
   certificate: msg`Após a aprovação`,
 }
 
-/** What unlocks a stage the job has not reached. */
 const UNLOCK_REASON: Record<JobStageValue, MessageDescriptor> = {
   execution: msg`A execução é o início do fluxo desta calibração.`,
   review: msg`Disponível quando a execução for enviada para revisão.`,
@@ -48,7 +36,6 @@ const STAGE_ORDER: readonly JobStageValue[] = [
   'certificate',
 ]
 
-/** The stage a status belongs to; null for a cancelled job. */
 export function jobStageOf(status: JobStatus): JobStageValue | null {
   switch (status) {
     case 'DRAFT':
@@ -67,7 +54,6 @@ export function jobStageOf(status: JobStatus): JobStageValue | null {
   }
 }
 
-/** The caption of the stage the job is in now: where it stands, who acts. */
 function currentCaption(job: StageInput): string {
   switch (job.status) {
     case 'DRAFT':
@@ -104,17 +90,9 @@ function currentCaption(job: StageInput): string {
 
 type StageInput = Pick<JobDetail, 'status'> & {
   certificateLifecycle?: JobDetail['certificateLifecycle']
-  /** Points with readings so far (the execution caption of a job in work). */
   pointsRecorded?: number
 }
 
-/**
- * The three stage tabs of a calibration: done → "Concluída" ("Aprovada" for
- * the review); the stage in work → its own caption, who acts ("Em andamento ·
- * 1 ponto", "Aguardando aprovação", "Emitindo"); not reached → when it opens
- * ("Após o envio", "Após a aprovação") with what unlocks it as the reason. An issued certificate is the record's resting stage: done and
- * current. A cancelled job keeps its stages, none of them reached.
- */
 export function buildJobStageTabs(job: StageInput): StageTab<JobStageValue>[] {
   const stage = jobStageOf(job.status)
   if (stage === null) {
@@ -134,8 +112,6 @@ export function buildJobStageTabs(job: StageInput): StageTab<JobStageValue>[] {
       return {
         ...base,
         state: 'done',
-        // Its own entry: the caption agrees with the review ("revue" is
-        // feminine in French), where a shared "Aprovada" may not.
         caption:
           value === 'review'
             ? t({ message: 'Aprovada', context: 'review stage' })
@@ -161,7 +137,6 @@ export function buildJobStageTabs(job: StageInput): StageTab<JobStageValue>[] {
   })
 }
 
-/** The tab a record opens on: the stage the job is in (Execução when cancelled). */
 export function defaultJobRecordTab(status: JobStatus): JobStageValue {
   return jobStageOf(status) ?? 'execution'
 }
@@ -178,14 +153,7 @@ type EventInput = Parameters<typeof jobPeekEvents>[0] &
     certificateLifecycle?: JobDetail['certificateLifecycle']
   }
 
-/**
- * The record's history, newest first: the job's own timestamps (the detail
- * carries no event list; spec §4 "else the detail's own timestamps"), the
- * certificate's withdrawal and the amendment that opened this revision.
- */
 export function jobRecordEvents(job: EventInput): TimelineEvent[] {
-  // A return hands the job back to its technician: "Rui → Tina" (T2). Only
-  // when the job names both people.
   const events = jobPeekEvents(job).map((event) =>
     event.id === 'rejected' && event.actor && job.technicianName
       ? { ...event, handoffTo: job.technicianName }
@@ -229,10 +197,6 @@ function amendmentOpenedTitle(version: number) {
   return t`Retificação v${version} aberta`
 }
 
-/**
- * Where an issued certificate stands (ISO/IEC 17025 7.8.8, 7.10): withdrawn,
- * superseded by an issued amendment, else issued (and valid).
- */
 export function certificateLifecycleOf(job: {
   status: string
   certificateLifecycle?: { status: CertificateLifecycleStatus } | null

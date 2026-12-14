@@ -10,15 +10,12 @@ import { expectClean, expectViolation } from "./harness.ts";
 
 const RULE = "no-raw-palette-color-classes";
 
-// Each case spawns the real oxlint binary; under a parallel `turbo test` the
-// default 5s is not enough.
 vi.setConfig({ testTimeout: 30_000 });
 
 const repoRoot = dirname(
   dirname(dirname(dirname(fileURLToPath(import.meta.url)))),
 );
 
-/** `n` raw palette classes in one string. */
 function paletteClasses(n: number): string {
   return Array.from({ length: n }, () => "text-red-500").join(" ");
 }

@@ -75,7 +75,6 @@ import type {
 
 const VIEWS = ['list', 'matrix'] as const
 
-// The statuses a lab acts on get a tab; the rest sit behind "Outros status".
 const TAB_STATUSES: ReadonlyArray<CompetenceStatus | ''> = [
   '',
   'ACTIVE',
@@ -174,14 +173,11 @@ export function PersonnelPage() {
     )
   }
 
-  // The list's own total answers the count of the tab it is filtered by.
   const tabCount = (status: CompetenceStatus | ''): number | undefined =>
     status === statusFilter && data && !isPlaceholderData
       ? data.pagination.total
       : counts[status || 'all']
 
-  // "Todas" is the list's own total (that count is not requested while it is
-  // the filter), so the header's total reads from it there.
   const totalCount =
     statusFilter === ''
       ? data && !isPlaceholderData
@@ -423,7 +419,6 @@ function statusName(status: string): string {
   return known ? COMPETENCE_STATUS.label(known) : status
 }
 
-/** Technicians × instrument types: one status per cell, each a link to the record. */
 function MatrixView({
   data,
   isLoading,
@@ -527,8 +522,6 @@ function MatrixView({
                     <Link
                       to="/dashboard/personnel/$id"
                       params={{ id: String(competence.id) }}
-                      // The name starts with what the badge shows (label in
-                      // name), then says which cell it is.
                       aria-label={t`${statusLabel}: ${technicianName}, ${assetTypeName}`}
                       className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >

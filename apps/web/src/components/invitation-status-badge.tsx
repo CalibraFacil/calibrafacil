@@ -1,10 +1,6 @@
 import { INVITATION_STATUS } from '@calibra-facil/schemas/machines'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
-/**
- * An invitation's status pill. A pending invitation past `expiresAt` reads as
- * expired even before the sweep marks the row (the API also checks expiry at use).
- */
 export function InvitationStatusBadge({
   status,
   expiresAt,

@@ -1,26 +1,5 @@
-/**
- * Tests for REQ-SOEMAIL-032 "Orçamento Recusado" dispatch wiring.
- *
- * Verifies:
- *  - WHEN a quote is rejected (manual OR portal), the "orçamento recusado"
- *    email is dispatched referencing the OS number and rejectionReason when present.
- *  - The dispatch is invoked from BOTH rejection paths:
- *    rejectServiceOrderQuoteManually and rejectServiceOrderQuoteByPortalUser.
- *  - A failed email does NOT throw out of the reject commands.
- *  - When rejectionReason is absent/null, the email still dispatches without error.
- *
- * Strategy: test dispatchOrcamentoRecusadoEmail in isolation, mocking both
- * sendServiceOrderCustomerEmail and getLabEmailBrand. The template's ACTUAL
- * field rendering is proven by the real-HTML render test co-located in
- * packages/email/emails/quote-rejected-email.spec.ts.
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { OrcamentoRecusadoEmailDispatchInput } from "./orcamento-recusado-email-dispatch";
-
-// ---------------------------------------------------------------------------
-// Hoisted mocks
-// ---------------------------------------------------------------------------
 
 const { mockSendSOEmail, mockGetLabEmailBrand, mockOrcamentoRecusadoEmail } =
   vi.hoisted(() => ({
@@ -42,14 +21,7 @@ vi.mock("@calibra-facil/email", () => ({
   QuoteRejectedEmail: mockOrcamentoRecusadoEmail,
 }));
 
-// ---------------------------------------------------------------------------
-// Import after mocks
-// ---------------------------------------------------------------------------
 import { dispatchOrcamentoRecusadoEmail } from "./orcamento-recusado-email-dispatch";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function makeInput(
   overrides: Partial<OrcamentoRecusadoEmailDispatchInput> = {},
@@ -69,7 +41,6 @@ function makeInput(
   };
 }
 
-// Invoke the renderEmail callback and get the props passed to the template
 function getTemplateProps(
   input: OrcamentoRecusadoEmailDispatchInput,
 ): Parameters<typeof mockOrcamentoRecusadoEmail>[0] {
@@ -94,10 +65,6 @@ function getTemplateProps(
   emailInput.renderEmail(ctx);
   return mockOrcamentoRecusadoEmail.mock.calls[0][0];
 }
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-032: rejected email dispatched with OS number + rejectionReason
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-032: orçamento recusado email dispatched on quote rejection", () => {
   beforeEach(() => {
@@ -144,7 +111,6 @@ describe("REQ-SOEMAIL-032: orçamento recusado email dispatched on quote rejecti
     const input = makeInput({ rejectionReason: null });
     await dispatchOrcamentoRecusadoEmail(input);
     const props = getTemplateProps(input);
-    // Must not be present as a non-null/undefined value
     expect(props.rejectionReason == null).toBe(true);
   });
 
@@ -161,10 +127,6 @@ describe("REQ-SOEMAIL-032: orçamento recusado email dispatched on quote rejecti
     expect(mockGetLabEmailBrand).toHaveBeenCalledWith("org-xyz");
   });
 });
-
-// ---------------------------------------------------------------------------
-// Best-effort: failed email must not throw out of dispatchOrcamentoRecusadoEmail
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-032: best-effort containment — failed email does not propagate", () => {
   beforeEach(() => {

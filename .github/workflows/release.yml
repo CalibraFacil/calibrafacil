@@ -1,10 +1,5 @@
 name: Release
 
-# release-please keeps a release pull request open with the next version and
-# its changelog, built from the Conventional Commits merged to main. Merging
-# that pull request tags vX.Y.Z and publishes the GitHub release; this
-# workflow then publishes the Docker images and attaches the Windows desktop
-# installer to it.
 on:
   push:
     branches: [main]
@@ -37,10 +32,6 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # No image is published for a commit the post-merge Safety net
-  # has not passed. The release commit's own Safety net run starts with this
-  # workflow (both on the push to main); wait for it, and stop on anything but
-  # success.
   safety-net-gate:
     name: Safety net passed on the release commit
     needs: release-please

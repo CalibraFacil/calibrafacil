@@ -1,6 +1,3 @@
-// Tests for the dev-runner's pure logic + real port probing.
-// Run: node scripts/dev-runner.test.mjs (same convention as the other
-// scripts/*.test.mjs gates — plain asserts, exit non-zero on failure).
 import assert from "node:assert/strict";
 import net from "node:net";
 import {
@@ -16,7 +13,6 @@ import {
   synthesizeEnv,
 } from "./dev-runner.mjs";
 
-// --- slot determinism -------------------------------------------------------
 assert.equal(
   computeSlot({ isWorktree: false, worktreePath: "/repo" }),
   0,
@@ -43,7 +39,6 @@ assert.ok(slotA >= 1 && slotA < MAX_SLOTS, "worktree slots stay in range");
 assert.notEqual(hashPath("a"), hashPath("b"), "hash discriminates paths");
 assert.notEqual(slotA, slotB, "these two worktree paths get distinct slots");
 
-// --- port plan + env synthesis ----------------------------------------------
 const plan = portPlanForSlot(3);
 assert.deepEqual(plan, {
   slot: 3,
@@ -63,16 +58,13 @@ assert.equal(
 assert.equal(env.DEV_API_ORIGIN, `http://localhost:${plan.api}`);
 assert.equal(env.PORTAL_APP_URL, `http://localhost:${plan.portal}`);
 
-// --- all-or-nothing slot resolution ------------------------------------------
 {
-  // Slot 0's web port "busy" -> the whole trio moves to slot 1 together.
   const busy = new Set([portPlanForSlot(0).web]);
   const resolved = await resolvePortPlan(0, async (port) => !busy.has(port));
   assert.equal(resolved.slot, 1, "a partly-busy slot is skipped entirely");
 }
 
 {
-  // Everything busy -> typed PortExhaustedError.
   await assert.rejects(
     resolvePortPlan(0, async () => false),
     (error) => error instanceof PortExhaustedError,
@@ -80,7 +72,6 @@ assert.equal(env.PORTAL_APP_URL, `http://localhost:${plan.portal}`);
   );
 }
 
-// --- real port probing --------------------------------------------------------
 {
   const blocker = net.createServer();
   await new Promise((resolve) =>

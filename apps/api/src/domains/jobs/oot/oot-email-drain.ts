@@ -1,16 +1,3 @@
-/**
- * §7.10 out-of-tolerance notification email drain.
- *
- * Drains `oot_email_outbox` and sends the customer notification email with the
- * generated §7.10 PDF attached. Same reliability contract as
- * service-order-email-drain.ts: claim-lease, bounded retries, explicit
- * dead-letter, never throws. One deliberate difference: a row whose PDF has
- * not been rendered yet is DEFERRED (lease cleared, attempts NOT incremented)
- * — a slow render must never burn the row's retry budget.
- *
- * Invoked by the `oot-emails` cron handler in src/cron/dispatch.ts.
- */
-
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { withOrg, SYSTEM_ACTOR } from "../../../lib/org-context";
 import { readOriginsConfig } from "@calibra-facil/config";
@@ -52,16 +39,11 @@ export interface DrainOotEmailsResult {
   processed: number;
   sent: number;
   skipped: number;
-  /** PDF not rendered yet — left owed without consuming an attempt. */
   deferred: number;
   released: number;
   errors: number;
 }
 
-// Every statement below runs in a short transaction that names the row's
-// laboratory (row-level security) and keeps its explicit organization
-// predicate; only the one statement that lists the owed rows of every
-// laboratory runs on the system path.
 async function claimOutboxRow(
   organizationId: string,
   rowId: number,
@@ -111,7 +93,6 @@ async function releaseOutboxRow(
   });
 }
 
-/** Clear the lease without consuming an attempt (PDF not rendered yet). */
 async function deferOutboxRow(
   organizationId: string,
   rowId: number,
@@ -156,10 +137,6 @@ export async function drainOotEmailOutbox(options?: {
   };
 
   try {
-    // System path (tenant-sql-allowlist.ts "cron-queue"): the drain has no
-    // request, so the one statement that lists the owed rows of EVERY laboratory
-    // is cross-organization by design; each row is then claimed, read and
-    // finished in a transaction that names row.organizationId.
     const pendingRows = await systemDb
       .select({
         id: ootEmailOutbox.id,
@@ -188,7 +165,6 @@ export async function drainOotEmailOutbox(options?: {
 
         result.processed++;
 
-        // Re-load the notification tenant-scoped (org predicate in the WHERE).
         const [notification] = await orgDb(row.organizationId).transaction(
           (o) =>
             o
@@ -222,7 +198,6 @@ export async function drainOotEmailOutbox(options?: {
                 eq(ootNotification.jobId, calibrationJob.id),
               )
               .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
-              // Recall context (null for as-found notifications).
               .leftJoin(
                 standardRecall,
                 eq(ootNotification.recallId, standardRecall.id),
@@ -240,7 +215,6 @@ export async function drainOotEmailOutbox(options?: {
               .limit(1),
         );
 
-        // Graceful terminal skips — the email is no longer owed.
         if (!notification) {
           await markOutboxRowProcessed(row.organizationId, row.id);
           result.skipped++;
@@ -252,8 +226,6 @@ export async function drainOotEmailOutbox(options?: {
           continue;
         }
         if (notification.acknowledgedAt) {
-          // Receipt already registered (e.g. manual ack) before the email
-          // went out — sending now would only confuse the trail.
           await markOutboxRowProcessed(row.organizationId, row.id);
           result.skipped++;
           continue;
@@ -264,18 +236,13 @@ export async function drainOotEmailOutbox(options?: {
           continue;
         }
 
-        // The PDF is the legal artifact — hold the email until it exists.
         if (!notification.pdfR2Key) {
           await deferOutboxRow(row.organizationId, row.id);
           result.deferred++;
           continue;
         }
 
-        // Attachment: best-effort download; a transient R2 failure releases
-        // the row for retry (the attachment is part of the deliverable).
         let attachment: { filename: string; content: Uint8Array } | undefined;
-        // Production without storage throws: the row is released for retry rather
-        // than sending the legal notice without its PDF.
         const r2Env = r2EnvForStorageDependentWork(
           "attach the out-of-tolerance notification PDF",
         );
@@ -317,7 +284,6 @@ export async function drainOotEmailOutbox(options?: {
 
         if (sendResult.sent) {
           await markOutboxRowProcessed(row.organizationId, row.id);
-          // Advance the evidence record; never regress an ACKNOWLEDGED row.
           await orgDb(row.organizationId).transaction(async (o) => {
             await o
               .update(ootNotification)
@@ -338,8 +304,6 @@ export async function drainOotEmailOutbox(options?: {
           });
           result.sent++;
         } else if (sendResult.skipped) {
-          // Misconfigured transport etc. — leave owed for a later drain, but
-          // don't burn an attempt on a config problem.
           await deferOutboxRow(row.organizationId, row.id);
           result.deferred++;
         } else {

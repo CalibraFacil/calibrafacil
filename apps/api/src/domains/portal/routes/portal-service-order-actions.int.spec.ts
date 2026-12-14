@@ -1,10 +1,3 @@
-/**
- * The OWN-order success paths of the portal service-order endpoints that the
- * cross-tenant spec only exercises as 404s: the financial summary of the
- * customer's own order (REQ-18A-1) and the quote approve / reject decisions.
- * Under `pnpm --filter @calibra-facil/api rls:shadow-report` the same specs run
- * as `calibra_app`, where a read that forgot its organization answers 404.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -28,9 +21,6 @@ import {
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { isRecord } from "@calibra-facil/shared/record";
-
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
 
 const ORIGIN = { origin: "http://localhost" };
 const JSON_HEADERS = { ...ORIGIN, "content-type": "application/json" };
@@ -96,8 +86,6 @@ async function seedWorld() {
     }),
   );
 
-  // A connected, freshly synced financial provider: without it the portal
-  // shows nothing about money (the summary is "hidden").
   await withStatusRepair((tx) =>
     tx.insert(organizationIntegration).values({
       id: "integration-sa",
@@ -229,8 +217,6 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
       .from(serviceOrder)
       .where(eq(serviceOrder.id, world.order.id));
     expect(order?.status).toBe("quote_approved");
-    // The e-mail owed for the decision is queued with it: one stable event key, the
-    // customer's name from the portal scope, never a second row.
     const outbox = await db
       .select({
         eventKey: serviceOrderEmailOutbox.eventKey,

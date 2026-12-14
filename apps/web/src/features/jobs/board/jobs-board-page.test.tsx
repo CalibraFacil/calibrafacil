@@ -54,15 +54,12 @@ vi.mock('@/contexts/dashboard-context', () => ({
 }))
 vi.mock('@/runtime/desktop', () => ({ isDesktopRuntime: () => false }))
 vi.mock('@calibra-facil/auth/client', async (importOriginal) => ({
-  // The real permission table: the board's moves are gated by role.
   ...(await importOriginal<typeof import('@calibra-facil/auth/client')>()),
   useSession: () => ({ data: { user: { id: 'user-1' } } }),
 }))
 vi.mock('@/hooks/use-current-role', () => ({
   useCurrentRole: () => role.current,
 }))
-// Cloud-only commands (approve, retry) follow connectivity; submit is
-// local-command-sync and runs offline on the desktop.
 vi.mock('@/runtime/use-operation-availability', () => ({
   useOperationAvailability: (_namespace: string, method: string) =>
     method === 'submitExecution' || online.current
@@ -224,8 +221,6 @@ describe('JobsBoardPage', () => {
         'APPROVED',
       ]),
     )
-    // 50 cards per status; the approvals read the list maximum (100), since
-    // the 7-day window is cut on the client.
     for (const [input] of listMock.mock.calls) {
       expect(input.query.limit).toBe(
         input.query.status === 'APPROVED' ? 100 : 50,
@@ -237,14 +232,11 @@ describe('JobsBoardPage', () => {
       within(column('in_progress')).getByText('CAL-2026-0002'),
     ).toBeTruthy()
     expect(within(column('review')).getByText('CAL-2026-0003')).toBeTruthy()
-    // Emitindo: the failed render pinned above the one in flight.
     const issuing = within(column('issuing'))
       .getAllByRole('button', { name: /^CAL-/ })
       .map((button) => button.textContent)
     expect(issuing).toEqual(['CAL-2026-0005', 'CAL-2026-0004'])
-    // The count is the column's total, not the cards shown.
     expect(within(column('draft')).getByText('7')).toBeTruthy()
-    // Aprovadas starts collapsed.
     expect(
       screen.getByRole('button', { name: /Mostrar aprovadas/ }),
     ).toBeTruthy()
@@ -308,8 +300,6 @@ describe('JobsBoardPage', () => {
     expect(toastMocks.warning).toHaveBeenCalledWith(
       'Esta mudança exige Iniciar execução na página da calibração.',
     )
-    // The menu lives in a portal; its click must not reach the card and open
-    // the peek as well.
     expect(screen.queryByText('Prévia')).toBeNull()
 
     fireEvent.click(
@@ -332,7 +322,6 @@ describe('JobsBoardPage', () => {
       'Seu papel não permite enviar calibrações para revisão.',
     )
     expect(screen.queryByRole('dialog')).toBeNull()
-    // A member has no next command on any card.
     expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull()
   })
 
@@ -369,7 +358,6 @@ describe('JobsBoardPage', () => {
     expect(
       screen.queryByRole('button', { name: 'Tentar emitir de novo' }),
     ).toBeNull()
-    // The bench is local-first: still offered.
     expect(
       within(column('in_progress')).getByRole('button', { name: 'Continuar' }),
     ).toBeTruthy()
@@ -399,7 +387,6 @@ describe('JobsBoardPage', () => {
   })
 
   it('labels a partial approved count as partial, with the way to the list', async () => {
-    // 100 approvals read of 340: approvals of older-created jobs may be missing.
     TOTALS = { ...BASE_TOTALS, APPROVED: 340 }
     renderBoard()
     await screen.findByText('CAL-2026-0001')
@@ -443,7 +430,6 @@ describe('JobsBoardPage', () => {
     expect(returned.getAttribute('aria-label')).toBe(
       'Devolvidas: nenhuma calibração',
     )
-    // Columns with cards stay full.
     expect(column('review').hasAttribute('data-slim')).toBe(false)
 
     drag('CAL-2026-0003', 'returned')

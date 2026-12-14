@@ -55,7 +55,6 @@ describe("dispatchContaAzulSync", () => {
     await expect(dispatchContaAzulSync(message)).resolves.toBeDefined();
 
     await vi.waitFor(() => expect(console.error).toHaveBeenCalledTimes(1));
-    // One redacted JSON line from the reporter, tagged with the run.
     expect(
       JSON.parse(String(vi.mocked(console.error).mock.calls[0]?.[0])),
     ).toMatchObject({

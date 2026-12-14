@@ -1,48 +1,15 @@
-/**
- * How a readings grid fits the width it has, so it never scrolls sideways
- * (spec §3.3: at 1280 px with the bench rails, ≈ 720 px for the grid).
- *
- * - The worksheet grid (one row per quantity, one column per point) shows a
- *   window of consecutive points; the rest are a pager step away and the
- *   keyboard moves the window with the active cell.
- * - The point table (one row per point, one column per quantity) keeps the
- *   leading columns that fit; the rest collapse into a sub-row under each point.
- *
- * Widths are CSS pixels. Without a measured width (server render, jsdom) every
- * plan is "show everything", which is the layout before measuring existed.
- */
-
-/**
- * A point column: 9–10 tabular mono digits in a 32 px input (the stock
- * `min-w-32`), or a shorter value beside the certified-value picker.
- */
 export const ENTRY_POINT_COLUMN_MIN = 128
-/** Points do not stretch past this: wide inputs read as free-text fields. */
 export const ENTRY_POINT_COLUMN_MAX = 176
-/** A column whose cells have the certified-value picker beside the input. */
 export const ENTRY_PICKER_COLUMN_MIN = 160
 
-/** Geist Mono's advance is 0.6 em; the entry inputs set 14 px text. */
 const MONO_CHAR_WIDTH = 8.4
-/**
- * Around the digits: the input's padding (2 × 11 px) and borders (2 × 1 px),
- * the cell's `px-1` (2 × 4 px) and room for the caret.
- */
 const VALUE_CHROME = 24 + 8 + 4
-/** The picker beside the input: a 32 px button and a 4 px gap. */
 const PICKER_WIDTH = 32 + 4
 
-/**
- * Width a number column needs so its longest value shows whole (readings are
- * tabular mono, so the width follows the character count), never under the
- * floor (`ENTRY_POINT_COLUMN_MIN`, or `ENTRY_PICKER_COLUMN_MIN` beside a
- * picker). Rounded up to 8 px, so typing a digit rarely moves the layout.
- */
 export function entryValueColumnWidth({
   texts,
   hasPicker = false,
 }: {
-  /** The values as the cells show them ("2000,00024"). */
   texts: Iterable<string>
   hasPicker?: boolean
 }): number {
@@ -56,25 +23,16 @@ export function entryValueColumnWidth({
     (hasPicker ? PICKER_WIDTH : 0)
   return Math.max(floor, Math.ceil(need / 8) * 8)
 }
-/** The worksheet grid's quantity-name column (truncates, full name in a tooltip). */
 function entryLabelColumnWidth(availableWidth: number): number {
   return availableWidth < 640 ? 160 : 208
 }
 
 type PointWindowPlan = {
-  /** How many points are on screen at once. */
   visibleCount: number
-  /** Width of each point column. */
   pointWidth: number
   labelWidth: number
 }
 
-/**
- * The worksheet grid: how many point columns fit next to the quantity names.
- * `pointMinWidth` is what the widest quantity needs in a point column
- * (`entryValueColumnWidth`: its longest value, a picker); a point column is
- * never narrower, so a reading is never cut.
- */
 export function planPointWindow({
   availableWidth,
   pointCount,
@@ -99,10 +57,6 @@ export function planPointWindow({
   return { visibleCount, pointWidth, labelWidth }
 }
 
-/**
- * The first visible point: inside `[0, total - visibleCount]`, and moved just
- * enough that `keepVisible` (the active point) is on screen.
- */
 export function clampPointWindowStart(
   start: number,
   visibleCount: number,
@@ -120,7 +74,6 @@ export function clampPointWindowStart(
   return Math.min(Math.max(0, next), maxStart)
 }
 
-/** Width a point-table column needs for its control. */
 export function entryColumnWidth(column: {
   type: string
   role?: string | null
@@ -131,13 +84,8 @@ export function entryColumnWidth(column: {
   return column.hasPicker ? ENTRY_PICKER_COLUMN_MIN : ENTRY_POINT_COLUMN_MIN
 }
 
-/** The point table: the "#" column plus the row-actions column. */
 export const ENTRY_TABLE_FIXED_WIDTH = 48 + 48
 
-/**
- * How many leading columns of the point table fit; the rest collapse into the
- * sub-row. At least one column always stays in the row.
- */
 export function planColumnFit({
   availableWidth,
   columnWidths,
@@ -158,5 +106,4 @@ export function planColumnFit({
   return Math.max(1, count)
 }
 
-/** Below this width the point table becomes one card per point (a phone). */
 export const ENTRY_CARDS_BELOW = 400

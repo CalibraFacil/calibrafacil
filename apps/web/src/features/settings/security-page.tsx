@@ -46,11 +46,6 @@ function isMobileAgent(userAgent: string | null | undefined) {
   return Boolean(userAgent && /iPhone|iPad|Android|Mobile/.test(userAgent))
 }
 
-/**
- * "02 de out. de 2026, 14:30, IP 10.0.0.1": the time exactly as the row
- * shows it (the accessible name and the confirmation must match what is on
- * screen) plus the IP, which tells two sessions of one browser apart.
- */
 function sessionWhen(session: SessionRow) {
   const when = formatInstant(session.createdAt, 'date-time-medium')
   const ipAddress = session.ipAddress
@@ -163,8 +158,6 @@ export function SecuritySettingsPage() {
         />
       ) : (
         <RowList aria-label={t`Sessões ativas`}>
-          {/* This device first: with several identical "Chrome em Linux" rows
-              it is the one people look for. */}
           {[...sessions]
             .sort(
               (a, b) =>
@@ -211,8 +204,6 @@ export function SecuritySettingsPage() {
                         size="sm"
                         onClick={() => open({ kind: 'one', session: s })}
                         disabled={isUpdating}
-                        // Several rows read "Encerrar": the device and the time
-                        // tell them apart.
                         aria-label={t`Encerrar a sessão em ${deviceLabel}, conectada em ${when}`}
                       >
                         {t`Encerrar`}

@@ -20,13 +20,6 @@ import {
 
 export type IssuedRecordActions = ReturnType<typeof useApprovedRecordActions>
 
-/**
- * What an issued record (the approved calibration, the certificate) keeps
- * mounted for its actions: the label poller and the three dialogs that
- * change a certificate only through its lifecycle (ISO/IEC 17025 7.8.8
- * amendment, 7.10 withdrawal and out-of-tolerance NC). Each dialog asks for
- * the written reason and reports the server's answer; nothing is optimistic.
- */
 export function IssuedRecordOverlays({
   actions,
   onRefresh,
@@ -84,13 +77,6 @@ export function IssuedRecordOverlays({
   )
 }
 
-/**
- * The issued record's secondary commands for its `⋯` panel: the documents,
- * then the quality actions, the withdrawal last (destructive). The amendment
- * and the withdrawal open their dialogs even when they cannot run right now:
- * the dialog says why (and offers the sync that clears it) and holds the
- * command.
- */
 export function issuedRecordPanelActions(
   job: { labelUrl?: string | null; certificateUrl?: string | null },
   actions: IssuedRecordActions,

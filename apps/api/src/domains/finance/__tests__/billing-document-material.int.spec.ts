@@ -21,22 +21,6 @@ import { createBillingDocumentFromServiceOrder } from "../../service-orders/serv
 import { loadBillingDocumentExportPayload } from "../finance";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB integration test for the estoque/inventory flow:
-// billing lines remember their material, and the ERP export payload turns
-// that into a resolvable catalog reference so the exported sale (Venda)
-// carries a product line — which is what makes Conta Azul decrement stock.
-//
-// Proven properties:
-//   REQ-VENDA-001  createBillingDocumentFromServiceOrder copies materialId
-//                  from the approved quote's part items onto billing items
-//   REQ-VENDA-002  loadBillingDocumentExportPayload emits
-//                  catalogItemExternalId "material:{id}" for material-linked
-//                  lines and null for free-form lines (which sale-mode
-//                  exports then reject — surfaced early by billing-readiness)
-//   REQ-VENDA-003  The material reference on billing lines is stable even
-//                  though quote items are delete-and-reinsert (the billing
-//                  item holds its own copy, not a join)
-
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -74,7 +58,6 @@ async function seedBillingContext(tag: string) {
       .values({
         unitId: org.unitId,
         customerId: customerRow.id,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${customerRow.id})`,
         assetTypeId: type.id,
         name: `Asset ${tag}`,

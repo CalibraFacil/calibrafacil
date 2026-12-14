@@ -10,21 +10,8 @@ import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
 import { isRecord } from "@calibra-facil/shared/record";
 import { portalPublicKeys } from "@/lib/portal-keys";
 
-/**
- * Authenticated portal startup.
- *
- * The session, the user's client organizations and the lab branding do not
- * depend on each other, so all three start together. The only dependent step
- * is switching the session's active organization when it differs from the
- * one the user should land on, and that is skipped in the common case.
- */
 export type PortalOrganization = PortalOrganizationsResponse[number];
 
-/**
- * CLIENT organizations where the user holds an external portal role. This is
- * a user-level list, so (like branding) its key is deliberately not scoped to
- * an organization; `loadPortalStartup` drops it when the user changes.
- */
 export function portalOrganizationsQueryOptions() {
   return queryOptions({
     queryKey: portalPublicKeys.organizations,
@@ -33,13 +20,11 @@ export function portalOrganizationsQueryOptions() {
   });
 }
 
-/** The part of the Better Auth session the portal startup depends on. */
 export type PortalSessionData = {
   user: { id: string; name?: string | null };
   session?: unknown;
 };
 
-/** Narrows the untyped `getSession()` payload; anything else is "no session". */
 export function parsePortalSession(value: unknown): PortalSessionData | null {
   if (!isRecord(value) || !isRecord(value.user)) return null;
   const { id, name } = value.user;
@@ -56,7 +41,6 @@ export function parsePortalSession(value: unknown): PortalSessionData | null {
 type StartupDependencies = {
   queryClient: QueryClient;
   readSession: () => Promise<{ data: PortalSessionData | null }>;
-  /** Makes `organizationId` the session's active organization. */
   setActiveOrganization: (organizationId: string) => Promise<unknown>;
   storage?: Pick<Storage, "getItem" | "setItem">;
 };
@@ -67,11 +51,9 @@ export type PortalStartup =
       status: "ready";
       session: PortalSessionData;
       organizations: Array<PortalOrganization>;
-      /** The client organization the portal renders (already active). */
       organizationId: string | null;
     };
 
-/** Better Auth stores the active organization on the session row. */
 function readActiveOrganizationId(session: unknown): string | null {
   if (!isRecord(session) || !isRecord(session.session)) return null;
   const id = session.session.activeOrganizationId;
@@ -90,7 +72,6 @@ export async function loadPortalStartup({
   setActiveOrganization,
   storage = getBrowserStorage() ?? undefined,
 }: StartupDependencies): Promise<PortalStartup> {
-  // All three start before anything is awaited.
   const sessionRead = readSession();
   const organizationsRead = queryClient.ensureQueryData(
     portalOrganizationsQueryOptions(),
@@ -104,7 +85,6 @@ export async function loadPortalStartup({
 
   if (sessionResult.status === "rejected") throw sessionResult.reason;
   const session = sessionResult.value.data;
-  // Signed out: the organizations request is expected to have been refused.
   if (!session) return { status: "signed-out" };
   if (organizationsResult.status === "rejected") {
     throw organizationsResult.reason;
@@ -112,7 +92,6 @@ export async function loadPortalStartup({
 
   let organizations = organizationsResult.value;
 
-  // Cached state belongs to whoever was signed in when it was fetched.
   const previousUserId = lastUserByClient.get(queryClient);
   lastUserByClient.set(queryClient, session.user.id);
   if (previousUserId !== undefined && previousUserId !== session.user.id) {

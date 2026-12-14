@@ -1,15 +1,3 @@
-/**
- * Public PDF signature verification (PAdES / ISO 17025 §7.8.2.1(q)).
- *
- * Extracts the embedded PAdES/PKCS#7 signature from a signed PDF, verifies the
- * CMS signature over the `/ByteRange`-covered bytes (pkijs SignedData), compares
- * the document SHA-256 to the hash recorded at issue time, and validates the
- * signer certificate's path to the ICP-Brasil trust anchors.
- *
- * Pure (no DB / R2 / network); **never throws** — any parse or crypto failure
- * degrades to a structured verdict so the public verification page can always
- * render a clear status instead of a 500.
- */
 import { createHash } from "node:crypto";
 import * as asn1js from "asn1js";
 import * as pkijs from "pkijs";
@@ -36,57 +24,34 @@ interface VerifyPdfSigner {
 }
 
 export interface VerifyPdfTimestamp {
-  /** RFC 3161 genTime (ISO string) parsed from the timestamp token, when parseable. */
   time: string | null;
-  /** Common Name of the TSA signer certificate embedded in the token, when present. */
   tsaCommonName: string | null;
 }
 
 export interface VerifyPdfResult {
-  /** Whole-document SHA-256 matches the hash recorded at issue. `null` when no expected hash was supplied. */
   hashMatch: boolean | null;
-  /** The embedded CMS signature verifies over the signed byte range. */
   signatureCryptographicallyValid: boolean;
-  /** The signer certificate path-validates against the supplied trust anchors. */
   chainValid: boolean;
-  /** Convenience alias of `chainValid` when the anchors are the ICP-Brasil roots. */
   signerChainsToIcpRoot: boolean;
-  /** The signer certificate is within its validity window at `checkDate`. */
   certNotExpiredAtCheckDate: boolean;
-  /** A signature object was found and parsed in the PDF. */
   signaturePresent: boolean;
-  /** An RFC 3161 DocTimeStamp (SubFilter /ETSI.RFC3161) is embedded (PAdES-T). */
   timestampPresent: boolean;
-  /** A signed, issuer-verified CRL covering the signer cert was consulted. */
   revocationChecked: boolean;
-  /** Signer certificate revoked per the verified CRL. Null when unchecked. */
   certificateRevoked: boolean | null;
-  /** RFC 5280 revocationDate (ISO) when revoked. */
   revocationTime: string | null;
-  /** Parsed timestamp details (best-effort; null when absent or unparseable). */
   timestamp: VerifyPdfTimestamp | null;
   signer: VerifyPdfSigner;
   overall: VerifyOverall;
-  /** pt-BR diagnostic lines for the UI / audit log. */
   details: string[];
 }
 
 export interface VerifyPdfOptions {
-  /** SHA-256 (hex) recorded at signing time (`signatureMetadata.pdfHash`). */
   expectedSha256?: string | null;
-  /** ICP-Brasil trust anchors; an empty array means the chain cannot be verified. */
   trustAnchors?: pkijs.Certificate[];
-  /** Reference time for validity / chain checks (default: now). */
   checkDate?: Date;
-  /**
-   * Injected CRL fetcher — verifyPdf itself performs no network
-   * I/O. Given a CRL Distribution Point URL from the signer chain, return the
-   * DER bytes or null. Fetch failures degrade to `revocationChecked: false`.
-   */
   fetchCrl?: (url: string) => Promise<Uint8Array | null>;
 }
 
-// ICP-Brasil subject OIDs for CPF / CNPJ (see signer.ts).
 const OID_CN = "2.5.4.3";
 const OID_CPF = "2.16.76.1.3.1";
 const OID_CNPJ = "2.16.76.1.3.3";
@@ -102,23 +67,16 @@ function toArrayBuffer(buffer: Buffer): ArrayBuffer {
 }
 
 interface ExtractedSignature {
-  /** The bytes covered by the signature (the two /ByteRange segments, concatenated). */
   signedContent: Buffer;
-  /** The DER-encoded PKCS#7 / CMS signature object. */
   signature: Buffer;
 }
 
-/**
- * Parse ONE signature candidate at a given `/ByteRange` offset: the byte-range
- * segments and the hex `/Contents` blob between them. Returns `null` when the
- * structure at that offset is not a well-formed signature.
- */
 function extractSignatureAt(
   pdf: Buffer,
   tag: number,
 ): ExtractedSignature | null {
-  const open = pdf.indexOf(0x5b /* [ */, tag);
-  const close = pdf.indexOf(0x5d /* ] */, open);
+  const open = pdf.indexOf(0x5b, tag);
+  const close = pdf.indexOf(0x5d, open);
   if (open === -1 || close === -1) return null;
 
   const nums = pdf
@@ -144,8 +102,6 @@ function extractSignatureAt(
     pdf.subarray(c, c + d),
   ]);
 
-  // Between the two segments sits the signature as `<hex…>` (zero-padded to the
-  // placeholder length). The trailing zero padding is ignored by the ASN.1 parser.
   const hex = pdf
     .toString("latin1", a + b, c)
     .trim()
@@ -161,25 +117,10 @@ function extractSignatureAt(
 }
 
 interface ExtractedSignatures {
-  /** The document (PAdES/CAdES) signature — the LAST non-timestamp candidate. */
   document: ExtractedSignature | null;
-  /** Raw CMS bytes of any RFC 3161 DocTimeStamp tokens found. */
   timestampTokens: Buffer[];
 }
 
-/**
- * Walk EVERY `/ByteRange` in the PDF and split candidates into the document
- * signature vs RFC 3161 DocTimeStamps. A timestamped PDF (PAdES-T)
- * carries the timestamp as a SECOND signature field appended by incremental
- * update — a naive `lastIndexOf("/ByteRange")` would grab the timestamp and
- * try to verify it as the document signature.
- *
- * A candidate is classified as a timestamp when its signature dictionary
- * (the window from the nearest `<<` before `/ByteRange` up to the tag)
- * mentions `ETSI.RFC3161` / `DocTimeStamp`. The window also extends a short
- * distance AFTER the tag to catch writers that order `/SubFilter` after
- * `/ByteRange`.
- */
 function extractSignatures(pdf: Buffer): ExtractedSignatures {
   const candidates: Array<{
     extracted: ExtractedSignature;
@@ -211,14 +152,8 @@ function extractSignatures(pdf: Buffer): ExtractedSignatures {
   };
 }
 
-// id-ct-TSTInfo — the CMS eContentType of an RFC 3161 timestamp token.
 const OID_TST_INFO = "1.2.840.113549.1.9.16.1.4";
 
-/**
- * Best-effort parse of an RFC 3161 token: genTime from the TSTInfo and the
- * TSA certificate's CN. Returns nulls (never throws) on malformed input —
- * the verdict must always render.
- */
 function parseTimestampToken(token: Buffer): VerifyPdfTimestamp {
   try {
     const asn1 = asn1js.fromBER(toArrayBuffer(token));
@@ -253,7 +188,6 @@ function parseTimestampToken(token: Buffer): VerifyPdfTimestamp {
   }
 }
 
-/** Read pkijs/extendedMode verify output (which can be a boolean, a result object, or a rejection). */
 function readVerification(value: unknown): {
   verified: boolean;
   signerCert: pkijs.Certificate | null;
@@ -405,16 +339,6 @@ export async function verifyPdf(
             }
           }
 
-          // REQ-CMP-LTV-002: consult revocation material via the
-          // injected fetcher. Only a CRL whose issuer matches AND whose
-          // signature verifies against the chain counts; anything else
-          // degrades to revocationChecked=false (never a false REVOKED).
-          //
-          // Gated on chainValid deliberately: CDP URLs come from inside the
-          // (possibly attacker-uploaded) PDF, so fetching them is only safe
-          // once the cert provably chains to an ICP-Brasil anchor — then the
-          // URLs are CA-controlled. It also makes revocation of an unchained
-          // cert (already UNVERIFIABLE) a non-question. SSRF guard.
           if (options.fetchCrl && chainValid) {
             try {
               const urls = extractCrlDistributionUrls(signerCert);
@@ -480,9 +404,6 @@ export async function verifyPdf(
   } else if (hashMatch === false || !signatureCryptographicallyValid) {
     overall = "ALTERED";
   } else if (revocationOverride) {
-    // Revoked without a timestamp proving the signature predates
-    // the revocation. Takes precedence over VALID/UNVERIFIABLE — integrity
-    // failures (ALTERED/UNSIGNED) above remain the stronger signal.
     overall = "REVOKED";
   } else if (anchors.length === 0) {
     overall = "UNVERIFIABLE";

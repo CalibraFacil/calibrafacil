@@ -1,16 +1,3 @@
-/**
- * Centralized finance mutation registry. Append-only: mutations are added
- * here as named hooks so the cache-update strategy stays consistent
- * across the module (see docs/architecture/finance-revamp-specs.md).
- *
- * Strategy (mirrors features/settings/integrations/conta-azul-mutations.ts):
- * - the high-frequency action (registering a receipt) updates the cache
- *   optimistically via setQueryData so the row flips at click-speed, rolling
- *   back on error;
- * - issue/export reconcile by invalidating only the specific top-level keys —
- *   TanStack refetches just the ACTIVE (mounted) queries, so background list
- *   variants are marked stale without a refetch storm.
- */
 import {
   useMutation,
   useQueryClient,
@@ -55,7 +42,6 @@ function patchReceiptPaid(
   }
 }
 
-/** Reconcile derived aggregates after a finance write without a refetch storm. */
 function reconcile(
   queryClient: QueryClient,
   keys: ReadonlyArray<readonly string[]>,
@@ -65,10 +51,6 @@ function reconcile(
   }
 }
 
-/**
- * Issuing a document generates its installments: the receivables list, the
- * overview totals and the cash forecast change with it.
- */
 const ISSUE_SETTLED_KEYS = [
   financeKeys.documents,
   financeKeys.receipts,
@@ -76,7 +58,6 @@ const ISSUE_SETTLED_KEYS = [
   financeKeys.overview,
 ] as const
 
-/** Register a full receipt (baixa) against an installment — optimistic. */
 export function useReceiveInstallmentMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -124,7 +105,6 @@ export function useReceiveInstallmentMutation() {
   })
 }
 
-/** Issue one draft billing document (the bulk path is `useBulkIssueDocumentsMutation`). */
 export function useIssueDocumentMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -148,7 +128,6 @@ export type UpdateDocumentInput = {
   discountCents?: number
 }
 
-/** Update a draft document's parameters (due date, discount, notes). */
 export function useUpdateDocumentMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -174,7 +153,6 @@ export function useUpdateDocumentMutation() {
   })
 }
 
-/** Void (annul) a billing document, capturing a reason for the audit trail. */
 export function useVoidDocumentMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -198,11 +176,6 @@ export function useVoidDocumentMutation() {
   })
 }
 
-/**
- * Issue many drafts. Each request goes straight to the API (no per-item toast
- * from the single-document hook) and the caches reconcile once at the end; the
- * caller raises the one outcome toast.
- */
 export function useBulkIssueDocumentsMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -216,7 +189,6 @@ export function useBulkIssueDocumentsMutation() {
   })
 }
 
-/** Send many documents to the ERP: silent per item, one reconcile, small concurrency. */
 export function useBulkExportErpDocumentsMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -234,7 +206,6 @@ export function useBulkExportErpDocumentsMutation() {
   })
 }
 
-/** Export an issued billing document to the financial provider (ERP). */
 export function useExportErpDocumentMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -257,7 +228,6 @@ export function useExportErpDocumentMutation() {
   })
 }
 
-/** Activate a draft commercial agreement. */
 export function useActivateContractMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -274,7 +244,6 @@ export function useActivateContractMutation() {
   })
 }
 
-/** Cancel an active commercial agreement. */
 export function useCancelContractMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -296,23 +265,14 @@ type SendSummary = {
   ok: number
   failed: number
   firstError: string | null
-  /**
-   * Orders sent (their document issued) whose export to the ERP failed after
-   * it: billed, the export FAILED in the ERP queue, which retries it.
-   */
   exportFailed: number
   firstExportError: string | null
 }
 
 export type SendOutcome = SendSummary & {
-  /** The service orders that were not sent, in the order they were given. */
   failedIds: number[]
 }
 
-/**
- * The send endpoint answers 200 with one `{ ok, error }` result per order: a
- * failed order is not an HTTP error, so the outcome is read from the results.
- */
 export function summarizeSendResults(
   results: ReadonlyArray<unknown>,
 ): SendSummary {
@@ -360,14 +320,8 @@ export function summarizeSendResults(
   }
 }
 
-/** The send endpoint accepts at most 50 orders per request (`SendBillingReadinessSchema`). */
 export const BILLING_SEND_BATCH_SIZE = 50
 
-/**
- * Sends the orders in batches of 50 and merges the per-order results. A batch
- * whose request fails outright counts its orders as failed (with the error
- * text) instead of discarding the batches already sent.
- */
 export async function sendInBatches(
   serviceOrderIds: ReadonlyArray<number>,
   send: (batch: number[]) => Promise<{ data: ReadonlyArray<unknown> }>,
@@ -381,7 +335,6 @@ export async function sendInBatches(
   ) {
     const batch = serviceOrderIds.slice(start, start + BILLING_SEND_BATCH_SIZE)
     try {
-      // Batches go one after the other: a refusal then loses nothing already sent.
       // oxlint-disable-next-line no-await-in-loop
       const response = await send(batch)
       results.push(...response.data)
@@ -418,7 +371,6 @@ function sentOrdersLabel(count: number) {
   })
 }
 
-/** Send completed service orders to the financial provider (toasts by outcome). */
 export function useSendBillingReadinessMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -431,7 +383,6 @@ export function useSendBillingReadinessMutation() {
     }),
     onSuccess: ({ outcome }) => {
       if (outcome.failed === 0 && outcome.exportFailed > 0) {
-        // Billed (the documents were issued); only the ERP export failed.
         const exportError = outcome.firstExportError
         const sent = sentOrdersLabel(outcome.ok)
         toast.warning(

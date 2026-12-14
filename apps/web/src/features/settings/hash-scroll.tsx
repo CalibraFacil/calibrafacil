@@ -6,12 +6,6 @@ import { revealAnchor } from '@/lib/reveal-anchor'
 
 const MAX_FRAMES = 90
 
-/**
- * Brings the section a settings-search result points at into view. A page
- * loads its data after the route renders, so the section may not exist yet:
- * look for it frame by frame (about 1.5 s) and stop at the first hit; focus
- * moves to the section's heading.
- */
 function ScrollToAnchor({ anchor }: { anchor: string }) {
   useMountEffect(() => {
     let frame = 0
@@ -26,10 +20,6 @@ function ScrollToAnchor({ anchor }: { anchor: string }) {
   return null
 }
 
-/**
- * Renders nothing; remounts (and so scrolls again) whenever the page or the
- * `#anchor` of the URL changes.
- */
 export function SettingsHashScroll() {
   const { pathname, hash } = useLocation({
     select: (location) => ({

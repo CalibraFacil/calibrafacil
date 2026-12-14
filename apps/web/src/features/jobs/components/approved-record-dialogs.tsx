@@ -33,10 +33,6 @@ export function AmendCertificateDialog({
   setAmendmentReason: Dispatch<SetStateAction<string>>
   isAmending: boolean
   handleAmendCertificate: () => void
-  /**
-   * Whether amending can run right now (connectivity, outbox). The "…" menu
-   * item cannot carry a tooltip, so the dialog says why and holds the action.
-   */
   availability: OperationAvailability
 }) {
   const reasonLength = amendmentReason.length
@@ -137,7 +133,6 @@ export function WithdrawCertificateDialog({
   setWithdrawalReason: Dispatch<SetStateAction<string>>
   isWithdrawing: boolean
   handleWithdrawCertificate: () => void
-  /** As for the amendment: the dialog says why it cannot run right now. */
   availability: OperationAvailability
 }) {
   const reasonLength = withdrawalReason.trim().length

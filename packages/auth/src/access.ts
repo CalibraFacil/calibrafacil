@@ -17,64 +17,9 @@ import {
   type JobCommand,
 } from "@calibra-facil/schemas/job-transitions";
 
-/**
- * =============================================================================
- * CALIBRA-FACIL PERMISSION SYSTEM
- * =============================================================================
- *
- * ISO 17025:2017 / RBC-Inmetro Compliant Access Control
- *
- * This file defines the custom access control system for the Calibration Lab SaaS.
- * It follows ISO 17025 compliance requirements and the workflow state machine.
- *
- * PERMISSION HIERARCHY (highest to lowest):
- * 1. owner       - Full administrative control, can delete organization
- * 2. admin       - Full operational control (Manager role in workflows)
- * 3. technician  - Execute calibrations, submit for review
- * 4. operator    - Transcribe/submit calibration data on behalf of technicians
- * 5. member      - Basic read-only access (default role for new members)
- * 6. client_user - External client portal access
- *
- * WORKFLOW PERMISSIONS (ISO 17025 Separation of Duties):
- * - Draft state: technician can edit, submit
- * - Review state: only admin/owner can approve, reject, or edit (with reason)
- * - Approved state: immutable, read-only for all
- */
-
-// =============================================================================
-// CUSTOM STATEMENT DEFINITIONS
-// =============================================================================
-
-/**
- * Define all resources and their available actions.
- * Using `as const` for TypeScript inference.
- *
- * Resources are organized by domain:
- * - Organization management (default Better Auth)
- * - Lab operations (custom)
- * - Client portal (custom)
- */
 const statements = {
-  // ---------------------------------------------------------------------------
-  // Default Better Auth statements (organization, member, invitation)
-  // ---------------------------------------------------------------------------
   ...defaultStatements,
 
-  // ---------------------------------------------------------------------------
-  // CALIBRATION - Core domain entity for calibration jobs
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Start a new calibration job
-   * - read: View calibration details
-   * - update: Modify calibration metadata (in draft/review)
-   * - delete: Remove a calibration (only in draft)
-   * - assign_technician: Assign a competent technician to the calibration
-   * - execute: Enter execution data and move a draft into progress
-   * - submit: Transition from Draft -> Review
-   * - approve: Transition from Review -> Approved (creates Deep Freeze snapshot)
-   * - reject: Transition from Review -> Draft
-   */
   calibration: [
     "create",
     "read",
@@ -87,123 +32,26 @@ const statements = {
     "reject",
   ],
 
-  // ---------------------------------------------------------------------------
-  // REQUEST - Client portal calibration intake queue
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Submit a new client calibration request
-   * - read: View request details and queue state
-   * - update: Review, approve, reject, and annotate requests
-   * - convert: Convert approved requests into internal calibration jobs
-   */
   request: ["create", "read", "update", "convert"],
 
-  // ---------------------------------------------------------------------------
-  // TEMPLATE - Calculation templates that define math models and form schemas
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Create a new calculation template
-   * - read: View template definitions
-   * - update: Modify template logic/schema
-   * - delete: Remove a template
-   * - publish: Make template available for use (versioning)
-   */
   template: ["create", "read", "update", "delete", "publish"],
 
-  // ---------------------------------------------------------------------------
-  // STANDARD - Reference standards with calibration certificates
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Register a new reference standard
-   * - read: View standard details and certificate data
-   * - update: Update standard information
-   * - delete: Remove a standard
-   * - renew: Update calibration certificate (creates new version)
-   */
   standard: ["create", "read", "update", "delete", "renew"],
 
-  // ---------------------------------------------------------------------------
-  // EQUIPMENT - Equipment under test (EUT) from clients
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Register new equipment
-   * - read: View equipment details
-   * - update: Modify equipment information
-   * - delete: Remove equipment record
-   */
   equipment: ["create", "read", "update", "delete"],
 
-  // ---------------------------------------------------------------------------
-  // CLIENT - Client companies that send equipment for calibration
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Register a new client company
-   * - read: View client information
-   * - update: Modify client details
-   * - delete: Remove client (only if no active calibrations)
-   * - manage_portal: Manage client portal access
-   */
   client: ["create", "read", "update", "delete", "manage_portal"],
 
-  // ---------------------------------------------------------------------------
-  // CERTIFICATE - Generated PDF calibration certificates
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - read: View certificate details
-   * - download: Download PDF certificate
-   * - verify: Verify certificate authenticity
-   */
   certificate: ["read", "download", "verify"],
 
-  // ---------------------------------------------------------------------------
-  // REPORT - Analytics and reporting
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - read: View reports and KPIs
-   * - export: Export report data
-   */
   report: ["read", "export"],
 
-  // ---------------------------------------------------------------------------
-  // AUDIT - Audit trail logs (ISO 17025 clause 8.4)
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - read: View audit logs
-   * - export: Export audit data
-   */
   audit: ["read", "export"],
 
-  // ---------------------------------------------------------------------------
-  // SETTINGS - Organization settings
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - read: View organization settings
-   * - update: Modify organization settings
-   */
   settings: ["read", "update"],
 
-  // ---------------------------------------------------------------------------
-  // BILLING - Subscription and billing management
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - read: View billing information
-   * - update: Modify billing settings, manage subscription
-   */
   billing: ["read", "update"],
 
-  // ---------------------------------------------------------------------------
-  // FINANCIAL - Operational finance for lab contracts, documents and receipts
-  // ---------------------------------------------------------------------------
   financial: [
     "read",
     "contract_create",
@@ -215,9 +63,6 @@ const statements = {
     "export",
   ],
 
-  // ---------------------------------------------------------------------------
-  // SERVICE ORDER - Operational intake, quote, repair and delivery workflow
-  // ---------------------------------------------------------------------------
   service_order: [
     "read",
     "create",
@@ -239,29 +84,8 @@ const statements = {
     "manage_settings",
   ],
 
-  // ---------------------------------------------------------------------------
-  // SERVICE - Commercial service catalog / product registry
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Create a new service offering
-   * - read: View service details and pricing
-   * - update: Modify service information
-   * - delete: Deactivate a service (soft delete)
-   */
   service: ["create", "read", "update", "delete"],
 
-  // ---------------------------------------------------------------------------
-  // NON-CONFORMANCE - ISO 17025:2017 Clause 8.7 (Control of nonconforming work)
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Register a new non-conformance
-   * - read: View NC details and history
-   * - update: Update NC information (disposition, resolution)
-   * - approve_disposition: Approve "use as is" / "concession" dispositions
-   * - escalate: Escalate NC to CAPA
-   */
   non_conformance: [
     "create",
     "read",
@@ -270,32 +94,8 @@ const statements = {
     "escalate",
   ],
 
-  // ---------------------------------------------------------------------------
-  // CAPA - ISO 17025:2017 Clause 8.2 (Corrective Actions)
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Create a new CAPA
-   * - read: View CAPA details and history
-   * - update: Update CAPA information
-   * - implement: Mark a CAPA as implemented
-   * - verify: Verify CAPA effectiveness
-   * - close: Close a verified CAPA
-   */
   capa: ["create", "read", "update", "implement", "verify", "close"],
 
-  // ---------------------------------------------------------------------------
-  // PROFICIENCY TEST - ISO 17025:2017 Clause 7.7.2 (PT / interlab comparisons)
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Register a PT round or plan item
-   * - read: View PT rounds, results and the participation plan
-   * - update: Update PT round / plan details
-   * - delete: Remove a PT round or plan item
-   * - record_results: Enter the provider's final report (scores computed)
-   * - close: Close a PT round after review
-   */
   proficiency_test: [
     "create",
     "read",
@@ -305,58 +105,16 @@ const statements = {
     "close",
   ],
 
-  // ---------------------------------------------------------------------------
-  // SPC - ISO 17025:2017 Clause 7.7.1 (check-standard control charts)
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Create control charts / record check-standard readings
-   * - read: View charts, readings and evaluations
-   * - update: Change chart type/parameters
-   * - delete: Remove readings or charts
-   * - recalculate: Re-run the SPC evaluation
-   * - escalate: Open an NC/CAPA from an SPC signal
-   */
   spc: ["create", "read", "update", "delete", "recalculate", "escalate"],
 
-  // ---------------------------------------------------------------------------
-  // COMPETENCE - ISO 17025:2017 Clause 6.2.3 (Personnel competence tracking)
-  // ---------------------------------------------------------------------------
-  /**
-   * Actions:
-   * - create: Request a new qualification
-   * - read: View competence records and training history
-   * - update: Update competence details, assign training, manage workflow
-   * - delete: Soft delete a competence record
-   * - evaluate: Evaluate a technician's competence after training
-   * - approve: Approve a qualification (final step)
-   */
   competence: ["create", "read", "update", "delete", "evaluate", "approve"],
 } as const;
 
-// =============================================================================
-// ACCESS CONTROL INSTANCE
-// =============================================================================
-
-/** Access-control instance over the statements above; roles and permission checks are built from it. */
 export const ac = createAccessControl(statements);
 
-// =============================================================================
-// ROLE DEFINITIONS
-// =============================================================================
-
-/**
- * MEMBER ROLE (Default for new members)
- * - Basic read-only access to most resources
- * - Can view calibrations, templates, standards, equipment, and clients
- * - Cannot create, edit, or delete anything
- * - Cannot access billing or sensitive settings
- */
 const member = ac.newRole({
-  // Inherit default member permissions for organization management
   ...memberAc.statements,
 
-  // Read-only access to operational data
   calibration: ["read"],
   request: ["read"],
   template: ["read"],
@@ -366,7 +124,6 @@ const member = ac.newRole({
   certificate: ["read", "download"],
   report: ["read"],
   settings: ["read"],
-  // Read-only access to service catalog
   service: ["read"],
   service_order: [
     "read",
@@ -375,26 +132,14 @@ const member = ac.newRole({
     "print_intake_document",
     "print_tag",
   ],
-  // Read-only access to non-conformances
   non_conformance: ["read"],
-  // Read-only access to CAPAs
   capa: ["read"],
-  // Read-only access to proficiency tests and SPC charts
   proficiency_test: ["read"],
   spc: ["read"],
-  // Read-only access to competence records
   competence: ["read"],
 });
 
-/**
- * OPERATOR ROLE
- * - Create calibration jobs, assign qualified technicians, transcribe worksheet data,
- *   and submit work for review
- * - Can triage intake requests, open/operate service orders, and manage clients/assets
- * - Cannot approve/reject calibrations, delete jobs, or manage technical master data
- */
 const operator = ac.newRole({
-  // Inherit default member permissions for organization management
   ...memberAc.statements,
 
   calibration: ["create", "read", "assign_technician", "execute", "submit"],
@@ -424,24 +169,9 @@ const operator = ac.newRole({
   competence: ["read"],
 });
 
-/**
- * TECHNICIAN ROLE
- * - Execute calibrations: create, edit drafts, submit for review
- * - Cannot approve or reject (manager responsibility - ISO 17025 separation of duties)
- * - Cannot modify templates or standards
- * - Can manage equipment and clients
- */
 const technician = ac.newRole({
-  // Inherit default member permissions for organization management
   ...memberAc.statements,
 
-  // Calibration operations (execute workflow)
-  // - Can create new calibrations
-  // - Can read all calibrations
-  // - Can update calibrations in Draft state (enforced at application level)
-  // - Can delete calibrations in Draft state (enforced at application level)
-  // - Can submit for review (Draft -> Review)
-  // - CANNOT approve or reject (manager only - ISO 17025 clause 6.2.4)
   calibration: [
     "create",
     "read",
@@ -453,31 +183,22 @@ const technician = ac.newRole({
   ],
   request: ["read", "update", "convert"],
 
-  // Read-only access to templates (cannot modify calculation logic)
   template: ["read"],
 
-  // Read-only access to standards (cannot modify reference data)
   standard: ["read"],
 
-  // Full access to equipment management
   equipment: ["create", "read", "update", "delete"],
 
-  // Full access to client management
   client: ["create", "read", "update", "delete"],
 
-  // Certificate access
   certificate: ["read", "download", "verify"],
 
-  // Read-only reports
   report: ["read"],
 
-  // Read-only audit logs
   audit: ["read"],
 
-  // Read-only settings
   settings: ["read"],
 
-  // Read-only access to service catalog (needs to see services to create jobs)
   service: ["read"],
   service_order: [
     "read",
@@ -487,33 +208,17 @@ const technician = ac.newRole({
     "print_tag",
   ],
 
-  // NC: can create and update (set disposition for rework/scrap), cannot approve use_as_is/concession
   non_conformance: ["create", "read", "update"],
 
-  // CAPA: can create, update, and implement (cannot verify/close - requires admin/owner)
   capa: ["create", "read", "update", "implement"],
-  // PT: can register rounds and enter results (cannot delete/close - requires admin/owner)
   proficiency_test: ["create", "read", "update", "record_results"],
-  // SPC: can record readings, manage charts and recalculate (escalation requires admin/owner)
   spc: ["create", "read", "update", "recalculate"],
-  // Competence: can request qualifications and view
   competence: ["create", "read"],
 });
 
-/**
- * ADMIN ROLE (Manager in workflow documentation)
- * - Full operational control of the lab
- * - Can approve/reject calibrations (ISO 17025 review authority)
- * - Can edit calibrations in Review state (with audit reason)
- * - Can manage templates and standards
- * - Can manage organization members
- * - Cannot delete organization or manage billing
- */
 const admin = ac.newRole({
-  // Inherit default admin permissions for organization management
   ...adminAc.statements,
 
-  // Full calibration control including workflow transitions
   calibration: [
     "create",
     "read",
@@ -527,31 +232,22 @@ const admin = ac.newRole({
   ],
   request: ["create", "read", "update", "convert"],
 
-  // Full template management
   template: ["create", "read", "update", "delete", "publish"],
 
-  // Full standard management
   standard: ["create", "read", "update", "delete", "renew"],
 
-  // Full equipment management
   equipment: ["create", "read", "update", "delete"],
 
-  // Full client management including portal access
   client: ["create", "read", "update", "delete", "manage_portal"],
 
-  // Full certificate access
   certificate: ["read", "download", "verify"],
 
-  // Full report access
   report: ["read", "export"],
 
-  // Full audit access
   audit: ["read", "export"],
 
-  // Full settings access
   settings: ["read", "update"],
 
-  // Read-only billing (cannot modify subscription)
   billing: ["read"],
 
   financial: [
@@ -565,7 +261,6 @@ const admin = ac.newRole({
     "export",
   ],
 
-  // Full service catalog management
   service: ["create", "read", "update", "delete"],
   service_order: [
     "read",
@@ -588,7 +283,6 @@ const admin = ac.newRole({
     "manage_settings",
   ],
 
-  // Full NC management including disposition approval and CAPA escalation
   non_conformance: [
     "create",
     "read",
@@ -597,9 +291,7 @@ const admin = ac.newRole({
     "escalate",
   ],
 
-  // Full CAPA management
   capa: ["create", "read", "update", "implement", "verify", "close"],
-  // Full proficiency-test and SPC management
   proficiency_test: [
     "create",
     "read",
@@ -609,23 +301,12 @@ const admin = ac.newRole({
     "close",
   ],
   spc: ["create", "read", "update", "delete", "recalculate", "escalate"],
-  // Full competence management
   competence: ["create", "read", "update", "delete", "evaluate", "approve"],
 });
 
-/**
- * OWNER ROLE
- * - Absolute control over the organization
- * - All permissions of admin
- * - Can delete the organization
- * - Can manage billing and subscription
- * - Can transfer ownership
- */
 const owner = ac.newRole({
-  // Inherit default owner permissions for organization management
   ...ownerAc.statements,
 
-  // Full calibration control
   calibration: [
     "create",
     "read",
@@ -639,31 +320,22 @@ const owner = ac.newRole({
   ],
   request: ["create", "read", "update", "convert"],
 
-  // Full template management
   template: ["create", "read", "update", "delete", "publish"],
 
-  // Full standard management
   standard: ["create", "read", "update", "delete", "renew"],
 
-  // Full equipment management
   equipment: ["create", "read", "update", "delete"],
 
-  // Full client management
   client: ["create", "read", "update", "delete", "manage_portal"],
 
-  // Full certificate access
   certificate: ["read", "download", "verify"],
 
-  // Full report access
   report: ["read", "export"],
 
-  // Full audit access
   audit: ["read", "export"],
 
-  // Full settings access
   settings: ["read", "update"],
 
-  // Full billing access (owner-only)
   billing: ["read", "update"],
 
   financial: [
@@ -677,7 +349,6 @@ const owner = ac.newRole({
     "export",
   ],
 
-  // Full service catalog management
   service: ["create", "read", "update", "delete"],
   service_order: [
     "read",
@@ -700,7 +371,6 @@ const owner = ac.newRole({
     "manage_settings",
   ],
 
-  // Full NC management
   non_conformance: [
     "create",
     "read",
@@ -709,9 +379,7 @@ const owner = ac.newRole({
     "escalate",
   ],
 
-  // Full CAPA management
   capa: ["create", "read", "update", "implement", "verify", "close"],
-  // Full proficiency-test and SPC management
   proficiency_test: [
     "create",
     "read",
@@ -721,50 +389,24 @@ const owner = ac.newRole({
     "close",
   ],
   spc: ["create", "read", "update", "delete", "recalculate", "escalate"],
-  // Full competence management
   competence: ["create", "read", "update", "delete", "evaluate", "approve"],
 });
 
-/**
- * CLIENT_USER ROLE (External Portal Access)
- * - For external clients accessing their data through the portal
- * - Can only see their own organization's data
- * - Can register equipment for calibration
- * - Can view calibration status and download certificates
- * - Can view invoices
- */
 const client_user = ac.newRole({
-  // Note: No organization management permissions needed for external clients
-  // They simply exist within their organization context
-
-  // Equipment: clients can register their own items
   equipment: ["read", "create", "update"],
 
-  // Calibration: read-only access to see status
   calibration: ["read"],
 
-  // Requests: create and track portal intake
   request: ["create", "read"],
 
-  // Certificates: full access to their certificates
   certificate: ["read", "download", "verify"],
 
-  // Billing: can see their invoices
   billing: ["read"],
 
-  // Read-only access to service catalog (can see services for quote requests)
   service: ["read"],
   service_order: ["read"],
 });
 
-// =============================================================================
-// ROLES EXPORT
-// =============================================================================
-
-/**
- * All roles to be passed to the Better Auth organization plugin.
- * The key names define the role identifiers used in the database.
- */
 export const roles = {
   owner,
   admin,
@@ -774,21 +416,16 @@ export const roles = {
   client_user,
 } as const;
 
-/**
- * Type for role names (for type-safe role checks)
- */
 export type RoleName = keyof typeof roles;
 
 export function isRoleName(value: unknown): value is RoleName {
   return typeof value === "string" && Object.hasOwn(roles, value);
 }
 
-/** A missing or unknown role reads as `member`, the least privileged staff role. */
 export function roleNameFromUnknown(value: unknown): RoleName {
   return isRoleName(value) ? value : "member";
 }
 
-/** Every role name. */
 const ROLE_NAMES: readonly RoleName[] = [
   "client_user",
   "member",
@@ -798,9 +435,6 @@ const ROLE_NAMES: readonly RoleName[] = [
   "owner",
 ];
 
-/**
- * Internal roles (lab staff) for UI filtering
- */
 export const INTERNAL_ROLES: RoleName[] = [
   "member",
   "operator",
@@ -809,25 +443,10 @@ export const INTERNAL_ROLES: RoleName[] = [
   "owner",
 ];
 
-/**
- * External roles that are allowed to access the client portal.
- *
- * Note: Keeping this list explicit prevents leaking internal lab members
- * (owner/admin/technician/member) into portal user management screens.
- */
 export const PORTAL_ACCESS_ROLES = ["client_user"] as const;
 
-/**
- * Roles that should be visible in customer portal member lists.
- *
- * Currently this matches portal access roles, but is separate so we can evolve
- * visibility rules independently (e.g. future hidden service roles).
- */
 export const PORTAL_VISIBLE_MEMBER_ROLES = [...PORTAL_ACCESS_ROLES] as const;
 
-/**
- * Roles that can be managed (removed) from customer portal user management.
- */
 export const PORTAL_MANAGEABLE_MEMBER_ROLES = ["client_user"] as const;
 
 export type PortalAccessRole = (typeof PORTAL_ACCESS_ROLES)[number];
@@ -848,9 +467,6 @@ export function isPortalManageableMemberRole(
   return role === "client_user";
 }
 
-/**
- * Role labels for UI display (Portuguese)
- */
 export const roleLabels: Record<RoleName, string> = uiTextRecord({
   member: uiText("Membro"),
   operator: uiText("Operador"),
@@ -860,39 +476,14 @@ export const roleLabels: Record<RoleName, string> = uiTextRecord({
   client_user: uiText("Cliente"),
 });
 
-// =============================================================================
-// RESOURCE TYPE DEFINITIONS
-// =============================================================================
-
-/**
- * All available resources in the permission system
- */
 type Resource = keyof typeof statements;
 
-/**
- * Actions available for each resource
- */
 type ActionForResource<R extends Resource> = (typeof statements)[R][number];
 
-/**
- * Permission object type for hasPermission checks
- */
 export type PermissionCheck = {
   [R in Resource]?: ActionForResource<R>[];
 };
 
-// =============================================================================
-// WORKFLOW ACTIONS (ISO 17025 Compliance)
-// =============================================================================
-// Who may do what to a calibration job is the product of two facts that each
-// have one owner: the job status machine says which command runs from which
-// status (`@calibra-facil/schemas/job-transitions`), and the role definitions
-// above say which role holds the `calibration` permission of that command.
-// There is no third table of (role, status, action).
-
-/**
- * Calibration workflow action types
- */
 export type CalibrationAction =
   | "edit"
   | "delete"
@@ -900,7 +491,6 @@ export type CalibrationAction =
   | "approve"
   | "reject";
 
-/** What each action is, in the job status machine and in the role definitions. */
 const CALIBRATION_ACTIONS = {
   edit: { command: "execute", permission: "execute" },
   delete: { command: "cancel", permission: "delete" },
@@ -919,17 +509,6 @@ function roleHoldsPermission(
   return roles[role].authorize({ calibration: [permission] }).success;
 }
 
-/**
- * Whether a role can perform an action on a calibration job in its current
- * status: the status machine allows the command from that status AND the role
- * holds the command's permission. Approved records are immutable (ISO 17025)
- * because the machine lists no editing command from `APPROVED`.
- *
- * @example
- * if (canPerformCalibrationAction("technician", "DRAFT", "submit")) {
- *   // Allow submit action
- * }
- */
 export function canPerformCalibrationAction(
   role: RoleName,
   status: JobStatus,
@@ -941,46 +520,23 @@ export function canPerformCalibrationAction(
   );
 }
 
-/**
- * The roles that hold the permission of an action, whatever the status. The
- * answer to "who may approve" when no job is at hand.
- */
 export function rolesAllowedTo(action: CalibrationAction): RoleName[] {
   const { permission } = CALIBRATION_ACTIONS[action];
   return ROLE_NAMES.filter((role) => roleHoldsPermission(role, permission));
 }
 
-/**
- * The organization roles that may approve a calibration (`calibration.approve`):
- * the one answer to "who may approve" for every check that needs the list
- * (the alternate-approver exemption of separation of duties, the unit
- * workflow authority).
- */
 export const CALIBRATION_APPROVER_ROLES: readonly RoleName[] =
   rolesAllowedTo("approve");
 
-/**
- * The organization roles whose members can do the work of a calibration
- * (`calibration.execute`), so the roles a job may be assigned to (still subject
- * to the unit assignment rule) and the people the competence matrix covers.
- */
 export const CALIBRATION_EXECUTOR_ROLES: readonly RoleName[] =
   rolesAllowedTo("edit");
 
-/** Whether a (possibly free-form) stored role string is one of `allowed`. */
 export function roleIsOneOf(
   role: string,
   allowed: readonly RoleName[],
 ): boolean {
   return allowed.some((candidate) => candidate === role);
 }
-
-// =============================================================================
-// PLATFORM ROLES (Better Auth admin plugin on the LAB instance)
-// =============================================================================
-// `user.role` holds one of these. Every account is a plain `user`; the operator
-// roles only unlock the admin plugin's user-management endpoints. The plugin
-// itself stays because the API creates accounts through it (`createUser`).
 
 const platformStatements = {
   ...platformDefaultStatements,

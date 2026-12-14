@@ -1,14 +1,3 @@
-/**
- * dashboard-reports-contract.int.spec.ts: the cloud half of the dashboard,
- * consolidated-reports and certificate-numbering endpoint definitions
- * (`packages/contracts/src/endpoints/{dashboard,reports,certificate-numbering}.ts`).
- * Every client-facing endpoint is called for real (real handlers, real
- * middleware, real Postgres) and its body is parsed with the response schema of
- * its definition. `mount` also checks each body with that schema in the
- * integration tier (`checkEndpointResponses`), so a drift fails the request
- * itself; the explicit parse here names the drifting path and the status.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import {
@@ -39,7 +28,6 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -53,7 +41,6 @@ async function parsedBody<TSchema extends z.ZodType>(
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** A lab with an approved job and one in review (customer, asset, service) and a standard due within 30 days. */
 async function seedLab() {
   const org = await seedOrg({ orgId: "org-dashboard-contract", role: "admin" });
   loginAs({ userId: org.userId, organizationId: org.orgId });

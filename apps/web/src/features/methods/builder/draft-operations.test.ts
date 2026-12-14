@@ -89,7 +89,6 @@ describe('method builder draft operations', () => {
       ],
     })
 
-    // number -> number-ish edit keeps it; switching to text clears it.
     expect(setDraftInputType(draft, 0, 'number').inputs[0]?.quantityKind).toBe(
       'uncertainty',
     )

@@ -27,8 +27,6 @@ describe("the frozen calibration record a desktop pushes", () => {
   });
 
   it("refuses an environmental snapshot the old check let through", () => {
-    // Had one of three readings and the two strings: no limits verdict, which
-    // the approval reads (withinLimits) from the frozen record.
     expect(
       getEnvironmentalSnapshotOrNull(
         { s: { temperature: 21.5, ...recorded } },
@@ -62,7 +60,6 @@ describe("the frozen calibration record a desktop pushes", () => {
     expect(getCalibrationPhaseSnapshotOrNull({ s: phases }, "s")).toEqual(
       phases,
     );
-    // `blocks` was only checked to be an object: anything inside passed.
     expect(
       getCalibrationPhaseSnapshotOrNull(
         { s: { blocks: { main: "yes" }, ...recorded } },

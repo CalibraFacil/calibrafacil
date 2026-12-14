@@ -14,7 +14,6 @@ export interface ContaAzulOAuthEnv {
   INTEGRATIONS_MASTER_KEY?: string;
 }
 
-/** Where Conta Azul sends the browser back after the laboratory approves. */
 const CONTA_AZUL_OAUTH_CALLBACK_PATH =
   "/api/integrations/conta-azul/oauth/callback";
 
@@ -126,7 +125,6 @@ export class ContaAzulOAuthError extends Error {
 export const CONTA_AZUL_APP_MISSING_MESSAGE =
   "Nenhum aplicativo Conta Azul configurado. Cadastre o Client ID e o Client Secret em Configurações → Integrações.";
 
-/** The laboratory has no application of its own and the server supplies none. */
 export class ContaAzulAppMissingError extends Error {
   constructor() {
     super(CONTA_AZUL_APP_MISSING_MESSAGE);
@@ -192,10 +190,6 @@ function requireEnvValue(
   return trimmed;
 }
 
-/**
- * The redirect URL to register on Conta Azul: CONTA_AZUL_OAUTH_REDIRECT_URI when
- * set, otherwise the callback route under the API's public address.
- */
 export function resolveContaAzulRedirectUri(env: ContaAzulOAuthEnv): string {
   const configured = env.CONTA_AZUL_OAUTH_REDIRECT_URI?.trim();
   if (configured) {
@@ -206,7 +200,6 @@ export function resolveContaAzulRedirectUri(env: ContaAzulOAuthEnv): string {
   return `${apiUrl.replace(/\/+$/, "")}${CONTA_AZUL_OAUTH_CALLBACK_PATH}`;
 }
 
-/** Signs the OAuth state; server-wide, so it is known before the laboratory. */
 export function getContaAzulStateSecret(env: ContaAzulOAuthEnv): string {
   return requireEnvValue(
     "INTEGRATIONS_MASTER_KEY",
@@ -214,7 +207,6 @@ export function getContaAzulStateSecret(env: ContaAzulOAuthEnv): string {
   );
 }
 
-/** The application the server itself supplies, if its environment names one. */
 export function getServerContaAzulCredentials(
   env: ContaAzulOAuthEnv,
 ): ContaAzulAppCredentials | null {
@@ -235,7 +227,6 @@ export function buildContaAzulOAuthConfig(
   };
 }
 
-/** The server-supplied application only; throws when the environment lacks it. */
 export function getContaAzulOAuthConfig(
   env: ContaAzulOAuthEnv,
 ): ContaAzulOAuthConfig {
@@ -583,13 +574,6 @@ export type ContaAzulAppCredentialCheck =
   | "rejected"
   | "unverified";
 
-/**
- * Checks a Client ID and Secret without a laboratory login: asks Conta Azul's
- * token endpoint to redeem a code that cannot exist. The endpoint (AWS Cognito)
- * authenticates the client before it looks at the code, so it answers
- * `invalid_client` when the pair is wrong and `invalid_grant` (unknown code)
- * when it is right. Any other answer, or no answer, proves nothing either way.
- */
 export async function checkContaAzulAppCredentials(params: {
   credentials: ContaAzulAppCredentials;
   redirectUri: string;

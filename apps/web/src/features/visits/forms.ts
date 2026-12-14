@@ -7,29 +7,16 @@ import {
   dateOnlyToInputValue,
 } from '@calibra-facil/shared/calendar-date'
 
-/**
- * The visit's scheduled day is picked in a `<input type="date">` ("2026-08-10")
- * but the API stores an instant. Sending the bare date makes the server parse
- * it as UTC midnight, which every screen then shows as the evening before in
- * Brazil, so the typed day travels as local noon.
- */
-
-/**
- * The scheduled day as the date field's value. Visits saved before the typed
- * day travelled as local noon are stored at UTC midnight and name that day.
- */
 export function visitDateInputValue(scheduledAt: string | null): string {
   return dateOnlyToInputValue(scheduledAt)
 }
 
-/** The scheduled day for a visit row: "10 de ago. de 2026". */
 export function formatVisitDay(scheduledAt: string | null | undefined): string {
   return formatCalendarDate(scheduledAt, 'date-medium', {
     empty: t`A confirmar`,
   })
 }
 
-/** Empty or invalid input leaves the schedule untouched (`null`). */
 function visitScheduledAtPayload(dateInput: string): string | null {
   return dateInputToNoonIso(dateInput)
 }
@@ -53,19 +40,6 @@ export function buildVisitAcceptRescheduleInput(dateInput: string) {
   return scheduledAt ? { scheduledAt } : null
 }
 
-/**
- * Who hears about a cancelled visit, mirroring the VISIT_CANCELLED recipe
- * (`packages/notifications/src/recipes/visit.ts`): the technician only when the
- * visit has one and they are not the person cancelling, and the portal user who
- * submitted the request behind the visit (a visit the lab opened by itself has
- * no portal user to write to).
- *
- * The visit detail does not carry who submitted the request, and the recipe
- * skips them when they are the one cancelling (`requestSubmittedBy !== actor`),
- * so a source request only says that a requester exists: they are named by role
- * ("o solicitante"), never by the customer's name, since the person written to
- * is a user of the customer's portal, not the customer record.
- */
 function visitRequesterLabel() {
   return t`o solicitante`
 }
@@ -94,7 +68,6 @@ function capitalizeFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-/** The first sentence of the cancel confirmation: who is notified, or that nobody is. */
 export function visitCancelNotice(recipients: string[]): string {
   if (recipients.length === 0) return t`Ninguém será avisado.`
   if (recipients.length === 1) {

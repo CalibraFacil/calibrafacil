@@ -17,22 +17,12 @@ type FileHandlerDeps = {
     }): Promise<SaveDialogResult>;
   };
   openExternal(url: string): Promise<void>;
-  /** The OS downloads folder, where a save dialog opens the first time. */
   downloadsPath(): string;
-  /** Write the support bundle to `filePath` (everything the bundle gathers). */
   exportSupportBundle(
     filePath: string,
   ): ReturnType<typeof exportSupportBundleFile>;
 };
 
-/**
- * Where the next save dialog opens. Labs save certificate after certificate
- * into the same folder, so re-opening in the OS downloads directory every time
- * makes the operator navigate on every single export.
- *
- * Session-scoped on purpose: persisting it would mean restoring a path that
- * may since have been a removable drive or a disconnected share.
- */
 class DownloadDirectory {
   #last: string | null = null;
 
@@ -47,7 +37,6 @@ class DownloadDirectory {
   }
 }
 
-/** Native dialogs, the system browser and the support bundle export. */
 export function fileHandlers(
   deps: FileHandlerDeps,
 ): HandlersFor<

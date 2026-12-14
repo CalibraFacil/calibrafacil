@@ -1,16 +1,3 @@
-/**
- * outbox-wiring.int.spec.ts: the e-mails a service-order command owes are queued in the SAME
- * transaction as the command, against a real Postgres through the real routes and RBAC (only
- * the better-auth session and the background queue are faked).
- *
- *   REQ-SOEMAIL-071  each command leaves exactly one `service_order_email_outbox` row with its
- *                    stable event key and a payload the drain can parse: `nova_os` (create),
- *                    `orcamento_sent:<quote>` (send quote), `quote_approved:<quote>` and
- *                    `quote_rejected:<quote>` (manual decision)
- *   REQ-SOEMAIL-072  the row and the command commit or roll back together: a refused command
- *                    queues nothing, and an outbox the database refuses takes the command
- *                    with it (the order and the quote are left as they were)
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -197,7 +184,6 @@ describe("REQ-SOEMAIL-071: one outbox row per command, with a payload the drain 
         evaluationFeeCents: 0,
       });
 
-    // A customer that does not exist for this laboratory: refused, nothing queued.
     expect((await create(999_999)).status).toBeGreaterThanOrEqual(400);
     expect(await db.select().from(serviceOrderEmailOutbox)).toEqual([]);
 
@@ -218,7 +204,6 @@ describe("REQ-SOEMAIL-071: one outbox row per command, with a payload the drain 
       organizationId: world.org.orgId,
       customerName: "Cliente Exemplo",
     });
-    // Nothing else of this order is queued by the creation.
   });
 
   it("sending a quote queues orcamento_sent:<quote> with the quote's items and the access link", async () => {

@@ -1,20 +1,3 @@
-/**
- * methods-lifecycle.int.spec.ts [HIGH RISK].
- *
- * The method-definition handlers methods.int.spec.ts does not reach (ISO/IEC 17025
- * §7.2, §8.4): GET /:id/label, POST /from-template, POST /:id/return-to-draft,
- * POST /:id/archive, GET /:id/versions, GET /:id/audit. Success paths and the
- * cross-laboratory negatives, run as the owner here and as `calibra_app` by
- * `pnpm --filter @calibra-facil/api rls:shadow-report`.
- *
- *   REQ-18D-METH-1  label / versions / audit answer for the lab's own method.
- *   REQ-18D-METH-2  from-template creates a DRAFT with the adoption evidence in the
- *                   "create" audit row (the informed-adoption gate is unchanged).
- *   REQ-18D-METH-3  return-to-draft (PENDING_APPROVAL -> DRAFT, reason recorded) and
- *                   archive (PUBLISHED -> ARCHIVED) move the status and audit.
- *   REQ-18D-METH-4  Lab B's method id in lab A's session is a 404 on every handler
- *                   above and lab B's method keeps its status.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -163,8 +146,6 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
     expect(created.status).toBe("DRAFT");
     expect(created.templateKey).toBe(template.key);
 
-    // Never accredited by adoption: the row says DRAFT, outside the accredited scope, at the
-    // template's version.
     const [row] = await db
       .select({
         status: calibrationMethod.status,
@@ -181,8 +162,6 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
       templateVersion: template.templateVersion,
     });
 
-    // The audit entry freezes the acknowledgements and an immutable snapshot of the cited
-    // sources, [VERIFICAR] items and omitted components at adoption time.
     const [audit] = await db
       .select({
         action: methodAuditLog.action,

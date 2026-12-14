@@ -1,40 +1,12 @@
-/**
- * Centralized object-storage key + bucket logic (S3-compatible; R2_* names).
- *
- * This is the single source of truth for how object keys are built and which
- * logical bucket each kind of object lives in. Both `apps/api` and `apps/worker`
- * import from here so the read side, the write side, and the backfill migration
- * all agree on the exact same scheme.
- *
- * The module is intentionally pure: builders take every variable part as an
- * argument (timestamps, uuids) instead of calling `Date.now()`/`randomUUID()`,
- * so they are deterministic and unit-testable. It pulls in no AWS SDK and reads
- * no environment — callers resolve the concrete bucket name from the logical
- * `StorageBucket` (see `resolveBucketName` in `apps/api/src/lib/storage.ts`).
- *
- * Layout overview:
- *   documents bucket  org/{slug}-{id}/{year}/jobs/{jobId}/issued/{issuedId}/{descriptive}.pdf|.xlsx
- *                     org/{slug}-{id}/{year}/jobs/{jobId}/label.pdf
- *                     org/{slug}-{id}/{year}/{month}/service-orders/{number}/...
- *                     org/{slug}-{id}/standards/{stdId}/certificates/{docId}-{file}
- *                     org/{slug}-{id}/sync-attachments/{entityType}/{entityId}/{file}
- *   media bucket      organization-logos/{slug}-{id}/{ts}-{uuid}
- *                     signatures/{slug}-{id}/{memberId}.png
- *                     avatars/{userId}
- */
-
 import { slugify } from "./text";
 
-/** Logical storage buckets. Concrete names are resolved per-app from env. */
 export type StorageBucket = "documents" | "media";
 
-/** A fully-resolved storage location: which logical bucket + the object key. */
 export interface StorageObject {
   bucket: StorageBucket;
   key: string;
 }
 
-/** Categories of stored objects, used to decide the logical bucket. */
 export type StorageCategory =
   | "ISSUED_CERTIFICATE"
   | "SERVICE_ORDER_DOC"
@@ -48,11 +20,6 @@ export type StorageCategory =
   | "AVATAR"
   | "BRANDING_LOGO";
 
-/**
- * Map an object category to its logical bucket. This single function is where
- * the two-bucket vs one-bucket decision lives — return "documents" everywhere
- * to collapse back to a single bucket.
- */
 export function bucketFor(category: StorageCategory): StorageBucket {
   switch (category) {
     case "ORG_LOGO":
@@ -71,14 +38,6 @@ export function bucketFor(category: StorageCategory): StorageBucket {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Sanitizers
-// ---------------------------------------------------------------------------
-
-/**
- * Encode an opaque key part that must round-trip (org id, job id, issued id).
- * Throws on empty input so we never silently build a malformed key.
- */
 export function encodeKeyPart(label: string, value: string): string {
   const trimmed = value.trim();
   if (!trimmed) {
@@ -87,7 +46,6 @@ export function encodeKeyPart(label: string, value: string): string {
   return encodeURIComponent(trimmed);
 }
 
-/** Strips leading/trailing dashes without `/^-+|-+$/`, which backtracks quadratically. */
 function trimDashes(value: string): string {
   let start = 0;
   let end = value.length;
@@ -96,15 +54,10 @@ function trimDashes(value: string): string {
   return value.slice(start, end);
 }
 
-/**
- * Sanitize a free-form path segment (sync entity ids, file identities). Keeps
- * alphanumerics/`._-`, collapses the rest to `-`, and falls back to "local" when nothing survives.
- */
 export function safeR2Segment(value: string): string {
   return trimDashes(value.replace(/[^a-zA-Z0-9._-]+/g, "-")) || "local";
 }
 
-/** Readable key segments are slugs capped at 40 characters. */
 const KEY_SLUG_MAX = 40;
 
 type Dateish = Date | string | null | undefined;
@@ -123,7 +76,6 @@ function coerceUtcDate(value: Dateish, label: string): Date {
   if (!trimmed) {
     throw new Error(`Invalid ${label} for R2 key date`);
   }
-  // Normalize "YYYY-MM-DD HH:MM:SS" (Postgres-style) to ISO so Date parses UTC.
   const normalized = trimmed.replace(/^(\d{4}-\d{2}-\d{2})\s+/, "$1T");
   const parsed = new Date(normalized);
   if (Number.isNaN(parsed.getTime())) {
@@ -132,12 +84,10 @@ function coerceUtcDate(value: Dateish, label: string): Date {
   return parsed;
 }
 
-/** Year (UTC) from a Date or date-ish string. Throws on missing/invalid input. */
 export function getYear(value: Dateish, label: string): number {
   return coerceUtcDate(value, label).getUTCFullYear();
 }
 
-/** Year + zero-padded month (UTC) from a Date or date-ish string. */
 export function getYearMonth(
   value: Dateish,
   label: string,
@@ -149,38 +99,22 @@ export function getYearMonth(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Org partition (stable opaque id + readable slug prefix)
-// ---------------------------------------------------------------------------
-
-/** The two stable identifiers needed to build an org-scoped key. */
 export interface OrgRef {
   id: string;
   slug: string;
 }
 
-/**
- * Readable-but-stable org partition: `{slug}-{id}`. The id remains the real,
- * unique, path-safe partition; the slug is a cosmetic prefix for browsability.
- * If the slug is empty/unusable we fall back to the id alone.
- */
 export function orgPartition(org: OrgRef): string {
   const id = encodeKeyPart("orgId", org.id);
   const slug = slugify(org.slug, KEY_SLUG_MAX);
   return slug ? `${slug}-${id}` : id;
 }
 
-// ---------------------------------------------------------------------------
-// Descriptive certificate filename
-// ---------------------------------------------------------------------------
-
 interface CertificateDescriptor {
-  /** Human certificate number (e.g. "CAL-2026-9001"); fall back to job id. */
   certNumber: string;
   year: number;
   companyName?: string | null;
   assetTag?: string | null;
-  /** Equipment manufacturer / brand. */
   brand?: string | null;
 }
 
@@ -200,10 +134,6 @@ function descriptiveCertificateFilename(
   const base = segments.join("-") || "certificado";
   return `${base}.${extension}`;
 }
-
-// ---------------------------------------------------------------------------
-// Key builders — documents bucket
-// ---------------------------------------------------------------------------
 
 export interface IssuedCertificateKeyParams extends CertificateDescriptor {
   org: OrgRef;
@@ -282,15 +212,9 @@ export function serviceOrderDocKey(
 export interface PortalAuditPackKeyParams {
   org: OrgRef;
   exportId: number;
-  /** Enqueue date, used only for the descriptive filename. */
   generatedAt: Date;
 }
 
-/**
- * Customer-requested audit-pack ZIP. Lives under a dedicated
- * `portal-exports/` org sub-prefix so a bucket lifecycle rule can expire these
- * short-lived, regenerate-on-demand objects without touching regulated records.
- */
 export function portalAuditPackKey(
   params: PortalAuditPackKeyParams,
 ): StorageObject {
@@ -305,16 +229,10 @@ export function portalAuditPackKey(
 export interface OotNotificationKeyParams {
   org: OrgRef;
   notificationId: number;
-  /** NC number for the descriptive filename (e.g. "NC-2026-0012"). */
   ncNumber: string;
   year: number;
 }
 
-/**
- * §7.10 out-of-tolerance customer-notification letter. Lives
- * with the other regulated documents — this is retained quality evidence, so
- * it must NOT sit under a lifecycle-expired prefix like portal-exports/.
- */
 export function ootNotificationKey(
   params: OotNotificationKeyParams,
 ): StorageObject {
@@ -329,7 +247,6 @@ export interface StandardCertificateKeyParams {
   org: OrgRef;
   standardId: number;
   documentId: number;
-  /** Already-sanitized file name (caller sanitizes domain-specifically). */
   fileName: string;
 }
 
@@ -343,11 +260,6 @@ export function standardCertificateKey(
   };
 }
 
-/**
- * The key a row carries between being written and its file being uploaded. A
- * failed upload leaves the row, which must never be read as a stored object:
- * every reader asks `isPendingObjectKey`, none spells the prefix itself.
- */
 export const PENDING_OBJECT_KEY_PREFIX = "pending/";
 
 export function pendingStandardCertificateKey(
@@ -357,7 +269,6 @@ export function pendingStandardCertificateKey(
   return `${PENDING_OBJECT_KEY_PREFIX}standards/${standardId}/${uniqueId}.pdf`;
 }
 
-/** True for a placeholder key: nothing has been uploaded under it. */
 export function isPendingObjectKey(key: string): boolean {
   return key.startsWith(PENDING_OBJECT_KEY_PREFIX);
 }
@@ -366,9 +277,7 @@ export interface SyncAttachmentKeyParams {
   org: OrgRef;
   entityType: string;
   entityId: string;
-  /** Pre-built, already-sanitized identity (e.g. hash + event id). */
   fileIdentity: string;
-  /** Extension including the leading dot, or "" for none. */
   extension: string;
 }
 
@@ -389,15 +298,9 @@ export function syncAttachmentKey(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Key builders — media bucket
-// ---------------------------------------------------------------------------
-
 export interface OrganizationLogoKeyParams {
   org: OrgRef;
-  /** Caller-supplied timestamp (e.g. Date.now()). */
   timestamp: number;
-  /** Caller-supplied uuid. */
   uniqueId: string;
 }
 
@@ -433,10 +336,6 @@ export function avatarKey(userId: string): StorageObject {
     key: `avatars/${encodeKeyPart("userId", userId)}`,
   };
 }
-
-// ---------------------------------------------------------------------------
-// Organization logo proxy-URL helpers (shared by api + worker)
-// ---------------------------------------------------------------------------
 
 const ORGANIZATION_LOGO_KEY_PREFIX = "organization-logos/";
 const ORGANIZATION_LOGO_URL_MARKER = "/api/organization-media/logo/";

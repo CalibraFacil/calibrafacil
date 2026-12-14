@@ -59,27 +59,8 @@ import {
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-/**
- * Identifies the worker build that rendered a certificate, alongside the layout
- * version. Two different worker builds can render the same layout differently
- * (a Gotenberg bump, a font change), so reproducing a PDF needs both.
- */
 const WORKER_RENDERER_VERSION = "worker/1";
 
-/**
- * Renders, signs, stores and records one calibration certificate.
- *
- * The write-once contract (REQ-REL-PDF-002): the snapshot insert is
- * `on conflict (job_id) do nothing`, and the certificate URL always comes from
- * whichever row is actually in the table. A re-drain of the same queue message
- * therefore re-uses the stored PDF instead of minting a second certificate
- * number, however many times it runs.
- */
-/**
- * Whether a certificate was already issued for the job: an issued snapshot, or
- * the `certificate_generated` / `certificate_watermarked` event of an issuance
- * whose snapshot is gone.
- */
 async function certificateAlreadyIssued(
   client: Parameters<typeof loadCertificateRenderSource>[0],
   jobId: number,
@@ -106,23 +87,9 @@ export async function processJob(
   success: boolean;
   certificateUrl?: string;
   error?: string;
-  /** Set when the message was acknowledged without issuing anything. */
   skipped?: string;
-  /**
-   * Set on a failure that retrying cannot fix (missing data, a method that
-   * cannot be laid out, a signing policy refusal): the job is REJECTED right
-   * away instead of waiting for the final delivery.
-   */
   permanent?: boolean;
 }> {
-  // Idempotency, checked before any work. Only a job still in the state this
-  // worker is allowed to act on (GENERATING_PDF, or SUPERSEDED for the
-  // watermark refresh) proceeds. Anything else was changed since the message was
-  // enqueued: an APPROVED job is already issued (redelivery is a no-op, no
-  // second audit entry or notification), and a cancelled/rejected one must never
-  // be brought back to life by a late message.
-  // The message names a job, not its laboratory: learn the laboratory on the
-  // system path, then run everything per job in transactions that name it.
   const organizationId = await findJobOrganization(env, jobId);
   const existing = organizationId
     ? await withOrgDbClient(env, organizationId, async (client) => {
@@ -165,9 +132,6 @@ export async function processJob(
     return { success: true, skipped: existing.status };
   }
 
-  // The transition is replayed (not skipped) for a job that still has its
-  // snapshot but never reached APPROVED: the crash may have happened between
-  // the snapshot insert and the job update.
   if (existing?.pdf_r2_key) {
     const snapshotKey = existing.pdf_r2_key;
     const certificateUrl = storedObjectUrl(snapshotKey);
@@ -224,15 +188,6 @@ export async function processJob(
   }
 
   try {
-    // ISO/IEC 17025 §7.8: the certificate reflects the APPROVED record. When the
-    // approval froze a certificate_input, that document is the only source of
-    // what is printed; the lab, signatory, customer, asset and standards rows
-    // are not read again. Jobs approved before it existed render through the
-    // legacy live-read path, flagged as such in the log and on the snapshot.
-    // The frozen input (or, for a job approved before it existed, the rows of
-    // the legacy live read) is read in ONE transaction that names the
-    // laboratory. The images the legacy path embeds are read from storage after
-    // it has ended: no transaction is held across storage I/O.
     const legacyDeps: FetchJobDataDeps = {
       resolveLogoDataUrl: (logo) =>
         resolveOrganizationLogoDataUrl(env, logo, jobId),
@@ -250,9 +205,6 @@ export async function processJob(
             { jobId, organizationId: existing?.organization_id ?? null },
             () => readCertificateJobRows(client, jobId),
           ),
-          // Has a certificate for this job ALREADY been issued?
-          // Only then may its old statements be reproduced as they were. A
-          // first issuance never asserts what was not verified.
           alreadyIssued: await certificateAlreadyIssued(
             client,
             jobId,
@@ -295,13 +247,6 @@ export async function processJob(
         permanent: true,
       };
     }
-    // An input frozen under an earlier layout RE-renders a
-    // certificate that was already issued under the statement rules it was
-    // issued with (byte-identical); so does the live legacy read (approved
-    // before the input existed). A FIRST issuance, even of such an input, takes
-    // the verified statements: the old free-text SI-traceability sentence is
-    // never asserted for the first time, and no title is borrowed from the lab
-    // profile (the layout applies `firstIssuance`).
     const contentRules =
       source.status === "ok"
         ? certificateContentRulesFor(source.input.layout.version)
@@ -329,9 +274,6 @@ export async function processJob(
       );
     }
 
-    // The layout refuses to guess: if the method does not declare enough to
-    // build a correct results table, issuance stops here with the reasons
-    // rather than producing a document that merely looks right.
     const verificationUrl =
       source.status === "ok"
         ? source.input.verificationUrl
@@ -366,8 +308,6 @@ export async function processJob(
       footerHtml: certificateFooterHtml(),
     });
 
-    // Signing FAILS the emission when a certificate is configured and cannot
-    // sign (REQ-CMP-SIGN-001/002) — nothing below this line runs.
     const signed = await signPdfWithUnitCertificate(
       env,
       jobId,
@@ -409,16 +349,11 @@ export async function processJob(
           }
         : signed.unsignedByPolicy
           ? {
-              // The unit chose to issue unsigned, with this recorded reason.
               signed: false,
               signing: "unsigned_by_policy",
               unsignedByPolicy: signed.unsignedByPolicy,
             }
           : { signed: false, signing: "unsigned" },
-      // Where the certificate's content came from, and a hash of exactly what
-      // the template was handed: the same frozen input and layout version give
-      // the same hash on any later render (the PDF bytes may differ, they embed
-      // timestamps and the signature).
       certificateInput: {
         ...certificateInputSource,
         layoutDataSha256: createHash("sha256")
@@ -428,10 +363,6 @@ export async function processJob(
       renderedAt: new Date().toISOString(),
     };
 
-    // The snapshot insert and the status write commit together or not at all,
-    // under a lock on the job row. If the job left GENERATING_PDF while the PDF
-    // rendered (cancelled, rejected...), nothing is persisted: no snapshot row
-    // that would make the job look issued, and no APPROVED status.
     const issuingOrganizationId = job.organizationId;
     const issued = await withDbClient(env, (client) =>
       inOrganizationTransaction(client, issuingOrganizationId, async () => {
@@ -477,8 +408,6 @@ export async function processJob(
           ],
         );
 
-        // Lost the race, or a re-drain: whatever is stored wins. Minting a second
-        // number here is the one failure this whole path must not have.
         const insertedPdfR2Key = insertResult.rows[0]?.pdf_r2_key;
         const stored = insertedPdfR2Key
           ? null
@@ -522,8 +451,6 @@ export async function processJob(
         if (transition.outcome === "skipped") {
           throw new CertificateIssuanceSkipped(transition.currentStatus);
         }
-        // The certificate's first lifecycle event, in the same transaction as
-        // its snapshot and its APPROVED status (idempotent on a re-drain).
         if (transition.outcome === "issued") {
           await recordCertificateIssued(client, {
             organizationId: issuingOrganizationId,
@@ -560,9 +487,6 @@ export async function processJob(
     };
   } catch (error) {
     if (error instanceof CertificateIssuanceSkipped) {
-      // The job changed under the render (e.g. cancelled). The transaction
-      // rolled back, so no snapshot or status write survives. The PDF object
-      // already uploaded is unreferenced (its key carries a fresh UUID).
       log.warn(
         `[JOB ${jobId}] Not issuing a certificate: job status is ${error.currentStatus}`,
       );

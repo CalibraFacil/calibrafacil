@@ -14,14 +14,6 @@ import {
   seedScheduledOrg,
 } from "../test/integration/seed-scheduled";
 
-// REQ-CAL-003: the compliance sweep compares calendar-day columns (an asset's
-// next calibration, a standard's validity, a job's due date, the accreditation
-// vigencia) with TODAY IN THE LABORATORY (America/Sao_Paulo), not with the
-// database's UTC clock. Seeded relative to the laboratory's own today, so the
-// expectations hold at any hour; between 21:00 and 24:00 in Sao Paulo (the UTC
-// day is already tomorrow) they are exactly the cases the UTC clock got wrong:
-// "valid through today" read as expired, "due today" read as overdue.
-
 function buildEnv() {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
@@ -73,8 +65,8 @@ describe("processScheduledNotifications: calendar days in the laboratory (REQ-CA
 
     const result = await processScheduledNotifications(buildEnv());
 
-    expect(result.standardsExpiredProcessed).toBe(1); // yesterday's only
-    expect(result.standardsProcessed).toBe(1); // today's, in the expiring window
+    expect(result.standardsExpiredProcessed).toBe(1);
+    expect(result.standardsProcessed).toBe(1);
   });
 
   it("REQ-CAL-003: an instrument due today is due for recalibration; one due yesterday is not in the upcoming window", async () => {

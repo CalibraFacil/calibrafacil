@@ -1,4 +1,3 @@
-/** Query keys of the proficiency-tests feature. See `assets/keys.ts`. */
 export type ProficiencyTestListKeyInput = {
   organizationId: string
   page: number

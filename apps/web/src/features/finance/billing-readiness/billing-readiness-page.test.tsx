@@ -158,7 +158,6 @@ function createdDocument() {
   }
 }
 
-/** The readiness blocker of a calibration billed alone before the rule. */
 function billedAloneLabel(jobId: number) {
   return `Calibração CAL-2026-00${jobId} já faturada à parte no documento FAT-2026-00${jobId}: anule-o para faturar a OS`
 }
@@ -253,7 +252,6 @@ describe('FinanceBillingReadinessPage', () => {
     world.listBillingReadiness.mockResolvedValue(queue([ready]))
     renderPage({ tab: 'ordens' })
 
-    // The warning reads on the row without blocking it: Enviar is offered.
     expect((await screen.findAllByText(warning)).length).toBeGreaterThan(0)
     fireEvent.click(screen.getAllByRole('button', { name: 'Enviar' })[0]!)
 
@@ -282,8 +280,6 @@ describe('FinanceBillingReadinessPage', () => {
   })
 
   it('lists the calibrations the API returns as standalone, even when the order queue failed', async () => {
-    // The API leaves out the calibrations of a service order: the tab no
-    // longer reads the queue to filter them.
     world.listBillingReadiness.mockRejectedValue(new Error('falhou'))
     renderPage({ tab: 'calibracoes' })
     await screen.findAllByText('CAL-2026-0001')
@@ -449,7 +445,6 @@ describe('FinanceBillingReadinessPage', () => {
     expect(world.createDocument).toHaveBeenCalledWith({
       body: { mode: 'consolidated', jobIds: [1, 2] },
     })
-    // Nothing claims success before the server answers.
     expect(screen.queryByText(/Documento de cobrança criado/)).toBeNull()
 
     pending.resolve?.(createdDocument())
@@ -471,7 +466,6 @@ describe('FinanceBillingReadinessPage', () => {
     if (!rowAction) throw new Error('no row action')
     fireEvent.click(rowAction)
     const dialog = await screen.findByRole('alertdialog')
-    // The server guarantees the row is of no order: no double-billing caveat.
     expect(dialog.textContent).toContain('rascunho')
     expect(dialog.textContent).not.toContain('OS')
     fireEvent.click(
@@ -487,8 +481,6 @@ describe('FinanceBillingReadinessPage', () => {
   it('shows the server’s refusal in the dialog and reads the list again (an amendment is never billed)', async () => {
     const message =
       'A calibração CAL-2026-0003 é uma retificação da calibração CAL-2026-0001 e não é cobrada: o faturamento é o da calibração original.'
-    // The client surfaces the API's pt-BR `error` as the message
-    // (`billing_job_is_amendment`).
     world.createDocument.mockRejectedValue(new Error(message))
     renderPage({ tab: 'calibracoes' })
     const [rowAction] = await screen.findAllByRole('button', {

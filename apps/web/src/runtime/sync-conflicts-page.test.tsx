@@ -189,7 +189,6 @@ describe('SyncConflictsPage', () => {
       }),
     )
 
-    // REQ-E1-3: giving the local change up is a discard, asked for in pt-BR and recorded.
     fireEvent.click(
       screen.getByRole('button', { name: 'Descartar minha alteração' }),
     )

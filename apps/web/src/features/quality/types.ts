@@ -25,9 +25,6 @@ export type NonConformanceDisposition =
   | 'concession'
   | null
 
-// The non-conformance and CAPA DTOs are the contract's
-// (`@calibra-facil/contracts`, `endpoints/non-conformances.ts` and
-// `endpoints/capa.ts`); the names below are the views the pages use.
 export type NonConformanceRow = NonConformanceListItem
 export type OotNotificationData = OotNotification
 export type OotImpactAssessmentData = OotImpactAssessment
@@ -72,7 +69,6 @@ export type CapaListQueryInput = {
   statusFilter: CapaStatus | ''
   severityFilter: CapaSeverity | ''
   categoryFilter: CapaCategory | ''
-  /** Only open CAPAs past their target date (`overdue=true`). */
   overdueFilter: boolean
 }
 

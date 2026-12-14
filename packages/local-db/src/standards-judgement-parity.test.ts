@@ -15,10 +15,6 @@ import {
 } from "@calibra-facil/schemas";
 import { judgeLocalStandards, openLocalDatabase } from "./index";
 
-// REQ-SJ-3 / REQ-SJ-4, offline: the SQLite adapter gives, for every row of the
-// shared fixture table, the verdict and refusal code the pure function (and the
-// cloud's Postgres adapter, `standards-judgement-parity.int.spec.ts`) gives.
-
 let directory: string;
 let database: ReturnType<typeof openLocalDatabase>;
 
@@ -45,8 +41,6 @@ describe("offline standards judgement parity (REQ-SJ-3, REQ-SJ-4)", () => {
     const ids = fixtureStandardIds(fixture);
     const facts: JudgedStandardFacts[] = [];
     for (const standard of fixture.standards) {
-      // The offline cache holds only the laboratory's own standards: another
-      // organization's, and an unknown id, are simply not in it.
       if (standard.world === "absent" || standard.world === "other_org") {
         continue;
       }
@@ -90,7 +84,6 @@ INSERT INTO reference_standards (
     );
 
     expect(summarizeJudgement(fixture, result)).toEqual(fixture.expected);
-    // ... and it is exactly what the pure function says of the same facts.
     expect(result).toEqual(
       judgeExecutionStandards(fixtureJudgementInput(fixture), facts),
     );

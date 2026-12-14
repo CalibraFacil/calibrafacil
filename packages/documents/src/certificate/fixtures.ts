@@ -1,12 +1,5 @@
 import type { CalibrationCertificateData } from "./types.js";
 
-/**
- * Review fixture: a realistic (fictional) job CAL-2026-9001 — a 2000 kg
- * platform scale calibrated on site — so the layout can be judged against
- * plausible data rather than lorem. Values are already rounded
- * per NIT-DICLA-021 A.6.3 — U at two significant figures, the error to U's
- * last decimal place.
- */
 export function massCertificateFixture(): CalibrationCertificateData {
   return {
     certificateNumber: "CAL-2026-9001",
@@ -162,10 +155,6 @@ export function massCertificateFixture(): CalibrationCertificateData {
         { position: "E", before: "0,50", after: "0,00" },
       ],
       maxDeviationText: "0,00 kg (após o ajuste)",
-      // Injected by the caller, exactly as the QR is: the diagram comes from
-      // renderEccentricityIndicatorSvgMarkup in @calibra-facil/certificate-data,
-      // and this package stays presentation-only rather than depending on the
-      // domain projection.
       indicatorSvg: null,
       note: "Carga de excentricidade: 500 kg.",
     },

@@ -6,15 +6,10 @@ import { Button } from "@calibra-facil/ui/button";
 
 import { portalApi } from "@/lib/portal-api";
 
-/**
- * The public verification page of a certificate (`/v/$token`, no sign-in):
- * the link a customer hands to an auditor or a client.
- */
 function certificateVerificationUrl(token: string): string {
   return `${window.location.origin}/v/${token}`;
 }
 
-/** Opens a short-lived signed link as a download, in a new tab. */
 function openDownload(url: string, filename: string) {
   const link = document.createElement("a");
   link.href = url;
@@ -26,11 +21,6 @@ function openDownload(url: string, filename: string) {
   document.body.removeChild(link);
 }
 
-/**
- * Download of a certificate's PDF: asks the API for a signed link (GET), then
- * opens it. `id` is the certificate id or its job code; both are accepted by
- * the route.
- */
 export function useCertificateDownload(id: number | string) {
   const [isDownloading, setIsDownloading] = useState(false);
   const download = async () => {
@@ -52,7 +42,6 @@ export function useCertificateDownload(id: number | string) {
   return { download, isDownloading };
 }
 
-/** "Copiar link de verificação" with a short-lived "copiado" state. */
 function useCopyVerificationLink(token: string) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -77,13 +66,10 @@ export function CopyVerificationLinkButton({
   short = false,
 }: {
   token: string;
-  /** Names the certificate in the accessible label. */
   jobId: string;
   size?: "xs" | "sm" | "default";
   variant?: "outline" | "ghost";
-  /** A square icon button; the label stays for screen readers. */
   iconOnly?: boolean;
-  /** "Copiar link" where the row already says it is about verification. */
   short?: boolean;
 }) {
   const { copy, copied } = useCopyVerificationLink(token);

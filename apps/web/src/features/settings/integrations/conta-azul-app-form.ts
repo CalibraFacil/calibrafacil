@@ -7,7 +7,6 @@ import {
 
 import type { ContaAzulAppSaveResponse } from '@/features/settings/types'
 
-/** Where a laboratory creates its Conta Azul application. */
 export const CONTA_AZUL_DEVELOPER_PORTAL_URL =
   'https://developers-portal.contaazul.com/'
 
@@ -53,7 +52,6 @@ export function contaAzulAppSavedMessage(
     : t`Aplicativo salvo. O Conta Azul não respondeu à verificação agora; a conexão vai confirmar as credenciais.`
 }
 
-/** The `reason` the OAuth callback adds when it sends the browser back. */
 export function contaAzulOAuthErrorMessage(reason: string | null) {
   switch (reason) {
     case 'invalid_state':

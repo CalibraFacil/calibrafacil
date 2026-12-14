@@ -29,8 +29,6 @@ describe('buildNavCounts', () => {
   })
 
   it('counts the returned jobs from the list, which the breakdown leaves out', () => {
-    // `statusBreakdown` only groups the in-flight statuses: a REJECTED row
-    // there would never exist, so Devolvidas reads the list total.
     const stats = buildDashboardStats({
       statusBreakdown: [{ status: 'REJECTED', count: 9 }],
     })
@@ -104,7 +102,6 @@ describe('buildNavCounts', () => {
       openNonConformances: 9,
       capasOpen: 4,
     })
-    // NC without a disposition is the NC list's own `open` total.
     const counts = buildNavCounts(quality, {
       stats,
       lists: new Map([['q-nc-disposition', 2]]),
@@ -113,8 +110,6 @@ describe('buildNavCounts', () => {
       (counts.get('q-nc-disposition')?.value ?? 0) +
       (counts.get('q-capa-overdue')?.value ?? 0) +
       (counts.get('q-pt-plan')?.value ?? 0)
-    // The charts with a signal stay on the dashboard only: the SPC register
-    // opens every chart, so it carries no number (see the parity test).
     expect(counts.has('q-spc')).toBe(false)
     expect(total + (stats.spcChartsWithSignals ?? 0)).toBe(
       qualityDecisionsPending(stats).total,
@@ -148,8 +143,6 @@ describe('modulesNeedingAttention', () => {
       ...resolveNavViews('operation', technician),
       ...resolveNavViews('quality', technician),
     ]
-    // Lab-wide: overdue jobs, a failed render, NCs without a disposition
-    // and an overdue CAPA, none of which a technician can act on.
     const stats = buildDashboardStats({
       overdueJobs: 3,
       statusBreakdown: [{ status: 'RENDER_FAILED', count: 1 }],
@@ -158,10 +151,8 @@ describe('modulesNeedingAttention', () => {
     })
     const quiet = buildNavCounts(views, { stats, lists: noLists })
     expect([...modulesNeedingAttention(views, quiet, 'technician')]).toEqual([])
-    // The same counts still show as numbers in the views panel.
     expect(quiet.get('op-overdue')?.value).toBe(3)
 
-    // A calibration returned to them is theirs to fix.
     const returned = buildNavCounts(views, {
       stats,
       lists: new Map([['work-returned', 1]]),
@@ -189,15 +180,12 @@ describe('listCountedViews', () => {
   })
 
   it('drops offline the views the local list cannot filter', () => {
-    // `technician=me` is ignored by the desktop's local store: the number
-    // would count the whole bench.
     expect(listCountedViews(technicianWork, true)).toEqual([])
     const offlineOperation = listCountedViews(operation, true).map(
       (view) => view.id,
     )
     expect(offlineOperation).toContain('op-returned')
     expect(offlineOperation).toContain('op-awaiting-customer')
-    // Requests are a cloud-only list.
     expect(offlineOperation).not.toContain('op-triage')
   })
 })

@@ -15,18 +15,8 @@ import {
 import { fetchPortalResponse, readPortalJsonResult } from "@/lib/api-fetch";
 import { portalPublicKeys } from "@/lib/portal-keys";
 
-/**
- * Public certificate verification — the unauthenticated `/v/:token` page.
- *
- * Talks to the public `/api/verify/:token` endpoint (no session cookie). The
- * token is the opaque `calibrationJob.verificationToken` UUID embedded in the
- * certificate QR code; unknown/invalid tokens come back as 400/404 and surface
- * as a clear "not found" state rather than an error toast.
- */
-
 export type VerificationData = VerificationResponse;
 
-/** A token that is well-formed but resolves to no publicly verifiable certificate. */
 class CertificateNotFoundError extends Error {
   constructor() {
     super(t`Certificado não encontrado ou inválido.`);
@@ -34,16 +24,10 @@ class CertificateNotFoundError extends Error {
   }
 }
 
-/**
- * True only when the API said this token names no verifiable certificate
- * (404/400 or `valid: false`). A 5xx or a network failure is not proof of
- * anything, so the page must not call the certificate invalid for it.
- */
 export function isCertificateNotFound(error: unknown): boolean {
   return error instanceof CertificateNotFoundError;
 }
 
-/** The API's own "no such certificate": `valid: false`, whatever else it carries. */
 const explicitlyInvalidSchema = z.object({ valid: z.literal(false) });
 
 async function fetchVerification(token: string): Promise<VerificationData> {
@@ -58,17 +42,11 @@ async function fetchVerification(token: string): Promise<VerificationData> {
     throw new Error(t`Erro ao verificar certificado.`);
   }
 
-  // The body is read once: a clone feeds the contract check, the original the
-  // `valid: false` check below.
   const parsed = await readPortalJsonResult(
     response.clone(),
     verificationResponseSchema,
   );
   if (!parsed.success) {
-    // Only an explicit `valid: false` says the token names no verifiable
-    // certificate. A body that does not match the contract (a deploy skew, a
-    // proxy's HTML page) says nothing about the certificate: it surfaces as
-    // "Não foi possível verificar agora", never as "inválido".
     const explicit = await readPortalJsonResult(
       response,
       explicitlyInvalidSchema,
@@ -87,8 +65,6 @@ export function useVerification(token: string) {
     retry: false,
   });
 }
-
-// — Signature integrity (Phase 1) — `/api/verify/:token/signature` —————————————
 
 type SignatureVerdict = SignatureVerdictResponse;
 export type SignatureVerdictOverall = SignatureVerdict["overall"];
@@ -113,10 +89,6 @@ async function fetchSignatureVerification(
   return parsed.data;
 }
 
-/**
- * Lazily resolves the signature-integrity verdict. `enabled` gates the request
- * to certificates that actually carry a digital signature.
- */
 export function useSignatureVerdict(token: string, enabled: boolean) {
   return useQuery({
     queryKey: portalPublicKeys.verificationSignature(token),
@@ -127,11 +99,8 @@ export function useSignatureVerdict(token: string, enabled: boolean) {
   });
 }
 
-// — Upload-to-verify (Phase 2) — `POST /api/verify/:token/match` ——————————————
-
 export type CertificateMatchResult = VerificationMatchResponse;
 
-/** Upload a PDF and check it byte-for-byte against this certificate's record. */
 export async function matchCertificateUpload(
   token: string,
   file: File,
@@ -155,7 +124,6 @@ export async function matchCertificateUpload(
   return parsed.data;
 }
 
-/** Resolves the public download URL (presigned R2) for the signed certificate PDF. */
 export async function fetchCertificateDownloadUrl(
   token: string,
 ): Promise<string> {

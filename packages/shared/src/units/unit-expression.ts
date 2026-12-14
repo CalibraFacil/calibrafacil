@@ -1,27 +1,3 @@
-/**
- * Unit-EXPRESSION parser (DOM-10, slice 1).
- *
- * Real method units are free text well beyond the registry token list: `hPa`,
- * `N·m`, `m/s²`, `µm/(m·K)`, `kgf/cm²`, `mV/V`. This module parses those into a
- * {@link Dimension} using the same vocabulary as {@link ./registry} — it never
- * forks a parallel unit list; unknown atoms fall through to the registry's
- * {@link normalizeUnitToken} first, then to a small base-atom + SI-prefix table.
- *
- * Result-style, never throws to the caller: the return value distinguishes
- * "parsed, possibly dimensionless" (`ok: true`) from "unknown / unparseable"
- * (`ok: false`). Slice 2 (the AST checker) decides wildcard semantics; this
- * layer only reports what it could resolve.
- *
- * Prefix-ambiguity rule (documented + tested): inside a SINGLE token with no
- * separator, the prefix interpretation wins — `mN` is millinewton, `mV` is
- * millivolt. To mean metre·newton you must write it with a separator: `m·N`.
- *
- * Factor note: SI prefix factors (h = 100, k = 1000) matter for CONVERSION, not
- * for dimension. This slice only needs dimensions, but the parse result carries
- * a best-effort `factor` for a future conversion-cleanup slice. It is NOT
- * authoritative (whole-token registry hits report 1) and must not be relied on.
- */
-
 import {
   type BaseDimension,
   type Dimension,
@@ -51,14 +27,7 @@ interface Resolved {
   readonly factor: number;
 }
 
-/** Internal sentinel so the recursive descent can bail without leaking throws. */
 class UnparseableError extends Error {}
-
-// ---------------------------------------------------------------------------
-// Base atoms — dimensions of unprefixed unit symbols, including named derived
-// units the registry does not carry (Pa, J, W, s, m as metre, mol, cd…). These
-// are only consulted after normalizeUnitToken(), so registry aliasing wins.
-// ---------------------------------------------------------------------------
 
 function dimForKind(...pairs: Array<[BaseDimension, number]>): Dimension {
   const exponents: Partial<Record<BaseDimension, Rational>> = {};
@@ -84,8 +53,6 @@ const RESISTANCE = dimForKind(["M", 1], ["L", 2], ["T", -3], ["I", -2]);
 const FREQUENCY = dimForKind(["T", -1]);
 
 const BASE_ATOMS: Record<string, Dimension> = {
-  // SI base symbols (metre/second/ampere/kelvin/mole/candela; gram is the mass
-  // atom to match the registry — kg is then k+g via the prefix table).
   g: MASS,
   m: LENGTH,
   s: TIME,
@@ -93,10 +60,8 @@ const BASE_ATOMS: Record<string, Dimension> = {
   K: TEMPERATURE,
   mol: AMOUNT,
   cd: LUMINOUS,
-  // temperature spellings (offset is a conversion concern, dimension is Θ)
   "°C": TEMPERATURE,
   "°F": TEMPERATURE,
-  // named derived / common units
   N: FORCE,
   kgf: FORCE,
   Pa: PRESSURE,
@@ -114,7 +79,6 @@ const BASE_ATOMS: Record<string, Dimension> = {
   L: dimForKind(["L", 3]),
   min: TIME,
   h: TIME,
-  // explicit dimensionless tokens
   "%": DIMENSIONLESS,
   ppm: DIMENSIONLESS,
   ppb: DIMENSIONLESS,
@@ -122,9 +86,6 @@ const BASE_ATOMS: Record<string, Dimension> = {
   sr: DIMENSIONLESS,
 };
 
-// SI prefixes (case-sensitive). Order matters only for the 2-char "da"/"1-char"
-// split, handled by trying "da" first in resolveAtom. µ (U+00B5), μ (U+03BC)
-// and ASCII "u" all mean micro, mirroring the registry's normalization.
 const SI_PREFIXES: Record<string, number> = {
   y: 1e-24,
   z: 1e-21,
@@ -158,18 +119,11 @@ function resolveBareAtom(atom: string): Dimension | null {
   return BASE_ATOMS[atom] ?? null;
 }
 
-/**
- * Resolve a single atom to a dimension + best-effort factor. Whole-token
- * readings (registry alias, then base-atom table) are tried first; only when
- * those fail does a prefix decomposition run — which is exactly the case where
- * the prefix reading is the intended one (`mN`, `hPa`).
- */
 function resolveAtom(atom: string): Resolved | null {
   const whole = resolveBareAtom(atom);
   if (whole) {
     return { dimension: whole, factor: 1 };
   }
-  // Prefix decomposition — try the 2-char "da" before the 1-char prefixes.
   for (const prefixLen of [2, 1]) {
     if (atom.length <= prefixLen) continue;
     const factor = SI_PREFIXES[atom.slice(0, prefixLen)];
@@ -181,10 +135,6 @@ function resolveAtom(atom: string): Resolved | null {
   }
   return null;
 }
-
-// ---------------------------------------------------------------------------
-// Tokenizer.
-// ---------------------------------------------------------------------------
 
 const SUPERSCRIPTS: Record<string, string> = {
   "⁰": "0",
@@ -201,7 +151,6 @@ const SUPERSCRIPTS: Record<string, string> = {
   "⁺": "+",
 };
 
-/** Rewrite Unicode superscript runs into caret exponents: `s²` → `s^2`. */
 function normalizeSuperscripts(input: string): string {
   return input.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, (run) => {
     let out = "^";
@@ -226,8 +175,6 @@ const MUL_CHARS = new Set([" ", "\t", "·", "*", "×", "."]);
 const DIGITS = new Set("0123456789");
 
 function isAtomChar(ch: string): boolean {
-  // Letters, Greek Ω/µ/μ, the degree sign, and percent — never digits, which
-  // are exponents or numeric literals, and never separators.
   return /[A-Za-z]/.test(ch) || "Ωµμ°%".includes(ch);
 }
 
@@ -239,7 +186,6 @@ function tokenize(input: string): Token[] {
   while (i < n) {
     const ch = at(i);
     if (MUL_CHARS.has(ch)) {
-      // Collapse runs of separators into a single multiplication.
       const last = tokens[tokens.length - 1];
       if (last && last.t !== "mul") {
         tokens.push({ t: "mul" });
@@ -298,8 +244,6 @@ function tokenize(input: string): Token[] {
         atom += at(j);
         j++;
       }
-      // An immediately-adjacent digit run (no separator, no caret) is an
-      // implicit positive exponent: `cm2` → cm², `m3` → m³.
       let impliedExp = 1;
       if (j < n && DIGITS.has(at(j))) {
         let digits = "";
@@ -317,10 +261,6 @@ function tokenize(input: string): Token[] {
   }
   return tokens;
 }
-
-// ---------------------------------------------------------------------------
-// Recursive-descent parser over the token stream.
-// ---------------------------------------------------------------------------
 
 class Parser {
   private pos = 0;
@@ -392,7 +332,6 @@ class Parser {
       return inner;
     }
     if (token.t === "num") {
-      // A numeric literal (including the unit "1") is dimensionless.
       return { dimension: DIMENSIONLESS, factor: token.value };
     }
     if (token.t === "atom") {
@@ -426,12 +365,6 @@ class Parser {
   }
 }
 
-/**
- * Parse a free-text unit expression into a {@link Dimension}. Never throws:
- * returns `{ ok: false }` for empty, gibberish, or syntactically malformed
- * input, and `{ ok: true, dimension }` otherwise (the dimension may be the zero
- * vector, i.e. dimensionless — check with {@link isDimensionless}).
- */
 export function parseUnitExpression(input: unknown): UnitParseResult {
   if (typeof input !== "string") {
     return { ok: false, reason: "input is not a string" };

@@ -46,7 +46,6 @@ describe("RevisionStamp", () => {
     expect(stamp()).not.toContain("starting:");
 
     rerender(<RevisionStamp revision={3} stampIn />);
-    // A calm coss-style fade that scales up from 0.96, never a slam from above 1.
     expect(stamp()).toContain("starting:scale-96");
     expect(stamp()).not.toMatch(/starting:scale-\[?1\.\d/);
     expect(stamp()).toContain("starting:opacity-0");

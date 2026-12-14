@@ -1,7 +1,5 @@
-// Shared layout and theme
 export { type EmailBrand } from "./emails/components/email-layout";
 
-// Email templates
 export { OrganizationInvitationEmail } from "./emails/organization-invitation-email";
 export { NotificationEmail } from "./emails/notification-email";
 export { CertificateReadyEmail } from "./emails/certificate-ready-email";
@@ -25,16 +23,11 @@ export {
   type PortalDueDigestItem,
 } from "./emails/portal-due-digest-email";
 
-// Service-order customer-facing email layout
-
-// Service-order lifecycle email templates
 export { ServiceOrderCreatedEmail } from "./emails/service-order-created-email";
 export { QuoteEmail, type QuoteEmailItem } from "./emails/quote-email";
 export { QuoteApprovedEmail } from "./emails/quote-approved-email";
 export { QuoteRejectedEmail } from "./emails/quote-rejected-email";
 
-// Service-order status-transition emails: one template,
-// the words per status in its table.
 export {
   ServiceOrderStatusEmail,
   SERVICE_ORDER_EMAIL_STATUSES,
@@ -45,5 +38,4 @@ export {
   type ServiceOrderStatusEmailProps,
 } from "./emails/service-order-status-email";
 
-// On-site visit (calibração in loco) email templates
 export { VisitNotificationEmail } from "./emails/visit-notification-email";

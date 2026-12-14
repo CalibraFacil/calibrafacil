@@ -7,21 +7,8 @@ import {
   type UnknownRecord,
 } from "../lib/rule-support.ts";
 
-// job_audit_log is the ISO/IEC 17025 §7.5 / §8.4 record trail of a calibration
-// job. Its rows are written by ONE function, `appendJobEvent(tx, event)` in
-// packages/db/src/job-events.ts: a discriminated union keyed by action, so a
-// stored action string and its `changes` shape are typed in one place, and the
-// row always carries organizationId (migration 0118) and the actor.
-//
-// Everywhere else, `insert(jobAuditLog)` or an `INSERT INTO job_audit_log` SQL
-// string is a new, unreviewed writer. There is no legacy baseline: every
-// production writer (the job commands, createCalibrationJob, the render
-// backstop and the worker) already goes through appendJobEvent. Tests and the
-// integration helpers (apps/<app>/test/...) may seed rows directly.
-
 const OWNER_PATTERN = /(^|\/)packages\/db\/src\/job-events\.ts$/;
 
-// Test helpers that are not *.spec.ts (apps/api/test/integration/...).
 const TEST_DIRECTORY_PATTERN = /(^|\/)apps\/[^/]+\/test\//;
 
 const RAW_INSERT_PATTERN =
@@ -30,7 +17,6 @@ const RAW_INSERT_PATTERN =
 const MESSAGE =
   "job_audit_log rows are written only by appendJobEvent (packages/db/src/job-events.ts), so every action keeps its typed `changes` shape, its organizationId and its actor. Add or reuse a member of the JobEvent union and call appendJobEvent(tx, event) inside the transaction of the state change.";
 
-/** `jobAuditLog` or `<anything>.jobAuditLog`. */
 function isJobAuditLogTable(node: unknown): boolean {
   const record = toRecord(node);
   if (record?.type === "Identifier") return record.name === "jobAuditLog";
@@ -40,7 +26,6 @@ function isJobAuditLogTable(node: unknown): boolean {
   return false;
 }
 
-/** `<anything>.insert(jobAuditLog)` */
 function isJobAuditLogInsert(node: unknown): boolean {
   const call = toRecord(node);
   const callee = toRecord(call?.callee);
@@ -52,7 +37,6 @@ function isJobAuditLogInsert(node: unknown): boolean {
   return Array.isArray(args) && isJobAuditLogTable(args[0]);
 }
 
-/** The static text of a template literal (its quasis; interpolations are gaps). */
 function templateText(node: unknown): string {
   const quasis = toRecord(node)?.quasis;
   if (!Array.isArray(quasis)) return "";
@@ -88,8 +72,6 @@ const rule: RuleModule = {
         if (!isJobAuditLogInsert(node)) return;
         context.report({ node, message: MESSAGE });
       },
-      // Raw SQL: the worker talks to Postgres through a pg client, where there
-      // is no Drizzle call for the check above to see.
       TemplateLiteral(node: unknown) {
         if (!RAW_INSERT_PATTERN.test(templateText(node))) return;
         context.report({ node, message: MESSAGE });

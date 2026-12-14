@@ -29,8 +29,6 @@ type CreateItem = {
   permission: Permission
 }
 
-// Intake first (spec §7.1: "Nova OS" leads; a stand-alone calibration is the
-// exception), then registers, then the quality and lab records.
 const CREATE_ITEMS = [
   {
     label: msg`Ordem de serviço`,
@@ -82,18 +80,12 @@ const CREATE_ITEMS = [
   },
 ] as const satisfies readonly CreateItem[]
 
-/** What the role may create (RBAC still checks on the page and the server). */
 function createItemsFor(role: RoleName) {
   return CREATE_ITEMS.filter((item) =>
     checkRolePermission(role, item.permission),
   )
 }
 
-/**
- * The "+" next to the search field; `C` opens it (spec §2.1). `compact` is the
- * rail's copy while the panel is hidden (collapsed, or on settings pages), so
- * the menu always has a trigger to open from.
- */
 export function CreateMenu({
   role,
   open,
@@ -105,10 +97,8 @@ export function CreateMenu({
   role: RoleName
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** On a disconnected desktop, only the offline intake screens stay on. */
   offline: boolean
   compact?: boolean
-  /** Whether `C` opens it (off with the single-key shortcuts). */
   singleKeyShortcuts?: boolean
 }) {
   const router = useRouter()

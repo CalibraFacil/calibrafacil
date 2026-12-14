@@ -14,7 +14,6 @@ import {
   type StandardsJudgementFixture,
 } from "./standards-judgement.fixtures";
 
-/** The fixture's standards as a store would have loaded them. */
 function factsFor(fixture: StandardsJudgementFixture) {
   const ids = fixtureStandardIds(fixture);
   const facts: JudgedStandardFacts[] = [];
@@ -47,7 +46,6 @@ describe("judgeExecutionStandards: the fixture table (REQ-SJ-1, REQ-SJ-2, REQ-SJ
 
     expect(summarizeJudgement(fixture, result)).toEqual(fixture.expected);
     if (result.ok) {
-      // The instant is exactly the performed date, or exactly today.
       expect(result.standardsJudgedAt).toEqual(
         fixture.expected.ok && fixture.expected.judgedAt === "today"
           ? JUDGEMENT_TODAY
@@ -225,8 +223,6 @@ describe("judgeDraftExecutionStandards: a draft save keeps a standard already in
       { ...base, standardIds: [1, 2, 3, 4], savedStandardIds: [1, 2, 3, 4] },
       facts,
     );
-    // Only the standard judged valid is listed as judged; the stale ones are
-    // reported under `warnings` and nowhere else.
     expect(result).toMatchObject({ ok: true, standardIds: [1] });
     if (!result.ok) throw new Error("expected ok");
     expect(result.warnings).toEqual([
@@ -278,8 +274,6 @@ describe("judgeDraftExecutionStandards: a draft save keeps a standard already in
 });
 
 describe("judgement by the certificate valid on the day of the work (roadmap 2 C3)", () => {
-  // Two certificates: [2026-01-10, 2026-06-30] and, after a renewal,
-  // [2026-07-01, 2027-06-30]. Today is 2026-10-21 (JUDGEMENT_TODAY).
   const renewed: JudgedStandardFacts = {
     id: 7,
     name: "Massa E2",
@@ -315,7 +309,6 @@ describe("judgement by the certificate valid on the day of the work (roadmap 2 C
       ok: false,
       code: "standard_expired",
     });
-    // Without the history, the current certificate alone would have passed it.
     expect(
       judge("2025-12-01T15:00:00.000Z", {
         ...renewed,

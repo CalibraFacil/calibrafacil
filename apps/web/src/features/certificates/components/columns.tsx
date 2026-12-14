@@ -24,11 +24,6 @@ import { STATUS_HELP } from '@/lib/status-help'
 
 export type CertificateRow = JobListItem
 
-/**
- * The certificate's title as the laboratory's numbering names it
- * ("Certificado CAL-2026-0125"). The number itself is the calibration code:
- * the numbering issues one number for both (`jobId`).
- */
 export function certificateTitleOf(row: {
   certificateName?: string | null
   jobId: string
@@ -37,15 +32,10 @@ export function certificateTitleOf(row: {
   return row.certificateName?.trim() || t`Certificado ${jobId}`
 }
 
-/**
- * Rows on a register page, most recently approved first. The jobs list
- * answers newest-created first and has no sort parameter, so this orders the
- * loaded page only; pages still follow the list's order.
- */
 export function sortByApprovalDesc<T extends { approvedAt: string | null }>(
   rows: ReadonlyArray<T>,
 ): T[] {
-  // oxlint-disable-next-line unicorn/no-array-sort -- toSorted needs es2023; this sorts a copy.
+  // oxlint-disable-next-line unicorn/no-array-sort
   return [...rows].sort((a, b) => approvalTime(b) - approvalTime(a))
 }
 
@@ -54,11 +44,6 @@ function approvalTime(row: { approvedAt: string | null }): number {
   return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY
 }
 
-/**
- * "Retirado" on a row whose certificate this session already read (its peek
- * or record): the list itself does not carry the lifecycle ([API]), so the
- * mark reads the detail cache and never fetches.
- */
 export function WithdrawnMark({ row }: { row: CertificateRow }) {
   const { data } = useQuery({
     ...jobPeekQueryOptions(jobRouteId(row)),
@@ -81,8 +66,6 @@ function CertificateLink({ row }: { row: CertificateRow }) {
       to="/dashboard/certificates/$id"
       params={{ id: jobRouteId(row) }}
       className="font-medium font-mono tabular-nums hover:underline"
-      // The row is the list's tab stop (peek); the link stays for
-      // Cmd/Ctrl-click and a new tab.
       tabIndex={-1}
     >
       {row.jobId}
@@ -90,7 +73,6 @@ function CertificateLink({ row }: { row: CertificateRow }) {
   )
 }
 
-/** The row menu: the certificate's record, or the calibration behind it. */
 function CertificateRowActions({ row }: { row: CertificateRow }) {
   const id = jobRouteId(row)
   const jobId = row.jobId
@@ -130,12 +112,6 @@ function CertificateRowActions({ row }: { row: CertificateRow }) {
   )
 }
 
-/**
- * The register's columns (spec §3.5, v1 from the jobs list): the number
- * (also the calibration's code), instrument and customer, method revision
- * (wide screens), approval date. Revision, signer, conformity and release are not in the list
- * rows: they show in the peek and the record.
- */
 export const certificateColumns: ColumnDef<CertificateRow>[] = [
   {
     accessorKey: 'jobId',

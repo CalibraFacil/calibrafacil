@@ -1,17 +1,3 @@
--- Material catalog (peças e materiais) + optional catalog reference on
--- service-order part line items. Phase 1 of the estoque/inventory epic (#580).
---
--- `material` is the provider-neutral parts registry: what the lab consumes on
--- repair/service orders. It mirrors the `service` table's tenancy shape
--- (organization + unit scoped, soft-delete via is_active). `controls_stock`
--- gates which materials ever participate in ERP stock movement — services
--- must never fake stock fields.
---
--- `material_id` on the quote/execution item tables is additive and nullable:
--- free-form part items keep working; catalog-bound items get prefills now and
--- stock decrement via the exported sale later.
---
--- Forward-only and idempotent: IF NOT EXISTS keeps it safe to re-run.
 CREATE TABLE IF NOT EXISTS "material" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"unit_id" integer NOT NULL,

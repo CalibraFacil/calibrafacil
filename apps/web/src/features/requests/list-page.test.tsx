@@ -131,7 +131,6 @@ describe('requests list page states', () => {
       activeOrganizationId: 'org-1',
       isContextSwitching: false,
     }
-    // Page 9 of a list with 3 requests is empty; page 1 has them.
     listMock.mockImplementation(
       async ({ query }: { query: { page: number; limit: number } }) =>
         query.page === 1 || query.limit === 1
@@ -157,7 +156,6 @@ describe('requests list page states', () => {
         activeOrganizationId: 'org-1',
         isContextSwitching: false,
       }
-      // A page of one is the tab counts; anything else is the list itself.
       listMock.mockImplementation(
         async ({ query }: { query: { page: number; limit: number } }) =>
           query.limit === 1
@@ -193,7 +191,6 @@ describe('requests list page states', () => {
       await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
       const { searchParams } = onUrlUpdate.mock.calls.at(-1)?.[0] ?? {}
       expect(searchParams?.get('status')).toBe('PENDING')
-      // The first page is the default: it does not ride in the address.
       expect(searchParams?.has('page')).toBe(false)
       await waitFor(() =>
         expect(listMock).toHaveBeenCalledWith({
@@ -209,7 +206,6 @@ describe('requests list page states', () => {
         activeOrganizationId: 'org-1',
         isContextSwitching: false,
       }
-      // Counts per status: 1 pending, 1 in analysis, 5 in all.
       const totals: Record<string, number> = { PENDING: 1, UNDER_REVIEW: 1 }
       listMock.mockImplementation(
         async ({ query }: { query: { limit: number; status?: string } }) =>
@@ -228,7 +224,6 @@ describe('requests list page states', () => {
       const onUrlUpdate = vi.fn()
       renderPage('', onUrlUpdate)
 
-      // Not "2 aguardam triagem": the one in analysis is its own fact.
       const triage = await screen.findByRole('button', {
         name: '1 aguarda triagem',
       })

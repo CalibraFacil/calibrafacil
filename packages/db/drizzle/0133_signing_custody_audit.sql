@@ -1,28 +1,3 @@
--- Signing-credential custody and the compliance audit log (roadmap 2 B4a, Q44; review 3.1).
---
--- 1. organization_signing_certificate gets `kek_id` and `custody_format_version`:
---    1 = the legacy storage (P12 and password encrypted straight with the master key,
---    `kek_id` NULL), 2 = the envelope (a random data key per field, wrapped by the KEK
---    named by `kek_id`; AAD = organization + unit + serial). EVERY EXISTING ROW STAYS
---    AT 1 AND KEEPS DECRYPTING: the default is 1, nothing is rewritten here. The CLI
---    `reencrypt-signing-credentials` (apps/api) migrates the rows. A CHECK keeps the
---    two columns in step.
---
--- 2. organization_compliance_audit_log: append-only audit of the signing credentials,
---    the "emitir sem assinatura" switch, the signing policy and the accreditation
---    profile. Same pattern as the other *_audit_log tables (organization_id is a soft
---    reference, so the row outlives its organization), plus:
---      * the calibra_append_only trigger (UPDATE/DELETE raise);
---      * ROW LEVEL SECURITY with the tenant_isolation policy (the generated block below);
---      * REVOKE UPDATE, DELETE, TRUNCATE from calibra_app (the generated evidence-grants
---        block of evidence-tables.ts, repeated whole after the blanket grant).
---
--- The generated block below is the full tenant_isolation block (it is repeated in every
--- migration that adds a tenant table; rls-sql.test.ts keeps it equal to schema.ts), and
--- RLS_ROLE_SQL re-grants DML on every table, so the REVOKE comes after it.
---
--- Idempotent. SET LOCAL lock_timeout fails fast instead of queueing behind a long
--- transaction while the short ACCESS EXCLUSIVE locks are taken.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
 
@@ -742,9 +717,6 @@ CREATE POLICY tenant_isolation ON public."visit_reschedule_request" AS PERMISSIV
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 -- END generated: calibra_rls_tenant_isolation
 --> statement-breakpoint
--- What the application role may not do to the evidence tables, now including
--- organization_compliance_audit_log (evidence-tables.ts; after the blanket grant above,
--- which would otherwise give UPDATE and DELETE back).
 
 -- BEGIN generated: calibra_evidence_grants
 REVOKE UPDATE, DELETE, TRUNCATE ON public."accredited_scope_line_audit_log" FROM calibra_app;

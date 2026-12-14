@@ -48,7 +48,6 @@ vi.mock('@/contexts/dashboard-context', () => ({
 vi.mock('@/runtime/desktop', () => ({ isDesktopRuntime: () => false }))
 
 vi.mock('@calibra-facil/auth/client', async (importOriginal) => ({
-  // The real permission table: the peek gates its next step by role.
   ...(await importOriginal<typeof import('@calibra-facil/auth/client')>()),
   useSession: () => ({ data: { user: { id: 'user-1' } } }),
 }))
@@ -148,7 +147,6 @@ function isListCall(value: unknown): value is { query: ListQuery } {
   return typeof value === 'object' && value !== null && 'query' in value
 }
 
-/** Every `jobs.list` query sent. */
 function sentQueries(): ListQuery[] {
   return listMock.mock.calls
     .map((args: unknown[]) => args[0])
@@ -156,7 +154,6 @@ function sentQueries(): ListQuery[] {
     .map((input) => input.query)
 }
 
-/** The row requests (limit 25), not the status counts (limit 1). */
 function rowRequests(): ListQuery[] {
   return sentQueries().filter((query) => query.limit === 25)
 }
@@ -177,8 +174,6 @@ describe('jobs list page states', () => {
   afterEach(cleanup)
 
   it('shows the skeleton, not an empty state, while the query is disabled', () => {
-    // No organization resolved yet: the list query does not run, so there is
-    // no answer to call "no calibrations".
     renderPage()
 
     expect(listMock).not.toHaveBeenCalled()
@@ -240,8 +235,6 @@ describe('jobs list page states', () => {
     const countedStatuses = sentQueries()
       .filter((query) => query.limit === 1)
       .map((query) => query.status)
-    // The aggregate covers the in-flight statuses; the rare ones wait for the
-    // "Filtros" menu.
     for (const status of [
       'DRAFT',
       'IN_PROGRESS',
@@ -287,7 +280,6 @@ describe('jobs list page states', () => {
         true,
       ),
     )
-    // While the searched list loads, "Todas" keeps the last list total.
     expect(screen.getByRole('button', { name: /Todas\s*9/ })).toBeTruthy()
 
     await act(async () => {
@@ -333,7 +325,6 @@ describe('jobs list page states', () => {
     ]) {
       expect(counted).not.toContain(status)
     }
-    // The open ones are read under the same filter as the rows.
     expect(
       sentQueries().filter(
         (query) => query.limit === 1 && query.status === 'DRAFT',

@@ -1,17 +1,3 @@
-/**
- * REQ-SOEMAIL-031 (template rendering) — "Orçamento Aprovado".
- *
- * Renders the REAL QuoteApprovedEmail template to HTML and asserts the
- * required fields actually appear in the output.
- *
- * Tautology guard: mocking the template and asserting props passed to it cannot
- * prove the fields reach the customer — a dropped field still passes that test.
- * This test renders to real HTML and asserts the values appear.
- *
- * Mutation check: remove `totalApprovedCents` from the template → the
- * corresponding `R$ 1.460,00` assertion must go RED.
- */
-
 import { describe, it, expect } from "vitest";
 import { render } from "@react-email/components";
 import { QuoteApprovedEmail } from "./quote-approved-email";
@@ -35,7 +21,6 @@ describe("REQ-SOEMAIL-031: QuoteApprovedEmail template renders the required fiel
 
   it("REQ-SOEMAIL-031: includes the approved total formatted as BRL", async () => {
     const html = await renderApproved();
-    // 146000 cents → "R$ 1.460,00"
     expect(html).toContain("1.460,00");
   });
 

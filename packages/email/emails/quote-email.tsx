@@ -17,19 +17,6 @@ import {
 import { Section, Text } from "@react-email/components";
 import { formatMoney } from "@calibra-facil/shared/format";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-/**
- * A single quote item — mirrors serviceOrderQuoteItem columns needed for email.
- *
- * REQ-SOEMAIL-022: "grouped by type (peças / serviços / opcionais)".
- * The type grouping mirrors calculatePricedItems in service-order-workflow.ts:
- *   Serviços: "service" | "external_service" | "other" | "evaluation_fee"
- *   Peças:    "part"
- *   Opcionais: "freight" | "discount"
- */
 export interface QuoteEmailItem {
   id: number;
   type: string;
@@ -41,111 +28,39 @@ export interface QuoteEmailItem {
 }
 
 export interface QuoteEmailProps {
-  /** White-label brand for the sending lab. */
   brand?: EmailBrand;
 
-  // ---- REQ-SOEMAIL-021: Header fields ----
-
-  /** OS number, e.g. "OS-2026-001". */
   serviceOrderNumber: string;
-  /** Customer name (Razão Social). */
   customerName: string;
-  /** Customer CNPJ/CPF (taxId). */
   customerTaxId?: string | null;
-  /** Asset manufacturer / brand. */
   assetManufacturer?: string | null;
   assetModel?: string | null;
-  /** Asset inventory code (tag / código do cliente). */
   assetInventoryCode?: string | null;
-  /** Intake (entrada) date, pre-formatted as a pt-BR string e.g. "19/06/2026". */
   intakeDate: string;
   assetSerialNumber?: string | null;
-  /**
-   * REQ-SOEMAIL-025: instrument-agnostic spec rows, taken generically from
-   * `serviceOrderAssetSnapshot.displaySpecs` (`[{label,value}]`). Rendered
-   * as-is — NO hardcoded weighing fields ("Cap/Div"/"Portaria"). When empty
-   * or absent the spec section is omitted, so the email is correct for any
-   * instrument type (balança, termômetro, paquímetro, manômetro, …).
-   */
   displaySpecs?: { label: string; value: string }[] | null;
-  /** Claimed defect / problem description. */
   claimedDefect: string;
 
-  // ---- REQ-SOEMAIL-022: Line items + persisted totals [HIGH RISK] ----
-
-  /**
-   * All quote items. Rendered grouped by type.
-   * The template MUST NOT recompute totals from items — totals come from
-   * the persisted *Cents fields below (REQ-SOEMAIL-022).
-   */
   items: QuoteEmailItem[];
 
-  /**
-   * Persisted subtotal for services — from serviceOrderQuote.subtotalServicesCents.
-   * DO NOT recompute in the template.
-   */
   subtotalServicesCents: number;
 
-  /**
-   * Persisted subtotal for parts — from serviceOrderQuote.subtotalPartsCents.
-   * DO NOT recompute in the template.
-   */
   subtotalPartsCents: number;
 
-  /**
-   * Persisted freight total — from serviceOrderQuote.freightCents.
-   * DO NOT recompute in the template.
-   */
   freightCents: number;
 
-  /**
-   * Persisted discount total — from serviceOrderQuote.discountCents.
-   * DO NOT recompute in the template.
-   */
   discountCents: number;
 
-  /**
-   * Persisted grand total — from serviceOrderQuote.totalCents.
-   * DO NOT recompute in the template.
-   */
   totalCents: number;
 
   currency?: string;
 
-  // ---- REQ-SOEMAIL-023: Approval URL [HIGH RISK] ----
-
-  /**
-   * Full portal approval URL (already composed by the caller):
-   *   `${PORTAL_APP_URL}/service-order-access/${token}`
-   *
-   * The token is the one returned by createPublicServiceOrderAccessToken
-   * inside sendServiceOrderQuote. The caller must NOT mint a new token.
-   *
-   * REQ-SOEMAIL-023: internalNotes MUST NOT appear — there is no such prop.
-   */
   approvalUrl: string;
 
-  // ---- REQ-QPUB-020/021: typeable approval code (optional) ----
-
-  /**
-   * Human-typeable approval code minted alongside the token at send time.
-   * Absent/null for emails enqueued before the code feature shipped — the
-   * code section is then omitted entirely.
-   */
   approvalCode?: string | null;
-  /**
-   * Portal page where the customer types the code, e.g.
-   * `${PORTAL_APP_URL}/access-code`. Rendered only together with approvalCode.
-   */
   codeEntryUrl?: string | null;
 }
 
-// ---------------------------------------------------------------------------
-// Item type grouping
-// (mirrors calculatePricedItems in apps/api/src/domains/service-orders/service-order-workflow.ts)
-// ---------------------------------------------------------------------------
-
-/** Items that count as "Serviços". */
 const SERVICE_TYPES = new Set([
   "service",
   "external_service",
@@ -153,10 +68,8 @@ const SERVICE_TYPES = new Set([
   "evaluation_fee",
 ]);
 
-/** Items that count as "Peças". */
 const PART_TYPES = new Set(["part"]);
 
-/** Items that count as "Opcionais" (frete + desconto). */
 const OPTIONAL_TYPES = new Set(["freight", "discount"]);
 
 function groupItems(items: QuoteEmailItem[]): {
@@ -176,15 +89,10 @@ function groupItems(items: QuoteEmailItem[]): {
     } else if (OPTIONAL_TYPES.has(item.type)) {
       optionals.push(item);
     }
-    // unknown types are silently omitted from the customer email
   }
 
   return { services, parts, optionals };
 }
-
-// ---------------------------------------------------------------------------
-// Rendering helpers
-// ---------------------------------------------------------------------------
 
 interface ItemRowProps {
   item: QuoteEmailItem;
@@ -232,10 +140,6 @@ function ItemGroup({ label, items, subtotal, currency }: ItemGroupProps) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Main template
-// ---------------------------------------------------------------------------
-
 export function QuoteEmail({
   brand,
   serviceOrderNumber,
@@ -280,7 +184,6 @@ export function QuoteEmail({
           ou recusar.
         </Paragraph>
 
-        {/* REQ-SOEMAIL-021: Header fields */}
         <DetailBox>
           <DetailRow label="Número da OS" value={serviceOrderNumber} />
           <DetailRow label="Cliente" value={customerName} />
@@ -300,9 +203,6 @@ export function QuoteEmail({
           {assetSerialNumber ? (
             <DetailRow label="Número de série" value={assetSerialNumber} />
           ) : null}
-          {/* REQ-SOEMAIL-025: instrument-agnostic spec rows from displaySpecs —
-              no hardcoded "Cap/Div"/"Portaria"; the lab curates these per
-              instrument type. */}
           {(displaySpecs ?? []).map((spec, index) => (
             <DetailRow
               key={`spec-${index}-${spec.label}`}
@@ -313,13 +213,11 @@ export function QuoteEmail({
           <DetailRow label="Defeito relatado" value={claimedDefect} />
         </DetailBox>
 
-        {/* REQ-SOEMAIL-022: Line items grouped by type */}
         <Section className="mb-6 rounded-[10px] bg-bg px-5 py-5 text-left shadow-sm">
           <Text className="m-0 mb-4 font-sans text-[15px] font-bold leading-[1.4] text-fg">
             Itens do orçamento
           </Text>
 
-          {/* Serviços: service | external_service | other | evaluation_fee */}
           <ItemGroup
             label="Serviços"
             items={services}
@@ -327,7 +225,6 @@ export function QuoteEmail({
             currency={currency}
           />
 
-          {/* Peças: part */}
           <ItemGroup
             label="Peças"
             items={parts}
@@ -335,7 +232,6 @@ export function QuoteEmail({
             currency={currency}
           />
 
-          {/* Opcionais: freight | discount (from persisted freightCents / discountCents) */}
           {hasOptionals ? (
             <Section className="mb-4">
               <Text className="m-0 mb-2 font-sans text-[11px] font-bold uppercase leading-[1.5] tracking-[0.08em] text-fg-3">
@@ -357,7 +253,6 @@ export function QuoteEmail({
             </Section>
           ) : null}
 
-          {/* REQ-SOEMAIL-022: Total from persisted totalCents — NOT recomputed */}
           <Section className="mt-2 border-t-2 border-t-brand pt-3">
             <Text className="m-0 text-right font-sans text-[18px] font-bold leading-[1.3] text-fg">
               Total: {formatMoney(totalCents, currency)}
@@ -365,7 +260,6 @@ export function QuoteEmail({
           </Section>
         </Section>
 
-        {/* REQ-SOEMAIL-023: Highlighted approval URL [HIGH RISK] */}
         <Paragraph>
           Clique no botão abaixo para visualizar e aprovar o orçamento no
           portal. O link é exclusivo para esta ordem de serviço.
@@ -374,8 +268,6 @@ export function QuoteEmail({
         <ActionButton href={approvalUrl}>Aprovar Orçamento</ActionButton>
         <LinkFallback url={approvalUrl} />
 
-        {/* REQ-QPUB-020: typeable approval code as a second entry point.
-            Rendered only when the code was minted (post-deploy emails). */}
         {approvalCode && codeEntryUrl ? (
           <Section className="mt-4 border-t border-t-[rgba(0,0,0,0.06)] pt-4">
             <Paragraph>

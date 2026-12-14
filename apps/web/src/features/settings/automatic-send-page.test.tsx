@@ -43,7 +43,6 @@ function renderWithClient(ui: React.ReactNode) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
 }
 
-// The dialog flows mount popovers and finance queries: slow under a loaded CI run.
 vi.setConfig({ testTimeout: 15_000 })
 
 afterEach(() => {
@@ -253,7 +252,6 @@ describe('AutomaticSendSettingsPage honesty about what fires', () => {
         const text = milestoneChangeDescription(milestone, target)
         expect(text).not.toContain('inclusive as que ainda não foram enviadas')
         if (milestone === 'manual_only') {
-          // No trigger exists to wait for: it applies from now on.
           expect(text).not.toContain('gatilho')
           expect(text).toContain('a partir de agora')
         } else {
@@ -306,12 +304,10 @@ describe('AutomaticSendSettingsPage default and exception dialogs', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Nova exceção' })[0])
     let dialog = await screen.findByRole('dialog')
-    // The default is certificate_approved: the exception starts on "Apenas manual".
     expect(within(dialog).getAllByRole('combobox')[1].textContent).toBe(
       'Apenas manual',
     )
 
-    // Submitting with no target fails and says where.
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Criar exceção' }),
     )

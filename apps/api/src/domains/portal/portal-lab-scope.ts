@@ -33,12 +33,6 @@ export type PortalLabScope = {
   blocked: boolean;
 };
 
-/**
- * The laboratory a portal request is served for, learned from its host (a
- * laboratory's verified white-label domain). The platform's own portal host
- * serves every laboratory the customer belongs to (`labOrganizationId: null`);
- * any other host, or a request with no Origin/Referer, is `blocked`.
- */
 export async function resolvePortalLabScope(c: {
   req: { header: (name: string) => string | undefined };
 }): Promise<PortalLabScope> {
@@ -64,10 +58,6 @@ export async function resolvePortalLabScope(c: {
   }
 }
 
-/**
- * As `resolvePortalLabScope`, for the routes that list or change a customer's
- * records: a blocked host is refused (403) instead of reaching them.
- */
 export async function requirePortalLabScope(c: {
   req: { header: (name: string) => string | undefined };
 }): Promise<string | null> {

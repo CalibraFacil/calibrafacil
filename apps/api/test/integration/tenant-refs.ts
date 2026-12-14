@@ -12,16 +12,6 @@ import {
 } from "@calibra-facil/db/schema";
 import { withStatusRepair } from "./state-fixtures";
 
-/**
- * Seed an EXTRA user + org member on top of `seedOrg` (which only seeds the
- * logged-in user). Used by the foreign-id (tenant-refs) specs to build "a
- * technician of org B" and "a legitimate technician of org A" fixtures.
- *
- * When `unitRole` is given, the member also gets an explicit
- * `member_unit_assignment` row for `unitId` (technician / unit_admin) — the
- * pre-requisite for being assignable in a unit when the member is not an
- * org-level admin/owner.
- */
 export async function seedExtraMember(params: {
   orgId: string;
   userId: string;
@@ -57,11 +47,6 @@ export async function seedExtraMember(params: {
   return { userId: params.userId, memberId };
 }
 
-/**
- * Seed one minimal calibration job (plus the customer / asset / service rows its
- * foreign keys need) owned by `orgId`. Returns the job / asset / service ids —
- * "foreign" ids for any caller authenticated in a different org.
- */
 export async function seedJobForOrg(params: {
   orgId: string;
   unitId: number;

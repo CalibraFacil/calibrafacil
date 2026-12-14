@@ -138,7 +138,6 @@ const SERVER_ERROR_MESSAGE = uiText(
   "O servidor não conseguiu concluir o pedido. Tente de novo em instantes.",
 );
 
-/** The HTTP reason phrases a 5xx answer can carry as its "message". */
 const SERVER_ERROR_PHRASES = new Set([
   "internal server error",
   "bad gateway",
@@ -147,18 +146,13 @@ const SERVER_ERROR_PHRASES = new Set([
   "server error",
 ]);
 
-/**
- * What a browser's `fetch` rejects with when the request never got an answer
- * (offline, server down, blocked): a `TypeError` whose message differs per
- * engine. None of them is something to show a person.
- */
 function isNetworkFailureMessage(message: string) {
   const normalized = message.toLowerCase();
   return (
-    normalized === "failed to fetch" || // Chromium
-    normalized === "load failed" || // Safari
-    normalized === "network request failed" || // React Native / polyfills
-    normalized.startsWith("networkerror when attempting to fetch") // Firefox
+    normalized === "failed to fetch" ||
+    normalized === "load failed" ||
+    normalized === "network request failed" ||
+    normalized.startsWith("networkerror when attempting to fetch")
   );
 }
 
@@ -184,12 +178,6 @@ export function translateAuthErrorMessage(
   return known === undefined ? normalizedMessage : translateUiText(known);
 }
 
-/**
- * WebAuthn failures from the passkey client arrive as `{ code, message }`
- * where `message` is either an English sentence ("Registration cancelled") or
- * the browser's own text (Chrome's "The operation either timed out or was not
- * allowed. See: https://…" when the person closes the prompt). Read the code.
- */
 const WEBAUTHN_CODE_MESSAGES = new Map([
   ["ERROR_CEREMONY_ABORTED", uiText("Operação com a passkey cancelada.")],
   [
@@ -200,8 +188,6 @@ const WEBAUTHN_CODE_MESSAGES = new Map([
 const WEBAUTHN_FALLBACK_MESSAGE = uiText(
   "A passkey não foi usada. Se você fechou a janela, tente de novo.",
 );
-// Codes that mean the page itself can't use passkeys here (a domain or
-// configuration problem), not that the person cancelled.
 const WEBAUTHN_CONFIG_CODES = new Set([
   "ERROR_INVALID_DOMAIN",
   "ERROR_INVALID_RP_ID",
@@ -217,22 +203,12 @@ const WEBAUTHN_CONFIG_MESSAGE = uiText(
   "Não foi possível usar a passkey neste endereço ou dispositivo.",
 );
 
-/**
- * The text for anything an auth client call produced: the `{ message, status }`
- * object Better Auth returns as `error`, or whatever a rejected call threw (a
- * `TypeError("Failed to fetch")` when offline). A 5xx never shows the server's
- * words, whatever they are; everything else goes through
- * {@link translateAuthErrorMessage}.
- */
 export function authClientErrorMessage(
   error: unknown,
   fallback: string,
 ): string {
   if (typeof error !== "object" || error === null) return fallback;
   const code: unknown = Reflect.get(error, "code");
-  // UNKNOWN_ERROR is the passkey client's wrapper for a browser exception the
-  // WebAuthn library did not classify (a SecurityError, say): it carries status
-  // 500 but never came from the server, so it must not read as a server fault.
   if (
     typeof code === "string" &&
     (code.startsWith("ERROR_") || code === "UNKNOWN_ERROR")

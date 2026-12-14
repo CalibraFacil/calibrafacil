@@ -5,12 +5,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-// Smoke + behaviour coverage for the single-page asset form: the sections it
-// renders, the live readiness line, the type-driven specifications section and
-// the submit-time validation. Network hooks, the Base UI Select/Combobox
-// shells and the date picker are stubbed with native controls (the repo's
-// established pattern — see metrology-regime-fields.test.tsx).
-
 type AssetTypeFixture = {
   id: number
   name: string
@@ -147,7 +141,6 @@ function renderForm(
 }
 
 beforeAll(() => {
-  // jsdom has no layout engine; the failed-submit focus helper scrolls first.
   Element.prototype.scrollIntoView = vi.fn()
 })
 
@@ -168,7 +161,6 @@ describe('AssetCreateForm', () => {
     ]) {
       expect(screen.getByRole('group', { name: title })).toBeTruthy()
     }
-    // No wizard: nothing counts steps and the specs section waits for a type.
     expect(screen.queryByText(/Passo \d+ de \d+/)).toBeNull()
     expect(screen.queryByText('Especificações técnicas')).toBeNull()
     expect(
@@ -196,7 +188,6 @@ describe('AssetCreateForm', () => {
         ?.textContent,
     ).toContain('Cliente, Nome, Tag +2')
 
-    // A type without specifications hides the section again.
     fireEvent.change(selectContaining('Cronômetro'), { target: { value: '1' } })
     expect(screen.queryByText('Especificações técnicas')).toBeNull()
   })

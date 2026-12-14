@@ -1,12 +1,3 @@
-/**
- * Collects every `uiText("...")` literal of the shared packages into
- * `src/ui-text.generated.ts`, as Lingui `msg` descriptors, so `lingui extract`
- * puts them in the vocabulary catalog and `translateText` finds them.
- *
- *   pnpm --filter @calibra-facil/i18n gen:ui-text
- *
- * `ui-text-messages.test.ts` fails when the generated file is stale.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -37,8 +28,6 @@ function sourceFiles(dir: string): string[] {
   return files;
 }
 
-// `uiText(` as a call (not `.uiText(` or `myuiText(`), then one literal and
-// an optional context literal: uiText("Recebido", "payment status").
 const UI_TEXT_CALL = /(?<![\w$.])uiText\(/g;
 const STRING = /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\$]|\\.)*`)/
   .source;
@@ -46,7 +35,6 @@ const LITERAL = new RegExp(
   `^\\s*${STRING}\\s*(?:,\\s*${STRING})?\\s*,?\\s*\\)`,
 );
 
-/** `function uiText(` / `export function uiText(`: the definition, not a call. */
 function isDeclaration(text: string, index: number): boolean {
   return /function\s+$/.test(text.slice(Math.max(0, index - 12), index));
 }
@@ -69,7 +57,6 @@ function unquote(literal: string): string {
 
 export type UiTextLiteral = { text: string; context?: string; file: string };
 
-/** Every `uiText("literal")` call, with the package-relative file it is in. */
 export function collectUiTextLiterals(): UiTextLiteral[] {
   const found: UiTextLiteral[] = [];
   for (const pkg of readdirSync(PACKAGES_DIR, { withFileTypes: true })) {

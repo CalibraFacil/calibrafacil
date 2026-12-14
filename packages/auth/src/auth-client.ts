@@ -1,4 +1,4 @@
-// oxlint-disable-next-line typescript/triple-slash-reference -- package-local Vite globals are provided by this declaration file.
+// oxlint-disable-next-line typescript/triple-slash-reference
 /// <reference path="./vite-env.d.ts" />
 import {
   adminClient,
@@ -25,13 +25,9 @@ function getApiBaseURL(): string {
       return import.meta.env.VITE_API_URL;
     }
 
-    // Without VITE_API_URL the API is reached on the same origin: the Vite dev
-    // server proxies /api to DEV_API_ORIGIN (http://localhost:3000 by default),
-    // and deployments put a reverse proxy in front of both.
     return window.location.origin;
   }
 
-  // Fallback for local development
   return "http://localhost:3000";
 }
 
@@ -68,11 +64,6 @@ async function desktopAuthFetch(input: RequestInfo | URL, init?: RequestInit) {
   });
 }
 
-// Shared organization plugin config. Every additional field is `input: false`,
-// as on the server (auth.ts): these declarations only type what the organization
-// READS return. The laboratory profile and its accreditation claim are written
-// through the product route `PATCH /api/organization/profile`
-// (`calibraApi.organizationProfile.update`), never through `organization.update`.
 const organizationPluginConfig = organizationClient({
   ac,
   roles,
@@ -84,7 +75,6 @@ const organizationPluginConfig = organizationClient({
           defaultValue: "LAB",
           input: false,
         },
-        // ISO 17025 / RBC compliance fields
         cnpj: { type: "string", input: false },
         accreditationNumber: { type: "string", input: false },
         accreditationBodyCode: { type: "string", input: false },
@@ -95,9 +85,6 @@ const organizationPluginConfig = organizationClient({
           required: false,
           defaultValue: false,
         },
-        // Vigência window (nullable). "string" (ISO) to mirror the
-        // server plugin — Better Auth rejects `type: "date"` fields on JSON
-        // bodies (z.date() vs. the serialized string), see auth.ts.
         accreditationValidFrom: {
           type: "string",
           input: false,
@@ -131,10 +118,6 @@ const organizationPluginConfig = organizationClient({
   },
 });
 
-/**
- * Lab Auth Client - for the main dashboard application (apps/web)
- * Connects to: /api/auth/lab/*
- */
 export const labAuthClient = createBetterAuthClient({
   baseURL: getApiBaseURL(),
   basePath: "/api/auth/lab",
@@ -158,10 +141,6 @@ export const labAuthClient = createBetterAuthClient({
   ],
 });
 
-/**
- * Portal Auth Client - for the client portal application (apps/portal)
- * Connects to: /api/auth/portal/*
- */
 export const portalAuthClient = createBetterAuthClient({
   baseURL: getApiBaseURL(),
   basePath: "/api/auth/portal",
@@ -175,7 +154,6 @@ export const portalAuthClient = createBetterAuthClient({
   plugins: [magicLinkClient(), organizationPluginConfig],
 });
 
-// Lab auth exports (for apps/web)
 export const {
   signIn,
   signOut,
@@ -183,7 +161,6 @@ export const {
   useListOrganizations,
   useActiveOrganization,
   organization,
-  // Settings page methods
   updateUser,
   listSessions,
   revokeSession,
@@ -192,14 +169,11 @@ export const {
   deleteUser,
 } = labAuthClient;
 
-// Portal-specific exports (for apps/portal)
 export const portalSignOut = portalAuthClient.signOut;
 export const usePortalSession = portalAuthClient.useSession;
 let inflightPortalSession: ReturnType<
   typeof portalAuthClient.getSession
 > | null = null;
-// Deduped one-off read so concurrent portal route guards share a single
-// /get-session request instead of each firing their own.
 export const getPortalSession = () => {
   inflightPortalSession ??= portalAuthClient.getSession().finally(() => {
     inflightPortalSession = null;
@@ -212,17 +186,6 @@ export const usePortalActiveOrganization =
 export const portalOrganization = portalAuthClient.organization;
 export const labPasskey = labAuthClient.passkey;
 
-// =============================================================================
-// PERMISSION CHECKING UTILITIES
-// =============================================================================
-
-/**
- * Check if the current user has specific permissions.
- * Uses the active organization context.
- *
- * @example
- * const canApprove = await hasPermission({ calibration: ["approve"] });
- */
 export async function hasPermission(
   permissions: Parameters<
     typeof labAuthClient.organization.hasPermission
@@ -234,13 +197,6 @@ export async function hasPermission(
   return result.data?.success ?? false;
 }
 
-/**
- * Synchronous permission check based on role.
- * Does not include dynamic roles from the server.
- *
- * @example
- * const canApprove = checkRolePermission("admin", { calibration: ["approve"] });
- */
 export function checkRolePermission(
   role: Parameters<
     typeof labAuthClient.organization.checkRolePermission

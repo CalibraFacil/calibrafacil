@@ -19,13 +19,9 @@ export type DesktopSyncAvailabilitySnapshot = {
 
 export type DataSourceIndicatorSnapshot = DesktopSyncAvailabilitySnapshot & {
   pendingOutboxCount: number
-  /** Part of `pendingOutboxCount` recorded by a different signed-in user. */
   pendingForOtherUserCount?: number
-  /** Events the cloud refused for good: not pending, waiting for a decision. */
   deadOutboxCount?: number
-  /** Part of `pendingOutboxCount` held behind a refused or conflicting change. */
   blockedOutboxCount?: number
-  /** The cloud's minimum desktop version when it refused this build's pushes. */
   updateRequiredVersion?: string | null
   conflictCount: number
 }
@@ -45,10 +41,6 @@ export type DesktopManualSyncBridge = {
   startSync(): Promise<SyncActionResult>
 }
 
-/**
- * What to say when the cloud refuses this build's pushes until the app is
- * updated (the cloud's own message, `desktopUpdateRequiredMessage`, is pt-BR).
- */
 export function updateRequiredMessage(minimumVersion: string): string {
   return t`Esta versão do Calibra Fácil Desktop não pode mais sincronizar. Atualize para a versão ${minimumVersion} ou posterior. Suas alterações pendentes foram mantidas e serão enviadas depois da atualização.`
 }
@@ -72,7 +64,6 @@ export function isDesktopCloudOnlyUnavailableSnapshot(
 export function getDataSourceIndicatorModel(
   sync: DataSourceIndicatorSnapshot,
 ): DataSourceIndicatorModel {
-  // First of all: nothing syncs until the app is updated, whatever else is true.
   const updateRequiredVersion = sync.updateRequiredVersion
   if (updateRequiredVersion) {
     return {
@@ -84,7 +75,6 @@ export function getDataSourceIndicatorModel(
     }
   }
 
-  // The cloud refused the session: retrying will not help.
   if (sync.state === 'auth_required') {
     return {
       label: t`Entre novamente`,
@@ -127,7 +117,6 @@ export function getDataSourceIndicatorModel(
     }
   }
 
-  // Held behind a refused or conflicting change: not something syncing again fixes.
   const blockedLabel = getBlockedEventsBannerLabel(sync.blockedOutboxCount)
   if (blockedLabel) {
     return {
@@ -141,8 +130,6 @@ export function getDataSourceIndicatorModel(
   }
 
   if (sync.pendingOutboxCount > 0) {
-    // Another user's events are not sent under this session; they wait for
-    // their author, which is not something this user can fix by syncing.
     const forOtherUser = Math.min(
       sync.pendingForOtherUserCount ?? 0,
       sync.pendingOutboxCount,
@@ -252,20 +239,6 @@ export async function runDesktopManualSync(
   }
 }
 
-/**
- * Whether a sync just finished in a way that can change what the UI is
- * allowed to do.
- *
- * Availability for a cloud command depends on the entity's local
- * `syncState`/`remoteId`, which sync rewrites in SQLite. Nothing tells React
- * Query about that, so without this the cached row keeps reporting "pending
- * local changes" and approval, delivery, quote and document actions stay
- * disabled even after "Sincronizar agora" reports success.
- *
- * Both signals matter: `lastSyncedAt` moves on any completed run, and the
- * pending count falling means queued events were accepted — which is exactly
- * when a blocker clears.
- */
 export function syncCompletionClearedBlockers(
   previous: Pick<
     SyncStatusSnapshot,
@@ -275,23 +248,12 @@ export function syncCompletionClearedBlockers(
 ): boolean {
   if (!previous) return false
 
-  // Drained: blockers have cleared, refetch.
   if (next.pendingOutboxCount === 0 && previous.pendingOutboxCount > 0) {
     return true
   }
 
-  // Still draining. The scheduler runs every couple of seconds while a backlog
-  // clears, and reacting to each intermediate run would refetch every mounted
-  // query for the whole drain — minutes of it after a day offline. Waiting
-  // costs nothing: more acceptances are coming, and the drained case above
-  // will fire.
   if (next.pendingOutboxCount < previous.pendingOutboxCount) return false
 
-  // No progress. Deliberately *not* treated as "still draining": the count
-  // includes permanently failed rows, so a single stuck event would otherwise
-  // disable every post-sync refetch until the window reloaded. With nothing
-  // being accepted there is no storm to avoid, and a completed run here is a
-  // pull that may have changed remote ids or statuses underneath the cache.
   return (
     next.lastSyncedAt !== null && next.lastSyncedAt !== previous.lastSyncedAt
   )

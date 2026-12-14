@@ -31,22 +31,6 @@ import {
   isCapaOverdue,
 } from "@calibra-facil/schemas/machines";
 
-/**
- * CAPA Router - ISO 17025:2017 Clause 8.2 (Corrective Actions)
- *
- * Full CAPA lifecycle: OPEN -> INVESTIGATION -> IMPLEMENTATION -> VERIFICATION -> CLOSED
- *
- * Permissions:
- * - GET /: capa:read (all roles)
- * - GET /summary: capa:read (all roles)
- * - GET /:id: capa:read (all roles)
- * - POST /: capa:create (technician, admin, owner)
- * - PUT /:id: capa:update (technician, admin, owner)
- * - POST /:id/implement: capa:implement (technician, admin, owner)
- * - POST /:id/verify: capa:verify (admin, owner)
- * - POST /:id/close: capa:close (admin, owner)
- * - GET /:id/audit-log: capa:read (all roles)
- */
 const RESPONSIBLE_REFUSED =
   "Responsavel nao encontrado ou nao pertence a organizacao";
 
@@ -238,7 +222,6 @@ mount(capaRouter, PREFIX, capaEndpoints.summary, async (c) => {
         ),
       );
 
-    // Effectiveness rate (closed CAPAs with verification)
     const [totalClosed] = await o
       .select({ count: count() })
       .from(correctiveAction)
@@ -355,8 +338,6 @@ mount(capaRouter, PREFIX, capaEndpoints.create, async (c, { body: input }) => {
     member.organizationId,
     requestActor(c),
     async (ctx) => {
-      // The responsible is a body-supplied user id: a member of THIS org only
-      // (otherwise GET /:id would resolve another tenant's user name).
       if (
         input.responsibleId &&
         !(await userIsOrganizationMember(
@@ -454,7 +435,6 @@ mount(
         if (input.preventiveMeasures !== undefined)
           updateData.preventiveMeasures = input.preventiveMeasures;
 
-        // Auto-transition to INVESTIGATION when root cause is added
         if (
           input.rootCauseAnalysis &&
           CORRECTIVE_ACTION_MACHINE.canTransition(
@@ -472,9 +452,6 @@ mount(
         const [row] = await ctx.o
           .update(correctiveAction)
           .set(updateData)
-          // Defense-in-depth: repeat the tenant scope proven by the SELECT
-          // above so the UPDATE stays org-scoped even if the guarding read is
-          // refactored away. Reuses the in-scope member.organizationId.
           .where(
             and(
               eq(correctiveAction.id, id),
@@ -484,8 +461,6 @@ mount(
           )
           .returning();
         if (!row) {
-          // The compare-and-set on the status matched no row: the CAPA moved
-          // under the caller (CORRECTIVE_ACTION_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A CAPA mudou de status durante a operacao. Recarregue e tente novamente.",
@@ -538,9 +513,6 @@ mount(
               "implement",
             ),
           })
-          // Defense-in-depth: repeat the tenant scope proven by the SELECT
-          // above so the UPDATE stays org-scoped even if the guarding read is
-          // refactored away. Reuses the in-scope member.organizationId.
           .where(
             and(
               eq(correctiveAction.id, id),
@@ -550,8 +522,6 @@ mount(
           )
           .returning();
         if (!row) {
-          // The compare-and-set on the status matched no row: the CAPA moved
-          // under the caller (CORRECTIVE_ACTION_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A CAPA mudou de status durante a operacao. Recarregue e tente novamente.",
@@ -600,8 +570,6 @@ mount(
             "CAPA deve estar em status IMPLEMENTATION para verificacao de eficacia",
           );
         }
-        // After an ineffective verification the CAPA is back in implementation
-        // with no implementation recorded: a new one comes before a new check.
         if (!existing.implementedAt) {
           throw invalid(
             "invalid_request",
@@ -609,10 +577,6 @@ mount(
           );
         }
 
-        // Separation of duties (ISO/IEC 17025 §8.7): the verifier
-        // is independent of the CAPA, i.e. neither its owner now or ever nor
-        // anyone who implemented it. A lab with no other eligible verifier lets
-        // the sole one verify with a written justification (recorded, flagged).
         const independence = await assessCapaVerifierIndependence(ctx.o, {
           organizationId: member.organizationId,
           capaId: id,
@@ -643,8 +607,6 @@ mount(
           ? "waived_single_verifier"
           : "independent";
 
-        // `verify` (CORRECTIVE_ACTION_MACHINE): effective → VERIFICATION, not
-        // effective → back to IMPLEMENTATION.
         const verifiedStatus = CORRECTIVE_ACTION_MACHINE.requireTransition(
           existing.status,
           "verify",
@@ -662,15 +624,10 @@ mount(
               ? (input.independenceJustification ?? null)
               : null,
             status: verifiedStatus,
-            // Not effective: a new implementation cycle starts, so the previous
-            // implementation is cleared from the row (the audit log keeps it).
             ...(input.effectivenessConfirmed
               ? {}
               : { implementedAt: null, implementationEvidence: null }),
           })
-          // Defense-in-depth: repeat the tenant scope proven by the SELECT
-          // above so the UPDATE stays org-scoped even if the guarding read is
-          // refactored away. Reuses the in-scope member.organizationId.
           .where(
             and(
               eq(correctiveAction.id, id),
@@ -680,8 +637,6 @@ mount(
           )
           .returning();
         if (!row) {
-          // The compare-and-set on the status matched no row: the CAPA moved
-          // under the caller (CORRECTIVE_ACTION_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A CAPA mudou de status durante a operacao. Recarregue e tente novamente.",
@@ -746,9 +701,6 @@ mount(
             closedAt: new Date(),
             closedBy: session.user.id,
           })
-          // Defense-in-depth: repeat the tenant scope proven by the SELECT
-          // above so the UPDATE stays org-scoped even if the guarding read is
-          // refactored away. Reuses the in-scope member.organizationId.
           .where(
             and(
               eq(correctiveAction.id, id),
@@ -758,8 +710,6 @@ mount(
           )
           .returning();
         if (!row) {
-          // The compare-and-set on the status matched no row: the CAPA moved
-          // under the caller (CORRECTIVE_ACTION_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A CAPA mudou de status durante a operacao. Recarregue e tente novamente.",

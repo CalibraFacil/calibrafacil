@@ -7,10 +7,6 @@ import {
 } from "./index";
 import { ListServiceOrdersQuerySchema } from "./service-orders";
 
-// The lab lists once took `dateFrom` / `dateTo` as instants (UTC midnight, so
-// the last day was cut off) and nothing called them. A lab day filter, when one
-// is needed, goes through the lab-day helpers; until then the parameter does
-// not exist, so an old caller cannot get an off-by-one-day answer.
 describe("lab list queries carry no date range", () => {
   const withDates = { dateFrom: "2026-11-01", dateTo: "2026-11-08" };
 

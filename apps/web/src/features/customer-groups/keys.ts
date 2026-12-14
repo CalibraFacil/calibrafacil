@@ -1,4 +1,3 @@
-/** Query keys of the customer-groups feature. See `assets/keys.ts`. */
 export const customerGroupKeys = {
   all: ['customer-groups'] as const,
   details: ['customer-group'] as const,

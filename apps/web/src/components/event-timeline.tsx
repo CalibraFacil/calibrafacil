@@ -49,16 +49,7 @@ type EventTimelineProps = {
   title?: string
   showCard?: boolean
   emptyMessage?: string
-  /**
-   * Tightens dot size, row rhythm and header layout. Use inside a narrow side
-   * column, where the default (2rem dot + 2rem row padding) makes a handful of
-   * events taller than the page they annotate.
-   */
   compact?: boolean
-  /**
-   * Renders only the newest N events with a "show the rest" toggle. Omit for
-   * the historical behavior of rendering everything.
-   */
   initialVisibleCount?: number
 }
 
@@ -82,8 +73,6 @@ function EventTimelineContent({
     )
   }
 
-  // Events arrive newest-first, so truncating from the tail keeps the most
-  // recent activity visible and folds the older history away.
   const hiddenCount =
     initialVisibleCount && !expanded
       ? Math.max(filteredItems.length - initialVisibleCount, 0)

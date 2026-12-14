@@ -32,19 +32,6 @@ import {
 import { log } from "../lib/logger";
 import { reportServerError } from "../lib/observability";
 
-// One dispatcher serves every cron job. The scheduler (the in-process one,
-// lib/cron-scheduler.ts, or an external one) hits the semantic paths
-// /api/cron/<job> (the names of src/cron/schedule.ts) and we dispatch on the
-// trailing path segment.
-//
-// Auth is uniform and fail-closed: in production a CRON_SECRET is REQUIRED for
-// every job (503 when unset), secrets are compared in constant time, and the
-// check runs BEFORE any work. Each authorized request then runs its task under
-// runCron(), which adds a lease (no overlapping runs), a heartbeat (cron_run
-// table, so a silently-broken cron is detectable), and turns any throw into a
-// structured 500. Local dev without a secret stays open so endpoints are
-// curl-able.
-
 type CronTaskResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 function isCronSecretRequired() {
@@ -107,8 +94,6 @@ async function runCronTask<T>(
 
 async function runIntegrations() {
   const env = createWorkerRuntimeEnv();
-  // Each sub-task is isolated by runCronTask so one failing provider never
-  // aborts the others; the run still reports 200 with the per-task breakdown.
   const integrationSyncs = await runCronTask("generic_http_syncs", () =>
     processScheduledIntegrationSyncs(env, {
       dispatch: async (message) => {
@@ -134,14 +119,7 @@ async function runIntegrations() {
   return { integrationSyncs, contaAzulSyncs, contaAzulPolling, omie };
 }
 
-/**
- * Re-hash a sample of stored issued-certificate artifacts against their frozen
- * hashes; mismatches become organization audit events. Read-only over
- * regulated records.
- */
 function runCertificateDrift() {
-  // Production without storage throws (the run is recorded as failed): a drift
-  // check that reports "checked: 0" is indistinguishable from a clean one.
   const r2Env = r2EnvForStorageDependentWork("run the certificate drift check");
   if (!r2Env) {
     log("warn", "drift_check_skipped_storage_unconfigured");
@@ -164,11 +142,9 @@ function runCertificateDrift() {
 
 type CronTask = {
   run: () => Promise<unknown>;
-  /** A run that returns this result is recorded as failed although it did not throw. */
   failed?: (result: unknown) => boolean;
 };
 
-/** What each scheduled job (src/cron/schedule.ts) runs. */
 const CRON_TASKS = {
   integrations: { run: runIntegrations },
   notifications: {
@@ -179,28 +155,17 @@ const CRON_TASKS = {
   },
   "auth-maintenance": { run: cleanupExpiredAuthRecords },
   "service-order-emails": { run: drainServiceOrderEmailOutbox },
-  // §7.10 out-of-tolerance notification e-mails, with the generated PDF attached.
   "oot-emails": { run: drainOotEmailOutbox },
-  // Reclaims expired app_queue_job leases and re-drives the drain, so a render
-  // stuck past its lease is recovered even when no new job is enqueued.
   "queue-backstop": { run: runStaleJobBackstop },
-  // §7.7.1: re-evaluates every control chart so trend/out-of-control statuses
-  // stay current when no new reading arrives.
   "spc-recompute": {
     run: () => enqueueBackgroundJob({ type: "SPC_RECOMPUTE" }),
   },
-  // Re-polls every lab-owned sending domain through the lab's own Resend key.
   "email-domain-health": {
     run: () => enqueueBackgroundJob({ type: "EMAIL_DOMAIN_HEALTH" }),
   },
   "certificate-drift": { run: runCertificateDrift },
-  // Retention of regulated records. Off unless
-  // RECORDS_PURGE_ENABLED=true, and a dry run unless RECORDS_PURGE_MODE=execute.
   "records-purge": { run: runRecordsPurge },
-  // A desktop whose cursor is older than what was purged bootstraps again.
   "sync-change-log-purge": { run: purgeSyncChangeLog },
-  // ISO/IEC 17025 7.10: repairs post-approval effects that can still be missing
-  // (asset OOT event, calibration-date advance, customer alert). Idempotent.
   "approval-effects-reconcile": {
     run: reconcileApprovalEffects,
     failed: (result) =>
@@ -208,9 +173,6 @@ const CRON_TASKS = {
       result !== null &&
       Number(Reflect.get(result, "failures")) > 0,
   },
-  // The automatic send on "Certificado aprovado": evaluates the orders of each
-  // certificate issued recently (the worker's render) and the open orders
-  // whose inputs changed (rotation, once per order a run). Idempotent.
   "automatic-send": {
     run: () =>
       sweepIssuedCertificateAutomaticSends({ env: createWorkerRuntimeEnv() }),
@@ -219,8 +181,6 @@ const CRON_TASKS = {
       result !== null &&
       Number(Reflect.get(result, "failures")) > 0,
   },
-  // Tamper evidence: recomputes each organization's job_audit_log hash chain; a
-  // broken chain fails the run until a human resolves it. Nothing is repaired.
   "audit-chain-verify": { run: runAuditChainVerification },
 } satisfies Record<CronJobName, CronTask>;
 
@@ -241,8 +201,6 @@ export async function GET(request: Request) {
     return cronAuthFailureResponse();
   }
   const task: CronTask = CRON_TASKS[job];
-  // runCron catches task failures; anything thrown before that must still
-  // become a structured 500, never an uncaught rejection.
   try {
     return await runCron(
       job,

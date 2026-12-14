@@ -27,10 +27,6 @@ function SheetFormSkeleton() {
   )
 }
 
-/**
- * Loads the full customer detail (+ groups) by its route slug and
- * renders the reusable edit form inside the Service Order sheet.
- */
 export function CustomerEditSheetBody({
   customerSlug,
   onSaved,
@@ -63,10 +59,6 @@ export function CustomerEditSheetBody({
   )
 }
 
-/**
- * Loads the full asset detail by its route slug and renders the reusable edit
- * form inside the Service Order sheet.
- */
 export function AssetEditSheetBody({
   assetSlug,
   onSaved,

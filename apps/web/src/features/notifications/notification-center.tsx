@@ -41,11 +41,6 @@ import { calibraApi } from '@/utils/api'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { notificationKeys } from '@/features/notifications/keys'
 
-/**
- * `indicator`: `count` puts the unread number on the bell; `dot` (the lab
- * shell's rail, spec §2.1: numbers live in the views panel, the rail only
- * signals) shows a dot and keeps the number in the name and tooltip.
- */
 export function NotificationCenter({
   indicator = 'count',
 }: {
@@ -53,7 +48,6 @@ export function NotificationCenter({
 } = {}) {
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
-  // Remount the inbox when its scope changes, including any pending UI state.
   return (
     <ScopedNotificationCenter
       key={`${activeOrganizationId}:${isContextSwitching}`}
@@ -78,10 +72,6 @@ function ScopedNotificationCenter({
   const [page, setPage] = useState(1)
   const queryClient = useQueryClient()
   const count = useUnreadNotificationsData({ organizationKey, enabled })
-  // Mirrors the same feed to the OS taskbar badge and native notifications.
-  // Scoped here so it starts and stops with the organization the centre is
-  // showing — a badge counting another tenant's unread would be worse than no
-  // badge at all.
   useDesktopNotificationBridge({
     enabled: enabled && isDesktopRuntime(),
     organizationKey,

@@ -19,20 +19,12 @@ async function readPortalSession() {
 
 async function activatePortalOrganization(organizationId: string) {
   const result = await portalOrganization.setActive({ organizationId });
-  // Plain copy on purpose: this runs in the route's beforeLoad, which is part
-  // of the initial bundle graph, and the auth message catalog is not.
   if (result.error) {
     throw new Error(t`Falha ao ativar a organização`);
   }
 }
 
 export const Route = createFileRoute("/_authenticated")({
-  // Settle the session before any authenticated route renders (parity with
-  // apps/web). The session, the client organizations and the lab branding are
-  // requested together; the only dependent step is activating the right
-  // organization, and only when the session does not already point at it. The
-  // component below keeps its own session check as defense in depth for
-  // sessions lost after load.
   beforeLoad: async ({ context, location, preload }) => {
     if (preload) return { startup: null };
 

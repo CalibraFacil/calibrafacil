@@ -89,7 +89,6 @@ export function ContaAzulCard({
 }: {
   integration: IntegrationSummary | null
   onRefresh: () => Promise<void>
-  /** Set when the OAuth callback sent the browser back with an error. */
   oauthError?: { reason: string | null } | null
 }) {
   return (
@@ -143,8 +142,6 @@ function ContaAzulCardBody({
     />
   )
 }
-
-// ── Disconnected hero ─────────────────────────────────────────────────────────
 
 function ContaAzulConnect({
   compact,
@@ -247,8 +244,6 @@ function ContaAzulConnect({
     </section>
   )
 }
-
-// ── Connected panel ───────────────────────────────────────────────────────────
 
 function ContaAzulPanel({
   config,

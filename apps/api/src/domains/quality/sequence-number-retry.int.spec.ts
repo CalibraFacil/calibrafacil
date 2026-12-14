@@ -1,17 +1,3 @@
-/**
- * sequence-number-retry.int.spec.ts [HIGH RISK].
- *
- * CAPA and NC numbers are sequential per laboratory and year; two creators that
- * read the same last number collide on the unique index. The retry loop must
- * recognise the violation Drizzle wraps (`Failed query: ...`, SQLSTATE 23505 in
- * `.cause`) and try again with the next number, on the org-scoped path (each
- * attempt a savepoint of the caller's transaction).
- *
- *   REQ-18D-SEQ-1  n concurrent CAPA creators through orgDb(lab).transaction all
- *                  succeed with distinct numbers.
- *   REQ-18D-SEQ-2  Same for NC, through the write door (`withOrg`).
- *   REQ-18D-SEQ-3  Same for both libs through `withOrg`, mixed.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";

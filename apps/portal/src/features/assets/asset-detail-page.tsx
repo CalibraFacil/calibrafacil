@@ -45,18 +45,6 @@ import { NextActionCard, OOT_ASSESSMENT_ANCHOR } from "./next-action-card";
 import { useInstrumentTimelineSources } from "./timeline-queries";
 import type { AssetDetail, AssetDetailTab } from "./types";
 
-/**
- * The instrument page (spec §3.9, record direction B). One-line header (name,
- * tag, the calibration status); the evidence on the left, a time-ordered
- * timeline of every event the portal knows about this instrument; the rail on
- * the right holds the one thing the instrument waits on (with its button) and
- * the instrument's properties. Each fact has one home: the dates live in the
- * properties, the events in the timeline.
- *
- * The two other views are the ones a customer never needs together with the
- * timeline: the calibration interval (track 1, the customer's to set, and the
- * legal-metrology period) and the as-found drift analysis.
- */
 export function AssetDetailPage({
   assetId,
   tab = "timeline",
@@ -72,8 +60,6 @@ export function AssetDetailPage({
 
   const asset = assetQuery.data;
 
-  // Full-page error only when there is nothing to show: a failed background
-  // refetch keeps the loaded asset and says so inline.
   if (assetQuery.error && !asset && !isPortalNotFound(assetQuery.error)) {
     return (
       <PortalPage>
@@ -135,8 +121,6 @@ function InstrumentRecord({
   const insight = useIntervalInsight(asset.id).data;
   const drifting = insight?.classification === "DRIFTING";
 
-  // The rail waits for the sources that can change the action (out-of-
-  // tolerance notices and events, the instrument's orders); requests cannot.
   const action = timeline.actionReady
     ? instrumentNextAction(timeline.sources)
     : null;
@@ -189,9 +173,6 @@ function InstrumentRecord({
       />
       {notice}
 
-      {/* Phone: the action first, then the evidence, then the properties.
-          From lg: evidence left; action and properties in the right rail.
-          min-w-0: the drift chart's measured SVG must not widen the column. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
           <NextActionCard
@@ -205,7 +186,6 @@ function InstrumentRecord({
         <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {tab === "timeline" ? (
             <>
-              {/* An open impact assessment is the instrument's focus. */}
               <div
                 id={OOT_ASSESSMENT_ANCHOR}
                 className="flex scroll-mt-20 flex-col gap-6 empty:hidden"
@@ -236,7 +216,6 @@ function InstrumentRecord({
   );
 }
 
-/** The latest certificate's verdict, read from its detail. */
 function LastResult({ jobId }: { jobId: string }) {
   const certificate = useCertificateDetail(jobId);
   if (certificate.isPending) return <Skeleton className="h-4 w-20" />;

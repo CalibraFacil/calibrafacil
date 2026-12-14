@@ -3,17 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import { buildCertificateLayoutData } from "./layout-data";
 
-/**
- * The adapter's contract is "read only what the method declares". These tests
- * are written so that a regression toward heuristics fails loudly: the fixture
- * deliberately uses output keys whose SPELLING contradicts their declared
- * metadata, so anything that sniffs `_antes`/`_apos` produces the wrong table.
- *
- * Shapes mirror a real production record (calibration_job
- * id 29): row-scoped formulas yield parallel arrays, and the math engine writes
- * every number as a string.
- */
-
 function massJob(
   overrides: Partial<CertificateJobData> = {},
 ): CertificateJobData {
@@ -48,9 +37,6 @@ function massJob(
       accreditedScope: true,
       dataFields: [
         {
-          // The real shape: a table field whose COLUMNS carry quantityKind.
-          // The adapter must read the table's COLUMNS, not look for flattened
-          // `<table>_<column>` entries (which would silently number every row "Ponto N").
           key: "pontos",
           label: "Pontos",
           type: "table",
@@ -66,9 +52,6 @@ function massJob(
         },
       ],
       formulas: [
-        // NOTE the spelling: the "before" phase formulas are named *_apos and
-        // vice versa. Only the declared `phase` is correct. A suffix heuristic
-        // swaps the two tables and this test catches it.
         {
           outputKey: "media_apos",
           expression: "x",
@@ -212,12 +195,7 @@ describe("buildCertificateLayoutData", () => {
       "Resultados antes do ajuste",
       "Resultados após o ajuste",
     ]);
-    // The *_apos-named formulas are declared phase "before", so their values
-    // must land in the as-found table. Suffix sniffing puts them second.
     expect(data.resultTables[0]?.rows[0]?.error).toBe("-500");
-    // U = 12,345 -> 12 (2 s.f.), whose last significant figure is the units
-    // digit, so -1,2 correctly rounds to -1. The point of the assertion is
-    // WHICH table it landed in, not the rounding.
     expect(data.resultTables[1]?.rows[0]?.error).toBe("-1");
     expect(data.resultTables[1]?.rows[0]?.expandedUncertainty).toBe("12");
   });
@@ -225,8 +203,6 @@ describe("buildCertificateLayoutData", () => {
   it("applies the A.6.3 rounding rule across the whole row", () => {
     const data = unwrap(buildCertificateLayoutData(massJob()));
     const row = data.resultTables[0]?.rows[0];
-    // U = 290,56... -> 290 (2 s.f., last figure in the tens), so the error is
-    // rounded to the tens too: -500,4 prints as -500, not -500,4.
     expect(row?.expandedUncertainty).toBe("290");
     expect(row?.error).toBe("-500");
     expect(row?.indication).toBe("499500");
@@ -238,9 +214,6 @@ describe("buildCertificateLayoutData", () => {
     expect(data.resultTables[0]?.rows[1]?.effectiveDegreesOfFreedom).toBe("12");
   });
 
-  // CAL-2026-0093 (Marte AUY220, d = 0,1 mg), the record a reviewer compared
-  // with the lab app: its 10 g point printed ν(eff) = 139 here while k = 2,02
-  // was the t at ν = 138 (the engine's `student_t_inverse_2t` truncates).
   it("prints ν_eff truncated (GUM G.4.1), the ν its k was computed with", () => {
     const job = massJob();
     const data = unwrap(
@@ -262,8 +235,6 @@ describe("buildCertificateLayoutData", () => {
       "40972",
     ]);
     expect(rows.map((row) => row.coverageFactor)).toEqual(["2,02", "2,00"]);
-    // U keeps the zero its rounding to two digits produced: "0,00090", not
-    // "0,0009"; the error sits on U's last digit (NIT-DICLA-021 A.6.3).
     expect(rows.map((row) => row.expandedUncertainty)).toEqual([
       "0,00022",
       "0,00090",
@@ -291,8 +262,6 @@ describe("buildCertificateLayoutData", () => {
 
   it("labels rows from the declared reference column", () => {
     const data = unwrap(buildCertificateLayoutData(massJob()));
-    // No thousands separator: "1.000" is a pt-BR grouping but reads as a
-    // decimal point, and the results table prints the same magnitudes ungrouped.
     expect(data.resultTables[0]?.rows.map((row) => row.point)).toEqual([
       "500 g",
       "1000 g",
@@ -300,9 +269,6 @@ describe("buildCertificateLayoutData", () => {
   });
 
   it("renders a single untitled-by-phase table when no phase is declared", () => {
-    // A genuinely single-phase method: ONE formula per column, no phase. Just
-    // stripping `phase` from the two-phase fixture would leave two error
-    // formulas over one table, which is the ambiguous case below, not this one.
     const job = massJob();
     job.methodSnapshot.formulas = (job.methodSnapshot.formulas ?? [])
       .filter((formula) => formula.reporting?.phase !== "after")
@@ -315,11 +281,6 @@ describe("buildCertificateLayoutData", () => {
     expect(data.resultTables[0]?.title).toBe("Resultados da calibração");
   });
 
-  // An older shape, still frozen into every snapshot taken before the
-  // method was re-seeded: media_indicacao and erro_indicacao BOTH declared
-  // "primary_result" for the same phase. Taking the first would print the mean
-  // indication under the "Erro" heading — a wrong number under a right label,
-  // which is the worst possible failure for a regulated document.
   it("refuses when two formulas claim the same column in the same phase", () => {
     const job = massJob();
     const formulas = job.methodSnapshot.formulas ?? [];
@@ -333,7 +294,6 @@ describe("buildCertificateLayoutData", () => {
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("unreachable");
     const why = result.reasons.join(" ");
-    // The message must name BOTH culprits so an operator can act on it.
     expect(why).toContain("media_apos");
     expect(why).toContain("erro_apos");
     expect(why).toContain("Reexecute");
@@ -345,7 +305,6 @@ describe("buildCertificateLayoutData", () => {
       (formula) => formula.reporting?.role !== "expanded_uncertainty",
     );
     const result = buildCertificateLayoutData(job);
-    // A blocked issuance is recoverable; a table built by guessing is not.
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("unreachable");
     expect(result.reasons.join(" ")).toContain("expanded_uncertainty");
@@ -361,18 +320,12 @@ describe("buildCertificateLayoutData", () => {
   });
 
   it("prints the repeatability dispersion the method computed", () => {
-    // cg-18 §6.1: the readings exist to produce s. This column was hardcoded
-    // to null, so every certificate showed an em dash while the engine had the
-    // number all along.
     const data = unwrap(buildCertificateLayoutData(massJob()));
     expect(data.repeatability?.rows[0]?.value).toBe("0,5");
     expect(data.repeatability?.rows[0]?.readings).toHaveLength(3);
   });
 
   it("formats block values exactly like the results table", () => {
-    // toLocaleString's default grouping renders 499500 as "499.500", which is a
-    // pt-BR thousands separator but reads as a decimal point — and the very
-    // same magnitude prints ungrouped in the results table two sections above.
     const data = unwrap(buildCertificateLayoutData(massJob()));
     expect(data.eccentricity?.rows[0]?.before).toBe("499500");
     expect(data.repeatability?.rows[0]?.readings[0]).toBe("999000");
@@ -391,16 +344,11 @@ describe("buildCertificateLayoutData", () => {
   });
 
   it("never invents a conformity verdict", () => {
-    // §7.8.6.2 needs a decision rule the method must declare. None do, so no
-    // certificate may carry a verdict.
     const data = unwrap(buildCertificateLayoutData(massJob()));
     expect(data.conformity).toBeNull();
   });
 
   it("prints a standard's validity on the calendar day that was typed, not the evening before", () => {
-    // The standard's "next calibration" is a date typed into a date field and
-    // stored at UTC midnight; formatted as a moment in São Paulo it printed
-    // 31/12/2026 on the certificate.
     const data = unwrap(buildCertificateLayoutData(massJob()));
     expect(data.standards[0]?.validUntilText).toBe("01/01/2027");
   });
@@ -422,8 +370,6 @@ describe("buildCertificateLayoutData", () => {
         coverageFactor: 2,
       },
     ];
-    // §7.8.4.1(c) cannot be evidenced without a calibrating body, and guessing
-    // one from the certificate number is worse than omitting the sentence.
     expect(
       unwrap(buildCertificateLayoutData(unattributed))
         .traceabilityStatementText,
@@ -459,15 +405,10 @@ describe("buildCertificateLayoutData", () => {
 });
 
 describe("certificate date block (REQ-FMT-2)", () => {
-  // The certificate prints dates in the laboratory's zone (America/Sao_Paulo)
-  // and the numbers in pt-BR, whatever the server's own zone. This pins the
-  // rendered text: the formatting layer must not change a byte of it.
   it("REQ-FMT-2: prints moments in São Paulo, calendar days as named, numbers in pt-BR", () => {
     const data = unwrap(
       buildCertificateLayoutData(
         massJob({
-          // 22:30 on 25/06 and 23:30 on 26/06 in São Paulo (01:30Z / 02:30Z
-          // on the next UTC day): the UTC day would print one day later.
           performedAt: new Date("2026-06-26T01:30:00Z"),
           approvedAt: new Date("2026-06-27T02:30:00Z"),
           serviceOrder: {

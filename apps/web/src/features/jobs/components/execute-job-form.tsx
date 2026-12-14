@@ -147,8 +147,6 @@ export function ExecuteJobForm({
     convertCanonicalValueToDisplayUnit,
   } = useAssetUnitConversion(assetBaseMeasurementUnit)
 
-  // The worksheet as the server saved it: the one loader the board's submit
-  // check judges too, so both read the same values.
   const [initialValues] = useState(() => executionInitialValues(job))
   const [formData, setFormData] = useState<Record<string, unknown>>(
     initialValues.formData,
@@ -156,8 +154,6 @@ export function ExecuteJobForm({
   const [selectedStandardIds, setSelectedStandardIds] = useState<number[]>(
     initialValues.selectedStandardIds,
   )
-  // What the last draft save answered about standards the job carries that are
-  // no longer valid: the save went through, the submit will refuse.
   const [standardWarnings, setStandardWarnings] = useState<
     JobExecutionWarning[]
   >([])
@@ -185,24 +181,15 @@ export function ExecuteJobForm({
   const [backdateReason, setBackdateReason] = useState(
     initialValues.backdateReason,
   )
-  // The execution date follows the cloud's submit rules (not in the future, a
-  // reason beyond 7 days back); see parseExecutionPerformedAt in ./forms.
-  // Deliberate live-clock read: the rules are measured against the real clock
-  // at the moment the technician submits, not a value frozen at mount. This
-  // project does not run React Compiler, so nothing memoizes it.
   // oxlint-disable-next-line react/purity
   const performedAtState = parseExecutionPerformedAt(
     { date: performedAt, backdateReason },
     new Date(),
   )
-  // ISO/IEC 17025 §7.8.2.1(n) — printed on the certificate when filled.
   const [methodDeviations, setMethodDeviations] = useState(
     initialValues.methodDeviations,
   )
 
-  // --- Unsaved-readings protection -----------------------------------------
-  // Everything the technician can type, as one comparable value. Dirty is
-  // derived from it (current vs last saved/loaded), never tracked by effects.
   const currentValues = useMemo(
     (): ExecutionFormValues => ({
       formData,
@@ -225,8 +212,6 @@ export function ExecuteJobForm({
       methodDeviations,
     ],
   )
-  // The values last loaded from / saved to the server; the first render's
-  // values are exactly what was loaded from the job.
   const [savedValues, setSavedValues] = useState(currentValues)
   const isDirty = useMemo(
     () => isExecutionFormDirty(currentValues, savedValues),
@@ -241,7 +226,6 @@ export function ExecuteJobForm({
     [draftScope, job.id],
   )
   const serverUpdatedAt = job.updatedAt ?? null
-  // A local draft newer than the server's data is offered, never auto-applied.
   const [draftOffer, setDraftOffer] = useState<ExecutionFormValues | null>(
     () =>
       scope && isExecutionEditable(job.status)
@@ -252,8 +236,6 @@ export function ExecuteJobForm({
           })
         : null,
   )
-  // Set right before this page navigates itself away after a save/submit, since
-  // the render that clears the dirt has not committed when navigate() runs.
   const leaveAllowed = useRef(false)
 
   const restoreDraft = () => {
@@ -272,7 +254,6 @@ export function ExecuteJobForm({
     if (scope) clearExecutionDraft(scope)
     setDraftOffer(null)
   }
-  // Keep the readings recoverable even though the debounce has not fired.
   const flushDraftBeforeLeaving = () => {
     if (scope) {
       writeExecutionDraft({
@@ -287,10 +268,6 @@ export function ExecuteJobForm({
     (section: keyof typeof sectionsOpen) => (open: boolean) =>
       setSectionsOpen((s) => ({ ...s, [section]: open }))
 
-  // The last save THIS session made, and where it landed. Nothing on open:
-  // the job's `updatedAt` moves on any write (assignment, a status move, a
-  // sync), so it never stands in for "the readings were saved", and the job
-  // carries no separate execution-save time.
   const saveTarget = useBenchSaveTarget()
   const [lastSave, setLastSave] = useState<BenchLastSave | null>(null)
   const recordSave = (values: ExecutionFormValues) => {
@@ -298,8 +275,6 @@ export function ExecuteJobForm({
     setLastSave({ at: new Date(), target: saveTarget })
   }
 
-  // The submission hook cannot write the ref it is handed (hook arguments are
-  // read-only), so the form hands it this instead.
   const allowLeave = () => {
     leaveAllowed.current = true
   }
@@ -422,8 +397,6 @@ export function ExecuteJobForm({
   const isPerformedDateValid = performedAtState.field !== 'performedAt'
   const isBackdateReasonSatisfied = performedAtState.field !== 'backdateReason'
 
-  // One source for the submit button, the reason next to it and the bar's
-  // counter (date + location + required readings).
   const submitGate = executionSubmitGate({
     manualFields,
     formData,
@@ -473,9 +446,7 @@ export function ExecuteJobForm({
     selectedIndicatorPosition,
   }
 
-  // --- Bench: points, steps, gating, live result ---------------------------
   const navigate = useNavigate()
-  // Deliberate live-clock read, as for the execution date above.
   // oxlint-disable-next-line react/purity
   const now = new Date()
 
@@ -504,7 +475,6 @@ export function ExecuteJobForm({
         }
       : null
 
-  // The row the grid reports as focused; until then, the first point.
   const [reportedPoint, setReportedPoint] = useState<BenchActivePoint | null>(
     null,
   )
@@ -550,7 +520,6 @@ export function ExecuteJobForm({
     selectedStandardIds,
     snapshot: job.standardsSnapshot ?? null,
     activeStandards: standardsData,
-    // The bench's list may be paged: never call a standard missing from it.
     activeListComplete: false,
     performedAt: performedAtState.instant
       ? new Date(performedAtState.instant)
@@ -638,9 +607,6 @@ export function ExecuteJobForm({
     environmentWarningCount: envWarnings.length,
     selectedStandardCount: selectedStandardIds.length,
     standardProblemCount: problemStandardIds.size,
-    // The alerts the checklist lists, one for one. A missing "not performed"
-    // reason is a submit blocker (the gate refuses it), listed and counted
-    // there, never also as an alert.
     alertCount: checklistAlerts.length,
   })
 
@@ -686,7 +652,6 @@ export function ExecuteJobForm({
       })),
   ]
 
-  // Open the section a step lives in, then move there once it has rendered.
   const openSectionsFor = (stepId: string, elementId?: string) => {
     if (stepId === BENCH_STEP.environment) setSectionOpen('environment')(true)
     if (stepId === BENCH_STEP.result) setSectionOpen('results')(true)
@@ -784,9 +749,6 @@ export function ExecuteJobForm({
       <ExecutionNavigationGuard
         Gate={UnsavedChangesGate}
         shouldBlock={() => {
-          // The permission a save/submit grants is for ONE navigation, the one
-          // it starts: consumed here, so a later navigation (after that one
-          // was cancelled, or the next edit) is guarded again.
           if (leaveAllowed.current) {
             leaveAllowed.current = false
             return false
@@ -804,8 +766,6 @@ export function ExecuteJobForm({
       <FocusShell
         onExit={exitBench}
         exitLabel={t({ message: 'Sair', context: 'leave the bench' })}
-        // Under `lg`: the result rail is a bottom sheet and the step header
-        // stays at the top of the work while it scrolls.
         className="grid-cols-1 [&_[data-slot=focus-shell-aside]]:max-lg:hidden [&_[data-slot=focus-shell-rail-mobile]]:sticky [&_[data-slot=focus-shell-rail-mobile]]:top-0 [&_[data-slot=focus-shell-rail-mobile]]:z-10 [&_[data-slot=focus-shell-rail-mobile]]:bg-background"
         title={
           <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1">
@@ -898,7 +858,6 @@ export function ExecuteJobForm({
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <SyncConflictReturnNotice search={conflictReturn} />
 
-          {/* Preparação: the instrument, the date, the standards, the place */}
           <div
             id={stepElementId(BENCH_STEP.preparation)}
             tabIndex={-1}
@@ -932,7 +891,6 @@ export function ExecuteJobForm({
               />
             </div>
 
-            {/* A standard the job carries went stale: the save kept the readings */}
             {staleStandardItems.length > 0 && (
               <ExecuteStaleStandardsAlert
                 items={staleStandardItems}
@@ -981,7 +939,6 @@ export function ExecuteJobForm({
             </div>
           </div>
 
-          {/* Condições ambientais */}
           <div
             id={stepElementId(BENCH_STEP.environment)}
             tabIndex={-1}
@@ -999,7 +956,6 @@ export function ExecuteJobForm({
             />
           </div>
 
-          {/* Leituras: one wrapper per table (`data-bench-field-wrapper`) */}
           <div
             id={stepElementId(BENCH_STEP.readings)}
             tabIndex={-1}
@@ -1024,7 +980,6 @@ export function ExecuteJobForm({
             </ExecuteMeasurementCard>
           </div>
 
-          {/* Resultado: every formula, the criteria, the audit pins */}
           <div
             id={stepElementId(BENCH_STEP.result)}
             tabIndex={-1}
@@ -1079,7 +1034,6 @@ export function ExecuteJobForm({
               <Trans>Resultado ao vivo</Trans>
             </SheetTitle>
           </SheetHeader>
-          {/* A plain vertical scroller: text wraps to the sheet's width. */}
           <div className="min-h-0 overflow-y-auto px-6 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             {resultRail}
           </div>
@@ -1089,23 +1043,19 @@ export function ExecuteJobForm({
   )
 }
 
-/** "Ambiente registrado.", read out when the conditions' state changes. */
 function environmentAnnouncement(environmentStatus: string) {
   const status = environmentStatus.toLowerCase()
   return t`Ambiente ${status}.`
 }
 
-/** Run after the next paint: a section opened now has rendered by then. */
 function afterRender(run: () => void) {
   requestAnimationFrame(() => requestAnimationFrame(run))
 }
 
-/** The element a step scrolls to. */
 function stepElementId(stepId: string) {
   return `bench-step-${stepId}`
 }
 
-/** "20,1 °C · 48 %UR · 1013 hPa", the conditions recorded so far. */
 function formatEnvironmentSummary(
   environment: ExecutionFormValues['environment'],
 ): string | null {
@@ -1127,10 +1077,6 @@ function humidityText(humidity: string) {
   return t`${humidity} %UR`
 }
 
-/**
- * The validity the job's standards snapshot froze, when it carries one (the
- * snapshot contract has `nextCalibrationDate`; the bench's type predates it).
- */
 function snapshotValidThrough(snapshot: StandardSnapshotItem): string | null {
   return 'nextCalibrationDate' in snapshot &&
     typeof snapshot.nextCalibrationDate === 'string' &&

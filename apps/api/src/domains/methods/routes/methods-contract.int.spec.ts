@@ -1,15 +1,3 @@
-/**
- * methods-contract.int.spec.ts: the cloud half of the methods endpoint
- * definitions (`packages/contracts/src/endpoints/methods.ts`). The reads and
- * writes `methods.int.spec.ts` and `methods-lifecycle.int.spec.ts` do not parse
- * against a definition are called for real (real handlers, real middleware,
- * real Postgres) and their bodies are parsed with the response schemas of the
- * definitions: the template catalog (served verbatim from the registry), the
- * audit log, create, the builder's compile (200 and 422) and the approval
- * request. `mount` also checks every body in the integration tier
- * (`checkEndpointResponses`), so the lifecycle specs cover the other steps.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { methodEndpoints } from "@calibra-facil/contracts";
@@ -31,7 +19,6 @@ const DATA_FIELDS = [
   },
 ];
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,

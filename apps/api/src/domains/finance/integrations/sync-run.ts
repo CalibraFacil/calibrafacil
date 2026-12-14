@@ -102,7 +102,6 @@ async function createRunningSyncItem(params: {
 }) {
   const id = crypto.randomUUID();
 
-  // The attempt number and the row that takes it commit together.
   const attemptCount = await orgDb(params.organizationId).transaction(
     async (o) => {
       const attempt = await getNextSyncItemAttempt(o, {
@@ -255,9 +254,6 @@ export async function runIntegrationSync(params: {
     const loadedPayloads = await orgDb(params.organizationId).transaction((o) =>
       loadTargetPayloads(params.organizationId, params.target, params.limit, o),
     );
-    // Catalog runs against Conta Azul only push the kinds the connection
-    // enabled (services vs products/materials) instead of failing per item.
-    // Omie takes services only.
     const payloads =
       params.target === "catalog_item" && isOmie
         ? filterOmieCatalogPayloads(loadedPayloads.filter(isCatalogItemPayload))
@@ -322,8 +318,6 @@ export async function runIntegrationSync(params: {
           error,
         });
 
-        // A refused credential or an Omie block stops the run: the next
-        // records would fail the same way (and feed Omie's block).
         if (
           isContaAzulReconnectRequiredError(error) ||
           isOmieRunStoppingError(error)

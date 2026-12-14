@@ -59,10 +59,6 @@ export function EmptyHeader({
   );
 }
 
-/**
- * The icon tile of an empty state. With `variant="icon"` two tilted tiles sit
- * behind it; `size="sm"` shrinks the front and both back tiles together.
- */
 export function EmptyMedia({
   className,
   variant = "default",
@@ -103,14 +99,8 @@ export function EmptyMedia({
   );
 }
 
-/** Heading levels an empty state's title can take; `div` when it is not a heading. */
 export type EmptyTitleElement = "h2" | "h3" | "h4" | "div";
 
-/**
- * The empty state's title. A heading (`h3` by default, under the page's `h1`
- * and a section's `h2`); pass `as="h2"` when the empty state is the page's
- * main content, `as="div"` when a heading would be noise (inside a menu).
- */
 export function EmptyTitle({
   className,
   as: Element = "h3",
@@ -160,22 +150,6 @@ export function EmptyContent({
   );
 }
 
-/**
- * The designed empty / zero state in one call: icon tile, title, one line of
- * explanation and up to two actions. `size="sm"` fits inside a panel or a
- * table body (the icon tile and its back tiles shrink with it); `default`
- * fills a page section. The title is an `h3` unless `titleAs` says otherwise;
- * other props (`id`, `data-tour`, `aria-*`) go to the root.
- *
- * ```tsx
- * <EmptyState
- *   icon={CalibrationIcon}
- *   title="Nenhuma calibração ainda"
- *   description="Abra uma calibração para um equipamento de cliente."
- *   actions={<Button render={<Link to="/dashboard/jobs/new" />}>Nova calibração</Button>}
- * />
- * ```
- */
 export function EmptyState({
   icon: Icon,
   title,
@@ -188,7 +162,6 @@ export function EmptyState({
 }: Omit<ComponentProps<"div">, "title" | "children"> & {
   icon?: LucideIcon;
   title: ReactNode;
-  /** Heading level of the title (default `h3`; see `EmptyTitle`). */
   titleAs?: EmptyTitleElement;
   description?: ReactNode;
   actions?: ReactNode;

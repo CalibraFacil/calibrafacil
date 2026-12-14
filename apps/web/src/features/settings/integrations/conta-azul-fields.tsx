@@ -149,7 +149,6 @@ export function ContaAzulTextSetting({
   )
 }
 
-/** A single sync-domain toggle rendered as a switch row. */
 export function DomainSwitchRow({
   checked,
   description,

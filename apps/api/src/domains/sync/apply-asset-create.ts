@@ -123,10 +123,6 @@ export async function applyCreateLocalAsset(
     }
   }
 
-  // Tag uniqueness is per lab org — scope the collision check to
-  // the caller's org (join asset → customer) so a desktop-created asset whose tag
-  // is used only by ANOTHER lab is not falsely rejected (and cannot read/probe
-  // another tenant's tags). The DB enforces UNIQUE(lab_organization_id, tag).
   const [existingAsset] = await input.o
     .select({ id: asset.id })
     .from(asset)
@@ -151,9 +147,6 @@ export async function applyCreateLocalAsset(
     values.lastCalibrationDate,
     labZone,
   );
-  // Legal-metrology (mirrors the cloud asset-create route): resolve the regime
-  // trio + derive next_legal_verification_date so a desktop-created LEGAL instrument lands
-  // consistent (REQ-MLR-003/030/031 + REQ-INSTALL-002), not as a half-set state.
   const installedAt = calendarDateFromInput(values.installedAt, labZone);
   const regimeWrite = resolveAssetRegimeWrite({
     metrologyRegime: values.metrologyRegime,
@@ -173,17 +166,11 @@ export async function applyCreateLocalAsset(
     baseMeasurementUnit: baseMeasurementUnitResult.baseMeasurementUnit,
   });
 
-  // Written on the event's transaction (`input.o`): the asset and its audit row
-  // are one atomic unit with the claim and the audit of the event.
   const [newAsset] = await input.o
     .insert(asset)
     .values({
       unitId,
       customerId: values.customerId,
-      // Denormalize the lab org from the (already org-scoped)
-      // customer so the desktop-synced asset satisfies UNIQUE(lab_org, tag).
-      // foundCustomer was fetched WHERE labOrganizationId =
-      // memberData.organizationId, so this is the device's own lab org.
       labOrganizationId: foundCustomer.labOrganizationId,
       assetTypeId: values.assetTypeId,
       name: values.name,

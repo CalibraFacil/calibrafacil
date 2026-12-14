@@ -17,62 +17,6 @@ import type {
   TemplateProductDefinition,
 } from "../types";
 
-/**
- * Relative-humidity indication-error calibration of a thermohygrometer against
- * a dew-point reference, using the Magnus saturation-vapour-pressure formula.
- *
- * ⚠️ DRAFT — pending metrologist review. The Magnus formula + coefficients were
- * read from the cited source; uncertainty is propagated through the exp() terms
- * by the GUM engine (no hand-derived sensitivity coefficients). Sources READ in
- * full from their PDFs (not merely cited):
- *   - WMO No. 8, Guide to Instruments and Methods of Observation (CIMO Guide),
- *     Annex 4.B (read) — saturation vapour pressure over water:
- *     e_w(t) = 6.112·exp(17.62·t/(243.12 + t)), t in °C, e_w in hPa, declared
- *     VALID over WATER from −45 to 60 °C (pure phase); the annex also gives RH
- *     directly as U = 100·e'_w(p,t_d)/e'_w(p,t), with the enhancement factor
- *     f(p) cancelling in the ratio. Over ice it uses a DIFFERENT set
- *     (6.112·exp(22.46·t/(272.62 + t)), −65 to 0 °C) — out of scope here.
- *     Primary record: https://library.wmo.int/records/item/41650
- *     Programme page:  https://community.wmo.int/en/activity-areas/imop/wmo-no_8
- *   - EA-4/02 M:2022 "Evaluation of the Uncertainty of Measurement in
- *     Calibration" (read): §5.1 — k = 2 when a normal distribution applies and
- *     u_c is reliable; §5.2 — Central Limit Theorem (N ≥ 3 well-behaved
- *     distributions ⇒ output normal); §5.3 — reliability holds unless a Type A
- *     term rests on fewer than ten observations; Appendix E2(b) — a Type B
- *     contribution is taken with infinite degrees of freedom (ν = ∞); Table E.1
- *     — ν_eff = ∞ ⇒ k = 2,00. All inputs here are Type B ⇒ ν_eff = ∞ ⇒ k = 2.
- *     https://www.enac.es/documents/7020/635abf3f-262a-4b3b-952f-10336cdfae9e
- *
- * Model: RH_ref = 100·e_w(t_d)/e_w(t) (actual vapour pressure at the reference
- * dew point t_d over saturation at air temperature t); E = RH_ind − RH_ref. A
- * dimensionless factor c_aprox (nominal 1) carries the formula-approximation
- * uncertainty of the Magnus fit (see below).
- *
- * Magnus-approximation uncertainty (the one substantive numerical gap, now
- * MODELLED): the Magnus fit with the 6.112/17.62/243.12 coefficients is the
- * Sonntag-1990 set (SA90). Alduchov & Eskridge (1996, J. Appl. Meteor. 35:601,
- * Table III) report a MAXIMUM relative error of 0,597 % for this SA90 set over
- * −40…50 °C (worst case near −35 °C) versus the reference formulations — NOT a
- * k = 2 figure and NOT stated in the WMO annex. It is a deviation BOUND, so it
- * is modelled as a rectangular half-width a = 0,597 % ⇒ u = a/√3 (ν = ∞) on the
- * RH reference. [VERIFICAR] the magnitude: at typical room points the deviation
- * is well below the −35 °C worst case, so a metrologist may justify a smaller a.
- *
- * Coverage: k = 2 is DECIDED, not assumed. The three measured inputs are Type B
- * ⇒ ν_eff = ∞ (EA-4/02 App. E2(b)) ⇒ Table E.1 gives k = 2,00, consistent with
- * §5.1 (normal + reliable). The coverageFactor is therefore set to 2 below.
- * NOTE for future revisions: if a Type A term based on FEW observations is ever
- * introduced (e.g. a repeated-reading column), DROP the explicit coverageFactor
- * so the engine derives a Student-t k from ν_eff (Welch–Satterthwaite) — the
- * engine supports that for measurement models (see force-indication).
- *
- * Magnus coefficients (6.112 hPa, 17.62, 243.12 °C) match the WMO Annex 4.B
- * over-water set EXACTLY — DO NOT change them.
- *
- * The template authors a SINGLE product-format definition; the compilable draft
- * is derived via the shared buildDraftFromProduct.
- */
-
 const METHOD_NAME = "Calibração de Termohigrômetro (UR) por Erro de Indicação";
 const HYGROMETER_ASSET_TYPE_SLUG = "termohigrometro";
 const methodDescription =
@@ -80,7 +24,6 @@ const methodDescription =
 
 const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_umidade" } as const;
 
-// Magnus saturation vapour pressure e_w(T) over water (WMO CIMO Annex 4.B).
 const e_w = (tempSymbol: string) =>
   `6.112 * exp(17.62 * ${tempSymbol} / (243.12 + ${tempSymbol}))`;
 
@@ -118,7 +61,6 @@ const dataFields = [
   },
 ];
 
-// Display formulas (grounded in WMO Magnus). Reported alongside the result.
 const formulas = [
   {
     outputKey: "es_t",
@@ -139,7 +81,6 @@ const formulas = [
   {
     outputKey: "ur_referencia",
     label: "UR de referência",
-    // RH = 100 · e_w(t_d) / e_w(t) (WMO CIMO). The 6.112 multiplier cancels.
     expression: "100 * es_td / es_t",
     scope: ROW_SCOPE,
     unit: "%RH",
@@ -151,35 +92,18 @@ const formulas = [
   },
 ];
 
-// Magnus formula-approximation half-width (rectangular bound), as a RELATIVE
-// fraction on the RH reference. From Alduchov & Eskridge (1996) Table III, the
-// SA90 (6.112/17.62/243.12) over-water set has a MAXIMUM relative error of
-// 0,597 % over −40…50 °C — a deviation bound, not a k=2 figure. Modelled as a
-// rectangular half-width a ⇒ u = a/√3 (ν = ∞). [VERIFICAR] the magnitude.
 const MAGNUS_APPROX_HALF_WIDTH = 0.00597;
-// u = a/√3. Entered as a reduced standard uncertainty (distribution documented
-// in governance.verificarItems) so the clean Type B input does not trip the
-// engine's INVALID_TYPE_B_CONFIGURATION "do-not-split-source-fields" guard.
 const MAGNUS_APPROX_STANDARD_UNCERTAINTY =
   MAGNUS_APPROX_HALF_WIDTH / Math.sqrt(3);
 
-// GUM model for the indication error, propagating through the exp() terms.
 const measurementModels = [
   {
     key: "erro_ur",
     label: "Erro de indicação de UR (E)",
     scope: ROW_SCOPE,
     measurand: "E",
-    // E = RH_ind − c_aprox·100·e_w(t_d)/e_w(t); Magnus inlined in the base
-    // quantities so the engine differentiates through exp() (correct sensitivity
-    // coefficients). c_aprox (nominal 1) carries the Magnus-fit approximation
-    // uncertainty onto the RH-reference term.
     expression: `leitura_ur - c_aprox * 100 * (${e_w("ponto_orvalho")}) / (${e_w("temperatura")})`,
     outputUnit: "%RH",
-    // k = 2 is DECIDED: all quantities are Type B ⇒ ν_eff = ∞ (EA-4/02 App.
-    // E2(b)) ⇒ Table E.1 ⇒ k = 2,00, consistent with §5.1 (normal + reliable).
-    // If a Type A term based on FEW observations is added later, DROP this
-    // explicit coverageFactor so the engine derives a Student-t k from ν_eff.
     coverageFactor: 2,
     correlations: [],
     covariances: [],
@@ -193,7 +117,6 @@ const measurementModels = [
           columnKey: "leitura_ur",
         },
         unit: "%RH",
-        // [VERIFICAR] resolution + short-term instability of the DUT reading.
         uncertainty: {
           kind: "direct_standard_uncertainty",
           standardUncertainty: 0.2,
@@ -207,7 +130,6 @@ const measurementModels = [
           columnKey: "temperatura",
         },
         unit: "°C",
-        // [VERIFICAR] reference thermometer standard uncertainty.
         uncertainty: {
           kind: "direct_standard_uncertainty",
           standardUncertainty: 0.1,
@@ -221,19 +143,13 @@ const measurementModels = [
           columnKey: "ponto_orvalho",
         },
         unit: "°C",
-        // [VERIFICAR] dew-point mirror reference standard uncertainty.
         uncertainty: {
           kind: "direct_standard_uncertainty",
           standardUncertainty: 0.2,
         },
       },
       {
-        // Magnus formula-approximation term (Alduchov & Eskridge 1996, Table III,
-        // SA90 set). Nominal 1; its standard uncertainty is the rectangular bound
-        // reduced by √3 (ν = ∞, Type B). [VERIFICAR] the magnitude per operating
-        // range. Not stated in the WMO annex — never present this as a WMO value.
         symbol: "c_aprox",
-        // Dimensionless ("1") correction factor, nominal value 1.
         unit: "1",
         source: { kind: "constant", value: 1 },
         uncertainty: {
@@ -246,9 +162,6 @@ const measurementModels = [
   },
 ];
 
-// No literal "[VERIFICAR]" is rendered in certificate text: a certificate must
-// not announce its own incompleteness. The procedure code defaults to an em-dash
-// placeholder (the [VERIFICAR] lives only in governance.verificarItems).
 const certificateContent = {
   procedureCode: "—",
   referenceStandards: ["WMO No. 8 (CIMO Guide) Anexo 4.B", "EA-4/02 M:2022"],
@@ -336,10 +249,6 @@ function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
   );
 }
 
-// Expected values are CHARACTERIZATION outputs (engine, decimal mode), pinned
-// within the preview's 1e-9 relative tolerance. They lock the formula arithmetic
-// AND the Magnus-approximation term now folded into u_c (k stays 2). Second
-// scenario = OUT-OF-DOMAIN engine smoke-test (see its annotation).
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
     key: "ponto_23C_orvalho12C",
@@ -351,10 +260,6 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       ],
     },
     expected: {
-      // Row-scoped → one value per row. RH_ref = 100·e_w(12)/e_w(23) = 49.954 %RH
-      // (WMO Magnus); E = 50.5 − 49.954 = 0.546 %RH; u_c now includes the Magnus
-      // formula-approximation term (c_aprox) and U = 2·u_c (k stays 2 — all inputs
-      // Type B ⇒ ν_eff = ∞). Pinned from the engine (decimal mode) within 1e-9.
       formulas: {
         ur_referencia: [49.95436074109317],
       },
@@ -368,23 +273,15 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
     },
   },
   {
-    // OUT-OF-DOMAIN smoke-test, NOT an in-spec calibration point: 90/85 °C is
-    // ABOVE the WMO Annex 4.B over-water validity range (−45 to 60 °C). It exists
-    // only to confirm the exp() terms evaluate (no EXPONENT_TOO_LARGE/DOMAIN_ERROR)
-    // at the engine envelope — it does NOT imply the Magnus fit is valid at 90 °C.
     key: "envelope_90C",
     label:
       "Envelope (FORA DO DOMÍNIO −45…60 °C): ar 90 °C, orvalho 85 °C — só teste numérico do motor",
     inputs: {
       pontos_umidade: [{ temperatura: 90, ponto_orvalho: 85, leitura_ur: 75 }],
     },
-    // No expected assertion — confirms the exp() terms evaluate without error
-    // beyond the declared validity range (numeric extrapolation only).
   },
 ];
 
-// Transcrição estruturada do docblock do cabeçalho — fiel, sem metrologia
-// inventada. Fontes lidas em PDF (ver docblock).
 const governance: MetrologyGovernance = {
   summary:
     "Calibração de termohigrômetro (umidade relativa) por erro de indicação contra referência de ponto de orvalho, pela fórmula de Magnus de pressão de vapor de saturação (válida de −45 a 60 °C sobre água). A incerteza-padrão é propagada pelos termos exp() do motor GUM (sem coeficientes de sensibilidade derivados à mão) e inclui um termo de aproximação da própria fórmula. O fator k = 2 é DECIDIDO: todas as entradas são do Tipo B, logo ν_eff = ∞ e a Tabela E.1 da EA-4/02 dá k = 2,00. RASCUNHO pendente de revisão metrológica.",

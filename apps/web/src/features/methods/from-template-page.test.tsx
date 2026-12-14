@@ -22,10 +22,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { parseFromTemplateSearch } from './from-template-search'
 import { FromTemplatePage } from './from-template-page'
 
-// ---------------------------------------------------------------------------
-// Mocks
-// ---------------------------------------------------------------------------
-
 const fromTemplateMock = vi.fn()
 vi.mock('@/utils/api', () => ({
   calibraApi: {
@@ -40,10 +36,6 @@ vi.mock('@/utils/api', () => ({
 }))
 
 const listMock = vi.fn()
-
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
 
 const ENTRY = {
   templateKey: 'weighing-instrument',
@@ -94,20 +86,6 @@ const ENTRY = {
   previewScenarios: [],
 }
 
-// ---------------------------------------------------------------------------
-// Test router harness
-// ---------------------------------------------------------------------------
-
-/**
- * Wrapper component for the from-template route in tests. Mirrors the pattern
- * in apps/web/src/routes/dashboard/methods/from-template.tsx: the route owns
- * validateSearch, the wrapper reads it via useSearch, and passes it as a prop
- * to the feature page (pure props, no Route.use* calls in the feature module).
- *
- * strict:false + parseFromTemplateSearch re-parse avoids the global
- * RegisteredRouter constraint in tests where the router is a minimal in-memory
- * instance rather than the full app route tree.
- */
 function FromTemplateRouteComponent() {
   const rawSearch = useSearch({ strict: false })
   const search = parseFromTemplateSearch(
@@ -116,14 +94,6 @@ function FromTemplateRouteComponent() {
   return <FromTemplatePage search={search} />
 }
 
-/**
- * Build a minimal in-memory TanStack Router that mounts FromTemplatePage at
- * /from-template with search params derived from the URL, without the full
- * application route tree or any loaders that hit the network.
- *
- * This lets tests control the URL and assert that navigation calls update the
- * location (REQ-FTPL-003/004/005/006).
- */
 function buildTestRouter(initialSearch = '') {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -164,19 +134,10 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe('FromTemplatePage — URL-driven wizard', () => {
-  /**
-   * REQ-FTPL-001: absent step param → catalog rendered.
-   * REQ-FTPL-002: unknown step value → catalog rendered, no throw.
-   */
   it('REQ-FTPL-001/002: renders catalog when step is absent or unknown', async () => {
     listMock.mockResolvedValue([ENTRY])
 
-    // Absent step
     const { router: r1 } = buildTestRouter()
     render(<RouterProvider router={r1} />)
     await screen.findByText(ENTRY.defaultName)
@@ -185,7 +146,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     ).toBeTruthy()
     cleanup()
 
-    // Unknown step value — parseFromTemplateSearch maps it to undefined (→ catalog)
     const { router: r2 } = buildTestRouter('step=unknownvalue')
     render(<RouterProvider router={r2} />)
     await screen.findByText(ENTRY.defaultName)
@@ -195,10 +155,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     cleanup()
   })
 
-  /**
-   * REQ-FTPL-003: clicking "Revisar contexto" updates the URL to
-   * { step: 'context', template: <key> }.
-   */
   it('REQ-FTPL-003: "Revisar contexto" pushes context step to URL', async () => {
     listMock.mockResolvedValue([ENTRY])
 
@@ -217,10 +173,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     })
   })
 
-  /**
-   * REQ-FTPL-004: forward navigations push history entries so browser-back
-   * returns to the previous step.
-   */
   it('REQ-FTPL-004: browser history.back() from context returns to catalog', async () => {
     listMock.mockResolvedValue([ENTRY])
 
@@ -247,14 +199,9 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     ).toBeTruthy()
   })
 
-  /**
-   * REQ-FTPL-005: deep-link with step=context but missing/unknown template
-   * renders the catalog, not an error.
-   */
   it('REQ-FTPL-005: step=context with missing template renders catalog', async () => {
     listMock.mockResolvedValue([ENTRY])
 
-    // Missing template
     const { router: r1 } = buildTestRouter('step=context')
     render(<RouterProvider router={r1} />)
     await screen.findByText(ENTRY.defaultName)
@@ -263,7 +210,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     ).toBeTruthy()
     cleanup()
 
-    // Unknown template key
     const { router: r2 } = buildTestRouter('step=context&template=nonexistent')
     render(<RouterProvider router={r2} />)
     await screen.findByText(ENTRY.defaultName)
@@ -272,7 +218,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     ).toBeTruthy()
     cleanup()
 
-    // step=confirm with missing template also falls back
     const { router: r3 } = buildTestRouter('step=confirm')
     render(<RouterProvider router={r3} />)
     await screen.findByText(ENTRY.defaultName)
@@ -282,14 +227,9 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     cleanup()
   })
 
-  /**
-   * REQ-FTPL-006: clicking an already-completed stepper step navigates to
-   * that step's search params. Clicking "Modelo" navigates to { step: 'catalog' }.
-   */
   it('REQ-FTPL-006: stepper back-click navigates to previous step URL', async () => {
     listMock.mockResolvedValue([ENTRY])
 
-    // Start at context step (step 2 is active, step 1 "Modelo" is completed)
     const { router } = buildTestRouter(
       'step=context&template=weighing-instrument',
     )
@@ -299,7 +239,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
       expect(router.state.location.search).toMatchObject({ step: 'context' })
     })
 
-    // Click the "Modelo" back-navigation button in the stepper
     const stepperBack = await screen.findByRole('button', {
       name: /voltar para modelo/i,
     })
@@ -307,20 +246,13 @@ describe('FromTemplatePage — URL-driven wizard', () => {
 
     await waitFor(() => {
       const { search } = router.state.location
-      // step should be absent or 'catalog' after clicking "Modelo"
       expect(search.step === undefined || search.step === 'catalog').toBe(true)
     })
   })
 
-  /**
-   * REQ-FTPL-007: on the confirm step, all three acknowledgement checkboxes
-   * start unchecked and "Criar rascunho" stays disabled until all are checked
-   * and the name is ≥ 2 chars.
-   */
   it('REQ-FTPL-007: acks start unchecked; submit disabled until all checked', async () => {
     listMock.mockResolvedValue([ENTRY])
 
-    // Deep-link straight to confirm step with a valid template
     const { router } = buildTestRouter(
       'step=confirm&template=weighing-instrument',
     )
@@ -331,13 +263,11 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     })
     expect(submit.hasAttribute('disabled')).toBe(true)
 
-    // All checkboxes start unchecked (data-checked absent means unchecked)
     const checkboxes = screen.getAllByRole('checkbox')
     for (const cb of checkboxes) {
       expect(cb.getAttribute('data-checked')).toBeNull()
     }
 
-    // Check all three — name is pre-filled to defaultName (≥ 2 chars)
     for (const cb of checkboxes) {
       fireEvent.click(cb)
     }
@@ -351,20 +281,13 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     )
   })
 
-  /**
-   * REQ-FTPL-007 (keyed remount): acks reset to unchecked when the confirm
-   * step re-renders for the same template after navigation away and back.
-   * Uses navigate() to build history from the catalog, then checks acks reset.
-   */
   it('REQ-FTPL-007 (keyed remount): acks reset when returning to confirm step', async () => {
     listMock.mockResolvedValue([ENTRY])
 
-    // Start at catalog (no search params) to have history room to go back/forward
     const { router } = buildTestRouter()
     render(<RouterProvider router={router} />)
     await screen.findByText(ENTRY.defaultName)
 
-    // Navigate to confirm via history.push (avoids global RegisteredRouter type constraint)
     router.history.push(
       '/from-template?step=confirm&template=weighing-instrument',
     )
@@ -397,7 +320,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
       expect(router.state.location.search).toMatchObject({ step: 'confirm' })
     })
 
-    // Acks must be reset (keyed remount via key={templateKey})
     const newCheckboxes = screen.getAllByRole('checkbox')
     for (const cb of newCheckboxes) {
       expect(cb.getAttribute('data-checked')).toBeNull()
@@ -409,10 +331,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     ).toBe(true)
   })
 
-  /**
-   * REQ-FTPL-008: submitting with all acks calls calibraApi.methods.fromTemplate
-   * with the correct templateKey.
-   */
   it('REQ-FTPL-008: submit calls fromTemplate with correct templateKey', async () => {
     listMock.mockResolvedValue([ENTRY])
     fromTemplateMock.mockResolvedValue({ id: 42 })
@@ -447,10 +365,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     })
   })
 
-  /**
-   * Catalog cards must NOT expose an "Adotar"/"Criar rascunho" button.
-   * The only forward action from the catalog is "Revisar contexto".
-   */
   it('catalog cards expose only "Revisar contexto" — no adopt affordance', async () => {
     listMock.mockResolvedValue([ENTRY])
 
@@ -466,9 +380,6 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     ).toBeNull()
   })
 
-  /**
-   * Context step surfaces governance detail.
-   */
   it('shows governance context on context step', async () => {
     listMock.mockResolvedValue([ENTRY])
 

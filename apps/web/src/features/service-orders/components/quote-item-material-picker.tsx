@@ -13,13 +13,6 @@ import { formatMoney } from '@calibra-facil/shared/format'
 import type { MaterialOption } from '../detail-model'
 import { useServiceOrderMaterialsData } from '../queries'
 
-/**
- * Typeahead over the active material catalog, shown alongside the free-text
- * description input on part rows. Selecting a material binds the row to the
- * catalog reference; clearing it (or typing) drops back to free-text. On
- * desktop/offline the catalog query returns an empty list, so the picker just
- * shows "nenhum material encontrado" and the free-text flow keeps working.
- */
 export function QuoteItemMaterialPicker({
   materialId,
   disabled = false,
@@ -37,9 +30,6 @@ export function QuoteItemMaterialPicker({
   const { data, isLoading } = useServiceOrderMaterialsData(search)
   const materials = data?.data ?? []
 
-  // Derive the displayed selection from the controlled `materialId` so an
-  // external reset (e.g. the row type changing away from "part") clears the
-  // input without an effect.
   const activeMaterial = materialId === null ? null : selectedMaterial
   const displayValue = activeMaterial ? activeMaterial.name : search
   const hasValue = materialId !== null || search.length > 0

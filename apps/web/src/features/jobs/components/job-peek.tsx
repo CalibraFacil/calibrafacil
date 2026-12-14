@@ -21,16 +21,10 @@ import {
 } from '@/features/jobs/peek-model'
 import type { Job } from '@/features/jobs/types'
 
-/** The detail query a job's peek reads (also what a row hover prefetches). */
 export function jobPeekQueryOptions(id: string) {
   return jobDetailQueryOptions({ id, apiJobId: apiRouteParam(id) })
 }
 
-/**
- * The peek of a calibration: status, stage tracker, the instrument's fields,
- * customer and instrument links, the last events and the next command as a
- * link (execute or the record). `row` fills the header while the detail loads.
- */
 export function JobPeek({
   peek,
   id,

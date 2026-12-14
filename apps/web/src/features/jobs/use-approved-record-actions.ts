@@ -14,11 +14,6 @@ import { useNavigate } from '@tanstack/react-router'
 import { type ApprovedJobRecordData } from '@/features/jobs/detail-model'
 import { useOperationAvailability } from '@/runtime/use-operation-availability'
 
-/**
- * The state and handlers behind the approved record's actions: certificate and
- * label download, amendment (ISO 17025 7.8.4.1) and the 7.10 out-of-tolerance
- * non-conformance.
- */
 export function useApprovedRecordActions({
   job,
   onRefresh,
@@ -28,7 +23,6 @@ export function useApprovedRecordActions({
 }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  /** Refresh what a lifecycle event changed (query-effects.ts). */
   const refreshAfter = useCallback(
     async (event: 'amended' | 'withdrawn') => {
       await Promise.all(
@@ -40,11 +34,6 @@ export function useApprovedRecordActions({
     [queryClient],
   )
   const [isDownloading, setIsDownloading] = useState(false)
-  // The label request as one state: requesting it, then waiting for the
-  // worker. "Ready" is the job's label URL differing from the one it had when
-  // the request was made, so a regeneration (same storage key) is not announced
-  // as done the moment it is requested; the poller gives up after a while
-  // instead of polling forever.
   const [labelFlow, setLabelFlow] = useState<
     | { kind: 'idle' }
     | { kind: 'requesting' }
@@ -58,15 +47,10 @@ export function useApprovedRecordActions({
     job.labelUrl !== labelFlow.baselineLabelUrl
   const finishLabelFlow = useCallback(() => setLabelFlow({ kind: 'idle' }), [])
   const [isDownloadingLabel, setIsDownloadingLabel] = useState(false)
-  // Amendment state - ISO 17025 Clause 7.8.4.1
   const [isAmendDialogOpen, setIsAmendDialogOpen] = useState(false)
   const [amendmentReason, setAmendmentReason] = useState('')
   const [isAmending, setIsAmending] = useState(false)
-  // §7.10 out-of-tolerance NC state
   const isOutOfToleranceAsFound = job.asFoundConformity === 'NON_CONFORMING'
-  // Both of these are cloud commands against an already-approved record, so
-  // the job's own local queue cannot make them stale — connectivity is the
-  // only real blocker, and it is reported as the reason when the action is off.
   const flagOutOfToleranceAvailability = useOperationAvailability(
     'jobs',
     'flagOutOfTolerance',
@@ -76,8 +60,6 @@ export function useApprovedRecordActions({
     'jobs',
     'withdrawCertificate',
   )
-  // The original stays valid while an amendment is in progress, but only one
-  // amendment may be open; a withdrawn certificate is not amended.
   const isWithdrawn = job.certificateLifecycle?.status === 'WITHDRAWN'
   const hasAmendmentInProgress = Boolean(job.amendmentInProgress)
   const canAmend = serverAllows(
@@ -86,7 +68,6 @@ export function useApprovedRecordActions({
     job.status !== 'SUPERSEDED' && !isWithdrawn && !hasAmendmentInProgress,
   )
   const canWithdraw = serverAllows(job.allowedActions, 'withdraw', !isWithdrawn)
-  // Withdrawal state - ISO 17025 Clause 7.10
   const [isWithdrawDialogOpen, setIsWithdrawDialogOpen] = useState(false)
   const [withdrawalReason, setWithdrawalReason] = useState('')
   const [isWithdrawing, setIsWithdrawing] = useState(false)
@@ -127,7 +108,6 @@ export function useApprovedRecordActions({
     setLabelFlow({ kind: 'requesting' })
     try {
       await calibraApi.jobs.generateLabel({ params: { id: job.id } })
-      // Wait for the worker (PendingLabelPoller refreshes the job).
       setLabelFlow({ kind: 'waiting', baselineLabelUrl: job.labelUrl ?? null })
       toast.info(t`Gerando etiqueta... Aguarde.`)
     } catch (error) {
@@ -152,7 +132,6 @@ export function useApprovedRecordActions({
     }
   }
 
-  // Handle certificate amendment - ISO 17025 Clause 7.8.4.1
   const handleAmendCertificate = async () => {
     if (amendmentReason.length < 10) {
       toast.error(t`O motivo da retificação deve ter pelo menos 10 caracteres`)
@@ -166,7 +145,6 @@ export function useApprovedRecordActions({
         body: { reason: amendmentReason },
       })
 
-      // The original now shows the amendment in progress; lists show the new job.
       await refreshAfter('amended')
       const amendedCode = result.amendedJob.jobId
       toast.success(t`Retificação criada: ${amendedCode}`)
@@ -186,8 +164,6 @@ export function useApprovedRecordActions({
     }
   }
 
-  // Withdraw the issued certificate - ISO 17025 Clause 7.10. The reason is
-  // mandatory; the job keeps its status and the record is refreshed.
   const handleWithdrawCertificate = async () => {
     const reason = withdrawalReason.trim()
     if (reason.length < 10) {
@@ -215,8 +191,6 @@ export function useApprovedRecordActions({
     }
   }
 
-  // §7.10: open a typed NC (and optional customer notification) for an
-  // as-found out-of-tolerance result. Cloud-only — the button is hidden on desktop.
   const handleFlagOutOfTolerance = async () => {
     setIsFlaggingOot(true)
     try {

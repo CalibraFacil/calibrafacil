@@ -9,9 +9,6 @@ import {
 } from "@calibra-facil/shared";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
-// Every function here runs in the caller's org-bound transaction (`executor`)
-// or in one of its own that names the laboratory (row-level security).
-
 export async function hasActiveSyncRun(
   params: {
     integrationId: string;

@@ -35,7 +35,6 @@ export interface ServicesTableMeta {
   onReactivate?: (service: Service) => void
 }
 
-/** "3 dias" / "1 dia"; null when the service has no turnaround. */
 export function formatTat(tat: number | null): string | null {
   if (tat === null) {
     return null
@@ -54,7 +53,6 @@ export function ServiceStatusBadge({ isActive }: { isActive: boolean }) {
 export function makeServicesColumns(): ColumnDef<Service>[] {
   return [
     {
-      // One line per service (a register); the description is on its page.
       accessorKey: 'name',
       header: t`Serviço`,
       meta: columnFit({ flex: 'half' }),
@@ -63,8 +61,6 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
           <Link
             to="/dashboard/services/$id"
             params={{ id: serviceRouteId(row.original) }}
-            // The row is the tab stop (Enter opens it); the link stays for
-            // Cmd/Ctrl-click and a new tab.
             tabIndex={-1}
             className="font-medium hover:underline"
           >
@@ -76,7 +72,6 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
     {
       accessorKey: 'methodName',
       header: t`Método`,
-      // A badge off the text baseline keeps the 40 px row.
       meta: { cellClassName: '*:align-top' },
       cell: ({ row }) =>
         row.original.methodName ? (
@@ -125,7 +120,6 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
     {
       accessorKey: 'isActive',
       header: t`Status`,
-      // A badge off the text baseline keeps the 40 px row.
       meta: { cellClassName: '*:align-top' },
       cell: ({ row }) => (
         <ServiceStatusBadge isActive={row.original.isActive} />

@@ -1,19 +1,3 @@
-/**
- * certificate-input.int.spec.ts — the frozen input of a certificate (ISO/IEC
- * 17025 §7.8: the report reflects the approved record), against a real
- * Postgres and the real approval command.
- *
- *   REQ-CIN-1  the approval builds and persists the `certificate_input`
- *              document in the SAME transaction as the status change and its
- *              audit event; the audit row records its sha256
- *   REQ-CIN-3  the document is immutable once approved; an amendment is a new
- *              job with its own frozen input
- *   REQ-CIN-5  it is a tenant row (organization_id), 1:1 with its job
- *
- * Only the better-auth session, the queue, notifications and the image storage
- * are faked.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { canonicalJson } from "@calibra-facil/certificate-data";
 import { db } from "@calibra-facil/db";
@@ -66,8 +50,6 @@ vi.mock("../../../lib/background-job-outbox", async (importOriginal) => {
     await importOriginal<typeof import("../../../lib/background-job-outbox")>();
   return {
     ...actual,
-    // Fails AFTER the status write, the freeze and the audit row of the
-    // approval transaction: everything it wrote must roll back together.
     stageBackgroundJob: vi.fn(
       async (...args: Parameters<typeof actual.stageBackgroundJob>) => {
         if (mocks.stageFails.value) throw new Error("queue unavailable");
@@ -126,8 +108,6 @@ async function seedFixture() {
     role: "admin",
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
   });
-  // The standard the jobs below name in their snapshot: the approval re-judges it,
-  // so it exists in this laboratory and is valid on the performed date.
   await withStatusRepair((tx) =>
     tx.insert(referenceStandard).values({
       id: 11,
@@ -147,8 +127,6 @@ async function seedFixture() {
       uncertainty: 0.001,
     }),
   );
-  // An accredited laboratory keeps an authorized-signatory roster:
-  // the approver is on it.
   await withStatusRepair((tx) =>
     tx.insert(authorizedSignatory).values({
       organizationId: ORG,
@@ -382,7 +360,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
 
     const input = row.input;
     const job = field(input, "job");
-    // lab identity and accreditation
     expect(field(job, "lab")).toMatchObject({
       name: "Laboratório Um",
       cnpj: "12345678000199",
@@ -391,15 +368,12 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
       accreditationActive: true,
       city: "Curitiba",
       technicalManagerTitle: "Gerente Técnica",
-      // the logo object, embedded: it is deleted when the lab uploads another
       logo: dataUrl(LOGO_BYTES, "image/png"),
     });
-    // signatory identity, role and drawn signature
     expect(field(job, "approverName")).toBe("Ana Aprovadora");
     expect(field(job, "approverSignatureUrl")).toBe(
       dataUrl(SIGNATURE_BYTES, "image/png"),
     );
-    // customer and asset
     expect(field(job, "customer")).toMatchObject({
       name: "Cliente SA",
       taxId: "98765432000100",
@@ -409,7 +383,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
       serialNumber: "SN-1",
       tag: "TAG-1",
     });
-    // execution results, standards snapshot, method identification
     expect(field(job, "results")).toEqual({
       erro: ["-0.52"],
       u_expandida: ["0.12"],
@@ -422,10 +395,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
       methodName: "Calibração de balança",
       methodVersion: 2,
     });
-    // the seal decision, as of approved_at. This fixture's unit has no
-    // accredited scope lines, so the scope could not be verified and the
-    // certificate is frozen WITHOUT the seal, with the reason and the
-    // evaluation it rests on; the positive case lives in jobs.int.spec.ts.
     const [approved] = await db
       .select({ approvedAt: calibrationJob.approvedAt })
       .from(calibrationJob)
@@ -443,8 +412,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     });
     expect(field(job, "approvedAt")).toBe(approved?.approvedAt?.toISOString());
 
-    // the stored hash is the hash of the stored document, and the audit row
-    // of the same approval records it
     expect(row.sha256).toBe(sha256Of(input));
     const audit = await approveAuditRows(jobId);
     expect(audit).toHaveLength(1);
@@ -481,11 +448,7 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     const jobId = await seedReviewJob(fixture);
     const lockedDuringRead: boolean[] = [];
     mocks.readImage.mockImplementation(async (key: string) => {
-      // The approval's own transaction holds FOR UPDATE on the job: FOR SHARE NOWAIT
-      // fails (55P03) if a storage read were made while it is open.
       try {
-        // The probe is the spec's own connection, not the application under
-        // test (under the RLS shadow report a request runs as `calibra_app`).
         await outsideApplication(() =>
           db.transaction((tx) =>
             tx.execute(
@@ -502,7 +465,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
 
     expect((await approve(jobId)).status).toBe(200);
 
-    // the logo and the signature were both read
     expect(lockedDuringRead).toEqual([false, false]);
   });
 
@@ -519,7 +481,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     mocks.readImage.mockImplementation(async (key: string) => {
       if (key === LOGO_KEY && !replaced) {
         replaced = true;
-        // the lab uploads another logo while the approval is being prepared
         await db
           .update(organization)
           .set({
@@ -585,8 +546,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     expect(await jobStatus(jobId)).toBe("REVIEW");
     expect(await frozenRows(jobId)).toHaveLength(0);
 
-    // the lab changed while the approval was being retried: the new input
-    // describes the record as approved NOW
     await db
       .update(organization)
       .set({ name: "Laboratório Renomeado" })
@@ -605,7 +564,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     expect((await approve(jobId)).status).toBe(200);
     const [first] = await frozenRows(jobId);
 
-    // the worker rejected the render; the job is corrected and resubmitted
     await setJobStatus(jobId, "REVIEW");
     await db
       .update(organization)
@@ -641,8 +599,6 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
   it("REQ-C1-2 [HIGH RISK] the signatory is the approver's authorized-signatory record, with ITS title, not the lab profile's technical-manager title", async () => {
     const fixture = await seedFixture();
     const assetTypeId = await assetTypeIdOf(fixture);
-    // An org-wide record (the fixture's roster entry) and a record for this
-    // asset type: the scope's wins.
     await db
       .update(authorizedSignatory)
       .set({ title: "Signatário Autorizado (geral)" })
@@ -666,8 +622,6 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
       title: "Signatária Autorizada — Massa",
       assetTypeId,
     });
-    // The profile's manager title is still frozen (legacy renders read it), but
-    // it is not the signatory's.
     expect(field(field(job, "lab"), "technicalManagerTitle")).toBe(
       "Gerente Técnica",
     );
@@ -695,7 +649,6 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
 
   it("REQ-C1-2 an org with no signatory roster freezes no signatory (name only on the certificate, never the manager's title)", async () => {
     const fixture = await seedFixture();
-    // No roster: only a non-accredited laboratory may approve without one (B5).
     await db
       .delete(authorizedSignatory)
       .where(eq(authorizedSignatory.organizationId, ORG));
@@ -710,7 +663,6 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
 
   it("REQ-C1-2 an approver without a record is refused when the org keeps a roster (existing gate)", async () => {
     const fixture = await seedFixture();
-    // The roster names someone else, not the approver.
     await db
       .delete(authorizedSignatory)
       .where(eq(authorizedSignatory.userId, CHECKER));
@@ -768,7 +720,6 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
       state: "RS",
     });
 
-    // Frozen: a later edit of the unit does not reach the document.
     await db
       .update(organizationUnit)
       .set({ city: "Outra cidade" })
@@ -868,7 +819,6 @@ describe("REQ-CIN-3: the frozen input is immutable after approval", () => {
     expect((await approve(jobId)).status).toBe(200);
     const [before] = await frozenRows(jobId);
 
-    // GENERATING_PDF: released, rendering
     await expectTriggerRefusal(() =>
       db
         .update(certificateInput)
@@ -885,7 +835,6 @@ describe("REQ-CIN-3: the frozen input is immutable after approval", () => {
       db.delete(certificateInput).where(eq(certificateInput.jobId, jobId)),
     );
 
-    // APPROVED: issued
     await setJobStatus(jobId, "APPROVED");
     await expectTriggerRefusal(() =>
       db
@@ -941,7 +890,6 @@ describe("REQ-CIN-3: the frozen input is immutable after approval", () => {
     expect((await approve(originalId)).status).toBe(200);
     const [originalFrozen] = await frozenRows(originalId);
 
-    // the worker issued the certificate
     await setJobStatus(originalId, "APPROVED");
 
     loginPerRequestHeader(ORG);
@@ -962,7 +910,6 @@ describe("REQ-CIN-3: the frozen input is immutable after approval", () => {
         ),
       );
     if (!amended) throw new Error("no amendment created");
-    // the clone starts without a frozen input: it is approved on its own
     expect(await frozenRows(amended.id)).toHaveLength(0);
 
     await setJobStatus(amended.id, "REVIEW");
@@ -984,7 +931,6 @@ describe("REQ-CIN-3: the frozen input is immutable after approval", () => {
     expect(field(job, "amendmentNumber")).toBe(1);
     expect(field(job, "originalJobId")).toBeTruthy();
 
-    // the original still describes the certificate as it was approved
     const [originalAfter] = await frozenRows(originalId);
     expect(originalAfter?.input).toEqual(originalFrozen?.input);
     expect(

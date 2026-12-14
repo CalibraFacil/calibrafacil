@@ -12,12 +12,6 @@ import {
 
 export type JobStatusCounts = Partial<Record<JobsListStatus | 'all', number>>
 
-/**
- * The statuses the dashboard aggregate's `statusBreakdown` counts (the
- * in-flight ones, `IN_FLIGHT_JOB_STATUSES` in the API). A status missing from
- * a loaded breakdown has no job: the aggregate groups by status and drops the
- * zeros.
- */
 export const AGGREGATE_COUNTED_STATUSES = [
   'DRAFT',
   'IN_PROGRESS',
@@ -26,7 +20,6 @@ export const AGGREGATE_COUNTED_STATUSES = [
   'RENDER_FAILED',
 ] as const satisfies readonly JobsListStatus[]
 
-/** The unfiltered per-status counts the dashboard aggregate already holds. */
 export type JobStatusBreakdown = Partial<Record<JobsListStatus, number>>
 
 export function jobCountQueryOptions(input: {
@@ -34,7 +27,6 @@ export function jobCountQueryOptions(input: {
   search: string
   statusFilter: JobsListStatus | ''
   due: JobsListDue | ''
-  /** Only the jobs assigned to this user (`?technician=me`). */
   technicianId?: string
 }) {
   return queryOptions({
@@ -54,9 +46,6 @@ export function jobCountQueryOptions(input: {
       return result.pagination.total
     },
     staleTime: 30_000,
-    // While a new search or due filter loads, the tab keeps the number it
-    // showed for the same status (same organization), so counts do not blink
-    // out and shift the segments.
     placeholderData: (
       previous: number | undefined,
       previousQuery: { queryKey: ReadonlyArray<unknown> } | undefined,
@@ -69,27 +58,6 @@ export function jobCountQueryOptions(input: {
   })
 }
 
-/**
- * Where each count of the status filter comes from, cheapest first:
- *
- * - under a due filter, a status that is not open counts 0: the API answers
- *   `overdue` and `dueSoon` with open jobs only (`OPEN_JOB_STATUSES`);
- * - the list's own total, for the status the list is filtered by ('' = all).
- *   It is never read separately: until the list answers, the tab keeps the
- *   last total the list gave for it (`list-pending`);
- * - unfiltered (no search, no due filter): the dashboard aggregate the sidebar
- *   badges already hold, for the in-flight statuses it counts — the same
- *   definition as the sidebar and the dashboard;
- * - otherwise one `limit=1` read of the list endpoint under the same search and
- *   due filter as the rows, so a count never contradicts the list it filters.
- *
- * The rarer statuses (`rare`: they live in the "Filtros" menu) are only read
- * once `includeRare` is set (the menu was opened) or while one of them is the
- * active filter.
- */
-// Where the organization and the status sit in a `jobKeys.count` key, read off
-// the key factory itself so a change to its shape can't silently break the
-// placeholder match below.
 const COUNT_KEY_PROBE = jobKeys.count({
   organizationId: '\u0000org',
   search: '\u0000search',
@@ -113,9 +81,7 @@ export function jobCountSource({
   listStatus: JobsListStatus | ''
   listTotal: number | undefined
   filtered: boolean
-  /** The list is narrowed by a due filter (overdue / due soon). */
   dueFiltered: boolean
-  /** 'pending' while the aggregate is still loading. */
   breakdown: JobStatusBreakdown | 'pending' | undefined
   rare: ReadonlyArray<JobsListStatus>
   includeRare: boolean
@@ -144,7 +110,6 @@ export function jobCountSource({
     status !== '' &&
     AGGREGATE_COUNTED_STATUSES.some((counted) => counted === status)
   ) {
-    // Loading: wait for it rather than fan out requests it will answer.
     if (breakdown === 'pending') return { kind: 'skip' }
     return { kind: 'aggregate', value: breakdown[status] ?? 0 }
   }
@@ -170,26 +135,15 @@ export function useJobStatusCounts({
   enabled: boolean
   search: string
   due: JobsListDue | ''
-  /** The list is scoped to one technician: the lab-wide aggregate does not apply. */
   technicianId?: string
-  /** The status the list itself is filtered by ('' = all). */
   listStatus: JobsListStatus | ''
-  /** The list's total once it has really answered (not a placeholder). */
   listTotal: number | undefined
-  /**
-   * The aggregate's per-status counts; 'pending' while it loads, undefined
-   * when it is unavailable (offline desktop, an error): then each status is
-   * read from the list endpoint.
-   */
   breakdown: JobStatusBreakdown | 'pending' | undefined
   rare: ReadonlyArray<JobsListStatus>
   includeRare: boolean
 }): JobStatusCounts {
   const organizationId = activeOrganizationId ?? 'no-org'
   const filtered = Boolean(search || due || technicianId)
-  // The last total the list answered, as the placeholder of its tab while the
-  // next answer (a new search, a due filter) loads: kept for the same status
-  // in the same organization only, so the segments do not blink or shift.
   const [lastListTotal, setLastListTotal] = useState<{
     organizationId: string
     status: JobsListStatus | ''

@@ -8,8 +8,6 @@ import {
 
 describe("service order workflow helpers", () => {
   it("knows the final statuses", () => {
-    // The transition rules are SERVICE_ORDER_MACHINE's, tested beside it in
-    // @calibra-facil/schemas.
     expect(isServiceOrderFinalStatus("closed")).toBe(true);
     expect(isServiceOrderFinalStatus("ready_for_pickup")).toBe(false);
   });

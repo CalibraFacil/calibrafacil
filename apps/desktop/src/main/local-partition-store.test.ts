@@ -51,7 +51,6 @@ describe("LocalPartitionStore", () => {
   });
 
   it("replaces the grant rather than accumulating them", async () => {
-    // Only one identity may hold offline access at a time.
     const userData = createUserData();
     const store = new LocalPartitionStore(userData);
 
@@ -66,8 +65,6 @@ describe("LocalPartitionStore", () => {
   });
 
   it("forgets the grant without being told what to delete", async () => {
-    // `forget` revokes offline *access*. The database it pointed at keeps the
-    // account's queued field work; nothing here touches it.
     const userData = createUserData();
     const store = new LocalPartitionStore(userData);
     await store.remember(ana);
@@ -78,7 +75,6 @@ describe("LocalPartitionStore", () => {
   });
 
   it("falls back to no offline access on a corrupt file", async () => {
-    // Costing a sign-in beats opening a database on a damaged claim.
     const userData = createUserData();
     writeStoreFile(userData, "{ not json");
 
@@ -96,7 +92,6 @@ describe("LocalPartitionStore", () => {
   });
 
   it("rejects a grant missing the organization half", async () => {
-    // An account-only grant would be an organization-wide one by omission.
     const userData = createUserData();
     writeStoreFile(
       userData,

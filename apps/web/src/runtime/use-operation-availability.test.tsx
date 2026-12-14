@@ -134,8 +134,6 @@ describe('useOperationAvailability', () => {
   })
 
   it('allows approving a job on a connected desktop', async () => {
-    // The desktop can run this command, so it must not send the approver to
-    // the browser.
     renderProbe(<ApproveProbe />, { isDesktop: true })
 
     expect(await screen.findByText('available:cloud')).toBeTruthy()
@@ -203,8 +201,6 @@ describe('useAvailability', () => {
   })
 
   it('shows a cloud-only section on a connected desktop', async () => {
-    // Finance stays visible on the desktop: its calls reach the cloud through
-    // the hybrid client.
     renderProbe(<SectionProbe operations={FINANCE_SECTION} />, {
       isDesktop: true,
     })
@@ -278,8 +274,6 @@ describe('useRuntimeHealth', () => {
   })
 
   it('does not require the sync provider to be mounted', () => {
-    // Public routes and isolated component tests render outside the shell;
-    // throwing there would blank a page that has no sync surface anyway.
     const queryClient = new QueryClient()
 
     render(

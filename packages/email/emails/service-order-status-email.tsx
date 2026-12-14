@@ -21,35 +21,24 @@ import {
   type EmailBrand,
 } from "./components/email-layout";
 
-/** What a status' copy may mention. */
 interface StatusEmailContext {
   labName: string;
   customerName: string;
   serviceOrderNumber: string;
-  /** The label every other screen shows for the status (the vocabulary's). */
   statusLabel: string;
 }
 
-/** The words of one customer-facing status email; the frame is shared. */
 interface ServiceOrderStatusEmailCopy {
-  /** The REQ-SOEMAIL requirement this email implements. */
   readonly req: string;
-  /** Subject line of the sent message. */
   subject: (serviceOrderNumber: string) => string;
-  /** Pre-header shown by the mail client. */
   previewText: (context: StatusEmailContext) => string;
-  /** Wording of the pill above the headline (its colour is the status' tone). */
   badge: string;
   title: (context: StatusEmailContext) => ReactNode;
-  /** Paragraph(s) above the detail box. */
   intro: (context: StatusEmailContext) => ReactNode;
-  /** Label of the status row of the detail box; "Status" when absent. */
   detailLabel?: string;
-  /** Paragraph(s) below the detail box. */
   outro: (context: StatusEmailContext) => ReactNode;
 }
 
-/** The words the two calibration stages share. */
 const STAGE_UPDATE = {
   req: "REQ-SOEMAIL-042",
   subject: (n) => `OS ${n} — atualização do serviço`,
@@ -75,14 +64,7 @@ function StageUpdateClosing({ labName }: { labName: string }) {
   );
 }
 
-/**
- * The email each service-order status sends, keyed by status. A status with
- * `null` sends no status email (its mail is a different template: the order's
- * creation, the quote). `satisfies Record<ServiceOrderStatus, …>` makes a new
- * status fail to compile until someone decides which of the two it is.
- */
 const STATUS_EMAIL_COPY = {
-  // Sent by the service-order-created and quote emails, not by this template.
   opened: null,
   awaiting_quote_approval: null,
   quote_approved: null,
@@ -150,8 +132,6 @@ const STATUS_EMAIL_COPY = {
       </Paragraph>
     ),
   },
-  // awaiting_calibration and calibration_in_progress share the frame of the
-  // stage update; only the stage sentence differs.
   awaiting_calibration: {
     ...STAGE_UPDATE,
     outro: ({ labName }) => (
@@ -302,7 +282,6 @@ const STATUS_EMAIL_COPY = {
   },
 } satisfies Record<ServiceOrderStatus, ServiceOrderStatusEmailCopy | null>;
 
-/** The statuses that send a status email: the keys whose copy is not `null`. */
 export type ServiceOrderEmailStatus = {
   [S in keyof typeof STATUS_EMAIL_COPY]: (typeof STATUS_EMAIL_COPY)[S] extends null
     ? never
@@ -317,25 +296,21 @@ function copyFor(status: ServiceOrderEmailStatus): ServiceOrderStatusEmailCopy {
   return copy;
 }
 
-/** Type guard: does this service-order status send a status email? */
 export function sendsServiceOrderStatusEmail(
   status: ServiceOrderStatus,
 ): status is ServiceOrderEmailStatus {
   return STATUS_EMAIL_COPY[status] !== null;
 }
 
-/** Every status that sends a status email, in the vocabulary's order. */
 export const SERVICE_ORDER_EMAIL_STATUSES: readonly ServiceOrderEmailStatus[] =
   SERVICE_ORDER_STATUSES.filter(sendsServiceOrderStatusEmail);
 
-/** The REQ-SOEMAIL requirement a status email implements. */
 export function serviceOrderStatusEmailRequirement(
   status: ServiceOrderEmailStatus,
 ): string {
   return copyFor(status).req;
 }
 
-/** Subject line of the status email for `status`. */
 export function serviceOrderStatusEmailSubject(
   status: ServiceOrderEmailStatus,
   serviceOrderNumber: string,
@@ -344,20 +319,12 @@ export function serviceOrderStatusEmailSubject(
 }
 
 export interface ServiceOrderStatusEmailProps {
-  /** The status the service order entered; picks the copy. */
   status: ServiceOrderEmailStatus;
-  /** White-label brand for the sending lab. */
   brand?: EmailBrand;
-  /** OS number, e.g. "OS-2026-042". */
   serviceOrderNumber: string;
   customerName: string;
 }
 
-/**
- * Customer-facing email for a service order that entered `status`
- * (REQ-SOEMAIL-041..062). One frame, the words per status from the table
- * above; the status row shows the vocabulary's label.
- */
 export function ServiceOrderStatusEmail({
   status,
   brand,

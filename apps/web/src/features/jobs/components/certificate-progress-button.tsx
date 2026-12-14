@@ -27,11 +27,6 @@ const spring: Transition = {
   mass: 0.8,
 }
 
-/**
- * Cosmetic stages shown while the certificate renders. The backend exposes no
- * sub-progress (status goes straight GENERATING_PDF → APPROVED), so these only
- * reassure the user; real completion is driven by the `status` prop.
- */
 function defaultSteps(): ProgressStep[] {
   return [
     { label: t`Aprovando`, icon: CircleCheckIcon },
@@ -41,7 +36,6 @@ function defaultSteps(): ProgressStep[] {
   ]
 }
 
-/** Per-character spring reveal, used for the rotating step labels. */
 function AnimatedText({
   text,
   className,
@@ -80,11 +74,6 @@ function AnimatedText({
   )
 }
 
-/**
- * Rotates through the cosmetic steps while mounted. Lives in its own component
- * so the interval starts when the running view appears and is cleared when it
- * unmounts (via useMountEffect's cleanup) — no useEffect, no leaked timer.
- */
 function RunningSteps({
   steps,
   intervalMs,
@@ -96,7 +85,6 @@ function RunningSteps({
 
   useMountEffect(() => {
     const id = setInterval(() => {
-      // Clamp at the last step; real completion ends the running state.
       setIndex((prev) => Math.min(prev + 1, steps.length - 1))
     }, intervalMs)
     return () => clearInterval(id)
@@ -127,13 +115,10 @@ function RunningSteps({
 }
 
 interface CertificateProgressButtonProps {
-  /** idle → click approves; running → certificate generating; done → ready. */
   status: ProgressStatus
-  /** Fired by the idle button (e.g. open the approval dialog). */
   onApprove?: () => void
   disabled?: boolean
   idleLabel?: string
-  /** The object after the idle label ("CAL-2026-0117"); dropped below 640 px. */
   idleObject?: string
   doneLabel?: string
   steps?: ProgressStep[]
@@ -141,11 +126,6 @@ interface CertificateProgressButtonProps {
   className?: string
 }
 
-/**
- * Animated approve → generating → ready control for a calibration certificate.
- * Presentational: the parent maps job status (REVIEW / GENERATING_PDF /
- * APPROVED) onto `status`; this only animates between those states.
- */
 function CertificateProgressButton({
   status,
   onApprove,
@@ -157,7 +137,6 @@ function CertificateProgressButton({
   stepIntervalMs = 1500,
   className,
 }: CertificateProgressButtonProps) {
-  // The idle width follows its label (the object hides on a phone).
   const widths: Record<ProgressStatus, number | 'auto'> = {
     idle: 'auto',
     running: 268,
@@ -184,7 +163,6 @@ function CertificateProgressButton({
             type="button"
             onClick={onApprove}
             disabled={disabled}
-            // The label animates one letter per span; name the button whole.
             aria-label={idleObject ? `${idleLabel} ${idleObject}` : idleLabel}
             initial={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}

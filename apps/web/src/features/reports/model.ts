@@ -22,10 +22,6 @@ export type ComparisonSortKey =
 
 export type SortDirection = 'asc' | 'desc'
 
-/**
- * The period names. Getters, so each read is in the active locale: the map is
- * built at import, before any locale is active.
- */
 export const REPORT_PERIOD_LABELS: Record<ReportPeriod, string> = {
   get '7d'() {
     return t`7 dias`
@@ -56,7 +52,6 @@ export function getHealthBadgeVariant(
   return 'outline' as const
 }
 
-/** The status vocabulary tone of a unit's health (critical / attention / healthy). */
 export function getHealthTone(
   status: ComparisonResponse['rows'][number]['healthStatus'],
 ): SignalTone {
@@ -168,7 +163,6 @@ export function formatReportRange(
   return t`${start} até ${end}`
 }
 
-/** "1 calibração" / "3 calibrações": a count with its noun in the right number. */
 export function pluralize(count: number, one: string, many: string) {
   return `${formatNumber(count)} ${count === 1 ? one : many}`
 }
@@ -184,11 +178,6 @@ function dayNumber(date: string): number | null {
   return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
 }
 
-/**
- * The API sends only the days that had a decision. A column chart on those
- * alone spaces a quiet week like a busy one: this adds the missing calendar
- * days between the first and the last with zeros, so the axis is even.
- */
 export function fillTrendDays(points: ReadonlyArray<TrendPoint>): TrendPoint[] {
   const byDay = new Map<number, TrendPoint>()
   for (const point of points) {

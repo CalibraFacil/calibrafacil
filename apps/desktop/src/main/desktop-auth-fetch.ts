@@ -9,11 +9,6 @@ import {
 import type { DesktopEnvironment } from "./desktop-environment";
 import { parseSetCookie, readSetCookieHeaders } from "./set-cookie";
 
-/**
- * The cloud request the web app cannot make itself: a `fetch` from the main
- * process, with the session cookie jar attached and an `Origin` the cloud API
- * accepts. Only `/api/` paths on the configured origins are reachable.
- */
 export function createDesktopAuthFetch(
   environment: Pick<
     DesktopEnvironment,

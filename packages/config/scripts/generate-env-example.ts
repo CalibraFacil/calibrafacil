@@ -1,7 +1,3 @@
-// Writes the generated .env.example files from the configuration schema:
-//
-//   pnpm config:env-example           rewrite apps/api/.env.example and deploy/.env.example
-//   pnpm config:env-example --check   fail (exit 1) when either file is out of date
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +8,6 @@ import {
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
-// `--root <dir>` points the script at another checkout (the tests use a copy).
 const rootFlag = args.indexOf("--root");
 const repoRoot =
   (rootFlag >= 0 ? args[rootFlag + 1] : undefined) ??

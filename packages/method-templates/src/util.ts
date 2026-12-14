@@ -1,4 +1,3 @@
-/** Recursively drop `undefined` values (matches the seed scripts' helper). */
 export function stripUndefinedDeep(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(stripUndefinedDeep);

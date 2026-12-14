@@ -1,19 +1,3 @@
-/**
- * Soft-delete a laboratory (records retention):
- *
- *   pnpm --dir apps/api soft-delete-lab --slug lab-exemplo \
- *     --reason "Encerramento das atividades"
- *
- * The laboratory is suspended (nobody can sign in) and marked deleted; every
- * record it holds stays. Postgres refuses a real DELETE of a laboratory, and
- * the records purge job (RECORDS_PURGE_ENABLED, see DEPLOYMENT.md) only removes
- * it once its newest record is older than its retention period and no legal
- * hold applies. Reads the same environment as the API (DATABASE_URL).
- *
- * An operator tool: it runs as the table owner (`systemDb`) to find the
- * laboratory by slug, and the soft delete itself names the laboratory like the
- * route does (`softDeleteLabOrganization`).
- */
 import { parseArgs } from "node:util";
 import { systemDb as ownerDb } from "@calibra-facil/db";
 import { organization } from "@calibra-facil/db/schema";

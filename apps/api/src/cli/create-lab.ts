@@ -1,18 +1,3 @@
-/**
- * Create a laboratory and print the link its first administrator uses to
- * claim it:
- *
- *   pnpm --dir apps/api create-lab --name "Laboratório Exemplo" \
- *     --email ana@laboratorio.example [--owner "Ana Souza"] [--cnpj ...]
- *
- * In Docker: docker compose exec api bun src/cli/create-lab.ts \
- *   --name ... --email ...
- *
- * The claim page lets the administrator create a passkey right away, so the
- * printed link works even before e-mail is set up; when it is, the link is
- * also sent to the address given (skip that with --no-email). Reads the same
- * environment as the API (DATABASE_URL, BETTER_AUTH_SECRET, APP_URL…).
- */
 import { parseArgs } from "node:util";
 import { sendLabAccountSetupEmail } from "@calibra-facil/auth";
 import {

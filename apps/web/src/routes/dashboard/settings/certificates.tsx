@@ -10,10 +10,6 @@ export const Route = createFileRoute('/dashboard/settings/certificates')({
   component: CertificatesSettingsPageRoute,
 })
 
-/**
- * Thin adapter: the feature module never reads router state itself, so the
- * activation-checklist step arrives as a prop.
- */
 function CertificatesSettingsPageRoute() {
   const { onboarding } = Route.useSearch()
 

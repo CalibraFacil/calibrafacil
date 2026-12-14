@@ -128,8 +128,6 @@ export async function buildIntegrationDriftQueue(
         params.target
           ? eq(integrationObjectLink.target, params.target)
           : undefined,
-        // Push the drift-status predicate to SQL so we don't ship every
-        // non-drift link back to the application layer.
         sql`(${integrationObjectLink.metadata}->'drift'->>'status') = 'remote_missing'`,
       ),
     )

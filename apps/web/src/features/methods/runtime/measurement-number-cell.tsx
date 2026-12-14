@@ -34,30 +34,16 @@ export interface MeasurementPickerOption {
 }
 
 interface MeasurementNumberCellProps {
-  /** Stored value in the column's canonical unit (e.g. grams). */
   value: unknown
-  /** Commits the value back in the canonical unit. */
   onCommit: (value: number | null) => void
-  /** The column's canonical/storage unit (e.g. "g"). */
   columnUnit?: string | null
-  /** The asset's display unit for entry/view (e.g. "kg"). */
   displayUnit?: string | null
-  /** Max fractional digits allowed in the display unit (from the resolution). */
   maxDecimals?: number | null
   disabled?: boolean
   className?: string
   title?: string
-  /**
-   * Esc while editing puts back the value the cell had when it took focus,
-   * exactly as stored (no re-parse). Without it, Esc only resets the text.
-   */
   onRestore?: (value: unknown) => void
-  /**
-   * `field`: a card field on a phone, 44 px controls below `sm` (a grid row
-   * keeps its entry height and gets 44 px on touch only).
-   */
   presentation?: 'cell' | 'field'
-  /** When provided, renders a certified-value picker beside the input. */
   certifiedValueOptions?: MeasurementPickerOption[]
 }
 
@@ -81,17 +67,10 @@ export function MeasurementNumberCell({
 }: MeasurementNumberCellProps) {
   const [focused, setFocused] = useState(false)
   const [draft, setDraft] = useState('')
-  // The text the field showed when it took focus. Blur commits only when the
-  // draft moved off it: the shown text is rounded/converted, so committing it
-  // unedited would overwrite the stored canonical value with a lossy copy.
   const [focusSeed, setFocusSeed] = useState('')
   const [open, setOpen] = useState(false)
-  // The stored value when the field took focus, for Esc.
   const focusValue = useRef<unknown>(undefined)
-  // The number the field showed at focus (display unit, rounded), or null.
   const focusShown = useRef<number | null>(null)
-  // A text refused for its separators (a comma in en), kept on screen after
-  // blur while the stored value stays empty, so it is fixed rather than lost.
   const [refusedText, setRefusedText] = useState<string | null>(null)
 
   const toCanonical = (display: number, fromUnit?: string | null): number => {
@@ -102,8 +81,6 @@ export function MeasurementNumberCell({
     if (sourceUnit === columnUnit) return display
     const converted = convertUnitValue(display, sourceUnit, columnUnit)
     if (converted == null) return display
-    // Strip floating-point noise introduced by the unit conversion so stored
-    // execution values stay clean for downstream certificates.
     return Number(converted.toPrecision(12))
   }
 
@@ -113,28 +90,19 @@ export function MeasurementNumberCell({
       ? refusedText
       : measurementDisplayText({ value, ...units })
   const inputValue = focused ? draft : restingText
-  // Why the text cannot be read (a comma in en): marked, never guessed.
   const refusal = numberFieldRefusal(inputValue)
 
-  // Puts back the exact stored value from focus time (no re-parse).
   const restoreFocusValue = () => {
     if (onRestore) onRestore(focusValue.current)
     else onCommit(parseCanonical(focusValue.current))
   }
 
-  /**
-   * Whether `parsed` is the number the field showed at focus. The shown text
-   * is rounded (the resolution) or converted, so typing it back (deleting a
-   * digit and retyping it, "1.235" for "1,235") is not a new reading: the
-   * stored, more precise value stays.
-   */
   const isShownNumber = (parsed: number | null) =>
     parsed !== null && parsed === focusShown.current
 
   const handleChange = (raw: string) => {
     if (raw !== '' && !isPartialNumberInput(raw)) return
 
-    // The text stays as typed; `parseNumberInput` reads it.
     if (maxDecimals != null && fractionalDigits(raw) > maxDecimals) {
       return
     }
@@ -160,7 +128,6 @@ export function MeasurementNumberCell({
     }
     const display =
       maxDecimals != null ? Number(parsed.toFixed(maxDecimals)) : parsed
-    // The number shown at focus: the stored value stays as it is.
     if (isShownNumber(display)) return
     onCommit(toCanonical(display))
   }
@@ -172,15 +139,12 @@ export function MeasurementNumberCell({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Escape' || !focused) return
-    // Nothing to cancel: the text and the stored value are as at focus.
     if (
       draft === focusSeed &&
       parseCanonical(value) === parseCanonical(focusValue.current)
     ) {
       return
     }
-    // Cancel the edit: the text and the stored value go back to focus time.
-    // `preventDefault` tells the grid the Esc was used up.
     event.preventDefault()
     setDraft(focusSeed)
     restoreFocusValue()
@@ -206,7 +170,6 @@ export function MeasurementNumberCell({
       onKeyDown={handleKeyDown}
       disabled={disabled}
       aria-invalid={refusal ? true : undefined}
-      // A reading: right-aligned tabular mono, 44 px on touch (entry rows).
       className={cn(
         inputClassName,
         'text-end font-mono tabular-nums pointer-coarse:h-11',

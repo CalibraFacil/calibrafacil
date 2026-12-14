@@ -73,8 +73,6 @@ describe("request stages", () => {
   });
 
   it("reads a converted request without its calibrations (list, Início) as handed over", () => {
-    // The conversion is the request's final state and the list carries no
-    // job progress: neither "Em calibração" forever nor invented certificates.
     expect(states(requestStages("CONVERTED"))).toEqual([
       "Recebido:done",
       "Em avaliação:done",

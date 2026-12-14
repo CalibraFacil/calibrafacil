@@ -1,24 +1,3 @@
-/**
- * portal-scope-isolation.int.spec.ts [HIGH RISK].
- *
- * Two laboratories, each with a portal customer. Proves, against the real
- * database and at the LIBRARY level (it calls no HTTP handler):
- *
- *   1. the SYSTEM-path resolvers (portal customer scope, accessible customers,
- *      the organization switcher, the host-name lookup, `orgSetDb`) that have to
- *      run before a laboratory is named never hand a customer of lab A a row,
- *      id or laboratory of lab B;
- *   2. the org-bound transaction (`orgDb(lab).transaction`) reads lab A's rows as
- *      the application role (`calibra_app`, bound by the `tenant_isolation`
- *      policies) and NOTHING of lab B's, even by lab B's ids;
- *   3. a statement outside a transaction sees nothing as `calibra_app` (fail
- *      closed).
- *
- * The handler-level proof (lab B's identifiers in lab A's session on every
- * portal endpoint, as `calibra_app`) is portal-cross-tenant.int.spec.ts run by
- * `pnpm --filter @calibra-facil/api rls:shadow-report`, together with the other
- * portal specs.
- */
 import { beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -200,7 +179,6 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
         }),
       ).toEqual([labA.ctx.clientOrgId]);
 
-      // Another laboratory's host narrows the same user to nothing.
       expect(
         await resolvePortalAccessibleCustomers({
           userId: labA.ctx.portalUserId,
@@ -223,7 +201,6 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
         (await getActivePortalDomainForOrganization(labA.ctx.labOrgId))
           ?.hostname,
       ).toBe(HOST_A);
-      // The collision check is cross-laboratory on purpose: lab A sees that lab B holds HOST_B.
       expect(
         (
           await findPortalHostnameOwnedByOtherOrganization(

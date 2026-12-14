@@ -39,7 +39,6 @@ describe("describeHero", () => {
   });
 
   it("warns when a record that says it is signed yields an UNSIGNED verdict", () => {
-    // `ready` only exists for a signed record: the file lacks its signature.
     const hero = describeHero("ISSUED", ready("UNSIGNED"));
     expect(hero).toMatchObject({
       tone: "warning",

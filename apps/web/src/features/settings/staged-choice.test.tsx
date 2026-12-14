@@ -53,7 +53,6 @@ describe('StagedChoice', () => {
     const onApply = renderChoice()
     const apply = screen.getByRole('button', { name: 'Aplicar' })
     const discard = screen.getByRole('button', { name: 'Descartar' })
-    // Mounted from the start, inert until something is staged.
     expect(apply.getAttribute('aria-disabled')).toBe('true')
     expect(discard.getAttribute('aria-disabled')).toBe('true')
 

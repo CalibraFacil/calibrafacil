@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assertSafeUnknown, fingerprintJson, parseMethodDraft } from "../src";
 
-/**
- * A draft shaped like the one the API builds in-process from a stored method
- * (`methodInputToDefinitionInput` in `apps/api/src/domains/methods/routes/methods.ts`): optional
- * fields are written as `field: cond ? value : undefined`, so the key exists and
- * holds `undefined` instead of being absent.
- */
 function draftWithExplicitUndefined() {
   return {
     id: "balanca_analitica",
@@ -88,13 +82,6 @@ describe("assertSafeUnknown", () => {
 });
 
 describe("parseMethodDraft", () => {
-  /**
-   * REGRESSION: the Method Builder's "Compilar" action returned
-   * METHOD_SHAPE_INVALID — "draft.inputs[0].defaultValue has unsupported type
-   * undefined" — for any input without a default value, because the API's draft
-   * mapper sets absent optional fields to an explicit `undefined` and the
-   * payload never passes through JSON on that path.
-   */
   it("accepts optional fields written as an explicit `undefined`", () => {
     expect(() => parseMethodDraft(draftWithExplicitUndefined())).not.toThrow();
   });

@@ -1,17 +1,3 @@
-/**
- * What the desktop mirrors, as the API reads it: one source per entity type, shared by
- * the commit-ordered pull (rows looked up by id after the change log named them) and by
- * the paged bootstrap (rows walked by id). docs/architecture/sync-change-seq.md.
- *
- * The scope is the desktop's: the laboratory (the `OrgDb` handle adds it to every
- * query) and the unit scope of the request (`buildUnitScopeCondition`, the same
- * predicate the legacy pull and bootstrap use). There is NO technician predicate: a job
- * reassigned to another technician stays in scope, a job moved to another unit leaves it.
- *
- * Payloads are the columns the legacy pull sends (`domains/sync/routes/pull.ts`, deprecated), plus
- * `deletedAt` on the two soft-deleted entities, so the desktop's upsert code is shared by
- * both protocols.
- */
 import {
   type AnyColumn,
   type SQL,
@@ -45,7 +31,6 @@ import { buildUnitScopeCondition } from "../../lib/units";
 import type { MemberData } from "../../middleware/permission";
 import { attachReferenceStandardCertificateDocuments } from "./standard-documents";
 
-/** The part of the request the desktop's scope is made of. */
 export type SyncScope = Pick<
   MemberData,
   "organizationId" | "selectedUnitScope" | "activeUnitId" | "accessibleUnitIds"
@@ -53,27 +38,18 @@ export type SyncScope = Pick<
 
 export type SyncEntityRow = {
   id: number;
-  /** What goes on the wire; carries `deletedAt` for a soft-deleted row. */
   payload: Record<string, unknown>;
-  /** The row is soft-deleted: the desktop is told to delete it. */
   deleted: boolean;
-  /** When the row last changed (`updatedAt` / `publishedAt`), for the event id; null when it has neither. */
   changedAt: Date | null;
 };
 
 export type SyncEntitySource = {
   readonly entityType: SyncEntity;
-  /**
-   * The rows of `ids` the desktop may see right now (its laboratory, its unit scope,
-   * published where that applies), live or soft-deleted. A missing id is a row that was
-   * deleted or moved out of scope: the caller tombstones it.
-   */
   byIds(
     o: OrgDb,
     scope: SyncScope,
     ids: readonly number[],
   ): Promise<SyncEntityRow[]>;
-  /** Bootstrap: the live rows with `id > afterId`, ascending, at most `limit`. */
   page(
     o: OrgDb,
     scope: SyncScope,
@@ -89,15 +65,10 @@ type SourceDefinition = {
   table: PgTable;
   fields: SelectedFields;
   id: AnyColumn<{ data: number }>;
-  /** The unit the row belongs to; null for an entity that is not unit-scoped. */
   unit: UnitColumn | null;
-  /** Soft delete column, when the table has one. */
   deletedAt: AnyColumn | null;
-  /** Rows the desktop sees at all (e.g. only PUBLISHED methods). */
   visible?: SQL | undefined;
-  /** Rows the bootstrap hands out, on top of `visible`: the live ones. */
   live?: SQL | undefined;
-  /** Post-processing of a page or lookup (the standards' certificate documents). */
   enrich?: (
     o: OrgDb,
     rows: Array<Record<string, unknown>>,
@@ -435,14 +406,12 @@ const massCompositionProfileSource = define({
   id: massCompositionProfile.id,
   unit: null,
   deletedAt: null,
-  // Only the active, non-deleted profiles are mirrored: anything else is a tombstone.
   visible: and(
     eq(massCompositionProfile.status, "ACTIVE"),
     isNull(massCompositionProfile.deletedAt),
   ),
 });
 
-/** One source per entity of the sync entity table (`@calibra-facil/contracts/sync-entities`). */
 const SOURCES = {
   asset_type: assetTypeSource,
   customer: customerSource,
@@ -456,7 +425,6 @@ const SOURCES = {
   mass_composition_profile: massCompositionProfileSource,
 } satisfies Record<SyncEntity, SyncEntitySource>;
 
-/** In the order the bootstrap walks them and the desktop applies them (`SYNC_ENTITY_ORDER`). */
 export const SYNC_ENTITY_SOURCES: readonly SyncEntitySource[] =
   SYNC_ENTITY_ORDER.map((entityType) => SOURCES[entityType]);
 
@@ -464,13 +432,6 @@ export function syncEntitySource(entityType: SyncEntity): SyncEntitySource {
   return SOURCES[entityType];
 }
 
-/**
- * A short fingerprint of what a sync scope covers: the
- * organization, the unit selection and the units it may reach. It rides on the
- * pull cursor, so a cursor handed out under another scope (a unit gained or
- * lost, another active unit) is refused and the desktop bootstraps again
- * instead of never receiving the rows it newly may see.
- */
 export function syncScopeFingerprint(scope: SyncScope): string {
   const units = [...scope.accessibleUnitIds].sort((a, b) => a - b).join(",");
   const text = [

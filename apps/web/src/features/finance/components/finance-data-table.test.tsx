@@ -27,8 +27,6 @@ const data: Row[] = [
 afterEach(cleanup)
 
 describe('FinanceDataTable', () => {
-  // Guards against runtime crashes from the toolbar (e.g. the column-visibility
-  // menu must mount without "MenuGroupRootContext is missing").
   it('renders rows, the search box and the column-visibility control', () => {
     render(
       <FinanceDataTable
@@ -104,7 +102,6 @@ describe('FinanceDataTable', () => {
         screen.getByRole('button', { name: /Não exportado/ }).textContent,
       ).toContain('2')
 
-      // 'NOT_EXPORTED' contains 'EXPORTED': the filter must not match it.
       fireEvent.click(screen.getByRole('button', { name: /^Exportado/ }))
       expect(screen.getByText('Beta')).toBeTruthy()
       expect(screen.queryByText('Alpha')).toBeNull()
@@ -167,7 +164,6 @@ describe('FinanceDataTable', () => {
       screen.getAllByRole('checkbox', { name: 'Selecionar linha' })[0],
     )
     expect(screen.getByText('1 selecionado')).toBeTruthy()
-    // Re-queried: the header cell remounts when the toolbar swaps to the bulk bar.
     const mixed = screen.getByRole('checkbox', { name: 'Selecionar todos' })
     expect(mixed.getAttribute('aria-checked')).toBe('mixed')
     expect(mixed.hasAttribute('data-checked')).toBe(false)

@@ -8,11 +8,6 @@ export function isNumericString(value: string) {
   return /^-?\d*\.?\d+$/.test(value)
 }
 
-/**
- * Structured / calculated table columns whose value is not a free-entry scalar
- * (a reference-standard composition or certified-value binding). Bulk paste is
- * refused for these so a raw pasted number can never clobber a structured cell.
- */
 function isBulkPasteBlockedColumn(column: MethodTableColumn): boolean {
   return (
     column.role === 'mass_standard_composition' ||
@@ -29,27 +24,6 @@ export type ParsePastedReadingsResult =
     }
   | { ok: false; error: string }
 
-/**
- * Pure parser for a bulk paste into the method-execution readings table.
- *
- * Splits tab-delimited (spreadsheet/TSV — the primary path), semicolon-delimited
- * (pt-BR CSV, since comma is the decimal separator) or single-column
- * newline-only clipboard text into a rows × columns matrix, then validates it
- * against the method's column schema starting at `startColumnIndex`:
- *
- * - number columns are read in the UI's language by the shared
- *   `readNumberInput`, as the cell editor reads a keystroke (pt-BR: a comma or
- *   a point; en: the point, a comma refused); empty cells become `null`.
- * - text columns keep the trimmed string.
- *
- * The paste is REJECTED (never partially applied) when it is empty, ragged,
- * wider than the table can hold from the start column, targets a structured
- * column, or contains a non-numeric value in a number column. Rejection returns
- * `{ ok: false }` so the caller can flag it and leave existing readings intact.
- *
- * Each returned row only carries the keys for the columns it covers — the caller
- * merges them into existing rows via {@link applyPastedReadings}.
- */
 export function parsePastedReadings({
   text,
   columns,
@@ -88,10 +62,6 @@ export function parsePastedReadings({
   return readMatrix(matrix, width, targetColumns)
 }
 
-/**
- * Validates a clipboard matrix against the columns it lands on: matrix row →
- * one point, matrix column `n` → `targetColumns[n]`.
- */
 function readMatrix(
   matrix: string[][],
   width: number,
@@ -142,13 +112,6 @@ function readMatrix(
   return { ok: true, rows, rowCount: rows.length, columnCount: width }
 }
 
-/**
- * Pure merge of parsed bulk-paste rows into the existing readings, starting at
- * `startRowIndex`. Existing cells outside the pasted region are preserved; rows
- * beyond the current length are created blank (number → `null`, text → `''`,
- * matching the "Adicionar linha" initializer) before the parsed cells overlay
- * them. Never mutates the input arrays or row objects.
- */
 export function applyPastedReadings({
   existingRows,
   parsedRows,
@@ -187,41 +150,24 @@ export function applyPastedReadings({
   return result
 }
 
-/**
- * How a paste into the worksheet grid (one row per quantity, one column per
- * point) is read:
- * - `pointRows`: one spreadsheet row per point, its columns the method's
- *   columns in order (the classic sheet, and the point table's layout);
- * - `pointColumns`: as the grid shows it, one spreadsheet column per point,
- *   its rows the quantities from top to bottom.
- */
 type GridPasteOrientation = 'pointRows' | 'pointColumns'
 
 export type GridPasteReading = {
   orientation: GridPasteOrientation
-  /** One record per point, from the pasted point on. */
   rows: Array<Record<string, unknown>>
-  /** Points the paste covers. */
   pointCount: number
-  /** The quantities it fills, in the order they show in the grid. */
   columns: MethodTableColumn[]
 }
 
 export type PlanGridPasteResult =
   | {
       ok: true
-      /** How it is read and applied. */
       reading: GridPasteReading
-      /**
-       * The other reading, when the shape fits both ways and they differ: the
-       * grid states which one it used and offers this one.
-       */
       alternative: GridPasteReading | null
     }
   | {
       ok: false
       error: string
-      /** The paste reaches a column the grid does not show. */
       hiddenColumn: MethodTableColumn | null
     }
 
@@ -256,8 +202,6 @@ function readPointRows({
     }
   }
   const target = columns.slice(start, start + width)
-  // Never write where the technician cannot see: a column the grid hides (a
-  // phase out of view, a value filled automatically) refuses the paste.
   const hidden = target.find((column) => !isShown(column))
   if (hidden) {
     const columnLabel = hidden.label
@@ -299,7 +243,6 @@ function readPointColumns({
     }
   }
   const target = quantities.slice(start, start + matrix.length)
-  // The grid's columns are points: transpose, so each record is one point.
   const transposed = Array.from({ length: width }, (_, column) =>
     matrix.map((cells) => cells[column] ?? ''),
   )
@@ -316,21 +259,6 @@ function readPointColumns({
   }
 }
 
-/**
- * A paste into the worksheet grid. The grid shows points across, but the
- * long-standing paste reads one spreadsheet row per point, so a sheet copied
- * the way the screen looks would land transposed. Both readings are tried:
- *
- * - only one fits → that one;
- * - both fit and differ (anything but a single row or column of one cell) →
- *   one row per point (the documented layout), with the other reading as the
- *   `alternative` the grid offers next to what it did;
- * - a reading that reaches a column the grid hides is refused (`hiddenColumn`)
- *   and never replaced by a guess the other way.
- *
- * `columns` is the method's column order; `quantities` the rows the grid
- * shows, top to bottom; `isShown` whether the grid shows a column.
- */
 export function planGridPaste({
   text,
   columns,

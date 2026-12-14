@@ -21,11 +21,6 @@ function job(
   };
 }
 
-/**
- * Fake of `createPortalAmendmentChainLoader`: resolves from an in-memory set,
- * applying the same terminal-status gate the DB loader applies in SQL. Jobs
- * absent from the set stand in for other-tenant rows.
- */
 function loaderFor(jobs: AmendmentChainJob[]): AmendmentChainLoader {
   const byId = new Map(jobs.map((j) => [j.id, j]));
   return async (id) => {
@@ -118,14 +113,11 @@ describe("resolvePortalAmendmentInfo", () => {
     ]);
 
     const fromOriginal = await resolvePortalAmendmentInfo(a, loader);
-    // Immediate replacement, not the end of the chain.
     expect(fromOriginal.supersededBy?.id).toBe(2);
     expect(fromOriginal.chain.map((m) => m.id)).toEqual([1, 2, 3]);
   });
 
   it("keeps a DRAFT replacement unlinkable while still flagging supersession", async () => {
-    // Mirrors verify.ts: opening an amendment sets supersededById immediately,
-    // but the replacement stays DRAFT until approved.
     const original = job({
       id: 1,
       status: "SUPERSEDED",
@@ -152,8 +144,6 @@ describe("resolvePortalAmendmentInfo", () => {
 
   it("never links a chain member the loader does not resolve (tenant scope)", async () => {
     const amendment = job({ id: 2, supersedesId: 1, amendmentNumber: 1 });
-    // Original absent from the loader's set — e.g. filtered out by the
-    // customer-scope condition in the DB loader.
     const info = await resolvePortalAmendmentInfo(amendment, loaderFor([]));
 
     expect(info.isAmendment).toBe(true);
@@ -167,7 +157,7 @@ describe("resolvePortalAmendmentInfo", () => {
       id: 2,
       status: "SUPERSEDED",
       supersedesId: 1,
-      supersededById: 1, // corruption: points back at the original
+      supersededById: 1,
       amendmentNumber: 1,
     });
 

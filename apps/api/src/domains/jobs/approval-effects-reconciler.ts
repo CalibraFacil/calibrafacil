@@ -1,40 +1,3 @@
-/**
- * Nightly reconciler of the post-approval effects (ISO/IEC
- * 17025 7.10).
- *
- * Since B2 the approval transaction writes the asset out-of-tolerance event and
- * the asset calibration-date advance (each with its audit row) and stages the
- * notification jobs, so a new approval cannot lose them. This sweep repairs what
- * can still be missing: approvals committed BEFORE that change (their follow-ups
- * ran after the commit and a crash or a deploy lost them) and notification jobs
- * the queue gave up on. It finds, within a bounded look-back window:
- *
- * 1. approved NON_CONFORMING jobs with no `asset_oot_event`: it writes the event
- *    and its audit row (marked `reconciled`) and stages the customer alert in the
- *    same transaction;
- * 2. approved jobs whose asset's last calibration date is older than the job's
- *    own date: it advances the dates the same forward-only way the approval does,
- *    with an audit row whose source is `job_approval_reconciliation`;
- * 3. OOT events whose customer alert never left (no `notify` audit entry and no
- *    live queue job): it stages the alert again.
- *
- * Idempotent: each repair is guarded by the state it fixes (the event's unique
- * job key, the forward-only date rule, the `notify` audit entry), so a second
- * run finds nothing. A job approved less than `graceMinutes` ago is left alone
- * (its own approval may still be completing on an older build).
- *
- * The look-back window exists on purpose: the first run after the upgrade must
- * not notify customers about calibrations from years ago (the gap that predates
- * the out-of-tolerance event itself). Gaps older than the window are counted and
- * logged, never repaired, so the owner can decide.
- *
- * Cross-laboratory by design (cron, no request): FOUR statements on the system
- * path (`systemDb`, allowlisted in test/integration/tenant-sql-allowlist.ts) list
- * the candidates of every laboratory, ids only. Everything after that runs per
- * job in a transaction that names its laboratory (`withOrg`),
- * which re-reads the job under row-level security before it writes.
- */
-
 import { withOrg, SYSTEM_ACTOR } from "../../lib/org-context";
 import { systemDb } from "@calibra-facil/db";
 import {
@@ -67,17 +30,10 @@ import { enqueueBackgroundJob } from "../../lib/background-jobs";
 import { log } from "../../lib/logger";
 import { reportServerError } from "../../lib/observability";
 
-/** A job approved this recently is not reconciled yet. */
 const RECONCILE_GRACE_MINUTES = 15;
-/** How far back a gap is repaired; older gaps are only counted and logged. */
 const RECONCILE_LOOKBACK_DAYS = 30;
 const DEFAULT_BATCH_SIZE = 200;
 
-/**
- * The statuses of a job that was approved (REVIEW has not, REJECTED/CANCELED are
- * not released). RENDER_FAILED is an approval whose PDF failed: the approval
- * stands until a manager retries the render or rejects the job.
- */
 const APPROVED_STATUSES: JobStatus[] = [
   "GENERATING_PDF",
   "RENDER_FAILED",
@@ -85,12 +41,6 @@ const APPROVED_STATUSES: JobStatus[] = [
   "SUPERSEDED",
 ];
 
-/**
- * The statuses whose out-of-tolerance verdict still stands. A SUPERSEDED job's
- * verdict was replaced by its amendment (which may have corrected it), so the
- * reconciler never creates an event, nor alerts a customer, for one: the
- * amendment's own approval carries the effect.
- */
 const CURRENT_VERDICT_STATUSES: JobStatus[] = [
   "GENERATING_PDF",
   "RENDER_FAILED",
@@ -98,15 +48,10 @@ const CURRENT_VERDICT_STATUSES: JobStatus[] = [
 ];
 
 export type ApprovalEffectsReconcileResult = {
-  /** Out-of-tolerance events written for approvals that lacked one. */
   ootEventsCreated: number;
-  /** Assets whose calibration dates were advanced. */
   assetDatesAdvanced: number;
-  /** Customer out-of-tolerance alerts staged again. */
   notificationsRestaged: number;
-  /** Candidates whose repair failed (logged, retried by the next run). */
   failures: number;
-  /** Non-conforming approved jobs older than the window with no event (not repaired). */
   ootGapsOlderThanWindow: number;
 };
 
@@ -138,8 +83,6 @@ export async function reconcileApprovalEffects(
   };
   const afterCommit: QueueMessage[] = [];
 
-  // ---- 1. approved NON_CONFORMING jobs with no out-of-tolerance event --------
-  // System path (cron, every laboratory): ids only.
   const missingEvents: Candidate[] = await systemDb
     .select({
       organizationId: calibrationJob.organizationId,
@@ -178,7 +121,6 @@ export async function reconcileApprovalEffects(
     }
   }
 
-  // The gaps the window leaves alone, so they are visible instead of silent.
   const [older] = await systemDb
     .select({ count: sql<number>`count(*)::int` })
     .from(calibrationJob)
@@ -204,11 +146,6 @@ export async function reconcileApprovalEffects(
     });
   }
 
-  // ---- 2. approved jobs whose asset dates were not advanced ------------------
-  // The job's own date is `performed_at`, else the approval time; newest first,
-  // so the latest calibration of an asset advances it and the older ones are
-  // no-ops (forward-only). `<` on the UTC day is a superset of the lab-day rule
-  // the per-job decision applies (the lab zone is behind UTC).
   const jobDate = sql`coalesce(${calibrationJob.performedAt}, ${calibrationJob.approvedAt})`;
   const staleDates: Candidate[] = await systemDb
     .select({
@@ -246,7 +183,6 @@ export async function reconcileApprovalEffects(
     }
   }
 
-  // ---- 3. out-of-tolerance events whose customer alert never left ------------
   const unnotified = await systemDb
     .select({
       eventId: assetOotEvent.id,
@@ -258,7 +194,6 @@ export async function reconcileApprovalEffects(
     .where(
       and(
         isNotNull(calibrationJob.approvedBy),
-        // No late alert for a verdict an amendment has since replaced.
         inArray(calibrationJob.status, CURRENT_VERDICT_STATUSES),
         gte(assetOotEvent.createdAt, oldest),
         lte(assetOotEvent.createdAt, newest),
@@ -273,7 +208,6 @@ export async function reconcileApprovalEffects(
               ),
             ),
         ),
-        // Not while the queue still holds the alert (pending or being sent).
         notExists(
           systemDb
             .select({ one: sql`1` })
@@ -319,7 +253,6 @@ export async function reconcileApprovalEffects(
     }
   }
 
-  // ---- delivery: everything above is committed ------------------------------
   for (const message of afterCommit) {
     try {
       await enqueueBackgroundJob(message);
@@ -335,12 +268,6 @@ export async function reconcileApprovalEffects(
   return result;
 }
 
-/**
- * Write the event of one approved NON_CONFORMING job and stage its customer
- * alert in the same transaction. Returns null when there was nothing to do (the
- * job is no longer a candidate, or the event exists), else whether the alert
- * went to the database queue (false: the caller dispatches it after the commit).
- */
 async function repairMissingOotEvent(
   candidate: Candidate,
   afterCommit: QueueMessage[],
@@ -365,8 +292,6 @@ async function repairMissingOotEvent(
           ),
         )
         .limit(1)
-        // Holds the status against a concurrent transition (amendment, a
-        // failed render) until this repair commits.
         .for("share");
       if (!job?.approvedBy || !job.approvedAt) return null;
 
@@ -395,7 +320,6 @@ async function repairMissingOotEvent(
   return outcome.staged !== null;
 }
 
-/** Advance the asset of one approved job, forward-only, in its laboratory. */
 async function repairStaleAssetDates(candidate: Candidate): Promise<boolean> {
   const applied = await withOrg(
     candidate.organizationId,

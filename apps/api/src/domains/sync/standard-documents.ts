@@ -6,10 +6,6 @@ import {
   standardCertificateDocumentSnapshot,
 } from "@calibra-facil/db/standard-certificate-documents";
 
-/**
- * The current certificate document of each standard travels with the standard (the
- * desktop shows it offline). Read through the organization-bound handle.
- */
 export async function attachReferenceStandardCertificateDocuments<
   TStandard extends Record<string, unknown>,
 >(o: OrgDb, standards: TStandard[]) {

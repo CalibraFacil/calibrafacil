@@ -40,8 +40,8 @@ describe('buildScopeLinePayload', () => {
   it('sends the validity as the calendar days picked, so the stated last day stays valid (#647 semantics)', () => {
     const built = buildScopeLinePayload(
       form({
-        validFrom: new Date(2026, 0, 15), // local 15/01/2026
-        validUntil: new Date(2026, 11, 31), // local 31/12/2026
+        validFrom: new Date(2026, 0, 15),
+        validUntil: new Date(2026, 11, 31),
       }),
       7,
     )
@@ -140,7 +140,6 @@ describe('scopeLineToFormState', () => {
     })
     for (const [validFrom, validUntil] of [
       ['2026-01-15T03:00:00.000Z', '2027-01-01T02:59:59.999Z'],
-      // Legacy UTC anchor: must not read as the evening before.
       ['2026-01-15T00:00:00.000Z', '2026-12-31T23:59:59.999Z'],
     ]) {
       const state = scopeLineToFormState({ ...base, validFrom, validUntil })

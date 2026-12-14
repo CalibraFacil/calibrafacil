@@ -14,12 +14,6 @@ import type { SyncStatusSnapshot } from '@calibra-facil/contracts'
 
 import type { ServiceOrderDetail } from './types'
 
-// Offline mode keeps the service-order detail page readable (reference
-// reads), but saving a quote draft, recording the execution and issuing the
-// delivery document are online-only. Rendering the real page on a desktop with
-// no connection must show those actions disabled, not let them fail with a
-// network error.
-
 const orderMock = vi.hoisted((): { current: unknown } => ({ current: null }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -35,8 +29,6 @@ vi.mock('@calibra-facil/ui/toast-facade', () => ({
 
 vi.mock('@/runtime/desktop', () => ({ isDesktopRuntime: () => true }))
 
-// The page reads the signed-in role to gate its primary command; these tests
-// are about availability, so the role is an admin.
 vi.mock('@/hooks/use-current-role', () => ({
   useCurrentRole: () => 'admin',
 }))
@@ -151,7 +143,6 @@ function renderPage(
     </QueryClientProvider>,
   )
 
-  // Radix/Base UI tabs switch on mousedown + click.
   const trigger = within(view.container).getByRole('tab', {
     name: new RegExp(`^\\d?${tab}`),
   })
@@ -161,8 +152,6 @@ function renderPage(
   return view
 }
 
-// The header's primary command and the stage's own form can carry the same
-// verb ("Iniciar execução"): every button of that name is gated alike.
 function actionButtons(name: string): HTMLButtonElement[] {
   return screen.getAllByRole('button', { name }).map((button) => {
     if (!(button instanceof HTMLButtonElement)) {

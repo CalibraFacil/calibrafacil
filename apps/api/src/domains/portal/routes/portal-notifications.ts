@@ -26,29 +26,12 @@ import { mount } from "../../../lib/endpoint-mount";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
-/**
- * Portal notification center: the read surface for the IN_APP rows the
- * dispatchers already address to portal users (certificate ready/amended,
- * calibration-request statuses, visit lifecycle, audit packs, OOT findings).
- * Not to be confused with the §7.10 acknowledgment feed at
- * /api/portal/oot-notifications — that one is a compliance record.
- *
- * Rows older than the window are left out of both the list and the badge so
- * long-standing accounts don't open to months of backlog; mark-all-read still
- * clears everything, keeping the count coherent afterwards.
- */
 const NOTIFICATION_WINDOW_DAYS = 90;
 
 function windowStart(): Date {
   return new Date(Date.now() - NOTIFICATION_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 }
 
-/**
- * Conditions shared by every handler: only the caller's own rows and only the
- * customer-facing types the portal is allowed to surface. The rows are inside
- * the caller's portal CLIENT orgs (never a dual-role user's lab org) because
- * every handler reads them through `orgSetDb(orgIds)`.
- */
 function portalNotificationConditions(userId: string) {
   return [
     eq(notification.recipientUserId, userId),
@@ -62,9 +45,6 @@ export const portalNotificationsRouter = createRouter<{
   Variables: AuthVariables;
 }>();
 
-// =========================================================================
-// GET / - Chronological feed, cursor-paginated (id desc), 90-day window.
-// =========================================================================
 mount(
   portalNotificationsRouter,
   PREFIX,
@@ -124,9 +104,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /unread-count - Bell badge, same window as the list.
-// =========================================================================
 mount(
   portalNotificationsRouter,
   PREFIX,
@@ -165,9 +142,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /mark-read - Mark specific notifications as read (ownership-checked).
-// =========================================================================
 mount(
   portalNotificationsRouter,
   PREFIX,
@@ -188,9 +162,6 @@ mount(
       };
     }
 
-    // The set handle only reads: find which organization each of the
-    // caller's unread rows belongs to, then write through a handle bound to
-    // exactly that organization.
     const candidates = await orgSetDb(orgIds)
       .select({
         id: notification.id,
@@ -236,10 +207,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /mark-all-read - No window: clears the backlog too, so the badge
-// stays at zero afterwards.
-// =========================================================================
 mount(
   portalNotificationsRouter,
   PREFIX,
@@ -259,8 +226,6 @@ mount(
       };
     }
 
-    // One write per organization, each through a handle bound to it (the
-    // set handle is read-only).
     const updatedPerOrganization = await Promise.all(
       orgIds.map((organizationId) =>
         withOrg(organizationId, requestActor(c), (ctx) =>

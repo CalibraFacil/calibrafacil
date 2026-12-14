@@ -14,8 +14,6 @@ function isLocalHostname(hostname: string) {
   )
 }
 
-// The cloud API the desktop shell (and non-browser callers) talk to. Builds for
-// a real deployment set VITE_API_URL; the fallback is the local dev API.
 export function getDefaultCloudApiUrl() {
   return import.meta.env.VITE_API_URL?.trim() || DEFAULT_LOCAL_API_URL
 }
@@ -43,7 +41,5 @@ export function getPortalBaseUrl() {
     return `${protocol}//${hostname}:${DEFAULT_DEVELOPMENT_PORTAL_PORT}`
   }
 
-  // Convention when VITE_PORTAL_APP_URL is unset: the portal lives on the
-  // "portal." subdomain of the lab app's domain.
   return `${protocol}//portal.${hostname.replace(/^www\./, '')}`
 }

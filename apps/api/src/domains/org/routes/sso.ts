@@ -200,26 +200,12 @@ async function forwardBetterAuthError(
   return c.json({ error: text || fallbackMessage }, response.status);
 }
 
-/**
- * Copies every `Set-Cookie` of a Better Auth response onto the route's own
- * answer. `signInSSO` keeps the OAuth state in a signed cookie (`lab.state`)
- * that its callback compares with the `state` the IdP sends back: a route that
- * reads only the JSON body drops it, and every callback then fails with
- * `state_security_mismatch`. The cookie is the only header the browser needs
- * from that response (the body carries the IdP URL).
- */
 function forwardSetCookies(c: Context, response: Response) {
   for (const cookie of response.headers.getSetCookie()) {
     c.header("Set-Cookie", cookie, { append: true });
   }
 }
 
-/**
- * The laboratory's SSO provider row (`sso_provider` is a tenant table), read in
- * a short transaction that names the laboratory. The calls to Better Auth that
- * create / verify / delete the provider run on its own connection, never inside
- * this transaction.
- */
 async function getOrganizationProvider(organizationId: string) {
   const [provider] = await orgDb(organizationId).transaction((tx) =>
     tx
@@ -247,25 +233,10 @@ async function getProviderById(organizationId: string, providerId: string) {
   return provider;
 }
 
-/**
- * The one-button sign-in of a one-laboratory instance.
- *
- * The laboratory is the one the operator names (`SSO_DEFAULT_ORGANIZATION`), never
- * the instance's only provider found by counting: on an instance serving several
- * laboratories, the first one to configure SSO would otherwise put its IdP in
- * front of every other laboratory's people, and its name in front of anonymous
- * visitors, and the button would silently vanish when a second laboratory added
- * its own. Only the operator knows the instance is one laboratory.
- */
 function instanceOrganizationSlug(): string | undefined {
   return readAuthConfig().ssoDefaultOrganization;
 }
 
-/**
- * A laboratory's provider, by the laboratory's slug, when it can sign people in
- * (a LAB organization, a provider, its domain verified); null otherwise. One
- * statement whatever is missing: the public routes answer every "no" alike.
- */
 async function findUsableSsoProvider(slug: string) {
   const row = await findLabSsoProviderBySlug(slug);
   if (!row?.providerId || !row.issuer || !row.domainVerified) return null;
@@ -276,18 +247,11 @@ async function findUsableSsoProvider(slug: string) {
   };
 }
 
-/** The instance laboratory's provider, when it can sign people in. */
 async function findInstanceSsoProvider() {
   const slug = instanceOrganizationSlug();
   return slug ? findUsableSsoProvider(slug) : null;
 }
 
-/**
- * The one answer of `POST /api/sso/start` for an unknown slug, a laboratory
- * without SSO and a provider whose domain is not verified: the same status,
- * body and round trip, so an anonymous visitor cannot learn which laboratories
- * exist or have SSO.
- */
 function ssoUnavailable() {
   return notFound(
     "sso_unavailable",
@@ -295,12 +259,6 @@ function ssoUnavailable() {
   );
 }
 
-/**
- * Where Better Auth sends the person when the sign-in fails after the IdP
- * (refused, expired, no account): the sign-in page, which reads `error` (Better
- * Auth's code) and shows the reason; `source=sso` tells it the error is an SSO
- * one, and `redirect` keeps the page they asked for.
- */
 function ssoErrorCallbackURL(redirectPath: string) {
   const url = new URL("/sign-in", getDashboardBaseURL());
   url.searchParams.set("source", "sso");
@@ -308,11 +266,6 @@ function ssoErrorCallbackURL(redirectPath: string) {
   return url.toString();
 }
 
-/**
- * Identity services people recognise by name, by the host of their issuer.
- * Any other issuer (Keycloak, authentik, an ADFS of the laboratory's own) shows
- * its host name.
- */
 const KNOWN_IDENTITY_PROVIDERS: ReadonlyArray<{
   readonly domain: string;
   readonly name: string;
@@ -347,7 +300,6 @@ function ssoProviderNotFound() {
   return notFound("sso_provider_not_found", "Provedor SSO nao encontrado");
 }
 
-/** The audit entry of a provider change, in a transaction that names the laboratory. */
 function writeSsoAuditEvent(
   actor: OrgActor,
   params: Parameters<typeof writeOrganizationAuditEvent>[0],
@@ -595,8 +547,6 @@ mount(
     const member = c.get("member");
     const session = c.get("session");
     const { providerId } = params;
-    // Intentionally allow deletion after downgrade so organizations can
-    // clean up stale SSO configuration even when SSO sign-in is blocked.
     const provider = await getProviderById(member.organizationId, providerId);
 
     if (!provider) {
@@ -647,7 +597,6 @@ mount(ssoRouter, PREFIX, ssoEndpoints.instanceProvider, [], async () => {
 mount(ssoRouter, PREFIX, ssoEndpoints.start, [], async (c, { body }) => {
   const input = body;
   const redirectPath = normalizeDashboardRedirectPath(input.redirectPath);
-  // No slug: the one-button sign-in, for the instance's own laboratory.
   const organizationSlug = input.organizationSlug ?? instanceOrganizationSlug();
 
   if (!organizationSlug) {

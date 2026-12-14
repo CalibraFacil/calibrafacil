@@ -1,36 +1,10 @@
-// A lifecycle as data: the states a row (or a process) may be in, the commands
-// that move it, and where each command lands from each state.
-//
-// This generalises the calibration job machine (job-transitions.ts), which was
-// the first one written this way. Every machine defined with it is:
-//
-//   - the single owner of "which command may run from which state and where it
-//     lands": routes, the worker, the desktop store and the UI ask it instead of
-//     keeping their own status sets;
-//   - the input of the compare-and-set WHERE clause of every write
-//     (`allowedFrom(command)`), so losing a race is a conflict, not a blind
-//     overwrite;
-//   - for a Postgres column, the input of a generated trigger
-//     (packages/db/src/status-guard-sql.ts) that refuses any status write the
-//     table does not list, whoever issues it.
-//
-// It is pure (no database, no HTTP framework), so every runtime can import it.
-//
-// A command may land in more than one state from the same state when the target
-// depends on data (an evaluation that needs a quote or not, a recomputed chart).
-// Such a caller names the target it computed and the machine checks the triple
-// (`requireTransition(from, command, to)`); `targetOf` is for commands with one
-// target.
-
 export type Transition<S extends string, C extends string> = {
-  /** null only for a creation command: there is no prior row to read a state from. */
   readonly from: S | null;
   readonly command: C;
   readonly to: S;
 };
 
 export type StateMachineDefinition<S extends string, C extends string> = {
-  /** A short name for messages: "service order", "corrective action". */
   readonly name: string;
   readonly states: readonly S[];
   readonly commands: readonly C[];
@@ -41,31 +15,16 @@ export type StateMachine<
   S extends string,
   C extends string,
 > = StateMachineDefinition<S, C> & {
-  /** Narrows a raw value (a database row, a request body) to a state. */
   isState(value: unknown): value is S;
-  /** The distinct states `command` may start from, in table order: the CAS WHERE clause. */
   allowedFrom(command: C): S[];
-  /** Every state `command` may land in from `from` (null for creation). */
   targetsOf(from: string | null, command: C): S[];
-  /**
-   * Where `command` lands from `from`, or null when it is not legal there.
-   * Throws when the command has several targets from that state: the caller
-   * must name the one it computed (`requireTransition`).
-   */
   targetOf(from: string | null, command: C): S | null;
-  /** Whether `command` is legal from `from` (and lands in `to`, when given). */
   canTransition(from: string | null, command: C, to?: string): boolean;
-  /** `targetOf` for a write already checked: throws when illegal. */
   requireTargetOf(from: string | null, command: C): S;
-  /** Checks the (from, command, to) triple and returns `to`: throws when illegal. */
   requireTransition(from: string | null, command: C, to: S): S;
-  /** The commands legal from `from`, in declaration order (UI allowed actions). */
   commandsFrom(from: string | null): C[];
-  /** The states a row may be created in (targets of `from: null`). */
   creationStates(): S[];
-  /** Distinct (from, to) moves, no-ops and creation excluded: the database guard. */
   statePairs(): [S, S][];
-  /** States no command leaves (self-loops aside). */
   terminalStates(): S[];
 };
 
@@ -93,11 +52,6 @@ export class IllegalTransitionError extends Error {
   }
 }
 
-/**
- * Builds a machine and validates its table once, at module load: unknown states
- * or commands, duplicate rows and states nothing can reach are programming
- * errors, so they fail every test that imports the machine.
- */
 export function defineStateMachine<
   const S extends string,
   const C extends string,
@@ -132,8 +86,6 @@ export function defineStateMachine<
       throw new Error(`${name}: command ${command} has no transition`);
     }
   }
-  // Every state must be reachable from a creation state: a state nothing writes
-  // is a dead value, not part of the lifecycle.
   const reachable = new Set<string>();
   const frontier: string[] = [];
   for (const { from, to } of transitions) {

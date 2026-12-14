@@ -26,10 +26,6 @@ import type {
 
 import { DashboardContextStateContext } from '@/contexts/dashboard-context'
 
-// The decision queue against a mocked API: the real page, queries, dialogs
-// and mutations; only the transport, the session role and the router are
-// replaced. No request here writes anything real.
-
 const api = vi.hoisted(() => ({
   jobsList: vi.fn(),
   jobsGet: vi.fn(),
@@ -249,7 +245,6 @@ async function evidenceFor(code: string) {
   await screen.findByText(code, { selector: 'header span' })
 }
 
-/** Where the focus is, as text (a failing DOM-node diff is very slow). */
 function describeFocus(): string {
   const active = document.activeElement
   if (!active || active === document.body) return 'body'
@@ -257,12 +252,10 @@ function describeFocus(): string {
   return `${active.tagName.toLowerCase()}: ${active.getAttribute('aria-label') ?? active.textContent?.slice(0, 40)}`
 }
 
-/** The decision panel (the aside); the phone bar repeats its outcomes. */
 async function panel() {
   return screen.findByRole('complementary', { name: 'Decisão' })
 }
 
-/** The outcomes pinned under the evidence below `xl`. */
 async function phoneBar() {
   return screen.findByRole('region', { name: 'Decidir' })
 }
@@ -313,7 +306,6 @@ describe('Decisões', () => {
       name: /Aprovar e assinar/,
     })
     expect(approve).toHaveProperty('disabled', true)
-    // The phone bar's copy is disabled too, with the reason beside it.
     const bar = await phoneBar()
     expect(
       within(bar).getByRole('button', { name: /Aprovar e assinar/ }),
@@ -333,7 +325,6 @@ describe('Decisões', () => {
     expect(
       within(aside).getAllByRole('button', { name: /Aprovar/ }),
     ).toHaveLength(1)
-    // The phone bar repeats the same one approval, nothing more.
     expect(
       within(await phoneBar()).getAllByRole('button', { name: /Aprovar/ }),
     ).toHaveLength(1)
@@ -399,11 +390,9 @@ describe('Decisões', () => {
     )
     await waitFor(() => expect(api.approve).toHaveBeenCalledTimes(1))
 
-    // Nothing moves while the server has not answered.
     expect(onChangeSpy).not.toHaveBeenCalled()
     expect(screen.queryByText(/Aprovação registrada/)).toBeNull()
 
-    // The server answers; the decided job leaves the REVIEW list.
     queue = queue.filter((row) => row.jobId !== 'CAL-0001')
     details.set(
       'CAL-0001',
@@ -429,15 +418,12 @@ describe('Decisões', () => {
         { replace: true },
       ),
     )
-    // The receipt carries the status the server answered, not a guess.
     expect(await screen.findByText(/Aprovação registrada/)).toBeTruthy()
     expect((await screen.findAllByText('Gerando PDF')).length).toBeGreaterThan(
       0,
     )
     await evidenceFor('CAL-0002')
 
-    // Focus lands on the decision's receipt, not on the page body, and the
-    // decision is announced in the page's live region.
     const receipt = screen.getByRole('region', { name: 'Última decisão' })
     await waitFor(() => expect(describeFocus()).toBe('receipt'))
     expect(document.activeElement).not.toBe(document.body)
@@ -445,7 +431,6 @@ describe('Decisões', () => {
       'CAL-0001 aprovada. Abrindo CAL-0002.',
     )
 
-    // Closing the receipt hands focus to the item that is open now.
     fireEvent.click(
       within(receipt).getByRole('button', { name: 'Fechar aviso' }),
     )

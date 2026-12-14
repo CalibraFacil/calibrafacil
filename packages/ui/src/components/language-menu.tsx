@@ -12,11 +12,6 @@ import {
   MenuRadioItem,
 } from "./menu";
 
-/**
- * The language switch of an account menu. Each language is named in itself,
- * so a person who cannot read the current one still finds their own. Choosing
- * one stores it and reloads the page in it.
- */
 export function LanguageMenuGroup() {
   return (
     <MenuGroup>

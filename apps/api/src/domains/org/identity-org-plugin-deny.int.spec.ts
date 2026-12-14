@@ -1,29 +1,3 @@
-/**
- * identity-org-plugin-deny.int.spec.ts [HIGH RISK].
- *
- * Better Auth runs on the owner connection (the identity adapter is
- * `getSystemDb()`), so row-level security is NOT a backstop for its organization
- * plugin: the only guard is the plugin's own membership and role check. This spec
- * pins that guard, endpoint by endpoint, with the REAL lab auth instance and a
- * REAL session, as `calibra_app` with the owner adapter
- * (test/integration/application-role.ts): an OWNER of laboratory A calls every
- * organization-plugin endpoint against laboratory B and each one is refused, with
- * laboratory B's organization, members and invitations unchanged.
- *
- *   REQ-Q40-1  list-members, get-full-organization, list-invitations: refused for
- *              B, answered for A (positive control: the refusal is not a broken
- *              endpoint).
- *   REQ-Q40-2  create-invitation, get-invitation, accept-invitation,
- *              cancel-invitation against B's invitations: refused, B's invitations
- *              keep their status and nothing new appears.
- *   REQ-Q40-3  update-member-role and remove-member against B's members, by
- *              `organizationId: B` and through the path that finds a member by its
- *              id alone (Better Auth's `findMemberById` has no organization
- *              filter): refused, B's roles and memberships unchanged. Lab A has a
- *              SECOND owner, so what refuses the removal of B's owner is the
- *              organization check, not the "only owner" check.
- *   REQ-Q40-4  update-organization against B: refused, B's profile unchanged.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -40,12 +14,10 @@ import {
   signInWithMagicLink,
 } from "../../../test/integration/identity-fixtures";
 
-// The REAL Better Auth lab instance (the harness's fake only has `getSession`).
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
 
 type Api = ReturnType<typeof createLabAuth>["api"];
 
-/** What laboratory B looks like: its profile, members and invitations. */
 async function snapshotOfB() {
   const [org] = await db
     .select()
@@ -64,12 +36,7 @@ async function snapshotOfB() {
   return { org, members, invitations };
 }
 
-/** The call is refused by Better Auth with a client error, not a crash. */
-async function refused(
-  call: (api: Api) => Promise<unknown>,
-  /** The reason Better Auth gives, when the test pins which check refused. */
-  reason?: RegExp,
-) {
+async function refused(call: (api: Api) => Promise<unknown>, reason?: RegExp) {
   const failure = await asApplicationRole(() => call(createLabAuth().api)).then(
     () => null,
     (error: unknown) => error,
@@ -96,7 +63,6 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
     const b2 = await seedUser("b2");
     await seedLab("lab-a");
     await seedLab("lab-b");
-    // Lab A has TWO owners (so the "only owner" rule never decides a removal).
     await seedMember("lab-a", a1.id, new Date("2021-01-01"), "owner");
     await seedMember("lab-a", a2.id, new Date("2021-02-01"), "owner");
     await seedMember("lab-b", b1.id, new Date("2021-01-01"), "owner");
@@ -123,7 +89,6 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
   it("REQ-Q40-1: list-members, get-full-organization and list-invitations answer for lab A and are refused for lab B", async () => {
     const before = await snapshotOfB();
 
-    // Positive control: the same calls work on the owner's own laboratory.
     const own = await asApplicationRole(async () => {
       const api = createLabAuth().api;
       return {
@@ -168,7 +133,6 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
         headers,
       }),
     );
-    // An invitation of lab B that is NOT addressed to the caller...
     await refused((api) =>
       api.getInvitation({ query: { id: "inv-b-1" }, headers }),
     );
@@ -178,14 +142,11 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
     await refused((api) =>
       api.cancelInvitation({ body: { invitationId: "inv-b-1" }, headers }),
     );
-    // ... and one addressed to the caller's own e-mail may be read and accepted
-    // by that person, but never CANCELLED by a non-member of lab B.
     await refused((api) =>
       api.cancelInvitation({ body: { invitationId: "inv-b-2" }, headers }),
     );
 
     expect(await snapshotOfB()).toEqual(before);
-    // Nothing was granted to the caller in lab B.
     expect(
       (await snapshotOfB()).members.map((row) => row.userId).toSorted(),
     ).toEqual(["b1", "b2"]);
@@ -196,7 +157,6 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
     const bOwnerMemberId = "m-lab-b-b1";
     const bMemberId = "m-lab-b-b2";
 
-    // By organizationId: B.
     await refused((api) =>
       api.updateMemberRole({
         body: { memberId: bMemberId, role: "admin", organizationId: "lab-b" },
@@ -209,14 +169,6 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
         headers,
       }),
     );
-    // Through `findMemberById` (no organization filter): the caller's ACTIVE
-    // laboratory is A, B's member id is supplied with A as the organization, or
-    // with none at all. B's OWNER is the target of the removal: lab A has a second
-    // owner, so the only-owner rule passes and the organization check is what
-    // refuses.
-    // "Member not found" is the plugin's organization check on the member it
-    // found by id (`toBeRemovedMember.organizationId !== organizationId`), after
-    // the only-owner and permission checks passed.
     const orgCheck = /Member not found/;
     await refused(
       (api) =>
@@ -263,7 +215,6 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
         }),
       updateOrgCheck,
     );
-    // By e-mail of a lab-B member, with lab A as the organization.
     await refused((api) =>
       api.removeMember({
         body: { memberIdOrEmail: "b2@lab.test", organizationId: "lab-a" },
@@ -272,7 +223,6 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
     );
 
     expect(await snapshotOfB()).toEqual(before);
-    // Lab A's own members are intact as well.
     expect(
       (await db.select().from(member).where(eq(member.organizationId, "lab-a")))
         .length,
@@ -290,7 +240,6 @@ describe("Better Auth organization plugin: a lab-A owner against lab B (Q40)", (
     );
 
     expect(await snapshotOfB()).toEqual(before);
-    // Positive control: the same call on the owner's own laboratory works.
     await asApplicationRole(() =>
       createLabAuth().api.updateOrganization({
         body: { data: { name: "Lab A renamed" }, organizationId: "lab-a" },

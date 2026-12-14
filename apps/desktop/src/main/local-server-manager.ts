@@ -28,17 +28,7 @@ type LocalServerStartOptions = {
   cloudAuthToken?: string | null;
   cloudApiUrl?: string | null;
   cloudProxyToken?: string | null;
-  /**
-   * The account and organization whose database to open. The local server
-   * derives the file from this and verifies the ownership record inside it;
-   * the host deliberately does not compute a path, so the two cannot disagree.
-   */
   partition?: LocalDatabasePartition | null;
-  /**
-   * The user's persisted preference. Passed through so the scheduler stays
-   * dormant for an installation that turned automatic sync off, instead of
-   * uploading pending work on every launch.
-   */
   autoStartSync?: boolean;
 };
 
@@ -60,15 +50,6 @@ export type LocalServerManagerState =
   | "crashed"
   | "restarting";
 
-/**
- * The manager's lifecycle as data: the states each state may move to. Every
- * assignment of the state goes through `#moveTo`, which checks this table.
- *
- *   stopped ──start──▶ starting ──ready──▶ ready
- *      ▲                  │ failed            │ process exited
- *      │ stop (any)       ▼                   ▼
- *   stopping ◀────── crashed ──backoff──▶ restarting ──spawn──▶ starting
- */
 export const LOCAL_SERVER_TRANSITIONS: Readonly<
   Record<LocalServerManagerState, readonly LocalServerManagerState[]>
 > = {
@@ -88,9 +69,7 @@ export function canMoveLocalServer(
 }
 
 type LocalServerManagerOptions = {
-  /** What the local-server variables are read from (default: the process). */
   env?: EnvSource;
-  /** Never spawn: a smoke script runs its own server (`skipLocalServer`). */
   skipLocalServer?: boolean;
 };
 
@@ -110,7 +89,6 @@ export class LocalServerManager {
   #port: number;
   readonly #env: EnvSource;
   readonly #skipSpawn: boolean;
-  /** The operator's own variables: they override what the host would derive. */
   readonly #explicit: Partial<LocalServerSettings>;
   readonly #syncEnabled: boolean;
 
@@ -130,7 +108,6 @@ export class LocalServerManager {
     return this.#state;
   }
 
-  /** The one place the state changes; a move off the table is a defect, logged. */
   #moveTo(next: LocalServerManagerState) {
     if (!canMoveLocalServer(this.#state, next)) {
       const message = `illegal local-server state move ${this.#state} -> ${next}`;
@@ -263,8 +240,6 @@ export class LocalServerManager {
       const message = `local-server exited with code=${code} signal=${signal}`;
       console.error(message);
       this.#appendLog("exit", message);
-      // A process stopped earlier can exit after a new one was spawned: it is
-      // not the current server, so neither its handle nor the state is touched.
       if (this.#process !== child) return;
       this.#process = null;
       if (!this.#stopping) {
@@ -366,8 +341,6 @@ export class LocalServerManager {
       tenantId: explicit.tenantId ?? null,
       dataRoot: command.dataRoot,
       legacyDbPath: command.dbPath,
-      // A packaged build must never open a database that belongs to nobody.
-      // The server enforces this too; passing it is the host's half.
       requirePartition: app.isPackaged,
       organizationId:
         options.partition?.organizationId ?? explicit.organizationId ?? null,
@@ -432,7 +405,6 @@ export class LocalServerManager {
         if (this.#stopping || startAttemptId !== this.#startAttemptId) {
           throw new Error("Local server start was cancelled");
         }
-        // Keep polling until the local server is ready or the deadline expires.
       }
 
       await new Promise((resolve) => setTimeout(resolve, 250));

@@ -76,10 +76,6 @@ function dayKey(year: number, month: number, day: number): string {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-/**
- * The laboratory's wall clock at an instant, as numbers (hours 0-23): the one
- * place a moment is split into the laboratory's day and time of day.
- */
 export function getLabClock(date: Date, timeZone: string = activeLabTimeZone) {
   const parts = Object.fromEntries(
     labDayPartsIn(timeZone)
@@ -96,11 +92,6 @@ export function getLabClock(date: Date, timeZone: string = activeLabTimeZone) {
   };
 }
 
-/**
- * The laboratory's calendar day of a moment, as numbers. For anything that is
- * named after the day (a certificate number's year/month/day, the sequence it
- * resets on) and so must not depend on the server's zone.
- */
 export function getLabCalendarDay(
   value: Date,
   timeZone: string = activeLabTimeZone,
@@ -121,7 +112,6 @@ export function labCalendarDayKey(
   return dayKey(year, month, day);
 }
 
-/** The instant the laboratory's calendar month of `date` began. */
 export function startOfLabMonth(
   date: Date,
   timeZone: string = activeLabTimeZone,
@@ -216,11 +206,6 @@ export function getDateOnlyDay(
   return getLabCalendarDay(value, timeZone);
 }
 
-/**
- * The calendar day a stored calendar-date value names, as "2026-10-15": the
- * UTC day for an exact-UTC-midnight value, the laboratory day for any other
- * instant. See {@link getDateOnlyDay}.
- */
 export function calendarDateKey(
   value: Date,
   timeZone: string = activeLabTimeZone,
@@ -231,11 +216,6 @@ export function calendarDateKey(
 
 const DAY_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})/;
 
-/**
- * The in-memory form of a calendar date: UTC midnight of `key`
- * ("2026-10-15" or an ISO string starting with it). Null when `key` does not
- * start with a real calendar day.
- */
 export function calendarDateFromKey(key: string): Date | null {
   const match = DAY_KEY_PATTERN.exec(key);
   if (!match) return null;
@@ -338,7 +318,6 @@ export function labTodaySql(timeZone: string): string {
 
 export const LAB_TODAY_SQL = labTodaySql(DEFAULT_LAB_TIME_ZONE);
 
-/** Today in the laboratory, as a calendar date (UTC midnight of its day). */
 export function labToday(
   now: Date = new Date(),
   timeZone: string = activeLabTimeZone,
@@ -356,11 +335,6 @@ export function addCalendarDays(
   return new Date(calendarDateOf(date, timeZone).getTime() + days * MS_PER_DAY);
 }
 
-/**
- * Whole calendar days from today's laboratory day (the day of `now`) to the day
- * the calendar date `value` names: 0 on the day itself, negative once it is
- * past. The one way to ask "is it overdue / expired / due soon".
- */
 export function labDaysUntil(
   value: Date,
   now: Date = new Date(),
@@ -369,10 +343,6 @@ export function labDaysUntil(
   return calendarDaysBetween(labToday(now, timeZone), value, timeZone);
 }
 
-/**
- * The calendar date `businessDays` weekdays after the laboratory's day of
- * `start` (Saturdays and Sundays do not count): a turnaround due date.
- */
 export function addLabBusinessDays(
   start: Date,
   businessDays: number,
@@ -388,12 +358,6 @@ export function addLabBusinessDays(
   return day;
 }
 
-/**
- * Whole laboratory days from the day an INSTANT fell on (a completion, a
- * sending, a status change) to today's laboratory day: 0 on the same day, 1
- * the day after. For calendar dates (a due date, an issue date) use
- * `-labDaysUntil` instead: it reads them by the day they name.
- */
 export function labDaysSince(
   instant: Date,
   now: Date = new Date(),
@@ -404,11 +368,6 @@ export function labDaysSince(
   return calendarDaysBetween(day, labToday(now, timeZone), timeZone);
 }
 
-/**
- * Whether the day `value` names is before today's laboratory day: a due date
- * or a validity that is over. The day itself is NOT past (a standard valid
- * through D is still valid on D, a bill due on D is not yet overdue on D).
- */
 export function isCalendarDatePast(
   value: Date,
   now: Date = new Date(),
@@ -417,10 +376,6 @@ export function isCalendarDatePast(
   return labDaysUntil(value, now, timeZone) < 0;
 }
 
-/**
- * Whole calendar days from `from`'s day to `to`'s day (negative when `to` is
- * earlier). Both are calendar-date values.
- */
 export function calendarDaysBetween(
   from: Date,
   to: Date,
@@ -433,14 +388,8 @@ export function calendarDaysBetween(
   );
 }
 
-// ---------------------------------------------------------------------------
-// Date-input helpers (`<input type="date">` / date pickers), shared by the lab
-// app and the portal.
-// ---------------------------------------------------------------------------
-
 const DATE_INPUT_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Today's laboratory day as a `<input type="date">` value. */
 export function todayDateInputValue(
   now: Date = new Date(),
   timeZone: string = activeLabTimeZone,
@@ -448,12 +397,6 @@ export function todayDateInputValue(
   return labCalendarDayKey(now, timeZone);
 }
 
-/**
- * A typed day ("2026-05-20") as the instant of local noon that day. Noon keeps
- * the day stable when the instant is read back in the browser's zone or in
- * UTC (15:00Z in Sao Paulo), where midnight would slip to the day before.
- * Returns null for anything that is not a real calendar day.
- */
 export function dateInputToNoonIso(value: string): string | null {
   const trimmed = value.trim();
   if (!DATE_INPUT_PATTERN.test(trimmed)) return null;
@@ -461,11 +404,6 @@ export function dateInputToNoonIso(value: string): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-/**
- * The inverse of {@link dateInputToNoonIso}: an instant as the day the user
- * sees for it (the browser's calendar day, which is what the screens render
- * dates with). Empty for a missing or unparseable value.
- */
 export function instantToDateInputValue(
   value: string | Date | null | undefined,
 ): string {
@@ -475,12 +413,6 @@ export function instantToDateInputValue(
   return dayKey(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
-/**
- * A stored calendar-date value (a standard's calibration date, a due date, a
- * visit day: typed in a date field, saved at UTC midnight) as the day it names,
- * for a `<input type="date">`. {@link instantToDateInputValue} would read it in
- * the browser's zone and give the day before.
- */
 export function dateOnlyToInputValue(
   value: string | Date | null | undefined,
   timeZone: string = activeLabTimeZone,
@@ -491,12 +423,6 @@ export function dateOnlyToInputValue(
   return calendarDateKey(date, timeZone);
 }
 
-/**
- * A stored calendar-date value as the LOCAL date a date picker should show:
- * local midnight of the day it names. `new Date(value)` would be UTC midnight,
- * which a picker in Brazil shows as the day before (and saves back as that
- * day). Undefined for a missing or unreadable value.
- */
 export function dateOnlyToLocalDate(
   value: string | Date | null | undefined,
   timeZone: string = activeLabTimeZone,
@@ -508,11 +434,6 @@ export function dateOnlyToLocalDate(
   return new Date(year, month - 1, day);
 }
 
-/**
- * Whole calendar days from `today`'s laboratory day to the day a stored
- * calendar-date value names (negative when past): the due-today /
- * expired-yesterday counts.
- */
 export function dateOnlyDaysBetween(
   today: Date,
   value: Date,

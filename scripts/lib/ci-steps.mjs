@@ -1,13 +1,3 @@
-// The steps of the `ci` job of .github/workflows/ci.yml, as commands this
-// machine can run. `pnpm ci:local` runs these, so a step added to the workflow
-// is a step it runs: there is no second list to keep in line.
-
-/**
- * The `run` steps of one job: `{ name, run }` in order. A small reader for the
- * layout the workflow uses (a `steps:` list whose items carry `name:` and either
- * a one-line `run:` or a `run: |` block); steps that `uses:` an action have no
- * `run` and are the runner's setup, not a gate.
- */
 export function readJobRunSteps(workflow, job) {
   const lines = workflow.split(/\r?\n/);
   const start = lines.findIndex((line) => line === `  ${job}:`);
@@ -56,10 +46,6 @@ export function readJobRunSteps(workflow, job) {
   return steps.filter((step) => step.run);
 }
 
-/**
- * The same command for a machine with Node and pnpm: the workflow runs the
- * repository's scripts through Bun, locally pnpm and Node do the same job.
- */
 export function localCommand(run) {
   return run
     .replace(/\bbunx\b/g, "pnpm exec")

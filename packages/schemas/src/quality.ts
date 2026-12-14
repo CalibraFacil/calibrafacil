@@ -19,7 +19,6 @@ export const CreateNonConformanceSchema = z.object({
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
       message: uiText("Data de detecção inválida"),
     }),
-  // null: a client that clears the field sends it explicitly.
   jobId: z.coerce.number().int().positive().nullish(),
 });
 
@@ -27,26 +26,16 @@ export type CreateNonConformanceInput = z.infer<
   typeof CreateNonConformanceSchema
 >;
 
-/**
- * Payload for flagging an approved job as out-of-tolerance (as found).
- * Opens a typed NC and generates the §7.10 customer notification.
- */
 export const FlagJobOutOfToleranceSchema = z.object({
   description: z
     .string()
     .trim()
     .min(10, uiText("Descrição deve ter pelo menos 10 caracteres"))
     .optional(),
-  // Manual scope entry: the customer's affected measurement window/context.
   affectedScope: z.string().trim().max(2000).optional(),
   notifyCustomer: z.boolean().default(true),
 });
 
-/**
- * Reverse-traceability impact query: certificates issued using
- * a reference standard between dates. Both bounds optional — the API defaults
- * `from` to the standard's calibrationDate and `to` to now.
- */
 export const ImpactedCertificatesQuerySchema = z.object({
   from: z
     .string()
@@ -62,10 +51,6 @@ export const ImpactedCertificatesQuerySchema = z.object({
     .optional(),
 });
 
-/**
- * Approval-gated batch send of a standard recall. The reviewed
- * job list is explicit — deselected certificates are simply not sent.
- */
 export const SendStandardRecallSchema = z.object({
   jobIds: z
     .array(z.coerce.number().int().positive())
@@ -85,11 +70,6 @@ export const SendStandardRecallSchema = z.object({
     .optional(),
 });
 
-/**
- * Guided §7.10 impact assessment: structured evaluation of an
- * out-of-tolerance event's effect on the customer's measurements. Regulated
- * workflow → schema-first; the web form parses through this schema.
- */
 export const OotImpactItemDispositionSchema = z.enum([
   "no_impact",
   "recheck",
@@ -119,8 +99,6 @@ export const SaveOotImpactAssessmentSchema = z.object({
     .trim()
     .min(10, uiText("Descreva a natureza e magnitude do desvio"))
     .max(4000),
-  // Magnitude vs. the customer's tolerance band (same unit). Feeds the
-  // ~10%-of-tolerance triage HINT in the UI — never an automatic dismissal.
   deviationMagnitude: z.coerce.number().positive().optional(),
   customerTolerance: z.coerce.number().positive().optional(),
   toleranceUnit: z.string().trim().max(50).optional(),
@@ -145,10 +123,6 @@ export type SaveOotImpactAssessmentInput = z.infer<
   typeof SaveOotImpactAssessmentSchema
 >;
 
-/**
- * Manual registration of a customer's acknowledgement of a §7.10 notification
- * (phone / e-mail confirmation collected outside the ack link).
- */
 export const RegisterOotAcknowledgementSchema = z.object({
   note: z
     .string()
@@ -199,11 +173,6 @@ function validIsoDate(message: string) {
     });
 }
 
-/**
- * The one CAPA create payload: the contract, the server and the web form all
- * parse through it. The optional fields accept null because API clients send
- * an explicit null for "none".
- */
 export const CreateCapaSchema = z.object({
   title: z
     .string()

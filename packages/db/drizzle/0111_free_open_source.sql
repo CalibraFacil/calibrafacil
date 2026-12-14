@@ -1,9 +1,3 @@
--- Calibra Fácil is free, open-source software: every laboratory gets every
--- feature with no plan limits. Drop what only served the former commercial
--- service: plans and subscriptions, commercial offers and payments (Asaas),
--- the vendor's customer-success program, marketing leads, and the operator
--- console (billing approvals, entitlement overrides, account tasks and
--- interactions, imports, operator alerts) with its two-factor sign-in.
 DROP TABLE IF EXISTS "payment_status_history" CASCADE;--> statement-breakpoint
 DROP TABLE IF EXISTS "payment_record" CASCADE;--> statement-breakpoint
 DROP TABLE IF EXISTS "provider_webhook_event" CASCADE;--> statement-breakpoint

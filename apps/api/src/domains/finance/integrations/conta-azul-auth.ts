@@ -84,8 +84,6 @@ async function refreshContaAzulTokenForConnection(params: {
     scopes: refreshed.scopes,
   });
 
-  // The refreshed token and its event commit together (the HTTP refresh above
-  // ran before this transaction opened).
   await orgDb(params.record.integration.organizationId).transaction(
     async (o) => {
       await o

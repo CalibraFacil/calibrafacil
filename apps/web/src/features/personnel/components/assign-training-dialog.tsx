@@ -42,11 +42,6 @@ import { useAssignableTrainingRecordsData } from '@/features/personnel/queries'
 import type { TrainingType } from '@/features/personnel/types'
 import { useResetWhenClosed } from '@/shared/record-action-dialog'
 
-/**
- * Attaches training to a requested competence: pick existing records of the
- * technician, or write a new one in place. Either way the competence moves to
- * "Treinamento atribuído". Controlled by the page that owns the commands.
- */
 export function AssignTrainingDialog({
   open,
   onOpenChange,

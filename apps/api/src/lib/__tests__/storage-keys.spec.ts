@@ -84,7 +84,6 @@ describe("getYear / getYearMonth", () => {
       year: 2026,
       month: "05",
     });
-    // Postgres-style "YYYY-MM-DD HH:MM:SS" is normalized to ISO.
     expect(getYearMonth("2026-01-09 08:30:00", "x")).toEqual({
       year: 2026,
       month: "01",

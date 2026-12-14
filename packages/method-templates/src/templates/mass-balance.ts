@@ -3,20 +3,6 @@ import type { MethodDraft } from "@calibra-facil/method-definition";
 import { buildDraftFromProduct } from "../product-to-draft";
 import type { BuildDraftArgs } from "../types";
 
-/**
- * Example lab-authored method: "Calibração Rastreável de Balanças" — mass
- * indication-error method (indication before/after adjustment, repeatability,
- * eccentricity, weight composition, full GUM uncertainty budget).
- *
- * It was digitized from a pilot laboratory's calibration workbook and is kept as
- * a complete, real-world example of a LAB-SPECIFIC method: it is not a platform
- * catalog template (see `registry.ts`). `fingerprint.test.ts` pins its compiled
- * fingerprint as a regression guard.
- *
- * NOTE: `certificateContent` and `uncertaintyParams` are not part of the draft
- * and do not affect the fingerprint, so they are intentionally not included.
- */
-
 const METHOD_NAME = "Calibração Rastreável de Balanças";
 const BALANCE_ASSET_TYPE_SLUG = "balanca-digital";
 const methodDescription =
@@ -61,9 +47,6 @@ const dataFields = [
         type: "number",
         unit: "g",
         label: "Carga nominal",
-        // The applied point. The certificate labels each results row from the
-        // column declared "reference"; without it every row read "Ponto 1..N"
-        // and the reader could not tell which load produced which error.
         quantityKind: "reference",
         includeInCertificate: false,
       },
@@ -304,10 +287,6 @@ const formulas: Record<string, unknown>[] = [
     reporting: {
       includeInCertificate: true,
       phase: "before",
-      // Not "primary_result": that role is the ERROR. A fixed layout has to
-      // tell the mean indication column from the error column, and both
-      // carrying the same role is what forced the XLSX path to bind cells by
-      // hand. Declared, so the layout does not have to guess.
       role: "mean_indication",
       group: "calibration_result",
     },
@@ -476,10 +455,6 @@ const formulas: Record<string, unknown>[] = [
     reporting: {
       includeInCertificate: true,
       phase: "after",
-      // Not "primary_result": that role is the ERROR. A fixed layout has to
-      // tell the mean indication column from the error column, and both
-      // carrying the same role is what forced the XLSX path to bind cells by
-      // hand. Declared, so the layout does not have to guess.
       role: "mean_indication",
       group: "calibration_result",
     },
@@ -690,10 +665,6 @@ const formulas: Record<string, unknown>[] = [
   },
 ];
 
-// Phase metadata for row-scoped formulas. The seed attaches this to each
-// formula BEFORE compiling (a module-level mutation), so it flows into the
-// compiled formula metadata and into the method fingerprint — it is NOT merely
-// post-compile enrichment.
 type PhaseMetadata = { phaseBlock: string; phase: string };
 const phaseFormulaMetadata = new Map<string, PhaseMetadata>([
   ...[
@@ -767,8 +738,6 @@ export function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
       dataFields,
       formulas,
       validations,
-      // `source` is part of the fingerprint — changing it churns the pin in
-      // fingerprint.test.ts.
       metadata: {
         validationStatus: "pending_revalidation",
         source: "example-lab-balance-method",

@@ -13,16 +13,9 @@ import {
 } from '@calibra-facil/ui/command'
 import { Button } from '@calibra-facil/ui/button'
 
-/**
- * ⌘K (spec §3.8): the root page is one box that searches every register and
- * lists commands (`PaletteRoot`); "Trocar de laboratório" opens the laboratory
- * picker, and a result's actions are a second page of the root, in the same
- * dialog. Escape steps back from either page and closes from the root.
- */
 export function CommandPalette() {
   const { open, setOpen, activePage } = useCommandPalette()
   const [actionsHit, setActionsHit] = useState<SearchHit | null>(null)
-  // The actions page does not outlive the dialog.
   if (!open && actionsHit !== null) setActionsHit(null)
 
   return (
@@ -60,7 +53,6 @@ function OrganizationsPage() {
     setSearchValue('')
   }
 
-  // Backspace on an empty query returns to the previous page; Escape closes.
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (event.key === 'Backspace' && !searchValue) {

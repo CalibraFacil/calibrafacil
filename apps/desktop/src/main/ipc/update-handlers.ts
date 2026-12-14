@@ -1,7 +1,6 @@
 import type { DesktopUpdater } from "../updater";
 import type { HandlersFor } from "./handler-types";
 
-/** The in-app updater. */
 export function updateHandlers(
   updater: Pick<
     DesktopUpdater,

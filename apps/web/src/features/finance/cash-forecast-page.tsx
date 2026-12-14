@@ -82,8 +82,6 @@ export function CashForecastContent() {
     ),
   )
   const hasOverdue = data.totals.overdueCents > 0
-  // `totals.confirmedCents` also counts the overdue bucket, which is not "in 90
-  // days" and which the bars leave out: the tile sums the same buckets as the bars.
   const confirmed90Cents = BUCKET_ORDER.reduce(
     (sum, bucket) => sum + data.buckets[bucket].confirmedCents,
     0,

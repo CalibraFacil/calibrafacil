@@ -1,7 +1,3 @@
--- On-site (calibração in loco) Phase 2: a calibration_visit is one scheduled
--- technician trip that can cover many instruments. The customer proposes a date
--- on the request; the lab confirms + assigns the technician. Each converted job
--- links back via calibration_job.visit_id. Additive + idempotent.
 CREATE TABLE IF NOT EXISTS "calibration_visit" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"organization_id" text NOT NULL,

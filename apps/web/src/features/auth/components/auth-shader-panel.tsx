@@ -2,8 +2,6 @@ import { t } from '@lingui/core/macro'
 import { MeshGradient } from '@paper-design/shaders-react'
 import { useReducedMotion } from 'motion/react'
 
-// Logo gradient blues (#1447E6 → #4F46E5) plus the theme's chart-1 light blue
-// and the logo highlight, so the mesh reads as the brand in motion.
 const BRAND_MESH_COLORS = [
   '#1447E6',
   '#4F46E5',
@@ -12,9 +10,6 @@ const BRAND_MESH_COLORS = [
   '#F5F7FF',
 ]
 
-/**
- * The brand panel that fills half of the sign-in screen.
- */
 export function AuthShaderPanel() {
   const prefersReducedMotion = useReducedMotion()
 

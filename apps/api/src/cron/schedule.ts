@@ -1,11 +1,5 @@
 import type { CronEntry } from "../lib/cron-scheduler";
 
-/**
- * Every job under /api/cron/*: its schedule (UTC) and how long its run holds the lease that keeps
- * two API replicas from running it at once. The dispatcher's handlers are keyed by these names
- * (a job without a handler, or a handler without a schedule, fails type-checking), and the
- * health check judges staleness from the same schedules.
- */
 export const CRON_SCHEDULE = {
   integrations: { schedule: "*/30 * * * *", leaseSeconds: 120 },
   notifications: { schedule: "0 8 * * *", leaseSeconds: 120 },

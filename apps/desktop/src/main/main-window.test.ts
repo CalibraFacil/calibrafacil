@@ -27,7 +27,6 @@ describe("main window configuration", () => {
     const options = buildMainWindowOptions("/tmp/preload.cjs");
 
     expect(options).toMatchObject({ width: 1280, height: 860 });
-    // Passing x/y at all — even zero — pins the window to a corner.
     expect(options.x).toBeUndefined();
     expect(options.y).toBeUndefined();
   });

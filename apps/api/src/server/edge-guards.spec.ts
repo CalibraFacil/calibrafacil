@@ -139,9 +139,6 @@ describe("rate limit (roadmap 2 D1)", () => {
     vi.unstubAllEnvs();
   });
 
-  // The authentication middleware stand-in: a cookie or key whose value starts
-  // with "valid" is accepted and sets what the real middleware sets
-  // (`session`, `apiKey`); anything else is a stranger's text.
   function appWithAuthentication() {
     const app = new Hono<{ Bindings: Env }>();
     applyRateLimit(app);
@@ -185,8 +182,6 @@ describe("rate limit (roadmap 2 D1)", () => {
     const session = (user: string) => ({
       cookie: `calibra.session_token=valid-${user}`,
     });
-    // The first request of a credential is counted on the address (it is not
-    // proven yet); once accepted the credential has a counter of its own.
     const statuses: number[] = [];
     for (let index = 0; index < 5; index += 1) {
       const res = await request(app, "/api/jobs", {
@@ -232,7 +227,6 @@ describe("rate limit (roadmap 2 D1)", () => {
       ),
     ).toEqual([200, 200, 200, 429, 429]);
 
-    // Another address still has its own window.
     expect(
       await statusesOf(
         app,

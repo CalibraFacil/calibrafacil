@@ -50,10 +50,6 @@ function ReadinessStatusBadge({ status }: { status: BillingReadinessStatus }) {
   )
 }
 
-/**
- * The blockers on one line of a table row: the first one, how many more, and
- * every one (who clears it and how) in the tooltip.
- */
 function BlockersLine({ item }: { item: BillingReadinessItem }) {
   const [first, ...rest] = item.blockers
   if (!first) return null
@@ -77,10 +73,6 @@ function BlockersLine({ item }: { item: BillingReadinessItem }) {
   )
 }
 
-/**
- * A check before "Enviar" that does not block it (the quote may already
- * charge a calibration of the order), on one line of the row.
- */
 function WarningsLine({ item }: { item: BillingReadinessItem }) {
   const [first] = item.warnings
   if (!first) return null
@@ -91,14 +83,11 @@ function WarningsLine({ item }: { item: BillingReadinessItem }) {
   )
 }
 
-/** What stops an order from being billed, who clears it and how. */
 function Blockers({ item }: { item: BillingReadinessItem }) {
   if (item.blockers.length === 0) return null
   return (
     <ul className="flex flex-col gap-1.5">
       {item.blockers.map((blocker) => (
-        // One code can repeat (each calibration billed elsewhere names its
-        // own document), so the label is part of the key.
         <li
           key={`${blocker.code}:${blocker.label}`}
           className="text-xs leading-snug"
@@ -118,11 +107,6 @@ function Blockers({ item }: { item: BillingReadinessItem }) {
   )
 }
 
-/**
- * What the send will charge, before it is confirmed: "Enviar" issues each
- * order's document at once (no draft to review), so the dialog is the review.
- * One order lists its lines; several list each order's lines under its number.
- */
 function SendPreview({
   items,
 }: {
@@ -159,13 +143,10 @@ function PreviewSection({ item }: { item: BillingReadinessItem }) {
 type SendRequest = {
   ids: number[]
   label: string
-  /** The orders sent: the dialog lists what each one's document charges. */
   items: BillingReadinessItem[]
-  /** Set for a request over the table selection: the refused stay selected. */
   selection?: BulkSelection
 }
 
-/** What the dialog names: the one order, or the count with a real plural. */
 function sendLabel(items: ReadonlyArray<BillingReadinessItem>) {
   const [only] = items
   if (items.length === 1 && only) {
@@ -175,7 +156,6 @@ function sendLabel(items: ReadonlyArray<BillingReadinessItem>) {
   return plural(count, { 0: '0 ordens', one: '# ordem', other: '# ordens' })
 }
 
-/** " · 2 calibrações": what the order's document charges besides its quote. */
 function calibrationsSuffix(item: BillingReadinessItem) {
   const label = orderCalibrationsLabel(item.certificateRefs)
   return label ? ` · ${label}` : null
@@ -274,10 +254,6 @@ function makeReadinessColumns({
   ]
 }
 
-/**
- * "Ordens de serviço": the orders the readiness queue reads, by situation,
- * with their blockers; ready ones go to the financial integration.
- */
 export function ServiceOrdersTab({
   items,
   isLoading,
@@ -287,7 +263,6 @@ export function ServiceOrdersTab({
 }: {
   items: BillingReadinessItem[]
   isLoading: boolean
-  /** `false` once the queue loaded and no integration is connected. */
   integrationConnected: boolean | undefined
   statusFilter?: string
   onStatusChange: (status: string | undefined) => void
@@ -302,8 +277,6 @@ export function ServiceOrdersTab({
     if (!request) return
     sendMutation.mutate(request.ids, {
       onSuccess: ({ outcome }) => {
-        // A total failure keeps the dialog and the selection for a retry. A
-        // partial one closes it and leaves only the refused orders selected.
         if (outcome.ok === 0) return
         request.selection?.keepOnly(outcome.failedIds.map(String))
         setRequest(null)
@@ -311,8 +284,6 @@ export function ServiceOrdersTab({
     })
   }
 
-  // A stable reference: a new function each render would rebuild the table's
-  // column model.
   const canSelectRow = useCallback(
     (row: Row<BillingReadinessItem>) =>
       canSend && row.original.readinessStatus === 'READY',

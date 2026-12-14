@@ -17,8 +17,6 @@ export default defineConfig({
     },
     outDir: "dist",
     rollupOptions: {
-      // Native modules can't be bundled — they're required by name at runtime
-      // and unpacked from the asar (see electron-builder.yml asarUnpack).
       external: [
         ...nodeBuiltins,
         "better-sqlite3",

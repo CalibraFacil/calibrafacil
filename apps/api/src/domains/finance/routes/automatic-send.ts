@@ -11,7 +11,6 @@ import { agreementBelongsToOrganization } from "../../../lib/tenant-refs";
 import { isUniqueViolationOf } from "../../../lib/db-errors";
 import { requestActor } from "../../../middleware/request-actor";
 
-/** Partial unique index: one organization-wide default rule (migration 0031). */
 const ORG_DEFAULT_RULE_INDEX = "automatic_send_rule_org_default_uidx";
 
 type Scope = "customer" | "agreement" | "service" | "organization";
@@ -82,9 +81,6 @@ mount(
   async (c, { body }) => {
     const member = c.get("member");
 
-    // The partial unique index is the authority: a second org-wide default rule
-    // violates it, also when two requests race. Map that one index to 409. The
-    // violation aborts the transaction, so it is caught outside it.
     const created = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -105,7 +101,6 @@ mount(
           }
         }
 
-        // Same cross-tenant guard for the agreement the override is pinned to.
         if (
           body.commercialAgreementId != null &&
           !(await agreementBelongsToOrganization(

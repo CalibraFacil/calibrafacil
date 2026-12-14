@@ -18,11 +18,6 @@ import {
 } from "./jobs";
 import { portalOverviewResponseSchema } from "./portal";
 
-/**
- * Every builder the shared fixtures module exports, with the response schema
- * its payload must satisfy. Adding a builder without a row here fails the
- * "no unregistered fixture" test, so a fixture cannot escape the check.
- */
 const registry = {
   buildJobRow: [fixtures.buildJobRow, jobRowSchema],
   buildJobMutationResponse: [

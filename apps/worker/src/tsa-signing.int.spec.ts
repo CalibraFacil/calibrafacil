@@ -21,18 +21,6 @@ import {
 import { seedOrg, type SeededOrg } from "../test/integration/seed";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 
-/**
- * REQ-TSA-2 and REQ-TSA-3: a configured RFC 3161 time-stamp authority
- * reaches the certificate render through the worker environment, and the
- * signing path behaves as documented on top of it.
- *
- * Real: the Postgres, the issuance path (processBackgroundJob), the unit's
- * encrypted signing certificate, the signer, pdf-rfc3161, the worker
- * environment (built by the shared builder from a validated worker
- * configuration), and an HTTP time-stamp authority that answers with a signed
- * RFC 3161 token. Stubbed: Gotenberg (HTML -> PDF) and R2 (in-memory).
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));
@@ -112,11 +100,6 @@ async function seedSigningCertificate(org: SeededOrg) {
   return signer;
 }
 
-/**
- * The worker environment exactly as a deployment builds it: a validated worker
- * configuration read from an environment source, signing variables through the
- * shared builder. Stored PDFs are recorded as they are put.
- */
 function makeEnv(tsa: Record<string, string>): {
   env: Env;
   stored: Map<string, Uint8Array>;
@@ -203,7 +186,6 @@ describe("RFC 3161 time-stamping reaches the certificate render (P2-16)", () => 
       userId: org.userId,
     });
 
-    // The authority was asked exactly once, with the contracted credentials.
     expect(tsa.requests).toHaveLength(1);
     expect(tsa.requests[0]?.headers.authorization).toBe(
       "Bearer segredo-da-act",
@@ -215,13 +197,11 @@ describe("RFC 3161 time-stamping reaches the certificate render (P2-16)", () => 
     expect(stringField(metadata, "timestamped")).toBe(true);
     expect(stringField(metadata, "timestampIcpBrasilConformant")).toBe(true);
 
-    // The recorded hash describes the FINAL stored (time-stamped) artifact.
     const pdfs = [...stored.values()];
     expect(pdfs).toHaveLength(1);
     expect(stringField(metadata, "pdfHash")).toBe(
       sha256Hex(pdfs[0] ?? CERT_PDF),
     );
-    // ...and that artifact really carries the RFC 3161 document time-stamp.
     expect(Buffer.from(pdfs[0] ?? CERT_PDF).includes("ETSI.RFC3161")).toBe(
       true,
     );
@@ -294,8 +274,6 @@ describe("RFC 3161 time-stamping reaches the certificate render (P2-16)", () => 
 
   it("REQ-TSA-3 [HIGH RISK] with no TSA configured no time-stamp is requested and the output is byte-identical to the plain signature", async () => {
     stubGotenberg();
-    // Both sides sign at the same instant, so the only difference that could
-    // remain is a time-stamp.
     vi.useFakeTimers({
       toFake: ["Date"],
       now: new Date("2026-03-04T05:06:07Z"),

@@ -170,7 +170,6 @@ import { expectRecordSkeleton } from '@/components/record/record-skeleton-test-s
 
 import { NCDetailPage } from './nc-detail-page'
 
-/** The primary: in the rail's next-action card, never in the header. */
 function railPrimary(name: string): HTMLElement {
   const card = document.querySelector<HTMLElement>(
     '[data-slot="next-action-card"]',
@@ -208,8 +207,6 @@ describe('NC record (spec §4, §3.7)', () => {
         .getByRole('link', { name: 'CAL-2026-0041' })
         .getAttribute('href'),
     ).toBe('/dashboard/jobs/41')
-    // Only rows worth a line: no "este registro" row for this NC, and the
-    // absent steps (no CAPA, no 7.10 impact) as ONE muted line.
     expect(within(chain).queryByText('este registro')).toBeNull()
     expect(within(chain).getAllByRole('listitem')).toHaveLength(1)
     expect(screen.queryByText('Sem CAPA')).toBeNull()
@@ -234,31 +231,24 @@ describe('NC record (spec §4, §3.7)', () => {
       '[data-slot="page-header"]',
     )
     if (!header) throw new Error('no record header')
-    // No primary in the header: only the ⋯ panel.
     expect(
       within(header).queryByRole('button', { name: /Definir disposição/ }),
     ).toBeNull()
     expect(
       within(header).getByRole('button', { name: 'Ações da NC' }),
     ).toBeTruthy()
-    // Stage tabs are stages only: no history tab.
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       expect.stringContaining('Registro'),
       expect.stringContaining('Disposição'),
       expect.stringContaining('Resolução'),
     ])
-    // The activity is the last section of the evidence column.
     const evidence = document.querySelector('[data-slot="record-evidence"]')
     const sections = evidence?.querySelectorAll(':scope > section')
     expect(sections?.[sections.length - 1]?.textContent).toContain('Atividade')
-    // The status is said once (the header badge): the chain marks this NC
-    // without repeating it, and the description, used whole as the title,
-    // is not repeated in Registro.
     expect(screen.getAllByText('Sem disposição')).toHaveLength(1)
     expect(
       screen.getAllByText('Leitura do ponto 3 fora da faixa esperada'),
     ).toHaveLength(1)
-    // The rail holds the next action and the properties.
     const rail = screen.getByRole('complementary', {
       name: 'Próximo passo e propriedades',
     })
@@ -282,7 +272,6 @@ describe('NC record (spec §4, §3.7)', () => {
     const submit = within(dialog).getByRole('button', {
       name: 'Confirmar disposição',
     })
-    // No reason yet: the command cannot be sent.
     fireEvent.click(submit)
     expect(apiMocks.setDisposition).not.toHaveBeenCalled()
 
@@ -299,7 +288,6 @@ describe('NC record (spec §4, §3.7)', () => {
         },
       }),
     )
-    // No optimistic success while the server has not answered.
     expect(toastMocks.success).not.toHaveBeenCalled()
     answer({})
     await waitFor(() =>
@@ -315,7 +303,6 @@ describe('NC record (spec §4, §3.7)', () => {
       primary.hasAttribute('disabled') ||
         primary.getAttribute('aria-disabled') === 'true',
     ).toBe(true)
-    // The reason is on the page from the start, not behind a hover.
     expectRecordSkeleton({ primary: 'Definir disposição', blocked: true })
   })
 

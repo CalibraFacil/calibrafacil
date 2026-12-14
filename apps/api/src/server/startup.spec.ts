@@ -5,8 +5,6 @@ import { ConfigError } from "@calibra-facil/config";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildApiBootEnv } from "./startup";
 
-// Some cases start a real process (bun/tsx); under a parallel `turbo test` the
-// default 5s is not enough.
 vi.setConfig({ testTimeout: 60_000 });
 
 const apiRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -106,8 +104,6 @@ describe("API start-up configuration (REQ-CFG-2)", () => {
 
 const bun = spawnSync("bun", ["--version"], { encoding: "utf8" });
 
-// A developer machine without Bun skips this; CI must have it (the API runs under
-// Bun), so there a missing Bun fails the run instead of silently skipping.
 describe.skipIf(bun.status !== 0 && !process.env.CI)(
   "the Bun entry (src/bun.ts)",
   () => {
@@ -116,7 +112,6 @@ describe.skipIf(bun.status !== 0 && !process.env.CI)(
         cwd: apiRoot,
         encoding: "utf8",
         timeout: 60_000,
-        // Nothing but PATH: no inherited secrets, no .env (production skips it).
         env: { PATH: process.env.PATH ?? "", NODE_ENV: "production" },
       });
 

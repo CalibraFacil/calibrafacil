@@ -7,10 +7,6 @@ import {
 import type { LocalDatabase } from "./database";
 import { stableLocalNumericId } from "./ids";
 
-/**
- * The operations that create a record, as a SQL `IN (...)` list: the `ordering: "create"`
- * rows of the push-operation table (they are fixed names of the contract, never user input).
- */
 const CREATE_OPERATIONS_SQL = SYNC_CREATE_OPERATIONS.map(
   (operation) => `'${operation}'`,
 ).join(", ");
@@ -19,11 +15,6 @@ function aggregateKey(kind: string, id: string) {
   return `${kind}\u0000${id}`;
 }
 
-// ---------------------------------------------------------------------------
-// Aggregate versions (what the cloud confirmed)
-// ---------------------------------------------------------------------------
-
-/** The version the cloud last confirmed for a record, or null when it never did. */
 export function getStoredAggregateVersion(
   database: LocalDatabase,
   kind: string,
@@ -39,7 +30,6 @@ export function getStoredAggregateVersion(
   return row?.remote_version ?? null;
 }
 
-/** Records the version the cloud confirmed (an accepted event) or that a reviewed conflict names. */
 export function recordAggregateVersion(
   database: LocalDatabase,
   kind: string,
@@ -59,15 +49,6 @@ ON CONFLICT(aggregate_kind, aggregate_id) DO UPDATE SET
     .run({ kind, id, version, now: new Date().toISOString() });
 }
 
-/**
- * The version a record is expected to be at before its first event of a batch is applied.
- *
- * - The cloud confirmed one: that.
- * - A record created on this computer whose creation the cloud never received: 0 (the cloud
- *   must not know it yet; a second device cannot have written to an id it never saw).
- * - Anything else (a row this desktop only pulled, or one synced before versions existed):
- *   null, no expectation. The cloud then compares `baseUpdatedAt` alone, as it always did.
- */
 export function baseExpectedVersion(
   database: LocalDatabase,
   kind: string,
@@ -95,11 +76,6 @@ LIMIT 1
   return synced ? null : 0;
 }
 
-// ---------------------------------------------------------------------------
-// Dependents
-// ---------------------------------------------------------------------------
-
-/** Payload keys that name another record, and the kind of record they name. */
 const PARENT_REFERENCE_KEYS: ReadonlyArray<readonly [string, string]> = [
   ["customerId", "customer"],
   ["assetId", "asset"],
@@ -118,13 +94,6 @@ type UnsettledRow = {
   payload_json: string | null;
 };
 
-/**
- * The records an event refers to. A reference is either a local id (a string equal to a
- * record's `aggregate_id`: an attachment's target, a service order's id) or a number (a
- * customer or instrument id as the payload carries it: the cloud id of a synced row, or the
- * stable number derived from a local id). Only records that still have queued events can
- * block anything, so only those are resolved.
- */
 function referencedAggregates(
   row: UnsettledRow,
   byLocalId: Map<string, string[]>,
@@ -160,21 +129,10 @@ function parseObject(json: string): Record<string, unknown> | null {
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return Object.fromEntries(Object.entries(parsed));
     }
-  } catch {
-    // An unreadable payload refers to nothing.
-  }
+  } catch {}
   return null;
 }
 
-/**
- * Marks every queued event that depends on an event needing a person as blocked by it, and
- * releases the ones whose blocker was resolved. Idempotent; cheap (it reads the outbox rows
- * that are not finished). Run before every push and after every decision.
- *
- * Blockers: `dead` and `conflict` events, and a `discarded` event that was the creation of a
- * record the cloud never received (the record's dependents can never be applied, so they wait
- * for the user to decide about each one instead of failing for ever).
- */
 export function recomputeBlockedOutbox(database: LocalDatabase): number {
   const rows = database
     .prepare<[], UnsettledRow>(
@@ -225,7 +183,6 @@ LIMIT 1
     (row) => row.status === "pending" || row.status === "failed",
   );
 
-  // Look-ups for numeric references: the records that have queued events.
   const byLocalId = new Map<string, string[]>();
   const byNumber = new Map<string, string[]>();
   const remember = (map: Map<string, string[]>, key: string, value: string) => {
@@ -258,8 +215,6 @@ LIMIT 1
 
   const blockedBy = new Map<string, string>();
   for (const root of roots) {
-    // Records whose events (from this sequence on) wait for the root, and records the cloud
-    // will not have while it is unresolved (a creation that was refused or is in conflict).
     const heldFrom = new Map<string, number>([
       [aggregateKey(root.aggregate_kind, root.aggregate_id), root.sequence],
     ]);
@@ -308,7 +263,6 @@ WHERE event_id = @eventId
       update.run({ eventId: row.event_id, blockedBy: next, now });
       changed += 1;
     }
-    // A decided event no longer waits for anything.
     database
       .prepare(
         `
@@ -348,7 +302,6 @@ type BlockedRow = {
   blocker_status: string | null;
 };
 
-/** The queued events that wait for another one, oldest first. */
 export function listBlockedOutboxEvents(
   database: LocalDatabase,
   options: { limit?: number } = {},

@@ -17,13 +17,6 @@ import {
   type UpdatePreferencesInput,
 } from "./queries";
 
-/**
- * Notification preferences sub-page of /settings: a flat channel panel
- * (global e-mail switch + digest segmented control) and a per-event matrix
- * (Evento | No app | E-mail), deliberately without collapsibles. Also the
- * landing page of e-mail unsubscribe links (/settings/notifications).
- */
-
 const DIGEST_OPTIONS: Array<{
   value: "NONE" | "DAILY" | "WEEKLY";
   label: MessageDescriptor;

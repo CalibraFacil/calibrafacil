@@ -6,15 +6,6 @@ import type React from "react";
 
 import { cn } from "../lib/utils";
 
-/*
- * coss/ui command styling over the cmdk engine. coss builds Command on its
- * Autocomplete (an `items` collection); the app's palette filters children it
- * renders itself (async search groups, `keywords`, `shouldFilter` per page),
- * which is cmdk's model, so the engine stays and the surface is coss: the
- * command-dialog shell, the search field, group labels, items, shortcut and
- * footer.
- */
-
 export const CommandDialogPortal: typeof CommandDialogPrimitive.Portal =
   CommandDialogPrimitive.Portal;
 
@@ -88,10 +79,6 @@ export function CommandDialogPopup({
   );
 }
 
-/**
- * The palette as a modal: a Base UI dialog root plus the coss command popup,
- * with a screen-reader title and description.
- */
 export function CommandDialog({
   title = t`Paleta de comandos`,
   description = t`Busque um comando para executar.`,

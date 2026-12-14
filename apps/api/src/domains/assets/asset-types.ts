@@ -3,12 +3,6 @@ import type { OrgDb } from "@calibra-facil/db/for-org";
 import { assetType } from "@calibra-facil/db/schema";
 import { eq, ilike, or } from "drizzle-orm";
 
-/**
- * Reads of the GLOBAL asset-type catalog (domains/assets/routes/asset-types.ts). `asset_type`
- * has no organization column and no row-level-security policy (tenancy.ts), so
- * these statements are not bound to a laboratory: any connection role may read
- * the catalog, which is why they stay on the plain `db` handle, in a lib.
- */
 export async function listAssetTypes(query: string | undefined) {
   const whereCondition = query
     ? or(
@@ -33,10 +27,6 @@ export async function listAssetTypes(query: string | undefined) {
     .orderBy(assetType.name);
 }
 
-/**
- * `executor` is the caller's org-bound handle (it passes a global table
- * through untouched).
- */
 export async function findAssetTypeById(id: number, executor: OrgDb) {
   const [foundType] = await executor
     .select()

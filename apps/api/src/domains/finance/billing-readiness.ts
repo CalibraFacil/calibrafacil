@@ -38,14 +38,8 @@ const MAX_QUEUE_ROWS = 200;
 
 export { evaluateOrderBlockers } from "./finance";
 
-/**
- * Resolve whether the org has a usable financial provider connection. This is a
- * global gate on the "send to finance" action, surfaced separately from
- * per-order blockers so the queue can still list READY work.
- */
 export async function getFinancialIntegrationState(
   organizationId: string,
-  // An org-bound transaction handle when the caller has one (row-level security).
   executor: Pick<OrgExecutor, "select">,
 ): Promise<BillingIntegrationState> {
   const read = (reader: Pick<OrgExecutor, "select">) =>
@@ -86,17 +80,6 @@ export interface BillingReadinessQueue {
   items: BillingReadinessItem[];
 }
 
-/**
- * Compute the billing readiness queue on the fly from existing operational
- * data (no materialized table). Lists completed service orders and classifies
- * each as READY / BLOCKED / BILLED / SENT with lab-facing blocker reasons.
- */
-/**
- * Whether the org's active Conta Azul connection exports billing documents as
- * sales (Venda). Only then does every line need a resolvable catalog item —
- * an unlinked part would fail the whole export, so the queue should surface
- * it as a blocker up front.
- */
 async function isSaleExportModeActive(o: OrgDb, organizationId: string) {
   const rows = await o
     .select({ config: integrationConnection.config })
@@ -131,7 +114,6 @@ type BillingReadinessParams = {
 
 export async function computeBillingReadinessQueue(
   params: BillingReadinessParams,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
 ): Promise<BillingReadinessQueue> {
   return readBillingReadinessQueue(executor, params);
@@ -192,16 +174,11 @@ async function readBillingReadinessQueue(
 
   const orderIds = billableOrders.map((order) => order.id);
 
-  // The calibrations of each order, opened from it or linked to it (spec
-  // §3.6): the order's document charges them, so they gate and price it.
   const calibrationsByOrder = await loadServiceOrderCalibrations(
     o,
     organizationId,
     orderIds,
   );
-  // Unlinked part lines on the approved quote (sale-mode exports only):
-  // sale lines must resolve to a remote catalog item, so surface these
-  // before the export fails wholesale.
   const saleModeActive = orderIds.length
     ? await isSaleExportModeActive(o, organizationId)
     : false;
@@ -239,16 +216,12 @@ async function readBillingReadinessQueue(
     organizationId,
     o,
   );
-  // A calibration billed alone (or by another order) keeps the order from
-  // billing until that document is voided: the order reads BLOCKED naming it.
   const billedElsewhereByOrder = await loadCalibrationsBilledElsewhere(
     o,
     organizationId,
     calibrationsByOrder,
   );
 
-  // What each order's document will charge, shown before "Enviar" (the send
-  // issues it with no draft), and the quote-repeats-calibration check.
   const previews = await loadServiceOrderBillingPreviews(
     o,
     organizationId,

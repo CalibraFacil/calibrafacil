@@ -114,7 +114,6 @@ export function ProficiencyTestPlanPage() {
         toast.success(t`“${scopePart}” removido do plano`)
         setRemoving(null)
       },
-      // A failure shows inside the dialog (`error`), not as a toast.
     })
   }
 
@@ -386,7 +385,6 @@ export function ProficiencyTestPlanPage() {
         confirmLabel={t`Remover do plano`}
         destructive
         pending={removeMutation.isPending}
-        // The row (and its remove button) is gone once the item is removed.
         finalFocus={() => pageHeaderFocusTarget()}
         onConfirm={handleRemove}
       />
@@ -441,7 +439,6 @@ function AddPlanItemDialog({
         toast.success(t`Item adicionado ao plano de participação`)
         onOpenChange(false)
       },
-      // A failure shows inside the dialog (`error`), not as a second toast.
     })
   }
 

@@ -4,13 +4,6 @@ import { z } from "zod";
 import { nullableString } from "../common";
 import { endpoint, noContent, type EndpointGroup } from "./define";
 
-/**
- * Single sign-on: the laboratory's OIDC provider (owner and admin) and the
- * sign-in start. Response schemas are wire schemas written from what
- * `apps/api/src/domains/org/routes/sso.ts` returns. Cloud-only: the desktop shows a fixed
- * "no provider" answer (`desktop-client.ts`).
- */
-
 export const CreateSsoProviderSchema = z.object({
   providerId: z
     .string()
@@ -25,10 +18,6 @@ export const CreateSsoProviderSchema = z.object({
   scopes: z.array(z.string().trim().min(1)).optional(),
 });
 
-/**
- * The sign-in start. Without `organizationSlug`, the instance's own laboratory
- * (`SSO_DEFAULT_ORGANIZATION`): the one-button sign-in.
- */
 export const StartSsoSchema = z.object({
   organizationSlug: z.string().trim().min(1).optional(),
   email: z.string().trim().email().optional(),
@@ -70,7 +59,6 @@ const ssoProviderSchema = z.object({
     .nullable(),
 });
 
-/** GET /api/sso/providers */
 export const ssoSettingsResponseSchema = z.object({
   provider: ssoProviderSchema.nullable(),
   access: z.object({
@@ -82,12 +70,6 @@ export const ssoSettingsResponseSchema = z.object({
 });
 export type SsoSettingsResponse = z.infer<typeof ssoSettingsResponseSchema>;
 
-/**
- * GET /api/sso/instance-provider: the identity provider the sign-in page offers
- * as one button. Only its display name, and only on an instance whose operator
- * named its one laboratory (`SSO_DEFAULT_ORGANIZATION`); `null` everywhere else,
- * so an anonymous visitor learns nothing about the laboratories it serves.
- */
 const instanceSsoProviderResponseSchema = z.object({
   provider: z.object({ name: z.string() }).nullable(),
 });
@@ -95,7 +77,6 @@ const instanceSsoProviderResponseSchema = z.object({
 const DESKTOP_LABEL = "Configuração SSO";
 
 export const ssoEndpoints = {
-  // Pre-authentication: asks the provider's sign-in URL for an organization.
   start: endpoint({
     method: "post",
     path: "/api/sso/start",
@@ -105,7 +86,6 @@ export const ssoEndpoints = {
     policy: "cloud-only",
     desktopLabel: "Login SSO",
   }),
-  // Pre-authentication: the one-button sign-in of a one-laboratory instance.
   instanceProvider: endpoint({
     method: "get",
     path: "/api/sso/instance-provider",

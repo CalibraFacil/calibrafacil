@@ -84,8 +84,6 @@ function makeRecentDocumentColumns(): ColumnDef<RecentDocument, unknown>[] {
             <Link
               to="/dashboard/finance/documents/$id"
               params={{ id: row.original.publicId }}
-              // The row is the tab stop (Enter opens it); the link stays for
-              // Cmd/Ctrl-click and a new tab.
               tabIndex={-1}
               className="font-medium font-mono hover:underline"
             >
@@ -141,10 +139,6 @@ function makeRecentDocumentColumns(): ColumnDef<RecentDocument, unknown>[] {
   ]
 }
 
-/**
- * Money-attention numbers from the readiness queue and the leakage alerts. The
- * counts and the amounts of a tile come from the same list, so they agree.
- */
 function useReceivablesAttention(): ReceivablesAttention {
   const readiness = useFinanceBillingReadinessData()
   const leakage = useFinanceRevenueLeakageData()
@@ -179,9 +173,6 @@ export function FinanceOperatorConsolePage() {
 
   const data = overviewQuery.data
   const recentDocuments = data?.recentDocuments ?? []
-  // No document was ever issued and nothing is owed: the aging bars and the
-  // empty table would only repeat "R$ 0,00", so the page says how billing
-  // starts instead.
   const hasNoActivity =
     data !== undefined &&
     recentDocuments.length === 0 &&
@@ -372,10 +363,6 @@ export function FinanceOperatorConsolePage() {
   )
 }
 
-/**
- * Overdue balance by days late: one bar per band, the value written at the end
- * of each, so the picture needs no legend or tooltip.
- */
 function AgingPanel({
   aging,
   isLoading,

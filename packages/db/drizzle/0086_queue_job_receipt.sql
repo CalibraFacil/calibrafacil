@@ -1,6 +1,3 @@
--- idempotency ledger for queue consumers.
--- One receipt per delivery unit (app_queue_job row / Vercel Queue message);
--- a COMPLETED receipt lets a duplicate delivery skip re-running the work.
 CREATE TABLE "queue_job_receipt" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"job_type" text NOT NULL,

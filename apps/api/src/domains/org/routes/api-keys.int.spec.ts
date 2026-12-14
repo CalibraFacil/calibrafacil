@@ -8,39 +8,10 @@ import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 
-// Real-DB + real-RBAC integration test for the API-key custody router.
-// Only the better-auth lab session is mocked (test/integration/setup.ts); the
-// full guard chain — requireLabAuth -> requireOrganization -> requireOrgType ->
-// requirePermission/requireRole — runs for real
-// against a seeded Postgres. This proves what a vi.mock(db) tier cannot: the
-// SECURITY property that org A can never see/use/revoke org B's API keys.
-//
-// API-key custody is sensitive: we seed test keys in the ephemeral DB and never
-// print the raw secret plaintext. The `secret` returned by mint is asserted to
-// EXIST (round-trip), never logged, and the persisted column is the sha-256
-// keyHash — the spec asserts ROUTE behavior (list/create/revoke + tenant
-// isolation), not the crypto internals.
-//
-// Real guards per route (apps/api/src/domains/org/routes/api-keys.ts):
-//   GET  /            requireLabProtected, requireOrgType("LAB"),
-//                     requireRole(["admin","owner"])          [lines 76-78]
-//                     scope: eq(organizationApiKey.organizationId, member.org)  [line 93]
-//   POST /            withLabPermission({ organization:["update"] }),
-//                     requireRole(["admin","owner"])  [lines 101-103]
-//   POST /:id/revoke  withLabPermission({ organization:["update"] }),
-//                     requireRole(["admin","owner"])          [lines 233-234]
-//                     scope: and(eq(id), eq(organizationId))  [lines 241-244]
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
 type SeededKey = { id: string };
 
-/**
- * Seed an API key row scoped ONLY by organizationId (the table's sole tenant
- * discriminator — no unitId column), so a leak in the isolation tests cannot be
- * masked by a sibling filter. Distinct keyHash per row (keyHash is unique).
- * Never returns/prints the raw secret.
- */
 async function seedApiKey(params: {
   orgId: string;
   userId: string;
@@ -67,9 +38,6 @@ describe("apiKeysRouter — real DB + real middleware", () => {
     await truncateAll();
   });
 
-  // REQ-AK-001 [HIGH RISK] — tenant read isolation.
-  // Sole-discriminator construction: the org-B key differs from org-A's ONLY in
-  // organizationId, so a list leak cannot be masked by any other filter.
   it("REQ-AK-001: GET / returns only the caller org's keys; org-B key is absent", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -97,13 +65,7 @@ describe("apiKeysRouter — real DB + real middleware", () => {
     expect(body.data).toHaveLength(1);
   });
 
-  // REQ-AK-002 [HIGH RISK] — the manage-permission/role gate.
-  // A role lacking the manage permission (member) must be rejected by the real
-  // guard chain; an authorized role (admin) succeeds and persists.
-  // Bound to POST /:id/revoke, which has the SAME role/permission gate.
-  // The mint route shares this exact gate (proven indirectly).
   it("REQ-AK-002: revoke as role=member -> 403; as admin -> success + DB-persisted", async () => {
-    // --- member is denied by the real guard ---
     const memberOrg = await seedOrg({ orgId: "org-m", role: "member" });
     const memberKey = await seedApiKey({
       orgId: memberOrg.orgId,
@@ -124,7 +86,6 @@ describe("apiKeysRouter — real DB + real middleware", () => {
     });
     expect(stillActive?.revokedAt).toBeNull();
 
-    // --- admin is authorized; the key is revoked in the DB ---
     await truncateAll();
     const adminOrg = await seedOrg({ orgId: "org-ad", role: "admin" });
     const adminKey = await seedApiKey({
@@ -149,9 +110,6 @@ describe("apiKeysRouter — real DB + real middleware", () => {
     expect(revoked?.revokedBy).toBe(adminOrg.userId);
   });
 
-  // REQ-AK-003 [HIGH RISK] — no cross-tenant revoke.
-  // org A (admin) targets org B's key id. The scope filter eq(organizationId)
-  // makes the foreign key unreachable -> 404, and org B's key stays un-revoked.
   it("REQ-AK-003: revoke of another org's key -> 404, no cross-tenant revoke", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -177,14 +135,12 @@ describe("apiKeysRouter — real DB + real middleware", () => {
     expect(bKeyAfter?.revokedBy).toBeNull();
   });
 
-  // REQ-AK-004 — unauthenticated -> 401 (requireLabAuth rejects a null session).
   it("REQ-AK-004: GET / unauthenticated -> 401", async () => {
     logout();
     const res = await apiKeysRouter.request("/", { headers: JSON_HEADERS });
     expect(res.status).toBe(401);
   });
 
-  // Happy-path — mint -> list round-trip persists.
   it("happy-path: admin mints a key (201) then GET / lists it (round-trip persists)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -197,13 +153,11 @@ describe("apiKeysRouter — real DB + real middleware", () => {
 
     expect(mintRes.status).toBe(201);
     const minted = await mintRes.json();
-    // The one-time secret is returned exactly once — assert it EXISTS, never log it.
     expect(typeof minted.secret).toBe("string");
     expect(minted.secret.length).toBeGreaterThan(0);
     expect(minted.key.name).toBe("CI integration key");
     const mintedId: string = minted.key.id;
 
-    // Persisted in the DB under the caller's org, storing the hash (not plaintext).
     const persisted = await db.query.organizationApiKey.findFirst({
       where: eq(organizationApiKey.id, mintedId),
     });
@@ -211,7 +165,6 @@ describe("apiKeysRouter — real DB + real middleware", () => {
     expect(persisted?.name).toBe("CI integration key");
     expect(persisted?.keyHash).not.toBe(minted.secret);
 
-    // Round-trip: it now appears in the list (without the secret).
     const listRes = await apiKeysRouter.request("/", { headers: JSON_HEADERS });
     expect(listRes.status).toBe(200);
     const listBody = await listRes.json();

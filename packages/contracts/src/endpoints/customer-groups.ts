@@ -10,14 +10,6 @@ import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 import { portalInvitationSchema, portalMemberSchema } from "./customers";
 
-/**
- * Customer groups (redes): a multi-unit client modelled as a group whose
- * branches are customer rows, with its own CLIENT organization (the portal
- * tenant the managers sign in to). Response schemas are wire schemas written
- * from what the handlers in `apps/api/src/domains/customers/routes/customer-groups.ts` return.
- * Cloud-only lab feature: the desktop cannot provision CLIENT organizations.
- */
-
 const customerGroupSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -30,7 +22,6 @@ const customerGroupListItemSchema = customerGroupSchema.extend({
 });
 export type CustomerGroupListItem = z.infer<typeof customerGroupListItemSchema>;
 
-/** GET /api/customer-groups */
 const customerGroupsListResponseSchema = z.object({
   data: z.array(customerGroupListItemSchema),
 });
@@ -42,14 +33,12 @@ const customerGroupBranchSchema = z.object({
   id: z.number(),
   name: z.string(),
   taxId: nullableString,
-  /** Active-instrument counts of the branch (overview KPIs). */
   total: z.number(),
   overdue: z.number(),
   dueSoon: z.number(),
 });
 export type CustomerGroupBranch = z.infer<typeof customerGroupBranchSchema>;
 
-/** GET /api/customer-groups/:id: the group with its branch customers. */
 const customerGroupDetailSchema = customerGroupSchema.extend({
   branches: z.array(customerGroupBranchSchema),
 });
@@ -78,7 +67,6 @@ export const customerGroupEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     permission: { client: ["read"] },
   }),
-  // The stored group and the manager invitation sent to its e-mail, if any.
   create: endpoint({
     method: "post",
     path: "/api/customer-groups",

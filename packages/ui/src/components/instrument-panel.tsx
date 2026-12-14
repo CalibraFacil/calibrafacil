@@ -1,13 +1,3 @@
-/**
- * Instrument-panel primitives — the shared visual language for the metrology
- * console: certificate review/quality-record screens and the asset registry.
- *
- * Styled as coss/ui surfaces: a Panel is a coss Card (alpha hairline border,
- * `shadow-xs`, one-pixel inner highlight), a SignalTile is a KPI tile (label,
- * large tabular value, optional sub-line) tinted by its tone, and the
- * blueprint grid is a quiet hairline key/value grid. Enter animations are
- * split into semantic chunks and staggered.
- */
 import { t } from "@lingui/core/macro";
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { motion, type Variants } from "motion/react";
@@ -21,11 +11,6 @@ import { ACTION_BUTTON_CLASS, PANEL_CLASS } from "../lib/panel-styles";
 export { ACTION_BUTTON_CLASS };
 export type { SignalTone };
 
-/**
- * Formerly a decorative blueprint grid behind a panel. The coss look keeps
- * data surfaces plain, so it renders nothing; the export stays so existing
- * call sites keep compiling.
- */
 export function BlueprintOverlay(_props: { className?: string }) {
   return null;
 }
@@ -57,7 +42,6 @@ export function PanelHeader({
   description?: ReactNode;
   action?: ReactNode;
   className?: string;
-  /** 1 when the panel header is the page's title. */
   level?: 1 | 2;
 }) {
   const Heading = level === 1 ? "h1" : "h2";
@@ -93,11 +77,6 @@ export function PanelHeader({
   );
 }
 
-/**
- * Small info affordance — an "ⓘ" that reveals a regulatory/explanatory note on
- * hover or focus. Use it to attach the exact ISO/IEC 17025 clause or GUM concept
- * to a label instead of crowding the UI with prose.
- */
 export function InfoHint({
   children,
   label = t`Mais informações`,
@@ -132,11 +111,8 @@ export function InfoHint({
   );
 }
 
-// The KPI tile lives with its strip container (`stat-strip.tsx`); re-exported
-// here so existing `instrument-panel` imports keep working.
 export { SignalTile } from "./stat-strip";
 
-/** A single key/value cell inside a hairline-separated info grid. */
 export function BlueprintField({
   label,
   children,
@@ -158,7 +134,6 @@ export function BlueprintField({
   );
 }
 
-/** A hairline key/value grid: cells separated by 1px border-coloured gaps. */
 export function BlueprintGrid({
   className,
   children,
@@ -178,8 +153,6 @@ export function BlueprintGrid({
     </div>
   );
 }
-
-// — Enter animation: split + stagger, subtle, spring with bounce 0 —
 
 const GROUP_VARIANTS: Variants = {
   hidden: {},

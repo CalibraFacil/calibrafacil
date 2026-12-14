@@ -1,27 +1,17 @@
-// The cards of the landing page's path chooser ("Escolha seu caminho" /
-// "Choose your path"), read from content/docs/index.mdx (pt-BR) and
-// index.en.mdx (English) so the search index lists each as a result of its
-// own: the structured data of a page holds a card's text but not its title or
-// its link, and the landing page is ranked low on purpose (it mentions
-// everything), which hid the hosting section ("docker", "backup", "hospedar").
-
 import type { Lang } from "./i18n.ts";
 
 export type LandingCard = {
   title: string;
   href: string;
   text: string;
-  /** The words a reader may search the card by that its text does not hold (`keywords="..."`). */
   keywords: string | null;
 };
 
-/** The section of each language's landing page whose cards are the ways in. */
 export const LANDING_SECTION: Record<Lang, string> = {
   "pt-BR": "Escolha seu caminho",
   en: "Choose your path",
 };
 
-/** The landing page's file, under content/docs. */
 export function landingFile(lang: Lang): string {
   return lang === "pt-BR" ? "index.mdx" : `index.${lang}.mdx`;
 }
@@ -33,7 +23,6 @@ function attribute(attributes: string, name: string): string | null {
   return match?.[1] ?? null;
 }
 
-/** The cards of the first grid under the language's `## Escolha seu caminho`. */
 export function parseLandingCards(
   mdx: string,
   lang: Lang = "pt-BR",
@@ -55,7 +44,6 @@ export function parseLandingCards(
   return cards;
 }
 
-/** A card that leaves the docs (a link to the repository, say). */
 export function isExternal(href: string): boolean {
   return /^https?:\/\//.test(href);
 }

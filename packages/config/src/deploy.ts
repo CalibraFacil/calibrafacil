@@ -1,17 +1,8 @@
 import { example, type ExampleSpec, type RuntimeName } from "./define";
 import { catalogFor } from "./catalog";
 
-/**
- * The variables of the one-server Docker deployment (deploy/compose.yaml).
- *
- * These are the operator-facing settings of `deploy/.env`; compose maps them
- * onto the API, worker and frontend variables (`x-app-env`). A variable that is
- * also an API variable (SMTP_HOST, the secrets, ...) takes its description from
- * the API schema, so the two never disagree.
- */
 export interface DeployVariable {
   readonly name: string;
-  /** Own description; defaults to the API variable of the same name. */
   readonly description?: string;
   readonly example: ExampleSpec;
 }
@@ -22,7 +13,6 @@ export interface DeploySection {
   readonly variables: readonly DeployVariable[];
 }
 
-/** The image tag; release-please rewrites it, so it follows package.json. */
 export const DEPLOY_VERSION_VARIABLE = "CALIBRA_VERSION";
 
 export const DEPLOY_SECTIONS: readonly DeploySection[] = [
@@ -33,7 +23,6 @@ export const DEPLOY_SECTIONS: readonly DeploySection[] = [
       {
         name: DEPLOY_VERSION_VARIABLE,
         description: "Version of the published images.",
-        // Replaced by the version in package.json when rendering.
         example: example.active(""),
       },
     ],
@@ -409,7 +398,6 @@ export const DEPLOY_SECTIONS: readonly DeploySection[] = [
   },
 ];
 
-/** The description of a deploy variable: its own, else the API variable's. */
 export function deployDescription(variable: DeployVariable): string {
   if (variable.description) return variable.description;
   const runtime: RuntimeName = "api";

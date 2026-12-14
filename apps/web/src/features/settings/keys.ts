@@ -1,11 +1,7 @@
-/** Query keys of the settings feature. See `assets/keys.ts`. */
 export const environmentalLimitKeys = {
-  /** Every environmental-limit entry: the settings list and a job's effective limits. */
   all: ['environmental-limits'] as const,
-  /** Limits of a unit, as the settings page lists them. */
   unit: (unitId: string | number | null | undefined) =>
     ['environmental-limits', unitId ?? 'no-unit'] as const,
-  /** Limits in force for an asset type in a unit (a job's environment check). */
   effective: (
     assetTypeId: number | null | undefined,
     unitId: string | number | null | undefined,
@@ -13,7 +9,6 @@ export const environmentalLimitKeys = {
 }
 
 export const accountKeys = {
-  /** The signed-in user's other sessions. */
   sessions: ['settings', 'sessions'] as const,
 }
 
@@ -46,7 +41,6 @@ export const organizationKeys = {
 }
 
 export const integrationKeys = {
-  /** Every integration entry: status, runs, catalogs. */
   all: ['integrations'] as const,
   contaAzulApp: ['integrations', 'conta-azul', 'app'] as const,
   drift: ['integrations', 'drift'] as const,
@@ -63,15 +57,12 @@ export const integrationKeys = {
     ] as const,
   schedule: (integrationId: string | number) =>
     ['integrations', integrationId, 'conta-azul', 'schedule'] as const,
-  /** Every Conta Azul reference catalog of one integration. */
   catalogsOf: (integrationId: string | number) =>
     ['integrations', integrationId, 'conta-azul', 'catalog'] as const,
   catalog: (integrationId: string | number, catalog: string) =>
     ['integrations', integrationId, 'conta-azul', 'catalog', catalog] as const,
-  /** One Omie reference list (revenue categories, bank accounts). */
   omieCatalog: (integrationId: string | number, catalog: string) =>
     ['integrations', integrationId, 'omie', 'catalog', catalog] as const,
-  /** True for a key built by `catalog` / `catalogsOf` / `omieCatalog`. */
   isCatalog: (queryKey: ReadonlyArray<unknown>) =>
     queryKey[0] === 'integrations' &&
     (queryKey[2] === 'conta-azul' || queryKey[2] === 'omie') &&

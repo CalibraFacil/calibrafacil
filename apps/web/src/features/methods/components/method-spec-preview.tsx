@@ -32,19 +32,6 @@ import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import { reportingRoleLabel } from '@/features/methods/reporting-roles'
 
-/**
- * The read-only "specification" view of a method: input fields, formulas,
- * acceptance criteria, type-B uncertainty components, and the certificate-content
- * summary. Extracted from the method detail page so the same surface can be reused
- * (e.g. in the from-template adoption flow) — the spec a user reviews before
- * adopting must be byte-identical to what the published detail page shows.
- *
- * Prop is a hand-written STRUCTURAL read-shape (only the fields this component
- * renders, with widened field types) so any compatible spec satisfies it: the
- * detail page passes a `MethodDetail`, and the from-template wizard passes a
- * zod-narrowed catalog `spec` (see `../template-spec.ts`) — both assignable here
- * without an `as` cast.
- */
 export type MethodSpec = {
   dataFields: ReadonlyArray<{
     key: string
@@ -60,7 +47,6 @@ export type MethodSpec = {
     unit?: string | null
     reporting?: { role?: string | null } | null
   }>
-  /** GUM measurement models (volume/humidity); absent on formula-based methods. */
   measurementModels?: ReadonlyArray<{
     key?: string | null
     label?: string | null
@@ -98,18 +84,10 @@ function hasCertificateContent(method: MethodSpec): boolean {
   )
 }
 
-/**
- * The method as a procedure document: numbered sections (inputs, calculation,
- * acceptance, uncertainty budget, certificate content) in one card, each with
- * a heading, a count and its content. The from-template wizard shows the same
- * document before a lab adopts a template.
- */
 export function MethodSpecPreview({ method }: { method: MethodSpec }) {
   const modelCount = method.measurementModels?.length ?? 0
   const budgetCount = method.uncertaintyParams.length + modelCount
   const hasBudget = budgetCount > 0
-  // Fields, formulas and criteria always show; the budget and the
-  // certificate content follow when the method has them.
   const budgetNumber = 4
   const certificateNumber = hasBudget ? 5 : 4
   const sectionCount = method.certificateContent?.sections?.length ?? 0
@@ -150,7 +128,6 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                     {field.unit || <EmptyValue />}
                   </TableCell>
                   <TableCell>
-                    {/* A property of the field, not a fault: plain text. */}
                     {field.required ? (
                       t`obrigatório`
                     ) : (
@@ -347,7 +324,6 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
   )
 }
 
-/** The value most rows share, when one does (the legend states it once). */
 function commonValue(
   values: ReadonlyArray<string | null | undefined>,
 ): string | null {
@@ -366,7 +342,6 @@ function commonValue(
   return best
 }
 
-/** "Salvo indicação, …": the unit and role most formulas share, or null. */
 function formulaLegend(unit: string | null, role: string | null) {
   if (unit && role)
     return t`Salvo indicação, unidade ${unit} e papel “${role}”.`
@@ -393,12 +368,6 @@ function ResultLine({
   )
 }
 
-/**
- * The formulas, collapsed behind ONE disclosure: the summary line says how
- * many there are and what the result is; the list opens on demand. The unit
- * and the role most formulas share are stated once, in a legend; a formula
- * shows its own only when it differs, as muted text (no chips).
- */
 function FormulaList({ formulas }: { formulas: MethodSpec['formulas'] }) {
   const [open, setOpen] = useState(false)
   const unit = commonValue(formulas.map((formula) => formula.unit))
@@ -415,7 +384,6 @@ function FormulaList({ formulas }: { formulas: MethodSpec['formulas'] }) {
     <Collapsible open={open} onOpenChange={setOpen} data-slot="method-formulas">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
         <span className="min-w-0 text-pretty">
-          {/* The count is the block's; the line names the result. */}
           {result ? (
             <ResultLine
               name={result.label || result.outputKey}

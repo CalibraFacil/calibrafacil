@@ -73,7 +73,6 @@ export function NewClientPage() {
         onCancel={() => navigate({ to: '/dashboard/clients' })}
       />
 
-      {/* Invitation Link Dialog */}
       <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>

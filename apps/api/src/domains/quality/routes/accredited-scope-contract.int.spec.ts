@@ -1,10 +1,3 @@
-/**
- * accredited-scope-contract.int.spec.ts: the cloud half of the accredited-scope
- * endpoint definitions (`packages/contracts/src/endpoints/accredited-scope.ts`).
- * Every endpoint is called for real (real handlers, real middleware, real
- * Postgres) and its body is parsed with the response schema of its definition.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { accreditedScopeEndpoints } from "@calibra-facil/contracts";

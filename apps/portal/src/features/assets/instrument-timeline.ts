@@ -14,29 +14,10 @@ import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 
 import { ootNoticeAnchor } from "@/features/out-of-tolerance/status";
 
-/**
- * The instrument page's evidence: one time-ordered list of what happened to
- * this instrument, built from every source the portal API exposes (spec §3.9).
- * Pure: the page fetches the sources, this module matches them to the
- * instrument and turns them into events, newest first.
- *
- * Every event names who acted ("Você" or the laboratory). An event never draws
- * a link the API does not have: a request and a service order for the same
- * instrument are separate events, and a service order is never tied to a
- * certificate here.
- *
- * Matching. Certificates and out-of-tolerance events carry the asset id. A
- * request carries it only in its detail (`items[].assetId`). A service order
- * and an out-of-tolerance notice carry only the instrument's name, serial or
- * tag, so they match on those (exactly, ignoring case and outer spaces); the
- * portal lists take no `assetId` filter yet [API].
- */
-
 export type Asset = PortalAssetDetail;
 export type ServiceOrderListItem = PortalServiceOrdersResponse["data"][number];
 export type OotNotification = PortalOotNotificationsResponse["data"][number];
 
-/** Who acted: the customer ("Você") or the laboratory. */
 type EventOwner = "you" | "lab";
 
 export type InstrumentEventKind =
@@ -46,27 +27,21 @@ export type InstrumentEventKind =
   | "oot"
   | "oot-notice";
 
-/** Where an event leads, as a portal route (the page turns it into a Link). */
 export type InstrumentEventLink =
   | { to: "/requests/$id"; id: string }
   | { to: "/service-orders/$id"; id: string }
   | { to: "/certificates/$id"; id: string };
 
 export type InstrumentEvent = {
-  /** Stable across refetches ("request-12-submitted"). */
   id: string;
   kind: InstrumentEventKind;
-  /** ISO instant. */
   at: string;
   owner: EventOwner;
   title: string;
-  /** A code shown in mono after the title ("OS-2026-0003"). */
   code?: string;
-  /** One muted line ("Situação atual: Em calibração", the refusal reason). */
   meta?: string;
   tone: SignalTone;
   link?: InstrumentEventLink;
-  /** Certificate events: what the row offers (download, verification link). */
   certificate?: {
     id: number;
     jobId: string;
@@ -79,11 +54,6 @@ function normalize(value: string | null | undefined): string {
   return (value ?? "").trim().toLocaleLowerCase(formatLocale());
 }
 
-/**
- * A service order of the list is this instrument's when its instrument has
- * the same serial number and name. Without a serial on either side nothing
- * matches: a name alone is not an identity.
- */
 export function serviceOrderMatchesAsset(
   order: Pick<ServiceOrderListItem, "assetName" | "assetSerialNumber">,
   asset: Pick<Asset, "name" | "serialNumber">,
@@ -96,7 +66,6 @@ export function serviceOrderMatchesAsset(
   );
 }
 
-/** A notice is this instrument's when it names the same tag (and the same name, when it names one). */
 export function ootNoticeMatchesAsset(
   notice: Pick<OotNotification, "assetTag" | "assetName">,
   asset: Pick<Asset, "tag" | "name">,
@@ -108,7 +77,6 @@ export function ootNoticeMatchesAsset(
     : normalize(notice.assetName) === normalize(asset.name);
 }
 
-/** The requests whose items include this instrument. */
 function requestsForAsset(
   requests: ReadonlyArray<PortalRequestDetail>,
   assetId: number,
@@ -118,10 +86,6 @@ function requestsForAsset(
   );
 }
 
-/**
- * The service-order events a customer reads, with who acted. Internal steps
- * (technician assigned, views, e-mails) are left out.
- */
 const SERVICE_ORDER_EVENTS: Record<
   string,
   { title: MessageDescriptor; owner: EventOwner; tone: SignalTone }
@@ -185,11 +149,8 @@ const SERVICE_ORDER_EVENTS: Record<
 
 export type InstrumentTimelineSources = {
   asset: Asset;
-  /** Request details (any; the builder keeps the ones naming this asset). */
   requests: ReadonlyArray<PortalRequestDetail>;
-  /** Service orders of the list (any; the builder keeps this asset's). */
   serviceOrders: ReadonlyArray<ServiceOrderListItem>;
-  /** Loaded details by `publicId`; without one the list's dates stand in. */
   serviceOrderDetails: ReadonlyMap<string, PortalServiceOrderDetail>;
   ootEvents: ReadonlyArray<PortalOotEvent>;
   ootNotices: ReadonlyArray<OotNotification>;
@@ -293,7 +254,6 @@ function serviceOrderEvents(
     detailEvents.length > 0
       ? detailEvents
       : [
-          // Without the detail's events, the list's own dates.
           {
             id: `service-order-${order.publicId}-opened`,
             kind: "service-order",
@@ -320,7 +280,6 @@ function serviceOrderEvents(
             : []),
         ];
 
-  // The order's current status rides on its newest event, once.
   const newest = newestFirst(events)[0];
   return events.map((event) =>
     event === newest ? { ...event, meta: currentStatus } : event,
@@ -369,7 +328,6 @@ function ootEventEvents(event: PortalOotEvent): Array<InstrumentEvent> {
       at: event.detectedAt,
       owner: "lab",
       title: t`Chegou fora de tolerância`,
-      // The job code is the certificate's number in the portal.
       meta: t`Na calibração do certificado ${{ jobIdentifier: event.jobIdentifier }}`,
       tone: "critical",
     },
@@ -391,9 +349,7 @@ function ootEventEvents(event: PortalOotEvent): Array<InstrumentEvent> {
 }
 
 function ootNoticeEvents(notice: OotNotification): Array<InstrumentEvent> {
-  // Ids from the notice numbers: `notice.id` is the acknowledgement token.
   const events: Array<InstrumentEvent> = [];
-  // A notice the lab has not sent yet is internal.
   if (notice.sentAt) {
     events.push({
       id: `${ootNoticeAnchor(notice)}-sent`,
@@ -425,15 +381,13 @@ function timeOf(event: Pick<InstrumentEvent, "at">): number {
   return Number.isNaN(time) ? 0 : time;
 }
 
-/** Newest first; ties keep their order (stable sort). */
 function newestFirst<T extends Pick<InstrumentEvent, "at">>(
   events: ReadonlyArray<T>,
 ): Array<T> {
-  // oxlint-disable-next-line unicorn/no-array-sort -- ES2022 lib (no toSorted); this sorts a copy.
+  // oxlint-disable-next-line unicorn/no-array-sort
   return [...events].sort((left, right) => timeOf(right) - timeOf(left));
 }
 
-/** The instrument's events from every source, newest first. */
 export function buildInstrumentTimeline(
   sources: InstrumentTimelineSources,
 ): Array<InstrumentEvent> {
@@ -459,28 +413,16 @@ export function buildInstrumentTimeline(
   return newestFirst(events);
 }
 
-/** Service orders still in progress (not delivered, closed or canceled). */
 const FINISHED_SERVICE_ORDER = new Set(["delivered", "closed", "canceled"]);
 
 export type InstrumentNextAction =
-  /** A §7.10 notice waits for the customer's acknowledgement. */
   | { kind: "acknowledge"; notice: OotNotification }
-  /** An out-of-tolerance event waits for the customer's impact assessment. */
   | { kind: "assess"; event: PortalOotEvent }
-  /** A quote of this instrument's order waits for the customer's decision. */
   | { kind: "quote"; order: ServiceOrderListItem }
-  /** At the laboratory; the order (when one matches) says where it stands. */
   | { kind: "in-lab"; order: ServiceOrderListItem | null }
-  /** Nothing waits on anyone: the next calibration is the customer's to ask for. */
   | { kind: "request" }
-  /** Retired or otherwise inactive: nothing to ask for. */
   | { kind: "none" };
 
-/**
- * The one thing this instrument waits on the customer for, most binding
- * first: a regulatory acknowledgement, then an impact assessment, then a
- * quote, then (when nothing is in progress) the next calibration.
- */
 export function instrumentNextAction(
   sources: Pick<
     InstrumentTimelineSources,

@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-// Unit tier for the /api/health readiness probe. All dependency
-// probes are injected so this suite never touches a real DB or network; the
-// route itself is a thin wrapper that maps status -> 200/503.
-
 import { S3Client } from "@aws-sdk/client-s3";
 
 import {

@@ -26,10 +26,6 @@ export function currencyLabel(code: string): string {
   return name === code ? code : `${name} (${code})`
 }
 
-/**
- * Field-error text for typed money, or null when the text is blank (a
- * required-field check is the caller's call) or reads as an amount.
- */
 export function moneyFieldError(
   value: string,
   options: ParseMoneyOptions = {},
@@ -43,11 +39,6 @@ export function getBillingModeLabel(mode: BillingMode) {
   return mode === 'single' ? t`Por OS` : t`Consolidada`
 }
 
-/**
- * Finance dates are mostly date-only (a due day typed in a date field and
- * stored at UTC midnight) next to real moments (exported, completed): both
- * show on the laboratory's day, a UTC-midnight value on the day it names.
- */
 export function formatFinanceDate(value: string | Date | null | undefined) {
   return formatCalendarDate(value, 'date', { empty: t`Sem data` })
 }

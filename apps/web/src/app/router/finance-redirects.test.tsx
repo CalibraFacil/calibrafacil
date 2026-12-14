@@ -4,14 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory, createRouter } from '@tanstack/react-router'
 
-// The dashboard layout gates on a session; the redirects under test run below it.
 vi.mock('@/features/dashboard/dashboard-session', () => ({
   dashboardBeforeLoad: () => ({}),
 }))
 
 import { routeTree } from '@/routeTree.gen'
 
-/** Where the real route tree sends a visit to `from`: pathname and search. */
 async function landing(from: string) {
   const router = createRouter({
     routeTree,
@@ -23,7 +21,6 @@ async function landing(from: string) {
   return `${pathname}${searchStr}`
 }
 
-// The first visit imports the whole route tree, slow while the suite runs in parallel.
 describe(
   'finance redirects (old URLs keep working)',
   { timeout: 60_000 },

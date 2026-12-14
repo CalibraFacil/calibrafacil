@@ -155,7 +155,6 @@ describe("findQuoteCalibrationOverlaps (a quote item may repeat a calibration)",
         [paquimetro],
       ),
     ).toHaveLength(1);
-    // Another instrument's line is not this calibration's.
     expect(
       findQuoteCalibrationOverlaps(
         [{ type: "service", description: "Reparo da balança" }],
@@ -189,7 +188,6 @@ describe("findQuoteCalibrationOverlaps (a quote item may repeat a calibration)",
         [paquimetro],
       ),
     ).toEqual([]);
-    // A repair line that says calibration is still flagged by the word.
     expect(
       findQuoteCalibrationOverlaps(
         [{ type: "service", description: "Reparo e calibração do paquímetro" }],
@@ -245,7 +243,6 @@ describe("findQuoteCalibrationOverlaps (a quote item may repeat a calibration)",
     ).toBe(
       "Confira: o orçamento pode já incluir as calibrações CAL-1, CAL-2, que a OS também cobra.",
     );
-    // A large order: the first ones and how many more, not every number.
     expect(
       quoteReviewWarnings(
         Array.from({ length: 200 }, (_, index) => ({
@@ -308,7 +305,6 @@ describe("automaticSendOutcomeOf (the audit row of one automatic send)", () => {
     expect(automaticSendOutcomeOf({ ...refused, deferred: "blocked" })).toBe(
       "deferred_blocked",
     );
-    // A transient database error is retried, not final.
     expect(automaticSendOutcomeOf({ ...refused, deferred: "retry" })).toBe(
       "deferred_retry",
     );
@@ -318,7 +314,6 @@ describe("automaticSendOutcomeOf (the audit row of one automatic send)", () => {
     expect(
       automaticSendOutcomeOf({ ...refused, error: "Falha inesperada" }),
     ).toBe("failed");
-    // Every deferral is non-final: the order stays open for the cron.
     for (const outcome of [
       "deferred_order_not_ready",
       "deferred_calibrations_pending",

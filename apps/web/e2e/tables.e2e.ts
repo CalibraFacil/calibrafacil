@@ -15,28 +15,6 @@ import {
   routeJson,
 } from './helpers'
 
-// Acceptance checks of the table system (spec T8, items 1–5) on list pages
-// rendered against a mocked API. Every request is a GET answered by a mock;
-// anything else is aborted, and an unmocked GET gets an empty answer, so the
-// suite never reaches a real server.
-//
-// 1. Layer walk: between `main` and the first body cell at most two painted
-//    backgrounds, and no painted frame nested in another painted frame.
-// 2. Header cells: no fill, or (a bounded sticky scroller) an opaque one equal
-//    to the surface under it; never a square corner outside a rounded
-//    ancestor's curve.
-// 3. Constant row height per table (±1 px); skeleton rows = real rows.
-// 4. No cell wraps unless it is marked `data-wrap`.
-// 5. Numeric columns: right-aligned with tabular figures.
-//
-// Plus the states and edges the tables council found (both themes): the
-// keyboard focus ring stays whole on the current row's first cell (the
-// selection bar composes with it), hover fills follow the rounded corners,
-// row hairlines run through a pinned column, a pinned column draws its end
-// edge once scrolled, the end fade follows real horizontal overflow (off at
-// the scroll end), lists fit at 1280 px, header type is uniform, and the
-// phone filter is one menu button.
-
 const SCHEMES = ['light', 'dark'] as const
 
 const TOTAL = 142
@@ -54,7 +32,6 @@ function job(id: number) {
     updatedAt: '2026-11-02T10:00:00.000Z',
     approvedAt: null,
     customerId: 1,
-    // One very long name: the row must still keep its height (T0.3).
     customerName:
       id === 2
         ? 'Indústria Metalúrgica de Precisão e Usinagem do Vale do Rio dos Sinos Ltda'
@@ -176,9 +153,7 @@ function listBody<T>(rows: T[], total = TOTAL) {
 const rowsOf = <T>(make: (id: number) => T) =>
   Array.from({ length: PAGE_SIZE }, (_, i) => make(i + 1))
 
-/** GET-only: non-GET requests are aborted; unmocked GETs answer empty. */
 async function guardApi(page: Page) {
-  // Registered first, so every later (more specific) route wins over it.
   await page.route('**/api/**', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.abort()
@@ -203,7 +178,6 @@ async function mockShell(page: Page) {
 
 type Pending = { release: () => void }
 
-/** Answers `url` with `body`, holding the answer until `release()`. */
 async function routeHeld(page: Page, url: string, body: unknown) {
   let release = () => {}
   const held = new Promise<void>((resolve) => {
@@ -228,11 +202,9 @@ type TableReport = {
   wrappingCells: string[]
   numericProblems: string[]
   numericCells: number
-  /** Distinct `size/weight` of the header cells and the controls in them (D6). */
   headerTypes: string[]
 }
 
-/** Runs checks 1, 2, 4 and 5 and collects row heights for 3, in the page. */
 async function inspectFirstTable(page: Page): Promise<TableReport> {
   return page.evaluate(() => {
     const alpha = (color: string) => {
@@ -257,7 +229,6 @@ async function inspectFirstTable(page: Page): Promise<TableReport> {
     const firstCell = table.querySelector('tbody td')
     if (!firstCell) throw new Error('no body cell')
 
-    // 1. Painted layers from the first cell up to <main>.
     const layers: TableReport['layers'] = []
     for (
       let el: Element | null = firstCell;
@@ -283,7 +254,6 @@ async function inspectFirstTable(page: Page): Promise<TableReport> {
       if (outer && painted(outer)) nestedPaintedFrames.push(describe(frame))
     }
 
-    // 2. Header cells: transparent, or sticky + opaque; corner inside curves.
     const headerProblems: string[] = []
     for (const th of table.querySelectorAll('thead th')) {
       const style = getComputedStyle(th)
@@ -318,12 +288,10 @@ async function inspectFirstTable(page: Page): Promise<TableReport> {
       }
     }
 
-    // 3. Row heights of the first table body.
     const rowHeights = [...table.querySelectorAll('tbody > tr')].map(
       (tr) => tr.getBoundingClientRect().height,
     )
 
-    // 4. Wrapping cells.
     const wrappingCells = [...table.querySelectorAll('tbody td')]
       .filter(
         (td) =>
@@ -332,7 +300,6 @@ async function inspectFirstTable(page: Page): Promise<TableReport> {
       )
       .map((td) => (td.textContent ?? '').slice(0, 40))
 
-    // 5. Numeric columns.
     const numeric = [...table.querySelectorAll('[data-numeric]')]
     const numericProblems = numeric
       .filter((cell) => {
@@ -344,7 +311,6 @@ async function inspectFirstTable(page: Page): Promise<TableReport> {
       })
       .map((cell) => (cell.textContent ?? '').slice(0, 40))
 
-    // D6: every header (and a sort button inside one) has the same type.
     const headerTypes = [
       ...new Set(
         [...table.querySelectorAll('thead th, thead th button')]
@@ -389,13 +355,9 @@ type ListCase = {
   path: string
   api: string
   row?: (id: number) => unknown
-  /** The whole answer, when the list's response is not `{ data, pagination }`. */
   body?: unknown
-  /** Other GETs the page needs (an access check). */
   extra?: ReadonlyArray<{ url: string; body: unknown }>
-  /** Asserts at least one right-aligned numeric column (T3). */
   numeric?: boolean
-  /** The step of the plan that brings this page in line (pending until then). */
   pendingStep?: string
 }
 
@@ -519,9 +481,6 @@ for (const scheme of SCHEMES) {
     }, testInfo) => {
       await openList(page, listCase('calibrations'))
       const row = page.locator('main table tbody tr').nth(1)
-      // Keyboard modality, then focus the row (the list moves "current" with
-      // focus, so the row is both focused and current: the peek lists' normal
-      // keyboard state).
       await page.keyboard.press('Shift')
       await row.focus()
       await expect(row).toHaveAttribute('aria-current', 'true')
@@ -549,8 +508,6 @@ for (const scheme of SCHEMES) {
       expect(cells.focusVisible).toBe(true)
       const top = '0px 2px 0px 0px inset'
       const bottom = '0px -2px 0px 0px inset'
-      // The first cell: ring on top, bottom and start, plus the selection bar
-      // just inside it (one box-shadow list: no second writer drops the ring).
       expect(cells.first.shadow).toContain(top)
       expect(cells.first.shadow).toContain(bottom)
       expect(cells.first.shadow).toContain(' 2px 0px 0px 0px inset')
@@ -560,13 +517,11 @@ for (const scheme of SCHEMES) {
         expect(cell.shadow).toContain(bottom)
       }
       expect(cells.last.shadow).toContain('-2px 0px 0px 0px inset')
-      // The selection tint sits on the opaque card, not over the tray.
       for (const cell of [cells.first, cells.middle, cells.last]) {
         expect(cell.color).not.toMatch(/\/\s*0?\.\d+\s*\)$|^transparent$/)
         expect(cell.image).toContain('linear-gradient')
       }
 
-      // Focus elsewhere: the row stays current with the bar and the tint.
       await page.locator('main').evaluate((main) => {
         main.setAttribute('tabindex', '-1')
         main.focus()
@@ -596,8 +551,6 @@ for (const scheme of SCHEMES) {
           const last = tds.at(-1)
           if (!first || !last) throw new Error('no cells')
           return {
-            // The fill is on the cells, which carry the corner radii; the row
-            // itself (square) paints nothing.
             rowBackground: getComputedStyle(tr).backgroundColor,
             cellBackground: getComputedStyle(first).backgroundColor,
             radii: [
@@ -619,7 +572,6 @@ for (const scheme of SCHEMES) {
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 })
-      // Phones render the list as stacked cards, not a table.
       await gotoList(page, listCase('calibrations'))
       await expect(
         page.getByRole('button', { name: /^Filtrar por status:/ }),
@@ -634,8 +586,6 @@ for (const scheme of SCHEMES) {
 }
 
 test.describe('table system: lists fit at 1280 px', () => {
-  // A common laptop: the lists' columns give way (truncation, secondary
-  // columns hidden) instead of scrolling the card sideways.
   test.use({ viewport: { width: 1280, height: 800 } })
   for (const name of [
     'service orders',
@@ -659,9 +609,6 @@ test.describe('table system: loading', () => {
   test('service orders: the skeleton rows are the real rows’ height', async ({
     page,
   }) => {
-    // The skeleton takes the table's density token: the list declares
-    // `density="rich"` and renders its identity cells with `TwoLineCell`, so
-    // the 56 px skeleton rows are the real rows' height.
     await mockShell(page)
     const held = await routeHeld(
       page,
@@ -687,20 +634,13 @@ test.describe('table system: loading', () => {
   })
 })
 
-// ---------------------------------------------------------------------------
-// Embedded and entry tables (step TC): the `TableFrame` recipe on a record
-// page and the bench worksheet grid. Same GET-only mocked API as above.
-// ---------------------------------------------------------------------------
-
 type FrameReport = {
   frameRadius: number
   frameOverflow: string
   firstColumnPosition: string
   firstColumnOpaque: boolean
   firstColumnMatchesFrame: boolean
-  /** The frame (the card) differs from the page: a dark-mode D4 check bites. */
   frameDiffersFromPage: boolean
-  /** The pinned first body cell's own row hairline (`1px solid`). */
   firstColumnHairline: string
   rowHeights: number[]
   numericProblems: string[]
@@ -708,7 +648,6 @@ type FrameReport = {
   rowHeaders: number
 }
 
-/** The `TableFrame` named `label`: clip, pinned first column, rows, numbers. */
 async function inspectFrame(page: Page, label: string): Promise<FrameReport> {
   return page.evaluate((name) => {
     const table = document.querySelector(
@@ -764,18 +703,12 @@ function expectClippedPinnedFrame(
   report: FrameReport,
   scheme: (typeof SCHEMES)[number],
 ) {
-  // The rounded frame clips its rows (no square fill under the corners).
   expect(report.frameRadius).toBeGreaterThan(0)
   expect(report.frameOverflow).toBe('hidden')
-  // The pinned first column is opaque and the frame's own surface (no slab).
   expect(report.firstColumnPosition).toBe('sticky')
   expect(report.firstColumnOpaque).toBe(true)
   expect(report.firstColumnMatchesFrame).toBe(true)
-  // In light mode the card is the page colour, so only dark mode tells a
-  // pinned column painted `bg-background` from one painted the card (D4).
   if (scheme === 'dark') expect(report.frameDiffersFromPage).toBe(true)
-  // The row hairline runs through the pinned column (its opaque fill would
-  // paint over a collapsed row border).
   expect(report.firstColumnHairline).toBe('1px solid')
   const heights = report.rowHeights
   expect(heights.length).toBeGreaterThan(1)
@@ -796,7 +729,6 @@ async function openStandardDetail(page: Page) {
   await routeJson(page, '**/api/standards/1', {
     body: buildStandard({ certifiedValues }),
   })
-  // The recall panel reads these; an empty list body is not their shape.
   await routeJson(page, '**/api/standards/1/recall', { body: { data: null } })
   await routeJson(page, '**/api/standards/1/impacted-certificates*', {
     body: {
@@ -820,8 +752,6 @@ for (const scheme of SCHEMES) {
     }, testInfo) => {
       const table = await openStandardDetail(page)
 
-      // Units and k once, in the header, on a muted line under the label
-      // (the calibration's results table form); not repeated per row.
       await expect(
         table.getByRole('columnheader', { name: /^Valor\s*g$/ }),
       ).toBeVisible()
@@ -838,8 +768,6 @@ for (const scheme of SCHEMES) {
       })
       expectClippedPinnedFrame(report, scheme)
 
-      // 14 values scroll inside the frame under a sticky header whose fill is
-      // opaque; the shared checks (layers, header, wrap) hold too.
       const shared = await inspectFirstTable(page)
       expect(shared.nestedPaintedFrames).toEqual([])
       expect(shared.headerProblems).toEqual([])
@@ -900,9 +828,7 @@ for (const scheme of SCHEMES) {
         path: testInfo.outputPath(`bench-grid-${scheme}.png`),
       })
       expectClippedPinnedFrame(report, scheme)
-      // Each quantity row is named by its row header.
       expect(report.rowHeaders).toBeGreaterThan(1)
-      // Entry density: 40 px rows on a pointer (plus the 1 px row hairline).
       const first = Math.round(report.rowHeights[0] ?? 0)
       expect(first).toBeGreaterThanOrEqual(40)
       expect(first).toBeLessThanOrEqual(41)
@@ -927,8 +853,6 @@ test.describe('pinned value table scrolling sideways (390 px)', () => {
         return {
           end: el.hasAttribute('data-overflow-end'),
           start: el.hasAttribute('data-overflow-start'),
-          // A fade is a transparent stop in the mask (an all-opaque mask, or
-          // none, shows everything).
           fades: /transparent|rgba\(0, 0, 0, 0\)/.test(
             getComputedStyle(el).maskImage,
           ),
@@ -942,7 +866,6 @@ test.describe('pinned value table scrolling sideways (390 px)', () => {
     expect(atStart.end).toBe(true)
     expect(atStart.start).toBe(false)
     expect(atStart.fades).toBe(true)
-    // Nothing has scrolled under the pinned column yet: no edge.
     expect(atStart.edge).not.toContain('-1px 0px 0px 0px inset')
 
     await container.evaluate((el) => {
@@ -962,7 +885,6 @@ test.describe('pinned value table scrolling sideways (390 px)', () => {
     })
     await expect(container).not.toHaveAttribute('data-overflow-end', '')
     const end = await read()
-    // At the end nothing continues: no fade over the last column's digits.
     expect(end.fades).toBe(false)
     expect(end.edge).toContain('-1px 0px 0px 0px inset')
   })

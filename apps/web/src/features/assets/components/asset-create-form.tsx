@@ -65,16 +65,10 @@ import {
 import type { CreateAssetInput } from '@calibra-facil/schemas'
 import { assetKeys } from '@/features/assets/keys'
 
-/**
- * The asset `assets.create` stored (used to auto-select it), plus the name of
- * its type: the API answers with the bare row, so the form adds the name it
- * already shows.
- */
 export type CreatedAsset = Awaited<
   ReturnType<typeof calibraApi.assets.create>
 > & { assetTypeName: string }
 
-/** Inline "chip" surface for read-only facts inside the form (locked customer). */
 const CHIP_CLASS =
   'inline-flex max-w-full items-center gap-2 rounded-lg border bg-muted/50 px-2.5 py-1.5 text-sm'
 
@@ -96,7 +90,6 @@ const initialFormData: AssetFormData = {
   specifications: {},
 }
 
-/** DOM id of the input that owns a form field, so a failed submit can land on it. */
 function fieldElementId(field: AssetFormField): string {
   if (field === 'customerId') return 'customer'
   if (field === 'assetTypeId') return 'assetType'
@@ -113,20 +106,6 @@ function focusField(field: AssetFormField) {
   element.focus({ preventScroll: true })
 }
 
-/**
- * Asset-creation form. One scrolling form, revealed by the instrument type:
- * the type drives which specifications, base-unit and regulation catalog
- * apply, so it comes first and the type-specific section appears once it is
- * chosen. Required fields are validated on submit (the footer shows what is
- * still missing as you go); the rarely-needed dates, status and notes sit
- * behind a disclosure so the common path stays short.
- *
- * Owns its state, validation and create mutation, but never navigates or
- * reads route/search params. The customer arrives via `defaultCustomerId`;
- * pass `lockCustomer` (with `lockedCustomerName`) to fix the owner — used when
- * opening from a Service Order. Render it on a dedicated page (`variant
- * "page"`) or inside a sheet/dialog (`variant "sheet"`).
- */
 export function AssetCreateForm({
   defaultCustomerId = null,
   lockCustomer = false,
@@ -205,8 +184,6 @@ export function AssetCreateForm({
   const requiresMassBaseUnit =
     selectedAssetType !== null &&
     isMassAssetTypeDefinition(selectedAssetType.definition, selectedAssetType)
-  // Any asset type with a recognizable measurable kind offers a base-unit
-  // picker; mass types additionally *require* it (enforced below + by the API).
   const offersBaseUnit =
     requiresMassBaseUnit ||
     (selectedAssetType !== null &&
@@ -215,7 +192,6 @@ export function AssetCreateForm({
     () => baseMeasurementUnitOptions(selectedAssetType?.definition),
     [selectedAssetType?.definition],
   )
-  // The spec sub-forms below are mass-only; pass the base unit narrowed to mass.
   const activeMassUnit = isMassUnit(formData.baseMeasurementUnit)
     ? formData.baseMeasurementUnit
     : null
@@ -662,10 +638,6 @@ export function AssetCreateForm({
               placeholder={t`Selecione a data…`}
               disabled={isSaving}
             />
-            {/* Próxima calibração (periodicidade) é definida pelo cliente
-                no portal, não pelo laboratório (§7.8.4.3 + ILAC-G24).
-                A data de instalação ancora a verificação legal de
-                instrumentos com periodicidade max_months_from_install. */}
             <FieldDescription>
               {t`Âncora da verificação legal quando o regulamento conta a partir da instalação.`}
             </FieldDescription>
@@ -720,11 +692,6 @@ export function AssetCreateForm({
   )
 }
 
-/**
- * Live readiness line: what is still required, in visual order. A hint, not a
- * gate — the submit button stays enabled and a failed submit lands on the
- * first offending field with an inline error.
- */
 function ReadinessSummary({ missing }: { missing: string[] }) {
   if (missing.length === 0) {
     return (

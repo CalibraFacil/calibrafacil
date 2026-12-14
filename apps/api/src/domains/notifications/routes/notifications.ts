@@ -25,19 +25,6 @@ import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import { requestActor } from "../../../middleware/request-actor";
 
-/**
- * Notifications Router - In-App & Email Notification Management
- *
- * Provides endpoints for:
- * - Listing notifications with pagination and filters
- * - Getting unread count for bell badge
- * - Marking notifications as read
- * - Managing notification preferences
- *
- * ISO 17025 Compliance Note:
- * - Never hard-delete notifications (use ARCHIVED status)
- * - All notification events are auditable
- */
 const PREFIX = "/api/notifications";
 
 export const notificationsRouter = createRouter<{ Variables: AuthVariables }>();
@@ -198,9 +185,6 @@ mount(
   },
 );
 
-// =========================================================================
-// DELETE /:id - Archive notification (soft delete for ISO 17025)
-// =========================================================================
 notificationsRouter.delete("/:id", ...requireLabProtected, async (c) => {
   const session = c.get("session");
   const member = c.get("member");
@@ -251,7 +235,6 @@ mount(
         .limit(1),
     );
 
-    // Return default preferences if user hasn't set any
     if (!prefs) {
       return {
         preferences: DEFAULT_NOTIFICATION_PREFERENCES,

@@ -147,7 +147,6 @@ const NO_PREFILL: NewServiceOrderSearch = {}
 export function NewServiceOrderPage({
   prefill = NO_PREFILL,
 }: {
-  /** Customer and instrument chosen by the record that opened the form. */
   prefill?: NewServiceOrderSearch
 } = {}) {
   const navigate = useNavigate()
@@ -163,21 +162,13 @@ export function NewServiceOrderPage({
     Partial<Record<ServiceOrderFormField, string>>
   >({})
   const [sheetKind, setSheetKind] = useState<EntitySheetKind | null>(null)
-  // Records created/edited inline are merged into the selectors so they are
-  // immediately selectable, even before the underlying list query refetches.
   const [pendingCustomerOption, setPendingCustomerOption] =
     useState<NewServiceOrderCustomer | null>(null)
   const [pendingAssetOption, setPendingAssetOption] = useState<
     CreatedAsset | UpdatedAsset | null
   >(null)
-  // "Salvar e abrir outra" remounts the instrument field (a fresh `key`, so its
-  // typed text and open list reset) and asks for focus on it. The section is
-  // a disabled fieldset while the save is pending, so the focus waits for the
-  // field to be enabled again.
   const [instrumentFieldKey, setInstrumentFieldKey] = useState(0)
   const instrumentInputRef = useRef<HTMLInputElement>(null)
-  // Orders created in this sitting, newest first, so the counter can reach
-  // each receipt without leaving the form.
   const [createdOrders, setCreatedOrders] = useState<CreatedOrderLink[]>([])
   const isMac = useIsMacPlatform()
 
@@ -189,8 +180,6 @@ export function NewServiceOrderPage({
       search: assetSearch,
     })
 
-  // A prefilled customer beyond the picker's first page: read it so the
-  // field shows its name.
   const prefillMissing =
     prefill.customerId !== undefined &&
     customersData !== undefined &&
@@ -265,8 +254,6 @@ export function NewServiceOrderPage({
       payload: ServiceOrderCreatePayload
       intent: ServiceOrderSubmitIntent
     }) => calibraApi.serviceOrders.create({ body: payload }),
-    // Nothing is shown as created until the server answers: the toast, the
-    // link and the cleared instrument all wait for it.
     onSuccess: (result, { intent }) => {
       queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all })
       const { publicId, serviceOrderNumber } = result.data
@@ -325,10 +312,6 @@ export function NewServiceOrderPage({
       if (field === 'intakeType' && value === 'warranty_return') {
         next.priority = 'warranty'
       }
-      // Service location reshapes the section: an external (in-loco) job has no
-      // lab intake, so force valid, non-contradictory hidden defaults and clear
-      // the now-irrelevant intake-channel fields. Priority is location-agnostic
-      // and preserved.
       if (field === 'isExternalService') {
         next.deliveryMethod = 'pickup_at_lab'
         if (value === true) {
@@ -361,7 +344,6 @@ export function NewServiceOrderPage({
       phone: customer.phone ?? null,
       compliance: customer.compliance,
     })
-    // A different customer means any pending asset belongs to the old owner.
     setPendingAssetOption(null)
     updateField('customerId', customer.id)
     setCustomerSearch('')
@@ -419,8 +401,6 @@ export function NewServiceOrderPage({
   const submit = (intent: ServiceOrderSubmitIntent) => {
     if (selectedCustomerIsSuspended || createMutation.isPending) return
 
-    // The marca de selagem only applies to instruments subject to legal metrology — never
-    // carry a typed value into the payload if the chosen asset isn't subject.
     const parsed = parseServiceOrderForm({
       ...formData,
       removedSealingMarkNumber:
@@ -447,8 +427,6 @@ export function NewServiceOrderPage({
     submit('save')
   }
 
-  // Ctrl/⌘+Enter works from any field (a textarea keeps a plain Enter);
-  // adding Shift is "Salvar e abrir outra".
   const handleKeyDown = (event: React.KeyboardEvent<HTMLFormElement>) => {
     const intent = submitIntentFromKey(event)
     if (!intent) return
@@ -1110,11 +1088,6 @@ function serialLabel(serialNumber: string) {
   return t`S/N ${serialNumber}`
 }
 
-/**
- * Focuses the field as soon as it is enabled (it sits in a `<fieldset
- * disabled>` while a save is pending, and focus on a disabled control is
- * ignored), checking once per frame for about half a second.
- */
 function focusWhenEnabled(read: () => HTMLInputElement | null, triesLeft = 30) {
   requestAnimationFrame(() => {
     const node = read()
@@ -1125,7 +1098,6 @@ function focusWhenEnabled(read: () => HTMLInputElement | null, triesLeft = 30) {
 
 type CreatedOrderLink = { publicId: string; serviceOrderNumber: string }
 
-/** The key hint of a submit button; hidden on touch-width screens. */
 function ShortcutHint({
   mac,
   shift = false,
@@ -1142,10 +1114,6 @@ function ShortcutHint({
   )
 }
 
-/**
- * The left of the save bar: what is missing, or what the save does, then the
- * orders already created in this sitting (newest first, capped) as links.
- */
 function CounterStatus({
   ready,
   created,

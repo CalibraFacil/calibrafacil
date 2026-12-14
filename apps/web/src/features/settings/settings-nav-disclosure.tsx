@@ -10,12 +10,6 @@ import { settingsNavGroupsFor } from '@/app/router/route-meta'
 import { SettingsNav } from '@/components/settings-nav'
 import { useIsLabManager } from '@/hooks/use-current-role'
 
-/**
- * The settings navigation below `xl`, where the app sidebar leaves a fixed nav
- * column too little room: a bar naming where you are ("Conta › Perfil") that
- * opens the same groups-and-search list in place. Choosing a page closes it, so
- * the phone flow is the list first, then the page.
- */
 export function SettingsNavDisclosure() {
   const pathname = useLocation({ select: (location) => location.pathname })
   const groups = settingsNavGroupsFor(useIsLabManager())

@@ -116,7 +116,6 @@ describe('weighing-range-utils', () => {
       resolution: 0.01,
       resolutionUnit: 'mm',
     })
-    // A range expressed in cm still matches a point given in mm (same kind).
     expect(
       resolveWeighingRange(75, 'mm', [
         {

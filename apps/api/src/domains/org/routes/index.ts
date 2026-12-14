@@ -1,5 +1,3 @@
-// Mount entry of the "org" domain: the routers server/route-mounts mounts.
-// Extend it by adding the name another module needs.
 export { apiKeysRouter } from "./api-keys";
 export { emailDomainsRouter } from "./email-domains";
 export { invitationsRouter } from "./invitations";

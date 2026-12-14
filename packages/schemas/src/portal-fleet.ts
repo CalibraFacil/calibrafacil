@@ -1,14 +1,7 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
-/**
- * Portal fleet reliability analytics + asset OOT impact assessment.
- * The assessment is a regulated record (ISO 9001 §7.1.5.2 / IATF 16949
- * §7.1.5.2.1) → schema-first; the API validates every write through these.
- */
-
 export const FleetAnalyticsQuerySchema = z.object({
-  /** Trailing window in months (default 24, max 60). */
   periodMonths: z.coerce.number().int().positive().max(60).default(24),
   bucket: z.enum(["quarter", "year"]).default("quarter"),
   assetTypeId: z.coerce.number().int().positive().optional(),
@@ -41,7 +34,6 @@ export const RecordOotImpactAssessmentSchema = z
       uiText("Data inicial inválida"),
     ).optional(),
     affectedPeriodEnd: validIsoDate(uiText("Data final inválida")).optional(),
-    // IATF 16949 §7.1.5.2.1
     suspectProductShipped: z.boolean().optional(),
     customerNotified: z.boolean().optional(),
   })

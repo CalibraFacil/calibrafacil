@@ -14,7 +14,7 @@ export async function ensureRouteQueries(
     queries
       .filter((query) => query != null)
       .map((query) => {
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- TanStack queryOptions returns specific option types that QueryClient accepts at runtime through its generic overloads.
+        // oxlint-disable-next-line typescript/consistent-type-assertions
         return queryClient.ensureQueryData(query as RouteQueryOptions)
       }),
   )
@@ -28,7 +28,7 @@ export async function prewarmRouteQueries(
     queries
       .filter((query) => query != null)
       .map((query) => {
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- TanStack queryOptions returns specific option types that QueryClient accepts at runtime through its generic overloads.
+        // oxlint-disable-next-line typescript/consistent-type-assertions
         return queryClient.prefetchQuery(query as RouteQueryOptions)
       }),
   )
@@ -36,12 +36,6 @@ export async function prewarmRouteQueries(
 
 type RouteQueryList = Array<unknown | null | undefined>
 
-/**
- * One declaration of what a route needs from the cache, as the pair every route
- * wants: `load` (the loader awaits it before the page renders) and `prewarm`
- * (hover/focus fetches it ahead of the click). Both read the same list, so a
- * query added for the page cannot be missed by the prewarm, nor the reverse.
- */
 export function routeData<Args extends unknown[]>(
   queries: (...args: Args) => RouteQueryList | Promise<RouteQueryList>,
 ) {

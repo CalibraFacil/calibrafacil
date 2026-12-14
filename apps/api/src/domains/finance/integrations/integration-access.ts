@@ -6,10 +6,6 @@ import type { IntegrationProvider } from "@calibra-facil/shared";
 import { and, eq, ne } from "drizzle-orm";
 import { getIntegrationRecord } from "./records";
 
-/**
- * The laboratory's integration with its connection. Throws 404 when none of
- * this laboratory has the id.
- */
 export async function requireLabIntegration(
   organizationId: string,
   integrationId: string,
@@ -23,12 +19,6 @@ export async function requireLabIntegration(
   return record;
 }
 
-/**
- * The laboratory's Conta Azul integration with its connection: the one place
- * that refuses an id that names no integration of theirs, or one of another
- * provider, with the one failure (404 `integration_not_found`). `executor` is
- * the caller's org-bound handle when it is inside a transaction already.
- */
 export async function requireLabContaAzulIntegration(
   organizationId: string,
   integrationId: string,
@@ -48,12 +38,6 @@ export async function requireLabContaAzulIntegration(
   return record;
 }
 
-/**
- * Another ACTIVE financial ERP of the laboratory than `exceptIntegrationId`
- * (of `provider` only, when given), or null. Omie is never active next to
- * another financial ERP: the billing export sends a document to "the" active
- * ERP (the most recently updated), so a second one would split the billing.
- */
 export async function findOtherActiveFinancialErp(
   params: {
     organizationId: string;

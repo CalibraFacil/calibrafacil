@@ -63,12 +63,9 @@ export type QuoteDraftItem = {
   quantity: string
   unit: string
   unitPrice: string
-  // Catalog reference for "part" rows; absent/`null` on free-text items.
   materialId?: number | null
 }
 
-// The exported label maps read through getters: the text is resolved where a
-// screen reads it (at render), never frozen at import before a locale is active.
 export const ITEM_TYPE_LABELS: Record<ServiceOrderItemType, string> = {
   get service() {
     return t`Serviço`
@@ -175,10 +172,6 @@ const WORKFLOW_TABS = [
 
 export type WorkflowTabValue = (typeof WORKFLOW_TABS)[number]['value']
 
-/**
- * `skipped` is a stage this order never needed (no quote on an order that went
- * straight from the evaluation to the bench or the shelf).
- */
 export type WorkflowStageState = 'done' | 'current' | 'pending' | 'skipped'
 
 export type WorkflowStage = {
@@ -186,20 +179,10 @@ export type WorkflowStage = {
   label: string
   icon: (typeof WORKFLOW_TABS)[number]['icon']
   state: WorkflowStageState
-  /**
-   * Where the order stands: the stage the next step points at, or the stage the
-   * order rests on when it has none. A resting stage is also `done`, so this is
-   * kept apart from `state` (the stepper marks it `aria-current`, not filled).
-   */
   current: boolean
-  /** One-line status shown under the stage label ("v2 · Aprovado"). */
   hint: string
 }
 
-/**
- * Statuses past the quote decision: an order that reaches one without a quote
- * never needed one (the evaluation sent it to the bench or the shelf).
- */
 const PAST_QUOTE_STATUSES: readonly ServiceOrderStatus[] = [
   'repair_in_progress',
   'awaiting_calibration',
@@ -210,22 +193,11 @@ const PAST_QUOTE_STATUSES: readonly ServiceOrderStatus[] = [
   'closed',
 ]
 
-/**
- * Statuses where sending a quote would pull the order back to
- * `awaiting_quote_approval` (the machine's `send_quote` row) from a stage that
- * is already past it: the order is on the shelf or gone. Elsewhere sending is a
- * re-quote that either keeps the bench stage or waits on the customer.
- */
 const QUOTE_REWIND_STATUSES: readonly ServiceOrderStatus[] = [
   'ready_for_pickup',
   'delivered',
 ]
 
-/**
- * Statuses past the bench: an order that reaches one without an execution never
- * needed a repair (the evaluation sent it to calibration or to the shelf, or the
- * repair was skipped on the way to the calibration).
- */
 const PAST_EXECUTION_STATUSES: readonly ServiceOrderStatus[] = [
   'awaiting_calibration',
   'calibration_in_progress',
@@ -240,7 +212,6 @@ type WorkflowStagesInput = Pick<
   'evaluations' | 'quotes' | 'execution' | 'deliveredAt' | 'status'
 >
 
-/** True when the order passed the quote stage without ever needing a quote. */
 function isQuoteSkipped(order: Pick<WorkflowStagesInput, 'quotes' | 'status'>) {
   return (
     order.quotes.length === 0 &&
@@ -248,7 +219,6 @@ function isQuoteSkipped(order: Pick<WorkflowStagesInput, 'quotes' | 'status'>) {
   )
 }
 
-/** True when the order passed the bench without an execution (no repair). */
 export function isExecutionSkipped(
   order: Pick<WorkflowStagesInput, 'execution' | 'status'>,
 ) {
@@ -269,11 +239,6 @@ function workflowStagesDone(order: WorkflowStagesInput) {
   }
 }
 
-// Stage completion is derived from the records the stage produces, not from
-// `order.status` — status can jump (manual approval, cancelation) while the
-// artefacts are what the tab actually edits. Which stage is "current" is the
-// opposite: it follows the status (through the next step), because the records
-// alone cannot tell a quote still to come from one the order never needed.
 export function buildServiceOrderWorkflowStages(
   order: WorkflowStagesInput,
 ): WorkflowStage[] {
@@ -334,69 +299,40 @@ export function buildServiceOrderWorkflowStages(
   })
 }
 
-/**
- * Where the order stands on the stepper: the stage the next step points at when
- * there is one, otherwise the last stage already done (where the order rests,
- * e.g. the execution of an order waiting for its calibration). The same rule
- * opens the page on a tab (`initialWorkflowTab`) and marks the stepper, so the
- * card, the tab and the stepper cannot name different stages.
- */
 export function currentWorkflowStage(
   order: WorkflowStagesInput,
 ): WorkflowTabValue {
   const { stage } = buildServiceOrderNextStep(order)
   if (stage) return stage
   const done = workflowStagesDone(order)
-  // The last stage done (`findLast` is ES2023; this app targets ES2022).
   return (
     [...WORKFLOW_TABS].reverse().find((tab) => done[tab.value])?.value ??
     'evaluation'
   )
 }
 
-/**
- * How a workflow stage may be interacted with right now.
- *
- * - `editable`          — the stage is the live one; render its form.
- * - `record`            — closed; render what was recorded, no way back.
- * - `record-revisable`  — closed, but a correction is legitimate (see below).
- * - `locked`            — not reachable yet; say what unlocks it.
- */
 export type StageAffordance =
   | 'editable'
   | 'record'
   | 'record-revisable'
   | 'locked'
 
-// A quote that has left the lab. Its existence is what freezes the evaluation:
-// the diagnosis has been communicated to the customer as the basis for a price.
 function hasQuoteLeftTheLab(order: Pick<ServiceOrderDetail, 'quotes'>) {
   return order.quotes.some((quote) => quote.status !== 'draft')
 }
 
-/**
- * Whether revising the evaluation must say why. Only a quote that has left the
- * lab makes the diagnosis a communicated one (the API answers 409 without a
- * motivo then); a correction before that is optional to explain.
- */
 export function evaluationRevisionNeedsReason(
   order: Pick<ServiceOrderDetail, 'quotes'>,
 ) {
   return hasQuoteLeftTheLab(order)
 }
 
-/**
- * Per-stage affordances, derived from the artefacts each stage produces plus
- * the order status — never from the active tab. Pure so the rules are testable
- * without rendering the page.
- */
 export function buildServiceOrderStageAffordances(
   order: Pick<
     ServiceOrderDetail,
     'evaluations' | 'quotes' | 'execution' | 'deliveredAt' | 'status'
   >,
 ): Record<WorkflowTabValue, StageAffordance> {
-  // A closed or canceled OS is history in every stage at once.
   if (isServiceOrderFinalStatus(order.status)) {
     return {
       evaluation: 'record',
@@ -410,11 +346,6 @@ export function buildServiceOrderStageAffordances(
   const [latestQuote] = order.quotes
   const execution = order.execution
 
-  // Closes once a quote has been sent (the lab's chosen cut line), or once the
-  // order is past the evaluation stages: saving never runs `evaluate`, so an
-  // edit there could leave the evaluation saying "Reparo" while the order stays
-  // on its way to the calibration, silently. Revisable either way, because a
-  // wrong diagnosis still has to be correctable, through the revision path.
   const evaluation: StageAffordance = !latestEvaluation
     ? 'editable'
     : hasQuoteLeftTheLab(order) ||
@@ -422,10 +353,6 @@ export function buildServiceOrderStageAffordances(
       ? 'record-revisable'
       : 'editable'
 
-  // The machine lets `send_quote` run from any open status, but from the shelf
-  // (or after delivery) it would pull the order back to the customer's decision,
-  // and an order that skipped the quote has nothing to edit: both are a record.
-  // Neither offers "Nova versão do orçamento" either (that ends in a send).
   const quote: StageAffordance =
     isQuoteSkipped(order) ||
     QUOTE_REWIND_STATUSES.some((status) => status === order.status)
@@ -441,8 +368,6 @@ export function buildServiceOrderStageAffordances(
     order.status,
     'start_repair',
   )
-  // An order that went past the bench without a repair has nothing to start
-  // here: a record ("não necessária"), not a stage waiting to be unlocked.
   const execStage: StageAffordance = execution
     ? execution.finishedAt
       ? 'record'
@@ -465,11 +390,6 @@ export function buildServiceOrderStageAffordances(
   return { evaluation, quote, execution: execStage, delivery }
 }
 
-/**
- * The stage's state in words, for a screen reader: the stepper says it with a
- * check mark or a filled number, which carries nothing without sight. A stage
- * the order cannot reach yet is "bloqueada" whatever its position says.
- */
 export function stageStateLabel(
   state: WorkflowStageState,
   affordance: StageAffordance,
@@ -480,15 +400,6 @@ export function stageStateLabel(
   return state === 'current' ? t`atual` : t`pendente`
 }
 
-/**
- * What the lab does next on this order, in one line: the card at the top of the
- * page. Derived from the same records as the stages, so it never disagrees with
- * the stepper under it.
- *
- * - `action`  — the lab has the ball: `stage` is where to do it.
- * - `waiting` — the customer (or the clock) has the ball.
- * - `done`    — nothing left; `stage` is null.
- */
 export type ServiceOrderNextStep = {
   tone: 'action' | 'waiting' | 'done'
   stage: WorkflowTabValue | null
@@ -505,13 +416,6 @@ type NextStepInput = Pick<
 const readOnlyRecords = () =>
   t`Os registros ficam disponíveis só para consulta.`
 
-/**
- * Branches on `order.status` first (the machine in
- * `@calibra-facil/schemas/machines` decides what the order can do), then on the
- * records within the stages that status still leaves open. The artefacts alone
- * cannot say it: after an evaluation that needs no quote the order is ready for
- * pickup with no quote on it, and sending one from there would rewind it.
- */
 function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
   switch (order.status) {
     case 'canceled':
@@ -547,8 +451,6 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
         actionLabel: t`Abrir entrega`,
       }
     case 'awaiting_final_review':
-      // Product gap: the review is a lab step (no page action advances it from
-      // here), yet it is labelled as waiting.
       return {
         tone: 'waiting',
         stage: null,
@@ -590,8 +492,6 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
             actionLabel: t`Abrir execução`,
           }
     case 'quote_rejected':
-      // Product gap: "devolva o instrumento" has no action on this page yet (the
-      // machine's quote_rejected → ready_for_pickup is a manual status change).
       return {
         tone: 'action',
         stage: 'quote',
@@ -629,7 +529,6 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
   }
 }
 
-/** The quote stage while the order has not left the evaluation / quote stages. */
 function quoteStep(order: NextStepInput): ServiceOrderNextStep {
   const draft = order.quotes.find((quote) => quote.status === 'draft')
   const draftVersion = draft?.version ?? 0
@@ -646,11 +545,6 @@ function quoteStep(order: NextStepInput): ServiceOrderNextStep {
   }
 }
 
-/**
- * Derived from the same inputs as `buildServiceOrderStageAffordances` and gated
- * by it: a step never points at a stage the stepper shows as locked, so the
- * card and the stepper cannot disagree.
- */
 export function buildServiceOrderNextStep(
   order: NextStepInput,
 ): ServiceOrderNextStep {
@@ -664,19 +558,10 @@ export function buildServiceOrderNextStep(
   return step
 }
 
-/**
- * The tab the detail page opens on: the stage the next step points at when
- * there is one, otherwise the last stage already done (where the order rests,
- * e.g. the execution of an order waiting for its calibration).
- */
 export function initialWorkflowTab(order: NextStepInput): WorkflowTabValue {
   return currentWorkflowStage(order)
 }
 
-// Keyed by the canonical event list in @calibra-facil/shared, NOT by
-// `string` — adding an event type there now fails the build here until it has
-// a pt-BR label, instead of silently rendering the raw
-// "service_order.public_link_viewed" key in the timeline.
 const SERVICE_ORDER_EVENT_LABELS: Record<
   ServiceOrderEventType,
   MessageDescriptor
@@ -719,8 +604,6 @@ function isServiceOrderEventType(
   return SERVICE_ORDER_EVENT_TYPES.some((known) => known === eventType)
 }
 
-// The event log is persisted data: a row written by an older/newer deploy can
-// carry a type this build doesn't know, so the raw key stays as the fallback.
 export function serviceOrderEventLabel(eventType: string): string {
   return isServiceOrderEventType(eventType)
     ? i18n._(SERVICE_ORDER_EVENT_LABELS[eventType])
@@ -764,9 +647,6 @@ export function communicationStatusBadgeVariant(
   }
 }
 
-// Short labels for the status_email:* event keys (the lab's communications list,
-// worded like the customer's e-mail). A status the e-mail package gains later is
-// named by the status vocabulary (SERVICE_ORDER_STATUS) until it is listed here.
 const COMMUNICATION_STATUS_EMAIL_LABELS: Record<string, MessageDescriptor> = {
   repair_in_progress: msg`Serviço iniciado`,
   awaiting_calibration: msg`Atualização do serviço — aguardando calibração`,
@@ -840,7 +720,6 @@ export function formatDateTime(value?: string | null) {
   return formatInstant(value, 'date-time', { empty: t`Não informado` })
 }
 
-/** A calendar date (a due date): the day it names, "15/10/2026". */
 export function formatDate(value?: string | null) {
   return formatCalendarDate(value, 'date', { empty: t`Não informado` })
 }
@@ -899,9 +778,6 @@ export function createEmptyQuoteItem(
   }
 }
 
-// Formats catalog cents into the same money string the row input expects (in
-// the UI's language: pt-BR thousands dot and decimal comma, en the reverse) so
-// `parseMoneyToCents` round-trips it. Missing prices stay blank so the row remains editable.
 export function formatCentsForMoneyInput(
   cents: number | null | undefined,
 ): string {
@@ -909,9 +785,6 @@ export function formatCentsForMoneyInput(
   return formatNumber(cents / 100, { decimals: 2 })
 }
 
-// Prefill patch applied when a catalog material is selected on a part row.
-// Binds the catalog reference and seeds description/unit/price; the caller
-// keeps these editable.
 export function materialToQuoteItemPatch(
   material: MaterialOption,
   orderCurrency?: string,
@@ -929,17 +802,12 @@ export function materialToQuoteItemPatch(
   }
 }
 
-// Patch applied when a row's type changes. Only "part" rows may reference the
-// material catalog, so switching to any other type drops the binding while
-// leaving the typed description intact (free-form fallback).
 export function quoteItemTypeChangePatch(
   type: ServiceOrderItemType,
 ): Partial<QuoteDraftItem> {
   return type === 'part' ? { type } : { type, materialId: null }
 }
 
-// Maps an API quote/execution item back into editable draft state, carrying
-// the catalog reference (materialId) through so it round-trips on save.
 export function quoteDraftItemFromApiItem(
   item: ServiceOrderQuoteItem,
 ): QuoteDraftItem {
@@ -954,10 +822,6 @@ export function quoteDraftItemFromApiItem(
   }
 }
 
-// The API's lifecycle guards answer with these exact strings when the OS status
-// forbids an action (apps/api service-order routes). Matching on them lets the
-// UI add a "refresh" hint only where it is actually useful, instead of on every
-// 400 — a Zod validation failure is also a 400 and means something else.
 const LIFECYCLE_CONFLICT_MESSAGES = [
   'Transicao de status invalida',
   'OS encerrada ou cancelada',
@@ -965,11 +829,6 @@ const LIFECYCLE_CONFLICT_MESSAGES = [
   'Apenas rascunhos podem ser enviados',
 ]
 
-/**
- * True when the request failed because the order moved on (or never got to the
- * state the action needs). Duck-typed off the CalibraApiError shape, matching
- * `isScopeViolationError` in the jobs feature.
- */
 export function isServiceOrderLifecycleError(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false
 
@@ -984,11 +843,6 @@ export function isServiceOrderLifecycleError(error: unknown): boolean {
   )
 }
 
-/**
- * User-facing pt-BR message for a failed service-order action. Prefers the
- * server's own message (already Portuguese) and appends a refresh hint for
- * lifecycle conflicts, whose usual cause is a page showing a stale status.
- */
 export function serviceOrderActionErrorMessage(
   error: unknown,
   fallback: string,
@@ -1001,12 +855,7 @@ export function serviceOrderActionErrorMessage(
     : serverMessage
 }
 
-// Line total for a single draft row. Returns null (not 0) while the row is
-// still incomplete, so the editor can stay quiet instead of showing "R$ 0,00"
-// on every empty line.
 export function quoteItemLineTotal(item: QuoteDraftItem): number | null {
-  // A blank field is "not filled in yet", not zero — `Number('')` is 0, so the
-  // emptiness has to be checked before parsing. A typed "0,00" still totals 0.
   if (!item.quantity.trim() || !item.unitPrice.trim()) return null
   const quantity = parseNumberInput(item.quantity)
   const price = parseMoneyToCents(item.unitPrice)
@@ -1063,8 +912,6 @@ export function buildServiceOrderTimelineItems(
     const isDelivery =
       event.eventType.includes('delivered') ||
       event.eventType.includes('ready_for_pickup')
-    // Customer-side reads (portal / public link / code) and outbound email are
-    // not lab actions — they get their own icons instead of the generic check.
     const isCustomerView =
       event.eventType.includes('viewed') || event.eventType.includes('redeemed')
     const isEmail = event.eventType.includes('email')
@@ -1154,8 +1001,6 @@ export function buildServiceOrderIntakeHtml(
           patrimonyNumber: snapshot?.patrimonyNumber ?? order.assetTag ?? null,
           tag: order.assetTag ?? null,
           observedIdentification: snapshot?.observedIdentification ?? null,
-          // Blueprint-driven specs frozen at intake (null for pre-0056 orders, where
-          // the web preview simply omits the spec grid; the worker PDF still falls back).
           specs: snapshot?.displaySpecs ?? undefined,
           metrologyRegime: order.assetMetrologyRegime ?? undefined,
         },

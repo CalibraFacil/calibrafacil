@@ -1,11 +1,3 @@
-/**
- * materials-contract.int.spec.ts: the cloud half of the materials endpoint
- * definitions (`packages/contracts/src/endpoints/materials.ts`). Every endpoint
- * but the ERP stock adjust (it needs a linked Conta Azul product) is called for
- * real (real handlers, real middleware, real Postgres) and its body is parsed
- * with the response schema of its definition.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { materialEndpoints } from "@calibra-facil/contracts";
@@ -78,7 +70,6 @@ describe("materials endpoints: real responses honor the definitions' response sc
     );
     expect(updated.unitPriceCents).toBe(19000);
 
-    // An update with nothing to change answers the stored row.
     await parsedBody(
       await send("PUT", `/${created.id}`, {}),
       materialEndpoints.update.response,

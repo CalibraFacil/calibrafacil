@@ -278,7 +278,6 @@ const laneButton = (name: RegExp) =>
 describe('Entrada lanes and counts', () => {
   it('counts each lane from the same per-state reads its rows come from', async () => {
     renderPage()
-    // Triagem: requests PENDING (2) + UNDER_REVIEW (1) + SO opened (1).
     await waitFor(() =>
       expect(screen.getByRole('option', { name: /#31/ })).toBeTruthy(),
     )
@@ -287,10 +286,8 @@ describe('Entrada lanes and counts', () => {
     await waitFor(() => expect(laneButton(/Triagem\s*4/)).toBeTruthy())
     expect(laneButton(/Avaliação técnica\s*2/)).toBeTruthy()
     expect(laneButton(/Orçamento\s*1/)).toBeTruthy()
-    // Pronto para a bancada: request APPROVED (1) + SO awaiting_calibration (1).
     expect(laneButton(/Pronto para a bancada\s*2/)).toBeTruthy()
 
-    // Every count read uses a state some lane lists, with the same search.
     const countStatuses = api.requestList.mock.calls
       .map((call: unknown[]): Query => {
         const input: unknown = call[0]
@@ -318,14 +315,11 @@ describe('Entrada lanes and counts', () => {
     const codes = screen
       .getAllByRole('option')
       .map((option) => option.textContent ?? '')
-    // The SO opened on 12-01 is the oldest; the requests follow by date.
     expect(codes[0]).toMatch(/OS-a1/)
     expect(codes.some((text) => /SOL/.test(text))).toBe(true)
   })
 
   it('says at the top of the lane when a state holds more than it read, and that the oldest may be hidden', async () => {
-    // The lists answer newest first: 230 pending requests, the lane read the
-    // newest page of them.
     api.requestList.mockImplementation(async ({ query }: { query: Query }) => {
       const rows = (REQUESTS[query.status ?? ''] ?? []).map((id) =>
         requestRow(id, query.status ?? ''),
@@ -355,12 +349,10 @@ describe('Entrada lanes and counts', () => {
       name: 'Ver todas em Solicitações',
     })
     expect(link.getAttribute('href')).toBe('/dashboard/requests?status=PENDING')
-    // Above the rows, not in a footer under them.
     const list = screen.getByRole('listbox')
     expect(
       note.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    // Only the state that overflows is named.
     expect(note.querySelectorAll('li')).toHaveLength(1)
   })
 
@@ -399,7 +391,6 @@ describe('request commands in the pane', () => {
 
     await screen.findByText('Aprovada, mas a conversão falhou')
     expect(api.approve).toHaveBeenCalledTimes(1)
-    // The notes the request already had are sent back (the API overwrites them).
     expect(api.approve.mock.calls[0]?.[0]).toMatchObject({
       params: { id: '31' },
       body: { internalNotes: 'confirmar faixa' },
@@ -466,7 +457,6 @@ describe('request commands in the pane', () => {
     expect(
       screen.getByText(/Seu papel não permite aprovar solicitações/),
     ).toBeTruthy()
-    // A member reads requests only, but may open a service order (RBAC).
     expect(screen.getByText('Nova OS')).toBeTruthy()
   })
 

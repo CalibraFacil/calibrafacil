@@ -7,18 +7,6 @@ import {
   type UnknownRecord,
 } from "../lib/rule-support.ts";
 
-// An error response RETURNED from inside a transaction callback commits the
-// transaction: `return c.json({ error }, 400)` is a normal return, so every write
-// made before it in the same callback is kept (e.g. a route that linked half
-// of the training records and answered 400).
-// Throw a DomainError instead (apps/api/src/lib/domain-errors.ts): the throw
-// rolls the transaction back and the error handler maps it to the same body.
-//
-// Flagged: `<x>.json(..., <status >= 400>)` or `<x>.body(..., <status >= 400>)`
-// anywhere inside a function passed to `<db>.transaction(...)`,
-// `orgTransactionWithExecutor(...)` or `withOrg(...)` in apps/api/src. No site is
-// grandfathered.
-
 const API_SRC_PATTERN = /(^|\/)apps\/api\/src\//;
 
 const TRANSACTION_FUNCTIONS = new Set([
@@ -29,7 +17,6 @@ const TRANSACTION_FUNCTIONS = new Set([
 const MESSAGE =
   "Do not return an error response from inside a transaction callback: the return commits every write made before it. Throw a DomainError (apps/api/src/lib/domain-errors.ts) so the transaction rolls back.";
 
-/** `<x>.json(…, status)` / `<x>.body(…, status)` with a literal status >= 400. */
 function isErrorResponseCall(call: UnknownRecord): boolean {
   const callee = toRecord(call.callee);
   if (callee?.type !== "MemberExpression" || callee.computed === true) {
@@ -68,7 +55,6 @@ function isFunction(node: UnknownRecord): boolean {
   );
 }
 
-/** Whether `node` sits inside a function passed as an argument to a transaction call. */
 function insideTransactionCallback(node: UnknownRecord): boolean {
   let current: UnknownRecord | null = node;
   while (current) {

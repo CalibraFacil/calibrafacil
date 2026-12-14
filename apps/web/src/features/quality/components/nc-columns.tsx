@@ -25,10 +25,6 @@ import {
 } from '@/features/quality/labels'
 import { formatInstant } from '@calibra-facil/shared/format'
 
-/**
- * What `open` means for the lab: no disposition decided yet. The list's tab, the
- * header count and the sidebar badge say the same, so the row badge does too.
- */
 export const NC_OPEN_LABEL = msg`Sem disposição`
 
 function NcTypeBadge({ type }: { type: string }) {
@@ -69,8 +65,6 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
       <Link
         to="/dashboard/nc/$id"
         params={{ id: String(row.original.id) }}
-        // The row is the tab stop (Enter opens it); the link stays for
-        // Cmd/Ctrl-click and a new tab.
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >

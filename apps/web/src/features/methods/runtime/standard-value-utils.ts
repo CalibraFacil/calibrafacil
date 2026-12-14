@@ -2,13 +2,6 @@ import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
 
 import type { MethodTableColumn } from './types'
 
-/**
- * A single discipline-agnostic certified-value option, derived from one
- * reference standard's `certifiedValues` entry. Unlike MassCompositionOption,
- * there is NO composition (one option fills one row), NO buoyancy, and NO
- * mass-unit model — values stay in whatever unit the certificate carries (after
- * the generic display-unit conversion applied at build time).
- */
 export interface StandardCertifiedValueOption {
   standardId: number
   standardName: string
@@ -23,11 +16,6 @@ export interface StandardCertifiedValueOption {
   optionLabel: string
 }
 
-/**
- * Convert a value carried in `optionUnit` into `targetColumn`'s own unit. Generic
- * and kind-aware: a no-op when the kinds differ, units match, or no conversion is
- * available. Coverage factor (dimensionless) is never routed through here.
- */
 function toColumnUnit(
   rawValue: number,
   optionUnit: string | undefined,
@@ -46,14 +34,6 @@ function toColumnUnit(
   return converted == null ? rawValue : Number(converted.toPrecision(12))
 }
 
-/**
- * Pure fill: produce the next row by writing a chosen certified value into the
- * `standard_value` column's configured target columns (value / U / k / drift).
- * The value column defaults to the `standard_value` column itself. Coverage
- * factor is dimensionless (never converted); value / U / drift convert into the
- * target column's unit. Cells stay editable \u2014 this is a convenience overlay, so
- * callers do not lock the targets.
- */
 export function applyStandardValueOption({
   row,
   columnKey,

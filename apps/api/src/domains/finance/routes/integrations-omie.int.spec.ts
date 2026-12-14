@@ -29,19 +29,6 @@ import {
   type BillingLab,
 } from "../../../../test/integration/billing-fixtures";
 
-// Real-DB + real-RBAC tests of the Omie integration. The API connects as
-// calibra_app (row-level security); only Omie itself (global fetch to
-// app.omie.com.br) is stubbed.
-//
-//   REQ-OMIE-001  connect: Omie accepts the pair -> ACTIVE integration, secret sealed, last 4 shown, audit
-//   REQ-OMIE-002  connect: Omie refuses the pair -> 422 omie_credentials_rejected, nothing stored
-//   REQ-OMIE-003  a member can neither connect nor configure (admin/owner only)
-//   REQ-OMIE-004  Omie is never active next to another financial ERP: connect, toggle, create and OAuth start refuse
-//   REQ-OMIE-005  another laboratory cannot touch this laboratory's Omie (404)
-//   REQ-OMIE-006  sending a billing document pushes the customer first, then one receivable per installment, and links them
-//   REQ-OMIE-007  the poll applies RECEBIDO: installment and document PAID, one receipt even when polled twice
-//   REQ-OMIE-008  config is saved; disconnect wipes links and disables
-
 const JSON_HEADERS = { "content-type": "application/json" };
 const MASTER_KEY = Buffer.alloc(32, 9).toString("base64");
 const ENV = { INTEGRATIONS_MASTER_KEY: MASTER_KEY };
@@ -49,7 +36,6 @@ const CREDENTIALS = { appKey: "3812345678901", appSecret: "c0ffee5ecret9f3a" };
 
 type OmieCall = { url: string; call: string; param: Record<string, unknown> };
 
-/** Stub Omie: answer each method from `answers` (a function of the param). */
 function stubOmie(
   answers: Record<string, (param: Record<string, unknown>) => Response>,
 ) {
@@ -232,7 +218,6 @@ describe("Omie integration — real DB", () => {
       "integration.omie.connected",
     );
 
-    // The list shows it with the Omie config.
     const list = await integrationsRouter.request("/", {}, ENV);
     expect(list.status).toBe(200);
     const listed = (await list.json()).data;
@@ -314,7 +299,6 @@ describe("Omie integration — real DB", () => {
     });
     expect(calls).toHaveLength(0);
 
-    // With Conta Azul disabled, Omie connects; enabling Conta Azul again is refused.
     await withStatusRepair((tx) =>
       tx
         .update(organizationIntegration)
@@ -336,7 +320,6 @@ describe("Omie integration — real DB", () => {
       code: "integration_erp_already_active",
     });
 
-    // Nor can a generic connector be created, or Conta Azul's OAuth started.
     const created = await integrationsRouter.request(
       "/",
       {
@@ -462,7 +445,6 @@ describe("Omie integration — real DB", () => {
     );
     vi.restoreAllMocks();
 
-    // Omie: both installments received.
     const receivable = (installment: number, id: number) => ({
       codigo_lancamento_omie: id,
       codigo_lancamento_integracao: `cf-bd-${documentId}-${installment}`,
@@ -482,7 +464,6 @@ describe("Omie integration — real DB", () => {
           conta_receber_cadastro: [
             receivable(1, 9001),
             receivable(2, 9002),
-            // Not ours: ignored.
             { codigo_lancamento_omie: 1, codigo_lancamento_integracao: "X-1" },
           ],
         }),

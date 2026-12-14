@@ -4,14 +4,6 @@ import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 
 const TICK_MS = 250
 
-/**
- * A whole-second countdown driven off a wall-clock deadline, so it stays honest
- * when the tab is throttled or backgrounded instead of drifting one interval at
- * a time.
- *
- * Ticking is started from an event handler (never a render effect) and the
- * interval is torn down on unmount.
- */
 export function useCountdown() {
   const [secondsLeft, setSecondsLeft] = useState(0)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)

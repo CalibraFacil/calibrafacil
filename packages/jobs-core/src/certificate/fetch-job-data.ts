@@ -1,25 +1,3 @@
-/**
- * LEGACY live-read path. The SQL projection from an approved calibration job to
- * `CertificateJobData`, for jobs approved before the frozen `certificate_input`
- * existed (migration 0120). Jobs approved since are rendered from the frozen
- * document and never reach this module: the approval command reads the same
- * data once, at approval (`@calibra-facil/jobs-core/certificate-input`), and both go
- * through the same pure assembly, `assembleCertificateJobData`.
- *
- * Notes on the projection:
- *
- *   1. No certificate-template resolution and no write-back onto the job: the
- *      layout is chosen by the method's quantity, not by a row a lab configured.
- *   2. `method_deviations` is selected (§7.8.2.1(n) content, migration 0106).
- *   3. The service-order LATERAL join carries `opened_at`, `intake_condition`
- *      and `accessories`, not just the repair-mark number: §7.8.2.1(g) and (h),
- *      condition on receipt and date of receipt.
- *
- * It lives in its own module rather than back in `index.ts` (2,300 lines
- * already) so the query is readable and the issuance pipeline can be followed
- * without scrolling past it.
- */
-
 import { DEFAULT_LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
 import {
   assembleCertificateJobData,
@@ -28,14 +6,8 @@ import {
 import type { Client, QueryResultRow } from "pg";
 import { log } from "../log";
 
-/**
- * Only what this module needs from the worker's env, so the query can be
- * exercised without standing up the whole runtime.
- */
 export type FetchJobDataDeps = {
-  /** Resolves the org logo (an R2 key or a URL) to a self-contained data URI. */
   resolveLogoDataUrl: (logo: string | null) => Promise<string | null>;
-  /** Fetches the approver's visual signature from R2 as a data URI. */
   resolveSignatureDataUrl: (
     r2Key: string,
     contentType: string,
@@ -142,18 +114,11 @@ const SIGNATURE_QUERY = `
   WHERE m.user_id = $1 AND mvs.organization_id = $2
 `;
 
-/**
- * What the two queries return, before any object is read from storage. Split
- * from the resolution so a caller that runs under row-level security reads the
- * rows in a transaction that names the laboratory and reads the images after it
- * has ended (no transaction is held across storage I/O).
- */
 export type CertificateJobRows = {
   row: QueryResultRow;
   signatureRow: QueryResultRow | undefined;
 };
 
-/** The database half of `fetchCertificateJobData`. */
 export async function readCertificateJobRows(
   client: Client,
   jobId: number,
@@ -183,7 +148,6 @@ export async function fetchCertificateJobData(
   return resolveCertificateJobData(rows, jobId, deps);
 }
 
-/** The storage half of `fetchCertificateJobData`: the images, then the pure assembly. */
 export async function resolveCertificateJobData(
   { row, signatureRow }: CertificateJobRows,
   jobId: number,
@@ -194,9 +158,6 @@ export async function resolveCertificateJobData(
   let approverSignatureUrl: string | null = null;
   if (row.approved_by && row.organization_id) {
     if (signatureRow) {
-      // A missing or unreadable signature image must not fail the issuance:
-      // the certificate is authorised by the signatory's NAME plus the PAdES
-      // signature on the file. The drawn image is decoration.
       try {
         approverSignatureUrl = await deps.resolveSignatureDataUrl(
           signatureRow.r2_key,
@@ -210,8 +171,6 @@ export async function resolveCertificateJobData(
     }
   }
 
-  // The columns are read as-is; the mapping to the certificate's data is the
-  // shared pure assembly, so the frozen and the legacy path cannot drift.
   return assembleCertificateJobData({
     jobId: row.job_id,
     verificationToken: row.verification_token,

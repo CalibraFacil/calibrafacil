@@ -44,12 +44,6 @@ function getStringProperty(value: unknown, key: string) {
 
 const PREFIX = "/api/customer-groups";
 
-/**
- * Customer groups (redes/grupos) — a lab models a multi-unit client as a group
- * whose branches are individual `customer` rows. The group is itself a CLIENT
- * organization (its own portal tenant); the portal fans a group-org session
- * out to every branch (see lib/portal-customer-scope).
- */
 export const customerGroupsRouter = createRouter<{
   Variables: AuthVariables;
 }>();
@@ -127,10 +121,6 @@ mount(customerGroupsRouter, PREFIX, customerGroupEndpoints.list, async (c) => {
         name: customerGroup.name,
         authOrganizationId: customerGroup.authOrganizationId,
         createdAt: customerGroup.createdAt,
-        // A join, not a correlated subquery: inside a single-table select
-        // Drizzle drops the outer table's qualifier, so `customer.group_id =
-        // "id"` bound to the customer's own id and every group counted 0. The
-        // lab's tenant policy also applies to the customer rows it counts.
         branchCount: sql<number>`cast(count(${customer.id}) as int)`,
       })
       .from(customerGroup)
@@ -182,7 +172,6 @@ mount(
         .where(eq(customer.groupId, group.id))
         .orderBy(customer.name);
 
-      // Per-branch active-instrument counts (overview KPIs), one grouped query.
       const branchIds = branchRows.map((branch) => branch.id);
       const countsById = new Map<
         number,
@@ -237,7 +226,6 @@ mount(
         throw notFound("customer_group_not_found", "Grupo nao encontrado");
       }
 
-      // The branch must belong to the same lab as the group (cross-tenant guard).
       const [branch] = await ctx.o
         .select({ id: customer.id, groupId: customer.groupId })
         .from(customer)
@@ -278,7 +266,6 @@ mount(
     const customerId = requireGroupRouteId(params.customerId);
 
     await withOrg(memberData.organizationId, requestActor(c), async (ctx) => {
-      // Only detach a branch that is actually in this group, in this lab.
       const result = await ctx.o
         .update(customer)
         .set({ groupId: null, updatedAt: new Date() })
@@ -316,9 +303,6 @@ mount(
     const memberData = c.get("member");
     const group = await requireLabGroup(params.id, memberData.organizationId);
 
-    // `member` rows of the CLIENT organization carry that organization as
-    // their tenant column: it is the one the transaction names (the lab
-    // already proved the group is its own above).
     const members = await orgDb(group.authOrganizationId).transaction((o) =>
       o
         .select({
@@ -352,7 +336,6 @@ mount(
     const memberData = c.get("member");
     const group = await requireLabGroup(params.id, memberData.organizationId);
 
-    // The CLIENT organization's own invitation rows (see the members read).
     const invitations = await orgDb(group.authOrganizationId).transaction((o) =>
       o
         .select({

@@ -1,8 +1,3 @@
-/**
- * The OAuth callback sends the browser back to this page with
- * `?contaAzulOAuth=error&reason=…` when the connection fails. Everything else
- * on the URL passes through untouched.
- */
 export type IntegrationsSearch = {
   contaAzulOAuth?: 'error'
   reason?: string
@@ -23,7 +18,6 @@ export function validateIntegrationsSearch(
   }
 }
 
-/** What the integrations page needs: the failure, if the callback reported one. */
 export function contaAzulOAuthErrorFromSearch(
   search: IntegrationsSearch,
 ): { reason: string | null } | null {

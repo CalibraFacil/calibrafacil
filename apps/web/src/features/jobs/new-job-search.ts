@@ -1,16 +1,3 @@
-/**
- * Search schema for the "Nova calibração" route.
- *
- * REQ-DOM-REP-002: opening the new calibration from a repair OS pre-fills
- * customer + asset inherited from the OS. The OS detail page links to
- * `/dashboard/jobs/new?customerId=..&assetId=..&serviceOrderId=..`; this parser
- * is the route's `validateSearch`, so the feature module receives typed props
- * (it never calls `useSearch`).
- *
- * Params are optional and tolerant: a standalone "Nova calibração" (no source
- * OS) parses to `{}`, and any non-numeric / non-positive value is dropped rather
- * than throwing, so a hand-edited URL never 500s the route.
- */
 export type NewJobSearch = {
   customerId?: number
   assetId?: number

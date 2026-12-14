@@ -3,14 +3,6 @@ import { z } from "zod";
 
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * The short label of a record (an NC number, a CAPA number, a competence's
- * person), used by breadcrumbs and links. The label routes live in the NC,
- * CAPA and competences routers; the response schemas are wire schemas written
- * from what their handlers return. `cloud-only`: the desktop answers every
- * label with null.
- */
-
 const labelSchema = z.object({ id: z.number(), label: z.string() });
 const idParams = z.object({ id: routeId });
 

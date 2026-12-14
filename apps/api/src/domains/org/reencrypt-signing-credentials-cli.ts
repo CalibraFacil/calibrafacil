@@ -1,14 +1,3 @@
-/**
- * The command line of `reencrypt-signing-credentials`, apart from the process
- * (`src/cli/reencrypt-signing-credentials.ts` wires `process.argv`, the real
- * configuration and the database sweep in), so the exit codes and what it
- * prints are testable.
- *
- * Nothing read from the environment is ever printed: the key ring settings go
- * through the same no-echo rules the API applies at start (`signingIssues`), and
- * a failure of the sweep prints the kind of error, not its message (a database
- * error message carries the statement and its parameters, ciphertext included).
- */
 import { parseArgs } from "node:util";
 import { signingIssues } from "@calibra-facil/config";
 import { signingKeyringFromEnv } from "@calibra-facil/signing";
@@ -18,7 +7,6 @@ import type { reencryptSigningCredentials } from "./reencrypt-signing-credential
 const USAGE = `Usage: reencrypt-signing-credentials [--dry-run]`;
 
 export type ReencryptCliDeps = {
-  /** The signing settings of the environment (`readSigningConfig`). */
   readSigning: () => {
     readonly masterKey: string | undefined;
     readonly masterKeyId: string | undefined;
@@ -29,7 +17,6 @@ export type ReencryptCliDeps = {
   error: (line: string) => void;
 };
 
-/** @returns the process exit code: 0 ok, 1 on a usage error, a bad key ring or any credential that failed. */
 export async function runReencryptCli(
   argv: readonly string[],
   deps: ReencryptCliDeps,
@@ -78,7 +65,6 @@ export async function runReencryptCli(
       SIGNING_MASTER_KEY_PREVIOUS: signing.masterKeyPrevious,
     });
   } catch (error) {
-    // The key ring errors never echo a value (see envelope.ts).
     return fail(
       `The signing key ring is misconfigured: ${error instanceof Error ? error.message : "unknown error"}`,
     );

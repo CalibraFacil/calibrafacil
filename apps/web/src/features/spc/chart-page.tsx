@@ -106,7 +106,6 @@ function readingInputId(field: SpcReadingFormField) {
   return `spc-reading-${field}`
 }
 
-/** The readings table opens on the newest ones; the rest sit behind a toggle. */
 const VISIBLE_READINGS = 10
 
 function pad2(n: number) {
@@ -191,7 +190,6 @@ export function SpcChartPage({ id }: { id: string }) {
           toast.success(t`${capaNumber} aberta para tratar o sinal`)
           setDialog(null)
         },
-        // A failure shows inside the dialog (`error`), not as a toast.
       },
     )
   }
@@ -549,7 +547,6 @@ function DetailSkeleton() {
   )
 }
 
-/** The newest reading first, each with its position in the evaluated series. */
 function newestFirst(chart: SpcChartDetail) {
   return chart.readings
     .map((reading, index) => ({ reading, index }))
@@ -572,7 +569,6 @@ function ReadingsSection({
     SpcChartDetail['readings'][number] | null
   >(null)
   const [showAll, setShowAll] = useState(false)
-  // What the last submit refused, per input (a toast would be gone unread).
   const [errors, setErrors] = useState<
     Partial<Record<SpcReadingFormField, string>>
   >({})
@@ -596,7 +592,6 @@ function ReadingsSection({
       for (const { field, message } of parsed.fieldErrors) {
         next[field] ??= message
       }
-      // Whatever the schema refused without naming an input still has to show.
       if (Object.keys(next).length === 0) next.value = parsed.message
       setErrors(next)
       const first = READING_FIELDS.find((field) => next[field])
@@ -624,7 +619,6 @@ function ReadingsSection({
         toast.success(t`Leitura removida`)
         setRemoving(null)
       },
-      // A failure shows inside the dialog (`error`), not as a toast.
     })
   }
 
@@ -633,7 +627,6 @@ function ReadingsSection({
       title={t`Leituras do padrão de verificação`}
       description={t`Cada leitura registrada reavalia os limites e as regras da carta.`}
     >
-      {/* A container: beside the rail at 1024px the section is ~330px wide. */}
       <div className="@container">
         <form
           onSubmit={handleSubmit}
@@ -707,7 +700,6 @@ function ReadingsSection({
                     {t({ message: 'Valor', context: 'measured value' })}
                   </TableHead>
                   <TableHead numeric>{t`Incerteza`}</TableHead>
-                  {/* The flexible column: the source truncates first. */}
                   <TableHead className="w-full">{t`Origem`}</TableHead>
                   <TableHead>{t`Avaliação`}</TableHead>
                   <TableHead>
@@ -758,7 +750,6 @@ function ReadingsSection({
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          // Inside the 40 px row (the density token).
                           className="-my-1 align-top"
                           onClick={() => setRemoving(reading)}
                           aria-label={removeReadingAriaLabel(
@@ -774,9 +765,6 @@ function ReadingsSection({
               </TableBody>
             </TableFrame>
           </div>
-          {/* A phone cannot scroll the evaluation and the delete button into
-              view beside five columns: one card per reading, the verdict in
-              its first line. */}
           <ul
             aria-label={t`Leituras do padrão de verificação`}
             className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5 md:hidden"
@@ -898,9 +886,6 @@ function ConfigDialog({
   const [refused, setRefused] = useState<
     Partial<Record<ChartConfigFormField, string>>
   >({})
-  // The form starts from the chart as it is when the dialog OPENS (not keyed on
-  // the chart: a refetch while the dialog is open must not remount it and drop
-  // what is being typed).
   const [wasOpen, setWasOpen] = useState(open)
   if (wasOpen !== open) {
     setWasOpen(open)
@@ -919,7 +904,6 @@ function ConfigDialog({
   const submit = () => {
     const parsed = parseChartConfigForm(form)
     if (!parsed.success) {
-      // On the field, inside the dialog, where the user is looking.
       const next: Partial<Record<ChartConfigFormField, string>> = {}
       for (const { field, message } of parsed.fieldErrors) {
         next[field] ??= message
@@ -936,7 +920,6 @@ function ConfigDialog({
         toast.success(t`Configuração da carta atualizada`)
         onOpenChange(false)
       },
-      // A failure shows inside the dialog (`error`), not as a second toast.
     })
   }
 

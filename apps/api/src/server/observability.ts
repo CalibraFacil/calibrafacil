@@ -6,19 +6,6 @@ import { timingSafeEqual } from "node:crypto";
 import { log } from "../lib/logger";
 import type { Env } from "./env";
 
-/**
- * Request id, access log and metrics of the API.
- *
- * - Every response carries `X-Request-Id`: the caller's, when it is a plain
- *   token (a proxy or a client correlating its own logs), else a new one.
- * - One JSON access-log line per request (`log("info", "http_request")`):
- *   method, path, status, duration, request id. The path is the route that
- *   answered (`/api/public/oot-ack/:token`), never the address itself: a
- *   path segment can be a secret (an acknowledgement or access token), and so
- *   can the query string, which is never logged.
- * - In-process counters, served by `GET /api/metrics` in the Prometheus text
- *   format to a scraper holding `METRICS_TOKEN` (404 without it).
- */
 export function applyRequestObservability(app: Hono<{ Bindings: Env }>) {
   app.use("*", async (c, next) => {
     const requestId = acceptableRequestId(c.req.header("x-request-id"));
@@ -41,12 +28,6 @@ export function applyRequestObservability(app: Hono<{ Bindings: Env }>) {
   });
 }
 
-/**
- * The path for the access log. After `next()`, `routePath(c)` is the pattern
- * of the handler that answered. A wildcard handler (`/api/auth/*`) or no
- * handler at all (a 404) has no pattern worth logging, so the address is
- * logged with every token-like segment (24+ URL-safe characters) replaced.
- */
 function loggedPath(c: Context): string {
   const pattern = routePath(c);
   if (pattern && !pattern.includes("*")) return pattern;
@@ -116,7 +97,6 @@ const METRICS = new RequestMetrics();
 
 export type CronAge = { job: string; lastSuccessAt: Date | null };
 
-/** The Prometheus text of the API: request counters plus the queue and the crons. */
 export function renderMetrics(input: {
   queue: { pending: number; processing: number; failed: number };
   crons: readonly CronAge[];
@@ -147,7 +127,6 @@ export function renderMetrics(input: {
 
 export { RequestMetrics };
 
-/** Whether the request carries `Authorization: Bearer <METRICS_TOKEN>`. */
 export function metricsAuthorized(c: Context<{ Bindings: Env }>): boolean {
   const expected = readObservabilityConfig().metricsToken;
   if (!expected) return false;

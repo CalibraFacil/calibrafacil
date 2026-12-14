@@ -1,13 +1,3 @@
-/**
- * Validation of a signing credential (P12) at upload: a certificate that is not
- * valid yet, that may not sign, has expired, or whose chain does not reach an
- * ICP-Brasil root is refused then, not at the first certificate issuance. Every
- * rejection carries a stable `code` and a pt-BR message the route returns with a 422.
- *
- * The trust store is the bundled ICP-Brasil set (`trust-store/`, the ITI AC-Raiz
- * bundle). `SIGNING_TRUST_STORE_FILE` points at a PEM bundle that REPLACES it:
- * homologation roots, a private test CA, or an updated ITI bundle.
- */
 import { readFileSync } from "node:fs";
 import { formatInstant } from "@calibra-facil/shared/format";
 import type * as pkijs from "pkijs";
@@ -33,7 +23,6 @@ export type CredentialValidationResult =
 
 export interface CredentialValidationOptions {
   trustAnchors: pkijs.Certificate[];
-  /** Validation instant (default: now). */
   now?: Date;
 }
 
@@ -41,12 +30,6 @@ function brDate(value: Date): string {
   return formatInstant(value, "date");
 }
 
-/**
- * Key usage of the end-entity certificate. A certificate that may neither make a
- * digital signature nor commit to content (nonRepudiation / contentCommitment,
- * the MP 2.200-2 usage) cannot sign a certificate PDF, and a certificate with
- * no key usage extension is not an ICP-Brasil signing certificate.
- */
 function maySign(certificate: CertificateInfo["certificate"]): boolean {
   const usage: unknown = certificate.getExtension("keyUsage");
   if (typeof usage !== "object" || usage === null) return false;
@@ -112,13 +95,6 @@ export interface TrustStoreEnv {
   SIGNING_TRUST_STORE_FILE?: string | undefined;
 }
 
-/**
- * The trust anchors uploads are validated against: the PEM bundle at
- * `SIGNING_TRUST_STORE_FILE` when set (it replaces the bundled roots), else the
- * bundled ICP-Brasil set. A configured file that cannot be read or holds no
- * certificate is an error: it never degrades into "trust nothing" or "trust the
- * default" silently.
- */
 export function resolveSigningTrustAnchors(
   env: TrustStoreEnv,
 ): pkijs.Certificate[] {

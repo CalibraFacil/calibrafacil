@@ -52,17 +52,6 @@ import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import { buildUnitScopeCondition } from "../../../lib/units";
 
-/**
- * Dashboard Router - Aggregated metrics for ISO 17025 lab dashboard
- *
- * Provides a single endpoint with all metrics needed for the dashboard:
- * - KPI counts (pending calibrations, approved this month, etc.)
- * - Calibration trend data for charts
- * - Recent jobs list
- *
- * Permissions:
- * - GET /stats: calibration:read (all lab roles)
- */
 const PREFIX = "/api/dashboard";
 
 export const dashboardRouter = createRouter<{ Variables: AuthVariables }>();
@@ -73,7 +62,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
     const memberData = c.get("member");
     const now = new Date();
 
-    // Calculate date boundaries ("this month" and "today" are the lab's days)
     const timeZone = memberTimeZone(memberData);
     const { startOfMonth, thirtyDaysFromNow, sevenDaysFromNow, ninetyDaysAgo } =
       getDashboardWindows(now, timeZone);
@@ -88,8 +76,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
       referenceStandard.unitId,
       memberData,
     );
-    // Bucket decisions by the lab's calendar day (the columns are UTC
-    // timestamps), the day the dashboard trend chart labels them with.
     const trendDay = labDayOfInstant(
       sql`COALESCE(approved_at, rejected_at)`,
       timeZone,
@@ -130,7 +116,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
         ptRoundsPendingResult,
         spcSignalsResult,
       ] = await Promise.all([
-        // 1. Pending calibrations (DRAFT + IN_PROGRESS + REVIEW)
         o
           .select({ count: count() })
           .from(calibrationJob)
@@ -142,7 +127,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 2. Approved this month
         o
           .select({ count: count() })
           .from(calibrationJob)
@@ -155,7 +139,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 3. Rejected this month (for approval rate calculation)
         o
           .select({ count: count() })
           .from(calibrationJob)
@@ -168,7 +151,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 4. Expiring standards (within 30 days)
         o
           .select({ count: count() })
           .from(referenceStandard)
@@ -195,7 +177,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 6. Due today (including currently overdue work still open)
         o
           .select({ count: count() })
           .from(calibrationJob)
@@ -208,7 +189,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 7. Due in the next 7 days
         o
           .select({ count: count() })
           .from(calibrationJob)
@@ -222,7 +202,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 8. Status distribution for the active work queue
         o
           .select({
             status: calibrationJob.status,
@@ -238,7 +217,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           )
           .groupBy(calibrationJob.status),
 
-        // 9. Jobs waiting for technical/quality review
         o
           .select({
             id: calibrationJob.id,
@@ -266,7 +244,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           .orderBy(asc(calibrationJob.dueDate), desc(calibrationJob.createdAt))
           .limit(5),
 
-        // 10. Standards requiring traceability attention
         o
           .select({
             id: referenceStandard.id,
@@ -290,8 +267,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           .orderBy(asc(referenceStandard.nextCalibrationDate))
           .limit(5),
 
-        // 11. Calibration trend (last 90 days, aggregated by day)
-        // Note: Convert dates to ISO strings for raw SQL to avoid postgres driver issues
         o
           .select({
             date: sql<string>`${trendDay}`,
@@ -318,7 +293,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           .groupBy(trendDay)
           .orderBy(asc(trendDay)),
 
-        // 12. Recent jobs (last 10)
         o
           .select({
             id: calibrationJob.id,
@@ -345,7 +319,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           .orderBy(desc(calibrationJob.createdAt))
           .limit(10),
 
-        // 13. Open non-conformances (not yet resolved) — org-wide
         o
           .select({ count: count() })
           .from(nonConformance)
@@ -356,7 +329,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 14. NCs awaiting disposition (open, no disposition decided yet)
         o
           .select({ count: count() })
           .from(nonConformance)
@@ -368,7 +340,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 15. Open CAPAs (corrective actions not closed)
         o
           .select({ count: count() })
           .from(correctiveAction)
@@ -379,10 +350,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 16. Overdue CAPAs: the same statuses and calendar-day rule as the CAPA
-        // list's `?overdue` filter and summary (`capaOverdueCondition`;
-        // VERIFICATION is not overdue: the effectiveness is confirmed, only the
-        // close is pending; a CAPA due today is not overdue until the day is over).
         o
           .select({ count: count() })
           .from(correctiveAction)
@@ -393,7 +360,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 17. Calibration requests awaiting triage
         o
           .select({ count: count() })
           .from(calibrationRequest)
@@ -407,7 +373,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 18. Service orders in flight (not in a terminal state)
         o
           .select({ count: count() })
           .from(serviceOrder)
@@ -423,7 +388,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 19. Active competences expiring within 30 days
         o
           .select({ count: count() })
           .from(personnelCompetence)
@@ -436,7 +400,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 20. Competences pending evaluation
         o
           .select({ count: count() })
           .from(personnelCompetence)
@@ -447,7 +410,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 21. Due-soon dispatch list (open jobs due within 7 days, incl. overdue)
         o
           .select({
             id: calibrationJob.id,
@@ -476,7 +438,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           .orderBy(asc(calibrationJob.dueDate), desc(calibrationJob.createdAt))
           .limit(6),
 
-        // 22. PT participation-plan items past their §7.7.2 cycle
         o
           .select({ count: count() })
           .from(ptPlanItem)
@@ -487,7 +448,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 23. PT rounds awaiting the provider's final report
         o
           .select({ count: count() })
           .from(proficiencyTest)
@@ -498,7 +458,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 24. Control charts signalling (trending or out of control, §7.7.1)
         o
           .select({ count: count() })
           .from(controlChart)
@@ -521,7 +480,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
       const approvalRate =
         totalDecisions > 0
           ? Math.round((approvedThisMonth / totalDecisions) * 100 * 10) / 10
-          : 100; // Default to 100% if no decisions made
+          : 100;
       const dueToday = dueTodayResult[0]?.count ?? 0;
       const dueNextSevenDays = dueNextSevenDaysResult[0]?.count ?? 0;
       const statusBreakdown = statusBreakdownResult.map((row) => ({
@@ -565,7 +524,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
         standardsWatchlist: standardsWatchlistResult,
         calibrationTrend,
         recentJobs,
-        // Cross-domain operational signals
         openNonConformances: openNonConformancesResult[0]?.count ?? 0,
         nonConformancesAwaitingDisposition:
           ncAwaitingDispositionResult[0]?.count ?? 0,
@@ -576,7 +534,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
         competencesExpiring: competencesExpiringResult[0]?.count ?? 0,
         competencesPendingEvaluation:
           competencesPendingEvaluationResult[0]?.count ?? 0,
-        // §7.7 validity-of-results signals
         ptPlanOverdue: ptPlanOverdueResult[0]?.count ?? 0,
         ptRoundsPending: ptRoundsPendingResult[0]?.count ?? 0,
         spcChartsWithSignals: spcSignalsResult[0]?.count ?? 0,

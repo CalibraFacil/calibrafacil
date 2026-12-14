@@ -14,21 +14,9 @@ export type OrganizationFixture = {
 export type DesktopBridgeFixtures = {
   activeOrganization: OrganizationFixture
   organizations: OrganizationFixture[]
-  /** Where the fake says the local server listens. */
   localServerUrl: string
 }
 
-/**
- * Installs a fake `window.calibraBridge` in the page: the surface the Electron
- * shell exposes, answering from fixtures so the web app runs in a plain browser.
- *
- * Playwright serializes this function into the page (`page.addInitScript`), so
- * it is self-contained: no imports at runtime, everything it needs arrives
- * through `fixtures`. `CalibraBridge` is derived from the bridge table in
- * `@calibra-facil/contracts`, so the compiler rejects a fake that lacks a
- * method; `src/runtime/desktop-bridge-fake.test.ts` also runs it against the
- * table's response schemas.
- */
 export function installDesktopBridgeFake({
   activeOrganization,
   organizations,
@@ -91,9 +79,6 @@ export function installDesktopBridgeFake({
         return jsonResponse(target)
       }
 
-      // `units.getDashboardUnits` is cloud-only, so the hybrid desktop
-      // client asks the cloud for it through this bridge. The shell reads
-      // `data` straight away, so the fallback `{}` below would crash it.
       if (path.endsWith('/api/units')) {
         return jsonResponse({
           activeUnitId: null,
@@ -198,9 +183,6 @@ export function installDesktopBridgeFake({
       return () => undefined
     },
     async activateLocalPartition() {
-      // The e2e fixture runs a single account, so activation is a no-op
-      // that reports the partition already open — never a switch, which
-      // would have the app clear its caches mid-scenario.
       return {
         status: 'active' as const,
         partition: {

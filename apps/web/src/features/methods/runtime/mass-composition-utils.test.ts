@@ -93,11 +93,8 @@ describe('mass composition utils', () => {
       uncertaintyMode: 'expanded_rss',
     })
 
-    // 2 × 0.002 + 1 × 0.001 = 0.005, the correlated (linear) combination.
     expect(arithmetic.totals.expandedUncertainty).toBeCloseTo(0.005)
 
-    // The arithmetic sum is the conservative bound: always ≥ RSS, so it can
-    // only over-state, never under-state.
     const arithmeticU = arithmetic.totals.expandedUncertainty ?? 0
     const rssU = rss.totals.expandedUncertainty ?? 0
     expect(arithmeticU).toBeGreaterThan(rssU)

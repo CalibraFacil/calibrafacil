@@ -1,54 +1,3 @@
-/**
- * The automatic send's `certificate_approved` milestone ("Certificado
- * aprovado"), fired when the calibration's certificate is ISSUED — not at the
- * approval.
- *
- * The approval moves a job REVIEW → GENERATING_PDF; only the worker's render
- * (`complete_render`, packages/jobs-core) makes it APPROVED, in the
- * transaction that also writes its ISSUED certificate status event. Billing
- * the order refuses while a calibration of it is GENERATING_PDF
- * (`service_order_calibrations_pending`), so a send fired at the approval
- * always failed. The durable trace of the issuance is that ISSUED event, and
- * the API reads it on two paths:
- *
- * - in-process (`BACKGROUND_JOBS_MODE=local`): the approval runs
- *   `fireCertificateIssuedMilestone` right after the render it dispatched
- *   settles (`enqueueBackgroundJob`'s `afterLocalRun`);
- * - the `automatic-send` cron (`sweepIssuedCertificateAutomaticSends`) reads
- *   the recent ISSUED events of every laboratory, so a render the worker
- *   finished (`queue` mode), a retried render and a crash after the issuance
- *   are all covered.
- *
- * Each order of the calibration (opened from it or linked to it, not
- * canceled) is evaluated per issued calibration (amendments never: they are
- * not charged): the audit row names the calibration
- * (`automatic_send_audit_log.calibration_job_id`). A FINAL outcome closes the
- * (order, calibration) pair — sent (with or without an ERP export), already
- * sent, not automated, failed — so a redelivered or retried render, and the
- * sweep and the in-process hook both seeing one issuance, never send twice.
- * The send judges "already billed" under the order's row lock (`automatic`),
- * so two evaluations that race write one document.
- *
- * The certificate is usually issued before the order is ready (the order is
- * still `calibration_in_progress` / `awaiting_final_review`), or while another
- * calibration of it is pending. Those outcomes are NOT final
- * (`deferred_order_not_ready`, `deferred_calibrations_pending`), and neither
- * are `skipped_review_needed` (the quote may already charge the calibration: a
- * person reviews and sends it) and `deferred_blocked` (refused for data a
- * person fixes: the customer's tax id, a price, a currency) and
- * `deferred_retry` (a transient database error: a deadlock, a lock timeout, a
- * dropped connection). Such an order stays open (`automatic_send_open_order`,
- * see automatic-send-open-order.ts, written in the transaction of the audit
- * rows):
- * the cron evaluates it again once it is billable with none of its
- * calibrations pending AND what its send reads changed — whatever moved it
- * there (final review, delivery, a pending calibration canceled, the quote
- * corrected, the customer's data filled in), however long after the issuance.
- * An order is evaluated once for all its open calibrations (one send). An
- * open order canceled or closed with no revenue leaves the automation: the
- * cron settles it (`skipped_blocked`); if it is reopened, "Enviar" bills it.
- */
-
 import { systemDb } from "@calibra-facil/db";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
@@ -113,7 +62,6 @@ import { loadServiceOrdersOfJob } from "./job-billing-ownership";
 
 const MILESTONE: AutomaticSendMilestone = "certificate_approved";
 
-/** Sends one order to finance; the real one unless a test injects its own. */
 export type IssuedCertificateOrderSend = (params: {
   organizationId: string;
   serviceOrderId: number;
@@ -121,7 +69,6 @@ export type IssuedCertificateOrderSend = (params: {
   actorUserId: string;
 }) => Promise<SendServiceOrderResult>;
 
-/** The real send: `sendServiceOrdersToFinance` as the automatic send. */
 export function issuedCertificateFinanceSend(
   env: IntegrationsEnv,
 ): IssuedCertificateOrderSend {
@@ -130,8 +77,6 @@ export function issuedCertificateFinanceSend(
       organizationId: params.organizationId,
       serviceOrderIds: [params.serviceOrderId],
       actorUserId: params.actorUserId,
-      // A system action on the order's own unit: the rule sends it, not a
-      // member's unit selection.
       scope: {
         selectedUnitScope: "unit",
         activeUnitId: params.unitId,
@@ -151,12 +96,6 @@ export function issuedCertificateFinanceSend(
   };
 }
 
-/**
- * The audit outcome of one send. A document written and committed is `sent`
- * — `sent_without_integration` when the laboratory has no ERP integration
- * (the order is billed; nothing failed), `sent_export_failed` when its ERP
- * export failed (the ERP queue retries it). A deferral is not final.
- */
 export function automaticSendOutcomeOf(
   result: SendServiceOrderResult,
 ): AutomaticSendOutcome {
@@ -184,7 +123,6 @@ export function automaticSendOutcomeOf(
   }
 }
 
-/** The laboratory automates this milestone: an active rule names it. */
 function labAutomatesMilestone(o: OrgDb, organizationId: string) {
   return o
     .select({ id: automaticSendRule.id })
@@ -203,12 +141,6 @@ type IssuedCalibrationOrders = {
   orders: { serviceOrderId: number; unitId: number }[];
 };
 
-/**
- * The orders of an issued calibration still to evaluate: none when its
- * certificate is not issued (the render failed or is still running), when it
- * is an amendment, when the laboratory automates nothing on this milestone,
- * or when every order already has a final audit row for this calibration.
- */
 async function loadOrdersToEvaluate(
   o: OrgDb,
   organizationId: string,
@@ -226,8 +158,6 @@ async function loadOrdersToEvaluate(
         eq(issuedCertificateStatusEvent.organizationId, organizationId),
         eq(issuedCertificateStatusEvent.jobId, jobId),
         eq(issuedCertificateStatusEvent.event, "ISSUED"),
-        // An amendment is never charged (the original carries the charge),
-        // as the sweep leaves it out.
         isNull(calibrationJob.supersedesId),
       ),
     )
@@ -251,7 +181,6 @@ async function loadOrdersToEvaluate(
         ]),
       ),
     );
-  // Only a final outcome closes a pair; a deferred one is evaluated again.
   const done = new Set(evaluated.map((row) => row.serviceOrderId));
   return {
     orders: orders
@@ -263,37 +192,17 @@ async function loadOrdersToEvaluate(
   };
 }
 
-/** One evaluation of an order: its send once, one audit row per calibration. */
 type OrderEvaluation = {
   organizationId: string;
   serviceOrderId: number;
   unitId: number;
   actorUserId: string;
-  /** Issued calibrations that raised it now (none for a cron re-evaluation). */
   triggerJobIds: number[];
-  /**
-   * A cron re-evaluation of an open order: skipped (no send, no lock) while
-   * what the send reads is unchanged since this fingerprint, until a day after
-   * its send last ran (`lastFullEvaluationAt`).
-   */
   gate?: { inputFingerprint: string | null; lastFullEvaluationAt: Date };
 };
 
-/**
- * How long an unchanged open order waits before its send runs again anyway:
- * a safety net for an input the fingerprint does not read, a day after its
- * send last ran (unchanged runs in between do not restart it).
- */
 const OPEN_ORDER_RECHECK_HOURS = 24;
 
-/**
- * Evaluates the milestone for one order, ONCE for every calibration whose
- * pair is open (`triggerJobIds` plus the pairs its audit leaves open): one
- * send, one audit row per calibration with its outcome. A non-final outcome
- * keeps the order open with the fingerprint of what the send read; a final
- * one closes it. A gated re-evaluation whose fingerprint is unchanged runs
- * nothing (`unchanged`): the order only moves to the back of the rotation.
- */
 async function evaluateIssuedOrder(
   evaluation: OrderEvaluation,
   options: { send: IssuedCertificateOrderSend; now: Date },
@@ -302,8 +211,6 @@ async function evaluateIssuedOrder(
     evaluation;
   const { now } = options;
   const target = { organizationId, serviceOrderId, milestone: MILESTONE };
-  // Read before the send, with no lock: a change after this read leaves a
-  // different fingerprint, so the next run evaluates the order again.
   const { inputFingerprint, openJobIds } = await orgDb(
     organizationId,
   ).transaction(async (o) => ({
@@ -335,10 +242,9 @@ async function evaluateIssuedOrder(
   }
 
   const jobIds = [...new Set([...evaluation.triggerJobIds, ...openJobIds])];
-  // oxlint-disable-next-line unicorn/no-array-sort -- fresh array; the api build targets ES2022 (no toSorted)
+  // oxlint-disable-next-line unicorn/no-array-sort
   jobIds.sort((a, b) => a - b);
   if (jobIds.length === 0) {
-    // Nothing open on the order any more (closed by another evaluation).
     await orgDb(organizationId).transaction((o) =>
       closeAutomaticSendOpenOrder(o, target),
     );
@@ -380,7 +286,6 @@ async function evaluateIssuedOrder(
                 (sent.alreadyBilled ? undefined : "send_failed")),
         };
       } catch (error) {
-        // A deadlock or a dropped connection says nothing about the order.
         const retry: AutomaticSendOutcome | null = isTransientDatabaseError(
           error,
         )
@@ -393,13 +298,10 @@ async function evaluateIssuedOrder(
         };
       }
     },
-    // On the audit rows' transaction: an audit row never commits without
-    // the open-order row that brings the order back to the cron.
     record: (o, outcome) =>
       recordAutomaticSendEvaluation(o, {
         ...target,
         outcome,
-        // A transient failure is retried whatever the inputs: no fingerprint.
         inputFingerprint:
           outcome === "deferred_retry" ? null : inputFingerprint,
         actorUserId,
@@ -409,19 +311,11 @@ async function evaluateIssuedOrder(
   return "evaluated";
 }
 
-/**
- * Evaluates the `certificate_approved` milestone for every order of an issued
- * calibration that has not been evaluated for it yet (the order's other open
- * pairs with it, one send per order). Never throws: an order whose
- * evaluation fails is reported and the next one still runs (its missing row
- * lets the sweep try it again).
- */
 export async function fireCertificateIssuedMilestone(params: {
   organizationId: string;
   jobId: number;
   actorUserId: string;
   env: IntegrationsEnv;
-  /** Tests inject the send; the real one goes through `sendServiceOrdersToFinance`. */
   send?: IssuedCertificateOrderSend;
 }): Promise<{ evaluated: number; failures: number }> {
   const { organizationId, jobId, actorUserId } = params;
@@ -442,10 +336,9 @@ export async function fireCertificateIssuedMilestone(params: {
 
   let evaluated = 0;
   let failures = 0;
-  // One order failing (its audit row could not be written) never stops the others.
   for (const order of orders) {
     try {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one order at a time: each locks its row and exports to the ERP.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await evaluateIssuedOrder(
         {
           organizationId,
@@ -472,29 +365,17 @@ export async function fireCertificateIssuedMilestone(params: {
   return { evaluated, failures };
 }
 
-/** An issuance this recent is left to the in-process hook. */
 const SWEEP_GRACE_MINUTES = 1;
-/**
- * How far back a first evaluation reaches. A certificate issued before that is
- * never sent automatically (the first run after an upgrade does not bill old
- * orders); a pair evaluated in time and deferred stays open and is evaluated
- * again whenever its order becomes billable, however late.
- */
 const SWEEP_LOOKBACK_DAYS = 2;
 const SWEEP_BATCH_SIZE = 200;
 
 export type IssuedCertificateSweepResult = {
-  /** Orders this run looked at (first evaluations and open orders). */
   candidates: number;
-  /** Orders whose send (or rule) ran: one audit row per open calibration. */
   evaluated: number;
-  /** Open orders skipped: nothing the send reads changed since last time. */
   unchanged: number;
-  /** Evaluations that failed (reported; the next run tries again). */
   failures: number;
 };
 
-/** An audit row for the (order, calibration) pair of the outer query. */
 function pairAudit() {
   return systemDb
     .select({ one: sql`1` })
@@ -511,10 +392,6 @@ function pairAudit() {
     );
 }
 
-/**
- * The order of the outer query claims the issued calibration: opened from it
- * or linked to it.
- */
 function orderClaimsIssuedJob() {
   return or(
     eq(serviceOrder.id, calibrationJob.sourceServiceOrderId),
@@ -535,13 +412,6 @@ function orderClaimsIssuedJob() {
   );
 }
 
-/**
- * The order of the outer query can be billed now: in a billable status (not
- * closed for a no-revenue reason) and with no calibration still pending —
- * every calibration of it (opened from it or linked, amendments aside) is
- * issued or canceled. `isServiceOrderBillable` and `isCalibrationPending` in
- * SQL.
- */
 function orderBillableNow() {
   const pending = alias(calibrationJob, "pending_job");
   const settledStatuses: JobStatus[] = [
@@ -591,7 +461,6 @@ function orderBillableNow() {
   );
 }
 
-/** The laboratory of `organizationId` has an active rule on the milestone. */
 function labAutomatesOn(organizationId: AnyPgColumn) {
   return exists(
     systemDb
@@ -607,35 +476,6 @@ function labAutomatesOn(organizationId: AnyPgColumn) {
   );
 }
 
-/**
- * The `automatic-send` cron, in laboratories with an active
- * `certificate_approved` rule. Each ORDER is evaluated at most once a run
- * (one send for all its calibrations); two kinds are listed:
- *
- * - first evaluation: a calibration (not an amendment) issued in the
- *   look-back window whose (order, calibration) pair has no audit row at all
- *   (a worker render, a retried render, a crash after the issuance);
- * - re-evaluation: an open order (`automatic_send_open_order`: its latest
- *   evaluation was deferred, left for review or blocked) that is billable now
- *   with no calibration pending, least recently evaluated first, so an order
- *   stuck for review never starves the others (an evaluation that fails is
- *   moved to the back too). Its send runs again only when what it reads
- *   changed since its last evaluation (the stored fingerprint), after a
- *   transient error (`deferred_retry`, no fingerprint), or a day after its
- *   send last ran (`last_full_evaluation_at`, the safety net): an unchanged
- *   order costs a few reads, no lock;
- * - settlement: an open order canceled or closed with no revenue gets a final
- *   `skipped_blocked` row per open pair and leaves the table.
- *
- * Bounded: the first kind reads the window's events (index on
- * (event, occurred_at)), the second only the open orders, never the audit
- * history. Cross-laboratory by design (cron, no request): ONE statement per
- * kind on the system path lists the candidates (ids only, allowlisted in
- * test/integration/tenant-sql-allowlist.ts); each is evaluated in
- * transactions that name its laboratory. Idempotent: a final audit row closes
- * the pair and the order, and the send re-checks "already billed" under the
- * order's lock.
- */
 export async function sweepIssuedCertificateAutomaticSends(options: {
   env: IntegrationsEnv;
   now?: Date;
@@ -730,14 +570,10 @@ export async function sweepIssuedCertificateAutomaticSends(options: {
     failures: 0,
   };
 
-  // One evaluation per order: the first evaluations of its newly issued
-  // calibrations and its open pairs together.
   const work = new Map<string, OrderEvaluation>();
   for (const issued of fresh) {
     if (!issued.actorUserId) {
-      // Nobody to act as (the approver was deleted): the pair is closed with
-      // a `failed` row saying so, instead of staying a candidate unseen.
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one issuance at a time, like the other cron sweeps.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const closed = await closeActorlessCandidate(issued);
       result.candidates += closed.evaluated + closed.failures;
       result.evaluated += closed.evaluated;
@@ -746,7 +582,7 @@ export async function sweepIssuedCertificateAutomaticSends(options: {
     }
     const actorUserId = issued.actorUserId;
     try {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one issuance at a time, like the other cron sweeps.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const { orders } = await orgDb(issued.organizationId).transaction((o) =>
         loadOrdersToEvaluate(o, issued.organizationId, issued.jobId),
       );
@@ -772,10 +608,9 @@ export async function sweepIssuedCertificateAutomaticSends(options: {
   }
   for (const row of open) {
     const key = `${row.organizationId}:${row.serviceOrderId}`;
-    // A newly issued calibration of it is evaluated with it, ungated.
     if (work.has(key)) continue;
     if (!row.actorUserId) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one order at a time, like the other cron sweeps.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const closed = await closeActorlessOrder(row);
       result.candidates += 1;
       result.evaluated += closed.evaluated;
@@ -798,7 +633,7 @@ export async function sweepIssuedCertificateAutomaticSends(options: {
   for (const evaluation of work.values()) {
     result.candidates += 1;
     try {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one order at a time: each locks its row and exports to the ERP.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const outcome = await evaluateIssuedOrder(evaluation, { send, now });
       result[outcome] += 1;
     } catch (error) {
@@ -810,15 +645,11 @@ export async function sweepIssuedCertificateAutomaticSends(options: {
           serviceOrderId: String(evaluation.serviceOrderId),
         },
       });
-      // A failed evaluation still moves the order to the back of the
-      // rotation, so orders that fail on every run never fill the batch.
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one order at a time, like the evaluations.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await touchAfterFailure(evaluation, now);
     }
   }
 
-  // Open orders that will not be billed without a person (canceled, closed
-  // with no revenue) leave the automation instead of staying in the table.
   const settled = await settleUnbillableOpenOrders(batchSize);
   result.candidates += settled.evaluated + settled.failures;
   result.evaluated += settled.evaluated;
@@ -826,7 +657,6 @@ export async function sweepIssuedCertificateAutomaticSends(options: {
   return result;
 }
 
-/** Moves a failed evaluation's open row (if any) to the back of the rotation. */
 async function touchAfterFailure(evaluation: OrderEvaluation, now: Date) {
   try {
     await orgDb(evaluation.organizationId).transaction((o) =>
@@ -848,22 +678,11 @@ async function touchAfterFailure(evaluation: OrderEvaluation, now: Date) {
   }
 }
 
-/** pt-BR reasons of the final row of an order that left the automation. */
 const CANCELED_REASON =
   "OS cancelada: o envio automático foi encerrado. Se a OS for reaberta, envie-a pela fila de faturamento.";
 const CLOSED_WITHOUT_REVENUE_REASON =
   "OS encerrada sem faturamento: o envio automático foi encerrado. Se a OS for reaberta, envie-a pela fila de faturamento.";
 
-/**
- * The open orders canceled or closed for a no-revenue reason since their last
- * evaluation: the cron never lists them (not billable) and only a person
- * reopening one makes it billable again. Each is settled in one transaction:
- * a final `skipped_blocked` row per open pair (the outcome the engine writes
- * for a canceled order) and its open row deleted. A reopened order is billed
- * by "Enviar". Cross-laboratory like the other listings: ONE system-path
- * statement (ids only, allowlisted), each settled in orgDb(organizationId),
- * which re-reads the order's status under row-level security.
- */
 async function settleUnbillableOpenOrders(
   batchSize: number,
 ): Promise<{ evaluated: number; failures: number }> {
@@ -909,7 +728,7 @@ async function settleUnbillableOpenOrders(
   let failures = 0;
   for (const row of rows) {
     try {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one order at a time, one transaction each.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const closed = await orgDb(row.organizationId).transaction(async (o) => {
         const [order] = await o
           .select({ status: serviceOrder.status })
@@ -922,9 +741,8 @@ async function settleUnbillableOpenOrders(
             ),
           )
           .limit(1)
-          // Serialised with a reopen of the order (it locks the order row).
           .for("update", { of: serviceOrder });
-        if (!order) return 0; // reopened since the listing: stays open
+        if (!order) return 0;
         return settleOpenAutomaticSends(o, {
           organizationId: row.organizationId,
           serviceOrderId: row.serviceOrderId,
@@ -951,15 +769,9 @@ async function settleUnbillableOpenOrders(
   return { evaluated, failures };
 }
 
-/** pt-BR reason of the audit row for an issuance with nobody to act as. */
 const NO_ACTOR_REASON =
   "Sem usuário para registrar o envio automático (quem aprovou a calibração foi removido). Envie a OS pela fila de faturamento.";
 
-/**
- * An issuance with no actor (its event and the job's approver both lost their
- * user): each of its open orders gets a final `failed` audit row naming why,
- * so the cron stops listing it (the order stays READY for "Enviar").
- */
 async function closeActorlessCandidate(candidate: {
   organizationId: string;
   jobId: number;
@@ -972,7 +784,7 @@ async function closeActorlessCandidate(candidate: {
       loadOrdersToEvaluate(o, candidate.organizationId, candidate.jobId),
     );
     for (const order of orders) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one transaction each, few orders per calibration.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await persistAudit({
         organizationId: candidate.organizationId,
         serviceOrderId: order.serviceOrderId,
@@ -995,10 +807,6 @@ async function closeActorlessCandidate(candidate: {
   }
 }
 
-/**
- * An open order whose actor was removed since its last evaluation: its open
- * pairs get a final `failed` row naming why, and the order is closed.
- */
 async function closeActorlessOrder(order: {
   organizationId: string;
   serviceOrderId: number;

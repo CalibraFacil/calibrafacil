@@ -1,11 +1,3 @@
-/**
- * The projection from a frozen calibration job to the flat, presentation-ready
- * record a certificate is rendered from.
- *
- * This is renderer-agnostic on purpose: it takes no binding manifest and no
- * workbook engine. The fixed system layouts in `@calibra-facil/documents`
- * consume `buildCertificateData` directly.
- */
 export {
   certificateImageContextFromJob,
   type CertificateJobData,

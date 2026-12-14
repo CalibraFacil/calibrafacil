@@ -24,8 +24,6 @@ const ROLES: readonly RoleName[] = [
   "technician",
   "operator",
   "member",
-  // `client_user` is the portal role of CLIENT organizations, which the push
-  // route refuses (requireOrgType("LAB")) before any event is looked at.
 ];
 
 const FIELD_ROLES: readonly RoleName[] = [
@@ -35,11 +33,6 @@ const FIELD_ROLES: readonly RoleName[] = [
   "operator",
 ];
 
-/**
- * Who the ONLINE routes let through, written out by hand from the role
- * definitions (packages/auth/src/access.ts): independent of the table, so a
- * table entry that drifts (or a role that gains a right) turns this red.
- */
 const EXPECTED_ALLOWED: Record<Operation, readonly RoleName[]> = {
   create_local_asset: FIELD_ROLES,
   save_local_execution: FIELD_ROLES,
@@ -54,7 +47,6 @@ describe("REQ-SYNC-RBAC-1: the push permission table", () => {
       SYNC_COMMAND_OPERATIONS.toSorted(),
     );
     for (const op of OPERATIONS) {
-      // Resource and action names are checked against the access-control statements.
       expect(syncOperationPermission(op)).toEqual(
         SYNC_OPERATIONS[op].permission,
       );
@@ -83,14 +75,12 @@ describe("REQ-SYNC-RBAC-1: the push permission table", () => {
       unitRole: "unit_admin" | null,
       op: Operation,
     ) => authorizeSyncOperation({ role, unitRole }, op).allowed;
-    // A technician may not open an intake alone, a unit_admin technician may.
     expect(
       allowed("technician", null, "create_local_service_order_intake"),
     ).toBe(false);
     expect(
       allowed("technician", "unit_admin", "create_local_service_order_intake"),
     ).toBe(true);
-    // A plain member may not create an instrument; as unit_admin of the event's unit they may.
     expect(allowed("member", null, "create_local_asset")).toBe(false);
     expect(allowed("member", "unit_admin", "create_local_asset")).toBe(true);
   });
@@ -135,10 +125,6 @@ describe("REQ-SYNC-RBAC-5: the unit role is the one of the event's unit", () => 
   });
 });
 
-// The online route an operation was derived from still asks for the same
-// permission: the route is an endpoint definition (`onlineRoute` names it by
-// "METHOD /path"), its permission is the definition's `permission` field, which
-// `mount` applies as `withLabPermission` -- so this compares data with data.
 const ENDPOINT_DEFINITIONS = Object.values(ENDPOINT_GROUPS).flatMap((group) =>
   Object.values(group),
 );
@@ -148,8 +134,6 @@ function definitionOf(onlineRoute: string) {
 }
 
 describe("REQ-SYNC-RBAC-2: the table follows the online routes", () => {
-  // The attachment event follows the attachment endpoints (`/api/sync/attachments/*`),
-  // plain routes that take the table's own entry (SYNC_ATTACHMENT_PERMISSION).
   const fromDefinition = OPERATIONS.filter(
     (op) => op !== "create_local_attachment",
   );

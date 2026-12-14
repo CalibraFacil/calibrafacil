@@ -26,24 +26,19 @@ import {
 } from "../../../lib/storage";
 import { memberSignatureKey } from "@calibra-facil/shared/storage-keys";
 
-const MAX_FILE_SIZE = 500 * 1024; // 500KB
+const MAX_FILE_SIZE = 500 * 1024;
 const MIN_WIDTH = 100;
 const MIN_HEIGHT = 50;
 const MAX_WIDTH = 800;
 const MAX_HEIGHT = 400;
 const ALLOWED_CONTENT_TYPES = ["image/png"];
-const PRESIGNED_URL_EXPIRY = 300; // 5 minutes
+const PRESIGNED_URL_EXPIRY = 300;
 
-/**
- * Extract PNG image dimensions from buffer.
- * PNG header format: 8 bytes magic + IHDR chunk (width at byte 16, height at byte 20)
- */
 function getPngDimensions(
   buffer: ArrayBuffer,
 ): { width: number; height: number } | null {
   const view = new DataView(buffer);
 
-  // Check PNG magic number (137 80 78 71 13 10 26 10)
   if (
     view.getUint8(0) !== 0x89 ||
     view.getUint8(1) !== 0x50 ||
@@ -53,7 +48,6 @@ function getPngDimensions(
     return null;
   }
 
-  // Width and height are at bytes 16-19 and 20-23 (big-endian)
   const width = view.getUint32(16, false);
   const height = view.getUint32(20, false);
 
@@ -113,7 +107,6 @@ mount(signaturesRouter, PREFIX, signatureEndpoints.uploadMine, async (c) => {
     );
   }
 
-  // Generate R2 key (readable org-slug prefix; media bucket)
   const [orgRow] = await orgDb(memberData.organizationId)
     .select({ slug: organization.slug })
     .from(organization)
@@ -133,8 +126,6 @@ mount(signaturesRouter, PREFIX, signatureEndpoints.uploadMine, async (c) => {
     file.type,
   );
 
-  // Upsert database record (read + write in one organization-bound
-  // transaction)
   await withOrg(memberData.organizationId, requestActor(c), async (ctx) => {
     const existingSignature = await ctx.o
       .select()
@@ -261,10 +252,6 @@ mount(signaturesRouter, PREFIX, signatureEndpoints.deleteMine, async (c) => {
   return { message: "Assinatura removida com sucesso" };
 });
 
-// ===========================================================================
-// GET /member/:memberId - Get another member's signature (for certificate gen)
-// Admin/owner only, used internally for certificate generation
-// ===========================================================================
 signaturesRouter.get(
   "/member/:memberId",
   ...withLabPermission({ calibration: ["approve"] }),
@@ -315,7 +302,6 @@ signaturesRouter.get(
       return c.json({ hasSignature: false });
     }
 
-    // Generate presigned URL with longer expiry for certificate generation
     const r2Client = createR2Client(env);
     const bucketName = await resolveReadBucketName(
       r2Client,
@@ -327,7 +313,7 @@ signaturesRouter.get(
       r2Client,
       bucketName,
       signature.r2Key,
-      3600, // 1 hour for certificate generation
+      3600,
     );
 
     return c.json({

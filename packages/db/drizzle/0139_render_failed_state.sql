@@ -1,18 +1,3 @@
--- A failed certificate render is its own state (roadmap 2 C5, review 3.1).
---
--- Until now a render that failed (the worker's own error, a dead-lettered queue row or the
--- stuck-render sweep) moved the job GENERATING_PDF -> REJECTED, indistinguishable from a
--- reviewer's rejection, and the only way forward was to resubmit and approve again. A failed
--- render now lands in RENDER_FAILED: the approval, its verdict and its frozen certificate input
--- stand. From there a manager retries the render (RENDER_FAILED -> GENERATING_PDF, POST
--- /api/jobs/:id/retry-render) or rejects the job back to rework (RENDER_FAILED -> REJECTED).
---
--- The status column is text (no enum to extend); this redefines the transition guard with the
--- three new pairs. The block is GENERATED from packages/schemas job-transitions.ts
--- (`pnpm --filter @calibra-facil/db gen:job-transitions-sql`); job-transitions-sql.test.ts fails
--- when it, or the copy in sql/schema-extras.sql, differs from what the table generates.
---
--- Jobs a failed render already moved to REJECTED stay REJECTED (their history is evidence).
 -- BEGIN generated: calibra_calibration_job_status_guard
 CREATE OR REPLACE FUNCTION calibra_calibration_job_status_guard()
 RETURNS trigger

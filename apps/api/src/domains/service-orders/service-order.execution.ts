@@ -30,10 +30,6 @@ export async function startServiceOrderExecution(
 ) {
   const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
 
-  // `start_repair` in SERVICE_ORDER_MACHINE: from an approved quote, or a
-  // no-op re-start of an order already under repair (idempotent re-invocation).
-  // The status moves first, as a compare-and-set, so losing a race writes
-  // nothing.
   if (!SERVICE_ORDER_MACHINE.canTransition(order.status, "start_repair")) {
     throw serviceOrderInvalidTransition();
   }
@@ -113,9 +109,6 @@ export async function updateServiceOrderExecution(
     .limit(1);
 
   if (!execution) throw executionNotStarted();
-  // The work record of a closed or canceled OS is history, not a draft. Editing
-  // it after the fact would silently rewrite what the delivery document already
-  // reported to the customer.
   if (isServiceOrderFinalStatus(execution.orderStatus)) {
     throw conflict("status_transition_conflict", "OS encerrada ou cancelada");
   }
@@ -190,9 +183,6 @@ export async function finishServiceOrderExecution(
     : "awaiting_final_review";
   const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
 
-  // Validate the target transition against the graph BEFORE any write (including
-  // the item replacement below), so a forbidden finish leaves the order — and its
-  // execution items — untouched. Same-status finishes stay a no-op.
   if (
     !SERVICE_ORDER_MACHINE.canTransition(
       order.status,
@@ -203,8 +193,6 @@ export async function finishServiceOrderExecution(
     throw serviceOrderInvalidTransition();
   }
 
-  // The status moves first, as a compare-and-set on the status checked above,
-  // so a lost race leaves the execution and its items untouched.
   const [moved] = await ctx.o
     .update(serviceOrder)
     .set({

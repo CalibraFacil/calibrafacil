@@ -18,8 +18,6 @@ export const COMPETENCE_WORKFLOW_STEPS: CompetenceStatus[] = [
   'ACTIVE',
 ]
 
-// Getters: the text is read where it renders, in the active language (a plain
-// string here would freeze at import, before any locale is active).
 export const TRAINING_TYPE_LABELS: Record<TrainingType, string> = {
   get internal() {
     return t`Interno`
@@ -162,29 +160,20 @@ export function createCompetenceEvaluationPayload({
   }
 }
 
-/** The dashboard's "competências a vencer" window: active ones expiring within it. */
 export const COMPETENCE_EXPIRY_WARNING_DAYS = 30
 
 export type CompetenceExpiry = {
   tone: SignalTone
-  /** "Expira em 12 dias", "Vencida há 3 dias"; absent when there is nothing to say. */
   label: string
   days: number
 }
 
-/**
- * Where an active competence stands against its expiry date: expired but not
- * yet swept (critical), expiring within the dashboard window (warning), or
- * comfortably valid (neutral). Only an active competence has a deadline to
- * watch: every other status, and an active one without an expiry, has none.
- */
 export function competenceExpiry(
   status: CompetenceStatus,
   expiresAt: string | null | undefined,
   today = new Date(),
 ): CompetenceExpiry | null {
   if (status !== 'ACTIVE' || !expiresAt) return null
-  // An expiry is a date field: it names its own day.
   const days = dateOnlyDaysBetween(today, new Date(expiresAt))
   if (days < 0) {
     const late = -days

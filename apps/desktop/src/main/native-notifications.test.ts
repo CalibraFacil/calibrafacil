@@ -45,8 +45,6 @@ describe("observeNotifications", () => {
   });
 
   it("seeds without announcing on the first observation", () => {
-    // The first poll after launch returns every unread notification — possibly
-    // weeks of them. Thirty toasts at once is worse than none.
     const first = observe({
       entries: [entry(1), entry(2), entry(3)],
       primed: false,
@@ -67,7 +65,6 @@ describe("observeNotifications", () => {
   });
 
   it("never announces the same notification twice", () => {
-    // The feed is polled, so the same row comes back in every response.
     const first = observe({ entries: [entry(9)] });
     const second = observe({ entries: [entry(9)], seen: first.seen });
     const third = observe({ entries: [entry(9)], seen: second.seen });
@@ -81,7 +78,6 @@ describe("observeNotifications", () => {
     const result = observe({ entries: [entry(4)], windowFocused: true });
 
     expect(result.deliver).toEqual([]);
-    // Still recorded, so it is not announced later when focus is lost.
     expect(result.seen.has(4)).toBe(true);
   });
 
@@ -92,8 +88,6 @@ describe("observeNotifications", () => {
   });
 
   it("drops an action URL that is not a same-app path", () => {
-    // A server payload must not be able to navigate the desktop shell
-    // off-origin.
     for (const actionUrl of [
       "https://evil.example/steal",
       "//evil.example/steal",
@@ -131,8 +125,6 @@ describe("observeNotifications", () => {
   });
 
   it("keeps every id still in the feed even when trimming", () => {
-    // If trimming evicted something the current page still shows, the next
-    // poll would announce it a second time.
     const entries = [entry(1), entry(2), entry(3)];
     const result = observeNotifications({
       entries,

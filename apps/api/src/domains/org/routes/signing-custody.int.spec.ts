@@ -1,20 +1,3 @@
-/**
- * signing-custody.int.spec.ts - signing-credential custody and audit.
- * Real database, real middleware (RBAC included), real fixture PKCS#12
- * files issued by a fixture CA. Only the better-auth session is mocked.
- *
- *   REQ-B4A-3  upload validation: an expired, not-yet-valid, key-usage-less or
- *              untrusted-chain P12 is a 422 with a pt-BR reason and stores nothing;
- *              the default trust store is the bundled ICP-Brasil set.
- *   REQ-B4A-4  append-only audit: create / default replaced / delete, the unsigned
- *              issuance switch, the signing policy and the accreditation profile
- *              leave a row with the actor and before/after, no secrets, in the SAME
- *              transaction; calibra_app cannot UPDATE or DELETE it, a trigger stops
- *              the owner too, and RLS hides another laboratory's rows.
- *   REQ-B4A-5  deny tests through the real RBAC layer: a technician gets 403 on
- *              upload, set-default and delete; another laboratory can neither read
- *              nor alter the credential (route and database level).
- */
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -284,15 +267,12 @@ describe("REQ-B4A-4: the compliance audit log", () => {
       },
     });
 
-    // No secret reaches the log: neither the password, nor the ciphertext, nor
-    // the P12 or the IV, as a value or as a key name.
     const serialized = JSON.stringify(audit);
     expect(serialized).not.toContain(PASSWORD);
     expect(serialized).not.toContain(cert?.encryptedP12 ?? "x");
     expect(serialized).not.toContain(cert?.encryptedPassword ?? "x");
     expect(serialized).not.toMatch(/enc:v\d|p12|passwordIv|encrypted/i);
 
-    // Same transaction: both rows were written by one transaction id.
     const xids = await db.execute<{ cert: string; audit: string }>(sql`
       select (select xmin::text from organization_signing_certificate where id = ${cert?.id}) as cert,
              (select xmin::text from organization_compliance_audit_log where id = ${audit[0]?.id}) as audit`);
@@ -319,7 +299,6 @@ describe("REQ-B4A-4: the compliance audit log", () => {
       after: { defaultCertificateId: second?.id },
     });
 
-    // Back to the first one through set-default.
     const res = await signingRouter.request(
       `/certificates/${first?.id}/set-default`,
       { method: "POST", headers: headers(org) },
@@ -474,7 +453,6 @@ describe("REQ-B4A-4: the compliance audit log", () => {
       body: JSON.stringify({ accreditationActive: false, city: "Campinas" }),
     });
     expect(second.status).toBe(200);
-    // A change with no accreditation field is not an accreditation change.
     const third = await organizationProfileRouter.request("/profile", {
       method: "PATCH",
       headers: JSON_HEADERS,
@@ -528,7 +506,6 @@ describe("REQ-B4A-4: the compliance audit log", () => {
     if (!row) throw new Error("no audit row");
 
     const app = openAppRoleDb();
-    // The application role reads its own rows and appends to the log...
     await app.db.transaction(async (tx) => {
       await setTransactionOrganization(tx, org.orgId);
       const own = await tx
@@ -544,7 +521,6 @@ describe("REQ-B4A-4: the compliance audit log", () => {
       });
     });
 
-    // ...but REVOKEd UPDATE / DELETE: 42501 insufficient_privilege.
     const update = app.db.transaction(async (tx) => {
       await setTransactionOrganization(tx, org.orgId);
       await tx
@@ -561,7 +537,6 @@ describe("REQ-B4A-4: the compliance audit log", () => {
     });
     expect(await sqlStateOf(remove)).toBe("42501");
 
-    // The owner has the privilege; the append-only trigger raises (P0001).
     expect(
       await sqlStateOf(
         db
@@ -616,7 +591,6 @@ describe("REQ-B4A-5: deny tests through the real RBAC layer", () => {
     const [cert] = await certRows(admin.orgId);
     const auditBefore = await auditRows(admin.orgId);
 
-    // A technician of another laboratory (same shape: org-level technician).
     const tech = await seedOrg({ orgId: "org-tech", role: "technician" });
     loginAs({ userId: tech.userId, organizationId: tech.orgId });
 
@@ -637,7 +611,6 @@ describe("REQ-B4A-5: deny tests through the real RBAC layer", () => {
     });
     expect(remove.status).toBe(403);
 
-    // The admin's credential and trail are untouched.
     const [after] = await certRows(admin.orgId);
     expect(after).toMatchObject({ isActive: true, isDefault: true });
     expect(await auditRows(admin.orgId)).toHaveLength(auditBefore.length);
@@ -659,7 +632,6 @@ describe("REQ-B4A-5: deny tests through the real RBAC layer", () => {
 
   it("a technician of the SAME laboratory cannot set the default either: 403, the default and the trail are unchanged", async () => {
     const lab = await seedOrg({ orgId: "org-same-sd", role: "technician" });
-    // The laboratory's credentials, seeded as the owner path would have them.
     const sealed = sealSigningCredential(
       { p12: Buffer.from("p12"), password: PASSWORD },
       {
@@ -757,8 +729,6 @@ describe("REQ-B4A-5: deny tests through the real RBAC layer", () => {
     });
     expect(remove.status).toBe(404);
 
-    // Database level, as calibra_app bound to B: A's credential is invisible and
-    // an UPDATE of it matches no row.
     const app = openAppRoleDb();
     await app.db.transaction(async (tx) => {
       await setTransactionOrganization(tx, orgB.orgId);
@@ -779,7 +749,6 @@ describe("REQ-B4A-5: deny tests through the real RBAC layer", () => {
     const [unchanged] = await certRows(orgA.orgId);
     expect(unchanged).toMatchObject({ isActive: true, isDefault: true });
 
-    // And even a leaked copy of A's ciphertext does not open under B's binding.
     const keyring = signingKeyringFromEnv(TRUSTED_ENV);
     if (!keyring) throw new Error("no keyring");
     const stored = {
@@ -811,7 +780,6 @@ describe("REQ-B4A-5: deny tests through the real RBAC layer", () => {
         keyring,
       ).password,
     ).toBe(PASSWORD);
-    // The same lookup, spelled with and(...), keeps the audit of A out of B's view.
     expect(
       await db
         .select()

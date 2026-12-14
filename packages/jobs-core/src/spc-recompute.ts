@@ -1,14 +1,3 @@
-/**
- * SPC nightly recompute (ISO/IEC 17025 §7.7.1).
- *
- * Re-evaluates every control chart against its stored check-standard readings
- * so trending / out-of-control statuses stay current even when no new reading
- * was recorded that day. The evaluation itself is the pure, engine-versioned
- * `evaluateChart` from @calibra-facil/interval-analysis — the same code path
- * the API uses on reading ingestion and manual recalculation, so the nightly
- * sweep can never disagree with the interactive one.
- */
-
 import { db, systemDb } from "@calibra-facil/db";
 import { forOrg, type OrgExecutor } from "@calibra-facil/db/for-org";
 import {
@@ -48,7 +37,6 @@ function numberOrUndefined(value: unknown): number | undefined {
     : undefined;
 }
 
-/** Narrow the raw jsonb params column to the engine's SpcChartParams shape. */
 function toChartParams(value: unknown): SpcChartParams {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const record = Object.fromEntries(Object.entries(value));
@@ -72,15 +60,8 @@ function toChartParams(value: unknown): SpcChartParams {
 
 const BATCH_SIZE = 100;
 
-/**
- * The two connections the sweep uses. The defaults are the real ones; a test
- * passes a `calibra_app` session as `application` to prove the sweep names the
- * laboratory on every statement it runs there.
- */
 export type SpcRecomputeConnections = {
-  /** Per-laboratory work: runs under `calibra.organization_id` (row-level security). */
   application: OrgExecutor;
-  /** Only the lookup of which laboratories own a chart (cross-laboratory by design). */
   system: Pick<OrgExecutor, "selectDistinct">;
 };
 
@@ -95,20 +76,12 @@ export async function processSpcRecompute(
   let outOfControl = 0;
   let trending = 0;
 
-  // The sweep is a cron job: no request names a laboratory. The laboratories
-  // that own a control chart are learnt here, on the system path (the owner
-  // connection), because row-level security names one laboratory per
-  // transaction and this is the one statement that has to look across all of
-  // them. Everything after it runs per laboratory in `forOrg(db, lab)`
-  // transactions, so each statement carries `calibra.organization_id`.
   const labs = await connections.system
     .selectDistinct({ organizationId: controlChart.organizationId })
     .from(controlChart)
     .orderBy(controlChart.organizationId);
 
   for (const { organizationId } of labs) {
-    // One laboratory failing (its chart list cannot be read) must not stop the
-    // sweep of the laboratories after it.
     try {
       const lab = forOrg(connections.application, organizationId);
       let offset = 0;
@@ -166,10 +139,6 @@ export async function processSpcRecompute(
                   ),
                   lastEvaluation: evaluated,
                   lastEvaluatedAt: new Date(),
-                  // The sweep is not an edit of the chart: keep the list order
-                  // the users see (it sorts by the last real change). Keeping the
-                  // column itself (not the value read with the batch) cannot undo
-                  // an edit made since.
                   updatedAt: sql`${controlChart.updatedAt}`,
                 })
                 .where(eq(controlChart.id, chart.id));

@@ -12,7 +12,6 @@ export type DnsRecordView = {
   name: string
   value: string
   priority?: string
-  /** The provider's per-record state, when it reports one. */
   status?: string
 }
 
@@ -40,7 +39,6 @@ function RecordField({
 }: {
   label: string
   value: string
-  /** What the copy button copies, naming the record. */
   copySubject: string
   className?: string
 }) {
@@ -57,11 +55,6 @@ function RecordField({
   )
 }
 
-/**
- * DNS records to publish, one block per record with a copy button on the host
- * and on the value (each named after its record). The values are shown exactly
- * as the provider returned them: never reformatted.
- */
 export function DnsRecordList({
   records,
   'aria-label': ariaLabel = t`Registros DNS`,
@@ -120,10 +113,6 @@ export type SetupStep = {
   state: 'done' | 'current' | 'todo'
 }
 
-/**
- * The steps of a multi-step setup, top to bottom: done steps carry a check,
- * the current one is filled with the brand colour, the rest are quiet.
- */
 export function SetupSteps({
   steps,
   'aria-label': ariaLabel = t`Etapas da configuração`,

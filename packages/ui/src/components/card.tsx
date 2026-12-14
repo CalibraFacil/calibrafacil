@@ -5,7 +5,6 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/utils";
 
 export type CardProps = useRender.ComponentProps<"div"> & {
-  /** `sm` tightens the header, panel and footer padding to 16px. */
   size?: "default" | "sm";
 };
 
@@ -259,5 +258,4 @@ export function CardFooter({
   });
 }
 
-/** The shadcn name for `CardPanel`, kept for existing call sites. */
 export { CardPanel as CardContent };

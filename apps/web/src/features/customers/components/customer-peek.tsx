@@ -13,10 +13,6 @@ import {
 import { customerPeekNextStep } from '@/features/customers/peek-model'
 import { customerDetailQueryOptions } from '@/features/customers/queries'
 
-/**
- * The peek of a customer: its record fields (CNPJ, contact, group, portal),
- * links to its instruments and calibrations, and "Nova OS" (spec §4).
- */
 export function CustomerPeek({
   peek,
   id,

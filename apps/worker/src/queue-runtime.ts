@@ -1,7 +1,3 @@
-// The DB-queue runtime of the always-on worker (`bun.ts`, also `pnpm dev:worker`
-// locally): builds the worker `Env` from the validated configuration, claims
-// `app_queue_job` rows (`FOR UPDATE SKIP LOCKED`), runs them through
-// `processBackgroundJob`, then completes/fails them with backoff.
 import { randomBytes } from "node:crypto";
 import { hostname } from "node:os";
 import {
@@ -39,12 +35,6 @@ export type QueueRuntimeConfig = {
   staleAfterMs: number;
 };
 
-/**
- * Names this worker in the queue (`locked_by`, the fencing token). The process id
- * alone is the same in every container replica (it is 1 or close to it), so two
- * replicas would share an identity and fence each other's leases: it carries the
- * host name and a random suffix too.
- */
 export function defaultWorkerId(): string {
   return `${hostname()}-${process.pid}-${randomBytes(4).toString("hex")}`;
 }
@@ -59,12 +49,6 @@ export function readQueueConfig(): QueueRuntimeConfig {
   };
 }
 
-/**
- * Builds the worker environment from the validated worker configuration: a
- * missing database, storage credential or key throws one aggregated error
- * listing every problem. The mapping itself is `createJobsEnv` (jobs-core), the
- * same one the API's in-process runner uses.
- */
 export function createWorkerEnv(): WorkerEnv {
   const config = loadWorkerConfig();
   setProcessEnvDefault("NODE_ENV", "production");
@@ -72,12 +56,6 @@ export function createWorkerEnv(): WorkerEnv {
   return createJobsEnv(config);
 }
 
-// Idempotency-ledger gate for one claimed row. The receipt key is
-// the app_queue_job row id, stable across stale-lease reclaims of the SAME row
-// — a new enqueue for the same business id is a new row and always runs.
-// `owned: true` means this worker holds the receipt lease and must settle it
-// (complete on ack, release on failure). Fail open: a ledger error never
-// blocks a job.
 type ReceiptDecision = {
   job: ClaimedQueueJob;
   run: boolean;
@@ -110,12 +88,9 @@ async function decideWithReceipt(
   );
   if (mode === "shadow") return { job, run: true, owned: false };
 
-  // Enforce mode: settle the row without re-running the work.
   if (claim.outcome === "duplicate-completed") {
     await completeQueueJob(job.id, workerId);
   } else {
-    // Another worker holds a live lease (stale reclaim raced a slow run):
-    // back off through the normal retry path instead of running twice.
     await failQueueJob(
       job.id,
       workerId,
@@ -135,8 +110,6 @@ async function settleReceipt(
     idempotencyKey: appQueueJobReceiptKey(decision.job.id),
   };
   try {
-    // Release on failure expires the lease immediately so the queue's own
-    // 5s·2^n retry backoff is not blocked behind the full receipt lease.
     await (succeeded
       ? completeQueueReceipt(params)
       : releaseQueueReceipt(params));
@@ -148,16 +121,6 @@ async function settleReceipt(
   }
 }
 
-// Claim and process up to `batchSize` jobs. Returns the number of jobs claimed
-// so callers can loop (drain) or schedule the next poll. Does NOT release stale
-// jobs — callers decide when to do that (once per poll tick / once per drain).
-//
-// Rows are claimed ONE AT A TIME and each is processed before the next is
-// claimed. Claiming a whole batch up front stamps every row with the same
-// `locked_at`, so a row queued behind slow jobs would hold an aging lease it is
-// not using — long enough for another drainer or the backstop cron to reclaim it
-// and, on its final attempt, dead-letter (and reject) a healthy certificate. A
-// row still waiting is PENDING and untouched; its lease starts when its turn does.
 async function claimAndProcessBatch(
   env: WorkerEnv,
   workerId: string,
@@ -168,30 +131,24 @@ async function claimAndProcessBatch(
   let claimedCount = 0;
 
   for (let slot = 0; slot < batchSize; slot += 1) {
-    // A shutdown claims nothing more: the job in hand was the last.
     if (isStopping()) break;
-    // oxlint-disable-next-line eslint/no-await-in-loop -- one row is claimed only once the previous one is settled; see above.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     const [job] = await claimQueueJobs(workerId, 1);
     if (!job) break;
     claimedCount += 1;
 
-    // oxlint-disable-next-line eslint/no-await-in-loop -- receipt claims are cheap single-row upserts.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     const decision = await decideWithReceipt(job, workerId, mode);
     if (!decision.run) continue;
 
     console.log(`[Worker] Claimed queue job ${job.id}`);
-    // oxlint-disable-next-line eslint/no-await-in-loop -- jobs run sequentially by design.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await processClaimedJob(env, decision, workerId);
   }
 
   return claimedCount;
 }
 
-// Settle the row FIRST, fenced by this worker's lease, and settle the receipt
-// only when that applied. A fenced-out worker (its lease expired and the row was
-// reclaimed) no longer owns the row — and by extension not the receipt the new
-// owner claimed — so it must not complete or release either, or it would
-// clobber the new owner's state.
 async function processClaimedJob(
   env: WorkerEnv,
   decision: ReceiptDecision,
@@ -200,16 +157,12 @@ async function processClaimedJob(
   const { job } = decision;
 
   try {
-    // claimQueueJobs already counted this delivery in `attempts`; failQueueJob
-    // dead-letters the row once it reaches `maxAttempts`, so that delivery's
-    // failure is final.
     await processBackgroundJob(env, job.payload, {
       attempt: job.attempts,
       maxAttempts: job.maxAttempts,
     });
   } catch (error) {
     log.error(`[Worker] Queue job ${job.id} failed`, { error });
-    // The real error is recorded as the job's last_error.
     if (await failQueueJob(job.id, workerId, error)) {
       await settleReceipt(decision, false);
     }
@@ -221,12 +174,6 @@ async function processClaimedJob(
   }
 }
 
-// Reclaim expired PROCESSING leases. A row whose lease expired on its final
-// attempt is dead-lettered (FAILED) instead of re-queued — a job that crashes the
-// worker process must not be re-claimed forever — and the certificate it left in
-// GENERATING_PDF is marked RENDER_FAILED here, since no worker will ever finish it.
-// The move is best-effort: the queue-backstop cron's stuck-render sweep is the
-// safety net, so a failure must never stop the drain.
 async function reclaimStaleJobs(staleAfterMs: number): Promise<void> {
   const { deadLettered } = await releaseStaleQueueJobs(staleAfterMs);
   if (deadLettered.length === 0) return;
@@ -239,8 +186,6 @@ async function reclaimStaleJobs(staleAfterMs: number): Promise<void> {
   });
 }
 
-// Release stale jobs, then claim + process one batch. Used by the poller
-// (`bun.ts`) on each tick.
 export async function processQueueBatch(
   env: WorkerEnv,
   config: QueueRuntimeConfig,

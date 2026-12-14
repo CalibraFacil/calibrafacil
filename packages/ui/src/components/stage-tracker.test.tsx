@@ -153,7 +153,6 @@ describe("StageTracker", () => {
       expect(within(row(index)).getByText(stage.label)).toBeTruthy();
     }
     expect(items[2]?.getAttribute("aria-current")).toBe("step");
-    // The next step sits inside the current stage's row, not after the list.
     expect(
       within(row(2)).getByText("Próximo: revisão técnica por um aprovador"),
     ).toBeTruthy();

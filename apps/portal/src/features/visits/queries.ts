@@ -22,7 +22,6 @@ function fetchVisits(): Promise<PortalVisitsResponse> {
   return portalApi.visits.list();
 }
 
-/** On-site visits scheduled for the customer (excludes cancelled). */
 export function usePortalVisits() {
   const keys = usePortalKeys();
   return useQuery({
@@ -40,7 +39,6 @@ function useInvalidateVisits() {
   };
 }
 
-/** One-tap "Confirmar presença" on a proposed/confirmed visit. */
 export function useConfirmVisitPresence() {
   const invalidate = useInvalidateVisits();
   return useMutation({
@@ -60,7 +58,6 @@ export type RequestVisitRescheduleInput = {
   preferredWindows: Array<PortalVisitPreferredWindow>;
 };
 
-/** "Solicitar reagendamento" — opens a request the lab resolves. */
 export function useRequestVisitReschedule() {
   const invalidate = useInvalidateVisits();
   return useMutation({
@@ -93,7 +90,6 @@ export const PREFERRED_PERIOD_LABELS: Record<
   ANY: msg`Qualquer horário`,
 };
 
-/** A visit the customer can still act on (confirm / ask to reschedule). */
 export function isVisitActionable(visit: PortalVisit): boolean {
   if (visit.status !== "PROPOSED" && visit.status !== "CONFIRMED") {
     return false;

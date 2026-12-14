@@ -1,16 +1,3 @@
-// Custom oxlint plugin encoding Calibra Fácil's architectural boundaries as
-// deterministic lint rules. Loaded via `jsPlugins` in the root .oxlintrc.json, so
-// every per-package `oxlint` run (pnpm lint / CI) enforces the boundaries that
-// previously relied on manual `rg` scans.
-//
-// A rule whose legacy violations are not all gone carries a LEGACY_BASELINE
-// ratchet: existing violations are grandfathered with exact per-file counts while
-// net-new ones fail, and an entry that allows more than the file has fails too
-// (stale, so a migrated site cannot keep allowing a new one). Only
-// no-json-error-body-in-routes, no-calibration-job-update-outside-owner,
-// no-process-env and no-raw-palette-color-classes have a baseline (the palette one
-// is generated and checked by its own test); every other rule reports every
-// occurrence.
 import noApiImportInFrontend from "./rules/no-api-import-in-frontend.ts";
 import noCalibrationJobUpdateOutsideOwner from "./rules/no-calibration-job-update-outside-owner.ts";
 import noJobAuditInsertOutsideOwner from "./rules/no-job-audit-insert-outside-owner.ts";

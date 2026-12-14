@@ -579,7 +579,6 @@ INSERT INTO services (
           performedAt: null,
           approvedAt: null,
           isOverdue: true,
-          // Whole laboratory days to the due day: the same list shape the cloud sends.
           daysUntilDue: labDaysUntil(new Date("2026-01-20T00:00:00.000Z")),
           createdAt: now,
           updatedAt: now,
@@ -714,9 +713,6 @@ INSERT INTO services (
     database.close();
   });
 
-  // §7.8.2.1(n). Desktop is where deviations actually get noticed — the
-  // technician is standing at the instrument — so the value has to survive the
-  // local write AND reach the outbox, or it is discarded without a trace.
   it("persists method deviations and pushes them to the outbox", () => {
     const database = openLocalDatabase({ filePath: createTempDatabasePath() });
     const now = new Date("2026-01-15T10:00:00.000Z").toISOString();
@@ -1134,8 +1130,6 @@ WHERE outbox.event_id = 'event-conflict'
       outbox_status: "conflict",
       sync_state: "conflict",
     });
-    // Behaviour change: the push response's newCursor is a batch marker, not a
-    // pull position, so applying a push result no longer writes sync_cursors.
     expect(
       database.prepare("SELECT cursor FROM sync_cursors").get(),
     ).toBeUndefined();
@@ -1333,7 +1327,6 @@ WHERE outbox.event_id = 'event-conflict'
 
     expect(row).toEqual({
       outbox_status: "discarded",
-      // The reason it was held stays on the row: part of the audit trace.
       last_error: "status_transition: conflict requires review",
       sync_state: "discarded",
     });
@@ -1743,8 +1736,6 @@ WHERE certificate_drafts.id = 'certificate-draft:local'
         .get(),
     );
 
-    // The cloud issues certificates; a sync result can never publish one into
-    // the local job. The URL only ever arrives through a pull of the cloud row.
     expect(row).toEqual({
       draft_sync_state: "local",
       job_status: "REVIEW",

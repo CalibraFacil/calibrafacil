@@ -46,11 +46,6 @@ import {
 
 type StageInput = Parameters<typeof buildServiceOrderWorkflowStages>[0]
 
-/**
- * The service-order machine as the SO page's stages: intake (done once the
- * order exists), then evaluation, quote, execution and delivery with the
- * page's own hints. A stage the order never needed reads as passed.
- */
 function serviceOrderStages(order: StageInput): Stage[] {
   if (order.status === 'canceled') return []
   const stages: Stage[] = [{ id: 'intake', label: t`Entrada`, state: 'done' }]
@@ -70,7 +65,6 @@ function serviceOrderStages(order: StageInput): Stage[] {
   return stages
 }
 
-/** The sentence under the tracker, from the SO page's own next step. */
 function serviceOrderNextSentence(order: StageInput): string {
   const step = buildServiceOrderNextStep(order)
   const description = step.description
@@ -80,14 +74,6 @@ function serviceOrderNextSentence(order: StageInput): string {
   return `${step.title}. ${description}`
 }
 
-/**
- * The detail pane of a service order in Entrada: plate, the SO record's
- * stages and its one primary command (`buildServiceOrderPrimaryAction`,
- * the same the SO page's header runs). A command that needs a form
- * (evaluation, quote, delivery) opens the order on that stage, where the form
- * and its commit button live; Entrada never re-implements it. Starting the
- * execution needs no input, so it runs here, server-confirmed.
- */
 export function IntakeServiceOrderDetail({
   publicId,
   enabled,

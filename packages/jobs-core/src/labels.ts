@@ -26,10 +26,6 @@ import { bucketBinding, fetchOrgRefById } from "./storage-helpers.js";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { log } from "./log";
 
-// =============================================================================
-// LABEL GENERATION FUNCTIONS
-// =============================================================================
-
 async function fetchLabelData(
   client: Client,
   jobId: number,
@@ -73,7 +69,7 @@ async function fetchLabelData(
       labName: row.lab_name || "Laboratório",
       assetTag: row.asset_tag || "-",
       calibrationDate: row.performed_at,
-      qrCodeDataUrl: "", // Will be filled after QR generation
+      qrCodeDataUrl: "",
       timeZone: resolveLabTimeZone(row.lab_time_zone),
     },
     verificationToken: row.verification_token,
@@ -110,13 +106,10 @@ async function updateJobWithLabel(
   });
 }
 
-/**
- * Generates a small PDF for thermal printer labels (50mm x 30mm) via Gotenberg.
- */
 async function generateLabelPdf(env: Env, html: string): Promise<Uint8Array> {
   return gotenbergHtmlToPdf(env, html, {
-    paperWidth: "1.9685", // 50mm
-    paperHeight: "1.1811", // 30mm
+    paperWidth: "1.9685",
+    paperHeight: "1.1811",
     printBackground: "true",
     preferCssPageSize: "true",
     marginTop: "0",
@@ -126,9 +119,6 @@ async function generateLabelPdf(env: Env, html: string): Promise<Uint8Array> {
   });
 }
 
-/**
- * Process a label generation job
- */
 export async function processLabelJob(
   env: Env,
   jobId: number,
@@ -139,8 +129,6 @@ export async function processLabelJob(
 
   try {
     const dbFetchStart = performance.now();
-    // The message names a job, not its laboratory: learn the laboratory on the
-    // system path, then read and write per job in transactions that name it.
     const jobOrganizationId = await findJobOrganization(env, jobId);
     const data = jobOrganizationId
       ? await withOrgDbClient(env, jobOrganizationId, (client) =>
@@ -155,7 +143,6 @@ export async function processLabelJob(
       return { success: false, error: "Job not found" };
     }
 
-    // The QR is an SVG: the worker has no canvas.
     const qrStart = performance.now();
     const verificationUrl = certificateVerificationUrl(data.verificationToken);
     const qrSvg = await QRCode.toString(verificationUrl, {
@@ -165,7 +152,6 @@ export async function processLabelJob(
       errorCorrectionLevel: "M",
       color: { dark: "#000000", light: "#ffffff" },
     });
-    // Convert SVG to data URL for embedding in HTML
     const qrCodeDataUrl = `data:image/svg+xml;base64,${btoa(qrSvg)}`;
     console.log(
       `[LABEL ${jobId}] QR generation: ${Math.round(performance.now() - qrStart)}ms`,
@@ -216,8 +202,6 @@ export async function processLabelJob(
     const labelUrl = storedObjectUrl(key);
 
     const dbUpdateStart = performance.now();
-    // The job update and its audit row commit together, in a transaction that
-    // names the laboratory.
     await withOrgDbClient(env, orgId, (client) =>
       updateJobWithLabel(client, jobId, labelUrl, userId),
     );

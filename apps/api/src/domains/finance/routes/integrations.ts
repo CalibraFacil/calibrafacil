@@ -148,7 +148,6 @@ const OAuthCallbackQuerySchema = z.object({
   state: z.string().trim().min(1),
 });
 
-/** The Client ID OAuth uses for a laboratory: its own, else the server's. */
 function effectiveContaAzulClientId(
   app: Awaited<ReturnType<typeof getContaAzulAppSummary>>,
   env: IntegrationsBindings,
@@ -158,11 +157,6 @@ function effectiveContaAzulClientId(
     : (getServerContaAzulCredentials(env)?.clientId ?? null);
 }
 
-/**
- * Tokens belong to the application that issued them, so a connection made with
- * another Client ID cannot be refreshed: say so now rather than when the next
- * sync fails. A new secret for the same Client ID keeps the connection.
- */
 async function requireContaAzulReconnectAfterAppChange(params: {
   organizationId: string;
   clientIdBefore: string | null;
@@ -206,7 +200,6 @@ async function resolveContaAzulOAuthCallbackContext(state: {
   userId: string;
   sessionId: string;
 }) {
-  // The signed OAuth state names the laboratory, so the lookup runs in it.
   const [record] = await orgDb(state.organizationId).transaction((o) =>
     o
       .select({
@@ -472,10 +465,6 @@ async function upsertContaAzulConnection(params: {
     params.organizationId,
     { userId: params.actorUserId, ipAddress: null },
     async ({ o, tx }) => {
-      // Serialize concurrent OAuth callbacks for the same org+provider so two
-      // first-time connect requests cannot both pass findFirst and insert
-      // duplicate organization_integration rows. Lock is transaction-scoped and
-      // released on commit/rollback.
       await tx.execute(
         sql`SELECT pg_advisory_xact_lock(hashtextextended(${`integration:conta_azul:${params.organizationId}`}, 0))`,
       );
@@ -513,10 +502,6 @@ async function upsertContaAzulConnection(params: {
       });
 
       if (existing) {
-        // Re-authorization may target a different Conta Azul account. Prior
-        // integration_object_link rows and sync cursors are tied to the old
-        // remote-account identity, so wipe them — callers must re-sync after a
-        // reconnect.
         if (existing.connection) {
           await o
             .delete(integrationObjectLink)
@@ -599,7 +584,6 @@ function decryptContaAzulTokenBundle(params: {
   );
 }
 
-/** Omie is never active next to another financial ERP: connect it off first. */
 async function refuseWhileOmieActive(organizationId: string) {
   const omie = await orgDb(organizationId).transaction((o) =>
     findOtherActiveFinancialErp(
@@ -621,7 +605,6 @@ const adminOnly = [
   requireRole(["admin", "owner"]),
 ];
 
-/** What the catalog dropdowns show when Conta Azul fails without saying why. */
 const CATALOG_FAILURE_MESSAGE: Record<ContaAzulCatalogKey, string> = {
   accounts: "Falha ao carregar contas financeiras",
   categories: "Falha ao carregar categorias",
@@ -645,11 +628,6 @@ export const integrationsRouter = createRouter<{
   Bindings: IntegrationsBindings;
 }>();
 
-/**
- * The 500 for a sync run that could not be queued. The cause (a failed insert
- * into the job queue carries SQL) goes to the redacted reporter; the body
- * carries a fixed pt-BR message.
- */
 function dispatchFailed(error: unknown, organizationId: string) {
   reportServerError(error, {
     surface: "api",
@@ -698,8 +676,6 @@ mount(
     const session = c.get("session");
     const credentials = body;
 
-    // Conta Azul answers a made-up code differently for a wrong pair, so a
-    // typo is caught here instead of after a round trip through its login.
     const check = await checkContaAzulAppCredentials({
       credentials,
       redirectUri: resolveContaAzulRedirectUri(c.env),
@@ -896,8 +872,6 @@ mount(
     const integrationId = crypto.randomUUID();
     const connectionId = crypto.randomUUID();
 
-    // The integration, its connection and the events that record them commit
-    // together.
     await withOrg(member.organizationId, requestActor(c), async ({ o }) => {
       await o.insert(organizationIntegration).values({
         id: integrationId,
@@ -1143,8 +1117,6 @@ mount(
         await o
           .update(organizationIntegration)
           .set({
-            // `recover` (INTEGRATION_MACHINE): an integration that needed
-            // the lab is active again; any other status is kept.
             status: INTEGRATION_MACHINE.canTransition(
               record.integration.status,
               "recover",
@@ -1227,8 +1199,6 @@ mount(
     await requireLabContaAzulIntegration(member.organizationId, id);
 
     await withOrg(member.organizationId, requestActor(c), async ({ o }) => {
-      // Clear remote-link state so a fresh reconnect cannot reuse stale
-      // links that belong to the prior Conta Azul account.
       await o
         .delete(integrationObjectLink)
         .where(eq(integrationObjectLink.integrationId, id));
@@ -1432,13 +1402,6 @@ mount(
   },
 );
 
-/**
- * A manual run of one Conta Azul poll (billing, payables, fiscal, protocols,
- * drift): the integration must exist and be active, the run is an audited
- * action of the member, and a failure writes the poll's `.failed` event of the
- * integration before it answers. Event names come from `contaAzulPollEvents`,
- * the same ones the scheduled runs write.
- */
 async function runContaAzulPoll<
   R extends {
     processedCount: number;
@@ -1732,8 +1695,6 @@ mount(
         await o
           .update(organizationIntegration)
           .set({
-            // `recover` (INTEGRATION_MACHINE): an integration that needed
-            // the lab is active again; any other status is kept.
             status: INTEGRATION_MACHINE.canTransition(
               record.integration.status,
               "recover",
@@ -1898,8 +1859,6 @@ mount(
       );
     }
 
-    // The run row and the event that requests it commit together; the
-    // dispatch below (queue, remote calls) runs after.
     const runId = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -2060,7 +2019,6 @@ mount(
     const input = body;
     const record = await requireLabIntegration(member.organizationId, id);
 
-    // `enable` leaves DISABLED only; ACTION_REQUIRED must reconnect first.
     if (
       input.enabled &&
       !INTEGRATION_MACHINE.canTransition(record.integration.status, "enable") &&
@@ -2072,9 +2030,6 @@ mount(
       );
     }
 
-    // Omie is never active next to another financial ERP (the billing
-    // export sends to "the" active one): enabling Omie needs every other one
-    // off, enabling another needs Omie off.
     if (input.enabled && record.integration.status !== "ACTIVE") {
       const other = await orgDb(member.organizationId).transaction((o) =>
         findOtherActiveFinancialErp(
@@ -2104,8 +2059,6 @@ mount(
           updatedBy: session.user.id,
           updatedAt: new Date(),
         })
-        // Compare-and-set on the status the toggle was checked against: a
-        // concurrent refresh failure (ACTION_REQUIRED) is not overwritten.
         .where(
           and(
             eq(organizationIntegration.id, id),
@@ -2401,8 +2354,6 @@ mount(
   },
 );
 
-// Not an SDK endpoint: the browser lands here from Conta Azul's authorization
-// page (the redirect URI) and is answered with a redirect, never JSON.
 integrationsRouter.get(
   "/conta-azul/oauth/callback",
   zValidator("query", OAuthCallbackQuerySchema),
@@ -2417,15 +2368,12 @@ integrationsRouter.get(
         stateSecret,
       });
     } catch {
-      // Expired/tampered/replayed state is a client error, not a server fault.
       return c.redirect(
         buildContaAzulOAuthErrorUrl(c.env, null, "invalid_state"),
       );
     }
 
     const callbackContext = await resolveContaAzulOAuthCallbackContext(state);
-    // The laboratory's application; removed since the flow started → nothing
-    // can redeem the code.
     const config = await resolveContaAzulOAuthConfig({
       organizationId: callbackContext.organizationId,
       env: c.env,
@@ -2444,7 +2392,6 @@ integrationsRouter.get(
         code: input.code,
       });
     } catch (error) {
-      // Provider-rejected code (invalid/expired) → recoverable client error.
       if (error instanceof ContaAzulOAuthError) {
         return c.redirect(
           buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "exchange_failed"),
@@ -2497,8 +2444,6 @@ integrationsRouter.get(
   },
 );
 
-// Plain routes below: nothing in the frontends calls them (the list already
-// carries each integration's overview, last runs and last events).
 integrationsRouter.get(
   "/:id/overview",
   ...requireLabProtected,

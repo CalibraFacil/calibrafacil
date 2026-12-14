@@ -1,12 +1,3 @@
-/**
- * REQ-ASSIGN-RULE: "may this member be assigned work in this unit" is ONE rule
- * (`assignableMemberCondition`, lib/tenant-refs.ts), whichever way it is asked:
- * the technician picker (GET /technicians/list), the assignment guards
- * (`isAssignableTechnician`, used by assign / edit / createCalibrationJob / visits
- * / service orders). The organization role must hold `calibration.execute`
- * (packages/auth access.ts); an org admin/owner reaches every unit, anyone else
- * needs a technician / unit_admin assignment in the unit.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { organizationUnit } from "@calibra-facil/db/schema";
 import { jobsRouter } from "./routes/jobs";
@@ -65,7 +56,6 @@ async function seedWorld() {
       unitId: lab.unitId,
       unitRole: "technician",
     }),
-    // Holds a technician assignment, but the role cannot execute a calibration.
     memberHere: await seedExtraMember({
       orgId: lab.orgId,
       userId: "member-here",
@@ -118,8 +108,6 @@ describe("REQ-ASSIGN-RULE: one assignable-technician rule", () => {
       (row: { id: string }) => row.id,
     );
 
-    // The role that executes and the unit assignment decide: org admins and
-    // owners anywhere, technician/operator with an assignment here.
     expect(guarded.toSorted()).toEqual(
       [lab.userId, "admin-org", "tech-here", "operator-here"].toSorted(),
     );
@@ -134,7 +122,6 @@ describe("REQ-ASSIGN-RULE: one assignable-technician rule", () => {
         o,
       ),
     );
-    // A role that cannot execute is never assignable, in any unit.
     expect(guarded).toBe(false);
   });
 });

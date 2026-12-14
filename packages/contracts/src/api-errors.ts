@@ -1,17 +1,4 @@
-/**
- * Registry of the stable error codes the API puts in `{ error, code }` bodies.
- *
- * This is the ONE place a code is declared. The server (`apps/api`) builds
- * `DomainError`s from it, `packages/client-runtime` surfaces it on
- * `CalibraApiError.code`, and the frontends branch on it instead of parsing
- * the pt-BR `error` text. To add a code: append it here, throw it from the
- * route, done — a typo anywhere else is a compile error.
- *
- * Codes are snake_case and never reused for a different meaning. Removing or
- * renaming one is a breaking API change.
- */
 export const API_ERROR_CODES = [
-  // Generic fall-backs for failures that have no dedicated code yet.
   "invalid_request",
   "unauthenticated",
   "forbidden",
@@ -19,18 +6,13 @@ export const API_ERROR_CODES = [
   "conflict",
   "unprocessable",
 
-  // Cross-cutting.
   "record_immutable",
   "concurrent_update",
   "idempotency_conflict",
   "idempotency_in_progress",
   "missing_idempotency_key",
-  // Lifecycle state machines (packages/schemas machines): the record left the
-  // state the command was checked from (a lost compare-and-set), or the database
-  // guard refused a move its machine does not list.
   "status_transition_conflict",
 
-  // Job status machine.
   "job_status_conflict",
   "job_not_found",
   "job_not_cancelable",
@@ -73,7 +55,6 @@ export const API_ERROR_CODES = [
   "certificate_not_found",
   "certificate_not_ready",
 
-  // Customers, assets, units, services.
   "customer_not_found",
   "customer_create_failed",
   "customer_group_not_found",
@@ -97,7 +78,6 @@ export const API_ERROR_CODES = [
   "service_not_found",
   "technician_not_found",
 
-  // Quality records (SPC, proficiency testing) and the laboratory's setup.
   "control_chart_not_found",
   "control_chart_exists",
   "control_chart_already_escalated",
@@ -113,8 +93,6 @@ export const API_ERROR_CODES = [
   "member_not_found",
   "unit_default_not_archivable",
   "unit_active_required",
-  // Methods (the lifecycle machine, the dimensional gate, the template catalog)
-  // and the commercial services built on them.
   "method_not_found",
   "method_name_taken",
   "method_not_editable",
@@ -132,11 +110,9 @@ export const API_ERROR_CODES = [
   "method_asset_type_mismatch",
   "template_not_found",
   "template_acknowledgements_missing",
-  // Quality records (non-conformances, CAPA).
   "non_conformance_not_found",
   "capa_not_found",
 
-  // Service requests.
   "request_not_found",
   "request_not_editable",
   "request_not_cancelable",
@@ -144,7 +120,6 @@ export const API_ERROR_CODES = [
   "request_status_invalid",
   "request_already_active",
 
-  // On-site visits.
   "visit_not_found",
   "visit_closed",
   "visit_not_proposed",
@@ -152,7 +127,6 @@ export const API_ERROR_CODES = [
   "visit_reschedule_pending",
   "visit_reschedule_request_not_found",
 
-  // Service orders (OS), their quotes and the public approval links.
   "service_order_not_found",
   "service_order_invalid_asset",
   "service_order_source_not_found",
@@ -180,8 +154,6 @@ export const API_ERROR_CODES = [
   "public_code_invalid",
   "public_code_throttled",
 
-  // Records retention: organization lifecycle and the
-  // customers / API keys that depend on it.
   "organization_confirmation_mismatch",
   "organization_already_deleted",
   "organization_suspended",
@@ -189,15 +161,11 @@ export const API_ERROR_CODES = [
   "customer_has_retained_records",
   "asset_has_open_work",
 
-  // Offline attachment upload leg (the desktop upload endpoints; the same
-  // refusals reach a pushed event as the upper-case codes of outbox-rejections.ts).
   "sync_attachment_type_not_allowed",
   "sync_attachment_too_large",
   "sync_attachment_not_uploaded",
   "sync_attachment_integrity_failed",
 
-  // Finance: billing documents, installments, agreements, certificate release,
-  // automatic send rules and the ERP export.
   "billing_document_not_found",
   "billing_document_not_draft",
   "billing_document_already_void",
@@ -231,7 +199,6 @@ export const API_ERROR_CODES = [
   "rule_customer_invalid",
   "rule_agreement_invalid",
 
-  // Integrations (ERP connections, Conta Azul, sync runs, drift).
   "integration_not_found",
   "integration_provider_mismatch",
   "integration_mappings_invalid",
@@ -249,18 +216,14 @@ export const API_ERROR_CODES = [
   "conta_azul_app_missing",
   "conta_azul_app_rejected",
   "conta_azul_oauth_unavailable",
-  // One financial ERP is active per laboratory at a time.
   "integration_erp_already_active",
   "omie_credentials_rejected",
   "omie_unavailable",
 
-  // Webhooks.
   "webhook_not_found",
   "webhook_delivery_not_found",
   "payload_too_large",
 
-  // Laboratory settings and access: API keys, e-mail sending domains, SSO,
-  // sessions, notifications, invitations, the account-setup link and the signing credential's server configuration.
   "api_key_not_found",
   "email_domain_not_found",
   "email_domain_not_verified",
@@ -277,8 +240,6 @@ export const API_ERROR_CODES = [
   "lab_setup_delivery_failed",
   "signing_not_configured",
 
-  // Client portal and public verification: audit packs, out-of-tolerance
-  // notices and events, the portal's own host and domain.
   "portal_customer_not_linked",
   "certificate_payment_pending",
   "standard_certificate_not_available",
@@ -297,23 +258,14 @@ export const API_ERROR_CODES = [
   "invalid_verification_token",
   "certificate_integrity_record_missing",
 
-  // LEGACY (upper-case): shipped before this registry existed. Kept verbatim so
-  // existing clients keep working; new codes are snake_case.
-  // Shipped with the unit-governance route and asserted by its clients.
   "LAST_CALIBRATION_APPROVER",
-  // Shipped with the method routes' dimensional gate (DOM-10); the editor and
-  // the integration specs branch on it.
   "DIMENSIONAL_ERROR",
-  // The out-of-tolerance (§7.10) notification and impact-assessment routes.
   "ALREADY_ACKNOWLEDGED",
   "ASSESSMENT_SIGNED",
   "CONCLUSION_REQUIRED",
-  // The cloud approval route's role and roster refusals (`POST /jobs/:id/approve`),
-  // asserted by the web approval dialog and the approval specs.
   "APPROVAL_ROLE_NOT_PERMITTED",
   "APPROVAL_ROSTER_EMPTY",
   "APPROVER_NOT_AUTHORIZED_SIGNATORY",
-  // The out-of-tolerance flag (`POST /jobs/:id/flag-oot`).
   "JOB_NOT_APPROVED",
   "OOT_ALREADY_FLAGGED",
 ] as const;
@@ -326,11 +278,6 @@ export function isApiErrorCode(value: unknown): value is ApiErrorCode {
   return typeof value === "string" && API_ERROR_CODE_SET.has(value);
 }
 
-/**
- * HTTP statuses a `DomainError` may carry. 5xx stays a defect, not a domain
- * error. 410 and 429 are the public approval links' answers (a decided link,
- * a throttled code).
- */
 export type ApiErrorStatus = 400 | 401 | 403 | 404 | 409 | 410 | 422 | 429;
 
 export type ApiErrorJsonValue =
@@ -343,7 +290,6 @@ export type ApiErrorJsonValue =
 
 export type ApiErrorDetails = { [key: string]: ApiErrorJsonValue };
 
-/** Body of every domain-failure response: `error` stays the pt-BR display text. */
 export type ApiErrorBody = {
   error: string;
   code: ApiErrorCode;

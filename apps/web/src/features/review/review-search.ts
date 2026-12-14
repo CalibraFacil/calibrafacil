@@ -1,10 +1,3 @@
-/**
- * The decision queue's URL (`?tab=&item=`). Kept apart from the queue model:
- * the route's `validateSearch` runs in the router's eager route tree, so this
- * module must stay free of the evidence and list code (it would land in the
- * app's initial JS).
- */
-
 export const REVIEW_TABS = [
   'calibrations',
   'methods',
@@ -21,7 +14,6 @@ function isReviewTab(value: unknown): value is ReviewTab {
   return REVIEW_TABS.some((tab) => tab === value)
 }
 
-/** `?tab=&item=`: an unknown tab is dropped, an item is any non-empty code. */
 export function validateReviewSearch(
   search: Record<string, unknown>,
 ): ReviewSearch {

@@ -36,11 +36,6 @@ export const styles = {
     "m-0 font-mono text-[21px] font-bold leading-[1.2] tracking-[0.02em] text-brand tabular-nums",
 } as const;
 
-/**
- * Present when the lab sends from its OWN verified domain.
- * With a first-party envelope the "via CalibraFácil" wording is dropped —
- * it only exists because the default domain is shared.
- */
 export interface EmailBrandSender {
   organizationId: string;
   fromAddress: string;
@@ -57,10 +52,8 @@ export interface EmailBrand {
   timeZone?: string;
 }
 
-/** The platform name shown when a lab sends without its own brand. */
 const DEFAULT_BRAND_NAME = "CalibraFácil";
 
-/** The name an email speaks as: the lab's brand, else the platform's. */
 export function emailBrandName(brand?: EmailBrand): string {
   return brand?.name ?? DEFAULT_BRAND_NAME;
 }

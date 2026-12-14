@@ -123,8 +123,6 @@ describe('rankHits', () => {
       ],
       'mar',
     )
-    // "Marte" and the longer "Marte Indústria…" start with it, "Nova Marte SA"
-    // only has it as a later word: that is a name prefix too, but a looser one.
     expect(ranked.map((entry) => entry.hit.key)).toEqual([
       'customer:1',
       'customer:2',

@@ -30,7 +30,6 @@ describe("Unit-expression parser (REQ-DIM-003)", () => {
         dimension({ L: rational(1), T: rational(-2) }),
       ),
     ).toBe(true);
-    // µm/(m·K) → L/(L·Θ) = Θ⁻¹  (linear thermal-expansion coefficient)
     expect(
       dimensionsEqual(dimOf("µm/(m·K)"), dimension({ Θ: rational(-1) })),
     ).toBe(true);
@@ -132,7 +131,6 @@ describe("Parser ⊇ registry (REQ-DIM-002 / REQ-DIM-003)", () => {
   it("empty / whitespace input is unknown, not dimensionless", () => {
     expect(parseUnitExpression("").ok).toBe(false);
     expect(parseUnitExpression("   ").ok).toBe(false);
-    // sanity: DIMENSIONLESS is the zero vector, reachable only via a real token
     expect(isDimensionless(DIMENSIONLESS)).toBe(true);
   });
 });

@@ -34,8 +34,6 @@ export function useJobsListData({
     [organizationId, page, search, statusFilter, due, technicianId],
   )
 
-  // The list options keep the previous page's rows as placeholder data, so
-  // paging and filtering never flash back to the skeleton.
   return useQuery({
     ...jobsListQueryOptions(queryInput),
     enabled: Boolean(activeOrganizationId) && enabled,

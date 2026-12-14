@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 
 import { signInLinkFor } from './inbox'
 
-// A customer of the demo laboratory signs in to the client portal with the
-// e-mailed link and sees their instruments.
 const portalURL = process.env.STACK_PORTAL_URL ?? 'http://localhost:5174'
 const email =
   process.env.STACK_PORTAL_EMAIL ?? 'qualidade@coxilhabranca.example'

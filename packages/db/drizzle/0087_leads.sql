@@ -1,5 +1,3 @@
--- SEO / lead-gen track B — on-site marketing lead capture.
--- A public, unauthenticated inbound form writes here; NOT org-scoped.
 CREATE TABLE "leads" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,

@@ -8,8 +8,6 @@ import {
 
 describe('normalizeEmailDnsRecords', () => {
   it('keeps the provider values exactly as given', () => {
-    // Re-deriving a DKIM value is how a lab publishes something that never
-    // verifies, so this only reshapes for rendering.
     const records = normalizeEmailDnsRecords([
       {
         type: 'CNAME',
@@ -57,8 +55,6 @@ describe('normalizeEmailDnsRecords', () => {
 
 describe('looksLikeApexDomain', () => {
   it('recognises a Brazilian apex as three labels', () => {
-    // laboratorio.com.br is an apex even though it has three labels; counting
-    // alone would call every .com.br domain a subdomain.
     expect(looksLikeApexDomain('laboratorio.com.br')).toBe(true)
     expect(looksLikeApexDomain('certificados.laboratorio.com.br')).toBe(false)
   })

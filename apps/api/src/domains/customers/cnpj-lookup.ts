@@ -5,18 +5,6 @@ import {
   normalizeCnpj,
 } from "@calibra-facil/shared/cnpj";
 
-/**
- * Server-side CNPJ registry lookup used to pre-fill the customer cadastro.
- *
- * Source of truth is the Receita Federal open-data dump, fetched through two free,
- * key-less mirrors: OpenCNPJ (primary — purpose-built, 50 req/s per IP, returns the raw
- * RFB strings verbatim) with BrasilAPI as fallback. Both return `razao_social` exactly as
- * registered (uppercase, no accents, with any "- EM RECUPERACAO JUDICIAL" suffix), which is
- * what we store as the canonical `customer.name`. `nome_fantasia` feeds the new trade name.
- *
- * The mapping functions are pure (and unit-tested); only `fetchCnpjRegistration` does I/O.
- */
-
 type CnpjAddress = {
   cep: string | null;
   street: string | null;
@@ -28,15 +16,11 @@ type CnpjAddress = {
 };
 
 export type CnpjLookupResult = {
-  /** Formatted XX.XXX.XXX/XXXX-XX (letter-safe). */
   taxId: string;
-  /** Razao social — the legal name, stored verbatim from the RFB. */
   name: string;
-  /** Nome fantasia (trade name), when the RFB has one. */
   tradeName: string | null;
   email: string | null;
   phone: string | null;
-  /** Situacao cadastral (e.g. "ATIVA"). Informational; not persisted today. */
   status: string | null;
   address: CnpjAddress;
 };
@@ -54,7 +38,6 @@ function cleanText(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
-/** Collapse the RFB's padded multi-space fields ("LOTE  013     QUADRA066") to single spaces. */
 function normalizeWhitespace(value: string | null | undefined): string | null {
   const collapsed = (value ?? "").replace(/\s+/g, " ").trim();
   return collapsed ? collapsed : null;
@@ -85,8 +68,6 @@ function formatPhone(digits: string | null | undefined): string | null {
     ? `(${ddd}) ${rest.slice(0, 5)}-${rest.slice(5)}`
     : `(${ddd}) ${rest.slice(0, 4)}-${rest.slice(4)}`;
 }
-
-// --- OpenCNPJ (primary) -----------------------------------------------------
 
 const OpenCnpjSchema = z.looseObject({
   razao_social: z.string().optional(),
@@ -145,8 +126,6 @@ export function mapOpenCnpj(
   };
 }
 
-// --- BrasilAPI (fallback) ---------------------------------------------------
-
 const BrasilApiSchema = z.looseObject({
   razao_social: z.string().optional(),
   nome_fantasia: z.string().optional(),
@@ -192,8 +171,6 @@ export function mapBrasilApi(
   };
 }
 
-// --- I/O --------------------------------------------------------------------
-
 type ProviderOutcome =
   | { status: "ok"; result: CnpjLookupResult }
   | { status: "not-found" }
@@ -217,11 +194,6 @@ async function tryProvider(
   }
 }
 
-/**
- * Resolve a CNPJ against OpenCNPJ, falling back to BrasilAPI on a provider error.
- * A clean "not found" from either mirror is reported as not-found (no point retrying);
- * only transport/5xx errors cascade to the fallback.
- */
 export async function fetchCnpjRegistration(
   rawCnpj: string,
 ): Promise<CnpjLookupOutcome> {

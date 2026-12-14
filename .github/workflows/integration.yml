@@ -1,16 +1,5 @@
 name: Integration tests
 
-# The real-database tier: every *.int.spec.ts in apps/api and apps/worker runs
-# against a throwaway PostgreSQL the test setup starts in Docker, from the same
-# image docker-compose.yml pins. It takes about a quarter of an hour, so the
-# Safety net workflow calls it only for pull requests that touch what it
-# covers, and always on main and nightly. It can also be run on its own.
-#
-# Row-level security is enforced here like in a deployment: the API tier sends
-# every request as the database role `calibra_app` (created by
-# packages/db/sql/schema-extras.sql in the throwaway Postgres, no secret or URL
-# to pass), the worker tier builds its handlers' env as `calibra_app` plus
-# DATABASE_OWNER_URL. A statement that forgets its organization fails the job.
 on:
   workflow_call:
   workflow_dispatch:
@@ -27,9 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         app: [api, worker]
-    # The worker tier runs in the laboratory's zone, not UTC: its database
-    # reads and writes must not depend on the host's time zone (a host-local
-    # parse once shifted certificate dates by the offset).
     env:
       TZ: ${{ matrix.app == 'worker' && 'America/Sao_Paulo' || 'UTC' }}
 
@@ -49,9 +35,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The test setup runs psql against the container it starts, and the
-      # migration specs clone schemas with pg_dump, which refuses a server newer
-      # than itself: the client must match docker-compose.yml's postgres major.
       - name: Read the test server's PostgreSQL major
         id: pg
         run: echo "major=$(sed -nE 's/^[[:space:]]*image:[[:space:]]*postgres:([0-9]+).*/\1/p' docker-compose.yml | head -1)" >> "$GITHUB_OUTPUT"

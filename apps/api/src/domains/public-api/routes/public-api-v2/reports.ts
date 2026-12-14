@@ -20,13 +20,6 @@ import {
 import { orgDb } from "../../../../lib/org-db";
 import { readLabTimeZone } from "../../../../lib/lab-time-zone";
 
-/**
- * The public API answers "overdue" and "expiring" by laboratory calendar day: an open job is
- * overdue when its due date is before today, a standard is expiring when its next calibration
- * is within 30 days of today (a lapsed one included, whatever its status). The laboratory's
- * own reports measure against the window's end instead; the queries are the same ones
- * (`reports/consolidated-counts.ts`), only these cut-offs differ.
- */
 function v2Cutoffs(
   range: ReturnType<typeof resolvePeriodRange>,
   timeZone: string,

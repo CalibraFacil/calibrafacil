@@ -1,10 +1,5 @@
 import { defineGroup, example, text, url } from "../define";
 
-/**
- * The `VITE_*` settings of the lab app and the client portal. Vite bakes them
- * into the bundle at build time; a prebuilt Docker image also reads them when
- * the container starts (the static server answers /runtime-env.js with them).
- */
 export const webGroup = defineGroup({
   name: "web",
   title: "Lab app (apps/web)",

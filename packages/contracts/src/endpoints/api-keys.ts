@@ -6,13 +6,6 @@ import { PUBLIC_API_SCOPES } from "@calibra-facil/shared";
 import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's public-API keys (admin and owner only). Response schemas are
- * wire schemas written from what `apps/api/src/domains/org/routes/api-keys.ts` returns.
- * Cloud-only.
- */
-
-/** A key lives a year unless the laboratory asks for less (at most two years). */
 export const DEFAULT_API_KEY_LIFETIME_DAYS = 365;
 export const MAX_API_KEY_LIFETIME_DAYS = 730;
 
@@ -41,21 +34,17 @@ const apiKeySummarySchema = z.object({
   keyPrefix: z.string(),
   scopes: z.array(z.string()),
   lastUsedAt: nullableString,
-  /** After this instant the key no longer works (null: a key made before expiry existed). */
   expiresAt: nullableString,
-  /** Client addresses or CIDR ranges the key is accepted from (null: any). */
   allowedIps: z.array(z.string()).nullable(),
   createdAt: z.string(),
   revokedAt: nullableString,
 });
 
-/** GET /api/api-keys */
 export const apiKeysListResponseSchema = z.object({
   data: z.array(apiKeySummarySchema),
 });
 export type ApiKeysListResponse = z.infer<typeof apiKeysListResponseSchema>;
 
-/** POST /api/api-keys (201) and POST /api/api-keys/:id/rotate: the secret is shown once. */
 export const apiKeySecretResponseSchema = z.object({
   secret: z.string(),
   key: apiKeySummarySchema.pick({
@@ -77,7 +66,6 @@ export const apiKeyEndpoints = {
     path: "/api/api-keys",
     response: apiKeysListResponseSchema,
     failure: uiText("Falha ao carregar API keys"),
-    // The desktop shows an empty list (`desktop-client.ts`).
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),

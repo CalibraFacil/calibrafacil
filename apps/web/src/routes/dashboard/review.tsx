@@ -23,8 +23,6 @@ function ReviewRoute() {
             ...(next.tab ? { tab: next.tab } : {}),
             ...(next.item ? { item: next.item } : {}),
           },
-          // A step through the queue is history; a selection after a
-          // decision replaces it.
           replace: options?.replace ?? false,
         })
       }

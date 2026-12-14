@@ -37,11 +37,6 @@ import {
   TraceabilityChainIcon,
 } from '@calibra-facil/ui/metrology-icons'
 
-/**
- * The evidence a reviewer decides on: specifications, readings, results,
- * standards. `surface="plain"` sets every section under a hairline instead of
- * in its own card (the Decisões evidence column, which must not nest cards).
- */
 export function ReviewEvidenceMain({
   review,
   surface = 'card',
@@ -58,8 +53,6 @@ export function ReviewEvidenceMain({
     orderedReviewFormulas,
     reviewStandards,
   } = review
-  // The summary is in grams (the before/after points of a mass method); the
-  // unit goes once in each heading, not after every number.
   const summaryUnit = displayUnitForReview('g')
   const withUnit = (label: string) =>
     summaryUnit ? `${label} (${summaryUnit})` : label
@@ -88,8 +81,6 @@ export function ReviewEvidenceMain({
         </JobSection>
       ) : null}
 
-      {/* Only for methods with indication points: an empty "before vs after"
-          panel says nothing the readings below do not. */}
       {adjustmentSummaryRows.length > 0 ? (
         <JobSection
           surface={surface}
@@ -116,7 +107,6 @@ export function ReviewEvidenceMain({
               pinFirstColumn
             >
               <TableHeader>
-                {/* Phase group labels; the point column has no group. */}
                 <TableRow className="border-0">
                   <TableHead />
                   <TableHead colSpan={3} className="text-center">

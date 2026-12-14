@@ -72,7 +72,6 @@ describe('ExecuteJobPage environmental limits', () => {
   afterEach(cleanup)
 
   it("requests the effective environmental limits for the job's asset type and unit", () => {
-    // The shape GET /api/jobs/:id returns, unit included.
     queryMocks.useJobDetailData.mockReturnValue({
       data: buildJobDetail({ unitId: 3, assetTypeId: 2, status: 'DRAFT' }),
       error: null,

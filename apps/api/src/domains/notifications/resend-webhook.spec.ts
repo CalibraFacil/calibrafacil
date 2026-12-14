@@ -6,20 +6,11 @@ import {
   resendBounceIsHard,
 } from "./resend-webhook";
 
-// ---------------------------------------------------------------------------
-// Independent oracle for the Svix HMAC scheme.
-//
-// secret/id/timestamp/body below are a fixed vector; VALID_SIGNATURE was computed
-// OUT OF BAND (a throwaway `node -e` HMAC, not this module's code). Pinning that
-// constant means a bug in verifyResendSignature (signing the wrong content, not
-// stripping `whsec_`, not base64-decoding the key) fails to reproduce it → RED.
-// ---------------------------------------------------------------------------
 const SECRET = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
 const SVIX_ID = "msg_p5jXN8AQM9LWM0D4loKWxJek";
 const SVIX_TIMESTAMP = "1614265330";
 const BODY = '{"test": 2432232314}';
 const VALID_SIGNATURE = "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=";
-// A `now` inside the tolerance window of the fixture timestamp.
 const NOW = new Date(Number(SVIX_TIMESTAMP) * 1000 + 10_000);
 
 function baseInput() {

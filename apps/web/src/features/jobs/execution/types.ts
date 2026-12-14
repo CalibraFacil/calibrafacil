@@ -197,9 +197,7 @@ export interface JobData {
   id: number
   jobId: string
   status: string
-  /** ISO timestamp of the recorded calibration execution date, if set. */
   performedAt?: string | null
-  /** ISO timestamp of the server's last write to the job. */
   updatedAt?: string | null
   customerName: string | null
   customerAddress?: AddressData | null
@@ -220,7 +218,6 @@ export interface JobData {
     methodId: number
     methodName: string
     methodVersion: number
-    /** Opaque in the job contract; read it with `readCompiledMethodSnapshot`. */
     compiledMethod?: unknown
     methodFingerprint?: string | null
     engineVersion?: string | null
@@ -240,7 +237,6 @@ export interface JobData {
   environmentalSnapshot?: EnvironmentalSnapshotData | null
   calibrationLocationSnapshot?: CalibrationLocationSnapshot | null
   calibrationPhaseSnapshot?: CalibrationPhaseSnapshot | null
-  /** ISO/IEC 17025 §7.8.2.1(n) — deviations from the method as executed. */
   methodDeviations?: string | null
 }
 

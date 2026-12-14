@@ -116,11 +116,6 @@ vi.mock('@calibra-facil/ui/select', () => ({
 import { NewCAPAPage } from '@/features/quality/capa-new-page'
 import { capaKeys } from '@/features/quality/keys'
 
-/**
- * What the CAPA list page and the sidebar keep on screen: observers of the
- * list and the summary. A create must make them fetch again, which is how the
- * user sees the new CAPA in the list they land on next (not the cache's flags).
- */
 const fetchers = vi.hoisted(() => ({ list: vi.fn(), summary: vi.fn() }))
 
 function ListAndSummaryOnScreen() {
@@ -148,9 +143,6 @@ function ListAndSummaryOnScreen() {
   return null
 }
 
-// Each test mounts the whole form and walks it through role queries (a scan of
-// the accessibility tree): quick alone, but past the default 5 s when the full
-// suite loads every core.
 const WORKFLOW_TIMEOUT_MS = 30_000
 
 describe('new CAPA route workflow', () => {
@@ -225,7 +217,6 @@ describe('new CAPA route workflow', () => {
         to: '/dashboard/capa/$id',
         params: { id: '77' },
       })
-      // The list and the summary on screen fetched again: the new CAPA shows up.
       await waitFor(() => expect(fetchers.list).toHaveBeenCalledTimes(2))
       await waitFor(() => expect(fetchers.summary).toHaveBeenCalledTimes(2))
     },
@@ -266,8 +257,6 @@ describe('new CAPA route workflow', () => {
       fireEvent.click(screen.getByLabelText('Prazo'))
       fireEvent.click(screen.getByRole('button', { name: 'Criar CAPA' }))
 
-      // The refusal sits on the field (announced), focus moves to it, and no
-      // toast repeats it.
       const alert = await screen.findByText('Responsável é obrigatório')
       expect(alert.getAttribute('role')).toBe('alert')
       const responsible = screen.getByLabelText('Responsável')
@@ -288,8 +277,6 @@ describe('new CAPA route workflow', () => {
       expect(await screen.findByText('Título é obrigatório')).toBeTruthy()
       expect(screen.getByText('Descrição é obrigatória')).toBeTruthy()
       expect(screen.getByText('Plano de ação é obrigatório')).toBeTruthy()
-      // Not a toast and not a second attempt: the days and the responsible are
-      // refused in the same pass as the text rules.
       expect(screen.getByText('Informe o prazo')).toBeTruthy()
       expect(screen.getByText('Responsável é obrigatório')).toBeTruthy()
       expect(screen.getByLabelText('Prazo').getAttribute('aria-invalid')).toBe(
@@ -299,7 +286,6 @@ describe('new CAPA route workflow', () => {
       expect(toastMocks.error).not.toHaveBeenCalled()
       expect(apiMocks.createCapa).not.toHaveBeenCalled()
 
-      // Picking the day clears its own refusal.
       fireEvent.click(screen.getByLabelText('Prazo'))
       await waitFor(() =>
         expect(screen.queryByText('Informe o prazo')).toBeNull(),

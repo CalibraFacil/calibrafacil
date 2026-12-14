@@ -86,9 +86,7 @@ export const runtimeGroup = defineGroup({
   derive: (values) => {
     const nodeEnv = values.nodeEnv.toLowerCase();
     return {
-      /** Production by NODE_ENV. */
       isProduction: nodeEnv === "production",
-      /** The port to listen on: PORT, then API_PORT. */
       listenPort: values.port ?? values.apiPort,
     };
   },

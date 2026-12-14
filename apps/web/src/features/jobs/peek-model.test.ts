@@ -95,13 +95,10 @@ describe('job peek model', () => {
         'Seu papel não permite executar calibrações.',
       )
     }
-    // No server verdict (the desktop): the role decides, and a member
-    // cannot approve.
     expect(jobNextStep({ status: 'REVIEW' }, member).action).toBeUndefined()
     expect(
       jobNextStep({ status: 'RENDER_FAILED' }, member).action,
     ).toBeUndefined()
-    // A technician executes.
     expect(
       jobNextStep({ status: 'DRAFT' }, roleCan('technician')).action,
     ).toEqual({ label: 'Iniciar execução', target: 'execute' })

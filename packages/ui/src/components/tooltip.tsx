@@ -13,12 +13,6 @@ export function TooltipProvider({
   return <TooltipPrimitive.Provider delay={delay} {...props} />;
 }
 
-/**
- * A tooltip opens without the default hover delay: the app's tooltips explain
- * disabled actions and terse status glyphs, so waiting 600 ms reads as broken.
- * Each root carries its own provider, so no app-level provider is needed; an
- * outer `TooltipProvider` still groups adjacent tooltips.
- */
 export function Tooltip(
   props: TooltipPrimitive.Root.Props,
 ): React.ReactElement {

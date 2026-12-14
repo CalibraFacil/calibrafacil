@@ -7,20 +7,6 @@ import {
   type UnknownRecord,
 } from "../lib/rule-support.ts";
 
-// Dates, times, money and numbers are formatted by ONE layer,
-// packages/shared/src/format.ts (`formatInstant`, `formatCalendarDate`,
-// `formatMoneyBRL`, `formatNumber`, `formatPercent`). It names the laboratory's
-// time zone (America/Sao_Paulo) explicitly and caches its `Intl` formatters, so
-// a value reads the same in a browser anywhere, in the API/worker (UTC) and in
-// a PDF. A raw `toLocaleDateString()` silently uses the PROCESS time zone (a
-// date typed for the 15th printed as the 14th for a UTC server), and each
-// hand-rolled `new Intl.DateTimeFormat("pt-BR")` forks the format again.
-//
-// Flags: `.toLocaleDateString()`, `.toLocaleTimeString()`, `.toLocaleString()`
-// (on dates AND numbers: both have a shared function), and
-// `new Intl.DateTimeFormat(...)` / `new Intl.NumberFormat(...)`.
-// Allowed inside the shared formatting modules and in tests.
-
 const ALLOWED_PATTERN =
   /(^|\/)packages\/shared\/src\/(format|calendar-date)\.ts$/;
 
@@ -35,7 +21,6 @@ const BANNED_INTL = new Set(["DateTimeFormat", "NumberFormat"]);
 const HINT =
   "Use the shared formatting layer instead: formatInstant / formatCalendarDate / formatMoneyBRL / formatNumber / formatPercent from @calibra-facil/shared/format.";
 
-/** `obj.name` / `obj["name"]`: the property name when it is a plain key. */
 function propertyNameOf(member: UnknownRecord): string | null {
   const property = toRecord(member.property);
   if (!property) return null;
@@ -49,14 +34,12 @@ function isMemberExpression(node: UnknownRecord | null): node is UnknownRecord {
   return node?.type === "MemberExpression";
 }
 
-/** The method name of `x.toLocaleDateString(...)`, or null. */
 function bannedLocaleMethod(callee: UnknownRecord | null): string | null {
   if (!isMemberExpression(callee)) return null;
   const name = propertyNameOf(callee);
   return name !== null && BANNED_METHODS.has(name) ? name : null;
 }
 
-/** "DateTimeFormat" for `Intl.DateTimeFormat` / `globalThis.Intl.NumberFormat`. */
 function bannedIntlConstructor(callee: UnknownRecord | null): string | null {
   if (!isMemberExpression(callee)) return null;
   const name = propertyNameOf(callee);

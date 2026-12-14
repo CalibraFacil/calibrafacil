@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { shouldRetryDetailQuery } from './query-retry'
 
-/** What the API client throws: an Error carrying the HTTP status. */
 function apiError(status: number): Error {
   return Object.assign(new Error(`HTTP ${status}`), { status })
 }

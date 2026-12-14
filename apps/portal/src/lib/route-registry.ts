@@ -3,27 +3,6 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import type { FileRouteTypes } from "@/routeTree.gen";
 
-/**
- * The portal route registry: one declaration of what each portal route is
- * called and where it shows up. Everything else reads from here:
- *
- * - sidebar               `nav`              (`portalNavSections`)
- * - command palette       `command`          (`portalCommandRoutes`)
- * - breadcrumb crumb      `title`            (`routeCrumbs`)
- * - settings sidebar      `settingsNav`      (`settingsNavRoutes`)
- * - tab title             `title`            (`routeTitle`, read by the branding provider)
- * - sign-in redirect      `afterSignIn`      (`portalRedirectPrefixes`)
- *
- * Ids are the router's `to` (an index route shares its parent's id). The
- * `satisfies` below makes the table exhaustive: a route added to the route tree
- * does not compile until it is declared here, and an entry for a route that no
- * longer exists does not compile either.
- *
- * This module is part of the initial bundle graph (the sign-in redirect reads
- * it), so it stays free of component and feature imports: icons are ids, the
- * shell maps them to glyphs (`features/shell/portal-icons.ts`).
- */
-
 export type PortalRouteId = FileRouteTypes["to"];
 
 export type PortalIconId =
@@ -40,46 +19,25 @@ export type PortalIconId =
   | "requests"
   | "serviceOrders";
 
-/**
- * The portal nav is one flat list (spec §2.7): Início · Instrumentos · Pedidos
- * · Documentos, with Configurações at the sidebar's foot. The pages folded
- * into those four (calendar, reliability and the out-of-tolerance notices
- * under Instrumentos; service orders under Pedidos) keep their routes and
- * light their parent in the nav (`activeOn`).
- */
 const portalNavSectionLabels = {
   home: undefined,
 } as const;
 
 export type PortalNavSectionId = keyof typeof portalNavSectionLabels;
 
-/** The counters of `useOverview()` the sidebar can show next to an entry. */
 export type PortalNavBadge = "overdue" | "awaitingQuote";
 
 type RouteDef = {
-  /** Breadcrumb crumb, sidebar text and tab title ("Instrumentos"). */
   title: MessageDescriptor;
-  /** Sidebar placement. */
   nav?: {
     section: PortalNavSectionId;
-    /** Position in the nav (ascending). */
     order: number;
     icon: PortalIconId;
     badge?: PortalNavBadge;
-    /** Other paths that light this entry (pages folded into it). */
     activeOn?: ReadonlyArray<string>;
   };
-  /**
-   * Command palette entry. A page ("Ir para") is called by its `title`; an
-   * action has its own label.
-   */
   command?: { icon: PortalIconId; action?: MessageDescriptor };
-  /** Settings sidebar placement, in the order of the entries below. */
   settingsNav?: { icon: PortalIconId };
-  /**
-   * Signed-in pages a sign-in can land on (the `redirect` of a session that
-   * expired there). Public pages and redirects are not.
-   */
   afterSignIn: boolean;
 };
 
@@ -103,7 +61,6 @@ const portalRoutes = {
     afterSignIn: true,
   },
   "/assets/$id": { title: msg`Instrumento`, afterSignIn: true },
-  // Redirects to /assets?view=calendar (a view of Instrumentos).
   "/calendar": { title: msg`Calendário`, afterSignIn: true },
   "/certificates": {
     title: msg`Documentos`,
@@ -130,23 +87,16 @@ const portalRoutes = {
     afterSignIn: true,
   },
   "/requests/$id": { title: msg`Solicitação`, afterSignIn: true },
-  // Redirects to /assets?view=reliability (a view of Instrumentos).
   "/reliability": { title: msg`Confiabilidade`, afterSignIn: true },
-  // Redirects to Pedidos filtered to orders (/requests?tipo=os), so its
-  // breadcrumb crumb is "Pedidos".
   "/service-orders": { title: msg`Pedidos`, afterSignIn: true },
   "/service-orders/$id": { title: msg`Ordem de serviço`, afterSignIn: true },
   "/service-orders/$id/quote": { title: msg`Orçamento`, afterSignIn: true },
-  // No nav badge: the sidebar's badges are the counts of `useOverview()`, and
-  // the overview has no §7.10 notices count yet (adding one is an API change).
   "/out-of-tolerance": {
     title: msg`Fora de tolerância`,
     command: { icon: "outOfTolerance" },
     afterSignIn: true,
   },
-  // Reached from the bell in the header, not from the sidebar.
   "/notifications": { title: msg`Notificações`, afterSignIn: true },
-  // Redirects to /settings/profile.
   "/settings": { title: msg`Configurações`, afterSignIn: true },
   "/settings/profile": {
     title: msg`Perfil`,
@@ -173,19 +123,10 @@ const portalRoutes = {
 
 const routeEntries = Object.entries<RouteDef>(portalRoutes);
 
-// ---------------------------------------------------------------------------
-// Matching
-// ---------------------------------------------------------------------------
-
 function splitPath(path: string) {
   return path.split("/").filter(Boolean);
 }
 
-/**
- * The route id a URL path belongs to, or `undefined` for a path no route
- * serves. A static segment beats a `$param` one (`/requests/new` is the new
- * page, not a request called "new"); a trailing slash is ignored.
- */
 export function matchPortalRoute(pathname: string): PortalRouteId | undefined {
   const actual = splitPath(pathname);
   let best: { id: string; statics: number } | undefined;
@@ -208,17 +149,11 @@ function isPortalRouteId(id: string): id is PortalRouteId {
   return id in portalRoutes;
 }
 
-/** The title of a URL path ("Instrumento" for `/assets/abc`), if a route serves it. */
 export function routeTitle(pathname: string): string | undefined {
   const id = matchPortalRoute(pathname);
   return id === undefined ? undefined : i18n._(portalRoutes[id].title);
 }
 
-/**
- * The breadcrumb of a URL path, "Início" first: one crumb per prefix of the
- * path, titled by the route that serves it. A prefix no route serves
- * (`/service-order-access`) is left out.
- */
 export function routeCrumbs(
   pathname: string,
 ): Array<{ title: string; path: string }> {
@@ -234,20 +169,14 @@ export function routeCrumbs(
   return crumbs;
 }
 
-// ---------------------------------------------------------------------------
-// Placements
-// ---------------------------------------------------------------------------
-
 export type PortalNavItem = {
   to: PortalRouteId;
   title: string;
   icon: PortalIconId;
   badge?: PortalNavBadge;
-  /** Path prefixes that light the entry: its own route and the pages folded into it. */
   activeOn: ReadonlyArray<string>;
 };
 
-/** Whether a nav entry is the current one for `pathname`. */
 export function isNavItemActive(item: PortalNavItem, pathname: string) {
   return item.activeOn.some((prefix) =>
     prefix === "/"
@@ -256,7 +185,6 @@ export function isNavItemActive(item: PortalNavItem, pathname: string) {
   );
 }
 
-/** The sidebar: sections in their fixed order, entries in registry order. */
 export function portalNavSections(): Array<{
   id: PortalNavSectionId;
   label: string | undefined;
@@ -292,7 +220,6 @@ export function portalNavSections(): Array<{
 
 export type PortalCommandRoute = {
   to: PortalRouteId;
-  /** The page's title, or the action's own label. */
   label: string;
   icon: PortalIconId;
   kind: "page" | "action";
@@ -325,10 +252,6 @@ export function settingsNavRoutes(): Array<{
   );
 }
 
-/**
- * The URL prefixes a sign-in may redirect back to: `/` and the first segment of
- * every `afterSignIn` route.
- */
 export function portalRedirectPrefixes(): Array<string> {
   const prefixes = new Set(["/"]);
   for (const [id, def] of routeEntries) {

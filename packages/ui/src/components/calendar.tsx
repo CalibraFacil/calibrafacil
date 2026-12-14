@@ -15,12 +15,6 @@ import {
 import { dateFnsLocale } from "../lib/date-fns-locale";
 import { cn } from "../lib/utils";
 
-/*
- * coss/ui calendar on react-day-picker v10 (coss targets `@daypicker/react`;
- * the repo keeps react-day-picker). Adapted: pt-BR by default, Lucide
- * chevrons, and stable module-level components.
- */
-
 const buttonClassNames =
   "relative flex size-(--cell-size) text-base sm:text-sm items-center justify-center rounded-lg text-foreground not-in-data-selected:hover:bg-accent disabled:pointer-events-none disabled:opacity-64 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0";
 
@@ -64,7 +58,6 @@ function isClassNameKey(key: string): key is keyof ClassNames {
   return key in CLASS_NAME_KEYS;
 }
 
-/** coss defaults plus the caller's classes for the same part. */
 function mergeClassNames(user: Partial<ClassNames> | undefined) {
   const merged: Partial<ClassNames> = { ...COSS_CLASS_NAMES };
   for (const [key, value] of Object.entries(user ?? {})) {
@@ -74,10 +67,6 @@ function mergeClassNames(user: Partial<ClassNames> | undefined) {
   return merged;
 }
 
-// react-day-picker renders `components.*` as element types, so these must be
-// stable module-level components: defining them inline in Calendar's render
-// gave DayPicker a new type every render, remounting the grid and dropping
-// focus/state.
 function CalendarRoot({
   className,
   rootRef,
@@ -114,9 +103,6 @@ function Calendar({
   classNames,
   fixedWeeks = true,
   showOutsideDays = true,
-  // The product is pt-BR throughout, so the calendar defaults to it instead of
-  // react-day-picker's en-US: month caption, weekday initials and the
-  // Sunday-first week all follow the locale. Overridable per instance.
   locale = dateFnsLocale(),
   components,
   formatters,
@@ -136,8 +122,6 @@ function Calendar({
       }}
       fixedWeeks={fixedWeeks}
       formatters={{
-        // 'default' resolves to the browser locale (en-US on most machines),
-        // which is what leaked "August 2026" into the pt-BR UI.
         formatMonthDropdown: (date) => formatLocalDay(date, "month"),
         ...formatters,
       }}

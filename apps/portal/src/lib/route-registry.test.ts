@@ -85,7 +85,6 @@ describe("portal route registry", () => {
     expect(activeFor("/requests/new")).toEqual(["/requests"]);
     expect(activeFor("/out-of-tolerance")).toEqual(["/assets"]);
     expect(activeFor("/reliability")).toEqual(["/assets"]);
-    // A prefix is a whole segment: "/assets-x" is not under "/assets".
     expect(activeFor("/assets-x")).toEqual([]);
   });
 

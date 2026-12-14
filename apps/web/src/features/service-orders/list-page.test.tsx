@@ -48,10 +48,6 @@ vi.mock('@/utils/api', () => ({
   calibraApi: { serviceOrders: { list: listMock } },
 }))
 
-// The list reads the signed-in user for `?technician=me`. The real better-auth
-// session store schedules a cleanup timer that can fire after jsdom tears down
-// ("window is not defined", an unhandled error that fails the run), so the
-// session is a fixed stub here, as in the jobs list test.
 vi.mock('@calibra-facil/auth/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@calibra-facil/auth/client')>()),
   useSession: () => ({ data: { user: { id: 'user-1' } } }),
@@ -106,8 +102,6 @@ describe('service orders list page states', () => {
   afterEach(cleanup)
 
   it('shows the loading skeleton, not the empty state, while the query is disabled', () => {
-    // No organization resolved yet (or a context switch): nothing runs, so
-    // there is no answer to call "no orders yet".
     renderPage()
 
     expect(screen.queryByText('Nenhuma ordem de serviço ainda')).toBeNull()
@@ -134,7 +128,6 @@ describe('service orders list page states', () => {
       activeOrganizationId: 'org-1',
       isContextSwitching: false,
     }
-    // Page 9 of a list with 3 orders is empty; page 1 has them.
     listMock.mockImplementation(
       async ({ query }: { query: { page: number; limit: number } }) =>
         query.page === 1 || query.limit === 1

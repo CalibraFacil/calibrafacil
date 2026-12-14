@@ -8,32 +8,23 @@ import {
   type BackgroundJobMessage,
 } from "./background-jobs";
 
-// One fixture per payload shape a producer writes today. Rows already queued in
-// production carry exactly these shapes, so each must keep parsing (and parse to
-// itself: no field is dropped or renamed).
 const PRODUCER_FIXTURES = {
-  // apps/api/src/domains/jobs/commands/approve-job.ts (outbox stage + post-commit dispatch)
   "certificate render from approval (type omitted)": {
     jobId: 42,
     userId: "user_1",
   },
-  // apps/api/src/domains/jobs/routes/jobs.ts (amendment re-render); rows read back from
-  // the queue written by getMessageType-era code may carry the explicit type
   "certificate render with explicit type": {
     type: "CERTIFICATE",
     jobId: 42,
     userId: "user_1",
   },
-  // apps/api/src/domains/jobs/routes/jobs.ts (POST /:id/label)
   label: { type: "LABEL", jobId: 42, userId: "user_1" },
-  // apps/api/src/domains/service-orders/service-order.documents.ts
   "service order intake document": {
     type: "SERVICE_ORDER_INTAKE_DOCUMENT",
     serviceOrderId: 7,
     documentId: 3,
     userId: "user_1",
   },
-  // service-order.commands.ts (create): no documentId yet
   "service order intake document without documentId": {
     type: "SERVICE_ORDER_INTAKE_DOCUMENT",
     serviceOrderId: 7,
@@ -50,7 +41,6 @@ const PRODUCER_FIXTURES = {
     serviceOrderId: 7,
     userId: "user_1",
   },
-  // service-order.quotes.ts
   "service order quote": {
     type: "SERVICE_ORDER_QUOTE",
     serviceOrderId: 7,
@@ -63,19 +53,16 @@ const PRODUCER_FIXTURES = {
     documentId: 3,
     userId: "user_1",
   },
-  // apps/api/src/domains/jobs/oot/oot-notifications.ts
   "out-of-tolerance notification": {
     type: "OOT_NOTIFICATION",
     notificationId: 11,
     userId: "user_1",
   },
-  // apps/api/src/domains/public-api/public-api-webhooks.ts (staged with the event's transaction)
   "public API webhook delivery": {
     type: "WEBHOOK_DELIVERY",
     deliveryId: "5c2f2c1e-0000-4000-8000-000000000001",
     organizationId: "org_1",
   },
-  // apps/api/src/domains/jobs/commands/approve-job.ts (outbox, staged in the approval transaction)
   "job approved notification": {
     type: "JOB_APPROVED_NOTIFICATION",
     jobId: 42,
@@ -87,7 +74,6 @@ const PRODUCER_FIXTURES = {
     organizationId: "org_1",
     userId: "user_1",
   },
-  // apps/api/src/domains/finance/routes/integrations.ts (generic ERP, no provider)
   "integration sync without provider": {
     type: "INTEGRATION_SYNC",
     integrationId: "int_1",
@@ -97,9 +83,7 @@ const PRODUCER_FIXTURES = {
     limit: 50,
     trigger: "manual",
   },
-  // apps/api/src/domains/portal/routes/portal.ts
   "portal audit pack": { type: "AUDIT_PACK", exportId: 13, userId: "user_1" },
-  // apps/api/src/cron/dispatch.ts timers
   "spc recompute timer": { type: "SPC_RECOMPUTE" },
   "email domain health timer": { type: "EMAIL_DOMAIN_HEALTH" },
   "scheduled notifications timer": { type: "SCHEDULED_NOTIFICATIONS" },
@@ -148,7 +132,6 @@ describe("background job union", () => {
     const values = types.flatMap((schema) =>
       schema.safeParse(undefined).success ? ["(omitted)"] : [],
     );
-    // Only the certificate render may omit its discriminator.
     expect(values).toEqual(["(omitted)"]);
     expect(types).toHaveLength(16);
   });

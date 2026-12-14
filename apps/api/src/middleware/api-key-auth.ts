@@ -30,12 +30,6 @@ export interface ApiKeyAuthVariables {
   };
 }
 
-/**
- * A 403 whose body carries the stable code (`{ error, code }`) like every
- * DomainError, but as an HTTPException so it also works under a bare
- * sub-router (the public API routers are mounted with and without the
- * app-level error hook).
- */
 function forbiddenOrganization(
   code: "organization_deleted" | "organization_suspended",
   message: string,
@@ -50,7 +44,6 @@ function forbiddenOrganization(
   });
 }
 
-/** The roles that may create an API key (domains/org/routes/api-keys.ts), and so use one. */
 const KEY_CREATOR_ROLES = new Set(["owner", "admin"]);
 
 const LAST_USED_REFRESH_MS = 5 * 60 * 1000;
@@ -65,7 +58,6 @@ function lastUseIsStale(
   return now.getTime() - key.lastUsedAt.getTime() >= LAST_USED_REFRESH_MS;
 }
 
-/** Whether the client address may use a key bound to `allowed` (none: any). */
 function ipAllowed(
   address: string | null,
   allowed: readonly string[] | null,
@@ -92,9 +84,6 @@ export const requireApiKeyAuth = createMiddleware<{
   }
 
   const keyHash = hashApiKey(rawKey);
-  // System path (tenant-sql-allowlist.ts "auth-session"): the key hash IS the
-  // lookup and it yields the laboratory, so this one statement cannot name an
-  // organization yet. Everything after it runs under the key's laboratory.
   const [keyRecord] = await systemDb
     .select()
     .from(organizationApiKey)
@@ -110,10 +99,6 @@ export const requireApiKeyAuth = createMiddleware<{
     throw new HTTPException(401, { message: "API key inválida" });
   }
 
-  // A key authenticates straight to its organization, with no session in
-  // between, so the tenant lifecycle has to be enforced here: a suspended or
-  // soft-deleted laboratory (records retention) gets nothing,
-  // revoked or not.
   const [lab] = await db
     .select({ status: organization.status, deletedAt: organization.deletedAt })
     .from(organization)
@@ -150,9 +135,6 @@ export const requireApiKeyAuth = createMiddleware<{
     });
   }
 
-  // A key acts for the person who made it, so it can never do more than that
-  // person may do NOW: only an owner or admin may make a key, and a creator who
-  // left the laboratory or lost that role takes the key's access with them.
   const [creator] = await orgDb(keyRecord.organizationId).transaction((o) =>
     o
       .select({ role: member.role })
@@ -181,8 +163,6 @@ export const requireApiKeyAuth = createMiddleware<{
     createdBy: keyRecord.createdBy,
   });
 
-  // One write per key every few minutes (or when the address changes), not one
-  // per request.
   if (lastUseIsStale(keyRecord, now, requestIp)) {
     await orgDb(keyRecord.organizationId).transaction(async (o) => {
       await o

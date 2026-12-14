@@ -1,14 +1,3 @@
-/**
- * admin-settings-contract.int.spec.ts: the cloud half of the notifications,
- * API-keys and e-mail-domains endpoint definitions
- * (`packages/contracts/src/endpoints/{notifications,api-keys,email-domains}.ts`).
- * Every client-facing endpoint is called for real (real handlers, real
- * middleware, real Postgres) and its body is parsed with the response schema of
- * its definition. `mount` also checks each body with that schema in the
- * integration tier (`checkEndpointResponses`), so a drift fails the request
- * itself; the explicit parse here names the drifting path and the status.
- */
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 
@@ -40,7 +29,6 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,

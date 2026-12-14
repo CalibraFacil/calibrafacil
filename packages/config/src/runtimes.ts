@@ -42,12 +42,6 @@ type SigningSettings = {
 const KEK_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const BASE64_KEY = /^[A-Za-z0-9+/]+={0,2}$/;
 
-/**
- * The key ring of the signing credentials (envelope encryption):
- * a bad id or a malformed previous key would only surface when a certificate has
- * to be signed, so it stops the start instead. The shapes mirror
- * `createSigningKeyring` in @calibra-facil/signing, which is what parses them.
- */
 export function signingIssues(signing: SigningSettings): ConfigIssue[] {
   const issues: ConfigIssue[] = [];
   const currentId = signing.masterKeyId ?? "k1";
@@ -68,7 +62,6 @@ export function signingIssues(signing: SigningSettings): ConfigIssue[] {
     const wellFormed =
       KEK_ID.test(id) && BASE64_KEY.test(key) && atob(key).length === 32;
     if (!wellFormed || seen.has(id)) {
-      // Never echo the entry: it holds key material.
       issues.push({
         variable: "SIGNING_MASTER_KEY_PREVIOUS",
         message:
@@ -81,10 +74,6 @@ export function signingIssues(signing: SigningSettings): ConfigIssue[] {
   return issues;
 }
 
-/**
- * The API (apps/api): the Bun server and the CLI.
- * Production refuses to start without its database, storage, keys and e-mail.
- */
 export const apiRuntime = defineRuntime({
   name: "api",
   groups: {
@@ -120,7 +109,6 @@ export const apiRuntime = defineRuntime({
     ];
     if (!isProduction) return versionIssues;
     const issues = [...versionIssues, ...storageIssues(config.storage)];
-    // Sign-in is passwordless, so production cannot run without e-mail.
     if (config.email.transport === null) {
       issues.push({
         variable: "SMTP_HOST",
@@ -132,11 +120,6 @@ export const apiRuntime = defineRuntime({
   },
 });
 
-/**
- * The background worker (apps/worker): the always-on Bun process that polls
- * the database queue. It cannot do any work without its database, storage and
- * keys, so those are required in development too.
- */
 export const workerRuntime = defineRuntime({
   name: "worker",
   groups: {
@@ -166,25 +149,21 @@ export const workerRuntime = defineRuntime({
   ],
 });
 
-/** The offline desktop server (apps/local-server). */
 export const localServerRuntime = defineRuntime({
   name: "local-server",
   groups: { localServer: localServerGroup },
 });
 
-/** The lab app's `VITE_*` settings (build time and container start). */
 export const webRuntime = defineRuntime({
   name: "web",
   groups: { web: webGroup },
 });
 
-/** The client portal's `VITE_*` settings. */
 export const portalRuntime = defineRuntime({
   name: "portal",
   groups: { portal: portalGroup },
 });
 
-/** Every runtime, in the order the documentation lists them. */
 export const RUNTIME_SPECS = [
   apiRuntime,
   workerRuntime,
@@ -192,11 +171,6 @@ export const RUNTIME_SPECS = [
   webRuntime,
   portalRuntime,
 ] as const;
-
-// ---------------------------------------------------------------------------
-// Concern readers, for libraries that several runtimes share. Types only:
-// requirements are the runtime loader's job.
-// ---------------------------------------------------------------------------
 
 export const readRuntimeConfig = defineReader(runtimeGroup);
 export const readDesktopConfig = defineReader(desktopGroup);

@@ -7,23 +7,6 @@ import {
   type RuleModule,
 } from "../lib/rule-support.ts";
 
-// API layering (docs/architecture/api-domains.md): apps/api/src/domains/<d>/ holds a
-// domain's routes, commands, queries, cron work and notifications. Dependencies point down:
-//
-//   - lib/ and middleware/ (the cross-domain platform) never import a domain;
-//   - everything else (another domain, server/, cron/, cli/, app.ts) reaches a domain only
-//     through its library entry, domains/<d>/index.ts, never through a deep path;
-//   - lib/ and middleware/ also never import the layers above them (server/, cron/, cli/),
-//     and a domain imports none of cron/, cli/ or server/ either, except `server/router`
-//     (`createRouter`: the Hono factory every route file builds on is platform code that
-//     happens to live next to the wiring);
-//   - server/ also mounts a domain's routers through its mount entry, domains/<d>/routes
-//     (routes/index.ts). The library entry carries no routers, so reaching another domain's
-//     code never loads its route handlers.
-//
-// A domain imports its own files freely. Specs are exempt: a spec may reach into any module
-// (vi.mock needs the real module id). The baseline is empty: there is no allowance.
-
 const API_SRC = /(^|\/)apps\/api\/src\/(.*)$/;
 const DOMAIN_PATH = /^domains\/([^/]+)(?:\/(.*))?$/;
 

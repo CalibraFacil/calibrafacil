@@ -1,17 +1,3 @@
-// Row-level security of the tenant tables.
-//
-// Every table of tenancy.ts that carries an organization column gets
-// `ENABLE ROW LEVEL SECURITY` (never FORCE) and one policy, `tenant_isolation`,
-// for the role `calibra_app`. The tables are owned by the migration owner, and an
-// owner that is not FORCEd bypasses RLS, so only a connection as a member of
-// `calibra_app` is bound by the policies (the API and worker connect that way;
-// DEPLOYMENT.md, "Row-level security").
-//
-// `pnpm --filter @calibra-facil/db gen:rls-sql` prints the per-table block. It is
-// pasted verbatim into the migration that (re)defines it and into
-// sql/schema-extras.sql; rls-sql.test.ts fails when either copy differs from
-// what the current classification generates, so adding or removing a tenant
-// table cannot ship without a migration that carries it.
 import { is } from "drizzle-orm";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import {
@@ -24,24 +10,18 @@ import { classifyTables, TENANT_COLUMNS } from "./tenancy";
 export const RLS_SQL_BEGIN = "-- BEGIN generated: calibra_rls_tenant_isolation";
 export const RLS_SQL_END = "-- END generated: calibra_rls_tenant_isolation";
 
-/** The role the application connects as once the role split is done. */
 export const APP_ROLE = "calibra_app";
 
-/** The policy name on every tenant table. */
 export const POLICY_NAME = "tenant_isolation";
 
-/** Transaction-local setting that names the organization of the work. */
 export const ORGANIZATION_SETTING = "calibra.organization_id";
 
 export type RlsTable = {
   table: string;
-  /** The organization column (`organization_id` / `lab_organization_id`). */
   column: string;
-  /** SQL type of that column, for the cast of the setting. */
   sqlType: string;
 };
 
-/** Every tenant table with its organization column, sorted by table name. */
 export function rlsTables(): RlsTable[] {
   const wanted = new Set(classifyTables().tenant.map((table) => table.name));
   const found: RlsTable[] = [];
@@ -74,11 +54,6 @@ function ident(name: string): string {
   return `"${name.replaceAll('"', '""')}"`;
 }
 
-/**
- * The organization of the work, as the column's type. `NULLIF(.., '')`: a
- * transaction-local setting reads back as '' (not NULL) on a connection that
- * once set it, and the empty string must never match a row.
- */
 function organizationExpression(sqlType: string): string {
   return `NULLIF(current_setting('${ORGANIZATION_SETTING}', true), '')::${sqlType}`;
 }
@@ -102,16 +77,8 @@ export function rlsSqlBlock(): string {
   return `${RLS_SQL_BEGIN}\n${statements}\n${RLS_SQL_END}`;
 }
 
-/** First statement of the migration: fail fast, retry, instead of queueing traffic behind a long query. */
 export const RLS_LOCK_TIMEOUT_SQL = "SET LOCAL lock_timeout = '5s';";
 
-/**
- * Migration only (not in schema-extras.sql, which builds an empty database as
- * its owner): refuse to run as a role that RLS will bind. One DATABASE_URL
- * usually serves the migrations and the API; a role that is neither superuser,
- * BYPASSRLS nor the owner of the tables would be bound by the policies this
- * migration creates, the moment it also runs the application.
- */
 export const RLS_MIGRATION_GUARD_SQL = `DO $$
 DECLARE
   me record;
@@ -131,15 +98,6 @@ BEGIN
 END
 $$;`;
 
-/**
- * The role and its grants; static, repeated beside the block. Idempotent. The
- * role is NOLOGIN: nothing can connect as it until the owner creates a LOGIN
- * user that is a member of it (DEPLOYMENT.md). It gets plain DML on every table
- * and sequence of the schema (the policies are what narrows the tenant ones) and
- * the same on tables created later by the role that runs the migrations.
- * Creating the role needs CREATEROLE; without it the migration stops with the
- * one-time admin step (it never skips the role: the policies are addressed to it).
- */
 export const RLS_ROLE_SQL = `DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${APP_ROLE}') THEN
@@ -171,18 +129,6 @@ function byName(names: readonly string[]): string[] {
   return [...names].sort((a, b) => a.localeCompare(b));
 }
 
-/**
- * What the application role may NOT do to the evidence tables (evidence-tables.ts):
- * the privileges layer of ISO/IEC 17025 7.5.2 / 8.4 immutability. Generated from the
- * lists there, pasted verbatim into the migration that (re)defines it and into
- * sql/schema-extras.sql (`pnpm --filter @calibra-facil/db gen:rls-sql evidence`);
- * rls-sql.test.ts fails when either copy differs.
- *
- * It must run AFTER `RLS_ROLE_SQL`: that statement grants UPDATE and DELETE on
- * ALL TABLES (and as a default privilege), so every migration that repeats it
- * repeats this block right after it. Idempotent (REVOKE of a privilege that is not
- * held is a no-op). Only the table owner can GRANT the privilege back.
- */
 export function evidenceGrantsBlock(): string {
   const appendOnly = byName(APPEND_ONLY_EVIDENCE_TABLES).map(
     (table) =>

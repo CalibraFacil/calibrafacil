@@ -86,17 +86,14 @@ describe('timelineCoverageCutoff', () => {
 
   it('is the newest of the oldest dates among the cut sources', () => {
     const cutoff = timelineCoverageCutoff([
-      // Cut at 1 Nov: older calibrations exist.
       {
         dates: ['2026-12-04T00:00:00Z', '2026-11-01T00:00:00Z'],
         complete: false,
       },
-      // Cut at 1 Oct.
       {
         dates: ['2026-11-20T00:00:00Z', '2026-10-01T00:00:00Z'],
         complete: false,
       },
-      // Complete: does not constrain.
       { dates: ['2025-12-30T00:00:00Z'], complete: true },
     ])
     expect(cutoff).toBe(Date.parse('2026-11-01T00:00:00Z'))

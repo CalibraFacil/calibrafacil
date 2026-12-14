@@ -6,11 +6,6 @@ import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
 
 import type { JobsView } from './board-search'
 
-/**
- * "Lista · Quadro": the same calibrations as rows or as the pipeline board
- * (spec §2.1 page-header grammar, §3.2). The caller keeps it in the URL
- * (`?view=board`).
- */
 export function JobsViewSwitch({
   value,
   onValueChange,

@@ -39,7 +39,7 @@ describe("enqueueBackgroundJob validates its payload (REQ-Q-2)", () => {
       process.env.BACKGROUND_JOBS_MODE = mode;
 
       await expect(
-        // @ts-expect-error -- jobId must be a number: the parameter is the typed union
+        // @ts-expect-error
         enqueueBackgroundJob({ type: "LABEL", jobId: "7", userId: "u" }),
       ).rejects.toThrow(/invalid background job.*jobId/i);
 
@@ -52,7 +52,7 @@ describe("enqueueBackgroundJob validates its payload (REQ-Q-2)", () => {
     process.env.BACKGROUND_JOBS_MODE = "queue";
 
     await expect(
-      // @ts-expect-error -- not a member of the union
+      // @ts-expect-error
       enqueueBackgroundJob({ type: "SHIP_PIZZA" }),
     ).rejects.toThrow(/SHIP_PIZZA/);
 

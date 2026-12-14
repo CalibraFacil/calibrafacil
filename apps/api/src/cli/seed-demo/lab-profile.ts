@@ -4,11 +4,6 @@ import { eq } from "drizzle-orm";
 
 import { LAB_ID } from "./api";
 
-/**
- * Fills in the laboratory identity the certificates, the lab settings page and
- * the e-mail footers print. Plain column writes: the seed script created the
- * organization row without a profile.
- */
 export async function seedLabProfile(): Promise<void> {
   await ownerDb
     .update(organization)

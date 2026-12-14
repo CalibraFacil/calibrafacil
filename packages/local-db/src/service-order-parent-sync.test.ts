@@ -9,13 +9,6 @@ import {
   resolveServiceOrdersForAggregates,
 } from "./service-orders";
 
-/**
- * Saving a quote or delivery-document draft marks the *parent* order `local`,
- * but accepting that child event only marks the child synced. Without
- * recomputation the order reports pending local changes forever — which blocks
- * sending the very quote that was just created, and every cloud delivery and
- * document action on the order.
- */
 const tempDirectories: string[] = [];
 
 function createDatabase() {
@@ -102,8 +95,6 @@ function seedOutboxEvent(
        ) VALUES (@eventId, @eventId, 'op', '{}', @eventId, 'pending', '2026-01-01')`,
     )
     .run({ eventId });
-  // An event is created pending (OUTBOX_MACHINE); every status the fixtures use
-  // is one move away.
   if (status !== "pending") {
     database
       .prepare("UPDATE outbox SET status = @status WHERE event_id = @eventId")
@@ -145,8 +136,6 @@ describe("resolveServiceOrdersForAggregates", () => {
   });
 
   it("resolves a whole batch without a query per event", () => {
-    // This runs on every push cycle while a backlog drains, so batching is
-    // the point — one query per child table, not one per event.
     const database = createDatabase();
     seedOrder(database);
     seedQuote(database, "quote-1");
@@ -174,8 +163,6 @@ describe("resolveServiceOrdersForAggregates", () => {
 
 describe("recomputeServiceOrderSyncStates", () => {
   it("clears the parent once its child event is accepted", () => {
-    // The exact defect: the quote is synced, the order is not, and nothing
-    // ever puts it right.
     const database = createDatabase();
     seedOrder(database);
     seedQuote(database);
@@ -215,7 +202,6 @@ describe("recomputeServiceOrderSyncStates", () => {
   });
 
   it("keeps the parent dirty when an event was rejected", () => {
-    // A rejection means local state genuinely differs from the server's.
     const database = createDatabase();
     seedOrder(database);
     seedQuote(database);
@@ -247,7 +233,6 @@ describe("recomputeServiceOrderSyncStates", () => {
   });
 
   it("never marks an order that has no cloud identity as synced", () => {
-    // An order created offline has nothing on the server to be in sync with.
     const database = createDatabase();
     seedOrder(database, { remoteId: null });
 

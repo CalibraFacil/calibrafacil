@@ -7,14 +7,6 @@ import {
   isDesktopOfflineRoute,
 } from './desktop-offline-routes'
 
-/**
- * REQ-OFF-1 / REQ-OFF-5: the desktop's offline route availability is derived
- * from the data-policy registry, new routes default to cloud-only, and the set
- * of offline routes is exactly the offline scope (field capture, intake, reference
- * reads).
- */
-
-/** Every page route the router knows, read from the generated route tree. */
 function listRouterTargets(): string[] {
   const source = readFileSync(
     new URL('../routeTree.gen.ts', import.meta.url),
@@ -28,18 +20,14 @@ function listRouterTargets(): string[] {
 }
 
 const Q13_OFFLINE_ROUTES = [
-  // Meu trabalho, from the device's calibrations and service orders (D14)
   '/dashboard',
-  // field capture
   '/dashboard/jobs',
   '/dashboard/jobs/$id',
   '/dashboard/jobs/$id/execute',
-  // intake
   '/dashboard/assets/new',
   '/dashboard/service-orders',
   '/dashboard/service-orders/new',
   '/dashboard/service-orders/$publicId',
-  // reference reads
   '/dashboard/clients',
   '/dashboard/clients/$id/overview',
   '/dashboard/clients/$id/assets',
@@ -50,7 +38,6 @@ const Q13_OFFLINE_ROUTES = [
   '/dashboard/standards/$id',
   '/dashboard/methods',
   '/dashboard/methods/$id',
-  // the desktop's own sync machinery
   '/dashboard/sync/conflicts',
 ].sort()
 
@@ -94,7 +81,6 @@ describe('desktop offline route availability', () => {
       typeof import('@calibra-facil/client-runtime')
     >('@calibra-facil/client-runtime')
 
-    // The same registry, except customers.list is online-only.
     vi.doMock('@calibra-facil/client-runtime', () => ({
       ...real,
       listCalibraApiPolicyEntries: () =>
@@ -109,7 +95,6 @@ describe('desktop offline route availability', () => {
     vi.resetModules()
     const reclassified = await import('./desktop-offline-routes')
 
-    // Everything that needs customers.list goes with it ...
     expect(reclassified.isDesktopOfflineRoute('/dashboard/clients')).toBe(false)
     expect(reclassified.isDesktopOfflineRoute('/dashboard/assets/new')).toBe(
       false,
@@ -117,7 +102,6 @@ describe('desktop offline route availability', () => {
     expect(
       reclassified.isDesktopOfflineRoute('/dashboard/service-orders/new'),
     ).toBe(false)
-    // ... and nothing else does.
     expect(reclassified.isDesktopOfflineRoute('/dashboard/jobs')).toBe(true)
     expect(
       reclassified.isDesktopOfflineRoute('/dashboard/jobs/$id/execute'),

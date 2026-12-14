@@ -1,39 +1,24 @@
 import { translateUiText, uiText } from "./ui-text.js";
 import { getDateOnlyDay, labTimeZone } from "./calendar-date.js";
 
-/**
- * The locale every formatter writes in. pt-BR unless a browser app activated
- * another (`@calibra-facil/i18n` calls {@link setFormatLocale}); the server
- * never does, so PDFs, e-mails and API text always read pt-BR.
- */
 const DEFAULT_LOCALE = "pt-BR";
 
 let activeLocale = DEFAULT_LOCALE;
 
-/** Switches every formatter to `locale` (a BCP 47 tag the runtime supports). */
 export function setFormatLocale(locale: string): void {
   activeLocale = locale;
 }
 
-/** The locale the formatters currently write in. */
 export function formatLocale(): string {
   return activeLocale;
 }
 
-/**
- * The decimal separator of `locale` (the active one by default): "," in
- * pt-BR and fr-CA, "." in en.
- */
 export function decimalSeparator(locale: string = activeLocale): string {
   return numberFormat("decimal", { decimals: 1, grouping: false }, locale)
     .format(1.5)
     .charAt(1);
 }
 
-/**
- * The thousands separator of `locale` (the active one by default): "." in
- * pt-BR, "," in en, a no-break space (U+00A0) in fr-CA.
- */
 export function groupSeparator(locale: string = activeLocale): string {
   return (
     numberFormat("decimal", { decimals: 0, grouping: true }, locale)
@@ -42,14 +27,9 @@ export function groupSeparator(locale: string = activeLocale): string {
   );
 }
 
-/** Rendered for an absent or unreadable value. */
 const EMPTY = "—";
 
 type DateInput = Date | string | number | null | undefined;
-
-// ---------------------------------------------------------------------------
-// Styles
-// ---------------------------------------------------------------------------
 
 const DATE_FIELDS = {
   day: "2-digit",
@@ -62,20 +42,6 @@ const TIME_FIELDS = {
   minute: "2-digit",
 } satisfies Intl.DateTimeFormatOptions;
 
-/**
- * Styles that read a day (no time of day): valid for instants and for
- * calendar dates.
- *
- * - `date`: "02/10/2026"
- * - `date-medium`: "02 de out. de 2026"
- * - `date-medium-natural`: "2 de out. de 2026" (no zero-padded day)
- * - `date-long`: "02 de outubro de 2026"
- * - `day-month`: "02 de out."
- * - `weekday-day-month`: "sex., 02 de out."
- * - `month-year`: "outubro de 2026"
- * - `month-year-short`: "out. de 26"
- * - `month`: "out."
- */
 export type CalendarDateStyle =
   | "date"
   | "date-medium"
@@ -87,15 +53,6 @@ export type CalendarDateStyle =
   | "month-year-short"
   | "month";
 
-/**
- * Styles for an instant: every {@link CalendarDateStyle} plus the ones that
- * carry a time of day.
- *
- * - `date-time`: "02/10/2026, 14:30"
- * - `date-time-medium`: "02 de out. de 2026, 14:30"
- * - `date-time-seconds`: "02/10/2026, 14:30:05" (tells apart two entries of the same minute)
- * - `time`: "14:30"
- */
 export type InstantStyle =
   | CalendarDateStyle
   | "date-time"
@@ -125,7 +82,6 @@ const STYLE_OPTIONS = {
 } satisfies Record<InstantStyle, Intl.DateTimeFormatOptions>;
 
 export type FormatOptions = {
-  /** Rendered for an absent or unreadable value. Defaults to "—". */
   empty?: string;
 };
 
@@ -156,10 +112,6 @@ function toDate(value: DateInput): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-// ---------------------------------------------------------------------------
-// Dates
-// ---------------------------------------------------------------------------
-
 export function formatInstant(
   value: DateInput,
   style: InstantStyle = "date",
@@ -181,17 +133,11 @@ export function formatCalendarDate(
     date,
     options.timeZone ?? labTimeZone(),
   );
-  // Noon UTC of the named day, read in UTC: no zone can move it to another day.
   return dateTimeFormat(style, "UTC").format(
     new Date(Date.UTC(year, month - 1, day, 12)),
   );
 }
 
-/**
- * A date a date PICKER hands over: a `Date` at local midnight of the day the
- * user chose, built from local fields (`new Date(y, m, d)`). Its day is the
- * local one, whatever the lab zone is.
- */
 export function formatLocalDay(
   value: Date | null | undefined,
   style: CalendarDateStyle = "date",
@@ -225,20 +171,11 @@ export function formatTimeZoneOffset(
   return name.replace(/^GMT/, "UTC").replace("-", "\u2212");
 }
 
-// ---------------------------------------------------------------------------
-// Numbers
-// ---------------------------------------------------------------------------
-
 export type NumberOptions = {
-  /** Exactly this many fraction digits (sets both min and max). */
   decimals?: number;
-  /** At least this many fraction digits (with `maxDecimals`). */
   minDecimals?: number;
-  /** At most this many fraction digits. */
   maxDecimals?: number;
-  /** Thousands separators. Defaults to true; off for editable input values. */
   grouping?: boolean;
-  /** Rendered for an absent or non-finite value. Defaults to "—". */
   empty?: string;
 };
 
@@ -266,8 +203,6 @@ function numberFormat(
   const created = new Intl.NumberFormat(locale, {
     style: kind,
     useGrouping: grouping,
-    // Intl rejects a minimum above the maximum; a lone `minDecimals` lifts the
-    // maximum with it and a lone `maxDecimals` lowers the minimum with it.
     ...(min !== undefined
       ? {
           minimumFractionDigits: min,
@@ -286,10 +221,6 @@ function isFiniteNumber(value: number | null | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-/**
- * A plain number, pt-BR: `formatNumber(1234.5, { decimals: 2 })` is "1.234,50".
- * Without options, up to three fraction digits ("1.234,568").
- */
 export function formatNumber(
   value: number | null | undefined,
   options: NumberOptions = {},
@@ -298,7 +229,6 @@ export function formatNumber(
   return numberFormat("decimal", options).format(value);
 }
 
-/** A FRACTION as a percentage: `formatPercent(0.255, { decimals: 1 })` is "25,5%". */
 export function formatPercent(
   fraction: number | null | undefined,
   options: NumberOptions = {},
@@ -307,10 +237,6 @@ export function formatPercent(
   return numberFormat("percent", options).format(fraction);
 }
 
-/**
- * A value already in percent points as a percentage:
- * `formatPercentPoints(12.34, { maxDecimals: 1 })` is "12,3%".
- */
 export function formatPercentPoints(
   points: number | null | undefined,
   options: NumberOptions = {},
@@ -318,10 +244,6 @@ export function formatPercentPoints(
   if (!isFiniteNumber(points)) return options.empty ?? EMPTY;
   return `${numberFormat("decimal", options).format(points)}%`;
 }
-
-// ---------------------------------------------------------------------------
-// Money
-// ---------------------------------------------------------------------------
 
 const currencyFormats = new Map<string, Intl.NumberFormat>();
 
@@ -400,7 +322,6 @@ export function currencyName(currency: string): string {
   }
 }
 
-/** "1 ativo" / "3 ativos". */
 export function pluralize(
   count: number,
   singular: string,
@@ -409,10 +330,6 @@ export function pluralize(
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-/**
- * A file's size for a list row: whole kilobytes under 1 MB (never "0 KB"),
- * one decimal of megabytes above. "512 KB", "2.4 MB".
- */
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;

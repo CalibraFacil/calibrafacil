@@ -43,11 +43,6 @@ import { getLocalRequestContext } from "./request-context";
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-/**
- * The cloud refused the desktop's session (HTTP 401): it expired or was revoked.
- * The sync stops in `auth_required` until the user signs in
- * again; queued changes are not marked failed (they are not the problem).
- */
 class CloudAuthRequiredError extends Error {
   constructor() {
     super("Sessão expirada: entre novamente para sincronizar.");
@@ -61,22 +56,11 @@ function throwIfAuthRequired(response: Response) {
 export type LocalSyncRuntime = {
   getStatus(): SyncStatusSnapshot;
   runInitialSync(): Promise<SyncStatusSnapshot>;
-  /**
-   * Push and pull. A scheduled run respects each queued event's retry delay;
-   * a deliberate one (the user pressing sync, a reconnect) passes
-   * `includeDeferred` to try the events that are still backing off too, after
-   * the ones that are due.
-   */
   runPushSync(options?: PushSyncOptions): Promise<SyncStatusSnapshot>;
 };
 
 type PushSyncOptions = { includeDeferred?: boolean };
 
-/**
- * The cloud will not take pushes from this build any more (its minimum desktop
- * version is higher). Nothing was applied and nothing is changed locally: the
- * queued events wait for the update.
- */
 class DesktopUpdateRequiredError extends Error {
   readonly minimumVersion: string;
 
@@ -125,7 +109,6 @@ export function createLocalSyncRuntime(
     lastError: null,
   };
   let syncQueue: Promise<unknown> = Promise.resolve();
-  // What older clouds said about the push protocol: this runtime's own memory.
   const pushProtocols = new PushProtocolMemo();
 
   return {
@@ -225,18 +208,11 @@ export function createLocalSyncRuntime(
   }
 
   async function runPushSyncOnce(pushOptions: PushSyncOptions) {
-    // A delta sync against a database that was never bootstrapped cannot
-    // succeed: the pull either throws because no snapshot exists, or records a
-    // cursor without creating one, leaving automatic retries unable to ever
-    // establish a usable cache. This happens for real — an authenticated
-    // desktop whose local data was reset or newly partitioned while the cloud
-    // session persisted. Fall back to the full bootstrap rather than looping.
     if (
       config.syncEnabled &&
       config.cloudApiUrl &&
       (!hasTenantSnapshot(database) || hasIncompleteBootstrap(database))
     ) {
-      // A bootstrap that was interrupted between two pages is resumed, not pulled over.
       return runInitialSyncOnce();
     }
 
@@ -313,13 +289,8 @@ export function createLocalSyncRuntime(
 
 const MAX_PULL_PAGES = 200;
 
-/** A bootstrap page is at most 1000 rows (SYNC_BOOTSTRAP_MAX_PAGE_SIZE): 100k pages is a loop, not a laboratory. */
 const MAX_BOOTSTRAP_PAGES = 100_000;
 
-/**
- * The cloud cannot serve this desktop's pull cursor (SYNC_RESYNC_REQUIRED): there is
- * none, it is of the `updatedAt` protocols, or it is older than the change log is kept.
- */
 class ResyncRequiredError extends Error {
   readonly reason: SyncResyncRequiredResponse["reason"];
 
@@ -389,11 +360,6 @@ export async function notifyCloudConflictResolution(
   }
 }
 
-/**
- * The initial sync: the paged bootstrap of protocol 3, resuming at the page after the
- * last one that was applied when a previous run was cut short (the token is stored with
- * the page's rows, atomically).
- */
 async function bootstrapFromCloud(
   config: LocalServerConfig,
   database: LocalDatabase,
@@ -421,7 +387,6 @@ async function bootstrapFromCloud(
     });
 
     if (response.status === 400 && token !== null && !discardedStaleToken) {
-      // The cloud no longer accepts the token (it was cut by another build): start over.
       discardBootstrapProgress(database);
       token = null;
       discardedStaleToken = true;
@@ -432,8 +397,6 @@ async function bootstrapFromCloud(
       throw new Error(`Cloud bootstrap failed with HTTP ${response.status}`);
     }
 
-    // A cloud that predates protocol 3 answers the whole bootstrap at once: not a page,
-    // so it fails here (a desktop of this build needs a cloud that serves pages).
     const paged = syncBootstrapPageResponseSchema.parse(await response.json());
 
     applySyncBootstrapPage(
@@ -451,11 +414,6 @@ async function bootstrapFromCloud(
   );
 }
 
-/**
- * Pull; when the cloud says the cursor cannot be served (a desktop that just upgraded
- * from protocol 2, one offline longer than the change log is kept), bootstrap again and
- * pull once more. Its queued local changes are untouched by a bootstrap.
- */
 async function pullCloudChangesOrBootstrap(
   config: LocalServerConfig,
   database: LocalDatabase,
@@ -486,18 +444,10 @@ async function pullCloudChanges(
     throw new Error("Cloud API URL is not configured for local sync");
   }
 
-  // Rows a previous pull skipped because of queued local changes that have
-  // since settled (a conflict ignored, say) are fetched again: rewind first.
   releaseSettledSkippedRows(database);
 
-  // The server pages the pull (`hasMore`) and the cursor it returns is the
-  // position the next page resumes from: keep asking until it says it is done.
-  // The cursor is persisted after every page, so a run cut short by the page
-  // cap (or a network failure) resumes where it stopped instead of restarting.
   for (let page = 0; page < MAX_PULL_PAGES; page += 1) {
     const pullUrl = new URL("/api/sync/pull", config.cloudApiUrl);
-    // States the protocol this desktop pulls with: the cloud serves the commit-ordered
-    // change log to protocol 3 or later and tells an older build to update.
     pullUrl.searchParams.set(
       SYNC_PULL_PROTOCOL_PARAM,
       String(SYNC_CHANGE_SEQ_PROTOCOL_VERSION),
@@ -534,8 +484,6 @@ async function pullCloudChanges(
       return;
     }
 
-    // A server that keeps saying "more" without moving the cursor would make
-    // this loop re-download the same page until the cap.
     if (getSyncCursor(database) === cursor) {
       throw new Error("Cloud pull made no progress: cursor did not advance");
     }
@@ -544,7 +492,6 @@ async function pullCloudChanges(
   throw new Error(`Cloud pull did not converge after ${MAX_PULL_PAGES} pages`);
 }
 
-/** What every step of a push needs: who is pushing, to which cloud, and what that cloud speaks. */
 type PushDeps = {
   config: LocalServerConfig;
   database: LocalDatabase;
@@ -573,11 +520,6 @@ async function pushPendingOutbox(
     protocols,
   };
 
-  // Only what the signed-in user authored (or nobody did): the cloud records
-  // the pushing session as the actor, so a colleague's offline work must not be
-  // sent under this session. It stays queued until its author signs in.
-  // Dependents of an event that needs a person are held behind it (a release the person
-  // made, an upgrade that brought dead events along): settle that before choosing.
   recomputeBlockedOutbox(database);
   const pending = listPendingOutboxEvents(database, 50, {
     includeDeferred: options.includeDeferred,
@@ -585,13 +527,6 @@ async function pushPendingOutbox(
   });
   if (pending.length === 0) return;
 
-  // An attachment's file goes to the cloud before its event does (init-upload,
-  // PUT, complete-upload: attachment-upload.ts); an event whose file is not on
-  // the cloud yet stays out of this push and is retried or dead, as the cause
-  // decides. Every other event travels as an event: there is no side channel for
-  // certificate bytes (certificates are rendered and signed in the cloud after an
-  // online approval, so a queued `generate_local_certificate_pdf` from an older
-  // build is pushed like any other and the cloud refuses it with a precise code).
   const ready = await uploadAttachmentsBeforePush(
     {
       config,
@@ -606,19 +541,8 @@ async function pushPendingOutbox(
   await pushOutboxEvents(deps, ready);
 }
 
-/**
- * What one push request carries at most, in bytes of JSON. Events beyond it stay queued for the
- * next run (the drain loop comes back for them); one event larger than this travels alone.
- */
 const MAX_PUSH_BODY_BYTES = 1_000_000;
 
-/**
- * The answers to a push request that mean "this request, as sent, is refused" rather than
- * "try again later": the same bytes will get the same answer. A request that carries several
- * events is then split to find the one (or ones) responsible; a single event that is still
- * refused is dead (`PUSH_REQUEST_REJECTED`). Everything else (5xx, rate limits, auth, a
- * timeout, a network failure) fails the whole request and backs off, as before.
- */
 const POISON_PUSH_STATUSES: readonly number[] = [400, 413, 414, 415, 422];
 
 type PushWireContext = ReturnType<typeof getLocalRequestContext>;
@@ -641,17 +565,10 @@ function toWireEvent(
     idempotencyKey: event.idempotencyKey,
     localVersion: event.localVersion,
     baseUpdatedAt: event.baseUpdatedAt ?? null,
-    // The version of this record the cloud must be at: a stale write is a conflict, never
-    // an overwrite. Null for a row this desktop never wrote through a cloud that keeps
-    // versions (the cloud then compares `baseUpdatedAt` alone, as for every older build).
     expectedVersion: event.expectedVersion,
   } satisfies SyncPushRequest["events"][number];
 }
 
-/**
- * The longest prefix of `events` (in push order) whose JSON stays within
- * `MAX_PUSH_BODY_BYTES`; always at least one event.
- */
 function withinByteCap(
   config: LocalServerConfig,
   database: LocalDatabase,
@@ -678,7 +595,6 @@ async function pushOutboxEvents(deps: PushDeps, pending: PendingEvents) {
   await pushEventBatch(deps, batch);
 }
 
-/** Pushes one batch; a request the cloud refuses outright is bisected (see POISON_PUSH_STATUSES). */
 async function pushEventBatch(deps: PushDeps, events: PendingEvents) {
   const { config, database, fetchImpl, cloudApiUrl, protocols } = deps;
   const sent = eventsCarriedBy(events, protocols.protocolFor(cloudApiUrl));
@@ -697,22 +613,14 @@ async function pushEventBatch(deps: PushDeps, events: PendingEvents) {
       deviceId: config.deviceId,
       clientBatchId: `batch:${crypto.randomUUID()}`,
       baseCursor: getSyncCursor(database),
-      // Which protocol and which build this push comes from: the cloud
-      // answers "update required" to a build below its minimum.
       protocolVersion,
       desktopVersion: config.appVersion,
-      // The device clock at send time: the cloud records how far it is from its
-      // own with the changes of this push.
       sentAt: new Date().toISOString(),
       events: eventsCarriedBy(sent, protocolVersion).map((event) =>
         toWireEvent(config, context, event),
       ),
     }) satisfies SyncPushRequest;
 
-  // The push wire format did not change with protocol 3 (only the pull and the
-  // bootstrap did), so a cloud that predates it can read this push; it only refuses
-  // the number. Such a cloud names the newest protocol it speaks
-  // (SYNC_PROTOCOL_UNSUPPORTED): ask again with that one, once, and remember it.
   let pushProtocol = protocols.protocolFor(cloudApiUrl);
   let response: Response;
   try {
@@ -753,9 +661,6 @@ async function pushEventBatch(deps: PushDeps, events: PendingEvents) {
   }
 
   if (response.status === 426) {
-    // "Update required" is not a failed attempt: the cloud looked at nothing,
-    // so the events are neither failed nor backing off. They stay exactly as
-    // they are until the app is updated.
     const answer = syncUpdateRequiredResponseSchema.safeParse(
       await response.json().catch(() => null),
     );
@@ -784,14 +689,8 @@ async function pushEventBatch(deps: PushDeps, events: PendingEvents) {
   applySyncPushResult(database, result);
 }
 
-/** Beyond this, the device clock is reported (the cloud records it too). */
 const CLOCK_SKEW_WARNING_MS = 120_000;
 
-/**
- * The instants this device stamps (when a calibration was
- * performed, when it was recorded) come from its clock. The cloud never lets
- * one pass its own and records the skew in the audit trail; the log says it here.
- */
 function warnOnClockSkew(clockSkewMs: number | undefined): void {
   if (clockSkewMs === undefined) return;
   if (Math.abs(clockSkewMs) <= CLOCK_SKEW_WARNING_MS) return;
@@ -800,17 +699,6 @@ function warnOnClockSkew(clockSkewMs: number | undefined): void {
   );
 }
 
-/**
- * The cloud refused a whole push request outright (413, a malformed body). One event of it may
- * be the cause, and the same request would be refused for ever, taking every other event down
- * with it. Split it in two and push each half; a half that is refused is split again, until a
- * single event is refused on its own: that one is dead (`PUSH_REQUEST_REJECTED`, with the HTTP
- * status), and the rest of the batch goes through.
- *
- * The first half goes first, and what depends on a poison event in it (the later events of
- * the same record, the records that refer to it) is held behind it (`blocked_by`) before the
- * second half is chosen, so the second half never carries a dependent of a dead event.
- */
 async function isolatePoisonEvents(
   deps: PushDeps,
   events: PendingEvents,
@@ -836,8 +724,6 @@ async function isolatePoisonEvents(
   const middle = Math.ceil(events.length / 2);
   await pushEventBatch(deps, events.slice(0, middle));
 
-  // Re-read the rest: the first half may have moved versions, and an event held behind a
-  // poison one is not sent.
   const restIds = new Set(events.slice(middle).map((event) => event.eventId));
   const rest = listPendingOutboxEvents(database, restIds.size + 500, {
     includeDeferred: true,
@@ -858,10 +744,6 @@ function applyCloudAuthHeaders(config: LocalServerConfig, headers: Headers) {
   }
 }
 
-/**
- * Changes the signed-in user could still send. Another user's queued events are
- * not a failure of this run: they wait for their author.
- */
 function hasUnsentOwnChanges(
   config: LocalServerConfig,
   database: LocalDatabase,

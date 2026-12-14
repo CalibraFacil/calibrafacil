@@ -42,10 +42,6 @@ function formatAddress(parts: Record<string, unknown> | null | undefined) {
     .join(", ");
 }
 
-/**
- * Composes the permissionária authorization for documents as "<number>/<UF>".
- * Returns the number alone when the UF is absent, or null when no number is set.
- */
 function composePermissionariaAuthorization(
   authorizationNumber: string | null | undefined,
   state: string | null | undefined,
@@ -56,13 +52,6 @@ function composePermissionariaAuthorization(
   return uf ? `${number}/${uf}` : number;
 }
 
-/**
- * The laboratory a service order belongs to, or null when there is no such order.
- * A queue message names a service order, not its laboratory: this is the one
- * lookup per message that cannot name an organization yet (system path, one
- * column of one row by primary key). Everything after it runs in
- * `withOrgDbClient`; see `findOrganizationOnSystemPath`.
- */
 export function findServiceOrderOrganization(
   env: Env,
   serviceOrderId: number,
@@ -75,11 +64,6 @@ export function findServiceOrderOrganization(
   );
 }
 
-/**
- * The service order row of a document, joined with everything the documents
- * print. Database only: the QR code and the logo (storage I/O) are built
- * afterwards by `buildServiceOrderDocumentData`, outside any transaction.
- */
 async function readServiceOrderDocumentRow(
   client: Client,
   serviceOrderId: number,
@@ -176,9 +160,6 @@ async function buildServiceOrderDocumentData(
     serviceOrderId,
   );
 
-  // Blueprint-driven instrument specs: use the list frozen at intake; for snapshots
-  // created before migration 0056 (display_specs NULL), fall back to formatting from
-  // the live asset-type blueprint + the frozen specifications values.
   const assetSpecs =
     Array.isArray(row.display_specs) && row.display_specs.length > 0
       ? row.display_specs
@@ -252,11 +233,6 @@ async function buildServiceOrderDocumentData(
   };
 }
 
-/**
- * The document data and the organization reference of a service order of the
- * laboratory: one short transaction for the rows, then the QR code and the logo
- * (storage I/O) after it ended. Null when the order does not exist.
- */
 export async function loadServiceOrderDocumentBase(
   env: Env,
   organizationId: string,

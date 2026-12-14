@@ -7,8 +7,6 @@ import type {
   ReceiptRow as ContractReceiptRow,
 } from '@calibra-facil/contracts'
 
-// The finance DTOs are the contract's (`@calibra-facil/contracts`,
-// `endpoints/finance.ts`); the names below are the views the pages use.
 export type BillingDocumentDetails = ContractBillingDocumentDetails
 export type BillingDocumentListItem = ContractBillingDocumentListItem
 export type ContractListItem = ContractContractListItem
@@ -43,7 +41,6 @@ export type FinanceContractServiceOptionsData = {
   data: FinanceContractServiceOption[]
 }
 
-/** What needs money attention now, beyond the overview (null = could not be read). */
 export type ReceivablesAttention = {
   blocked: number | null
   blockedCents: number

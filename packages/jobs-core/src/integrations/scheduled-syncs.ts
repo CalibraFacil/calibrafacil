@@ -24,11 +24,6 @@ type DueScheduledRun = {
   trigger: "scheduled";
 };
 
-/**
- * Thrown at the END of a sweep in which some integrations failed: every other
- * integration was still scheduled, and `result` is what the sweep did, so the
- * cron reports the failure without losing the work of the other laboratories.
- */
 export class ScheduledIntegrationSyncError extends Error {
   constructor(
     readonly result: { scheduledRuns: number },
@@ -49,11 +44,6 @@ export async function processScheduledIntegrationSyncs(
   env: IntegrationWorkerEnv,
   options: ScheduledIntegrationSyncOptions = {},
 ): Promise<{ scheduledRuns: number }> {
-  // The scheduler is a cron job: no message names a laboratory. The active
-  // generic_http integrations of EVERY laboratory are listed here, in ONE
-  // statement on the system path (the owner connection), because row-level
-  // security names one laboratory per transaction. Everything after it runs in
-  // transactions that name the integration's own laboratory.
   const integrations = await withSystemDbClient(env, (client) =>
     client.query(
       `
@@ -91,8 +81,6 @@ export async function processScheduledIntegrationSyncs(
     });
     if (dueTargets.length === 0) continue;
 
-    // A run still PENDING or RUNNING for the target is not scheduled twice. One
-    // laboratory failing here must not stop the others.
     let idle: typeof dueTargets;
     try {
       idle = await withOrgSession(env, row.organization_id, async (lab) => {
@@ -135,8 +123,6 @@ export async function processScheduledIntegrationSyncs(
   }
 
   for (const dueRun of dueRuns) {
-    // The schedule advance and the run row commit together; the sync itself
-    // (remote HTTP) runs after this transaction ended.
     let runId: string | null;
     try {
       runId = await withOrgSession(env, dueRun.organizationId, (lab) =>

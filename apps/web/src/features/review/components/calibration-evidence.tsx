@@ -48,14 +48,6 @@ import {
 import { useLastApprovedCalibration } from '../queries'
 import { PointMap } from './point-map'
 
-/**
- * The evidence a reviewer decides a calibration on (spec §3.4): the verdict
- * with its decision rule, the expanded uncertainty, who did it and when, the
- * standards' validity on the day, the readings (the job page's own review
- * evidence), the instrument's last approved calibration beside this one, and
- * the record's dated events. Nothing here computes: it re-presents the
- * engine's stored results.
- */
 export function CalibrationEvidence({
   job,
   review,
@@ -76,7 +68,6 @@ export function CalibrationEvidence({
           <span className="font-mono text-[0.8125rem] text-muted-foreground tabular-nums">
             {job.jobId}
           </span>
-          {/* Not in a row: the pill is a tab stop and opens on tap. */}
           <StatusBadgeFocusable>
             <JobStatusBadge status={job.status} />
           </StatusBadgeFocusable>
@@ -111,7 +102,6 @@ export function CalibrationEvidence({
             <Trans>Abrir calibração</Trans>
           </Button>
         </div>
-        {/* The peek's labelled stage list (P1), not an unlabelled bar. */}
         <StageTracker
           className="max-w-xs"
           label={t`Etapas da calibração`}
@@ -439,7 +429,7 @@ function jobEvents(job: JobDetailData): TimelineEvent[] {
     title: t`Última atualização do registro`,
     at: job.updatedAt,
   })
-  // oxlint-disable-next-line unicorn/no-array-sort -- toSorted needs es2023; `events` is built here.
+  // oxlint-disable-next-line unicorn/no-array-sort
   return events.sort(
     (a, b) => Date.parse(String(b.at)) - Date.parse(String(a.at)),
   )

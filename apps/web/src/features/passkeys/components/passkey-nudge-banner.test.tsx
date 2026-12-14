@@ -70,8 +70,6 @@ afterEach(() => {
   cleanup()
 })
 
-// The card renders through a portal to <body>, so visibility is asserted via
-// document-wide screen queries (queryByText) rather than the render container.
 describe('PasskeyNudgeBanner visibility', () => {
   it('shows when WebAuthn is supported, a user is signed in, and there are no passkeys', () => {
     render(<PasskeyNudgeBanner />)

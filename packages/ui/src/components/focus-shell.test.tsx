@@ -80,7 +80,6 @@ describe("FocusShell", () => {
     render(<Bench onExit={() => {}} />);
 
     const status = screen.getByText("Salvo 14:02:11");
-    // Never `hidden`: a phone user needs the save / offline state.
     expect(status.className).not.toMatch(/(^|\s)hidden(\s|$)/);
     expect(status.className).toContain("max-sm:basis-full");
     expect(status.getAttribute("aria-live")).toBe("polite");

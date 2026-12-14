@@ -1,33 +1,3 @@
-/**
-
- * job-lifecycle-entry-points.int.spec.ts: reject, cancel, assign and edit are
- * ONE policy each, whichever door the request comes through.
- *
- *   reject  cloud `POST /jobs/:id/reject`      public API `POST /v2/jobs/:id/reject`
- *   cancel  cloud `DELETE /jobs/:id`           public API `DELETE /v2/jobs/:id`
- *           visits `DELETE /visits/:id/jobs/:jobId`
- *   assign  cloud `POST /jobs/:id/assign`
- *   edit    public API `PATCH /v2/jobs/:id`
- *
- * Every rule below runs against EVERY entry point it applies to, against a real
- * Postgres and the real RBAC / API-key middleware (only the better-auth
- * session, the queue and the notifications are faked).
- *
- *   REQ-LC-4a  each status x each entry point: the transition table decides, a
- *              legal call lands where the table says and writes ONE audit row, an
- *              illegal one is refused and writes nothing
- *   REQ-LC-4b  another organization's actor / key cannot reach the job (404),
- *              nothing is written
- *   REQ-LC-4c  compare-and-set: the job changed between the read and the write
- *              -> 409, the other actor's status stands, NO audit row
- *   REQ-LC-4d  the audit row names the actor, and for an API key the channel
- *              and the key's identity
- *   REQ-LC-4e  Q25 / Q26: PATCH and assign refuse the same technicians
- *              with the same code, and all run the competence gate
- *   REQ-LC-3   Q19: assign is refused on CANCELED, GENERATING_PDF, APPROVED and
- *              SUPERSEDED
- */
-
 import { setJobStatus } from "../../../../test/integration/job-fixtures";
 import {
   afterEach,
@@ -70,8 +40,6 @@ import { publicApiV2Router } from "../../public-api/routes/public-api-v2";
 import { visitJobsRouter } from "../../visits/routes/visits";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The requests below arrive as from behind one trusted reverse proxy (the Caddy of
-// deploy/compose.yaml), which writes X-Forwarded-For: lib/client-ip.ts.
 beforeAll(() => {
   vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
 });
@@ -132,8 +100,6 @@ async function seedWorld(status: JobStatus) {
     keyId: "key-lcm-other",
   });
 
-  // A PROPOSED visit that holds the job, for the visit's remove-job. Linked and
-  // moved to `status` in one update: an approved job is frozen.
   const job = await jobRow(jobId);
   const [visit] = await withStatusRepair((tx) =>
     tx
@@ -164,7 +130,6 @@ async function seedWorld(status: JobStatus) {
 type World = Awaited<ReturnType<typeof seedWorld>>;
 type Who = "member" | "foreign";
 
-/** What the caller sees, whatever the transport. */
 type Outcome =
   | { ok: true }
   | { ok: false; status: number; code: string | undefined };
@@ -208,13 +173,9 @@ function apiKeyHeaders(world: World, who: Who) {
 
 type EntryPoint = {
   name: string;
-  /** The statuses the entry point lets through to a write. */
   legal: readonly JobStatus[];
-  /** What a refusal looks like on this transport. */
   refusal: { status: number; code?: string };
-  /** The code of the lost compare-and-set. */
   raceCode: string;
-  /** The audit row's `ip_address`. */
   ip: string;
   channel: "session" | "api_key";
   run: (world: World, who: Who) => Promise<Outcome>;
@@ -224,12 +185,9 @@ type Case = {
   command: string;
   table: JobCommand;
   action: string;
-  /** The status the race starts from, and the one another actor moves it to. */
   raceFrom: JobStatus;
   rival: JobStatus;
-  /** What a legal call leaves on the job. */
   expectEffect: (row: Awaited<ReturnType<typeof jobRow>>) => void;
-  /** What the audit row's `changes` carries beyond the actor fields. */
   changes: (from: JobStatus, to: JobStatus) => Record<string, unknown>;
   entries: EntryPoint[];
 };
@@ -334,7 +292,6 @@ const CANCEL: Case = {
     },
     {
       name: "visit remove-job",
-      // The visit's own guard lets DRAFT through and nothing else.
       legal: ["DRAFT"],
       refusal: { status: 409 },
       raceCode: cloudConflict,
@@ -395,7 +352,6 @@ const EDIT: Case = {
   raceFrom: "IN_PROGRESS",
   rival: "APPROVED",
   expectEffect: (row) => {
-    // due_date is a calendar day.
     expect(row.dueDate?.toISOString().slice(0, 10)).toBe("2031-03-04");
   },
   changes: () => ({
@@ -598,14 +554,8 @@ describe("assign refuses a job that is closed or being approved (Q19)", () => {
   );
 });
 
-/**
- * Naming a technician is one policy. The public `PATCH` and the cloud `assign`
- * refuse the same people with the same code, and both run the §6.2.5 competence
- * gate.
- */
 type TechnicianEntry = {
   name: string;
-  /** The status a competence refusal answers with on this transport. */
   competenceStatus: number;
   send: (world: World, technicianId: string) => Promise<Outcome>;
 };
@@ -653,7 +603,6 @@ describe.each(TECHNICIAN_ENTRIES)(
 
     async function seedCandidates() {
       const world = await seedWorld("IN_PROGRESS");
-      // Holds a technician assignment in the job's unit: qualifies.
       await seedExtraMember({
         orgId: ORG,
         userId: "user-lcm-operator",
@@ -661,7 +610,6 @@ describe.each(TECHNICIAN_ENTRIES)(
         unitId: world.org.unitId,
         unitRole: "technician",
       });
-      // An org technician with no assignment in the job's unit: does not.
       await seedExtraMember({
         orgId: ORG,
         userId: "user-lcm-unassigned",

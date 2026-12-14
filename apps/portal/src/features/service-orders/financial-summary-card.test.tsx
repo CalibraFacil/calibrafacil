@@ -32,7 +32,6 @@ function summary(
 function expectPortalNeutralCopy(container: HTMLElement) {
   const text = container.textContent ?? "";
   const forbiddenTerms = [
-    // Keep this split so the repo-wide portal neutrality grep does not match this test.
     ["Conta", "Azul"].join(" "),
     "ERP",
     "saleRemoteId",
@@ -145,13 +144,10 @@ describe("FinancialSummaryCard", () => {
       />,
     );
 
-    // 10/06 at UTC midnight is 21:00 on 09/06 in Sao Paulo.
     expect(screen.getByText("Vence em 10 de junho de 2026")).toBeTruthy();
   });
 
   it("counts the overdue days from the laboratory day", () => {
-    // 22:00 on 14/06 in Sao Paulo is already 15/06 in UTC: the due day 10/06 is
-    // four days back, not five.
     vi.setSystemTime(new Date("2026-06-14T22:00:00-03:00"));
     const { container } = render(
       <FinancialSummaryCard

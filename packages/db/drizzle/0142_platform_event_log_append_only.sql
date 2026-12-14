@@ -1,22 +1,3 @@
--- platform_event_log becomes append-only evidence like the other event logs.
---
--- Public self-serve laboratory sign-up is removed: a self-hosted instance opens
--- its laboratories with the operator's `create-lab` CLI, never from an anonymous
--- request. Its reservation row in platform_event_log was the one row the
--- application updated (when the sign-up completed) or deleted (when it failed),
--- so the table kept UPDATE/DELETE for calibra_app and its append-only trigger
--- carried a 'signup_reservation' exception. Without the sign-up both go:
---
---   1. calibra_append_only() loses the 'signup_reservation' branch;
---   2. the platform_event_log trigger is recreated without the argument;
---   3. platform_event_log joins the append-only evidence tables, so the
---      generated evidence grants block (packages/db/src/evidence-tables.ts,
---      `pnpm --filter @calibra-facil/db gen:rls-sql evidence`) revokes UPDATE,
---      DELETE and TRUNCATE on it from calibra_app.
---
--- Existing rows are not touched (an abandoned RESERVED row stays as a record).
--- Idempotent: CREATE OR REPLACE, DROP TRIGGER IF EXISTS, and REVOKE of a privilege
--- not held is a no-op.
 SET LOCAL lock_timeout = '5s';
 
 CREATE OR REPLACE FUNCTION calibra_append_only()

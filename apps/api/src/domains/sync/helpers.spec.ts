@@ -121,11 +121,7 @@ describe("sync helpers — safeAttachmentExtension", () => {
   });
 
   it("caps the slice at 16 characters, so an over-long extension is rejected", () => {
-    // A 20-char extension: the 16-char slice does not consume the whole run,
-    // but since slice keeps only alnum chars here the regex still matches the
-    // truncated alnum run. Verify the truncation length explicitly.
     const ext = safeAttachmentExtension(`file.${"a".repeat(20)}`);
-    // slice(dotIndex, dotIndex+16) → "." + 15 chars
     expect(ext).toBe(`.${"a".repeat(15)}`);
   });
 
@@ -180,7 +176,6 @@ describe("sync helpers — attachment id encode/decode round-trip", () => {
   it("encodes to base64url", () => {
     const encoded = encodeSyncAttachmentId(objectKey);
     expect(encoded).toBe(Buffer.from(objectKey, "utf8").toString("base64url"));
-    // base64url must not contain +, / or = padding
     expect(encoded).not.toMatch(/[+/=]/);
   });
 
@@ -243,9 +238,6 @@ describe("sync helpers — attachment keys belong to one laboratory", () => {
   });
 });
 
-// A complete, valid MemberData. buildSyncAttachmentObjectKey only reads
-// organizationId, but we build the full shape (no `as` assertions, which the
-// repo bans) so the contract with the real type stays honest.
 function memberFor(organizationId: string): MemberData {
   return {
     id: "member-1",
@@ -270,15 +262,11 @@ describe("sync helpers — buildSyncAttachmentObjectKey", () => {
       entityType: "asset",
       entityId: "9",
       fileName: "report.pdf",
-      // 32-char hash; only the first 16 chars feed the file identity.
       contentHash: "0123456789abcdef0123456789abcdef",
     });
     expect(typeof key).toBe("string");
-    // The org id segment must appear (tenant scoping is preserved in the key).
     expect(key).toContain("org-123");
-    // The extension derived from the filename is appended.
     expect(key.endsWith(".pdf")).toBe(true);
-    // The first 16 chars of the content hash drive the file identity.
     expect(key).toContain("0123456789abcdef");
   });
 

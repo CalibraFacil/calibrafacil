@@ -68,7 +68,6 @@ const PAGE_DESCRIPTION = msg`Faixas aceitáveis de temperatura, umidade e press�
 
 type DeleteTarget = { id: number; name: string } | null
 
-/** The inclusive range of one pair of limits, or `null` when neither is set. */
 function formatRange(
   min: number | null,
   max: number | null,
@@ -183,7 +182,6 @@ export function EnvironmentSettingsPage() {
   }
 
   function openNewOverrideDialog() {
-    // One type left: nothing to choose, so it is already the one.
     const [onlyType] = availableAssetTypes
     setForm({
       ...emptyLimitForm,
@@ -210,8 +208,6 @@ export function EnvironmentSettingsPage() {
   const availableAssetTypes = assetTypes.filter(
     (at) => !usedAssetTypeIds.has(at.id),
   )
-  // Why "Adicionar exceção" is off, said next to the button instead of leaving
-  // it dimmed without a word.
   const addOverrideBlockedReason =
     availableAssetTypes.length > 0
       ? null
@@ -265,8 +261,6 @@ export function EnvironmentSettingsPage() {
     )
   }
 
-  // Without the unit's limits the page cannot say what applies: never the
-  // "sem limites" claim, and no buttons that would save over unseen values.
   if (limitsError && !limitsData) {
     return (
       <SettingsPage
@@ -613,10 +607,6 @@ export function EnvironmentSettingsPage() {
   )
 }
 
-/**
- * "Adicionar exceção", which stays focusable and says why when it cannot be
- * used (`blockedReason`): there is no type left to give a range of its own.
- */
 function AddOverrideButton({
   onClick,
   blockedReason,

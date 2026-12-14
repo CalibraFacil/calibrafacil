@@ -1,14 +1,3 @@
-// The desktop store's lifecycle columns enforced by SQLite, generated from their
-// state machines (src/state-machines.ts): outbox.status, sync_conflicts.status
-// and attachments.upload_status. A status written outside the machine's moves
-// (a late accept over a discarded event, a conflict reopened) now aborts the
-// statement. Existing rows are not re-checked; an older build's history value
-// (sync_conflicts `ignored`) stays as it is.
-//
-// The SQL is generated (`sqliteStatusGuardsSql()`); state-machines.test.ts fails
-// when this text differs from what the current machines generate. When a machine
-// changes, add a NEW migration with the new output (the triggers are dropped
-// and recreated); do not edit this one.
 export const migration0026StatusGuards = {
   id: 26,
   name: "status_guards",

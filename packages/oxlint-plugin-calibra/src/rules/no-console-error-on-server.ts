@@ -6,18 +6,6 @@ import {
   type RuleModule,
 } from "../lib/rule-support.ts";
 
-// A server error is written as ONE redacted JSON line (`createLogErrorReporter`,
-// reached through `reportServerError` in apps/api/src/lib/observability.ts, or
-// the shared structured logger, which scrubs an Error field the same way).
-// `console.error(..., error)` prints the raw error object: its message and
-// stack carry the failed statement's bound values (row data) and, from a
-// provider, tokens and bodies. A caught error goes to the redacting reporter
-// or logger; a warning that is not an error goes to the logger too.
-//
-// Scope: the API, the worker, the packages the worker runs (jobs-core,
-// notifications, auth) and the database package. The loggers are the sinks
-// (they write the line), and the CLIs/seeds/bins are an operator's terminal:
-// those may use the console.
 const IN_SCOPE =
   /(^|\/)(apps\/(api|worker)\/src|apps\/local-server\/src|packages\/(jobs-core|notifications|db|auth)\/src)\//;
 const SINKS =

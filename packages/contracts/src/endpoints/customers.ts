@@ -16,21 +16,6 @@ import { ASSET_OOT_EVENT_STATUSES } from "@calibra-facil/schemas/machines";
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's customers (the cadastro and its portal users). Response
- * schemas are wire schemas written from what the handlers in
- * `apps/api/src/domains/customers/routes/customers.ts` return; the desktop local-server answers
- * `list` and `get` with the same ones (`apps/local-server/src/contract.test.ts`).
- *
- * Not client-facing, so not defined here: `GET /search` (command palette,
- * server-side only), `GET /:id/label` and `DELETE /:id`.
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
-/** The ISO/IEC 17025 7.1 qualification block; the offline mirror keeps only the status. */
 const customerComplianceSchema = z.object({
   qualificationStatus: QualificationStatusSchema.optional(),
   qualificationDate: z.string().optional(),
@@ -44,7 +29,6 @@ const customerComplianceSchema = z.object({
   notes: z.string().optional(),
 });
 
-/** One customer row. */
 const customerSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -53,7 +37,6 @@ const customerSchema = z.object({
   email: nullableString,
   phone: nullableString,
   address: AddressSchema.nullable(),
-  /** The CLIENT organization behind the portal; the offline mirror has none. */
   authOrganizationId: nullableString,
   groupId: nullableNumber.optional(),
   groupName: nullableString.optional(),
@@ -63,7 +46,6 @@ const customerSchema = z.object({
 });
 export type CustomerRecord = z.infer<typeof customerSchema>;
 
-/** GET /api/customers */
 export const customersListResponseSchema = z.object({
   data: z.array(customerSchema),
   pagination: paginationSchema,
@@ -80,7 +62,6 @@ const activeCommercialAgreementSchema = z.object({
   defaultPaymentTermDays: z.number(),
 });
 
-/** GET /api/customers/:id: the row plus its financial standing, agreement and group. */
 export const customerDetailSchema = customerSchema.extend({
   financialSummary: z.object({
     openDocumentsCount: z.number(),
@@ -89,7 +70,6 @@ export const customerDetailSchema = customerSchema.extend({
     overdueBalanceCents: z.number(),
     overdueBalanceFlag: z.boolean(),
   }),
-  /** The agreement in force today; the offline mirror does not keep agreements. */
   activeCommercialAgreement: activeCommercialAgreementSchema
     .nullable()
     .optional(),
@@ -97,12 +77,10 @@ export const customerDetailSchema = customerSchema.extend({
 });
 export type CustomerDetail = z.infer<typeof customerDetailSchema>;
 
-/** POST /api/customers (201): the stored row and the portal invitation sent to its e-mail, if any. */
 const customerCreatedSchema = customerSchema.extend({
   invitationId: nullableString,
 });
 
-/** A user of the customer's portal (a member of its CLIENT organization). */
 export const portalMemberSchema = z.object({
   id: z.string(),
   userId: z.string(),
@@ -151,7 +129,6 @@ const customerOotEventSchema = z.object({
 });
 export type CustomerOotEvent = z.infer<typeof customerOotEventSchema>;
 
-/** Receita Federal registry data resolved from a CNPJ, used to pre-fill the cadastro. */
 const cnpjLookupResultSchema = z.object({
   taxId: z.string(),
   name: z.string(),
@@ -173,10 +150,6 @@ export type CnpjLookupResult = z.infer<typeof cnpjLookupResultSchema>;
 
 const successSchema = z.object({ success: z.literal(true) });
 
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
-
 const DESKTOP_LABEL = "Clientes";
 
 export const customerEndpoints = {
@@ -189,8 +162,6 @@ export const customerEndpoints = {
     policy: "local-first-read-through-sync",
     permission: { client: ["read"] },
   }),
-  // Reaches the external Receita Federal mirrors, which the offline local
-  // server cannot proxy: the cadastro still works with manual entry.
   lookupCnpj: endpoint({
     method: "get",
     path: "/api/customers/cnpj-lookup/:cnpj",

@@ -12,20 +12,8 @@ import {
 import { nullableString, paginationSchema } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The customers' instruments. Response schemas are wire schemas written from
- * what the handlers in `apps/api/src/domains/assets/routes/assets.ts` return; the desktop
- * local-server answers `list` and `get` (and the `create` stub) with the same
- * ones (`apps/local-server/src/contract.test.ts`). Fields the offline mirror
- * does not keep are optional.
- *
- * Not client-facing, so not defined here: `GET /search` (command palette),
- * `GET /:id/label` and `DELETE /:id`.
- */
-
 const jsonRecordSchema = z.record(z.string(), z.unknown());
 
-/** The stored asset: what POST /api/assets (201) and PUT /api/assets/:id answer with. */
 export const assetRecordSchema = z.object({
   id: z.number(),
   customerId: z.number(),
@@ -47,7 +35,6 @@ export const assetRecordSchema = z.object({
 });
 export type AssetRecord = z.infer<typeof assetRecordSchema>;
 
-/** An asset with its customer and type joined in, as the list and the detail show it. */
 const assetSchema = assetRecordSchema.extend({
   customerName: z.string(),
   customerTaxId: nullableString,
@@ -56,17 +43,14 @@ const assetSchema = assetRecordSchema.extend({
   assetTypeDefinition: z.array(jsonRecordSchema).nullable(),
 });
 
-/** GET /api/assets */
 export const assetsListResponseSchema = z.object({
   data: z.array(assetSchema),
   pagination: paginationSchema,
 });
 export type AssetsListResponse = z.infer<typeof assetsListResponseSchema>;
 
-/** GET /api/assets/:id */
 export const assetDetailSchema = assetSchema.extend({
   installedAt: nullableString,
-  /** The regulation-fixed verification periodicity (legal metrology), opaque here. */
   regulatedInterval: jsonRecordSchema.nullable(),
   nextLegalVerificationDate: nullableString,
 });
@@ -94,7 +78,6 @@ export const assetEndpoints = {
     policy: "local-first-read-through-sync",
     permission: { equipment: ["read"] },
   }),
-  // The desktop creates a minimal asset stub offline and syncs it.
   create: endpoint({
     method: "post",
     path: "/api/assets",

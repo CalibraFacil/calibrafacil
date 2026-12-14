@@ -1,19 +1,3 @@
-/**
- * sync-attachments.int.spec.ts: the cloud half of the offline attachment
- * upload leg, against real Postgres and the real permission middleware (the
- * Better Auth session, the queue and the notifications are faked; the object store
- * is an in-memory fake that enforces the size and type the presign was bound to).
- *
- *   REQ-ATT-1  init-upload refuses a type or size offline capture cannot produce and
- *              binds the presign to the declared size and type
- *   REQ-ATT-2  complete-upload verifies the stored object (HEAD for size and type,
- *              then the SHA-256) before recording it; a missing or different object
- *              is refused, a different one is removed
- *   REQ-ATT-3  an attachment id or key of another laboratory is refused
- *   REQ-ATT-4  a create_local_attachment event is recorded only for a completed,
- *              unchanged blob; otherwise it is refused with a stable code, and an
- *              older protocol is refused for good
- */
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,7 +14,6 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { syncRouter } from "./";
 
-// An in-memory object store. Hoisted: the vi.mock factory below runs before imports.
 const store = vi.hoisted(() => {
   type Stored = { bytes: Uint8Array; contentType: string; etag: string };
   const objects = new Map<string, Stored>();
@@ -42,7 +25,6 @@ const store = vi.hoisted(() => {
   return {
     objects,
     bindings,
-    /** A PUT through the presigned URL: the store refuses what the signature does not allow. */
     put(key: string, bytes: Uint8Array, contentType: string) {
       const binding = bindings.get(key);
       if (
@@ -55,7 +37,6 @@ const store = vi.hoisted(() => {
       revision += 1;
       objects.set(key, { bytes, contentType, etag: `etag-${revision}` });
     },
-    /** A write that bypasses the binding (an object that is already there). */
     plant(key: string, bytes: Uint8Array, contentType: string) {
       revision += 1;
       objects.set(key, { bytes, contentType, etag: `etag-${revision}` });
@@ -97,7 +78,6 @@ vi.mock("../../../lib/storage", async (importOriginal) => ({
   ) => {
     const object = store.objects.get(key);
     if (!object) return { ok: false, reason: "missing" };
-    // The conditional GET: an object replaced since the HEAD answers 412.
     if (options.etag !== null && options.etag !== object.etag) {
       return { ok: false, reason: "changed" };
     }
@@ -184,7 +164,6 @@ async function complete(
   return { res, body: await res.json() };
 }
 
-/** init + PUT + complete for the default declaration. */
 async function uploadAndComplete(org: Org) {
   const { body } = await init(org);
   const upload = syncAttachmentInitUploadResponseSchema.parse(body);
@@ -245,7 +224,6 @@ async function push(
   return syncPushResponseSchema.parse(await res.json());
 }
 
-/** The audit rows the pushed attachment event wrote (the local attachment id is their entity). */
 async function attachmentAuditRows() {
   return db
     .select({ action: organizationEventLog.action })
@@ -278,7 +256,6 @@ describe("REQ-ATT: the offline attachment upload leg (cloud)", () => {
       });
       expect(upload.headers).toEqual({ "content-type": "image/jpeg" });
 
-      // The fake store enforces the signature the way S3 does.
       expect(() =>
         store.put(upload.objectKey, new Uint8Array(10), "image/jpeg"),
       ).toThrow("SignatureDoesNotMatch");
@@ -381,7 +358,6 @@ describe("REQ-ATT: the offline attachment upload leg (cloud)", () => {
     it("refuses and removes an object whose bytes are not the declared SHA-256", async () => {
       const { body } = await init(org);
       const upload = syncAttachmentInitUploadResponseSchema.parse(body);
-      // Same size and type, different bytes.
       store.plant(
         upload.objectKey,
         new Uint8Array(BYTES.byteLength).fill(1),
@@ -482,7 +458,6 @@ describe("REQ-ATT: the offline attachment upload leg (cloud)", () => {
 
     it("is refused for good when the object was overwritten after its completion", async () => {
       const upload = await uploadAndComplete(org);
-      // The presigned URL is still valid: same size and type, other bytes.
       store.put(
         upload.objectKey,
         new Uint8Array(BYTES.byteLength),

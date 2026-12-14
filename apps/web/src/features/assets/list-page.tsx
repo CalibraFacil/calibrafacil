@@ -104,14 +104,10 @@ export function AssetsPage() {
     'assetTypeId',
     parseAsInteger,
   )
-  // Same rule as the route loader: only a positive id is a filter.
   const customerIdParam =
     rawCustomerId !== null && rawCustomerId > 0 ? rawCustomerId : null
   const assetTypeIdParam =
     rawAssetTypeId !== null && rawAssetTypeId > 0 ? rawAssetTypeId : null
-  // The typed text lives in `AssetsSearchBox`; the list and count requests
-  // follow the committed (URL) value, which trails the last key by the
-  // debounce. A new key drops the draft.
   const [searchBoxKey, setSearchBoxKey] = useState(0)
   const commitSearch = (value: string) => {
     void setSearch(value)
@@ -142,8 +138,6 @@ export function AssetsPage() {
 
   const rows = data?.data ?? []
   const total = data?.pagination.total ?? 0
-  // Only a real answer to the current request: a placeholder carries another
-  // query's total.
   const settled = data !== undefined && !isPlaceholderData
   const { page, urlSync, isLoading } = useClampedPage({
     page: urlPage,
@@ -206,8 +200,6 @@ export function AssetsPage() {
   const selectedAssetType = assetTypes.find(
     (type) => type.id === assetTypeIdParam,
   )
-  // A stale link can name a type that no longer exists (types are loaded
-  // once `assetTypesData` is there): say so instead of showing "Todos".
   const assetTypeRemoved =
     assetTypeIdParam !== null &&
     assetTypesData !== undefined &&
@@ -278,8 +270,6 @@ export function AssetsPage() {
         label: option.label,
         count: counts[option.value],
       }))
-      // A status nobody is in is noise in the row: keep it while its count is
-      // unknown or it is the selected one.
       .filter((item) => item.count !== 0 || item.value === statusFilter),
   ]
 
@@ -431,9 +421,6 @@ export function AssetsPage() {
                             </>
                           }
                           facts={[
-                            // One signal per row, first in the line so a long
-                            // title keeps the whole row width: a status that is
-                            // not "Instrumento" wins, otherwise the due signal.
                             asset.status !== 'ACTIVE' ? (
                               <AssetStatusBadge
                                 key="signal"

@@ -1,24 +1,3 @@
-/**
- * certificate-lifecycle.int.spec.ts: the amendment lifecycle and the withdrawal
- * of an issued certificate, against a real Postgres (ISO/IEC
- * 17025 §7.8.8 amendments, §7.10 nonconforming work). The issuance half (the
- * replacement's certificate supersedes the original in the same transaction) is
- * in apps/worker/src/certificate-lifecycle.int.spec.ts.
- *
- *   REQ-B3-A1  opening an amendment leaves the original APPROVED and valid
- *              (verification page, job detail), with a DRAFT clone
- *   REQ-B3-A2  one amendment in progress per original, also under concurrency
- *   REQ-B3-A3  cancelling the draft leaves the original untouched and amendable
- *              again; the database index agrees (a CANCELED amendment is not "in
- *              progress")
- *   REQ-B3-A4  the clone carries the whole technical record of the original
- *   REQ-B3-A5  a withdrawn certificate is not amended
- *   REQ-B3-W1  withdraw: role, mandatory reason, audit row, event, verification
- *              page, once only, issued certificates only, laboratory scope
- *   REQ-B3-W2  the status events are append-only, for the owner (trigger) and
- *              for calibra_app (grant), and carry their CHECKs
- */
-
 import {
   amendJobInOrg,
   cancelJobInOrg,
@@ -69,7 +48,6 @@ const admin: JobLifecycleActor = {
   ipAddress: "203.0.113.7",
 };
 
-/** A job row with every technical field filled in, then walked to APPROVED. */
 async function seedApprovedOriginal() {
   const org = await seedOrg({ orgId: ORG, userId: ADMIN, role: "admin" });
   await seedExtraMember({
@@ -375,7 +353,6 @@ describe("certificate lifecycle (real Postgres)", () => {
       ]);
       expect((await verification(jobId)).valid).toBe(true);
 
-      // The slot is free again: a new amendment is opened for the same original.
       const again = await amend(jobId);
       expect(again).toMatchObject({ status: "ok", amendmentNumber: 1 });
     });
@@ -396,14 +373,12 @@ describe("certificate lifecycle (real Postgres)", () => {
         supersedesId: jobId,
       };
 
-      // A second open amendment of the same original: refused by the database.
       expect(
         await sqlStateOf(
           db.insert(calibrationJob).values({ ...sibling, jobId: "SIBLING-1" }),
         ),
       ).toBe("23505");
 
-      // Once the first is CANCELED the slot is free.
       await db
         .update(calibrationJob)
         .set({ status: "CANCELED" })
@@ -421,7 +396,6 @@ describe("certificate lifecycle (real Postgres)", () => {
 
       if (result.status !== "ok") throw new Error(result.status);
       const clone = await jobRow(result.amendedJob.id);
-      // Every field the original's frozen certificate input was built from.
       expect(clone.performedAt).toEqual(original.performedAt);
       expect(clone.performedAt).not.toBeNull();
       expect(clone.assetSnapshot).toEqual(original.assetSnapshot);
@@ -445,7 +419,6 @@ describe("certificate lifecycle (real Postgres)", () => {
       expect(clone.assetId).toBe(original.assetId);
       expect(clone.serviceId).toBe(original.serviceId);
       expect(clone.dueDate).toEqual(original.dueDate);
-      // What the clone must walk through itself is not carried over.
       expect(clone).toMatchObject({
         status: "DRAFT",
         approvedAt: null,
@@ -586,8 +559,6 @@ describe("certificate lifecycle (real Postgres)", () => {
       const released = new Promise<void>((resolve) => {
         releaseLock = resolve;
       });
-      // Another withdrawal, mid-flight: it holds the job's row lock and has not
-      // committed its WITHDRAWN event yet.
       const holder = db.transaction(async (tx) => {
         await tx
           .select({ id: calibrationJob.id })
@@ -609,8 +580,6 @@ describe("certificate lifecycle (real Postgres)", () => {
       await taken;
 
       const pending = withdraw(jobId);
-      // The command must be BLOCKED on the row lock, not racing past it: wait
-      // until Postgres shows a backend waiting on a lock of this database.
       const blockedBackends = async (): Promise<number> => {
         const rows = await db.execute(
           sql`SELECT count(*)::int AS n FROM pg_stat_activity
@@ -682,7 +651,6 @@ describe("certificate lifecycle (real Postgres)", () => {
       const { jobId, certificateId } = await seedApprovedOriginal();
       const amendment = await amend(jobId);
       if (amendment.status !== "ok") throw new Error(amendment.status);
-      // What the worker's issuance of the replacement does to the original.
       await db
         .update(calibrationJob)
         .set({
@@ -717,7 +685,6 @@ describe("certificate lifecycle (real Postgres)", () => {
       const [event] = await events(jobId);
       if (!event) throw new Error("no event");
 
-      // Owner: the append-only trigger.
       expect(
         await sqlStateOf(
           db
@@ -734,8 +701,6 @@ describe("certificate lifecycle (real Postgres)", () => {
         ),
       ).toBe("P0001");
 
-      // calibra_app: no UPDATE / DELETE privilege at all (insufficient_privilege),
-      // whatever a session sets.
       const app = openAppRoleDb();
       expect(
         await sqlStateOf(

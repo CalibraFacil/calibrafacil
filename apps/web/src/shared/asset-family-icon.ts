@@ -19,19 +19,6 @@ import {
   WeighingScaleIcon,
 } from '@calibra-facil/ui/metrology-icons'
 
-/**
- * Instrument family → metrology icon, keyed by (a fragment of) the
- * `asset_type` slug. Slugs are the pt-BR slugified type names
- * (`balanca-digital`, `termometro-liquido-vidro`…) and laboratories can add
- * their own, so the lookup is by fragment, first match wins, and anything
- * unknown falls back to `MeasuringInstrumentIcon` (`instrumento`). Key order
- * is the match order.
- *
- * Shared by the asset list/detail/empty states and by any page of the lab app
- * (`apps/web`) that shows an instrument next to its type (service orders,
- * calibrations). The portal cannot import it (it has no `apps/web` access and
- * keeps its own type icons); a change here does not reach it.
- */
 export const ASSET_FAMILY_ICONS = {
   analitica: AnalyticalBalanceIcon,
   balanca: WeighingScaleIcon,
@@ -62,7 +49,6 @@ export const ASSET_FAMILY_ICONS = {
   instrumento: MeasuringInstrumentIcon,
 } satisfies Record<string, LucideIcon>
 
-/** An instrument family: the slug fragment that picked its icon. */
 export type AssetFamily = keyof typeof ASSET_FAMILY_ICONS
 
 function isAssetFamily(value: string): value is AssetFamily {
@@ -78,13 +64,6 @@ function normalizeSlug(value: string): string {
     .replace(/[^a-z0-9]+/g, '-')
 }
 
-/**
- * The instrument family of a type slug (preferred) or, when a payload only
- * carries the type name, of the name: both are normalised the same way
- * (accents, case and separators ignored). In render, take the icon from
- * `ASSET_FAMILY_ICONS[assetFamily(...)]`: a lookup in the static map, so the
- * component stays the same across renders.
- */
 export function assetFamily(
   slugOrName: string | null | undefined,
 ): AssetFamily {
@@ -97,7 +76,6 @@ export function assetFamily(
   return 'instrumento'
 }
 
-/** The icon for an instrument family, as data (an `icon` prop, a map). */
 export function assetFamilyIcon(
   slugOrName: string | null | undefined,
 ): LucideIcon {

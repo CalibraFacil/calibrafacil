@@ -1,14 +1,3 @@
-// Rewrites an `.env` written before the role split for `pnpm setup:dev`
-// (scripts/dev-setup.mjs): the owner was in DATABASE_URL and there was no
-// DATABASE_OWNER_URL, and the API now refuses that at start-up. Pure, so it is
-// tested (scripts/role-split.test.mjs).
-
-/**
- * @param {string} text the contents of an `.env` file
- * @returns {{ status: "current" } | { status: "manual" } | { status: "upgraded", text: string }}
- *   `current`: nothing to do; `manual`: the old URL is not the development default
- *   owner (`calibra`), so the person must split it by hand; `upgraded`: the new text.
- */
 export function splitDatabaseRoles(text) {
   if (/^DATABASE_OWNER_URL=/m.test(text)) return { status: "current" };
   const match = text.match(/^DATABASE_URL=(.*)$/m);
@@ -24,8 +13,6 @@ export function splitDatabaseRoles(text) {
   } catch {
     return { status: "manual" };
   }
-  // A function replacer: a string replacement would read `$&`, `$$`, `$1` ... in
-  // the owner's password as patterns and corrupt the URL.
   return {
     status: "upgraded",
     text: text.replace(

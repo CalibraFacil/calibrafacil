@@ -10,14 +10,6 @@ import type { CalibrationRequestDetail } from '@/features/requests/types'
 
 import type { ConversionLine } from './request-commands'
 
-/**
- * Request command payloads, parsed with the API's own schemas before they are
- * sent (regulated workflow: schema-first, testable outside JSX).
- *
- * The API stores `internalNotes || null` on every triage command, so each
- * payload re-sends the notes the request already has: omitting them would
- * erase them.
- */
 export function buildReviewPayload(
   request: Pick<CalibrationRequestDetail, 'internalNotes'>,
 ) {
@@ -41,7 +33,6 @@ export type RejectPayloadResult =
     }
   | { ok: false; error: string }
 
-/** A rejection needs a reason (at least 3 characters, kept in the history). */
 export function buildRejectPayload(
   request: Pick<CalibrationRequestDetail, 'internalNotes'>,
   reason: string,
@@ -62,12 +53,6 @@ function noonIso(day: string): string {
   return new Date(`${day}T12:00:00`).toISOString()
 }
 
-/**
- * The conversion the request page would send with its defaults untouched:
- * each item's one compatible service, no technician, the asked-for (or
- * visit) date; for an on-site request, one visit on the preferred date with
- * no technician yet.
- */
 export function buildConvertPayload(
   request: Pick<
     CalibrationRequestDetail,

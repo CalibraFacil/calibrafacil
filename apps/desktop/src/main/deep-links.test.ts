@@ -26,8 +26,6 @@ describe("resolveDeepLink", () => {
   });
 
   it("accepts the triple-slash spelling", () => {
-    // `calibrafacil://dashboard/x` parses with host "dashboard"; the
-    // triple-slash form puts everything in pathname. Both must land the same.
     expect(pathOf("calibrafacil:///dashboard/jobs/12")).toBe(
       "/dashboard/jobs/12",
     );
@@ -44,19 +42,12 @@ describe("resolveDeepLink", () => {
   });
 
   it("keeps percent-encoded route identifiers intact", () => {
-    // Certificate numbers contain slashes and reach routes double-encoded.
     expect(pathOf("calibrafacil://dashboard/jobs/R-0001%252F2026")).toBe(
       "/dashboard/jobs/R-0001%252F2026",
     );
   });
 });
 
-/**
- * Hostile inputs an attacker could hand the OS. The contract is not that each
- * one produces a particular rejection — the URL parser neutralizes several of
- * them on its own, and which ones is a parser-version detail. The contract is
- * that nothing here ever yields a path that leaves the app.
- */
 const HOSTILE_LINKS = [
   "calibrafacil://javascript:alert(1)",
   "calibrafacil://data:text/html,<script>alert(1)</script>",
@@ -76,11 +67,8 @@ describe("resolveDeepLink safety invariant", () => {
     const result = resolveDeepLink(link);
     if (!result.ok) return;
 
-    // Exactly one leading slash: `//host` would be protocol-relative and the
-    // renderer would follow it off-origin.
     expect(result.path.startsWith("/")).toBe(true);
     expect(result.path.startsWith("//")).toBe(false);
-    // No scheme the renderer could execute.
     expect(/^[a-z][a-z0-9+.-]*:/i.test(result.path.slice(1))).toBe(false);
     expect(result.path).not.toContain("..");
     expect(hasControlCharacter(decodeURIComponent(result.path))).toBe(false);

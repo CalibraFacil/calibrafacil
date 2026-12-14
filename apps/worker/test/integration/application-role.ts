@@ -1,14 +1,6 @@
 import type { Env } from "@calibra-facil/jobs-core";
 import { applicationRoleUrl, makeTestEnv } from "./env";
 
-// Shared by the `*-lab-scope.int.spec.ts` specs: the worker connected as the
-// application role `calibra_app`, which the `tenant_isolation` policies bind
-// (migration 0123). Every connection a handler opens is a session of that role;
-// only the lookups that LEARN which laboratory a message or a sweep belongs to
-// use the owner connection (`DATABASE_OWNER_URL`). `makeTestEnv` builds that
-// env by default; this helper stays for the specs that drop the
-// owner URL on purpose.
-
 export { applicationRoleUrl };
 
 export function ownerDatabaseUrl(): string {
@@ -17,7 +9,6 @@ export function ownerDatabaseUrl(): string {
   return ownerUrl;
 }
 
-/** The worker env as `calibra_app`, with the owner connection for the system path unless told not to. */
 export function envAsApplicationRole(
   options: { withOwnerUrl?: boolean } & Partial<Env> = {},
 ): Env {

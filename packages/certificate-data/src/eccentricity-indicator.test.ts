@@ -6,14 +6,6 @@ import {
   type CertificateImageContext,
 } from "./eccentricity-indicator.js";
 
-/**
- * Smoke coverage for the eccentricity-indicator diagram. The module was carved
- * out of the deleted XLSX renderer by hand and shipped without tests there; a
- * bad cut would surface as a missing marker or an unparsable SVG rather than a
- * type error, so pin the observable behaviour: the opt-in gate, both variants,
- * and the fact that the selected position is actually marked.
- */
-
 function contextWithIndicator(
   variant?: "circular_platform" | "road_scale",
 ): CertificateImageContext {
@@ -54,7 +46,6 @@ describe("renderEccentricityIndicatorSvgMarkup", () => {
     expect(svg).toBeTypeOf("string");
     expect(svg).toMatch(/^<svg[\s>]/);
     expect(svg?.trimEnd().endsWith("</svg>")).toBe(true);
-    // the five circular load points are the labels an operator reads off
     for (const point of ["A", "B", "C", "D", "E"]) {
       expect(svg).toContain(`>${point}<`);
     }
@@ -69,7 +60,6 @@ describe("renderEccentricityIndicatorSvgMarkup", () => {
     for (const point of ["1", "2", "3", "4"]) {
       expect(svg).toContain(`>${point}<`);
     }
-    // road scale must not borrow the circular platform's lettered points
     expect(svg).not.toContain(">E<");
   });
 
@@ -107,7 +97,6 @@ describe("renderEccentricityIndicatorSvgMarkup", () => {
   });
 
   it("ignores a position that is invalid for the variant", () => {
-    // "3" is a road-scale position; on a circular platform it is not selectable
     const bogus = renderEccentricityIndicatorSvgMarkup(
       {
         ...contextWithIndicator(),

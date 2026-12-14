@@ -54,8 +54,6 @@ import { ChecklistRow, MetricTile, SectionTitle } from './shared'
 
 type ConfigChange = (input: ContaAzulConfigInput) => void
 
-// ── Overview ────────────────────────────────────────────────────────────────
-
 export function ContaAzulOverviewTab({
   config,
   disabled,
@@ -423,8 +421,6 @@ function formatScheduleTimestamp(value: string | null, future = false) {
   return t`há ${unit}`
 }
 
-// ── Sync ──────────────────────────────────────────────────────────────────
-
 export function ContaAzulSyncTab({
   config,
   integration,
@@ -438,11 +434,6 @@ export function ContaAzulSyncTab({
   schedule: ConnectorMutations['schedule']
   sync: ConnectorMutations['sync']
 }) {
-  // Domain toggles never reuse the broader busy flag (true while any config
-  // mutation is in flight): that dimmed every switch at once when one was
-  // clicked, which users read as "everything turned off". Each toggle's
-  // mutation is independent and the server merges partial enabledTargets onto
-  // the current state, so the others stay clickable mid-request.
   return (
     <div className="space-y-6">
       <section className="space-y-3">
@@ -508,8 +499,6 @@ export function ContaAzulSyncTab({
     </div>
   )
 }
-
-// ── Defaults ────────────────────────────────────────────────────────────────
 
 export function ContaAzulDefaultsTab({
   catalogs,

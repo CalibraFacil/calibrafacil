@@ -1,19 +1,3 @@
-/**
- * visits-requests-contract.int.spec.ts: the cloud half of the visits,
- * calibration-requests and signatures endpoint definitions
- * (`packages/contracts/src/endpoints/{visits,calibration-requests,signatures}.ts`).
- * Each client-facing endpoint is called for real (real handlers, real
- * middleware, real Postgres) and its body is parsed with the response schema of
- * its definition. `mount` also checks each body with that schema in the
- * integration tier (`checkEndpointResponses`), so a drift fails the request
- * itself; the explicit parse here names the drifting path and the status.
- *
- * Not covered here: `POST /api/visits/:id/jobs` and `DELETE /api/visits/:id/jobs/:jobId`
- * and `POST /api/calibration-requests/:id/convert` (they need a published
- * method to create jobs); `visits.int.spec.ts` and `calibration-requests.int.spec.ts`
- * call them for real and `mount` checks those bodies against the definitions.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
@@ -60,7 +44,6 @@ vi.mock("../../../lib/storage", () => ({
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -248,7 +231,6 @@ describe("visits endpoints: real responses honor the definitions' response schem
     const { org, customerId } = await seedLab();
     const visitId = await seedVisit(org, customerId);
 
-    // An unknown asset is refused by the handler (400): the route is served.
     const response = await visitJobsRouter.request(
       `/${visitId}/jobs`,
       post({ assetId: 999999, serviceId: 999999 }),
@@ -363,7 +345,6 @@ describe("calibration-requests endpoints: real responses honor the definitions' 
     );
   });
 
-  /** A second PENDING request on the same asset and customer as `requestId`. */
   async function seedRequestOf(requestId: number) {
     const [source] = await db
       .select()
@@ -394,7 +375,6 @@ describe("signatures endpoints: real responses honor the definitions' response s
     await truncateAll();
   });
 
-  /** A PNG header of 200x100 pixels: the handler reads only the magic and the IHDR size. */
   function pngForm() {
     const buf = Buffer.alloc(25);
     buf.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);

@@ -10,7 +10,6 @@ export function LabelReadyNotifier({ onReady }: { onReady: () => void }) {
   return null
 }
 
-/** How long the page polls for a requested label before it stops asking. */
 const LABEL_POLL_LIMIT_MS = 120_000
 
 export function PendingLabelPoller({

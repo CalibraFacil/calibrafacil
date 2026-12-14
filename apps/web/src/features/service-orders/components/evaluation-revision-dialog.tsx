@@ -14,12 +14,6 @@ import {
 import { Field, FieldGroup, FieldLabel } from '@calibra-facil/ui/field'
 import { Textarea } from '@calibra-facil/ui/textarea'
 
-/**
- * Asks for the motivo before an evaluation is revised. With `reasonRequired`
- * (a quote has already left the lab) the reason is mandatory, because the API
- * refuses that revision without one — the operator is asked before the
- * request, not after it comes back 409. Otherwise the reason is optional.
- */
 export function EvaluationRevisionDialog({
   open,
   onOpenChange,
@@ -31,18 +25,12 @@ export function EvaluationRevisionDialog({
   onOpenChange: (open: boolean) => void
   onConfirm: (reason: string) => void
   pending?: boolean
-  /**
-   * False while no quote has left the lab: the revision is still recorded in the
-   * history, and the motivo is welcome but not demanded.
-   */
   reasonRequired?: boolean
 }) {
   const [reason, setReason] = useState('')
   const trimmed = reason.trim()
 
   function handleOpenChange(next: boolean) {
-    // Drop a half-typed reason when the dialog is dismissed, so reopening it
-    // never silently reuses stale text.
     if (!next) setReason('')
     onOpenChange(next)
   }

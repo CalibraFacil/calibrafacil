@@ -3,28 +3,6 @@ import { msg } from '@lingui/core/macro'
 
 import type { FileRouteTypes } from '@/routeTree.gen'
 
-/**
- * The dashboard route registry: one declaration of what each dashboard route
- * is called and where it shows up. Everything else reads from here:
- *
- * - page name, Recentes   `title`            (pages; app/shell/record-memory.ts)
- * - document (tab) title  `routeHead`        (each route file's `head`)
- * - module rail and       `dashboardNavModules`, `dashboardNavViews`,
- *   views panel           `navTitle`         (route-meta.ts resolves them)
- * - settings sidebar      `settingsNav`      (components/settings-nav.tsx)
- * - redirect target       `redirectTo`       (the redirecting route files)
- * - prewarm matching      the keys           (app/router/route-prewarm.ts)
- * - desktop availability  the keys           (runtime/desktop-offline-routes.ts)
- *
- * Ids are the router's `to` (an index route shares its parent's id). The
- * `satisfies` below makes the table exhaustive: a dashboard route added to the
- * route tree does not compile until it is declared here, and an entry for a
- * route that no longer exists does not compile either.
- *
- * This module stays free of feature and component imports: it is read by
- * infrastructure and by the route files, never the other way around.
- */
-
 export type DashboardRouteId = Extract<
   FileRouteTypes['to'],
   `/dashboard${string}`
@@ -67,16 +45,6 @@ export type DashboardIconId =
   | 'visits'
   | 'wallet'
 
-// — Navigation: the module rail and the views panel (spec §2.1–§2.5) —
-//
-// Seven modules down the rail (plus Configurações at its foot); each owns a
-// views panel of queues (saved views with a live count, by urgency) and
-// registers (the full lists). Every route belongs to one module through the
-// longest matching path prefix below, so a detail page lights up its module.
-// Visibility is per role and only hides: RBAC still gates every page and
-// action. Labels of registers default to the route's `navTitle ?? title`.
-
-/** Who sees a module or view. `manager` is owner/admin (settings: update). */
 export type DashboardAudience = 'manager' | 'technician' | 'operator' | 'member'
 
 const EVERYONE = ['manager', 'technician', 'operator', 'member'] as const
@@ -93,19 +61,12 @@ export type DashboardModuleId =
 
 type NavModuleDef = {
   label: MessageDescriptor
-  /**
-   * The 10 px words under the rail icon: the module's name, unless it is
-   * wider than the 56 px rail ("Meu trabalho" wraps to two lines).
-   */
   railLabel: MessageDescriptor
   icon: DashboardIconId
-  /** Second key of the `G` chord that opens the module. */
   chord: string
-  /** Where the rail button goes. */
   home: DashboardRouteId
   audience: readonly DashboardAudience[]
   requiredModule?: 'finance'
-  /** The rail foot (Configurações) instead of the module list. */
   foot?: true
 }
 
@@ -169,8 +130,6 @@ export const dashboardNavModules = {
   },
   settings: {
     label: msg`Configurações`,
-    // "Configurações" is wider than the rail; the button's accessible name
-    // starts with this visible word (WCAG 2.5.3).
     railLabel: msg`Config.`,
     icon: 'settings',
     chord: 's',
@@ -180,15 +139,9 @@ export const dashboardNavModules = {
   },
 } as const satisfies Record<DashboardModuleId, NavModuleDef>
 
-/**
- * The module of every route, by longest path prefix. `/dashboard` itself is
- * the shortest prefix, so a route no other entry claims lands in Meu
- * trabalho.
- */
 export const dashboardModulePrefixes = [
   ['/dashboard', 'work'],
   ['/dashboard/sync', 'work'],
-  // Decisões: the approver's queue of Meu trabalho (spec §3.4).
   ['/dashboard/review', 'work'],
   ['/dashboard/intake', 'operation'],
   ['/dashboard/requests', 'operation'],
@@ -213,11 +166,6 @@ export const dashboardModulePrefixes = [
   ['/dashboard/settings', 'settings'],
 ] as const satisfies ReadonlyArray<readonly [string, DashboardModuleId]>
 
-/**
- * The job statuses `dashboard.stats.statusBreakdown` counts
- * (`IN_FLIGHT_JOB_STATUSES` in `@calibra-facil/schemas`; the registry test
- * keeps the two equal). Any other status is counted from the list.
- */
 export const BREAKDOWN_JOB_STATUSES = [
   'DRAFT',
   'IN_PROGRESS',
@@ -226,21 +174,6 @@ export const BREAKDOWN_JOB_STATUSES = [
   'RENDER_FAILED',
 ] as const
 
-/**
- * Where a view's number comes from, so that it always equals the rows the
- * view opens (the registry test checks every view):
- *
- * - `list`: the destination list's own total under exactly the view's filter
- *   (a `limit=1` read of `jobs.list`, `serviceOrders.list` or
- *   `calibrationRequests.list`, parsed from the view's URL by the list's own
- *   URL reader). Local-first on the desktop for jobs and service orders.
- * - `jobStatus`: a row of the dashboard aggregate's `statusBreakdown`, which
- *   counts every job per in-flight status, lab-wide.
- * - `stats`: a field of the dashboard aggregate whose definition is the same
- *   as the list filter the view opens (cloud-only).
- *
- * A view without one shows no number.
- */
 export type DashboardNavCountSource =
   | { from: 'list' }
   | {
@@ -264,43 +197,26 @@ type NavViewDef = {
   module: DashboardModuleId
   kind: DashboardNavViewKind
   to: DashboardRouteId
-  /**
-   * The list filter the view opens with (the page reads it from the URL).
-   * `technician: 'me'` scopes a jobs or service-order list to the signed-in
-   * user.
-   */
   search?: Readonly<Record<string, string>>
-  /** Panel text; registers default to the route's `navTitle ?? title`. */
   label?: MessageDescriptor
   icon: DashboardIconId
   count?: DashboardNavCountSource
-  /** `critical`: a non-zero count means late or blocking today (red). */
   urgency?: 'critical' | 'warning'
-  /** Defaults to the module's audience. */
   audience?: readonly DashboardAudience[]
 }
 
 const REVIEWERS = ['manager'] as const
 const TRIAGE = ['manager', 'operator', 'member'] as const
 
-/** The views panel of every module, in panel order (queues by urgency). */
 export const dashboardNavViews = [
-  // Meu trabalho: the role's own queues; the home page shows them as
-  // sections (features/dashboard/home-model.ts). A technician's queues are
-  // their own work (`technician: 'me'`, spec §2.4); the reviewer's and
-  // operator's are the laboratory's.
   {
     id: 'work-home',
     module: 'work',
     kind: 'home',
     to: '/dashboard',
-    // The panel's title already says "Meu trabalho"; the row is its start.
     label: msg`Início`,
     icon: 'inbox',
   },
-  // The decision queue: every kind an approver decides, as tabs with their
-  // own counts (the page reads each list under the filter of the views
-  // below), so this entry carries no number of its own.
   {
     id: 'work-decisions',
     module: 'work',
@@ -352,13 +268,7 @@ export const dashboardNavViews = [
     search: { status: 'open' },
     label: msg`NC sem disposição`,
     icon: 'nonconformity',
-    // The NC list's own total under `status=open`: exactly the rows the link
-    // opens. (The aggregate's "no disposition, not resolved" can also count
-    // an older NC left under review without one; a list filter for that is
-    // [API].)
     count: { from: 'list' },
-    // Awaiting a disposition is work to do, not a failure: warning, like the
-    // NC badges (red only once late, which the list total can't tell).
     urgency: 'warning',
     audience: REVIEWERS,
   },
@@ -486,13 +396,10 @@ export const dashboardNavViews = [
     audience: ['operator'],
   },
 
-  // Operação
   {
     id: 'op-triage',
     module: 'operation',
     kind: 'queue',
-    // Entrada's first lane (spec §3.1): requests PENDING/UNDER_REVIEW and SO
-    // `opened`, counted as the sum of the lane's own list totals.
     to: '/dashboard/intake',
     search: { lane: 'triage' },
     label: msg`Entrada · triagem`,
@@ -583,7 +490,6 @@ export const dashboardNavViews = [
     urgency: 'critical',
   },
   {
-    // The pipeline board (spec §3.2): the jobs page's `?view=board`.
     id: 'op-pipeline',
     module: 'operation',
     kind: 'register',
@@ -617,7 +523,6 @@ export const dashboardNavViews = [
     icon: 'requests',
   },
   {
-    // The certificate register (spec §3.5).
     id: 'op-certificates',
     module: 'operation',
     kind: 'register',
@@ -633,7 +538,6 @@ export const dashboardNavViews = [
     icon: 'visits',
   },
 
-  // Cadastros
   {
     id: 'reg-clients',
     module: 'registers',
@@ -673,7 +577,6 @@ export const dashboardNavViews = [
     audience: ['manager', 'operator', 'member'],
   },
 
-  // Laboratório
   {
     id: 'lab-standards-expiring',
     module: 'laboratory',
@@ -757,7 +660,6 @@ export const dashboardNavViews = [
     audience: REVIEWERS,
   },
 
-  // Qualidade
   {
     id: 'q-home',
     module: 'quality',
@@ -836,12 +738,8 @@ export const dashboardNavViews = [
     kind: 'register',
     to: '/dashboard/spc',
     icon: 'controlChart',
-    // No number: `spcChartsWithSignals` counts the charts with a signal, and
-    // the register opens every chart. A "Cartas com sinal" queue needs a list
-    // filter over two statuses (trending + out of control) the list lacks.
   },
 
-  // Financeiro
   {
     id: 'fin-home',
     module: 'finance',
@@ -886,7 +784,6 @@ export const dashboardNavViews = [
     icon: 'settings',
   },
 
-  // Relatórios
   {
     id: 'reports',
     module: 'reports',
@@ -899,8 +796,6 @@ export const dashboardNavViews = [
 const settingsNavGroupLabels = {
   account: msg`Conta`,
   laboratory: msg`Laboratório`,
-  // Everything about the certificate, from its number to its delivery,
-  // release and automatic send included.
   certificates: msg`Certificados`,
   portal: msg`Portal e integrações`,
   advanced: msg`Avançado`,
@@ -909,20 +804,11 @@ const settingsNavGroupLabels = {
 type SettingsNavGroupId = keyof typeof settingsNavGroupLabels
 
 type RouteDef = {
-  /** Page name; also the default for the views panel and the tab title. */
   title: MessageDescriptor
-  /** Views-panel text, when the panel says it shorter than the title does. */
   navTitle?: MessageDescriptor
-  /** Tab title, when it is more specific than `title` ("Detalhes do Instrumento"). */
   documentTitle?: MessageDescriptor
-  /** Appended to the tab title ("Perfil | Configurações | CalibraFácil"). */
   headContext?: MessageDescriptor
-  /** Settings sidebar placement, in the order of the entries below. */
   settingsNav?: { group: SettingsNavGroupId }
-  /**
-   * Where visiting this route exactly sends the user. A route that only
-   * redirects has no title: it never renders, so it has no crumb or tab.
-   */
   redirectTo?: DashboardRouteId
 }
 
@@ -938,13 +824,11 @@ export const dashboardRoutes = {
     title: msg`Busca`,
     documentTitle: msg`Resultados da busca`,
   },
-  // The approver's decision queue (spec §3.4).
   '/dashboard/review': {
     title: msg`Decisões`,
     documentTitle: msg`Decisões pendentes`,
   },
 
-  // Operation
   '/dashboard/intake': {
     title: msg`Entrada`,
     documentTitle: msg`Entrada e triagem`,
@@ -977,7 +861,6 @@ export const dashboardRoutes = {
     title: msg`Executar`,
     documentTitle: msg`Executar calibração`,
   },
-  // The certificate register and record (spec §3.5, §2.6).
   '/dashboard/certificates': {
     title: msg`Certificados`,
     documentTitle: msg`Certificados emitidos`,
@@ -991,7 +874,6 @@ export const dashboardRoutes = {
   },
   '/dashboard/visits/$id': { title: msg`Visita` },
 
-  // Registers
   '/dashboard/clients': {
     title: msg`Clientes`,
     navTitle: msg`Todos os clientes`,
@@ -1072,7 +954,6 @@ export const dashboardRoutes = {
   '/dashboard/materials/new': { title: msg`Novo material` },
   '/dashboard/materials/$id/edit': { title: msg`Editar material` },
 
-  // Laboratory
   '/dashboard/methods': {
     title: msg`Métodos de calibração`,
     navTitle: msg`Métodos`,
@@ -1120,7 +1001,6 @@ export const dashboardRoutes = {
   },
   '/dashboard/nc': {
     title: msg`Não conformidades`,
-    // Short sidebar names: a sub-item shares its row with a count badge.
     navTitle: msg`NC`,
   },
   '/dashboard/nc/new': {
@@ -1165,7 +1045,6 @@ export const dashboardRoutes = {
     documentTitle: msg`Carta de Controle`,
   },
 
-  // Management
   '/dashboard/finance': {
     title: msg`Financeiro`,
     navTitle: msg`Painel financeiro`,
@@ -1185,8 +1064,6 @@ export const dashboardRoutes = {
     title: msg`Análises financeiras`,
     navTitle: msg`Análises`,
   },
-  // Automação duplicated two Configurações pages; it redirects to them
-  // (`?view=envio` goes to the automatic-send page, see analytics-search.ts).
   '/dashboard/finance/automation': {
     redirectTo: '/dashboard/settings/certificate-release',
   },
@@ -1196,7 +1073,6 @@ export const dashboardRoutes = {
   },
   '/dashboard/finance/contracts/new': { title: msg`Novo contrato comercial` },
   '/dashboard/finance/contracts/$id': { title: msg`Contrato comercial` },
-  // Documents and receipts merged into the unified Recebíveis workspace.
   '/dashboard/finance/documents': {
     title: msg`Documentos financeiros`,
     redirectTo: '/dashboard/finance/receivables',
@@ -1206,8 +1082,6 @@ export const dashboardRoutes = {
   '/dashboard/finance/receipts': {
     redirectTo: '/dashboard/finance/receivables',
   },
-  // The four analyses are the tabs of Análises (`?tab=`); each old route
-  // redirects to its tab.
   '/dashboard/finance/cash-forecast': {
     redirectTo: '/dashboard/finance/analytics',
   },
@@ -1229,7 +1103,6 @@ export const dashboardRoutes = {
     redirectTo: '/dashboard/settings/profile',
   },
 
-  // Settings: account
   '/dashboard/settings/profile': {
     title: msg`Perfil`,
     headContext: msg`Configurações`,
@@ -1261,7 +1134,6 @@ export const dashboardRoutes = {
     settingsNav: { group: 'account' },
   },
 
-  // Settings: laboratory
   '/dashboard/settings/organization': {
     title: msg`Organização`,
     navTitle: msg`Geral`,
@@ -1290,7 +1162,6 @@ export const dashboardRoutes = {
     settingsNav: { group: 'laboratory' },
   },
 
-  // Settings: certificates
   '/dashboard/settings/certificate-numbering': {
     title: msg`Numeração de certificados`,
     navTitle: msg`Numeração`,
@@ -1320,7 +1191,6 @@ export const dashboardRoutes = {
     settingsNav: { group: 'certificates' },
   },
 
-  // Settings: portal and integrations
   '/dashboard/settings/portal-domain': {
     title: msg`Domínio do portal`,
     headContext: msg`Configurações`,
@@ -1345,18 +1215,15 @@ export const dashboardRoutes = {
     headContext: msg`Configurações`,
     settingsNav: { group: 'advanced' },
   },
-  // Portal branding now lives alongside the custom-domain workspace.
   '/dashboard/settings/branding': {
     redirectTo: '/dashboard/settings/portal-domain',
   },
 
-  // The desktop's own sync machinery
   '/dashboard/sync/conflicts': { title: msg`Conflitos de sincronização` },
 } as const satisfies Record<DashboardRouteId, DashboardRouteDef>
 
 type Registry = typeof dashboardRoutes
 
-/** Every dashboard route id that has a tab title (all but redirect-only). */
 export type TitledDashboardRouteId = {
   [K in DashboardRouteId]: Registry[K] extends { title: MessageDescriptor }
     ? K
@@ -1387,12 +1254,10 @@ function isDashboardRouteId(value: string): value is DashboardRouteId {
   return Object.hasOwn(dashboardRoutes, value)
 }
 
-/** Every dashboard route id, for matching a pathname against the registry. */
 export function listDashboardRouteIds(): DashboardRouteId[] {
   return Object.keys(dashboardRoutes).filter(isDashboardRouteId)
 }
 
-/** The routes that have a title, in declaration order. */
 const titledRoutes: ReadonlyArray<readonly [DashboardRouteId, RouteDef]> =
   listDashboardRouteIds().flatMap((to) => {
     const def: DashboardRouteDef = dashboardRoutes[to]
@@ -1401,33 +1266,25 @@ const titledRoutes: ReadonlyArray<readonly [DashboardRouteId, RouteDef]> =
 
 const titledRoutesById = new Map<string, RouteDef>(titledRoutes)
 
-/** TanStack route ids end with a slash for index routes; ids here do not. */
 export function toRouteTo(routeId: string): string {
   return routeId.length > 1 && routeId.endsWith('/')
     ? routeId.slice(0, -1)
     : routeId
 }
 
-/** Breadcrumb text for a router route id (index or not), if it has one. */
 export function getDashboardRouteTitle(routeId: string): string | undefined {
   const title = titledRoutesById.get(toRouteTo(routeId))?.title
   return title ? i18n._(title) : undefined
 }
 
-/** The sidebar text of a route: its nav title, else its title. */
 export function getDashboardNavTitle(def: RouteDef): string {
   return i18n._(def.navTitle ?? def.title)
 }
 
-/** The registry's titled routes in declaration order. */
 export function listTitledDashboardRoutes() {
   return titledRoutes
 }
 
-/**
- * `head` for a dashboard route: the tab title, `<title> | CalibraFácil`.
- * Extra meta (a description) goes in `extra`.
- */
 export function routeHead(
   to: TitledDashboardRouteId,
   extra: ReadonlyArray<{ name: string; content: string }> = [],
@@ -1440,7 +1297,6 @@ export function routeHead(
   return { meta: [{ title: segments.join(' | ') }, ...extra] }
 }
 
-/** Where a redirecting route sends the user, as the router's literal `to`. */
 export function getDashboardRedirectTarget<K extends RedirectingRouteId>(
   from: K,
 ): RedirectTarget<K>
@@ -1453,13 +1309,11 @@ export type SettingsNavGroup = {
   label: string
   items: ReadonlyArray<{
     to: SettingsNavRouteId
-    /** The last path segment: the settings page's stable key. */
     value: string
     label: string
   }>
 }
 
-/** The settings sidebar: groups in order, each with its pages in order. */
 export function getSettingsNavGroups(): SettingsNavGroup[] {
   const groups = new Map<
     SettingsNavGroupId,
@@ -1493,7 +1347,6 @@ function isSettingsNavRouteId(to: DashboardRouteId): to is SettingsNavRouteId {
 
 type RouteMatch<TPattern extends string> = {
   pattern: TPattern
-  /** Decoded values of the pattern's `$param` segments. */
   params: Record<string, string>
 }
 
@@ -1509,11 +1362,6 @@ function decodeSegment(value: string): string {
   }
 }
 
-/**
- * The pattern (`/dashboard/clients/$id/assets`) a pathname belongs to. A
- * static segment beats a `$param` one, so `/dashboard/clients/new` is the new
- * page, not a client called "new". A trailing slash is ignored.
- */
 export function matchRoutePath<TPattern extends string>(
   pathname: string,
   patterns: readonly TPattern[],

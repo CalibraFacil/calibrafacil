@@ -1,14 +1,3 @@
-/**
- * sync-push-scope.int.spec.ts: who may reach POST /api/sync/push at all, and under
- * which unit role, against real Postgres and the real permission
- * middleware (only the Better Auth sessions, the queue and notifications are faked).
- *
- *   REQ-SYNC-RBAC-5  the unit role is the member's role in the EVENT's unit, not in the
- *                    active one (the desktop sends no x-active-unit-id header)
- *   REQ-SYNC-RBAC-6  a CLIENT-organization session and a portal session are refused
- *   REQ-SYNC-RBAC-7  a retry of an event that was applied is acknowledged after a role
- *                    downgrade; a new event of the same operation is denied
- */
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
@@ -50,7 +39,6 @@ const JSON_HEADERS = { "content-type": "application/json" };
 const LAB = "org-scope";
 const USER = "user-scope";
 
-/** A lab with two units, "Alfa" (sorts first: the desktop's active unit) and "Matriz". */
 async function seedTwoUnitLab(role: "member" | "operator") {
   const org = await seedOrg({ orgId: LAB, userId: USER, role });
   const [alfa] = await withStatusRepair((tx) =>
@@ -113,7 +101,6 @@ function assetEvent(
   };
 }
 
-/** The desktop's push: NO x-active-unit-id header. */
 async function pushWithoutUnitHeader(events: Array<Record<string, unknown>>) {
   loginAs({ userId: USER, organizationId: LAB });
   const res = await syncRouter.request("/push", {
@@ -169,7 +156,6 @@ describe("REQ-SYNC-RBAC-5: the unit role is the one of the event's unit", () => 
       },
     ]);
 
-    // No header: the active unit is Alfa (first by name), where the member is a technician.
     const pushed = await pushWithoutUnitHeader([
       assetEvent(world, "evt-in-alfa", world.alfaId, "TAG-ALFA"),
       assetEvent(world, "evt-in-matriz", world.matrizId, "TAG-MATRIZ"),
@@ -180,10 +166,8 @@ describe("REQ-SYNC-RBAC-5: the unit role is the one of the event's unit", () => 
     expect(pushed.accepted("evt-in-alfa")).toBe(true);
     expect(pushed.codeOf("evt-in-matriz")).toBe("SYNC_PERMISSION_DENIED");
     expect(pushed.accepted("evt-in-matriz")).toBe(false);
-    // An event naming no unit is applied to the active unit (Alfa) and judged by it.
     expect(pushed.accepted("evt-no-unit")).toBe(true);
 
-    // Nothing was written for the denied one: no asset, no claim, no audit row.
     expect(
       await db
         .select({ id: asset.id })
@@ -217,7 +201,6 @@ describe("REQ-SYNC-RBAC-5: the unit role is the one of the event's unit", () => 
       },
     ]);
 
-    // The active unit is still Alfa (a plain member): Matriz's technician role applies to Matriz events.
     const pushed = await pushWithoutUnitHeader([
       assetEvent(world, "evt-alfa", world.alfaId, "TAG-A"),
       assetEvent(world, "evt-matriz", world.matrizId, "TAG-M"),

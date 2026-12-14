@@ -19,37 +19,6 @@ import { truncateAll } from "../../../../test/integration/db";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { isRecord } from "@calibra-facil/shared/record";
 
-// ---------------------------------------------------------------------------
-// Real-DB integration test for the PUBLIC certificate-verification router.
-//
-// This surface is UNAUTHENTICATED by design (verify.calibrafacil.com):
-// an auditor or client resolves a certificate by its unguessable
-// `verification_token` UUID. There is therefore NO tenant boundary to prove
-// here — the correctness property is "right token → that certificate's own
-// public data, and nothing else; unknown/invalid token → not-found with no
-// leak". The cut-line is correctness + no-leak, not RBAC.
-//
-// The contract (from domains/verify/routes/verify.ts):
-//   - lookup key:  eq(calibrationJob.verificationToken, token)
-//                  AND status IN ("APPROVED","SUPERSEDED")    (only releasable)
-//   - GET /:token            → 200 { valid:true, jobId, status, lab, customer,
-//                              asset, service, accreditation, digitalSignature,
-//                              amendment fields, ... }  | 404 { valid:false }
-//   - GET /:token/signature  → fast path serves the stored signature_verdict
-//                              (migration 0052) verbatim under `verdict`
-//
-// Covered:
-//   REQ-VERIFY-001 [HIGH RISK]  token A resolves to A's data only; B never leaks
-//   REQ-VERIFY-002              unknown valid-UUID token → 404 {valid:false}
-//   REQ-VERIFY-003              stored signature_verdict is surfaced verbatim
-//   happy-path                  documented public shape for a seeded cert
-//
-// R2-backed paths (GET /:token/download, the live-recheck branch of
-// /:token/signature, and the verifyPdf crypto in POST /:token/match) require a
-// real signed PDF in R2 + the ICP-Brasil trust store and are NOT reachable from
-// this harness — flagged below, DB-lookup half of /match still exercised.
-// ---------------------------------------------------------------------------
-
 const VALID_UUID_A = "11111111-1111-4111-8111-111111111111";
 const VALID_UUID_B = "22222222-2222-4222-8222-222222222222";
 const UNKNOWN_UUID = "99999999-9999-4999-8999-999999999999";
@@ -82,7 +51,6 @@ type SeededLab = {
   serviceName: string;
 };
 
-/** One laboratory with the unit/customer/asset/service chain the join walks. */
 async function seedVerifiableLab(params: {
   orgId: string;
   accreditationActive: boolean;
@@ -117,7 +85,6 @@ async function seedVerifiableLab(params: {
     }),
   );
 
-  // CLIENT org backing the customer's portal access (FK target).
   const clientOrgId = `client-${orgId}`;
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -173,7 +140,6 @@ async function seedVerifiableLab(params: {
       .values({
         unitId: unit.id,
         customerId: customerRow.id,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${customerRow.id})`,
         assetTypeId: assetTypeRow.id,
         name: assetName,
@@ -184,8 +150,6 @@ async function seedVerifiableLab(params: {
   );
   if (!assetRow) throw new Error("seedVerifiableCert: asset insert failed");
 
-  // No methodId on the service: the GET join is a leftJoin against
-  // calibrationMethod, so accredited-scope is read from the method snapshot.
   const [serviceRow] = await db
     .insert(service)
     .values({
@@ -211,12 +175,6 @@ async function seedVerifiableLab(params: {
   };
 }
 
-/**
- * Seed a fully-joined, publicly-verifiable calibration job (status APPROVED)
- * together with the org/unit/customer/asset/service chain the GET /:token join
- * walks. Every distinguishing string is parameterised so cross-cert leakage is
- * observable.
- */
 async function seedVerifiableCert(params: {
   orgId: string;
   token: string;
@@ -229,8 +187,6 @@ async function seedVerifiableCert(params: {
   approvedAt?: Date;
   signatureMetadata?: typeof calibrationJob.$inferInsert.signatureMetadata;
   signatureVerdict?: typeof calibrationJob.$inferInsert.signatureVerdict;
-  // Amendment linkage (ISO 17025 7.8.4.1) — set to wire this job as an
-  // amendment that supersedes / is superseded by another seeded job's row id.
   supersedesId?: number;
   supersededById?: number;
   sameLabAs?: SeededLab;
@@ -245,8 +201,6 @@ async function seedVerifiableCert(params: {
     methodAccreditedScope = false,
   } = params;
 
-  // `sameLabAs`: the certificate is issued by the laboratory of another seeded
-  // certificate (an amendment and its original always are).
   const lab =
     params.sameLabAs ??
     (await seedVerifiableLab({
@@ -296,18 +250,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     await truncateAll();
   });
 
-  // =========================================================================
-  // REQ-VERIFY-001 [HIGH RISK]
-  // A known token returns ONLY that certificate's verification data. Two
-  // independent certs are seeded so the token is the SOLE discriminator: a
-  // lookup for A's token must never surface any of B's data.
-  //
-  // Mutation proof: neutralizing `eq(calibrationJob.verificationToken, token)`
-  // in the GET /:token query (so the WHERE no longer pins the row) lets an
-  // arbitrary releasable job satisfy the filter → A's jobId / customer / asset
-  // assertions go RED (and B's data can leak through). Verified RED then
-  // reverted.
-  // =========================================================================
   it("REQ-VERIFY-001: token A → A's own data only; B's data never leaks", async () => {
     const certA = await seedVerifiableCert({
       orgId: "org-a",
@@ -320,7 +262,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       jobId: "CAL-B-0001",
     });
 
-    // --- Lookup by A's token resolves to A's own data, B never leaking. ---
     const resA = await verifyRouter.request(`/${certA.token}`);
     expect(resA.status).toBe(200);
     const bodyA: unknown = await resA.json();
@@ -342,10 +283,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(serializedA).not.toContain(certB.assetTag);
     expect(serializedA).not.toContain(certB.serviceName);
 
-    // --- Lookup by B's token resolves to B's OWN data, A never leaking. ---
-    // Both directions are asserted so the token is provably the discriminator:
-    // a neutralized token filter (with no ORDER BY) would return the SAME
-    // physical-scan row for both tokens, so at least one direction must fail.
     const resB = await verifyRouter.request(`/${certB.token}`);
     expect(resB.status).toBe(200);
     const bodyB: unknown = await resB.json();
@@ -365,17 +302,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(serializedB).not.toContain(certA.serviceName);
   });
 
-  // =========================================================================
-  // REQ-VERIFY-002
-  // An unknown (but syntactically valid) UUID resolves to not-found: 404 with
-  // { valid:false } and no internal payload. A real cert is seeded under a
-  // DIFFERENT token so "no row matches" is genuine, not an empty DB.
-  //
-  // Mutation proof: dropping the token filter (or the status filter) from the
-  // GET /:token WHERE makes the seeded cert satisfy the query for ANY token →
-  // 200 { valid:true } → this 404 / valid:false assertion goes RED. Verified
-  // RED then reverted.
-  // =========================================================================
   it("REQ-VERIFY-002: unknown valid-UUID token → 404 { valid:false }, no leak", async () => {
     const seeded = await seedVerifiableCert({
       orgId: "org-a",
@@ -390,7 +316,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     if (!isRecord(body)) throw new Error("unreachable");
 
     expect(body.valid).toBe(false);
-    // No internal/other-cert data leaked through the not-found response.
     expect(body.jobId).toBeUndefined();
     const serialized = JSON.stringify(body);
     expect(serialized).not.toContain(seeded.jobId);
@@ -398,15 +323,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(serialized).not.toContain(seeded.assetTag);
   });
 
-  // =========================================================================
-  // REQ-VERIFY-002b
-  // A DRAFT (not-yet-releasable) cert must not be publicly verifiable even via
-  // its real token — the status filter `status IN ("APPROVED","SUPERSEDED")`
-  // is the guard. Proves the status half of the lookup key independently.
-  //
-  // Mutation proof: removing the inArray(status, ...) filter makes the DRAFT
-  // resolvable → 200 → this 404 assertion goes RED.
-  // =========================================================================
   it("REQ-VERIFY-002b: DRAFT cert (real token) is not publicly verifiable → 404", async () => {
     const draft = await seedVerifiableCert({
       orgId: "org-a",
@@ -421,11 +337,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(isRecord(body) && body.valid).toBe(false);
   });
 
-  // =========================================================================
-  // REQ-VERIFY-002c
-  // A malformed (non-UUID) token is rejected at the format gate before any DB
-  // lookup: 400 "Token invalido". This bounds enumeration on the public route.
-  // =========================================================================
   it("REQ-VERIFY-002c: malformed (non-UUID) token → 400 before lookup", async () => {
     const res = await verifyRouter.request("/not-a-uuid");
     expect(res.status).toBe(400);
@@ -433,17 +344,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(isRecord(body) && body.error).toBe("Token invalido");
   });
 
-  // =========================================================================
-  // REQ-VERIFY-003
-  // GET /:token/signature serves the at-issue signature_verdict (migration
-  // 0052) verbatim under `verdict`, with `source:"issue"`. A cert is seeded
-  // with a KNOWN stored verdict; the response must reflect THAT verdict.
-  //
-  // Mutation proof: replacing `job.signatureVerdict` with `null` in the fast
-  // path (so it falls through to the live/unverifiable branch) changes the
-  // source away from "issue" and drops the stored `overall:"VALID"` →
-  // assertions go RED. Verified RED then reverted.
-  // =========================================================================
   it("REQ-VERIFY-003: stored signature_verdict is surfaced verbatim (source=issue)", async () => {
     const computedAt = "2026-01-02T03:04:05.000Z";
     const storedVerdict = {
@@ -488,28 +388,19 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     if (!isRecord(body)) throw new Error("unreachable");
 
     expect(body.signed).toBe(true);
-    // Served from the at-issue stored verdict, no R2 round-trip.
     expect(body.source).toBe("issue");
     expect(body.computedAt).toBe(computedAt);
     expect(isRecord(body.verdict)).toBe(true);
     if (!isRecord(body.verdict)) throw new Error("unreachable");
-    // The stored verdict, verbatim (computedAt is hoisted out of `verdict`).
     expect(body.verdict.overall).toBe("VALID");
     expect(body.verdict.hashMatch).toBe(true);
     expect(body.verdict.signerChainsToIcpRoot).toBe(true);
-    // The signer's CPF is shown masked on the public page (LGPD).
     expect(isRecord(body.verdict.signer) && body.verdict.signer.cpfCnpj).toBe(
       "***.456.789-**",
     );
     expect(body.verdict.computedAt).toBeUndefined();
   });
 
-  // =========================================================================
-  // REQ-VERIFY-003b
-  // An unsigned, releasable cert reports { signed:false, verdict:null } from
-  // GET /:token/signature — never 500s, no R2 access. Guards the unsigned
-  // branch of the same surface.
-  // =========================================================================
   it("REQ-VERIFY-003b: unsigned cert → signature endpoint reports signed:false", async () => {
     const cert = await seedVerifiableCert({
       orgId: "org-a",
@@ -527,26 +418,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(body.source).toBeNull();
   });
 
-  // =========================================================================
-  // REQ-SEC-VER-001
-  // `supersedesInfo` (the "supersedes" field: the ORIGINAL job this amendment
-  // replaces) must apply the same terminal-status filter
-  // `inArray(status, ["APPROVED","SUPERSEDED"])` that `supersededByInfo` and
-  // every other query in this file already apply. Before the fix, the
-  // supersedesId lookup had NO status filter, so an original job stuck in a
-  // non-terminal state (DRAFT/IN_PROGRESS/REVIEW/GENERATING_PDF/REJECTED/
-  // CANCELED) would still leak its jobId/verificationToken to anyone holding
-  // the (already-terminal) amendment's public verify link.
-  //
-  // Mutation proof: reverting the fix (dropping the inArray filter from the
-  // supersedesId query) makes the REJECTED original resolve → `supersedes`
-  // becomes non-null → the first assertion below goes RED.
-  // =========================================================================
   it("REQ-SEC-VER-001: supersedesInfo omits a non-terminal-status original", async () => {
-    // The "original" certificate this amendment corrects — stuck in a
-    // non-terminal state (e.g. reopened for rework after the amendment was
-    // already approved). Its own token is irrelevant to this assertion; it
-    // must not be reachable via the amendment's `supersedes` field either.
     const original = await seedVerifiableCert({
       orgId: "org-orig",
       token: VALID_UUID_B,
@@ -556,7 +428,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
 
     const amendment = await seedVerifiableCert({
       orgId: "org-amend",
-      // An amendment is always issued by the laboratory of its original.
       sameLabAs: original.lab,
       token: VALID_UUID_A,
       jobId: "CAL-A-AMENDMENT",
@@ -570,8 +441,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(isRecord(body)).toBe(true);
     if (!isRecord(body)) throw new Error("unreachable");
 
-    // isAmendment reflects the raw supersedesId column (unfiltered) — only
-    // the *resolved* `supersedes` payload is status-gated.
     expect(body.isAmendment).toBe(true);
     expect(body.supersedes).toBeNull();
 
@@ -580,12 +449,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(serialized).not.toContain(original.token);
   });
 
-  // =========================================================================
-  // REQ-SEC-VER-001 (positive control)
-  // A terminal-status (SUPERSEDED) original IS still surfaced in
-  // `supersedesInfo` — the fix must not over-filter and break the documented,
-  // legitimate amendment-chain-navigation case.
-  // =========================================================================
   it("REQ-SEC-VER-001: supersedesInfo still includes a terminal-status original", async () => {
     const original = await seedVerifiableCert({
       orgId: "org-orig",
@@ -596,7 +459,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
 
     const amendment = await seedVerifiableCert({
       orgId: "org-amend",
-      // An amendment is always issued by the laboratory of its original.
       sameLabAs: original.lab,
       token: VALID_UUID_A,
       jobId: "CAL-A-AMENDMENT-2",
@@ -617,11 +479,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(body.supersedes.verificationToken).toBe(original.token);
   });
 
-  // =========================================================================
-  // The amendment link is bound to the laboratory that issued the
-  // certificate the token resolved to. A (corrupt) supersedes link into ANOTHER
-  // laboratory's terminal certificate must not surface its jobId or token.
-  // =========================================================================
   it("P2-18a: supersedes never links into another laboratory's certificate", async () => {
     const foreign = await seedVerifiableCert({
       orgId: "org-foreign",
@@ -649,12 +506,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(serialized).not.toContain(foreign.token);
   });
 
-  // =========================================================================
-  // happy-path
-  // GET /:token returns the documented public shape for a fully-populated,
-  // accredited, signed cert — including the accreditation seal (lab active +
-  // numbered AND method in accredited scope) and the digital-signature block.
-  // =========================================================================
   it("happy-path: GET /:token returns the documented public shape (accredited + signed)", async () => {
     const cert = await seedVerifiableCert({
       orgId: "org-a",
@@ -687,34 +538,23 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(body.customer).toBe(cert.customerName);
     expect(body.service).toBe(cert.serviceName);
 
-    // Accreditation seal: lab active+numbered AND method in scope → number
-    // surfaced in normalized digits-only form (a Cgcre number; the page
-    // prints "CAL").
     expect(isRecord(body.accreditation)).toBe(true);
     if (!isRecord(body.accreditation)) throw new Error("unreachable");
     expect(body.accreditation.accredited).toBe(true);
     expect(body.accreditation.number).toBe("9999");
 
-    // Digital-signature block — ISO 17025 7.8.2.1(q).
     expect(isRecord(body.digitalSignature)).toBe(true);
     if (!isRecord(body.digitalSignature)) throw new Error("unreachable");
     expect(body.digitalSignature.signed).toBe(true);
     expect(body.digitalSignature.signerName).toBe("SIGNER NAME");
-    // Masked on the public page (LGPD): middle six digits only.
     expect(body.digitalSignature.signerCpfCnpj).toBe("***.654.321-**");
 
-    // Amendment fields are present and null for an original certificate.
     expect(body.isSuperseded).toBe(false);
     expect(body.isAmendment).toBe(false);
     expect(body.supersededBy).toBeNull();
     expect(body.supersedes).toBeNull();
   });
 
-  // =========================================================================
-  // happy-path (unaccredited)
-  // When the lab is NOT accredited, the seal must be suppressed and the number
-  // withheld even though every other public field is returned.
-  // =========================================================================
   it("happy-path: unaccredited lab → accreditation seal suppressed, number null", async () => {
     const cert = await seedVerifiableCert({
       orgId: "org-a",
@@ -734,12 +574,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(body.accreditation.accredited).toBe(false);
     expect(body.accreditation.number).toBeNull();
   });
-  // =========================================================================
-  // The seal is the decision FROZEN at approval (certificate_input.seal);
-  // the lab's current accreditation fields never re-decide an issued
-  // certificate. Both directions are pinned, on a lab whose live fields say the
-  // opposite of the frozen decision.
-  // =========================================================================
   async function freezeSeal(
     cert: SeededCert,
     seal: { accredited: boolean; withheldReason?: string | null },
@@ -822,7 +656,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
 
     const accreditation = await accreditationOf(cert.token);
 
-    // An input frozen before the body was modelled: a Cgcre certificate.
     expect(accreditation).toEqual({
       accredited: true,
       number: "0123",
@@ -887,9 +720,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect((await accreditationOf(cert.token)).accredited).toBe(true);
   });
 
-  // The vigência window is judged by the laboratory's calendar day: the API
-  // clock is UTC, so a certificate approved at 23:30 -03:00 on the last day is
-  // already the next UTC day.
   describe.each([
     {
       shape: "lab-day anchored end (23:59:59.999 -03:00)",

@@ -1,25 +1,3 @@
-/**
- * master-data-lab-scope.int.spec.ts — success paths of the master-data routes
- * that the per-router specs do not reach, each with a cross-laboratory
- * negative: laboratory B's id used in laboratory A's session answers 404/400,
- * with nothing read or written.
- *
- * Real DB + real RBAC (only the better-auth session is mocked, see
- * test/integration/setup.ts). The handlers run their statements in
- * `orgDb(lab).transaction`, so this file is what the RLS shadow report
- * (`pnpm --filter @calibra-facil/api rls:shadow-report --files ...`) replays as
- * `calibra_app` to prove the handlers carry the laboratory in every statement.
- *
- *   REQ-MD-SVC     services: GET /:id, /:id/label, /:id/audit-log, PUT, DELETE
- *   REQ-MD-MAT     materials: GET /:id, PUT
- *   REQ-MD-ASSET   assets: GET /:id, /:id/label, /:id/audit-log, DELETE
- *   REQ-MD-CUST    customers: GET /:id, /:id/label, /:id/audit-log, /:id/oot-events,
- *                  /:id/members, /:id/invitations, PUT /:id/compliance
- *   REQ-MD-GROUP   customer groups: members, invitations, branch detach
- *   REQ-MD-CREQ    calibration requests: GET /:id, review, reject
- *   REQ-MD-UNIT    units: GET /admin/members, /admin/activity, PATCH member role
- *   REQ-MD-VISIT   visits: POST /:id/jobs (job creation inside the lab transaction)
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -61,8 +39,6 @@ import { servicesRouter } from "../domains/catalog/routes/services";
 import { visitJobsRouter } from "../domains/visits/routes/visits";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-// The request-state notifications read what the transaction wrote and send
-// e-mail; they are not under test here.
 vi.mock("@calibra-facil/notifications", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@calibra-facil/notifications")>()),
   notify: vi.fn().mockResolvedValue(undefined),
@@ -78,7 +54,6 @@ type Requester = {
 };
 type Probe = { path: string; method?: string; body?: unknown };
 
-/** Sends every probe at once and returns each answer's status and JSON body. */
 async function probeAll(router: Requester, probes: readonly Probe[]) {
   return Promise.all(
     probes.map(async ({ path, method, body }) => {
@@ -92,7 +67,6 @@ async function probeAll(router: Requester, probes: readonly Probe[]) {
   );
 }
 
-/** A laboratory with a customer (and its CLIENT org), an asset and a service. */
 async function seedLab(
   orgId: string,
   role: "owner" | "admin" | "technician" | "operator" | "member" = "admin",
@@ -261,8 +235,6 @@ async function seedVisit(lab: Lab): Promise<number> {
   if (!row) throw new Error("seedVisit: insert failed");
   return row.id;
 }
-
-// ---------------------------------------------------------------------------
 
 describe("master data — success paths and the laboratory boundary (P2-18c)", () => {
   beforeEach(async () => {
@@ -977,7 +949,6 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
         .where(eq(calibrationJob.id, created.id));
       expect(persisted?.assetId).toBe(a.assetId);
 
-      // Another lab's visit: 404. Another lab's asset on this lab's visit: 400.
       const foreignVisit = await visitJobsRouter.request(`/${visitB}/jobs`, {
         method: "POST",
         headers: JSON_HEADERS,

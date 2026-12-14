@@ -2,14 +2,6 @@ import type { ComponentProps, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * A titled section of the job pages (detail and approved record): title
- * with an optional icon and one-line description on the left, an adornment
- * (count, badge, action) on the right, content below. `surface="card"` (the
- * default) is a coss card; `surface="plain"` is a section under a hairline,
- * for a page that already sits on a surface (the Decisões evidence), so no
- * card ends up inside another.
- */
 export function JobSection({
   title,
   description,

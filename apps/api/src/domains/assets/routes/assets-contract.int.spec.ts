@@ -1,12 +1,3 @@
-/**
- * assets-contract.int.spec.ts: the cloud half of the assets endpoint
- * definitions (`packages/contracts/src/endpoints/assets.ts`) for the endpoints
- * `reference-data-contract.int.spec.ts` does not reach: the update answer and the
- * audit log. (Create, list and detail are parsed there, with the same
- * definitions.) `mount` also checks each body in the integration tier
- * (`checkEndpointResponses`).
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { assetEndpoints } from "@calibra-facil/contracts";
@@ -21,7 +12,6 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,

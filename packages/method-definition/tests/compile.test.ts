@@ -177,7 +177,6 @@ function validDraft(overrides: Partial<MethodDraft> = {}): MethodDraft {
   };
 }
 
-// Fresh object per call: the draft shape check rejects shared sub-objects.
 function directModel() {
   return {
     key: "model",
@@ -1712,7 +1711,6 @@ describe("compileMethodDraft", () => {
     const diagonal = compileWith({ correlatedDegreesOfFreedom: "diagonal" });
     expect(generalized).toBeDefined();
     expect(generalized).not.toBe(diagonal);
-    // The absent-options model is its own identity, not either policy's.
     expect(compileWith()).not.toBe(generalized);
   });
 
@@ -2782,8 +2780,6 @@ describe("executeCompiledMethod — engine contract guard", () => {
   const metadata = {
     packageName: "@calibra-facil/math-engine",
     version: "fake-test",
-    // Exactly how compileDraftWithEngine derives it in apps/api, so an
-    // agreeing version also agrees on the numeric contract.
     optionsFingerprint: fingerprintJson(fakeEngine.options, "engine-options"),
   };
 
@@ -2859,8 +2855,6 @@ describe("executeCompiledMethod — engine contract guard", () => {
   it("adopts the method's current compilation into a stale execution snapshot", () => {
     const snapshot = compiledWith("0.3.0");
     const current = compiledWith("fake-test");
-    // The normalized text carries the engine block, so it differs by design;
-    // the method definition around it is what must match.
     expect(current.normalizedMethodJson).not.toBe(
       snapshot.normalizedMethodJson,
     );
@@ -2897,7 +2891,6 @@ describe("executeCompiledMethod — engine contract guard", () => {
         engine: fakeEngine,
       }),
     ).toEqual({ compiledMethod: snapshot, adopted: false });
-    // Same engine, different method definition: never adopted.
     expect(
       reconcileCompiledMethodEngine({
         snapshot,
@@ -2905,7 +2898,6 @@ describe("executeCompiledMethod — engine contract guard", () => {
         engine: fakeEngine,
       }),
     ).toEqual({ compiledMethod: snapshot, adopted: false });
-    // A current compilation that is itself stale is not an escape hatch.
     expect(
       reconcileCompiledMethodEngine({
         snapshot,

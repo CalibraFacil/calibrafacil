@@ -1,47 +1,4 @@
-// Captures the landing page's screenshots of the real app
-// (public/shots/<name>[-<theme>]-<width>.webp; see src/components/landing/
-// shots.ts and shot.tsx for the names, sizes and crops).
-//
-// What it captures, for one language (pt-BR, en, fr-CA or es) and both
-// themes:
-//
-// - record:      the lab app's record of CAL-2026-0093 (certificate stage),
-//                desktop / tablet / phone crops;
-// - portal:      the customer portal's instrument list of Laticínios Coxilha
-//                Branca, by next calibration, desktop / tablet / phone;
-// - verify:      the public verification page the certificate's QR code
-//                opens, desktop / tablet / phone;
-// - portal-cert: the certificate's line on the instrument's portal page.
-//
-// The certificate crops (cert-*) are of the issued PDF, which is pt-BR in
-// every language, so they are shared and not captured here.
-//
-// Each region is captured at the CSS width the page shows it at, once per
-// pixel density, and written as lossless WebP (VP8L, as the pt-BR files are)
-// with sharp, which the workspace has through apps/docs' Next.js.
-// pt-BR goes to public/shots, English to public/shots/en, French to
-// public/shots/fr and Spanish to public/shots/es.
-//
-// Requirements: the dev stack running with the demo seed (`pnpm services:up`,
-// then `pnpm dev:isolated`, which prints the web and portal ports), Mailpit on
-// :8025 for the sign-in codes, and Chromium (CHROMIUM, default
-// /usr/bin/chromium). Playwright is loaded from apps/web.
-//
-//   node apps/site/scripts/capture-shots.mjs --locale en \
-//     --web http://localhost:5193 --portal http://localhost:5194
-//
-//   --locale pt-BR|en|fr-CA|es   the app's language (localStorage "locale");
-//                       default en. Spanish runs in an es-419 browser, so the
-//                       app writes numbers as the /es/ page does (1,234.5)
-//   --only record,portal,verify,portal-cert   a subset of the views
-//   --out <dir>         where to write (default: public/shots[/en|/fr|/es])
-//
-// It only reads. The dev database may be shared with other sessions, so every
-// request that is not a GET is aborted, except the two sign-in flows' own
-// calls (/api/auth/...). The clock is fixed at the day the pt-BR shots were
-// taken, so "overdue for N days" reads the same in every language.
-/* oxlint-disable no-await-in-loop -- one page at a time: the dev stack and its
-   database are shared, and the captures must not race each other. */
+/* oxlint-disable no-await-in-loop */
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -68,7 +25,6 @@ const { values: args } = parseArgs({
   },
 });
 
-/** Per language: the folder under public/shots and the browser's language. */
 const LANGUAGES = {
   "pt-BR": { folder: "", browser: "pt-BR" },
   en: { folder: "en/", browser: "en-US" },
@@ -91,21 +47,17 @@ const OUT = new URL(
 const ONLY = args.only ? new Set(args.only.split(",")) : null;
 const wanted = (view) => !ONLY || ONLY.has(view);
 
-// The demo records the page follows (calibration-example.ts).
 const LAB_EMAIL = "admin@laboratorio.test";
 const PORTAL_EMAIL = "qualidade@coxilhabranca.example";
 const CALIBRATION = "CAL-2026-0093";
 const INSTRUMENT_TAG = "LCB-BAL-009";
 const VERIFICATION_TOKEN = "f69be98c-eb40-4ef5-b471-ca61d1af2c91";
-// The day the pt-BR shots were captured (Laticínios' list says "overdue for
-// 6 days" of a 06/12 due date), in the lab's zone.
 const CLOCK = new Date("2026-12-12T10:00:00-03:00");
 
 const THEMES = ["light", "dark"];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Only GETs reach the shared dev database, and the sign-in calls. */
 async function guard(context) {
   await context.route("**/*", (route) => {
     const request = route.request();
@@ -120,7 +72,6 @@ async function guard(context) {
   });
 }
 
-/** The newest Mailpit message to `to` received after `since`. */
 async function waitForMail(to, since) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const response = await fetch(
@@ -157,8 +108,6 @@ async function newContext(
       try {
         window.localStorage.setItem("locale", locale);
         window.localStorage.setItem("theme", colorTheme);
-        // The lab app's views panel (apps/web shell-preferences.ts): the
-        // tablet capture shows the icon rail only.
         window.localStorage.setItem(
           "calibra:shell:views-panel-collapsed",
           String(collapsed),
@@ -170,7 +119,6 @@ async function newContext(
   return context;
 }
 
-/** Signs in to the lab app with the e-mailed code; returns the storage state. */
 async function labSession(browser) {
   const context = await newContext(browser, {
     width: 1440,
@@ -196,7 +144,6 @@ async function labSession(browser) {
   return state;
 }
 
-/** Signs in to the portal with the e-mailed magic link. */
 async function portalSession(browser) {
   const context = await newContext(browser, {
     width: 1440,
@@ -213,12 +160,10 @@ async function portalSession(browser) {
   const mail = await waitForMail(PORTAL_EMAIL, since);
   const link = mail.Text.match(/https?:\/\/\S*magic-link\S*/)?.[0];
   if (!link) throw new Error("no magic link in the portal e-mail");
-  // The link points at the portal's configured origin; open it on this one.
   const url = new URL(link);
   await page.goto(`${args.portal}${url.pathname}${url.search}`, {
     waitUntil: "networkidle",
   });
-  // The link's page asks the person to confirm before it spends the token.
   await page
     .getByRole("button", {
       name: /^(Entrar no portal|Enter the portal|Accéder au portail|Entrar al portal)$/,
@@ -236,14 +181,6 @@ async function portalSession(browser) {
   return state;
 }
 
-// ---------------------------------------------------------------------------
-// The views. Each variant names its viewport (CSS px), the two pixel
-// densities it is published at, and how to find its region on the page: a
-// rectangle in CSS px, measured from the page's own elements so a crop always
-// falls between blocks. The framing follows the pt-BR files.
-// ---------------------------------------------------------------------------
-
-/** The bounding box of the first element matching `selector`. */
 async function box(page, selector) {
   const element = page.locator(selector).first();
   await element.waitFor({ state: "visible" });
@@ -254,7 +191,6 @@ async function box(page, selector) {
 
 const bottom = (rect) => rect.y + rect.height;
 
-/** The calibration's record in the lab app, certificate stage. */
 const RECORD = {
   url: () => `${args.web}/dashboard/jobs/${CALIBRATION}`,
   session: "lab",
@@ -262,7 +198,6 @@ const RECORD = {
     await page.locator("main table tbody tr").nth(4).waitFor();
   },
   variants: {
-    // The main area beside the sidebar, from the back link to the results.
     desktop: {
       name: "record",
       viewport: 1432,
@@ -273,7 +208,6 @@ const RECORD = {
         return { x: main.x, y: 8, width: 1136, height: bottom(table) + 10 - 8 };
       },
     },
-    // The icon rail only: the main area is the crop's 720px.
     tablet: {
       name: "record-tablet",
       viewport: 776,
@@ -285,9 +219,6 @@ const RECORD = {
         return { x: main.x, y: 0, width: 720, height: bottom(table) + 10 };
       },
     },
-    // Under the app bar. The results table pins its point column and
-    // scrolls; scrolled until E meets the pinned column it shows the point,
-    // E, U and k, as the pt-BR capture does.
     phone: {
       name: "record-phone",
       viewport: 343,
@@ -300,7 +231,6 @@ const RECORD = {
           while (scroller && scroller.scrollWidth <= scroller.clientWidth) {
             scroller = scroller.parentElement;
           }
-          // Columns: point, reference mass, indication, E, U, k.
           const point = headers[0];
           const error = headers[3];
           if (
@@ -325,7 +255,6 @@ const RECORD = {
   },
 };
 
-/** Sorts the portal's instrument list by next calibration, ascending. */
 async function sortByNextCalibration(page) {
   const header = page.locator("thead").getByRole("button", {
     name: /Próx\. calibração|Next calibration|Proch\. étalonnage|Próx\. calibración/,
@@ -339,13 +268,10 @@ async function sortByNextCalibration(page) {
     .waitFor();
 }
 
-/** The customer's instrument list in the portal, by next calibration. */
 const PORTAL = {
   url: () => `${args.portal}/assets`,
   session: "portal",
   variants: {
-    // The list's frame (viewport − 312px) at 1136px, from the header row to
-    // the sixth row.
     desktop: {
       name: "portal",
       viewport: 1448,
@@ -364,7 +290,6 @@ const PORTAL = {
         };
       },
     },
-    // The list's narrow columns, its frame 680px wide.
     tablet: {
       name: "portal-tablet",
       viewport: 992,
@@ -383,9 +308,6 @@ const PORTAL = {
         };
       },
     },
-    // The stacked rows of a phone, the first three. The phone has no sort
-    // control: the list is sorted at desktop width, then the window narrows,
-    // and the page keeps its sort.
     phone: {
       name: "portal-phone",
       viewport: 343,
@@ -413,7 +335,6 @@ const PORTAL = {
   },
 };
 
-/** The public page the certificate's QR code opens. */
 const VERIFY = {
   url: () => `${args.portal}/v/${VERIFICATION_TOKEN}`,
   session: null,
@@ -433,7 +354,6 @@ const VERIFY = {
       scales: [1, 2],
       crop: verifyCrop(720, true),
     },
-    // A phone shows the verdict only.
     phone: {
       name: "verify-phone",
       viewport: 343,
@@ -454,7 +374,6 @@ function verifyCrop(width, withDetails) {
   };
 }
 
-/** The certificate's line on the instrument's page in the portal. */
 const PORTAL_CERT = {
   url: async (page) => {
     await page.goto(`${args.portal}/assets?q=${INSTRUMENT_TAG}`, {
@@ -502,7 +421,6 @@ const VIEWS = {
   "portal-cert": PORTAL_CERT,
 };
 
-/** Rounds a crop to whole CSS pixels, so every density gets the same one. */
 function whole(rect) {
   return {
     x: Math.round(rect.x),
@@ -567,7 +485,6 @@ try {
   if (views.some(([, view]) => view.session === "portal")) {
     sessions.portal = await portalSession(browser);
   }
-  // The sizes to write into shots.ts: the larger density's pixels.
   const sizes = {};
   for (const [key, view] of views) {
     console.log(key);

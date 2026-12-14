@@ -2,22 +2,6 @@ import type { Context, Hono } from "hono";
 import { getCorsOrigin } from "./cors";
 import type { Env } from "./env";
 
-/**
- * Cross-site request defence for the API's own routes.
- *
- * A state-changing request (anything but GET/HEAD/OPTIONS) that carries the
- * browser's ambient credentials (a cookie) must come from a page of an allowed
- * origin: the same origin as the API (a custom portal domain serves the API under
- * its own /api), or one of the configured app/portal origins. The browser always
- * sends `Origin` on such a request; when it does not (an older browser), the
- * Fetch Metadata header `Sec-Fetch-Site` must say same-origin, or the request was
- * not made by a page at all ("none": typed URL, bookmark).
- *
- * Requests that authenticate with a header the browser never attaches on its own
- * (`Authorization`, `x-api-key`) and requests without a cookie are not CSRF
- * candidates and pass through: integrations, the desktop shell's bearer calls,
- * webhooks and the public endpoints keep working.
- */
 export function applyOriginGuard(app: Hono<{ Bindings: Env }>) {
   app.use("/api/*", async (c, next) => {
     if (await crossSiteRequestRefused(c)) {

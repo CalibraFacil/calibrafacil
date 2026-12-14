@@ -229,7 +229,6 @@ describe("measurement values in pt-BR (roadmap 2 F3, Q47)", () => {
   });
 
   it("lets an exponent be typed too, since the parser reads it", () => {
-    // Every step of typing "1,5e-3" passes, and the finished value parses.
     for (const partial of [
       "1e",
       "1,5e",
@@ -242,7 +241,6 @@ describe("measurement values in pt-BR (roadmap 2 F3, Q47)", () => {
       expect(isPartialPtBrMeasurementInput(partial), partial).toBe(true);
     }
     expect(parsePtBrMeasurement("1,5e-3")).toEqual({ ok: true, value: 0.0015 });
-    // An exponent needs a mantissa, takes no comma and is typed once.
     for (const typed of [
       "e",
       "-e3",

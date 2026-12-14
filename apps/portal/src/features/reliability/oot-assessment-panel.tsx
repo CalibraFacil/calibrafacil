@@ -54,27 +54,15 @@ function yesNo(value: boolean | null): string {
   return value === null ? "—" : value ? t`Sim` : t`Não`;
 }
 
-/** "2026-05-03T…" → the user's day, "2026-05-03", for a date input default. */
 function toDateInputValue(value: string | null): string {
   return instantToDateInputValue(value);
 }
 
-/**
- * Out-of-tolerance impact assessment (ISO 9001:2015 §7.1.5.2 / IATF 16949
- * §7.1.5.2.1) for one asset. Determining whether previous measurement results
- * were affected is the CUSTOMER'S obligation — the portal is the workspace and
- * the auditable record. OPEN events render the assessment form; ASSESSED events
- * render the recorded decision read-only.
- */
 export function OotAssessmentPanel({
   assetId,
   openOnly = false,
 }: {
   assetId: number;
-  /**
-   * Only the events that still wait for an assessment (the instrument page,
-   * whose timeline already lists the recorded ones).
-   */
   openOnly?: boolean;
 }) {
   const query = useOotEvents();
@@ -84,7 +72,6 @@ export function OotAssessmentPanel({
   );
   if (events.length === 0) return null;
 
-  // Newest first already (API orders by detectedAt desc); OPEN ones on top.
   const open = events.filter((event) => event.status === "OPEN");
   const assessed = events.filter((event) => event.status === "ASSESSED");
 
@@ -127,8 +114,6 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
       suspectProductShipped: suspectShipped,
       affectedPeriodStart: periodStart.trim() || undefined,
       affectedPeriodEnd: periodEnd.trim() || undefined,
-      // The schema requires an answer when suspect product was shipped — the
-      // checkbox IS the answer (checked = sim, unchecked = não).
       customerNotified: suspectShipped ? customerNotified : undefined,
     });
   }

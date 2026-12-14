@@ -422,11 +422,6 @@ export function validateIntegrationBaseUrl(baseUrl: string) {
   }
 }
 
-/**
- * Global preconditions that the backend tags onto every target (e.g. "validate
- * the connection first"). We surface these once instead of repeating them on
- * each pipeline.
- */
 const GLOBAL_INTEGRATION_WARNING_CODES: ReadonlySet<IntegrationDependencyWarningCode> =
   new Set(['VALIDATION_REQUIRED', 'INTEGRATION_DISABLED'])
 
@@ -434,7 +429,6 @@ function isGlobalIntegrationWarning(warning: IntegrationDependencyWarning) {
   return GLOBAL_INTEGRATION_WARNING_CODES.has(warning.code)
 }
 
-/** Deduped global warnings for the connection, shown once at the top. */
 export function getSharedIntegrationWarnings(
   integration: IntegrationSummary,
 ): IntegrationDependencyWarning[] {
@@ -449,7 +443,6 @@ export function getSharedIntegrationWarnings(
   return shared
 }
 
-/** Target-specific warnings, excluding the globals surfaced at panel level. */
 export function getTargetSpecificWarnings(
   summary: IntegrationTargetSyncSummary,
 ): IntegrationDependencyWarning[] {

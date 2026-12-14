@@ -1,15 +1,3 @@
-/**
- * reference-data-contract.int.spec.ts: REQ-TC-4. The cloud half of the
- * desktop parity contract: the REAL responses (real handlers, real middleware,
- * real Postgres) of the endpoints the offline desktop mirrors must parse with
- * the same schemas in `@calibra-facil/contracts` that
- * `apps/local-server/src/contract.test.ts` holds the local server to. If either
- * side changes a shape, its own test fails before the two can drift apart.
- *
- * Covered: customers (list, detail), asset types (list), assets (create, list,
- * detail), methods (list, detail), service orders (create, list, detail).
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import {
@@ -33,12 +21,8 @@ import { truncateAll } from "../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../test/integration/seed";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the contract schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,

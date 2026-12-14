@@ -30,13 +30,6 @@ function stored(): Choice {
   }
 }
 
-/**
- * Each screenshot has a picture per theme, and the hidden one's lazy image is
- * never fetched. When the theme flips (this switch, or the OS while the page
- * follows it), the browser does not re-check a lazy image that was hidden
- * inside the viewport, so the newly shown pictures near the screen are asked
- * to load at once; the rest still load lazily as the reader scrolls.
- */
 function loadShownScreenshots() {
   for (const img of document.querySelectorAll<HTMLImageElement>(
     "picture[data-theme] img",
@@ -48,15 +41,7 @@ function loadShownScreenshots() {
   }
 }
 
-/**
- * The manual override of the colour scheme (DESIGN.md §2.3). index.html
- * applies the stored choice before paint and follows the OS otherwise; this
- * writes the choice and applies it at once. A per-reader convenience: when
- * storage is blocked the page simply follows the OS.
- */
 export function ThemeSwitch() {
-  // The prerendered page cannot know the reader's choice: start from
-  // "system", as the server did, and read the stored one after hydration.
   const [choice, setChoice] = useState<Choice>("system");
   useMountEffect(() => setChoice(stored()));
   useMountEffect(() => {
@@ -73,9 +58,7 @@ export function ThemeSwitch() {
     try {
       if (next === "system") window.localStorage.removeItem(STORAGE_KEY);
       else window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Storage blocked: the choice lasts until the page is reloaded.
-    }
+    } catch {}
     const root = document.documentElement;
     const dark =
       next === "system"
@@ -87,8 +70,6 @@ export function ThemeSwitch() {
   };
 
   return (
-    // Its own width at every breakpoint, with a visible label the group is
-    // named by.
     <div className="flex w-fit items-center gap-2.5 self-start lg:self-auto">
       <span id="tema-da-pagina" className="text-[0.8125rem] text-tx-2">
         <Trans>Tema</Trans>

@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { LandingNav } from "./landing-nav";
 
 declare global {
-  // React's flag for "this environment runs act()".
   var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
 }
 
@@ -78,7 +77,6 @@ describe("mobile menu", () => {
 
     expect(toggle().getAttribute("aria-expanded")).toBe("false");
     expect(menu().hasAttribute("inert")).toBe(true);
-    // Focus goes back to the button, not to <body>.
     expect(document.activeElement).toBe(toggle());
   });
 
@@ -130,7 +128,6 @@ describe("mobile menu", () => {
       if (!last) throw new Error("the menu has no links");
       act(() => last.focus());
 
-      // Tab past the last link: focus leaves the header for the page.
       act(() => outside.focus());
 
       expect(document.activeElement).toBe(outside);
@@ -149,7 +146,6 @@ describe("mobile menu", () => {
     });
 
     it("on Escape from outside the header, leaving focus where it is", () => {
-      // A click does not move focus here, so it stays on the page.
       act(() => outside.focus());
       act(() => toggle().click());
       expect(menu().hasAttribute("inert")).toBe(false);

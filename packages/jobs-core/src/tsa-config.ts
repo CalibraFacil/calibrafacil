@@ -1,22 +1,3 @@
-/**
- * RFC 3161 TSA configuration from worker env (PAdES-T).
- *
- * - `SIGNING_TSA_URL` — the TSA endpoint. Unset => plain AD-RB signing
- *   (byte-identical to the signature without a TSA).
- * - `SIGNING_TSA_AUTH` — optional full `Authorization` header value for a
- *   contracted ACT (e.g. `Basic …` for BRy credentials, `Bearer …` for
- *   Serpro's OAuth2 wrapper). Secret.
- * - `SIGNING_TSA_ICP_CONFORMANT` — "true" ONLY when the endpoint is a
- *   credentialed ICP-Brasil ACT. Anything else (incl. unset) records the
- *   honest `icpBrasilConformant: false` on the signature metadata, so a
- *   generic TSA (dev/preview) never masquerades as legally conformant.
- * - `SIGNING_TSA_TIMEOUT_MS` — optional request timeout; unset (or not a
- *   positive whole number) keeps the library default of 30000 ms.
- *
- * When a TSA is configured, stamping is FAIL-CLOSED (REQ-CMP-LTV-003): a TSA
- * failure fails the whole certificate job rather than silently emitting an
- * unstamped (or unsigned) PDF.
- */
 import type { TimestampConfig } from "@calibra-facil/signing";
 
 export interface TsaEnv {
@@ -26,8 +7,6 @@ export interface TsaEnv {
   SIGNING_TSA_TIMEOUT_MS?: string;
 }
 
-// Four tries plus 7 s of back-off must stay under the queue function's 300 s
-// maxDuration (DEPLOYMENT.md, "Certificate time-stamping").
 const MAX_TSA_TIMEOUT_MS = 60_000;
 
 export function resolveTsaConfig(env: TsaEnv): TimestampConfig | null {

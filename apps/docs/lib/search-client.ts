@@ -12,15 +12,6 @@ import {
 import { langPrefix, type Lang } from "./i18n";
 import { docsBasePath } from "./site";
 
-// Client-side search over the static index of each language, exported by
-// app/search-index.json/route.ts (pt-BR) and app/(en)/en/search-index.json.
-//
-// fumadocs' own static client ranks every page by its best-matching *block*,
-// whatever the block is, so a page that merely repeats a word (the landing
-// page, a long permissions table) outranks the page the word names. This
-// client reads the blocks of the index (page title, heading, text) and ranks
-// pages by the share of the query they cover and where: lib/search-rank.ts.
-
 type IndexLoader = () => Promise<SearchIndex>;
 
 function indexLoader(lang: Lang): IndexLoader {
@@ -37,7 +28,6 @@ function indexLoader(lang: Lang): IndexLoader {
   }
 
   return () => {
-    // A failed fetch is not kept: the next search tries again.
     indexPromise ??= fetchIndex().catch((error: unknown) => {
       indexPromise = undefined;
       throw error;
@@ -54,8 +44,6 @@ function searchClient(lang: Lang): SearchClient {
       const index = await loadIndex();
       const pattern = highlightPattern(query, index);
       const highlighter = pattern ? createContentHighlighter(pattern) : null;
-      // An accentless query ("servico") still marks "serviço": the pattern
-      // matches the text itself, so the marks land on the original characters.
       const highlight = (text: string) =>
         highlighter ? highlighter.highlightMarkdown(text) : text;
 
@@ -87,7 +75,6 @@ function searchClient(lang: Lang): SearchClient {
   };
 }
 
-/** The search of each language, over that language's own index. */
 export const docsSearchClients: Record<Lang, SearchClient> = {
   "pt-BR": searchClient("pt-BR"),
   en: searchClient("en"),

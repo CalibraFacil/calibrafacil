@@ -1,16 +1,3 @@
-/**
- * Adapter from a {@link MethodDraft} to the dimensional checker's generic input.
- *
- * It flattens the method's symbol universe — scalar inputs, repeated-observation
- * inputs, table columns and measurement-model quantities — to `{ symbol, unit }`
- * fields, and its display formulas + measurement models to `{ id, expression,
- * resultUnit }`. The checker then infers and unifies dimensions across them.
- *
- * Acceptance criteria (`==`, `<`, …) are intentionally NOT included: the math
- * engine's grammar has no comparison operators, so those expressions are not
- * dimension-checkable ASTs here.
- */
-
 import type { MethodDraft } from "../types";
 import {
   checkMethodDimensions,
@@ -63,10 +50,6 @@ function collectFormulas(draft: MethodDraft): DimensionalFormulaInput[] {
   return formulas;
 }
 
-/**
- * Run the dimensional checker over a compiled method draft. Returns an empty
- * array when the method is dimensionally coherent.
- */
 export function checkMethodDraftDimensions(
   draft: MethodDraft,
 ): DimensionalDiagnostic[] {

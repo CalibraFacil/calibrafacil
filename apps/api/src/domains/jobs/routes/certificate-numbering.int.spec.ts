@@ -1,26 +1,3 @@
-/**
- * certificate-numbering.int.spec.ts — Real-DB + real-RBAC integration tests
- * for the certificate-numbering config route.
- *
- * Only the better-auth session is mocked (see test/integration/setup.ts).
- * requireLabProtected → requireOrganization → requireOrgType and
- * requireUnitOperationalSettingsManager all run for real against the seeded
- * Postgres.
- *
- * IDENTITY-SEPARATION NOTE: This route uses role-based RBAC only (admin vs.
- * non-admin). There is no four-eyes / two-person-identity requirement on the
- * certificate-numbering config surface. This is intentional and is stated here
- * for auditors; it is NOT a gap.
- *
- * Proven properties (oracle):
- *   REQ-CNUM-001  Tenant isolation: GET / and GET /audit-log scoped to authed org only
- *   REQ-CNUM-002  Validation enforcement: unsupported token → 400; missing {seq} → 400; valid → 200 + DB-verified
- *   REQ-CNUM-003  RBAC: technician/operator/member → 403 on GET and PUT; admin → 200
- *   REQ-CNUM-004  Audit trail: PUT → audit-log row with correct performedBy + changes
- *   REQ-CNUM-005  Unauthenticated GET/PUT → 401
- *   REQ-CNUM-006  Org-wide write: PUT needs settings:update (owner/admin); a unit_admin → 403
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { certificateNumberingRouter } from "./certificate-numbering";
 import { db } from "@calibra-facil/db";
@@ -35,14 +12,6 @@ import { grantUnitAdmin, seedOrg } from "../../../../test/integration/seed";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Inline domain seed helpers
-// ---------------------------------------------------------------------------
-
-/**
- * Insert a certificate_numbering_profile row for an org with a custom labCode
- * so we can distinguish org A from org B in tenant-isolation assertions.
- */
 async function seedNumberingProfile(params: {
   organizationId: string;
   createdBy: string;
@@ -75,9 +44,6 @@ async function seedNumberingProfile(params: {
   return row.id;
 }
 
-/**
- * Insert an audit log entry for tenant-isolation testing on /audit-log.
- */
 async function seedAuditLogEntry(params: {
   organizationId: string;
   profileId: number;
@@ -93,7 +59,6 @@ async function seedAuditLogEntry(params: {
   });
 }
 
-// Minimal valid PUT payload.
 const VALID_PUT_PAYLOAD = {
   name: "Perfil Teste",
   config: {
@@ -110,16 +75,10 @@ const VALID_PUT_PAYLOAD = {
   },
 };
 
-// ---------------------------------------------------------------------------
-
 describe("certificateNumberingRouter — real DB + real middleware", () => {
   beforeEach(async () => {
     await truncateAll();
   });
-
-  // -------------------------------------------------------------------------
-  // REQ-CNUM-001  Tenant isolation
-  // -------------------------------------------------------------------------
 
   it("REQ-CNUM-001: GET / returns org A's config, NOT org B's (tenant isolation)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
@@ -182,19 +141,12 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    // All entries must belong to org A — none from org B must leak through.
     for (const entry of body.data) {
-      // The audit log row doesn't expose organizationId in the response shape,
-      // but we can verify by confirming only orgA's profileId appears.
       expect(entry.profileId).toBe(profileAId);
       expect(entry.profileId).not.toBe(profileBId);
     }
     expect(body.data.length).toBe(1);
   });
-
-  // -------------------------------------------------------------------------
-  // REQ-CNUM-002  Validation enforcement
-  // -------------------------------------------------------------------------
 
   it("REQ-CNUM-002: PUT / with an unsupported token returns 400", async () => {
     const org = await seedOrg({ orgId: "org-1", role: "admin" });
@@ -257,7 +209,6 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     expect(body.profile).toBeDefined();
     expect(body.profile.config.labCode).toBe("TST");
 
-    // DB-verify the stored config matches.
     const [row] = await db
       .select()
       .from(certificateNumberingProfile)
@@ -268,7 +219,6 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     expect(row?.config.numberTemplate).toBe("{labCode}-{yyyy}-{seq}");
     expect(row?.name).toBe("Perfil Teste");
 
-    // Audit-log row must exist.
     const auditRows = await db
       .select()
       .from(certificateNumberingAuditLog)
@@ -277,17 +227,6 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     expect(auditRows.length).toBeGreaterThanOrEqual(1);
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-CNUM-003  RBAC
-  // -------------------------------------------------------------------------
-
-  // FINDING (flagged for human review): GET / (READ the numbering config) is gated
-  // only by requireLabProtected + requireOrgType("LAB") — ANY LAB member can read it.
-  // Only PUT / (CHANGING the scheme, which sets certificate IDs) requires an
-  // operational-settings manager (see the PUT-403 tests below) — that write-restriction
-  // is the integrity control. The original oracle wrongly assumed GET was admin-only;
-  // this asserts the actual (open-read) behavior. If reading the config should ALSO be
-  // restricted, GET / needs the manager guard added.
   it.each(["technician", "operator", "member"] as const)(
     "REQ-CNUM-003: GET / as %s → 200 (config read is open to any LAB member)",
     async (role) => {
@@ -365,11 +304,6 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-CNUM-006  The profile is org-wide (keyed on organizationId): changing
-  // it re-numbers every unit, so a single-unit unit_admin must NOT write it.
-  // -------------------------------------------------------------------------
-
   it("REQ-CNUM-006: PUT / as owner → 200", async () => {
     const org = await seedOrg({ orgId: "org-1", role: "owner" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -419,15 +353,10 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-CNUM-004  Audit trail
-  // -------------------------------------------------------------------------
-
   it("REQ-CNUM-004: after a valid PUT, GET /audit-log contains the change with performedBy and new config", async () => {
     const org = await seedOrg({ orgId: "org-1", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // Perform the update.
     const putRes = await certificateNumberingRouter.request("/", {
       method: "PUT",
       headers: JSON_HEADERS,
@@ -435,7 +364,6 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     });
     expect(putRes.status).toBe(200);
 
-    // Fetch the audit log.
     const auditRes = await certificateNumberingRouter.request("/audit-log", {
       headers: JSON_HEADERS,
     });
@@ -446,13 +374,11 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
 
     const entry = auditBody.data[0];
     expect(entry.performedBy).toBe(org.userId);
-    // The "new" state in changes must reflect the submitted config.
     const newChanges = entry.changes?.new;
     expect(newChanges).toBeDefined();
     expect(newChanges.config.labCode).toBe("TST");
     expect(newChanges.name).toBe("Perfil Teste");
 
-    // DB-verify the same entry.
     const dbRows = await db
       .select()
       .from(certificateNumberingAuditLog)
@@ -472,7 +398,6 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     const org = await seedOrg({ orgId: "org-1", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // First PUT → action create
     const firstPayload = {
       name: "Primeiro Perfil",
       config: { ...VALID_PUT_PAYLOAD.config, labCode: "FIRST" },
@@ -484,7 +409,6 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     });
     expect(res1.status).toBe(200);
 
-    // Second PUT → action update
     const secondPayload = {
       name: "Segundo Perfil",
       config: { ...VALID_PUT_PAYLOAD.config, labCode: "SECND" },
@@ -502,18 +426,11 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
     expect(auditRes.status).toBe(200);
 
     const auditBody = await auditRes.json();
-    // The most-recent entry (index 0, ordered desc) is the update.
     const updateEntry = auditBody.data[0];
     expect(updateEntry.action).toBe("update");
-    // old state preserved
     expect(updateEntry.changes?.old?.config?.labCode).toBe("FIRST");
-    // new state is the second submission
     expect(updateEntry.changes?.new?.config?.labCode).toBe("SECND");
   });
-
-  // -------------------------------------------------------------------------
-  // REQ-CNUM-005  Unauthenticated
-  // -------------------------------------------------------------------------
 
   it("REQ-CNUM-005: unauthenticated GET / → 401", async () => {
     logout();

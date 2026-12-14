@@ -49,11 +49,6 @@ import {
 } from "./public-access";
 import * as fixtures from "./portal.fixtures";
 
-/**
- * Every builder of the portal fixtures with the schema its payload must
- * satisfy. A builder without a row here fails the "no unregistered fixture"
- * test, so a fixture cannot escape the check.
- */
 const registry = {
   buildPortalBranding: [
     fixtures.buildPortalBranding,

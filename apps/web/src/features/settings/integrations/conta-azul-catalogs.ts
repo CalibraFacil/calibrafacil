@@ -4,10 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { contaAzulCatalogQueryOptions } from '@/features/settings/queries'
 import type { ContaAzulCatalogItem } from '@/features/settings/types'
 
-/**
- * Bundles every Conta Azul reference-catalog query behind a single hook so the
- * card components stay declarative. Each entry is a TanStack query result.
- */
 export function useContaAzulCatalogs({
   enabled,
   integrationId,
@@ -88,7 +84,6 @@ export type ContaAzulCatalogQuery = {
 
 export function formatCatalogItemLabel(item: ContaAzulCatalogItem) {
   const code = item.code ? `${item.code} · ` : ''
-  // Conta Azul's own kind of item travels in `metadata.type`.
   const type =
     typeof item.metadata?.type === 'string' ? item.metadata.type : null
   const suffix =

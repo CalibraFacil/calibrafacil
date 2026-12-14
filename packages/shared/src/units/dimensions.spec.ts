@@ -39,10 +39,6 @@ describe("Rational (REQ-DIM-001)", () => {
     expect(ratMul(rational(2, 3), rational(3, 4))).toEqual({ n: 1, d: 2 });
   });
 
-  // ~91k triples -> ~273k assertions: exhaustive by design. Runs in ~1s on a
-  // dev machine but has been measured at 6.6s on shared CI runners, past
-  // vitest's 5s default — the explicit timeout accommodates slow hardware
-  // without weakening the property being proven.
   it(
     "holds the associativity + additive-inverse properties over many rationals",
     { timeout: 30_000 },
@@ -54,14 +50,11 @@ describe("Rational (REQ-DIM-001)", () => {
         }
       }
       for (const a of rats) {
-        // additive inverse
         expect(ratAdd(a, rational(-a.n, a.d))).toEqual(rational(0));
         for (const b of rats) {
           for (const c of rats) {
-            // associativity of addition
             expect(ratAdd(ratAdd(a, b), c)).toEqual(ratAdd(a, ratAdd(b, c)));
           }
-          // commutativity of multiplication
           expect(ratMul(a, b)).toEqual(ratMul(b, a));
         }
       }
@@ -97,16 +90,13 @@ describe("Dimension algebra (REQ-DIM-001)", () => {
       powerDimension(pressure, rational(2)),
       powerDimension(time, rational(2)),
     );
-    // M²·L⁻²·T⁻⁴ · T² = M²·L⁻²·T⁻²
     const stdev = powerDimension(variance, rational(1, 2));
-    // sqrt -> M·L⁻¹·T⁻¹
     expect(
       dimensionsEqual(
         stdev,
         dimension({ M: rational(1), L: rational(-1), T: rational(-1) }),
       ),
     ).toBe(true);
-    // and raising back to the 2nd power is exact
     expect(dimensionsEqual(powerDimension(stdev, rational(2)), variance)).toBe(
       true,
     );
@@ -165,7 +155,6 @@ describe("Registry → dimension mapping (REQ-DIM-002)", () => {
       dimension({ M: rational(1), L: rational(2), T: rational(-2) }),
     );
     expect(KIND_DIMENSIONS.volume).toEqual(dimension({ L: rational(3) }));
-    // humidity (%RH) is a ratio → dimensionless by design.
     expect(KIND_DIMENSIONS.humidity).toEqual(DIMENSIONLESS);
   });
 

@@ -106,8 +106,6 @@ export async function createLabAccountSetupToken(
   );
   const email = normalizeLabAccessEmail(input.email);
 
-  // The laboratory is known (the token is minted FOR it), so the row is written
-  // in a transaction that names it: `lab_account_setup_token` is a tenant table.
   await forOrg(getDb(), input.organizationId).transaction((tx) =>
     tx.insert(labAccountSetupToken).values({
       id,
@@ -138,11 +136,6 @@ export async function validateLabAccountSetupToken(
     return { ok: false, status: "invalid" };
   }
 
-  // System path: the token id from the link is a bearer credential and
-  // its row is what NAMES the laboratory (this lookup runs before any
-  // organization is known, on the owner connection). Only the one row of that
-  // id is read; the membership and invitation checks below run in the
-  // laboratory it names.
   const [record] = await getSystemDb()
     .select({
       id: labAccountSetupToken.id,
@@ -202,8 +195,6 @@ export async function validateLabAccountSetupToken(
     return { ok: false, status: "organization_invalid" };
   }
 
-  // The laboratory is now named by the token: the membership and the pending
-  // invitation are read in a transaction that names it.
   const laboratory = forOrg(getDb(), record.organizationId);
   const [membership] = await laboratory.transaction((tx) =>
     tx
@@ -269,10 +260,6 @@ export async function validateLabAccountSetupToken(
 
 export async function hasActiveLabMembership(email: string) {
   const normalizedEmail = normalizeLabAccessEmail(email);
-  // System path: the sign-in gate asks "does this e-mail belong to ANY
-  // laboratory?" before a session, so before an organization, exists. It reads
-  // the person's own memberships by e-mail across laboratories on purpose, and
-  // returns only whether one exists.
   const [record] = await getSystemDb()
     .select({ memberId: member.id })
     .from(member)
@@ -292,9 +279,6 @@ export async function hasActiveLabMembership(email: string) {
 
 export async function hasPendingLabInvitation(email: string) {
   const normalizedEmail = normalizeLabAccessEmail(email);
-  // System path: same gate as above, for an e-mail that holds a pending
-  // invitation to a laboratory but is not a member yet (no organization is
-  // active before the first sign-in).
   const [record] = await getSystemDb()
     .select({ invitationId: invitation.id })
     .from(invitation)

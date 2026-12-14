@@ -40,7 +40,7 @@ const mocks = vi.hoisted(() => {
       return this;
     }
 
-    // oxlint-disable-next-line unicorn/no-thenable -- FakeQuery intentionally emulates Drizzle's awaitable query builder; `then` is required so `await db.select()...` resolves in the test.
+    // oxlint-disable-next-line unicorn/no-thenable
     then<TResult1 = unknown[], TResult2 = never>(
       onfulfilled?:
         | ((value: unknown[]) => TResult1 | PromiseLike<TResult1>)
@@ -53,8 +53,6 @@ const mocks = vi.hoisted(() => {
     }
   }
 
-  // `orgDb(...).transaction(...)` runs its callback on this same double (the
-  // organization setting is a statement that consumes no canned result).
   const database = {
     select: vi.fn(() => new FakeQuery(state.results.shift() ?? [])),
     execute: async () => [],
@@ -253,10 +251,8 @@ describe("computeBillingReadinessQueue", () => {
           billingDocumentId: 55,
         },
       ],
-      // the order's calibrations: linked, then opened from it
       [],
       [],
-      // isSaleExportModeActive: no Conta Azul sale-mode connection
       [],
       [],
       [{ id: 55, status: "ISSUED", exportStatus: "EXPORTED" }],
@@ -310,12 +306,9 @@ describe("computeBillingReadinessQueue", () => {
           billingDocumentId: null,
         },
       ],
-      // the order's calibrations: linked, then opened from it
       [],
       [],
-      // isSaleExportModeActive: active Conta Azul connection in sale mode
       [{ config: { exportMode: "sale" } }],
-      // unmapped part items on the approved quote
       [{ serviceOrderId: 42, total: 2 }],
       [],
     );

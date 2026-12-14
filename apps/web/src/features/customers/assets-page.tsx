@@ -171,7 +171,6 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                   density="rich"
                   label={t`Instrumentos do cliente`}
                   itemName={t`instrumentos`}
-                  // A mouse and Enter convenience: the row is the tab stop.
                   onRowClick={(asset) =>
                     void navigate({
                       to: '/dashboard/assets/$id',
@@ -265,7 +264,6 @@ type CustomerAsset = NonNullable<
 
 const equipmentColumns: ColumnDef<CustomerAsset>[] = [
   {
-    // The flexible column: the name truncates first (tooltip), the tag never.
     accessorKey: 'name',
     header: () => t`Instrumento`,
     meta: columnFit({ flex: 'full' }),
@@ -284,7 +282,6 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
                 <Link
                   to="/dashboard/assets/$id"
                   params={{ id: assetRouteId(asset) }}
-                  // The row is the tab stop; the link stays for Cmd/Ctrl-click.
                   tabIndex={-1}
                   className="font-medium hover:underline"
                 >
@@ -337,7 +334,6 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
   },
 ]
 
-/** The customer's asset rows carry the joined type as untyped extras. */
 function textOrNull(value: unknown): string | null {
   return typeof value === 'string' ? value : null
 }

@@ -22,20 +22,8 @@ import { DRIFT_REGRESSION_MS_PER_MONTH } from "@calibra-facil/contracts/portal-c
 import type { AssetDriftSeries, DriftPointSeries } from "./types";
 import { formatInstant, formatNumber } from "@calibra-facil/shared/format";
 
-/**
- * The recharts half of the drift panel. Kept in its own module so recharts/d3
- * load only when a drift chart is actually drawn (the panel lazy-imports it).
- */
-
-/** How many matched-point series the chart shows at most. */
 const MAX_SERIES = 3;
 
-/**
- * Categorical slots (fixed order, never cycled) — the portal chart tokens are
- * validated against both card surfaces (see styles.css). Status colors are
- * reserved: out-of-tolerance points wear --chart-critical, the drift trend
- * wears --chart-warning, and neither ever identifies a series.
- */
 const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 
 function formatTick(timeMs: number): string {
@@ -49,7 +37,6 @@ type PlottedSeries = {
   points: Array<{ timeMs: number; margin: number }>;
 };
 
-/** Surface-ringed dot; out-of-tolerance points wear the reserved critical step. */
 function seriesDot(seriesColor: string) {
   return function DriftDot(props: {
     key?: Key | null;
@@ -99,15 +86,12 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
     );
   }
 
-  /** Regression y at a wall-clock time, in the API's months-since-first-cycle axis. */
   const fittedAt = (entry: DriftPointSeries, timeMs: number): number | null => {
     if (!entry.regression) return null;
     const t = (timeMs - firstCycleMs) / DRIFT_REGRESSION_MS_PER_MONTH;
     return entry.regression.intercept + entry.regression.slope * t;
   };
 
-  // Merge every series into one row set keyed by time, so recharts renders
-  // shared axes/tooltips: { timeMs, ponto1?, ponto2?, ponto3? }.
   const rowByTime = new Map<number, Record<string, number>>();
   for (const series of plotted) {
     for (const point of series.points) {
@@ -116,12 +100,11 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
       rowByTime.set(point.timeMs, rowValues);
     }
   }
-  // oxlint-disable-next-line unicorn/no-array-sort -- the spread above is already a fresh array; the portal's TS lib target predates toSorted.
+  // oxlint-disable-next-line unicorn/no-array-sort
   const chartData = [...rowByTime.values()].sort(
     (a, b) => (a.timeMs ?? 0) - (b.timeMs ?? 0),
   );
 
-  // One tick per calibration cycle, thinned to at most 6 so labels never collide.
   const allTimes = chartData.flatMap((row) =>
     row.timeMs === undefined ? [] : [row.timeMs],
   );
@@ -227,8 +210,6 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
                         {formatNumber(numeric, { maxDecimals: 3 })}
                       </span>
                       {numeric < 0 ? (
-                        // The text token, not the chart stroke: it keeps
-                        // 4.5:1 on the tooltip in both themes.
                         <span className="font-medium text-destructive-foreground">{t`fora de tolerância`}</span>
                       ) : null}
                     </span>
@@ -238,7 +219,6 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
             }
           />
 
-          {/* Out-of-tolerance zone (below margin 0) */}
           {hasBelowZero ? (
             <ReferenceArea
               y2={0}
@@ -254,7 +234,6 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
             />
           ) : null}
 
-          {/* Tolerance limit — margin 0 */}
           <ReferenceLine
             y={0}
             stroke="var(--chart-critical)"
@@ -268,7 +247,6 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
             }}
           />
 
-          {/* OLS drift trend (ILAC-G24 Method 2) — status color when significant */}
           {plotted.map((series) => {
             const first = series.points[0];
             const last = series.points[series.points.length - 1];
@@ -332,8 +310,6 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
         </ComposedChart>
       </ChartContainer>
 
-      {/* Legend — identity never rides on color alone; single series is named
-          by the panel title, so it carries only the drift status pill. */}
       {plotted.length > 1 ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {plotted.map((series) => (

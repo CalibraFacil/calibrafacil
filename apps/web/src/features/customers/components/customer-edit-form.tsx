@@ -46,15 +46,8 @@ const NO_GROUP_VALUE = 'none'
 
 export type CustomerGroupOption = { id: number; name: string }
 
-/** The customer record returned by `customers.update` (used to refresh selection). */
 export type UpdatedCustomer = CustomerRecord
 
-/**
- * Reusable customer-edit form. Owns its state, validation and update mutation,
- * but never navigates or reads route/search params. Page-only chrome (financial
- * strip, timeline, sync-conflict notice) lives in the host. Render it on a
- * dedicated page (`variant "page"`) or inside a sheet/dialog (`variant "sheet"`).
- */
 export function CustomerEditForm({
   customer,
   customerId,
@@ -123,7 +116,6 @@ export function CustomerEditForm({
         queryKey: customerKeys.detail(customerId),
       })
       queryClient.invalidateQueries({ queryKey: customerKeys.all })
-      // The customer's group membership changed — refresh group rollups too.
       queryClient.invalidateQueries({ queryKey: customerGroupKeys.details })
       queryClient.invalidateQueries({ queryKey: customerGroupKeys.all })
       toast.success(t`Cliente atualizado com sucesso!`)
@@ -154,8 +146,6 @@ export function CustomerEditForm({
       email: email.trim() || undefined,
       phone: phone.trim() || undefined,
       address: hasAddressData ? address : undefined,
-      // When the group section is hidden (desktop shell), omit the field so we
-      // never clobber an existing assignment.
       ...(showGroupField ? { groupId } : {}),
     })
   }
@@ -177,7 +167,6 @@ export function CustomerEditForm({
   const isSaving = updateMutation.isPending
 
   const handleCnpjResolved = useCallback((result: CnpjLookupResult) => {
-    // Fill only blank fields so we never overwrite existing customer data.
     setName((prev) => keepOrFill(prev, result.name))
     setTradeName((prev) => keepOrFill(prev, result.tradeName))
     setEmail((prev) => keepOrFill(prev, result.email))
@@ -203,7 +192,6 @@ export function CustomerEditForm({
     onResolved: handleCnpjResolved,
   })
 
-  // Non-blocking: warn on a malformed 14-char CNPJ (CPFs are 11 chars and never trigger this).
   const invalidCnpjHint =
     normalizeCnpj(taxId).length === 14 && !isValidCnpj(taxId)
 

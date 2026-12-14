@@ -65,10 +65,6 @@ export function buildContaAzulOAuthReturnUrl(
   ).toString();
 }
 
-/**
- * Build a recoverable redirect for OAuth callback failures so users land back
- * on the integrations page with an error hint instead of a raw 500.
- */
 export function buildContaAzulOAuthErrorUrl(
   env: IntegrationsBindings,
   returnTo: string | null,

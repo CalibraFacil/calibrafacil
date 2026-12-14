@@ -23,19 +23,6 @@ const reportError = (error: unknown) =>
     error instanceof Error ? error.message : t`Falha ao imprimir etiqueta`,
   )
 
-/**
- * The ONE label command of an issued calibration: "Etiqueta" opens a choice
- * between the two ways to get the label, so the record never lists two label
- * commands.
- *
- * - "Imprimir na térmica": native ZPL straight to a Zebra printer. Desktop
- *   runtime prints via the local-server (configured network printer); cloud
- *   runtime prints via the best available transport (Zebra Browser Print, then
- *   a granted WebUSB device, then a granted Web Serial port). When nothing is
- *   configured it opens the settings dialog (which guides setup).
- * - the PDF with the QR code (`pdf`): the universal fallback; generated on
- *   first use, downloaded afterwards.
- */
 export function LabelMenuButton({
   jobId,
   className,
@@ -45,7 +32,6 @@ export function LabelMenuButton({
   jobId: string | number
   className?: string
   disabled?: boolean
-  /** The PDF label: its menu text, what it does, and why it cannot run now. */
   pdf: { label: string; onSelect: () => void; disabledReason?: string }
 }) {
   const isDesktop = isDesktopRuntime()
@@ -65,7 +51,6 @@ export function LabelMenuButton({
       setSettingsOpen(true)
       return
     }
-    // Request the dialect of the printer the local-server will send to.
     const target = profiles.find((profile) => profile.isDefault) ?? profiles[0]
     printDesktop.mutate(
       { jobId, language: target?.language, profileId: target?.id },

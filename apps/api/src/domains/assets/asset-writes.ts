@@ -29,20 +29,8 @@ import {
 import type { OrgContext } from "../../lib/org-context";
 import { deriveRegulatedNextDate } from "./regulated-interval";
 
-/**
- * The asset writes of a laboratory, shared by the lab routes
- * (`domains/assets/routes/assets.ts`) and the public API v2 (`routes/public-api-v2/assets-*.ts`).
- */
-
 type AssetRow = typeof asset.$inferSelect;
 
-/**
- * Throws 400 `asset_tag_conflict` when the laboratory already has an asset with
- * this tag. Scoped to the caller's org (join asset -> customer), so it
- * cannot read another tenant's assets. A SAME-org race that slips past it hits
- * the per-org unique (`asset_lab_org_tag_uidx`, 23505): the caller maps that
- * violation to the same refusal.
- */
 export async function assertAssetTagFree(
   o: Pick<OrgDb, "select">,
   labOrganizationId: string,
@@ -64,30 +52,10 @@ export async function assertAssetTagFree(
 }
 
 type CreateLabAssetOptions = {
-  /**
-   * The unit the asset belongs to, resolved once the customer, the type and the
-   * tag have been checked (the lab passes its active unit; the public API
-   * resolves it from the request or the key's single unit).
-   */
   resolveUnitId: () => Promise<number>;
-  /**
-   * Refuse an input that leaves a required field of the asset type's
-   * specification definition empty. The lab enforces it; the public API never
-   * did and keeps its contract.
-   */
   enforceRequiredSpecifications: boolean;
 };
 
-/**
- * Creates the laboratory's asset and its `create` audit row. Throws 404
- * `customer_not_found` / `asset_type_not_found`, 400 `asset_tag_conflict`,
- * `asset_base_measurement_unit_required` and (when enforced) `invalid_request`.
- *
- * The lab does NOT set the next-calibration date / interval: that periodicity
- * is the customer's decision, set in the portal (ISO/IEC 17025:2017 §7.8.4.3 +
- * ILAC-G24); the field is not part of the schema, so a client-sent value is
- * stripped, never persisted.
- */
 export async function createLabAsset(
   ctx: OrgContext,
   input: CreateAssetInput,
@@ -107,7 +75,6 @@ export async function createLabAsset(
     throw notFound("customer_not_found", "Cliente não encontrado");
   }
 
-  // Global catalog (no organization column).
   const foundAssetType = await findAssetTypeById(input.assetTypeId, ctx.o);
   if (!foundAssetType) {
     throw notFound(
@@ -149,8 +116,6 @@ export async function createLabAsset(
     input.lastCalibrationDate,
     labZone,
   );
-  // Installation date anchors the legal-metrology verification ceiling
-  // (regulated_interval.kind = 'max_months_from_install'). (REQ-INSTALL-002/003)
   const installedAt = calendarDateFromInput(input.installedAt, labZone);
   const normalizedSpecifications = normalizeAssetSpecificationsFromInput({
     specifications: input.specifications || null,
@@ -158,9 +123,6 @@ export async function createLabAsset(
     baseMeasurementUnit: baseMeasurementUnitResult.baseMeasurementUnit,
   });
 
-  // Legal-metrology regime (Track 2): the regime + the regulation-fixed
-  // verification periodicity, independent of the customer-owned calibration
-  // interval (Track 1), which the lab never authors. (REQ-MLR-030/031/003)
   const regimeWrite = resolveAssetRegimeWrite({
     metrologyRegime: input.metrologyRegime,
     regulatedInterval: input.regulatedInterval,
@@ -179,8 +141,6 @@ export async function createLabAsset(
     .values({
       unitId,
       customerId: foundCustomer.id,
-      // Denormalize the lab org from the (already org-scoped)
-      // customer so UNIQUE(lab_organization_id, tag) is enforced per org.
       labOrganizationId: foundCustomer.labOrganizationId,
       assetTypeId: input.assetTypeId,
       name: input.name,
@@ -230,19 +190,6 @@ type AssetRegimeAnchors = Pick<
   | "installedAt"
 >;
 
-/**
- * The regime columns an asset update has to rewrite, or `null` when it touches
- * none of the inputs the legal-metrology regime depends on: the regime, the
- * regulated interval, the install anchor (a standalone `installedAt` change must
- * re-derive `next_legal_verification_date` for an install-anchored LEGAL asset)
- * and the last-calibration date (the stored proxy for the last-verification
- * anchor: without it an anchor-based regulated date goes stale after a
- * verification is recorded). Independent of Track 1 (the customer-owned
- * calibration interval). (REQ-MLR-030/031/032 + REQ-INSTALL-002)
- *
- * `lastCalibrationDate` and `installedAt` are `undefined` when the update does
- * not send them, `null` when it clears them.
- */
 export function planAssetRegimeUpdate(
   existing: AssetRegimeAnchors,
   input: {
@@ -272,8 +219,6 @@ export function planAssetRegimeUpdate(
       regulatedInterval: parsedCurrent.success ? parsedCurrent.data : null,
     },
   });
-  // The anchors are the sent values, else the stored ones; never fabricated
-  // when absent. (REQ-INSTALL-002/003)
   const anchorDate =
     (input.lastCalibrationDate !== undefined
       ? input.lastCalibrationDate
@@ -295,17 +240,6 @@ export function planAssetRegimeUpdate(
   };
 }
 
-/**
- * Soft-deletes the asset (`deletedAt`) and records the `delete` audit row.
- * Refuses (409 `asset_has_open_work`) while a calibration job of the asset is
- * still in the laboratory's pipeline or a service order of it is not finished:
- * work in progress would be left on a deleted asset (and the approval-effects
- * reconciler skips deleted assets, so its calibration date would never be
- * advanced). Finished and approved records stay; only the asset is hidden.
- * `scope` narrows the row the way the caller's access does (the lab's unit
- * scope, the portal user's linked customer); throws 404 `asset_not_found` when
- * the asset is not in it (or was deleted meanwhile).
- */
 export async function deleteLabAsset(
   ctx: OrgContext,
   existing: AssetRow,
@@ -325,18 +259,12 @@ export async function deleteLabAsset(
   });
 }
 
-/** Service orders in these statuses are finished: they do not hold the asset. */
 const FINISHED_SERVICE_ORDER_STATUSES: ServiceOrderStatus[] = [
   "delivered",
   "closed",
   "canceled",
 ];
 
-/**
- * Throws 409 `asset_has_open_work` when the asset has a job in the pipeline or
- * an unfinished service order. It runs after the soft delete inside the same
- * transaction, so the refusal rolls the delete back.
- */
 async function assertNoOpenWork(ctx: OrgContext, existing: AssetRow) {
   const [openJob] = await ctx.o
     .select({ id: calibrationJob.id })

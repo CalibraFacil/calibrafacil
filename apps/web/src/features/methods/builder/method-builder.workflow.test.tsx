@@ -179,7 +179,6 @@ describe('MethodBuilder workflow', () => {
 
     expect(await screen.findByText('Compilação não concluída')).toBeTruthy()
     expect(screen.queryByText('Compilado sem erros')).toBeNull()
-    // The failure is still explained next to the fingerprint.
     expect(
       screen.getByText(/Endpoint de compilação ainda não respondeu/),
     ).toBeTruthy()
@@ -229,9 +228,7 @@ describe('MethodBuilder workflow', () => {
       'Compilação com 1 erro',
       expect.anything(),
     )
-    // The fingerprint does not claim to be waiting for a compile that ran.
     expect(screen.queryByText('Aguardando compilação')).toBeNull()
-    // A readable pt-BR summary, with the raw server text behind a disclosure.
     expect(screen.getByText(/O rascunho tem 2 campos inválidos/)).toBeTruthy()
     expect(screen.getByText('Detalhe técnico')).toBeTruthy()
   })

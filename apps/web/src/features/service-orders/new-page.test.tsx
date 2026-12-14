@@ -11,11 +11,6 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The counter flow: "Salvar" creates the order and opens it; "Salvar e abrir
-// outra" creates it and stays on the form for the next instrument of the same
-// customer. The Base UI combobox is stubbed with plain controls (the repo's
-// pattern, see asset-create-form.test.tsx); everything else is the real page.
-
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   create: vi.fn(),
@@ -262,7 +257,6 @@ describe('new service order: counter flow', () => {
       body: { customerId: 10, assetId: 20, claimedDefect: 'Não liga' },
     })
 
-    // The customer stays, the instrument and what described it are gone.
     await waitFor(() => expect(input(ASSET_PLACEHOLDER).value).toBe(''))
     expect(input(CUSTOMER_PLACEHOLDER).value).toBe('Acme Lab')
     expect(textarea('Descreva a reclamação do cliente').value).toBe('')
@@ -271,11 +265,8 @@ describe('new service order: counter flow', () => {
         .value,
     ).toBe('')
 
-    // The field is ready for the next instrument.
     expect(document.activeElement).toBe(input(ASSET_PLACEHOLDER))
-    // It stays on the form: no navigation to the created order.
     expect(mocks.navigate).not.toHaveBeenCalled()
-    // The created order is reachable from a toast and from the save bar.
     expect(mocks.toastSuccess).toHaveBeenCalledWith(
       'OS-2026-0001 criada',
       expect.objectContaining({
@@ -337,7 +328,6 @@ describe('new service order: counter flow', () => {
     await waitFor(() =>
       expect(screen.getByRole('link', { name: 'OS-2026-0002' })).toBeTruthy(),
     )
-    // Newest first.
     const links = screen
       .getAllByRole('link')
       .map((link) => link.textContent)

@@ -37,7 +37,6 @@ describe('customer tabs', () => {
     expect(customerTabFor('/dashboard/clients/abc/certificates', 'abc')).toBe(
       'certificates',
     )
-    // The portal access and the edit form are views, not tabs.
     expect(customerTabFor('/dashboard/clients/abc/users', 'abc')).toBe('users')
     expect(customerTabFor('/dashboard/clients/abc/info', 'abc')).toBe('info')
     expect(customerTabFor('/dashboard/clients/abc', 'abc')).toBe('overview')

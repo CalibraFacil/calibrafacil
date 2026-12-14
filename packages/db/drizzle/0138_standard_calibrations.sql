@@ -1,15 +1,3 @@
--- Reference standards: a versioned calibration history, and double precision (roadmap 2 C3;
--- review 3.1 H, 3.2 M).
---
--- 1. reference_standard's values were `real` (float4, ~7 significant digits). They become
---    double precision, through their text form so a stored 0.1 stays 0.1 (not 0.100000001...).
--- 2. reference_standard_calibration: one row per calibration certificate of a standard (the
---    values and the validity interval it gave). A renewal appends a row; work done on a day is
---    judged by the certificate valid that day. Append-only evidence (trigger + the generated
---    evidence grants), row-level security, a soft reference to the standard (the history
---    outlives it). Backfilled with one row per existing standard (source 'backfill').
---
--- Idempotent.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
 ALTER TABLE "reference_standard"
@@ -63,8 +51,6 @@ CREATE TRIGGER reference_standard_calibration_append_only
   BEFORE UPDATE OR DELETE ON public.reference_standard_calibration
   FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
 --> statement-breakpoint
--- Backfill: the certificate each standard carries now (deleted standards included: their
--- history is evidence of the work they were used in).
 INSERT INTO "reference_standard_calibration"
   ("organization_id", "standard_id", "certificate_number", "calibrated_by",
    "calibration_provider_accreditation_number", "calibration_provider_mra_recognized",
@@ -82,9 +68,6 @@ SELECT s."organization_id", s."id", s."certificate_number", s."calibrated_by",
  )
  ORDER BY s."id";
 --> statement-breakpoint
--- Row-level security: the generated block now carries reference_standard_calibration, and
--- the evidence grants revoke UPDATE, DELETE and TRUNCATE on it from calibra_app, right after
--- the blanket GRANT of the role statement.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'calibra_app') THEN

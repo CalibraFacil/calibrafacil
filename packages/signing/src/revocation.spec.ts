@@ -14,16 +14,6 @@ import {
   parseCrl,
 } from "./revocation.js";
 
-/**
- * CRL revocation checking against a self-generated
- * CA → leaf chain, a REAL pkijs-built-and-signed CRL and a really-signed PDF.
- * No network — the fetcher is injected per VerifyPdfOptions.fetchCrl.
- *
- * The "revoked AFTER a trusted timestamp stays VALID" branch is covered at the
- * pure-function level (adjudicateRevocation): exercising it end-to-end would
- * require a genuine RFC 3161 token with parseable genTime, which needs a TSA.
- */
-
 const CDP_URL = "http://crl.test.example/ca.crl";
 const PASSWORD = "test-pass";
 
@@ -48,8 +38,6 @@ function makeCertificate(
     { name: "basicConstraints", cA: isCa },
   ];
   if (crlUrl) {
-    // Build the CRLDistributionPoints extension DER with pkijs and attach it
-    // as a raw extension (forge has no first-class builder for 2.5.29.31).
     const points = new pkijs.CRLDistributionPoints({
       distributionPoints: [
         new pkijs.DistributionPoint({
@@ -86,8 +74,6 @@ async function importSigningKey(
   const der = forge.asn1.toDer(pkcs8).getBytes();
   const bytes = new Uint8Array(der.length);
   for (let i = 0; i < der.length; i++) bytes[i] = der.charCodeAt(i) & 0xff;
-  // globalThis.crypto (not node:crypto webcrypto) — avoids the Node-webcrypto
-  // vs DOM-CryptoKey type mismatch (same reason as chain-validation.ts).
   return globalThis.crypto.subtle.importKey(
     "pkcs8",
     bytes,
@@ -97,7 +83,6 @@ async function importSigningKey(
   );
 }
 
-/** Build a real, signed CRL issued by `ca`, optionally revoking `revokedLeaf`. */
 async function buildCrl(
   ca: { cert: forge.pki.Certificate; key: forge.pki.rsa.PrivateKey },
   revokedLeaf: pkijs.Certificate | null,
@@ -186,13 +171,11 @@ describe("checkRevocation", () => {
   });
 
   it("REJECTS an unauthenticated CRL — wrong signer never yields a verdict", async () => {
-    // A forged CRL claiming the right issuer DN but signed by an UNRELATED key.
     const impostor = makeCertificate("Revocation Test Root", null, true);
     const crlDer = await buildCrl(impostor, leafPkijs);
     const crl = parseCrl(crlDer);
     if (!crl) throw new Error("crl parse failed");
 
-    // Only the REAL root is a candidate — the impostor's signature must fail.
     const status = await checkRevocation(leafPkijs, [crl], [rootPkijs]);
     expect(status.checked).toBe(false);
     expect(status.revoked).toBe(false);

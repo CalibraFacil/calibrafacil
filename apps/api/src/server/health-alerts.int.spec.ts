@@ -1,8 +1,3 @@
-/**
- * health-alerts.int.spec.ts — the operator alerts of /api/health against a real
- * Postgres: cron heartbeats in cron_run and dead letters in
- * app_queue_job.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
 import { appQueueJob, cronRun } from "@calibra-facil/db/schema";

@@ -5,8 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import { Calendar } from "./calendar";
 
-// react-day-picker defaults to en-US; the product is pt-BR everywhere, so the
-// default locale is asserted here rather than left to each call site.
 describe("Calendar locale", () => {
   it("renders the month caption in pt-BR", () => {
     const { container } = render(
@@ -30,7 +28,6 @@ describe("Calendar locale", () => {
     );
 
     expect(weekdays.length).toBeGreaterThan(0);
-    // "Su Mo Tu We Th Fr Sa" was the bug; pt-BR abbreviations start with d/s/t/q.
     expect(weekdays.join(" ")).not.toMatch(/\b(su|mo|tu|we|th|fr|sa)\b/);
     expect(weekdays.some((day) => day.startsWith("d"))).toBe(true);
     expect(weekdays.some((day) => day.startsWith("q"))).toBe(true);

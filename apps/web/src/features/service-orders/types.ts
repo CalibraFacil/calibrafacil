@@ -18,7 +18,6 @@ export type ServiceOrdersListQueryInput = {
   limit: number
   search: string
   statusFilter: ServiceOrderStatus | ''
-  /** Only the orders assigned to this user (`?technician=me`). */
   technicianId?: string
 }
 
@@ -112,12 +111,9 @@ type ServiceOrderDeliveryDocument = {
 
 export type ServiceOrderDetail = {
   id: number
-  /** Opaque id the dashboard routes by; the serial never reaches a URL. */
   publicId: string
   serviceOrderNumber: string
   currency?: string
-  // Present in the read-model payload; needed to open a pre-filled calibration
-  // from a repair OS (DOM-02) without re-selecting customer/asset.
   customerId: number
   assetId: number
   status: ServiceOrderStatus
@@ -216,7 +212,6 @@ type NewServiceOrderAsset = {
   model: string | null
   assetTypeName: string | null
   status: string
-  /** Legal metrology gates the repair-mark (lacre) fields of the order. */
   metrologyRegime?: 'INDUSTRIAL' | 'LEGAL' | 'UNKNOWN'
 }
 

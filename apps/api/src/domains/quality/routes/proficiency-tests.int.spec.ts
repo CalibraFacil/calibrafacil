@@ -1,20 +1,3 @@
-/**
- * proficiency-tests.int.spec.ts — Real-DB + real-RBAC integration tests for
- * the ISO/IEC 17025 §7.7.2 proficiency-testing register.
- *
- * Only the better-auth session is mocked (see test/integration/setup.ts).
- * requireLabAuth → requireOrganization → withLabPermission all run for real
- * against the seeded Postgres.
- *
- * REQ-PT-001  Tenant isolation: org A cannot read/update/delete org B's rounds
- * REQ-PT-002  Satisfactory En results: scores computed server-side, no CAPA,
- *             participation-plan clock advanced for the scope part
- * REQ-PT-003  Unsatisfactory results auto-open a CAPA (§7.7.3) with
- *             source=proficiency_test; re-recording does NOT open a second one
- * REQ-PT-004  RBAC: member (read-only) cannot create rounds
- * REQ-PT-005  Plan items compute nextDueAt from lastSatisfactoryAt + frequency
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { proficiencyTestsRouter } from "./proficiency-tests";
 import { db } from "@calibra-facil/db";
@@ -43,7 +26,6 @@ function makeCreatePayload(overrides?: Record<string, unknown>) {
   };
 }
 
-/** En = 0.05/√(0.04²+0.03²) = 1.0 → satisfactory (|En| ≤ 1). */
 const SATISFACTORY_POINT = {
   label: "100 g",
   unit: "g",
@@ -54,7 +36,6 @@ const SATISFACTORY_POINT = {
   scoreType: "en",
 };
 
-/** En = 0.5/0.05 = 10 → unsatisfactory. */
 const UNSATISFACTORY_POINT = {
   label: "200 g",
   unit: "g",
@@ -129,7 +110,6 @@ describe("proficiency-tests router (integration)", () => {
     const org = await seedOrg();
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // Plan item for the same scope part, no satisfactory round yet
     const planRes = await proficiencyTestsRouter.request("/plan", {
       method: "POST",
       headers: JSON_HEADERS,
@@ -160,7 +140,6 @@ describe("proficiency-tests router (integration)", () => {
     expect(body.results[0].score).toBeCloseTo(1.0, 6);
     expect(body.results[0].verdict).toBe("satisfactory");
 
-    // Plan clock: lastSatisfactoryAt = report date; nextDueAt = +48 months
     const [plan] = await db
       .select()
       .from(ptPlanItem)
@@ -198,7 +177,6 @@ describe("proficiency-tests router (integration)", () => {
     expect(capa?.status).toBe("OPEN");
     expect(capa?.severity).toBe("major");
 
-    // Double-escalation guard: re-recording results keeps the same CAPA
     const res2 = await proficiencyTestsRouter.request(`/${roundId}/results`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -223,7 +201,6 @@ describe("proficiency-tests router (integration)", () => {
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
     const roundId = await createRound();
-    // z = 0.5/0.2 = 2.5 → questionable (2 < |z| < 3)
     const res = await proficiencyTestsRouter.request(`/${roundId}/results`, {
       method: "POST",
       headers: JSON_HEADERS,

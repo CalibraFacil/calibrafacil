@@ -1,13 +1,3 @@
-/**
- * REQ-VISITEMAIL-001: VisitNotificationEmail exported with 6 variants.
- * REQ-VISITEMAIL-002: rendered HTML contains scheduled date, customer name,
- *   and (when provided) técnico name + address.
- * REQ-VISITEMAIL-003: renders lab white-label brand name + CTA actionUrl.
- *
- * Non-tautological: we render to real HTML and assert the values appear in the
- * output. Deleting a field from the template turns these RED.
- */
-
 import { describe, it, expect } from "vitest";
 import { render } from "@react-email/components";
 import { VisitNotificationEmail } from "./visit-notification-email";

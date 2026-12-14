@@ -20,7 +20,6 @@ import { apiRouteParam } from '@/lib/route-identifiers'
 import { DECISION_RECEIPT_ID, jobPageId } from '../review-model'
 import type { ReviewDecision } from './calibration-decision'
 
-/** "CAL-2026-0117 aprovada.": what the decision did, for the announcer. */
 export function outcomeSentence(
   code: string,
   outcome: ReviewDecision['outcome'],
@@ -35,7 +34,6 @@ export function outcomeSentence(
   }
 }
 
-/** The receipt's title: the code in mono, then what the decision did. */
 function OutcomeTitle({
   code,
   outcome,
@@ -67,20 +65,6 @@ function OutcomeTitle({
   }
 }
 
-/**
- * The last decision, as the server has it now (spec §3.4 "after a decision"):
- * the status the command answered, then the job's own status, re-read every
- * 2 s while the certificate renders (`GENERATING_PDF`). It never claims a
- * certificate exists before the server says APPROVED; a failed render shows
- * as such. No percentage: the API reports none, so the wait shows as a spinner,
- * with the reassurance that nobody has to wait for it. Once APPROVED and the
- * record names its PDF, the receipt is "Certificado pronto": page 1 as a
- * thumbnail and "Baixar PDF". The next item of the queue is already open.
- *
- * It takes the focus when it appears: the decision's dialog and panel are gone
- * with the decided item, so the keyboard lands here (then Tab reaches "Abrir
- * calibração", "Fechar aviso" and the queue) instead of on the page body.
- */
 export function DecisionReceipt({
   decision,
   onDismiss,
@@ -92,8 +76,6 @@ export function DecisionReceipt({
   const ref = useRef<HTMLDivElement>(null)
   useMountEffect(() => {
     ref.current?.focus({ preventScroll: true })
-    // The closing dialog may hand focus back to its (now removed) trigger
-    // after this runs; take it back if it fell to the body.
     const frame = window.requestAnimationFrame(() => {
       const active = document.activeElement
       if (!active || active === document.body) {
@@ -107,14 +89,10 @@ export function DecisionReceipt({
     apiJobId: apiRouteParam(pageId),
     refetchWhileGeneratingPdf: true,
   })
-  // A decided job never returns to REVIEW on its own: a REVIEW read is a
-  // cache that has not caught up yet (the desktop reads local-first), so the
-  // command's answer stands until the record says something newer.
   const status = job && job.status !== 'REVIEW' ? job.status : decision.status
   const rendering = status === 'GENERATING_PDF'
   const issued = status === 'APPROVED'
   const failed = status === 'RENDER_FAILED'
-  // Only a server-confirmed issue with a stored PDF shows the certificate.
   const certificateUrl = issued ? (job?.certificateUrl ?? null) : null
   const { data: signedUrl, isError: linkFailed } =
     useJobCertificateDownloadUrlData({
@@ -122,7 +100,6 @@ export function DecisionReceipt({
       enabled: Boolean(certificateUrl && job),
       jobId: job?.id ?? pageId,
     })
-  // No link, no preview: the record page keeps the full fallback.
   const showPdf = Boolean(certificateUrl && job && !linkFailed)
   const openPdf = () => {
     if (signedUrl) window.open(signedUrl, '_blank', 'noopener,noreferrer')
@@ -144,8 +121,6 @@ export function DecisionReceipt({
         </span>
         <JobStatusBadge status={status} />
       </AlertTitle>
-      {/* Later status changes (the certificate issued, or the render failed)
-          are announced; the decision itself is announced by the page. */}
       <AlertDescription
         className="flex flex-row items-start gap-3"
         aria-live="polite"

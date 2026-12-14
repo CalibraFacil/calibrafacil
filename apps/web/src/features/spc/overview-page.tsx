@@ -100,7 +100,6 @@ function chartTypeOptions(): ReadonlyArray<RadioOption<SpcChartType>> {
   ]
 }
 
-// Signals first: what needs a decision leads the tabs.
 const TAB_STATUSES: ReadonlyArray<SpcStatus | ''> = [
   '',
   'out_of_control',
@@ -174,8 +173,6 @@ export function SpcOverviewPage() {
     organizationId,
     enabled: canLoad,
   })
-  // Charts signalling, from the dashboard aggregate (every chart, like the
-  // sidebar badge): the summary's first page of 100 may not hold them all.
   const aggregateSignals = useSpcSignalCount({ enabled: canLoad })
 
   const rows = data?.data ?? []
@@ -198,8 +195,6 @@ export function SpcOverviewPage() {
     )
   }
 
-  // The API has no status summary: the first page of every chart (100) stands
-  // in. Per-status counts are shown only while that page holds them all.
   const population = summary?.data ?? []
   const populationComplete =
     summary !== undefined && summary.pagination.total <= population.length
@@ -222,8 +217,6 @@ export function SpcOverviewPage() {
     void setPage(1)
   }
 
-  // The signal count is the whole laboratory's; the per-status split below it
-  // needs the full population, so it only shows while the first page holds it.
   const signalMeta: PageMetaItem | undefined =
     summary && (populationComplete || aggregateSignals !== undefined)
       ? signalCount > 0
@@ -437,7 +430,6 @@ function NewChartDialog({
     ...EMPTY_FORM,
     standardId: initialStandardId,
   })
-  // What the last submit refused, per input: shown on the field, never a toast.
   const [errors, setErrors] = useState<
     Partial<Record<ControlChartFormField, string>>
   >({})
@@ -446,7 +438,6 @@ function NewChartDialog({
     setErrors({})
   })
   const inputId = (field: ControlChartFormField) => `${fieldId}-${field}`
-  // Editing a field clears its own refusal.
   const update = <K extends ControlChartFormField>(
     field: K,
     value: ControlChartFormData[K],
@@ -471,7 +462,6 @@ function NewChartDialog({
           parsed.fieldErrors.map((error) => [error.field, error.message]),
         ),
       )
-      // The first refused input is already on screen: focus it at once.
       const first = parsed.fieldErrors[0]
       if (first) document.getElementById(inputId(first.field))?.focus()
       return
@@ -485,7 +475,6 @@ function NewChartDialog({
           params: { id: String(chart.id) },
         })
       },
-      // A failure shows inside the dialog (`error`), not as a second toast.
     })
   }
 

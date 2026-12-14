@@ -1,12 +1,3 @@
--- Replay protection for desktop sync pushes that holds under concurrency. The
--- audit-log lookup that used to be the only dedup is a read-then-write: two
--- concurrent pushes of the same op id could both miss it and both apply. The
--- unique (organization_id, event_id) index makes the claim atomic. Rows applied
--- before this migration have no row here; the push handler still falls back to
--- organization_event_log for them.
---
--- Idempotent, because this project applies migration DDL by hand and the
--- drizzle bookkeeping table lags behind it.
 CREATE TABLE IF NOT EXISTS "sync_applied_event" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

@@ -7,8 +7,6 @@ import {
 } from "./local-partition-activation";
 
 const ana = { userId: "user-ana", organizationId: "org-1" };
-/** Same organization as Ana, different account — the case an org-only
- * partition would not separate. */
 const bruno = { userId: "user-bruno", organizationId: "org-1" };
 const anaOtherOrg = { userId: "user-ana", organizationId: "org-2" };
 
@@ -24,7 +22,6 @@ function resolve(overrides: Partial<ResolveLocalPartitionInput> = {}) {
 
 describe("offline start", () => {
   it("opens the last authorized partition when nothing is verified yet", () => {
-    // A technician opening a laptop with no signal must keep working.
     expect(resolve({ remembered: ana })).toEqual({
       action: "start",
       partition: ana,
@@ -52,8 +49,6 @@ describe("steady state", () => {
   });
 
   it("carries on even without verification when it matches what is open", () => {
-    // Offline refresh of a session that is already the open partition: there
-    // is nothing to switch to, so nothing to refuse.
     expect(
       resolve({ requested: ana, identityVerified: false, running: ana }),
     ).toEqual({ action: "reuse", partition: ana });
@@ -94,9 +89,6 @@ describe("switching accounts", () => {
 
 describe("unverified switches are refused", () => {
   it("refuses another account in the same organization while offline", () => {
-    // The exposure this policy exists to close. A cached session says who the
-    // browser thinks you are, not whether that is still true — offline there
-    // is nothing to check a revoked membership against.
     expect(
       resolve({ requested: bruno, identityVerified: false, running: ana }),
     ).toEqual({
@@ -106,7 +98,6 @@ describe("unverified switches are refused", () => {
   });
 
   it("refuses even when the target is the remembered partition", () => {
-    // Remembering an identity is not re-authenticating it.
     expect(
       resolve({ requested: ana, identityVerified: false, remembered: ana }),
     ).toEqual({
@@ -125,9 +116,6 @@ describe("unverified switches are refused", () => {
 
 describe("nothing is ever destroyed", () => {
   it("has no action that deletes or transfers a partition", () => {
-    // The outgoing account's queued field work stays in its own database. If
-    // an action like "purge" or "adopt" ever appears here, it needs its own
-    // deliberate review — this test is the tripwire.
     const actions = new Set(
       [
         resolve({ remembered: ana }),
@@ -152,7 +140,6 @@ describe("nothing is ever destroyed", () => {
 
 describe("describeLocalPartitionRefusal", () => {
   it("tells the user their previous data is intact", () => {
-    // Someone who cannot get in needs to know their offline work is not lost.
     expect(
       describeLocalPartitionRefusal("offline-switch-requires-authentication"),
     ).toMatch(/intact/i);

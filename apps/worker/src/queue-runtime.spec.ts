@@ -1,18 +1,3 @@
-/**
- * Unit tests for the DB-queue runtime failure recording (issue #653 / REL-04,
- * REQ-REL-OBS-002).
- *
- * The runtime used to clobber `app_queue_job.last_error` with the generic string
- * "Job was not acknowledged by worker" for every non-acked job, discarding the
- * REAL error the worker's queue handler caught. These tests prove the runtime
- * now forwards the real error to `failQueueJob` (which stores its `.message`),
- * so `app_queue_job.last_error` shows why a job actually failed.
- *
- * Strategy: mock `@calibra-facil/db/queue` (the claim/fail/complete helpers) and
- * the worker's `queue` handler (`./index.js`) — the latter both avoids loading
- * the heavy render module graph and lets us drive the ack/retry outcome.
- */
-
 import { hostname } from "node:os";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { WorkerEnv } from "./queue-runtime";
@@ -52,9 +37,6 @@ vi.mock("@calibra-facil/db/queue", () => ({
   releaseStaleQueueJobs,
 }));
 
-// The idempotency ledger is mocked so the unit tier never touches
-// a real DB; the ON CONFLICT claim semantics are proven by the real-DB tier
-// (queue-receipts.int.spec.ts).
 vi.mock("@calibra-facil/db/queue-receipts", () => ({
   appQueueJobReceiptKey: (id: number) => `app-queue-${id}`,
   claimQueueReceipt,
@@ -81,7 +63,6 @@ const CONFIG = {
   staleAfterMs: 0,
 };
 
-// drainQueue passes env straight to the (mocked) job handler; it is never read.
 const bucket = { get: async () => null, put: async () => undefined };
 const fakeEnv: WorkerEnv = {
   CERTIFICATES_BUCKET: bucket,
@@ -99,7 +80,6 @@ function makeJob(id: number) {
   };
 }
 
-/** Claim `job` once, then drain-empty so the drain loop terminates. */
 function claimOnce(job: ReturnType<typeof makeJob>) {
   claimQueueJobs.mockResolvedValueOnce([job]).mockResolvedValue([]);
 }
@@ -110,8 +90,6 @@ beforeEach(() => {
   rejectDeadLetteredCertificateRenders.mockResolvedValue(0);
   completeQueueJob.mockResolvedValue(true);
   failQueueJob.mockResolvedValue(true);
-  // The failure-recording suite predates the receipt ledger — run it with the
-  // ledger off; the receipt suite below drives shadow/enforce explicitly.
   readQueueReceiptsMode.mockReturnValue("off");
   claimQueueReceipt.mockResolvedValue({ outcome: "claimed", attempts: 1 });
   completeQueueReceipt.mockResolvedValue(undefined);
@@ -123,17 +101,14 @@ describe("queue-runtime failure recording (REQ-REL-OBS-002)", () => {
     const job = makeJob(1);
     claimOnce(job);
     const realError = new Error("gotenberg 502: upstream timeout");
-    // The worker's queue handler retries with the real error on failure.
     workerQueue.mockImplementationOnce(async () => {
       throw realError;
     });
 
     await drainQueue(fakeEnv, CONFIG);
 
-    // The REAL error object reaches failQueueJob (which stores error.message).
     expect(failQueueJob).toHaveBeenCalledTimes(1);
     expect(failQueueJob).toHaveBeenCalledWith(1, CONFIG.workerId, realError);
-    // MUTATION CHECK: reinstating the generic-string clobber makes this go RED.
     expect(failQueueJob).not.toHaveBeenCalledWith(
       1,
       CONFIG.workerId,
@@ -248,7 +223,6 @@ describe("queue-runtime idempotency receipts", () => {
     expect(workerQueue).not.toHaveBeenCalled();
     expect(completeQueueJob).toHaveBeenCalledWith(13, CONFIG.workerId);
     expect(failQueueJob).not.toHaveBeenCalled();
-    // Not the claim owner: the receipt must not be settled by this worker.
     expect(completeQueueReceipt).not.toHaveBeenCalled();
     expect(releaseQueueReceipt).not.toHaveBeenCalled();
   });
@@ -396,8 +370,6 @@ describe("queue-runtime dead-letter handling (REQ-QDL-001, REQ-QDL-002)", () => 
 });
 
 describe("queue-runtime claims one row at a time (REQ-QDL-001)", () => {
-  // claimQueueJobs mock backed by a tiny in-memory queue so the test can see
-  // which rows are PENDING / PROCESSING at any moment.
   function useInMemoryQueue(ids: number[]) {
     const status = new Map<number, "PENDING" | "PROCESSING">(
       ids.map((id) => [id, "PENDING"]),
@@ -431,7 +403,6 @@ describe("queue-runtime claims one row at a time (REQ-QDL-001)", () => {
 
     await drainQueue(fakeEnv, CONFIG);
 
-    // While the first job ran, the second row was still PENDING and unclaimed.
     expect(secondWhileFirstRuns).toBe("PENDING");
     expect(workerQueue).toHaveBeenCalledTimes(2);
     expect(completeQueueJob).toHaveBeenNthCalledWith(1, 80, CONFIG.workerId);
@@ -494,7 +465,6 @@ describe("queue-runtime graceful shutdown", () => {
     useInMemoryQueue([301, 302, 303]);
     let stopping = false;
     workerQueue.mockImplementation(async () => {
-      // The signal arrives while the first job is running.
       stopping = true;
     });
 

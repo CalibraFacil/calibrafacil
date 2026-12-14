@@ -17,16 +17,10 @@ const SPC_CHART_TYPE_LABELS: Record<SpcChartType, MessageDescriptor> = {
   ewma: msg`EWMA`,
 }
 
-/** The chart type as the lab reads it. */
 export function spcChartTypeLabel(type: SpcChartType): string {
   return i18n._(SPC_CHART_TYPE_LABELS[type])
 }
 
-/**
- * The evaluation engine's rule ids (`SpcRuleId` in @calibra-facil/interval-analysis,
- * which the web app does not depend on): keep both lists equal. A label map
- * typed by this union fails typecheck when an id here has no label.
- */
 type SpcRuleId =
   | 'weco_1_beyond_3sigma'
   | 'weco_2_of_3_beyond_2sigma'
@@ -37,7 +31,6 @@ type SpcRuleId =
   | 'cusum_signal'
   | 'ewma_beyond_limits'
 
-/** The rule ids, as the lab reads them. */
 const SPC_RULE_LABELS: Record<SpcRuleId, MessageDescriptor> = {
   weco_1_beyond_3sigma: msg`WECO · ponto além de 3σ`,
   weco_2_of_3_beyond_2sigma: msg`WECO · 2 de 3 além de 2σ`,
@@ -49,14 +42,11 @@ const SPC_RULE_LABELS: Record<SpcRuleId, MessageDescriptor> = {
   ewma_beyond_limits: msg`EWMA além dos limites`,
 }
 
-/** The rule's label; an id this build does not know is shown as it came. */
 export function spcRuleLabel(rule: string): string {
   const known = Object.entries(SPC_RULE_LABELS).find(([id]) => id === rule)
   return known ? i18n._(known[1]) : rule
 }
 
-// The SPC DTOs are the contract's (`@calibra-facil/contracts`,
-// `endpoints/spc.ts`); the names below are the views the pages use.
 export type SpcChart = ContractSpcChart
 export type SpcChartDetail = ContractSpcChartDetail
 
@@ -67,7 +57,6 @@ export type SpcChartListQueryInput = {
   statusFilter: SpcStatus | ''
 }
 
-/** Minimal reference-standard option list for the create-chart form. */
 type SpcStandardOption = {
   id: number
   name: string

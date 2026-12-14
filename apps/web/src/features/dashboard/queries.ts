@@ -32,11 +32,6 @@ async function getDashboardIndexEssentialQueries() {
 const dashboardIndexRouteData = routeData(() =>
   getDashboardIndexEssentialQueries(),
 )
-/**
- * Warms the aggregate and never throws: Meu trabalho also opens on a
- * disconnected desktop (it is in the offline allowlist), where this
- * cloud-only read fails and the page renders from the device's lists instead.
- */
 export const loadDashboardIndexData = dashboardIndexRouteData.prewarm
 export const prewarmDashboardIndex = dashboardIndexRouteData.prewarm
 

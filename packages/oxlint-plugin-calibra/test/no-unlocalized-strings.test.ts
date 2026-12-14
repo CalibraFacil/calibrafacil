@@ -3,8 +3,6 @@ import { expectClean, expectViolation } from "./harness.ts";
 
 const RULE = "no-unlocalized-strings";
 
-// Each case spawns the real oxlint binary; under a parallel `turbo test` the
-// default 5s is not enough.
 vi.setConfig({ testTimeout: 30_000 });
 
 const WEB = "apps/web/src/features/jobs/panel.tsx";

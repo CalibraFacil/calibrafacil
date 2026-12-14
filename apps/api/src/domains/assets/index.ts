@@ -1,5 +1,3 @@
-// Public entry of the "assets" domain: the only module other domains, cron and cli import.
-// Extend it by adding the name another module needs.
 export {
   advanceAssetCalibrationDates,
   type AssetCalibrationAdvanceApplied,

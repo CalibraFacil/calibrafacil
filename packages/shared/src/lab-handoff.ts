@@ -1,10 +1,3 @@
-/**
- * The portal's "Ir para o laboratório" link. The lab app remembers its active
- * organization in its own localStorage, which the portal cannot reach (storage
- * is per origin), so the choice travels in the URL and the lab stores it.
- */
-
-/** Search param of `/dashboard` that names the laboratory to open. */
 export const LAB_HANDOFF_ORGANIZATION_PARAM = "organization";
 
 export function labHandoffUrl(
@@ -16,7 +9,6 @@ export function labHandoffUrl(
   return url.toString();
 }
 
-/** The organization a handoff link names, or null when the search has none. */
 export function readLabHandoffOrganizationId(
   searchStr: string | undefined,
 ): string | null {

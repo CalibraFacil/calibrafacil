@@ -10,11 +10,6 @@ import {
   saveLocalJobExecution,
 } from "./index";
 
-// The desktop records WHEN the calibration was performed explicitly, with the
-// cloud's rules (POST /jobs/:id/submit): not in the future, and a written
-// reason once it is more than 7 days back. Until now `performed_at` was never
-// written locally and the sync apply guessed from the event time.
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -107,8 +102,6 @@ const baseInput = {
   actorUserId: "user-1",
   deviceId: "device-1",
   data: { reading: 1 },
-  // A submit needs the calibration location (REQ-P112-1); these cases are about
-  // the date, so the location is just there.
   calibrationLocationSnapshot: {
     type: "lab",
     addressText: "Laboratório",

@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EvaluationDialog } from './competence-commands'
 
-// The calendar disables the days before today: pin the clock (only Date, so
-// Base UI's timers and the queue keep running).
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 9, 10))
@@ -16,7 +14,6 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-/** The calendar's day button, by its date (role queries crawl the whole grid). */
 function dayButton(isoDay: string): HTMLButtonElement {
   const button = document.querySelector<HTMLButtonElement>(
     `[data-day="${isoDay}"] button`,
@@ -25,7 +22,6 @@ function dayButton(isoDay: string): HTMLButtonElement {
   return button
 }
 
-/** Opens the expiry calendar and picks a day of December 2026. */
 function pickExpiry(isoDay: string) {
   fireEvent.click(screen.getByLabelText(/Data de expiração/))
   fireEvent.click(dayButton(isoDay))
@@ -51,7 +47,6 @@ describe('EvaluationDialog', () => {
     const onSubmit = vi.fn()
     render(evaluation({ onSubmit }))
 
-    // The browser's implicit submission on Enter in the date field.
     fireEvent.submit(screen.getByLabelText(/Data de expiração/))
     expect(onSubmit).not.toHaveBeenCalled()
 
@@ -105,16 +100,13 @@ describe('EvaluationDialog', () => {
   it('puts the spinner on the outcome that was clicked, not on "Aprovar"', () => {
     const { rerender } = render(evaluation())
     fireEvent.click(screen.getByRole('button', { name: /Reprovar/ }))
-    // The request for "Reprovar" is in flight.
     rerender(evaluation({ pending: true }))
     const reject = screen.getByRole('button', { name: /Reprovar/ })
     const approve = screen.getByRole('button', { name: /Aprovar/ })
     expect(reject.hasAttribute('data-loading')).toBe(true)
     expect(approve.hasAttribute('data-loading')).toBe(false)
-    // Both are inert while it runs.
     expect(approve.getAttribute('aria-disabled')).toBe('true')
 
-    // And the other way round, once it settled and "Aprovar" is clicked.
     rerender(evaluation({ pending: false }))
     fireEvent.click(screen.getByRole('button', { name: /Aprovar/ }))
     rerender(evaluation({ pending: true }))

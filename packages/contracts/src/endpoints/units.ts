@@ -12,20 +12,6 @@ import {
 import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's units (sites) and who works in them: the unit context of
- * the session (`GET /api/units`) and the governance screens under
- * `/api/units/admin`. Response schemas are wire schemas written from what the
- * handlers in `apps/api/src/domains/org/routes/units.ts` return. The desktop answers the
- * reads from the local session (`transport/desktop-client.ts`); every endpoint
- * is `cloud-only` (units are managed online).
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
-/** What the signed-in member may do with units, derived from role and unit role. */
 const governanceViewerSchema = z.object({
   isGlobalManager: z.boolean(),
   canManageOrganizationUnits: z.boolean(),
@@ -40,7 +26,6 @@ export type GovernanceViewer = z.infer<typeof governanceViewerSchema>;
 const unitAssignmentRoleSchema = UnitAssignmentRoleSchema;
 export type UnitAssignmentRole = z.infer<typeof unitAssignmentRoleSchema>;
 
-/** A unit the member can reach, with the member's role in it. */
 const accessibleUnitSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -48,7 +33,6 @@ const accessibleUnitSchema = z.object({
   role: z.string(),
 });
 
-/** GET /api/units: the unit context of the session. */
 const unitsContextSchema = z.object({
   activeUnitId: z.number().nullable(),
   activeUnitName: nullableString,
@@ -70,7 +54,6 @@ const unitsContextSchema = z.object({
 });
 export type UnitsContext = z.infer<typeof unitsContextSchema>;
 
-/** One unit as the governance screens show it (the calibrating-body block included). */
 const organizationUnitSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -91,7 +74,6 @@ const organizationUnitSchema = z.object({
 });
 export type OrganizationUnit = z.infer<typeof organizationUnitSchema>;
 
-/** GET /api/units/admin/units */
 const organizationUnitsResponseSchema = z.object({
   data: z.array(organizationUnitSchema),
   viewer: governanceViewerSchema,
@@ -117,7 +99,6 @@ const governanceMemberSchema = z.object({
 });
 export type GovernanceMember = z.infer<typeof governanceMemberSchema>;
 
-/** GET /api/units/admin/members */
 const governanceMembersResponseSchema = z.object({
   data: z.array(governanceMemberSchema),
   viewer: governanceViewerSchema,
@@ -142,7 +123,6 @@ export type GovernanceActivityEntry = z.infer<
   typeof governanceActivityEntrySchema
 >;
 
-/** GET /api/units/admin/activity */
 const governanceActivityResponseSchema = z.object({
   data: z.array(governanceActivityEntrySchema),
   viewer: governanceViewerSchema,
@@ -152,10 +132,6 @@ export type OrganizationGovernanceActivityData = z.infer<
 >;
 
 const successSchema = z.object({ success: z.literal(true) });
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "Governança de unidades";
 

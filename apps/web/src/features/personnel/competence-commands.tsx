@@ -45,13 +45,6 @@ type CompetenceForCommands = {
   userName: string | null
 }
 
-/**
- * The commands of a competence's lifecycle, as the header offers them. What
- * COMPETENCE_MACHINE allows from the current status decides which one is the
- * next step (the primary button), which are secondary and which sit in the "…"
- * menu; each command that cannot be undone names its consequence in a
- * confirmation. The dialogs are returned for the page to render.
- */
 export function useCompetenceCommands(
   id: string,
   competence: CompetenceForCommands | undefined,
@@ -67,8 +60,6 @@ export function useCompetenceCommands(
   const [dialog, setDialog] = useState<CommandDialog | null>(null)
   const closeDialog = () => setDialog(null)
   const setOpen = (target: CommandDialog) => (open: boolean) => {
-    // A failure shown inside a dialog belongs to that attempt: reopening
-    // starts clean.
     if (!open) {
       evaluateMutation.reset()
       renewMutation.reset()
@@ -87,7 +78,6 @@ export function useCompetenceCommands(
     void queryClient.invalidateQueries({ queryKey: competenceKeys.all })
     void queryClient.invalidateQueries({ queryKey: competenceKeys.counts })
     void queryClient.invalidateQueries({ queryKey: competenceKeys.matrices })
-    // "Competências a vencer" and "avaliações pendentes" read the dashboard.
     void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
   }
 
@@ -112,8 +102,6 @@ export function useCompetenceCommands(
       )
       if (action === 'suspend') closeDialog()
     },
-    // Starting and completing training fail as a toast (the button stays on the
-    // page); suspending is confirmed in a dialog, which shows its own failure.
     onError: (err, action) => {
       if (action !== 'suspend') toast.error(err.message)
     },
@@ -131,7 +119,6 @@ export function useCompetenceCommands(
       )
       closeDialog()
     },
-    // A failure shows inside the dialog (`error`), not as a second toast.
   })
 
   const renewMutation = useMutation({
@@ -152,7 +139,6 @@ export function useCompetenceCommands(
       toast.success(t`Competência cancelada`)
       closeDialog()
     },
-    // A failure shows inside the dialog (`error`), not as a second toast.
   })
 
   const deleteMutation = useMutation({
@@ -163,7 +149,6 @@ export function useCompetenceCommands(
       closeDialog()
       await navigate({ to: '/dashboard/personnel' })
     },
-    // A failure shows inside the dialog (`error`), not as a second toast.
   })
 
   if (!competence) {
@@ -333,7 +318,6 @@ function CancelDialog({
       title={t`Cancelar a competência de ${subject}?`}
       description={t`A qualificação deixa de prosseguir e a competência fica no histórico como “Cancelada”. Não é possível retomá-la: para qualificar o técnico de novo, abra uma nova solicitação.`}
       confirmLabel={t`Cancelar competência`}
-      // "Cancelar" next to "Cancelar competência" would read as the same button.
       cancelLabel={t`Voltar`}
       destructive
       pending={pending}
@@ -354,11 +338,6 @@ function CancelDialog({
   )
 }
 
-/**
- * Evaluating has two outcomes, so nothing is a default: Enter in a field never
- * submits ("Aprovar" and "Reprovar" are both explicit buttons). Renewing has one
- * outcome and submits on Enter like any form.
- */
 export function EvaluationDialog({
   mode,
   open,
@@ -376,7 +355,6 @@ export function EvaluationDialog({
 }) {
   const [notes, setNotes] = useState('')
   const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined)
-  // The outcome last sent: the spinner belongs to that button, not to "Aprovar".
   const [outcome, setOutcome] = useState<'approve' | 'reject'>('approve')
   useResetWhenClosed(open, () => {
     setNotes('')
@@ -440,7 +418,6 @@ export function EvaluationDialog({
           value={expiresAt}
           onChange={setExpiresAt}
           placeholder={t`Sem expiração`}
-          // An expiry in the past would approve a competence already expired.
           calendarProps={{ disabled: { before: startOfToday() } }}
         />
       </Field>

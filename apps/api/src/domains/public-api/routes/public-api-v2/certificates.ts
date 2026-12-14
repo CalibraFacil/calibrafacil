@@ -75,8 +75,6 @@ export const certificateRoutes = createRouter<PublicApiV2Env>()
       return c.json({
         data: rows.map(({ supersededById: _supersededById, ...row }) => ({
           ...row,
-          // ISSUED, SUPERSEDED once an amendment was issued, WITHDRAWN (§7.10):
-          // a withdrawn certificate must not be relied on.
           certificateStatus: lifecycles.get(row.id)?.status ?? "ISSUED",
           withdrawnAt:
             withdrawalOf(lifecycles.get(row.id))?.withdrawnAt ?? null,
@@ -147,7 +145,6 @@ export const certificateRoutes = createRouter<PublicApiV2Env>()
       return c.json({
         data: {
           ...data,
-          // ISSUED, SUPERSEDED once an amendment was issued, WITHDRAWN (§7.10).
           certificateStatus: lifecycle?.status ?? "ISSUED",
           withdrawnAt: withdrawalOf(lifecycle)?.withdrawnAt ?? null,
         },

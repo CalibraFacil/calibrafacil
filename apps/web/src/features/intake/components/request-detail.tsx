@@ -77,7 +77,6 @@ const COMMAND_LABEL: Record<IntakeRequestCommand, MessageDescriptor> = {
   reject: msg`Recusar`,
 }
 
-/** Which enabled command is the pane's primary, in order of preference. */
 const PRIMARY_ORDER: IntakeRequestCommand[] = [
   'approveAndConvert',
   'convert',
@@ -85,12 +84,6 @@ const PRIMARY_ORDER: IntakeRequestCommand[] = [
   'review',
 ]
 
-/**
- * The detail pane of a request in Entrada: its plate, the request machine's
- * stage tracker and the commands legal now for this user. Every command is
- * the request page's own (`calibrationRequests.*`), server-confirmed: the
- * pane shows the new state only after the refetch, never before.
- */
 export function IntakeRequestDetail({
   organizationId,
   id,
@@ -102,16 +95,12 @@ export function IntakeRequestDetail({
   organizationId: string | null
   id: string
   enabled: boolean
-  /** The lane on screen: the pane says when the request moved out of it. */
   currentLane: string
   onShowLane: (lane: string) => void
-  /** Phone only: the "back to the list" control. */
   back?: ReactNode
 }) {
   const queryClient = useQueryClient()
   const can = usePeekCan()
-  // Outside the status-keyed body: the composite approves first, so the body
-  // remounts on APPROVED and would lose a failure it kept itself.
   const [partialFailure, setPartialFailure] = useState<{
     id: string
     message: string
@@ -158,14 +147,12 @@ export function IntakeRequestDetail({
   )
   return (
     <RequestDetailBody
-      // A new status is a new set of commands: dialogs and drafts start over.
       key={`${id}:${request.status}`}
       request={request}
       id={id}
       plan={plan}
       commands={requestCommands(request, can, plan)}
       nextSentence={requestNextStep(request, can).sentence}
-      // Shown while the request is still the approved one that failed to convert.
       partialFailure={
         partialFailure?.id === id && request.status === 'APPROVED'
           ? partialFailure.message
@@ -336,8 +323,6 @@ function RequestDetailBody({
   }
 
   const enabled = commands.filter((state) => !state.disabledReason)
-  // The triage decision leads (spec §3.1: Entrada → "Aprovar e converter");
-  // a reject is never the primary.
   const primary = PRIMARY_ORDER.map((command) =>
     enabled.find((state) => state.command === command),
   ).find((state) => state !== undefined)
@@ -403,7 +388,6 @@ function RequestDetailBody({
         {request.observations?.trim() ? (
           <DataPlateField
             label={t`Observações do cliente`}
-            // The whole row at every width (a phone's plate has 2 columns).
             className="col-span-full"
             wrap
           >
@@ -502,7 +486,6 @@ function RequestDetailBody({
       ) : null}
 
       <DetailSection title={t`Instrumentos (${items})`}>
-        {/* Rows under hairlines, not a box inside the pane's card. */}
         <ul className="flex flex-col divide-y border-y">
           {request.items.map((item) => (
             <li
@@ -614,7 +597,6 @@ function RequestDetailBody({
   )
 }
 
-/** What the conversion sends, under the commands. */
 function conversionNote(dueDate: string | undefined) {
   if (!dueDate) {
     return t`A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído. Para escolher outro técnico ou prazo, abra a solicitação.`
@@ -623,7 +605,6 @@ function conversionNote(dueDate: string | undefined) {
   return t`A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em ${date}. Para escolher outro técnico ou prazo, abra a solicitação.`
 }
 
-/** The conversion dialog's sentence: what is created, for whom, and how. */
 function convertDescription({
   approveFirst,
   count,
@@ -661,7 +642,6 @@ function convertDescription({
       })
 }
 
-/** Why a listed command cannot run now, one line each (never a silent disable). */
 function CommandReasons({
   commands,
 }: {
@@ -669,7 +649,6 @@ function CommandReasons({
 }) {
   const blocked = commands.filter((state) => state.disabledReason)
   if (blocked.length === 0) return null
-  // One reason said once even when several commands share it.
   const reasons = [...new Set(blocked.map((state) => state.disabledReason))]
   return (
     <ul className="flex flex-col gap-1 text-muted-foreground text-xs">

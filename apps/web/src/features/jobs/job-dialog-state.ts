@@ -2,14 +2,6 @@ import { useReducer, useRef, useState, type SetStateAction } from 'react'
 
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 
-// The job page's action dialogs as ONE state: which dialog is open and the
-// fields that belong to it. It replaces four independent `open` flags and five
-// field states that could disagree: two dialogs open at once, a scope-violation
-// block (and its override text) surviving a "Cancelar" so the dialog reopened
-// offering "Aprovar sem selo" without the server having refused anything, or a
-// reason typed for one job carried into the next dialog. Opening a dialog
-// starts it fresh; closing it forgets everything.
-
 export type JobDialogKind = 'approve' | 'reject' | 'cancel' | 'assign'
 
 export type JobDialogState =
@@ -17,8 +9,6 @@ export type JobDialogState =
   | {
       kind: 'approve'
       envJustification: string
-      // The server answered scope_violation: the dialog offers the documented
-      // override (issue without the accreditation seal).
       scopeViolationBlocked: boolean
       scopeOverrideJustification: string
     }
@@ -99,7 +89,6 @@ export function jobDialogReducer(
       if (state.kind === 'assign' && field === 'technicianId') {
         return { ...state, technicianId: value }
       }
-      // A field of a dialog that is not open: nothing to keep.
       return state
     }
   }
@@ -118,21 +107,11 @@ function resolve<T extends string | boolean>(
   return isUpdater(value) ? value(current) : value
 }
 
-/**
- * The reducer with the value/setter pairs the dialog components take, so they
- * stay plain controlled components.
- */
 export function useJobDialogs() {
   const [state, dispatch] = useReducer(jobDialogReducer, CLOSED_JOB_DIALOG)
-  // While a dialog animates out the state is already closed: it keeps showing
-  // what it held when it was open (the scope block, the typed reason), so its
-  // body does not collapse mid-animation.
   const [lastOpen, setLastOpen] = useState<JobDialogState>(state)
   if (state.kind !== 'closed' && state !== lastOpen) setLastOpen(state)
   const shown = state.kind === 'closed' ? lastOpen : state
-  // The control that opened the dialog, for focus to return to. Approving or
-  // rejecting changes the status and unmounts it (the menu item of "Cancelar"
-  // is gone with its menu): then focus goes to the page header instead.
   const returnTarget = useRef<Element | null>(null)
   const finalFocus = (): HTMLElement | true => {
     const target = returnTarget.current

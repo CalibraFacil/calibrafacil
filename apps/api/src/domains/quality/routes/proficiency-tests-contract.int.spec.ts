@@ -1,13 +1,3 @@
-/**
- * proficiency-tests-contract.int.spec.ts: the cloud half of the proficiency-tests
- * endpoint definitions (`packages/contracts/src/endpoints/proficiency-tests.ts`).
- * The register and the participation plan are driven for real (real handlers,
- * real middleware, real Postgres) and every body is parsed with the response
- * schema of its definition. `mount` also checks each body with that schema in
- * the integration tier (`checkEndpointResponses`); the explicit parse names the
- * status and the drifting path.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import { proficiencyTestEndpoints } from "@calibra-facil/contracts";

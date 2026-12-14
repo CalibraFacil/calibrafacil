@@ -7,7 +7,6 @@ import { parseSyncConflictReturnSearch } from '@/runtime/sync-conflict-return'
 import { routeHead } from '@/app/router/route-registry'
 
 export const Route = createFileRoute('/dashboard/jobs/$id/execute')({
-  // Bench mode: a focus surface, rendered without the app shell.
   staticData: { focus: true },
   validateSearch: parseSyncConflictReturnSearch,
   head: () => routeHead('/dashboard/jobs/$id/execute'),
@@ -19,8 +18,6 @@ function ExecuteJobRoute() {
   const conflictReturn = Route.useSearch()
   const draftScope = useExecutionDraftOwner()
 
-  // The router-owned navigation gate is injected so the feature stays free of
-  // router coupling.
   return (
     <ExecuteJobPage
       id={id}

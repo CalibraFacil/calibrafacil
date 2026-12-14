@@ -8,11 +8,6 @@ import {
 import { appQueueJob } from "@calibra-facil/db/schema";
 import { db, truncateAll } from "../test/integration/db";
 
-// Real-DB tier for what a failed attempt does to a queue row (retry with
-// backoff, or FAILED once the attempts are spent) and for the enqueue refusal
-// of a payload its consumers could not parse. The mocked unit tier in
-// packages/db only echoed the values the test fed it.
-
 beforeEach(async () => {
   await truncateAll();
 });
@@ -72,7 +67,6 @@ describe("failing a claimed queue row (real Postgres)", () => {
 
 describe("enqueueing a queue row (real Postgres)", () => {
   it("REQ-Q-2 stores the parsed payload with unknown keys stripped", async () => {
-    // Built apart so the excess key is data, not a literal the compiler refuses.
     const message = {
       type: "LABEL",
       jobId: 1,
@@ -90,11 +84,11 @@ describe("enqueueing a queue row (real Postgres)", () => {
 
   it("REQ-Q-2 refuses a payload that fails its schema, an unknown type and a cron-only timer, writing no row", async () => {
     const refused = await Promise.allSettled([
-      // @ts-expect-error -- jobId must be a number: the parameter is the typed union, not unknown
+      // @ts-expect-error
       enqueueQueueJob({ type: "LABEL", jobId: "1", userId: "u" }),
-      // @ts-expect-error -- not a member of the union
+      // @ts-expect-error
       enqueueQueueJob({ type: "SHIP_PIZZA" }),
-      // @ts-expect-error -- cron-only timers are not queue jobs
+      // @ts-expect-error
       enqueueQueueJob({ type: "PORTAL_DIGEST" }),
     ]);
 

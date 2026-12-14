@@ -22,38 +22,8 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB + real-RBAC integration tests for syncRouter.
-// Only the better-auth session is mocked (test/integration/setup.ts).
-// The full chain — requireLabAuth → requireOrganization → requireOrgType("LAB") →
-// withLabPermission (calibration:read / calibration:create) + resolveMemberUnitScope —
-// runs for real against the seeded Postgres.
-//
-// Cut-line invariant: TENANT ISOLATION.
-// A device for org A must never write into, nor read, another org's data.
-//
-// Covered:
-//   REQ-SYNC-001  [HIGH RISK]  POST /push cross-tenant WRITE blocked — org-scope guard
-//   REQ-SYNC-002  [HIGH RISK]  POST /push actor-scope — stray actorUserId rejected
-//   REQ-SYNC-003  [HIGH RISK]  POST /push RBAC — member=403, operator=200
-//   REQ-SYNC-004  [HIGH RISK]  POST /bootstrap tenant isolation — org B data absent from org A response
-//                              (the pull's isolation is REQ-18I-PULL-1 in sync-lab-scope.int.spec.ts)
-//   REQ-SYNC-006               POST /push + GET /pull unauthenticated → 401
-//                              (the pull cursor and tombstones are sync-change-seq.int.spec.ts)
-//   REQ-SYNC-PUSH-UNKNOWN-001  POST /push unknown op rejected, not acknowledged
-//   REQ-SYNC-PUSH-DEDUP-001    POST /push retried op id deduplicated
-//   REQ-SYNC-PUSH-DEDUP-002..006 concurrent / in-flight / abandoned / rejected / died-late claims
-//   REQ-SYNC-PUSH-REMOTEID-001 POST /push remote id lookup not capped by an unordered LIMIT
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Insert a minimal CLIENT organization + customer row owned by the given lab org.
- * Required because customer.authOrganizationId has a NOT NULL FK to organization.
- */
 async function seedCustomerRow(params: {
   labOrgId: string;
   clientOrgId: string;
@@ -83,10 +53,6 @@ async function seedCustomerRow(params: {
   return row.id;
 }
 
-/**
- * Insert a user row that is NOT a member of any organization.
- * Used to assert ACTOR_SCOPE_MISMATCH when a stray userId is supplied.
- */
 async function seedStrayUser(userId: string): Promise<void> {
   await db.insert(user).values({
     id: userId,
@@ -95,11 +61,6 @@ async function seedStrayUser(userId: string): Promise<void> {
   });
 }
 
-/**
- * Build a minimal but schema-valid sync event. The scope guards at lines 489,
- * 499, and 511 of sync.ts run BEFORE any payload application, so payload can
- * be an empty object for rejection-path tests.
- */
 function buildSyncEvent(overrides: {
   eventId?: string;
   organizationId: string;
@@ -121,9 +82,6 @@ function buildSyncEvent(overrides: {
   };
 }
 
-/**
- * Build the minimal push request body around a list of events.
- */
 function buildPushBody(events: Record<string, unknown>[]): string {
   return JSON.stringify({
     deviceId: "device-test-1",
@@ -134,33 +92,21 @@ function buildPushBody(events: Record<string, unknown>[]): string {
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Suite
-// ─────────────────────────────────────────────────────────────────────────────
-
 describe("syncRouter — real DB + real middleware (tenant isolation cut-line)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // REQ-SYNC-001: Cross-tenant WRITE blocked — org-scope guard (line ~489)
-  // RED-able: removing the `event.organizationId !== memberData.organizationId`
-  // check at sync.ts:489 would let the event through (accepted), causing this test
-  // to fail on both the rejected assertion and the customer-count check.
-  // ───────────────────────────────────────────────────────────────────────────
   it("REQ-SYNC-001: POST /push with event.organizationId=orgB while authed as orgA is rejected ORGANIZATION_SCOPE_MISMATCH, no DB row created for orgB", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "operator" });
     const orgB = await seedOrg({ orgId: "org-b", role: "operator" });
 
-    // Count org B's customer rows before the push
     const beforeRows = await db
       .select({ id: customer.id })
       .from(customer)
       .where(eq(customer.labOrganizationId, orgB.orgId));
     const beforeCount = beforeRows.length;
 
-    // Authenticate as org A, but push an event with organizationId = org B
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
 
     const eventId = "evt-cross-org-001";
@@ -170,7 +116,7 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
       body: buildPushBody([
         buildSyncEvent({
           eventId,
-          organizationId: orgB.orgId, // ← cross-tenant claim
+          organizationId: orgB.orgId,
           unitId: orgA.unitId,
           actorUserId: orgA.userId,
         }),
@@ -180,13 +126,11 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // The event must land in rejected with the exact scope-mismatch code
     expect(body.accepted).toHaveLength(0);
     expect(body.rejected).toHaveLength(1);
     expect(body.rejected[0].eventId).toBe(eventId);
     expect(body.rejected[0].code).toBe("ORGANIZATION_SCOPE_MISMATCH");
 
-    // DB-verify: no new customer row for org B was created
     const afterRows = await db
       .select({ id: customer.id })
       .from(customer)
@@ -194,15 +138,9 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(afterRows).toHaveLength(beforeCount);
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // REQ-SYNC-002: Actor-scope guard — stray actorUserId (not a member of org A)
-  // RED-able: removing `validateSyncActorScope` at sync.ts:511 would let the event
-  // through with the stray actor, causing this test to fail on the rejected assertion.
-  // ───────────────────────────────────────────────────────────────────────────
   it("REQ-SYNC-002: POST /push with actorUserId of a non-member stray user is rejected ACTOR_SCOPE_MISMATCH", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "operator" });
 
-    // Seed a user that exists in the DB but is NOT a member of org A
     const strayUserId = "stray-user-not-in-org-a";
     await seedStrayUser(strayUserId);
 
@@ -215,9 +153,9 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
       body: buildPushBody([
         buildSyncEvent({
           eventId,
-          organizationId: orgA.orgId, // ← same org (passes org check)
+          organizationId: orgA.orgId,
           unitId: orgA.unitId,
-          actorUserId: strayUserId, // ← not a member of org A
+          actorUserId: strayUserId,
         }),
       ]),
     });
@@ -225,18 +163,12 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // The actor guard (not session user, not an org member) must reject it
     expect(body.accepted).toHaveLength(0);
     expect(body.rejected).toHaveLength(1);
     expect(body.rejected[0].eventId).toBe(eventId);
     expect(body.rejected[0].code).toBe("ACTOR_SCOPE_MISMATCH");
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // REQ-SYNC-003: RBAC — decided per event (sync-operation-permissions.int.spec.ts):
-  // a member (read-only) is refused SYNC_PERMISSION_DENIED, an operator is not.
-  // RED-able: dropping the per-event check would let the member's event through.
-  // ───────────────────────────────────────────────────────────────────────────
   it("REQ-SYNC-003a: POST /push as role=member → the event is refused SYNC_PERMISSION_DENIED (P0-2: decided per operation, not by one gate)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -275,19 +207,12 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
       body: buildPushBody([]),
     });
 
-    // Empty batch → accepted/rejected both empty, but the response is 200 (not 403)
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.accepted).toHaveLength(0);
     expect(body.rejected).toHaveLength(0);
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // REQ-SEC-TAG-006: the desktop sync CREATE path (create_local_asset) persists
-  // asset.lab_organization_id (denormalized from the device's own lab org), so a
-  // desktop-created asset satisfies the per-org UNIQUE(lab_organization_id, tag).
-  // Without setting it, the NOT NULL column would reject the insert.
-  // ───────────────────────────────────────────────────────────────────────────
   it("REQ-SEC-TAG-006: POST /push create_local_asset persists lab_organization_id (== the device's org)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     const customerId = await seedCustomerRow({
@@ -318,7 +243,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
             name: "Balança de Bancada",
             serialNumber: "SN-SYNC-1",
             tag: "SYNC-TAG-1",
-            // "Balança" trips the mass-asset heuristic → a base unit is required.
             baseMeasurementUnit: "kg",
           },
           occurredAt: new Date().toISOString(),
@@ -348,13 +272,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(created?.labOrganizationId).toBe(org.orgId);
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // REQ-SEC-TAG-001/002 (desktop CREATE, tag uniqueness): the tag collision check is
-  // scoped to the device's laboratory (the DB enforces UNIQUE(lab_organization_id, tag)).
-  // Unscoped it would over-reject a tag only ANOTHER lab holds and re-expose a
-  // cross-tenant existence oracle. (The rename path, `update_local_asset`, is retired;
-  // the create path is the one a desktop still writes.)
-  // ───────────────────────────────────────────────────────────────────────────
   async function seedTagFixture(slug: string) {
     const [type] = await db
       .insert(assetType)
@@ -413,7 +330,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     });
     const typeId = await seedTagFixture("instrumento-tag-xorg");
 
-    // Org B already holds the tag.
     await withStatusRepair((tx) =>
       tx.insert(asset).values({
         unitId: orgB.unitId,
@@ -436,7 +352,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(body.rejected).toHaveLength(0);
     expect(body.accepted).toHaveLength(1);
 
-    // Both orgs now hold the tag, each scoped to its own lab org.
     const holders = await db
       .select({ org: asset.labOrganizationId })
       .from(asset)
@@ -485,17 +400,10 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     ).toHaveLength(1);
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // REQ-SYNC-004: Bootstrap tenant isolation — org B data absent from org A response
-  // The bootstrap handler queries customers WHERE labOrganizationId = memberData.organizationId
-  // and services WHERE organizationId = memberData.organizationId.
-  // RED-able: removing the WHERE org filter would expose org B's rows in org A's response.
-  // ───────────────────────────────────────────────────────────────────────────
   it("REQ-SYNC-004: POST /bootstrap returns only orgA's customers and services; orgB's are absent", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
 
-    // Seed a customer for each org
     const orgACustomerId = await seedCustomerRow({
       labOrgId: orgA.orgId,
       clientOrgId: "client-a1",
@@ -518,23 +426,19 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(res.status).toBe(200);
     const body: unknown = await res.json();
 
-    // Parse the response with Zod to avoid `as` assertions (consistent-type-assertions rule)
     const bootstrapShape = z.object({
       organization: z.object({ id: z.string() }),
       customers: z.array(z.object({ id: z.number(), name: z.string() })),
     });
     const parsed = bootstrapShape.parse(body);
 
-    // customers array must contain org A's customer
     const customerIds = parsed.customers.map((c) => c.id);
     const customerNames = parsed.customers.map((c) => c.name);
     expect(customerIds).toContain(orgACustomerId);
     expect(customerNames).toContain("Alpha Client");
 
-    // org B's customer must NOT be present
     expect(customerNames).not.toContain("Beta Client");
 
-    // Organization in the response must be org A
     expect(parsed.organization.id).toBe(orgA.orgId);
   });
 
@@ -685,9 +589,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     ]);
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // Unknown ops must be rejected, never acknowledged
-  // ───────────────────────────────────────────────────────────────────────────
   it("REQ-SYNC-PUSH-UNKNOWN-001: POST /push with an unknown entity/operation is rejected UNSUPPORTED_SYNC_OPERATION and leaves no audit row", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -712,7 +613,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(body.rejected[0].eventId).toBe("evt-unknown-op-001");
     expect(body.rejected[0].code).toBe("UNSUPPORTED_SYNC_OPERATION");
 
-    // An audit row would make a retry look "already applied".
     const audit = await db
       .select({ id: organizationEventLog.id })
       .from(organizationEventLog)
@@ -752,7 +652,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     });
 
     const body = await res.json();
-    // An attachment event that names no uploaded file is no longer acknowledged.
     expect(body.accepted).toHaveLength(0);
     expect(body.rejected).toHaveLength(2);
     expect(body.rejected[0].eventId).toBe("evt-attachment-001");
@@ -760,9 +659,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(body.rejected[1].code).toBe("UNSUPPORTED_SYNC_OPERATION");
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // Push idempotency: a retried op id is acknowledged, not re-applied
-  // ───────────────────────────────────────────────────────────────────────────
   it("REQ-SYNC-PUSH-DEDUP-001: a retried op id is deduplicated even when its entity has more than 100 audit rows", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     for (let index = 0; index < 150; index += 1) {
@@ -783,8 +679,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // Applying this event would be rejected (empty payload): it can only be
-    // acknowledged because the lookup finds the earlier application.
     const res = await syncRouter.request("/push", {
       method: "POST",
       headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
@@ -811,11 +705,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(body.accepted[0].eventId).toBe("evt-retried");
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // Replay dedup under concurrency (sync_applied_event)
-  // ───────────────────────────────────────────────────────────────────────────
-  // A create op that is NOT idempotent by itself apart from the tag unique
-  // index: applied twice it would write the asset and its audit log twice.
   async function seedAssetCreateContext(orgId: string, suffix: string) {
     const customerId = await seedCustomerRow({
       labOrgId: orgId,
@@ -892,10 +781,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
       .where(eq(assetAuditLog.assetId, created[0]?.id ?? -1));
     expect(audits).toHaveLength(1);
 
-    // Whoever did not apply it is told the op is in flight (retry) or already
-    // applied: no request other than the winner tried to apply it again (that
-    // would surface as TAG_ALREADY_EXISTS), and no second success appears for
-    // a different entity.
     for (const body of bodies) {
       for (const rejection of body.rejected) {
         expect(rejection.code).toBe("SYNC_EVENT_IN_PROGRESS");
@@ -916,7 +801,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(rows).toHaveLength(1);
     expect(rows[0]?.appliedAt).not.toBeNull();
 
-    // A later retry is acknowledged from the record, with the same entity.
     const retry = await (await pushRequest(org, [event])).json();
     expect(retry.accepted).toHaveLength(1);
     expect(retry.accepted[0].remoteEntityId).toBe(created[0]?.id);
@@ -995,9 +879,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
         .returning({ id: asset.id }),
     );
     if (!existing) throw new Error("seed failed");
-    // A creation that already applied and wrote its audit row (the last thing an
-    // op does); the process died before marking the claim applied, and the
-    // lease has since run out. Applying it again would create the instrument again.
     await db.insert(organizationEventLog).values({
       organizationId: org.orgId,
       action: "desktop_sync.create_local_asset",
@@ -1040,7 +921,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(body.rejected).toHaveLength(0);
     expect(body.accepted).toHaveLength(1);
     expect(body.accepted[0].remoteEntityId).toBe(existing.id);
-    // Not applied again: no second instrument, the first untouched.
     expect(
       await db
         .select({ id: asset.id })
@@ -1102,7 +982,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
       .returning({ id: assetType.id });
     if (!type) throw new Error("assetType insert failed");
 
-    // Many audit rows for this local id that carry no remote id come first...
     for (let index = 0; index < 30; index += 1) {
       await db.insert(organizationEventLog).values({
         organizationId: org.orgId,
@@ -1112,7 +991,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
         details: { eventId: `evt-noise-${index}` },
       });
     }
-    // ...and the one that maps it to the cloud asset comes last.
     await db.insert(organizationEventLog).values({
       organizationId: org.orgId,
       action: "desktop_sync.create_local_asset",
@@ -1160,9 +1038,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(created).toHaveLength(0);
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // REQ-SYNC-006: Unauthenticated requests → 401
-  // ───────────────────────────────────────────────────────────────────────────
   it("REQ-SYNC-006a: POST /push unauthenticated → 401", async () => {
     logout();
 

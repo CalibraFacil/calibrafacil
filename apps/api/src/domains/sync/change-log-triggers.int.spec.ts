@@ -1,8 +1,3 @@
-/**
- * change-log-triggers.int.spec.ts: the triggers that fill `sync_change_log`, against
- * real Postgres (REQ-CS-1: exactly the entities the desktop pull and bootstrap carry;
- * REQ-CS-2: deletes and scope moves are entries of their own).
- */
 import { z } from "zod";
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
@@ -421,8 +416,6 @@ describe("sync change log triggers", () => {
       await tx.execute(
         sql`select set_config('calibra.allow_audit_rewrite', 'on', true)`,
       );
-      // The cascade removes the services, limits and profiles through the foreign keys:
-      // each removal fires its trigger while the organization row is already gone.
       await tx.execute(sql`DELETE FROM organization WHERE id = ${org.orgId}`);
     });
 
@@ -433,7 +426,6 @@ describe("sync change log triggers", () => {
         .where(eq(organization.id, org.orgId)),
     ).toEqual([]);
     expect(await entries(org.orgId)).toEqual([]);
-    // Another laboratory's log is untouched by it.
     expect(
       (
         await db

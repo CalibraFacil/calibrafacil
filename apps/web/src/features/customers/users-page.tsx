@@ -207,7 +207,7 @@ export function ClientUsersTab({ id }: { id: string }) {
                       setInviteEmail(e.target.value)
                       setInviteError(null)
                     }}
-                    // oxlint-disable-next-line calibra/no-unlocalized-strings -- an example e-mail address stays as written
+                    // oxlint-disable-next-line calibra/no-unlocalized-strings
                     placeholder="usuario@empresa.com"
                     disabled={inviteMutation.isPending}
                     aria-invalid={inviteError ? true : undefined}
@@ -455,11 +455,6 @@ export function ClientUsersTab({ id }: { id: string }) {
   )
 }
 
-/**
- * A row's icon button: a negative block margin keeps the button (32 px on a
- * phone, 28 px from `sm`) inside the 40 px `default` row (the density token),
- * as the list row menus do.
- */
 const ROW_BUTTON_CLASS = '-my-1.5 align-top sm:-my-1'
 
 function MembersTableHeader() {

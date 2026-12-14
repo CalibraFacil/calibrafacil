@@ -24,24 +24,18 @@ export type PlannableAsset = {
 };
 
 export type PlannedJob = {
-  /** Position in creation order; job numbers follow it. */
   slot: number;
   assetTag: string;
   templateKey: DemoTemplateKey;
   final: JobFinalState;
-  /** Who runs the worksheet and creates the job. */
   technician: Actor;
-  /** Who approves or rejects (absent for jobs that never reach review). */
   reviewer?: Actor;
   createdAt: Date;
   dueDate: Date;
-  /** Calibration date (set when the worksheet is submitted). */
   performedAt?: Date;
   submittedAt?: Date;
-  /** Approval or rejection instant. */
   decidedAt?: Date;
   location: "lab" | "customer_site";
-  /** In-progress worksheets are only partly filled: how many test points. */
   filledPoints?: number;
   note?: string;
 };
@@ -63,11 +57,6 @@ export const QUICK_PLAN: PlanSize = {
   minThisMonth: 6,
 };
 
-/**
- * Open work, as the pipeline board shows it: preparation / execution / review.
- * Nothing is left mid-issue: a development API never drains the queue, so a
- * job left "issuing" would stay that way.
- */
 export const OPEN_PIPELINE = {
   DRAFT: 5,
   IN_PROGRESS: 8,
@@ -82,7 +71,6 @@ const TEMPLATE_BY_TYPE: Readonly<Record<string, DemoTemplateKey>> = {
   tacometro: "frequency-indication",
 };
 
-/** Turnaround, in days, of each method's service. */
 const TURNAROUND_DAYS: Readonly<Record<DemoTemplateKey, number>> = {
   "weighing-instrument": 5,
   "electrical-indication": 7,
@@ -94,7 +82,6 @@ function templateForAssetType(typeSlug: string): DemoTemplateKey | undefined {
   return TEMPLATE_BY_TYPE[typeSlug];
 }
 
-/** Jobs a lab can run on an instrument type (those with an adopted method). */
 export function isCalibratable(typeSlug: string): boolean {
   return typeSlug in TEMPLATE_BY_TYPE;
 }
@@ -112,11 +99,6 @@ export const REJECTION_REASONS = [
   "Pontos de calibração insuficientes para a faixa de uso declarada pelo cliente.",
 ];
 
-/**
- * A technician runs the worksheet; the reviewer (or, for the reviewer's own
- * work, the owner) approves it, so approval is never self-approval. The owner
- * is only qualified on the first two methods.
- */
 function pickPeople(
   templateKey: DemoTemplateKey,
   rng: Rng,
@@ -140,7 +122,6 @@ type Draft = Omit<PlannedJob, "slot" | "technician" | "reviewer"> & {
   reviews: boolean;
 };
 
-/** Walks the timeline backwards from the decision: submit, calibration, creation. */
 function historicTimeline(decidedAt: Date, rng: Rng, tatDays: number) {
   const submittedAt = toWorkingTime(
     new Date(decidedAt.getTime() - rng.float(1.5, 26) * HOUR_MS),
@@ -157,7 +138,6 @@ function historicTimeline(decidedAt: Date, rng: Rng, tatDays: number) {
   return { createdAt, performedAt, submittedAt, dueDate };
 }
 
-/** Due dates of the 16 open jobs: one overdue, a few today, the rest across the next two weeks. */
 function openDueOffsets(
   now: Date,
 ): Array<{ state: "IN_PROGRESS" | "REVIEW" | "DRAFT"; due: Date }> {
@@ -197,12 +177,6 @@ function openDueOffsets(
   ];
 }
 
-/**
- * The whole job history of the demo lab, in creation order (job numbers follow
- * it). Each instrument appears at most once, so no instrument is calibrated
- * twice in a quarter. `assets` must hold at least as many calibratable
- * instruments as the plan has jobs.
- */
 export function buildJobPlan(
   now: Date,
   assets: readonly PlannableAsset[],
@@ -233,7 +207,6 @@ export function buildJobPlan(
 
   const drafts: Draft[] = [];
 
-  // Approved history.
   const approvals = spreadApprovals(
     now,
     {
@@ -258,7 +231,6 @@ export function buildJobPlan(
     });
   }
 
-  // Rejections.
   for (const decidedAt of spreadRejections(now, rng.fork("rejections"))) {
     const { tag, templateKey } = nextAsset();
     drafts.push({
@@ -273,7 +245,6 @@ export function buildJobPlan(
     });
   }
 
-  // Open work: preparation, execution and review, with the due-date mix of a busy week.
   const open = openDueOffsets(now);
   let inProgressIndex = 0;
   for (const { state, due } of open) {
@@ -306,8 +277,6 @@ export function buildJobPlan(
         new Date(submittedAt.getTime() - rng.float(0.5, 3) * HOUR_MS),
       );
     }
-    // A job under review is aged from its bench work, so it was always opened
-    // before the calibration it records, whatever time the seed runs at.
     const agedFrom = base.performedAt ?? now;
     base.createdAt = toWorkingTime(
       new Date(agedFrom.getTime() - ageDays * DAY_MS),

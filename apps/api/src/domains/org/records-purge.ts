@@ -1,33 +1,5 @@
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { readRetentionConfig } from "@calibra-facil/config";
-/**
- * Records purge (docs/architecture/records-retention.md).
- *
- * Hard-deletes a LAB organization, with everything it owns, only when ALL of:
- *   - it is soft-deleted (`organization.deleted_at`);
- *   - it is not under legal hold (`organization.legal_hold`);
- *   - its newest evidence (and its own deletion) is older than its
- *     `retention_years`: `calibra_retain_until(org, newest) <= now`.
- *
- * Off unless `RECORDS_PURGE_ENABLED=true`, and even when enabled it only LOGS
- * what it would purge (dry run) unless `RECORDS_PURGE_MODE=execute`. Before it
- * deletes anything it writes a `records.purge.started` row to
- * `platform_event_log` (append-only, platform-level, survives the purge), and a
- * `completed` / `failed` row afterwards.
- *
- * Cross-tenant by design (a platform maintenance job, like certificate-drift),
- * so it appears in test/integration/tenant-sql-allowlist.ts.
- *
- * It runs on the SYSTEM path (`systemDb`, the owner connection), whole:
- * erasing a laboratory deletes the organization root and the portal-login CLIENT
- * organizations of its customers (their `member` / `invitation` rows belong to
- * THOSE organizations, and "is another laboratory's customer still using this
- * client organization" looks across laboratories), which no single
- * `calibra.organization_id` can name. The erasure of one laboratory stays ONE
- * transaction (the client-organization cleanup commits with it). Every purge
- * statement already carries the organization it erases in its own predicate
- * (`organizationScopeSql`), and the job is off unless RECORDS_PURGE_ENABLED.
- */
 import { sql } from "drizzle-orm";
 import { systemDb } from "@calibra-facil/db";
 import { platformEventLog } from "@calibra-facil/db/schema";
@@ -45,7 +17,6 @@ type PurgeMode = "dry-run" | "execute";
 
 export type PurgeConfig = { enabled: boolean; mode: PurgeMode };
 
-/** Disabled and dry-run unless the environment says otherwise, exactly. */
 export function readPurgeConfig(
   env?: Record<string, string | undefined>,
 ): PurgeConfig {
@@ -71,11 +42,6 @@ type Executor = Pick<
 
 const IDENTIFIER = /^[a-z][a-z0-9_]*$/;
 
-/**
- * The schema stores UTC wall-clock `timestamp` columns and raw `db.execute`
- * rows carry them as `2020-06-01 00:00:00` strings, which `new Date()` would
- * read as LOCAL time: pin them to UTC unless they name an offset.
- */
 function toDate(value: unknown): Date | null {
   if (value === null || value === undefined) return null;
   if (value instanceof Date) return value;
@@ -87,11 +53,6 @@ function toDate(value: unknown): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-/**
- * Newest record date over every evidence table of the organization (its own
- * soft delete counts as a record). Timestamps are compared as `timestamp`
- * (the schema stores UTC wall-clock time).
- */
 async function newestEvidenceAt(
   executor: Executor,
   organizationId: string,
@@ -120,10 +81,6 @@ async function newestEvidenceAt(
   return toDate(rows[0]?.newest);
 }
 
-/**
- * Every soft-deleted LAB organization with the verdict the purge would reach
- * at `now`. Pure read; the dry run and the execute mode share it.
- */
 export async function evaluatePurgeCandidates(
   now: Date = new Date(),
   executor: Executor = systemDb,
@@ -150,14 +107,14 @@ export async function evaluatePurgeCandidates(
   for (const row of organizations) {
     const deletedAt = toDate(row.deleted_at);
     if (!deletedAt) continue;
-    // oxlint-disable-next-line eslint/no-await-in-loop -- sequential on purpose: ordered deletes in one transaction, one organization at a time
+    // oxlint-disable-next-line eslint/no-await-in-loop
     const evidenceAt = await newestEvidenceAt(executor, row.id);
     const newest =
       evidenceAt && evidenceAt.getTime() > deletedAt.getTime()
         ? evidenceAt
         : deletedAt;
     const [until] = executeRows(
-      // oxlint-disable-next-line eslint/no-await-in-loop -- sequential on purpose: ordered deletes in one transaction, one organization at a time
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await executor.execute(
         sql`SELECT calibra_retain_until(${row.id}, ${newest.toISOString()}::timestamp) AS retain_until`,
       ),
@@ -233,11 +190,6 @@ function describeDecision(decision: PurgeDecision) {
   };
 }
 
-/**
- * Deletes one eligible organization. The eligibility is checked again inside
- * the transaction, under a lock on the organization row, so a legal hold or a
- * restore that lands between the scan and the delete wins.
- */
 async function executePurge(
   decision: PurgeDecision,
   now: Date,
@@ -250,9 +202,6 @@ async function executePurge(
 
   try {
     const deletedRows = await systemDb.transaction(async (tx) => {
-      // The two settings are transaction-local (set_config(..., true)): the
-      // purge-only DELETE guard of organization, and the immutability triggers
-      // of the evidence tables (calibra_history_rewrite_allowed, migration 0115).
       await tx.execute(
         sql`select set_config('calibra.allow_org_purge', 'on', true)`,
       );
@@ -268,7 +217,6 @@ async function executePurge(
         throw new PurgeSkipped(current?.verdict ?? "restored");
       }
 
-      // Client organizations of the laboratory's customers (portal logins).
       const clientOrganizations = executeRows(
         await tx.execute(sql`
           SELECT DISTINCT auth_organization_id AS id
@@ -283,7 +231,7 @@ async function executePurge(
         const scope = organizationScopeSql(table, organizationId);
         if (!scope || !IDENTIFIER.test(table)) continue;
         const [deleted] = executeRows(
-          // oxlint-disable-next-line eslint/no-await-in-loop -- sequential on purpose: ordered deletes in one transaction, one organization at a time
+          // oxlint-disable-next-line eslint/no-await-in-loop
           await tx.execute(
             sql`WITH removed AS (DELETE FROM ${sql.identifier(table)} WHERE ${scope} RETURNING 1) SELECT count(*)::int AS n FROM removed`,
           ),
@@ -296,7 +244,7 @@ async function executePurge(
         sql`DELETE FROM organization WHERE id = ${organizationId} AND deleted_at IS NOT NULL AND NOT legal_hold`,
       );
       for (const clientId of clientOrganizations) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- sequential on purpose: ordered deletes in one transaction, one organization at a time
+        // oxlint-disable-next-line eslint/no-await-in-loop
         await tx.execute(sql`
           DELETE FROM organization o
            WHERE o.id = ${clientId}
@@ -327,10 +275,6 @@ async function executePurge(
   }
 }
 
-/**
- * The cron entry point. Returns immediately when disabled. In dry-run mode it
- * logs the organizations it WOULD purge and writes nothing.
- */
 export async function runRecordsPurge(
   options: { config?: PurgeConfig; now?: Date } = {},
 ): Promise<PurgeRunResult> {
@@ -365,7 +309,7 @@ export async function runRecordsPurge(
       });
       continue;
     }
-    // oxlint-disable-next-line eslint/no-await-in-loop -- sequential on purpose: ordered deletes in one transaction, one organization at a time
+    // oxlint-disable-next-line eslint/no-await-in-loop
     outcomes.push(await executePurge(decision, now));
   }
 

@@ -1,22 +1,3 @@
-/**
- * Fleet reliability aggregation for the portal.
- *
- * Pure functions over approved-job rows: OOT (as-found non-conforming) rates
- * trended by period, per-asset-type breakdown, worst offenders, and the
- * per-asset matched-point drift series. The DB reads live in the portal route
- * (same split as interval-insight.ts).
- *
- * Honesty rules:
- * - Rates are computed over KNOWN cycles only (CONFORMING + NON_CONFORMING);
- *   the UNKNOWN share is always reported so analytics never overstate coverage.
- * - Jobs approved before asFoundConformity existed have null verdicts → UNKNOWN.
- * - Legal-metrology assets (metrologyRegime = LEGAL) follow the Inmetro
- *   verification regime, not ILAC-G24 reliability analysis — they are excluded
- *   from rates and reported separately as `legalExcluded`.
- * - The portal only DISPLAYS the lab's as-found verdict (ISO/IEC 17025 §7.8.6 /
- *   ILAC-G8); nothing here recomputes conformity.
- */
-
 import { DRIFT_REGRESSION_MS_PER_MONTH } from "@calibra-facil/contracts";
 import {
   linearRegression,
@@ -24,7 +5,6 @@ import {
   type RegressionResult,
 } from "@calibra-facil/interval-analysis";
 
-/** Confidence used for the drift-series slope test — matches drift.ts usage. */
 const DRIFT_SERIES_CONFIDENCE = 0.95;
 
 export type FleetJobRow = {
@@ -47,9 +27,7 @@ type FleetRateSlice = {
   conforming: number;
   nonConforming: number;
   unknown: number;
-  /** % of KNOWN cycles found non-conforming as-found; null when known = 0. */
   ootRatePct: number | null;
-  /** % of cycles carrying an as-found signal. */
   coveragePct: number | null;
 };
 
@@ -69,14 +47,12 @@ type FleetWorstOffender = {
   jobs: number;
   known: number;
   nonConforming: number;
-  /** % of KNOWN cycles non-conforming; null when known = 0. */
   failureRatePct: number | null;
   lastNonConformingAt: string | null;
 };
 
 export type FleetReliabilitySummary = {
   totals: FleetRateSlice;
-  /** Approved jobs on LEGAL-regime assets, excluded from every rate above. */
   legalExcluded: number;
   trend: FleetTrendPoint[];
   byAssetType: FleetAssetTypeSlice[];
@@ -109,7 +85,6 @@ function accumulate(slice: FleetRateSlice, row: FleetJobRow): void {
     slice.known += 1;
     slice.nonConforming += 1;
   } else {
-    // null (pre-column jobs) counts as UNKNOWN
     slice.unknown += 1;
   }
 }
@@ -237,10 +212,6 @@ export function buildFleetReliabilitySummary(
   return { totals, legalExcluded, trend, byAssetType, worstOffenders };
 }
 
-// ---------------------------------------------------------------------------
-// Per-asset drift series
-// ---------------------------------------------------------------------------
-
 export type DriftSeriesJobRow = {
   approvedAt: Date | null;
   asFoundConformity: "CONFORMING" | "NON_CONFORMING" | "UNKNOWN" | null;
@@ -253,10 +224,8 @@ type DriftSeriesPoint = {
 };
 
 type DriftSeriesEntry = {
-  /** Positional index of the measured point across cycles (drift.ts semantics). */
   pointIndex: number;
   series: DriftSeriesPoint[];
-  /** OLS regression of the signed margin toward the 0 limit; null when n < 3. */
   regression: {
     slope: number;
     intercept: number;
@@ -264,7 +233,6 @@ type DriftSeriesEntry = {
     fittedAtLatest: number;
     significant: boolean;
   } | null;
-  /** Significant negative slope — heading toward the tolerance limit. */
   drifting: boolean;
 };
 
@@ -278,10 +246,6 @@ export type AssetDriftSeries = {
   coverage: { totalCycles: number; cyclesWithMargins: number };
 };
 
-/**
- * Same collapse discipline as interval-insight.ts: drop undated rows, sort
- * ascending, keep the latest cycle per UTC day.
- */
 function sortedDatedDriftRows(
   rows: readonly DriftSeriesJobRow[],
 ): Array<DriftSeriesJobRow & { approvedAt: Date }> {
@@ -298,13 +262,6 @@ function sortedDatedDriftRows(
   return [...byDay.values()];
 }
 
-/**
- * Builds the matched-point signed-margin series the drift chart plots — the
- * exact data drift.ts regresses (per-point OLS toward margin = 0; margins are
- * never aggregated across points). Points are matched positionally by array
- * index across cycles, which assumes a stable method point order (documented
- * limitation shared with drift.ts).
- */
 export function buildAssetDriftSeries(
   rows: readonly DriftSeriesJobRow[],
 ): AssetDriftSeries {

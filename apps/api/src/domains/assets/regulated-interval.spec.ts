@@ -15,7 +15,6 @@ const iso = (date: Date | null) =>
   date ? date.toISOString().slice(0, 10) : null;
 
 describe("deriveRegulatedNextDate", () => {
-  // REQ-MLR-020: fixed_months anchored to the last verification.
   it("adds valueMonths to the last verification for fixed_months/last_verification", () => {
     const result = deriveRegulatedNextDate(
       {
@@ -32,7 +31,6 @@ describe("deriveRegulatedNextDate", () => {
     expect(result.isCeiling).toBe(false);
   });
 
-  // REQ-MLR-021: calendar-year validity → 31 Dec of (year + 1).
   it("returns 31 Dec of the following year for fixed_months/calendar_year", () => {
     const result = deriveRegulatedNextDate(
       {
@@ -45,11 +43,9 @@ describe("deriveRegulatedNextDate", () => {
       { ...noAnchors, lastVerificationDate: new Date("2024-06-10T00:00:00Z") },
     );
     expect(iso(result.date)).toBe("2025-12-31");
-    // REQ-MLR-025: operationalizedByDelegate → indicative.
     expect(result.indicative).toBe(true);
   });
 
-  // REQ-MLR-022: ceiling from year of installation, flagged isCeiling.
   it("derives a ceiling from the install date for max_months_from_install", () => {
     const result = deriveRegulatedNextDate(
       {
@@ -65,7 +61,6 @@ describe("deriveRegulatedNextDate", () => {
     expect(result.isCeiling).toBe(true);
   });
 
-  // REQ-MLR-023: per_technology uses the configured anchor.
   it("uses first_verification for per_technology/first_verification", () => {
     const result = deriveRegulatedNextDate(
       {
@@ -82,11 +77,9 @@ describe("deriveRegulatedNextDate", () => {
         lastVerificationDate: new Date("2024-05-20T00:00:00Z"),
       },
     );
-    // first + 120 months = 2028-05-20 (NOT last + 120).
     expect(iso(result.date)).toBe("2028-05-20");
   });
 
-  // REQ-MLR-024 + REQ-MLR-025: no national period → null date, indicative.
   it("returns null/indicative for not_nationally_fixed", () => {
     const result = deriveRegulatedNextDate(
       {
@@ -100,7 +93,6 @@ describe("deriveRegulatedNextDate", () => {
     expect(result.indicative).toBe(true);
   });
 
-  // REQ-INSTALL-002: max_months_from_install + installDate present → installDate + valueMonths.
   it("REQ-INSTALL-002: derives next_legal_verification_date from installDate for max_months_from_install", () => {
     const result = deriveRegulatedNextDate(
       {
@@ -112,12 +104,10 @@ describe("deriveRegulatedNextDate", () => {
       },
       { ...noAnchors, installDate: new Date("2021-07-15T00:00:00Z") },
     );
-    // 2021-07-15 + 60 months = 2026-07-15.
     expect(iso(result.date)).toBe("2026-07-15");
     expect(result.isCeiling).toBe(true);
   });
 
-  // REQ-INSTALL-003: max_months_from_install + installDate absent → null (never fabricated).
   it("REQ-INSTALL-003: keeps the date null when installDate is absent for max_months_from_install", () => {
     const result = deriveRegulatedNextDate(
       {
@@ -127,7 +117,6 @@ describe("deriveRegulatedNextDate", () => {
         regulationReference: "Portaria Inmetro nº 155/2022",
         operationalizedByDelegate: false,
       },
-      // last/first verification present, but installDate is null → must NOT fabricate.
       {
         lastVerificationDate: new Date("2024-01-01T00:00:00Z"),
         firstVerificationDate: new Date("2024-01-01T00:00:00Z"),
@@ -137,8 +126,6 @@ describe("deriveRegulatedNextDate", () => {
     expect(result.date).toBeNull();
   });
 
-  // REQ-INSTALL-005: the install anchor affects ONLY max_months_from_install; fixed_months
-  // and per_technology derive the SAME date with and without an installDate.
   it("REQ-INSTALL-005: installDate does not change fixed_months / per_technology derivation", () => {
     const withoutInstall: RegulatedIntervalAnchors = {
       lastVerificationDate: new Date("2024-03-10T00:00:00Z"),
@@ -174,7 +161,6 @@ describe("deriveRegulatedNextDate", () => {
     );
   });
 
-  // REQ-MLR-026: absent anchor → null (never fabricated).
   it("returns null when the required anchor date is absent", () => {
     const fixed = deriveRegulatedNextDate(
       {

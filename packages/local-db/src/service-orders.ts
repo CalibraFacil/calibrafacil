@@ -458,9 +458,6 @@ LIMIT @limit OFFSET @offset
   return {
     data: rows.map((row) => ({
       id: row.remote_id ?? stableLocalNumericId(row.local_id),
-      // Route id for the dashboard. Synced rows carry the cloud publicId;
-      // offline-created ones fall back to their local id, which is already
-      // opaque. Never the serial.
       publicId: row.public_id ?? row.local_id,
       serviceOrderNumber: row.service_order_number,
       customerName: row.customer_name,
@@ -496,14 +493,6 @@ export function getLocalServiceOrderDetail(
 
   return {
     id: row.remote_id ?? stableLocalNumericId(row.id),
-    /**
-     * The cloud's own id, or `null` for an order created offline that has not
-     * been pushed yet. `id` above cannot answer this: it falls back to a
-     * stable local surrogate, so a locally-created order looks numerically
-     * identical to a synced one. Cloud commands (deliver, send quote, generate
-     * documents) would 404 — or duplicate — against such an order, so the UI
-     * needs to tell the two apart.
-     */
     remoteId: row.remote_id ?? null,
     publicId: row.public_id ?? row.id,
     serviceOrderNumber: row.service_order_number,
@@ -559,16 +548,7 @@ export function getLocalServiceOrderDetail(
   };
 }
 
-/**
- * Resolves the id carried in the dashboard URL. That id is opaque: for an order
- * that has synced it is the cloud `publicId`, and for one created offline (which
- * has no publicId until the cloud assigns one) it is the local id. The numeric
- * branch stays for callers still holding a remote serial.
- */
 function findLocalServiceOrder(database: LocalDatabase, routeId: string) {
-  // Indexed lookup first: public_id has its own index and id is the primary
-  // key, so opening one OS costs one row, not the whole local history plus its
-  // customer/asset/snapshot joins.
   const byRouteId = selectServiceOrderDetail(database).get({
     remoteId: null,
     routeId,
@@ -586,8 +566,6 @@ function findLocalServiceOrder(database: LocalDatabase, routeId: string) {
     if (remoteMatch) return remoteMatch;
   }
 
-  // Legacy stable-hash ids have no column to match on, so this last resort is
-  // the only case that still scans.
   return selectServiceOrderDetail(database)
     .all({ remoteId: null, routeId: null, routeLocalId: null })
     .find((row) => String(stableLocalNumericId(row.id)) === routeId);
@@ -1105,7 +1083,6 @@ type LocalServiceOrderAssetRow = {
 type LocalServiceOrderDetailRow = {
   id: string;
   remote_id: number | null;
-  // Mirrored from the cloud on sync; null for orders created offline.
   public_id: string | null;
   service_order_number: string;
   customer_id: string;
@@ -1242,14 +1219,6 @@ type LocalServiceOrderDeliveryDocumentRow = {
   sync_state: string;
 };
 
-/**
- * The service orders a batch of domain events belongs to, whether each event
- * targets an order directly or one of its child rows.
- *
- * Batched because this runs inside every push-sync cycle — up to fifty events,
- * every couple of seconds while an offline backlog drains. One query per child
- * table beats one per event.
- */
 export function resolveServiceOrdersForAggregates(
   database: LocalDatabase,
   aggregates: ReadonlyArray<{ kind: string; id: string }>,
@@ -1292,23 +1261,6 @@ const SERVICE_ORDER_CHILD_TABLES: Record<string, string | undefined> = {
   service_order_delivery_document: "service_order_delivery_documents",
 };
 
-/**
- * Put service orders back to `synced` once nothing of their own is still
- * queued.
- *
- * Without this, saving a quote draft marks the parent order `local` and no
- * acceptance ever clears it — the child event is marked synced, the parent is
- * not. The order then reports pending local changes forever, which blocks
- * sending that very quote and every cloud delivery and document action on it.
- *
- * "Nothing queued" means no outbox row in a non-terminal state for the order
- * or any of its children; a rejected or conflicted event must keep the order
- * dirty, because its local state genuinely differs from the server's.
- *
- * Takes a batch: the caller is a sync push that may have accepted events for
- * many orders at once, and doing this per order multiplied five queries by the
- * batch size.
- */
 export function recomputeServiceOrderSyncStates(
   database: LocalDatabase,
   serviceOrderIds: readonly string[],
@@ -1317,8 +1269,6 @@ export function recomputeServiceOrderSyncStates(
 
   const orderPlaceholders = serviceOrderIds.map(() => "?").join(", ");
 
-  // order id -> its own id plus every child id, built with one query per child
-  // table for the whole batch rather than per order.
   const ownedIds = new Map<string, string[]>(
     serviceOrderIds.map((id) => [id, [id]]),
   );

@@ -1,22 +1,3 @@
-/**
- * Development seed: a demo laboratory you can sign in to right away.
- *
- *   bun packages/db/scripts/seed-dev-lab.ts        (run by `pnpm setup:dev`)
- *
- * Creates (idempotently — safe to run again):
- *   - the portal service account (PORTAL_SERVICE_USER_ID=portal-service),
- *   - the demo laboratory, "Laboratório Modelo", with its default unit,
- *   - three members, so flows that need two people (e.g. method review and
- *     approval) can be exercised:
- *       admin@laboratorio.test    owner
- *       revisor@laboratorio.test  admin
- *       tecnico@laboratorio.test  technician
- *
- * Sign-in is passwordless: request a magic link at http://localhost:5173 and
- * open it from the local inbox at http://localhost:8025.
- *
- * Refuses to run against anything but a local database.
- */
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../src/db";

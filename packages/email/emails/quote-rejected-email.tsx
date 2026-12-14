@@ -12,25 +12,12 @@ import {
 } from "./components/email-layout";
 
 export interface QuoteRejectedEmailProps {
-  /** White-label brand for the sending lab. */
   brand?: EmailBrand;
-  /** OS number, e.g. "OS-2026-042". */
   serviceOrderNumber: string;
   customerName: string;
-  /**
-   * REQ-SOEMAIL-032: Rejection reason — rendered when present; omitted when
-   * null or undefined.
-   */
   rejectionReason?: string | null;
 }
 
-/**
- * "Orçamento Recusado" customer-facing email (REQ-SOEMAIL-032).
- *
- * Sent when a quote is rejected — either manually (rejectServiceOrderQuoteManually)
- * or via the portal (rejectServiceOrderQuoteByPortalUser).
- * References the OS number and the rejectionReason when present.
- */
 export function QuoteRejectedEmail({
   brand,
   serviceOrderNumber,

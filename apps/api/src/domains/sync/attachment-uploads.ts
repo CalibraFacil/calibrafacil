@@ -19,35 +19,14 @@ import {
 import { type MemberData } from "../../middleware/permission";
 import { reportServerError } from "../../lib/observability";
 
-/**
- * The cloud half of the offline attachment upload leg.
- *
- * `init-upload` hands out a presigned PUT bound to the declared size and type;
- * `complete-upload` does not trust that: it reads the stored object back (HEAD
- * for size and type, then the bytes for the SHA-256) and, only when all three
- * match what the desktop declared, writes the audit row that says "this blob is
- * present and verified" (action `sync_attachment.upload_completed`, entity
- * `sync_attachment`, entity id the object key, with the ETag it was verified
- * at). The `create_local_attachment` event is applied only when that row exists
- * and the object still has the ETag it was verified at, so an event can never
- * record an attachment whose bytes were not confirmed, nor one overwritten
- * through the still-valid presigned URL after the check.
- */
-
 const SYNC_ATTACHMENT_UPLOAD_COMPLETED_ACTION =
   "sync_attachment.upload_completed";
 
-/** What the desktop declares about the bytes it uploads. */
 export type SyncAttachmentDeclaration = {
   mimeType: string;
   sizeBytes: number;
 };
 
-/**
- * A refusal of the upload leg. `code` is the one a pushed event is refused with
- * (the outbox rejection table, which says whether the desktop retries);
- * `apiCode` is the same refusal in the registry of the upload endpoints' bodies.
- */
 export type SyncAttachmentRefusal = {
   code:
     | "SYNC_ATTACHMENT_TYPE_NOT_ALLOWED"
@@ -67,7 +46,6 @@ export type SyncAttachmentDeclarationCheck =
   | { ok: true; mimeType: SyncAttachmentMimeType }
   | { ok: false; refusal: SyncAttachmentRefusal };
 
-/** A declaration offline capture could not have produced is refused before anything is stored. */
 export function checkSyncAttachmentDeclaration(
   declaration: SyncAttachmentDeclaration,
 ): SyncAttachmentDeclarationCheck {
@@ -101,11 +79,6 @@ export type StoredAttachmentCheck =
   | { ok: true; etag: string | null }
   | { ok: false; refusal: SyncAttachmentRefusal; discard: boolean };
 
-/**
- * Reads the object under `objectKey` back and compares it with the declaration.
- * `discard` is set when the stored bytes are not the declared ones: the object
- * is removed so the next attempt starts from nothing.
- */
 export async function checkStoredSyncAttachment(
   env: R2Env,
   objectKey: string,
@@ -123,8 +96,6 @@ export async function checkStoredSyncAttachment(
     );
   }
 
-  // Streamed (never whole in memory) and conditional on the ETag the HEAD read:
-  // an object overwritten in between is "changed", not silently hashed.
   const hashed = await hashObjectSha256(client, env.R2_BUCKET_NAME, objectKey, {
     etag: head.etag,
     maxBytes: SYNC_ATTACHMENT_MAX_BYTES,
@@ -191,11 +162,6 @@ export async function discardStoredSyncAttachment(
   );
 }
 
-/**
- * Whether an object key is the one `buildSyncAttachmentObjectKey` makes for this
- * declaration: the key is bound to the laboratory, the target entity, the SHA-256
- * and the event, so a completion cannot vouch for a key built from other facts.
- */
 export function syncAttachmentObjectKeyMatches(
   objectKey: string,
   expectedKeyWithoutExtension: string,
@@ -205,7 +171,6 @@ export function syncAttachmentObjectKeyMatches(
   return extension === "" || /^\.[a-zA-Z0-9]{1,15}$/.test(extension);
 }
 
-/** Records that the blob under `objectKey` was verified (the proof `create_local_attachment` needs). */
 export async function recordSyncAttachmentUploadCompleted(input: {
   member: MemberData;
   actorUserId: string;
@@ -252,7 +217,6 @@ export type CompletedSyncAttachment = {
   sizeBytes: number | null;
 };
 
-/** The latest verification recorded for `objectKey`, or null when it was never completed. */
 export async function findCompletedSyncAttachment(
   organizationId: string,
   objectKey: string,

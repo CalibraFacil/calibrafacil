@@ -1,10 +1,5 @@
 import type { DashboardJob, DashboardStats } from "./dashboard";
 
-/**
- * Contract-valid example payloads for the dashboard endpoint, for tests in any
- * package. `dashboard.test.ts` parses every builder against its response schema.
- */
-
 export function buildDashboardJob(
   overrides: Partial<DashboardJob> = {},
 ): DashboardJob {
@@ -23,7 +18,6 @@ export function buildDashboardJob(
   };
 }
 
-/** A laboratory with nothing open: every counter at zero, every list empty. */
 export function buildDashboardStats(
   overrides: Partial<DashboardStats> = {},
 ): DashboardStats {

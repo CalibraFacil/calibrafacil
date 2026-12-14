@@ -1,31 +1,10 @@
-/**
- * The coverage sentence of a certificate (NIT-DICLA-021 A.6.1.1 / A.6.2, ILAC
- * P14 §5), built ONLY from the frozen result: the coverage factor and the
- * effective degrees of freedom exactly as the results table prints them, and
- * the coverage probability the frozen calculation recorded. Nothing here reads
- * the method definition, the lab or the clock.
- *
- * Forms:
- *   - k = 2 (about 95 %): the standard wording, "distribuição normal";
- *   - k ≠ 2 with a finite ν_eff: `k = XX` and `ν_eff = YY` are stated, "distribuição t";
- *   - k ≠ 2 with ν_eff = ∞: `k = XX`, "distribuição normal", ν_eff = ∞;
- *   - per-point values that differ: the sentence refers to the table, which
- *     carries k and ν_eff on every row.
- *
- * Numbers use the pt-BR decimal comma, formatted by the same functions as
- * the table so the sentence and the table cannot disagree.
- */
-
 import { formatNumber } from "@calibra-facil/shared/format";
 import { isRecord } from "@calibra-facil/shared/record";
 
-/** What the engine assumes when a calculation records no coverage probability. */
 const DEFAULT_COVERAGE_PROBABILITY = 0.95;
 
 export type CoverageRowFacts = {
-  /** The coverage factor as the table prints it ("2,00"), null when none. */
   coverageFactor?: string | null;
-  /** ν_eff as the table prints it ("ν(eff)" column) ("8", "∞"), null when none. */
   effectiveDegreesOfFreedom?: string | null;
 };
 
@@ -45,27 +24,17 @@ function uniqueNonNull(
   ];
 }
 
-/** "95", "95,45": the probability as a percentage, at most two decimals. */
 export function formatCoveragePercent(probability: number): string {
   return formatNumber(Math.round(probability * 10000) / 100, {
     maxDecimals: 2,
   });
 }
 
-/**
- * What the frozen calculation recorded about the coverage probability:
- * `recorded` (one value), `unrecorded` (formula-declared k: the engine default
- * applies) or `conflict` (measurement models disagree: no number is asserted).
- */
 export type FrozenCoverageProbability =
   | { kind: "recorded"; value: number }
   | { kind: "unrecorded" }
   | { kind: "conflict" };
 
-/**
- * The coverage probability recorded by the frozen calculation
- * (`__compiledExecution.measurementModelResults[].result.coverageProbability`).
- */
 export function frozenCoverageProbability(
   results: Record<string, unknown> | null | undefined,
 ): FrozenCoverageProbability {
@@ -100,7 +69,6 @@ export function frozenCoverageProbability(
 
 export function buildCoverageStatement(params: {
   rows: readonly CoverageRowFacts[];
-  /** From `frozenCoverageProbability`; unrecorded falls back to the engine default. */
   probability: FrozenCoverageProbability;
 }): string {
   const probability =
@@ -126,13 +94,10 @@ export function buildCoverageStatement(params: {
       row.effectiveDegreesOfFreedom === undefined,
   );
 
-  // No k at all: the table carries whatever there is, per point.
   if (factors.length === 0) {
     return `${BASE}, indicado para cada ponto na tabela de resultados, correspondendo a ${ending}`;
   }
 
-  // k that varies by point, or is missing on some row (so the rows that
-  // carry one do not speak for all): the table carries k (and ν_eff) per row.
   if (factors.length > 1 || someMissingFactor) {
     const finiteDof = dofs.some((dof) => dof !== "∞");
     return finiteDof
@@ -148,7 +113,6 @@ export function buildCoverageStatement(params: {
     return `${BASE} = ${k}, o qual para uma distribuição normal corresponde a ${ending}`;
   }
 
-  // k ≠ 2: NIT-DICLA-021 A.6.2 — k and ν_eff are stated.
   if (dofs.length === 0) {
     return `${BASE} = ${k}, o qual para uma distribuição t corresponde a ${ending}`;
   }

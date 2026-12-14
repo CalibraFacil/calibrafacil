@@ -1,16 +1,3 @@
--- A certificate can be amended only once: the amend route now serialises on the
--- original job's row, and this index is the last line of defence against two
--- concurrent amendments both inserting a DRAFT that supersedes the same job.
---
--- Databases that already hold two jobs superseding the same original (only
--- possible through the old amend race) cannot take the index. Instead of failing
--- on an opaque unique-violation, or silently editing regulated rows, the guard
--- below stops the migration and names the duplicates. Resolve each by hand (the
--- extra DRAFT amendment is normally cancelled through the application, which
--- keeps its audit trail), then re-run the migration.
---
--- Idempotent, because this project applies migration DDL by hand and the
--- drizzle bookkeeping table lags behind it.
 DO $$
 DECLARE
   duplicates text;

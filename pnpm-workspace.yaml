@@ -11,31 +11,10 @@ overrides:
   "@tanstack/start-client-core": 1.167.2
   "@tanstack/start-plugin-core": 1.167.6
   "@tanstack/start-server-core": 1.167.2
-  # GHSA-p6vx-979v-rg4c (critical, <=1.6.0) and GHSA-jp82-f5mq-hwhp (high,
-  # <=1.6.2): seroval's JSON deserialization; reached through TanStack Router.
-  # GHSA-9wx9-5pv9-3349 (<1.6.10) and GHSA-f86p-h4j2-7qgj (<1.6.11), both
-  # moderate, move the floor to 1.6.11; held on the 1.6 line TanStack Router
-  # resolved before (seroval-plugins 1.5.x).
   seroval: ~1.6.11
-  # GHSA-vcvr-r3jv-pc5j: next >=16.2.0 <16.3.6 remote code execution in
-  # next/og ImageResponse. GHSA-2464-fhr4-w9xw and GHSA-673q-mjm6-r5xr
-  # (critical, unauthenticated RCE) and GHSA-p3m5-59mp-jv5r (high, DoS):
-  # next >=16.0.0 <=16.4.0. A 'use cache' function called through
-  # unstable_cache() leaked across root params before 16.4.5. apps/docs and
-  # packages/auth pin the same version.
   next: 16.4.6
-  # GHSA-474x-hrwr-fgx4 (low): fast-xml-parser <=5.11.2 takes quadratic time
-  # scanning an unterminated stop-node tag. Reached through @aws-sdk/xml-builder
-  # and @better-auth/sso. GHSA-7cfw-w2rf-f3jc (moderate, quadratic XMLValidator
-  # attribute scan with default options) moves the floor to 5.12.1.
   fast-xml-parser: ^5.12.1
   fast-xml-builder: ^1.3.1
-  # CVE-2025-68121 (critical, Go crypto/tls certificate validation): the
-  # esbuild 0.25.x binaries are built with Go 1.23.12, and the release image
-  # scan fails on them (the api and worker images carry drizzle-kit for
-  # `init`). 0.28.2 is built with Go 1.26.5. drizzle-kit 0.31.x declares
-  # ^0.25.4, so this override is what moves it; `init` (drizzle-kit push) is
-  # exercised by the schema-upgrade CI job.
   esbuild: ^0.28.2
   "h3@<2": ^1.15.6
   "h3@>=2.0.0-0 <2.0.1-rc.15": ^2.0.1-rc.15
@@ -43,81 +22,21 @@ overrides:
   lodash: ^4.18.1
   defu: ^6.1.7
   drizzle-orm: ^0.45.2
-  # GHSA-7wch-p9px-956x, -jc66-7q78-782g, -8hrf-8g6f-7xwp, -hqq3-7jhf-c5jx,
-  # -5x38-2vff-x55p (high) and GHSA-86w9-cpqp-85rv, with six lower ones: TLS
-  # DoS, X.509 basicConstraints and PKCS#1 v1.5 verification flaws in
-  # node-forge <=1.4.0. 1.4.2 is the first patched line.
-  # GHSA-j8rw-jp99-435v, -w4xr-hqv8-ch44 (TLS client crashes), -6cv4-p8m7-4r25
-  # (ReDoS in forge.http), all moderate, and GHSA-6889-vf6x-f3g5 (low, Ed25519
-  # small-order public keys): node-forge <=1.4.2, fixed in 1.4.3.
-  # GHSA-w73w-hhm4-q25p (low): multi-prime RSA private keys are read as
-  # two-prime keys and their signatures leak a factor of the modulus;
-  # node-forge <=1.4.3, fixed in 1.4.4. Direct in packages/signing and
-  # apps/worker (PAdES signing), and via @signpdf/signer-p12.
   node-forge: ^1.4.4
-  # GHSA-2v37-7h3g-55p8: nanoid <3.3.18 loops indefinitely when a custom
-  # generator is called with size zero. Pulled transitively through postcss
-  # under vite (48 paths, all build tooling). postcss declares nanoid ^3.3.17,
-  # so the patched 3.3.18 lands inside the range it already expects.
   "nanoid@<3.3.18": ^3.3.18
-  # GHSA-3g3m-2fjr-6pw4: glob 9.0.0-14.0.1 keeps walking the tree after an
-  # AbortSignal fires. GHSA-g3hv-75wg-m249: minimatch's optimizationLevel >= 2
-  # preprocessing (9.x onwards, which glob turns on) amplifies a crafted
-  # pattern. Both reach us only through build tooling (workbox-build,
-  # react-email, electron-builder) globbing our own patterns. 14 and 11 are
-  # engine-only majors that keep the CJS build. minimatch 3.x/5.x stay:
-  # @electron/asar, glob 7 and filelist call the module as a function, and
-  # neither line has the optimisation pass.
-  # GHSA-qxr8-q827-836c (glob `ignore` patterns skip the braceExpandMax limit,
-  # <=14.0.5), GHSA-cf2h-pxjq-68xw (minimatch 11.0.0-11.0.6 quadratic compile
-  # of long wildcard patterns) and GHSA-hqmv-qgp3-jx75 (minimatch's global
-  # pattern cache keeps large expansions, <=11.0.7) raise the floors to 14.0.6
-  # and 11.0.8, on the same majors.
   "glob@>=9.0.0 <14.0.6": ^14.0.6
   "minimatch@>=9.0.0 <11.0.8": ^11.0.8
-  # GHSA-68fv-2mgg-jv7q: source-map-js <1.2.2 event-loop DoS on crafted
-  # indexed source maps. Build tooling only (postcss).
   "source-map-js@<1.2.2": ^1.2.2
   "picomatch@<2.3.2": ^2.3.2
   "picomatch@>=4.0.0 <4.0.4": ^4.0.4
-  # GHSA-rfgv-xxqx-mfg5 (DoS via an unrequested WebSocket subprotocol) and
-  # GHSA-w293-vg96-wgc3 (TLS certificate-validation bypass via dropped connect
-  # options): undici <7.29.1. Transitive via jsdom (test tooling). Supersedes
-  # the earlier ^7.29.0 bump for GHSA-vmh5-mc38-953g / GHSA-cq9c-5vqp-fhqr.
-  # Raised to 7.30.1 for the DoS via an unhandled error on excessive
-  # content-encodings (undici >=7.18.0 <7.30.1). Scoped to the 7.x line so
-  # node-gyp 13 (below) keeps the undici 8 it declares.
   "undici@<7.30.1": ^7.30.1
-  # serialize-javascript <7.1.3 (low advisory). Transitive build tooling.
   "serialize-javascript@<7.1.3": ^7.1.3
-  # GHSA-96hv-2xvq-fx4p: ws >=8.0.0 <8.21.0 memory-exhaustion DoS from many tiny
-  # fragments. Pulled transitively via Payload (apps/cms). Patch-bump the 8.x
-  # line to 8.21.0 (already resolved elsewhere in the tree).
-  # GHSA-37g9-w4hg-h9qr: ws >=8.0.0 <8.23.0 memory exhaustion from unbounded
-  # automatic pong responses, via react-email's socket.io (packages/email).
   "ws@>=8.0.0 <8.23.0": ^8.23.0
   "vite@>=6.0.0 <=6.4.1": ^6.4.2
-  # GHSA-fx2h-pf6j-xcff: vite <=7.3.4 server.fs.deny bypass via Windows alternate
-  # data-stream paths. Only reachable through the dev server (apps/docs build
-  # tooling via fumadocs-mdx), never the deployed Linux runtime, but bump the
-  # 7.x line to the patched 7.3.5 to keep the prod audit gate clean. Supersedes
-  # the earlier >=7.0.0 <=7.3.1 bump. Raised to 7.3.7, and the 8.x line to
-  # 8.1.6 (no patched 8.0.x exists), for the launch-editor advisory below.
   "vite@>=7.0.0 <=7.3.6": ^7.3.7
   "vite@>=8.0.0 <=8.1.5": ~8.1.6
-  # launch-editor <=2.14.1: an fs.existsSync() check discloses whether a path
-  # exists. Dev-server only (vite, @tanstack/devtools-vite).
   "launch-editor@<2.14.2": ^2.14.2
-  # http-cache-semantics <=4.2.0: max-stale handling can serve stale private
-  # responses. Desktop packaging only (electron-builder).
   "http-cache-semantics@<4.2.1": ^4.2.1
-  # GHSA-5xrq-8626-4rwp: vitest <4.1.0 UI-server arbitrary file read, and
-  # GHSA-82fw-gwwq-j7x9: vitest/@vitest/mocker <4.1.11 arbitrary file read through
-  # a redirected mock, and GHSA-qxg6-89mg-rqv8 / GHSA-xp26-3454-mjgp:
-  # @vitest/mocker <4.1.12 code injection through unauthenticated manual mock
-  # registration and a Windows backslash bypass of the redirect allowlist. Lift
-  # the 4.x line (also pulled transitively via better-auth) to 4.1.12 without
-  # crossing to 5.x.
   "vitest@>=4.0.0 <4.1.12": ^4.1.12
   "@vitest/coverage-v8@>=4.0.0 <4.1.12": ^4.1.12
   "@vitest/mocker@>=2.1.0-beta.7 <4.1.12": ^4.1.12
@@ -126,169 +45,40 @@ overrides:
   basic-ftp: ^5.3.1
   rollup: ^4.59.0
   svgo: ^4.0.1
-  # GHSA-6gmq-8vp8-gcm6: @xmldom/xmldom <=0.8.14 mis-parses crafted markup.
-  # Stay on the 0.8 line (0.9.x is a breaking parser rewrite, and packages/auth
-  # depends on the 0.8 API) — 0.8.15 is the patched release on that line.
   "@xmldom/xmldom": ^0.8.15
-  # Four high advisories against fast-uri <3.1.6 — GHSA-f65p-4m7j-42xc and
-  # GHSA-fph4-wmhf-6fwf (SSRF via malformed IPv6 normalization / repeated
-  # hostname percent-decoding) plus GHSA-jqff-g426-hqxp and GHSA-5jgf-p345-68v8
-  # (host confusion via percent-encoded scheme normalization / skipped IDN
-  # canonicalization). Transitive via Payload > ajv (apps/cms). Stay on the 3.x
-  # line — ajv depends on ^3.x, and npm's `latest` is 4.1.4 — so this resolves
-  # to 3.1.7 off the `three` dist-tag. Supersedes the earlier ^3.1.5, which now
-  # sits inside the vulnerable range.
-  # GHSA-hrr3-gc8f-f4qj (host case normalization via percent-encoded octets)
-  # needs 3.1.8; the four later advisories against fast-uri <3.1.9 need 3.1.9.
   fast-uri: ^3.1.9
-  # GHSA-73wf-gq98-2v4g + GHSA-c83g-rgw3-j3cx: browserslist <=4.28.6 crashes /
-  # writes to Object.prototype on an untrusted browserslist-stats.json, and
-  # grows its query cache without eviction. Build-time only (transitive via
-  # @tanstack/router-plugin > @babel/core in apps/web, on stats files we
-  # author ourselves), but the prod audit gate counts it.
   browserslist: ^4.28.7
   samlify: ^2.13.0
-  # GHSA-rgw5-rvv9-x895, GHSA-6j4f-fj2g-mc7p and GHSA-qhr7-859c-m2p7:
-  # brace-expansion >=4.0.0 <5.0.11 DoS (unbounded intermediate arrays,
-  # uncontrolled recursion). Transitive via minimatch. Scoped to
-  # the 4.x/5.x line so the 1.x/2.x users are untouched.
   "brace-expansion@>=4.0.0 <5.0.11": ^5.0.11
-  # The same DoS family (GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg,
-  # GHSA-rgw5-rvv9-x895) also lands on the 1.x and 2.x lines still present in
-  # the tree via apps/desktop and apps/web tooling. Each line has its own
-  # patched release; scope per line so no consumer is forced across a major.
-  # GHSA-q2hr-2g5m-vwhr (quadratic `{a},b}` rewrite) then moved both floors
-  # again: 1.1.21 and 2.1.7.
   "brace-expansion@<1.1.21": ^1.1.21
   "brace-expansion@>=2.0.0 <2.1.7": ^2.1.7
-  # GHSA advisories on js-yaml <4.3.2 and immutable <4.3.9, both transitive.
   "js-yaml@>=4.0.0 <4.3.2": ^4.3.2
   "immutable@>=4.0.0 <4.3.9": ^4.3.9
-  # builder-util-runtime <9.7.0, transitive via electron-builder (desktop only).
   "builder-util-runtime@<9.7.0": ^9.7.0
-  # GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f
-  # (high): cross-spawn 7.0.x command and argument injection on Windows
-  # (batch files, backslashes before a quote, non-plain command names).
-  # Transitive via electron-builder (builder-util, @malept/cross-spawn-promise),
-  # which runs on the Windows desktop release job. 7.1.1 clears all three, on
-  # the same major.
   "cross-spawn@>=7.0.0 <7.1.1": ^7.1.1
-  # GHSA-6jpm-p5cq-9q44: terser >=5.0.0 <5.51.3 copies an input source map's
-  # sourcesContent into the output. Build tooling only (vite, workbox-build).
   "terser@>=5.0.0 <5.51.3": ^5.51.3
-  # GHSA-6g55-p6wh-862q + GHSA-r28c-9q8g-f849: postcss <=8.5.17 arbitrary .map
-  # file disclosure via attacker-controlled sourceMappingURL. Build-time only,
-  # but the prod audit gate counts it.
   postcss: ^8.5.18
-  # GHSA-f88m-g3jw-g9cj: sharp <0.35.0 inherits four libvips CVEs. GHSA-rgj7-g3m4-5g8c
-  # adds two more libheif CVEs against <0.35.4.
-  # GHSA-wq5f-xc86-pv6w: sharp <0.35.5 bundles a vulnerable librsvg.
   sharp: ^0.35.5
-  # GHSA-28wg-ghj8-5hjv: nanoid >=4.0.0 <5.1.16 can loop indefinitely on a
-  # negative size. Transitive via @scalar/hono-api-reference (apps/api). Scoped
-  # to the 5.x line so the 3.3.x users elsewhere in the tree are untouched.
   "nanoid@>=4.0.0 <5.1.16": ^5.1.16
-  # --- Advisory sweep 2026-09-04 -------------------------------------------
-  # Every entry below is a transitive dependency with a published patched
-  # release on its own major line. Direct dependencies (hono, @hono/node-server
-  # in local-server, electron, electron-builder) were bumped in their own
-  # package.json instead of being overridden here.
-  #
-  # GHSA-9mqv-5hh9-4cgg + GHSA-frvp-7c67-39w9: @hono/node-server request
-  # smuggling / header handling. The 1.x line survives in apps/web build
-  # tooling; scope it so local-server's 2.x is untouched.
   "@hono/node-server@<1.19.15": ^1.19.15
-  # Seven advisories against hono <4.12.34 (body-limit bypass, proxy header
-  # trust, path-normalisation confusion), then GHSA-hxh3-vqpv-xpqv: hono/jsx
-  # renders plain strings unescaped in boundary components (<4.13.7), then
-  # five advisories fixed in 4.13.16 (csrf() and text/ping, mount() middleware
-  # bypass, css helper injection, RegExpRouter wildcard middleware, multipart
-  # validator('form') skip). Every workspace package declares ^4.13.18
-  # directly, but the shadcn CLI pulls its own older 4.x through
-  # @modelcontextprotocol/sdk, so the range is forced tree-wide.
   "hono@<4.13.18": ^4.13.18
-  # 18 advisories (14 moderate, 4 low) against dompurify — a long tail of
-  # mXSS sanitizer bypasses, all superseded by 3.4.13. Transitive via Payload
-  # (apps/cms) for the rich-text editor.
   dompurify: ^3.4.13
-  # GHSA-v422-hmwv-36x6: body-parser <2.3.0 DoS on malformed urlencoded input.
   "body-parser@>=2.0.0 <2.3.0": ^2.3.0
-  # GHSA-hmw2-7cc7-3qxx: form-data <4.0.6 unsafe random boundary generation.
   "form-data@>=4.0.0 <4.0.6": ^4.0.6
-  # GHSA-mwp4-54f8-5fhr (high) + GHSA-4xrf-jv44-h6hh + GHSA-22jq-vg5j-6vgg:
-  # ip-address <=10.3.0 parses malformed addresses permissively, which defeats
-  # SSRF allow/deny lists built on it.
-  # GHSA-h3mg-xc3c-68pw and GHSA-j6r3-76f7-8jcv (unbounded parse diagnostics,
-  # cross-family isInSubnet) need 10.7.1.
   "ip-address@<10.7.1": ^10.7.1
-  # GHSA-w9m9-85wc-3x92: postcss-selector-parser <7.1.3 ReDoS. Build-time only.
   "postcss-selector-parser@>=7.1.0 <7.1.3": ^7.1.3
-  # GHSA-4mjr-xmp4-gh2g + GHSA-x5fp-wj9c-mxmx: qs prototype-pollution and
-  # parameter-parsing DoS. 6.16.0 clears both.
   "qs@>=6.14.2 <6.16.0": ^6.16.0
-  # GHSA-395f-4hp3-45gv: shell-quote <=1.8.4 command injection through crafted
-  # quoting, then GHSA-pqg4-j6r4-53mv (critical): quote() command injection via
-  # a line terminator after a { comment } token, below 1.11.0.
   "shell-quote@<1.11.0": ^1.11.0
-  # GHSA-2m8v-j782-fhvr: socket.io-parser <4.2.7 prototype pollution while
-  # decoding untrusted packets. Transitive via packages/email's preview server.
   "socket.io-parser@>=4.0.0 <4.2.7": ^4.2.7
-  # Six advisories against tar, including GHSA-23hp-3jrh-7fpw (critical, path
-  # traversal on crafted archives) — 7.5.21 is the first release clearing all
-  # of them. Transitive via the electron-builder chain in apps/desktop.
-  # Then over twenty more against 7.x (symlink and linkpath escapes from the
-  # extraction root, PAX header forgery, decompression and path-reservation
-  # DoS), fixed only in 8.x; GHSA-7c32-79xj-j3jp needs 8.0.2. Consumers:
-  # app-builder-lib (declares ^7.5.7, but only calls extract({ file }) and
-  # create(), which tar 8 keeps in its CommonJS build) and node-gyp, moved to
-  # 13.2.0 below because node-gyp 12 pipes into extract() without a file,
-  # which tar 8 rejects.
   "tar@<8.0.2": ^8.0.2
-  # node-gyp 13.2.0 is the first release on tar 8 ("read the whole download
-  # after tar is done extracting"). @electron/rebuild declares ^12; 13.0.0's
-  # only breaking change is the Node engine range (^22.22.2 || ^24.15.0 ||
-  # >=26), which ours (>=24, CI on 24.22) meets. Pinned exactly: it is the
-  # security fix in minimumReleaseAgeExclude below. Turn the pin into
-  # ^13.2.0 once the exclusion is removed.
   node-gyp: 13.2.0
-  # GHSA-ph9p-34f9-6g65: tmp <0.2.6 symlink-following lets a local attacker
-  # write outside the temp dir. Transitive via electron-builder.
   "tmp@<0.2.6": ^0.2.6
-  # GHSA-jqcg-44mw-7w3h (critical): proxy-addr <2.0.8 lets an IPv4-mapped IPv6
-  # address spoof a trusted subnet. Transitive via express in the shadcn CLI's
-  # @modelcontextprotocol/sdk (apps/web build tooling).
   "proxy-addr@<2.0.8": ^2.0.8
-  # GHSA-6qxp-vccf-f47h: @modelcontextprotocol/sdk >=1.12.0 <1.31.0 OAuth client
-  # can send credentials to the wrong authorization server. Same shadcn path.
   "@modelcontextprotocol/sdk@>=1.12.0 <1.31.0": ^1.31.0
-  # GHSA-2gc4-cqfq-p2gv: engine.io >=6.6.0 <6.6.10 protocol-revision DoS.
-  # Transitive via react-email's preview server (packages/email).
-  # GHSA-v775-f652-7rv6 (DoS via an unhandled upgrade error, <6.6.12) and
-  # GHSA-c8pq-854x-25q2 (memory-exhaustion DoS, <6.6.13) raise it to 6.6.13.
   "engine.io@>=6.6.0 <6.6.13": ^6.6.13
-  # GHSA-6hxq-p678-4hr2: @simplewebauthn/server <=13.3.1 doesn't check that
-  # attestation certificates chain to a trusted root. packages/auth declares
-  # 13.3.2; @better-auth/passkey pins 13.3.1 exactly.
   "@simplewebauthn/server@<13.3.2": 13.3.2
-  # GHSA-238p-pmpm-9mq7: katex <0.18.2 lets existing prototype pollution bypass
-  # its trust restrictions. apps/docs declares ^0.18.2; remark-math and
-  # rehype-katex still ask for 0.16.
   "katex@>=0.11.0 <0.18.2": ^0.18.2
-  # Not an advisory. Every workspace package declares zod ^4.4.3 and the tree
-  # had settled on 4.4.3, but declaring it in apps/desktop re-resolved the range
-  # and moved better-auth's `better-call` peer slot to 4.5.4. From there
-  # packages/auth's inferred Better Auth types can no longer be named without
-  # referencing zod's internal `$strip`, and every `createLabAuth`-style export
-  # fails to type-check (TS2883). Hold the line at the version the auth package
-  # is known to work with; lift it deliberately, with those annotations added.
-  # Lifted to 4.6.7 for GHSA-mrhx-c7xc-m3w5 (memory exhaustion validating
-  # oversized constrained collections, zod <4.6.6); the whole repo type-checks.
   zod: 4.6.7
-  # GHSA-hp3w-g68c-fv3c: sprintf-js <=1.1.3 DoS through unbounded precision
-  # specifiers, with no patched release. Its only path in is electron-builder ->
-  # @electron/get 3 -> global-agent -> roarr. @electron/get loads global-agent
-  # inside a try/catch, solely for GLOBAL_AGENT_* proxy support that our desktop
-  # builds don't use, so the optional dependency is dropped instead.
   "@electron/get>global-agent": "-"
 
 onlyBuiltDependencies:
@@ -313,39 +103,12 @@ allowBuilds:
   usb: true
   workerd: true
 
-# A version must be three days old before pnpm resolves it: the
-# same cooldown as Dependabot (.github/dependabot.yml), long enough for most
-# compromised releases to be caught and pulled. A security fix that cannot wait
-# goes in minimumReleaseAgeExclude below, pinned exactly, with the advisory,
-# and comes out once it is three days old.
 minimumReleaseAge: 4320
 
 minimumReleaseAgeExclude:
-  # Released 2026-12-09; the tar 8 fix above (Dependabot #100-#125) depends on
-  # it. Remove this entry on 2026-12-12, when it is three days old.
   - node-gyp@13.2.0
 
 auditConfig:
   ignoreGhsas:
-    # GHSA-fc5q-39xc-vjpf (high): picomatch <=4.0.7 ReDoS on single-branch
-    # repeated extglobs such as +(*). No patched release exists yet (the
-    # advisory names 4.0.8, which is unpublished). Every path is build or docs
-    # tooling (vite, vitest, rollup, unplugin, knip, and tinyglobby/fdir under
-    # fumadocs in apps/docs), and every glob it compiles comes from repo
-    # configuration, never from a request. Remove this entry and override
-    # picomatch to the patched release once it is published.
     - GHSA-fc5q-39xc-vjpf
-    # GHSA-c6wh-w8c3-cv3g (moderate): glob <=14.0.5 silently skips an absolute
-    # `ignore` pattern when the root/cwd path contains braces. The 9.x-14.x
-    # line is overridden to ^14.0.6 above; what remains is glob 7.2.3, pulled
-    # by two electron-builder paths: @electron/asar 3.4.1 (the newest 3.x,
-    # required by app-builder-lib and electron-winstaller even at their latest
-    # releases) and electron-winstaller > temp 0.9.4 > rimraf 2.6. Both call
-    # glob 7's callback API (temp calls rimraf(path, opts, cb), which only
-    # rimraf <=3 accepts, and rimraf 3 is still on glob 7), so neither can be
-    # moved to glob 14 by an override. They glob the desktop's own build output
-    # at packaging time, with no `ignore` option of ours. Dependabot alert #122
-    # is dismissed as tolerable risk with the same reason. Remove this entry
-    # when electron-builder moves to @electron/asar 4 and electron-winstaller
-    # drops temp.
     - GHSA-c6wh-w8c3-cv3g

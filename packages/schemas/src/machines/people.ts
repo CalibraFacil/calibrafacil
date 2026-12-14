@@ -1,21 +1,7 @@
-// Personnel records as data (ISO/IEC 17025 §6.2: competence, training and
-// authorization of personnel).
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine } from "../state-machine";
 
-// personnel_competence.status: a technician's qualification for an asset type.
-//   create             domains/quality/routes/competences.ts POST /
-//   assign_training    POST /:id/assign-training (also after a failed evaluation)
-//   start_training     POST /:id/start-training
-//   complete_training  POST /:id/complete-training
-//   evaluate           POST /:id/evaluate: qualified (ACTIVE) or back to training
-//   cancel             POST /:id/cancel (before qualification)
-//   suspend            POST /:id/suspend
-//   renew              POST /:id/renew (an expired or suspended qualification)
-//   expire             the nightly sweep (packages/jobs-core
-//                        scheduled/steps-people-certificates.ts)
-// PUT /:id edits the record's fields and never its status.
 export const COMPETENCE_STATUSES = [
   "REQUESTED",
   "TRAINING_ASSIGNED",
@@ -87,10 +73,6 @@ export const COMPETENCE_MACHINE = defineStateMachine({
   ],
 });
 
-// training_record.status: a training event a person attends.
-//   create    domains/quality/routes/training-records.ts POST /
-//   set_status  PUT /:id (the form's status picker: any status)
-//   complete  POST /:id/complete (from any status; repeating it is a no-op)
 export const TRAINING_STATUSES = [
   "planned",
   "in_progress",
@@ -128,12 +110,6 @@ export const TRAINING_MACHINE = defineStateMachine({
   ],
 });
 
-// authorized_signatory.status: who may approve (sign) certificates (§6.2.6).
-//   create  domains/quality/routes/authorized-signatories.ts POST / (a grant)
-//   revoke  domains/quality/routes/authorized-signatories.ts POST /:id/revoke, and the
-//             account deletion of the signatory (packages/auth)
-// SUSPENDED and EXPIRED were declared once but never written: the expiry of a
-// grant is its `expiresAt`, read at approval time. They are not states.
 const SIGNATORY_STATUSES = ["ACTIVE", "REVOKED"] as const;
 export type SignatoryAuthorizationStatus = (typeof SIGNATORY_STATUSES)[number];
 

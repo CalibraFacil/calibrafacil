@@ -23,35 +23,10 @@ import { resolveLocalStoragePath } from "./local-storage";
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-/**
- * The desktop half of the offline attachment upload leg.
- *
- * An attachment is a file on this computer plus a queued `create_local_attachment`
- * event. The event alone tells the cloud nothing about the bytes, so before an
- * attachment event is pushed:
- *
- *   1. the file is read back and checked against the size and SHA-256 recorded
- *      when it was captured (a file that is gone or changed is a dead attachment)
- *   2. `init-upload` returns a presigned PUT bound to that size and content type
- *   3. the bytes are PUT to the store (no cloud credentials are sent to it)
- *   4. `complete-upload` makes the cloud read the object back and verify it
- *   5. only then is `remote_key` stored (status `uploaded`) and the event pushed;
- *      the attachment becomes `synced` when the cloud accepts the event
- *
- * Failures are sorted into transient (offline, 5xx, rate limit, a session that
- * needs signing in: the event is retried with the outbox's backoff, the whole leg
- * starting over) and permanent (a 4xx that names a refusal, a missing or changed
- * file: the attachment and its event are dead and wait for a person). A step never
- * leaves the attachment looking sent: `uploaded` needs a completed upload and
- * `synced` needs `uploaded`.
- */
-
-/** Large files are slow: a cap per sync run keeps one run from holding the queue for long. */
 const MAX_UPLOADS_PER_RUN = 10;
 const JSON_TIMEOUT_MS = 30_000;
 const UPLOAD_TIMEOUT_MS = 120_000;
 
-/** HTTP statuses that say "try again later", never "this file is refused". */
 const TRANSIENT_STATUSES = new Set([401, 404, 408, 425, 429]);
 
 type UploadFailure = {
@@ -75,15 +50,9 @@ export type AttachmentUploadContext = {
   database: LocalDatabase;
   fetchImpl: typeof fetch;
   cloudApiUrl: string;
-  /** Adds the cloud credentials to a request to the cloud API (never to the object store). */
   applyCloudAuthHeaders: (headers: Headers) => void;
 };
 
-/**
- * The events of a push page that may be sent now. A non-attachment event always
- * may. An attachment event may once its file is on the cloud; otherwise it is
- * left out of this push (and failed for retry, or dead, as the cause decides).
- */
 export async function uploadAttachmentsBeforePush(
   context: AttachmentUploadContext,
   events: PendingOutboxEvent[],
@@ -100,11 +69,9 @@ export async function uploadAttachmentsBeforePush(
     const attachment = getLocalAttachment(context.database, event.entityId);
     if (attachment?.uploadStatus === "dead") continue;
     if (attachment?.remoteKey && attachment.uploadStatus !== "pending") {
-      // `uploaded` (the cloud holds the bytes) or `synced`: only the event is left.
       ready.push(event);
       continue;
     }
-    // The rest of the page waits for the next run rather than one run uploading it all.
     if (uploads >= MAX_UPLOADS_PER_RUN) continue;
     uploads += 1;
 
@@ -138,7 +105,6 @@ function recordUploadFailure(
     });
     return;
   }
-  // The outbox's own backoff: the event is not due again until `next_attempt_at`.
   markOutboxEventsFailedForRetry(
     database,
     [event.eventId],
@@ -146,7 +112,6 @@ function recordUploadFailure(
   );
 }
 
-/** Runs the whole leg for one attachment event and returns the cloud's object key. */
 async function uploadAttachmentFile(
   context: AttachmentUploadContext,
   event: PendingOutboxEvent,
@@ -169,7 +134,6 @@ async function uploadAttachmentFile(
   const { entityType, entityId, localPath, contentHash, mimeType, sizeBytes } =
     payload;
 
-  // Refused up front what the cloud would refuse: nothing is read or sent.
   const contentType = normalizeSyncAttachmentMimeType(mimeType);
   if (contentType === null) {
     throw permanent(
@@ -244,8 +208,6 @@ async function readAttachmentFile(
 ): Promise<Buffer> {
   try {
     const absolutePath = resolveLocalStoragePath(config.storageRoot, localPath);
-    // The size is checked before the file is read: one that grew (or was swapped
-    // for something large) is not loaded into memory to find out it differs.
     const info = await stat(absolutePath);
     if (!info.isFile()) {
       throw permanent(
@@ -276,7 +238,6 @@ async function readAttachmentFile(
         "The attachment path is not valid.",
       );
     }
-    // Busy, permission or disk trouble: may pass.
     throw transient(
       "ATTACHMENT_FILE_UNREADABLE",
       error instanceof Error
@@ -318,7 +279,6 @@ async function putToObjectStore(
   init: { uploadUrl: string; headers: Record<string, string> },
   bytes: Buffer,
 ) {
-  // Only the headers the presign was signed with; the length comes from the body.
   const headers = new Headers();
   for (const [name, value] of Object.entries(init.headers)) {
     const lower = name.toLowerCase();
@@ -342,7 +302,6 @@ async function putToObjectStore(
   }
 
   if (response.ok) return;
-  // A 403 is an expired or refused signature: asking for a new URL fixes it.
   if (response.status === 403 || isTransientStatus(response.status)) {
     throw transient(
       "UPLOAD_FAILED",
@@ -359,12 +318,6 @@ function isTransientStatus(status: number) {
   return status >= 500 || TRANSIENT_STATUSES.has(status);
 }
 
-/**
- * A non-2xx answer from the cloud API. A body that names a code is sorted by the
- * outbox rejection table (the same decision as for a pushed event); otherwise by
- * status: sign-in, routing, rate-limit and server trouble retry, any other 4xx is
- * a refusal of this file.
- */
 async function failureFromResponse(
   response: Response,
 ): Promise<AttachmentUploadFailure> {
@@ -373,8 +326,6 @@ async function failureFromResponse(
     body && typeof body === "object" && !Array.isArray(body)
       ? Object.fromEntries(Object.entries(body))
       : {};
-  // The endpoints answer registry codes (`sync_attachment_not_uploaded`); the
-  // outbox table is keyed by the upper-case form of the same refusals.
   const code =
     typeof record.code === "string" &&
     isKnownOutboxRejectionCode(record.code.toUpperCase())

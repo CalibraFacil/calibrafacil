@@ -1,21 +1,3 @@
-/**
- * Invariant: a unique key on a tenant table is scoped to the laboratory.
- *
- * A per-lab value (a service-order tag, a quote number, a document number...) that carries a
- * unique index WITHOUT the organization column is unique across every laboratory, so the first
- * order of the year of a second lab collides with the first lab's (the class fixed for NC/
- * CAPA by migration 0124 and for the service-order documents by 0125). Every unique index,
- * unique constraint and composite primary key of a tenant table (`classifyTables().tenant`,
- * including the partial indexes of `sql/schema-extras.sql`) must either
- *
- *   1. include the table's organization column, or
- *   2. include a single-column foreign key to a tenant table: the value is unique per parent row
- *      and the parent id is itself a lab-owned row, so the scope is implied (`(document_id,
- *      installment_number)`), or
- *   3. be listed in `GLOBAL_UNIQUE_KEYS` with the reason it is a platform-wide identifier.
- *
- * It only reads drizzle metadata and the extras file: it never touches a database.
- */
 import { readFileSync } from "node:fs";
 import { is } from "drizzle-orm";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
@@ -26,15 +8,10 @@ import { TENANT_COLUMNS, classifyTables } from "./tenancy";
 type UniqueKey = {
   table: string;
   name: string;
-  /** `table(column, column)`: the key of GLOBAL_UNIQUE_KEYS. */
   signature: string;
   columns: readonly string[];
 };
 
-/**
- * Keys that are platform-wide on purpose, by `table(columns)` signature. Anything else on a
- * tenant table that is not lab-scoped is a bug, not an entry to add here.
- */
 const GLOBAL_UNIQUE_KEYS: Readonly<Record<string, string>> = {
   "calibration_job(supersedes_id)":
     "Pointer to the amended job (a global serial id, so one lab's job by construction): at most one amendment per job. Declared without a foreign key today (architecture review 3.2, amendment links).",
@@ -79,7 +56,6 @@ function signatureOf(table: string, columns: readonly string[]): string {
 
 const tenantTables = new Set(classifyTables().tenant.map((t) => t.name));
 
-/** Columns that are a single-column foreign key to a tenant table, per table. */
 function parentScopedColumns(table: string): ReadonlySet<string> {
   for (const value of Object.values(schema)) {
     if (!is(value, PgTable)) continue;
@@ -132,7 +108,6 @@ function schemaUniqueKeys(): UniqueKey[] {
   return keys;
 }
 
-/** `CREATE UNIQUE INDEX` statements of schema-extras.sql (partial / NULLS NOT DISTINCT indexes). */
 function extrasUniqueKeys(): UniqueKey[] {
   const sqlText = readFileSync(
     new URL("../sql/schema-extras.sql", import.meta.url),
@@ -167,7 +142,6 @@ function isLabScoped(key: UniqueKey): boolean {
   return key.columns.some((column) => parents.has(column));
 }
 
-/** Unique keys that are neither lab-scoped nor allowlisted. */
 function violations(keys: readonly UniqueKey[]): string[] {
   return keys
     .filter(

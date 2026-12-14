@@ -1,18 +1,3 @@
-/**
- * integrations-contract.int.spec.ts: the cloud half of the integrations
- * endpoint definitions (`packages/contracts/src/endpoints/integrations.ts`).
- * The client-facing endpoints that need no call to an ERP are called for real
- * (real handlers, real middleware, real Postgres) and their bodies are parsed
- * with the response schema of their definition. `mount` also checks each body
- * with that schema in the integration tier (`checkEndpointResponses`), so a
- * drift fails the request itself; the explicit parse names the path and status.
- *
- * Covered elsewhere: the Conta Azul application endpoints and the OAuth start
- * (`integrations-conta-azul-app.int.spec.ts`). Not covered here: `validate`,
- * the catalog reads, the polls, `link-mdfe` and `refresh` (they call the ERP;
- * their bodies are typed at compile time against the same schemas).
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import { integrationEndpoints } from "@calibra-facil/contracts";
@@ -45,7 +30,6 @@ const ENV = {
   APP_URL: "https://lab.example.com",
 };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,

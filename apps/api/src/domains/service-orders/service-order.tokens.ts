@@ -50,34 +50,17 @@ type RequestMetadata = {
   userAgent?: string | null;
 };
 
-/** One generic answer for every dead link (REQ-QPUB-005): no existence oracle. */
 function publicLinkInvalid() {
   return notFound("public_link_invalid", "Link invalido ou expirado");
 }
 
 type PublicAccessRow = typeof serviceOrderPublicAccessToken.$inferSelect;
 
-/**
- * Discriminated lookup so the callers can distinguish "this link answered its
- * purpose" (REQ-QPUB-006 → 410) from every other dead-link case, which stays
- * a generic not-found (REQ-QPUB-005):
- * - "active": live grant.
- * - "decided": revoked because the quote was approved/rejected.
- * - "not_found": missing, expired, or revoked for any other reason
- *   (superseded, legacy null reason).
- */
 type PublicAccessLookup =
   | { kind: "active"; access: PublicAccessRow }
   | { kind: "decided" }
   | { kind: "not_found" };
 
-/**
- * SYSTEM PATH: the public link's token (or approval code) is the only
- * credential the visitor holds, and the grant row it resolves to is what LEARNS
- * the laboratory. No organization is known before this lookup, so it runs on
- * `systemDb` (the owner connection), by the unguessable hash only; every statement
- * after it runs in `orgDb(grant.organizationId).transaction(...)`.
- */
 async function findPublicAccessGrant(
   by: "tokenHash" | "codeHash",
   hash: string,
@@ -112,22 +95,6 @@ async function getPublicServiceOrderAccessByToken(
   return { kind: "active", access };
 }
 
-/**
- * Redeem a human-typeable approval code for a tokenized access URL
- * (spec quote-approval-public-access).
- *
- * - REQ-QPUB-012: a valid, live code answers with the canonical
- *   /service-order-access/<token> URL. The emailed link token is
- *   unrecoverable (hash-only at rest), so redemption mints a fresh SIBLING
- *   token on the same grant (same org/OS/quote/expiry, no code) — revocation
- *   keys on quoteId, so siblings die with the decision too.
- * - REQ-QPUB-013: every miss (malformed, unknown, expired, revoked) returns
- *   the SAME generic not-found — no oracle for code/OS/quote existence.
- * - REQ-QPUB-014 [HIGH RISK]: failed attempts count against a durable per-IP
- *   fixed-window throttle; past the cap the endpoint answers throttled
- *   without even hashing the submission.
- * - REQ-QPUB-015: successful redemptions land in the service-order event log.
- */
 export async function redeemServiceOrderAccessCode(
   rawCode: string,
   metadata: RequestMetadata,
@@ -164,8 +131,6 @@ export async function redeemServiceOrderAccessCode(
     return miss();
   }
 
-  // From here on the laboratory is known (the grant names it): the sibling
-  // token and the redemption event are written in one org-bound transaction.
   const sibling = await orgDb(grant.organizationId).transaction(async (o) => {
     const minted = await createPublicServiceOrderAccessToken({
       organizationId: grant.organizationId,
@@ -214,8 +179,6 @@ export async function viewPublicServiceOrderAccess(
   metadata: RequestMetadata,
 ) {
   const lookup = await getPublicServiceOrderAccessByToken(token);
-  // REQ-QPUB-006: a decided grant answers 410 with a stable reason code and
-  // no quote data — the page renders "orçamento já respondido" from it.
   if (lookup.kind === "decided") {
     throw gone("public_link_answered", "orcamento_respondido");
   }
@@ -251,9 +214,6 @@ export async function viewPublicServiceOrderAccess(
 
     const clientVisible = toClientVisibleServiceOrderDetail(detail);
 
-    // REQ-QPUB-030: a quote-scoped token shows ITS quote — the one the approve
-    // endpoint acts on — never a different (e.g. newer) version's pricing.
-    // Service_order-scoped grants (quoteId null) keep the full filtered list.
     return access.quoteId
       ? {
           ...clientVisible,
@@ -269,8 +229,6 @@ export async function approveQuoteWithPublicServiceOrderAccess(
   token: string,
   metadata: RequestMetadata,
 ) {
-  // REQ-QPUB-007 [HIGH RISK]: anything but a live grant is rejected before
-  // any write — expired/revoked links can never mutate the quote.
   const lookup = await getPublicServiceOrderAccessByToken(token);
   if (lookup.kind !== "active") throw publicLinkInvalid();
   const access = lookup.access;
@@ -278,8 +236,6 @@ export async function approveQuoteWithPublicServiceOrderAccess(
   if (!quoteId) throw publicLinkInvalid();
 
   return orgDb(access.organizationId).transaction(async (o) => {
-    // Both rows are locked (quote first, as every quote decision does) so the
-    // status checks below hold until the writes commit.
     const quote = await getQuoteForAction(
       access.serviceOrderId,
       quoteId,
@@ -310,7 +266,6 @@ export async function approveQuoteWithPublicServiceOrderAccess(
           eq(serviceOrderQuote.organizationId, quote.organizationId),
         ),
       );
-    // REQ-QPUB-003 [HIGH RISK]: a decided quote's public links stop working.
     await revokeActiveTokensForQuote(o, {
       organizationId: order.organizationId,
       quoteId: quote.id,
@@ -319,9 +274,6 @@ export async function approveQuoteWithPublicServiceOrderAccess(
     await o
       .update(serviceOrder)
       .set({
-        // Same mid-job rule as the manual/portal paths: a customer approving a
-        // re-quote through the emailed public link must not rewind an OS whose
-        // instrument is already on the bench.
         ...(SERVICE_ORDER_MACHINE.canTransition(order.status, "approve_quote")
           ? {
               status: SERVICE_ORDER_MACHINE.requireTargetOf(
@@ -358,8 +310,6 @@ export async function rejectQuoteWithPublicServiceOrderAccess(
   input: { rejectionReason?: string | null },
   metadata: RequestMetadata,
 ) {
-  // REQ-QPUB-007 [HIGH RISK]: anything but a live grant is rejected before
-  // any write — expired/revoked links can never mutate the quote.
   const lookup = await getPublicServiceOrderAccessByToken(token);
   if (lookup.kind !== "active") throw publicLinkInvalid();
   const access = lookup.access;
@@ -367,8 +317,6 @@ export async function rejectQuoteWithPublicServiceOrderAccess(
   if (!quoteId) throw publicLinkInvalid();
 
   return orgDb(access.organizationId).transaction(async (o) => {
-    // Both rows are locked (quote first, as every quote decision does) so the
-    // status checks below hold until the writes commit.
     const quote = await getQuoteForAction(
       access.serviceOrderId,
       quoteId,
@@ -405,7 +353,6 @@ export async function rejectQuoteWithPublicServiceOrderAccess(
           eq(serviceOrderQuote.organizationId, quote.organizationId),
         ),
       );
-    // REQ-QPUB-003 [HIGH RISK]: a decided quote's public links stop working.
     await revokeActiveTokensForQuote(o, {
       organizationId: order.organizationId,
       quoteId: quote.id,

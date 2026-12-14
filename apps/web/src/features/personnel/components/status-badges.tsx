@@ -4,7 +4,6 @@ import {
 } from '@calibra-facil/schemas/machines'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
-/** A competence's status pill. */
 export function CompetenceStatusBadge({
   status,
   className,
@@ -23,7 +22,6 @@ export function CompetenceStatusBadge({
   )
 }
 
-/** A training record's status pill; `prefix` leads the label ("Status do treinamento: "). */
 export function TrainingStatusBadge({
   status,
   prefix = '',

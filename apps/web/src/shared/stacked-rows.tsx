@@ -5,18 +5,11 @@ import { ChevronRightIcon, type LucideIcon } from 'lucide-react'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * The phone layout of a list: a card of stacked rows, one whole-row link each.
- * Lists render it below `md` (`md:hidden`) next to their `DataTable`
- * (`hidden md:block`), so a phone reads a title, a subtitle and two or three
- * facts per row instead of scrolling a six-column table sideways.
- */
 export function StackedRows({
   label,
   className,
   children,
 }: {
-  /** Accessible name of the list ("Clientes"). */
   label: string
   className?: string
   children: ReactNode
@@ -37,11 +30,6 @@ export function StackedRows({
 
 type RowLinkProps = { className: string; children: ReactNode }
 
-/**
- * A stable key for each fact, so a row whose facts change or reorder keeps the
- * right DOM node: the text of a string or number, a React element's own `key`,
- * else its position. A repeated fact gets its n-th occurrence appended.
- */
 function factKeys(facts: ReadonlyArray<ReactNode>): Array<[string, ReactNode]> {
   const seen = new Map<string, number>()
   return facts.map((fact, position) => {
@@ -57,7 +45,6 @@ function factKeys(facts: ReadonlyArray<ReactNode>): Array<[string, ReactNode]> {
   })
 }
 
-/** What renders nothing: a number, even 0, is a fact; these are not. */
 function hasContent(fact: ReactNode): boolean {
   return (
     fact !== null &&
@@ -75,17 +62,11 @@ export function StackedRow({
   badge,
   facts,
 }: {
-  /**
-   * Renders the row's link: `link={(p) => <Link to="…" params={…} {...p} />}`.
-   * It receives the row's className and content.
-   */
   link: (props: RowLinkProps) => ReactNode
   icon?: LucideIcon
   title: ReactNode
   subtitle?: ReactNode
-  /** Right of the title: a `StatusBadge`. */
   badge?: ReactNode
-  /** Small muted facts under the subtitle. Empty ones are skipped; 0 is not empty. */
   facts?: ReadonlyArray<ReactNode>
 }) {
   const shownFacts = facts?.filter(hasContent) ?? []
@@ -130,13 +111,11 @@ export function StackedRow({
   )
 }
 
-/** Placeholder rows while a phone list loads. */
 export function StackedRowsSkeleton({
   rows = 4,
   label,
 }: {
   rows?: number
-  /** Accessible name of the loading list ("Carregando clientes"). */
   label?: string
 }) {
   return (
@@ -146,7 +125,6 @@ export function StackedRowsSkeleton({
       aria-label={label ?? t`Carregando`}
       className="divide-y overflow-hidden rounded-xl border bg-card"
     >
-      {/* Placeholders have no identity and never reorder: a slot name is the key. */}
       {Array.from({ length: rows }, (_row, slot) => `slot-${slot}`).map(
         (key) => (
           <div key={key} className="flex items-start gap-3 px-3.5 py-3">

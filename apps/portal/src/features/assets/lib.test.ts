@@ -91,7 +91,6 @@ describe("formatSpecificationValue", () => {
   });
 
   it("never reformats an identifier: only number fields get number formatting", () => {
-    // An Inmetro registration is text, whatever it looks like.
     expect(formatSpecificationValue("00123", undefined, "text")).toBe("00123");
     expect(formatSpecificationValue("12345678", undefined, "text")).toBe(
       "12345678",
@@ -100,7 +99,6 @@ describe("formatSpecificationValue", () => {
     expect(formatSpecificationValue(12345678, undefined, "text")).toBe(
       "12345678",
     );
-    // A key outside the blueprint (no type): a string stays as typed.
     expect(formatSpecificationValue("00123")).toBe("00123");
     expect(formatSpecificationValue("12345678")).toBe("12345678");
   });
@@ -215,7 +213,6 @@ describe("specificationRows", () => {
         { definition },
       ),
     ).toEqual([
-      // The stored pressureUnit wins over the blueprint's default "bar".
       { key: "rangeMax", label: "Faixa máx.", value: "150 psi" },
       { key: "pressureUnit", label: "Unidade de pressão", value: "psi" },
       { key: "accuracyClass", label: "Classe de exatidão", value: "1,0" },

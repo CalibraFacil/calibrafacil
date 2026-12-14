@@ -67,9 +67,6 @@ interface FormulaContextSource {
 export function createMethodCalculationEngine(): CalculationEngine {
   return createCalculationEngine({
     ...METHOD_ENGINE_OPTIONS,
-    // Unlike server-side execution, the preview evaluates each formula
-    // against the full variable context (every binding plus inline
-    // statistics), so unused inputs are expected and must not reject.
     rejectUnusedInputs: false,
   })
 }
@@ -542,7 +539,6 @@ function rewriteRuntimeConditionals(
   let searchIndex = 0
 
   while (searchIndex < output.length) {
-    // react-doctor-disable-next-line react-doctor/js-set-map-lookups -- String.indexOf(substr, fromIndex) substring scan, not an array membership lookup
     const startIndex = output.indexOf('if_zero(', searchIndex)
     if (startIndex < 0) break
 

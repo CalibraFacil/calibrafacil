@@ -23,11 +23,6 @@ export type ServiceOrderDocumentData = {
     email?: string | null;
     address?: string | null;
     logoUrl?: string | null;
-    /**
-     * Permissionária authorization number + UF (e.g. "0123/RS") from the RBMLQ-I.
-     * Mandatory OS content for legal-metrology repairs (Portaria Inmetro nº 65/2015); the
-     * repairer's own seal also carries it. Optional so non-regulated docs omit it.
-     */
     authorizationNumber?: string | null;
   };
   unit?: { name: string | null };
@@ -47,16 +42,7 @@ export type ServiceOrderDocumentData = {
     patrimonyNumber?: string | null;
     tag?: string | null;
     observedIdentification?: string | null;
-    /**
-     * Blueprint-driven instrument specs, ordered for print (capacity/resolution for a
-     * balança, pressure range for a manômetro, etc.). Frozen at intake; falls back to
-     * the live asset-type blueprint for snapshots created before migration 0056.
-     */
     specs?: Array<{ label: string; value: string }>;
-    /**
-     * Legal-metrology regime of the instrument. The marca-de-selagem / Marca de Reparo blocks
-     * render IFF `metrologyRegime === 'LEGAL'` (Inmetro / RBMLQ-I legal control).
-     */
     metrologyRegime?: "INDUSTRIAL" | "LEGAL" | "UNKNOWN";
   };
   intake: {
@@ -75,15 +61,10 @@ export type ServiceOrderDocumentData = {
     terms?: string | null;
   };
   requestedServices?: string[];
-  /** How the instrument was received (Balcão / Transportadora / …). */
   intakeType?: string | null;
-  /** External / in-loco order: the technician travels to the client. */
   isExternalService?: boolean;
-  /** When the technician actually started the service/budget work. */
   serviceStartedAt?: Date | string | null;
-  /** Source/previous service order this one was derived from (e.g. recalibration). */
   previousServiceOrderNumber?: string | null;
-  /** Responsible technician of the source/previous service order. */
   previousTechnicianName?: string | null;
   qrCodeDataUrl?: string | null;
   publicUrl?: string | null;
@@ -344,11 +325,7 @@ function Cell({
   value?: unknown;
   fallback?: string;
   tall?: boolean;
-  /** Traceable identifiers (mark numbers, fiscal docs) print in the same
-   * monospace face as the OS number so every id reads as one family. */
   mono?: boolean;
-  /** Field meant to be completed by hand: an empty value renders a writing
-   * rule instead of the "absent data" em dash. */
   fillIn?: boolean;
   colSpan?: number;
 }) {
@@ -374,11 +351,6 @@ function Cell({
   );
 }
 
-/**
- * Renders the instrument's blueprint-driven specs as rows of three labeled cells
- * (only fields that have a value), so the
- * Equipamento section adapts to any asset type. Renders nothing when there are no specs.
- */
 function AssetSpecRows({
   specs,
 }: {
@@ -415,11 +387,6 @@ function CheckboxLine({
   );
 }
 
-/**
- * Host shown under the header QR. The full public URL (protocol + UUID path) wraps
- * to two-plus lines nobody types; the QR carries the exact link, the text only needs
- * to say where it leads.
- */
 function formatPublicUrlHost(publicUrl?: string | null) {
   if (!publicUrl) return null;
   const match = publicUrl.match(/^https?:\/\/([^/]+)/);
@@ -496,10 +463,6 @@ function Header({ data }: { data: ServiceOrderDocumentData }) {
   );
 }
 
-/**
- * Balanced delivery-receipt header. Uses flexbox (not a height-matched <table>) so the
- * lab block does not stretch to the QR column's height and leave a big blank gap.
- */
 const QR_CAPTION =
   "Leia o QR Code para acompanhar a OS e validar a autenticidade no portal.";
 
@@ -570,11 +533,6 @@ function ReceiptHeader({ data }: { data: ServiceOrderDeliveryReceiptData }) {
   );
 }
 
-/**
- * Open signature line (no enclosing box): an area to sign, the rule, the signer's
- * printed name, the role, and a free handwritten date. Spans half the page width so
- * the técnico / cliente pair fills the foot of the sheet.
- */
 function SignatureSlot({
   caption,
   role,
@@ -830,10 +788,6 @@ function DeliveryReceiptCopy({
                       </div>
                     </>
                   ) : (
-                    // The number already prints in the first column of this same
-                    // section — repeating it here
-                    // would give the reader two labels for one fact. The client via keeps
-                    // only the verification notice.
                     <span className="seal-note">
                       Marca de Reparo sujeita a verificação após o reparo pelo
                       IPEM / RBMLQ-I.
@@ -922,9 +876,6 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
           <tr>
             <Cell label="Cliente" value={data.customer.name} />
             <Cell label="Documento" value={data.customer.taxId} />
-            {/* Same field the dashboard edits as "Início da avaliação"
-                (serviceOrder.serviceStartedAt); the wording is kept identical
-                so the printed form and the screen never disagree. */}
             <Cell
               label="Início da avaliação"
               value={

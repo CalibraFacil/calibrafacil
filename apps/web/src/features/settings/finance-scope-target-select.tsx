@@ -1,10 +1,3 @@
-/**
- * Scope-aware, searchable target picker for finance automation exceptions.
- * Instead of typing a numeric record ID, the operator searches a named list —
- * customers, commercial agreements, or services. The emitted value matches what
- * the policy/rule APIs expect: the entity id (as a string) for customer /
- * agreement scopes, and the service name for service scope.
- */
 import { useState } from 'react'
 import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'

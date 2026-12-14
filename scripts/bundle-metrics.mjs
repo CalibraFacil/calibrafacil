@@ -1,11 +1,3 @@
-// Shared bundle measurement for the Vite apps (apps/web, apps/portal).
-//
-// The number that matters for first paint is the *initial graph*: the entry
-// module plus every file `dist/index.html` makes the browser fetch up front
-// (module scripts, `modulepreload` links, stylesheets). Vite lists the entry's
-// whole static-import closure as modulepreload, so a heavy library that is
-// pulled into a shared chunk shows up there even when no first-paint code
-// uses it. The entry file alone hides exactly that.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
@@ -29,11 +21,6 @@ export function detectBundleEntryAssets(html) {
   };
 }
 
-/**
- * Every local JS/CSS file `index.html` loads before any route code runs:
- * `<script src>`, `<link rel="modulepreload">` and `<link rel="stylesheet">`.
- * Returned as unique, root-relative URLs in document order.
- */
 export function detectInitialGraphAssets(html) {
   const js = [];
   const css = [];
@@ -118,12 +105,6 @@ export function readBundleMetricsFromDist(distDir) {
   });
 }
 
-/**
- * Budget checks over the initial graph (what `index.html` loads up front).
- * `forbiddenChunks` are chunk-name prefixes that must never be in it: charts
- * once leaked in through a shared helper and put 100 kB gzip on every page.
- * Returns `{ name, bytes, budget, ok }` rows plus the forbidden offenders.
- */
 export function evaluateInitialGraph(
   metrics,
   { jsBudget, jsGzipBudget, forbiddenChunks = [] },

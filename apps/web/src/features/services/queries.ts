@@ -89,7 +89,6 @@ export function serviceAuditLogQueryOptions(id: string) {
         data: log.data.map(
           (entry): ServiceAuditLogRecord => ({
             ...entry,
-            // The column is untyped JSON; the timeline reads it as a record.
             changes: isRecord(entry.changes) ? entry.changes : null,
           }),
         ),
@@ -214,11 +213,6 @@ export function useServiceAssetTypesData() {
   return useQuery(serviceAssetTypesQueryOptions())
 }
 
-/**
- * Row counts for the status filter tabs ("Todos 42 · Ativos 38 · Inativos 4"):
- * one `limit=1` request per status, reading only `pagination.total`. They
- * follow the search, so a tab never promises rows the list will not show.
- */
 export function useServicesStatusCounts({
   activeOrganizationId,
   enabled,
@@ -229,13 +223,7 @@ export function useServicesStatusCounts({
   activeOrganizationId: string | null
   enabled: boolean
   search: string
-  /** The status the list itself is filtered by ('' = all). */
   listStatus: ServicesListStatus | ''
-  /**
-   * The list's own total for `search` + `listStatus`, once the list has really
-   * answered (not a placeholder). That tab reads it instead of firing a second
-   * request for the same number.
-   */
   listTotal: number | undefined
 }) {
   const organizationId = activeOrganizationId ?? 'no-org'

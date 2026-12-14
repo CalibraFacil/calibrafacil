@@ -95,10 +95,6 @@ export async function processDocumentMessage(
       : await processJob(env, body.jobId, body.userId);
 
   if (!result.success && messageType !== "LABEL") {
-    // A transient failure (Gotenberg timeout, S3 hiccup) must not REJECT an
-    // approved calibration: the queue redelivers this message, and a REJECTED
-    // job would make that redelivery a no-op. So the job stays GENERATING_PDF
-    // until the last delivery, or until the failure is one retrying cannot fix.
     if (
       ("permanent" in result && result.permanent) ||
       isFinalDelivery(delivery)

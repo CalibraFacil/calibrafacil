@@ -1,28 +1,3 @@
-/**
- * service-orders-lab-scope.int.spec.ts — success paths of the laboratory service
- * order routes that the other service-order specs do not reach, each
- * with a cross-laboratory negative: laboratory B's order, quote or evaluation
- * used in laboratory A's session answers 404/400 and leaves B's rows untouched.
- *
- * Real DB + real RBAC (only the better-auth session is mocked, see
- * test/integration/setup.ts). The handlers run every statement in
- * `orgDb(lab).transaction`, so this file is what the RLS shadow report
- * (`pnpm --filter @calibra-facil/api rls:shadow-report --files ...`) replays as
- * `calibra_app` to prove the order workflow carries the laboratory in every
- * statement.
- *
- *   REQ-SOLAB-001  POST / opens an order (number, asset snapshot, event, "nova OS"
- *                  outbox row, document jobs); foreign ids are refused
- *   REQ-SOLAB-002  reads: GET /by-public-id, /:id/communications, /reports/summary,
- *                  /pending-calibration, GET + PATCH /settings
- *   REQ-SOLAB-003  PATCH /:id, assign-technician, repair-mark
- *   REQ-SOLAB-004  evaluation, quote, send, manual approval, execution, delivery,
- *                  close with billing document (the whole lifecycle, step by step)
- *   REQ-SOLAB-005  documents: intake, tag, delivery document and their PDF links
- *   REQ-SOLAB-006  certificate link / unlink
- *   REQ-SOLAB-007  every endpoint refuses another laboratory's order with 404 and
- *                  writes nothing
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -62,11 +37,6 @@ import { getQuoteDocumentDownloadUrl } from "../service-order.documents";
 import { serviceOrdersRouter } from "./service-orders";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
-// The document and quote-PDF jobs read what the request wrote and render PDFs;
-// they are not under test here (the enqueue itself is asserted).
 vi.mock("../../../lib/background-jobs", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../lib/background-jobs")>()),
   enqueueBackgroundJob: vi.fn(async () => ({ messageId: "test-job" })),
@@ -113,7 +83,6 @@ function intakeBody(lab: BillingLab, overrides: Record<string, unknown> = {}) {
   };
 }
 
-/** Opens an order of `lab` through the API (the "nova OS" path). */
 async function openOrder(lab: BillingLab) {
   const { status, body } = await call({
     path: "/",
@@ -145,7 +114,6 @@ async function eventTypes(orderId: number): Promise<string[]> {
   return rows.map((row) => row.eventType);
 }
 
-/** Every service-order row of a laboratory, serialized, for "nothing changed" checks. */
 async function snapshotOf(orgId: string): Promise<string> {
   const tables = [
     serviceOrder,
@@ -177,10 +145,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     vi.mocked(enqueueBackgroundJob).mockClear();
   });
 
-  // ===========================================================================
-  // REQ-SOLAB-001 — opening an order
-  // ===========================================================================
-
   it("REQ-SOLAB-001 [HIGH RISK]: POST / numbers the order per laboratory, snapshots the asset, logs the event and queues the 'nova OS' e-mail and document jobs; ids of another laboratory are refused", async () => {
     const { a, b } = await twoLabs();
     const technicianB = await seedExtraMember({
@@ -195,7 +159,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       status: "closed",
     });
 
-    // Refusals first: nothing is created for any of them.
     const refusals = [
       intakeBody(a, { assetId: b.assetId }),
       intakeBody(a, { customerId: b.customerId }),
@@ -256,7 +219,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
         .toSorted(),
     ).toEqual(["SERVICE_ORDER_INTAKE_DOCUMENT", "SERVICE_ORDER_TAG"]);
 
-    // The numbering sequence is per laboratory: B's first order is also 000001.
     loginAs({ userId: b.userId, organizationId: b.orgId });
     const createdB = await call({
       path: "/",
@@ -273,10 +235,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       b.orgId,
     ]);
   });
-
-  // ===========================================================================
-  // REQ-SOLAB-002 — reads and settings
-  // ===========================================================================
 
   it("REQ-SOLAB-002: GET /by-public-id, /:id/communications, /reports/summary and /pending-calibration read only the laboratory's orders", async () => {
     const { a, b } = await twoLabs();
@@ -325,7 +283,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       },
     ]);
 
-    // An order whose repair finished with "calibration required" and no job yet.
     const [execution] = await db
       .insert(serviceOrderExecution)
       .values({
@@ -398,10 +355,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       },
     ]);
   });
-
-  // ===========================================================================
-  // REQ-SOLAB-003 — editing
-  // ===========================================================================
 
   it("REQ-SOLAB-003: PATCH /:id, assign-technician and repair-mark change the laboratory's order (with events); another laboratory's technician is refused", async () => {
     const { a, b } = await twoLabs();
@@ -481,10 +434,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     ]);
   });
 
-  // ===========================================================================
-  // REQ-SOLAB-004 — the lifecycle
-  // ===========================================================================
-
   it("REQ-SOLAB-004 [HIGH RISK]: evaluation, quote, send, manual approval, execution, delivery and close (with billing document) run in the laboratory's transactions", async () => {
     const { a, b } = await twoLabs();
     const opened = await openOrder(a);
@@ -496,7 +445,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       unitRole: "technician",
     });
 
-    // --- evaluation -----------------------------------------------------------
     const evaluated = await call({
       path: `/${opened.id}/evaluations`,
       method: "POST",
@@ -524,7 +472,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     expect(revised.status).toBe(200);
     expect(revised.body.data.diagnosis).toBe("Fonte e capacitor danificados");
 
-    // --- quote ----------------------------------------------------------------
     const quoted = await call({
       path: `/${opened.id}/quotes`,
       method: "POST",
@@ -582,7 +529,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       .where(eq(serviceOrderQuoteItem.quoteId, quoteId));
     expect(quoteItems).toEqual([{ totalPriceCents: 18_000 }]);
 
-    // --- send ------------------------------------------------------------------
     vi.mocked(enqueueBackgroundJob).mockClear();
     const sent = await call({
       path: `/${opened.id}/quotes/${quoteId}/send`,
@@ -622,7 +568,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       expect.objectContaining({ type: "SERVICE_ORDER_QUOTE", quoteId }),
     ]);
 
-    // --- manual approval ---------------------------------------------------------
     const approved = await call({
       path: `/${opened.id}/quotes/${quoteId}/approve-manually`,
       method: "POST",
@@ -643,7 +588,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       .where(eq(serviceOrderPublicAccessToken.quoteId, quoteId));
     expect(revokedToken?.reason).toBe("decided");
 
-    // --- execution ---------------------------------------------------------------
     const started = await call({
       path: `/${opened.id}/execution/start`,
       method: "POST",
@@ -691,7 +635,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     expect(finished.status).toBe(200);
     expect((await orderRow(opened.id))?.status).toBe("awaiting_final_review");
 
-    // --- ready, deliver, close with billing --------------------------------------
     expect(
       (
         await call({
@@ -768,12 +711,10 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       "service_order.delivered",
       "service_order.closed",
     ]);
-    // Nothing of this was written for laboratory B.
     expect(await snapshotOf(b.orgId)).toBe(
       JSON.stringify(Array.from({ length: 14 }, () => [])),
     );
 
-    // --- reopen (restores the status the order left) --------------------------------
     const reopened = await call({
       path: `/${opened.id}/reopen`,
       method: "POST",
@@ -782,10 +723,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     expect(reopened.status).toBe(200);
     expect(reopened.body.data.status).toBe("delivered");
   });
-
-  // ===========================================================================
-  // REQ-SOLAB-005 — documents
-  // ===========================================================================
 
   it("REQ-SOLAB-005: intake document, tag and delivery document are issued (with events and jobs) and their PDF links resolve; another laboratory's order answers 404", async () => {
     const { a, b } = await twoLabs();
@@ -833,7 +770,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       "service_order.delivery_document_issued",
     ]);
 
-    // Before the PDFs are rendered there is no link.
     expect(
       (await call({ path: `/${opened.id}/intake-document.pdf` })).status,
     ).toBe(404);
@@ -859,7 +795,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       expect(link.body.url).toContain("docs/");
     }
 
-    // The quote PDF link.
     const [quote] = await withStatusRepair((tx) =>
       tx
         .insert(serviceOrderQuote)
@@ -880,7 +815,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     });
     expect(quotePdf.status).toBe(200);
     expect(quotePdf.body.url).toContain("docs/quote.pdf");
-    // A quote that is not on this order (or does not exist) has no link.
     expect(
       (await call({ path: `/${opened.id}/quotes/${quoteId + 1000}.pdf` }))
         .status,
@@ -899,7 +833,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
         })
         .returning({ id: serviceOrderQuote.id }),
     );
-    // Laboratory B's quote, by B's order id or through A's order id: 404.
     for (const path of [
       `/${orderB}/quotes/${quoteB?.id ?? 0}.pdf`,
       `/${opened.id}/quotes/${quoteB?.id ?? 0}.pdf`,
@@ -910,7 +843,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       await getQuoteDocumentDownloadUrl(ENV, opened.id, quoteId, b.orgId),
     ).toBeNull();
 
-    // Laboratory B: every document endpoint refuses, and issues nothing.
     const before = await snapshotOf(b.orgId);
     for (const probe of [
       { path: `/${orderB}/intake-document`, method: "POST" },
@@ -928,10 +860,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     }
     expect(await snapshotOf(b.orgId)).toBe(before);
   });
-
-  // ===========================================================================
-  // REQ-SOLAB-006 — certificate links
-  // ===========================================================================
 
   it("REQ-SOLAB-006: link and unlink a certificate of the laboratory's asset; another laboratory's job is refused", async () => {
     const { a, b } = await twoLabs();
@@ -966,10 +894,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       "service_order.certificate_unlinked",
     );
   });
-
-  // ===========================================================================
-  // REQ-SOLAB-007 — one probe per endpoint
-  // ===========================================================================
 
   it("REQ-SOLAB-007 [HIGH RISK]: every endpoint refuses another laboratory's order with 404 and leaves its rows untouched", async () => {
     const { a, b } = await twoLabs();
@@ -1141,7 +1065,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       ]),
     );
     expect(await snapshotOf(b.orgId)).toBe(before);
-    // Nothing was written for A either (B's order never reached A's rows).
     expect(
       await db
         .select({ id: serviceOrderEventLog.id })

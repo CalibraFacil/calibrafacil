@@ -2,20 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { listCalibraApiPolicyEntries } from "./data-policy";
 
-/**
- * Audit decision Q13 narrows the offline mode to three things:
- *
- * 1. field capture: an assigned job's execution from a read-only pack of
- *    method and standards (readings, environment, attachments), saved as a
- *    draft and submitted (the cloud checks the submit on sync);
- * 2. intake: create a service order or a minimal asset stub;
- * 3. reference reads: customers, assets, standards, the job's method.
- *
- * Everything else is online-only. This list is the contract: adding a local
- * method to the registry without extending Q13 (and this list) fails here.
- */
 const Q13_OFFLINE_METHODS = [
-  // field capture
   "jobs.list",
   "jobs.get",
   "jobs.saveExecution",
@@ -25,11 +12,9 @@ const Q13_OFFLINE_METHODS = [
   "environmentalLimits.list",
   "environmentalLimits.effective",
   "standards.listCompositionProfiles",
-  // intake
   "serviceOrders.create",
   "assets.create",
   "assetTypes.list",
-  // reference reads
   "customers.list",
   "customers.get",
   "assets.list",
@@ -41,7 +26,6 @@ const Q13_OFFLINE_METHODS = [
   "serviceOrders.list",
   "serviceOrders.get",
   "serviceOrders.getByPublicId",
-  // the sync/conflict machinery that field capture and intake depend on
   "sync.getSession",
   "sync.reconcile",
   "sync.listConflicts",
@@ -52,7 +36,6 @@ const Q13_OFFLINE_METHODS = [
   "sync.requeueDeadEvent",
 ] as const;
 
-/** Methods outside the Q13 offline scope: online-only. */
 const RECLASSIFIED_TO_CLOUD_ONLY = [
   "dashboard.getStats",
   "customers.create",

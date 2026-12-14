@@ -51,15 +51,6 @@ const CARD_COPY = {
   },
 } as const
 
-/**
- * The record of an approved (or superseded) calibration: the same skeleton
- * as a job under work, every stage done and the certificate the resting one.
- * Immutable (ISO/IEC 17025 7.8.8): the primary is the certificate itself
- * ("Baixar certificado"); every change goes through the certificate's
- * lifecycle in the `⋯` panel (the amendment, the withdrawal, the 7.10
- * non-conformance), each behind its dialog with a written reason and the
- * server's answer.
- */
 export function ApprovedJobRecord({
   job,
   onRefresh,
@@ -102,7 +93,6 @@ export function ApprovedJobRecord({
               ...issuedRecordPanelActions(job, actions, {
                 download: true,
                 amend: true,
-                // The label is ONE command, in the certificate row's menu.
                 label: false,
               }),
               registerNcAction(
@@ -110,7 +100,6 @@ export function ApprovedJobRecord({
                 { navigate, can },
               ),
             ]}
-            // The download is listed first in ⋯ too (Enter runs it).
             primaryId="download"
           />
         }

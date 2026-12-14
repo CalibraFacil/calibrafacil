@@ -73,12 +73,6 @@ import {
 } from '@/lib/technician-scope'
 import { serviceOrderDetailQueryOptions } from '@/features/service-orders/queries'
 
-/**
- * The queues a front desk works through, the views panel's Operação queues
- * with the same names ("Aguardando cliente", "Prontas para retirada"); every
- * other status ("Em reparo" included) is in the "Mais status" menu, which
- * also keeps the tabs short enough for a phone.
- */
 const QUICK_FILTERS = [
   { value: 'awaiting_tech_evaluation', label: msg`Aguardando avaliação` },
   { value: 'awaiting_quote_approval', label: msg`Aguardando cliente` },
@@ -93,8 +87,6 @@ function isQuickFilter(status: ServiceOrderStatus | '') {
 }
 
 function serviceOrderPath(order: ServiceOrderListItem) {
-  // Must match the link the prewarm is for: the public id, the one the detail
-  // route is keyed by (the numeric id would warm `by-public-id/<serial>`, a 404).
   return `/dashboard/service-orders/${order.publicId}`
 }
 
@@ -125,7 +117,6 @@ function ServiceOrderDetailLink({
   )
 }
 
-/** Urgent, warranty and contract orders say so next to their number. */
 function PriorityBadge({
   priority,
 }: {
@@ -159,8 +150,6 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
       <TwoLineCell
         primary={
           <span className="flex items-center gap-2">
-            {/* The row is the list's tab stop (peek); the link stays for
-                Cmd/Ctrl-click and a new tab. */}
             <ServiceOrderDetailLink
               order={row.original}
               tabIndex={-1}
@@ -176,8 +165,6 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
     ),
   },
   {
-    // Customer and instrument share the width the other columns leave, and
-    // truncate first (tooltip on the cut name).
     accessorKey: 'customerName',
     header: () => t`Cliente`,
     meta: columnFit({ flex: 'half-from-xl' }),
@@ -255,7 +242,6 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
 export function ServiceOrdersPage({
   technician,
 }: {
-  /** `me`: only the orders assigned to the signed-in user (the route's validated `?technician=`). */
   technician?: TechnicianScope
 } = {}) {
   const navigate = useNavigate()
@@ -277,15 +263,12 @@ export function ServiceOrdersPage({
     'status',
     parseAsStringLiteral([...SERVICE_ORDER_STATUS.states, '']).withDefault(''),
   )
-  // Written only to drop the scope; the value itself comes from the route.
   const [, setTechnicianParam] = useQueryState('technician')
   const personalViews = usePersonalViews({
     listKey: 'service-orders',
     keys: ['status', 'query', 'technician'],
     tabKey: 'status',
   })
-  // The box follows the keys; the list and the tab counts follow the committed
-  // (URL) value, which trails the last key by the debounce.
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -294,7 +277,6 @@ export function ServiceOrdersPage({
     },
   })
   const committedSearch = search.trim()
-  // A scoped list waits for the session rather than flash everyone's orders.
   const enabled =
     Boolean(activeOrganizationId) && !isContextSwitching && scope.ready
 
@@ -309,8 +291,6 @@ export function ServiceOrdersPage({
       ...(technicianId ? { technicianId } : {}),
     })
 
-  // A status picked from the select that has no quick tab gets one of its own,
-  // so exactly one tab is always pressed.
   const extraStatus =
     statusFilter && !isQuickFilter(statusFilter) ? statusFilter : null
   const counts = useServiceOrderStatusCounts({
@@ -324,8 +304,6 @@ export function ServiceOrdersPage({
     ],
     ...(technicianId ? { technicianId } : {}),
   })
-  // The header states facts about the orders in scope (the laboratory's, or
-  // the technician's own), not about the search: its numbers ignore the box.
   const headerCounts = useServiceOrderStatusCounts({
     activeOrganizationId,
     enabled,
@@ -545,9 +523,6 @@ export function ServiceOrdersPage({
                         }
                         subtitle={order.customerName}
                         facts={[
-                          // The status label can be long ("Aguardando aprovação
-                          // do orçamento"): it gets a line of its own instead
-                          // of competing with the number for the title row.
                           <ServiceOrderStatusBadge
                             key="status"
                             status={orderStatus(order)}

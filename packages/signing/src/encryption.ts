@@ -1,12 +1,7 @@
-/**
- * Encryption utilities for secure storage of certificate passwords
- * Uses AES-256-GCM for encryption
- */
-
 import { createCipheriv, createDecipheriv, randomBytes } from "crypto";
 
 const ALGORITHM = "aes-256-gcm";
-const IV_LENGTH = 12; // GCM recommended IV length
+const IV_LENGTH = 12;
 const AUTH_TAG_LENGTH = 16;
 const ENCRYPTED_BLOB_PREFIX = "enc:v1:";
 
@@ -18,13 +13,6 @@ function getValidatedKey(masterKey: string): Buffer {
   return key;
 }
 
-/**
- * Encrypt a password using AES-256-GCM
- *
- * @param password - The password to encrypt
- * @param masterKey - 256-bit master key (32 bytes, base64 encoded)
- * @returns Object containing encrypted password and IV (both base64 encoded)
- */
 export function encryptPassword(
   password: string,
   masterKey: string,
@@ -41,7 +29,6 @@ export function encryptPassword(
 
   const authTag = cipher.getAuthTag();
 
-  // Combine encrypted data and auth tag
   const combined = Buffer.concat([encrypted, authTag]);
 
   return {
@@ -50,14 +37,6 @@ export function encryptPassword(
   };
 }
 
-/**
- * Decrypt a password using AES-256-GCM
- *
- * @param encryptedPassword - The encrypted password (base64 encoded)
- * @param iv - The initialization vector (base64 encoded)
- * @param masterKey - 256-bit master key (32 bytes, base64 encoded)
- * @returns The decrypted password
- */
 export function decryptPassword(
   encryptedPassword: string,
   iv: string,
@@ -68,7 +47,6 @@ export function decryptPassword(
   const ivBuffer = Buffer.from(iv, "base64");
   const combined = Buffer.from(encryptedPassword, "base64");
 
-  // Extract encrypted data and auth tag
   const encrypted = combined.subarray(0, combined.length - AUTH_TAG_LENGTH);
   const authTag = combined.subarray(combined.length - AUTH_TAG_LENGTH);
 
@@ -83,11 +61,6 @@ export function decryptPassword(
   return decrypted.toString("utf8");
 }
 
-/**
- * Encrypt binary data using AES-256-GCM.
- *
- * Output format: `enc:v1:<base64(iv + ciphertext + authTag)>`
- */
 export function encryptBinary(
   data: Buffer | Uint8Array,
   masterKey: string,
@@ -106,9 +79,6 @@ export function encryptBinary(
   return `${ENCRYPTED_BLOB_PREFIX}${payload}`;
 }
 
-/**
- * Decrypt binary data produced by `encryptBinary`.
- */
 export function decryptBinary(
   encryptedBlob: string,
   masterKey: string,
@@ -138,12 +108,6 @@ export function decryptBinary(
   return Buffer.concat([decipher.update(encrypted), decipher.final()]);
 }
 
-/**
- * Generate a new 256-bit master key
- * Use this to generate a key for SIGNING_MASTER_KEY secret
- *
- * @returns Base64 encoded 256-bit key
- */
 export function generateMasterKey(): string {
   return randomBytes(32).toString("base64");
 }

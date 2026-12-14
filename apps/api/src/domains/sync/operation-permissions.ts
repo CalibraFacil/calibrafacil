@@ -12,27 +12,6 @@ import {
   hasPermissionLocally,
 } from "../../middleware/permission";
 
-/**
- * Who may push which desktop operation.
- *
- * Each operation carries the permission of the online route that does the same
- * thing (a quote, a delivery document, a non-conformance, a service order),
- * evaluated per event against the pushing member with the helper the online
- * guard uses (`requirePermission`: `getEffectivePermissionRole` +
- * `hasPermissionLocally`), so a technician or operator cannot do offline what
- * the online routes deny them.
- *
- * The permission lives in the push-operation table of the contract
- * (`SYNC_OPERATIONS`, packages/contracts/src/sync-protocol.ts), which is exhaustive
- * by type: adding an operation to the push protocol fails to compile there until
- * someone says who may send it. The contract states resources and actions as plain
- * strings (it cannot import the access-control statements), so
- * {@link syncOperationPermission} checks the names against them.
- * `operation-permissions.spec.ts` (REQ-SYNC-RBAC-2) compares each entry with the
- * `permission` of the endpoint definition its `onlineRoute` names (the field `mount`
- * applies as the route's guard) and fails when they disagree.
- */
-/** The permission an operation needs, as the access-control statements spell it. */
 export function syncOperationPermission(
   operation: SyncCommandOperation,
 ): PermissionCheck {
@@ -45,30 +24,13 @@ export function syncOperationPermission(
   return permission;
 }
 
-// Fail at load, not on the first push of that operation, when the table names a
-// resource or action the access control does not have.
 for (const operation of SYNC_COMMAND_OPERATIONS) {
   syncOperationPermission(operation);
 }
 
-/**
- * The attachment endpoints (`/api/sync/attachments/*`) and the
- * `create_local_attachment` event share one permission: an attachment is field
- * evidence captured by whoever may start work on the lab's records.
- */
 export const SYNC_ATTACHMENT_PERMISSION: PermissionCheck =
   syncOperationPermission("create_local_attachment");
 
-/**
- * The member as the event's own unit sees them. `memberData.unitRole` is the role
- * in the ACTIVE unit (the `x-active-unit-id` header, or the first accessible unit:
- * the desktop sends no header), but the apply writes into the event's unit, so a
- * member who is a technician in one unit and a plain member in another must not
- * borrow the first role for the second. The unit is the one the apply uses:
- * `event.unitId`, then a numeric `payload.unitId` (job drafts and service-order
- * intakes read it), then the active unit. A unit the member has no assignment in
- * gives no unit role (so no unit elevation).
- */
 export function memberForEventUnit(
   member: Pick<MemberData, "role" | "activeUnitId" | "accessibleUnits">,
   event: { unitId: number | null; payload?: unknown },
@@ -93,11 +55,6 @@ export type SyncPermissionDecision =
   | { allowed: true }
   | { allowed: false; code: OutboxRejectionCode; reason: string };
 
-/**
- * Whether the pushing member may send `operation`. The same evaluation as the
- * online `requirePermission` middleware: the member's effective role (a unit
- * role elevates only on unit-scoped resources) against the permission.
- */
 export function authorizeSyncOperation(
   member: Pick<MemberData, "role" | "unitRole">,
   operation: SyncCommandOperation,

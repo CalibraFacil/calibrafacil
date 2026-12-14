@@ -5,11 +5,6 @@ import {
 import { type OfficialCompiledExecution } from './types'
 import { toRecord } from '@calibra-facil/shared/record'
 
-/**
- * The compiled method frozen on a job, or null when the snapshot has none (or
- * a shape the worksheet cannot read: it then calculates from the plain
- * formulas/validations of the snapshot).
- */
 export function readCompiledMethodSnapshot(
   value: unknown,
 ): CompiledMethodSnapshot | null {

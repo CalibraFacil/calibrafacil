@@ -69,7 +69,6 @@ describe("printer profile repository", () => {
     expect(getDefaultPrinterProfile(database)?.id).toBe("office");
     const all = listPrinterProfiles(database);
     expect(all).toHaveLength(2);
-    // Ordered default-first.
     expect(all[0]?.id).toBe("office");
     expect(all.filter((profile) => profile.isDefault)).toHaveLength(1);
   });

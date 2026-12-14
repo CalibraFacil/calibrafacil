@@ -1,24 +1,3 @@
-/**
- * jobs.int.spec.ts — Real-DB + real-RBAC integration tests for the calibration
- * approval workflow (ISO/IEC 17025 separation-of-duties + approved-immutable).
- *
- * Only the better-auth session and background-jobs/notifications side-effects are
- * mocked (see test/integration/setup.ts for the session mock).  requireLabAuth →
- * requireOrganization → withLabPermission and buildUnitScopeCondition run for
- * real against the seeded Postgres.  The signatory gate is a real DB query that
- * auto-passes when no authorized_signatory rows exist (our case in every test).
- *
- * Proven properties (oracle):
- *   REQ-JOB-001  Tenant isolation on approve: org A cannot act on org B's REVIEW job
- *   REQ-JOB-002  Approve requires REVIEW: distinct-admin → 2xx + GENERATING_PDF; DRAFT → 400; APPROVED → 400
- *   REQ-JOB-003  Reject requires REVIEW: REVIEW → 200 + REJECTED; DRAFT → 400
- *   REQ-JOB-004  Role separation: technician/operator/member cannot approve (403)
- *   REQ-JOB-005  Four-eyes by identity: self-approval blocked when alternate exists; solo-lab exempt; distinct approver allowed
- *   REQ-JOB-006  Approved immutable: DELETE APPROVED → 400 (editing one is REQ-LC-4a, job-lifecycle-entry-points)
- *   REQ-JOB-007  Tenant isolation on read: GET / returns only own org; GET /:id cross-tenant → not found
- *   REQ-JOB-008  Unauthenticated approve → 401
- */
-
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { changeJobBeforeNextTransaction } from "../../../../test/integration/job-cas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -60,13 +39,6 @@ import { seedOrg } from "../../../../test/integration/seed";
 import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// ---------------------------------------------------------------------------
-// Mock background jobs and notifications — these are side-effects we don't want
-// to exercise in an approval-workflow correctness test.  The signatory gate runs
-// for real against the DB; it auto-passes when no authorized_signatory rows
-// exist (which is the case in every test below).
-// ---------------------------------------------------------------------------
-
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
 }));
@@ -75,14 +47,8 @@ vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn().mockResolvedValue(undefined),
 }));
 
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline so this file is fully self-contained and
-// parallel worktrees cannot conflict with the shared seed.ts.
-// ---------------------------------------------------------------------------
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Insert a minimal CLIENT org (required for customer.authOrganizationId FK). */
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -96,10 +62,6 @@ async function seedClientOrg(clientOrgId: string): Promise<void> {
   );
 }
 
-/**
- * Seed a customer owned by a LAB org.
- * Returns customer.id (FK for calibration_job.customer_id).
- */
 async function seedCustomer(params: {
   labOrgId: string;
   clientOrgId: string;
@@ -117,7 +79,6 @@ async function seedCustomer(params: {
   return row.id;
 }
 
-/** Seed an assetType. Returns assetType.id. */
 async function seedAssetType(slug: string): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -131,7 +92,6 @@ async function seedAssetType(slug: string): Promise<number> {
   return row.id;
 }
 
-/** Seed an asset. Returns asset.id. */
 async function seedAsset(params: {
   unitId: number;
   customerId: number;
@@ -144,7 +104,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.unitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: "Test Instrument",
@@ -157,7 +116,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/** Seed a service. Returns service.id. */
 async function seedService(params: {
   organizationId: string;
   unitId: number;
@@ -175,10 +133,6 @@ async function seedService(params: {
   return row.id;
 }
 
-/**
- * Minimal valid MethodSnapshot (matches the MethodSnapshot type defined in
- * @calibra-facil/db/schema — required NOT-NULL JSONB on calibration_job).
- */
 function minimalMethodSnapshot() {
   return {
     methodId: 1,
@@ -193,7 +147,6 @@ function minimalMethodSnapshot() {
   } satisfies Record<string, unknown>;
 }
 
-/** All valid calibration_job status values (mirrors the DB $type). */
 type JobStatus =
   | "DRAFT"
   | "IN_PROGRESS"
@@ -204,10 +157,6 @@ type JobStatus =
   | "CANCELED"
   | "SUPERSEDED";
 
-/**
- * Seed a calibration_job row with all required FKs.
- * Returns the DB-assigned numeric id.
- */
 async function seedJob(params: {
   jobId: string;
   organizationId: string;
@@ -242,11 +191,6 @@ async function seedJob(params: {
   return row.id;
 }
 
-/**
- * Seed a complete domain fixture for a single org: org + unit + user + member +
- * client-org + customer + assetType + asset + method + service.
- * Returns all IDs needed to seed a calibration job.
- */
 async function seedJobFixture(params: {
   orgId: string;
   userId: string;
@@ -282,16 +226,11 @@ async function seedJobFixture(params: {
   return { ...org, customerId, assetTypeId, assetId, serviceId };
 }
 
-// ---------------------------------------------------------------------------
-
 describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // =========================================================================
-  // REQ-JOB-001: Tenant isolation on approve
-  // =========================================================================
   it("REQ-JOB-001: approve org B's REVIEW job as org A admin → not actionable; DB job stays REVIEW", async () => {
     const orgA = await seedJobFixture({
       orgId: "org-a",
@@ -315,7 +254,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       status: "REVIEW",
     });
 
-    // Org A admin tries to approve org B's job by its numeric DB id
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
     const res = await jobsRouter.request(`/${jobBId}/approve`, {
       method: "POST",
@@ -323,10 +261,8 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       body: JSON.stringify({ reason: "Cross-tenant approve attempt" }),
     });
 
-    // resolveJobRouteId scopes by org+unit → id not found under org A's session
     expect(res.status).toBe(404);
 
-    // Verify org B's job was NOT touched
     const [row] = await db
       .select({ status: calibrationJob.status })
       .from(calibrationJob)
@@ -334,9 +270,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(row?.status).toBe("REVIEW");
   });
 
-  // =========================================================================
-  // REQ-JOB-002: Approve requires REVIEW status
-  // =========================================================================
   it("REQ-JOB-002: distinct admin approves REVIEW job → 2xx + status GENERATING_PDF + approvedBy set; DRAFT → 400; APPROVED → 400", async () => {
     const fixture = await seedJobFixture({
       orgId: "org-a",
@@ -344,7 +277,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       tagSuffix: "a",
     });
 
-    // Seed a second admin (distinct approver for four-eyes)
     const approverUserId = "user-a-approver";
     await db.insert(user).values({
       id: approverUserId,
@@ -359,7 +291,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
     });
 
-    // Seed REVIEW job (technicianId = user-a, createdBy = user-a)
     const reviewJobId = await seedJob({
       jobId: "JOB-REVIEW-001",
       organizationId: "org-a",
@@ -372,7 +303,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       status: "REVIEW",
     });
 
-    // Approve as DISTINCT admin → expect 2xx
     loginAs({ userId: approverUserId, organizationId: "org-a" });
     const approveRes = await jobsRouter.request(`/${reviewJobId}/approve`, {
       method: "POST",
@@ -395,7 +325,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(approvedRow?.status).toBe("GENERATING_PDF");
     expect(approvedRow?.approvedBy).toBe(approverUserId);
 
-    // --- 2b: DRAFT job approve → 400 ---
     const draftJobId = await seedJob({
       jobId: "JOB-DRAFT-002",
       organizationId: "org-a",
@@ -414,14 +343,12 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     });
     expect(draftApproveRes.status).toBe(400);
 
-    // DB: still DRAFT
     const [draftRow] = await db
       .select({ status: calibrationJob.status })
       .from(calibrationJob)
       .where(eq(calibrationJob.id, draftJobId));
     expect(draftRow?.status).toBe("DRAFT");
 
-    // --- 2c: APPROVED job approve → 400 ---
     const approvedJobId = await seedJob({
       jobId: "JOB-APPROVED-003",
       organizationId: "org-a",
@@ -450,12 +377,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(approvedJobRow?.status).toBe("APPROVED");
   });
 
-  // =========================================================================
-  // Approval advances the asset's calibration dates: last_calibration_date
-  // moves to the job's performed_at (forward-only) and next_calibration_date
-  // is re-derived from the CUSTOMER-owned interval — without this, the due
-  // sweeps keep re-reminding for an instrument that was just calibrated.
-  // =========================================================================
   it("approval advances asset last_calibration_date + derives next from the customer interval", async () => {
     const fixture = await seedJobFixture({
       orgId: "org-a",
@@ -463,7 +384,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       tagSuffix: "a",
     });
 
-    // Customer-owned interval (portal-set) + an older last-calibration date.
     await db
       .update(asset)
       .set({
@@ -518,19 +438,11 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(assetRow?.lastCalibrationDate?.toISOString()).toBe(
       "2026-06-10T00:00:00.000Z",
     );
-    // Derived: performed_at + 12 months (customer interval).
     expect(assetRow?.nextCalibrationDate?.toISOString()).toBe(
       "2027-06-10T00:00:00.000Z",
     );
   });
 
-  // =========================================================================
-  // REQ-RELIA-011: approving a job persists the AS-FOUND reliability verdict
-  // (margem_conformidade_antes) derived from the frozen results. The as-found
-  // margins [0.5, -0.1, 0.3] include an out-of-tolerance point → NON_CONFORMING.
-  // This proves the wiring; the verdict math itself is unit-tested in
-  // as-found-reliability-verdict.spec.ts (incl. the no-as-left-fallback guard).
-  // =========================================================================
   it("REQ-RELIA-011: approval persists as_found_conformity + as_found_margins from results", async () => {
     const fixture = await seedJobFixture({
       orgId: "org-a",
@@ -584,9 +496,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(row?.asFoundMargins).toEqual([0.5, -0.1, 0.3]);
   });
 
-  // =========================================================================
-  // REQ-JOB-003: Reject requires REVIEW status
-  // =========================================================================
   it("REQ-JOB-003: reject REVIEW job → 200 + REJECTED; reject DRAFT job → 400", async () => {
     const fixture = await seedJobFixture({
       orgId: "org-a",
@@ -596,7 +505,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
 
     loginAs({ userId: fixture.userId, organizationId: "org-a" });
 
-    // --- 3a: REVIEW job → 200 + REJECTED ---
     const reviewJobId = await seedJob({
       jobId: "JOB-REJ-REVIEW-001",
       organizationId: "org-a",
@@ -618,14 +526,12 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     const rejectBody = await rejectRes.json();
     expect(rejectBody.data.status).toBe("REJECTED");
 
-    // DB: persisted as REJECTED
     const [rejectedRow] = await db
       .select({ status: calibrationJob.status })
       .from(calibrationJob)
       .where(eq(calibrationJob.id, reviewJobId));
     expect(rejectedRow?.status).toBe("REJECTED");
 
-    // --- 3b: DRAFT job → 400 ---
     const draftJobId = await seedJob({
       jobId: "JOB-REJ-DRAFT-002",
       organizationId: "org-a",
@@ -644,7 +550,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     });
     expect(draftRejectRes.status).toBe(400);
 
-    // DB: still DRAFT
     const [draftRow] = await db
       .select({ status: calibrationJob.status })
       .from(calibrationJob)
@@ -652,12 +557,7 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(draftRow?.status).toBe("DRAFT");
   });
 
-  // =========================================================================
-  // REQ-JOB-004: Role separation of duties (calibration:approve absent for
-  // technician, operator, member)
-  // =========================================================================
   it("REQ-JOB-004: technician → 403 on approve; operator → 403; member → 403; DB job stays REVIEW", async () => {
-    // Admin seeds org and objects; restricted-role users test the gate
     const admin = await seedJobFixture({
       orgId: "org-a",
       userId: "user-admin",
@@ -675,7 +575,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       status: "REVIEW",
     });
 
-    // Seed 3 additional users with restricted roles in the same org
     const restrictedRoles = [
       { userId: "user-tech", role: "technician" },
       { userId: "user-op", role: "operator" },
@@ -707,7 +606,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       expect(res.status, `Expected 403 for ${userId}`).toBe(403);
     }
 
-    // DB: job must still be REVIEW (no role had permission to change it)
     const [row] = await db
       .select({ status: calibrationJob.status })
       .from(calibrationJob)
@@ -715,13 +613,7 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(row?.status).toBe("REVIEW");
   });
 
-  // =========================================================================
-  // REQ-JOB-005: Four-eyes by identity (ISO/IEC 17025 §6.2.4)
-  // =========================================================================
   it("REQ-JOB-005: four-eyes — self-approve blocked when alternate admin exists; approved by distinct admin; solo-lab exempt", async () => {
-    // -----------------------------------------------------------------------
-    // Sub-test A: self-approval blocked (technicianId === approverId, alternate exists)
-    // -----------------------------------------------------------------------
     const userA = "user-a-four";
     const userB = "user-b-four";
 
@@ -731,7 +623,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       tagSuffix: "four",
     });
 
-    // Add second admin (userB = alternate approver)
     await db.insert(user).values({
       id: userB,
       name: "Second Admin",
@@ -745,7 +636,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
     });
 
-    // Job where technicianId = createdBy = userA
     const fourEyesJobId = await seedJob({
       jobId: "JOB-FOUR-001",
       organizationId: "org-four",
@@ -758,7 +648,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       status: "REVIEW",
     });
 
-    // userA tries to self-approve → 403 self_approval_blocked (alternate userB exists)
     loginAs({ userId: userA, organizationId: "org-four" });
     const selfApproveRes = await jobsRouter.request(
       `/${fourEyesJobId}/approve`,
@@ -772,16 +661,12 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     const selfApproveBody = await selfApproveRes.json();
     expect(selfApproveBody.code).toBe("self_approval_blocked");
 
-    // DB: still REVIEW
     const [blockedRow] = await db
       .select({ status: calibrationJob.status })
       .from(calibrationJob)
       .where(eq(calibrationJob.id, fourEyesJobId));
     expect(blockedRow?.status).toBe("REVIEW");
 
-    // -----------------------------------------------------------------------
-    // Sub-test B: distinct admin (userB) approves the same job → 2xx
-    // -----------------------------------------------------------------------
     loginAs({ userId: userB, organizationId: "org-four" });
     const distinctApproveRes = await jobsRouter.request(
       `/${fourEyesJobId}/approve`,
@@ -796,16 +681,12 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(distinctApproveBody.data.status).toBe("GENERATING_PDF");
     expect(distinctApproveBody.data.approvedBy).toBe(userB);
 
-    // -----------------------------------------------------------------------
-    // Sub-test C: solo lab — only one admin in the org, self-approval allowed
-    // -----------------------------------------------------------------------
     const soloUserId = "user-solo";
     const orgSolo = await seedJobFixture({
       orgId: "org-solo",
       userId: soloUserId,
       tagSuffix: "solo",
     });
-    // orgSolo has ONLY soloUserId as the single admin/member
 
     const soloJobId = await seedJob({
       jobId: "JOB-SOLO-001",
@@ -825,16 +706,12 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       headers: JSON_HEADERS,
       body: JSON.stringify({}),
     });
-    // Solo lab: no alternate approver found → exemption → 200
     expect(soloApproveRes.status).toBe(200);
     const soloBody = await soloApproveRes.json();
     expect(soloBody.data.status).toBe("GENERATING_PDF");
     expect(soloBody.data.approvedBy).toBe(soloUserId);
   });
 
-  // =========================================================================
-  // REQ-JOB-006: Approved job is immutable (ISO/IEC 17025 traceability)
-  // =========================================================================
   it("REQ-JOB-006: DELETE an APPROVED job → 400 + DB row still present+APPROVED", async () => {
     const fixture = await seedJobFixture({
       orgId: "org-a",
@@ -844,7 +721,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
 
     loginAs({ userId: fixture.userId, organizationId: "org-a" });
 
-    // Seed a job already in APPROVED state (simulates post-PDF-generation state)
     const approvedJobId = await seedJob({
       jobId: "JOB-IMMUTABLE-001",
       organizationId: "org-a",
@@ -856,7 +732,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       status: "APPROVED",
     });
 
-    // --- 6a: DELETE → 400 ---
     const deleteRes = await jobsRouter.request(`/${approvedJobId}`, {
       method: "DELETE",
       headers: JSON_HEADERS,
@@ -864,7 +739,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     });
     expect(deleteRes.status).toBe(400);
 
-    // DB: row must still exist and be APPROVED
     const [rowAfterDelete] = await db
       .select({ status: calibrationJob.status })
       .from(calibrationJob)
@@ -873,9 +747,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(rowAfterDelete?.status).toBe("APPROVED");
   });
 
-  // =========================================================================
-  // REQ-JOB-007: Tenant isolation on read
-  // =========================================================================
   it("REQ-JOB-007: GET / returns only org A's jobs — exact count; cross-tenant GET /:id → not found", async () => {
     const orgA = await seedJobFixture({
       orgId: "org-a",
@@ -888,7 +759,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       tagSuffix: "b",
     });
 
-    // Seed 2 jobs for org A and 1 for org B
     await seedJob({
       jobId: "JOB-A-001",
       organizationId: "org-a",
@@ -922,7 +792,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
 
     loginAs({ userId: orgA.userId, organizationId: "org-a" });
 
-    // List: should return exactly 2 (org A's)
     const listRes = await jobsRouter.request("/", { headers: JSON_HEADERS });
     expect(listRes.status).toBe(200);
     const listBody = await listRes.json();
@@ -932,17 +801,12 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
     expect(jobIds).toContain("JOB-A-002");
     expect(jobIds).not.toContain("JOB-B-001");
 
-    // Cross-tenant GET /:id: org A cannot read org B's job
     const getRes = await jobsRouter.request(`/${jobBDbId}`, {
       headers: JSON_HEADERS,
     });
-    // resolveJobRouteId scopes by org → null → 404
     expect(getRes.status).toBe(404);
   });
 
-  // =========================================================================
-  // REQ-JOB-008: Unauthenticated approve → 401
-  // =========================================================================
   it("REQ-JOB-008: unauthenticated approve request → 401", async () => {
     logout();
     const res = await jobsRouter.request("/some-job-id/approve", {
@@ -954,23 +818,6 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Accredited-scope (CMC) guard at approval.
-//
-// Proven properties:
-//   REQ-CMC-010  enforce mode + U below CMC → 422 scope_violation, job stays REVIEW
-//   REQ-CMC-011  enforce mode + documented override → approved WITHOUT seal
-//                (scope_override_justification frozen on the job)
-//   REQ-CMC-012  warn mode + violation → approved, classification stamped,
-//                no override recorded
-//   REQ-CMC-013  enforce mode + passing U → approved, status PASS
-// ---------------------------------------------------------------------------
-
-/**
- * MethodSnapshot with role-tagged per-point expanded uncertainty (mass). With
- * `unresolvableSecondTable` a second table is added whose uncertainty is in a
- * unit no CMC can be compared with (metres), so its point is `not_evaluated`.
- */
 function scopeGuardMethodSnapshot(
   options: {
     unresolvableSecondTable?: boolean;
@@ -1061,18 +908,12 @@ async function seedScopeGuardWorld(params: {
   orgId: string;
   userId: string;
   tagSuffix: string;
-  /** `null` = the lab never chose a mode (Q45: the default applies). */
   enforcementMode: "warn" | "enforce" | null;
   reportedU: number;
-  /** Calibrated point in grams; the scope line covers 0-500 g. */
   point?: number;
-  /** false = the unit has no accredited scope lines at all. */
   withScopeLines?: boolean;
-  /** Q52: a second row in the table with a point but no reported uncertainty. */
   rowWithoutUncertainty?: boolean;
-  /** Adds a second table whose point cannot be compared (-> partially evaluated). */
   unresolvableSecondTable?: boolean;
-  /** false = the lab's accreditation toggle is off. */
   accreditationActive?: boolean;
 }) {
   const fixture = await seedJobFixture({
@@ -1081,7 +922,6 @@ async function seedScopeGuardWorld(params: {
     tagSuffix: params.tagSuffix,
   });
 
-  // Accredited lab with the guard configured (CMC 0.01 g on 0–500 g).
   await db
     .update(organization)
     .set({
@@ -1091,9 +931,6 @@ async function seedScopeGuardWorld(params: {
       scopeEnforcementMode: params.enforcementMode,
     })
     .where(eq(organization.id, params.orgId));
-  // The work was done by a technician; the logged-in admin is the approver. An
-  // accredited lab has no solo exemption and must keep an
-  // authorized-signatory roster, so the approver is on it.
   const maker = `${params.userId}-maker`;
   await seedExtraMember({
     orgId: params.orgId,
@@ -1177,7 +1014,7 @@ describe("jobsRouter — accredited-scope (CMC) guard at approval (#427 Phase 1)
       userId: "user-cmc-block",
       tagSuffix: "cmc-block",
       enforcementMode: "enforce",
-      reportedU: 0.002, // below the 0.01 g CMC
+      reportedU: 0.002,
     });
 
     loginAs({ userId: "user-cmc-block", organizationId: "org-cmc-block" });
@@ -1248,7 +1085,6 @@ describe("jobsRouter — accredited-scope (CMC) guard at approval (#427 Phase 1)
     const res = await jobsRouter.request(`/${world.jobId}/approve`, {
       method: "POST",
       headers: JSON_HEADERS,
-      // A stray justification in warn mode must NOT downgrade the seal.
       body: JSON.stringify({ scopeOverrideJustification: "não se aplica" }),
     });
 
@@ -1272,7 +1108,7 @@ describe("jobsRouter — accredited-scope (CMC) guard at approval (#427 Phase 1)
       userId: "user-cmc-pass",
       tagSuffix: "cmc-pass",
       enforcementMode: "enforce",
-      reportedU: 0.02, // above the 0.01 g CMC
+      reportedU: 0.02,
     });
 
     loginAs({ userId: "user-cmc-pass", organizationId: "org-cmc-pass" });
@@ -1294,20 +1130,6 @@ describe("jobsRouter — accredited-scope (CMC) guard at approval (#427 Phase 1)
     expect(row?.scopeOverrideJustification).toBeNull();
   });
 });
-
-// ---------------------------------------------------------------------------
-// The accreditation seal is decided at approval from the frozen
-// scope verdict. Asserted on the FROZEN certificate input, which is what the
-// renderer, the public verification page and the portal read.
-//
-//   REQ-SEAL-001  PASS (every point compared, none adverse)  -> sealed
-//   REQ-SEAL-002  U below CMC, issued in warn mode            -> NO seal
-//   REQ-SEAL-003  point out of scope, issued in warn mode     -> NO seal
-//   REQ-SEAL-004  partially evaluated (a point not compared)  -> NO seal
-//   REQ-SEAL-005  unit without scope lines                    -> NO seal
-//   REQ-SEAL-006  enforce blocks an out-of-scope approval
-//   REQ-SEAL-007  the job detail carries the decision and the reason it was withheld
-// ---------------------------------------------------------------------------
 
 async function frozenSealOf(jobId: number) {
   const [row] = await db
@@ -1377,7 +1199,7 @@ describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () =>
       tagSuffix: "seal-oos",
       enforcementMode: "warn",
       reportedU: 0.02,
-      point: 600, // the scope line stops at 500 g
+      point: 600,
     });
 
     const res = await approveAs("user-seal-oos", "org-seal-oos", world.jobId);
@@ -1525,7 +1347,6 @@ describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () =>
     expect(await frozenSealOf(world.jobId)).toBeUndefined();
   });
 
-  // `enforce` is the default for an accredited lab that never chose.
   it("REQ-ENF-001 [HIGH RISK]: a lab that never chose a mode is ENFORCED while accredited: an adverse result is blocked", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-enf-default",
@@ -1629,15 +1450,6 @@ describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () =>
   });
 });
 
-// ---------------------------------------------------------------------------
-// Status guards: cancel allow-list, compare-and-set transitions, concurrency.
-// ---------------------------------------------------------------------------
-
-/**
- * A real, executable compiled method (one scalar error formula) so that submit
- * and execute get past the official-execution gate and reach their status
- * write. Compiled with the same engine the route executes with.
- */
 function executableMethodSnapshot() {
   const normalizedOptions = normalizeEngineOptions(METHOD_ENGINE_OPTIONS);
   const engine = createMethodExecutionEngine();
@@ -1719,16 +1531,7 @@ async function auditActions(id: number) {
   return rows.map((row) => row.action);
 }
 
-/**
- * Forces the interleaving of a lost compare-and-set, deterministically: the
- * handler has already read the job (that read is its first query), and right
- * before it opens the transaction that carries its status write, another
- * actor moves the job to `status`. A real race can serialise either way
- * (reject-then-cancel is legitimately 200 + 200), so asserting on a live race
- * is flaky; this fixes the order instead.
- */
 function changeStatusBeforeNextTransaction(id: number, status: JobStatus) {
-  // Skips the transactions that only name the organization (auth middleware).
   changeJobBeforeNextTransaction(id, { status });
 }
 
@@ -1815,7 +1618,6 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
 
   it("REQ-JOBST-005 [HIGH RISK]: cancel loses to a transition that lands between its read and its write → 409; the other actor's status stands; no cancel audit row", async () => {
     const { id } = await seedFixtureJob("REVIEW", "JOB-CAS-CANCEL-001");
-    // Someone rejects the job after cancel validated REVIEW.
     changeStatusBeforeNextTransaction(id, "REJECTED");
 
     const res = await cancel(id);
@@ -1994,8 +1796,6 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
       });
     const [first, second] = await Promise.all([amend(), amend()]);
 
-    // The second request waits on the original's row lock, then finds the
-    // amendment in progress.
     expect([first.status, second.status].toSorted()).toEqual([201, 409]);
 
     const amendments = await db
@@ -2004,7 +1804,6 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
       .where(eq(calibrationJob.supersedesId, id));
     expect(amendments).toHaveLength(1);
     expect(amendments[0]?.status).toBe("DRAFT");
-    // The original stays APPROVED until the replacement is issued.
     expect(await statusOf(id)).toBe("APPROVED");
     const startedAudits = (await auditActions(id)).filter(
       (action) => action === "amendment_started",
@@ -2036,17 +1835,10 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
 });
 
 describe("jobsRouter — reference standard validity at the performed date (REQ-CAL-004, Q12)", () => {
-  // A standard is valid THROUGH the day its certificate names, judged on the
-  // Sao Paulo day the calibration was performed: the day after it, the work is
-  // refused; on the day itself (even at 23:30), accepted; and a standard that
-  // has since expired is still accepted for work done while it was valid.
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // The standard's last valid day: three days ago, so both the day itself and
-  // the day after are in the past (a performed date may not be in the future)
-  // and inside the 7-day window that needs no backdate reason.
   const validThrough = addCalendarDays(labToday(), -3);
   const validThroughKey = calendarDateKey(validThrough);
   const lastEvening = new Date(`${validThroughKey}T23:30:00-03:00`);
@@ -2115,7 +1907,6 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
     });
   }
 
-  /** A submit that names no standards and no date: it records "now". */
   function submitWithoutStandardsOrDate(id: number, backdateReason?: string) {
     return jobsRouter.request(`/${id}/submit`, {
       method: "POST",
@@ -2143,8 +1934,6 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
   it("REQ-CAL-004 [HIGH RISK]: submit accepts the standard for work performed on its last valid day at 23:30 in Sao Paulo", async () => {
     const { id, standardId } = await seedJobWithStandard("IN_PROGRESS");
 
-    // Three days back and the standard has expired since: valid at the
-    // performed day, so accepted, with the justification A2 requires.
     const res = await submit(
       id,
       standardId,
@@ -2166,16 +1955,11 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
   it("REQ-CAL-004 [HIGH RISK] A1: the verifier's bypass is refused at submit (execute back-dated, then submit with no standards and no date)", async () => {
     const { id, standardId } = await seedJobWithStandard("DRAFT");
 
-    // 1. A draft saved with a performed date 30 days back and the standard,
-    //    which was still valid then: advisory check passes.
     const thirtyDaysBack = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     expect((await execute(id, standardId, thirtyDaysBack)).status).toBe(200);
 
-    // 2. Submit names neither standards nor a date: the job is recorded as
-    //    performed today, with a standard that expired three days ago.
     const res = await submitWithoutStandardsOrDate(id);
 
-    // 3. Refused: the final snapshot is re-judged at the final performed day.
     expect(res.status).toBe(400);
     expect((await res.json()).error).toContain("certificado vencido");
     expect(await statusOf(id)).toBe("IN_PROGRESS");
@@ -2186,8 +1970,6 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
     const { id, standardId } = await seedJobWithStandard("DRAFT");
     expect((await execute(id, standardId, lastEvening)).status).toBe(200);
 
-    // Submit with no standards but dated back to the standard's last day (3
-    // days): still valid then, so it needs the A2 reason, not a refusal.
     const without = await jobsRouter.request(`/${id}/submit`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -2302,8 +2084,6 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
     const { id, standardId } = await seedJobWithStandard("DRAFT");
     expect((await execute(id, standardId, lastEvening)).status).toBe(200);
 
-    // An auto-save that carries no date: today the standard is long expired,
-    // but the work was recorded on a day it was still valid.
     const res = await jobsRouter.request(`/${id}/execute`, {
       method: "POST",
       headers: JSON_HEADERS,

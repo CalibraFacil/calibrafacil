@@ -67,7 +67,6 @@ import { EmptyValue } from '@calibra-facil/ui/table-cells'
 
 type DialogKind = 'issue' | 'export' | 'void'
 
-/** The reason of a void is audited: the API refuses fewer than 3 characters. */
 const MIN_VOID_REASON = 3
 
 function documentTitle(document: BillingDocumentDetails) {
@@ -191,7 +190,6 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
         onClick: () => setDialog('export'),
       }
     : null
-  // One filled button: the next step of the lifecycle.
   const primaryAction = isDraft ? (
     <Button onClick={() => setDialog('issue')}>{t`Emitir documento`}</Button>
   ) : canExport && !exported ? (

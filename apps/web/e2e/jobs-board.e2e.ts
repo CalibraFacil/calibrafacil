@@ -6,15 +6,6 @@ import {
   mockNotifications,
 } from './helpers'
 
-// The calibration pipeline board (spec §3.2) against a mocked API: one
-// `jobs.list` per status, a drag along an illegal edge (REVIEW → Emitindo,
-// which needs "Aprovar e assinar") names the command and snaps back, and the
-// keyboard path (the card menu) follows the same rules. Run at a laptop's
-// 1440 px with the views panel open (every column must fit, none clipped) and
-// at 1720; at 1280 a drag near the edge scrolls the board to the columns out
-// of view. No request reaches a real server and nothing is written: every
-// non-GET is aborted and counted.
-
 function jobRow(
   id: number,
   status: string,
@@ -67,8 +58,6 @@ async function mockBoardApi(
   }: { rows?: Rows; totals?: Record<string, number> } = {},
 ) {
   const writes: string[] = []
-  // Registered first, so it runs last: an unmocked read gets an honest
-  // network error and any write is recorded and aborted.
   await page.route('**/api/**', (route) => {
     const method = route.request().method()
     if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
@@ -111,7 +100,6 @@ async function mockBoardApi(
   return writes
 }
 
-/** No column cut off: the board does not scroll sideways at this width. */
 async function expectEveryColumnInView(page: Page) {
   const board = page.getByRole('region', { name: 'Quadro de calibrações' })
   const overflow = await board.evaluate(
@@ -135,7 +123,6 @@ async function expectEveryColumnInView(page: Page) {
 
 for (const width of [1440, 1720]) {
   test.describe(`at ${width}px`, () => {
-    // The laptop width with the views panel open, and a wide screen.
     test.use({ viewport: { width, height: 960 } })
 
     test(`Pipeline at ${width}px: an illegal drag names the command and snaps back; nothing is written`, async ({
@@ -153,7 +140,6 @@ for (const width of [1440, 1720]) {
       await expect(
         review.locator('[data-job-card="CAL-2026-0122"]'),
       ).toBeVisible()
-      // Emitindo pins the failed render, in critical text.
       await expect(issuing.getByText('Falha')).toBeVisible()
 
       await card.dragTo(issuing)
@@ -164,7 +150,6 @@ for (const width of [1440, 1720]) {
           { exact: true },
         ),
       ).toBeVisible()
-      // Snapped back: still in "Em revisão", nothing in "Emitindo" but the failure.
       await expect(
         review.locator('[data-job-card="CAL-2026-0122"]'),
       ).toBeVisible()
@@ -175,7 +160,6 @@ for (const width of [1440, 1720]) {
         path: testInfo.outputPath(`board-illegal-drop-${width}.png`),
       })
 
-      // The keyboard path: the card menu, same rule.
       await page.getByRole('button', { name: 'Ações de CAL-2026-0128' }).click()
       await page.getByRole('menuitem', { name: 'Em execução' }).click()
       await expect(
@@ -207,7 +191,6 @@ for (const width of [1440, 1720]) {
       await expect(
         page.locator('section[data-board-column="issuing"]').getByText('Falha'),
       ).toBeVisible()
-      // "Devolvidas" has nothing: a slim strip, still on the board.
       await expect(
         page.getByRole('region', { name: 'Devolvidas: nenhuma calibração' }),
       ).toBeVisible()
@@ -278,7 +261,6 @@ test.describe('at 1280px, every column full', () => {
     await page.mouse.down()
     const edgeX = box.x + box.width - 8
     const y = cardBox.y + 40
-    // Each move is one `dragover` near the edge; they must run in order.
     for (let step = 0; step < 40; step += 1) {
       // oxlint-disable-next-line no-await-in-loop
       await page.mouse.move(edgeX - (step % 2), y)

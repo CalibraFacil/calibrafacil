@@ -1,6 +1,3 @@
-// Every lifecycle of the product as data (see ../state-machine.ts). The
-// calibration job machine predates this directory and stays in
-// ../job-transitions.ts.
 export * from "./service-order";
 export * from "./service-order-quote";
 export * from "./visits";

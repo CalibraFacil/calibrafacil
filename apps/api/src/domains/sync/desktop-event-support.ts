@@ -8,30 +8,13 @@ import {
   type RefusedEventResult,
 } from "./event-transaction";
 
-/**
- * What one push request remembers across its events. A desktop queues several
- * edits of one job (autosaves, then the submit), all made against the same
- * pulled base; the first one's write moves the job's `updatedAt`, which must
- * not make the next one look like somebody else's change.
- */
 export type PushBatchState = {
-  /** Cloud job id -> the `updatedAt` (epoch ms) this request's last event left it at. */
   jobUpdatedAtMs: Map<number, number>;
-  /**
-   * The pushing device's clock minus the server's (ms), when the push carried
-   * `sentAt` and the difference exceeds CLOCK_SKEW_TOLERANCE_MS.
-   */
   deviceClockSkewMs?: number;
 };
 
-/** A device clock within this of the server's is not worth recording. */
 const CLOCK_SKEW_TOLERANCE_MS = 120_000;
 
-/**
- * The device clock minus the server clock (ms) for a push that says when it
- * was sent, or undefined when it does not say, says nonsense, or is within the
- * tolerance. Network latency makes a small positive server lead normal.
- */
 export function deviceClockSkewOf(
   sentAt: string | undefined,
   receivedAt: Date,
@@ -46,37 +29,19 @@ export function deviceClockSkewOf(
 export type ApplyDesktopSyncEventInput = {
   event: SyncCommand;
   memberData: MemberData;
-  /**
-   * The event's own transaction, bound to the laboratory of the pushing device
-   * (`applyDesktopEventAtomically`): every read and write of the apply goes
-   * through it, so the change, its audit rows and the "applied" record commit
-   * or roll back together.
-   */
   o: OrgDb;
   sessionUserId: string;
   deviceId: string;
   clientBatchId: string;
-  /** `SYNC_MIN_DESKTOP_VERSION`: when set, the legacy calibration-record exemption is over. */
   minimumDesktopVersion: string | undefined;
   batch: PushBatchState;
-  /** What `prepareDesktopEventSideEffects` did before the event's transaction. */
   prepared: PreparedDesktopEventSideEffects;
 };
 
-/**
- * What an event needs before its own transaction (it talks to the object store, which must
- * not hold the transaction's connection).
- */
 export type PreparedDesktopEventSideEffects = {
-  /** The event cannot be applied (permanent): reported without opening a transaction. */
   refusal?: { code: OutboxRejectionCode; reason: string };
 };
 
-/**
- * What the device is told when an event failed for a reason that is not a domain refusal (a
- * failed write, the audit row, the commit). Fixed on purpose: the raw error text of a failed
- * query carries the bound row values; the cause is in the server log (redacted).
- */
 export const DESKTOP_EVENT_APPLY_FAILED_REASON =
   "Desktop sync event could not be applied.";
 
@@ -84,11 +49,6 @@ export type ApplyDesktopSyncEventResult =
   | AppliedEventResult
   | RefusedEventResult;
 
-/**
- * The id a rejection names for an event that cannot be read. An event with no
- * usable `eventId` is named by its position in the batch (zero-based), so the
- * refusal is traceable instead of anonymous.
- */
 export function rejectedEventId(rawEvent: unknown, index: number): string {
   const record = toRecord(rawEvent);
   return typeof record.eventId === "string" && record.eventId.length > 0
@@ -96,7 +56,6 @@ export function rejectedEventId(rawEvent: unknown, index: number): string {
     : `batch-index:${index}`;
 }
 
-/** Records the `updatedAt` a job execution left the cloud job at, for the events after it. */
 export function noteAppliedJobVersion(
   batch: PushBatchState,
   command: SyncCommand,
@@ -116,17 +75,6 @@ export function noteAppliedJobVersion(
   if (!Number.isNaN(ms)) batch.jobUpdatedAtMs.set(id, ms);
 }
 
-// ============================================================================
-// Optimistic-concurrency guard for the blind desktop applies
-// ============================================================================
-// The desktop emits `baseUpdatedAt` — the cloud row's `updatedAt` captured at
-// PULL time. If the server row's current `updatedAt` is STRICTLY after
-// that base, the cloud advanced since the desktop last pulled, so the desktop
-// edit was made against a stale base and a blind UPDATE would silently lose the
-// cloud change (last-write-wins). Equal timestamps = unchanged since pull = safe
-// to apply (no false conflict). A null / absent / unparseable base means "cannot
-// check" → apply exactly as today (backward compatible with older desktop builds
-// that never emit it, and with rows that were never pulled).
 type StaleDesktopBase =
   | { diverged: false }
   | { diverged: true; serverUpdatedAtIso: string; baseUpdatedAt: string };
@@ -146,7 +94,6 @@ export function detectStaleDesktopBase(params: {
   const serverMs = serverDate.getTime();
   if (Number.isNaN(serverMs)) return { diverged: false };
 
-  // Strictly after: equal means the row is still at the pulled version.
   if (serverMs > baseMs) {
     return {
       diverged: true,
@@ -157,21 +104,11 @@ export function detectStaleDesktopBase(params: {
   return { diverged: false };
 }
 
-// Build the conflict result the push handler turns into a `sync_conflicts` row
-// (`conflictType` + `remotePayload`) — the SAME shape the job-execution guard
-// already uses. `concurrent_update` is the version-based conflict type the
-// desktop conflicts UI already labels ("Atualização concorrente"). The remote
-// payload carries enough to resolve: the entity, its cloud id, the server's
-// current `updatedAt`, and the base the desktop edited against.
 export function buildStaleDesktopBaseConflict(params: {
   entity: string;
   id: number;
   serverUpdatedAtIso: string;
   baseUpdatedAt: string;
-  // REQ-REL-RES-001: the CURRENT cloud row's diff-relevant
-  // fields, so the desktop conflicts UI renders real cloud values instead of
-  // "—" for every column. Read from the row already fetched under the caller's
-  // tenant WHERE clause; the fixed keys below always win over these.
   remoteFields?: Record<string, unknown>;
 }): ApplyDesktopSyncEventResult {
   return {
@@ -191,15 +128,6 @@ export function buildStaleDesktopBaseConflict(params: {
   };
 }
 
-/**
- * When an offline calibration was performed. The desktop stamps the submit
- * event with the local time it happened; using the sync time instead would put
- * the day the laptop got connectivity on the certificate, the asset's next-due
- * date and the standards-used-at links. A device clock is not trusted to lie
- * about the future: the value is clamped to `now`, and an absent/unparseable
- * `occurredAt` falls back to `now`.
- * Exported for spec coverage; not part of the route surface.
- */
 export function resolveDesktopPerformedAt(
   occurredAt: string | null | undefined,
   now: Date = new Date(),

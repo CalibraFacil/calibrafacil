@@ -22,11 +22,6 @@ import {
 import { useSyncStatus } from '@/runtime/sync-status'
 import { calibraApi } from '@/utils/api'
 
-/**
- * Changes the cloud refused for good. They are out of the push queue (so they
- * cannot crowd newer work out) and wait here: discard one, or send it again
- * once what the cloud objected to has been fixed.
- */
 export function DeadEventsSection() {
   const sync = useSyncStatus()
   const deadEventsQuery = useDeadSyncEventsData({ enabled: sync.isDesktop })

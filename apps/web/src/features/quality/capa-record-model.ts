@@ -20,12 +20,6 @@ import {
 } from '@/components/record/audit-events'
 import type { StageTab } from '@calibra-facil/ui/stage-tabs'
 
-/**
- * The CAPA record (spec §4): stage tabs drawn from CORRECTIVE_ACTION_MACHINE
- * (OPEN → INVESTIGATION → IMPLEMENTATION → VERIFICATION → CLOSED), the one
- * legal primary command for this role and the timeline. Pure and tested.
- */
-
 const CAPA_STAGE_LABELS: Record<CorrectiveActionStatus, MessageDescriptor> = {
   OPEN: msg`Abertura`,
   INVESTIGATION: msg`Investigação`,
@@ -34,7 +28,6 @@ const CAPA_STAGE_LABELS: Record<CorrectiveActionStatus, MessageDescriptor> = {
   CLOSED: msg`Encerramento`,
 }
 
-/** The caption of a stage not reachable yet: when it opens. */
 const CAPA_LOCKED_CAPTION: Record<CorrectiveActionStatus, MessageDescriptor> = {
   OPEN: msg({
     message: 'Início',
@@ -46,7 +39,6 @@ const CAPA_LOCKED_CAPTION: Record<CorrectiveActionStatus, MessageDescriptor> = {
   CLOSED: msg`Após a verificação`,
 }
 
-/** What unlocks a stage that is not reachable yet. */
 const CAPA_UNLOCK_REASON: Record<CorrectiveActionStatus, MessageDescriptor> = {
   OPEN: msg`Esta etapa é o início da CAPA.`,
   INVESTIGATION: msg`Disponível com a CAPA aberta.`,
@@ -61,13 +53,11 @@ type CapaStageInput = Pick<
 > &
   Partial<Pick<CapaDetail, 'responsibleName' | 'closedAt'>>
 
-/** "Ana Souza" → "Com Ana": who acts on the current stage. */
 function withResponsible(name: string | null | undefined): string {
   const first = name?.trim().split(/\s+/)[0]
   return first ? t`Com ${first}` : t`Com o responsável`
 }
 
-/** The stage each command moves the CAPA's work into. */
 const COMMAND_STAGE: Record<CapaCommand, CorrectiveActionStatus> = {
   investigate: 'INVESTIGATION',
   implement: 'IMPLEMENTATION',
@@ -75,26 +65,18 @@ const COMMAND_STAGE: Record<CapaCommand, CorrectiveActionStatus> = {
   close: 'CLOSED',
 }
 
-/**
- * The stage the work is in now: the stage of the next legal command (the
- * rail's primary). An OPEN CAPA waits on its investigation, an implemented
- * one on its verification; a closed CAPA rests on its closing. The page
- * opens on this tab, so the evidence matches the command beside it.
- */
 export function capaActiveStage(capa: CapaStageInput): CorrectiveActionStatus {
   const status = CORRECTIVE_ACTION_STATUS.parse(capa.status) ?? 'OPEN'
   const [next] = capaLegalCommands(capa)
   return next ? COMMAND_STAGE[next] : status
 }
 
-/** The last tab of a closed CAPA: when it was closed. */
 function closedCaption(closedAt: string | null | undefined): string {
   if (!closedAt) return t`Encerrada`
   const closedOn = formatInstant(closedAt, 'date')
   return t`Encerrada em ${closedOn}`
 }
 
-/** The caption of the stage the work is in: who acts. */
 function activeCaption(
   stage: CorrectiveActionStatus,
   capa: CapaStageInput,
@@ -109,15 +91,6 @@ function activeCaption(
   }
 }
 
-/**
- * Stages before the one the work is in are done (investigation is "Não
- * registrada" when the CAPA went straight to implementation); the active one
- * (the stage of the next command) says who acts ("Com Ana", "Aguardando
- * verificação"); every later stage says when it comes ("Após a
- * implementação"): open when the machine can already reach it, blocked with
- * the reason otherwise. Only one stage is ever the next one. A closed CAPA
- * has every stage done.
- */
 export function buildCapaStageTabs(
   capa: CapaStageInput,
 ): StageTab<CorrectiveActionStatus>[] {
@@ -137,8 +110,6 @@ export function buildCapaStageTabs(
         return { ...base, state: 'skipped', caption: t`Não registrada` }
       }
       if (status === 'CLOSED') {
-        // A closed CAPA has every stage done: the check says so on each tab,
-        // and only the last one carries the caption ("Encerrada em 09/12/2026").
         return stage === 'CLOSED'
           ? { ...base, state: 'done', caption: closedCaption(capa.closedAt) }
           : { ...base, state: 'done', caption: '' }
@@ -151,8 +122,6 @@ export function buildCapaStageTabs(
     const reachable = CORRECTIVE_ACTION_MACHINE.transitions.some(
       (transition) => transition.from === status && transition.to === stage,
     )
-    // Verification waits on the implementation evidence even though the
-    // machine lists IMPLEMENTATION → VERIFICATION.
     const waitsOnEvidence = stage === 'VERIFICATION' && !capa.implementedAt
     if (reachable && !waitsOnEvidence) {
       return {
@@ -170,10 +139,6 @@ export function buildCapaStageTabs(
   })
 }
 
-/**
- * The rail's next-action card: a title and one sentence on what the next
- * command does (the primary sits under it), or where a closed CAPA rests.
- */
 export function capaNextAction(
   capa: CapaStageInput & Partial<Pick<CapaDetail, 'actionPlan'>>,
 ): {
@@ -182,8 +147,6 @@ export function capaNextAction(
 } {
   switch (capa.status) {
     case 'OPEN':
-      // An analysis already typed in (a draft saved on the open CAPA) is not
-      // "to investigate": the next step is to register it.
       return {
         title: t`Próximo passo`,
         description:
@@ -219,15 +182,10 @@ export function capaNextAction(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Commands
-// ---------------------------------------------------------------------------
-
 export type CapaCommand = 'investigate' | 'implement' | 'verify' | 'close'
 
 type CapaCommandInput = CapaStageInput
 
-/** Which commands the machine (and the record's evidence) allows now. */
 export function capaLegalCommands(capa: CapaCommandInput): CapaCommand[] {
   const status = CORRECTIVE_ACTION_STATUS.parse(capa.status)
   if (!status) return []
@@ -235,7 +193,6 @@ export function capaLegalCommands(capa: CapaCommandInput): CapaCommand[] {
     command: Parameters<typeof CORRECTIVE_ACTION_MACHINE.canTransition>[1],
   ) => CORRECTIVE_ACTION_MACHINE.canTransition(status, command)
   const commands: CapaCommand[] = []
-  // The API moves an OPEN CAPA to INVESTIGATION when a root cause is saved.
   if (can('investigate')) commands.push('investigate')
   if (can('implement') && !capa.implementedAt) commands.push('implement')
   if (can('verify') && Boolean(capa.implementedAt)) commands.push('verify')
@@ -243,7 +200,6 @@ export function capaLegalCommands(capa: CapaCommandInput): CapaCommand[] {
   return commands
 }
 
-/** The command's name (the rail's button, the `⋯` panel). */
 export const CAPA_COMMAND_LABELS: Record<CapaCommand, MessageDescriptor> = {
   investigate: msg`Registrar investigação`,
   implement: msg`Registrar implementação`,
@@ -251,7 +207,6 @@ export const CAPA_COMMAND_LABELS: Record<CapaCommand, MessageDescriptor> = {
   close: msg`Fechar CAPA`,
 }
 
-/** The primary's label with the CAPA's number: verb + object (≤ 40 chars). */
 const PRIMARY_LABELS: Record<CapaCommand, (code: string) => string> = {
   investigate: (code) => t`Registrar investigação da ${code}`,
   implement: (code) => t`Registrar implementação da ${code}`,
@@ -289,11 +244,6 @@ function item(command: CapaCommand, can: PeekCan): CapaCommandItem {
   }
 }
 
-/**
- * The primary command (the first legal one in lifecycle order) and the rest
- * for the `⋯` panel. On an OPEN CAPA, investigating comes first; registering
- * the implementation straight away stays in the panel.
- */
 export function buildCapaCommands(
   capa: CapaCommandInput & { capaNumber?: string | null },
   can: PeekCan,
@@ -302,7 +252,6 @@ export function buildCapaCommands(
   const code = capa.capaNumber?.trim() || null
   const primary = first ? item(first, can) : null
   return {
-    // The primary names its object (spec X4); the panel lists commands.
     primary:
       primary && code
         ? { ...primary, label: PRIMARY_LABELS[primary.command](code) }
@@ -310,10 +259,6 @@ export function buildCapaCommands(
     panel: rest.map((command) => item(command, can)),
   }
 }
-
-// ---------------------------------------------------------------------------
-// Timeline
-// ---------------------------------------------------------------------------
 
 function capaAuditVocabulary(): AuditEventVocabulary {
   return {
@@ -333,10 +278,6 @@ function capaAuditVocabulary(): AuditEventVocabulary {
   }
 }
 
-/**
- * The CAPA's audit log as timeline events, newest first, through the shared
- * record builder (actor, status diff, reason).
- */
 export function buildCapaTimelineEvents(
   entries: ReadonlyArray<
     Pick<

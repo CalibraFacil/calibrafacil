@@ -1,19 +1,3 @@
-// calibration_visit.status and visit_reschedule_request.status as data.
-//
-// A visit (calibração in loco: one technician trip, many instruments) is moved
-// by the lab and, for its progress, by its jobs:
-//   create      apps/api/src/domains/visits/routes/calibration-requests.ts (request → visit:
-//                 CONFIRMED when the lab scheduled it, else PROPOSED)
-//   confirm     domains/visits/routes/visits.ts POST /:id/confirm: a proposed visit is
-//                 confirmed; on a confirmed or started visit it only updates the
-//                 date / technician (it never rewinds IN_PROGRESS to CONFIRMED)
-//   edit        domains/visits/routes/visits.ts reschedule, assign, the reschedule-request
-//                 accept: any open visit, status unchanged
-//   start       apps/api/src/domains/jobs/visit-status-sync.ts `syncVisitStatusFromJobs`: a job of
-//                 the visit left DRAFT
-//   settle      the same: every job settled with at least one certificate
-//   complete    domains/visits/routes/visits.ts POST /:id/complete (a confirmed or started trip)
-//   cancel      domains/visits/routes/visits.ts POST /:id/cancel
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine } from "../state-machine";
@@ -77,18 +61,10 @@ export const VISIT_MACHINE = defineStateMachine({
   ],
 });
 
-/** Closed for the lab's edits: completed or cancelled. */
 export function isVisitTerminal(status: string): boolean {
   return !VISIT_MACHINE.canTransition(status, "edit");
 }
 
-// A customer's request to move the visit date (portal). One PENDING request per
-// visit (partial unique index); the lab accepts or declines it, and a lab-driven
-// date change, a cancellation or a completion supersedes it.
-//   create     apps/api/src/domains/portal/routes/portal-visits.ts
-//   accept     domains/visits/routes/visits.ts POST /:id/reschedule-requests/:requestId/accept
-//   decline    the same, /decline
-//   supersede  domains/visits/routes/visits.ts `supersedePendingRescheduleRequests`
 export const VISIT_RESCHEDULE_REQUEST_STATUSES = [
   "PENDING",
   "ACCEPTED",

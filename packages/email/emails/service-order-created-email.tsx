@@ -12,29 +12,16 @@ import {
 } from "./components/email-layout";
 
 export interface ServiceOrderCreatedEmailProps {
-  /** White-label brand for the sending lab. */
   brand?: EmailBrand;
-  /** OS number, e.g. "OS-2024-001". */
   serviceOrderNumber: string;
   customerName: string;
-  /** Asset manufacturer / brand (nullable). */
   assetManufacturer?: string | null;
-  /** Asset model (nullable). */
   assetModel?: string | null;
-  /** Asset serial number (nullable). */
   assetSerialNumber?: string | null;
-  /** Intake (entrada) date, pre-formatted as a pt-BR string, e.g. "19/06/2026". */
   intakeDate: string;
-  /** The claimed defect / problem description. */
   claimedDefect: string;
 }
 
-/**
- * "Nova OS" customer-facing email (REQ-SOEMAIL-011).
- *
- * Sent immediately after a service order is created. Shows the OS number,
- * asset brand/model/serial, intake date, and claimed defect.
- */
 export function ServiceOrderCreatedEmail({
   brand,
   serviceOrderNumber,
@@ -47,7 +34,6 @@ export function ServiceOrderCreatedEmail({
 }: ServiceOrderCreatedEmailProps) {
   const labName = emailBrandName(brand);
 
-  // Build a concise asset description for the preview text
   const assetParts = [assetManufacturer, assetModel].filter(Boolean).join(" ");
   const previewText = `Nova OS ${serviceOrderNumber} recebida — ${assetParts || "instrumento"}.`;
 

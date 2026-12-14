@@ -26,12 +26,6 @@ export async function linkServiceOrderCertificate(
   serviceOrderId: number,
   certificateJobId: number,
 ) {
-  // Both ids are request-supplied: resolve each INSIDE the caller's
-  // organization so "exists in another tenant" is indistinguishable from
-  // "does not exist" (no 400-vs-404 existence oracle). The order's row lock
-  // serialises the link with the order's billing: a link waits for a billing
-  // in flight and then sees its document (refused), and a billing waits for
-  // the link and then charges the calibration.
   const [order] = await ctx.o
     .select()
     .from(serviceOrder)
@@ -53,10 +47,6 @@ export async function linkServiceOrderCertificate(
       ),
     )
     .limit(1)
-    // Then the calibration's row (order → calibration, the order billing's
-    // lock order): two links of one calibration to two orders, or a link and
-    // a standalone document for it, are serialised here, and the second sees
-    // the first's claim or document (refused) instead of both committing.
     .for("no key update");
 
   if (!order || !job) throw orderOrCertificateNotFound();
@@ -72,17 +62,10 @@ export async function linkServiceOrderCertificate(
     );
   }
 
-  // Billed on its own, the calibration would be billed again with the order.
   await assertJobNotBilledAlone(ctx.o, ctx.org, job.id, serviceOrderId);
 
-  // One order bills a calibration: another order that already claims it
-  // (opened from it or linked to it) keeps it.
   await assertJobNotClaimedByAnotherOrder(ctx.o, ctx.org, job, serviceOrderId);
 
-  // A billed order takes no new calibration: its document is written, so the
-  // calibration would never be charged. One the order already has (opened
-  // from it, or linked before) changes nothing, and an amendment is never
-  // charged (the original carries the charge).
   if (job.supersedesId === null && job.sourceServiceOrderId !== order.id) {
     const [alreadyLinked] = await ctx.o
       .select({ id: serviceOrderCertificateLink.id })
@@ -137,11 +120,6 @@ export async function unlinkServiceOrderCertificate(
   serviceOrderId: number,
   certificateJobId: number,
 ) {
-  // A cross-tenant :id must not delete another org's link. The order
-  // is resolved inside the caller's organization BEFORE the DELETE (the
-  // handle scopes the read, so another tenant's order answers like a missing
-  // one), mirroring the link sibling. Locked like the link: an unlink waits
-  // for a billing in flight and then sees its document (refused).
   const [order] = await ctx.o
     .select()
     .from(serviceOrder)
@@ -156,8 +134,6 @@ export async function unlinkServiceOrderCertificate(
 
   if (!order) throw orderOrCertificateNotFound();
 
-  // The order's document covers its calibrations: unlinked from a billed
-  // order, a calibration would be offered for billing on its own again.
   await assertServiceOrderNotBilled(ctx.o, ctx.org, order);
 
   await ctx.o

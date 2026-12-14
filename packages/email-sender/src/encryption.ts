@@ -1,18 +1,8 @@
-/**
- * Key custody for the lab's BYOK Resend API key.
- *
- * AES-256-GCM, mirroring the certificate-password pattern in
- * `packages/signing/src/encryption.ts`, but under its OWN master key
- * (EMAIL_DOMAIN_MASTER_KEY) so email credentials and signing secrets never
- * share key material. The encrypted key must never leave the server — API
- * responses expose only the last 4 characters (see resendApiKeyLast4).
- */
-
 import { readEmailConfig } from "@calibra-facil/config";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 const ALGORITHM = "aes-256-gcm";
-const IV_LENGTH = 12; // GCM recommended IV length
+const IV_LENGTH = 12;
 const AUTH_TAG_LENGTH = 16;
 
 export const EMAIL_DOMAIN_MASTER_KEY_ENV = "EMAIL_DOMAIN_MASTER_KEY";
@@ -31,10 +21,6 @@ function getValidatedKey(masterKey: string): Buffer {
   return key;
 }
 
-/**
- * Encrypt a Resend API key. Returns the ciphertext (ciphertext + auth tag,
- * base64) and the IV (base64) for storage in separate columns.
- */
 export function encryptResendApiKey(
   apiKey: string,
   masterKey: string,
@@ -55,7 +41,6 @@ export function encryptResendApiKey(
   };
 }
 
-/** Decrypt a Resend API key stored by encryptResendApiKey. */
 export function decryptResendApiKey(
   encrypted: string,
   iv: string,
@@ -81,7 +66,6 @@ export function resendApiKeyLast4(apiKey: string): string {
   return apiKey.slice(-4);
 }
 
-/** Generate a new base64 256-bit master key (operator utility). */
 export function generateEmailDomainMasterKey(): string {
   return randomBytes(32).toString("base64");
 }

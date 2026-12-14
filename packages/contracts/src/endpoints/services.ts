@@ -9,34 +9,20 @@ import {
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's commercial service catalog (what it sells, linked to the
- * technical method that executes it). Response schemas are wire schemas written
- * from what the handlers in `apps/api/src/domains/catalog/routes/services.ts` return. Every
- * endpoint is `cloud-only`: the desktop does not manage the catalog.
- *
- * Not client-facing, so not defined here: `GET /api/services/:id/label` (the web
- * builds its label from `get`).
- */
-
-/** The stored service row (what a write answers with). */
 const serviceRowSchema = z.object({
   id: z.number(),
   name: z.string(),
   description: nullableString,
   methodId: nullableNumber,
   assetTypeId: nullableNumber,
-  /** In cents; null for "sob consulta". */
   price: nullableNumber,
   currency: z.string(),
-  /** Turnaround time in business days. */
   tat: nullableNumber,
   isActive: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 
-/** A service with its method and asset type joined in, as the list and the detail show it. */
 const serviceSchema = serviceRowSchema.extend({
   methodName: nullableString,
   methodVersion: nullableNumber,
@@ -45,7 +31,6 @@ const serviceSchema = serviceRowSchema.extend({
 });
 export type ServiceRecord = z.infer<typeof serviceSchema>;
 
-/** GET /api/services */
 const servicesListResponseSchema = z.object({
   data: z.array(serviceSchema),
   pagination: paginationSchema,
@@ -116,7 +101,6 @@ export const serviceEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     permission: { service: ["update"] },
   }),
-  // Soft delete: the service stays, inactive.
   deactivate: endpoint({
     method: "delete",
     path: "/api/services/:id",

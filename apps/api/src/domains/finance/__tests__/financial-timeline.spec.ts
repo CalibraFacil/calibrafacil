@@ -39,7 +39,7 @@ const mocks = vi.hoisted(() => {
       return this;
     }
 
-    // oxlint-disable-next-line unicorn/no-thenable -- FakeQuery intentionally emulates Drizzle's awaitable query builder; `then` is required so `await db.select()...` resolves in the test.
+    // oxlint-disable-next-line unicorn/no-thenable
     then<TResult1 = unknown[], TResult2 = never>(
       onfulfilled?:
         | ((value: unknown[]) => TResult1 | PromiseLike<TResult1>)
@@ -212,7 +212,6 @@ describe("financial timeline read model", () => {
           billingDocumentId: 50,
         },
       ],
-      // the order's calibrations: linked, then opened from it
       [],
       [],
       [billingDocumentRow({ unitId: 9 })],
@@ -281,7 +280,6 @@ describe("financial timeline read model", () => {
           billingDocumentId: 50,
         },
       ],
-      // the order's calibrations: linked, then opened from it
       [],
       [],
       [billingDocumentRow()],
@@ -373,7 +371,6 @@ describe("financial timeline read model", () => {
           billingDocumentId: 50,
         },
       ],
-      // the order's calibrations: one linked, one opened from it
       [calibrationRow(700)],
       [calibrationRow(701)],
       [],

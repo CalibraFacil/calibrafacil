@@ -60,8 +60,6 @@ import { IntegrationActivity } from './activity'
 import { IntegrationTargetList } from './target-list'
 import { MetricTile, SectionTitle } from './shared'
 
-// ── New connector form ────────────────────────────────────────────────────────
-
 export function NewGenericConnectorForm({
   onRefresh,
 }: {
@@ -163,8 +161,6 @@ export function NewGenericConnectorForm({
     </FieldGroup>
   )
 }
-
-// ── Generic connector card ─────────────────────────────────────────────────────
 
 export function GenericConnectorCard({
   integration,
@@ -356,8 +352,6 @@ export function GenericConnectorCard({
     </section>
   )
 }
-
-// ── Mapping editor (generic only) ──────────────────────────────────────────────
 
 function MappingEditor({
   isPreviewing,

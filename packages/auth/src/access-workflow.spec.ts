@@ -1,18 +1,3 @@
-/**
- * CUT-LINE / HIGH-RISK: Calibration Approval State Machine
- *
- * Mini-spec: specs/coverage-risk/01-calibration-approval-state-machine.md
- *
- * These tests assert the ISO 17025 separation-of-duties oracle.  IF the
- * production code ever disagrees with a value here, a test will fail.  Do NOT
- * relax or remove an assertion to silence a failure — escalate to a human.
- *
- * `canPerformCalibrationAction` is derived from the job status machine
- * (`@calibra-facil/schemas/job-transitions`) and the role definitions, not from
- * a table of its own; the oracle below is written by hand on purpose, so a
- * change to either source that moves a cell fails here.
- */
-
 import { describe, expect, it } from "vitest";
 import type { JobStatus } from "@calibra-facil/schemas";
 import {
@@ -24,10 +9,6 @@ import {
   roleIsOneOf,
   rolesAllowedTo,
 } from "./access.js";
-
-// ---------------------------------------------------------------------------
-// Canonical sets (keep in sync with the oracle in the mini-spec)
-// ---------------------------------------------------------------------------
 
 const ALL_ROLES: RoleName[] = [
   "client_user",
@@ -58,13 +39,6 @@ const ALL_ACTIONS: CalibrationAction[] = [
   "reject",
 ];
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-011: the (role, status, action) oracle
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-011 [HIGH RISK]: For the statuses a person works a job in, the actions
-// each role may perform SHALL equal the oracle.  Any change to a single cell
-// fails this test.
 describe("REQ-CAL-011: allowed actions match the oracle", () => {
   const ORACLE: Record<
     "DRAFT" | "REVIEW" | "REJECTED",
@@ -78,8 +52,6 @@ describe("REQ-CAL-011: allowed actions match the oracle", () => {
       member: [],
       client_user: [],
     },
-    // Only the review decision and a cancellation: the worksheet is not
-    // editable in review (the job machine has no `execute` from REVIEW).
     REVIEW: {
       owner: ["delete", "approve", "reject"],
       admin: ["delete", "approve", "reject"],
@@ -124,7 +96,6 @@ describe("REQ-CAL-011: allowed actions match the oracle", () => {
       "admin",
       "owner",
     ]);
-    // Who can do the work of a calibration, never the read-only staff role or the portal.
     expect([...CALIBRATION_EXECUTOR_ROLES].sort()).toStrictEqual([
       "admin",
       "operator",
@@ -149,12 +120,6 @@ function jobStatusOf(value: string): JobStatus {
   return status;
 }
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-001: approved state is immutable for ALL roles × ALL actions
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-001 [HIGH RISK]: WHEN evaluating any action in state `approved`,
-// canPerformCalibrationAction SHALL return false for EVERY role and EVERY action.
 describe("REQ-CAL-001: approved state is immutable (ISO 17025)", () => {
   const released: JobStatus[] = ["APPROVED", "SUPERSEDED"];
   for (const status of released) {
@@ -168,12 +133,6 @@ describe("REQ-CAL-001: approved state is immutable (ISO 17025)", () => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-002: operator and technician SHALL NOT approve or reject in ANY state
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-002 [HIGH RISK]: {operator,technician} × {approve,reject} × every
-// CalibrationState SHALL always be false (separation of duties).
 describe("REQ-CAL-002: operator/technician cannot approve or reject in any state", () => {
   const restricted: RoleName[] = ["operator", "technician"];
   const approvalActions: CalibrationAction[] = ["approve", "reject"];
@@ -189,12 +148,6 @@ describe("REQ-CAL-002: operator/technician cannot approve or reject in any state
   }
 });
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-003: member and client_user cannot perform ANY action in ANY state
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-003 [HIGH RISK]: {member,client_user} × every action × every state
-// SHALL always return false.
 describe("REQ-CAL-003: member and client_user cannot perform any calibration action", () => {
   const nonParticipants: RoleName[] = ["member", "client_user"];
 
@@ -209,12 +162,6 @@ describe("REQ-CAL-003: member and client_user cannot perform any calibration act
   }
 });
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-004: no role can edit once submitted
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-004 [HIGH RISK]: If a calibration is in review, edit SHALL return
-// false for EVERY role.
 describe("REQ-CAL-004: no edits after submission", () => {
   for (const role of ALL_ROLES) {
     it(`role=${role} status=REVIEW action=edit → false`, () => {
@@ -223,12 +170,6 @@ describe("REQ-CAL-004: no edits after submission", () => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-005: only admin/owner can approve or reject a job in review
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-005 [HIGH RISK]: approve/reject in REVIEW SHALL return true ONLY for
-// admin and owner, and false for all other roles.
 describe("REQ-CAL-005: only admin/owner can approve or reject in review", () => {
   const approvalStates: JobStatus[] = ["REVIEW"];
   const approvalActions: CalibrationAction[] = ["approve", "reject"];
@@ -252,12 +193,6 @@ describe("REQ-CAL-005: only admin/owner can approve or reject in review", () => 
   }
 });
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-006: draft delete: technician/admin/owner=true, operator=false
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-006 [HIGH RISK]: In draft, delete SHALL be true for
-// {technician,admin,owner} and false for operator.
 describe("REQ-CAL-006: draft delete permissions", () => {
   it("technician can delete draft", () => {
     expect(canPerformCalibrationAction("technician", "DRAFT", "delete")).toBe(
@@ -277,12 +212,6 @@ describe("REQ-CAL-006: draft delete permissions", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-007: draft and rejected allow edit + submit for operator/technician/admin/owner
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-007: In draft and rejected, canEdit and canSubmit SHALL be true for
-// {operator,technician,admin,owner} — rejected calibrations are revisable.
 describe("REQ-CAL-007: draft and rejected are revisable by operator/technician/admin/owner", () => {
   const revisableStates: JobStatus[] = ["DRAFT", "REJECTED"];
   const revisableRoles: RoleName[] = [
@@ -304,13 +233,6 @@ describe("REQ-CAL-007: draft and rejected are revisable by operator/technician/a
   }
 });
 
-// ---------------------------------------------------------------------------
-// REQ-CAL-008: canPerformCalibrationAction maps action to the correct list
-// ---------------------------------------------------------------------------
-
-// REQ-CAL-008 [HIGH RISK]: Each action maps to its own list — verified by a
-// case where two lists differ for the same state/role.
-// In draft: operator → edit=true, delete=false (canEdit ≠ canDelete).
 describe("REQ-CAL-008: action correctly maps to distinct permission lists", () => {
   it("draft/operator: edit=true (canEdit) but delete=false (canDelete)", () => {
     expect(canPerformCalibrationAction("operator", "DRAFT", "edit")).toBe(true);

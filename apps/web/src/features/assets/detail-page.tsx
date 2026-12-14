@@ -58,13 +58,6 @@ import {
   isEccentricityIndicatorPosition,
 } from '@/components/eccentricity-indicator'
 
-/**
- * The instrument record (direction B, identity object): the header, then the
- * evidence (its calibrations, its out-of-tolerance events, its service
- * orders, its specifications, the activity last) beside the rail (when it
- * falls due and how to start its next calibration, then its properties).
- * One scroll: no tabs, each fact once.
- */
 export function AssetDetailPage({ id }: { id: string }) {
   const navigate = useNavigate()
   const can = usePeekCan()
@@ -75,7 +68,6 @@ export function AssetDetailPage({ id }: { id: string }) {
 
   const assetId = asset?.id
   const jobsQuery = useAssetJobsData({ assetId, page: historyPage })
-  // The first page feeds the activity, whatever page the history shows.
   const firstJobsQuery = useAssetJobsData({ assetId, page: 1 })
   const ordersQuery = useAssetServiceOrdersData(assetId)
   const ootQuery = useAssetCustomerOotEventsData(asset?.customerId)
@@ -127,8 +119,6 @@ export function AssetDetailPage({ id }: { id: string }) {
     ootEvents: assetOot,
     assetId: asset.id,
   })
-  // Calibrations and service orders arrive as their latest page; past the
-  // oldest date both still cover, the activity would show a false gap.
   const timelineCutoff = timelineCoverageCutoff([
     {
       dates: recentJobs.map((job) => job.createdAt),
@@ -191,7 +181,6 @@ export function AssetDetailPage({ id }: { id: string }) {
     >
       <RecordSection title={t`Calibrações`}>
         {jobsQuery.data && jobsTotal === 0 ? (
-          // The rail's card starts the first one: no second command here.
           <p className="text-muted-foreground text-sm">
             {t`Nenhuma calibração registrada para este instrumento.`}
           </p>
@@ -228,7 +217,6 @@ export function AssetDetailPage({ id }: { id: string }) {
       )}
 
       {quietLine ? (
-        // An empty section is not a section: one quiet line says what is not there.
         <p
           className="-mt-3 text-muted-foreground text-sm"
           data-slot="record-empty-note"
@@ -248,7 +236,6 @@ export function AssetDetailPage({ id }: { id: string }) {
       ) : null}
 
       <RecordSection title={t`Atividade`}>
-        {/* Under the title, not beside it: four options do not fit a phone's header row. */}
         <div className="min-w-0 max-w-full overflow-x-auto">
           <SegmentedControl
             name="asset-timeline-filter"
@@ -288,10 +275,6 @@ export function AssetDetailPage({ id }: { id: string }) {
   )
 }
 
-/**
- * The one line for the sections that have nothing in them (no out-of-tolerance
- * event, no open service order), or null when both have content.
- */
 function emptyAssetSectionsLine({
   noOot,
   noOrders,
@@ -307,11 +290,6 @@ function emptyAssetSectionsLine({
   return null
 }
 
-/**
- * What the activity does not show: events older than the oldest date every
- * paged source still covers (they are in the lists above), and
- * out-of-tolerance events that failed to load.
- */
 function ActivityFootnotes({
   cutoff,
   ootFailed,
@@ -347,7 +325,6 @@ function ActivityFootnotes({
   )
 }
 
-/** The instrument's technical specifications (and the eccentricity indicator of a scale). */
 function AssetSpecifications({ asset }: { asset: AssetDetail }) {
   const specifications = asset.specifications ?? null
   const visibleDefinition =
@@ -356,8 +333,6 @@ function AssetSpecifications({ asset }: { asset: AssetDetail }) {
     ) ?? []
   const hasSpecs = visibleDefinition.length > 0
   const indicator = specifications?.[ECCENTRICITY_INDICATOR_SPEC_KEY]
-  // A scale's indicator position, only when one was recorded: an empty
-  // drawing says nothing.
   const position = isEccentricityIndicatorPosition(indicator) ? indicator : null
   const showEccentricityIndicator =
     position !== null &&

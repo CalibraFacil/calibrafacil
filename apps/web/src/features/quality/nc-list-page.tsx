@@ -71,9 +71,6 @@ import {
 
 const NC_LIST_LIMIT = 25
 
-// "Sem disposição" is the `open` status: the first disposition moves an NC to
-// `under_review`, and only a disposition lets it be resolved. The sidebar badge
-// counts the same records (open, no disposition decided).
 function statusTabs(): ReadonlyArray<{
   value: NonConformanceStatus | ''
   label: string
@@ -123,7 +120,6 @@ export function NCListPage() {
     parseAsStringLiteral([...NON_CONFORMANCE_TYPES, '']).withDefault(''),
   )
 
-  // The box follows the keys; the list follows the committed (URL) value.
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -182,8 +178,6 @@ export function NCListPage() {
   const totalCount = openCount + reviewCount + resolvedCount
   const ageing = summary?.ageBrackets.moreThan30Days ?? 0
 
-  // The segment counts are the laboratory's totals: they stay out of the way
-  // once a search or a type narrows the rows they would have to describe.
   const narrowed = Boolean(committedSearch || typeFilter)
   const tabCount = (status: NonConformanceStatus | ''): number | undefined => {
     if (!summary || narrowed) return undefined

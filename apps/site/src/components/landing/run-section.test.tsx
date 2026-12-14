@@ -8,7 +8,6 @@ import { REPOSITORY_URL } from "@/lib/site";
 import { RunSection } from "./run-section";
 
 declare global {
-  // React's flag for "this environment runs act()".
   var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
 }
 
@@ -45,7 +44,6 @@ describe("command blocks", () => {
     return writeText.mock.calls.at(-1)?.[0];
   }
 
-  /** The text the terminal shows, by the copy button in its title bar. */
   function shown(subject: string): string {
     const button = host.querySelector(`button[aria-label="Copiar ${subject}"]`);
     return button?.closest(".c-term")?.querySelector("code")?.textContent ?? "";

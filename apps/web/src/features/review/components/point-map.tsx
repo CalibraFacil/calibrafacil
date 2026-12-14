@@ -13,19 +13,8 @@ import type { JobVerdict } from '@/features/jobs/detail-model'
 
 import { buildPointMap, pointMapRows, pointMapSummary } from '../review-model'
 
-/** Above this many points the strip names only the exceptions below it. */
 const LISTED_EXCEPTIONS = 6
 
-/**
- * The point map under the verdict (Decisões): one segment per measurement
- * point, coloured by the verdict the record already holds for it, with the
- * summary in words ("5 pontos · 4 conformes · 1 não conforme") and the
- * points that are not plainly conforming named below, so nothing is said by
- * colour alone. The points come from the adjustment summary when the method
- * has one, else from the reading table ("Leituras registradas"); points
- * without a declared tolerance stay neutral, with their recorded error and U,
- * so the reviewer still sees how many points there are and what they hold.
- */
 export function PointMap({
   review,
 }: {

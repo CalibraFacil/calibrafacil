@@ -1,16 +1,5 @@
-// Background work as data: the database queue, its idempotency receipts, the
-// portal's export jobs and the cron heartbeat.
 import { defineStateMachine } from "../state-machine";
 
-// app_queue_job.status (packages/db/src/queue.ts, the only writer)
-//   create         enqueue: PENDING
-//   claim          a worker leases the row (FOR UPDATE SKIP LOCKED)
-//   complete       the lease holder finished it
-//   fail           the lease holder failed: back to PENDING with a backoff, or
-//                    FAILED when attempts are exhausted
-//   dead_letter    the lease holder gives up at once (a permanent error)
-//   reclaim_stale  a lease that expired: PENDING again, or FAILED when exhausted
-//   settle_inline  the demo seed runs a queued job inline and marks it done
 const APP_QUEUE_JOB_STATUSES = [
   "PENDING",
   "PROCESSING",
@@ -44,11 +33,6 @@ export const APP_QUEUE_JOB_MACHINE = defineStateMachine({
   ],
 });
 
-// queue_job_receipt.status: the idempotency ledger of a consumer
-// (packages/db/src/queue-receipts.ts). A failed run is an expired lease on a
-// RUNNING receipt, claimed again by the next delivery.
-//   claim     insert RUNNING, or re-lease a RUNNING one whose lease expired
-//   complete  the consumer finished: COMPLETED, never claimed again
 const QUEUE_JOB_RECEIPT_STATUSES = ["RUNNING", "COMPLETED"] as const;
 export type QueueJobReceiptStatus = (typeof QUEUE_JOB_RECEIPT_STATUSES)[number];
 
@@ -63,12 +47,6 @@ export const QUEUE_JOB_RECEIPT_MACHINE = defineStateMachine({
   ],
 });
 
-// portal_export_job.status: a customer's audit-pack export (portal).
-//   create    apps/api/src/domains/portal/routes/portal.ts: PENDING
-//   claim     packages/jobs-core/src/audit-pack.ts (a redelivery re-claims a
-//               PROCESSING one)
-//   complete  the pack was stored
-//   fail      the build failed; a finished export is never overwritten
 const PORTAL_EXPORT_JOB_STATUSES = [
   "PENDING",
   "PROCESSING",
@@ -91,8 +69,6 @@ export const PORTAL_EXPORT_JOB_MACHINE = defineStateMachine({
   ],
 });
 
-// cron_run.last_status: the outcome of a cron's last run (apps/api/src/cron/
-// cron-run.ts). NULL until the first outcome is recorded.
 const CRON_RUN_STATUSES = ["ok", "error"] as const;
 
 export const CRON_RUN_MACHINE = defineStateMachine({

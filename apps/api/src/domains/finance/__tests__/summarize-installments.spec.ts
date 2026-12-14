@@ -51,7 +51,7 @@ describe("summarizeInstallments", () => {
       total: 3,
       totalCents: 10_000,
       paidCents: 3_000,
-      openCents: 7_000, // OPEN + OVERDUE
+      openCents: 7_000,
       overdueCents: 4_000,
       paidCount: 1,
       openCount: 1,

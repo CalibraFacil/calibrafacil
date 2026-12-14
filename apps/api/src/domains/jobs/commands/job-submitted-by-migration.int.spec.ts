@@ -1,11 +1,3 @@
-/**
- * job-submitted-by-migration.int.spec.ts: migration 0134 (REQ-B5-1).
- *
- * `calibration_job.submitted_by / submitted_at` are backfilled from the job audit
- * log for the jobs that are not frozen yet. The test database is built from
- * schema.ts (the columns already exist), so the SQL of the migration is run here
- * against rows seeded the way a pre-0134 database holds them: submitted_by NULL.
- */
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
@@ -118,7 +110,6 @@ describe("migration 0134: submitted_by backfill (roadmap 2 B5)", () => {
     await submitAudit(resubmitted, "u-other", "2026-06-05T09:30:00.000Z");
     await submitAudit(generating, "u-other", "2026-06-02T08:00:00.000Z");
     await submitAudit(approved, "u-other", "2026-06-03T08:00:00.000Z");
-    // legacyReview has no submit audit row at all.
     expect(org.orgId).toBe("org-mig");
 
     await runMigration();
@@ -132,7 +123,6 @@ describe("migration 0134: submitted_by backfill (roadmap 2 B5)", () => {
       submittedAt: new Date("2026-06-05T09:30:00.000Z"),
     });
     expect((await submitter(generating)).submittedBy).toBe("u-other");
-    // Approved jobs are frozen records: not rewritten.
     expect(await submitter(approved)).toEqual({
       submittedBy: null,
       submittedAt: null,

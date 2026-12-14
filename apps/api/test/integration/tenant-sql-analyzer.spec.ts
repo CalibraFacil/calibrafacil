@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeStatement, deriveTenantTables } from "./tenant-sql-analyzer";
 
-// Pure unit spec for the tenant SQL guard's statement analyzer (no Docker).
-// Statements mirror what drizzle emits for the postgres-js driver.
-
 const { tenant, untenanted } = deriveTenantTables();
 
 function findings(statement: string) {

@@ -1,19 +1,5 @@
 import { parseNumericValue } from '@calibra-facil/shared/units'
 
-/**
- * What a cloud command needs to know about this job before it may run.
- *
- * Jobs are always created in the cloud (`jobs.create` is cloud-only), so a job
- * present on the desktop always has a canonical identity — `synced` is never
- * false here. What *can* differ is the execution: `saveExecution` and
- * `submitExecution` are queued locally, so a job whose local row is still
- * `local` has readings the server has not seen.
- *
- * Approving in that state would record an approval against the server's older
- * snapshot — a separation-of-duties decision made on data the approver is not
- * actually looking at. So it blocks until the queue drains, rather than
- * racing.
- */
 export function jobCloudCommandTarget(job: unknown): {
   synced: boolean
   hasPendingLocalChanges: boolean

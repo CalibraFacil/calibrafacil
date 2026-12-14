@@ -12,11 +12,6 @@ import {
   type PortalNotificationItem,
 } from "./queries";
 
-/**
- * One feed row: tonal icon chip, title (unread = bold + dot), two-line
- * message, relative time. Clicking marks the row read and follows its deep
- * link (internal routes via the router, absolute URLs in a new tab).
- */
 export function NotificationItem({
   notification,
   onNavigate,

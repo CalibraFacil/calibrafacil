@@ -138,7 +138,6 @@ function buildTemplateTokens(params: {
   sequence: number;
   certificateNumber?: string;
 }) {
-  // The laboratory's calendar day, not the server's (see getLabCalendarDay).
   const labDay = getLabCalendarDay(params.generatedAt, params.timeZone);
   const yyyy = String(labDay.year);
   const month = labDay.month;

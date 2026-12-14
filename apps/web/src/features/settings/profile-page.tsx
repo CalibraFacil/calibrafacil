@@ -35,7 +35,6 @@ const PAGE_DESCRIPTION = msg`Como você aparece para a equipe e para os clientes
 export function ProfileSettingsPage({
   UnsavedChangesGate = NoUnsavedChangesGate,
 }: {
-  /** Router-owned guard for the unsaved name (injected by the route). */
   UnsavedChangesGate?: UnsavedChangesGate
 } = {}) {
   const { user, isLoading, isUpdating, updateProfile, clearError } =
@@ -101,7 +100,6 @@ function ProfileSettingsForm({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  // Where focus goes once "Remover" (disabled: no photo left) has done its job.
   const uploadButtonRef = useRef<HTMLButtonElement>(null)
 
   const uploadMutation = useMutation({
@@ -255,8 +253,6 @@ function ProfileSettingsForm({
                 setName(e.target.value)
                 setFormError(null)
               }}
-              // Not `disabled`: that would drop focus from the field while
-              // the name saves.
               readOnly={busy}
               aria-busy={busy || undefined}
               autoComplete="name"

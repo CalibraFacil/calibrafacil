@@ -1,42 +1,11 @@
-# Calibra Fácil, self-hosted: everything on one machine with Docker.
-#
-#   ./setup.sh                  # once: writes .env (domains, e-mail, secrets)
-#   docker compose up -d        # start; https certificates come from Let's Encrypt
-#   docker compose exec api bun src/cli/create-lab.ts --name "…" --email you@…
-#
-# Services:
-#   caddy     HTTPS for the three addresses in .env, routes /api to the API
-#   init      one-shot: schema, calibra_app login, catalogs, buckets, portal service account
-#   api       Hono API on Bun; also runs the scheduled jobs (CRON_SCHEDULER)
-#   worker    renders certificates and documents, sends queued e-mails
-#   web       lab app          (APP_URL)
-#   portal    client portal    (PORTAL_URL)
-#   postgres  PostgreSQL 17
-#   s3        S3-compatible file storage (FILES_URL)
-#   gotenberg HTML → PDF
-#   mailpit   optional test inbox: COMPOSE_PROFILES=mailpit (see .env.example)
-#   backup    optional: COMPOSE_PROFILES=backup. Daily pg_dump + object-store mirror
-#             into ./backups (docs/operations/backup-restore.md)
-#
-# Every service rotates its logs (LOG_MAX_SIZE x LOG_MAX_FILE), is capped in memory
-# (MEM_LIMIT_*, see .env.example) and restarts unless stopped. The app images run
-# as an unprivileged user.
-#
-# Images come from GHCR. To build them from this checkout instead:
-#   docker compose -f compose.yaml -f compose.build.yaml up -d --build
-#
-# See DEPLOYMENT.md for updates, backups and using hosted services instead.
 name: calibrafacil
 
-# Container logs are kept by Docker's json-file driver: rotate them so they cannot
-# fill the disk (`docker compose logs` reads what is kept).
 x-logging: &logging
   driver: json-file
   options:
     max-size: ${LOG_MAX_SIZE:-10m}
     max-file: ${LOG_MAX_FILE:-5}
 
-# What the app containers (api, worker, init, web, portal) never need.
 x-hardened: &hardened
   security_opt:
     - no-new-privileges:true
@@ -45,14 +14,9 @@ x-hardened: &hardened
 
 x-app-env: &app-env
   NODE_ENV: production
-  # Row-level security: the API and worker log in as calibra_app (the tenant
-  # policies bind it); the owner is the system path and runs the migrations.
-  # `init` creates the login with CALIBRA_APP_PASSWORD on every start.
   DATABASE_URL: postgres://calibra_app:${CALIBRA_APP_PASSWORD:?run ./setup.sh first (or add CALIBRA_APP_PASSWORD to .env, see DEPLOYMENT.md)}@postgres:5432/calibra
   DATABASE_OWNER_URL: postgres://calibra:${POSTGRES_PASSWORD:?run ./setup.sh first}@postgres:5432/calibra
   DATABASE_RLS_MODE: enforced
-  # The application connections' timeouts: the same values `init` sets on the
-  # calibra_app role (a connection setting would otherwise override the role's).
   DATABASE_STATEMENT_TIMEOUT_MS: ${DB_APP_STATEMENT_TIMEOUT_MS:-120000}
   DATABASE_IDLE_IN_TRANSACTION_TIMEOUT_MS: ${DB_APP_IDLE_IN_TRANSACTION_TIMEOUT_MS:-60000}
   API_URL: ${APP_URL:?set APP_URL in .env}
@@ -60,8 +24,6 @@ x-app-env: &app-env
   PORTAL_APP_URL: ${PORTAL_URL:?set PORTAL_URL in .env}
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?run ./setup.sh first}
   PORTAL_SERVICE_USER_ID: portal-service
-  # File storage: the API and worker use the internal address; links handed
-  # to browsers are signed for FILES_URL, which Caddy serves.
   R2_ENDPOINT: http://s3:7070
   R2_PUBLIC_ENDPOINT: ${FILES_URL:?set FILES_URL in .env}
   R2_REGION: us-east-1
@@ -70,17 +32,10 @@ x-app-env: &app-env
   R2_BUCKET_NAME: calibra-documents
   R2_MEDIA_BUCKET_NAME: calibra-media
   GOTENBERG_URL: http://gotenberg:3000
-  # Background jobs wait in the database for the worker.
   BACKGROUND_JOBS_MODE: queue
   CRON_SCHEDULER: internal
-  # The API sits behind one reverse proxy (Caddy), which writes X-Forwarded-For:
-  # the client's address for the audit trail and the rate limits is the entry it
-  # appended. Raise it if another proxy (a load balancer) stands in front of Caddy.
   TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
-  # Bearer token of GET /api/metrics (Prometheus); unset: the endpoint answers 404.
   METRICS_TOKEN: ${METRICS_TOKEN:-}
-  # A one-laboratory instance: that laboratory's SSO provider is one button on
-  # the sign-in page. Unset: the page asks for the laboratory's slug.
   SSO_DEFAULT_ORGANIZATION: ${SSO_DEFAULT_ORGANIZATION:-}
   CRON_SECRET: ${CRON_SECRET:?run ./setup.sh first}
   SIGNING_MASTER_KEY: ${SIGNING_MASTER_KEY:?run ./setup.sh first}
@@ -112,7 +67,6 @@ services:
     logging: *logging
     mem_limit: ${MEM_LIMIT_CADDY:-256m}
     healthcheck:
-      # Caddy's admin endpoint answers once the configuration is loaded.
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
       interval: 15s
       timeout: 5s
@@ -139,15 +93,12 @@ services:
   init:
     image: ghcr.io/calibrafacil/calibrafacil-api:${CALIBRA_VERSION:-latest}
     command: ["bun", "src/cli/init.ts"]
-    # One-shot: runs to completion on every `up`, never restarted by itself.
     restart: "no"
     <<: *hardened
     logging: *logging
     mem_limit: ${MEM_LIMIT_INIT:-1g}
     environment:
       <<: *app-env
-      # Session timeouts of the calibra_app role (ALTER ROLE ... SET, only that role;
-      # the owner and the migrations are unaffected). 0 turns one off.
       DB_APP_STATEMENT_TIMEOUT_MS: ${DB_APP_STATEMENT_TIMEOUT_MS:-120000}
       DB_APP_IDLE_IN_TRANSACTION_TIMEOUT_MS: ${DB_APP_IDLE_IN_TRANSACTION_TIMEOUT_MS:-60000}
     depends_on:
@@ -159,9 +110,6 @@ services:
   api:
     image: ghcr.io/calibrafacil/calibrafacil-api:${CALIBRA_VERSION:-latest}
     restart: unless-stopped
-    # On SIGTERM the API stops taking requests and waits up to SHUTDOWN_GRACE_MS
-    # (25 s by default) for the ones running; Docker kills it after this period,
-    # so keep it above SHUTDOWN_GRACE_MS.
     stop_grace_period: 40s
     <<: *hardened
     logging: *logging
@@ -186,18 +134,12 @@ services:
   worker:
     image: ghcr.io/calibrafacil/calibrafacil-worker:${CALIBRA_VERSION:-latest}
     restart: unless-stopped
-    # On SIGTERM the worker claims no further job and waits up to
-    # SHUTDOWN_GRACE_MS (25 s by default) for the one in hand (a certificate
-    # render); keep this above SHUTDOWN_GRACE_MS.
     stop_grace_period: 40s
     <<: *hardened
     logging: *logging
     mem_limit: ${MEM_LIMIT_WORKER:-1g}
     environment: *app-env
     healthcheck:
-      # The worker has no port: each poll tick (every 2 s, and around every job)
-      # touches /tmp/calibra-worker-heartbeat (apps/worker/src/heartbeat.ts). A file
-      # older than 5 minutes means the loop is stuck.
       test:
         - CMD
         - bun
@@ -229,7 +171,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-    # Read by the browser at startup (public values only).
     environment:
       VITE_PORTAL_APP_URL: ${PORTAL_URL}
 
@@ -271,13 +212,11 @@ services:
       start_period: 10s
 
   s3:
-    # Versity S3 Gateway (Apache-2.0): a plain directory served over the S3 API.
     image: versity/versitygw:v1.11.0
     restart: unless-stopped
     logging: *logging
     mem_limit: ${MEM_LIMIT_S3:-512m}
     healthcheck:
-      # The gateway answers every unsigned request with 403, so check the port.
       test: ["CMD", "nc", "-z", "127.0.0.1", "7070"]
       interval: 15s
       timeout: 5s
@@ -286,8 +225,6 @@ services:
     environment:
       ROOT_ACCESS_KEY: calibra
       ROOT_SECRET_KEY: ${S3_SECRET_KEY}
-    # Browsers download and upload with presigned links; CORS lets the app do
-    # it from script.
     command: ["--port", ":7070", "--cors-allow-origin", "*", "posix", "/data"]
     volumes:
       - s3-data:/data
@@ -296,7 +233,6 @@ services:
     image: gotenberg/gotenberg:9.12.0
     restart: unless-stopped
     logging: *logging
-    # Chromium and LibreOffice render the PDFs; the heaviest container.
     mem_limit: ${MEM_LIMIT_GOTENBERG:-1536m}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/health"]
@@ -314,12 +250,6 @@ services:
     ports:
       - "${MAILPIT_BIND:-127.0.0.1:8025}:8025"
 
-  # Scheduled backups: COMPOSE_PROFILES=backup (or `docker compose --profile backup
-  # up -d backup`). Not started by default. A daily pg_dump (custom format, checked,
-  # optionally encrypted with age) and a mirror of the object-store buckets go to
-  # ${BACKUP_DIR:-./backups}, with retention. See docs/operations/backup-restore.md,
-  # which also covers restoring (./restore.sh) and moving the copies off this machine.
-  # With a hosted object store, set the R2_* values below like the ones in x-app-env.
   backup:
     profiles: ["backup"]
     build: ./backup
@@ -327,7 +257,6 @@ services:
     restart: unless-stopped
     logging: *logging
     mem_limit: ${MEM_LIMIT_BACKUP:-256m}
-    # A backup in progress is worth finishing before the container stops.
     stop_grace_period: 2m
     environment:
       DATABASE_OWNER_URL: postgres://calibra:${POSTGRES_PASSWORD:?run ./setup.sh first}@postgres:5432/calibra
@@ -351,7 +280,6 @@ services:
     volumes:
       - ${BACKUP_DIR:-./backups}:/backups
     healthcheck:
-      # Unhealthy when no backup has finished for 36 hours (the schedule is daily).
       test: ["CMD-SHELL", "test -n \"$$(find /backups/.last-success -mmin -2160 2>/dev/null)\""]
       interval: 1h
       timeout: 10s

@@ -72,7 +72,6 @@ describe("OotAssessmentPanel", () => {
     expect(await screen.findByText("Avaliação de impacto")).toBeTruthy();
     expect(screen.getByText(/CAL-2026-0099/)).toBeTruthy();
 
-    // Suspect-window defaults: last known-good calibration → detection date.
     const start = screen.getByLabelText("Início do período afetado");
     const end = screen.getByLabelText("Fim do período afetado");
     if (
@@ -98,12 +97,10 @@ describe("OotAssessmentPanel", () => {
     }
     expect(submit.disabled).toBe(true);
 
-    // Rationale below the 10-character minimum → still blocked.
     const rationale = screen.getByLabelText("Justificativa");
     fireEvent.change(rationale, { target: { value: "curto" } });
     expect(submit.disabled).toBe(true);
 
-    // Valid rationale but no decision selected → still blocked.
     fireEvent.change(rationale, {
       target: {
         value: "Produtos do período verificados; nenhum lote afetado.",
@@ -117,7 +114,6 @@ describe("OotAssessmentPanel", () => {
 
     const { container } = renderPanel(5);
 
-    // Nothing to render for this asset.
     await Promise.resolve();
     expect(container.querySelector("section")).toBeNull();
   });
@@ -150,14 +146,12 @@ describe("OotAssessmentPanel", () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText(/Registrado por Maria Souza em/)).toBeTruthy();
-    // No form on an assessed event.
     expect(screen.queryByRole("button", { name: /Registrar avaliação/ })).toBe(
       null,
     );
   });
 
   it("REQ-DATE-007: defaults the period end to the day it was detected in Sao Paulo, not the UTC day", async () => {
-    // 23:30 on 2026-06-15 in Sao Paulo is already 02:30Z on the 16th.
     stubFetch([
       ootEvent({
         detectedAt: "2026-06-16T02:30:00.000Z",

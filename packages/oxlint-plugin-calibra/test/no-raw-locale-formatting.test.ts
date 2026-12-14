@@ -3,8 +3,6 @@ import { expectClean, expectViolation } from "./harness.ts";
 
 const RULE = "no-raw-locale-formatting";
 
-// Each case spawns the real oxlint binary (several in the multi-file ones);
-// under a parallel `turbo test` the default 5s is not enough.
 vi.setConfig({ testTimeout: 30_000 });
 
 describe("calibra/no-raw-locale-formatting (real oxlint)", () => {

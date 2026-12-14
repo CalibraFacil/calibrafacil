@@ -8,13 +8,6 @@ import { searchKeys } from './keys'
 import type { SearchHit, SearchSourceResult, SearchType } from './types'
 import { SEARCH_STALE_TIME_MS } from './use-federated-search'
 
-/**
- * Enter pressed before the registers answered (a code pasted and confirmed at
- * once): asks them now, through the same cache keys the list on screen uses so
- * the requests are shared, and hands the exact match to `onOpen` when it
- * resolves. Nothing opens when no hit is an exact identifier match, when the
- * user types again (`cancel`) or when the palette goes away.
- */
 export function useExactMatchOpener({
   scope,
   limit,
@@ -45,7 +38,6 @@ export function useExactMatchOpener({
               staleTime: SEARCH_STALE_TIME_MS,
             })
           } catch {
-            // One register failing does not hide the others.
             return {}
           }
         }),

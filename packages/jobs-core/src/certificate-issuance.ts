@@ -36,19 +36,7 @@ import { toRecord } from "@calibra-facil/shared/record";
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-/** At-issue signature-integrity verdict persisted to calibration_job.signature_verdict. */
 type StoredSignatureVerdict = VerifyPdfResult & { computedAt: string };
-
-/**
- * Signing certificate data fetched from database
- */
-// =============================================================================
-// CERTIFICATE SIGNING AND ISSUANCE TRANSITION
-//
-// Restored from 45571b97, unchanged. None of it was layout-specific: it signs
-// whatever PDF bytes it is handed and moves the job to APPROVED. It came out
-// with the XLSX renderer only because issuance was the sole caller.
-// =============================================================================
 
 export function parseSignatureMetadata(
   value: unknown,
@@ -93,18 +81,12 @@ export function parseSignatureMetadata(
 }
 
 interface SigningCertificateData extends StoredSigningCredential {
-  /** What the credential is bound to (the AAD of its envelope encryption). */
   organizationId: string;
   unitId: number;
   serialNumber: string;
   subjectCn: string;
 }
 
-/**
- * The unit's signing policy: `require_signature` and the
- * recorded reason of its explicit "emitir sem assinatura digital" setting
- * (null = the unit did not choose to issue unsigned).
- */
 async function fetchUnitSigningPolicy(
   client: Client,
   organizationId: string,
@@ -130,12 +112,6 @@ async function fetchUnitSigningPolicy(
   };
 }
 
-/**
- * Whether the unit has EVER had a signing certificate: any row, expired,
- * revoked and deactivated ones included, and the state of the newest one, for the
- * reason a blocked issuance reports. `fetchSigningCertificate` only sees a valid
- * default certificate, so without this an expired A1 looks like "never had one".
- */
 async function fetchSigningCertificateHistory(
   client: Client,
   organizationId: string,
@@ -178,9 +154,6 @@ async function fetchSigningCertificateHistory(
   };
 }
 
-/**
- * Fetch organization's default signing certificate
- */
 async function fetchSigningCertificate(
   client: Client,
   organizationId: string,
@@ -218,30 +191,14 @@ async function fetchSigningCertificate(
   };
 }
 
-/**
- * Outcome of the certificate-issuance status write.
- *
- * - `issued`: GENERATING_PDF -> APPROVED, audited.
- * - `watermarked`: a SUPERSEDED job keeps its status; only the stored
- *   certificate is refreshed.
- * - `skipped`: the job is in no state that may be issued (cancelled, rejected,
- *   already approved...). NOTHING was written; the caller must roll back
- *   whatever it created for this issuance.
- */
 export type CertificateTransitionResult =
   | {
       outcome: "issued";
-      /**
-       * Set when this issuance replaced an earlier certificate (an amendment):
-       * the original job, superseded in the SAME transaction, and the written
-       * reason of the amendment. The caller tells the customer once it commits.
-       */
       supersession?: { originalJobId: number; reason: string | null };
     }
   | { outcome: "watermarked" }
   | { outcome: "skipped"; currentStatus: string | null };
 
-/** Thrown inside the issuance transaction to roll back a skipped issuance. */
 export class CertificateIssuanceSkipped extends Error {
   constructor(readonly currentStatus: string | null) {
     super(`Certificate issuance skipped: job status is ${currentStatus}`);
@@ -249,11 +206,6 @@ export class CertificateIssuanceSkipped extends Error {
   }
 }
 
-/**
- * Locks the job row and returns its status. Held until the surrounding
- * transaction ends, so a concurrent cancel/reject/amend (compare-and-set on the
- * prior status) waits and then sees the post-issuance status.
- */
 export async function lockJobStatus(
   client: Client,
   jobId: number,
@@ -265,15 +217,6 @@ export async function lockJobStatus(
   return result.rows[0]?.status ?? null;
 }
 
-/**
- * The issuance status write. Must run inside a transaction together with
- * whatever the caller created for this issuance (the issued snapshot row).
- *
- * Every write is compare-and-set on the status the worker expects:
- * `GENERATING_PDF` (approval in progress) or `SUPERSEDED` (watermark refresh).
- * Anything else (a job cancelled or rejected while the PDF rendered, or one that
- * is already APPROVED) writes nothing and is reported as `skipped`.
- */
 export async function updateJobWithCertificate(
   client: Client,
   jobId: number,
@@ -283,7 +226,6 @@ export async function updateJobWithCertificate(
   signatureVerdict?: StoredSignatureVerdict,
   options: {
     preserveSignatureMetadata?: boolean;
-    /** The reason the unit recorded for issuing unsigned; written on the audit event. */
     unsignedByPolicy?: string;
   } = {},
 ): Promise<CertificateTransitionResult> {
@@ -301,7 +243,6 @@ export async function updateJobWithCertificate(
   if (renderedStatus === null) {
     return { outcome: "skipped", currentStatus };
   }
-  // A SUPERSEDED job keeps its status: only its PDF is regenerated (watermark).
   const isSuperseded = currentStatus === "SUPERSEDED";
   const shouldPreserveSignatureMetadata =
     options.preserveSignatureMetadata === true &&
@@ -312,14 +253,8 @@ export async function updateJobWithCertificate(
       ? parseSignatureMetadata(statusResult.rows[0]?.signature_metadata)
       : undefined);
 
-  // The verdict travels with the signature: write it only when a fresh one is
-  // supplied, otherwise keep whatever is stored (regeneration / watermark paths
-  // pass no verdict and must not wipe it).
   const writeSignatureVerdict = signatureVerdict !== undefined;
 
-  // Compare-and-set: SUPERSEDED jobs are being regenerated with watermark and
-  // keep their status; GENERATING_PDF becomes APPROVED. A job that left the
-  // expected status since the read above matches zero rows.
   const updated = await client.query<{
     id: number;
     organization_id: string;
@@ -354,7 +289,6 @@ export async function updateJobWithCertificate(
     return { outcome: "skipped", currentStatus };
   }
 
-  // Watermark regeneration of a SUPERSEDED job vs. the first issuance.
   const signatureAudit: SignatureAudit = auditSignatureMetadata
     ? { signed: true, signerName: auditSignatureMetadata.signerName }
     : options.unsignedByPolicy
@@ -363,12 +297,6 @@ export async function updateJobWithCertificate(
   const organizationId = jobOrganizationOf(updated.rows, jobId);
   const actor = workerJobActor(userId);
 
-  // The amendment's certificate is issued: the original stops being the valid
-  // one in THIS transaction, never before (ISO/IEC 17025 §7.8.8). It takes the
-  // original's row lock, so it runs BEFORE this transaction's first audit row:
-  // an audit insert holds the organization's hash-chain lock until COMMIT
-  // (migration 0131), and a row lock taken after it can deadlock against a
-  // transaction (a withdrawal, an amendment) that holds that row and then audits.
   const replaced = updated.rows[0];
   let supersession: { originalJobId: number; reason: string | null } | null =
     null;
@@ -423,11 +351,6 @@ export async function updateJobWithCertificate(
     : { outcome: "issued" };
 }
 
-/**
- * Records the ISSUED event of the certificate `jobId` just got (migration 0132),
- * once: a re-drain or a replay of an interrupted issuance finds it and adds
- * nothing. Runs on the issuance transaction, after the snapshot row exists.
- */
 export async function recordCertificateIssued(
   client: Client,
   params: { organizationId: string; jobId: number; userId: string; at: Date },
@@ -455,23 +378,6 @@ export async function recordCertificateIssued(
   });
 }
 
-/**
- * The original of an amendment becomes SUPERSEDED, in the transaction that
- * issues the replacement: compare-and-set APPROVED -> SUPERSEDED
- * under the original's row lock, its `supersede` audit row and its SUPERSEDED
- * status event. Until this runs the original stays APPROVED and valid, so a
- * cancelled or rejected amendment, or a render that failed, leaves it untouched.
- *
- * An original an earlier release already superseded at creation time (an
- * amendment opened before 0132 and still in flight) is linked to this job
- * already: only its event is added. Anything else is an inconsistency that must
- * not issue a second "current" certificate: it throws and the issuance rolls back.
- *
- * A certificate WITHDRAWN in the meantime stays withdrawn: the job is linked to
- * its replacement, but no SUPERSEDED event is appended, because the latest event
- * is what the verification page shows and "do not rely on it" outranks
- * "replaced".
- */
 async function supersedeOriginalOnIssuance(
   client: Client,
   params: {
@@ -588,11 +494,6 @@ async function supersedeOriginalOnIssuance(
   });
 }
 
-/**
- * Customer-facing "certificate amended" notice: sent only once the replacement is
- * issued and the original superseded (after the issuance COMMITs), never when the
- * amendment is merely opened. Best effort, like the "ready" mail.
- */
 export async function notifyCertificateSuperseded(
   originalJobId: number,
   replacementJobId: number,
@@ -612,7 +513,6 @@ export async function notifyCertificateSuperseded(
   }
 }
 
-/** Customer-facing "certificate ready" mail; only after the issuance COMMITs. */
 export async function notifyCertificateIssued(jobId: number): Promise<void> {
   try {
     await notify("CERTIFICATE_READY", { jobId });
@@ -633,7 +533,6 @@ export async function signPdfWithUnitCertificate(
   pdfBuffer: Buffer;
   signatureMetadata?: SignatureMetadata;
   signatureVerdict?: StoredSignatureVerdict;
-  /** Set when the unit issues unsigned on purpose; the reason it recorded. */
   unsignedByPolicy?: string;
 }> {
   const signStart = performance.now();
@@ -644,9 +543,6 @@ export async function signPdfWithUnitCertificate(
     log.warn(`[JOB ${jobId}] Missing unit_id for signing`);
   }
 
-  // The unit's signing policy governs the missing-cert /
-  // missing-master-key paths. Unresolvable flag (legacy job without unit)
-  // is permissive.
   const { requireSignature, unsignedIssuanceReason } =
     organizationId && unitId
       ? await withOrgDbClient(env, organizationId, (client) =>
@@ -661,9 +557,6 @@ export async function signPdfWithUnitCertificate(
         )
       : null;
 
-  // A unit that has ever had a signing certificate and has no valid one
-  // now fails closed (never an unsigned PDF). Not read for a certificate that
-  // is valid: the history only matters when there is nothing to sign with.
   const history =
     signingCert === null && organizationId && unitId
       ? await withOrgDbClient(env, organizationId, (client) =>
@@ -681,10 +574,6 @@ export async function signPdfWithUnitCertificate(
   });
   if (policy.action === "FAIL") {
     if (policy.code === "SIGNING_CERTIFICATE_LAPSED") {
-      // The job is rejected by the caller with this reason (the existing
-      // render-failure path, which writes its audit event); the lab's admins
-      // are told here, best effort — a notification failure must not change
-      // the outcome, the issuance is already refused.
       log.error(`[JOB ${jobId}] ${policy.reason}`);
       try {
         await notify("SIGNING_CERTIFICATE_LAPSED", {
@@ -701,13 +590,9 @@ export async function signPdfWithUnitCertificate(
     throw new SigningPolicyError(policy.reason);
   }
   if (policy.action === "EMIT_UNSIGNED" || !signingCert) {
-    // Visible, not silent: signature_metadata stays NULL, so the portal and
-    // the public verification page render the UNSIGNED verdict.
     log.warn(
       `[JOB ${jobId}] ${policy.action === "EMIT_UNSIGNED" ? policy.warning : "No signing certificate available"}`,
     );
-    // When the unit chose to issue unsigned, the issued certificate records
-    // that it was unsigned BY POLICY, with the reason, next to the plain UNSIGNED.
     return {
       pdfBuffer,
       ...(policy.action === "EMIT_UNSIGNED" && policy.unsignedByPolicy
@@ -717,16 +602,8 @@ export async function signPdfWithUnitCertificate(
   }
 
   try {
-    // The certificate fetch above is gated on the master key, so a non-null
-    // signingCert implies a keyring. Envelope credentials open under the KEK
-    // named in their record (current or previous), bound to their organization,
-    // unit and serial; legacy rows open under any configured key. A failure
-    // here (an unknown KEK, an altered record) is a signing failure and rejects
-    // the job like any other: it never falls through to an unsigned PDF.
     const keyring = signingKeyringFromEnv(env);
     if (!keyring) {
-      // Unreachable while the fetch above is gated on the key, but never an
-      // unsigned return: a credential is configured, so signing must succeed.
       throw new SigningPolicyError(
         "Assinatura digital não configurada no servidor: chave de custódia ausente",
         { permanent: false },
@@ -741,9 +618,6 @@ export async function signPdfWithUnitCertificate(
       },
       keyring,
     );
-    // With a TSA configured this embeds an RFC 3161 carimbo do
-    // tempo (PAdES-T / AD-RT) and FAILS CLOSED on TSA errors; without one it is
-    // plain AD-RB signature.
     const result = await signAndTimestampPdf(pdfBuffer, {
       p12Buffer,
       password,
@@ -757,18 +631,11 @@ export async function signPdfWithUnitCertificate(
       `[JOB ${jobId}] signPdf: ${Math.round(performance.now() - signStart)}ms (signed by ${signingCert.subjectCn})`,
     );
 
-    // Precompute the at-issue signature-integrity verdict so the public
-    // verification page can serve it without re-downloading + re-verifying the
-    // PDF on every hit. Best-effort — verifyPdf never throws, but a verdict
-    // failure must never block issuance.
     let signatureVerdict: StoredSignatureVerdict | undefined;
     try {
       const verdict = await verifyPdf(result.signedPdf, {
         expectedSha256: result.metadata.pdfHash,
         trustAnchors: getIcpBrasilTrustAnchors(),
-        // Best-effort revocation at issue time (verdict degrades
-        // to revocationChecked=false on network trouble; never blocks issuance
-        // since this whole precompute is already best-effort).
         fetchCrl: createCrlFetcher(),
         checkDate: new Date(result.metadata.signedAt),
       });
@@ -784,17 +651,11 @@ export async function signPdfWithUnitCertificate(
       signatureVerdict,
     };
   } catch (signError) {
-    // REQ-CMP-SIGN-001/002: a configured certificate that fails to sign
-    // ALWAYS fails the emission — the job goes REJECTED with a named reason and
-    // neither the R2 upload, the APPROVED transition nor the CERTIFICATE_READY notification
-    // (all downstream of this call) can run. Includes TIMESTAMP_FAILED.
     log.error(`[JOB ${jobId}] PDF signing failed:`, { error: signError });
     if (signError instanceof SigningPolicyError) {
       throw signError;
     }
     const detail = errorMessage(signError);
-    // Not permanent: the failure may be a TSA/network outage, so earlier
-    // deliveries retry it; the final one still REJECTS the job.
     throw new SigningPolicyError(
       `Falha na assinatura digital do certificado: ${detail}`,
       { permanent: false },

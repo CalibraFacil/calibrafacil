@@ -5,15 +5,6 @@ import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { dateOnlyDaysBetween } from "@calibra-facil/shared/calendar-date";
 import { FLEET_DUE_SOON_DAYS } from "@calibra-facil/shared/fleet-due";
 
-/**
- * Single source of truth for an instrument's calibration status.
- *
- * The portal's most important question — "am I compliant right now?" — comes down
- * to comparing an asset's `nextCalibrationDate` against today. Every surface
- * (dashboard, equipment list, asset detail, nav badge) must answer it the same
- * way, so the logic lives here and nowhere else.
- */
-
 type CalibrationStatus =
   | "OVERDUE"
   | "DUE_SOON"
@@ -21,16 +12,11 @@ type CalibrationStatus =
   | "UNSCHEDULED"
   | "IN_LAB";
 
-/** An instrument counts as "due soon" within this many days of its due date. */
-
 export type CalibrationStatusInfo = {
   status: CalibrationStatus;
   tone: SignalTone;
-  /** Short label for pills/badges, e.g. "Vencida". */
   label: string;
-  /** Whole calendar days until due; negative when overdue, null when unscheduled. */
   daysDelta: number | null;
-  /** Human sentence, e.g. "Vencida há 3 dias", "Vence em 12 dias", "Vence hoje". */
   description: string;
 };
 
@@ -100,9 +86,6 @@ export function getCalibrationStatus(
     };
   }
 
-  // The due date is a calendar day (a Postgres date, sent as UTC midnight):
-  // count laboratory days to the day it names, not browser-zone days to the
-  // instant, which read it as the evening before in Brazil.
   const daysDelta = dateOnlyDaysBetween(now, due);
   const status: CalibrationStatus =
     daysDelta < 0
@@ -120,12 +103,6 @@ export function getCalibrationStatus(
   };
 }
 
-/**
- * Status of an instrument as a whole: an instrument currently at the lab
- * (open calibration job or open service order) reads "No laboratório",
- * taking precedence over the date-derived status — it may well be overdue,
- * but it is already being handled.
- */
 export function getInstrumentStatus(
   instrument: {
     nextCalibrationDate: string | Date | null | undefined;
@@ -145,7 +122,6 @@ export function getInstrumentStatus(
   return getCalibrationStatus(instrument.nextCalibrationDate, now);
 }
 
-/** URL-safe filter values used to deep-link the equipment list to a status. */
 const CALIBRATION_FILTERS = [
   "overdue",
   "due_soon",

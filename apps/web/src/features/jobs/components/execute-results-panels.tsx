@@ -31,11 +31,6 @@ const FINGERPRINT_LABELS = [
   [msg`Opções do motor`, 'engineOptionsFingerprint'],
 ] as const
 
-/**
- * The fingerprints that pin the persisted calculation (method, inputs,
- * result, engine). They matter to an audit, not to the technician filling the
- * worksheet, so they sit closed at the end of the side column.
- */
 export function ExecuteOfficialExecutionCard({
   officialExecution,
   officialDiagnosticCount,
@@ -82,10 +77,6 @@ export function ExecuteOfficialExecutionCard({
   )
 }
 
-/**
- * A per-point result ("[200,002; 500,014; ...]") as one row per point,
- * instead of a bracketed vector the technician has to count through.
- */
 function perPointValues(displayValue: string): string[] | null {
   const trimmed = displayValue.trim()
   if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return null
@@ -134,7 +125,6 @@ function FormulaResultValue({
   )
 }
 
-/** What the results badge says about where the numbers come from. */
 const RESULTS_SOURCE_LABEL: Record<ExecutionResultsSource, MessageDescriptor> =
   {
     official: msg`Oficial`,

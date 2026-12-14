@@ -6,8 +6,6 @@ import {
   type PageParams,
 } from "@/components/docs-page";
 
-// The English pages, at /docs/en/... (lib/i18n.ts).
-
 export const dynamicParams = false;
 
 export default async function Page(props: { params: Promise<PageParams> }) {

@@ -5,15 +5,7 @@ import { EMAIL_DOMAIN_KEY_STATUSES } from "@calibra-facil/schemas/machines";
 import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's sending e-mail domain (admin and owner only). Response
- * schemas are wire schemas written from what
- * `apps/api/src/domains/org/routes/email-domains.ts` returns. Cloud-only: the desktop shows
- * a fixed "not configured" answer (`desktop-client.ts`).
- */
-
 export const CreateEmailDomainSchema = z.object({
-  /** The laboratory's sending host, e.g. certificados.laboratorio.com.br. */
   hostname: z.string().trim().min(4).max(253),
   fromLocalPart: z.string().trim().min(1).max(64),
 });
@@ -32,13 +24,11 @@ const emailDomainRecordSchema = z.object({
   isActive: z.boolean(),
   keyStatus: emailDomainKeyStatusSchema,
   keyLastError: nullableString,
-  /** Masked representation; the raw key never leaves the server. */
   apiKeyMasked: z.string(),
   dnsRecords: z.array(z.record(z.string(), z.unknown())),
   createdAt: z.string(),
 });
 
-/** The domain (or none) and what the laboratory can do next. */
 export const emailDomainResponseSchema = z.object({
   domain: emailDomainRecordSchema.nullable(),
   statusSummary: z.object({
@@ -55,10 +45,6 @@ export const emailDomainResponseSchema = z.object({
       lastError: nullableString,
     }),
   }),
-  /**
-   * Where customer replies land (Reply-To = organization.email). Present on
-   * GET only; null means replies would be lost: the settings page warns.
-   */
   replyToEmail: nullableString.optional(),
 });
 export type EmailDomainResponse = z.infer<typeof emailDomainResponseSchema>;
@@ -74,9 +60,6 @@ export const emailDomainEndpoints = {
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
-  // Creates the sending domain in the platform's own provider account and answers
-  // the DNS records to publish: 201 when the domain is new, 200 when it was
-  // already there (the handler answers the 201 itself).
   create: endpoint({
     method: "post",
     path: "/api/email-domains",

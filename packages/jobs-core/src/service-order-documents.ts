@@ -31,9 +31,6 @@ export async function processServiceOrderTag(
   userId: string,
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    // The message names a service order, not its laboratory: one lookup on the
-    // system path, then every statement runs in a transaction that names it, and
-    // none spans the QR code, Gotenberg or storage.
     const organizationId = await findServiceOrderOrganization(
       env,
       serviceOrderId,

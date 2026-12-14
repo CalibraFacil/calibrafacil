@@ -10,11 +10,7 @@ import { AssetCreateForm } from '@/features/assets/components/asset-create-form'
 export function NewAssetPage() {
   const navigate = useNavigate()
 
-  // Read customerId from query params (e.g., /dashboard/assets/new?customerId=123)
   const [customerIdParam] = useQueryState('customerId', parseAsInteger)
-  // Started from a customer ("Novo instrumento" on the customer page): go back to
-  // that customer's instruments, not the lab-wide list. The detail route
-  // accepts the numeric id.
   const fromCustomerId =
     customerIdParam !== null && customerIdParam > 0 ? customerIdParam : null
   const goBack = () =>

@@ -13,8 +13,6 @@ import {
 } from "./index";
 import {} from "../mass-units";
 
-// A termômetro-digital + humidity fixture (NOT seeded in production) proving the
-// kind-aware path: temperature fields convert affine, %RH stays untouched.
 const thermoDefinition: SpecificationFieldLike[] = [
   { key: "faixaMax", type: "number", unit: "°C" },
   { key: "umidadeMax", type: "number", unit: "%RH" },
@@ -29,7 +27,6 @@ describe("kind-aware specification normalization (°F base)", () => {
       "°F",
     );
 
-    // 212 °F -> 100 °C (canonical), humidity carried verbatim.
     expect(stored.specifications?.faixaMax).toBeCloseTo(100, 9);
     expect(stored.specifications?.umidadeMax).toBe(80);
     expect(stored.conversions.some((c) => c.fieldPath === "umidadeMax")).toBe(
@@ -54,10 +51,8 @@ describe("range specs: bounds absolute, resolution delta (°F base)", () => {
     );
     const range = Array.isArray(stored.value) ? stored.value[0] : null;
     expect(range).toBeTruthy();
-    // bounds: 32 °F -> 0 °C, 212 °F -> 100 °C
     expect(range.min).toBeCloseTo(0, 9);
     expect(range.max).toBeCloseTo(100, 9);
-    // resolution is a width: 0.1 °F -> 0.0555.. °C (delta, no offset)
     expect(range.resolution).toBeCloseTo((0.1 * 5) / 9, 9);
     expect(range.rangeUnit).toBe("°C");
     expect(range.resolutionUnit).toBe("°C");
@@ -94,10 +89,6 @@ describe("method data normalization", () => {
     expect(backRow.umidade).toBe(55);
   });
 
-  // The bug class this guards: a delta-valued input (uncertainty/resolution/
-  // correction) in °F/K must convert factor-only. Without quantityKind it would
-  // be normalized as an absolute value, injecting the 32° zero-point into the
-  // GUM budget while every value test still passes.
   it("converts delta-valued scalar inputs factor-only, absolute inputs affine", () => {
     const deltaFields: MethodInputFieldLike[] = [
       {
@@ -119,9 +110,7 @@ describe("method data normalization", () => {
       deltaFields,
       "°F",
     );
-    // absolute reading: 212 °F -> 100 °C (offset applied)
     expect(stored.data?.indicacao).toBeCloseTo(100, 9);
-    // delta uncertainty: 0.1 °F -> 0.0555.. °C (factor-only, NO +32° offset)
     expect(stored.data?.incerteza_padrao).toBeCloseTo((0.1 * 5) / 9, 9);
 
     const back = denormalizeMethodDataForDisplay(
@@ -172,7 +161,6 @@ describe("method data normalization", () => {
       massFields,
       "kg",
     );
-    // mass is factor-only: absolute and delta coincide (1.5 kg -> 1500 g, etc.)
     expect(stored.data?.leitura).toBe(1500);
     expect(stored.data?.u).toBe(2);
   });

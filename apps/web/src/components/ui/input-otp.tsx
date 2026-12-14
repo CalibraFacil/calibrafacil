@@ -42,9 +42,6 @@ function InputOTPSlot({
   const slot = inputOTPContext.slots[index]
 
   return (
-    // Each digit gets its own box with an even gap: a joined bar (or a dash
-    // separator between groups) reads as punctuation and makes people wonder
-    // whether the emailed code contains one. It does not — it is six digits.
     <div
       data-slot="input-otp-slot"
       data-active={slot?.isActive}
@@ -62,8 +59,6 @@ function InputOTPSlot({
       {...props}
     >
       {slot?.char ? (
-        // Keyed on the character so a fresh digit remounts and replays the pop:
-        // it lands rather than blinks into place.
         <span
           key={slot.char}
           className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150"

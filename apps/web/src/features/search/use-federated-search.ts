@@ -13,26 +13,14 @@ export const SEARCH_STALE_TIME_MS = 30_000
 
 export type FederatedSearch = {
   byType: Partial<Record<SearchType, SearchSourceResult>>
-  /** Some register has not answered the current query yet. */
   isFetching: boolean
-  /** No register has answered the current query yet (nothing to show). */
   isPending: boolean
-  /** What is in `byType` answered an earlier query: show it, do not act on it. */
   isStale: boolean
-  /** The registers that failed. */
   failed: SearchFetcher[]
-  /** Every register failed: nothing can be said about the query. */
   allFailed: boolean
   retry: () => void
 }
 
-/**
- * Asks every register of the scope for `query` at once (one list request per
- * register, 5 to 25 rows each) and merges the answers by type. A new query
- * replaces the previous one: its answers are ignored when they land, and the
- * rows of the last query stay on screen until the new ones arrive. A failed
- * register does not hide the others.
- */
 export function useFederatedSearch({
   query,
   scope,

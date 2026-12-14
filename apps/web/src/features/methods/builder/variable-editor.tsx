@@ -151,7 +151,7 @@ export function VariableEditor({
               <span>{variable.source}</span>
             </SelectTrigger>
             <SelectContent>
-              {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
+              {/* oxlint-disable calibra/no-unlocalized-strings */}
               <SelectItem value="data_field">data_field</SelectItem>
               <SelectItem value="table_column">table_column</SelectItem>
               <SelectItem value="table_statistic">table_statistic</SelectItem>
@@ -251,7 +251,7 @@ export function VariableEditor({
                 <span>{variable.field}</span>
               </SelectTrigger>
               <SelectContent>
-                {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
+                {/* oxlint-disable calibra/no-unlocalized-strings */}
                 <SelectItem value="temperature">temperature</SelectItem>
                 <SelectItem value="humidity">humidity</SelectItem>
                 <SelectItem value="pressure">pressure</SelectItem>
@@ -299,7 +299,7 @@ export function VariableEditor({
                   <span>{variable.property}</span>
                 </SelectTrigger>
                 <SelectContent>
-                  {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
+                  {/* oxlint-disable calibra/no-unlocalized-strings */}
                   <SelectItem value="value">value</SelectItem>
                   <SelectItem value="correction">correction</SelectItem>
                   <SelectItem value="uncertainty">uncertainty</SelectItem>

@@ -1,11 +1,3 @@
-/**
- * public-api-v2-standards.int.spec.ts: the public API's job submit records the
- * work as performed NOW, so every standard of the job's snapshot must be valid
- * today (REQ-CAL-004). A draft saved through the cloud with a past performed
- * date and a standard that was valid then must not slip an expired standard
- * into REVIEW through the integrator route.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -128,7 +120,6 @@ async function seedWorld(validThrough: Date) {
 
 type World = Awaited<ReturnType<typeof seedWorld>>;
 
-/** The cloud draft: a past performed date and the standard, valid on that day. */
 async function saveCloudDraft(world: World, performedAt: Date) {
   loginAs({ userId: world.org.userId, organizationId: world.org.orgId });
   const res = await jobsRouter.request(`/${world.jobId}/execute`, {
@@ -179,7 +170,6 @@ describe("publicApiV2Router POST /jobs/:id/submit: standards are judged at the p
   });
 
   it("REQ-CAL-004 [HIGH RISK]: refuses a standard valid on the draft's past performed day but expired today; the job is unchanged and no submit audit row is written", async () => {
-    // Valid through three days ago; the draft is dated to that last day.
     const validThrough = addCalendarDays(labToday(), -3);
     const world = await seedWorld(validThrough);
     await saveCloudDraft(
@@ -223,10 +213,6 @@ describe("publicApiV2Router POST /jobs/:id/submit: standards are judged at the p
   });
 });
 
-// REQ-SJ-2 / REQ-SJ-3: the same judgement refuses, on every path, a standard
-// that is no longer ACTIVE or was soft-deleted after the draft named it, each
-// with its own stable code. Before the one judgement the cloud submit and the
-// public API submit read neither status nor deletedAt.
 describe("a standard that is inactive or deleted after the draft was saved is refused at submit (REQ-SJ-2, REQ-SJ-3)", () => {
   beforeEach(async () => {
     await truncateAll();

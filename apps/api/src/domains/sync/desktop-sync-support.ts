@@ -12,11 +12,6 @@ import { orgDb } from "../../lib/org-db";
 import { type MemberData } from "../../middleware/permission";
 import { type ApplyDesktopSyncEventInput } from "./desktop-event-support";
 
-/**
- * A read of the laboratory's audit log. Inside the event's transaction the
- * caller passes its handle (`input.o`); before it (the pre-phase of a push)
- * there is none and the read opens a short transaction that names the laboratory.
- */
 type AuditLogReader = Pick<OrgExecutor, "select">;
 
 export async function findDesktopSyncRemoteEntityId(
@@ -24,11 +19,6 @@ export async function findDesktopSyncRemoteEntityId(
   localEntityId: string,
   executor: AuditLogReader,
 ) {
-  // Filter in SQL on the key itself. An entity can have far more audit rows
-  // than any page, most of them without a remote id (updates, retries); an
-  // unordered LIMIT over all of them could miss the row that maps the local id
-  // to its cloud row, and the create was then applied a second time. The
-  // oldest mapping wins, which is the one the entity was created with.
   const [row] = await executor
     .select({
       details: organizationEventLog.details,
@@ -53,12 +43,6 @@ export async function findDesktopSyncRemoteEntityId(
     : null;
 }
 
-/**
- * Whether this very event was already applied (the claim ledger, or the audit
- * log of an older cloud). A retry of an applied event is acknowledged, not
- * re-decided: the work was authorized when it was applied, so a later role change
- * must not dead-letter its retry.
- */
 export async function isDesktopSyncEventApplied(
   organizationId: string,
   event: SyncEvent,
@@ -97,9 +81,6 @@ export async function findAppliedDesktopSyncEvent(
       and(
         eq(organizationEventLog.organizationId, organizationId),
         eq(organizationEventLog.entityId, event.entityId),
-        // Filter on the op id in SQL: an entity can have far more audit rows
-        // than the page below, and an unordered LIMIT would miss the one that
-        // proves this event was already applied (a retried push re-applied).
         sql`${organizationEventLog.details}->>'eventId' = ${event.eventId}`,
       ),
     )
@@ -145,15 +126,12 @@ export async function writeDesktopSyncAudit(
         localVersion: input.event.localVersion,
         payload: input.event.payload,
         localEntityId: input.event.entityId,
-        // The offline-actor claim is metadata only (validated as an org member
-        // at push time, never trusted as identity): keep any discrepancy visible.
         ...(claimedActorUserId !== null && claimedActorUserId !== actorUserId
           ? { claimedActorUserId }
           : {}),
         ...details,
       },
     },
-    // The event's own transaction: the audit row commits with the change.
     input.o,
   );
 }
@@ -169,7 +147,6 @@ async function isOrganizationMemberUser(
   userId: string,
   organizationId: string,
 ) {
-  // Before the event's transaction: a short one that names the laboratory.
   const [record] = await orgDb(organizationId).transaction((o) =>
     o
       .select({ id: member.id })
@@ -186,17 +163,6 @@ async function isOrganizationMemberUser(
   return Boolean(record);
 }
 
-/**
- * Desktop sync events carry a client-asserted actorUserId (who performed the
- * work offline). The pushing session proves org/unit scope, but the actor id
- * itself must not be taken on faith: an arbitrary value would let a tampered
- * client attribute creations/executions/approvals to someone else in the
- * audit trail. Policy: the claimed actor must be the authenticated user or a
- * member of the active organization (device-handoff case); anything else is
- * rejected. When the claimed actor differs from the pushing user, audit
- * entries additionally record pushedByUserId so the discrepancy stays
- * visible.
- */
 export async function validateSyncActorScope(
   claimedActorUserId: string | null,
   memberData: MemberData,

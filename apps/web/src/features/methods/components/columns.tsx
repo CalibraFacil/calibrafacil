@@ -33,7 +33,6 @@ export interface MethodsTableMeta {
   onNewVersion?: (method: Method) => void
 }
 
-/** "3 campos · 10 fórmulas": the size of a method at a glance. */
 export function describeMethodContent(method: Method): string {
   const fields = method.dataFields.length
   const formulas = method.formulas.length
@@ -54,7 +53,6 @@ function moreActionsLabel(name: string): string {
   return t`Mais ações para ${name}`
 }
 
-/** The "…" menu of a method (table row and phone row share it). */
 export function MethodRowActions({
   method,
   meta,
@@ -78,15 +76,6 @@ export function MethodRowActions({
         <EllipsisIcon className="size-4" />
       </MenuTrigger>
       <MenuPopup align="end">
-        {/*
-          Always offered, for every status. The lifecycle actions of a method
-          under review (technical review, quality approval) live on the detail
-          page, where the reviewer can read the formulas before signing off —
-          a regulated approval must not be one click away from a list row.
-          Without this item the menu rendered EMPTY for a method "Em
-          aprovação", "Revisão técnica" or "Arquivado": a control that opens
-          onto nothing.
-        */}
         <MenuItem
           render={(props) => (
             <Link
@@ -139,8 +128,6 @@ export function MethodRowActions({
 
 export const methodsColumns: ColumnDef<Method>[] = [
   {
-    // One line per method (a register); the description is on its page and
-    // in the name's tooltip when the name is cut.
     accessorKey: 'name',
     header: () => t`Método`,
     meta: columnFit({ flex: 'full' }),
@@ -149,8 +136,6 @@ export const methodsColumns: ColumnDef<Method>[] = [
         <Link
           to="/dashboard/methods/$id"
           params={{ id: methodRouteId(row.original) }}
-          // The row is the tab stop (Enter opens it); the link stays for
-          // Cmd/Ctrl-click and a new tab.
           tabIndex={-1}
           className="font-medium hover:underline"
         >
@@ -185,7 +170,6 @@ export const methodsColumns: ColumnDef<Method>[] = [
   {
     accessorKey: 'status',
     header: () => t`Status`,
-    // A badge off the text baseline keeps the 40 px row.
     meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <MethodStatusBadge status={row.original.status} />,
   },
@@ -193,7 +177,7 @@ export const methodsColumns: ColumnDef<Method>[] = [
     id: 'actions',
     meta: { align: 'end' },
     cell: ({ row, table }) => {
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- TanStack table meta is supplied by this table instance.
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       const meta = table.options.meta as MethodsTableMeta | undefined
       return <MethodRowActions method={row.original} meta={meta} />
     },

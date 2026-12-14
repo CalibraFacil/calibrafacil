@@ -16,19 +16,6 @@ import {
   seedPortalCustomer,
 } from "../test/integration/seed-audit-pack";
 
-/**
- * The audit-pack worker as `calibra_app`. The message names an export,
- * not its laboratory: the laboratory is learnt with one lookup on the owner
- * connection (`DATABASE_OWNER_URL`), then every statement runs in a transaction
- * that names it, and none spans the R2 downloads, Gotenberg or the zip.
- *
- *   REQ-WRLS-AP-1  the pack of laboratory A holds ONLY laboratory A's certificates, as calibra_app
- *   REQ-WRLS-AP-2  laboratory B's export and certificate are untouched
- *   REQ-WRLS-AP-3  a failing pack is recorded FAILED in its own laboratory (the failure path names it too)
- *   REQ-WRLS-AP-4  without the owner connection under enforced RLS the lookup fails loudly: the export
- *                  stays PENDING (never FAILED on a lie), and an export that does not exist rethrows as before
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));
@@ -144,7 +131,6 @@ describe("audit pack worker as calibra_app (P2-18j)", () => {
     expect(names).toContain("CAL-A-0001");
     expect(names).not.toContain("CAL-B-0001");
 
-    // Laboratory B: still pending, nothing written.
     const untouched = await exportRow(lab.exportB.exportId);
     expect(untouched.status).toBe("PENDING");
     expect(untouched.r2Key).toBeNull();
@@ -152,7 +138,6 @@ describe("audit pack worker as calibra_app (P2-18j)", () => {
   });
 
   it("REQ-WRLS-AP-3 a failing pack is recorded FAILED in its own laboratory", async () => {
-    // The fleet report renders through Gotenberg, which this env does not have.
     const lab = await seedTwoLabs({
       certificates: false,
       fleetReport: true,

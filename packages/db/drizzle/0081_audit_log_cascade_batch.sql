@@ -1,22 +1,3 @@
--- CMP-07 (#692): drop the self-deleting subject-entity FKs on 12 audit-log
--- tables (14 FKs — certificate_release_audit_log and organization_api_key_audit_log
--- each have TWO: subject + organization). Each subject FK carried ON DELETE
--- CASCADE, so deleting the subject (or, for the two-FK tables, the organization)
--- erased the append-only ISO/IEC 17025 audit trail that documents the deletion.
---
--- Same soft-reference pattern as PR #691 (customer/method audit logs): the FK is
--- dropped, the id column stays as a plain value, and the lookup indexes + the
--- performed_by/actor → user FKs are untouched. Forward-only and idempotent;
--- dropping an FK never invalidates existing rows.
---
--- DELIBERATELY NOT TOUCHED (Pedro's pending design decision): the userId → user
--- ON DELETE CASCADE on the personnel_competence / training_record /
--- authorized_signatory SUBJECT tables, and Better Auth deleteUser config.
---
--- Constraint names were VERIFIED against packages/db/drizzle/0000_late_donald_blake.sql
--- (and, for the two later tables, 0029/0047 + their 0058 rebuild). The operator
--- must re-verify against prod pg_constraint before applying (names are Drizzle
--- convention, but a manual/renamed prod constraint would differ).
 ALTER TABLE "asset_audit_log" DROP CONSTRAINT IF EXISTS "asset_audit_log_asset_id_asset_id_fk";--> statement-breakpoint
 ALTER TABLE "job_audit_log" DROP CONSTRAINT IF EXISTS "job_audit_log_job_id_calibration_job_id_fk";--> statement-breakpoint
 ALTER TABLE "reference_standard_audit_log" DROP CONSTRAINT IF EXISTS "reference_standard_audit_log_standard_id_reference_standard_id_fk";--> statement-breakpoint

@@ -63,7 +63,6 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
 
   describe('formatDateForInput', () => {
     it('REQ-SPLIT-2 formats the LOCAL calendar date, not the UTC one', () => {
-      // Local midnight on 5 Jan: toISOString() would shift it east of UTC.
       expect(formatDateForInput(new Date(2026, 0, 5, 0, 0, 0))).toBe(
         '2026-01-05',
       )
@@ -142,7 +141,6 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
           field('brand', { assetSpecKey: 'brand', type: 'text' }),
         ),
       ).toEqual([{ key: 'brand', type: 'text', unit: undefined }])
-      // No spec key, or a type that cannot hold a specification value.
       expect(toAssetSpecificationFieldDefinition(field('plain'))).toEqual([])
       expect(
         toAssetSpecificationFieldDefinition(
@@ -264,10 +262,7 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
             ok: { value: 1 },
             bad: { error: 'division by zero' },
             worse: { error: 'unknown variable' },
-            // Waiting for a reading: an empty worksheet, not an issue.
             waiting: { error: 'x', errorCode: 'AWAITING_INPUT' },
-            // A missing name nobody classified as waiting is an alert, even
-            // with the engine's "missing variable" wording.
             unknown: {
               error: 'Formula input is missing a required variable.',
               errorCode: 'ERR_MISSING_INPUT',
@@ -276,10 +271,8 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
           validationResults: [
             validation({ error: 'could not evaluate' }),
             validation({ severity: 'error', passed: false }),
-            // Warning-severity failures and passing criteria are not issues.
             validation({ severity: 'warning', passed: false }),
             validation({ severity: 'error', passed: true }),
-            // Not yet evaluated: neither passed nor failed.
             validation({ severity: 'error' }),
           ],
           envWarningCount: 3,
@@ -359,7 +352,6 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
     })
 
     it('without limits, one recorded quantity checks the step off', () => {
-      // A lab that records only temperature is not "Incompleto" forever.
       for (const envLimits of [null, noLimits]) {
         expect(
           isEnvironmentStepComplete({

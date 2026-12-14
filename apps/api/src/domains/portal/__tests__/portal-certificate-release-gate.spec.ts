@@ -7,7 +7,6 @@ const mocks = vi.hoisted(
 );
 
 vi.mock("@calibra-facil/db", () => {
-  // `orgSetDb` reads on the system path (`systemDb`), `orgDb` on `db`.
   const database = {
     select: () => ({
       from: () => ({
@@ -86,7 +85,7 @@ describe("applyPortalCertificateReleaseGate", () => {
   });
 
   it("treats missing release rows as RELEASED (backfill safety net)", async () => {
-    mocks.rows = []; // no release rows
+    mocks.rows = [];
     const gated = await applyPortalCertificateReleaseGate(rows, "org-1");
     expect(gated.every((row) => row.releaseStatus === "RELEASED")).toBe(true);
     expect(gated.map((row) => row.certificateUrl)).toEqual(
@@ -109,7 +108,6 @@ describe("applyPortalCertificateReleaseGate", () => {
     expect(serialized).not.toMatch(
       /Conta Azul|ContaAzul|conta_azul|ERP|sale|pessoa|cobrança|policy|mode|HELD_/i,
     );
-    // The two customer-facing statuses are the only ones in the payload.
     expect(serialized).toMatch(/RELEASED|PAYMENT_PENDING/);
   });
 });

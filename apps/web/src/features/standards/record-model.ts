@@ -18,12 +18,6 @@ import type {
   StandardStatus,
 } from '@/features/standards/types'
 
-// ---------------------------------------------------------------------------
-// The primary command (spec §4): the one legal now for this user. The machine
-// bounds it, the role's permissions gate it; a command the role cannot run is
-// shown with the reason, never hidden.
-// ---------------------------------------------------------------------------
-
 export type StandardPrimaryCommand =
   | { kind: 'review-recall'; label: string; disabledReason?: string }
   | { kind: 'renew'; label: string; disabledReason?: string }
@@ -31,15 +25,9 @@ export type StandardPrimaryCommand =
 
 type PrimaryInput = {
   status: StandardStatus
-  /** The recall campaign's status: absent until one is opened. */
   recallStatus: 'DRAFT' | 'SENT' | undefined
 }
 
-/**
- * The one name of the recall step, wherever it is offered (header primary,
- * ⋯ panel, the recall panel's way in): evaluate the impact until a campaign
- * is drafted, then review that draft.
- */
 export function recallStepLabel(
   recallStatus: 'DRAFT' | 'SENT' | undefined,
 ): string {
@@ -52,9 +40,6 @@ export function standardPrimaryCommand(
   standard: PrimaryInput,
   can: PeekCan,
 ): StandardPrimaryCommand {
-  // Out of tolerance: first decide the impact on the certificates already
-  // issued (ISO/IEC 17025 §7.10); once the recall went out, renewing the
-  // certificate is the way back to use.
   if (
     standard.status === 'OUT_OF_TOLERANCE' &&
     standard.recallStatus !== 'SENT'
@@ -69,8 +54,6 @@ export function standardPrimaryCommand(
           }),
     }
   }
-  // `renew` is legal from out of tolerance and sent for calibration (it brings
-  // the standard back to use); on an active one it renews the certificate.
   if (
     standard.status === 'ACTIVE' ||
     REFERENCE_STANDARD_MACHINE.canTransition(standard.status, 'renew')
@@ -96,7 +79,6 @@ function renewCommand(can: PeekCan): StandardPrimaryCommand {
   }
 }
 
-/** The recall campaign's status, when the standard has one. */
 export function recallStatusOf(
   data: StandardRecallData | undefined,
 ): 'DRAFT' | 'SENT' | undefined {
@@ -104,13 +86,8 @@ export function recallStatusOf(
   return status === 'DRAFT' || status === 'SENT' ? status : undefined
 }
 
-// ---------------------------------------------------------------------------
-// Timeline
-// ---------------------------------------------------------------------------
-
 const DATE_FIELDS = new Set(['calibrationDate', 'nextCalibrationDate'])
 
-/** Built when the timeline renders, so the text follows the active language. */
 function standardAuditVocabulary(): AuditEventVocabulary {
   return {
     actions: {
@@ -164,7 +141,6 @@ function standardAuditVocabulary(): AuditEventVocabulary {
       }
       return undefined
     },
-    // A standard that went out of tolerance is the one event worth a red node.
     toneOf: (changes) =>
       changes.some(
         (change) =>
@@ -175,7 +151,6 @@ function standardAuditVocabulary(): AuditEventVocabulary {
   }
 }
 
-/** The standard's audit log as timeline events, newest first. */
 export function buildStandardTimelineEvents(
   logs: ReadonlyArray<AuditLogRow>,
 ): TimelineEvent[] {

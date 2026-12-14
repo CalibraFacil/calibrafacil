@@ -1,18 +1,3 @@
-/**
- * admin-access-contract.int.spec.ts: the cloud half of the onboarding, access,
- * sessions and lab-setup endpoint definitions
- * (`packages/contracts/src/endpoints/{onboarding,access,sessions,lab-setup}.ts`).
- * Each client-facing endpoint that does not need Better Auth to send mail is
- * called for real (real handlers, real middleware, real Postgres) and its body
- * is parsed with the response schema of its definition. `mount` also checks
- * each body with that schema in the integration tier
- * (`checkEndpointResponses`), so a drift fails the request itself; the explicit
- * parse here names the drifting path and the status.
- *
- * Not covered here: the magic-link and OTP requests and the claim completion
- * (they go through Better Auth); `lab-setup.int.spec.ts` calls them.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import {
@@ -31,7 +16,6 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,

@@ -38,9 +38,6 @@ import {
 const inputTypes = METHOD_INPUT_FIELD_TYPES
 const tableColumnRoles = METHOD_TABLE_COLUMN_ROLES
 
-// Quantity-kind options split by conversion semantics. Delta-valued roles
-// convert factor-only for affine kinds (temperature); absolute roles apply the
-// scale offset. Order within each group is the display order in the picker.
 const absoluteQuantityKinds: Array<MethodDraftQuantityKind> = [
   'indication',
   'reference',
@@ -263,7 +260,7 @@ function InputEditor({
               )
             }
           >
-            {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
+            {/* oxlint-disable calibra/no-unlocalized-strings */}
             <SelectTrigger>
               <span>
                 {input.type === 'table' ? 'manual' : (input.source ?? 'manual')}
@@ -382,7 +379,7 @@ function TableInputSettings({
                     },
                   })
                 }
-                // oxlint-disable-next-line calibra/no-unlocalized-strings -- the method-definition property name
+                // oxlint-disable-next-line calibra/no-unlocalized-strings
                 placeholder="assetSpecKey"
               />
               <Input
@@ -491,7 +488,7 @@ function TableInputSettings({
                   })
                 }}
               >
-                {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
+                {/* oxlint-disable calibra/no-unlocalized-strings */}
                 <SelectTrigger>
                   <span>
                     {input.eccentricityIndicator.variant ?? 'circular_platform'}
@@ -609,7 +606,7 @@ function TableColumnsEditor({
                 <span>{column.type}</span>
               </SelectTrigger>
               <SelectContent>
-                {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
+                {/* oxlint-disable calibra/no-unlocalized-strings */}
                 <SelectItem value="number">number</SelectItem>
                 <SelectItem value="text">text</SelectItem>
                 {/* oxlint-enable calibra/no-unlocalized-strings */}
@@ -747,7 +744,7 @@ function MassCompositionColumnEditor({
       >
         <SelectTrigger>
           <span>
-            {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- method-definition enum value, shown as written */}
+            {/* oxlint-disable-next-line calibra/no-unlocalized-strings */}
             {column.massComposition?.optionSource ?? 'certified_values'}
           </span>
         </SelectTrigger>

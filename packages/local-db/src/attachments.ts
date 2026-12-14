@@ -172,7 +172,6 @@ LIMIT @limit
   return { data: rows.map(toLocalAttachment) };
 }
 
-/** Records that the cloud holds and verified the file; the only way to `uploaded`. */
 export function markAttachmentUploaded(
   database: LocalDatabase,
   attachmentId: string,
@@ -193,7 +192,6 @@ WHERE id = @attachmentId
   return result.changes > 0;
 }
 
-/** The cloud no longer confirms the file (or a person re-queued a dead one): upload it again. */
 export function resetAttachmentUpload(
   database: LocalDatabase,
   attachmentId: string,
@@ -211,11 +209,6 @@ WHERE id = @attachmentId
     .run({ attachmentId });
 }
 
-/**
- * The upload can never succeed as it stands: the attachment is `dead` and its
- * outbox event moves to `dead` with the code and message, where the person who
- * decides sees it (discard it, or re-queue it once the cause is fixed).
- */
 export function markAttachmentUploadDead(
   database: LocalDatabase,
   input: {

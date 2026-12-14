@@ -16,11 +16,6 @@ function readSelected(value: unknown): string[] {
   return value.filter((entry): entry is string => typeof entry === "string");
 }
 
-/**
- * Multi-select faceted filter for a TanStack column (filterFn: 'arrIncludesSome').
- * The trigger shows the active count; each option shows its live row count from
- * the faceted model so an operator sees how many rows a facet would surface.
- */
 export function DataTableFacetedFilter<TData, TValue>({
   column,
   title,

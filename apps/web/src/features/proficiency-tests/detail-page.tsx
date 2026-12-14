@@ -133,8 +133,6 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
   }
 
   const results = pt.results ?? []
-  // A point's content is its key; a point repeated verbatim gets its n-th
-  // occurrence appended, so two identical rows never collide.
   const seen = new Map<string, number>()
   const resultKeys = new Map(
     results.map((point): [PtResultPoint, string] => {
@@ -302,8 +300,6 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                   </TableBody>
                 </TableFrame>
               </div>
-              {/* On a phone the score and the verdict come with the point, not
-                  columns away: one card per point. */}
               <ul
                 aria-label={t`Resultados avaliados`}
                 className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5 md:hidden"

@@ -193,8 +193,6 @@ export function jobsListQueryInputFromUrl(
 async function getJobsIndexEssentialQueries(url?: URL) {
   const organizationId = await getStableDashboardOrganizationIdForRouteData()
   if (!organizationId) return []
-  // `?technician=me` needs the session user, which the page resolves: a
-  // prefetch here would warm the lab-wide list nobody asked for.
   if (technicianScopeFromUrl(url)) return []
 
   return [jobsListQueryOptions(jobsListQueryInputFromUrl(organizationId, url))]

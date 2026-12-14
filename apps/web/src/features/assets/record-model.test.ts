@@ -88,7 +88,6 @@ describe('assetPrimaryCommand (the legal next command per role)', () => {
   })
 
   it('offers no command the client portal role cannot run', () => {
-    // client_user only reads service orders and calibrations here.
     const primary = primaryFor('client_user')
     expect(primary?.id).not.toBe('new-service-order')
     expect(primary?.id).not.toBe('new-calibration')

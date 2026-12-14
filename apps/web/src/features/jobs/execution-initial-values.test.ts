@@ -3,10 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { executionInitialValues } from './execute-page-helpers'
 import type { JobData } from './execution'
 
-// The one loader of the saved worksheet: the bench (`ExecuteJobForm`) opens
-// with it and the board's submit check judges it, so the two never check
-// different values.
-
 function job(overrides: Partial<JobData> = {}): JobData {
   return {
     id: 7,

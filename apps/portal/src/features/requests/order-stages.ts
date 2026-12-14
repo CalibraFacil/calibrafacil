@@ -7,24 +7,6 @@ import {
 } from "@calibra-facil/shared/service-orders";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 
-/**
- * Pedidos: a calibration request and a service order read as one kind of
- * thing to the customer, a "pedido" that moves through the same stages:
- *
- *   Recebido → Em avaliação → Orçamento → Em calibração → Certificado emitido → Entregue
- *
- * Each machine maps onto the stages it really has, and only those. A
- * calibration request has no quote and the portal is never told when its
- * instruments go back (delivery belongs to the lab's service order, and the
- * API has no request ↔ order link), so its track is four stages. A service
- * order is a repair that may end without a certificate, so its fifth stage is
- * "Pronto" (ready for pickup), its real state. Nothing here invents a stage
- * the machine did not reach: a past stage is "done" only because the machine
- * cannot get past it otherwise.
- *
- * Pure and unit-tested (`order-stages.test.ts`).
- */
-
 type OrderStageId =
   | "received"
   | "evaluation"
@@ -33,16 +15,11 @@ type OrderStageId =
   | "issued"
   | "delivered";
 
-/** Where a pedido stands, in the customer's words (the C1 status card). */
 export type OrderStatusSummary = {
-  /** The state as the customer would say it ("Aguardando sua aprovação"). */
   title: string;
-  /** One sentence: what is happening and who acts next. */
   explanation: string;
   tone: SignalTone;
-  /** Who has to act now. */
   owner: "you" | "lab" | "none";
-  /** The pedido reached its end (delivered, certificates issued, refused…). */
   finished: boolean;
 };
 
@@ -68,10 +45,6 @@ function serviceOrderStageDefs(withQuote: boolean): ReadonlyArray<StageDef> {
   ];
 }
 
-/**
- * The stages with the one at `currentId` marked: earlier ones done, later
- * ones to do. `currentId: null` marks every stage done (the pedido ended).
- */
 function track(
   defs: ReadonlyArray<StageDef>,
   currentId: OrderStageId | null,
@@ -81,8 +54,6 @@ function track(
     currentId === null
       ? defs.length
       : defs.findIndex((def) => def.id === currentId);
-  // A stage this track does not have (a service order without a quote)
-  // falls to the next one it has.
   const at = index === -1 ? 0 : index;
   return defs.map((def, position) => {
     if (position < at) return { ...def, state: "done" };
@@ -96,21 +67,10 @@ function track(
   });
 }
 
-// ---------------------------------------------------------------------------
-// Calibration requests
-// ---------------------------------------------------------------------------
-
-/** A converted item's calibration, as the request detail returns it. */
 export type ConvertedJob = { status: string | null };
 
-/** Statuses of a calibration whose certificate is issued (the current one or one later rectified). */
 const CERTIFICATE_ISSUED = new Set(["APPROVED", "SUPERSEDED"]);
 
-/**
- * What the request's calibrations say, once it became calibrations. Only the
- * detail carries them (`items[].convertedJobStatus`); the list does not.
- * A canceled calibration counts for neither side.
- */
 export function convertedProgress(jobs: ReadonlyArray<ConvertedJob>): {
   issued: number;
   total: number;
@@ -137,12 +97,6 @@ function requestWorkDetail(jobs: ReadonlyArray<ConvertedJob>) {
     : t`${issued} de ${total} certificados emitidos`;
 }
 
-/**
- * A converted request read without its calibrations (Pedidos, Início): the
- * conversion is the request's final state, and the lists carry no job
- * progress, so it reads as handed over, not as "Em calibração" forever. Its
- * last stage names the hand-over instead of claiming certificates.
- */
 function requestHandedOverStageDefs(): ReadonlyArray<StageDef> {
   return [
     { id: "received", label: t`Recebido` },
@@ -161,12 +115,6 @@ function requestHandedOverSummary(): OrderStatusSummary {
   };
 }
 
-/**
- * The stages of a calibration request. `jobs` are the converted items'
- * calibrations (detail page), the only place a converted request shows live
- * progress; without them (list, Início) it reads as handed over
- * ({@link requestHandedOverStageDefs}).
- */
 export function requestStages(
   status: CalibrationRequestStatus,
   jobs?: ReadonlyArray<ConvertedJob>,
@@ -266,10 +214,6 @@ export function requestSummary(
     }
   }
 }
-
-// ---------------------------------------------------------------------------
-// Service orders
-// ---------------------------------------------------------------------------
 
 type ServiceOrderPlacement = {
   stage: OrderStageId | null;
@@ -446,7 +390,6 @@ function soPlacements(): Record<ServiceOrderStatus, ServiceOrderPlacement> {
   };
 }
 
-/** A status this build does not know reads as such, never as a plausible stage. */
 function unknownPlacement(): ServiceOrderPlacement {
   return {
     stage: "received",
@@ -465,11 +408,6 @@ function placement(status: string): ServiceOrderPlacement {
   return known ? soPlacements()[known] : unknownPlacement();
 }
 
-/**
- * The stages of a service order. `withQuote: false` (the detail knows the
- * order never had a quote) drops the Orçamento stage instead of showing it
- * done; the list cannot know, so it keeps the stage.
- */
 export function serviceOrderStages(
   status: string,
   { withQuote = true }: { withQuote?: boolean } = {},
@@ -479,7 +417,6 @@ export function serviceOrderStages(
   if (place.stage === "quote" && !withQuote) {
     return track(defs, "work", { detail: place.detail });
   }
-  // Canceled: the received stage is done, and the stop shows on the next one.
   if (place.blocked && place.stage === "received") {
     return track(defs, "evaluation", {
       state: "blocked",
@@ -499,10 +436,6 @@ export function serviceOrderSummary(status: string): OrderStatusSummary {
   return placement(status).summary;
 }
 
-/**
- * A quote sent while the order is already under way (a repair that found
- * more to do): the service goes on, only what the quote covers waits.
- */
 export function midJobQuoteSummary(): OrderStatusSummary {
   return {
     title: t`Orçamento adicional aguardando sua aprovação`,
@@ -513,7 +446,6 @@ export function midJobQuoteSummary(): OrderStatusSummary {
   };
 }
 
-/** The stage the pedido is on (its current or blocked one), for a list row. */
 export function currentStage(stages: ReadonlyArray<Stage>): Stage | undefined {
   return stages.find(
     (stage) => stage.state === "current" || stage.state === "blocked",

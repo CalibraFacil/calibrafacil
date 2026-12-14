@@ -7,18 +7,6 @@ import { writeOrganizationAuditEvent } from "../../../lib/audit";
 import { orgDb } from "../../../lib/org-db";
 import { reportServerError } from "../../../lib/observability";
 
-/**
- * Certificate drift detection: re-hash the STORED PDF of recent
- * issued-certificate snapshots and
- * compare against the hashes frozen at issuance. Reproducibility stops being
- * forensic-only — silent artifact corruption/tampering surfaces as an audit
- * event instead of at the next audit.
- *
- * Read-only over regulated records: nothing is ever rewritten; a mismatch is
- * REPORTED (org-level audit event `certificate.drift_detected`), never
- * "repaired".
- */
-
 export type ArtifactFetcher = (
   bucket: "certificates",
   key: string,
@@ -36,12 +24,6 @@ export type DriftCheckResult = {
   }>;
 };
 
-/**
- * Thrown at the END of a sweep in which some audit writes failed: every other
- * finding was still recorded, and `result` is what the sweep found, so the cron
- * reports the failure without losing the findings (a failing laboratory never
- * hides another laboratory's drift).
- */
 export class DriftAuditWriteError extends Error {
   constructor(
     readonly result: DriftCheckResult,
@@ -63,10 +45,6 @@ export async function runCertificateDriftCheck(
   options: { sampleSize?: number } = {},
 ): Promise<DriftCheckResult> {
   const sampleSize = options.sampleSize ?? 25;
-  // System path: the sweep re-hashes the newest snapshots of EVERY
-  // laboratory (a platform integrity job, no request names one), so this one
-  // statement lists them across laboratories; the audit event of each finding
-  // is written in a transaction that names that snapshot's laboratory.
   const rows = await systemDb
     .select({
       id: issuedCertificateSnapshot.id,
@@ -112,8 +90,6 @@ export async function runCertificateDriftCheck(
         artifact,
         kind,
       });
-      // The storage read above ended before this transaction opens. One failing
-      // write (that laboratory's) must not drop the findings of the others.
       try {
         await orgDb(row.organizationId).transaction((tx) =>
           writeOrganizationAuditEvent(

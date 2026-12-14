@@ -11,16 +11,6 @@ import { appQueueJob } from "@calibra-facil/db/schema";
 import { db, truncateAll } from "../test/integration/db";
 import { makeTestEnv } from "../test/integration/env";
 
-// Real-DB tier for queue lease fencing. A worker whose lease expired and whose
-// row was reclaimed by another worker must not be able to settle (complete or
-// fail) the row: only the CURRENT lock holder of a PROCESSING row may. The
-// fence is pure SQL semantics (locked_by + status in the UPDATE's WHERE), which
-// the mocked unit tier cannot prove.
-//
-// Also covers the receipts default: with QUEUE_RECEIPTS_MODE unset the ledger
-// runs in enforce mode, so a duplicate delivery of a completed row is not
-// re-executed.
-
 const { workerQueue } = vi.hoisted(() => ({ workerQueue: vi.fn() }));
 
 vi.mock("@calibra-facil/jobs-core", () => ({
@@ -58,8 +48,6 @@ async function rowOf(id: number) {
   return row!;
 }
 
-// Worker A claims the row, its lease expires, the reclaim returns the row to
-// PENDING, and worker B claims it: the row is now B's.
 async function seedReclaimedRow() {
   const id = await enqueueQueueJob({
     type: "CERTIFICATE",
@@ -86,7 +74,6 @@ describe("queue lease fencing (real Postgres)", () => {
     const id = await seedReclaimedRow();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    // Fenced out: a logged no-op, not a throw.
     await expect(completeQueueJob(id, "worker-a")).resolves.toBe(false);
 
     const row = await rowOf(id);
@@ -161,8 +148,6 @@ describe("queue lease fencing (real Postgres)", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
 
     workerQueue.mockImplementationOnce(async () => {
-      // While the (slow) worker runs, its lease expires and another worker
-      // reclaims and claims the row.
       await db.execute(sql`
           update app_queue_job
           set status = 'PENDING', locked_by = null, locked_at = null
@@ -193,9 +178,6 @@ describe("queue receipts default mode (real Postgres)", () => {
     expect(await drainQueue(env, CONFIG)).toBe(1);
     expect(workerQueue).toHaveBeenCalledTimes(1);
 
-    // At-least-once re-delivery: the SAME row reappears as PENDING.
-    // COMPLETED -> PENDING is not a move of APP_QUEUE_JOB_MACHINE: staging it
-    // is an audited repair (the status guard refuses it otherwise).
     await withStatusRepair((tx) =>
       tx.execute(sql`
         update app_queue_job
@@ -221,8 +203,6 @@ describe("queue receipts default mode (real Postgres)", () => {
     workerQueue.mockImplementation(async () => {});
 
     await drainQueue(env, CONFIG);
-    // COMPLETED -> PENDING is not a move of APP_QUEUE_JOB_MACHINE: staging it
-    // is an audited repair (the status guard refuses it otherwise).
     await withStatusRepair((tx) =>
       tx.execute(sql`
         update app_queue_job

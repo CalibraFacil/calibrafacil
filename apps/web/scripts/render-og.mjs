@@ -21,9 +21,6 @@ const jobs = [
   },
 ]
 
-// The brand banner is a single design (no dark/light variant); keep the
-// historical filenames as aliases so any cached or external references to
-// them resolve to the current cover.
 const aliases = [
   resolve('public/og/calibrafacil-cover-dark.png'),
   resolve('public/og/calibrafacil-cover-light.png'),

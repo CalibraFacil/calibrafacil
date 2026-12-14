@@ -1,20 +1,3 @@
-/**
- * audit-chain.int.spec.ts: real-Postgres proof of the audit-trail hash chain
- * (migration 0131):
- *
- *   REQ-CHAIN-4  inserting audit rows (as the owner and as calibra_app) builds a correct
- *                per-organization chain, and an insert cannot choose its own link
- *   REQ-CHAIN-5  concurrent writers of one organization never fork the chain
- *   REQ-CHAIN-6  a tampered row, a deleted link and a bypassed insert are found, pointing at
- *                the right row; a deleted tail is found through the recorded checkpoint
- *   REQ-CHAIN-7  the verifier reports once, records a checkpoint, notifies the admins and fails
- *                the cron run while a chain is broken
- *   REQ-CHAIN-8  the backfill chains existing rows in id order (and only the owner may run it)
- *
- * The owner path (the harness `db`, a superuser) plays the attacker for the tamper cases: it
- * is the only role that CAN rewrite an audit row (the application role has no UPDATE/DELETE
- * on the table since migration 0130), and it is exactly who the chain is meant to expose.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db, systemDb } from "@calibra-facil/db";
@@ -40,7 +23,6 @@ import {
 
 type Fixture = Awaited<ReturnType<typeof seedOrg>>;
 
-/** Inserts `count` audit rows for the organization as the owner, in order. */
 async function insertRows(
   fixture: Fixture,
   count: number,
@@ -96,7 +78,6 @@ type Verdict = {
   kind: string;
 };
 
-/** The SQL verifier's first break for an organization, null when intact. */
 async function firstBreak(orgId: string): Promise<Verdict | null> {
   const rows = await db.execute<Verdict>(sql`
     select out_row_id as row_id, out_chain_seq::text as chain_seq, out_kind as kind
@@ -104,7 +85,6 @@ async function firstBreak(orgId: string): Promise<Verdict | null> {
   return Array.from(rows)[0] ?? null;
 }
 
-/** Runs `work` as the table owner with the audit-rewrite hatch open (what an attacker with the owner credentials could do). */
 async function asOwnerRewriting<T>(
   work: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<T>,
 ): Promise<T> {
@@ -140,7 +120,6 @@ describe("audit hash chain (migration 0131)", () => {
         if (index > 0) expect(link.prev).toBe(links[index - 1]?.hash);
       }
     }
-    // Two organizations never share a chain.
     expect(linksA[0]?.hash).not.toBe(linksB[0]?.hash);
     expect(await firstBreak(a.orgId)).toBeNull();
     expect(await firstBreak(b.orgId)).toBeNull();
@@ -194,7 +173,6 @@ describe("audit hash chain (migration 0131)", () => {
       await Promise.all(
         Array.from({ length: writers }, (_, writer) =>
           pool.db.transaction(async (tx) => {
-            // Half of the writers write for organization A, the other half for B.
             const target = writer % 2 === 0 ? a : b;
             await tx.execute(
               sql`select set_config('calibra.organization_id', ${target.orgId}, true)`,
@@ -207,7 +185,6 @@ describe("audit hash chain (migration 0131)", () => {
                 actor: { kind: "user", userId: target.userId },
                 changes: { writer: { old: n, new: n + 1 } },
               });
-              // Widen the race window: the lock is held to COMMIT.
               await tx.execute(sql`select pg_sleep(0.01)`);
             }
           }),
@@ -220,7 +197,6 @@ describe("audit hash chain (migration 0131)", () => {
     for (const target of [a, b]) {
       const links = await linksOf(target.orgId);
       expect(links).toHaveLength(6 * 4);
-      // Exactly 1..N, no gap and no duplicate, and every link names its predecessor.
       const bySeq = [...links].sort(
         (left, right) => (left.chainSeq ?? 0) - (right.chainSeq ?? 0),
       );
@@ -237,7 +213,6 @@ describe("audit hash chain (migration 0131)", () => {
   it("REQ-CHAIN-5: even a transaction that ignores the lock cannot fork: the unique index refuses a duplicate position", async () => {
     const a = await seedOrg({ orgId: "org-a", userId: "user-a" });
     await insertRows(a, 2);
-    // Disable the trigger as the owner and try to write position 2 again.
     await db.execute(
       sql`alter table job_audit_log disable trigger job_audit_log_hash_chain`,
     );
@@ -297,7 +272,6 @@ describe("audit hash chain (migration 0131)", () => {
           sql`update job_audit_log set ${assignment} where id = ${victim}`,
         ),
       );
-      // The edit that moves the row to another organization leaves a hole in A's chain.
       const found = await firstBreak(fixture.orgId);
       expect(found, column).not.toBeNull();
       if (column !== "organization_id") {
@@ -394,7 +368,6 @@ describe("audit hash chain (migration 0131)", () => {
       3, 1, 4,
     ]);
 
-    // The on-demand run records nothing.
     await insertRows(a, 1);
     const readOnly = await verifyAuditChains({ record: false });
     expect(readOnly).toMatchObject({ intact: 2, checkpoints: 0 });
@@ -464,7 +437,6 @@ describe("audit hash chain (migration 0131)", () => {
         ),
       );
     expect(events).toHaveLength(1);
-    // The other laboratory is untouched.
     expect(
       await db
         .select({ id: organizationEventLog.id })
@@ -484,13 +456,11 @@ describe("audit hash chain (migration 0131)", () => {
       { recipient: a.userId, type: "AUDIT_CHAIN_BROKEN", priority: "HIGH" },
     ]);
 
-    // The cron reports the break by failing...
     const failure = await runAuditChainVerification().then(
       () => null,
       (error: unknown) => error,
     );
     expect(failure).toBeInstanceOf(AuditChainBrokenError);
-    // ...but does not announce it again.
     const rerun = await verifyAuditChains({ record: true });
     expect(rerun.broken).toHaveLength(1);
     expect(rerun.announced).toEqual([]);
@@ -518,9 +488,7 @@ describe("audit hash chain (migration 0131)", () => {
     await asOwnerRewriting((tx) =>
       tx.delete(jobAuditLog).where(eq(jobAuditLog.id, fourth)),
     );
-    // The remaining chain is intact on its own...
     expect(await firstBreak(a.orgId)).toBeNull();
-    // ...the checkpoint says rows were verified that are gone.
     const report = await verifyAuditChains({ record: false });
     expect(report.broken).toHaveLength(1);
     expect(report.broken[0]).toMatchObject({
@@ -528,7 +496,6 @@ describe("audit hash chain (migration 0131)", () => {
       chainSeq: 4,
     });
 
-    // A whole organization's rows deleted is found too.
     await asOwnerRewriting((tx) =>
       tx.delete(jobAuditLog).where(eq(jobAuditLog.organizationId, a.orgId)),
     );
@@ -544,8 +511,6 @@ describe("audit hash chain (migration 0131)", () => {
     await insertRows(a, 3);
     await verifyAuditChains({ record: true });
 
-    // An owner who rewrites a row AND recomputes the chain from it leaves a chain that is
-    // internally consistent; only the recorded head betrays it.
     await asOwnerRewriting((tx) =>
       tx
         .update(jobAuditLog)
@@ -570,7 +535,6 @@ describe("audit hash chain (migration 0131)", () => {
     const idsB = await insertRows(b, 2);
     const reference = await linksOf(a.orgId);
 
-    // Simulate the table as it was before the migration: rows without a link.
     await asOwnerRewriting((tx) =>
       tx.execute(
         sql`update job_audit_log set chain_seq = null, prev_hash = null, row_hash = null`,
@@ -592,7 +556,6 @@ describe("audit hash chain (migration 0131)", () => {
     expect((await linksOf(b.orgId)).map((link) => link.id)).toEqual(idsB);
     expect(await firstBreak(a.orgId)).toBeNull();
     expect(await firstBreak(b.orgId)).toBeNull();
-    // The backfill computes what the trigger computed for the same rows.
     expect(linksA.map((link) => link.hash)).toEqual(
       reference.map((link) => link.hash),
     );
@@ -605,7 +568,6 @@ describe("audit hash chain (migration 0131)", () => {
       reference.map((link) => link.hash),
     );
 
-    // New rows continue the backfilled chain.
     await insertRows(a, 1);
     expect((await linksOf(a.orgId)).map((link) => link.chainSeq)).toEqual([
       1, 2, 3, 4,
@@ -637,7 +599,6 @@ describe("audit hash chain (migration 0131)", () => {
   it("REQ-CHAIN-8: a row without organization (a legacy orphan) is left unchained and does not break anything", async () => {
     const a = await seedOrg({ orgId: "org-a", userId: "user-a" });
     await insertRows(a, 1);
-    // The NOT VALID check refuses new orphans: drop it for the duration, like a legacy row.
     await db.execute(
       sql`alter table job_audit_log drop constraint job_audit_log_organization_id_required`,
     );

@@ -23,20 +23,6 @@ import { readLabCurrency } from "../../finance";
 
 const PREFIX = "/api/services";
 
-/**
- * Services Router - Commercial Service Catalog (Product Registry)
- *
- * Services are the "commercial wrapper" around technical Methods.
- * They define what the lab sells (pricing, turnaround time) and
- * link to the validated Method for technical execution.
- *
- * Permissions:
- * - GET /: service:read (all roles)
- * - GET /:id: service:read (all roles)
- * - POST /: service:create (admin, owner - LAB only)
- * - PUT /:id: service:update (admin, owner - LAB only)
- * - DELETE /:id: service:delete (admin, owner - LAB only) - soft delete
- */
 export const servicesRouter = createRouter<{ Variables: AuthVariables }>();
 
 mount(
@@ -124,8 +110,6 @@ mount(
   },
 );
 
-// Not client-facing (the web builds a service label from `get`), so it stays a
-// plain route outside the endpoint definitions.
 servicesRouter.get(
   "/:id/label",
   ...withLabPermission({ service: ["read"] }),
@@ -222,8 +206,6 @@ mount(
       member.organizationId,
       requestActor(c),
       async (ctx) => {
-        // If methodId is provided, validate it belongs to same organization
-        // and auto-fill assetTypeId from method
         let finalAssetTypeId = input.assetTypeId;
 
         if (input.methodId) {
@@ -246,11 +228,6 @@ mount(
             throw invalid("method_not_found", "Método não encontrado");
           }
 
-          // A draft method may be linked (the service should stay inactive
-          // until the method is published), so its status is not checked.
-
-          // Auto-fill assetTypeId from method if not provided
-          // If method has assetTypeId, it MUST match (enforced at API level)
           if (method.assetTypeId) {
             if (input.assetTypeId && input.assetTypeId !== method.assetTypeId) {
               throw invalid(
@@ -313,7 +290,6 @@ mount(
 
         if (input.methodId !== undefined) {
           if (input.methodId === null) {
-            // Method is being removed, allow assetTypeId to be freely changed
             if (input.assetTypeId !== undefined) {
               finalAssetTypeId = input.assetTypeId;
             }
@@ -451,8 +427,6 @@ mount(
         const existing = await requireLabService(params.id, member, ctx.o);
         const id = existing.id;
 
-        // Soft delete - just deactivate
-        // Never hard delete commercial data for financial audit trail
         const [deactivated] = await ctx.o
           .update(service)
           .set({ isActive: false })

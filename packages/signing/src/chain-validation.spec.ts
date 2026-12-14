@@ -8,13 +8,6 @@ import {
 } from "./chain-validation.js";
 import { SigningError } from "./types.js";
 
-/**
- * Deterministic chain-validation tests using a self-generated CA → leaf chain.
- * This proves the pkijs path-validation logic independently of the real
- * ICP-Brasil trust anchors (which only change *which* roots are trusted, not the
- * validation algorithm). No network required.
- */
-
 let serial = 1;
 function makeCertificate(
   commonName: string,
@@ -75,7 +68,7 @@ describe("validateCertificateChain", () => {
   it("rejects a leaf outside its validity window", async () => {
     const result = await validateCertificateChain(leaf.cert, {
       trustAnchors: trustAnchorsFrom(root.cert),
-      checkDate: new Date(Date.now() + 10 * 86_400_000), // after notAfter
+      checkDate: new Date(Date.now() + 10 * 86_400_000),
     });
     expect(result.valid).toBe(false);
   });

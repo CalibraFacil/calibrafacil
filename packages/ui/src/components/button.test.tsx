@@ -45,17 +45,15 @@ describe("Button", () => {
   });
 
   it("REQ-UI-5: every icon size requires an accessible name at the type level", () => {
-    // These elements are never rendered; `@ts-expect-error` makes check-types
-    // fail if the `aria-label` requirement is ever loosened.
     const unlabelled = () => (
       <>
-        {/* @ts-expect-error icon buttons need an aria-label */}
+        {/* @ts-expect-error */}
         <Button size="icon" />
-        {/* @ts-expect-error icon buttons need an aria-label */}
+        {/* @ts-expect-error */}
         <Button size="icon-xs" />
-        {/* @ts-expect-error icon buttons need an aria-label */}
+        {/* @ts-expect-error */}
         <Button size="icon-sm" />
-        {/* @ts-expect-error icon buttons need an aria-label */}
+        {/* @ts-expect-error */}
         <Button size="icon-lg" />
       </>
     );

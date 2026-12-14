@@ -1,15 +1,3 @@
-/**
- * service-order-numbers-per-lab.int.spec.ts — the tag, quote, intake and delivery document
- * numbers derive from the per-laboratory service-order number, so they are unique PER
- * LABORATORY (migration 0125; same class as NC/CAPA, migration 0124). Before the fix a
- * second laboratory's first order of the year collided with the first laboratory's on the
- * global unique indexes and the request failed.
- *
- *   REQ-SONUM-001  two labs each open their first order of the year with a tag, a quote, an
- *                  intake document and a delivery document: both succeed with the same numbers
- *   REQ-SONUM-002  within one laboratory the numbers stay unique: a repeated tag number or
- *                  intake document number and version is refused by the index
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -28,10 +16,6 @@ import {
 import { enqueueBackgroundJob } from "../../../lib/background-jobs";
 import { serviceOrdersRouter } from "./service-orders";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
-// The document jobs render PDFs; they are not under test here.
 vi.mock("../../../lib/background-jobs", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../lib/background-jobs")>()),
   enqueueBackgroundJob: vi.fn(async () => ({ messageId: "test-job" })),
@@ -59,7 +43,6 @@ async function call(path: string, method: string, body?: unknown) {
   return { status: res.status, body: await res.json() };
 }
 
-/** Opens an order of `lab` and issues its tag, intake and delivery documents and a quote. */
 async function issueEverything(lab: BillingLab) {
   loginAs({ userId: lab.userId, organizationId: lab.orgId });
   const opened = await call("/", "POST", {
@@ -127,7 +110,6 @@ describe("service-order document numbers are per laboratory (P0-4)", () => {
     const first = await issueEverything(a);
     const second = await issueEverything(b);
 
-    // Same per-lab order number, so every derived document number is identical across labs.
     expect(second.orderNumber).toBe(first.orderNumber);
     expect(first).toMatchObject({
       intake: `${first.orderNumber}/REC`,
@@ -147,7 +129,6 @@ describe("service-order document numbers are per laboratory (P0-4)", () => {
       delivery: first.delivery,
     });
 
-    // Each lab owns exactly its own rows.
     for (const [lab, order] of [
       [a, first],
       [b, second],

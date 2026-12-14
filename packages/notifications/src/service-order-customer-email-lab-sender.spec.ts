@@ -1,26 +1,8 @@
-/**
- * White-label envelope for service-order customer emails.
- *
- * Exercises sendServiceOrderCustomerEmail through the REAL
- * @calibra-facil/email-sender + @calibra-facil/lab-email-domain chain
- * (credential resolution + decryption + fallback) with only the DB and the Resend transport mocked:
- *
- *  - brand.sender present → the email leaves through the LAB's Resend key,
- *    From is first-party ("Lab <os@mail.lab.com.br>", no "via CalibraFácil"),
- *    and the template renders with the sender attached.
- *  - lab key revoked → the SAME call re-renders with the sender STRIPPED
- *    (HTML matches the platform envelope) and resends via the platform key,
- *    flipping key_status.
- *  - transient lab failure → reported as a send failure (retry-later), with
- *    NO platform attempt.
- */
-
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { EmailBrand } from "@calibra-facil/email";
 
 const { dbState, tables, resendCtorMock, resendSendMock } = vi.hoisted(() => ({
   dbState: {
-    // What a select returns, by the table it reads from (not by call order).
     rowsByTable: new Map<unknown, unknown[]>(),
     updates: Array.of<unknown>(),
     inserts: Array.of<unknown>(),
@@ -50,7 +32,7 @@ function makeChain(
     onFrom?.(table);
     return chain;
   });
-  // oxlint-disable-next-line unicorn/no-thenable -- mocks drizzle's awaitable query builder
+  // oxlint-disable-next-line unicorn/no-thenable
   chain.then = (resolve: (value: unknown[]) => unknown) => resolve(resultFor());
   chain.returning = vi.fn(() => Promise.resolve(resultFor()));
   return chain;
@@ -80,9 +62,6 @@ vi.mock("@calibra-facil/db", () => ({
   },
 }));
 
-// The sender statements run in `forOrg(db, lab).transaction(...)`: a handle that
-// forwards select/update/insert to the db double and runs its transaction on
-// itself (the real handle needs real table objects; the schema is mocked here).
 vi.mock("@calibra-facil/db/for-org", () => ({
   forOrg: (executor: {
     select: (...args: unknown[]) => unknown;
@@ -199,7 +178,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** The rows getLabEmailCredential reads: the lab's verified domain, and its plan. */
 function givenUsableLabSender() {
   dbState.rowsByTable.set(tables.organizationEmailDomain, [labDomainRow()]);
   dbState.rowsByTable.set(tables.subscription, [{ planId: "STANDARD" }]);
@@ -219,7 +197,6 @@ describe("#584 service-order email white-label envelope", () => {
     expect(payload.from).toBe("Lab A Calibrações <os@mail.lab-a.com.br>");
     expect(payload.from).not.toContain("via CalibraFácil");
     expect(payload.to).toBe("cliente@empresa.com.br");
-    // The variant render kept the sender attached (first-party layout).
     const variantCtx = renderEmail.mock.calls.at(-1)?.[0];
     expect(variantCtx?.brand?.sender).toBeDefined();
   });
@@ -240,8 +217,6 @@ describe("#584 service-order email white-label envelope", () => {
     expect(resendCtorMock).toHaveBeenNthCalledWith(1, LAB_KEY);
     expect(resendCtorMock).toHaveBeenNthCalledWith(2, "re_platform_key");
 
-    // Platform variant: shared envelope with the "via CalibraFácil" From and
-    // a brand re-rendered WITHOUT the sender (HTML matches the envelope).
     const platformPayload = resendSendMock.mock.calls[1]?.[0];
     expect(platformPayload.from).toBe(
       "Lab A Calibrações via CalibraFácil <noreply@calibrafacil.com>",
@@ -249,7 +224,6 @@ describe("#584 service-order email white-label envelope", () => {
     const fallbackCtx = renderEmail.mock.calls.at(-1)?.[0];
     expect(fallbackCtx?.brand?.sender).toBeUndefined();
 
-    // key_status flip persisted (update) + audit row (insert).
     expect(dbState.updates.length).toBeGreaterThan(0);
     expect(dbState.inserts.length).toBeGreaterThan(0);
   });

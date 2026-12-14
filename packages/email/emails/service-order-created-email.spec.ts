@@ -1,12 +1,3 @@
-/**
- * REQ-SOEMAIL-011 (template rendering) — "Nova OS".
- *
- * Renders the real ServiceOrderCreatedEmail template to HTML and asserts the required fields
- * actually appear in the output. This is the tautology guard: asserting props
- * passed to a mocked template (as the apps/api dispatch spec does) cannot prove
- * the fields reach the customer.
- */
-
 import { describe, it, expect } from "vitest";
 import { render } from "@react-email/components";
 import { ServiceOrderCreatedEmail } from "./service-order-created-email";

@@ -1,31 +1,3 @@
-/**
- * service-orders-sec08.int.spec.ts — defense-in-depth tenant-scoping for
- * the final UPDATE in `updateServiceOrder` (PATCH /service-orders/:id).
- *
- * Context: the module resolved + guarded the target OS with an org/unit-scoped
- * SELECT, then issued the UPDATE with `WHERE id = X` only. The UPDATE now repeats the
- * tenant predicate (organizationId + unit scope) in the UPDATE's own WHERE so the
- * write stays tenant-scoped even if a future refactor drops the guarding read.
- * This is a resilience change with NO observable behavior delta for legitimate
- * same-org callers — the guarding SELECT already 404s a cross-tenant PATCH today.
- *
- * Real DB + real RBAC; only the better-auth session is mocked (test/integration/
- * setup.ts). requireLabAuth → requireOrganization → requireOrgType("LAB") →
- * withLabPermission({ service_order: ["update"] }) all run for real.
- *
- *   REQ-SEC-UPD-002  Same-org PATCH still updates the OS (no regression): the added
- *                    org/unit predicate does NOT exclude a legitimate same-org row.
- *   REQ-SEC-UPD-001  Cross-tenant PATCH → 404 AND org B's OS is byte-unchanged
- *                    (the tenant-scoped UPDATE never touches another org's row).
- *
- * NOTE (test-first): this sweep is "não explorável hoje" — the guarding SELECT
- * already short-circuits a cross-tenant PATCH before the UPDATE, so no assertion
- * can be made RED against today's code without first deleting that SELECT. These
- * specs therefore lock the contract green: REQ-SEC-UPD-002 proves no regression,
- * and REQ-SEC-UPD-001 pins the tenant-isolation end-state that the now-scoped
- * UPDATE preserves even under the future "SELECT removed" refactor.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { serviceOrdersRouter } from "./service-orders";
 import { db } from "@calibra-facil/db";
@@ -42,16 +14,8 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline for self-containment; never touch shared files.
-// ---------------------------------------------------------------------------
-
-/** Seed a CLIENT org (required as customer.authOrganizationId FK). */
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -65,7 +29,6 @@ async function seedClientOrg(clientOrgId: string): Promise<void> {
   );
 }
 
-/** Seed a customer owned by a LAB org. Returns the customer.id. */
 async function seedCustomer(params: {
   labOrganizationId: string;
   clientOrgId: string;
@@ -83,7 +46,6 @@ async function seedCustomer(params: {
   return row.id;
 }
 
-/** Seed an asset type with no required spec fields. Returns the id. */
 async function seedAssetType(slug: string): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -93,7 +55,6 @@ async function seedAssetType(slug: string): Promise<number> {
   return row.id;
 }
 
-/** Seed an asset scoped to a unit + customer. Returns the asset id. */
 async function seedAsset(params: {
   unitId: number;
   customerId: number;
@@ -104,7 +65,6 @@ async function seedAsset(params: {
     tx
       .insert(asset)
       .values({
-        // #638b made lab_organization_id NOT NULL — derive it from the owning customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         unitId: params.unitId,
         customerId: params.customerId,
@@ -121,7 +81,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/** Seed a minimal service order row. Returns the created service order id. */
 async function seedServiceOrder(params: {
   organizationId: string;
   unitId: number;
@@ -159,18 +118,11 @@ async function seedServiceOrder(params: {
   return row.id;
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("serviceOrdersRouter PATCH /:id — SEC-08 tenant-scoped UPDATE (real DB + real RBAC)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-SEC-UPD-002 — no regression for the legitimate same-org caller
-  // -------------------------------------------------------------------------
   it("REQ-SEC-UPD-002: same-org PATCH updates the OS (org/unit predicate does not exclude the legit row)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const typeId = await seedAssetType("type-sec08-002");
@@ -205,7 +157,6 @@ describe("serviceOrdersRouter PATCH /:id — SEC-08 tenant-scoped UPDATE (real D
     const body = await res.json();
     expect(body.data.claimedDefect).toBe("Defeito atualizado pelo lab");
 
-    // DB-verify: the row was actually mutated by the scoped UPDATE.
     const [row] = await db
       .select({ claimedDefect: serviceOrder.claimedDefect })
       .from(serviceOrder)
@@ -213,9 +164,6 @@ describe("serviceOrdersRouter PATCH /:id — SEC-08 tenant-scoped UPDATE (real D
     expect(row?.claimedDefect).toBe("Defeito atualizado pelo lab");
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-SEC-UPD-001 — cross-tenant PATCH → 404 and org B's OS is byte-unchanged
-  // -------------------------------------------------------------------------
   it("REQ-SEC-UPD-001: org A PATCH on org B's OS → 404, org B's OS claimedDefect unchanged (DB-verified)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -249,8 +197,6 @@ describe("serviceOrdersRouter PATCH /:id — SEC-08 tenant-scoped UPDATE (real D
 
     expect(res.status).toBe(404);
 
-    // DB-verify: org B's OS is byte-unchanged — a silent mutation that still
-    // 404'd would fail this too.
     const [row] = await db
       .select({ claimedDefect: serviceOrder.claimedDefect })
       .from(serviceOrder)

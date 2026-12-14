@@ -163,7 +163,6 @@ function isDocumentOutsideActiveUnitScope(member: MemberData, unitId: number) {
   return member.selectedUnitScope !== "all" && unitId !== member.activeUnitId;
 }
 
-/** Throws 403 when the document belongs to a unit the caller is not working in. */
 export function requireDocumentInUnitScope(member: MemberData, unitId: number) {
   if (isDocumentOutsideActiveUnitScope(member, unitId)) {
     throw forbidden(
@@ -173,12 +172,6 @@ export function requireDocumentInUnitScope(member: MemberData, unitId: number) {
   }
 }
 
-/**
- * The laboratory's billing document (by numeric id) with its items,
- * installments, receipts and audit trail, inside the caller's active unit
- * scope. Throws 404 when none of this laboratory matches and 403 when it
- * belongs to another unit.
- */
 export async function requireLabDocument(
   o: OrgDb,
   member: MemberData,

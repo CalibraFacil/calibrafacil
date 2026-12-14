@@ -9,34 +9,23 @@ type SsoErrorReason =
   | 'provider'
   | 'unknown'
 
-/**
- * Better Auth's (and the IdP's) error codes, by what the person can do about
- * them. The codes arrive as `?error=` on the sign-in page when an SSO sign-in
- * fails after the IdP; some are words with spaces ("signup disabled").
- */
 const REASON_BY_CODE = new Map<string, SsoErrorReason>(
   Object.entries({
-    // The IdP said no (OAuth 2.0 error codes).
     access_denied: 'refused',
     login_required: 'refused',
     consent_required: 'refused',
     interaction_required: 'refused',
-    // The sign-in's state did not survive the round trip: too slow, another tab,
-    // the back button, cookies blocked.
     state_mismatch: 'expired',
     state_not_found: 'expired',
     state_invalid: 'expired',
     invalid_state: 'expired',
     please_restart_the_process: 'expired',
-    // The IdP knows the person, the laboratory does not (SSO never creates users).
     signup_disabled: 'no-account',
     email_not_found: 'no-account',
     user_not_found: 'no-account',
     unable_to_create_user: 'no-account',
-    // An account exists but may not be joined to this provider.
     account_not_linked: 'not-linked',
     unable_to_link_account: 'not-linked',
-    // The provider's configuration or answers are wrong.
     invalid_provider: 'provider',
     discovery_failed: 'provider',
     oauth_provider_not_found: 'provider',
@@ -55,7 +44,6 @@ function ssoErrorReason(code: string): SsoErrorReason {
   return REASON_BY_CODE.get(normalized) ?? 'unknown'
 }
 
-/** What the sign-in page says when an SSO sign-in came back with `code`. */
 export function ssoErrorStatus(code: string): AuthStatus {
   switch (ssoErrorReason(code)) {
     case 'refused':

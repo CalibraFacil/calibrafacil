@@ -1,12 +1,6 @@
-/**
- * An e-mail that wraps only where an address may: before the "@" and after
- * a dot of the domain, never in the middle of a word ("laboratorio@
- * coopersereno.example", not "coopersereno.exa / mple").
- */
 export function EmailText({ email }: { email: string }) {
   const at = email.indexOf('@')
   if (at <= 0) return <>{email}</>
-  // Each domain label with where it starts in the address: a stable key.
   const labels: Array<{ start: number; text: string }> = []
   let start = at + 1
   for (const text of email.slice(at + 1).split('.')) {

@@ -22,8 +22,6 @@ describe('toLocalDatabasePartition', () => {
   })
 
   it('refuses an account with no organization', () => {
-    // Not "an organization-wide partition" — not a partition at all. Treating
-    // it as one is how a cache ends up shared between organizations.
     expect(
       toLocalDatabasePartition({ userId: 'user-ana', organizationId: null }),
     ).toBeNull()
@@ -43,8 +41,6 @@ describe('toLocalDatabasePartition', () => {
 
 describe('activateLocalPartition', () => {
   it('passes the verification flag through untouched', async () => {
-    // Reporting an unverified session as verified would defeat the host's
-    // guard entirely, so this must never be inferred locally.
     const { bridge, activate } = bridgeReturning({ status: 'idle' })
 
     await activateLocalPartition({

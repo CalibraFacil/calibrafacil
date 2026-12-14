@@ -16,9 +16,6 @@ import { usePrefersDark } from '@/hooks/use-prefers-dark'
 import { OfflineBanner, SyncStatusProvider } from '@/runtime/sync-status'
 import { DesktopLifecycleProvider } from '@/runtime/desktop-lifecycle'
 
-// The toast stack (Base UI Toast + floating-ui) is not needed for the first
-// paint. `toast()` comes from `@calibra-facil/ui/toast-facade`, which queues
-// calls until this chunk has loaded and registered itself.
 const ThemedToaster = lazy(() =>
   import('@/components/themed-toaster').then((module) => ({
     default: module.ThemedToaster,
@@ -36,9 +33,6 @@ export const Route = createRootRouteWithContext<{
 
 function RootComponent() {
   const { queryClient, runtime } = Route.useRouteContext()
-  // Landing follows the OS color scheme rather than the visitor's saved
-  // dashboard theme. forcedTheme overrides the rendered class without
-  // touching storage, so the dashboard's Appearance choice is preserved.
   const isLanding = useLocation({ select: (l) => l.pathname === '/' })
   const prefersDark = usePrefersDark()
   const landingTheme = prefersDark ? 'dark' : 'light'

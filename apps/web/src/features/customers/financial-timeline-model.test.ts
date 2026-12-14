@@ -134,7 +134,6 @@ describe('customer financial timeline model', () => {
   })
 
   it('reads the sync moment at the laboratory, whatever the browser zone', () => {
-    // 01:30 UTC on 21 May is 22:30 on 20 May in Sao Paulo.
     expect(
       customerTimelineFreshnessLabel({
         status: 'fresh',

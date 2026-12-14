@@ -1,19 +1,3 @@
-/**
- * jobs-contract.int.spec.ts: REQ-TC-5 (and P2-15 REQ-TC-2: create, flag-oot and
- * generate-label). The jobs endpoints' REAL responses
- * (real handlers, real middleware, real Postgres) must parse with the response
- * schemas in `@calibra-facil/contracts` that the client SDK validates against.
- * If a handler changes the shape it returns, this fails in CI before a client
- * ever sees it. (The handlers also `satisfies` the same types at compile time;
- * this proves the runtime values do, including the JSON snapshot columns.)
- *
- * Covered: GET /, GET /:id, POST /, POST /:id/execute, /submit, /approve,
- * /reject, /assign, /flag-oot, /generate-label, DELETE /:id, POST /:id/amend,
- * GET /technicians/list.
- * Not covered here: GET /:id/download and /download-label (they sign an object
- * storage URL; the handlers still `satisfies` the contract type).
- */
-
 import {
   insertJobs,
   setJobStatus,
@@ -64,8 +48,6 @@ vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
 }));
 
-// The reverse-traceability index is written by the real function; the spy lets
-// a test make it fail to prove the write it rides on rolls back.
 vi.mock("../job-standards", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../job-standards")>();
   return {
@@ -83,7 +65,6 @@ const ORG = "org-contract";
 const TECHNICIAN = "user-contract-tech";
 const APPROVER = "user-contract-approver";
 
-/** A real compiled method, so execute/submit reach their status write. */
 function executableMethodSnapshot() {
   const normalizedOptions = normalizeEngineOptions(METHOD_ENGINE_OPTIONS);
   const engine = createMethodExecutionEngine();
@@ -257,7 +238,6 @@ async function seedJob(
   return row.id;
 }
 
-/** The standards the reverse-traceability index holds for a job. */
 async function linkedStandardIds(jobId: number) {
   const rows = await db
     .select({ standardId: jobStandard.standardId })
@@ -274,7 +254,6 @@ function post(path: string, body: unknown) {
   });
 }
 
-/** Parses with the contract schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -313,11 +292,8 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
       jobDetailSchema,
     );
     expect(detail.jobId).toBe("JOB-TC-READ");
-    // An open job has no frozen asset snapshot: the handler derives one.
     expect(detail.assetSnapshot?.baseMeasurementUnit).toBe("g");
     expect(detail.methodSnapshot.methodName).toBe("Erro de indicação");
-    // The web needs the unit (environmental limits lookup) and the as-found
-    // verdict (out-of-tolerance badge): the detail must carry both keys.
     expect(detail.unitId).toBe(lab.unitId);
     expect(detail).toHaveProperty("asFoundConformity", null);
     expect(detail).toHaveProperty("asFoundMargins", null);
@@ -346,9 +322,7 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
       jobMutationResponseSchema,
     );
     expect(executed.data.status).toBe("IN_PROGRESS");
-    // The reverse-traceability links are there as soon as the save answers.
     expect(await linkedStandardIds(id)).toEqual([lab.standardId]);
-    // The frozen evidence is part of the contract, not an opaque blob.
     const inProgress = await parsedBody(
       await jobsRouter.request(`/${id}`),
       jobDetailSchema,
@@ -379,7 +353,6 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     );
     expect(generating.approverName).toBe("Aprovador");
 
-    // The certificate worker is not part of this test: finish the approval.
     await setJobStatus(id, "APPROVED", {
       certificateUrl: "/certificates/x.pdf",
     });
@@ -392,12 +365,10 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     );
     expect(amended.originalJob.status).toBe("APPROVED");
     expect(amended.amendedJob.amendmentNumber).toBe(1);
-    // The amendment clones the frozen standards: its links exist at once too.
     expect(await linkedStandardIds(amended.amendedJob.id)).toEqual([
       lab.standardId,
     ]);
 
-    // Still the valid certificate: not superseded until the replacement is issued.
     const original = await parsedBody(
       await jobsRouter.request(`/${id}`),
       jobDetailSchema,
@@ -523,7 +494,6 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
 
   it("P2-15 REQ-TC-2: POST / answers 201 with the created job row", async () => {
     const lab = await seedLab();
-    // A service with a PUBLISHED method: the snapshot the job freezes.
     const snapshot = executableMethodSnapshot();
     const [method] = await withStatusRepair((tx) =>
       tx
@@ -572,7 +542,6 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     expect(created.assetId).toBe(lab.assetId);
     expect(created.technicianId).toBe(TECHNICIAN);
     expect(created.methodSnapshot.methodName).toBe("Erro de indicação");
-    // The create answer is the same row the detail then serves.
     const detail = await parsedBody(
       await jobsRouter.request(`/${created.id}`),
       jobDetailSchema,

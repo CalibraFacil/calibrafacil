@@ -1,4 +1,3 @@
-// Tables of the "visits" area. Part of the schema entry packages/db/src/schema.ts.
 import { sql } from "drizzle-orm";
 import { calendarDate } from "../calendar-date";
 import type {
@@ -19,10 +18,6 @@ import {
 } from "drizzle-orm/pg-core";
 import { organization, organizationUnit, user } from "./identity";
 import { customer, type CustomerAddress } from "./customers";
-
-// =============================================================================
-// CALIBRATION REQUEST - Client Portal Intake Queue
-// =============================================================================
 
 export const calibrationRequest = pgTable(
   "calibration_request",
@@ -47,12 +42,6 @@ export const calibrationRequest = pgTable(
     observations: text("observations"),
     internalNotes: text("internal_notes"),
     requestedDueDate: calendarDate("requested_due_date"),
-    // How the customer will get the assets to the lab. When shipping via a
-    // carrier, they provide the "nota fiscal de remessa para conserto" so the
-    // lab can receive the goods and later issue the return invoice. When
-    // "onsite", a lab technician travels to the customer (calibração in loco) —
-    // no goods move, so the customer instead provides a visit address + a
-    // preferred date (the lab confirms and schedules the actual visit).
     deliveryMethod: text("delivery_method")
       .$type<"dropoff" | "carrier" | "onsite">()
       .default("dropoff")
@@ -63,9 +52,6 @@ export const calibrationRequest = pgTable(
       withTimezone: true,
     }),
     carrierName: text("carrier_name"),
-    // On-site (deliveryMethod = "onsite") — where the technician visits and the
-    // customer's preferred date. Address defaults to the customer's registered
-    // address but can be overridden (e.g. a branch/temporary location).
     onsiteAddress: jsonb("onsite_address").$type<CustomerAddress>(),
     preferredVisitDate: calendarDate("preferred_visit_date"),
     submittedBy: text("submitted_by")
@@ -106,7 +92,6 @@ export const calibrationRequest = pgTable(
     index("calibration_request_auth_org_id_idx").on(table.authOrganizationId),
     index("calibration_request_status_idx").on(table.status),
     index("calibration_request_submitted_at_idx").on(table.submittedAt),
-    // Target of the composite (id, organization) foreign keys of tenant children.
     unique("calibration_request_id_org_uidx").on(
       table.id,
       table.organizationId,
@@ -118,15 +103,9 @@ export const calibrationRequestAuditLog = pgTable(
   "calibration_request_audit_log",
   {
     id: serial("id").primaryKey(),
-    // Nullable only for the orphans of migration 0118 (audit rows of an entity that
-    // was hard-deleted before the column existed); the CHECK
-    // `<table>_organization_id_required ... NOT VALID` (migration 0118,
-    // sql/schema-extras.sql) refuses every new row without it.
     organizationId: text("organization_id").references(() => organization.id, {
       onDelete: "restrict",
     }),
-    // Soft reference on purpose — NO FK. Append-only audit trail
-    // (ISO/IEC 17025): the row must survive deletion of the calibration request.
     requestId: integer("request_id").notNull(),
     action: text("action").notNull(),
     changes: jsonb("changes"),
@@ -148,16 +127,6 @@ export const calibrationRequestAuditLog = pgTable(
     ),
   ],
 );
-
-// =============================================================================
-// CALIBRATION VISIT (on-site / calibração in loco)
-// =============================================================================
-
-// A scheduled on-site visit: one technician trip that can cover many
-// instruments (each becomes a calibration_job linked via calibration_job.visit_id).
-// The customer proposes a date on the request; the lab confirms + assigns the
-// technician here. Lifecycle: PROPOSED → CONFIRMED → IN_PROGRESS → COMPLETED
-// (or CANCELLED at any point).
 
 export const calibrationVisit = pgTable(
   "calibration_visit",
@@ -203,11 +172,6 @@ export const calibrationVisit = pgTable(
     }),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     cancelReason: text("cancel_reason"),
-    // Customer acknowledgement from the portal ("estaremos prontos para
-    // receber o técnico"). An annotation, not a status transition — the lab
-    // lifecycle above stays the single state machine, and confirmedBy/At keep
-    // their lab-actor meaning. Both reset to NULL whenever scheduledAt moves
-    // (a rescheduled visit must be re-confirmed).
     customerConfirmedBy: text("customer_confirmed_by").references(
       () => user.id,
       { onDelete: "set null" },
@@ -226,20 +190,9 @@ export const calibrationVisit = pgTable(
   ],
 );
 
-// =============================================================================
-// VISIT RESCHEDULE REQUEST (portal customer → lab)
-// =============================================================================
-
-// A customer-initiated "this date doesn't work" request raised from the
-// portal. First-class record (like calibrationRequest), NOT a mutation of the
-// visit: the visit only moves when the lab accepts and reschedules. At most
-// one PENDING request per visit (partial unique index). A lab-side reschedule
-// while a request is pending marks it SUPERSEDED.
-
 export type VisitReschedulePreferredPeriod = "MORNING" | "AFTERNOON" | "ANY";
 
 export type VisitReschedulePreferredWindow = {
-  /** Preferred date, ISO yyyy-mm-dd. */
   date: string;
   period: VisitReschedulePreferredPeriod;
   note?: string;
@@ -295,17 +248,10 @@ export const visitRescheduleRequest = pgTable(
   ],
 );
 
-// Append-only audit trail for customer-facing visit actions (portal confirm,
-// reschedule request lifecycle). Same pattern as calibrationRequestAuditLog:
-// soft reference on purpose — NO FK — so rows survive deletion of the visit.
 export const visitAuditLog = pgTable(
   "visit_audit_log",
   {
     id: serial("id").primaryKey(),
-    // Nullable only for the orphans of migration 0118 (audit rows of an entity that
-    // was hard-deleted before the column existed); the CHECK
-    // `<table>_organization_id_required ... NOT VALID` (migration 0118,
-    // sql/schema-extras.sql) refuses every new row without it.
     organizationId: text("organization_id").references(() => organization.id, {
       onDelete: "restrict",
     }),

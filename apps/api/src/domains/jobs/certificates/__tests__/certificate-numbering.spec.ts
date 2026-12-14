@@ -8,7 +8,6 @@ import {
 } from "../certificate-numbering";
 import type { CertificateNumberingConfig } from "@calibra-facil/db/schema";
 
-// Shared base config used across multiple test groups
 const baseConfig: CertificateNumberingConfig = {
   labCode: "LAB01",
   projectCode: null,
@@ -22,15 +21,10 @@ const baseConfig: CertificateNumberingConfig = {
   },
 };
 
-// REQ-CERTNUM-006 / REQ-CERTNUM-007: use Date.UTC to be TZ-agnostic
-// Run with TZ=UTC so local getFullYear/getMonth match UTC
-const JUNE_2026 = new Date(Date.UTC(2026, 5, 15)); // month index 5 = June
-
-// ─── REQ-CERTNUM-001 ──────────────────────────────────────────────────────────
+const JUNE_2026 = new Date(Date.UTC(2026, 5, 15));
 
 describe("REQ-CERTNUM-001: getUnsupportedCertificateTokens", () => {
   it("REQ-CERTNUM-001 returns [] when all tokens are supported", () => {
-    // Every token in the supported set should produce no unsupported result
     const allSupportedTemplate =
       "{number}-{labCode}-{labName}-{labSlug}-{projectCode}-{yyyy}-{yy}-{mm}-{mon}-{dd}-{seq}";
     expect(getUnsupportedCertificateTokens(allSupportedTemplate)).toEqual([]);
@@ -43,7 +37,6 @@ describe("REQ-CERTNUM-001: getUnsupportedCertificateTokens", () => {
   });
 
   it("REQ-CERTNUM-001 returns distinct unsupported token names (no duplicates)", () => {
-    // {foo} appears twice, {bar} once — result must be distinct
     const result = getUnsupportedCertificateTokens("{foo}/{foo}/{bar}");
     expect(result).toContain("foo");
     expect(result).toContain("bar");
@@ -51,7 +44,6 @@ describe("REQ-CERTNUM-001: getUnsupportedCertificateTokens", () => {
   });
 
   it("REQ-CERTNUM-001 ignores braces around non-matching patterns (numeric starters, etc.)", () => {
-    // {1abc} does not match /\{([a-zA-Z][a-zA-Z0-9]*)\}/ — should not appear
     expect(getUnsupportedCertificateTokens("{1abc}")).toEqual([]);
   });
 
@@ -60,12 +52,9 @@ describe("REQ-CERTNUM-001: getUnsupportedCertificateTokens", () => {
   });
 });
 
-// ─── REQ-CERTNUM-002 ──────────────────────────────────────────────────────────
-
 describe("REQ-CERTNUM-002: validateCertificateNumberingConfig — happy path", () => {
   it("REQ-CERTNUM-002 returns the config object unchanged when templates are valid and {seq} is present", () => {
     const result = validateCertificateNumberingConfig(baseConfig);
-    // Must return the same reference (strict identity) or at least the same value
     expect(result).toEqual(baseConfig);
     expect(result).toBe(baseConfig);
   });
@@ -79,8 +68,6 @@ describe("REQ-CERTNUM-002: validateCertificateNumberingConfig — happy path", (
     expect(() => validateCertificateNumberingConfig(config)).not.toThrow();
   });
 });
-
-// ─── REQ-CERTNUM-003 ──────────────────────────────────────────────────────────
 
 describe("REQ-CERTNUM-003: validateCertificateNumberingConfig — unsupported tokens", () => {
   it("REQ-CERTNUM-003 throws naming the unsupported token when numberTemplate has unknown token", () => {
@@ -111,7 +98,6 @@ describe("REQ-CERTNUM-003: validateCertificateNumberingConfig — unsupported to
   });
 
   it("REQ-CERTNUM-003 thrown message names multiple unsupported tokens (deduped)", () => {
-    // Both {foo} and {bar} are unsupported; message must name them
     let caughtMessage = "";
     try {
       validateCertificateNumberingConfig({
@@ -126,8 +112,6 @@ describe("REQ-CERTNUM-003: validateCertificateNumberingConfig — unsupported to
     expect(caughtMessage).toMatch(/^Tokens nao suportados/);
   });
 });
-
-// ─── REQ-CERTNUM-004 ──────────────────────────────────────────────────────────
 
 describe("REQ-CERTNUM-004: validateCertificateNumberingConfig — missing {seq}", () => {
   it("REQ-CERTNUM-004 throws the exact message when numberTemplate omits {seq}", () => {
@@ -149,8 +133,6 @@ describe("REQ-CERTNUM-004: validateCertificateNumberingConfig — missing {seq}"
   });
 });
 
-// ─── REQ-CERTNUM-005 ──────────────────────────────────────────────────────────
-
 describe("REQ-CERTNUM-005: renderCertificateTemplate", () => {
   it("REQ-CERTNUM-005 substitutes every defined token", () => {
     const rendered = renderCertificateTemplate("{labCode}-{yyyy}-{seq}", {
@@ -165,9 +147,7 @@ describe("REQ-CERTNUM-005: renderCertificateTemplate", () => {
     const rendered = renderCertificateTemplate("{labCode}-{ghost}-{seq}", {
       labCode: "CAL",
       seq: "0001",
-      // ghost is intentionally absent
     });
-    // The unknown {ghost} must appear verbatim
     expect(rendered).toBe("CAL-{ghost}-0001");
   });
 
@@ -226,10 +206,7 @@ describe("REQ-CERTNUM-005: renderCertificateTemplate", () => {
   });
 });
 
-// ─── REQ-CERTNUM-006 ──────────────────────────────────────────────────────────
-
 describe("REQ-CERTNUM-006: buildCertificateSequenceKey — all reset scopes", () => {
-  // JUNE_2026 = new Date(Date.UTC(2026, 5, 15)) → year=2026, month=06 in UTC
   const ctx = { organizationId: "org1", generatedAt: JUNE_2026 };
 
   it('REQ-CERTNUM-006 returns "global" for never scope', () => {
@@ -258,8 +235,6 @@ describe("REQ-CERTNUM-006: buildCertificateSequenceKey — all reset scopes", ()
   });
 
   it("REQ-CERTNUM-006 zero-pads month 1 (January) to 01", () => {
-    // Mid-month, so the month is January in every time zone: this test is about
-    // the padding. Where a day starts is covered by the lab-calendar tests below.
     const jan2026 = new Date(Date.UTC(2026, 0, 15, 12));
     expect(
       buildCertificateSequenceKey(
@@ -303,13 +278,10 @@ describe("REQ-CERTNUM-006: buildCertificateSequenceKey — all reset scopes", ()
   });
 });
 
-// ─── REQ-CERTNUM-007 ──────────────────────────────────────────────────────────
-
 describe("REQ-CERTNUM-007: buildCertificateSequenceKey — project scope fallbacks", () => {
   const ctx = { organizationId: "org1", generatedAt: JUNE_2026 };
 
   it('REQ-CERTNUM-007 falls back to "project:GERAL" when neither context nor config has projectCode', () => {
-    // baseConfig has projectCode: null
     expect(buildCertificateSequenceKey("project", ctx, baseConfig)).toBe(
       "project:GERAL",
     );
@@ -337,7 +309,6 @@ describe("REQ-CERTNUM-007: buildCertificateSequenceKey — project scope fallbac
   });
 
   it('REQ-CERTNUM-007 whitespace-only context.projectCode falls back to "project:GERAL"', () => {
-    // trim() of "   " is "", which is falsy → falls back through chain to GERAL
     expect(
       buildCertificateSequenceKey(
         "project",
@@ -347,8 +318,6 @@ describe("REQ-CERTNUM-007: buildCertificateSequenceKey — project scope fallbac
     ).toBe("project:GERAL");
   });
 });
-
-// ─── REQ-CERTNUM-008 ──────────────────────────────────────────────────────────
 
 describe("REQ-CERTNUM-008: DEFAULT_CERTIFICATE_NUMBERING_CONFIG", () => {
   it('REQ-CERTNUM-008 numberTemplate is "{labCode}-{yyyy}-{seq}"', () => {
@@ -385,15 +354,8 @@ describe("REQ-CERTNUM-008: DEFAULT_CERTIFICATE_NUMBERING_CONFIG", () => {
   });
 });
 
-// The year / month / day of a certificate number (and the sequence it resets on)
-// are the laboratory's calendar day, America/Sao_Paulo, the zone the certificate
-// layout prints its dates in (LAB_TIME_ZONE) — not the server's: the API runs in
-// UTC in production and in the developer's zone locally, which would give
-// different numbers for the same instant.
 describe("REQ-CERTNUM-008: certificate numbers use the laboratory's calendar day", () => {
-  // 01:30 UTC on 1 January is 22:30 on 31 December in São Paulo.
   const newYearInUtcOnly = new Date("2026-01-01T01:30:00.000Z");
-  // 03:00 UTC is midnight in São Paulo: the new year has started there too.
   const newYearInSaoPaulo = new Date("2026-01-01T03:00:00.000Z");
 
   it("REQ-CERTNUM-008 keeps the old year until midnight in São Paulo", () => {

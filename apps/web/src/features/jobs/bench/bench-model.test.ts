@@ -132,7 +132,6 @@ describe('buildBenchSteps', () => {
 
   it('says what preparation lacks without calling an empty date blocked', () => {
     const [preparation] = buildBenchSteps(stepInput(), null)
-    // The first step not done is the current one.
     expect(preparation).toMatchObject({ state: 'current', hint: 'Falta: data' })
   })
 
@@ -285,8 +284,6 @@ function formula(
     unit?: string
   } = {},
 ): MethodFormula {
-  // Templates declare `reporting.phase`; the runtime type predates it, so it
-  // rides along as an extra property.
   const reporting = { role, group: extra.group, phase: extra.phase }
   return {
     outputKey,
@@ -418,7 +415,6 @@ describe('decisionRuleStatementOf', () => {
 
 describe('verdictFromText (fails toward Indeterminado)', () => {
   it.each([
-    // Exact known words, accents, case, hyphens and spacing folded.
     ['Conforme', 'ok', 'Conforme'],
     ['CONFORME', 'ok', 'Conforme'],
     ['  conforme. ', 'ok', 'Conforme'],
@@ -445,7 +441,6 @@ describe('verdictFromText (fails toward Indeterminado)', () => {
       'Indeterminado (zona de guarda)',
     ],
     ['Conforme condicional', 'warning', 'Conforme condicional'],
-    // Unknown or qualified texts are never read as a pass or a fail.
     ['Conforme (fora da zona de guarda)', 'warning', 'Indeterminado'],
     ['Conforme?', 'warning', 'Indeterminado'],
     ['Dentro', 'warning', 'Indeterminado'],
@@ -470,22 +465,18 @@ describe('verdictFromText (fails toward Indeterminado)', () => {
 
 describe('decisionFromMargin (the rule approval applies)', () => {
   it.each([
-    // [rule, margin, U, label]
     ['simple_acceptance', 0.01, 0.02, 'Conforme'],
     ['simple_acceptance', 0, null, 'Conforme'],
     ['simple_acceptance', -0.01, 0.02, 'Não conforme'],
-    // Binary guard band: inside by less than U is a rejection, not a maybe.
     ['guarded_acceptance', 0.03, 0.02, 'Conforme'],
     ['guarded_acceptance', 0.02, 0.02, 'Conforme'],
     ['guarded_acceptance', 0.01, 0.02, 'Não conforme'],
     ['guarded_acceptance', 0.5, null, 'Indeterminado'],
     ['guarded_acceptance', -0.01, 0.02, 'Não conforme'],
-    // Non-binary: the four ILAC-G8 4.2.3 outcomes.
     ['non_binary', 0.03, 0.02, 'Conforme'],
     ['non_binary', 0.01, 0.02, 'Conforme condicional'],
     ['non_binary', -0.01, 0.02, 'Não conforme condicional'],
     ['non_binary', -0.03, 0.02, 'Não conforme'],
-    // No declared rule: simple acceptance, as approval judges it.
     [null, 0.01, 0.02, 'Conforme'],
     [null, 0.5, null, 'Conforme'],
     [null, -0.01, 0.02, 'Não conforme'],
@@ -632,7 +623,6 @@ describe('the conformity preview on a point', () => {
         results: {
           erro_apos: { displayValue: '[0,04]' },
           incerteza_expandida_apos: { displayValue: '[0,02]' },
-          // A margin that would say conforme: the method's verdict wins.
           margem_conformidade_apos: { displayValue: '[0,5]' },
           veredito: { displayValue: `[${text}]` },
         },

@@ -7,11 +7,6 @@ import {
   NativeSelectOption,
 } from "@calibra-facil/ui/native-select";
 
-/**
- * The language switch for people who are not signed in (signed-in people have
- * it in the account menu). Each language is named in itself. Choosing one
- * stores it and reloads the page in it.
- */
 export function LanguageSelect() {
   return (
     <NativeSelect

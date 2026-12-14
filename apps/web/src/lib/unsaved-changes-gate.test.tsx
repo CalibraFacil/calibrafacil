@@ -13,9 +13,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { TanStackUnsavedChangesGate } from './unsaved-changes-gate'
 
-// The real TanStack gate, driven through a real (memory) router, so this
-// proves the adapter the execution route hands to the page actually blocks and
-// releases navigation.
 function buildRouter(shouldBlock: () => boolean) {
   const rootRoute = createRootRoute({ component: () => <Outlet /> })
   const formRoute = createRoute({
@@ -112,7 +109,6 @@ describe('TanStackUnsavedChangesGate', () => {
     render(<RouterProvider router={router} />)
     await screen.findByText('form:idle')
 
-    // e.g. a successful submit that navigates in the same tick it clears dirt.
     dirty = false
     await act(async () => {
       router.history.push('/other')

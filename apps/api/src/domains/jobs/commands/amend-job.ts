@@ -21,27 +21,6 @@ import {
   type UnitScope,
 } from "./job-actor";
 
-/**
- * The technical record an amendment carries over from the certificate it
- * corrects (ISO/IEC 17025:2017 §7.8.8): every field of the original job row that
- * its frozen `certificate_input` was built from. An amendment changes only what
- * the user edits; nothing is re-derived "as of today".
- *
- * - `performedAt` stays the original's, so the reference standards are judged on
- *   the day the work was done (the submit takes the date from the request, and
- *   the form pre-fills this one), not on the day of the amendment.
- * - `assetSnapshot` is the asset AS CALIBRATED, not a rebuild from the asset row
- *   as it is now.
- * - environment, calibration location, phases and method deviations are part of
- *   what the certificate states (§7.8.2.1) and would otherwise be re-entered.
- *
- * Deliberately NOT carried: the status and approval/rejection fields (the clone
- * walks the workflow itself), the scope verdict and override (re-stamped at
- * submit and approval from the scope as it is then), the as-found verdict
- * (derived at approval), the certificate, label and signature (new document),
- * the verification token, the visit and repair-order links (those belong to the
- * original's business context).
- */
 export function technicalRecordOf(original: JobRow) {
   return {
     customerId: original.customerId,
@@ -59,59 +38,21 @@ export function technicalRecordOf(original: JobRow) {
     methodDeviations: original.methodDeviations,
     data: original.data,
     results: original.results,
-    // Carried forward verbatim as a historical record of what the
-    // superseded certificate rendered from. Nothing resolves it any
-    // more: the amendment cannot be approved until the fixed layouts
-    // land, and it will render with whatever layout is current
-    // then, not with the original's XLSX template.
     certificateTemplateSnapshot: original.certificateTemplateSnapshot,
   } satisfies Partial<typeof calibrationJob.$inferInsert>;
 }
 
-/**
- * Amend an approved certificate (ISO/IEC 17025:2017 §7.8.8): a DRAFT clone, with
- * its own certificate number, takes over for the corrections. The ONE
- * implementation behind the cloud route.
- *
- * The ORIGINAL STAYS APPROVED, and so stays the valid certificate, while the
- * amendment is worked on: cancelling the draft, a rejection or a render failure
- * must never leave the customer without a valid certificate. It becomes
- * SUPERSEDED only in the transaction in which the replacement's certificate is
- * issued (the worker's issuance, `issueSupersession` in `@calibra-facil/jobs-core`),
- * atomically, together with its SUPERSEDED status event.
- *
- * "Amendment in progress" is the clone itself: a job whose `supersedes_id` is the
- * original and that is not CANCELED (a partial unique index, migration 0130, makes
- * it one per original).
- *
- * Everything runs in one transaction serialised on the original job's row
- * (`FOR UPDATE`): the status, withdrawal and in-progress checks are re-evaluated
- * under the lock, so two concurrent amendments can never both pass them (no
- * duplicate DRAFT amendment, no burned certificate number). The certificate
- * number is reserved on the same transaction, so a refusal rolls it back too.
- *
- *   1. load the job under the lock (organization + unit scope)
- *   2. the transition table (`amend`): APPROVED only
- *   3. not already superseded, its certificate not withdrawn
- *   4. no other amendment in progress
- *   5. the clone of the whole technical record and both audit rows
- *
- * A refusal writes nothing. Notifying the customer waits for the issuance.
- */
 export type AmendJobCommand = {
   actor: JobLifecycleActor;
   jobId: number;
   organizationId: string;
-  /** The units the caller may act in; `null` is organization-wide. */
   unitScope: UnitScope | null;
-  /** The written reason, kept on the amendment and in the audit trail. */
   reason: string;
 };
 
 export type AmendJobResult =
   | {
       status: "ok";
-      /** Unchanged: still APPROVED, still the valid certificate. */
       originalJob: JobRow;
       amendedJob: JobRow;
       amendmentNumber: number;
@@ -123,7 +64,6 @@ export type AmendJobResult =
       error: DomainError;
     }
   | { status: "already_amended"; supersededById: number; error: DomainError }
-  /** Another amendment of this certificate is still open (not cancelled). */
   | {
       status: "amendment_in_progress";
       amendedJobId: number;
@@ -131,12 +71,6 @@ export type AmendJobResult =
     }
   | { status: "certificate_withdrawn"; error: DomainError };
 
-/**
- * The command inside the caller's transaction (a `withOrg` context): the
- * route runs it there so the standards links are written once it committed.
- * The raw transaction is on purpose: the certificate numbering runs raw SQL
- * (advisory lock). Every statement carries the organization predicate itself.
- */
 export async function amendJob(
   { o, tx }: Pick<OrgContext, "o" | "tx">,
   command: AmendJobCommand,
@@ -182,7 +116,6 @@ export async function amendJob(
     };
   }
 
-  // A withdrawn certificate is not the one an amendment replaces.
   const lifecycles = await loadCertificateLifecycles(o, [originalJob]);
   if (lifecycles.get(originalJob.id)?.status === "WITHDRAWN") {
     return {
@@ -194,8 +127,6 @@ export async function amendJob(
     };
   }
 
-  // One amendment in progress per certificate. The original row lock above
-  // serialises two requests; the partial unique index is the last wall.
   const [inProgress] = await tx
     .select({
       id: calibrationJob.id,
@@ -229,12 +160,10 @@ export async function amendJob(
     };
   }
 
-  // This is already an amendment: increment.
   const amendmentNumber = originalJob.supersedesId
     ? (originalJob.amendmentNumber || 0) + 1
     : 1;
 
-  // A lab-specific certificate number for the amended job.
   const certificateIdentity = await generateCertificateIdentity(
     {
       organizationId,
@@ -252,8 +181,8 @@ export async function amendJob(
       certificateNumberingSnapshot: certificateIdentity.snapshot,
       organizationId: originalJob.organizationId,
       unitId: originalJob.unitId,
-      status: requireTargetOf(null, "create"), // DRAFT, for the corrections
-      supersedesId: originalJob.id, // Link to the original
+      status: requireTargetOf(null, "create"),
+      supersedesId: originalJob.id,
       amendmentNumber,
       amendmentReason: command.reason,
       createdBy: actor.userId,

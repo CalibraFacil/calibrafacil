@@ -13,10 +13,7 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: STATUS_TONE.neutral.alert,
-        // The tonal variants come from the shared status vocabulary, so an
-        // alert and a status pill of the same tone are the same colour.
         error: STATUS_TONE.critical.alert,
-        /** The shadcn name for `error`, kept for existing call sites. */
         destructive: STATUS_TONE.critical.alert,
         info: STATUS_TONE.info.alert,
         success: STATUS_TONE.ok.alert,

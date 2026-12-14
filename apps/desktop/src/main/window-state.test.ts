@@ -18,12 +18,10 @@ const constraints = {
   minHeight: 640,
 };
 
-/** A 1920x1080 primary with a 40px taskbar at the bottom. */
 const primary: DisplayLike = {
   workArea: { x: 0, y: 0, width: 1920, height: 1040 },
 };
 
-/** A second monitor placed to the right of the primary. */
 const secondary: DisplayLike = {
   workArea: { x: 1920, y: 0, width: 1920, height: 1080 },
 };
@@ -67,7 +65,6 @@ describe("resolveWindowState", () => {
       maximized: false,
       fullScreen: false,
     });
-    // No coordinates at all: the platform centres it.
     expect(state.x).toBeUndefined();
     expect(state.y).toBeUndefined();
   });
@@ -98,8 +95,6 @@ describe("resolveWindowState", () => {
   });
 
   it("drops the position when the saved monitor is gone", () => {
-    // The docked second monitor is unplugged. Keeping x=2000 would open the
-    // window on a desktop the user cannot see or drag it back from.
     const state = resolveWindowState({
       saved: saved({ bounds: { x: 2000, y: 100, width: 1400, height: 900 } }),
       displays: [primary],
@@ -108,7 +103,6 @@ describe("resolveWindowState", () => {
 
     expect(state.x).toBeUndefined();
     expect(state.y).toBeUndefined();
-    // Size is still worth keeping.
     expect(state).toMatchObject({ width: 1400, height: 900 });
   });
 
@@ -135,7 +129,6 @@ describe("resolveWindowState", () => {
   });
 
   it("shrinks a window saved larger than the current screen", () => {
-    // Restoring a 2560-wide window onto a 1366-wide laptop.
     const laptop: DisplayLike = {
       workArea: { x: 0, y: 0, width: 1366, height: 728 },
     };
@@ -150,9 +143,6 @@ describe("resolveWindowState", () => {
   });
 
   it("lowers the window minimums to match a clamped small display", () => {
-    // Electron enforces constructor minimums, so returning a size below them
-    // without lowering the constraint pushes the window straight back out of
-    // the work area — the clamp would have achieved nothing.
     const tiny: DisplayLike = {
       workArea: { x: 0, y: 0, width: 800, height: 600 },
     };
@@ -178,8 +168,6 @@ describe("resolveWindowState", () => {
   });
 
   it("lets the work area override the nominal minimum size", () => {
-    // A screen smaller than minWidth/minHeight: fitting the screen beats
-    // honouring a minimum the display cannot satisfy.
     const tiny: DisplayLike = {
       workArea: { x: 0, y: 0, width: 800, height: 600 },
     };
@@ -262,8 +250,6 @@ describe("DesktopWindowStateStore", () => {
   });
 
   it("serializes a burst of writes into one final file", async () => {
-    // Move/resize events fire in bursts; interleaved atomic renames can leave
-    // a truncated file behind.
     const userData = createTempUserData();
     const store = new DesktopWindowStateStore(userData);
 

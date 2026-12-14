@@ -20,17 +20,10 @@ export interface PublicApiEnv {
   INTEGRATIONS_MASTER_KEY?: string;
 }
 
-/** The caller's address for the audit trail: see lib/client-ip.ts. */
 export function getPublicApiRequestIp(c: ClientIpContext) {
   return clientIp(c);
 }
 
-/**
- * Public API v2 error envelope (`{ error: { code, message, details } }`). The
- * envelope is the v2 contract and stays as is; the `code` values come from the
- * shared registry (`API_ERROR_CODES` in @calibra-facil/contracts) so the two
- * API surfaces can never declare the same failure under different names.
- */
 export function buildPublicApiError(params: {
   code: ApiErrorCode;
   message: string;
@@ -91,9 +84,6 @@ export function createWebhookSecret(env: PublicApiEnv) {
   };
 }
 
-// The reads and writes below run in the caller's org-bound transaction
-// (`executor`) or in one of their own that names the laboratory (row-level
-// security).
 export async function getResourceExternalId(
   params: {
     organizationId: string;
@@ -187,19 +177,6 @@ export async function upsertResourceExternalId(
     });
 }
 
-/**
- * Idempotency records of the public API.
- *
- * A mutation reserves its key FIRST, in a short transaction of its own that
- * commits before the work starts: the row is born in the in-progress state
- * (`response_status` 0), so a concurrent duplicate meets the reservation and is
- * refused instead of running the mutation a second time. The mutation then
- * writes and finalises the record in ONE transaction (`finalizeIdempotencyRecord`
- * with the mutation's handle): the record is final if and only if the mutation
- * committed. A failure releases the reservation; one that never gets released (a
- * crash) expires after `IDEMPOTENCY_RESERVATION_TTL_MS`, when the next request
- * with the key takes it over.
- */
 const IDEMPOTENCY_IN_PROGRESS_STATUS = 0;
 const IDEMPOTENCY_RESERVATION_TTL_MS = 5 * 60 * 1000;
 
@@ -212,20 +189,15 @@ export type IdempotencyKeyScope = {
 };
 
 export type IdempotencyReservation =
-  /** The caller owns the key; `token` identifies its reservation. */
   | { kind: "reserved"; token: string }
-  /** The same request already finished: answer with the stored response. */
   | {
       kind: "replay";
       responseStatus: number;
       responseBody: Record<string, unknown>;
     }
-  /** The key was used with a different payload. */
   | { kind: "conflict" }
-  /** Another request holds the key and has not finished. */
   | { kind: "in_progress" };
 
-/** The reservation the caller holds was taken over (it expired) or released. */
 export class IdempotencyReservationLostError extends Error {
   constructor() {
     super("The idempotency reservation is no longer held by this request");
@@ -273,8 +245,6 @@ export async function reserveIdempotencyKey(
           ),
         )
         .limit(1);
-      // Released between the insert and the read: the holder failed. The
-      // client retries and gets the key.
       if (!existing) return { kind: "in_progress" };
 
       if (existing.requestHash !== params.requestHash) {
@@ -288,9 +258,6 @@ export async function reserveIdempotencyKey(
         };
       }
 
-      // In progress. A reservation past its expiry belongs to a request that
-      // died: take it over with a compare-and-set that also renews the token,
-      // so the dead request can never finalise it.
       const token = crypto.randomUUID();
       const [takenOver] = await o
         .update(publicApiIdempotencyKey)
@@ -315,11 +282,6 @@ function toStoredBody(value: unknown): Record<string, unknown> {
   return toRecord(value);
 }
 
-/**
- * Turns the reservation into the final record. Called with the mutation's own
- * handle so the record commits with the mutation; a reservation that is no
- * longer the caller's throws, which rolls the mutation back with it.
- */
 export async function finalizeIdempotencyRecord(
   params: {
     organizationId: string;
@@ -356,7 +318,6 @@ export async function finalizeIdempotencyRecord(
   if (finalized.length === 0) throw new IdempotencyReservationLostError();
 }
 
-/** Gives the key back after a failed request, so a retry runs it afresh. */
 export async function releaseIdempotencyReservation(params: {
   organizationId: string;
   token: string;

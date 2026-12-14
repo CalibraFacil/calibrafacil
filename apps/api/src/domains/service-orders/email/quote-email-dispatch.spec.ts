@@ -1,21 +1,4 @@
-/**
- * Unit tests for quote-email-dispatch.ts — the thin wiring helpers that
- * bridge the four quote-action commands to sendServiceOrderEmailOnce +
- * dispatchOrcamento{Aprovado,Recusado}Email.
- *
- * Layer 1 of 2: isolation tests — mock both `./service-order-email-once` and
- * the underlying dispatch helpers. Assert correct eventKey, correct dispatch
- * callback mapping, and best-effort (no throw on failure).
- *
- * These tests FAIL if any of the four extracted functions is deleted or if the
- * wrong eventKey / args are passed.
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
-
-// ---------------------------------------------------------------------------
-// Hoisted mocks — must be declared before any imports that use them.
-// ---------------------------------------------------------------------------
 
 const {
   mockSendServiceOrderEmailOnce,
@@ -26,7 +9,6 @@ const {
   mockSendServiceOrderEmailOnce: vi.fn().mockResolvedValue(undefined),
   mockDispatchOrcamentoAprovadoEmail: vi.fn().mockResolvedValue({ sent: true }),
   mockDispatchOrcamentoRecusadoEmail: vi.fn().mockResolvedValue({ sent: true }),
-  // DB mock: returns a customer row by default
   mockDbSelect: vi.fn().mockReturnValue({
     from: vi.fn().mockReturnValue({
       where: vi.fn().mockReturnValue({
@@ -58,8 +40,6 @@ vi.mock("@calibra-facil/db", () => ({
   },
 }));
 
-// The customer lookup runs in `orgDb(lab).transaction(...)`: a handle whose
-// transaction runs the callback on the same select double.
 vi.mock("../../../lib/org-db", () => ({
   orgDb: () => {
     const handle = {
@@ -70,13 +50,11 @@ vi.mock("../../../lib/org-db", () => ({
   },
 }));
 
-// Mock drizzle-orm operators (used in WHERE clauses)
 vi.mock("drizzle-orm", () => ({
   and: (...args: unknown[]) => ({ and: args }),
   eq: (col: unknown, val: unknown) => ({ eq: [col, val] }),
 }));
 
-// Mock db schema (just placeholders — the mock db ignores them)
 vi.mock("@calibra-facil/db/schema", () => ({
   customer: {
     name: "customer.name",
@@ -86,20 +64,12 @@ vi.mock("@calibra-facil/db/schema", () => ({
   },
 }));
 
-// ---------------------------------------------------------------------------
-// Import after mocks
-// ---------------------------------------------------------------------------
-
 import {
   dispatchApprovedQuoteEmailOnce,
   dispatchApprovedQuoteEmailOncePortal,
   dispatchRejectedQuoteEmailOnce,
   dispatchRejectedQuoteEmailOncePortal,
 } from "./quote-email-dispatch";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 const BASE_ORDER = {
   organizationId: "org-1",
@@ -112,14 +82,9 @@ const BASE_ORDER = {
   >,
 } satisfies import("./quote-email-dispatch").QuoteEmailOrderContext;
 
-/** Flush microtasks so the void(async()) iife completes */
 async function flushAsync() {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
-
-// ---------------------------------------------------------------------------
-// dispatchApprovedQuoteEmailOnce (manual path)
-// ---------------------------------------------------------------------------
 
 describe("dispatchApprovedQuoteEmailOnce (manual path)", () => {
   beforeEach(() => {
@@ -161,7 +126,6 @@ describe("dispatchApprovedQuoteEmailOnce (manual path)", () => {
       order: BASE_ORDER,
     });
     await flushAsync();
-    // Invoke the dispatch callback captured by sendServiceOrderEmailOnce
     const call = mockSendServiceOrderEmailOnce.mock.calls[0]?.[0];
     await call.dispatch();
     expect(mockDispatchOrcamentoAprovadoEmail).toHaveBeenCalledWith(
@@ -217,7 +181,6 @@ describe("dispatchApprovedQuoteEmailOnce (manual path)", () => {
 
   it("is best-effort: a throwing sendServiceOrderEmailOnce does not propagate", async () => {
     mockSendServiceOrderEmailOnce.mockRejectedValueOnce(new Error("DB crash"));
-    // Should not throw — the void(async)() swallows
     expect(() => {
       dispatchApprovedQuoteEmailOnce({
         serviceOrderId: 1,
@@ -226,14 +189,9 @@ describe("dispatchApprovedQuoteEmailOnce (manual path)", () => {
         order: BASE_ORDER,
       });
     }).not.toThrow();
-    // Waiting for async: no unhandled rejection
     await flushAsync();
   });
 });
-
-// ---------------------------------------------------------------------------
-// dispatchApprovedQuoteEmailOncePortal (portal path)
-// ---------------------------------------------------------------------------
 
 describe("dispatchApprovedQuoteEmailOncePortal (portal path)", () => {
   beforeEach(() => {
@@ -277,14 +235,9 @@ describe("dispatchApprovedQuoteEmailOncePortal (portal path)", () => {
         totalApprovedCents: 25000,
       }),
     );
-    // No DB lookup for portal path
     expect(mockDbSelect).not.toHaveBeenCalled();
   });
 });
-
-// ---------------------------------------------------------------------------
-// dispatchRejectedQuoteEmailOnce (manual path)
-// ---------------------------------------------------------------------------
 
 describe("dispatchRejectedQuoteEmailOnce (manual path)", () => {
   beforeEach(() => {
@@ -379,10 +332,6 @@ describe("dispatchRejectedQuoteEmailOnce (manual path)", () => {
     await flushAsync();
   });
 });
-
-// ---------------------------------------------------------------------------
-// dispatchRejectedQuoteEmailOncePortal (portal path)
-// ---------------------------------------------------------------------------
 
 describe("dispatchRejectedQuoteEmailOncePortal (portal path)", () => {
   beforeEach(() => {

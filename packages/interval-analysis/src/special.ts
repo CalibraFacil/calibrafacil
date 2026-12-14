@@ -1,14 +1,3 @@
-/**
- * Pure special functions for the interval-analysis engine. No DB, no network, no
- * wall-clock — deterministic given the inputs. These power the Clopper–Pearson exact
- * binomial CI (REQ-ENGINE-FAMILY-002/003), the Method-2 drift slope test
- * (REQ-ENGINE-006, Student-t), and the M5 delta-method CI (REQ-ENGINE-004b, normal).
- *
- * `regularizedIncompleteBeta` is the Numerical-Recipes `betai` (Lentz continued
- * fraction); its inverse is a robust bisection. The Student-t critical value is derived
- * from the inverse incomplete beta via the identity P(|T| ≤ t) = I_{t²/(ν+t²)}(½, ν/2).
- */
-
 const LANCZOS_G = 7;
 const LANCZOS_C = [
   0.99999999999980993, 676.5203681218851, -1259.1392167224028,
@@ -16,7 +5,6 @@ const LANCZOS_C = [
   -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
 ];
 
-/** Natural log of the gamma function (Lanczos approximation, g=7). */
 export function logGamma(x: number): number {
   if (x < 0.5) {
     return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
@@ -37,7 +25,6 @@ export function logGamma(x: number): number {
 
 const FPMIN = 1e-300;
 
-/** Lentz's continued fraction for the incomplete beta (Numerical Recipes `betacf`). */
 function betaContinuedFraction(a: number, b: number, x: number): number {
   const qab = a + b;
   const qap = a + 1;
@@ -69,7 +56,6 @@ function betaContinuedFraction(a: number, b: number, x: number): number {
   return h;
 }
 
-/** Regularized incomplete beta I_x(a, b) ∈ [0, 1]. */
 export function regularizedIncompleteBeta(
   x: number,
   a: number,
@@ -90,7 +76,6 @@ export function regularizedIncompleteBeta(
   return 1 - (front * betaContinuedFraction(b, a, 1 - x)) / b;
 }
 
-/** Inverse of the regularized incomplete beta: find x with I_x(a, b) = p. */
 export function inverseRegularizedIncompleteBeta(
   p: number,
   a: number,
@@ -109,10 +94,6 @@ export function inverseRegularizedIncompleteBeta(
   return 0.5 * (lo + hi);
 }
 
-/**
- * Two-sided Student-t critical value t* with P(|T| ≤ t*) = confidence, for `df`
- * degrees of freedom — via the inverse incomplete beta.
- */
 export function tCriticalTwoSided(confidence: number, df: number): number {
   if (df <= 0) return Number.POSITIVE_INFINITY;
   const z = inverseRegularizedIncompleteBeta(confidence, 0.5, df / 2);
@@ -136,12 +117,10 @@ const ACKLAM_D = [
   3.754408661907416,
 ];
 
-/** Horner polynomial evaluation: c[0]·x^(n-1) + … + c[n-1]. */
 function horner(coeffs: readonly number[], x: number): number {
   return coeffs.reduce((acc, c) => acc * x + c, 0);
 }
 
-/** Standard-normal quantile Φ⁻¹(p) (Acklam's rational approximation, ~1e-9). */
 export function normalQuantile(p: number): number {
   if (p <= 0) return Number.NEGATIVE_INFINITY;
   if (p >= 1) return Number.POSITIVE_INFINITY;

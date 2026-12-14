@@ -279,9 +279,6 @@ describe('asset feature forms', () => {
         serialNumber: 'SN-002',
         tag: 'BAL-002',
         status: 'MAINTENANCE',
-        // No deprecated boolean in the payload: an
-        // omitted regime leaves the API to keep the asset's current regime (so a
-        // non-regime update never silently resets a LEGAL asset to INDUSTRIAL).
         metrologyRegime: 'INDUSTRIAL',
       },
     })
@@ -413,10 +410,6 @@ describe('asset feature forms', () => {
       ],
     })
   })
-
-  // The lab does not author a calibration periodicity / next-calibration date
-  // (the customer's decision in the portal, §7.8.4.3 + ILAC-G24); next-date
-  // derivation lives in the portal API.
 })
 
 function validAssetForm(): AssetFormData {

@@ -10,12 +10,6 @@ import {
 import type { ReferenceStandard } from '@/features/standards/components/columns'
 import { describeStandardValidity } from '@/features/standards/validity'
 
-/**
- * The next command of a standard (spec §4): an out-of-tolerance one asks for
- * its impact and recall review (`standard.update`), a certificate inside the
- * renewal window for its renewal (`standard.renew`). Both run on the
- * standard's page; a role without the permission reads why instead.
- */
 export function standardNextStep(
   standard: Pick<ReferenceStandard, 'status' | 'daysUntilExpiry' | 'isExpired'>,
   can: PeekCan,

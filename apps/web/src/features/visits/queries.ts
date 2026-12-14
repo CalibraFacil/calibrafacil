@@ -33,7 +33,6 @@ function visitsListQueryOptions(input: {
   })
 }
 
-/** Row total of a status filter (page of one): the counts on the status tabs. */
 export function visitCountQueryOptions(input: {
   organizationId: string
   status: VisitStatus | ''
@@ -60,18 +59,12 @@ export function visitCountQueryOptions(input: {
       return result.pagination.total
     },
     staleTime: 30_000,
-    // Switching scope (mine / unit) keeps the last number on screen until the
-    // fresh one lands, so the tabs do not blink.
     placeholderData: keepPreviousDataInScope(
       visitKeys.listScope(input.organizationId),
     ),
   })
 }
 
-/**
- * Totals for the visits tabs within the chosen scope (mine / the unit's):
- * per status, plus those with a customer reschedule request waiting.
- */
 export function useVisitCounts({
   activeOrganizationId,
   enabled,

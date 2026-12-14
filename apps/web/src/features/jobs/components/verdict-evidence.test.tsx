@@ -105,7 +105,6 @@ describe('verdict row (spec §7.1 #9)', () => {
     expect(facts.textContent).toContain('Fora dos limites')
     expect(facts.textContent).toContain('21,4 °C · 48 %UR')
     expect(facts.textContent).toContain('Nenhum padrão rastreável')
-    // The tile strip this replaces: no stat tile, no tinted surface.
     expect(container.querySelector('[data-slot="signal-tile"]')).toBeNull()
     expect(container.querySelector('[class*="bg-status-"]')).toBeNull()
   })
@@ -148,7 +147,6 @@ describe('verdict row (spec §7.1 #9)', () => {
     const decisoesRow = within(decisoes.container).getByRole('region', {
       name: 'Veredito de conformidade',
     })
-    // Decisões keeps its unboxed facts list: rows and hairlines, no card.
     const decisoesList = factsOf(decisoes.container).querySelector(
       'dl',
     )?.className
@@ -158,8 +156,6 @@ describe('verdict row (spec §7.1 #9)', () => {
     expect(decisoesText).toContain(presentation.label)
     decisoes.unmount()
 
-    // The record draws the same verdict (one model, `decidePoint` under the
-    // method's rule) as its badge, sentence and hero readout.
     const record = render(
       <JobVerdictSummary
         job={job}

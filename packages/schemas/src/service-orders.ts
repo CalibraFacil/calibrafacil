@@ -51,7 +51,6 @@ const ServiceOrderInputBaseSchema = z.object({
   clientContactSnapshot: z.record(z.string(), z.unknown()).optional(),
   assetId: z.coerce.number().int().positive(),
   intakeType: ServiceOrderIntakeTypeSchema.default("counter"),
-  // External / in-loco order: the technician travels to the client.
   isExternalService: z.boolean().optional().default(false),
   sourceServiceOrderId: z.coerce
     .number()
@@ -81,7 +80,6 @@ const ServiceOrderInputBaseSchema = z.object({
   evaluationFeeCents: moneyCents.default(0),
   warrantyUntil: calendarDayInputSchema.optional().nullable(),
   warrantyTerms: nullableText,
-  // When the technician actually started the service/budget work (not auto-set).
   serviceStartedAt: z.string().datetime().optional().nullable(),
   assetSnapshot: ServiceOrderAssetSnapshotInputSchema.optional(),
   signatureData: ServiceOrderSignatureDataSchema.optional().nullable(),
@@ -144,10 +142,6 @@ export const CreateServiceOrderEvaluationSchema = z.object({
 
 export const UpdateServiceOrderEvaluationSchema =
   CreateServiceOrderEvaluationSchema.partial().extend({
-    // Required only once the evaluation is locked (a quote has been sent to the
-    // customer): from that point the diagnosis is the recorded basis for a
-    // price, so a change has to say why. The API enforces the "when", the
-    // schema only carries the value.
     revisionReason: z.string().trim().min(1).max(2000).optional(),
   });
 
@@ -155,7 +149,6 @@ const ServiceOrderPricedItemSchema = z.object({
   id: z.number().int().positive().optional(),
   type: ServiceOrderItemTypeSchema,
   description: z.string().trim().min(1).max(500),
-  // Optional material-catalog reference for "part" items; free-form items omit it
   materialId: z.number().int().positive().optional().nullable(),
   quantity: positiveQuantity,
   unit: z.string().trim().min(1).max(32).default("un"),
@@ -207,15 +200,10 @@ export const RejectServiceOrderQuotePortalSchema = z.object({
   rejectionReason: z.string().trim().max(5000).optional().nullable(),
 });
 
-/**
- * Public approval-code redemption (spec quote-approval-public-access,
- * REQ-QPUB-012/013). Generous max: the normalizer strips spaces/hyphens.
- */
 export const RedeemServiceOrderAccessCodeSchema = z.object({
   code: z.string().trim().min(1).max(32),
 });
 
-/** Success envelope of POST /api/public/service-order-access/redeem-code. */
 export const RedeemServiceOrderAccessCodeResponseSchema = z.object({
   data: z.object({
     token: z.string().min(16),
@@ -223,13 +211,6 @@ export const RedeemServiceOrderAccessCodeResponseSchema = z.object({
   }),
 });
 
-/**
- * Client-side model of GET /api/public/service-order-access/:token
- * (the client-visible projection built by toClientVisibleServiceOrderDetail).
- * Deliberately models ONLY what the public portal page consumes — Zod strips
- * unknown keys, so additive API changes don't break the page (REQ-QPUB-045).
- * Dates arrive JSON-serialized as ISO strings.
- */
 export const PublicServiceOrderAccessViewSchema = z.object({
   serviceOrderNumber: z.string(),
   currency: z.string().optional(),

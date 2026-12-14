@@ -5,10 +5,6 @@ import {
 
 import type { LocalDatabase } from "./database";
 
-// Thermal-printer profiles are workstation-local: each desktop install stores
-// the printers it can reach (connection target + label layout). Cloud mode does
-// not use this table (Zebra Browser Print enumerates devices client-side).
-
 type PrinterProfileRow = {
   id: string;
   name: string;
@@ -80,7 +76,6 @@ export function upsertPrinterProfile(
 ): PrinterProfile {
   const now = new Date().toISOString();
   const persist = database.transaction(() => {
-    // Enforce a single default profile.
     if (profile.isDefault) {
       database
         .prepare<

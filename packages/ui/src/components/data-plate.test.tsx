@@ -200,7 +200,6 @@ describe("DataPlateStrip", () => {
     );
     expect(terms[0]?.className).toContain("sr-only");
     expect(screen.getByText("3/11").className).toContain("font-semibold");
-    // Not the old boxed, uppercase plate: no cell borders, no uppercase.
     const strip = document.querySelector("[data-slot=data-plate-strip]");
     expect(strip?.className).not.toContain("uppercase");
     expect(strip?.querySelector(".border-s")).toBeNull();

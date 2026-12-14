@@ -1,10 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // Gate: unused files, dependencies, devDependencies, unlisted dependencies and
-  // binaries, and unresolved imports fail `pnpm knip` (and CI). Unused exports,
-  // exported types and duplicate exports are report-only ("warn") for now: there
-  // are several hundred, mostly helpers exported for tests, and clearing them is
-  // its own sweep. Flip a rule to "error" once its count reaches zero.
   "rules": {
     "exports": "warn",
     "nsExports": "warn",
@@ -13,12 +8,6 @@
     "duplicates": "warn",
     "enumMembers": "warn"
   },
-  // Binaries that come from the environment, not from a package.json dependency:
-  // Postgres client and drizzle-kit (run by the integration test setup against a
-  // disposable database, resolved from packages/db), the CI runner, the Linux loader cache, Playwright's CLI
-  // (installed by the workflow itself), `package` (a workflow step name) and
-  // poppler's pdftoppm (apps/docs/scripts/capture-accreditation.mjs rasterizes a
-  // certificate with it).
   "ignoreBinaries": [
     "psql",
     "pg_dump",
@@ -28,27 +17,17 @@
     "package",
     "pdftoppm"
   ],
-  // Dynamic specifiers a static analysis cannot follow.
   "ignoreUnresolved": ["src/cli/seed-demo.ts"],
   "workspaces": {
-    // apps/docs imports the Fumadocs-generated `.source/` through the tsconfig
-    // alias `collections/*`; the folder only exists after `fumadocs-mdx` runs, so a
-    // fresh CI checkout reports it as an unlisted dependency.
     "apps/docs": {
-      // scripts/capture-*.mjs are run by hand to retake the guides'
-      // screenshots (Omie, SSO, the accrediting body); they load Playwright
-      // from apps/web and tsx from the root.
       "entry": ["scripts/capture-*.mjs"],
       "ignoreDependencies": ["collections", "@playwright/test"]
     },
     ".": {
       "entry": ["scripts/*.{mjs,ts}", "lingui.config.ts"],
       "project": ["scripts/**/*.{mjs,ts}"],
-      // tsrs is resolved at runtime by scripts/typecheck.mjs, never imported.
       "ignoreDependencies": ["tsrs"]
     },
-    // ui-text.generated.ts is read by `lingui extract`, never imported: it gives
-    // each uiText literal a catalog entry (docs/architecture/i18n.md).
     "packages/i18n": {
       "entry": ["scripts/*.ts", "src/ui-text.generated.ts"]
     },
@@ -67,10 +46,6 @@
     "apps/desktop": {
       "entry": ["vite.*.config.ts"],
       "project": ["src/**/*.ts", "*.ts"],
-      // Native modules the local-server loads at runtime and electron-builder.yml
-      // packages by path (node_modules/<name>/**); electron-builder is invoked by
-      // scripts/build-desktop-artifact.mjs. @electron/fuses is what electron-builder
-      // loads for `electronFuses` and what scripts/check-desktop-fuses.mjs reads.
       "ignoreDependencies": [
         "better-sqlite3",
         "serialport",
@@ -101,51 +76,38 @@
       "project": ["src/**/*.ts"]
     },
     "apps/site": {
-      // scripts/capture-shots.mjs is run by hand to retake the screenshots.
       "entry": ["scripts/capture-shots.mjs"],
-      // scripts/build-docs.mjs points at apps/docs/node_modules/next by path;
-      // capture-shots.mjs loads @playwright/test from apps/web's install.
       "ignoreDependencies": ["next", "@playwright/test"]
     },
     "packages/auth": {
-      // vite-env.d.ts imports a type from @calibra-facil/contracts.
       "ignoreDependencies": ["@calibra-facil/contracts"]
     },
     "packages/config": {
-      // The env-example generator is run by `pnpm config:env-example`.
       "entry": ["scripts/*.ts"],
       "project": ["src/**/*.ts", "scripts/*.ts"]
     },
     "packages/db": {
       "entry": ["scripts/*.{mjs,ts}", "src/seed-*.ts"],
       "project": ["src/**/*.ts", "scripts/*.{mjs,ts}"],
-      // drizzle.config.ts throws without DATABASE_URL, so knip must not load it.
       "drizzle": false
     },
     "packages/email": {
       "ignoreIssues": {
-        // The `@jsxImportSource react` pragma in a comment, not an import.
         "src/jsx-dev-runtime.ts": ["unlisted"]
       }
     },
     "packages/math-engine": {
       "entry": ["scripts/*.ts"],
       "project": ["src/**/*.ts", "scripts/*.ts"],
-      // Unimported, and outside the byte pin of validation/math-engine: the pin's
-      // algorithm names src/testing/ as excluded, so removing the directory is a
-      // change to the gate's contract.
       "ignore": [
         "src/testing/index.ts"
       ]
     },
     "packages/oxlint-plugin-calibra": {
-      // The palette-baseline generator is run by `pnpm baseline:palette`.
       "entry": ["scripts/*.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts", "scripts/*.ts"]
     },
     "packages/notifications": {
-      // Specs `vi.mock("resend")`; the mock only intercepts when the package
-      // resolves from this package.
       "ignoreDependencies": ["resend"]
     },
     "packages/signing": {

@@ -20,7 +20,6 @@ const profileText = (max: number) =>
 
 const validEmail = z.email();
 
-/** An http(s) address; a bare host such as `www.lab.com.br` is read as https. */
 function isWebsite(value: string): boolean {
   try {
     const url = new URL(
@@ -35,10 +34,6 @@ function isWebsite(value: string): boolean {
   }
 }
 
-/**
- * The accrediting body: one of ACCREDITATION_BODY_CODES ("cgcre", "a2la", ...,
- * "other"); null or "" clears it.
- */
 const accreditationBodyCode = z
   .string()
   .trim()
@@ -71,8 +66,6 @@ export const UpdateOrganizationProfileSchema = z
       (value) => !value || isValidCnpj(value),
       uiText("CNPJ inválido"),
     ),
-    // Stored exactly as typed (trimmed): only its length and characters are
-    // checked, never rewritten ("7486.01" stays "7486.01").
     accreditationNumber: profileText(ACCREDITATION_NUMBER_MAX_LENGTH).refine(
       (value) => !value || accreditationNumberProblem(value) === null,
       uiText(
@@ -80,7 +73,6 @@ export const UpdateOrganizationProfileSchema = z
       ),
     ),
     accreditationBodyCode,
-    // The body's name when the code is "other".
     accreditationBody: profileText(ACCREDITATION_BODY_NAME_MAX_LENGTH),
     accreditationActive: z.boolean().optional(),
     accreditationValidFrom: profileInstant,

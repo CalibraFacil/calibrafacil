@@ -52,12 +52,6 @@ type UnitSummary = {
   slug: string;
 };
 
-/**
- * The laboratory's reports measure against the report window's end (now): a job is overdue
- * when its due date is before it, a standard is expiring when it is ACTIVE and its next
- * calibration falls in the 30 days after it. (Public API v2 answers both by laboratory
- * calendar day instead; see `domains/public-api/routes/public-api-v2/reports.ts`.)
- */
 function labCutoffs(range: ReturnType<typeof resolvePeriodRange>) {
   return {
     startDate: range.startDate,
@@ -337,7 +331,6 @@ mount(
   },
 );
 
-// GET /consolidated/summary: no SDK method calls it, so no endpoint definition.
 reportsRouter.get(
   "/consolidated/summary",
   ...requireLabProtected,

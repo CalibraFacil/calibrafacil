@@ -7,14 +7,6 @@ import {
   formatMethodDimensionAuditReport,
 } from "./audit-method-dimensions.mjs";
 
-// REQ-DIM-203: the audit script SHALL report every stored method with
-// OK/diagnostics (grouped by status) and perform ZERO writes.
-//
-// The .mjs runner issues a single read-only SELECT and delegates to the pure
-// core exercised here. "Seeds 2 methods (one bad, one good)" is modelled as two
-// stored-shape method rows; the core has NO database handle, so it structurally
-// cannot write — and the runner is statically asserted to contain no write SQL.
-
 const BAD_METHOD = {
   id: 6,
   name: "Balança Exemplo (incoerente)",
@@ -54,7 +46,6 @@ describe("REQ-DIM-203: audit-method-dimensions core", () => {
     expect(report.okCount).toBe(1);
     expect(report.failCount).toBe(1);
 
-    // Grouped by status.
     expect(Object.keys(report.byStatus).sort()).toEqual(["DRAFT", "PUBLISHED"]);
     expect(report.byStatus.PUBLISHED).toHaveLength(1);
     expect(report.byStatus.DRAFT).toHaveLength(1);
@@ -62,7 +53,6 @@ describe("REQ-DIM-203: audit-method-dimensions core", () => {
     const bad = report.results.find((r) => r.id === 6);
     expect(bad?.ok).toBe(false);
     expect(bad?.diagnostics[0]?.formulaId).toBe("erro");
-    // The report carries the formatted dimensions of the mismatch.
     expect(bad?.diagnostics[0]?.message).toContain("M·L^2·T^-3·I^-1");
 
     const good = report.results.find((r) => r.id === 3);
@@ -99,12 +89,11 @@ describe("REQ-DIM-203: audit-method-dimensions core", () => {
     const source = readFileSync(
       new URL("./audit-method-dimensions.mjs", import.meta.url),
     ).toString();
-    // Strip comments so prose like "no insert/update/delete" is not counted.
     const code = source
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/(^|[^:])\/\/.*$/gm, "$1");
 
-    expect(code).toMatch(/select/i); // it DOES read
+    expect(code).toMatch(/select/i);
     expect(code).not.toMatch(/\binsert\s+into\b/i);
     expect(code).not.toMatch(/\bupdate\s+\w+\s+set\b/i);
     expect(code).not.toMatch(/\bdelete\s+from\b/i);

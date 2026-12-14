@@ -11,14 +11,8 @@ import {
 } from '@/features/dashboard/home-model'
 import type { DashboardStats } from '@/features/dashboard/queries'
 
-/** A figure's number; `undefined` while loading or unavailable. */
 export type HomeCountOf = (id: HomeFigureId) => number | undefined
 
-/**
- * The numbers of the home's linked figures (`HOME_FIGURES`): the aggregate's
- * field or status row, or the `limit=1` total of the figure's own list under
- * its filter (the same read, and cache entry, as the views panel's count).
- */
 export function useHomeFigureCounts(
   ids: readonly HomeFigureId[],
   {
@@ -53,7 +47,6 @@ export function useHomeFigureCounts(
         return typeof total === 'number' ? total : undefined
       }
       case 'jobStatus':
-        // `statusBreakdown` drops the zeros.
         return stats
           ? (stats.statusBreakdown.find((row) => row.status === count.status)
               ?.count ?? 0)

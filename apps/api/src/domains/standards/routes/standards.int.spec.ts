@@ -11,11 +11,6 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg, seedStandard } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB + real-RBAC integration test for the standardsRouter.
-// Only the better-auth session is mocked (see test/integration/setup.ts).
-// requireLabAuth -> requireOrganization -> withLabPermission and
-// buildUnitScopeCondition all run for real against the seeded Postgres.
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
 const VALID_STANDARD_PAYLOAD = {
@@ -39,7 +34,6 @@ describe("standardsRouter — real DB + real middleware", () => {
     await truncateAll();
   });
 
-  // REQ-STD-001: Tenant isolation — GET list returns ONLY the authenticated org's rows
   it("REQ-STD-001: GET / returns only the authenticated org's standards (tenant isolation)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -68,7 +62,6 @@ describe("standardsRouter — real DB + real middleware", () => {
     expect(body.pagination.total).toBe(1);
   });
 
-  // REQ-STD-002: Cross-tenant GET /:id — another org's standard id returns no data
   it("REQ-STD-002: GET /:id of another org's standard is denied, returns no data (no cross-tenant read)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -81,24 +74,17 @@ describe("standardsRouter — real DB + real middleware", () => {
     });
 
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
-    // Use the numeric id directly — resolveStandardRouteId will scope by org,
-    // so it returns null for a foreign id -> 404.
     const res = await standardsRouter.request(`/${bStandardId}`, {
       headers: JSON_HEADERS,
     });
 
-    // resolveStandardRouteId scopes by org+unit; the foreign id resolves to
-    // null -> 404. The security property: no Standard B data ever crosses the
-    // tenant boundary.
     expect(res.status).toBe(404);
     const body = await res.json();
-    // Body must not expose the other tenant's name or organizationId.
     expect(body).not.toHaveProperty("name");
     expect(body).not.toHaveProperty("organizationId");
     expect(body).not.toHaveProperty("serialNumber");
   });
 
-  // REQ-STD-003a: RBAC gate — role=member (insufficient) -> 403 on POST /
   it("REQ-STD-003a: POST / as role=member -> 403 (RBAC: standard:create denied)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -112,7 +98,6 @@ describe("standardsRouter — real DB + real middleware", () => {
     expect(res.status).toBe(403);
   });
 
-  // REQ-STD-003b: RBAC gate — role=operator (insufficient for standard:create) -> 403
   it("REQ-STD-003b: POST / as role=operator -> 403 (RBAC: standard:create denied)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -126,7 +111,6 @@ describe("standardsRouter — real DB + real middleware", () => {
     expect(res.status).toBe(403);
   });
 
-  // REQ-STD-004: Authorized create — role=admin, 201, persists row scoped to org+unit + audit log
   it("REQ-STD-004: POST / as admin (with active unit) -> 201, persists standard + audit log scoped to org+unit", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -152,7 +136,6 @@ describe("standardsRouter — real DB + real middleware", () => {
     expect(audit[0]?.performedBy).toBe(org.userId);
   });
 
-  // REQ-C2-2: who calibrated the standard, as evidence for the traceability sentence
   describe("REQ-C2-2: the calibration provider's accreditation is recorded on the standard", () => {
     const ACCREDITED = {
       ...VALID_STANDARD_PAYLOAD,
@@ -248,7 +231,6 @@ describe("standardsRouter — real DB + real middleware", () => {
       );
       expect(resetEntry).toBeDefined();
 
-      // Explicit facts with the new provider are stored.
       expect(
         (
           await put({
@@ -259,7 +241,6 @@ describe("standardsRouter — real DB + real middleware", () => {
       ).toBe(200);
       expect(await read()).toEqual({ number: "CAL 0456", mra: true });
 
-      // The flag cannot be set while clearing the number.
       expect(
         (await put({ calibrationProviderAccreditationNumber: null })).status,
       ).toBe(400);
@@ -298,11 +279,9 @@ describe("standardsRouter — real DB + real middleware", () => {
     });
   });
 
-  // REQ-STD-005: Unit-scope filtering — member scoped to unit A excludes unit-B rows
   it("REQ-STD-005: GET / unit-scope — admin with active-unit-id header sees only own unit's standards", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
 
-    // Seed a second unit for the same org
     const { organizationUnit } = await import("@calibra-facil/db/schema");
     const [unitB] = await withStatusRepair((tx) =>
       tx
@@ -333,7 +312,6 @@ describe("standardsRouter — real DB + real middleware", () => {
       name: "Standard Unit B",
     });
 
-    // Login and scope to unit A only
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
     const res = await standardsRouter.request("/", {
       headers: {
@@ -349,14 +327,12 @@ describe("standardsRouter — real DB + real middleware", () => {
     expect(names).not.toContain("Standard Unit B");
   });
 
-  // REQ-STD-006: Unauthenticated -> 401
   it("REQ-STD-006: GET / unauthenticated -> 401", async () => {
     logout();
     const res = await standardsRouter.request("/", { headers: JSON_HEADERS });
     expect(res.status).toBe(401);
   });
 
-  // REQ-STD-007: DELETE /:id as member -> 403 (standard:delete denied)
   it("REQ-STD-007: DELETE /:id as role=member -> 403 (RBAC: standard:delete denied)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const standardId = await seedStandard({
@@ -374,7 +350,6 @@ describe("standardsRouter — real DB + real middleware", () => {
     expect(res.status).toBe(403);
   });
 
-  // REQ-STD-008: DELETE /:id as admin -> 200 (soft delete, scoped)
   it("REQ-STD-008: DELETE /:id as admin -> 200, soft-deletes and audit-logs", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const standardId = await seedStandard({
@@ -391,7 +366,6 @@ describe("standardsRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(200);
 
-    // Verify soft-delete: row must have deletedAt set
     const [row] = await db
       .select({
         deletedAt: referenceStandard.deletedAt,
@@ -411,7 +385,6 @@ describe("standardsRouter — real DB + real middleware", () => {
     expect(deleteEntry?.performedBy).toBe(org.userId);
   });
 
-  // REQ-STD-009: Cross-tenant DELETE — cannot delete another org's standard
   it("REQ-STD-009: DELETE /:id of another org's standard -> 404 (no cross-tenant delete)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -428,10 +401,8 @@ describe("standardsRouter — real DB + real middleware", () => {
       headers: { ...JSON_HEADERS, "x-active-unit-id": String(orgA.unitId) },
     });
 
-    // resolveStandardRouteId scopes by org, so the id is not found -> 404
     expect(res.status).toBe(404);
 
-    // Verify the other org's standard was NOT deleted
     const [row] = await db
       .select({ deletedAt: referenceStandard.deletedAt })
       .from(referenceStandard)

@@ -2,11 +2,6 @@ import { describe, it, expect } from "vitest";
 
 import { addRfc3161Timestamp } from "./timestamp.js";
 
-/**
- * The live TSA round-trip needs a reachable RFC-3161 endpoint (and, for
- * conformance, a contracted ICP-Brasil ACT), so it is exercised in integration,
- * not here. These tests pin the safe default: no TSA configured => no-op.
- */
 describe("addRfc3161Timestamp", () => {
   it("returns the PDF unchanged when no config is given", async () => {
     const pdf = new Uint8Array([1, 2, 3, 4]);

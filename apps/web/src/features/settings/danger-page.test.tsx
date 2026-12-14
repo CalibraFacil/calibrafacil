@@ -1,8 +1,5 @@
 // @vitest-environment jsdom
 
-// The danger zone is the one settings page whose content depends on the role:
-// everyone may end their own sessions, only the owner may lock the laboratory.
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -79,8 +76,6 @@ describe('DangerSettingsPage', () => {
       expect(
         screen.queryByRole('button', { name: /excluir organização/i }),
       ).toBeNull()
-      // The header no longer promises "bloquear o laboratório" to someone who
-      // cannot do it.
       expect(screen.queryByText(/bloqueiam o laboratório/i)).toBeNull()
       expect(screen.getByText(/decisão do proprietário/i)).toBeTruthy()
     },
@@ -94,8 +89,6 @@ describe('DangerSettingsPage', () => {
     })
     renderPage()
 
-    // The trigger is disabled while the write runs, so the dialog cannot even
-    // open to be confirmed.
     const trigger = screen.getByRole('button', {
       name: 'Sair de todos os dispositivos',
     })

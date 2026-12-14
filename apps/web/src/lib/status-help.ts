@@ -1,19 +1,3 @@
-/**
- * One sentence per lifecycle state: what the state means and who acts next. Shown as the second
- * line of a status badge's tooltip (StatusBadge `description`) in lists, peeks, record headers and
- * the command palette.
- *
- * Each map is a `Record` over the state union of its status vocabulary (the vocabularies sit next
- * to the state machines in `@calibra-facil/schemas` and `@calibra-facil/shared`), so a state added
- * to a machine fails type-checking here until it has its sentence. The sentences describe the
- * machine's next commands; they do not assume who is reading (no "nada a fazer por você").
- * `status-help.test.ts` ties every sentence to its machine: each next step a sentence names must be
- * a legal command from that state, every non-terminal state names its next step, and the people it
- * names hold the permission of that command.
- *
- * Each sentence is a getter, so it is translated where it is read (at render), in the
- * language active then; the maps are built once, before any language is.
- */
 import { t } from '@lingui/core/macro'
 
 import type {
@@ -253,7 +237,6 @@ const VISIT: Record<VisitStatus, string> = {
   },
 }
 
-/** Status help per lifecycle: `STATUS_HELP.job[status]`, `STATUS_HELP.serviceOrder[status]`… */
 export const STATUS_HELP = {
   job: JOB,
   serviceOrder: SERVICE_ORDER,

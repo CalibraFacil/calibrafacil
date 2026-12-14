@@ -1,13 +1,3 @@
-/**
- * sync-standard-validity.int.spec.ts: real-Postgres proof that the desktop sync
- * apply judges a reference standard by the Sao Paulo day the work was PERFORMED,
- * not by the day it is synced (REQ-CAL-004).
- *
- * A standard is valid THROUGH the day its certificate names (D). The standard
- * below is valid through three days ago, so every event is synced (today) after
- * it expired; what matters is when the work was done.
- */
-
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -42,7 +32,6 @@ vi.mock("@calibra-facil/notifications", () => ({
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// The last valid day of the standard: three days ago (a stored calendar date).
 const VALID_THROUGH = addCalendarDays(labToday(), -3);
 const VALID_THROUGH_KEY = calendarDateKey(VALID_THROUGH);
 const DAY_AFTER_KEY = calendarDateKey(addCalendarDays(VALID_THROUGH, 1));
@@ -95,7 +84,6 @@ async function seedWorld(options: { validThrough?: Date } = {}) {
     createdBy: org.userId,
     status: "IN_PROGRESS",
     methodSnapshot: executableMethodSnapshot(),
-    // The desktop apply needs the frozen asset snapshot a started job carries.
     assetSnapshot: {
       assetId: instrument?.id ?? 0,
       assetTypeId: type?.id ?? 0,
@@ -150,7 +138,6 @@ async function pushSubmit(
     performedAt?: string;
     backdateReason?: string;
     eventId: string;
-    /** List the standard twice in the snapshot, as a buggy client might. */
     duplicateStandard?: boolean;
   },
 ) {
@@ -358,9 +345,6 @@ describe("syncRouter — a standard listed twice is snapshotted once (REQ-SJ-1)"
   });
 });
 
-// REQ-SJ-2 / REQ-SJ-3: the desktop sync apply refuses, through the one
-// judgement, what the cloud refuses, mapped to the rejection codes the desktop
-// already handles.
 describe("syncRouter — the one standards judgement's refusals keep their sync codes (REQ-SJ-2, REQ-SJ-3)", () => {
   beforeEach(async () => {
     await truncateAll();

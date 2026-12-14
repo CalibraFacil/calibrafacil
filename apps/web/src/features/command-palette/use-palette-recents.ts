@@ -14,10 +14,8 @@ import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 export type PaletteRecent = {
   key: string
   label: string
-  /** The record kind in words ("Calibração"). */
   noun: string
   href: string
-  /** Pinned in the shell: listed under "Fixados", never again under "Recentes". */
   pinned: boolean
 }
 
@@ -28,11 +26,6 @@ function fallbackLabel(record: RememberedRecord): string {
   return record.id.length <= 8 ? `${noun} ${record.id}` : noun
 }
 
-/**
- * The records for the empty palette (the shell's Fixados and Recentes,
- * read-only): the pinned ones first, then the ones opened last, newest first.
- * A pinned record appears once, flagged `pinned`, not again among the recent.
- */
 export function usePaletteRecents(): PaletteRecent[] {
   const { data: session } = useSession()
   const { activeOrganizationId, isContextSwitching } =

@@ -5,8 +5,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// The page's only router dependency is <Link> (worst-offender tags). Stub it to
-// a plain anchor so the component renders without a RouterProvider.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
@@ -83,7 +81,6 @@ function analyticsPayload(overrides: Record<string, unknown> = {}) {
   };
 }
 
-/** Route the mocked fetch by URL: `/units` list, else fleet analytics. */
 function stubFetch(analytics: unknown) {
   vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
     const url = typeof input === "string" ? input : String(input);
@@ -122,23 +119,18 @@ describe("ReliabilityView", () => {
 
     renderPage();
 
-    // OOT rate tile (also repeated in the by-type table).
     expect((await screen.findAllByText("22,2%")).length).toBeGreaterThan(0);
-    // Coverage honesty line — always visible.
     expect(
       screen.getByText(
         /3 de 12 calibrações sem parecer “como recebido” no período\./,
       ),
     ).toBeTruthy();
-    // Legal-regime exclusion note.
     expect(
       screen.getByText(
         /2 calibrações de instrumentos em regime legal \(Inmetro\) não entram nos indicadores\./,
       ),
     ).toBeTruthy();
-    // Worst offender row links by tag.
     expect(screen.getByText("MAN-001")).toBeTruthy();
-    // Verdict attribution must be displayed.
     expect(
       screen.getByText(/o portal reproduz os pareceres sem reavaliação/),
     ).toBeTruthy();
@@ -178,20 +170,16 @@ describe("ReliabilityView", () => {
 
     renderPage();
 
-    // Trend empty state (no KNOWN cycles anywhere).
     expect(
       await screen.findByText(
         /Nenhuma calibração com parecer “como recebido” no período/,
       ),
     ).toBeTruthy();
-    // Worst-offenders empty state: no verdicts is not "no failures".
     expect(
       screen.getByText(/Sem dados com parecer “como recebido” no período/),
     ).toBeTruthy();
     expect(screen.queryByText(/Nenhuma reprovação/)).toBeNull();
-    // Null rates render as "—" tiles instead of a misleading 0%.
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
-    // Coverage line still present.
     expect(
       screen.getByText(
         /0 de 0 calibrações sem parecer “como recebido” no período\./,
@@ -236,7 +224,6 @@ describe("ReliabilityView", () => {
       await screen.findByText("sem dados com parecer “como recebido”"),
     ).toBeTruthy();
     expect(screen.queryByText(/Nenhuma reprovação/)).toBeNull();
-    // The type row shows no rate and no failure count either.
     const row = screen.getByText("Manômetro").closest("tr");
     expect(row?.textContent).not.toMatch(/0%|0,0/);
   });

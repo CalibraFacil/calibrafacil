@@ -36,8 +36,6 @@ export function useDashboardUnits() {
       }
     : undefined
   const activeOrg = cloudActiveOrg ?? desktopActiveOrg
-  // Every cloud laboratory can run several units; the desktop shell only
-  // knows the units its local session was granted.
   const hasMultiUnit = isDesktop
     ? desktopUnits.length > 1 || desktopCanAccessAllUnits
     : true

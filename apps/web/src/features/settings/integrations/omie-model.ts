@@ -7,7 +7,6 @@ import type {
 } from '@calibra-facil/shared'
 import type { IntegrationSummary } from '@/features/settings/types'
 
-/** The Omie config of an integration, or null when it is not Omie's. */
 export function getOmieConfig(
   integration: Pick<IntegrationSummary, 'connection'>,
 ): OmieConnectionConfig | null {
@@ -20,11 +19,6 @@ export function getOmieConfig(
 
 export type OmieCredentialsDraft = { appKey: string; appSecret: string }
 
-/**
- * The credentials the connect form sends, or the reason it cannot: both
- * fields, trimmed, without blanks inside (a pasted line break is the usual
- * slip).
- */
 export function parseOmieCredentialsDraft(
   draft: OmieCredentialsDraft,
 ): { ok: true; value: OmieCredentialsDraft } | { ok: false; error: string } {
@@ -70,7 +64,6 @@ export const omieServiceOrderStageOptions = (): ReadonlyArray<{
   { value: '50', label: t`50 · Faturar (o Omie fatura a OS)` },
 ]
 
-/** What the lab still has to do before billing flows, in order. */
 export function getOmieSetupSteps(
   integration: Pick<IntegrationSummary, 'status' | 'overview'>,
   config: OmieConnectionConfig,

@@ -1,20 +1,3 @@
-/**
- * jobs-lab-scope.int.spec.ts — the calibration-job routes that the other
- * job specs do not reach on the success path, each with a cross-laboratory
- * negative: laboratory B's job (by id or by certificate number) used in
- * laboratory A's session answers 404, with nothing read or written.
- *
- * Real DB + real RBAC (only the better-auth session is mocked, see
- * test/integration/setup.ts). The handlers run their statements in
- * `orgDb(lab).transaction`, so this file is also what the RLS shadow report
- * (`pnpm --filter @calibra-facil/api rls:shadow-report --files ...`) replays as
- * `calibra_app` to prove the routes carry the laboratory in every statement.
- *
- *   REQ-JOB-SCOPE-1  GET /:id/label-commands reads only the laboratory's jobs
- *   REQ-JOB-SCOPE-4  GET /:id/download, /:id/download-label, GET /technicians/list
- *   REQ-JOB-SCOPE-5  DELETE /:id (cancel) writes the job and its audit row in the laboratory's transaction
- *   REQ-JOB-SCOPE-6  atomicity: a failing notification insert leaves no NC (POST /:id/flag-oot)
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -44,7 +27,6 @@ vi.mock("@calibra-facil/notifications", () => ({
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** A laboratory with one admin, one DRAFT job and the rows the job references. */
 async function seedLab(orgId: string) {
   const org = await seedOrg({ orgId, userId: `admin-${orgId}`, role: "admin" });
   const seeded = await seedJobForOrg({
@@ -208,8 +190,6 @@ describe("jobsRouter — laboratory scope (P2-18f)", () => {
       const res = await send(`/${a.jobId}/flag-oot`, "POST", {
         notifyCustomer: true,
       });
-      // The forced failure is a P0001 (RAISE EXCEPTION): the app's error
-      // handler answers it as a conflict, not a crash.
       expect(res.ok).toBe(false);
     } finally {
       await db.execute(

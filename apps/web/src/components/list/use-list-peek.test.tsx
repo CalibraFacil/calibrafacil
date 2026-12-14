@@ -56,8 +56,6 @@ function renderList(searchParams = '') {
       searchParams={searchParams}
       onUrlUpdate={(event) => {
         updates.push(event)
-        // Mirror each write into the real address bar, as the browser adapter
-        // does: the hook compares window.location when it closes.
         window.history.replaceState(
           null,
           '',
@@ -106,14 +104,12 @@ describe('useListPeek', () => {
     expect(updates.at(-1)?.options.history).toBe('push')
     expect(await screen.findByText('Prévia de CAL-1')).toBeTruthy()
 
-    // Another row while open: the same entry, not a second one.
     fireEvent.click(row('Balança 2'))
     await waitFor(() => expect(lastPeek(updates)).toBe('CAL-2'))
     expect(updates.at(-1)?.options.history).toBe('replace')
     const pushes = updates.filter((u) => u.options.history === 'push')
     expect(pushes).toHaveLength(1)
 
-    // Esc pops the entry the list pushed: no dead Back step is left.
     const count = updates.length
     fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' })
     await waitFor(() => expect(back).toHaveBeenCalledTimes(1))
@@ -128,8 +124,6 @@ describe('useListPeek', () => {
     fireEvent.click(row('Balança 1'))
     await waitFor(() => expect(lastPeek(updates)).toBe('CAL-1'))
 
-    // A status tab clicked while the peek is open replaces the URL in place
-    // (no history entry): popping now would silently undo the filter.
     window.history.replaceState(null, '', '?peek=CAL-1&status=REVIEW')
     fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' })
     await waitFor(() =>
@@ -164,7 +158,6 @@ describe('useListPeek', () => {
     fireEvent.keyDown(second, { key: ' ' })
     await waitFor(() => expect(lastPeek(updates)).toBe('CAL-2'))
 
-    // Space again closes it by popping the entry it pushed.
     fireEvent.keyDown(second, { key: ' ' })
     await waitFor(() => expect(back).toHaveBeenCalledTimes(1))
     back.mockRestore()
@@ -214,7 +207,6 @@ describe('useListPeek', () => {
     await act(async () => {})
     expect(row('Balança 1').getAttribute('aria-current')).toBeNull()
 
-    // A focused row's own keys are scoped to it and stay on.
     const first = row('Balança 1')
     act(() => first.focus())
     fireEvent.keyDown(first, { key: 'j' })

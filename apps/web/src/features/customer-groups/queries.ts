@@ -27,17 +27,10 @@ function customerGroupsListQueryOptions(organizationId: string) {
   })
 }
 
-// Customer groups are a cloud module: the list runs, and the field that edits a
-// customer's group is shown, only while this call can run.
 const CUSTOMER_GROUPS_OPERATIONS = [
   operation('customerGroups', 'list'),
 ] as const
 
-/**
- * The customer groups of the organization, with whether the module is available
- * here: `available` is the query's own gate and what a screen reads to show or
- * hide the group field, so no caller restates the operation.
- */
 export function useCustomerGroupsList(
   activeOrganizationId: string | null,
   enabled = true,
@@ -51,8 +44,6 @@ export function useCustomerGroupsList(
   return { query, available }
 }
 
-// Detail keyed on groupId only so route loaders can prefetch without the
-// dashboard org in context. Invalidating ['customer-group'] matches any group.
 function customerGroupDetailQueryOptions(groupId: number) {
   return queryOptions({
     queryKey: customerGroupKeys.detail(groupId),
@@ -120,8 +111,6 @@ export function useCreateCustomerGroupMutation() {
   })
 }
 
-// Branch assign/remove changes both the group rollups and the customer's own
-// "Grupo" field — invalidate both sides so counts and columns refresh.
 function invalidateGroupAndCustomerCaches(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: customerGroupKeys.details })
   void queryClient.invalidateQueries({ queryKey: customerGroupKeys.all })

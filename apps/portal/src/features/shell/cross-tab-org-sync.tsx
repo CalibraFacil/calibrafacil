@@ -4,7 +4,6 @@ import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
 
 import { watchOtherTabOrganization } from "@/lib/portal-org-sync";
 
-/** Follows the organization another portal tab switched to. */
 export function CrossTabOrgSync() {
   const queryClient = useQueryClient();
 

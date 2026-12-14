@@ -12,12 +12,6 @@ import type {
   NonConformanceStatus,
 } from '@/features/quality/types'
 
-/**
- * The NC lifecycle in one place: which actions are legal in the record's
- * current state. The detail page renders what this returns — the ordering
- * rules (no resolution before disposition, no actions after resolution) are
- * enforced and tested here, not in JSX conditionals.
- */
 export type NcAction = 'setDisposition' | 'resolve' | 'escalateToCapa'
 
 export function ncAvailableActions(nc: {
@@ -25,8 +19,6 @@ export function ncAvailableActions(nc: {
   disposition: NonConformanceDisposition
   capaId: number | null
 }): NcAction[] {
-  // NON_CONFORMANCE_MACHINE says what the status allows; the disposition
-  // orders it (no resolution before a disposition, as the server checks).
   if (!NON_CONFORMANCE_MACHINE.canTransition(nc.status, 'resolve')) {
     return []
   }

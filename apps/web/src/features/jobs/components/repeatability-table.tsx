@@ -23,9 +23,7 @@ type RepeatabilityReading = {
 }
 
 export type RepeatabilityGroup = {
-  /** Label of the column that names the condition, e.g. "Condição". */
   conditionLabel: string | null
-  /** Formatted value of the condition for this row, e.g. "1000 kg". */
   condition: string | null
   readings: RepeatabilityReading[]
 }
@@ -33,10 +31,6 @@ export type RepeatabilityGroup = {
 const AFTER_PREFIX = /^ap[óo]s\s+/i
 const READING_TOKEN = /leitura\s*\d+/i
 
-/**
- * Phase classification prefers the column's `phase` metadata; the key/label
- * sniffing is a fallback for older frozen snapshots that predate it.
- */
 function isAfterColumn(column: ReviewMethodColumn): boolean {
   if (column.phase === 'after') return true
   if (column.phase === 'before') return false
@@ -46,10 +40,6 @@ function isAfterColumn(column: ReviewMethodColumn): boolean {
   )
 }
 
-/**
- * Extracts the replicate label ("Leitura 1") from a method column label,
- * tolerating older labels that prefixed the phase ("Antes leitura 1").
- */
 function readingLabel(rawLabel: string, index: number): string {
   const match = rawLabel.match(READING_TOKEN)
   if (!match) {
@@ -68,11 +58,6 @@ function toRows(value: unknown): Array<Record<string, unknown>> {
   )
 }
 
-/**
- * Transposes a wide before/after repeatability table (one row per condition with
- * many `Antes …` / `Após …` reading columns) into per-condition groups where each
- * reading is a row with side-by-side Antes/Após values. Pure so it can be unit tested.
- */
 export function buildRepeatabilityGroups(
   columns: ReviewMethodColumn[],
   value: unknown,
@@ -120,10 +105,6 @@ export type RepeatabilityTableProps = {
   displayUnit: (unit?: string | null) => string | undefined
 }
 
-/**
- * Vertical before/after layout for the Repetibilidade measurement table, making the
- * Antes vs Após readings easy to compare instead of a single very wide row.
- */
 export function RepeatabilityTable({
   columns,
   value,

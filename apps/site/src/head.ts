@@ -5,19 +5,6 @@ import { LOCALES, type Locale } from "@calibra-facil/i18n/locales";
 import { HOME_PATHS, HREFLANGS } from "@/i18n";
 import { REPOSITORY_URL } from "@/lib/site";
 
-/*
- * The localized part of each page's <head>, written into the built
- * index.html (at <!--app-head-->) by scripts/prerender.mjs, and by the dev
- * server's plugin in vite.config.ts. The tags that read the same in every
- * language (the icon, the theme colours, the Open Graph image and its size)
- * stay in index.html.
- *
- * Each language's page names its own canonical URL and every alternate, with
- * pt-BR, the site's default, as x-default. Runs after the page's locale is
- * active (entry-server.tsx).
- */
-
-/** Open Graph wants language_TERRITORY. */
 const OG_LOCALES = {
   "pt-BR": "pt_BR",
   en: "en_US",
@@ -42,7 +29,6 @@ function meta(attribute: "name" | "property", key: string, content: string) {
 
 export type HeadPage = "home" | "not-found";
 
-/** The <head> tags of one page in the active locale. */
 export function headTags(
   page: HeadPage,
   locale: Locale,
@@ -85,7 +71,6 @@ export function headTags(
   tags.push(meta("property", "og:description", ogDescription));
   tags.push(meta("property", "og:image:alt", ogImageAlt));
   if (page === "home") {
-    // "<" is escaped so the JSON cannot close the script element.
     const schema = JSON.stringify(
       {
         "@context": "https://schema.org",

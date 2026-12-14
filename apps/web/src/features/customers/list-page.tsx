@@ -45,7 +45,6 @@ import {
 export function ClientsPage({
   onboardingStep,
 }: {
-  /** Set when the laboratory arrived here from the activation checklist. */
   onboardingStep?: ActivationStepId
 } = {}) {
   const navigate = useNavigate()
@@ -60,8 +59,6 @@ export function ClientsPage({
     'page',
     parseAsInteger.withDefault(1),
   )
-  // The box follows the keys; the list request follows the committed (URL)
-  // value, which trails the last key by the debounce.
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {

@@ -154,7 +154,6 @@ describe("summarizeServiceOrderMargin", () => {
       summarizeServiceOrderMargin({
         revenueCents: 10_000,
         outsourcedCosts: [],
-        // 0.5 m of cable at R$ 3,33/m → 167 cents (rounded per row)
         partsCosts: [
           { quantity: 0.5, unitCostCents: 333 },
           { quantity: 0.5, unitCostCents: 333 },

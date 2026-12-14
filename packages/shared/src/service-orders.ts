@@ -107,8 +107,6 @@ export const SERVICE_ORDER_RECOMMENDED_ACTIONS = [
 export type ServiceOrderRecommendedAction =
   (typeof SERVICE_ORDER_RECOMMENDED_ACTIONS)[number];
 
-// The lifecycle (which command moves a quote where) is
-// SERVICE_ORDER_QUOTE_MACHINE in @calibra-facil/schemas.
 export const SERVICE_ORDER_QUOTE_STATUSES = [
   "draft",
   "sent",
@@ -165,8 +163,6 @@ export const SERVICE_ORDER_EVENT_TYPES = [
   "service_order.technician_assigned",
   "service_order.evaluation_started",
   "service_order.evaluation_completed",
-  // Edits to an already-recorded evaluation. The diagnosis justifies the quote
-  // the customer approves, so a change to it has to leave a trail.
   "service_order.evaluation_updated",
   "service_order.quote_created",
   "service_order.quote_sent",
@@ -208,30 +204,18 @@ const SERVICE_ORDER_FINAL_STATUSES = [
   "canceled",
 ] satisfies ServiceOrderStatus[];
 
-/**
- * Statuses where the technical work is complete enough that the order can be
- * considered for billing (the "billable milestone" in the finance strategy).
- */
 export const SERVICE_ORDER_BILLABLE_STATUSES = [
   "ready_for_pickup",
   "delivered",
   "closed",
 ] satisfies ServiceOrderStatus[];
 
-/**
- * Closing reasons that mean no revenue was produced, so the order must never
- * enter the billing readiness queue even if it reached a billable status.
- */
 export const SERVICE_ORDER_NON_BILLABLE_CLOSING_REASONS = [
   "quote_rejected_returned",
   "condemned_returned",
   "canceled_before_execution",
 ] satisfies ServiceOrderClosingReason[];
 
-/**
- * Whether a service order represents completed, billable work. Provider-neutral
- * and used by the billing readiness queue.
- */
 export function isServiceOrderBillable(
   status: ServiceOrderStatus,
   closingReason: ServiceOrderClosingReason | null | undefined,
@@ -255,10 +239,6 @@ export function isServiceOrderFinalStatus(status: ServiceOrderStatus) {
   return finalStatuses.includes(status);
 }
 
-/**
- * Narrows an unknown value (a jsonb column, a query param) to a status this
- * build knows. Persisted data can carry a status written by another deploy.
- */
 export function isServiceOrderStatus(
   value: unknown,
 ): value is ServiceOrderStatus {

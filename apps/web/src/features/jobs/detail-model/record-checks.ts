@@ -9,14 +9,11 @@ import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import type { AcceptanceItem, ReviewStandardSnapshot } from './types'
 
-/** A standard expiring within this many days is flagged on an open job. */
 const STANDARD_EXPIRY_WARNING_DAYS = 30
 
 export type StandardValidity = {
-  /** "válido até 13/08/2027", "vence em 21/12 (10 dias)", "vencido em …". */
   label: string
   tone: SignalTone
-  /** Whether the standard was (or still is) valid at the date that matters. */
   valid: boolean
 }
 
@@ -26,12 +23,6 @@ function toDate(value: string | Date | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-/**
- * Whether a standard's calibration covers the calibration (ISO/IEC 17025
- * 6.4, 6.5): at the date it was performed when it was, else today, with a
- * warning when it expires soon on a job still being executed. A standard
- * with no expiry recorded is stated as such, never assumed valid.
- */
 export function standardValidity(
   standard: Pick<ReviewStandardSnapshot, 'nextCalibrationDate'>,
   options: { performedAt?: string | null; now?: Date } = {},
@@ -80,14 +71,6 @@ export type RecordCheck = {
   tone: SignalTone
 }
 
-/**
- * The checks the reviewer's decision rests on, as one summarized line in the
- * decision card ("✓ 4 verificações ok · Ver"): readings recorded, results
- * computed without engine diagnostics, every standard valid at the date
- * performed, the environment within the method's limits; plus the method's
- * acceptance criteria and the accredited-scope findings when there are any.
- * Derived from data the job already carries (UI only).
- */
 export function buildRecordChecks(input: {
   hasData: boolean
   hasResults: boolean
@@ -217,7 +200,6 @@ export function buildRecordChecks(input: {
   return checks
 }
 
-/** "3 fórmulas · Motor GUM 2.1.0 · sem diagnósticos". */
 function resultsDetail(
   formulasCount: number,
   engineVersion: string | null | undefined,
@@ -241,10 +223,8 @@ function resultsDetail(
     : `${formulas} · ${diagnostics}`
 }
 
-/** Where the engine stores its compiled run (diagnostics included) in the results. */
 const COMPILED_EXECUTION_KEY = '__compiledExecution'
 
-/** Engine diagnostics stored with the results (`__compiledExecution`). */
 export function engineDiagnosticsCount(
   results: Record<string, unknown> | null | undefined,
 ): number {

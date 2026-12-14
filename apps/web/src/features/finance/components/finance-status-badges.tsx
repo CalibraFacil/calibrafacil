@@ -6,7 +6,6 @@ import {
 import type { StatusVocabulary } from '@calibra-facil/shared/status-vocabulary'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
-/** The pill for a status the API hands back as a loose string; an unknown value shows raw and neutral. */
 function VocabularyStatusBadge<S extends string>({
   vocabulary,
   status,

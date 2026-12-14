@@ -146,8 +146,6 @@ describe("LocalServerManager", () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
     for (const directory of tempDirectories.splice(0)) {
-      // The spawned local server can still be flushing files into the directory
-      // when the test ends; retry instead of failing with ENOTEMPTY.
       rmSync(directory, {
         force: true,
         recursive: true,

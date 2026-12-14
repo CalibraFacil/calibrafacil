@@ -12,32 +12,12 @@ import { CALIBRATION_EXECUTOR_ROLES } from "@calibra-facil/auth/access";
 import { and, eq, exists, inArray, or } from "drizzle-orm";
 import { GLOBAL_UNIT_ROLES } from "./units";
 
-/**
- * Tenancy guards for request-supplied foreign ids.
- *
- * Tenancy in this codebase is `organizationId` (+ `unitId` on unit-scoped
- * tables), filtered by hand in every query. A body field that names another
- * entity (a technician, a responsible user, a unit, a service...) is NOT
- * covered by the route's own scoped lookup: it must be checked against the
- * caller's organization before it is written or joined, otherwise a user can
- * reference — and, through name joins, read — another tenant's rows.
- *
- * Every helper answers a plain boolean so callers can return ONE generic
- * "not found / no permission" response for both "does not exist" and "exists in
- * another tenant" (no cross-tenant existence oracle).
- *
- * Each helper reads through the caller's org-bound handle (inside the
- * handler's `withOrg` or `orgDb(org).transaction`), so it works under
- * row-level security.
- */
-
 type TenantRefsExecutor = Pick<OrgExecutor, "select">;
 
 function uniqueValues<T>(values: readonly T[]): T[] {
   return [...new Set(values)];
 }
 
-/** The caller's org membership row for `userId`, or null (also null cross-tenant). */
 async function findOrganizationMember(
   organizationId: string,
   userId: string,
@@ -63,18 +43,8 @@ export async function userIsOrganizationMember(
   );
 }
 
-/** The unit assignments that make a non-global member assignable in a unit. */
 const ASSIGNABLE_UNIT_ROLES = ["technician", "unit_admin"] as const;
 
-/**
- * THE rule of "may this member be assigned work in this unit", as a condition
- * over `member`. The member's organization role must be one that does the work
- * (`calibration.execute`, packages/auth access.ts); an org-level admin/owner
- * reaches every unit, anyone else needs a technician / unit_admin assignment in
- * `unitId` (a null unit is "any unit": the role alone decides). The technician
- * picker, `POST /jobs/:id/assign`, `createCalibrationJob`, the service-order and
- * visit assignments all ask through this.
- */
 export function assignableMemberCondition(
   params: { organizationId: string; unitId: number | null },
   executor: TenantRefsExecutor,
@@ -106,7 +76,6 @@ export function assignableMemberCondition(
   );
 }
 
-/** True when `userId` may be assigned work in `unitId` (`assignableMemberCondition`). */
 export async function isAssignableTechnician(
   params: { organizationId: string; userId: string; unitId: number | null },
   executor: TenantRefsExecutor,
@@ -124,7 +93,6 @@ export async function isAssignableTechnician(
   return found !== undefined;
 }
 
-/** True when every unit id belongs to `organizationId` (empty list is true). */
 export async function unitsBelongToOrganization(
   organizationId: string,
   unitIds: readonly number[],
@@ -144,7 +112,6 @@ export async function unitsBelongToOrganization(
   return rows.length === ids.length;
 }
 
-/** True when every service id belongs to `organizationId` (empty list is true). */
 export async function servicesBelongToOrganization(
   organizationId: string,
   serviceIds: readonly number[],

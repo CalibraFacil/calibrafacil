@@ -20,9 +20,7 @@ describe("the bootstrap page token", () => {
       "b3|1234|-1|99",
       "b2|1234|2|99",
       "v3|1234|0",
-      // past the last entity
       `b3|1234|${SYNC_ENTITY_SOURCES.length}|0`,
-      // ids are 32-bit serials
       "b3|1234|2|99999999999",
       "b3|1234|2|2147483648",
     ]) {

@@ -54,21 +54,6 @@ import {
 
 const PREFIX = "/api/nc";
 
-/**
- * Non-Conformance Router - ISO 17025:2017 Clause 8.7 (Control of Nonconforming Work)
- *
- * Tracks nonconforming work, equipment issues, and documentation errors.
- * Supports disposition workflow and escalation to CAPA.
- *
- * Permissions:
- * - GET /: non_conformance:read (all roles)
- * - GET /:id: non_conformance:read (all roles)
- * - POST /: non_conformance:create (technician, admin, owner)
- * - PUT /:id/disposition: non_conformance:update (technician for rework/scrap, admin/owner for use_as_is/concession)
- * - POST /:id/resolve: non_conformance:update (technician, admin, owner)
- * - POST /:id/escalate-to-capa: non_conformance:escalate (admin, owner)
- * - GET /:id/audit-log: non_conformance:read (all roles)
- */
 export const nonConformancesRouter = createRouter<{
   Variables: AuthVariables;
 }>();
@@ -143,7 +128,6 @@ mount(
         .limit(limit)
         .offset(offset);
 
-      // Add computed field: age in days
       const now = new Date();
       const ncsWithAge = ncs.map((nc) => ({
         ...nc,
@@ -197,7 +181,6 @@ mount(
         )
         .groupBy(nonConformance.type);
 
-      // Count by age brackets (open NCs only)
       const now = new Date();
       const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
       const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
@@ -256,7 +239,6 @@ mount(
       const member = c.get("member");
       const nc = await requireLabNonConformance(o, params.id);
 
-      // Get related CAPA if exists
       let capa = null;
       if (nc.capaId) {
         const [capaResult] = await o
@@ -272,7 +254,6 @@ mount(
         capa = capaResult ?? null;
       }
 
-      // Get related job info if exists (scoped to org for defense-in-depth)
       let job = null;
       if (nc.jobId) {
         const [jobResult] = await o
@@ -343,7 +324,6 @@ mount(
     const org = c.get("member").organizationId;
 
     const newNc = await withOrg(org, requestActor(c), async (ctx) => {
-      // If jobId provided, verify it belongs to the organization
       if (input.jobId) {
         const [job] = await ctx.o
           .select({ id: calibrationJob.id })
@@ -361,9 +341,6 @@ mount(
         }
       }
 
-      // Shared creator: NC number sequence + audit log + admin/owner
-      // notification (also used by the OOT flag flow and the desktop sync
-      // ingest, so all entry points stay identical).
       return createNonConformanceRecord(
         {
           type: input.type,
@@ -405,7 +382,6 @@ mount(
           throw invalid("invalid_request", "Nao conformidade ja foi resolvida");
         }
 
-        // For "use_as_is" and "concession", require admin/owner role
         const requiresApproval =
           input.disposition === "use_as_is" ||
           input.disposition === "concession";
@@ -430,7 +406,6 @@ mount(
           ),
         };
 
-        // If requires approval and user is admin/owner, auto-approve
         if (requiresApproval) {
           updateData.dispositionApprovedBy = session.user.id;
           updateData.dispositionApprovedAt = new Date();
@@ -439,9 +414,6 @@ mount(
         const [row] = await ctx.o
           .update(nonConformance)
           .set(updateData)
-          // Defense-in-depth: repeat the tenant scope proven by the SELECT
-          // above so the UPDATE stays org-scoped even if the guarding read is
-          // refactored away. Reuses the in-scope member.organizationId.
           .where(
             and(
               eq(nonConformance.id, id),
@@ -519,9 +491,6 @@ mount(
               "resolve",
             ),
           })
-          // Defense-in-depth: repeat the tenant scope proven by the SELECT
-          // above so the UPDATE stays org-scoped even if the guarding read is
-          // refactored away. Reuses the in-scope member.organizationId.
           .where(
             and(
               eq(nonConformance.id, id),
@@ -531,8 +500,6 @@ mount(
           )
           .returning();
         if (!row) {
-          // The compare-and-set on the status matched no row: the record moved
-          // under the caller.
           throw conflict(
             "status_transition_conflict",
             "A nao conformidade mudou de status durante a operacao. Recarregue e tente novamente.",
@@ -561,9 +528,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/escalate-to-capa - Create CAPA from NC
-// =========================================================================
 mount(
   nonConformancesRouter,
   PREFIX,
@@ -607,9 +571,6 @@ mount(
             title: `CAPA originada da ${existing.ncNumber}`,
             description: existing.description,
             source: "nc_detection",
-            // OOT provenance — assessors can trace a CAPA
-            // back to the out-of-tolerance event (and its trigger) from
-            // the reference alone.
             sourceReference:
               existing.type === "out_of_tolerance"
                 ? `${existing.ncNumber} (fora de tolerância${
@@ -628,13 +589,9 @@ mount(
           ctx.o,
         );
 
-        // Link NC to CAPA
         await ctx.o
           .update(nonConformance)
           .set({ capaId: newCapa.id })
-          // Defense-in-depth: repeat the tenant scope proven by the SELECT
-          // above so the UPDATE stays org-scoped even if the guarding read is
-          // refactored away. Reuses the in-scope member.organizationId.
           .where(
             and(
               eq(nonConformance.id, id),
@@ -650,8 +607,6 @@ mount(
           },
         });
 
-        // Notify admins/owners of escalation, after the commit: the
-        // notification reads the CAPA back.
         ctx.afterCommit(() =>
           notify("NC_ESCALATED_TO_CAPA", {
             ncId: id,
@@ -694,10 +649,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /:id/oot-notification - §7.10 customer-notification record for an
-// out-of-tolerance NC. Null when the NC has none.
-// =========================================================================
 mount(
   nonConformancesRouter,
   PREFIX,
@@ -722,8 +673,6 @@ mount(
           acknowledgedVia: ootNotification.acknowledgedVia,
           acknowledgedNote: ootNotification.acknowledgedNote,
           createdAt: ootNotification.createdAt,
-          // Deliberately NOT selected: ackToken (the unguessable public link
-          // must not leak through the authenticated read surface).
         })
         .from(ootNotification)
         .where(eq(ootNotification.ncId, id))
@@ -734,10 +683,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/oot-ack - Manually register the customer's acknowledgement of
-// the §7.10 notification (phone / e-mail confirmation collected offline).
-// =========================================================================
 mount(
   nonConformancesRouter,
   PREFIX,
@@ -765,11 +710,6 @@ mount(
           );
         }
 
-        // First acknowledgement wins: the stamp is the
-        // regulated evidence of receipt, so the update is conditional on
-        // `acknowledged_at IS NULL` and a manual registration racing the
-        // e-mailed link (or another registration) can never overwrite it.
-        // Defense-in-depth: org predicate repeated in the WHERE.
         const [row] = await ctx.o
           .update(ootNotification)
           .set({
@@ -804,8 +744,6 @@ mount(
           reason: input.note,
         });
 
-        // Like the public link: only the call that stamped notifies, and only
-        // after the stamp is committed.
         ctx.afterCommit(() =>
           notify("OOT_NOTIFICATION_ACKNOWLEDGED", {
             notificationId: row.id,
@@ -815,8 +753,6 @@ mount(
           }),
         );
 
-        // Like the read above: the unguessable public link never leaves
-        // through the authenticated surface.
         const { ackToken: _publicLinkToken, ...notificationWithoutToken } = row;
         return notificationWithoutToken;
       },
@@ -826,10 +762,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /:id/oot-impact-assessment - Guided §7.10 impact-assessment record
-// for an out-of-tolerance NC. Null while none exists.
-// =========================================================================
 mount(
   nonConformancesRouter,
   PREFIX,
@@ -849,10 +781,6 @@ mount(
   },
 );
 
-// =========================================================================
-// PUT /:id/oot-impact-assessment - Create/update the draft assessment.
-// Immutable once signed (§7.10.2 retained evidence).
-// =========================================================================
 mount(
   nonConformancesRouter,
   PREFIX,
@@ -941,10 +869,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/oot-impact-assessment/sign - Sign-off freezes the record.
-// Org-level admin/owner only (§7.10.1 defined responsibilities).
-// =========================================================================
 mount(
   nonConformancesRouter,
   PREFIX,
@@ -995,7 +919,6 @@ mount(
             and(
               eq(ootImpactAssessment.id, assessment.id),
               eq(ootImpactAssessment.organizationId, member.organizationId),
-              // Guard against a concurrent sign racing this one.
               sql`${ootImpactAssessment.signedAt} IS NULL`,
             ),
           )

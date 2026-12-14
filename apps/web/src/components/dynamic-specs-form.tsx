@@ -20,7 +20,6 @@ type RangePart =
   | 'resolution'
   | 'resolutionUnit'
 
-/** The accessible name of one input of a weighing-range row. */
 function rangeAriaLabel(
   part: RangePart,
   fieldLabel: string,
@@ -42,10 +41,6 @@ function rangeAriaLabel(
   }
 }
 
-/**
- * Field definition for dynamic asset specifications.
- * Matches the AssetTypeFieldDefinition from the database schema.
- */
 export type SpecFieldDefinition = {
   key: string
   label: string
@@ -65,17 +60,11 @@ export type WeighingRangeSpec = {
 }
 
 interface DynamicSpecsFormProps {
-  /** The field definitions from the asset type */
   definition: SpecFieldDefinition[]
-  /** Current specification values */
   value: Record<string, unknown>
-  /** Callback when values change */
   onChange: (specs: Record<string, unknown>) => void
-  /** Disable all fields */
   disabled?: boolean
-  /** Field-level errors */
   errors?: Record<string, string>
-  /** Active asset mass unit for mass-based instruments */
   activeMassUnit?: MassUnit | null
 }
 
@@ -107,10 +96,6 @@ function weighingRangesFromUnknown(value: unknown) {
   return Array.isArray(value) ? value.map(weighingRangeFromUnknown) : []
 }
 
-/**
- * Dynamic form component that renders specification fields based on asset type definition.
- * Supports text, number (with unit addon), and select field types.
- */
 const EMPTY_ERRORS: Record<string, string> = {}
 
 export function DynamicSpecsForm({

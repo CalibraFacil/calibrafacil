@@ -10,29 +10,14 @@ import { TRAINING_STATUSES } from "@calibra-facil/schemas/machines";
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * Training records (ISO/IEC 17025 6.2.3 training evidence). Response schemas
- * are wire schemas written from what
- * `apps/api/src/domains/quality/routes/training-records.ts` returns.
- *
- * Not client-facing, so not defined here: `GET /:id`, `PUT /:id`,
- * `POST /:id/complete` and `DELETE /:id` (nothing calls them).
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
 const trainingTypeSchema = TrainingTypeSchema;
 export type TrainingType = z.infer<typeof trainingTypeSchema>;
 
 const trainingStatusSchema = z.enum(TRAINING_STATUSES);
 
-/** A whole `training_record` row (what the create answers and a competence detail embeds). */
 export const trainingRecordRowSchema = z.object({
   id: z.number(),
   organizationId: z.string(),
-  /** Null once the owning user was deleted (the record survives, migration 0083). */
   userId: nullableString,
   competenceId: nullableNumber,
   title: z.string(),
@@ -55,7 +40,6 @@ export const trainingRecordRowSchema = z.object({
 });
 export type TrainingRecordRow = z.infer<typeof trainingRecordRowSchema>;
 
-/** One row of GET /api/training-records. */
 const trainingRecordListItemSchema = z.object({
   id: z.number(),
   userId: nullableString,
@@ -84,10 +68,6 @@ export const trainingRecordsListResponseSchema = z.object({
 export type TrainingRecordsListResponse = z.infer<
   typeof trainingRecordsListResponseSchema
 >;
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "Registros de treinamento";
 

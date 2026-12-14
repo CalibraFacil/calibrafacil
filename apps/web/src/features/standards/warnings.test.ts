@@ -24,7 +24,6 @@ describe('describeStandardWarnings', () => {
   })
 
   it('flags a certificate that has already expired', () => {
-    // Otherwise the lab only finds out when a job refuses the standard.
     const warnings = describeStandardWarnings(
       form({ nextCalibrationDate: '2026-08-01' }),
       NOW,

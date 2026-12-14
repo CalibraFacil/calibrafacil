@@ -9,13 +9,6 @@ import { serviceOrderKeys } from '@/features/service-orders/keys'
 import { visitKeys } from '@/features/visits/keys'
 import { jobKeys } from './keys'
 
-/**
- * What a job's lifecycle event changes, as query-key prefixes to refresh. One
- * map instead of a hand-picked list at each call site: an approval also moves the asset's calibration dates, may open an
- * out-of-tolerance event for the customer and closes service-order work; an
- * amendment creates a new job and, when issued, supersedes the original.
- * The prefixes come from each feature's key factory, never a retyped array.
- */
 export type JobLifecycleEvent =
   | 'approved'
   | 'rejected'
@@ -52,7 +45,6 @@ export const JOB_EVENT_EFFECTS: Record<JobLifecycleEvent, QueryKey[]> = {
   withdrawn: [...JOB_VIEWS, customerKeys.ootEventsAll, assetKeys.details],
 }
 
-/** The prefixes to refresh after `event`. */
 export function jobEventQueryKeys(event: JobLifecycleEvent): QueryKey[] {
   return JOB_EVENT_EFFECTS[event]
 }

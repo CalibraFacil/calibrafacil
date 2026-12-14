@@ -42,7 +42,6 @@ describe('saveOrganizationChanges', () => {
     })
     expect(onlyIdentity).toEqual({ status: 'saved', saved: ['identity'] })
     expect(updateProfile).not.toHaveBeenCalled()
-    // The payload is the trimmed one the identity route takes.
     expect(updateIdentity).toHaveBeenCalledWith({
       name: 'Laboratório Novo',
       slug: 'lab-novo',

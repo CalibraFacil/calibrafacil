@@ -1,25 +1,3 @@
-/**
- * Envelope encryption of the laboratories' signing credentials (key custody):
- * a key id, rotation, and a ciphertext tied to the row it belongs to.
- *
- *   - each credential field (P12, password) gets its OWN random AES-256-GCM data
- *     key (DEK); the data is encrypted under it, and the DEK is wrapped by a key
- *     encryption key (KEK, the master key, identified by a `kekId`);
- *   - the AAD of both the wrap and the data encryption binds
- *     organization + unit + certificate serial + field, so a ciphertext copied to
- *     another organization, unit, certificate or field does not open;
- *   - the stored record carries the `kekId` and a format version, so a rotation
- *     (a current KEK plus the previous ones) can decrypt and re-wrap.
- *
- * Wire format of one field (all parts base64, `:` never occurs inside them):
- *
- *     enc:v2:<kekId>:<wrapped DEK = iv ‖ ciphertext ‖ tag>:<data = iv ‖ ciphertext ‖ tag>
- *
- * LEGACY rows (format 1: `enc:v1:` P12 + `encrypted_password`/`password_iv`, no
- * kek id) keep decrypting: with no key id they are tried against the current KEK
- * and then every previous one, so a deployment can rotate before it migrates.
- * `reencrypt-signing-credentials` (apps/api) migrates them.
- */
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { decryptBinary, decryptPassword } from "./encryption.js";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
@@ -31,39 +9,22 @@ const KEY_LENGTH = 32;
 const ENVELOPE_PREFIX = "enc:v2:";
 const AAD_DOMAIN = "calibra:signing-credential:v2";
 
-/** Legacy storage: P12 and password encrypted straight with the master key. */
 export const CREDENTIAL_FORMAT_LEGACY = 1;
-/** Envelope storage: per-field data keys wrapped by an identified KEK. */
 export const CREDENTIAL_FORMAT_ENVELOPE = 2;
 
-/**
- * `password_iv` is NOT NULL and meaningless in the envelope format (each blob
- * carries its own IVs); a visible placeholder keeps the column honest.
- */
 export const ENVELOPE_PASSWORD_IV_PLACEHOLDER = "envelope:v2";
 
-/** The id of the current KEK when `SIGNING_MASTER_KEY_ID` is not set. */
 const DEFAULT_KEK_ID = "k1";
 
 const KEK_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 
 export interface SigningKeyring {
-  /** Id of the KEK new credentials are sealed under. */
   readonly currentId: string;
-  /** Every KEK that can still open something: the current one and the previous ones. */
   readonly keys: ReadonlyMap<string, Buffer>;
 }
 
-// Same shape the configuration accepts (packages/config): canonical base64, no
-// trailing garbage after the padding.
 const BASE64_KEY = /^[A-Za-z0-9+/]+={0,2}$/;
 
-/**
- * NO error below ever echoes a value read from the environment: a key pasted
- * into the id setting, or an entry written `key:id` instead of `id:key`, must not
- * end up in a log. Errors name the variable (and the entry's position), never
- * its content.
- */
 function parseKey(material: string, label: string): Buffer {
   const trimmed = material.trim();
   const key = BASE64_KEY.test(trimmed)
@@ -85,11 +46,8 @@ function assertKekId(id: string, label: string): string {
 }
 
 export interface SigningKeyringInput {
-  /** The current KEK, base64 (the `SIGNING_MASTER_KEY`). */
   currentKey: string;
-  /** Its id (default {@link DEFAULT_KEK_ID}). */
   currentId?: string;
-  /** Previous KEKs as `id:base64key`, comma separated. */
   previous?: string;
 }
 
@@ -137,7 +95,6 @@ export interface SigningKeyringEnv {
   SIGNING_MASTER_KEY_PREVIOUS?: string | undefined;
 }
 
-/** The keyring of an environment, or null when no master key is configured. */
 export function signingKeyringFromEnv(
   env: SigningKeyringEnv,
 ): SigningKeyring | null {
@@ -153,7 +110,6 @@ export function signingKeyringFromEnv(
   });
 }
 
-/** What binds a credential to the row it belongs to (the AAD). */
 export interface SigningCredentialBinding {
   organizationId: string;
   unitId: number;
@@ -262,12 +218,10 @@ function openField(
   }
 }
 
-/** The credential columns of an `organization_signing_certificate` row. */
 export interface StoredSigningCredential {
   encryptedP12: string;
   encryptedPassword: string;
   passwordIv: string;
-  /** NULL for a legacy row. */
   kekId: string | null;
   formatVersion: number;
 }
@@ -313,11 +267,6 @@ export interface OpenedSigningCredential {
   format: number;
 }
 
-/**
- * Open a stored credential. Throws when the AAD (organization, unit, serial)
- * does not match what it was sealed with, when the ciphertext was altered, or
- * when its KEK is not in the keyring.
- */
 export function openSigningCredential(
   stored: StoredSigningCredential,
   binding: SigningCredentialBinding,
@@ -336,7 +285,6 @@ export function openSigningCredential(
     };
   }
 
-  // Legacy: no key id, so every KEK of the keyring is tried (current first).
   const ordered = [
     keyring.currentId,
     ...[...keyring.keys.keys()].filter((id) => id !== keyring.currentId),
@@ -367,17 +315,11 @@ export function openSigningCredential(
   );
 }
 
-/**
- * True when the record is not yet an envelope under the CURRENT KEK: a legacy
- * row, or an envelope sealed under a previous one. The re-encrypt CLI's filter.
- */
 export function credentialNeedsRewrap(
   stored: StoredSigningCredential,
   keyring: SigningKeyring,
 ): boolean {
   if (!isEnvelope(stored)) return true;
-  // The header of each blob is what decides which KEK opens it; the `kek_id`
-  // column mirrors it for queries and is not trusted here.
   return [stored.encryptedP12, stored.encryptedPassword].some(
     (blob) => parseEnvelope(blob).kekId !== keyring.currentId,
   );

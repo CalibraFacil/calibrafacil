@@ -172,8 +172,6 @@ export function buildExecutionMutationPayload({
     calibrationPhases,
     ...(performedAt !== undefined ? { performedAt } : {}),
     ...(backdateReason !== undefined ? { backdateReason } : {}),
-    // §7.8.2.1(n). Always sent from the worksheet so clearing the box clears
-    // the stored value; the API treats absent as "leave untouched".
     methodDeviations: methodDeviations?.trim() || null,
   }
 }
@@ -185,8 +183,6 @@ export function findMissingNotPerformedPhaseReasons({
   phaseBlocks: CalibrationPhaseBlock[]
   calibrationPhases: CalibrationPhaseSnapshot
 }) {
-  // The submit's own rule (shared with the cloud and the desktop store), asked
-  // one block at a time so the form can name the ones that fail.
   return phaseBlocks.filter((block) => {
     const snapshot = calibrationPhases.blocks[block.key]
     return (

@@ -17,21 +17,9 @@ import type { OrgContext } from "../../lib/org-context";
 import { createClientOrganizationAsServiceOwner } from "./portal-service-account";
 import { uniqueSlug } from "./unique-slug";
 
-/**
- * The customer writes of a laboratory, shared by the lab routes
- * (`domains/customers/routes/customers.ts`) and the public API v2 (`domains/public-api/routes/public-api-v2/customers.ts`):
- * one place for the CLIENT organization, the insert and its audit row, the
- * field-level update audit and the delete that keeps the ISO/IEC 17025 trail.
- */
-
 type CustomerRow = typeof customer.$inferSelect;
 type UpdateCustomerInput = z.infer<typeof UpdateCustomerSchema>;
 
-/**
- * The CLIENT organization a new customer lives in (3B model: the customer's
- * portal tenant). It is an identity-table write on the system path (its own
- * connection), so it runs before the transaction the customer is written in.
- */
 export function provisionCustomerOrganization(name: string) {
   return createClientOrganizationAsServiceOwner({
     name,
@@ -39,7 +27,6 @@ export function provisionCustomerOrganization(name: string) {
   });
 }
 
-/** A branch may only join a group owned by the same lab (cross-tenant guard). */
 export async function groupBelongsToLab(
   groupId: number,
   labOrganizationId: string,
@@ -58,10 +45,6 @@ export async function groupBelongsToLab(
   return Boolean(group);
 }
 
-/**
- * Inserts the laboratory's customer (`authOrganizationId` is the CLIENT
- * organization, for portal access) and its `create` audit row.
- */
 export async function createLabCustomer(
   ctx: OrgContext,
   input: CreateCustomerInput,
@@ -90,11 +73,6 @@ export async function createLabCustomer(
   return created;
 }
 
-/**
- * Applies the fields of `input` that were sent (an `undefined` is "not sent")
- * and records the ones that changed. A group reassignment must target a group
- * owned by the same lab (400 `invalid_request`).
- */
 export async function updateLabCustomer(
   ctx: OrgContext,
   existing: CustomerRow,
@@ -134,34 +112,21 @@ export async function updateLabCustomer(
   return updated;
 }
 
-/**
- * Deletes the customer and its CLIENT organization after the audit rows that
- * must outlive it. Retention: Postgres refuses the delete while
- * regulated records still reference the customer (a foreign-key violation,
- * `isReferencedRowViolation`); the audit rows share the transaction, so a refused
- * delete rolls them back and leaves no "delete" entry behind.
- */
 export async function deleteLabCustomer(
   ctx: OrgContext,
   existing: CustomerRow,
 ) {
-  // The customer_id FK no longer cascades (soft reference), so
-  // this row survives the delete below.
   await ctx.audit("customer", existing.id, {
     action: "delete",
     changes: { customer: { old: existing, new: null } },
   });
 
-  // Deleting the customer cascades its assets
-  // (asset.customer_id -> customer, intentional). Record a 'delete' audit row
-  // for EACH asset first: the asset_audit_log.asset_id FK no longer cascades,
-  // so these rows survive the delete and the ISO/IEC 17025 trail is preserved.
   const customerAssets = await ctx.o
     .select()
     .from(asset)
     .where(eq(asset.customerId, existing.id));
   for (const assetRow of customerAssets) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- one audit row after the other on the same transaction.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await ctx.audit("asset", assetRow.id, {
       action: "delete",
       changes: { asset: { old: assetRow, new: null } },

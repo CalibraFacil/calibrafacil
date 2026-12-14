@@ -183,8 +183,6 @@ function extractContaAzulRemoteId(data: unknown): string {
 
 function extractContaAzulProtocolId(data: unknown): string {
   const record = toRecord(data);
-  // The live API returns the protocol id as `protocolo` (Portuguese). Older
-  // assumptions/mocks used `protocolId`; accept both before falling back.
   if (typeof record.protocolo === "string" && record.protocolo.trim()) {
     return record.protocolo;
   }
@@ -336,8 +334,6 @@ function toDateOnly(value: Date) {
   return value.toISOString().slice(0, 10);
 }
 
-// Default lookback window for reference catalogs that require a date range
-// (e.g. financial transfers), used only to populate settings-page previews.
 const REFERENCE_WINDOW_DAYS = 90;
 
 function referenceWindowEndDate() {
@@ -588,8 +584,6 @@ function getPessoaItemId(item: ContaAzulPessoaSearchItem) {
   return typeof item.id === "string" && item.id.trim() ? item.id.trim() : null;
 }
 
-// normalizeCnpj preserves alphanumeric CNPJ chars; both sides of the equality match below must
-// use it so person dedup keeps working for alphanumeric CNPJs (CPFs are unaffected — numeric).
 function getPessoaDocument(item: ContaAzulPessoaSearchItem) {
   return normalizeCnpj(item.documento ?? item.cpf ?? item.cnpj);
 }
@@ -1098,8 +1092,6 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
           case "serviceCategories":
             return this.client.searchServices(query);
           case "transfers":
-            // /v1/financeiro/transferencias requires both data_inicio and
-            // data_fim; default to a recent window for the reference preview.
             return this.client.listFinancialTransfers({
               ...query,
               data_inicio: referenceWindowStartDate(),
@@ -1120,10 +1112,6 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
         nextCursor: null,
       };
     } catch (error) {
-      // Reference catalogs are best-effort dropdown data. A client-side
-      // rejection from Conta Azul (e.g. an endpoint whose required filters
-      // don't apply to this account, like product-ecommerce-categories)
-      // should yield an empty catalog, not fail the whole settings page.
       if (
         error instanceof ContaAzulApiError &&
         error.status >= 400 &&
@@ -1162,9 +1150,6 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
       ? null
       : await this.findPessoaByDocument(mappedPayload);
     const remoteEntityId = linkedRemoteId ?? documentRemoteId;
-    // PATCH /v1/pessoas/{id} returns 204 No Content per the Conta Azul docs —
-    // the remote id we already have IS the source of truth. Only POST returns
-    // a body with `id`, so only that branch needs the extractor.
     let resolvedRemoteId: string;
     if (remoteEntityId) {
       await this.client.patchPessoa(remoteEntityId, mappedPayload);
@@ -1215,9 +1200,6 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
   async upsertCatalogItem(
     payload: IntegrationCatalogItemPayload,
   ): Promise<RemoteEntityRef> {
-    // The Conta Azul catalog is split across two endpoints: /v1/produtos for
-    // products and /v1/servicos for services. Dispatch on payload.kind so
-    // calibration services land in the right place.
     return payload.kind === "service"
       ? this.upsertCatalogServico(payload)
       : this.upsertCatalogProduto(payload);
@@ -1234,8 +1216,6 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     if (!Number.isFinite(quantity) || quantity < 0) {
       throw new Error("Quantidade de estoque inválida");
     }
-    // PATCH with the absolute quantity — Conta Azul records the entrada or
-    // ajuste movement as the difference from the current balance.
     await this.client.patchProduct(remoteEntityId, {
       estoque: { quantidade: quantity },
     });
@@ -1266,8 +1246,6 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
       ? null
       : await this.findProductBySku(mappedPayload);
     const remoteEntityId = linkedRemoteId ?? skuRemoteId;
-    // patchProduct returns 204 No Content — same pattern as patchPessoa.
-    // Reuse the known remote id; only the create path needs id extraction.
     let resolvedRemoteId: string;
     if (remoteEntityId) {
       await this.client.patchProduct(remoteEntityId, mappedPayload);
@@ -1325,7 +1303,6 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
       ? null
       : await this.findServicoByCodigo(mappedPayload);
     const remoteEntityId = linkedRemoteId ?? codigoRemoteId;
-    // Same pattern as products: PATCH returns 204, POST returns 201 with `id`.
     let resolvedRemoteId: string;
     if (remoteEntityId) {
       await this.client.patchServico(remoteEntityId, mappedPayload);

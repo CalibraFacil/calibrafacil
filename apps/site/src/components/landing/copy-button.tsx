@@ -8,19 +8,6 @@ import { cn } from "@calibra-facil/ui/utils";
 
 const FEEDBACK_MS = 1800;
 
-/**
- * Copies a command, following the lab app's CopyButton
- * (apps/web/src/shared/copy-button.tsx) without its toast, which the site
- * does not mount:
- *
- * - The accessible name stays "Copiar {subject}"; a polite live region says
- *   "Copiado" and the icon turns into a check for a moment. The caller
- *   passes both sentences whole, already translated, since the words around
- *   the subject change with the language.
- * - A blocked or missing clipboard selects the command instead, and the live
- *   region says to copy with Ctrl+C.
- * - The feedback timer is cleared when the button unmounts.
- */
 export function CopyButton({
   value,
   label,
@@ -29,9 +16,7 @@ export function CopyButton({
   className,
 }: {
   value: string;
-  /** The button's accessible name: "Copiar os comandos de instalação". */
   label: string;
-  /** What the live region says once copied: "Copiado: os comandos…". */
   copiedMessage: string;
   selectOnFailure: RefObject<HTMLElement | null>;
   className?: string;
@@ -56,7 +41,6 @@ export function CopyButton({
   };
 
   const copy = async () => {
-    // Without a secure context there is no clipboard API at all.
     if (!navigator.clipboard) {
       fail();
       return;

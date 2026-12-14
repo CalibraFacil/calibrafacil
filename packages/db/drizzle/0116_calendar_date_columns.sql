@@ -1,26 +1,3 @@
--- Calendar days stored as `date`, not `timestamp` (Q10).
---
--- These columns name a CALENDAR DAY (an accreditation bound, an asset's last /
--- next calibration and legal verification, a reference standard's calibration
--- dates, a job's due date, a billing document's issue/due date, an installment's
--- due date) but were `timestamp` columns holding UTC instants. Typed values
--- arrived as UTC midnight or as local noon (~15:00Z) and generated values carried
--- a time of day, so a comparison with "today" depended on the hour it ran.
---
--- The day an existing value names is decided by the rule display already uses
--- (`getDateOnlyDay` in @calibra-facil/documents): an exact-UTC-midnight value
--- names its UTC day; any other instant names its America/Sao_Paulo day.
---
--- Triggers: ALTER COLUMN ... TYPE rewrites the table without firing row
--- triggers, so the calibration_job immutability guard (0115) does not see this
--- as an edit of APPROVED jobs. The guard compares to_jsonb(OLD) with to_jsonb(NEW);
--- an unchanged `due_date` is the same date on both sides, so it still compares equal.
--- Indexes on these columns are rebuilt by Postgres. Nothing in
--- sql/schema-extras.sql references them.
---
--- Idempotent, because this project applies migration DDL by hand and the
--- drizzle bookkeeping table lags behind it: a column that is already `date`
--- (or does not exist) is skipped.
 DO $$ BEGIN
   IF (
     SELECT c.data_type

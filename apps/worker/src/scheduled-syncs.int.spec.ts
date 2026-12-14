@@ -16,23 +16,6 @@ import {
   seedSyncRunWithStatus,
 } from "../test/integration/seed-scheduled-syncs";
 
-// Real-DB integration tier for the worker's processScheduledIntegrationSyncs
-// handler — the cron that scans organization_integration, advances per-target
-// schedules, and dispatches a sync run for each DUE target. The handler takes its
-// world via an injected `env` (raw pg.Client keyed on DATABASE_URL) plus an
-// INJECTABLE `options.dispatch` seam (integrations.ts:38, 922). We pass a vi.fn()
-// spy as `dispatch` so we observe WHICH targets the scheduler chose WITHOUT
-// running the full sync. State (integration config schedules, sync-run rows) lives
-// in Postgres; we seed via drizzle and re-query the real rows after the run.
-//
-// No global fetch mock is needed here: with an injected dispatch the scheduler
-// never calls processIntegrationSync (which is the only thing that would touch
-// the network). The scheduler's own work is pure DB: read schedules, advance the
-// due target's config, INSERT the sync-run row, then hand the message to dispatch.
-
-// Drizzle's db.execute (postgres-js) returns the rows as an array. Narrow it to a
-// plain unknown[] without any `as` assertion (banned by oxlint), then read fields
-// through type-narrowing helpers.
 function toRows(result: unknown): unknown[] {
   return Array.isArray(result) ? result : [];
 }
@@ -43,11 +26,6 @@ function field(row: unknown, key: string): unknown {
     : undefined;
 }
 
-/**
- * Re-read a target's persisted `nextScheduledRunAt` straight out of the
- * integration_connection.config JSONB. Normalizing through the same function the
- * handler uses keeps us reading the same shape the scheduler wrote.
- */
 async function nextScheduledRunAt(
   integrationId: string,
   target: IntegrationSyncTarget,
@@ -60,8 +38,6 @@ async function nextScheduledRunAt(
   if (!rawConfig || typeof rawConfig !== "object") {
     throw new Error(`no config row for integration ${integrationId}`);
   }
-  // The JSONB column round-trips as a plain object; normalize it to read the
-  // per-target schedule with no `as`.
   const baseUrl = field(rawConfig, "baseUrl");
   const schedules = field(rawConfig, "schedules");
   const config = normalizeGenericFinancialErpConfig({
@@ -72,7 +48,6 @@ async function nextScheduledRunAt(
   return config.schedules[target].nextScheduledRunAt;
 }
 
-/** Count sync-run rows the scheduler created for a given target. */
 async function syncRunCount(
   integrationId: string,
   target: IntegrationSyncTarget,
@@ -85,7 +60,6 @@ async function syncRunCount(
   return typeof n === "number" ? n : Number(n ?? 0);
 }
 
-/** Every (integrationId, target, organizationId) the dispatch spy was handed. */
 function dispatchedKeys(
   spy: ReturnType<typeof vi.fn>,
 ): Array<{ integrationId: string; target: string; organizationId: string }> {
@@ -113,8 +87,6 @@ afterEach(() => {
 describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => {
   it("REQ-WSS-001 no double-dispatch: a target with an ACTIVE run is skipped while a genuinely-due target is dispatched", async () => {
     const orgA = await seedOrg({ orgId: "org-A", userId: "user-A" });
-    // customer: DUE (scheduled + past) but already has a RUNNING run -> must be skipped.
-    // service_order: DUE (scheduled + past), no active run -> must be dispatched.
     await seedScheduledIntegration({
       integrationId: INTEGRATION_A,
       organizationId: orgA.orgId,
@@ -132,7 +104,6 @@ describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => 
         },
       ],
     });
-    // An in-flight RUNNING run for the customer target.
     await seedSyncRunWithStatus({
       runId: "active-customer-run",
       integrationId: INTEGRATION_A,
@@ -150,16 +121,11 @@ describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => 
     const keys = dispatchedKeys(dispatch);
     const dispatchedTargets = keys.map((k) => k.target);
 
-    // The genuinely-due target IS dispatched.
     expect(dispatchedTargets).toContain("service_order");
-    // The active-run target is NOT dispatched (hasActiveTargetRun suppressed it).
     expect(dispatchedTargets).not.toContain("customer");
     expect(result.scheduledRuns).toBe(1);
 
-    // And the suppression is real at the DB level: no NEW customer run was
-    // created — only the pre-seeded RUNNING one survives.
     expect(await syncRunCount(INTEGRATION_A, "customer")).toBe(1);
-    // Exactly one service_order run was created by the scheduler.
     expect(await syncRunCount(INTEGRATION_A, "service_order")).toBe(1);
   });
 
@@ -188,21 +154,17 @@ describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => 
       dispatch,
     });
 
-    // Dispatched exactly once, for the customer target.
     const keys = dispatchedKeys(dispatch);
     expect(keys).toHaveLength(1);
     expect(keys[0]?.target).toBe("customer");
     expect(keys[0]?.integrationId).toBe(INTEGRATION_A);
     expect(result.scheduledRuns).toBe(1);
 
-    // The persisted schedule advanced: next_scheduled_run_at moved off the past
-    // value to a future-of-now (now+1 day) timestamp.
     const after = await nextScheduledRunAt(INTEGRATION_A, "customer");
     expect(after).not.toBe(before);
     expect(after).not.toBeNull();
     expect(new Date(String(after)).getTime()).toBeGreaterThan(Date.now());
 
-    // Exactly one sync-run row was created for the advanced target.
     expect(await syncRunCount(INTEGRATION_A, "customer")).toBe(1);
   });
 
@@ -241,7 +203,6 @@ describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => 
     const keys = dispatchedKeys(dispatch);
     expect(keys).toHaveLength(2);
 
-    // org-A's integration dispatched under org-A; never under org-B.
     const aKey = keys.find((k) => k.integrationId === INTEGRATION_A);
     const bKey = keys.find((k) => k.integrationId === INTEGRATION_B);
     expect(aKey?.organizationId).toBe(orgA.orgId);
@@ -249,14 +210,12 @@ describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => 
     expect(bKey?.organizationId).toBe(orgB.orgId);
     expect(bKey?.target).toBe("billing_document");
 
-    // No message carries the wrong org for its integration.
     for (const key of keys) {
       const expectedOrg =
         key.integrationId === INTEGRATION_A ? orgA.orgId : orgB.orgId;
       expect(key.organizationId).toBe(expectedOrg);
     }
 
-    // And each org's sync-run row is scoped to that org (no cross-tenant rows).
     const aRuns = await db.execute(
       sql`SELECT organization_id FROM integration_sync_run WHERE integration_id = ${INTEGRATION_A}`,
     );
@@ -278,19 +237,16 @@ describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => 
       organizationId: orgA.orgId,
       createdBy: orgA.userId,
       schedules: [
-        // DUE -> dispatched + advanced.
         {
           target: "customer",
           mode: "scheduled",
           nextScheduledRunAt: pastIso(),
         },
-        // DUE but ACTIVE run exists -> skipped, NOT advanced.
         {
           target: "service_order",
           mode: "scheduled",
           nextScheduledRunAt: pastIso(),
         },
-        // scheduled but NOT yet due (future) -> skipped, NOT advanced.
         {
           target: "billing_document",
           mode: "scheduled",
@@ -317,19 +273,16 @@ describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => 
       dispatch,
     });
 
-    // Only the genuinely-due customer target ran.
     const dispatchedTargets = dispatchedKeys(dispatch).map((k) => k.target);
     expect(dispatchedTargets).toEqual(["customer"]);
     expect(result.scheduledRuns).toBe(1);
 
-    // customer schedule advanced into the future.
     const customerAfter = await nextScheduledRunAt(INTEGRATION_A, "customer");
     expect(customerAfter).not.toBe(pastIso());
     expect(new Date(String(customerAfter)).getTime()).toBeGreaterThan(
       Date.now(),
     );
 
-    // service_order (active run) and billing_document (not due) are UNCHANGED.
     expect(await nextScheduledRunAt(INTEGRATION_A, "service_order")).toBe(
       soBefore,
     );
@@ -337,8 +290,6 @@ describe("processScheduledIntegrationSyncs (worker real-DB integration)", () => 
       billingBefore,
     );
 
-    // Exactly one new run (customer); the active service_order run count is
-    // unchanged (1, the pre-seeded one) and billing has none.
     expect(await syncRunCount(INTEGRATION_A, "customer")).toBe(1);
     expect(await syncRunCount(INTEGRATION_A, "service_order")).toBe(1);
     expect(await syncRunCount(INTEGRATION_A, "billing_document")).toBe(0);

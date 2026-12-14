@@ -1,15 +1,7 @@
-// Recipes of the non-conformance notifications.
-// One row per notification type: load the entity, resolve the recipients and
-// yield what each one receives. `notify()` sends the yielded rows one by one.
-
 import { getUserName, adminsAndOwners } from "./lookups";
 import type { NotificationRecipes } from "./types";
 
 export const ncRecipes = {
-  /**
-   * Notify admins/owners when a new non-conformance is created
-   * Called from POST /api/nc
-   */
   async *NC_CREATED({
     ncId,
     ncNumber,
@@ -28,11 +20,9 @@ export const ncRecipes = {
             ? "fora de tolerância"
             : "documentação";
 
-    // Notify admins and owners
     const recipients = await adminsAndOwners(organizationId);
 
     for (const recipientId of recipients) {
-      // Don't notify the creator
       if (recipientId === createdByUserId) continue;
 
       yield {
@@ -60,11 +50,6 @@ export const ncRecipes = {
     }
   },
 
-  /**
-   * Notify admins/owners when a customer acknowledges a §7.10 out-of-tolerance
-   * notification. Called from the public ack route and recorded
-   * against the owning NC.
-   */
   async *OOT_NOTIFICATION_ACKNOWLEDGED({
     notificationId,
     ncId,
@@ -90,10 +75,6 @@ export const ncRecipes = {
     }
   },
 
-  /**
-   * Notify admins/owners when an NC is escalated to CAPA
-   * Called from POST /api/nc/:id/escalate-to-capa
-   */
   async *NC_ESCALATED_TO_CAPA({
     ncNumber,
     capaId,
@@ -104,11 +85,9 @@ export const ncRecipes = {
   }) {
     const escalatorName = await getUserName(escalatedByUserId, "Um usuário");
 
-    // Notify admins and owners
     const recipients = await adminsAndOwners(organizationId);
 
     for (const recipientId of recipients) {
-      // Don't notify the person who escalated
       if (recipientId === escalatedByUserId) continue;
 
       yield {

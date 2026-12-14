@@ -24,11 +24,6 @@ export function PopoverTrigger({
   );
 }
 
-/*
- * Adapted from coss: the padding sits on the popup rather than the viewport,
- * so a caller's `p-0` / `p-2` (the shadcn-era convention every consumer uses)
- * still controls the inner spacing.
- */
 export function PopoverPopup({
   children,
   className,

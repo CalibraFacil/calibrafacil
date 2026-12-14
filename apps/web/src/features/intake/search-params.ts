@@ -5,11 +5,6 @@ import {
   type IntakeTypeFilter,
 } from './lanes'
 
-/**
- * Entrada's URL state (spec §2.1 "every view is a URL"): the lane, the
- * selected row (`?item=`), the type filter and the search. Defaults are left
- * out of the URL.
- */
 export type IntakeSearch = {
   lane?: IntakeLaneId
   item?: string
@@ -17,7 +12,6 @@ export type IntakeSearch = {
   query?: string
 }
 
-/** The selected record: a request by id, a service order by its opaque public id. */
 export type IntakeItemRef =
   | { kind: 'request'; id: string }
   | { kind: 'serviceOrder'; publicId: string }
@@ -46,7 +40,6 @@ export function parseIntakeItemKey(value: unknown): IntakeItemRef | null {
   return null
 }
 
-/** Route `validateSearch`: known values only; anything else is dropped. */
 export function validateIntakeSearch(
   search: Record<string, unknown>,
 ): IntakeSearch {

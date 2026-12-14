@@ -10,16 +10,10 @@ import { Button } from "@calibra-facil/ui/button";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
 import { useDriftSeries } from "./queries";
 
-// recharts/d3 weigh ~350 kB: only fetch them once a chart is drawn.
 const DriftChart = lazy(() =>
   import("./drift-chart").then((module) => ({ default: module.DriftChart })),
 );
 
-/**
- * Per-point as-found margin over time toward the tolerance limit (margin 0),
- * with the OLS drift regression drawn when available (ILAC-G24 Method 2).
- * Degrades honestly: fewer than 3 cycles with margins → note, no chart.
- */
 export function DriftChartPanel({ assetId }: { assetId: number }) {
   const query = useDriftSeries(assetId);
   const data = query.data;

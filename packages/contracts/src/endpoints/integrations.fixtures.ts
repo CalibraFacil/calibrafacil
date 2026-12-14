@@ -11,12 +11,6 @@ import type {
   SyncPreviewResponse,
 } from "./integrations";
 
-/**
- * Contract-valid example payloads for the integrations endpoints, for tests in
- * any package. Every value mirrors what the handlers return today;
- * `integrations.test.ts` parses every builder against its response schema.
- */
-
 const SYNC_TARGETS = [
   "catalog_item",
   "contract",

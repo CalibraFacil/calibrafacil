@@ -1,4 +1,3 @@
-/** Query keys of the reports feature. See `assets/keys.ts`. */
 export type ReportKeyInput = {
   organizationId: string | null | undefined
   period: string

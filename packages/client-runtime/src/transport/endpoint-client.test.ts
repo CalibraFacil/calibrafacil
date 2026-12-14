@@ -204,7 +204,7 @@ describe("cloud endpoint client", () => {
       }),
     );
 
-    // @ts-expect-error -- `partId` is required by the path
+    // @ts-expect-error
     const call = client.update({ params: { id: 1 }, body: { name: "x" } });
 
     await expect(call).rejects.toThrow(/Missing path parameter "partId"/);

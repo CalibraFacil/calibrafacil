@@ -25,14 +25,10 @@ function fakeWindow() {
 }
 
 describe("installUnloadConfirmation", () => {
-  // Electron cancels a reload/close silently when a page sets a beforeunload
-  // prompt and nothing handles `will-prevent-unload`; the calibration worksheet
-  // arms exactly that prompt while it holds unsaved readings.
   it("lets the window close or reload when the technician chooses to leave", () => {
     const { window, fire } = fakeWindow();
     installUnloadConfirmation(window, () => true);
 
-    // preventDefault on will-prevent-unload means "ignore the page's veto".
     expect(fire().preventDefault).toHaveBeenCalledTimes(1);
   });
 

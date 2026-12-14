@@ -32,10 +32,6 @@ import {
 } from '@/features/dashboard/components/home-management'
 import { financeOverviewQueryOptions } from '@/features/finance/queries'
 
-/**
- * A linked figure of the hero: its number and link both come from
- * `HOME_FIGURES`, so the number is the total of the rows the link opens.
- */
 function linkedFigure(
   id: HomeFigureId,
   label: string,
@@ -52,7 +48,6 @@ function linkedFigure(
   }
 }
 
-/** The open calibrations by stage: the strip's composition bar. */
 function pipelineSegments(
   stages: ReturnType<typeof buildPipeline>['stages'],
 ): HeroSegment[] {
@@ -66,7 +61,6 @@ function pipelineSegments(
 }
 
 function openBasis(open: number) {
-  // The legend beside it lists "Devolvidas": the base counts them.
   return plural(open, {
     0: 'Base: 0 calibrações abertas',
     one: 'Base: # calibração aberta',
@@ -74,17 +68,10 @@ function openBasis(open: number) {
   })
 }
 
-/** The board shows the open work by stage: the doorway behind the bar. */
 function boardDoorway() {
   return { href: '/dashboard/jobs?view=board', label: t`Abrir quadro` }
 }
 
-/**
- * The one number each role (and each owner/admin lens) opens on, spec §2.4,
- * with the figures it is made of. Offline it counts the device's records.
- * A figure links only to a list that shows exactly the rows it counts; "Em
- * aberto" (the board's open states) has no such list and is plain text.
- */
 export function Hero({
   audience,
   lens,
@@ -288,7 +275,6 @@ export function Hero({
   }
 }
 
-/** The figures of "Aguardando sua decisão", in the order of the sections. */
 const REVIEW_FIGURES = [
   ['jobsInReview', msg`Calibrações em revisão`],
   ['renderFailed', msg`Falhas de emissão`, 'critical'],
@@ -365,7 +351,6 @@ function ManagerHero({
     case 'finance':
       return <FinanceHero enabled={enabled} />
     case 'quality': {
-      // The aggregate's other parts; NC is the NC list's own count.
       const pending = stats ? qualityDecisionsPending(stats) : null
       const nc = countOf('ncWithoutDisposition')
       const charts = pending?.controlCharts ?? 0
@@ -388,8 +373,6 @@ function ManagerHero({
             ),
             linkedFigure('capaOverdue', t`CAPA atrasadas`, countOf, 'critical'),
             {
-              // No link: the charts register opens every chart, not only
-              // the ones signalling.
               id: 'spc',
               label: t`Cartas com sinal`,
               value: charts,
@@ -478,8 +461,6 @@ function FinanceHero({ enabled }: { enabled: boolean }) {
             search: { status: 'READY' },
           },
         },
-        // Plain numbers: the receivables and ERP pages open every document
-        // and export, not only the ones these figures count.
         {
           id: 'open',
           label: t`A receber`,

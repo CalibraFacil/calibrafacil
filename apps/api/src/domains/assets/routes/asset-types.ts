@@ -9,18 +9,6 @@ import { invalid, notFound } from "../../../lib/domain-errors";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 
-/**
- * READ-ONLY lab-facing view of the GLOBAL asset-type catalog.
- *
- * `asset_type` has no organization_id — it is a platform-wide shared catalog,
- * so tenant RBAC must never gate writes to it (any lab admin could corrupt or
- * delete types used by every other tenant). The catalog is curated centrally;
- * it is seeded by
- * `packages/db/src/seed-asset-types.ts` and is read-only through the API.
- *
- * The reads live in `domains/assets/asset-types.ts`: the catalog has no tenant column and
- * no row-level-security policy, so there is no laboratory to bind them to.
- */
 const PREFIX = "/api/asset-types";
 
 export const assetTypesRouter = createRouter<{ Variables: AuthVariables }>();
@@ -33,9 +21,6 @@ mount(
   async (_c, { query }) => ({ data: await listAssetTypes(query.query) }),
 );
 
-// GET /:id - Get a single asset type by ID. Not client-facing (nothing in the
-// frontends calls it), so it stays a plain route outside the endpoint
-// definitions.
 assetTypesRouter.get(
   "/:id",
   ...withPermission({ equipment: ["read"] }),

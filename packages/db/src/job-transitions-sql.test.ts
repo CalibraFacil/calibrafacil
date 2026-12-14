@@ -16,7 +16,6 @@ function read(path: string): string {
 
 const MIGRATIONS_DIR = new URL("../drizzle/", import.meta.url);
 
-/** The block between the generated markers of `text`, markers included. */
 function blockOf(text: string): string | null {
   const begin = text.indexOf(JOB_TRANSITIONS_SQL_BEGIN);
   if (begin === -1) return null;
@@ -25,7 +24,6 @@ function blockOf(text: string): string | null {
   return text.slice(begin, endMarker + JOB_TRANSITIONS_SQL_END.length);
 }
 
-/** Pairs written in the SQL block, as "FROM>TO". */
 function pairsInBlock(block: string): string[] {
   return Array.from(
     block.matchAll(/^ {4}\('([A-Z_]+)', '([A-Z_]+)'\),?$/gm),

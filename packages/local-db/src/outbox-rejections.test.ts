@@ -7,10 +7,6 @@ import {
 import { describe, expect, it } from "vitest";
 
 describe("REQ-OB-1: classifying cloud rejection codes", () => {
-  // Every code the API's sync push can put in `rejected` is typed
-  // `OutboxRejectionCode` (keyof the table), so an unclassified refusal does not
-  // compile; no source scan is needed.
-
   it.each([
     "UNSUPPORTED_SYNC_OPERATION",
     "STATUS_PAYLOAD_MISMATCH",

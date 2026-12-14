@@ -25,23 +25,6 @@ import { CurrencyCodeSchema } from "@calibra-facil/schemas";
 import { nullableNumber, nullableString } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's finance: billing documents, commercial contracts, receipts,
- * the ERP export queue, the billing-readiness queue, the financial timeline, the
- * certificate-release policies and automatic-send rules, and the dashboards
- * (overview, operations-to-cash, revenue leakage, cash forecast, margins).
- * Response schemas are wire schemas written from what the handlers in
- * `apps/api/src/domains/finance/routes/` return; the request schemas the server
- * validated with live here now.
- *
- * Not client-facing, so not defined here: `GET /api/finance/access` and
- * `PUT /api/finance/contracts/:id` (nothing calls them).
- */
-
-// ---------------------------------------------------------------------------
-// Vocabularies
-// ---------------------------------------------------------------------------
-
 const agreementStatusSchema = z.enum(COMMERCIAL_AGREEMENT_STATUSES);
 const documentStatusSchema = z.enum(BILLING_DOCUMENT_STATUSES);
 const exportStatusSchema = z.enum(BILLING_DOCUMENT_EXPORT_STATUSES);
@@ -60,10 +43,6 @@ const ruleScopeSchema = z.enum([
   "service",
   "organization",
 ]);
-
-// ---------------------------------------------------------------------------
-// Requests
-// ---------------------------------------------------------------------------
 
 export const ListDocumentsQuerySchema = z.object({
   query: z.string().trim().optional(),
@@ -151,19 +130,13 @@ export const SendBillingReadinessSchema = z.object({
   serviceOrderIds: z.array(z.number().int().positive()).min(1).max(50),
 });
 
-/**
- * The readiness filters are read leniently on purpose: an unknown status or a
- * non-numeric customer id is ignored, not refused (the queue shows everything).
- */
 const BillingReadinessQuerySchema = z.object({
   status: z.string().optional(),
   customerId: z.string().optional(),
 });
 
-/** The stage filter is read leniently too: an unknown stage lists every stage. */
 const OperationsToCashQuerySchema = z.object({ stage: z.string().optional() });
 
-/** The timeline limit is parsed by the handler (a bad one is a 400 with its own code). */
 const CustomerTimelineQuerySchema = z.object({ limit: z.string().optional() });
 
 const RuleTargetShape = {
@@ -210,11 +183,6 @@ export const UpdateRuleSchema = z.object({
   priority: z.number().int().min(0).max(1000).optional(),
 });
 
-// ---------------------------------------------------------------------------
-// Responses
-// ---------------------------------------------------------------------------
-
-/** One document as the list shows it. */
 const documentListItemSchema = z.object({
   id: z.number(),
   publicId: z.string(),
@@ -237,7 +205,6 @@ const documentListItemSchema = z.object({
 });
 export type BillingDocumentListItem = z.infer<typeof documentListItemSchema>;
 
-/** A completed job that can still be put on a billing document. */
 const eligibleJobSchema = z.object({
   id: z.number(),
   jobId: z.string(),
@@ -269,7 +236,6 @@ const installmentSchema = z.object({
   paymentReference: nullableString,
 });
 
-/** A billing document with its items, installments, receipts and audit trail. */
 export const documentDetailSchema = z.object({
   id: z.number(),
   publicId: z.string(),
@@ -334,7 +300,6 @@ export const documentDetailSchema = z.object({
 });
 export type BillingDocumentDetails = z.infer<typeof documentDetailSchema>;
 
-/** The stored `billing_document` row a create answers. */
 const documentRowSchema = z.object({
   id: z.number(),
   publicId: z.string(),
@@ -383,7 +348,6 @@ const agreementRowSchema = z.object({
   updatedAt: z.string(),
 });
 
-/** A contract with its customer's qualification, unit scope and service terms. */
 export const contractDetailSchema = contractListItemSchema.extend({
   organizationId: z.string(),
   externalReference: nullableString,
@@ -442,7 +406,6 @@ const erpExportRowSchema = z.object({
 });
 export type ErpExportRow = z.infer<typeof erpExportRowSchema>;
 
-/** GET /api/finance/overview */
 export const financeOverviewSchema = z.object({
   totals: z.object({
     issuedCents: z.number(),
@@ -476,8 +439,6 @@ export const financeOverviewSchema = z.object({
 });
 export type FinanceOverview = z.infer<typeof financeOverviewSchema>;
 
-// Billing readiness -------------------------------------------------------
-
 const billingReadinessStatusSchema = z.enum(BILLING_READINESS_STATUSES);
 const billingBlockerSchema = z.object({
   code: z.enum(BILLING_BLOCKER_CODES),
@@ -487,7 +448,6 @@ const billingBlockerSchema = z.object({
   scope: z.enum(BILLING_BLOCKER_SCOPES),
 });
 const integrationStateSchema = z.enum(BILLING_INTEGRATION_STATES);
-/** A line the order's document will charge, before it is written. */
 const billingPreviewLineSchema = z.object({
   kind: z.enum(["own", "calibration"]),
   description: z.string(),
@@ -497,7 +457,6 @@ const billingPreviewLineSchema = z.object({
   totalCents: nullableNumber,
   currency: nullableString,
 });
-/** A non-blocking check before the order is sent. */
 const billingReviewWarningSchema = z.object({
   code: z.enum(BILLING_REVIEW_WARNING_CODES),
   label: z.string(),
@@ -539,8 +498,6 @@ export const billingReadinessResponseSchema = z.object({
 export type BillingReadinessResponse = z.infer<
   typeof billingReadinessResponseSchema
 >;
-
-// Financial timeline ------------------------------------------------------
 
 const continuityStatusSchema = z.enum([
   "NOT_CONFIGURED",
@@ -603,7 +560,6 @@ const timelineReceiptSchema = z.object({
   reference: nullableString,
 });
 
-/** GET /api/finance/service-orders/:serviceOrderId/status */
 export const serviceOrderFinancialStatusSchema = z.object({
   serviceOrderId: z.number(),
   serviceOrderNumber: z.string(),
@@ -649,7 +605,6 @@ export type ServiceOrderFinancialStatus = z.infer<
   typeof serviceOrderFinancialStatusSchema
 >;
 
-/** GET /api/finance/customers/:customerId/timeline */
 export const customerFinancialTimelineSchema = z.object({
   customerId: z.number(),
   freshness: freshnessSchema,
@@ -689,9 +644,6 @@ export type CustomerFinancialTimeline = z.infer<
   typeof customerFinancialTimelineSchema
 >;
 
-// Certificate release -----------------------------------------------------
-
-/** A certificate's release state (the job's policy decision and its evidence). */
 export const certificateReleaseSchema = z.object({
   status: certificateReleaseStatusSchema,
   appliedPolicy: z
@@ -716,7 +668,6 @@ const ruleBaseShape = {
   updatedAt: z.string(),
 };
 
-/** A certificate-release policy as the settings list shows it. */
 const policySchema = z.object({
   ...ruleBaseShape,
   mode: policyModeSchema,
@@ -724,15 +675,12 @@ const policySchema = z.object({
 });
 export type CertificateReleasePolicy = z.infer<typeof policySchema>;
 
-/** An automatic-send rule as the settings list shows it. */
 const sendRuleSchema = z.object({
   ...ruleBaseShape,
   milestone: milestoneSchema,
   customerName: nullableString,
 });
 export type AutomaticSendRule = z.infer<typeof sendRuleSchema>;
-
-// Dashboards --------------------------------------------------------------
 
 const stageSchema = z.enum(OPERATIONS_TO_CASH_STAGES);
 const stageBucketSchema = z.object({
@@ -792,7 +740,6 @@ export const revenueLeakageSchema = z.object({
   alerts: z.array(
     z.object({
       serviceOrderId: z.number(),
-      /** Opaque id the dashboard links with; the serial never reaches a URL. */
       serviceOrderPublicId: z.string(),
       serviceOrderNumber: z.string(),
       customer: entityRefSchema,
@@ -859,10 +806,6 @@ export type LabCurrency = z.infer<typeof labCurrencySchema>;
 const dataSchema = <TShape extends z.ZodType>(shape: TShape) =>
   z.object({ data: shape });
 const idResultSchema = dataSchema(z.object({ id: z.number() }));
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "Financeiro";
 
@@ -945,12 +888,6 @@ export const financeEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
   }),
-  // Approved calibrations that can be billed on their own: none of a service
-  // order that is not canceled (opened from it or linked to it: the order's
-  // document charges it), none with a live billing document and no amendment
-  // (its original carries the charge). `createDocument` refuses a job of an
-  // order (`billing_jobs_in_service_order`) and an amendment
-  // (`billing_job_is_amendment`).
   listEligibleJobs: endpoint({
     method: "get",
     path: "/api/finance/documents/eligible-jobs",

@@ -6,7 +6,6 @@ import type {
 
 const digit = /\d/
 const optionalDigit = /\d?/
-// CNPJ alfanumérico (live July 2026): positions 1–12 may be alphanumeric, 13–14 stay numeric.
 const alnum = /[0-9a-zA-Z]/
 const cnpjMaskPattern: MaskitoMaskExpression = [
   alnum,
@@ -45,7 +44,6 @@ const cpfMaskPattern: MaskitoMaskExpression = [
   digit,
 ]
 
-// CNPJ letters are always uppercase A–Z; uppercase whatever the user types.
 const upperCase: MaskitoPostprocessor = ({ value, selection }) => ({
   value: value.toUpperCase(),
   selection,
@@ -61,7 +59,6 @@ export const cnpjMask: MaskitoOptions = {
 }
 
 export const cpfCnpjMask: MaskitoOptions = {
-  // Any letter ⇒ CNPJ (CPF is numeric-only); otherwise switch by digit count.
   mask: ({ value }) => {
     const raw = value.replace(/[^0-9a-zA-Z]/g, '')
     return /[a-zA-Z]/.test(raw) || raw.length > 11

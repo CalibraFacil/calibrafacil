@@ -1,12 +1,3 @@
-/**
- * services-contract.int.spec.ts: the cloud half of the service-catalog endpoint
- * definitions (`packages/contracts/src/endpoints/services.ts`). Every
- * client-facing services endpoint is called for real (real handlers, real
- * middleware, real Postgres) and its body is parsed with the response schema of
- * its definition. `mount` also checks each body in the integration tier
- * (`checkEndpointResponses`), so a drift fails the request itself.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { serviceEndpoints } from "@calibra-facil/contracts";
@@ -17,7 +8,6 @@ import { seedOrg, seedService } from "../../../../test/integration/seed";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -94,7 +84,6 @@ describe("services endpoints: real responses honor the definitions' response sch
     );
     expect(updated.tat).toBe(5);
 
-    // A put that changes nothing answers the stored row.
     await parsedBody(
       await servicesRouter.request(`/${created.id}`, {
         method: "PUT",

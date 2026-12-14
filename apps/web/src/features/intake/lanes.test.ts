@@ -20,7 +20,6 @@ describe('Entrada lanes (spec §3.1)', () => {
     expect(laneOfRequestStatus('PENDING')).toBe('triage')
     expect(laneOfRequestStatus('UNDER_REVIEW')).toBe('triage')
     expect(laneOfRequestStatus('APPROVED')).toBe('ready')
-    // Decided requests left Entrada.
     expect(laneOfRequestStatus('REJECTED')).toBeNull()
     expect(laneOfRequestStatus('CONVERTED')).toBeNull()
   })
@@ -69,7 +68,6 @@ describe('Entrada lanes (spec §3.1)', () => {
     const order = INTAKE_LANES.map((lane) => lane.id)
     const index = (lane: string | null) =>
       lane === null ? order.length : order.findIndex((id) => id === lane)
-    // Every legal request move keeps or advances the lane (or leaves Entrada).
     for (const from of CALIBRATION_REQUEST_STATUSES) {
       const fromLane = laneOfRequestStatus(from)
       if (fromLane === null) continue
@@ -100,7 +98,6 @@ describe('Entrada lanes (spec §3.1)', () => {
       { source: 'serviceOrder', status: 'quote_approved' },
       { source: 'serviceOrder', status: 'awaiting_calibration' },
     ])
-    // Requests are cloud-only: offline on the desktop they are not read.
     expect(
       intakeLaneReads('triage', undefined, {
         requests: false,

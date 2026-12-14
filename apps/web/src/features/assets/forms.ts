@@ -29,22 +29,12 @@ import {
   type FeatureFormValidationResult,
 } from '@/shared/forms/validation'
 
-/**
- * Unit options for the asset's base-unit picker, narrowed to the dominant
- * quantity kind of the selected asset type's field definition (e.g. a balance
- * → mg/g/kg, a paquímetro → length units). Falls back to every registry unit
- * when no field carries a recognizable unit.
- */
 export function baseMeasurementUnitOptions(
   definition: SpecificationFieldLike[] | null | undefined,
 ): readonly MeasurementUnit[] {
   const kind = dominantKindForAssetType(definition)
   return kind ? unitsForKind(kind) : MEASUREMENT_UNITS
 }
-
-// The lab does not author a calibration periodicity / next-calibration date.
-// Periodicity is the equipment owner's (customer's) decision, set in the client
-// portal (ISO/IEC 17025:2017 §7.8.4.3 + ILAC-G24 / OIML D 10).
 
 export type AssetFormData = {
   customerId: number | null
@@ -57,13 +47,8 @@ export type AssetFormData = {
   status: AssetStatus
   baseMeasurementUnit: MeasurementUnit | null
   lastCalibrationDate: Date | undefined
-  // Installation/commissioning date. Anchors the legal-metrology verification
-  // ceiling for regulated_interval.kind = 'max_months_from_install'.
   installedAt: Date | undefined
   comments: string
-  // Legal-metrology regime (Track 2) — set by the lab. WHEN 'LEGAL', the flat regulated-*
-  // fields are assembled into a RegulatedInterval (the verification periodicity fixed by
-  // regulation). The customer-owned calibration interval is never authored here.
   metrologyRegime: MetrologyRegime
   regulatedKind: RegulatedInterval['kind']
   regulatedValueMonths: string
@@ -114,8 +99,6 @@ export type MetrologyRegimeFormValues = Pick<
   | 'regulatedNote'
 >
 
-// The label maps read through getters: the text is resolved where a screen
-// reads it (at render), never frozen at import before a locale is active.
 export const METROLOGY_REGIME_LABELS: Record<MetrologyRegime, string> = {
   get INDUSTRIAL() {
     return t`Industrial (fora da metrologia legal)`
@@ -159,7 +142,6 @@ export const REGULATED_ANCHOR_LABELS: Record<string, string> = {
   },
 }
 
-/** Short regime labels for the segmented picker; the long form stays as the description. */
 export const METROLOGY_REGIME_SHORT_LABELS: Record<MetrologyRegime, string> = {
   get INDUSTRIAL() {
     return t`Industrial`
@@ -182,16 +164,6 @@ export function isRegulatedKind(
   return REGULATED_INTERVAL_KINDS.some((kind) => kind === value)
 }
 
-// =============================================================================
-// LEGAL-METROLOGY REGULATION CATALOG — auto-fill
-// =============================================================================
-
-/**
- * A row of the GLOBAL legal-metrology regulation catalog (Portaria → default regulated-
- * interval shape), fetched from `/api/legal-metrology-regulations`. Selecting one pre-fills
- * the editable regime fields — a default the lab can still override (suggestion-only).
- * Spec: `specs/legal-metrology-catalog/spec.md`.
- */
 export type LegalMetrologyRegulationCatalogEntry = {
   id: number
   category: string
@@ -205,33 +177,18 @@ export type LegalMetrologyRegulationCatalogEntry = {
   note: string | null
 }
 
-/**
- * Caveat shown next to a SECONDARY catalog entry's auto-filled reference — its exact DOU
- * article still needs operator re-confirmation before it backs a compliance certificate
- * (REQ-CATALOG-005).
- */
 export const REGULATION_CATALOG_SECONDARY_CAVEAT = '(verificar artigo no DOU)'
 
-/** The caveat as shown on screen, in the active language. */
 export function regulationCatalogSecondaryCaveat(): string {
   return t`(verificar artigo no DOU)`
 }
 
-/** REQ-CATALOG-005: a catalog entry whose provenance is `secondary` triggers the caveat. */
 export function isSecondaryRegulationProvenance(entry: {
   provenance: 'primary' | 'secondary'
 }): boolean {
   return entry.provenance === 'secondary'
 }
 
-/**
- * REQ-CATALOG-004: derive the regime-field patch from a selected catalog entry. Populates
- * `regulatedKind`, the scalar `valueMonths` (where the kind carries one), `anchor`,
- * `regulationReference`, and `operationalizedByDelegate`. For `per_technology` the catalog
- * binds a per-technology MAP (not one period), so the technology + months are cleared for
- * the lab to pick from `byTechnology` (see `regulationTechnologyPatch`). The lab can still
- * override ANY field afterward — the patch is merged into the form, never locked.
- */
 export function regulationCatalogToRegimePatch(
   entry: LegalMetrologyRegulationCatalogEntry,
 ): Partial<MetrologyRegimeFormValues> {
@@ -252,8 +209,6 @@ export function regulationCatalogToRegimePatch(
       entry.valueMonths !== null ? String(entry.valueMonths) : ''
   }
   if (entry.kind === 'per_technology') {
-    // The lab must pick which technology applies to THIS instrument; reset both so a
-    // stale value from a previously-selected entry never leaks.
     patch.regulatedTechnology = ''
     patch.regulatedValueMonths = ''
   }
@@ -263,10 +218,6 @@ export function regulationCatalogToRegimePatch(
   return patch
 }
 
-/**
- * REQ-CATALOG-004 (per_technology): once the lab picks a technology from a `per_technology`
- * entry's `byTechnology` map, fill the technology + its regulated months.
- */
 export function regulationTechnologyPatch(
   entry: LegalMetrologyRegulationCatalogEntry,
   technology: string,
@@ -284,12 +235,6 @@ type RegulatedFormFieldKey =
   | 'regulatedTechnology'
   | 'regulatedAnchor'
 
-/**
- * Assemble the structured RegulatedInterval (Track 2) from the flat lab-form fields, or
- * null when the regime is not LEGAL. The result is validated by RegulatedIntervalSchema in
- * the parse step (so an empty reference / non-integer months surfaces as a field error).
- * Spec: REQ-MLR-062/063.
- */
 export function buildRegulatedIntervalFromForm(
   data: MetrologyRegimeFormValues,
 ): RegulatedInterval | null {
@@ -356,11 +301,6 @@ function regulatedFieldFor(
   }
 }
 
-/**
- * Reverse of buildRegulatedIntervalFromForm: derive the flat lab-form fields from a stored
- * asset's regime + regulated interval, to pre-fill the edit form.
- */
-/** The regulated interval of a stored asset, as the edit form reads it. */
 export type StoredRegulatedInterval = {
   kind: RegulatedInterval['kind']
   valueMonths?: number
@@ -371,11 +311,6 @@ export type StoredRegulatedInterval = {
   note?: string
 }
 
-/**
- * Reads the untyped `regulatedInterval` column of an asset the way the edit
- * form needs it; anything that is not an interval (null, an unknown kind, a
- * missing reference) is no interval.
- */
 export function readStoredRegulatedInterval(
   value: unknown,
 ): StoredRegulatedInterval | null {
@@ -448,13 +383,6 @@ export type AssetFormMissingRequirement = {
   label: string
 }
 
-/**
- * Live readiness for the create form: which REQUIRED inputs are still empty,
- * in visual order. Drives the footer summary ("Faltam: tipo, nome…") without
- * running the full parse on every keystroke. Mirrors the required rules in
- * `parseAssetForm` (customer, type, name, tag, serial, mass base unit and the
- * asset type's required specifications) — keep the two in sync.
- */
 export function listMissingAssetRequirements(
   data: Pick<
     AssetFormData,

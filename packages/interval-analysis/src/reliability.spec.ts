@@ -8,7 +8,6 @@ import {
 } from "./reliability";
 
 describe("summarizeReliability", () => {
-  // REQ-ENGINE-002/003: UNKNOWN excluded from both numerator and denominator.
   it("excludes UNKNOWN from R and reports coverage", () => {
     const s = summarizeReliability([
       "CONFORMING",
@@ -40,7 +39,6 @@ describe("m5Estimate (REQ-ENGINE-004 oracle)", () => {
     expect(e.lambda0).toBeCloseTo(0.034621, 5);
     expect(e.intervalMonths).toBeCloseTo(4.694, 2);
   });
-  // REQ-ENGINE-010 edge cases.
   it("R=1 → λ₀=0, interval=∞ (clamped to maxMonths by the caller)", () => {
     const e = m5Estimate({
       populationN: 10,

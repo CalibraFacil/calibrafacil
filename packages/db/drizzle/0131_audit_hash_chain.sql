@@ -1,46 +1,3 @@
--- Tamper evidence for the audit trail: a per-organization hash chain on job_audit_log
--- (roadmap 2, B1; ISO/IEC 17025 7.5.2, 8.4, 7.11.3).
---
--- Revoking UPDATE/DELETE (migration 0130) keeps the application from rewriting history; this
--- makes a rewrite by anyone else (the owner, a restored backup, a superuser) DETECTABLE.
---
---   * job_audit_log gains chain_seq (1, 2, 3... within the organization), prev_hash and row_hash
---     = sha256(prev_hash || 'job_audit_log' || LF || chain_seq || LF || canonical row), where the
---     canonical row is the jsonb text of the nine immutable columns (id, organization_id, job_id,
---     action, changes, performed_by, performed_at, ip_address, reason; NULLs left out).
---   * A BEFORE INSERT trigger assigns all three under a per-organization advisory lock
---     (pg_advisory_xact_lock(hashtextextended('job_audit_log:<org>', 7041)), held to COMMIT or
---     ROLLBACK): concurrent writers of one organization are serialised and cannot fork the chain;
---     the unique index on (organization_id, chain_seq) refuses a fork even where the lock does not
---     apply (REPEATABLE READ / SERIALIZABLE read a stale head). The lock lives in its own bigint
---     keyspace, apart from the two-int advisory locks of the numbering code. A transaction that
---     takes a row lock AFTER its first audit insert while another takes it before can deadlock
---     (Postgres detects it, 40P01): write the audit row last. An INSERT cannot choose its own
---     chain values: the trigger overwrites them. A row without organization (an orphan of
---     migration 0118) is left unchained.
---   * Existing rows are chained here, per organization in id order, by
---     calibra_audit_chain_backfill (owner-only; the append-only trigger yields to the owner hatch
---     of migration 0130 for the call). The table is locked SHARE ROW EXCLUSIVE for the migration so
---     no unchained row can slip in between the backfill and the trigger. It reads the table once
---     and updates each row once, so it is linear; there is no production data to speak of.
---   * calibra_audit_chain_verify(table, org) recomputes an organization's chain and returns the
---     first break (a row edited, a link deleted from the middle or the head, a row that never got
---     a link). The daily cron `audit-chain-verify` and `apps/api/src/cli/verify-audit-chain.ts`
---     call it for every organization, record a checkpoint (the head) so that a deletion of the
---     TAIL between two runs is caught too, and alert on a mismatch. Anchoring the head with an
---     external timestamp (ACT) is not done here (roadmap 2 B4): the checkpoint event is the hook.
---
--- Other evidence tables are not chained yet: organization_event_log has foreign-key columns that
--- Postgres rewrites (ON DELETE SET NULL), so a chain over it must leave them out
--- (calibra_audit_chain_columns); two chains per organization also raise the lock-ordering risk
--- above. Adding one is a column set, the column list, an index and a trigger.
---
--- Idempotent (IF NOT EXISTS / CREATE OR REPLACE / DROP TRIGGER IF EXISTS; the backfill only touches
--- rows without a link), because this project applies migration DDL by hand and the drizzle
--- bookkeeping table lags behind it. Functions and triggers are not expressible in schema.ts, so
--- the same objects are repeated in sql/schema-extras.sql (used to build new databases); the
--- columns and the index are in schema.ts. packages/db/src/audit-chain-sql.test.ts keeps the copies
--- equal.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
 LOCK TABLE public.job_audit_log IN SHARE ROW EXCLUSIVE MODE;
@@ -51,13 +8,6 @@ ALTER TABLE public.job_audit_log
   ADD COLUMN IF NOT EXISTS row_hash bytea;
 --> statement-breakpoint
 -- BEGIN verbatim: audit_hash_chain_functions
--- The columns a chained table's hash covers, in no particular order (the canonical
--- text sorts them). A column NOT listed is not covered: that is how the foreign-key
--- ON DELETE SET NULL columns of an event log (rewritten by Postgres when a user or
--- unit is deleted) stay out of a chain, and how a column added later stays out until
--- a migration adds it here. Adding a table to the chain: list it here, add a column
--- set (chain_seq bigint, prev_hash bytea, row_hash bytea), a unique index on
--- (organization_id, chain_seq) and the BEFORE INSERT trigger below.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_columns(p_table text)
 RETURNS text[]
 LANGUAGE sql IMMUTABLE
@@ -71,10 +21,6 @@ AS $$
   END
 $$;
 --> statement-breakpoint
--- The canonical text of a row: a jsonb object of the covered columns that are not NULL
--- (jsonb text is deterministic: keys sorted, one spacing). A NULL column and an absent
--- one hash the same, so a column that a later migration adds to the list does not
--- change the hash of the rows written before it.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_content(p_table text, p_row jsonb)
 RETURNS text
 LANGUAGE sql IMMUTABLE
@@ -88,8 +34,6 @@ AS $$
     FROM unnest(public.calibra_audit_chain_columns(p_table)) AS c(k)
 $$;
 --> statement-breakpoint
--- row_hash = sha256(prev_hash || table || LF || chain_seq || LF || canonical row). The first
--- link of a chain has no prev_hash (NULL, hashed as the empty string).
 CREATE OR REPLACE FUNCTION calibra_audit_chain_hash(
   p_table text, p_seq bigint, p_prev bytea, p_row jsonb
 )
@@ -105,24 +49,6 @@ AS $$
   )
 $$;
 --> statement-breakpoint
--- BEFORE INSERT trigger: links the new row to the head of its organization's chain.
---
--- Serialisation. The head is "the row with the highest chain_seq of this organization", so two
--- transactions must not read it at the same time: each takes
--- pg_advisory_xact_lock(hashtextextended('<table>:<organization>', 7041)) first and keeps it to
--- COMMIT or ROLLBACK, so the next writer reads the head the previous one left (READ COMMITTED:
--- the head SELECT is a new statement, after the lock). One bigint key per (table, organization),
--- a keyspace apart from the two-int advisory locks of the application (certificate and billing
--- numbering) and from its hashtextextended(..., 0) lock; it is never held while waiting for
--- another advisory lock. Cost: transactions that write an audit row for the same organization run
--- one after the other from their first audit insert on; a transaction that takes a row lock AFTER
--- its first audit insert while another takes it BEFORE can deadlock (Postgres detects it, 40P01,
--- and aborts one), so write the audit row last. Under REPEATABLE READ or SERIALIZABLE the head
--- read can be stale; the unique index on (organization_id, chain_seq) then refuses the fork (23505)
--- instead of letting it happen.
--- Whatever chain_seq, prev_hash or row_hash an insert carries is overwritten: the application
--- cannot choose its place in the chain. A row without an organization (an orphan of migration
--- 0118) is left unchained.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_before_insert()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -158,8 +84,6 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- The head of an organization's chain: its last link and the number of links. No row when the
--- organization has none.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_head(p_table text, p_org text)
 RETURNS TABLE (out_chain_seq bigint, out_row_hash bytea, out_links bigint)
 LANGUAGE plpgsql STABLE
@@ -179,9 +103,6 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- The row_hash of one link, or NULL when the organization has no such link: what a checkpoint
--- (the head some earlier verification recorded) is compared with, so a deletion of the TAIL of a
--- chain, which the chain itself cannot show, is caught by the next run.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_link_hash(p_table text, p_org text, p_seq bigint)
 RETURNS bytea
 LANGUAGE plpgsql STABLE
@@ -201,13 +122,6 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- Recomputes an organization's chain and returns its FIRST break (no row = intact):
---   sequence_gap        the link is not the one after its predecessor (a link was deleted, or the
---                       first one is not 1)
---   prev_hash_mismatch  prev_hash is not the predecessor's row_hash
---   row_hash_mismatch   the stored content does not hash to row_hash (a row was edited)
---   unchained_row       a row of the organization that never got a link (trigger bypassed)
--- out_row_id names the row to look at (for a gap, the first row after the hole). Read-only.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_verify(p_table text, p_org text)
 RETURNS TABLE (
   out_row_id integer,
@@ -263,20 +177,11 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- Links the rows of a chained table that have no link yet (a table that existed before its chain,
--- or rows written with the trigger disabled), per organization, in id order, after the current
--- head. With p_rebuild the organization's links are dropped first and the whole chain is
--- recomputed in id order: for the demo seed, which back-dates audit rows on purpose, and for an
--- audited repair; it deliberately rewrites history, which is why it is owner-only (the append-only
--- trigger yields to calibra.allow_audit_rewrite for the table owner, set here for the call).
--- Returns the number of links written. p_org NULL = every organization.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_backfill(
   p_table text, p_org text DEFAULT NULL, p_rebuild boolean DEFAULT false
 )
 RETURNS bigint
 LANGUAGE plpgsql
--- public stays on the path: the UPDATEs below fire the append-only trigger, whose own
--- unqualified calls (calibra_history_rewrite_allowed) resolve under this function's setting.
 SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE

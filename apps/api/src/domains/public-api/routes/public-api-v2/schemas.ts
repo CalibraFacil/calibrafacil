@@ -74,12 +74,6 @@ export const CancelRequestPublicSchema = z.object({
   reason: z.string().trim().min(3),
 });
 
-/**
- * A webhook target. https only in production, no credentials in the URL, and
- * not an IP literal in a private, loopback, link-local or similar range. A host
- * NAME is judged when it resolves, at delivery time (`safeOutboundFetch`), so a
- * name that later points inside the network is refused then.
- */
 const WebhookTargetUrlSchema = z
   .string()
   .trim()
@@ -123,13 +117,6 @@ export const ReportQuerySchema = z.object({
   unitIds: z.string().optional(),
 });
 
-/**
- * Public `PATCH /jobs/:id` edits plain fields only. `status` is deliberately
- * not editable here: the full JobStatus enum would let a `jobs:write` key set
- * APPROVED (or revive SUPERSEDED) with no approver and none of the release
- * gates. Every transition has its own endpoint (`/submit`, `/reject`,
- * `DELETE` to cancel) and approval is refused to API keys altogether.
- */
 export const PublicUpdateJobSchema = UpdateJobSchema.omit({
   status: true,
 }).extend({

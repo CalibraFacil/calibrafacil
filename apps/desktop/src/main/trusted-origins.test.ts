@@ -17,10 +17,8 @@ describe("isTrustedUrl", () => {
   });
 
   it.each([
-    // Real host is evil.example; the trusted origin is only userinfo.
     "app://calibra-facil@evil.example/",
     "app://calibra-facil:pw@evil.example/",
-    // A hostname that merely starts with the trusted one.
     "app://calibra-facil.evil/",
     "app://calibra-facil.evil.example/",
     "app://evil.calibra-facil/",
@@ -31,7 +29,6 @@ describe("isTrustedUrl", () => {
     "app:calibra-facil",
     "app:///calibra-facil/",
     "app//calibra-facil/",
-    // Wrong scheme with the right host.
     "http://calibra-facil/",
     "https://calibra-facil/",
   ])("rejects the packaged-origin bypass %s", (url) => {
@@ -54,8 +51,6 @@ describe("isTrustedUrl", () => {
   });
 
   it("agrees with the browser that a backslash ends the authority", () => {
-    // WHATWG parsing makes this origin http://localhost:5173 with the path
-    // `/@evil.example/`, which is what Chromium would load too.
     expect(
       isTrustedUrl("http://localhost:5173\\@evil.example/", unpackaged),
     ).toBe(true);
@@ -65,12 +60,10 @@ describe("isTrustedUrl", () => {
   });
 
   it.each([
-    // The review's example: the host is evil.example.
     "http://localhost:5173@evil.example/",
     "http://localhost:5173:pw@evil.example/",
     "http://127.0.0.1:5173@evil.example/",
     "http://evil.example/@localhost:5173/",
-    // Prefix-sharing hosts and ports.
     "http://localhost:51730/",
     "http://localhost:517/",
     "http://localhost:5173.evil.example/",
@@ -78,17 +71,14 @@ describe("isTrustedUrl", () => {
     "http://localhost.:5173/",
     "http://127.0.0.1:51730/",
     "http://127.0.0.1.evil.example:5173/",
-    // Same host, different port or scheme.
     "http://localhost/",
     "http://localhost:80/",
     "https://localhost:5173/",
-    // Encoded variants.
     "http://localhost%3A5173@evil.example/",
     "http://localhost%3a5173/",
     "http://localhost:5173%2F@evil.example/",
     "http://localhost:5173%40evil.example/",
     "http://%6Cocalhost:5173.evil.example/",
-    // Not a web URL at all.
     "file:///etc/passwd",
     "javascript:alert(1)",
     "data:text/html,<script>1</script>",

@@ -28,13 +28,6 @@ const PRIORITY_LABELS: Record<
   warranty: msg`Garantia`,
 }
 
-/**
- * The service order's header (record direction B): the instrument as the
- * human title, the OS number muted beside it, the one status badge and the
- * `⋯` panel; then one identity line with the three facts that tell the order
- * apart (customer, instrument tag, serial). The primary is in the rail's
- * next-action card; every other fact is in `ServiceOrderProperties`, once.
- */
 export function ServiceOrderRecordHeader({
   order,
   actions,
@@ -113,19 +106,11 @@ export function ServiceOrderRecordHeader({
   )
 }
 
-/**
- * The order's properties, each fact once: the intake (when it came in, what
- * the customer reported, the condition and accessories), the priority, where
- * the service happens, the unit and the instrument type. The customer, tag
- * and serial are the header's identity line; the quotes, the execution and
- * the delivery are the stages' evidence.
- */
 export function ServiceOrderProperties({
   order,
   children,
 }: {
   order: ServiceOrderDetail
-  /** Facts read from elsewhere (billing, the e-mails), after the order's own. */
   children?: ReactNode
 }) {
   return (

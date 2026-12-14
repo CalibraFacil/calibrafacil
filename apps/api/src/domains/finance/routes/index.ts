@@ -41,6 +41,5 @@ export const financeRouter = createRouter<{ Variables: AuthVariables }>()
   .route("/", financeTimelineRouter)
   .route("/erp", financeErpRouter);
 
-// The ERP / Conta Azul integration routes are mounted next to the finance ones.
 export { integrationsRouter } from "./integrations";
 export { omieIntegrationsRouter } from "./integrations-omie";

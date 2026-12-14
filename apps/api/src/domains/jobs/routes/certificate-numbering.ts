@@ -116,9 +116,6 @@ mount(
   [
     ...requireLabProtected,
     requireOrgType("LAB"),
-    // The profile is keyed on organizationId and numbers every unit's
-    // certificates, so changing it is an organization-level settings write
-    // (owner/admin) — not something a single-unit unit_admin may do.
     requirePermission({ settings: ["update"] }),
   ],
   async (c, { body: input }) => {
@@ -174,7 +171,6 @@ mount(
 
         if (!saved) throw new Error("Falha ao salvar perfil");
 
-        // Audit row commits atomically with the change (ISO 17025 §7.5/§8.4).
         await ctx.o.insert(certificateNumberingAuditLog).values({
           organizationId: memberData.organizationId,
           profileId: saved.id,
@@ -206,7 +202,6 @@ mount(
   },
 );
 
-// GET /audit-log: no SDK method calls it, so no endpoint definition.
 certificateNumberingRouter.get(
   "/audit-log",
   ...requireLabProtected,

@@ -7,23 +7,12 @@ type NativeNotificationHostDeps = {
   currentWindow(): BrowserWindow | null;
   focusWindow(): void;
   deepLinks: Pick<DeepLinkInbox, "deliver">;
-  /** The Windows taskbar overlay image. */
   overlayIconPath: string;
 };
 
-/**
- * The OS side of notifications: the unread badge and the native toast. What to
- * announce is decided elsewhere (`NotificationAnnouncer`); this only performs
- * it.
- */
 export class NativeNotificationHost {
   constructor(private readonly deps: NativeNotificationHostDeps) {}
 
-  /**
-   * macOS and Linux take a numeric badge; Windows only takes a 16x16 taskbar
-   * overlay, which carries presence rather than a count. `resolveUnreadBadge`
-   * owns that decision so it can be tested without Electron.
-   */
   applyUnreadBadge(unreadCount: number) {
     const effect = resolveUnreadBadge(unreadCount, process.platform);
 
@@ -42,7 +31,6 @@ export class NativeNotificationHost {
       }
 
       const overlay = nativeImage.createFromPath(this.deps.overlayIconPath);
-      // A missing or unreadable asset must not throw inside an IPC handler.
       if (overlay.isEmpty()) return;
 
       window.setOverlayIcon(overlay, effect.description);
@@ -61,8 +49,6 @@ export class NativeNotificationHost {
       this.deps.focusWindow();
       if (!request.actionPath) return;
 
-      // Buffered like an OS deep link, so a click during a reload is not lost.
-      // The path was already validated when the notification was built.
       this.deps.deepLinks.deliver(request.actionPath);
     });
 

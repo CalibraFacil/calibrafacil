@@ -45,7 +45,6 @@ describe('reviewColumnShortLabel', () => {
     expect(reviewColumnShortLabel(column('Leitura (L)', 'before'))).toBe(
       'Antes do ajuste · L',
     )
-    // A label that already names the phase passes through.
     expect(reviewColumnShortLabel(column('Leitura antes (L)', 'before'))).toBe(
       'L',
     )

@@ -25,7 +25,6 @@ import {
   AssetRecordHeader,
 } from './asset-record-header'
 
-// cmdk (the "⋯" action panel) measures items and scrolls the active one.
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
@@ -34,8 +33,6 @@ globalThis.ResizeObserver ??= class {
 Element.prototype.scrollIntoView ??= function scrollIntoView() {}
 Element.prototype.getAnimations ??= () => []
 
-// The router link carries its target and search, so the test can read where
-// the primary command goes and what it prefills.
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     children,
@@ -134,7 +131,6 @@ describe('AssetRecordHeader', () => {
     expect(within(header).getByText('MHA-BAL-001')).toBeTruthy()
     expect(within(header).getByText('Ativo')).toBeTruthy()
     expect(within(header).getByText('XKUUX4B7A')).toBeTruthy()
-    // The name already carries the make and model: not repeated.
     expect(within(header).queryByText('Filizola BP-15')).toBeNull()
     expect(
       within(header)
@@ -142,7 +138,6 @@ describe('AssetRecordHeader', () => {
         .closest('a')
         ?.getAttribute('href'),
     ).toBe('/dashboard/clients/$id/overview')
-    // The primary is not in the header: it is in the rail's card.
     expect(
       within(header).queryByRole('link', { name: /Nova calibração/ }),
     ).toBeNull()
@@ -176,7 +171,6 @@ describe('AssetRecordHeader', () => {
       customerId: 2,
       assetId: 7,
     })
-    // The other way in (the counter's OS) stays visible beside it.
     expect(links[1]?.textContent).toMatch(/Nova OS/)
     expect(links[1]?.getAttribute('href')).toBe('/dashboard/service-orders/new')
   })

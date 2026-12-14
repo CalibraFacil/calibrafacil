@@ -46,23 +46,19 @@ vi.mock('@/runtime/use-operation-availability', () => ({
 
 import { JobDetailPage } from './detail-page'
 
-// cmdk (the "⋯" action panel) measures items and scrolls the active one.
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
   disconnect() {}
 }
 Element.prototype.scrollIntoView ??= function scrollIntoView() {}
-// Base UI waits for a popup's exit animations; jsdom has none to wait for.
 Element.prototype.getAnimations ??= () => []
 
-/** The secondary commands live in the record's "⋯" panel: open it. */
 function openActions() {
   const trigger = screen.queryByRole('button', { name: 'Ações da calibração' })
   if (trigger) fireEvent.click(trigger)
 }
 
-// "Trocar técnico" once someone is assigned (the fixture has a technician).
 const ASSIGN_ACTION = /^(Atribuir|Trocar) técnico$/
 
 function renderDetail(status: JobStatus) {
@@ -92,8 +88,6 @@ describe('JobDetailPage assign action', () => {
   it('shows the assign action for a job under review, next to approve and reject', () => {
     renderDetail('REVIEW')
 
-    // Approve is the one primary and the return its visible secondary, both
-    // in the decision card; assign (and the return again) in the "⋯" panel.
     expect(screen.getByRole('button', { name: /Aprovar/ })).toBeTruthy()
     expect(
       screen.getByRole('button', { name: 'Devolver para correção' }),

@@ -92,7 +92,6 @@ describe("StatusBadge", () => {
 
     const badge = screen.getByText("Em revisão");
     expect(badge.hasAttribute("tabindex")).toBe(false);
-    // A tap in a row belongs to the row (it opens the peek), not to the badge.
     await act(async () => {
       fireEvent.pointerDown(badge, { pointerType: "touch" });
       fireEvent.click(badge);

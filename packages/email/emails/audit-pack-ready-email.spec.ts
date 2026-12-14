@@ -1,10 +1,3 @@
-/**
- * Audit pack ready email — renders the REAL template to HTML and
- * asserts the values a customer needs actually appear in the output (same
- * tautology guard as the service-order email specs: mocking the template and
- * asserting props cannot prove the fields reach the customer).
- */
-
 import { describe, it, expect } from "vitest";
 import { render } from "@react-email/components";
 import { AuditPackReadyEmail } from "./audit-pack-ready-email";

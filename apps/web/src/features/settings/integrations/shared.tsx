@@ -4,10 +4,6 @@ import { t } from '@lingui/core/macro'
 
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * Compact read-only metric. Numbers use tabular-nums so live counters and
- * dates never cause horizontal jitter when they update.
- */
 export function MetricTile({
   hint,
   label,
@@ -111,7 +107,6 @@ export function ChecklistRow({
   )
 }
 
-/** Pulsing presence indicator for connection state. */
 export function LiveDot({ active }: { active: boolean }) {
   return (
     <span className="relative flex size-2">
@@ -128,12 +123,6 @@ export function LiveDot({ active }: { active: boolean }) {
   )
 }
 
-/**
- * Omie's logo: its own symbol (the "o" with the play triangle, from Omie's
- * favicon.svg) with "mie" traced from the logo on its sign-in page, the only
- * public file of the wordmark. Shown to identify the integration, like Conta
- * Azul's.
- */
 export function OmieLogo({ className }: { className?: string }) {
   return (
     <span

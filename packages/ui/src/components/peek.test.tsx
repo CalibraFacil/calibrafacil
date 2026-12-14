@@ -146,7 +146,6 @@ describe("Peek", () => {
     await openFromRow();
 
     expect(document.querySelector("[data-slot=peek-backdrop]")).toBeNull();
-    // A click on another row does not dismiss it.
     act(() => {
       fireEvent.pointerDown(
         screen.getByRole("button", { name: "Linha 0115/2026" }),

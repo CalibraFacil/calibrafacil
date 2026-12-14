@@ -5,7 +5,6 @@ import { UpdateOrganizationProfileSchema } from "@calibra-facil/schemas";
 import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/** The laboratory profile as `PATCH /api/organization/profile` answers it. */
 export const organizationProfileResponseSchema = z.object({
   cnpj: nullableString,
   accreditationNumber: nullableString,

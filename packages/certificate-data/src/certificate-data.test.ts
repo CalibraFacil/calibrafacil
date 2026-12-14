@@ -6,12 +6,6 @@ import {
   type CertificateJobData,
 } from "./certificate-data.js";
 
-/**
- * The first direct coverage of the job → certificate-cell mapping. Every
- * assertion here answers "why did this certificate cell get this value"
- * without a database, R2 or LibreOffice.
- */
-
 function goldenJob(): CertificateJobData {
   return {
     jobId: "CAL-2026-0042",
@@ -161,8 +155,6 @@ describe("buildCertificateData", () => {
   it("maps certificate identity, verification URL and pt-BR dates", () => {
     const certificate = section("certificate");
     expect(certificate.number).toBe("CAL-2026-0042");
-    // The verification page lives on the deployment's own VERIFY_URL /
-    // PORTAL_APP_URL; the token is what the certificate data contributes.
     expect(certificate.verificationUrl).toBe(
       certificateVerificationUrl("tok-abc123"),
     );
@@ -172,8 +164,6 @@ describe("buildCertificateData", () => {
   });
 
   it("REQ-FMT-2: prints approval and performance on the laboratory's day, not the UTC day", () => {
-    // 22:30 and 23:30 in São Paulo are already the next UTC day: the UTC day
-    // printed on the certificate was one day late.
     const job = goldenJob();
     job.performedAt = new Date("2026-06-10T01:30:00Z");
     job.approvedAt = new Date("2026-06-13T02:30:00Z");
@@ -200,7 +190,6 @@ describe("buildCertificateData", () => {
   it("converts asset capacity and division to the base measurement unit", () => {
     const asset = section("asset");
     expect(asset.capacityText).toBe("220 g");
-    // 0.1 mg → 0.0001 g in the asset's base unit.
     expect(asset.divisionText).toBe("0,0001 g");
   });
 
@@ -233,16 +222,11 @@ describe("buildCertificateData", () => {
     expect(expanded.key).toBe("U");
 
     const resultsDisplay = section("resultsDisplay");
-    // ≥1e9 effective degrees of freedom render as "infinito".
     expect(resultsDisplay.veff).toBe("infinito");
-    // Characterizes current behavior: derived decimals clamp at 6, so an
-    // 0.0001 mg error converted to the g base unit (1e-7) displays as zero.
     expect(resultsDisplay.erro).toBe("0,000000");
   });
 
   it("truncates a fractional veff (GUM G.4.1), as the engine entered the t table", () => {
-    // CAL-2026-0093, 10 g: ν_eff = 138,74; k came from t at ν = 138, so the
-    // template must say 138, not the rounded 139.
     const job = goldenJob();
     const data = buildCertificateData({
       ...job,
@@ -285,13 +269,7 @@ describe("buildCertificateData", () => {
   });
 });
 
-/**
- * ISO/IEC 17025 §7.8 content items — see docs/referencias/iso-17025-7.8-conteudo.md. Each is a field an assessor
- * looks for, so the projection must carry it verbatim or omit it honestly; it
- * must never synthesise one.
- */
 describe("§7.8 content items", () => {
-  /** Narrow without a type assertion — the repo bans `as`. */
   function recordOf(value: unknown): Record<string, unknown> {
     if (value === null || typeof value !== "object") {
       throw new Error(`Expected an object, got ${typeof value}`);
@@ -313,7 +291,7 @@ describe("§7.8 content items", () => {
     const job = goldenJob();
     job.serviceOrder = {
       inmetroRepairMarkNumber: null,
-      receivedAt: "2026-06-01T15:00:00Z", // a moment: noon in the lab, 01/06
+      receivedAt: "2026-06-01T15:00:00Z",
       intakeCondition: "Prato riscado, sem avaria funcional",
       accessories: "Cabo de força, capa",
     };
@@ -327,8 +305,6 @@ describe("§7.8 content items", () => {
   });
 
   it("§7.8.2.1(h)/(g): leaves them null when the job has no service order", () => {
-    // In-loco calibration, or an item handed straight to the bench: there was
-    // no receipt event, and §7.8.2.1 permits omission with valid reason.
     const serviceOrder = at(buildCertificateData(goldenJob()), "serviceOrder");
 
     expect(serviceOrder.receivedAt).toBeNull();
@@ -394,9 +370,6 @@ describe("§7.8 content items", () => {
   });
 
   it("§7.8.4.1(c): never guesses the calibrating body from the certificate number", () => {
-    // Regression guard: `issuer` must not fall back to
-    // `certificateNumber.split("-")[0]`, which would print "RBC" — a string
-    // fragment — as the laboratory that established traceability.
     const job = goldenJob();
     job.standardsSnapshot = (job.standardsSnapshot ?? []).map((standard) => ({
       ...standard,

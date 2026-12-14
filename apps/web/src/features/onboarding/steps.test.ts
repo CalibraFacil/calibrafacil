@@ -58,8 +58,6 @@ describe('buildActivationChecklistView', () => {
   })
 
   it('leaves every other step unlocked, since they do not depend on each other', () => {
-    // The A1 certificate is often held by someone other than whoever is doing
-    // setup. Nothing else may wait on it.
     const view = buildActivationChecklistView(checklist())
 
     expect(
@@ -142,13 +140,10 @@ describe('onboarding search', () => {
   })
 
   it('drops an unrecognised step rather than rejecting the page', () => {
-    // A stale link in someone's history should still open the screen.
     expect(validateOnboardingSearch({ onboarding: 'nope' })).toEqual({})
   })
 
   it('passes every other search param through untouched', () => {
-    // The jobs list is already linked to with a status filter. A validator
-    // that dropped what it did not recognise would break links that work.
     expect(
       validateOnboardingSearch({ status: 'IN_PROGRESS', page: 2 }),
     ).toEqual({ status: 'IN_PROGRESS', page: 2 })

@@ -1,25 +1,4 @@
 #!/bin/sh
-# Restore drill: prove that a backup taken by the `backup` service can be restored.
-# Run by .github/workflows/restore-drill.yml, and by hand against any disposable
-# PostgreSQL:
-#
-#   deploy/backup/drill.sh postgres://calibra:calibra@localhost:5432/calibra
-#
-# The argument is the owner's URL of a database that already has the schema and
-# some data (pnpm --dir packages/db db:bootstrap, then create-lab). The script
-#
-#   1. records the exact row count of every table of the source,
-#   2. takes a backup with the real backup image (deploy/backup/Dockerfile) and again
-#      encrypted with age (when the age binary is installed),
-#   3. restores each dump with deploy/restore.sh into a NEW database on the same
-#      server, which also runs the migrations and verify-audit-chain, and requires
-#      the row counts to be identical to step 1,
-#   4. checks the refusals: no overwrite of a non-empty database without --force,
-#      a damaged dump leaves the target untouched, --force overwrites.
-#
-# Needs on PATH: docker, psql and pg_restore (the server's major version or newer),
-# pnpm and bun (for the migration and audit-chain checks of restore.sh), and age for
-# the encrypted leg. The temporary databases are dropped at the end.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -30,8 +9,6 @@ base_url=${source_url%/*}
 admin_url="$base_url/postgres"
 work=$(mktemp -d)
 image=${BACKUP_IMAGE:-calibrafacil-backup:drill}
-# The container writes as this user so the runner can read the dump (rootless
-# Docker maps root to the invoking user: set DRILL_DOCKER_USER=0:0 there).
 docker_user=${DRILL_DOCKER_USER:-$(id -u):$(id -g)}
 
 step() { printf '\n##### %s\n' "$*"; }
@@ -64,7 +41,7 @@ if [ -z "${BACKUP_IMAGE:-}" ]; then docker build -q -t "$image" "$here" > /dev/n
 mkdir -p "$work/backups"
 chmod 777 "$work/backups"
 
-backup() { # backup [ENV=VALUE...]
+backup() {
   docker run --rm --network host --user "$docker_user" \
     -v "$work/backups:/backups" \
     -e DATABASE_OWNER_URL="$source_url" -e BACKUP_FILES=false -e BACKUP_KEEP_MIN=1 \
@@ -79,7 +56,7 @@ encrypted=
 if command -v age > /dev/null && command -v age-keygen > /dev/null; then
   age-keygen -o "$work/identity.txt" 2> /dev/null
   recipient=$(age-keygen -y "$work/identity.txt")
-  sleep 1 # the dump name carries the time to the second
+  sleep 1
   backup -e BACKUP_AGE_RECIPIENT="$recipient"
   encrypted=$(ls "$work"/backups/dumps/calibra-*.dump.age)
   [ -s "$encrypted" ] || fail "no encrypted dump was written"
@@ -88,7 +65,7 @@ else
   echo "age is not installed: skipping the encrypted leg"
 fi
 
-restore() { # restore DATABASE [restore.sh arguments...]
+restore() {
   database=$1
   shift
   "$deploy/restore.sh" --target-url "$base_url/$database" "$@"
@@ -115,8 +92,6 @@ grep -q "Refusing to overwrite" "$work/refusal.log" || fail "the refusal does no
 step "4b. A damaged dump is refused and leaves the target empty"
 psql "$admin_url" -X -q -c "create database calibra_drill_bad"
 size=$(wc -c < "$plain" | tr -d ' ')
-# Cut inside the table of contents (not even listable) and half-way through the data
-# (listable, so the restore starts and must roll back as one transaction).
 for cut in 20000 $((size / 2)); do
   head -c "$cut" "$plain" > "$work/damaged.dump"
   status=0

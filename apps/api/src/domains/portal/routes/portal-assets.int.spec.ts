@@ -1,14 +1,3 @@
-/**
- * portal-assets.int.spec.ts: GET /units, /units/summary and /assets against a real Postgres and
- * the real portal middleware (only the portal session is mocked).
- *
- *   REQ-PAS-1  /units: the single customer is one unit, a group lists its branches by name
- *   REQ-PAS-2  /units/summary: per-unit counts, worst first, zero for a unit without instruments
- *   REQ-PAS-3  /assets: host and query validation, an empty page for no customer or another
- *              laboratory's host, the exact-id lookup, the in-lab filter, in-lab state and the
- *              latest approved certificate per instrument, the sort, pagination, and the group
- *              aggregate
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { addCalendarDays, labToday } from "@calibra-facil/shared";
 import { db } from "@calibra-facil/db";
@@ -173,7 +162,6 @@ describe("portal GET /units and /units/summary", () => {
 
     const body = await json("/units/summary");
 
-    // Sul (2 overdue) outranks Norte (1 overdue); the empty unit is last.
     expect(body.units.map((unit: { name: string }) => unit.name)).toEqual([
       "Sul",
       "Norte",
@@ -269,7 +257,6 @@ describe("portal GET /assets", () => {
     expect(inLab.data.map((row: { tag: string }) => row.tag)).toEqual(["EQ-1"]);
     expect(inLab.pagination.total).toBe(1);
 
-    // Descending by next calibration; the unscheduled instrument is last.
     const sorted = await json(
       "/assets?sortBy=nextCalibrationDate&sortDir=desc",
     );

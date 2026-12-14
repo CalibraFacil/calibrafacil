@@ -78,7 +78,6 @@ type PendingAction =
 export function StandardsListPage({
   onboardingStep,
 }: {
-  /** Set when the laboratory arrived here from the activation checklist. */
   onboardingStep?: ActivationStepId
 } = {}) {
   const navigate = useNavigate()
@@ -94,8 +93,6 @@ export function StandardsListPage({
     'status',
     parseAsStringLiteral([...STANDARDS_LIST_FILTERS, '']).withDefault(''),
   )
-  // The open flag is separate from the subject: a dialog that closes keeps
-  // naming the standard while it animates out.
   const [pending, setPending] = useState<{
     action: PendingAction
     open: boolean
@@ -105,8 +102,6 @@ export function StandardsListPage({
   const openAction = (action: PendingAction) =>
     setPending({ action, open: true })
 
-  // The box follows the keys; the list and count requests follow the committed
-  // value (URL), which trails the last key by the debounce.
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -164,8 +159,6 @@ export function StandardsListPage({
   })
 
   const tableMeta: StandardsTableMeta = {
-    // Going out of tolerance is a regulated decision: ask first. The other
-    // status moves are routine and reversible from the row menu.
     onStatusChange: (standard, status) => {
       if (status === 'OUT_OF_TOLERANCE') {
         openAction({ kind: 'out-of-tolerance', standard })
@@ -185,7 +178,6 @@ export function StandardsListPage({
     },
     {
       value: 'EXPIRING',
-      // The views panel's word ("Padrões a vencer"); the window is in the hint.
       label: t`A vencer`,
       count: counts.EXPIRING,
     },
@@ -208,8 +200,6 @@ export function StandardsListPage({
 
   const rows = data?.data ?? []
   const total = data?.pagination.total ?? 0
-  // A stale `?page=` is clamped (and written back to the URL) once the list
-  // answers; `isLoading` also covers that gap, so it never reads as "empty".
   const {
     page: currentPage,
     urlSync,
@@ -223,8 +213,6 @@ export function StandardsListPage({
     onPageChange: setPage,
   })
   const isFiltered = Boolean(search) || statusFilter !== ''
-  // Only a real answer says "nothing registered": a disabled query (the org is
-  // still resolving or switching) has no data yet and shows the skeleton.
   const hasNothingAtAll =
     !error && !isLoading && !isPlaceholderData && total === 0 && !isFiltered
 
@@ -239,8 +227,6 @@ export function StandardsListPage({
     void setStatusFilter(value === 'all' ? '' : value)
     void setPage(1)
   }
-  // The facts state the laboratory's standards, so they wait for an empty
-  // search (the counts follow the box).
   const facts: ListFact[] = []
   if (!search && counts[''] !== undefined) {
     const totalCount = counts['']
@@ -453,7 +439,6 @@ export function StandardsListPage({
   )
 }
 
-/** Phone layout: one stacked row per standard (the table needs width). */
 function StandardsMobileList({
   rows,
   isLoading,

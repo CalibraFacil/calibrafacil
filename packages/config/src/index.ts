@@ -7,19 +7,6 @@ import {
   workerRuntime,
 } from "./runtimes";
 
-/**
- * Validated configuration, one loader per runtime.
- *
- * Each loader reads an environment (default: `process.env`), checks every
- * variable of its runtime in one pass and returns a deeply frozen, typed
- * object, or throws one `ConfigError` that lists every problem (variable name
- * and reason, never a value).
- *
- * Code outside this package does not read `process.env`: a runtime loads its
- * configuration once at start-up (`loadApiConfig()`), and a library several
- * runtimes share reads its own concern (`readDatabaseConfig()`, ...).
- */
-
 export function loadApiConfig(env: EnvSource = currentEnv()) {
   return apiRuntime.load(env);
 }

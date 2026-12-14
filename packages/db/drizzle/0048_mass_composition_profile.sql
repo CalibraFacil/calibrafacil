@@ -1,13 +1,3 @@
--- Normalized catalog of mass composition-build profiles (the lab's available
--- buildup weights by class + nominal). Replaces the byte-identical
--- `compositionProfile: true` block that was copied onto every mass
--- reference_standard.certified_values. Single source of truth, one row per
--- (organization, profile_class, nominal_g), with provenance.
---
--- Additive only: this migration just creates the catalog. The corresponding
--- strip of compositionProfile entries out of reference_standard.certified_values
--- is performed by packages/db/scripts/backfill-mass-composition-profile.mjs
--- (run after this migration), so the migration stays safe/reversible on its own.
 CREATE TABLE IF NOT EXISTS "mass_composition_profile" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"organization_id" text NOT NULL,

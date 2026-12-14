@@ -91,7 +91,6 @@ describe('SavedViewTabs personal views (L1)', () => {
     const tab = await within(desktopTabs()).findByRole('button', {
       name: 'Revisões atrasadas',
     })
-    // The saved view matches the URL: it is the one pressed tab.
     expect(tab.getAttribute('aria-pressed')).toBe('true')
     expect(
       within(desktopTabs())

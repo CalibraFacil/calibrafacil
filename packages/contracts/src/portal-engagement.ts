@@ -17,17 +17,6 @@ import {
 import { nullableNumber, nullableString, paginationSchema } from "./common";
 import { serviceOrderStatusSchema } from "./endpoints/service-orders";
 
-/**
- * Response contracts for what the customer does in the portal: notifications,
- * out-of-tolerance notices, visits, calibration requests and service orders
- * (`/api/portal/*`). Wire schemas (see `jobs.ts`): validate only, unknown keys
- * allowed, timestamps are ISO strings.
- */
-
-// ---------------------------------------------------------------------------
-// Notifications
-// ---------------------------------------------------------------------------
-
 const portalNotificationItemSchema = z.object({
   id: z.number(),
   type: z.string(),
@@ -40,7 +29,6 @@ const portalNotificationItemSchema = z.object({
   readAt: nullableString,
 });
 
-/** GET /api/portal/notifications (cursor-paginated). */
 export const portalNotificationFeedResponseSchema = z.object({
   data: z.array(portalNotificationItemSchema),
   nextCursor: nullableNumber,
@@ -49,7 +37,6 @@ export type PortalNotificationFeedResponse = z.infer<
   typeof portalNotificationFeedResponseSchema
 >;
 
-/** GET /api/portal/notifications/unread-count and POST .../mark-all-read. */
 export const portalNotificationCountResponseSchema = z.object({
   count: z.number(),
 });
@@ -57,7 +44,6 @@ export type PortalNotificationCountResponse = z.infer<
   typeof portalNotificationCountResponseSchema
 >;
 
-/** POST /api/portal/notifications/mark-read */
 export const portalNotificationMarkReadResponseSchema = z.object({
   updatedIds: z.array(z.number()),
 });
@@ -70,7 +56,6 @@ const notificationChannelsSchema = z.object({
   email: z.boolean(),
 });
 
-/** GET and PUT /api/portal/notification-preferences. */
 export const portalNotificationPreferencesResponseSchema = z.object({
   digestFrequency: DigestFrequencySchema,
   emailEnabled: z.boolean(),
@@ -80,12 +65,7 @@ export type PortalNotificationPreferencesResponse = z.infer<
   typeof portalNotificationPreferencesResponseSchema
 >;
 
-// ---------------------------------------------------------------------------
-// Out-of-tolerance notices (ISO/IEC 17025 §7.10)
-// ---------------------------------------------------------------------------
-
 const portalOotNotificationSchema = z.object({
-  /** Opaque acknowledgment token, never a numeric database id. */
   id: z.string(),
   ncNumber: z.string(),
   certificateNumber: nullableString,
@@ -100,7 +80,6 @@ const portalOotNotificationSchema = z.object({
   unitName: nullableString,
 });
 
-/** GET /api/portal/oot-notifications */
 export const portalOotNotificationsResponseSchema = z.object({
   data: z.array(portalOotNotificationSchema),
   counts: z.object({ total: z.number(), pending: z.number() }),
@@ -109,17 +88,12 @@ export type PortalOotNotificationsResponse = z.infer<
   typeof portalOotNotificationsResponseSchema
 >;
 
-/** POST /api/portal/oot-notifications/:token/acknowledge */
 export const portalOotAcknowledgeResponseSchema = z.object({
   message: z.string(),
 });
 export type PortalOotAcknowledgeResponse = z.infer<
   typeof portalOotAcknowledgeResponseSchema
 >;
-
-// ---------------------------------------------------------------------------
-// Visits
-// ---------------------------------------------------------------------------
 
 const visitStatusSchema = z.enum(VISIT_STATUSES);
 
@@ -151,18 +125,15 @@ export const portalVisitSchema = z.object({
   cancelReason: nullableString,
   assetCount: z.number(),
   customerConfirmedAt: nullableString,
-  /** Latest reschedule request for this visit (any status), if one exists. */
   rescheduleRequest: rescheduleRequestSchema.nullable(),
 });
 export type PortalVisit = z.infer<typeof portalVisitSchema>;
 
-/** GET /api/portal/visits */
 export const portalVisitsResponseSchema = z.object({
   data: z.array(portalVisitSchema),
 });
 export type PortalVisitsResponse = z.infer<typeof portalVisitsResponseSchema>;
 
-/** POST /api/portal/visits/:id/confirm */
 export const portalVisitConfirmResponseSchema = z.object({
   ok: z.literal(true),
   customerConfirmedAt: z.string(),
@@ -171,7 +142,6 @@ export type PortalVisitConfirmResponse = z.infer<
   typeof portalVisitConfirmResponseSchema
 >;
 
-/** POST /api/portal/visits/:id/reschedule-request */
 export const portalVisitRescheduleResponseSchema = z.object({
   ok: z.literal(true),
   requestId: z.number(),
@@ -179,10 +149,6 @@ export const portalVisitRescheduleResponseSchema = z.object({
 export type PortalVisitRescheduleResponse = z.infer<
   typeof portalVisitRescheduleResponseSchema
 >;
-
-// ---------------------------------------------------------------------------
-// Calibration requests
-// ---------------------------------------------------------------------------
 
 const portalRequestStatusValueSchema = z.enum(CALIBRATION_REQUEST_STATUSES);
 
@@ -199,7 +165,6 @@ const portalRequestListItemSchema = z.object({
   itemCount: z.number(),
 });
 
-/** GET /api/portal/requests */
 export const portalRequestsResponseSchema = z.object({
   data: z.array(portalRequestListItemSchema),
   pagination: paginationSchema,
@@ -208,7 +173,6 @@ export type PortalRequestsResponse = z.infer<
   typeof portalRequestsResponseSchema
 >;
 
-/** GET /api/portal/requests/:id */
 export const portalRequestDetailSchema = z.object({
   id: z.number(),
   status: portalRequestStatusValueSchema,
@@ -254,7 +218,6 @@ export const portalRequestDetailSchema = z.object({
 });
 export type PortalRequestDetail = z.infer<typeof portalRequestDetailSchema>;
 
-/** POST /api/portal/requests/batch (201): one request per unit. */
 export const portalRequestBatchResponseSchema = z.object({
   created: z.array(
     z.object({
@@ -270,10 +233,6 @@ export type PortalRequestBatchResponse = z.infer<
   typeof portalRequestBatchResponseSchema
 >;
 
-// ---------------------------------------------------------------------------
-// Service orders
-// ---------------------------------------------------------------------------
-
 const serviceOrderStatusValueSchema = z.string();
 
 const portalServiceOrderListItemSchema = z.object({
@@ -288,7 +247,6 @@ const portalServiceOrderListItemSchema = z.object({
   assetSerialNumber: nullableString,
 });
 
-/** GET /api/portal/service-orders */
 export const portalServiceOrdersResponseSchema = z.object({
   data: z.array(portalServiceOrderListItemSchema),
   pagination: paginationSchema,
@@ -315,7 +273,6 @@ const portalOrderDocumentSchema = z.object({
   pdfR2Key: nullableString,
 });
 
-/** GET /api/portal/service-orders/:id (`data`): the client-visible order. */
 export const portalServiceOrderDetailSchema = z.object({
   id: z.number(),
   serviceOrderNumber: z.string(),
@@ -339,7 +296,6 @@ export const portalServiceOrderDetailSchema = z.object({
   inmetroRepairMarkNotes: nullableString.optional(),
   warrantyUntil: nullableString.optional(),
   warrantyTerms: nullableString.optional(),
-  /** The instrument as it was received (`service_order_asset_snapshot`). */
   assetSnapshot: z
     .object({
       assetName: nullableString.optional(),
@@ -358,12 +314,10 @@ export const portalServiceOrderDetailSchema = z.object({
       z.object({
         id: z.number(),
         certificateJobId: z.number(),
-        /** The certificate's job code. */
         jobId: nullableString.optional(),
       }),
     )
     .optional(),
-  /** Customer-relevant timeline entries; the page filters the event types it names. */
   events: z
     .array(
       z.object({
@@ -437,7 +391,6 @@ export type PortalServiceOrderDetailResponse = z.infer<
   typeof portalServiceOrderDetailResponseSchema
 >;
 
-/** GET /api/portal/service-orders/:id/financial-summary (`data`). */
 export const portalFinancialSummarySchema = z.object({
   state: z
     .enum(["INVOICE_AVAILABLE", "PAYMENT_PENDING", "PAID", "OVERDUE"])
@@ -470,7 +423,6 @@ export type PortalFinancialSummaryResponse = z.infer<
   typeof portalFinancialSummaryResponseSchema
 >;
 
-/** POST .../quotes/:quoteId/approve and /reject. */
 export const portalQuoteDecisionResponseSchema = z.object({
   ok: z.literal(true),
 });

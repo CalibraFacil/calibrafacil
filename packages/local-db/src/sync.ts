@@ -24,13 +24,11 @@ import { toRecord } from "@calibra-facil/shared/record";
 
 type JsonRecord = Record<string, unknown>;
 
-/** A pulled row that was left untouched because local changes are queued. */
 type SkippedPulledRow = {
   entityType: SyncSkippedRowKind;
   localId: string;
 };
 
-/** The bootstrap arrays emptied, for the header-only snapshot (one per entity of the sync entity table). */
 const EMPTY_ENTITY_ARRAYS = Object.fromEntries(
   SYNC_ENTITY_ORDER.map((entityType) => [
     SYNC_ENTITIES[entityType].bootstrapKey,
@@ -42,33 +40,9 @@ export type ApplySyncSummary = {
   skipped: SkippedPulledRow[];
 };
 
-/**
- * Apply a cloud snapshot/delta to the local cache.
- *
- * A pulled row never overwrites a row that still has queued local changes (an
- * outbox event that is pending, failed or in conflict): a blind upsert that forced
- * `sync_state = 'synced'` would silently replace an edit that is still waiting.
- *
- * The row is skipped, not merged, and no local conflict is recorded here: the
- * conflict model is server-detected: the queued change is pushed as it was made
- * and the cloud answers `concurrent_update` if the row moved on. That lands in
- * `sync_conflicts` through the normal push path, where the conflicts UI already
- * shows local vs cloud values. Once the queued change is accepted (or refused
- * for good) the row is clean again and the next pull applies normally.
- */
 export type ApplySyncOptions = {
-  /**
-   * Write the pull cursor the response carries (`syncCursor`). A page of the paged
-   * bootstrap does not: the cursor is only valid once the LAST page is applied, so the
-   * caller writes it then. Default true.
-   */
   writeCursors?: boolean;
-  /**
-   * Protocol 3: `<entityType>:<remote id>` -> the pull cursor that returns that row's
-   * change again, recorded on a row that is skipped because of queued local changes.
-   */
   resumeCursors?: ReadonlyMap<string, string>;
-  /** The snapshot keeps the session header only, not the (possibly huge) entity arrays. */
   headerOnlySnapshot?: boolean;
 };
 
@@ -815,7 +789,6 @@ ON CONFLICT(id) DO UPDATE SET
             row,
             "scopeOverrideJustification",
           ),
-          // §7.8.2.1(n) — mirrored so an offline execution keeps it.
           methodDeviations: getNullableString(row, "methodDeviations"),
           status: getString(row, "status") ?? "DRAFT",
           dueDate: getDateString(row, "dueDate"),
@@ -939,8 +912,6 @@ ON CONFLICT(id) DO UPDATE SET
             : 0,
           id: mirrorLocalId("service_order", id),
           remoteId: id,
-          // Opaque cloud id the dashboard routes with, so a synced OS has the
-          // same URL in both runtimes.
           publicId: getString(row, "publicId") ?? null,
           serviceOrderNumber:
             getString(row, "serviceOrderNumber") ?? `OS-${id}`,
@@ -1022,8 +993,6 @@ export function applySyncPullResponse(
     throw new Error("Cannot apply sync pull before bootstrap snapshot exists");
   }
 
-  // Protocol 3 events say which log position returned them: a row skipped below
-  // because of queued local changes remembers it (skipped-rows.ts).
   const resumeCursors = new Map(
     response.events.flatMap((event) =>
       event.resumeCursor === undefined
@@ -1064,22 +1033,6 @@ export function applySyncPullResponse(
   })();
 }
 
-/**
- * Remove the local mirror of every row the cloud deleted, soft-deleted or moved out of
- * this desktop's scope (a delete event: the cloud pull of protocol 3 sends one for each,
- * the legacy pull only for soft-deleted assets and standards).
- *
- * How a row goes depends on what the local tables keep: assets, customers and jobs have
- * `deleted_at` (every local query already filters it, and local history keeps pointing
- * at them); reference standards carry the `deleted` state; the read-only mirrors with
- * neither (asset types, services, methods, limits, mass profiles, service orders) are
- * deleted.
- *
- * A customer, asset, job or service order with queued local changes is left alone and
- * reported as skipped, for the same reason an upsert is: the queued edit must reach the
- * cloud (which answers it with the conflict) instead of vanishing silently. It is
- * remembered (skipped-rows.ts) and its delete is applied once the changes settle.
- */
 function applyCloudDeletions(
   database: LocalDatabase,
   events: CloudSyncEvent[],
@@ -1098,11 +1051,8 @@ function applyCloudDeletions(
     removeLocalMirror(database, pending, skipped, {
       entityType: event.entityType,
       remoteId,
-      // A soft-deleted row says when; a tombstone for a row that is gone or out of scope
-      // has no payload date, so the event's own time stands in.
       deletedAt:
         getDateString(toRecord(event.payload), "deletedAt") ?? event.occurredAt,
-      // The deletion's own version: what a re-fetch has to bring back.
       version:
         getDateString(toRecord(event.payload), "updatedAt") ?? event.occurredAt,
     });
@@ -1118,11 +1068,6 @@ type MirrorRemoval = {
   version: string;
 };
 
-/**
- * Removes the local mirror of one cloud row, the way its delete mode says
- * (`SYNC_ENTITIES[entity].deleteMode`). A row of a `skippedRowKind` entity with queued
- * local changes is left alone and recorded instead.
- */
 function removeLocalMirror(
   database: LocalDatabase,
   pending: PendingLocalChanges,
@@ -1167,8 +1112,6 @@ WHERE id = @id AND deleted_at IS NULL
         .run({ id: localId, deletedAt });
       return;
     case "sync_state":
-      // reference_standards has no deleted_at: 'deleted' is the state every
-      // local standards query already filters out.
       database
         .prepare(
           `
@@ -1187,24 +1130,11 @@ WHERE id = @id
 }
 
 type PendingLocalChanges = {
-  /** Protocol 3: the cursor that returns a row's change again (see ApplySyncOptions). */
   resumeCursors: ReadonlyMap<string, string>;
-  /** `<kind>:<local id>` of every aggregate with an unsettled outbox event. */
   aggregates: Set<string>;
-  /** Service orders whose own row is clean but a child event is still queued. */
   serviceOrdersWithQueuedChildren: Set<string>;
 };
 
-/**
- * What still has to be pushed. "Unsettled" is every outbox status but
- * `synced`: pending and failed events will be retried, and a conflict event is
- * waiting for the user, so all of them mean the local row differs from the
- * cloud on purpose.
- *
- * A locally created row that was accepted keeps its own local id and gains a
- * `remote_id`, while the pull addresses rows as `<prefix>:<remote id>`; the
- * remote-addressed id is added too so the queued edit is recognised either way.
- */
 function loadPendingLocalChanges(database: LocalDatabase): PendingLocalChanges {
   const events = database
     .prepare<[], { kind: string; id: string }>(
@@ -1276,8 +1206,6 @@ function skipPendingRow(
   if (!pending.aggregates.has(`${entityType}:${localId}`)) return false;
 
   skipped.push({ entityType, localId });
-  // The cursor moves past this row: remember it so it is fetched again once
-  // its queued changes settle (see skipped-rows.ts).
   recordSkippedRow(database, {
     entityType,
     localId,
@@ -1353,17 +1281,8 @@ function getNestedString(value: unknown, key: string) {
   return typeof nested === "string" ? nested : null;
 }
 
-// ---------------------------------------------------------------------------
-// The paged bootstrap (protocol 3, docs/architecture/sync-change-seq.md)
-// ---------------------------------------------------------------------------
-
-/** `sync_cursors` scope holding the token of the next page of a bootstrap in progress. */
 const BOOTSTRAP_PAGE_SCOPE = "bootstrap-page";
 
-/**
- * The token to resume the bootstrap in progress from (the page after the last one that
- * was applied), or null when no bootstrap is in progress.
- */
 export function getBootstrapPageToken(database: LocalDatabase): string | null {
   return (
     database
@@ -1375,15 +1294,10 @@ export function getBootstrapPageToken(database: LocalDatabase): string | null {
   );
 }
 
-/**
- * A bootstrap that started and did not reach its last page: the local mirror is partial
- * and there is no pull cursor yet, so the next sync resumes the bootstrap instead of pulling.
- */
 export function hasIncompleteBootstrap(database: LocalDatabase): boolean {
   return getBootstrapPageToken(database) !== null;
 }
 
-/** Forget the bootstrap in progress (a token the cloud no longer accepts): the next one starts over. */
 export function discardBootstrapProgress(database: LocalDatabase) {
   database.transaction(() => {
     database
@@ -1393,20 +1307,6 @@ export function discardBootstrapProgress(database: LocalDatabase) {
   })();
 }
 
-/**
- * Apply ONE page of the paged bootstrap, atomically with the bookkeeping that lets an
- * interrupted bootstrap resume at the next page: the rows, the ids delivered so far, and
- * the token of the page after this one all commit together or not at all.
- *
- * - The first page (`first`) starts a bootstrap: no pull cursor is valid until it
- *   finishes, so the cursor is cleared and the delivered ids are forgotten.
- * - Every page upserts like the unpaged bootstrap does (a row with queued local changes is
- *   skipped) and records the ids it carried.
- * - The last page (`nextToken` null) completes it: the pull cursor becomes `syncCursor`,
- *   and a mirror row the cloud did NOT deliver in any page is gone from the cloud (deleted
- *   or moved out of scope while this desktop could not hear it): it is removed the way a
- *   delete event removes it (a row with queued changes is skipped, not lost).
- */
 export function applySyncBootstrapPage(
   database: LocalDatabase,
   page: SyncBootstrapPageResponse,
@@ -1459,9 +1359,6 @@ function removeRowsTheBootstrapDidNotDeliver(
   const pending = loadPendingLocalChanges(database);
   const skipped: SkippedPulledRow[] = [];
 
-  // The local mirror tables a completed bootstrap reconciles: which rows are mirrors of a
-  // cloud row (their id is the remote-addressed `<prefix>:<remote id>`, not a locally
-  // created id that was accepted later) and which of those are still live.
   for (const entityType of SYNC_ENTITY_ORDER) {
     const { mirrorTable: table, idPrefix: prefix } = SYNC_ENTITIES[entityType];
     const live = syncMirrorLiveCondition(entityType);

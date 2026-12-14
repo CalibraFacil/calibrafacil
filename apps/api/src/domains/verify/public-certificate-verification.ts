@@ -13,19 +13,6 @@ import { and, eq, inArray } from "drizzle-orm";
 import { loadFrozenSeal } from "../jobs";
 import { orgDb } from "../../lib/org-db";
 
-/**
- * Lookups of the PUBLIC certificate verification routes (domains/verify/routes/verify.ts, no
- * session). The unguessable verification token IS the credential, and it yields
- * the laboratory that issued the certificate, so the lookup by token cannot be
- * bound to an organization yet: it runs on the SYSTEM path (`systemDb`, the
- * owner connection; tenant-sql-allowlist.ts "public-token"). The
- * amendment links that follow are bound to that laboratory
- * (`findPublicAmendmentLink`).
- */
-
-/** A certificate is publicly verifiable once it has been approved. */
-
-/** The certificate with its customer, asset, service and laboratory, by token. */
 export async function findCertificateByVerificationToken(token: string) {
   const [job] = await systemDb
     .select({
@@ -37,9 +24,7 @@ export async function findCertificateByVerificationToken(token: string) {
       certificateUrl: calibrationJob.certificateUrl,
       performedAt: calibrationJob.performedAt,
       approvedAt: calibrationJob.approvedAt,
-      // Digital signature metadata - ISO 17025 Clause 7.8.2.1(q)
       signatureMetadata: calibrationJob.signatureMetadata,
-      // Amendment fields - ISO 17025 Clause 7.8.4.1
       supersedesId: calibrationJob.supersedesId,
       supersededById: calibrationJob.supersededById,
       amendmentNumber: calibrationJob.amendmentNumber,
@@ -50,7 +35,6 @@ export async function findCertificateByVerificationToken(token: string) {
       assetTag: asset.tag,
       serviceName: service.name,
       labName: organization.name,
-      // Accreditation seal - frozen method flag with current-method fallback
       methodSnapshot: calibrationJob.methodSnapshot,
       scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
       serviceMethodAccreditedScope: calibrationMethod.accreditedScope,
@@ -73,18 +57,9 @@ export async function findCertificateByVerificationToken(token: string) {
     )
     .limit(1);
   if (!job) return null;
-  // The seal decision frozen at approval; null before migration 0120.
   return { ...job, ...(await loadFrozenSeal(systemDb, job)) };
 }
 
-/**
- * The replacement / the original of an amendment, but only while it is itself
- * publicly verifiable (a still-draft replacement must not be linked from a
- * valid superseded certificate). Bound to the laboratory that issued the
- * certificate the token resolved to (an amendment is always issued by the
- * laboratory of its original), so a link can never point into another
- * laboratory's certificate.
- */
 export async function findPublicAmendmentLink(
   organizationId: string,
   jobId: number,
@@ -108,7 +83,6 @@ export async function findPublicAmendmentLink(
   return linked ?? null;
 }
 
-/** The signature evidence of the certificate behind a token. */
 export async function findCertificateSignatureByToken(token: string) {
   const [job] = await systemDb
     .select({
@@ -127,7 +101,6 @@ export async function findCertificateSignatureByToken(token: string) {
   return job ?? null;
 }
 
-/** The recorded integrity hash of the certificate behind a token. */
 export async function findCertificateIntegrityByToken(token: string) {
   const [job] = await systemDb
     .select({
@@ -149,7 +122,6 @@ export async function findCertificateIntegrityByToken(token: string) {
   return job ?? null;
 }
 
-/** The stored document of the certificate behind a token. */
 export async function findCertificateDownloadByToken(token: string) {
   const [job] = await systemDb
     .select({ certificateUrl: calibrationJob.certificateUrl })

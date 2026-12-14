@@ -6,22 +6,11 @@ import type { OrgContext } from "../../lib/org-context";
 
 type NewCalibrationRequest = typeof calibrationRequest.$inferInsert;
 
-/**
- * Submits one calibration request of the customer for `assetIds`: the request,
- * one item per asset and the `create` audit row, in the caller's transaction.
- * Shared by the portal (single and batch submissions) and the public API v2.
- * The caller owns what only it knows: the checks on the assets, the lock that
- * keeps a duplicate request out and the notification after the commit.
- *
- * `fields` carries what is specific to the channel (the portal's delivery
- * details); `submittedBy` is the actor of the context.
- */
 export async function submitCalibrationRequest(
   ctx: OrgContext,
   params: {
     unitId: number;
     customerId: number;
-    /** The customer's CLIENT organization (its portal tenant). */
     authOrganizationId: string;
     assetIds: number[];
     observations: string | undefined;

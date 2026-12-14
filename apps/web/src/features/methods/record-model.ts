@@ -16,14 +16,6 @@ import {
 import type { MethodDetail } from '@/features/methods/types'
 import { formatInstant } from '@calibra-facil/shared/format'
 
-// ---------------------------------------------------------------------------
-// The primary command: the next legal command of the approval machine for this
-// user (spec §4). The machine bounds it (`METHOD_MACHINE`); the two-person rule
-// gates it: the technical review is signed by an administrator and the quality
-// approval by the owner, never by the same person (the API enforces it). A
-// command the role cannot run stays, disabled, with the reason.
-// ---------------------------------------------------------------------------
-
 export type MethodPrimaryCommand =
   | { kind: 'edit'; label: string; disabledReason?: string }
   | { kind: 'technical-review'; label: string; disabledReason?: string }
@@ -35,14 +27,6 @@ const technicalReviewReason = () =>
 const qualityApproveReason = () =>
   t`A aprovação da qualidade é feita pelo proprietário da conta, em usuário diferente de quem registrou a revisão técnica.`
 
-/**
- * Who may sign each approval step. No permission separates them (admin and
- * owner both hold `template: ['publish']`), so the API gates the two routes by
- * role: `requireRole(['admin'])` on technical-review and `requireRole(['owner'])`
- * on quality-approve and publish (apps/api/src/domains/methods/routes/methods.ts).
- * A `can({ template: ['publish'] })` check here would enable a button the
- * server refuses; this table mirrors the server instead, in one place.
- */
 const APPROVAL_STEP_ROLES = {
   technicalReview: ['admin'],
   qualityApprove: ['owner'],
@@ -100,7 +84,6 @@ export function methodPrimaryCommand(
   return null
 }
 
-/** Where the approval stands, in one sentence (the plate's "Etapa" field). */
 export function methodStageSentence(
   method: Pick<
     MethodDetail,
@@ -129,10 +112,6 @@ export function methodStageSentence(
     }
   }
 }
-
-// ---------------------------------------------------------------------------
-// Timeline
-// ---------------------------------------------------------------------------
 
 function methodVocabulary(): AuditEventVocabulary {
   return {
@@ -174,7 +153,6 @@ function methodVocabulary(): AuditEventVocabulary {
   }
 }
 
-/** The method's audit log as timeline events, newest first. */
 export function buildMethodTimelineEvents(
   logs: ReadonlyArray<AuditLogRow>,
 ): TimelineEvent[] {

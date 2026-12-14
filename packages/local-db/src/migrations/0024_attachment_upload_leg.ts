@@ -1,18 +1,3 @@
-// Offline attachments (roadmap P0-5). Before this build nothing uploaded an
-// attachment's file: the cloud acknowledged the `create_local_attachment` event
-// as audit-only and the outbox marked the attachment `synced` with `remote_key`
-// NULL, so field evidence existed only on this computer while the screen said it
-// had been sent.
-//
-// `attachments.upload_status` now moves pending -> uploaded (the file is on the
-// cloud, `remote_key` set) -> synced (the cloud accepted the event), or dead.
-// No column is added: the status is free text and `remote_key` already exists.
-//
-// An attachment a previous build marked synced without a `remote_key` was never
-// uploaded. Each one goes back to `pending` with a new queued event (the old
-// event stays as it was: it was acknowledged), so the upload leg sends its file.
-// The new event carries the original author and device so that it is sent under
-// the same user as the rest of that user's queue.
 export const migration0024AttachmentUploadLeg = {
   id: 24,
   name: "attachment_upload_leg",

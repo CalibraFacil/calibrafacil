@@ -1,32 +1,15 @@
-/**
- * Reliability (NCSL RP-1 / ILAC-G24 Method 5) — observed reliability, the exponential
- * interval model, the delta-method CI, and the Clopper–Pearson exact-binomial CI.
- * Spec: `specs/calibration-interval-optimization-engine/spec.md`
- * (REQ-ENGINE-003/004/004b/010, REQ-ENGINE-FAMILY-002/003). Pure + deterministic.
- *
- * AS-FOUND is the reliability signal; `UNKNOWN` cycles are excluded from BOTH the
- * numerator and the denominator of R (never counted as failures — that would infer
- * failure from absent data) and reported only via coverage.
- */
-
 import { inverseRegularizedIncompleteBeta, normalQuantile } from "./special.js";
 
 export type CycleVerdict = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
 
 export type ReliabilitySummary = {
-  /** Total cycles considered. */
   total: number;
-  /** KNOWN cycles (CONFORMING + NON_CONFORMING) — the denominator of R. */
   known: number;
-  /** CONFORMING (in-tolerance as-found) KNOWN cycles — the numerator of R. */
   conforming: number;
-  /** Observed reliability R = conforming / known (null when no KNOWN cycles). */
   reliability: number | null;
-  /** Coverage = known / total (0 when there are no cycles). */
   coverage: number;
 };
 
-/** REQ-ENGINE-002/003: summarize R + coverage, excluding UNKNOWN from R. */
 export function summarizeReliability(
   verdicts: readonly CycleVerdict[],
 ): ReliabilitySummary {
@@ -43,18 +26,10 @@ export function summarizeReliability(
 }
 
 export type M5Estimate = {
-  /** Failure-rate estimate λ₀ = −(1/T)·ln(S/N) (per month). */
   lambda0: number;
-  /** Raw recommended interval i₀ = −ln(R*)/λ₀ (months, UNCLAMPED). */
   intervalMonths: number;
 };
 
-/**
- * REQ-ENGINE-004/010: the exponential reliability-target interval. Returns the RAW
- * (unclamped) interval; the caller clamps to policy bounds (REQ-ENGINE-009). Edge
- * cases: R=1 ⇒ λ₀=0, interval=∞ (→ maxMonths after clamp); R=0 ⇒ λ₀=∞, interval=0
- * (→ minMonths after clamp).
- */
 export function m5Estimate(input: {
   populationN: number;
   conformingS: number;
@@ -75,10 +50,6 @@ export function m5Estimate(input: {
 
 export type Interval = { lower: number; upper: number };
 
-/**
- * REQ-ENGINE-004b: log-normal delta-method CI on the M5 interval.
- * SE(ln i₀) = √[(1−R)/(N·R·(ln R)²)], CI = i₀·exp(∓ z·SE), R = observed S/N.
- */
 export function m5DeltaConfidenceInterval(input: {
   populationN: number;
   observedReliability: number;
@@ -99,11 +70,6 @@ export function m5DeltaConfidenceInterval(input: {
   };
 }
 
-/**
- * REQ-ENGINE-FAMILY-002/003: two-sided Clopper–Pearson exact-binomial CI for x
- * in-tolerance out of n, at `confidence`. R_L = BetaInv(α/2; x, n−x+1),
- * R_U = BetaInv(1−α/2; x+1, n−x); degenerate ends pin to 0 / 1.
- */
 export function clopperPearsonInterval(
   conforming: number,
   total: number,

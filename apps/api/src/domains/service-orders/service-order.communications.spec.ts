@@ -1,20 +1,3 @@
-/**
- * Tests for the per-OS customer-communication log merge.
- *
- * Unit-tests the pure `buildServiceOrderCommunicationEntries` merge of the
- * email ledger (`service_order_email_log`) and outbox
- * (`service_order_email_outbox`) into display entries:
- *
- *  - ledger row (+ outbox counterpart)          → "sent"
- *  - outbox pending, no attempts                → "queued"
- *  - outbox pending, attempts > 0               → "retrying"
- *  - outbox dead-lettered                       → "failed"
- *  - outbox processed without a ledger row      → "skipped" (graceful skip)
- *  - ledger row without outbox (command path)   → "sent"
- *  - suppression list marks the recipient       → recipientSuppressed
- *  - entries are ordered newest first
- */
-
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@calibra-facil/db", () => ({ db: {} }));

@@ -96,7 +96,6 @@ describe('DecimalInput in en (the execute form number field)', () => {
       '“1,5”: use o ponto como separador decimal, sem separador de milhar',
     )
 
-    // Still shown after blur, so it is fixed rather than lost.
     fireEvent.blur(input)
     expect(input).toHaveProperty('value', '1,5')
     expect(input.getAttribute('aria-invalid')).toBe('true')

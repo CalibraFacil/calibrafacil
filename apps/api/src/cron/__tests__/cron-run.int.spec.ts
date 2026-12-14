@@ -1,8 +1,3 @@
-/**
- * cron-run.int.spec.ts: the lease and heartbeat of `runCron` against a real
- * Postgres. The state that matters (`locked_until`, `last_status`,
- * `consecutive_failures`) lives in the `cron_run` row, so each case reads it back.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import { cronRun } from "@calibra-facil/db/schema";
@@ -64,7 +59,6 @@ describe("runCron against cron_run", () => {
     expect(outer.status).toBe(200);
     expect(inner?.status).toBe(200);
     await expect(inner?.json()).resolves.toMatchObject({ skipped: true });
-    // The skipped run did not record an outcome: only the owner's success.
     expect(await readRun("demo")).toMatchObject({
       lastStatus: "ok",
       lockedUntil: null,
@@ -159,7 +153,6 @@ describe("runCron against cron_run", () => {
   });
 
   it("FAILS OPEN: runs the task even if the lease table is unavailable", async () => {
-    // cron_run missing (migration not yet applied): move the table out of the way.
     await db.execute(sql`ALTER TABLE cron_run RENAME TO cron_run_away`);
     try {
       const task = vi.fn().mockResolvedValue({ ok: true });

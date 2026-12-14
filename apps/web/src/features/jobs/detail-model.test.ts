@@ -83,7 +83,6 @@ describe('job detail model', () => {
           incerteza_expandida_antes: [0.03],
           incerteza_expandida_apos: ['0,02'],
         },
-        // The as-found U is in another unit than its margin: not paired.
         uncertaintyComparable: { before: false, after: true },
       }),
     ).toEqual([
@@ -335,7 +334,6 @@ describe('job detail model', () => {
         [{ outputKey: 'incerteza_expandida_apos', unit: 'mg' }],
         () => 'mg',
       ),
-      // Two significant digits, the zero kept (rule 1 of measurement-report).
     ).toBe('±0,90 mg')
     expect(
       formatExpandedUncertainty(
@@ -415,16 +413,12 @@ describe('job detail model', () => {
     expect(
       buildJobVerdictModel({ ...base, environmentWithinLimits: false }).level,
     ).toBe('atencao')
-    // Data and results, but no point tolerance and no criterion evaluated:
-    // nothing supports "Conforme".
     expect(
       buildJobVerdictModel({ ...base, adjustmentSummaryRows: [] }).level,
     ).toBe('nao_avaliado')
   })
 
   it('blocks cloud commands while the job still has local readings queued', () => {
-    // The regulated hazard: approving against the server's older snapshot
-    // because the execution save has not been pushed yet.
     expect(jobCloudCommandTarget({ syncState: 'local' })).toEqual({
       synced: true,
       hasPendingLocalChanges: true,
@@ -439,7 +433,6 @@ describe('job detail model', () => {
   })
 
   it('reports no local changes for a cloud-read job with no sync metadata', () => {
-    // The browser never sees `syncState`; absence must not be read as dirty.
     expect(jobCloudCommandTarget({ id: 1 })).toEqual({
       synced: true,
       hasPendingLocalChanges: false,

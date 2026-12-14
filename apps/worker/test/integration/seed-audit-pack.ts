@@ -14,17 +14,8 @@ import type { CertificateReleaseStatus } from "@calibra-facil/shared";
 import { storedObjectUrl } from "@calibra-facil/shared/public-urls";
 import { withStatusRepair } from "./state-fixtures";
 
-// Seed helpers SPECIFIC to the worker's AUDIT_PACK handler
-// (processAuditPackJob). The handler reads: a portal_export_job row (whose
-// params carry the frozen customer scope), APPROVED calibration_jobs with a
-// certificate_url inside the approval-date window, their certificate_release
-// rows (the gate re-check), and the customer's active assets for the fleet
-// report. Reuse `seedOrg` from seed.ts for the org/unit/user.
-
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 
-/** Minimal MethodSnapshot: the audit-pack handler never reads it, but the
- * column is NOT NULL (deep-freeze invariant). */
 function minimalMethodSnapshot(): MethodSnapshot {
   return {
     methodId: 0,
@@ -65,11 +56,6 @@ export type SeededCertificateJob = {
   verificationToken: string;
 };
 
-/**
- * Seed one APPROVED calibration job with a certificate_url pointing at a
- * deterministic R2 key (the caller `put`s fake PDF bytes there). Optionally
- * writes a certificate_release row so the gate re-check sees `releaseStatus`.
- */
 export async function seedApprovedCertificate(params: {
   organizationId: string;
   unitId: number;
@@ -165,7 +151,6 @@ export async function seedApprovedCertificate(params: {
   };
 }
 
-/** Seed the PENDING portal_export_job row the AUDIT_PACK message points at. */
 export async function seedAuditPackExport(params: {
   organizationId: string;
   userId: string;

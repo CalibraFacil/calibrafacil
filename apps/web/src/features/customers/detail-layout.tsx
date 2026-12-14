@@ -64,7 +64,6 @@ const COMMAND_ICON: Record<CustomerCommandId, LucideIcon> = {
   'copy-tax-id': CopyIcon,
 }
 
-/** The router link of a tab (one route per tab). */
 function tabLink(tab: CustomerTab, id: string) {
   switch (tab) {
     case 'overview':
@@ -102,20 +101,9 @@ function tabLink(tab: CustomerTab, id: string) {
   }
 }
 
-/**
- * The customer record (direction B, identity object): the header, then the
- * customer's sets as section tabs (one route each: Visão geral ·
- * Instrumentos · Calibrações · Pedidos; the issued certificates and the
- * qualification are views reached from Calibrações and the properties) beside
- * the rail (the open work and Nova OS, then the properties). The portal
- * access and the edit form are their own routes, reached from `⋯` and the
- * properties, not tabs.
- */
 export function ClientDetailLayout({ id }: { id: string }) {
   const location = useLocation()
   const { data: customer, isLoading } = useCustomerDetailData(id)
-  // Same query as the overview and the instruments tab (one request,
-  // cached): the properties keep what is overdue visible on every tab.
   const { data: assetsData } = useCustomerAssetsData({
     customerId: customer?.id,
     page: 1,
@@ -128,9 +116,7 @@ export function ClientDetailLayout({ id }: { id: string }) {
     <PageTabs
       value={view}
       aria-label={t`Seções do cliente`}
-      // Four tabs on a 390 px phone: tighter padding; the last one peeks at the edge (scrolls).
       className="max-sm:[&_[role=tab]]:px-2!"
-      // No counts on the tabs: the instrument total is a property.
       items={CUSTOMER_TABS.map((tab) => ({
         value: tab.value,
         label: tab.label,
@@ -240,7 +226,6 @@ function CustomerRecord({
     }
   }
 
-  // The primary is listed first in ⋯ too, so Enter there runs it (spec §4).
   const actions: ActionPanelAction[] = (primary ? [primary] : [])
     .concat(secondary)
     .map((command) => {
@@ -338,13 +323,6 @@ function CustomerRecord({
   )
 }
 
-/**
- * The customer's properties, each fact once: how to reach them, their
- * instruments (and what is overdue), their qualification's validity and
- * contract, their billing and their portal access. The trade name, the group
- * and the city are in the header's identity line; the qualification status
- * is its badge.
- */
 function CustomerProperties({
   customer,
   routeId,
@@ -431,7 +409,6 @@ function CustomerProperties({
             : undefined
         }
       >
-        {/* The qualification view (Conformidade) opens from here: it is not a tab. */}
         <Link
           to="/dashboard/clients/$id/compliance"
           params={{ id: routeId }}
@@ -449,7 +426,6 @@ function CustomerProperties({
         </Link>
       </Property>
       <Property label={t`Certificados`}>
-        {/* Issued certificates are a view of Calibrações, not a tab: one visible link from every tab. */}
         <Link
           to="/dashboard/clients/$id/certificates"
           params={{ id: routeId }}

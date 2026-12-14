@@ -2,13 +2,8 @@ import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import { is } from "drizzle-orm";
 import * as schema from "@calibra-facil/db/schema";
 
-// Pure statement analysis for the tenant SQL guard (no database, no vitest
-// runtime). See tenant-sql-guard.ts for how statements are observed/enforced.
-
-/** Column names that scope a row to a laboratory tenant. */
 export const TENANT_COLUMNS = ["organization_id", "lab_organization_id"];
 
-/** table name -> the tenant columns it carries (derived from schema.ts). */
 export type TenantTables = ReadonlyMap<string, readonly string[]>;
 
 export function deriveTenantTables(): {
@@ -38,12 +33,10 @@ export type StatementFinding = {
 };
 
 export type StatementAnalysis = {
-  /** Tenant tables the statement touches (empty -> out of scope). */
   tenantTables: string[];
   findings: StatementFinding[];
 };
 
-/** Lower-case, drop comments and string-literal contents, collapse whitespace. */
 export function normalizeSql(statement: string): string {
   return statement
     .replace(/\/\*[\s\S]*?\*\//g, " ")
@@ -64,9 +57,6 @@ const INSERT_TARGET = new RegExp(
   "g",
 );
 
-// organization column compared against a parameter / literal / list / subquery,
-// in either operand order. `set "organization_id" = $1` has the same shape, so
-// the region handed to this regex must not contain a SET list.
 const TENANT_COL = String.raw`(?:${IDENT}\.)?"?(?:${TENANT_COLUMNS.join("|")})"?`;
 const RHS = String.raw`(?:\$\d+|\(|any\b|'|\d)`;
 const ORG_PREDICATE = new RegExp(
@@ -95,7 +85,6 @@ export function analyzeStatement(
   const tenantTables = new Set<string>();
   const findings: StatementFinding[] = [];
 
-  // INSERT targets: the column list must carry the tenant column.
   for (const match of sql.matchAll(INSERT_TARGET)) {
     const table = match[1];
     if (!table) continue;
@@ -112,7 +101,6 @@ export function analyzeStatement(
     }
   }
 
-  // Tables read or modified (FROM / JOIN / UPDATE targets; DELETE FROM).
   const touched = new Set<string>();
   for (const match of sql.matchAll(TABLE_REF)) {
     const [, clause, table] = match;

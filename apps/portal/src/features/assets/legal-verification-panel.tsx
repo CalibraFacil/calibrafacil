@@ -6,12 +6,6 @@ import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
 import type { AssetDetail } from "./types";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 
-/**
- * Track 2 — the regulation-fixed legal-metrology VERIFICATION periodicity (read-only),
- * shown only for LEGAL instruments and INDEPENDENT of the customer-owned calibration
- * interval. The date is INDICATIVE when the Ipem runs the cadence
- * (operationalizedByDelegate) and absent for `not_nationally_fixed` (REQ-MLR-060/061/062).
- */
 export function LegalVerificationPanel({ asset }: { asset: AssetDetail }) {
   if (asset.metrologyRegime !== "LEGAL") return null;
   const regulated =

@@ -16,7 +16,6 @@ type Call = {
   param: Record<string, unknown>;
 };
 
-/** An OmieClient whose transport is a script of answers per method. */
 function scriptedClient(
   answers: Record<string, Array<() => Response>>,
   calls: Call[],
@@ -222,7 +221,6 @@ describe("OmieFinancialErpAdapter", () => {
       ],
     });
 
-    // Linked: not pushed again.
     const second = await adapter.exportBillingDocument(payload);
     expect(second.remoteEntityId).toBe("777");
     expect(calls).toHaveLength(2);

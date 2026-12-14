@@ -26,32 +26,16 @@ import {
 import { numberFieldRefusal } from '@/lib/number-input'
 
 interface StandardValueCellProps {
-  /** Stored value in the column's canonical unit. */
   value: unknown
-  /** Commits a manually-typed value back in the canonical unit (fallback). */
   onCommit: (value: number | null) => void
-  /**
-   * Fired when the operator picks a certified value. The renderer fills the
-   * configured target columns (value / U / k / drift) from this option.
-   */
   onPick: (option: StandardCertifiedValueOption) => void
   options: StandardCertifiedValueOption[]
-  /** The column's canonical/storage unit. */
   columnUnit?: string | null
-  /** The asset's display unit for entry/view. */
   displayUnit?: string | null
   disabled?: boolean
   className?: string
   title?: string
-  /**
-   * Esc while editing puts back the value the cell had when it took focus,
-   * exactly as stored (no re-parse). Without it, Esc only resets the text.
-   */
   onRestore?: (value: unknown) => void
-  /**
-   * `field`: a card field on a phone, 44 px controls below `sm` (a grid row
-   * keeps its entry height and gets 44 px on touch only).
-   */
   presentation?: 'cell' | 'field'
 }
 
@@ -70,17 +54,10 @@ export function StandardValueCell({
 }: StandardValueCellProps) {
   const [focused, setFocused] = useState(false)
   const [draft, setDraft] = useState('')
-  // The text the field showed when it took focus. Blur commits only when the
-  // draft moved off it: the shown text is rounded/converted, so committing it
-  // unedited would overwrite the stored canonical value with a lossy copy.
   const [focusSeed, setFocusSeed] = useState('')
   const [open, setOpen] = useState(false)
-  // The stored value when the field took focus, for Esc.
   const focusValue = useRef<unknown>(undefined)
-  // The number the field showed at focus (display unit, rounded), or null.
   const focusShown = useRef<number | null>(null)
-  // A text refused for its separators (a comma in en), kept on screen after
-  // blur while the stored value stays empty, so it is fixed rather than lost.
   const [refusedText, setRefusedText] = useState<string | null>(null)
 
   const units = { columnUnit, displayUnit }
@@ -98,26 +75,18 @@ export function StandardValueCell({
       ? refusedText
       : measurementDisplayText({ value, ...units })
   const inputValue = focused ? draft : restingText
-  // Why the text cannot be read (a comma in en): marked, never guessed.
   const refusal = numberFieldRefusal(inputValue)
 
-  // Puts back the exact stored value from focus time (no re-parse).
   const restoreFocusValue = () => {
     if (onRestore) onRestore(focusValue.current)
     else onCommit(parseCanonical(focusValue.current))
   }
 
-  /**
-   * Whether `parsed` is the number the field showed at focus. The shown text
-   * is rounded (12 significant digits) or converted, so typing it back is not
-   * a new value: the stored, more precise one stays.
-   */
   const isShownNumber = (parsed: number | null) =>
     parsed !== null && parsed === focusShown.current
 
   const handleChange = (raw: string) => {
     if (raw !== '' && !isPartialNumberInput(raw)) return
-    // The text stays as typed; `parseNumberInput` reads it.
     setDraft(raw)
     const parsed = parseNumberInput(raw)
     if (isShownNumber(parsed)) {
@@ -132,7 +101,6 @@ export function StandardValueCell({
     setRefusedText(numberFieldRefusal(draft) ? draft : null)
     if (draft === focusSeed) return
     const parsed = parseNumberInput(draft)
-    // The number shown at focus: the stored value stays as it is.
     if (isShownNumber(parsed)) return
     onCommit(parsed === null ? null : toCanonical(parsed))
   }
@@ -144,15 +112,12 @@ export function StandardValueCell({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Escape' || !focused) return
-    // Nothing to cancel: the text and the stored value are as at focus.
     if (
       draft === focusSeed &&
       parseCanonical(value) === parseCanonical(focusValue.current)
     ) {
       return
     }
-    // Cancel the edit: the text and the stored value go back to focus time.
-    // `preventDefault` tells the grid the Esc was used up.
     event.preventDefault()
     setDraft(focusSeed)
     restoreFocusValue()
@@ -178,7 +143,6 @@ export function StandardValueCell({
       onKeyDown={handleKeyDown}
       disabled={disabled}
       aria-invalid={refusal ? true : undefined}
-      // A reading: right-aligned tabular mono, 44 px on touch (entry rows).
       className={cn(
         inputClassName,
         'text-end font-mono tabular-nums pointer-coarse:h-11',

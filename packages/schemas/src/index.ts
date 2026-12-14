@@ -81,14 +81,6 @@ export * from "./service-orders";
 export * from "./query-flag";
 export * from "./units";
 
-// =============================================================================
-// CUSTOMER SCHEMAS
-// =============================================================================
-
-/**
- * Address schema for customer addresses (Brazilian format). The wire shape of
- * `Address` in `@calibra-facil/shared`, which owns the type.
- */
 export const AddressSchema = z.object({
   cep: z.string().optional(),
   number: z.string().optional(),
@@ -101,8 +93,6 @@ export const AddressSchema = z.object({
 
 export const CreateCustomerSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
-  // Nome Fantasia (trade name). Display-only; the legal `name` stays the
-  // identifier on certificates and fiscal integrations.
   tradeName: z.string().optional(),
   taxId: z.string().optional(),
   email: z
@@ -112,13 +102,9 @@ export const CreateCustomerSchema = z.object({
     .or(z.literal("")),
   phone: z.string().optional(),
   address: AddressSchema.optional(),
-  // Optional parent group (rede). null detaches; omitted leaves unchanged on update.
   groupId: z.number().int().positive().nullable().optional(),
 });
 
-/**
- * Schema for creating/updating a customer group (a network/rede of branches).
- */
 export const CreateCustomerGroupSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   email: z
@@ -134,39 +120,19 @@ export const AssignCustomerGroupBranchSchema = z.object({
 
 export type CreateCustomerInput = z.infer<typeof CreateCustomerSchema>;
 
-/**
- * Schema for updating a customer
- */
 export const UpdateCustomerSchema = CreateCustomerSchema.partial();
 
-/**
- * Schema for listing customers with pagination and search
- */
 export const ListCustomersQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
   query: z.string().optional(),
 });
 
-// =============================================================================
-// PORTAL USER MANAGEMENT SCHEMAS
-// =============================================================================
-
-/**
- * Schema for inviting a portal user
- */
 export const CreatePortalInvitationSchema = z.object({
   email: z.string().email(uiText("Email invalido")),
   role: z.enum(["client_user"]).default("client_user"),
 });
 
-// =============================================================================
-// COMPLIANCE SCHEMAS - ISO 17025:2017
-// =============================================================================
-
-/**
- * Qualification status values for ISO 17025 compliance
- */
 export const QualificationStatusSchema = z.enum([
   "pending",
   "qualified",
@@ -174,9 +140,6 @@ export const QualificationStatusSchema = z.enum([
   "expired",
 ]);
 
-/**
- * Schema for customer compliance data
- */
 const CustomerComplianceSchema = z.object({
   qualificationStatus: QualificationStatusSchema.optional(),
   qualificationDate: z.string().optional(),
@@ -189,10 +152,6 @@ const CustomerComplianceSchema = z.object({
   notes: z.string().optional(),
 });
 
-/**
- * Schema for updating compliance data
- * Requires reason for audit trail (ISO 17025 clause 8.4)
- */
 export const UpdateComplianceSchema = z.object({
   compliance: CustomerComplianceSchema,
   reason: z
@@ -200,17 +159,10 @@ export const UpdateComplianceSchema = z.object({
     .min(1, uiText("Motivo e obrigatorio para alteracoes de conformidade")),
 });
 
-/**
- * Schema for audit log query with pagination
- */
 export const AuditLogQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(50),
 });
-
-// =============================================================================
-// CERTIFICATE NUMBERING SCHEMAS
-// =============================================================================
 
 export const CertificateSequenceResetScopeSchema = z.enum([
   "never",
@@ -270,13 +222,6 @@ export const UpdateCertificateNumberingProfileSchema = z.object({
   config: CertificateNumberingConfigSchema,
 });
 
-// =============================================================================
-// ASSET TYPE SCHEMAS - Dynamic Instrument Classification
-// =============================================================================
-
-/**
- * Field definition for dynamic asset specifications
- */
 export const AssetTypeFieldSchema = z.object({
   key: z.string().min(1, uiText("Chave é obrigatória")),
   label: z.string().min(1, uiText("Rótulo é obrigatório")),
@@ -290,38 +235,21 @@ export const ListAssetTypesQuerySchema = z.object({
   query: z.string().optional(),
 });
 
-// =============================================================================
-// ASSET SCHEMAS - Equipment/Instruments
-// =============================================================================
-
-/**
- * Asset status values
- */
 export const AssetStatusSchema = z.enum(ASSET_STATUSES);
 
 export type AssetStatus = z.infer<typeof AssetStatusSchema>;
 
-/**
- * Every measurement unit token understood by the kind-aware unit registry
- * (`@calibra-facil/shared/units`). This is a strict *widening* of
- * {@link MassUnitSchema}: old stored snapshots (mass-only) keep parsing, and
- * the list must stay in sync with the registry (asserted by an enum-sync test).
- */
 export const MeasurementUnitSchema = z.enum([
-  // mass
   "mg",
   "g",
   "kg",
-  // length
   "µm",
   "mm",
   "cm",
   "m",
-  // temperature
   "°C",
   "°F",
   "K",
-  // pressure
   "Pa",
   "kPa",
   "MPa",
@@ -330,39 +258,30 @@ export const MeasurementUnitSchema = z.enum([
   "kgf/cm²",
   "mmHg",
   "inHg",
-  // volume
   "µL",
   "mL",
   "L",
   "m³",
-  // time
   "ms",
   "s",
   "min",
   "h",
-  // torque
   "N·m",
   "kgf·m",
-  // humidity
   "%RH",
-  // force
   "N",
   "kN",
   "kgf",
-  // voltage
   "µV",
   "mV",
   "V",
   "kV",
-  // current
   "µA",
   "mA",
   "A",
-  // resistance
   "Ω",
   "kΩ",
   "MΩ",
-  // frequency
   "Hz",
   "kHz",
   "MHz",
@@ -383,19 +302,9 @@ export const CreateAssetSchema = z.object({
   status: AssetStatusSchema.optional().default("ACTIVE"),
   baseMeasurementUnit: MeasurementUnitSchema.optional().nullable(),
   lastCalibrationDate: z.string().optional(),
-  // NO `nextCalibrationDate` here: the calibration interval / next-cal date is the
-  // equipment owner's (customer's) decision, set via the portal — the lab never
-  // authors it (ISO/IEC 17025:2017 §7.8.4.3 + ILAC-G24). Keeping the field out of
-  // the schema guarantees every consumer (assets API, public API, desktop sync,
-  // local-server) strips it instead of having to remember to ignore it.
-  // Installation/commissioning date (ISO). Anchors the legal-metrology verification
-  // ceiling for `regulated_interval.kind = 'max_months_from_install'` (REQ-INSTALL-002).
   installedAt: z.string().optional(),
   comments: z.string().optional(),
   specifications: z.record(z.string(), z.unknown()).optional(),
-  // Legal-metrology regime + the regulation-fixed VERIFICATION periodicity (Track 2,
-  // independent of the customer-owned calibration interval). `z.lazy` defers to the
-  // schemas declared below (declaration order). Spec: specs/legal-metrology-regime.
   metrologyRegime: z.lazy(() => MetrologyRegimeSchema).optional(),
   regulatedInterval: z
     .lazy(() => RegulatedIntervalSchema)
@@ -405,10 +314,6 @@ export const CreateAssetSchema = z.object({
 
 export type CreateAssetInput = z.infer<typeof CreateAssetSchema>;
 
-/**
- * Schema for updating an asset
- * Note: customerId and assetTypeId cannot be changed after creation
- */
 export const UpdateAssetSchema = CreateAssetSchema.partial().omit({
   customerId: true,
   assetTypeId: true,
@@ -417,26 +322,15 @@ export const UpdateAssetSchema = CreateAssetSchema.partial().omit({
 
 export type UpdateAssetInput = z.infer<typeof UpdateAssetSchema>;
 
-/**
- * Schema for listing assets with pagination and filtering
- */
 export const ListAssetsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
   customerId: z.coerce.number().optional(),
   assetTypeId: z.coerce.number().optional(),
   status: AssetStatusSchema.optional(),
-  query: z.string().optional(), // Search by name, tag, serialNumber
+  query: z.string().optional(),
 });
 
-/**
- * Customer-set calibration interval (portal). The interval/periodicity is the
- * equipment owner's decision, not the lab's (ISO/IEC 17025:2017 §7.8.4.3 +
- * ILAC-G24 / OIML D 10). `rationale` is a required technical record
- * (NBR ISO/IEC 17025 §7.5). The 1–120-month bound keeps intervals sane per
- * ILAC-G24 §6.2.3 (avoid extremely long intervals → mass-recall risk).
- * Spec: `specs/calibration-interval-customer-owned/spec.md` (REQ-INTERVAL-010/011).
- */
 export const SetCalibrationIntervalSchema = z.object({
   intervalMonths: z
     .number()
@@ -444,19 +338,9 @@ export const SetCalibrationIntervalSchema = z.object({
     .min(1, uiText("A periodicidade deve ser de pelo menos 1 mês"))
     .max(120, uiText("A periodicidade deve ser de no máximo 120 meses")),
   rationale: z.string().trim().min(1, uiText("Justificativa é obrigatória")),
-  // Provenance of the change: "customer" (manual) or "engine" (the customer applied a
-  // reliability-engine suggestion → interval_set_by='engine_applied'). Spec REQ-ENGINE-APPLY-001.
   source: z.enum(["customer", "engine"]).default("customer"),
 });
 
-/**
- * Legal-metrology regime of an instrument. An instrument under Brazilian legal
- * metrological control (Inmetro / RBMLQ-I) has a verification periodicity FIXED BY
- * REGULATION; this is INDEPENDENT of the customer-owned calibration interval
- * (`SetCalibrationIntervalSchema`) — a regulated instrument the lab also RBC-calibrates
- * carries both. `UNKNOWN` = the lab has not yet determined the enquadramento.
- * Spec: `specs/legal-metrology-regime/spec.md` (REQ-MLR-001).
- */
 export const MetrologyRegimeSchema = z.enum(METROLOGY_REGIMES);
 export type MetrologyRegime = z.infer<typeof MetrologyRegimeSchema>;
 
@@ -468,27 +352,13 @@ const regulatedMonths = () =>
     .max(600, uiText("A periodicidade deve ser de no máximo 600 meses"));
 
 const regulatedIntervalBase = {
-  // The governing act, verbatim (e.g. "Portaria Inmetro nº 157/2022").
   regulationReference: z
     .string()
     .trim()
     .min(1, uiText("A referência do regulamento (Portaria) é obrigatória")),
-  // true (balanças/bombas/esfigmo) → the Ipem runs the cronograma, so the derived date is
-  // indicative, NOT a hard national deadline.
   operationalizedByDelegate: z.boolean(),
 };
 
-/**
- * The regulation-fixed legal-verification periodicity, as a shape-faithful discriminated
- * union (the period is NOT one scalar — research 2026-06-28, primary-sourced):
- *  - `fixed_months`            a fixed national value (taxímetro 24, etilômetro 12) OR an
- *                              annual cadence anchored to the calendar year (balanças/IPNA).
- *  - `max_months_from_install` a ceiling from year of installation (hidrômetros ≤84).
- *  - `per_technology`          resolved per the instrument's technology (gás: diafragma 120 /
- *                              ultrassônico 180 / turbina-rotativo 60).
- *  - `not_nationally_fixed`    no national periodic interval (energia elétrica → cite ANEEL).
- * Spec: `specs/legal-metrology-regime/spec.md` (REQ-MLR-010/011).
- */
 export const RegulatedIntervalSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("fixed_months"),
@@ -521,15 +391,10 @@ export const RegulatedIntervalSchema = z.discriminatedUnion("kind", [
 
 export type RegulatedInterval = z.infer<typeof RegulatedIntervalSchema>;
 
-// =============================================================================
-// CALIBRATION REQUEST SCHEMAS - Portal Intake Queue
-// =============================================================================
-
 export const CalibrationRequestStatusSchema = z.enum(
   CALIBRATION_REQUEST_STATUSES,
 );
 
-/** How the customer gets the assets to the lab ("onsite" = calibration at the customer's site). */
 export const CalibrationRequestDeliveryMethodSchema = z.enum([
   "dropoff",
   "carrier",
@@ -552,9 +417,6 @@ export const CreateCalibrationRequestSchema = z.object({
     })
     .optional()
     .nullable(),
-  // How the customer gets the assets to the lab. "onsite" = calibração in loco
-  // (a technician travels to the customer). Carrier-only and onsite-only fields
-  // below are gated server-side by deliveryMethod (see portal-requests.ts).
   deliveryMethod: CalibrationRequestDeliveryMethodSchema.default("dropoff"),
   invoiceRemittanceNumber: z.string().trim().max(60).optional().nullable(),
   invoiceRemittanceKey: z
@@ -574,9 +436,6 @@ export const CreateCalibrationRequestSchema = z.object({
     })
     .optional()
     .nullable(),
-  // On-site only — where the technician visits (defaults to the customer's
-  // registered address server-side when omitted) and the customer's preferred
-  // visit date (the lab confirms/schedules the actual visit).
   onsiteAddress: AddressSchema.optional().nullable(),
   preferredVisitDate: z
     .string()
@@ -633,8 +492,6 @@ export const ConvertCalibrationRequestSchema = z.object({
         message: uiText("Nao repita itens na conversao"),
       },
     ),
-  // On-site only: schedule one visit for the whole conversion (date + technician).
-  // The created jobs link to it via visit_id.
   visit: z
     .object({
       scheduledAt: z
@@ -649,10 +506,6 @@ export const ConvertCalibrationRequestSchema = z.object({
     .optional()
     .nullable(),
 });
-
-// =============================================================================
-// CALIBRATION VISIT SCHEMAS (on-site / calibração in loco)
-// =============================================================================
 
 const VisitStatusSchema = z.enum(VISIT_STATUSES);
 
@@ -700,8 +553,6 @@ export const ListVisitsQuerySchema = z.object({
   rescheduleRequested: queryFlag.optional(),
 });
 
-// Portal two-way visit scheduling ------------------------------------
-
 export const VisitReschedulePreferredPeriodSchema = z.enum([
   "MORNING",
   "AFTERNOON",
@@ -716,7 +567,6 @@ const VisitReschedulePreferredWindowSchema = z.object({
   note: z.string().trim().max(200).optional(),
 });
 
-/** Portal customer asks the lab to move a visit (does not move the visit). */
 export const PortalVisitRescheduleRequestSchema = z.object({
   reason: z.string().trim().max(1000).optional().nullable(),
   preferredWindows: z
@@ -725,7 +575,6 @@ export const PortalVisitRescheduleRequestSchema = z.object({
     .default([]),
 });
 
-/** Lab accepts a reschedule request: the new date the visit moves to. */
 export const AcceptVisitRescheduleRequestSchema = z.object({
   scheduledAt: z
     .string()
@@ -742,7 +591,6 @@ export const DeclineVisitRescheduleRequestSchema = z.object({
   resolutionNote: z.string().trim().max(1000).optional().nullable(),
 });
 
-/** REQ-VISITJOB-011: Add a calibration job (instrument) to an on-site visit. */
 export const AddVisitJobSchema = z.object({
   assetId: z
     .number()
@@ -754,18 +602,8 @@ export const AddVisitJobSchema = z.object({
     .positive(uiText("serviceId deve ser inteiro positivo")),
 });
 
-// =============================================================================
-// CALIBRATION METHOD SCHEMAS - ISO 17025 Validated Templates
-// =============================================================================
-
-/**
- * Method status values
- */
 const MethodStatusSchema = z.enum(METHOD_STATUSES);
 
-/**
- * Table column definition for table-type inputs
- */
 const MethodTableColumnRoleSchema = z.enum(METHOD_TABLE_COLUMN_ROLES);
 
 const MassCompositionConfigSchema = z.object({
@@ -785,12 +623,6 @@ const MassCompositionConfigSchema = z.object({
   quantityMode: z.enum(MASS_COMPOSITION_QUANTITY_MODES).optional(),
 });
 
-/**
- * Discipline-agnostic per-row certified-value binding for `standard_value`
- * columns. Parallel to (not a replacement for) MassCompositionConfig: matches
- * each row to a reference standard's certifiedValue by nominal and fills the
- * named target columns. No composition profiles / buoyancy / mass-unit model.
- */
 const StandardValueConfigSchema = z.object({
   matchBy: z.enum(["nominal"]).optional(),
   targetColumns: z
@@ -817,9 +649,6 @@ const MethodTableColumnSchema = z.object({
   type: z.enum(METHOD_TABLE_COLUMN_TYPES),
   unit: z.string().optional(),
   role: MethodTableColumnRoleSchema.optional(),
-  // Semantic role used to pick absolute vs. delta unit conversion for affine
-  // kinds (temperature). Kept a permissive string for forward/import
-  // compatibility; classified by DELTA_QUANTITY_KINDS in @calibra-facil/shared.
   quantityKind: z.string().optional(),
   phase: z.enum(METHOD_COLUMN_PHASES).optional(),
   massComposition: MassCompositionConfigSchema.optional(),
@@ -855,9 +684,6 @@ export const WeighingRangeResolverConfigSchema = z.object({
     .optional(),
 });
 
-/**
- * Input field definition for method data collection
- */
 export const MethodInputFieldSchema = z
   .object({
     key: z
@@ -872,8 +698,6 @@ export const MethodInputFieldSchema = z
     label: z.string().min(1, uiText("Rótulo é obrigatório")),
     type: z.enum(METHOD_INPUT_FIELD_TYPES),
     unit: z.string().optional(),
-    // Semantic role used to pick absolute vs. delta unit conversion for affine
-    // kinds (temperature). Permissive string; classified by DELTA_QUANTITY_KINDS.
     quantityKind: z.string().optional(),
     required: z.boolean().optional().default(false),
     options: z.array(z.string()).optional(),
@@ -889,7 +713,6 @@ export const MethodInputFieldSchema = z
   })
   .refine(
     (data) => {
-      // If type is "select", options must be provided
       if (
         data.type === "select" &&
         (!data.options || data.options.length === 0)
@@ -902,7 +725,6 @@ export const MethodInputFieldSchema = z
   )
   .refine(
     (data) => {
-      // If type is "table", columns must be provided
       if (
         data.type === "table" &&
         (!data.columns || data.columns.length === 0)
@@ -942,9 +764,6 @@ export const MethodInputFieldSchema = z
 
 export type MethodInputField = z.infer<typeof MethodInputFieldSchema>;
 
-/**
- * Formula definition for computed values
- */
 const MethodFormulaReportingSchema = z.object({
   includeInCertificate: z.boolean().optional(),
   role: z.enum(FORMULA_REPORTING_ROLES).optional(),
@@ -1017,9 +836,6 @@ export type MethodMeasurementModel = z.infer<
   typeof MethodMeasurementModelSchema
 >;
 
-/**
- * Validation rule for pass/fail criteria
- */
 const MethodValidationOperatorSchema = z.enum(METHOD_VALIDATION_OPERATORS);
 type MethodValidationOperator = z.infer<typeof MethodValidationOperatorSchema>;
 
@@ -1192,9 +1008,6 @@ function parseMethodValidationOperator(
   }
 }
 
-/**
- * Type B uncertainty component for method defaults
- */
 const MethodTypeBComponentSchema = z.object({
   name: z.string().min(1, uiText("Nome é obrigatório")),
   value: z.number().positive(uiText("Valor deve ser positivo")),
@@ -1238,11 +1051,6 @@ export const MethodCertificateContentSchema = z.object({
   massCompositionDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   uncertaintyBudgetDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   decisionRuleStatement: z.string().max(2000).optional(),
-  /**
-   * The decision rule the method's conformity is judged by (ISO/IEC 17025
-   * 7.8.6, ILAC-G8): the as-found verdict and the
-   * out-of-tolerance alert follow it. Absent: undeclared (simple acceptance).
-   */
   decisionRuleKind: z
     .enum(["simple_acceptance", "guarded_acceptance", "non_binary"])
     .optional(),
@@ -1269,16 +1077,8 @@ export const CreateMethodSchema = z.object({
   accreditedScope: z.boolean().optional(),
 });
 
-/**
- * Schema for updating a method (only DRAFT status)
- */
 export const UpdateMethodSchema = CreateMethodSchema.partial();
 
-/**
- * Body for creating a DRAFT method from a curated template
- * (`@calibra-facil/method-templates`). The route resolves the template's
- * payload; the caller may override the asset type and name.
- */
 export const FromTemplateSchema = z.object({
   templateKey: z.string().min(1, uiText("templateKey é obrigatório")),
   assetTypeId: z.coerce.number().nullable().optional(),
@@ -1286,12 +1086,6 @@ export const FromTemplateSchema = z.object({
     .string()
     .min(2, uiText("Nome deve ter pelo menos 2 caracteres"))
     .optional(),
-  // Mandatory informed-adoption acknowledgements (ISO/IEC 17025 §7.2.1.5). The
-  // three consent booleans are `z.literal(true)`, so a missing or `false` value
-  // is a 400 at validation — adoption is cloud-only, there is no legacy caller.
-  // `acceptedVerificarRefs` is checked against the chosen template's
-  // action-severity [VERIFICAR] refs in the route handler (which has the
-  // template + its governance).
   acknowledgements: z.object({
     readVerificarAndOmitted: z.literal(true),
     acceptsVerificationDuty: z.literal(true),
@@ -1302,9 +1096,6 @@ export const FromTemplateSchema = z.object({
   }),
 });
 
-/**
- * Schema for listing methods with pagination and filtering
- */
 export const ListMethodsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -1314,16 +1105,9 @@ export const ListMethodsQuerySchema = z.object({
   includeArchived: queryFlag.optional().default(false),
 });
 
-/**
- * Schema for returning a method to draft with optional reason
- */
 export const ReturnMethodToDraftSchema = z.object({
   reason: z.string().trim().min(3, uiText("Motivo é obrigatório")),
 });
-
-// =============================================================================
-// SERVICE SCHEMAS - Commercial Service Catalog (Product Registry)
-// =============================================================================
 
 export const CurrencyCodeSchema = z
   .string()
@@ -1356,16 +1140,10 @@ export const CreateServiceSchema = z.object({
 
 export type CreateServiceInput = z.infer<typeof CreateServiceSchema>;
 
-/**
- * Schema for updating a service
- */
 export const UpdateServiceSchema = CreateServiceSchema.partial();
 
 export type UpdateServiceInput = z.infer<typeof UpdateServiceSchema>;
 
-/**
- * Schema for listing services with filtering
- */
 export const ListServicesQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -1375,15 +1153,6 @@ export const ListServicesQuerySchema = z.object({
   isActive: queryFlag.optional(),
 });
 
-// =============================================================================
-// MATERIAL CATALOG SCHEMAS - Peças e materiais (parts consumed on OS)
-// =============================================================================
-
-/**
- * Schema for creating a material (part) in the catalog.
- * Costs/prices are stored in cents; both optional ("sob consulta" /
- * cost-not-tracked materials are allowed).
- */
 export const CreateMaterialSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   description: z.string().optional().nullable(),
@@ -1413,16 +1182,10 @@ export const CreateMaterialSchema = z.object({
 
 export type CreateMaterialInput = z.infer<typeof CreateMaterialSchema>;
 
-/**
- * Schema for updating a material
- */
 export const UpdateMaterialSchema = CreateMaterialSchema.partial();
 
 export type UpdateMaterialInput = z.infer<typeof UpdateMaterialSchema>;
 
-/**
- * Schema for listing materials with filtering
- */
 export const ListMaterialsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -1431,10 +1194,6 @@ export const ListMaterialsQuerySchema = z.object({
   isActive: queryFlag.optional(),
 });
 
-/**
- * Schema for the manual stock adjust (entrada/ajuste): sets the ERP
- * product's absolute on-hand quantity for a catalog-linked material.
- */
 export const AdjustMaterialStockSchema = z.object({
   quantityOnHand: z.coerce
     .number()
@@ -1442,13 +1201,6 @@ export const AdjustMaterialStockSchema = z.object({
     .finite(),
 });
 
-// =============================================================================
-// REFERENCE STANDARD SCHEMAS - Lab Equipment Registry (ISO 17025 Clause 6.4)
-// =============================================================================
-
-/**
- * Reference Standard status values
- */
 export const ReferenceStandardStatusSchema = z.enum(
   REFERENCE_STANDARD_STATUSES,
 );
@@ -1457,9 +1209,6 @@ export type ReferenceStandardStatus = z.infer<
   typeof ReferenceStandardStatusSchema
 >;
 
-/**
- * Uncertainty distribution types
- */
 export const UncertaintyDistributionSchema = z.enum(["normal", "rectangular"]);
 
 export type UncertaintyDistribution = z.infer<
@@ -1530,11 +1279,6 @@ const ReferenceStandardCompositionProfileSchema = z.object({
   quantityAvailable: z.coerce.number().nullable().optional(),
 });
 
-/**
- * Mass composition profile catalog — the org-shared, normalized buildup-weight
- * inventory keyed by (organization, class, nominal_g). Edited in the catalog UI
- * (not per-standard). Metrology numbers are gram-canonical (unit defaults "g").
- */
 export const MassCompositionProfileCreateSchema = z.object({
   profileKey: z.string().trim().min(1, uiText("Perfil é obrigatório")),
   profileClass: z.string().trim().min(1, uiText("Classe é obrigatória")),
@@ -1589,10 +1333,6 @@ const ReferenceStandardCertificateDocumentSchema = z.object({
   nextCalibrationDate: z.string().or(z.date()),
 });
 
-/**
- * Certified value for multi-value standards (e.g., weight sets, gauge block sets)
- * Each entry represents one value from the calibration certificate
- */
 const CertifiedValueSchema = z.object({
   nominal: z.string().min(1, uiText("Valor nominal e obrigatorio")),
   authentication: z.string().nullable().optional(),
@@ -1613,13 +1353,6 @@ const CertifiedValueSchema = z.object({
   profileQuantityAvailable: z.coerce.number().nullable().optional(),
 });
 
-/**
- * Who calibrated the standard, as evidence for the SI-traceability
- * sentence. The sentence is printed only when the provider is recorded as
- * accredited by an ILAC-MRA signatory (Cgcre/RBC in Brazil) WITH its
- * accreditation number; `mraRecognized` without a number is refused by
- * `providerAccreditationIssue`.
- */
 const CalibrationProviderFields = {
   calibrationProviderAccreditationNumber: z
     .string()
@@ -1630,7 +1363,6 @@ const CalibrationProviderFields = {
   calibrationProviderMraRecognized: z.boolean().optional(),
 };
 
-/** The refusal message when the MRA flag is set without an accreditation number, else null. */
 export function providerAccreditationIssue(input: {
   calibrationProviderAccreditationNumber?: string | null;
   calibrationProviderMraRecognized?: boolean;
@@ -1645,19 +1377,14 @@ export function providerAccreditationIssue(input: {
     : null;
 }
 
-/**
- * Schema for creating a new reference standard
- * Supports both single-value and multi-value (set) standards
- */
 export const CreateReferenceStandardSchema = z
   .object({
     name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
     kind: ReferenceStandardKindSchema.default("generic_scalar"),
-    type: z.string().optional(), // Optional category: "Peso", "Bloco Padrão", etc.
+    type: z.string().optional(),
     serialNumber: z.string().min(1, uiText("Número de série é obrigatório")),
     manufacturer: z.string().optional(),
     model: z.string().optional(),
-    // Certificate traceability
     certificateNumber: z
       .string()
       .min(1, uiText("Número do certificado é obrigatório")),
@@ -1669,14 +1396,12 @@ export const CreateReferenceStandardSchema = z
     nextCalibrationDate: z
       .string()
       .min(1, uiText("Próxima calibração é obrigatória")),
-    // Single-value metrology data (optional if using certifiedValues)
     referenceValue: z.coerce.number().optional().nullable(),
     uncertainty: z.coerce.number().positive().optional().nullable(),
     uncertaintyUnit: z.string().optional().nullable(),
     coverageFactor: z.coerce.number().positive().default(2.0),
     distribution: UncertaintyDistributionSchema.default("normal"),
     drift: z.coerce.number().optional().nullable(),
-    // Multi-value metrology data (for sets)
     certifiedValues: z.array(CertifiedValueSchema).optional().nullable(),
     metrologyData: ReferenceStandardMetrologyDataSchema.optional().nullable(),
     status: ReferenceStandardStatusSchema.default("ACTIVE"),
@@ -1710,9 +1435,6 @@ export type CreateReferenceStandardInput = z.infer<
   typeof CreateReferenceStandardSchema
 >;
 
-/**
- * Schema for updating a reference standard
- */
 export const UpdateReferenceStandardSchema = z.object({
   name: z.string().min(2).optional(),
   type: z.string().optional().nullable(),
@@ -1740,10 +1462,6 @@ export type UpdateReferenceStandardInput = z.infer<
   typeof UpdateReferenceStandardSchema
 >;
 
-/**
- * Schema for renewing a reference standard's calibration certificate
- * This is a special action that requires a reason for audit purposes
- */
 export const RenewCertificateSchema = z
   .object({
     certificateNumber: z
@@ -1757,14 +1475,12 @@ export const RenewCertificateSchema = z
     nextCalibrationDate: z
       .string()
       .min(1, uiText("Próxima calibração é obrigatória")),
-    // Updated metrology data
     referenceValue: z.coerce.number().optional().nullable(),
     uncertainty: z.coerce.number().positive().optional().nullable(),
     uncertaintyUnit: z.string().optional().nullable(),
     coverageFactor: z.coerce.number().positive().optional(),
     certifiedValues: z.array(CertifiedValueSchema).optional().nullable(),
     metrologyData: ReferenceStandardMetrologyDataSchema.optional().nullable(),
-    // Required for audit trail (ISO 17025)
     reason: z.string().min(1, uiText("Motivo da renovação é obrigatório")),
   })
   .refine((data) => providerAccreditationIssue(data) === null, {
@@ -1773,8 +1489,6 @@ export const RenewCertificateSchema = z
     ),
     path: ["calibrationProviderAccreditationNumber"],
   })
-  // A renewal is a new certificate, so it brings its own values;
-  // keeping the previous certificate's values under a new number is refused.
   .refine((data) => renewalCarriesValues(data), {
     message: uiText(
       "Informe os valores do novo certificado (incerteza, valores certificados ou canais)",
@@ -1815,25 +1529,14 @@ function renewalCarriesValues(data: {
 
 export type RenewCertificateInput = z.infer<typeof RenewCertificateSchema>;
 
-/**
- * Schema for listing reference standards with pagination and filtering
- */
 export const ListReferenceStandardsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
-  query: z.string().optional(), // Search by name, serialNumber
+  query: z.string().optional(),
   status: ReferenceStandardStatusSchema.optional(),
-  expiringWithinDays: z.coerce.number().optional(), // Filter by upcoming calibration due date
+  expiringWithinDays: z.coerce.number().optional(),
 });
 
-// =============================================================================
-// CALIBRATION JOB SCHEMAS - Work Order (ISO 17025 Operational Layer)
-// =============================================================================
-
-/**
- * Job status values for workflow tracking
- * - SUPERSEDED: Certificate was amended and replaced (ISO 17025 Clause 7.8.4.1)
- */
 export {
   CERTIFICATE_ISSUED_JOB_STATUSES,
   IN_FLIGHT_JOB_STATUSES,
@@ -1843,19 +1546,11 @@ export {
   type JobStatus,
 } from "./job-status";
 
-/**
- * Schema for creating a new calibration job
- * The method snapshot is created server-side from the service's linked method
- */
 export const CreateJobSchema = z.object({
   assetId: z.coerce.number().min(1, uiText("Instrumento é obrigatório")),
   serviceId: z.coerce.number().min(1, uiText("Serviço é obrigatório")),
   technicianId: z.string().optional().nullable(),
-  dueDate: z.string().optional().nullable(), // ISO date string
-  // When this calibration is opened from a repair service order
-  // flagged "calibration required after repair", record the source OS so the
-  // pending-after-repair queue can tell the follow-up was opened. Server
-  // re-validates the OS belongs to the caller's org before persisting the link.
+  dueDate: z.string().optional().nullable(),
   sourceServiceOrderId: z.coerce
     .number()
     .int()
@@ -1866,27 +1561,16 @@ export const CreateJobSchema = z.object({
 
 export type CreateJobInput = z.infer<typeof CreateJobSchema>;
 
-/**
- * Schema for updating a calibration job
- * Only basic fields can be updated (not the method snapshot)
- */
 export const UpdateJobSchema = z.object({
   technicianId: z.string().optional().nullable(),
   dueDate: z.string().optional().nullable(),
   status: JobStatusSchema.optional(),
 });
 
-/**
- * Schema for assigning a technician to a job
- */
 export const AssignTechnicianSchema = z.object({
   technicianId: z.string().min(1, uiText("Técnico é obrigatório")),
 });
 
-/**
- * Environmental data input - ISO 17025:2017 Clause 7.1.2
- * Captured during job execution for environmental conditions monitoring
- */
 const EnvironmentalDataSchema = z.object({
   temperature: z.number().nullable(),
   humidity: z.number().nullable(),
@@ -1924,9 +1608,6 @@ const CalibrationPhaseInputSchema = z.object({
 
 export type CalibrationPhaseInput = z.infer<typeof CalibrationPhaseInputSchema>;
 
-/**
- * Schema for submitting job for review
- */
 export const SubmitForReviewSchema = z.object({
   selectedStandardIds: z.array(z.number()).optional(),
   data: z.record(z.string(), z.unknown()),
@@ -1938,15 +1619,9 @@ export const SubmitForReviewSchema = z.object({
   calibrationPhases: CalibrationPhaseInputSchema.optional(),
 });
 
-/**
- * Schema for approving a job
- */
 export const ApproveJobSchema = z.object({
-  reason: z.string().optional(), // Optional approval notes
-  environmentalJustification: z.string().optional(), // Required if env conditions out of limits
-  // Documented scope-violation override. Only honored when the
-  // org enforces the CMC guard and the classification is adverse; approving
-  // with it downgrades the issuance to non-accredited (seal suppressed).
+  reason: z.string().optional(),
+  environmentalJustification: z.string().optional(),
   scopeOverrideJustification: z.string().max(1000).optional(),
 });
 
@@ -1958,20 +1633,12 @@ export const CancelJobSchema = z.object({
   reason: z.string().min(1, uiText("Motivo do cancelamento é obrigatório")),
 });
 
-/**
- * Schema for amending a job (ISO 17025 Clause 7.8.4.1)
- * Creates a corrected version of an approved certificate
- */
 export const AmendJobSchema = z.object({
   reason: z
     .string()
     .min(10, uiText("Motivo da retificação deve ter pelo menos 10 caracteres")),
 });
 
-/**
- * Standard Snapshot schema - Frozen copy of reference standard at execution
- * This is read-only after job execution (never modified)
- */
 export const StandardSnapshotSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -1992,9 +1659,6 @@ export const StandardSnapshotSchema = z.object({
     ReferenceStandardCertificateDocumentSchema.nullable().optional(),
 });
 
-/**
- * Environmental limits configuration - per org or per asset type
- */
 export const EnvironmentalLimitsSchema = z.object({
   assetTypeId: z.number().nullable(),
   temperatureMin: z.number().nullable(),
@@ -2005,10 +1669,6 @@ export const EnvironmentalLimitsSchema = z.object({
   pressureMax: z.number().nullable(),
 });
 
-/**
- * Quantity kinds understood by the kind-aware unit registry
- * (`@calibra-facil/shared/units`). Must stay in sync with `QuantityKind`.
- */
 export const QuantityKindSchema = z.enum([
   "mass",
   "length",
@@ -2025,12 +1685,6 @@ export const QuantityKindSchema = z.enum([
   "frequency",
 ]);
 
-/**
- * Accredited-scope line (CMC) — ISO/IEC 17025 §7.6/§7.8.3, ILAC P14.
- * CMC(x) = cmcA + cmcB·|x| with x in rangeUnit and the result in cmcUnit;
- * "fixed" ignores cmcB. Upsert payload: `id` present = update.
- */
-/** An accredited-scope CMC is either one value or a linear function of the measured value. */
 export const CmcTypeSchema = z.enum(["fixed", "linear"]);
 
 export const AccreditedScopeLineSchema = z
@@ -2044,8 +1698,6 @@ export const AccreditedScopeLineSchema = z
     cmcA: z.number().nonnegative(uiText("CMC deve ser positiva")),
     cmcB: z.number().nonnegative().nullable().optional(),
     cmcUnit: MeasurementUnitSchema,
-    // Optional on purpose (no default): an omitted field on update must
-    // preserve the stored value instead of silently resetting it to 2.
     coverageFactor: z.number().positive().optional(),
     description: z.string().max(500).nullable().optional(),
     validFrom: calendarDayInputSchema.nullable().optional(),
@@ -2066,17 +1718,6 @@ export const AccreditedScopeLineSchema = z
     path: ["cmcA"],
   });
 
-/**
- * Schema for executing a job (saving worksheet data)
- * Includes selected reference standards for ISO 17025 traceability
- */
-/**
- * Cap for the §7.8.2.1(n) deviations note. Exported because the offline path
- * does not run this schema — the local server parses its own payload and the
- * sync apply path only trims — so all three have to agree on the limit or a
- * deviation typed on desktop syncs into a column the cloud API would have
- * rejected.
- */
 export const METHOD_DEVIATIONS_MAX_LENGTH = 2000;
 
 export const ExecuteJobSchema = z.object({
@@ -2084,20 +1725,9 @@ export const ExecuteJobSchema = z.object({
   data: z.record(z.string(), z.unknown()),
   results: z.record(z.string(), z.unknown()).optional(),
   environment: EnvironmentalDataSchema.optional(),
-  // Persisted on draft saves so the chosen execution date survives a reload.
   performedAt: z.string().datetime().optional(),
   calibrationLocation: CalibrationLocationInputSchema.optional(),
   calibrationPhases: CalibrationPhaseInputSchema.optional(),
-  /**
-   * ISO/IEC 17025 §7.8.2.1(n) — additions to, deviations from, or exclusions
-   * from the method, as actually executed. Recorded by whoever ran the
-   * calibration and printed on the certificate.
-   *
-   * Nullable so a technician can clear a deviation they entered by mistake;
-   * `undefined` (absent) leaves the stored value untouched, which matters
-   * because the worksheet auto-saves and must not wipe the field on a partial
-   * payload.
-   */
   methodDeviations: z
     .string()
     .max(METHOD_DEVIATIONS_MAX_LENGTH)
@@ -2105,44 +1735,27 @@ export const ExecuteJobSchema = z.object({
     .nullable(),
 });
 
-/** The body of POST /api/jobs/:id/execute as a client builds it. */
 export type ExecuteJobInput = z.input<typeof ExecuteJobSchema>;
 
-/**
- * Schema for listing jobs with pagination and filtering
- */
 export const ListJobsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
-  query: z.string().optional(), // Search by jobId
+  query: z.string().optional(),
   status: JobStatusSchema.optional(),
   customerId: z.coerce.number().optional(),
   assetId: z.coerce.number().optional(),
   serviceId: z.coerce.number().optional(),
   technicianId: z.string().optional(),
-  dueSoon: queryFlag.optional(), // Filter open jobs due in the next 7 days
-  overdue: queryFlag.optional(), // Filter open jobs past their due date
+  dueSoon: queryFlag.optional(),
+  overdue: queryFlag.optional(),
 });
-
-// =============================================================================
-// NOTIFICATION SCHEMAS - In-App & Email Notifications (ISO 17025 Compliance)
-// =============================================================================
 
 const NotificationTypeSchema = z.enum(NOTIFICATION_TYPES);
 
-/**
- * Notification status values
- */
 const NotificationStatusSchema = z.enum(NOTIFICATION_STATUSES);
 
-/**
- * Notification priority levels
- */
 export const NotificationPrioritySchema = z.enum(["HIGH", "MEDIUM", "LOW"]);
 
-/**
- * Schema for listing notifications with pagination and filters
- */
 export const ListNotificationsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -2157,32 +1770,18 @@ export const MarkNotificationsReadSchema = z.object({
     .min(1, uiText("Selecione ao menos uma notificação")),
 });
 
-/**
- * Individual notification channel preference
- */
 const NotificationChannelPreferenceSchema = z.object({
   inApp: z.boolean().default(true),
   email: z.boolean().default(true),
 });
 
-/**
- * Full notification preferences map
- * Note: Using z.string() for keys to avoid z.record(enum, ...) validation issues
- * The application layer handles unknown keys gracefully
- */
 const NotificationPreferencesMapSchema = z.record(
   z.string(),
   NotificationChannelPreferenceSchema,
 );
 
-/**
- * Digest frequency options
- */
 export const DigestFrequencySchema = z.enum(["NONE", "DAILY", "WEEKLY"]);
 
-/**
- * Schema for updating notification preferences
- */
 export const UpdateNotificationPreferencesSchema = z.object({
   preferences: NotificationPreferencesMapSchema.optional(),
   emailEnabled: z.boolean().optional(),
@@ -2194,12 +1793,6 @@ const PORTAL_NOTIFICATION_TYPE_SET: ReadonlySet<string> = new Set(
   PORTAL_NOTIFICATION_TYPES,
 );
 
-/**
- * Portal notification preferences update. `preferences` keys are validated
- * against the portal whitelist so a portal session cannot toggle lab-internal
- * types; the API merge-writes the map so lab-side keys of dual-role users
- * survive untouched.
- */
 export const PortalUpdateNotificationPreferencesSchema = z.object({
   preferences: z
     .record(z.string(), NotificationChannelPreferenceSchema)
@@ -2213,23 +1806,12 @@ export const PortalUpdateNotificationPreferencesSchema = z.object({
   digestFrequency: DigestFrequencySchema.optional(),
 });
 
-/**
- * Query for the portal notification center list. Cursor = the last row's id
- * (serial, descending order), so pagination is stable under new inserts.
- */
 export const PortalListNotificationsQuerySchema = z.object({
   cursor: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().min(1).max(50).default(20),
   status: NotificationStatusSchema.optional(),
 });
 
-// =============================================================================
-// NON-CONFORMANCE SCHEMAS - ISO 17025:2017 Clause 8.7
-// =============================================================================
-
-/**
- * NC disposition values
- */
 export const NonConformanceDispositionSchema = z.enum([
   "rework",
   "scrap",
@@ -2237,15 +1819,8 @@ export const NonConformanceDispositionSchema = z.enum([
   "concession",
 ]);
 
-/**
- * NC status values
- */
 export const NonConformanceStatusSchema = z.enum(NON_CONFORMANCE_STATUSES);
 
-/**
- * Schema for setting disposition on an NC
- * "use_as_is" and "concession" require justification
- */
 export const SetDispositionSchema = z
   .object({
     disposition: NonConformanceDispositionSchema,
@@ -2269,18 +1844,12 @@ export const SetDispositionSchema = z
     },
   );
 
-/**
- * Schema for resolving an NC
- */
 export const ResolveNonConformanceSchema = z.object({
   correctionTaken: z
     .string()
     .min(10, uiText("Correção tomada deve ter pelo menos 10 caracteres")),
 });
 
-/**
- * Schema for escalating NC to CAPA
- */
 export const EscalateToCapaSchema = z.object({
   rootCauseAnalysis: z.string().optional(),
   actionPlan: z.string().optional(),
@@ -2288,9 +1857,6 @@ export const EscalateToCapaSchema = z.object({
   responsibleId: z.string().optional().nullable(),
 });
 
-/**
- * Schema for listing NCs with pagination and filtering
- */
 export const ListNonConformancesQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -2300,18 +1866,8 @@ export const ListNonConformancesQuerySchema = z.object({
   jobId: z.coerce.number().optional(),
 });
 
-// =============================================================================
-// CORRECTIVE ACTION (CAPA) SCHEMAS - ISO 17025:2017 Clause 8.7 / 8.9
-// =============================================================================
-
-/**
- * CAPA status values
- */
 const CorrectiveActionStatusSchema = z.enum(CORRECTIVE_ACTION_STATUSES);
 
-/**
- * Schema for updating a CAPA
- */
 export const UpdateCorrectiveActionSchema = z.object({
   title: z.string().min(5).optional(),
   description: z.string().min(10).optional(),
@@ -2328,9 +1884,6 @@ export const UpdateCorrectiveActionSchema = z.object({
   preventiveMeasures: z.string().optional().nullable(),
 });
 
-/**
- * Schema for marking a CAPA as implemented
- */
 export const ImplementCorrectiveActionSchema = z.object({
   implementationEvidence: z
     .string()
@@ -2340,9 +1893,6 @@ export const ImplementCorrectiveActionSchema = z.object({
     ),
 });
 
-/**
- * Schema for verifying CAPA effectiveness
- */
 export const CAPA_INDEPENDENCE_JUSTIFICATION_MIN_LENGTH = 30;
 const CAPA_INDEPENDENCE_JUSTIFICATION_MAX_LENGTH = 1000;
 
@@ -2351,11 +1901,6 @@ export const VerifyCorrectiveActionSchema = z.object({
   verificationNotes: z
     .string()
     .min(10, uiText("Notas de verificação devem ter pelo menos 10 caracteres")),
-  /**
-   * Only honoured when the verifier is not independent of the CAPA AND no other
-   * eligible verifier exists in the laboratory: why the sole
-   * verifier verifies it anyway. Ignored for an independent verifier.
-   */
   independenceJustification: z
     .string()
     .trim()
@@ -2367,16 +1912,10 @@ export const VerifyCorrectiveActionSchema = z.object({
     .optional(),
 });
 
-/**
- * Schema for closing a CAPA
- */
 export const CloseCorrectiveActionSchema = z.object({
   reason: z.string().optional(),
 });
 
-/**
- * Schema for listing CAPAs with pagination and filtering
- */
 export const ListCorrectiveActionsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -2390,18 +1929,8 @@ export const ListCorrectiveActionsQuerySchema = z.object({
   overdue: queryFlag.optional(),
 });
 
-// =============================================================================
-// PERSONNEL COMPETENCE SCHEMAS - ISO 17025:2017 Clause 6.2.3
-// =============================================================================
-
-/**
- * Competence workflow status values
- */
 const CompetenceStatusSchema = z.enum(COMPETENCE_STATUSES);
 
-/**
- * Training type values
- */
 export const TrainingTypeSchema = z.enum([
   "internal",
   "external",
@@ -2409,9 +1938,6 @@ export const TrainingTypeSchema = z.enum([
   "proficiency_test",
 ]);
 
-/**
- * Training status values
- */
 const TrainingStatusSchema = z.enum(TRAINING_STATUSES);
 
 export const CreateCompetenceRequestSchema = z.object({
@@ -2422,27 +1948,18 @@ export const CreateCompetenceRequestSchema = z.object({
     .min(5, uiText("Descrição do escopo deve ter pelo menos 5 caracteres")),
 });
 
-/**
- * Schema for updating a personnel competence record
- */
 export const UpdatePersonnelCompetenceSchema = z.object({
   scopeDescription: z.string().min(5).optional(),
   notes: z.string().optional().nullable(),
   expiresAt: z.string().optional().nullable(),
 });
 
-/**
- * Schema for assigning training to a competence record
- */
 export const AssignTrainingSchema = z.object({
   trainingRecordIds: z
     .array(z.number())
     .min(1, uiText("Selecione pelo menos um treinamento")),
 });
 
-/**
- * Schema for evaluating a competence
- */
 export const EvaluateCompetenceSchema = z.object({
   passed: z.boolean(),
   notes: z.string().optional().nullable(),
@@ -2450,16 +1967,10 @@ export const EvaluateCompetenceSchema = z.object({
   expiresAt: z.string().optional().nullable(),
 });
 
-/**
- * Schema for cancelling a competence workflow
- */
 export const CancelCompetenceSchema = z.object({
   notes: z.string().optional().nullable(),
 });
 
-/**
- * Schema for listing personnel competences with filters
- */
 export const ListPersonnelCompetenceQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -2468,10 +1979,6 @@ export const ListPersonnelCompetenceQuerySchema = z.object({
   status: CompetenceStatusSchema.optional(),
   expiringWithinDays: z.coerce.number().optional(),
 });
-
-// =============================================================================
-// TRAINING RECORD SCHEMAS - ISO 17025:2017 Clause 6.2.3
-// =============================================================================
 
 export const CreateTrainingRecordSchema = z.object({
   userId: z.string().min(1, uiText("Técnico é obrigatório")),
@@ -2488,9 +1995,6 @@ export const CreateTrainingRecordSchema = z.object({
   passed: z.boolean().optional().nullable(),
 });
 
-/**
- * Schema for updating a training record
- */
 export const UpdateTrainingRecordSchema = z.object({
   title: z.string().min(3).optional(),
   type: TrainingTypeSchema.optional(),
@@ -2505,9 +2009,6 @@ export const UpdateTrainingRecordSchema = z.object({
   passed: z.boolean().optional().nullable(),
 });
 
-/**
- * Schema for listing training records with filters
- */
 export const ListTrainingRecordsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),

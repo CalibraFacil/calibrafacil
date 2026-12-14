@@ -12,17 +12,9 @@ const REASON_LABELS = {
 export type StandardWarningItem = {
   standardId: number
   name: string
-  /** The line shown to the technician. */
   message: string
 }
 
-/**
- * The warnings a draft save answers, one item per stale standard: a
- * standard the job already carries is no longer valid. The save went through;
- * the submit will refuse until the standard is replaced. Only standards still
- * selected are listed, so a standard the technician already removed stops
- * warning.
- */
 export function standardWarningItems(
   warnings: readonly JobExecutionWarning[] | undefined,
   selectedStandardIds: readonly number[],

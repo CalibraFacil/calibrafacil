@@ -14,15 +14,6 @@ import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import { softDeleteLabOrganization } from "../records-retention";
 import { mount } from "../../../lib/endpoint-mount";
 
-/**
- * Organization lifecycle (records retention).
- *
- * A laboratory is never deleted for real while it holds regulated records:
- * the owner soft-deletes it. Everything it holds is kept for the retention
- * period, the laboratory is suspended (nobody signs in, its API keys are
- * revoked) and only the records purge job may remove it, once the retention
- * period of its newest record has passed (docs/architecture/records-retention.md).
- */
 const PREFIX = "/api/organization";
 
 export const organizationLifecycleRouter = createRouter<{
@@ -33,11 +24,7 @@ mount(
   organizationLifecycleRouter,
   PREFIX,
   organizationLifecycleEndpoints.softDelete,
-  [
-    ...requireLabProtected,
-    requireOrgType("LAB"), // Owner only: the same person who can close the laboratory down.
-    requireRole(["owner"]),
-  ],
+  [...requireLabProtected, requireOrgType("LAB"), requireRole(["owner"])],
   async (c, { body }) => {
     const member = c.get("member");
     const session = c.get("session");

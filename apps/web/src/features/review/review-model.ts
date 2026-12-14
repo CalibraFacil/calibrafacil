@@ -31,20 +31,6 @@ import { jobRouteId } from '@/lib/route-identifiers'
 
 import { REVIEW_TABS, type ReviewTab } from './review-search'
 
-/**
- * Decisões (spec §3.4): one queue of what waits on an approver, by kind. Every
- * tab reads the existing list of its kind under exactly the filter that list's
- * own page and the views panel use, so a tab's count is that list's total and
- * equals the rows "Ver na lista" opens (the parity test checks each source
- * against the list's URL reader and the panel views of the same name).
- *
- * The page decides calibrations here, with the job page's own dialogs and
- * commands. Methods, NC, CAPA and competences show their evidence summary and
- * send the decision to the record page that already runs it: those regulated
- * flows are never re-implemented.
- */
-
-/** A list the queue reads: the route of its page and the filter it opens. */
 export type ReviewSourceLink = {
   to: DashboardRouteId
   search: Readonly<Record<string, string>>
@@ -52,17 +38,14 @@ export type ReviewSourceLink = {
 
 type ReviewSource = {
   id: string
-  /** The group heading in the queue ("Em revisão", "Falha na emissão"). */
   group: string
   link: ReviewSourceLink
 }
 
 type ReviewTabDef = {
   label: string
-  /** The command permission an approver needs for this kind (access.ts). */
   permission: PermissionCheck
   sources: readonly ReviewSource[]
-  /** The queue's accessible name. */
   listLabel: string
   empty: string
 }
@@ -198,19 +181,12 @@ export const REVIEW_TAB_DEFS = {
   },
 } as const satisfies Record<ReviewTab, ReviewTabDef>
 
-/**
- * The tabs a role decides on. It only hides: the server still checks every
- * command. Owner and admin see all five; no other role sees any.
- */
 export function visibleReviewTabs(role: RoleName): ReviewTab[] {
   return REVIEW_TABS.filter((tab) =>
     checkRolePermission(role, REVIEW_TAB_DEFS[tab].permission),
   )
 }
 
-// — Tabs —
-
-/** The tab to show: the asked one if the role sees it, else the first. */
 export function resolveReviewTab(
   asked: ReviewTab | undefined,
   visible: readonly ReviewTab[],
@@ -218,8 +194,6 @@ export function resolveReviewTab(
   if (asked && visible.includes(asked)) return asked
   return visible[0] ?? null
 }
-
-// — Items —
 
 export type ReviewItemRef =
   | { kind: 'job'; job: JobListItem }
@@ -229,14 +203,11 @@ export type ReviewItemRef =
   | { kind: 'competence'; competence: CompetenceListItem }
 
 export type ReviewItem = {
-  /** The `?item=` value: the record's code (or `M-`/`C-` + id). */
   id: string
   sourceId: string
   code: string
   title: string
-  /** Who and for whom ("Metalúrgica Horizonte · Tina Técnica"). */
   subtitle: string
-  /** The instant the age is counted from, and what it means. */
   since: string | null
   sinceLabel: string
   status: { label: string; tone: SignalTone }
@@ -351,7 +322,6 @@ function timeOf(iso: string | null): number {
   return Number.isNaN(time) ? Number.POSITIVE_INFINITY : time
 }
 
-/** "há 2 dias", "hoje"; null without a readable instant. */
 export function daysSinceLabel(iso: string | null, now: Date): string | null {
   const time = iso ? Date.parse(iso) : Number.NaN
   if (Number.isNaN(time)) return null
@@ -360,12 +330,11 @@ export function daysSinceLabel(iso: string | null, now: Date): string | null {
   return plural(days, { 0: 'há 0 dias', one: 'há # dia', other: 'há # dias' })
 }
 
-/** Oldest first (the one waiting longest is decided first). Stable. */
 export function oldestFirst(items: readonly ReviewItem[]): ReviewItem[] {
   return (
     items
       .map((item, index) => ({ item, index }))
-      // oxlint-disable-next-line unicorn/no-array-sort -- toSorted needs es2023; the mapped array is fresh.
+      // oxlint-disable-next-line unicorn/no-array-sort
       .sort(
         (a, b) =>
           timeOf(a.item.since) - timeOf(b.item.since) || a.index - b.index,
@@ -374,10 +343,6 @@ export function oldestFirst(items: readonly ReviewItem[]): ReviewItem[] {
   )
 }
 
-/**
- * The item that opens after `decidedId` leaves the queue: the one below it,
- * else the one above, else none. Computed on the order the reviewer saw.
- */
 export function nextItemAfter(
   ids: readonly string[],
   decidedId: string,
@@ -387,7 +352,6 @@ export function nextItemAfter(
   return ids[index + 1] ?? ids[index - 1] ?? null
 }
 
-/** The selected item: the URL's while it is in the queue, else the first. */
 export function resolveSelectedItem(
   ids: readonly string[],
   asked: string | undefined,
@@ -396,12 +360,9 @@ export function resolveSelectedItem(
   return ids[0] ?? null
 }
 
-/** The job page id of a calibration item (the encoded code, as the router's). */
 export function jobPageId(code: string): string {
   return jobRouteId({ jobId: code })
 }
-
-// — Returning a calibration for correction —
 
 export const RETURN_REASON_CODES = [
   {
@@ -448,11 +409,6 @@ export function isReturnReasonCode(value: unknown): value is ReturnReasonCode {
   return RETURN_REASON_CODES.some((code) => code.value === value)
 }
 
-/**
- * The reason the `reject` command records: the code's label and the written
- * explanation, both required. `null` while either is missing (the dialog
- * keeps its button disabled).
- */
 export function composeReturnReason(
   code: ReturnReasonCode | '',
   text: string,
@@ -463,18 +419,11 @@ export function composeReturnReason(
   return `${reason.label}: ${written}`
 }
 
-// — Evidence helpers —
-
 export type StandardValidity = {
   state: 'valid' | 'expired' | 'unknown'
-  /** The standard's next calibration date (its validity end), if known. */
   validUntil: string | null
 }
 
-/**
- * Whether a standard's calibration was valid on the day the calibration was
- * performed: valid until its next calibration date. No date: unknown.
- */
 export function standardValidityAt(
   standard: { nextCalibrationDate: string | null },
   performedAt: string | null,
@@ -489,15 +438,10 @@ export function standardValidityAt(
   return { state: at <= until ? 'valid' : 'expired', validUntil }
 }
 
-/**
- * The instrument's last approved calibration other than this one: the one
- * approved most recently.
- */
 export function pickLastApproved(
   jobs: readonly JobListItem[],
   currentJobId: string,
 ): JobListItem | null {
-  // An approved job without a readable date ranks below every dated one.
   const rank = (job: JobListItem) => {
     const time = timeOf(job.approvedAt)
     return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY
@@ -517,11 +461,6 @@ export type ComparisonRow = {
   previous: string | null
 }
 
-/**
- * Point-by-point error of this calibration beside the last one, matched by
- * the nominal point as both certificates print it. The UI shows the engine's
- * stored values; it computes no difference.
- */
 export function buildComparisonRows(
   current: readonly AdjustmentSummaryRow[],
   previous: readonly AdjustmentSummaryRow[],
@@ -545,28 +484,20 @@ export function buildComparisonRows(
   })
 }
 
-/** The decision receipt's element id: the decision dialogs hand focus to it. */
 export const DECISION_RECEIPT_ID = 'review-decision-receipt'
 
-/** One measurement point of the Decisões point map. */
 export type PointMapEntry = {
   key: string
-  /** "Ponto 3 · 2.000" (the nominal as the certificate prints it). */
   label: string
-  /** Neutral when the point has no tolerance verdict (no margin). */
   tone: SignalTone
-  /** The decision's words ("Conforme", "Não conforme condicional", …). */
   verdict: string
   judged: boolean
-  /** The point's recorded error and U ("erro 0,0002 g · U ±0,0004 g"). */
   detail: string | null
 }
 
-/** One measurement point the map draws, from whichever table recorded it. */
 export type PointMapRow = {
   key: string
   point: unknown
-  /** The nominal's unit, when the reading table declares one. */
   unit?: string
   error?: unknown
   errorUnit?: string
@@ -574,11 +505,9 @@ export type PointMapRow = {
   uncertaintyUnit?: string
 }
 
-/** The per-point results of the compiled catalog methods. */
 const POINT_ERROR_KEY = 'erro'
 const POINT_UNCERTAINTY_KEY = 'u_expandida'
 
-/** The column that names a point: the reference value, else the first number. */
 function nominalColumn(
   columns: readonly ReviewMethodColumn[],
 ): ReviewMethodColumn | undefined {
@@ -591,16 +520,6 @@ function nominalColumn(
   )
 }
 
-/**
- * The points the map draws, from the evidence the record holds:
- *  - the adjustment summary (as-found/as-left methods), whose rows carry the
- *    margins the verdict judged;
- *  - otherwise the first reading table the reviewer sees ("Leituras
- *    registradas": one row per point), named by its reference column, with
- *    the error and U the results store per point (`erro`, `u_expandida`)
- *    when they line up with the rows. These carry no margin, so they stay
- *    neutral ("sem tolerância declarada"); nothing is judged here.
- */
 export function pointMapRows(review: {
   adjustmentSummaryRows: readonly AdjustmentSummaryRow[]
   criticalReviewFields: readonly ReviewMethodField[]
@@ -669,13 +588,6 @@ function pointDetail(row: PointMapRow): string | null {
   return parts.length > 0 ? parts.join(' · ') : null
 }
 
-/**
- * The point map above the verdict: one entry per measurement point, in table
- * order, with the verdict the record already decided for it
- * (`verdict.pointDecisions`, the same `decidePoint` the bench and the
- * approval use). A point with no margin has no verdict and stays neutral:
- * nothing here judges anew. The summary counts what the verdict counts.
- */
 export function buildPointMap(
   rows: ReadonlyArray<PointMapRow>,
   decisions: JobVerdict['pointDecisions'],
@@ -726,7 +638,6 @@ export function buildPointMap(
   }
 }
 
-/** "5 pontos · 4 conformes · 1 não conforme" (the parts that are non-zero). */
 export function pointMapSummary(
   map: Pick<
     ReturnType<typeof buildPointMap>,
@@ -787,12 +698,6 @@ export function pointMapSummary(
   return { total, parts }
 }
 
-/**
- * The toast's one fact after a decision: what the command recorded, never the
- * certificate's state. The receipt owns that (it follows the server, from
- * "sendo gerado" to "Certificado pronto"), so a toast written at the moment of
- * the answer can never contradict the receipt beside it a second later.
- */
 export function decisionToastFact(decision: {
   code: string
   outcome: 'approved' | 'returned' | 'retried'

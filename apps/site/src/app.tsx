@@ -32,9 +32,6 @@ function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-// The record first; then the budget at full size, the certificate on its
-// own band, the portal and the field together, and install as the close.
-// Each guarantee the code makes sits in the section it belongs to.
 export function HomePage() {
   return (
     <Layout>

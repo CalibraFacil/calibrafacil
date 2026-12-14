@@ -14,11 +14,6 @@ import { Switch } from '@calibra-facil/ui/switch'
 
 import type { ShortcutSheetGroup } from './shortcuts'
 
-/**
- * The `?` sheet: every shortcut the shell answers to, and the switch that
- * turns the single-key ones off (WCAG 2.1.4). `?` itself is single-key, so
- * the sheet is also reachable from the account menu.
- */
 export function ShortcutsSheet({
   open,
   onOpenChange,

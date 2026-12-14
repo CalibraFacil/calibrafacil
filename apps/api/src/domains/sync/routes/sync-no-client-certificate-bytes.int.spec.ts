@@ -1,13 +1,3 @@
-/**
- * REQ-P01-4: no code path publishes client-rendered certificate bytes.
- *
- * Approval and certificates are online-only: `certificate_url` only gets a value
- * when the worker renders and signs the PDF after `approveJob`. The desktop
- * publish path (`POST /sync/certificate-pdfs` / the `publish_desktop_certificate`
- * operation) accepted bytes whose hash and size were checked only against
- * metadata from the same client; it must stay gone. Tested where a client meets
- * it: the real router and the real push.
- */
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { syncPushResponseSchema } from "@calibra-facil/contracts";

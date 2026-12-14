@@ -23,45 +23,8 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
-// Real-DB + real-RBAC integration tests for the serviceOrdersRouter.
-// Only the better-auth session is mocked (see test/integration/setup.ts);
-// withLabPermission → requireLabAuth → requireOrganization → requireOrgType →
-// requirePermission and the unit-scope resolver run for real against the seeded
-// Postgres. This proves what the vi.mock(db) tier cannot: tenant isolation
-// enforced by the handler's WHERE clause.
-//
-// RBAC surface (lab router only — portal/public routers are distinct Hono apps):
-//   - GET /  and  GET /:id       → withLabPermission({ service_order: ["read"] })
-//       member/operator/technician/admin all have service_order:read → 200.
-//   - POST /                     → withLabPermission({ service_order: ["create"] })
-//       member and admin both have service_order:create → 201 when asset valid.
-//   - POST /:id/cancel           → withLabPermission({ service_order: ["cancel"] })
-//       member  lacks service_order:cancel → 403.
-//       admin   has  service_order:cancel  → 200.
-//   - POST /:id/assign-technician → withLabPermission({ service_order: ["assign_technician"] })
-//       operator lacks service_order:assign_technician → 403.
-//       admin    has  service_order:assign_technician  → 200.
-//
-// Proven properties:
-//   REQ-SO-001  GET / returns ONLY the authed org's service orders — two orgs, exact count
-//   REQ-SO-002  Cross-tenant GET /:id (numeric id) → 404, no data leak
-//   REQ-SO-003  POST /:id/cancel as member → 403 (service_order:cancel absent)
-//   REQ-SO-004  POST /:id/cancel as admin  → 200, persists "canceled" state
-//   REQ-SO-005  Unit-scope: service orders in unit-B are hidden from a unit-A–scoped member
-//   REQ-SO-006  POST /:id/assign-technician as operator → 403 (service_order:assign_technician absent)
-//   REQ-SO-007  POST / (create) as admin → 201, returned OS belongs to calling org
-//   REQ-SO-008  Unauthenticated → 401
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline for self-containment; never touch shared files.
-// ---------------------------------------------------------------------------
-
-/** Seed a CLIENT org (required as customer.authOrganizationId FK). */
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   const now = new Date("2026-01-01T00:00:00.000Z");
   await withStatusRepair((tx) =>
@@ -76,11 +39,6 @@ async function seedClientOrg(clientOrgId: string): Promise<void> {
   );
 }
 
-/**
- * Seed a customer owned by a LAB org. Returns the customer.id.
- * clientOrgId must be unique per call site within a test; truncateAll wipes
- * everything between tests so deterministic ids are fine.
- */
 async function seedCustomer(params: {
   labOrganizationId: string;
   clientOrgId: string;
@@ -99,7 +57,6 @@ async function seedCustomer(params: {
   return row.id;
 }
 
-/** Seed an asset type with no required spec fields. Returns the id. */
 async function seedAssetType(slug: string): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -109,7 +66,6 @@ async function seedAssetType(slug: string): Promise<number> {
   return row.id;
 }
 
-/** Seed an asset scoped to a unit + customer. Returns the asset id. */
 async function seedAsset(params: {
   unitId: number;
   customerId: number;
@@ -123,7 +79,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.unitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: params.name ?? "Test Asset",
@@ -138,12 +93,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/**
- * Seed a minimal service order directly via Drizzle (bypassing the full
- * createInitialServiceOrderRecords workflow). Used for read / mutation tests
- * where we only need the row to exist, not the full workflow to have run.
- * Returns the created service order id.
- */
 async function seedServiceOrder(params: {
   organizationId: string;
   unitId: number;
@@ -183,7 +132,6 @@ async function seedServiceOrder(params: {
   return row.id;
 }
 
-/** Read just the current status of a service order (post-mutation assertions). */
 async function readServiceOrderStatus(orderId: number) {
   const [row] = await db
     .select({ status: serviceOrder.status })
@@ -192,18 +140,11 @@ async function readServiceOrderStatus(orderId: number) {
   return row?.status;
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // ==========================================================================
-  // REQ-SO-001: GET / returns ONLY the authed org's service orders
-  // ==========================================================================
   it("REQ-SO-001: GET / returns only the authenticated org's service orders — exact count, no cross-tenant leak", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -236,7 +177,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
       name: "Asset Beta",
     });
 
-    // 2 orders for org A, 1 for org B
     await seedServiceOrder({
       organizationId: orgA.orgId,
       unitId: orgA.unitId,
@@ -269,10 +209,8 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    // Exactly 2 orders (org A's), not 3
     expect(body.pagination.total).toBe(2);
     expect(body.data).toHaveLength(2);
-    // All returned records belong to org A's customer
     const customerNames = body.data.map(
       (so: { customerName: string }) => so.customerName,
     );
@@ -281,9 +219,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     );
   });
 
-  // ==========================================================================
-  // REQ-SO-002: Cross-tenant GET /:id — no data leak
-  // ==========================================================================
   it("REQ-SO-002: GET /:id of another org's service order → 404, no data returned", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -309,13 +244,11 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
       serviceOrderNumber: "OS-B-002",
     });
 
-    // Org A tries to read org B's service order by numeric id
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
     const res = await serviceOrdersRouter.request(`/${orderBId}`, {
       headers: JSON_HEADERS,
     });
 
-    // getServiceOrderDetail scopes by organizationId → null → 404
     expect(res.status).toBe(404);
     const body = await res.json();
     expect(body).not.toHaveProperty("customerName");
@@ -323,9 +256,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     expect(body).not.toHaveProperty("data");
   });
 
-  // ==========================================================================
-  // REQ-SO-003: POST /:id/cancel as member → 403
-  // ==========================================================================
   it("REQ-SO-003: POST /:id/cancel as member → 403 (service_order:cancel absent for member role)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const typeId = await seedAssetType("type-so-003");
@@ -357,7 +287,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
 
     expect(res.status).toBe(403);
 
-    // Verify the order was NOT cancelled in the DB
     const [row] = await db
       .select({ status: serviceOrder.status })
       .from(serviceOrder)
@@ -365,9 +294,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     expect(row?.status).toBe("awaiting_tech_evaluation");
   });
 
-  // ==========================================================================
-  // REQ-SO-004: POST /:id/cancel as admin → 200, persists "canceled"
-  // ==========================================================================
   it("REQ-SO-004: POST /:id/cancel as admin → 200, service order persists as canceled, org-scoped", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const typeId = await seedAssetType("type-so-004");
@@ -402,7 +328,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     const body = await res.json();
     expect(body.data.status).toBe("canceled");
     expect(body.data.cancelReason).toBe("Client withdrew request");
-    // Org-scope: the returned record belongs to the calling org
     expect(body.data.organizationId).toBe(org.orgId);
 
     const [row] = await db
@@ -418,15 +343,9 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     expect(row?.organizationId).toBe(org.orgId);
   });
 
-  // ==========================================================================
-  // REQ-SO-005: Unit-scope — service orders in another unit are hidden
-  // ==========================================================================
   it("REQ-SO-005: GET / with unit scope — service orders in another unit within the same org are excluded", async () => {
-    // Seed ONE org with TWO units. Authenticate as a user whose active unit
-    // is unit-A and confirm unit-B orders are invisible.
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
 
-    // Create a second unit in the same org
     const [unitB] = await withStatusRepair((tx) =>
       tx
         .insert(organizationUnit)
@@ -462,7 +381,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
       tag: "TAG-005-B",
     });
 
-    // One order per unit
     await seedServiceOrder({
       organizationId: orgA.orgId,
       unitId: orgA.unitId,
@@ -480,7 +398,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
       serviceOrderNumber: "OS-UNIT-B",
     });
 
-    // Authenticate as org-a admin, scoped to unit-A only
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
     const res = await serviceOrdersRouter.request("/", {
       headers: {
@@ -491,7 +408,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    // Only unit-A's order should appear
     expect(body.pagination.total).toBe(1);
     expect(body.data).toHaveLength(1);
     const numbers = body.data.map(
@@ -501,9 +417,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     expect(numbers).not.toContain("OS-UNIT-B");
   });
 
-  // ==========================================================================
-  // REQ-SO-006: POST /:id/assign-technician as operator → 403
-  // ==========================================================================
   it("REQ-SO-006: POST /:id/assign-technician as operator → 403 (service_order:assign_technician absent for operator role)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     const typeId = await seedAssetType("type-so-006");
@@ -538,7 +451,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
 
     expect(res.status).toBe(403);
 
-    // Verify technician was NOT assigned
     const [row] = await db
       .select({
         responsibleTechnicianId: serviceOrder.responsibleTechnicianId,
@@ -548,9 +460,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     expect(row?.responsibleTechnicianId).toBeNull();
   });
 
-  // ==========================================================================
-  // REQ-SO-007: POST / (create) as admin → 201, org-scoped
-  // ==========================================================================
   it("REQ-SO-007: POST / (create) as admin → 201, returned service order belongs to calling org", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const typeId = await seedAssetType("type-so-007");
@@ -586,7 +495,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     expect(res.status).toBe(201);
     const body = await res.json();
     expect(body.data).toBeDefined();
-    // The returned order must be scoped to the calling org
     expect(body.data.organizationId).toBe(org.orgId);
     expect(body.data.unitId).toBe(org.unitId);
     expect(body.data.customerId).toBe(custId);
@@ -599,9 +507,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     expect(row?.organizationId).toBe(org.orgId);
   });
 
-  // ==========================================================================
-  // REQ-SO-008: Unauthenticated → 401
-  // ==========================================================================
   it("REQ-SO-008: unauthenticated request → 401", async () => {
     logout();
     const res = await serviceOrdersRouter.request("/", {
@@ -611,31 +516,11 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
   });
 });
 
-// ===========================================================================
-// TST-01 — Service Order 15-state machine transition enforcement.
-//
-// These tests run the REAL transition guard (canTransitionServiceOrderStatus,
-// backed by SERVICE_ORDER_ALLOWED_TRANSITIONS in @calibra-facil/shared) against
-// the real Docker Postgres — nothing is mocked to `true`. They prove:
-//   REQ-TST-SO-001  a command attempting a graph-forbidden transition is
-//                   rejected with a named error (HTTP 400) and the DB row is
-//                   left untouched.
-//   REQ-TST-SO-002  the update path (PATCH /:id) is exercised with the REAL
-//                   guard (this suite mocks NOTHING).
-//   REQ-TST-SO-003  the domain execution commands (startServiceOrderExecution /
-//                   finishServiceOrderExecution) validate the target transition
-//                   against the graph BEFORE writing `status`, so they do not
-//                   bypass the table.
-// ===========================================================================
 describe("serviceOrdersRouter — state-machine transition enforcement (real graph)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  /**
-   * Seed a complete admin org + customer + asset + a single service order at the
-   * requested `status`. Returns everything a transition test needs.
-   */
   async function setupOrderAt(
     status: (typeof serviceOrder.$inferInsert)["status"],
     tag: string,
@@ -664,12 +549,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     return { org, orderId };
   }
 
-  // -------------------------------------------------------------------------
-  // REQ-TST-SO-003 — startServiceOrderExecution consults the graph.
-  // -------------------------------------------------------------------------
   it("REQ-TST-SO-003: POST /:id/execution/start from a status that cannot reach repair_in_progress → 400, status unchanged", async () => {
-    // "opened" → "repair_in_progress" is NOT in the graph. Before enforcement
-    // the command wrote the status directly (bypass); it must now be rejected.
     const { org, orderId } = await setupOrderAt("opened", "tst-start-bad");
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -706,13 +586,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     expect(await readServiceOrderStatus(orderId)).toBe("repair_in_progress");
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-TST-SO-003 — finishServiceOrderExecution consults the graph.
-  // -------------------------------------------------------------------------
   it("REQ-TST-SO-003: POST /:id/execution/finish from a status that cannot reach awaiting_final_review → 400, status unchanged", async () => {
-    // Seed an order already "delivered" (delivered → awaiting_final_review is
-    // NOT a permitted edge) plus its execution row so the command reaches the
-    // transition check rather than the "not started" guard.
     const { org, orderId } = await setupOrderAt("delivered", "tst-finish-bad");
     await db.insert(serviceOrderExecution).values({
       organizationId: organizationOf("service_order", orderId),
@@ -767,9 +641,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     expect(await readServiceOrderStatus(orderId)).toBe("awaiting_final_review");
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-TST-SO-001 / REQ-TST-SO-002 — the update path uses the REAL guard.
-  // -------------------------------------------------------------------------
   it("REQ-TST-SO-001/002: PATCH /:id with a graph-forbidden status (opened → closed) → 400, status unchanged (real guard)", async () => {
     const { org, orderId } = await setupOrderAt("opened", "tst-patch-bad");
 
@@ -800,13 +671,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     );
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-TST-SO-004 — the lifecycle endpoints consult the graph too.
-  //
-  // deliver/close/cancel consult the table before writing their status: an OS
-  // still under evaluation cannot be marked delivered in one call while
-  // SERVICE_ORDER_ALLOWED_TRANSITIONS says only ready_for_pickup → delivered.
-  // -------------------------------------------------------------------------
   it("REQ-TST-SO-004: POST /:id/deliver from under_evaluation → 400, status unchanged", async () => {
     const { org, orderId } = await setupOrderAt(
       "under_evaluation",
@@ -917,13 +781,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     expect(row.count).toBe(0);
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-TST-SO-005 — the evaluation freezes once a quote has left the lab.
-  //
-  // While every quote is still a draft the technician is working; once one has
-  // been sent, the diagnosis is the recorded basis for a price the customer has
-  // seen, so a change has to carry a motivo and land in the event log.
-  // -------------------------------------------------------------------------
   async function seedEvaluation(orderId: number, technicianId: string) {
     const [row] = await db
       .insert(serviceOrderEvaluation)
@@ -948,8 +805,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     status: (typeof serviceOrderQuote.$inferInsert)["status"],
     createdByUserId: string,
   ) {
-    // quote_number and created_by_user_id are NOT NULL — omitting them fails
-    // the insert before any assertion runs.
     await withStatusRepair((tx) =>
       tx.insert(serviceOrderQuote).values({
         organizationId: organizationOf("service_order", orderId),
@@ -1056,19 +911,11 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       locked: true,
       revisionReason: "Novo teste na bancada",
     });
-    // The superseded diagnosis stays recoverable from the log.
     expect(revision?.oldValue).toMatchObject({
       diagnosis: "Diagnostico original",
     });
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-TST-SO-006 — a mid-job re-quote does not rewind the order.
-  //
-  // The technician finds an extra failed part while the instrument is on the
-  // bench. A new quote goes out, but the repair does not stop, so the order
-  // stays in repair_in_progress and only the quote awaits a decision.
-  // -------------------------------------------------------------------------
   it("REQ-TST-SO-006: approving a quote while repair_in_progress leaves the status alone but records the approved total", async () => {
     const { org, orderId } = await setupOrderAt(
       "repair_in_progress",
@@ -1105,7 +952,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     );
 
     expect(res.status).toBe(200);
-    // The instrument is still on the bench: the order must not say otherwise.
     expect(await readServiceOrderStatus(orderId)).toBe("repair_in_progress");
 
     const [order] = await db
@@ -1154,13 +1000,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     expect(await readServiceOrderStatus(orderId)).toBe("quote_approved");
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-TST-SO-007 — reopen returns the order to where it was.
-  //
-  // Closing records the status being left in the event log; reopening reads it
-  // back. An OS closed by mistake from "delivered" returns to delivered, not to
-  // the start of the funnel.
-  // -------------------------------------------------------------------------
   it("REQ-TST-SO-007: close then reopen returns the order to its pre-close status", async () => {
     const { org, orderId } = await setupOrderAt("delivered", "tst-reopen-back");
 
@@ -1212,7 +1051,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
   });
 
   it("REQ-TST-SO-007: an order closed without a recorded prior status falls back to awaiting_tech_evaluation", async () => {
-    // Mirrors rows closed before the pre-close status was written to the log.
     const { org, orderId } = await setupOrderAt("closed", "tst-reopen-legacy");
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -1228,11 +1066,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     );
   });
 
-  // ==========================================================================
-  // REQ-SO-COMM: GET /:id/communications — per-OS customer email log
-  // ==========================================================================
   it("REQ-SO-COMM-001: GET /:id/communications merges ledger + outbox with derived statuses, as a plain member", async () => {
-    // member role: the log is operador-readable (service_order:read), not admin-only.
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const typeId = await seedAssetType("type-so-comm-001");
     const custId = await seedCustomer({
@@ -1258,7 +1092,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       serviceOrderNumber: "OS-COMM-001",
     });
 
-    // sent: ledger row + processed outbox counterpart
     await db.insert(serviceOrderEmailLog).values({
       organizationId: organizationOf("service_order", orderId),
       serviceOrderId: orderId,
@@ -1276,7 +1109,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
         createdAt: new Date("2026-07-01T10:00:00Z"),
         processedAt: new Date("2026-07-01T10:05:00Z"),
       },
-      // queued: pending, no attempts
       {
         organizationId: org.orgId,
         serviceOrderId: orderId,
@@ -1285,7 +1117,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
         payload: {},
         createdAt: new Date("2026-07-02T09:00:00Z"),
       },
-      // failed: dead-lettered after exhausting attempts
       {
         organizationId: org.orgId,
         serviceOrderId: orderId,
@@ -1297,7 +1128,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
         createdAt: new Date("2026-07-03T09:00:00Z"),
         deadLetterAt: new Date("2026-07-03T11:00:00Z"),
       },
-      // skipped: processed with no ledger row (no recipient resolved)
       {
         organizationId: org.orgId,
         serviceOrderId: orderId,
@@ -1308,7 +1138,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
         processedAt: new Date("2026-07-04T09:30:00Z"),
       },
     ]);
-    // bounce signal: the sent recipient is on the suppression list
     await db.insert(emailSuppression).values({
       email: "cliente@exemplo.com.br",
       scope: "all",
@@ -1350,7 +1179,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       recipientEmail: null,
     });
 
-    // newest first
     expect(
       body.data.map((entry: { eventKey: string }) => entry.eventKey),
     ).toEqual([

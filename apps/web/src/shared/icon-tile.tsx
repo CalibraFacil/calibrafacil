@@ -1,10 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
 
-/**
- * A 40px icon tile for the `media` slot of a `PageHeader`: the record kind's
- * icon in the brand colour on a card surface. The one tile of the app:
- * `RecordIconTile` (related-records.tsx) is this with an intake stage's icon.
- */
 export function IconTile({ icon: Icon }: { icon: LucideIcon }) {
   return (
     <span

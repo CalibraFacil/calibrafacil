@@ -1,10 +1,5 @@
 import type { MaterialRecord, MaterialsListResponse } from "./materials";
 
-/**
- * Contract-valid example payloads for the materials endpoints, for tests in any
- * package. `materials.test.ts` parses every builder against its response schema.
- */
-
 export function buildMaterialRecord(
   overrides: Partial<MaterialRecord> = {},
 ): MaterialRecord {

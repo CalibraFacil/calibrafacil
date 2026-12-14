@@ -13,7 +13,6 @@ type AppHandlerDeps = {
   localEnvironmentBootstrap(): Promise<LocalEnvironmentBootstrap | null>;
 };
 
-/** What the app is and what the operator has configured on this machine. */
 export function appHandlers(
   deps: AppHandlerDeps,
 ): HandlersFor<

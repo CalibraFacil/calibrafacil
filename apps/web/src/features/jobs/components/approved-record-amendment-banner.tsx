@@ -7,12 +7,6 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { type ApprovedJobRecordData } from '@/features/jobs/detail-model'
 
-/**
- * Certificate lifecycle banner - ISO 17025 Clause 7.8.8 (amendments) and 7.10
- * (nonconforming work). Says which of the four situations the record is in:
- * withdrawn, superseded by an issued amendment, valid with an amendment in
- * progress, or itself an amendment.
- */
 export function ApprovedRecordAmendmentBanner({
   job,
 }: {

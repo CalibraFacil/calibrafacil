@@ -13,33 +13,8 @@ import { truncateAll } from "../../../../test/integration/db";
 import { grantUnitAdmin, seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB + real-RBAC integration tests for the unitsRouter.
-// Only the better-auth session is mocked (see test/integration/setup.ts);
-// requireLabAuth -> requireOrganization -> withLabPermission / requireLabProtected
-// + the governance-access handler-level checks all run for real against the seeded Postgres.
-//
-// Proven properties:
-//  REQ-UNIT-001  GET /admin/units returns ONLY the authed org's units (tenant isolation)
-//  REQ-UNIT-002  Cross-tenant access to another org's unit by id -> denied (no data leak)
-//  REQ-UNIT-003  POST /admin/units as role=member -> 403 (governance gate)
-//  REQ-UNIT-004  POST /admin/units as admin -> 201, persisted and org-scoped
-//  REQ-UNIT-005  PATCH /admin/units/:id as admin renames a unit and persists it
-//  REQ-UNIT-006  PATCH /admin/units/:id of another org's unit -> 404 (no cross-tenant write)
-//  REQ-UNIT-007  Unauthenticated requests -> 401
-//  REQ-UNIT-008  PUT /admin/members/:memberId/assignments as member -> 403
-//  REQ-UNIT-009  PUT /admin/members/:memberId/assignments as admin -> 200, persists assignment
-//  REQ-DOM-ADM-001 PATCH /admin/members/:memberId/role demoting the LAST calibration
-//                  approver -> rejected (named error) + role unchanged (separation of duties)
-//  REQ-DOM-ADM-002 The same PATCH is allowed when another approver remains, and the
-//                  existing last-owner protection is preserved (no regression)
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Inline seed helpers (NOT modifying shared seed.ts per the task instructions)
-// ---------------------------------------------------------------------------
-
-/** Seed a second unit in an existing org, returns its id. */
 async function seedUnit(params: {
   organizationId: string;
   createdBy: string;
@@ -71,7 +46,6 @@ async function seedUnit(params: {
   return row.id;
 }
 
-/** Seed an additional org member (user + member row) with a given global role. */
 async function seedMember(params: {
   organizationId: string;
   role: "owner" | "admin" | "technician" | "operator" | "member";
@@ -97,19 +71,15 @@ async function seedMember(params: {
   return memberId;
 }
 
-// ---------------------------------------------------------------------------
-
 describe("unitsRouter — real DB + real middleware", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // REQ-UNIT-001: Tenant isolation — GET /admin/units returns ONLY the authed org's units
   it("REQ-UNIT-001: GET /admin/units returns only the authenticated org's units (tenant isolation)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
 
-    // Seed an extra unit for org B (to ensure its presence is not leaked)
     await seedUnit({
       organizationId: orgB.orgId,
       createdBy: orgB.userId,
@@ -124,23 +94,18 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // Org A's list should contain its own "Matriz" unit (seeded by seedOrg)
     const names = body.data.map((u: { name: string }) => u.name);
     expect(names).toContain("Matriz");
 
-    // Org B's "Filial B-Extra" unit must NOT appear in org A's list
     expect(names).not.toContain("Filial B-Extra");
 
-    // Definite count: org A has exactly 1 unit (the default "Matriz")
     expect(body.data).toHaveLength(1);
   });
 
-  // REQ-UNIT-002: Cross-tenant — PATCH /admin/units/:id of another org's unit -> 404 (no data leak)
   it("REQ-UNIT-002: PATCH /admin/units/:id of another org's unit -> 404 (no cross-tenant write)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
 
-    // PATCH org B's default unit (Matriz) from org A's session
     const bUnitId = orgB.unitId;
 
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
@@ -150,10 +115,8 @@ describe("unitsRouter — real DB + real middleware", () => {
       body: JSON.stringify({ name: "Hacked Name" }),
     });
 
-    // Handler scopes the lookup to memberData.organizationId -> 404 not found
     expect(res.status).toBe(404);
 
-    // Verify org B's unit name was NOT changed in the DB
     const [row] = await db
       .select({ name: organizationUnit.name })
       .from(organizationUnit)
@@ -161,7 +124,6 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(row?.name).toBe("Matriz");
   });
 
-  // REQ-UNIT-003: RBAC gate — POST /admin/units as role=member -> 403
   it("REQ-UNIT-003: POST /admin/units as role=member -> 403 (canManageOrganizationUnits denied)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
 
@@ -177,7 +139,6 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(body).toHaveProperty("error");
   });
 
-  // REQ-UNIT-004: Authorized create — POST /admin/units as admin -> 201, org-scoped
   it("REQ-UNIT-004: POST /admin/units as admin -> 201, persists unit scoped to org", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
 
@@ -210,11 +171,9 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(row?.organizationId).toBe(org.orgId);
   });
 
-  // REQ-UNIT-005: PATCH /admin/units/:id as admin -> 200, rename persists
   it("REQ-UNIT-005: PATCH /admin/units/:id as admin -> 200, renames unit and persists", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
 
-    // Use the default "Matriz" unit (seeded by seedOrg) as the target
     const targetUnitId = org.unitId;
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -235,7 +194,6 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(row?.name).toBe("Sede Principal");
   });
 
-  // REQ-C2-1: the unit as a calibrating body (legal name, CNPJ, address)
   it("REQ-C2-1: PATCH /admin/units/:id stores the calibrating body, audits the change and rejects an invalid CNPJ", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -270,7 +228,6 @@ describe("unitsRouter — real DB + real middleware", () => {
       .where(eq(organizationUnit.id, org.unitId));
     expect(row).toMatchObject({
       legalName: "Lab Filial Ltda",
-      // stored normalised (no punctuation); the certificate formats it on print
       cnpj: "11222333000181",
       street: "Av. da Filial",
       number: "200",
@@ -279,7 +236,6 @@ describe("unitsRouter — real DB + real middleware", () => {
       complement: null,
     });
 
-    // Clearing a field is explicit (null); an absent one is left alone.
     const cleared = await patch({ calibratingBody: { cnpj: null } });
     expect(cleared.status).toBe(200);
     const [after] = await db
@@ -323,12 +279,10 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(await legalName()).toBeNull();
   });
 
-  // REQ-UNIT-006: Cross-tenant read — GET /admin/units shows ONLY own org's units with exact count
   it("REQ-UNIT-006: GET /admin/units excludes other org units — definite count", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
 
-    // Seed 2 extra units for org B
     await seedUnit({
       organizationId: orgB.orgId,
       createdBy: orgB.userId,
@@ -340,7 +294,6 @@ describe("unitsRouter — real DB + real middleware", () => {
       name: "Filial B2",
     });
 
-    // Seed 1 extra unit for org A
     await seedUnit({
       organizationId: orgA.orgId,
       createdBy: orgA.userId,
@@ -355,17 +308,14 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // Org A should see exactly 2 units (Matriz + Filial A1)
     expect(body.data).toHaveLength(2);
     const names = body.data.map((u: { name: string }) => u.name);
     expect(names).toContain("Matriz");
     expect(names).toContain("Filial A1");
-    // Org B's units must NOT appear
     expect(names).not.toContain("Filial B1");
     expect(names).not.toContain("Filial B2");
   });
 
-  // REQ-UNIT-007: Unauthenticated -> 401
   it("REQ-UNIT-007: GET /admin/units unauthenticated -> 401", async () => {
     logout();
     const res = await unitsRouter.request("/admin/units", {
@@ -374,7 +324,6 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(res.status).toBe(401);
   });
 
-  // REQ-UNIT-008: PUT /admin/members/:memberId/assignments as role=member -> 403
   it("REQ-UNIT-008: PUT /admin/members/:memberId/assignments as role=member -> 403 (canManageAssignments denied)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
 
@@ -393,18 +342,15 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(res.status).toBe(403);
   });
 
-  // REQ-UNIT-009: PUT /admin/members/:memberId/assignments as admin -> 200, persists assignment
   it("REQ-UNIT-009: PUT /admin/members/:memberId/assignments as admin -> 200, persists unit assignment", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
 
-    // Seed a second unit and a second member (technician) to assign
     const extraUnitId = await seedUnit({
       organizationId: org.orgId,
       createdBy: org.userId,
       name: "Filial Norte",
     });
 
-    // Seed a second user + member in the same org (technician role)
     const { db: rawDb } = await import("@calibra-facil/db");
     const { user, member } = await import("@calibra-facil/db/schema");
     const techUserId = "user-tech-org-a";
@@ -458,10 +404,6 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(assignments[0]?.role).toBe("technician");
   });
 
-  // REQ-DOM-ADM-001: demoting the ONLY calibration approver is rejected + role unchanged.
-  // "Approver" is derived from the real ISO 17025 separation-of-duties matrix
-  // (rolesAllowedTo("approve") -> {admin, owner}); this org's single
-  // member is a global admin, so demoting them would leave zero approvers.
   it("REQ-DOM-ADM-001: demoting the only calibration approver is rejected with a named error and the role is unchanged", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
 
@@ -475,12 +417,10 @@ describe("unitsRouter — real DB + real middleware", () => {
       },
     );
 
-    // Rejected with a NAMED error (the separation-of-duties invariant).
     expect(res.status).toBe(409);
     const body = await res.json();
     expect(body.code).toBe("LAST_CALIBRATION_APPROVER");
 
-    // The role MUST be unchanged in the DB — still an approver.
     const [row] = await db
       .select({ role: member.role })
       .from(member)
@@ -488,9 +428,8 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(row?.role).toBe("admin");
   });
 
-  // REQ-DOM-ADM-002: allowed when another approver (a second admin) remains.
   it("REQ-DOM-ADM-002: demoting an approver is allowed when another admin approver remains", async () => {
-    const org = await seedOrg({ orgId: "org-a", role: "admin" }); // adminA (viewer)
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const adminBId = await seedMember({
       organizationId: org.orgId,
       role: "admin",
@@ -515,10 +454,8 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(row?.role).toBe("technician");
   });
 
-  // REQ-DOM-ADM-002: owner is ALSO an approver (derived from the mapping), so
-  // demoting the last admin is allowed while an owner remains.
   it("REQ-DOM-ADM-002: demoting the last admin is allowed when an owner (also an approver) remains", async () => {
-    const org = await seedOrg({ orgId: "org-a", role: "owner" }); // owner (viewer)
+    const org = await seedOrg({ orgId: "org-a", role: "owner" });
     const adminId = await seedMember({
       organizationId: org.orgId,
       role: "admin",
@@ -540,7 +477,6 @@ describe("unitsRouter — real DB + real middleware", () => {
     expect(row?.role).toBe("member");
   });
 
-  // REQ-DOM-ADM-002: the pre-existing last-owner protection stays intact.
   it("REQ-DOM-ADM-002: the existing last-owner protection is preserved (owner cannot be changed here)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "owner" });
 

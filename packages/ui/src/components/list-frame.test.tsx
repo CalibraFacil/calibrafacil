@@ -21,7 +21,6 @@ describe("formatListRange", () => {
     expect(formatListRange(1, 20, 0)).toBe("0 de 0");
   });
 
-  // The component-level stale-page case lives in the ListPagination suite.
   it("clamps pages below 1 and above the last", () => {
     expect(formatListRange(0, 20, 40)).toBe("1–20 de 40");
     expect(clampListPage(9, 20, 40)).toBe(2);
@@ -128,7 +127,6 @@ describe("ListFilterTabs", () => {
     expect(all.getAttribute("aria-pressed")).toBe("true");
     expect(review.getAttribute("aria-pressed")).toBe("false");
 
-    // Pressing the current filter again keeps it (never "no filter").
     fireEvent.click(all);
     expect(onValueChange).not.toHaveBeenCalled();
     fireEvent.click(review);
@@ -177,7 +175,6 @@ describe("ListFrame", () => {
     );
     const frame = container.querySelector('[data-slot="list-frame"]');
     expect(frame?.getAttribute("data-density")).toBe("rich");
-    // stickyHeader is a deprecated no-op: the page scrolls a paginated list.
     expect(frame?.className).not.toContain("overflow-auto");
     expect(frame?.className).not.toContain("max-h");
     expect(frame?.className).not.toContain("**:");
@@ -236,7 +233,6 @@ describe("ListFilterTabs overflow", () => {
       );
       expect(scroller?.hasAttribute("data-overflow-end")).toBe(true);
       expect(scroller?.hasAttribute("data-overflow-start")).toBe(false);
-      // The scroller is the rounded track, so its rounded ends stay visible.
       expect(scroller?.className).toContain("rounded-lg");
       expect(scroller?.className).toContain("bg-muted");
 
@@ -245,7 +241,6 @@ describe("ListFilterTabs overflow", () => {
       expect(scroller?.hasAttribute("data-overflow-end")).toBe(false);
       expect(scroller?.hasAttribute("data-overflow-start")).toBe(true);
     } finally {
-      // Restore jsdom's own (zero) layout getters.
       Reflect.deleteProperty(HTMLElement.prototype, "scrollWidth");
       Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
     }

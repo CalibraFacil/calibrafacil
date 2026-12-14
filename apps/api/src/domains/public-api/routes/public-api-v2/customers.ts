@@ -181,9 +181,6 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
       const apiKey = c.get("apiKey");
       const input = c.req.valid("json");
 
-      // The client organization is an identity-table write on the system path
-      // (its own connection): it runs before the transaction the customer and
-      // its idempotency record commit in, not inside it.
       return withPreparedIdempotentMutation(
         c,
         input,
@@ -200,10 +197,6 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
           }
 
           const externalId = input.externalId?.trim();
-          // The customer, its audit entry and the caller's external id commit
-          // together (and with the idempotency record). The public contract
-          // carries the identity and contact fields: the trade name and the
-          // group are the lab's.
           const created = await createLabCustomer(
             ctx,
             {
@@ -303,7 +296,6 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
               throw notFound("customer_not_found", "Cliente não encontrado");
             }
 
-            // The public contract carries the identity and contact fields.
             const updated = await updateLabCustomer(ctx, existing, {
               name: input.name,
               taxId: input.taxId,
@@ -335,7 +327,6 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
                 },
                 ctx.o,
               ));
-            // The event is queued with the update and goes out after it commits.
             await stagePublicApiWebhookEvent(ctx, {
               organizationId: apiKey.organizationId,
               eventType: "customer.updated",
@@ -412,9 +403,6 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
           ctx.o,
         );
 
-        // Retention: a customer that still has regulated records
-        // cannot be deleted (those foreign keys are RESTRICT); the refusal is
-        // mapped below, after the rollback.
         await deleteLabCustomer(ctx, existing);
 
         await stagePublicApiWebhookEvent(ctx, {

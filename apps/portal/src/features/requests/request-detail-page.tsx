@@ -57,9 +57,7 @@ const DELIVERY_LABEL = {
   dropoff: msg`Entrega no laboratório`,
 } as const;
 
-/** What happened to the request, newest first (the status card says what comes next). */
 function requestActivity(data: PortalRequestDetail): Array<TimelineItem> {
-  // Recorded in this order; equal times keep it (newest = recorded last).
   const events: Array<{ at: string; title: string }> = [
     { at: data.submittedAt, title: t`Solicitação enviada` },
   ];
@@ -80,7 +78,6 @@ function requestActivity(data: PortalRequestDetail): Array<TimelineItem> {
     }));
 }
 
-/** A converted item's calibration in the customer's words. */
 function itemProgress(status: string | null): {
   label: string;
   tone: "ok" | "info" | "neutral";
@@ -110,8 +107,6 @@ export function RequestDetailPage({ id }: { id: string }) {
     );
   }
 
-  // Full-page error only when there is nothing to show: a failed background
-  // refetch keeps the loaded request and says so inline (see the notice below).
   if (error && !data && !isPortalNotFound(error)) {
     return (
       <PortalPage>
@@ -161,7 +156,6 @@ export function RequestDetailPage({ id }: { id: string }) {
         : DELIVERY_LABEL.dropoff,
   );
   const onsiteAddressText = formatAddress(data.onsiteAddress);
-  // "Calibração" is a column only once an item became one (never a column of dashes).
   const hasConvertedItems = data.items.some((item) => item.convertedJobCode);
   const jobs = data.items
     .filter((item) => item.convertedJobCode)
@@ -176,7 +170,6 @@ export function RequestDetailPage({ id }: { id: string }) {
   );
   const progress = convertedProgress(jobs);
 
-  // The next step, in place of an estimate the API does not give.
   const action =
     data.status === "REJECTED" ? (
       <Button

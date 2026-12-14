@@ -75,7 +75,6 @@ const examples = [
   'MICROBIO-APR-26-789',
 ]
 
-/** The `{seq}` token every number format must carry (the server refuses one without). */
 const SEQUENCE_TOKEN = '{seq}'
 
 function formFromConfig(response: {
@@ -117,14 +116,11 @@ function buildPayload(form: FormState) {
 export function CertificateNumberingSettingsPage({
   UnsavedChangesGate = NoUnsavedChangesGate,
 }: {
-  /** Router-owned guard for the unsaved profile (injected by the route). */
   UnsavedChangesGate?: UnsavedChangesGate
 } = {}) {
   const { data, isLoading, error, refetch, isRefetching } =
     useCertificateNumberingProfileData()
 
-  // Not keyed on the profile's version: a save updates the form in place, so
-  // it keeps focus and nothing typed meanwhile is thrown away.
   if (data) {
     return (
       <CertificateNumberingForm
@@ -159,12 +155,9 @@ function CertificateNumberingForm({
   UnsavedChangesGate: UnsavedChangesGate
 }) {
   const queryClient = useQueryClient()
-  // The profile is organization-wide: unit admins can read it, not change it.
   const canSave = useHasPermission({ settings: ['update'] })
   const baseline = useMemo(() => formFromConfig(data), [data])
   const [form, setForm] = useState<FormState>(baseline)
-  // A refetch that brings a different saved profile moves an untouched form
-  // along with it; a form being edited keeps what the person typed.
   const [seenBaseline, setSeenBaseline] = useState(baseline)
   if (seenBaseline !== baseline) {
     setSeenBaseline(baseline)
@@ -193,8 +186,6 @@ function CertificateNumberingForm({
       })
     },
     onSuccess: (saved) => {
-      // The saved profile becomes the baseline in place (what the server kept,
-      // normalized), so the form neither remounts nor reads as unsaved.
       queryClient.setQueryData<CertificateNumberingProfileResponse>(
         settingsKeys.certificateNumberingProfile,
         (current) =>
@@ -211,8 +202,6 @@ function CertificateNumberingForm({
       toast.error(error instanceof Error ? error.message : t`Erro ao salvar`)
     },
   })
-  // Fields stay readable but frozen during the save: what is typed meanwhile
-  // would be replaced by the saved profile when it lands.
   const frozen = saveMutation.isPending
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>

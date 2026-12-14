@@ -12,8 +12,6 @@ import { standardKeys } from '@/features/standards/keys'
 import { capaKeys, nonConformanceKeys } from '@/features/quality/keys'
 import { competenceKeys } from '@/features/personnel/keys'
 
-// A failed lookup is an error, not a label: it is not cached as "no label" for
-// this long, and the breadcrumb falls back to its own text meanwhile.
 const LABEL_STALE_TIME = 5 * 60 * 1000
 
 type LabelHookInput = {

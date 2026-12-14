@@ -3,9 +3,6 @@ import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import { emailSuppression, emailWebhookEvent } from "./schema";
 
-// REQ-SUP-001: the email_suppression table is the durable record of which
-// addresses must not be emailed (complaints, hard bounces, manual/API opt-outs).
-// UNIQUE (email, scope) makes the suppress upsert idempotent.
 describe("REQ-SUP-001: email_suppression schema", () => {
   it("REQ-SUP-001 models a suppression row with email/scope/reason/source/note/timestamps", () => {
     expect(getTableName(emailSuppression)).toBe("email_suppression");
@@ -44,7 +41,6 @@ describe("REQ-SUP-001: email_suppression schema", () => {
     expect(Object.keys(columns)).toEqual(
       expect.arrayContaining(["svixId", "eventType", "payload"]),
     );
-    // svix-id must be unique so an at-least-once redelivery is deduped.
     expect(columns.svixId.isUnique).toBe(true);
   });
 });

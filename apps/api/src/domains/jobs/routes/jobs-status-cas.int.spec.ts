@@ -1,19 +1,3 @@
-/**
- * jobs-status-cas.int.spec.ts — real-Postgres proof that the calibration_job
- * writes of the lab job routes that were not yet guarded (POST
- * /:id/assign, and the asset-snapshot freeze that POST /:id/execute and
- * /:id/submit perform before their own status write) are compare-and-set
- * writes that carry the caller's organization and, where they have one, commit
- * together with their audit row.
- *
- *   REQ-CAS-1  the UPDATE matches on the validated status AND organization_id;
- *              zero rows → 409 job_status_conflict, never a silent success
- *   REQ-CAS-2  the UPDATE and its job_audit_log insert share one transaction
- *   REQ-CAS-3  non-status writes (technician/due date/asset snapshot) carry the
- *              same guards, matching the statuses the route allows
- *   REQ-CAS-4  the happy path is unchanged
- */
-
 import { setJobStatus } from "../../../../test/integration/job-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jobsRouter } from "./jobs";
@@ -61,7 +45,6 @@ type Site = {
   name: string;
   action: string;
   from: JobStatus;
-  /** A status the route's own pre-check refuses, reached by a concurrent actor. */
   rival: JobStatus;
   to: JobStatus;
   send: (jobId: number, userId: string) => Promise<Response>;
@@ -140,7 +123,6 @@ describe("jobsRouter — POST /:id/assign is compare-and-set, org-scoped, audite
 
     it("REQ-CAS-1 [HIGH RISK]: the 409 of a job that left the caller's organization reveals nothing of the other organization: currentStatus is null", async () => {
       const { orgA, orgB, jobId } = await seedWorld(site.from);
-      // The job now lives in another organization, whatever its status there.
       changeJobBeforeNextTransaction(jobId, { organizationId: orgB.orgId });
 
       const res = await site.send(jobId, orgA.userId);
@@ -172,8 +154,6 @@ describe("jobsRouter — POST /:id/assign is compare-and-set, org-scoped, audite
       try {
         const res = await site.send(jobId, orgA.userId);
 
-        // The forced failure is a P0001 (RAISE EXCEPTION): the app's error
-        // handler answers it as a conflict, not a crash.
         expect(res.ok).toBe(false);
       } finally {
         await restore();

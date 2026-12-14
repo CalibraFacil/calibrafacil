@@ -1,28 +1,3 @@
-/**
- * SplitView: list | detail | aside, the layout of every decision queue and
- * triage pipeline (spec §3.1, §3.4, principle 5 "decide in one place, with
- * the evidence beside the decision").
- *
- * Each pane scrolls on its own. Under `xl` the aside drops under the detail
- * (one scroller); under `md` only one pane shows: `mobilePane` picks it (the
- * list, or the detail once an item is selected).
- *
- * `useListNavigation` is the queue's keyboard: J/K (and ↓/↑) move the
- * selection, Home/End jump, Enter activates (open / primary action), Space
- * peeks. Selection is controlled (`selectedId` / `onSelect`) so it lives in the
- * URL (`?item=CAL-2026-0125`). With `global`, J/K also work when focus is
- * elsewhere on the page (not in a field).
- *
- * **Rows are text-only.** The list is an ARIA `listbox` and each row an
- * `option`; ARIA forbids interactive content (links, buttons, inputs) inside an
- * option, and a nested control would also take the tab stop and the Enter/Space
- * keys from the row. A row shows status, text and badges only. Everything you
- * can do to a row goes through the keys the list owns (Enter activates, Space
- * peeks) or the `ActionPanel` in the detail pane or the peek, never through a
- * control inside the row. When a row genuinely needs its own link or button,
- * build the list as a plain `ul` of links instead of using this hook.
- */
-
 import {
   useId,
   useRef,
@@ -48,14 +23,11 @@ export type SplitViewProps = Omit<ComponentProps<"div">, "children"> & {
   list: ReactNode;
   detail: ReactNode;
   aside?: ReactNode;
-  /** Accessible names of the panes. */
   listLabel: string;
   detailLabel: string;
   asideLabel?: string;
-  /** CSS widths. Defaults: list 330px, aside 316px (spec §3.4). */
   listWidth?: string;
   asideWidth?: string;
-  /** Which pane a phone shows. Default "list". */
   mobilePane?: "list" | "detail";
 };
 
@@ -129,34 +101,21 @@ export function SplitView({
 }
 
 export type ListNavigationOptions = {
-  /** Item ids in display order. */
   ids: ReadonlyArray<string>;
-  /** The selected id (from the URL), or null. */
   selectedId: string | null | undefined;
-  /** Select an item (write it to the URL). */
   onSelect: (id: string) => void;
-  /** Enter on an item: open it / run its primary action. */
   onActivate?: (id: string) => void;
-  /** Space on an item: open the peek. */
   onPeek?: (id: string) => void;
-  /** Accessible name of the list ("Calibrações em revisão"). */
   label: string;
-  /** J/K also work when focus is outside the list (not in a field or dialog). */
   global?: boolean;
-  /** Wrap from the last item to the first. Default false. */
   loop?: boolean;
 };
 
 export type ListNavigation = {
-  /** Spread on the list element (`ul`/`div`): listbox role, name, keys. */
   listProps: HTMLAttributes<HTMLElement> & {
     role: "listbox";
     ref: (element: HTMLElement | null) => void;
   };
-  /**
-   * Spread on each row: option role, roving tabindex, selection, click. The
-   * row must not contain interactive children (see {@link SplitView}).
-   */
   getItemProps: (id: string) => HTMLAttributes<HTMLElement> & {
     id: string;
     role: "option";
@@ -165,13 +124,10 @@ export type ListNavigation = {
     "data-selected": boolean;
     ref: (element: HTMLElement | null) => void;
   };
-  /** Move the selection by `delta` rows (what J/K do). */
   move: (delta: 1 | -1) => void;
-  /** Class for a row: hover fill, focus ring, and the selection fill + brand bar. */
   itemClassName: (selected: boolean) => string;
 };
 
-/** The DOM id of a row (stable, valid for `aria-activedescendant` and anchors). */
 function domId(base: string, id: string): string {
   return `${base}-${id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
 }
@@ -192,7 +148,6 @@ export function useListNavigation({
 
   const current =
     selectedId != null && ids.includes(selectedId) ? selectedId : null;
-  // The tab stop: the selected row, else the first one.
   const tabStop = current ?? ids[0] ?? null;
 
   const focusItem = (id: string) => {
@@ -283,7 +238,6 @@ export function useListNavigation({
     )
       return;
     if (event.key !== "j" && event.key !== "k") return;
-    // The list handles its own keys; a dialog (peek, confirmation) owns its keys.
     if (focusInList()) return;
     if (
       event.target instanceof Element &&

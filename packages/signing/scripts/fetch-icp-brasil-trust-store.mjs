@@ -1,18 +1,4 @@
 #!/usr/bin/env node
-/**
- * Fetch + verify + extract the official ICP-Brasil AC trust bundle from ITI into
- * packages/signing/trust-store/.
- *
- * Run this where gov.br is reachable (a developer machine or CI) — the bundle is
- * NOT downloadable from the sandboxed build environment. It downloads ITI's
- * single consolidated bundle (AC-Raiz v1–v10 + all intermediates), verifies it
- * against the published SHA-512, extracts the `.crt` PEMs, and writes a
- * MANIFEST. Commit the resulting trust-store/ so chain validation has anchors.
- *
- * Requires: Node >=18 (global fetch) and the `unzip` CLI.
- *
- * Usage:  node scripts/fetch-icp-brasil-trust-store.mjs
- */
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync, rmSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -53,7 +39,6 @@ async function main() {
   writeFileSync(tmpZip, zip);
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
-  // -j: junk paths (flat), -o: overwrite
   execFileSync("unzip", ["-o", "-j", tmpZip, "-d", outDir], {
     stdio: "inherit",
   });

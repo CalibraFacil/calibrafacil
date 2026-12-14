@@ -69,11 +69,6 @@ function orderColumns(
   ]
 }
 
-/**
- * The service orders of a record (an instrument, a customer), newest first.
- * An OS and a calibration of the same instrument are listed side by side, not
- * linked: the job ↔ OS link is not in the contracts ([API], spec D8).
- */
 export function RecordServiceOrdersTable({
   orders,
   isLoading,
@@ -88,7 +83,6 @@ export function RecordServiceOrdersTable({
   error: Error | null
   showInstrument?: boolean
   label: string
-  /** Page footer, when the orders span more than one page. */
   pagination?: {
     page: number
     limit: number

@@ -1,4 +1,3 @@
-/** Query keys of the standards feature. See `assets/keys.ts`. */
 export type StandardListKeyInput = {
   organizationId: string
   page: number
@@ -17,7 +16,6 @@ export const standardKeys = {
       input.statusFilter,
     ] as const,
   listScope: (organizationId: string) => ['standards', organizationId] as const,
-  /** Rows per filter tab for the toolbar counts (one-row requests). */
   filterCount: (organizationId: string, search: string, filter: string) =>
     ['standards', organizationId, 'filter-count', search, filter] as const,
   filterCountScope: (organizationId: string) =>
@@ -37,7 +35,6 @@ export const standardKeys = {
       range.from ?? '',
       range.to ?? '',
     ] as const,
-  /** Every impacted-certificates range of one standard. */
   impactedCertificatesOf: (id: string | number) =>
     ['standards', id, 'impacted-certificates'] as const,
   compositionProfiles: ['standards', 'composition-profiles'] as const,

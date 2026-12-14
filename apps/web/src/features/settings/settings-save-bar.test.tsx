@@ -7,7 +7,6 @@ import { SettingsFormActions } from './settings-page'
 
 afterEach(() => cleanup())
 
-// 20:18 UTC is 17:18 in the laboratory's zone (America/Sao_Paulo, UTC-3).
 const SAVED_AT = new Date('2026-12-11T20:18:00Z')
 
 function bar(props: { dirty: boolean; savedAt?: Date | null }) {

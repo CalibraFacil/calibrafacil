@@ -3,23 +3,6 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { Fieldset, FieldsetLegend } from "./fieldset";
 
-/**
- * One section of a long form: title and description in a left column on `lg`
- * (stacked above the fields below it), the fields on the right. Sections
- * stacked in a parent are separated by a hairline. A `<fieldset>` whose
- * legend is the title, so `disabled` disables every control inside.
- *
- * ```tsx
- * <form className="flex flex-col">
- *   <FormSection title="Identificação" description="Como o equipamento aparece no certificado.">
- *     <Field label="Nome">…</Field>
- *     <FormRow><Field label="Fabricante">…</Field><Field label="Modelo">…</Field></FormRow>
- *   </FormSection>
- *   <FormSection title="Faixa de medição">…</FormSection>
- *   <FormActions onCancel={…} submitLabel="Salvar equipamento" pending={isPending} />
- * </form>
- * ```
- */
 export function FormSection({
   title,
   description,
@@ -38,9 +21,6 @@ export function FormSection({
     <Fieldset
       data-slot="form-section"
       {...props}
-      // Base UI's Fieldset.Root keeps `disabled` for its own context and never
-      // puts it on the element, so the DOM <fieldset> gets it here: that is
-      // what disables every plain control inside.
       render={<fieldset disabled={disabled} />}
       disabled={disabled}
       className={cn(
@@ -63,7 +43,6 @@ export function FormSection({
   );
 }
 
-/** Two (or `columns`) fields side by side from `sm` up, stacked on a phone. */
 export function FormRow({
   columns = 2,
   className,

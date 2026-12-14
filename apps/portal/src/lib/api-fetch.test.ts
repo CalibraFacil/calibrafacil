@@ -41,7 +41,6 @@ describe("fetchPortalJson", () => {
       { errorMessage: "Falha ao carregar o painel" },
     );
 
-    // Typed by the schema: no cast to read a nested field.
     expect(result.equipment.attention[0]?.name).toBe("Balança A");
     expect(result).toEqual(overview);
     expect(fetchMock).toHaveBeenCalledTimes(1);

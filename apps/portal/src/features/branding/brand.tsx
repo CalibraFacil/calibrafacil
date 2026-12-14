@@ -8,13 +8,8 @@ interface BrandLockupProps extends React.ComponentProps<"div"> {
   textClassName?: string;
 }
 
-// The mark is sized by HEIGHT with auto width, so a lab's white-label logo
-// (often a wider-than-tall wordmark) fills the available height instead of
-// being shrunk into a square box. Callers pass a height class (e.g. `h-12`).
 function BrandMark({ alt, className, ...props }: BrandMarkProps) {
   const branding = useBranding();
-  // Preserve an explicitly-empty alt (decorative usage); otherwise default to
-  // the resolved brand name.
   const altText = alt ?? branding.name;
 
   if (branding.logo) {
@@ -58,9 +53,6 @@ function BrandMark({ alt, className, ...props }: BrandMarkProps) {
   );
 }
 
-// A white-label logo typically already contains the lab name (a wordmark), so
-// pairing it with the name text would duplicate it. In that case render the
-// logo alone; only the CalibraFácil icon mark is paired with the wordmark.
 export function BrandLockup({
   className,
   markClassName,

@@ -23,11 +23,6 @@ import { requestActor } from "../../../middleware/request-actor";
 import { requireRouteId } from "../route-id";
 import { conflict, notFound } from "../../../lib/domain-errors";
 
-/**
- * The customers and laboratory the portal session reaches. Throws 404 when it
- * reaches none (the same answer as a visit that is not theirs), 403 for a
- * blocked host.
- */
 async function requirePortalVisitScope(
   c: Parameters<typeof requirePortalLabScope>[0],
   activeOrgId: string,
@@ -42,10 +37,6 @@ async function requirePortalVisitScope(
   return scope;
 }
 
-/**
- * Loads a visit only if it belongs to a customer in the portal scope, inside
- * the laboratory that scope resolved to. Throws 404 otherwise.
- */
 async function requirePortalScopedVisit(
   id: number,
   customerIds: number[],
@@ -74,12 +65,6 @@ function pendingRescheduleExists() {
   );
 }
 
-/**
- * Customer-facing on-site visit tracking. Scoped to the portal customer (or
- * every branch in group mode); customer-facing only, so it never exposes
- * internal actor ids or notes — just the date, técnico name, status, address
- * and instrument count the client needs to plan for the trip.
- */
 const PREFIX = "/api/portal/visits";
 
 export const portalVisitsRouter = createRouter<{ Variables: AuthVariables }>();
@@ -149,9 +134,6 @@ mount(
         }
       }
 
-      // Latest reschedule request per visit (any status): the panel shows a
-      // "reagendamento solicitado" chip while PENDING and the resolution
-      // (accepted date / decline note) afterwards.
       const rescheduleRows = await o
         .select({
           id: visitRescheduleRequest.id,
@@ -191,12 +173,6 @@ mount(
   },
 );
 
-/**
- * Customer confirms attendance ("Confirmar presença"). An
- * acknowledgement, not a status transition — the lab lifecycle is untouched.
- * Gated on request:["read"] like the quote-approve precedent: the write
- * authority is the customer scope, enforced below.
- */
 mount(
   portalVisitsRouter,
   PREFIX,
@@ -225,7 +201,6 @@ mount(
       );
     }
     if (visit.customerConfirmedAt) {
-      // Idempotent: re-confirming an already-confirmed visit is a no-op.
       return {
         ok: true,
         customerConfirmedAt: visit.customerConfirmedAt,
@@ -265,11 +240,6 @@ mount(
   },
 );
 
-/**
- * Customer asks the lab to move the visit ("Solicitar reagendamento").
- * Creates a first-class PENDING request the lab resolves — it does NOT move
- * the visit. At most one PENDING request per visit.
- */
 mount(
   portalVisitsRouter,
   PREFIX,
@@ -351,8 +321,6 @@ mount(
         requestId,
       };
     } catch (error) {
-      // Unique partial index backstop: a concurrent request slipped past
-      // the pre-check above.
       if (
         error instanceof Error &&
         error.message.includes("visit_reschedule_request_pending_uidx")

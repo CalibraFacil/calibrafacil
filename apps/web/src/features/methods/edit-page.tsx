@@ -58,8 +58,6 @@ export function EditMethodPage({ id }: { id: string }) {
     },
   })
 
-  // Only a published method can be versioned (the API refuses any other); the
-  // cloud command is gated like the rest of the authoring flow.
   const newVersionAvailability = useOperationAvailability(
     'methods',
     'createNewVersion',
@@ -181,7 +179,6 @@ export function EditMethodPage({ id }: { id: string }) {
   )
 }
 
-/** Why the method cannot be edited here, and where its next step lives. */
 function notEditableDescription(status: MethodStatus | null | undefined) {
   switch (status) {
     case 'PUBLISHED':

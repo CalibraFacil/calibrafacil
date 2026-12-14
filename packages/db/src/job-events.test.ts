@@ -2,17 +2,8 @@ import { describe, expect, it } from "vitest";
 import { appendJobEvent, type JobEvent } from "./job-events.js";
 import { jobAuditLog } from "./schema.js";
 
-// REQ-AUD-1 / REQ-AUD-2 — appendJobEvent is the only writer of job_audit_log.
-//
-// The fixtures below are the row shapes production already stores, one per
-// action string (read off the call sites before they were routed through
-// appendJobEvent). They fail if a stored action string, a `changes` key or a
-// column mapping drifts, because the audit UI, the exports and the auditors'
-// queries read those rows by shape.
-
 type Captured = { table: unknown; row: Record<string, unknown> };
 
-/** A transaction handle that records the insert instead of running it. */
 function recordingTx() {
   const captured: Captured[] = [];
   const tx = {
@@ -27,7 +18,6 @@ function recordingTx() {
   return { tx, captured };
 }
 
-/** What jsonb stores: the JSON round trip drops `undefined` keys. */
 function stored(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value));
 }
@@ -38,7 +28,6 @@ async function storedRow(event: JobEvent) {
   expect(captured).toHaveLength(1);
   const [only] = captured;
   expect(only?.table).toBe(jobAuditLog);
-  // What the table holds: a column the event left out is NULL.
   return {
     ...only?.row,
     ipAddress: only?.row.ipAddress ?? null,

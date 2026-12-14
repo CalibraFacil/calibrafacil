@@ -20,14 +20,8 @@ import {
 import type { CalibrationRequestListItem } from '@/features/requests/types'
 import { STATUS_HELP } from '@/lib/status-help'
 
-/** Instruments listed in the peek before "e mais N" (the page lists them all). */
 const PEEK_ITEMS = 4
 
-/**
- * The peek of a calibration request: status, stage tracker, the next decision
- * as a link to the request, the customer's ask, its instruments and the last
- * events.
- */
 export function RequestPeek({
   peek,
   organizationId,

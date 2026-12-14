@@ -23,8 +23,6 @@ describe('REQ-SPLIT-2 verdict presentation', () => {
     }
     expect(VERDICT_PRESENTATION.nao_conforme.tone).toBe('critical')
     expect(VERDICT_PRESENTATION.conforme.tone).toBe('ok')
-    // Not assessing conformity is the normal state of a method without a
-    // tolerance: not a warning.
     expect(VERDICT_PRESENTATION.nao_avaliado.tone).toBe('neutral')
   })
 })

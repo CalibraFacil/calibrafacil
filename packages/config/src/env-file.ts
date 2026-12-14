@@ -1,18 +1,8 @@
-// The one reader of dotenv-style files: the Bun entry points (API, worker), the
-// config check and the dev setup script all read through it, so a line one of
-// them takes is a line all of them take. No imports: a plain Node script can
-// load this file directly.
-
 export interface EnvFile {
   readonly env: Record<string, string>;
-  /** Malformed lines, by number: a line's content is never quoted. */
   readonly problems: readonly string[];
 }
 
-/**
- * Parse a dotenv-style file: `KEY=VALUE` lines, `#` comments, optional
- * `export`, single or double quotes around the value.
- */
 export function parseEnvFile(contents: string): EnvFile {
   const env: Record<string, string> = {};
   const problems: string[] = [];

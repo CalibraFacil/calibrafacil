@@ -9,10 +9,8 @@ import {
 import { unitKind } from "@calibra-facil/shared/units";
 import { SPEC_CATALOG, type SpecField } from "./spec-catalog";
 
-/** A plain decimal written as text ("0.001"): shown with the UI's decimal separator. */
 const DECIMAL_TEXT = /^-?\d+(\.\d+)?$/;
 
-/** The part of a blueprint field the rail reads (`assetTypeDefinition` of the response). */
 export type SpecDefinitionField = {
   key: string;
   label: string;
@@ -20,18 +18,6 @@ export type SpecDefinitionField = {
   unit?: string | null;
 };
 
-/**
- * A specification value as the customer reads it: the field's unit after a
- * number, "—" for an empty value, "Sim"/"Não" for a flag, and a nested record
- * as "rótulo: valor" pairs instead of raw JSON.
- *
- * `type` decides the formatting. Only a `number` field gets number formatting
- * in the UI's language (pt-BR: decimal comma, thousands dot): a `text` value
- * is an identifier ("00123", "12345678") and stays exactly as recorded, and a
- * `select` keeps its option except for the decimal separator of a decimal
- * ("1.0" → "1,0" in pt-BR). Without a
- * type (a key outside the blueprint) a stored string stays as typed.
- */
 export function formatSpecificationValue(
   value: unknown,
   unit?: string,
@@ -41,7 +27,6 @@ export function formatSpecificationValue(
   if (typeof value === "number") {
     if (!Number.isFinite(value)) return "—";
     if (type === "text") return String(value);
-    // Every decimal the lab recorded (a resolution of 0,0001 g stays so).
     const text = formatNumber(value, { maxDecimals: 10 });
     return unit ? `${text} ${unit}` : text;
   }
@@ -49,9 +34,6 @@ export function formatSpecificationValue(
     const trimmed = value.trim();
     if (trimmed === "") return "—";
     if (type === "number" && DECIMAL_TEXT.test(trimmed)) {
-      // Keep the digits as recorded: trailing zeros are significant (a
-      // resolution "0.50" reads "0,50" in pt-BR, not "0,5"). Only the
-      // separators change, to the UI's language.
       const [integer = "", fraction] = trimmed.split(".");
       const grouped = formatNumber(Number(integer), { maxDecimals: 0 });
       const sign = integer.startsWith("-") && grouped[0] !== "-" ? "-" : "";
@@ -62,8 +44,6 @@ export function formatSpecificationValue(
       return unit ? `${text} ${unit}` : text;
     }
     if (type === "select" && DECIMAL_TEXT.test(trimmed)) {
-      // An option such as the accuracy class "1.0": the UI's decimal
-      // separator, no grouping.
       return trimmed.replace(".", decimalSeparator());
     }
     return trimmed;
@@ -88,15 +68,8 @@ export function formatSpecificationValue(
   return String(value);
 }
 
-/** Words that keep their capital letter when a Title Case label drops to sentence case. */
 const KEEP_CAPITAL = new Set(["Inmetro"]);
 
-/**
- * "Unidade de Pressão" → "Unidade de pressão": the lab's blueprint labels are
- * Title Case, the portal writes sentence case. Only a plain capitalised word
- * after the first drops its capital; acronyms (DN, OIML), symbols ("(Q3)",
- * "(d)") and proper nouns stay.
- */
 export function toSentenceCase(label: string): string {
   const parts = label.trim().split(/([\s/:]+)/);
   let first = true;
@@ -119,14 +92,6 @@ type RowField = {
   unit: string | undefined;
 };
 
-/**
- * The rail's rows, in the instrument type's own order: the blueprint the API
- * sent (`definition`) when there is one, else the fallback catalog, then any
- * other stored key. A field reads its label, type and unit from the blueprint;
- * the stored sibling unit of a `unitFrom` field (a manometer's `pressureUnit`)
- * always wins over the blueprint's default unit, and a value of the asset's
- * base quantity is written in its `baseMeasurementUnit` (a scale kept in kg).
- */
 export function specificationRows(
   assetTypeSlug: string | null | undefined,
   specifications: Record<string, unknown> | null | undefined,
@@ -182,14 +147,12 @@ function resolveField(
     (fallback ? i18n._(fallback.label) : undefined) ??
     (known ? i18n._(known) : undefined);
   if (fallback?.unitFrom) {
-    // The unit the lab stored on the asset, or none: never the default.
     return { label, type, unit: storedUnit(fallback, specifications) };
   }
   const fixed = defined?.unit ?? fallback?.unit ?? undefined;
   return { label, type, unit: inBaseUnit(fixed, baseMeasurementUnit) };
 }
 
-/** The unit stored in the sibling field a `unitFrom` field names. */
 function storedUnit(
   field: SpecField,
   specifications: Record<string, unknown>,
@@ -201,11 +164,6 @@ function storedUnit(
     : undefined;
 }
 
-/**
- * The API writes a field of the asset's base quantity in its base unit
- * (`denormalizeSpecificationsForDisplay`), so a blueprint unit of "g" on a
- * scale kept in kg shows kg.
- */
 function inBaseUnit(
   unit: string | undefined,
   baseMeasurementUnit: string | null | undefined,

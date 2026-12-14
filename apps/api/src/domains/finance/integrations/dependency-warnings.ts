@@ -299,7 +299,6 @@ export function dedupeDependencyWarnings(
   return Array.from(map.values());
 }
 
-/** What an Omie connection needs before a target can sync. */
 function buildOmieDependencyWarnings(params: {
   target: IntegrationSyncTarget;
   config: FinancialErpConnectionConfig;

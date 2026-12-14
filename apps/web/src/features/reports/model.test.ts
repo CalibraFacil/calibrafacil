@@ -101,7 +101,6 @@ describe('reports model', () => {
     expect(formatReportRange(null)).toBe('Período selecionado')
     expect(
       formatReportRange({
-        // The API starts the month at midnight at the laboratory (UTC-3).
         startDate: '2026-05-01T03:00:00.000Z',
         endDate: '2026-05-20T15:00:00.000Z',
       }),
@@ -109,7 +108,6 @@ describe('reports model', () => {
   })
 
   it('reads report range days at the laboratory, whatever the browser zone', () => {
-    // 01:30 UTC on 1 June is still the evening of 31 May in Sao Paulo.
     expect(
       formatReportRange({
         startDate: '2026-06-01T01:30:00.000Z',

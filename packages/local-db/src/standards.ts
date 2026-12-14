@@ -160,11 +160,6 @@ export function getLocalStandardDetail(
   return row ? toLocalStandard(row, readLocalLabTimeZone(database)) : null;
 }
 
-/**
- * The org's mass composition-profile catalog, mirrored from the cloud via sync.
- * Shape mirrors the cloud GET /api/standards/composition-profiles response so the
- * desktop client and runtime treat both transports identically.
- */
 export function listLocalCompositionProfiles(database: LocalDatabase): {
   data: unknown[];
 } {
@@ -325,8 +320,6 @@ function toLocalStandard(
 }
 
 function computeExpiry(nextCalibrationDate: string, timeZone: string) {
-  // Valid THROUGH the certificate day, counted in laboratory days (the same
-  // rule the cloud lists and the execution check use).
   const days = standardDaysUntilExpiry(
     nextCalibrationDate,
     new Date(),

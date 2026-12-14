@@ -22,7 +22,6 @@ import type {
   MethodPreviewResult,
 } from './types'
 
-/** Target of the save bar's "Ver diagnósticos" jump. */
 export const COMPILE_PANEL_ID = 'mb-compilacao'
 
 const EYEBROW = 'font-medium text-muted-foreground text-xs'
@@ -50,7 +49,6 @@ export function CompilePreviewPanel({
   onSampleDataTextChange,
 }: {
   compileResult: MethodCompileResult | null
-  /** The compile request itself failed: there is no fingerprint to wait for. */
   compileFailed?: boolean
   diagnostics: Array<MethodDiagnostic>
   previewResult: MethodPreviewResult | null

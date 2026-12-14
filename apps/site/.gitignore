@@ -1,6 +1,4 @@
-# build artifacts
 dist
 *.tsbuildinfo
 
-# wrangler
 .wrangler

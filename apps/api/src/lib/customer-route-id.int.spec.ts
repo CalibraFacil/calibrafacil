@@ -1,8 +1,3 @@
-/**
- * customer-route-id.int.spec.ts: `resolveCustomerRouteId` against a real
- * Postgres. A customer is addressed by id, tax id or a slug of its name or tax
- * id, and the lookup never leaves the caller's laboratory.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
 import { customer } from "@calibra-facil/db/schema";
@@ -109,7 +104,6 @@ describe("resolveCustomerRouteId", () => {
 
     expect(await resolve("lab-a", "cliente-0001")).toBe(first);
     expect(await resolve("lab-a", "cliente-0500")).not.toBeNull();
-    // The 501st customer is past the scan window.
     expect(await resolve("lab-a", "cliente-0501")).toBeNull();
   });
 });

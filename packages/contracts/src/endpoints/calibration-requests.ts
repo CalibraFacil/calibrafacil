@@ -14,12 +14,6 @@ import { CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines";
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * The calibration requests customers submit through the portal and the lab
- * triages. Response schemas are wire schemas written from what the handlers in
- * `apps/api/src/domains/visits/routes/calibration-requests.ts` return.
- */
-
 const calibrationRequestStatusSchema = z.enum(CALIBRATION_REQUEST_STATUSES);
 export type CalibrationRequestStatus = z.infer<
   typeof calibrationRequestStatusSchema
@@ -44,7 +38,6 @@ export type CalibrationRequestListItem = z.infer<
   typeof calibrationRequestListItemSchema
 >;
 
-/** GET /api/calibration-requests */
 export const calibrationRequestsListResponseSchema = z.object({
   data: z.array(calibrationRequestListItemSchema),
   pagination: paginationSchema,
@@ -72,7 +65,6 @@ export type CalibrationRequestItem = z.infer<
   typeof calibrationRequestItemSchema
 >;
 
-/** GET /api/calibration-requests/:id */
 export const calibrationRequestDetailSchema = z.object({
   id: z.number(),
   status: calibrationRequestStatusSchema,
@@ -108,7 +100,6 @@ export type CalibrationRequestDetail = z.infer<
 
 const successSchema = z.object({ success: z.literal(true) });
 
-/** POST /api/calibration-requests/:id/convert: the jobs created, one per converted item. */
 const convertResponseSchema = z.object({
   success: z.literal(true),
   jobs: z.array(

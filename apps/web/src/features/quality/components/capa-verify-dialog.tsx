@@ -12,11 +12,6 @@ import {
   useResetWhenClosed,
 } from '@/shared/record-action-dialog'
 
-/**
- * The effectiveness check of a CAPA. Two explicit outcome buttons and no preset
- * (a verdict is never a default or a toggle left where it started); Enter in
- * the notes never picks one. The spinner sits on the button that was clicked.
- */
 export function VerifyDialog({
   open,
   onOpenChange,
@@ -36,12 +31,9 @@ export function VerifyDialog({
 }) {
   const [notes, setNotes] = useState('')
   const [justification, setJustification] = useState('')
-  // Which outcome button was clicked, so the spinner sits on that one.
   const [outcome, setOutcome] = useState<'effective' | 'ineffective' | null>(
     null,
   )
-  // Sole eligible verifier: the API offers to verify with a justification.
-  // Once offered it stays on the form, even if a later attempt fails otherwise.
   const [waiverOffered, setWaiverOffered] = useState(false)
   if (!waiverOffered && isIndependenceWaiverOffered(lastError)) {
     setWaiverOffered(true)
@@ -57,8 +49,6 @@ export function VerifyDialog({
     setWaiverOffered(false)
   })
 
-  // There is no preset outcome: a verdict is recorded only by clicking one of
-  // the two buttons (and Enter in a field never picks one).
   const submit = (effectivenessConfirmed: boolean) => {
     if (pending || incomplete) return
     setOutcome(effectivenessConfirmed ? 'effective' : 'ineffective')
@@ -83,7 +73,6 @@ export function VerifyDialog({
       submitLoading={pending && outcome === 'effective'}
       submitDisabled={incomplete}
       error={lastError?.message}
-      // The command moves the CAPA on and this trigger goes with it.
       finalFocus={() => pageHeaderFocusTarget()}
       onSubmit={() => submit(true)}
       footerExtra={

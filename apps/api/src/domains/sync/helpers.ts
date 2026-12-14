@@ -1,18 +1,3 @@
-/**
- * Pure, side-effect-free leaf helpers extracted VERBATIM from
- * `routes/` and the rest of this domain (Phase-2 behavior-preserving extraction).
- *
- * Scope: attachment object-key building/encoding/validation, pull
- * cursor/limit parsing, timestamp/date coercion, and small record/form
- * validators & extractors. These are deterministic and carry NO cut-line
- * authority — they do not enforce org/unit/actor scope, do not apply desktop
- * sync events, and do not resolve conflicts. The scope guards
- * (ORGANIZATION_SCOPE_MISMATCH / UNIT_SCOPE_MISMATCH / ACTOR_SCOPE_MISMATCH,
- * `validateSyncActorScope`), `applyDesktopSyncEvent`, and conflict resolution
- * remain inline in `sync.ts` and are intentionally NOT moved here.
- *
- * Behavior must match `sync.ts` exactly; sync.ts imports these back.
- */
 import {
   safeR2Segment,
   syncAttachmentKey,
@@ -81,14 +66,6 @@ export function tryDecodeSyncAttachmentId(attachmentId: string) {
   return objectKey;
 }
 
-/**
- * Whether an attachment object lives in this laboratory's partition of the
- * bucket (`org/<id>/sync-attachments/...`). The attachment id is only the
- * object key in base64: it carries no authority, so a device may be handed a
- * download URL only for a key under its own laboratory's prefix. The prefix is
- * built by the same function that builds the keys, never by string-matching an
- * id taken from the request.
- */
 export function syncAttachmentObjectKeyBelongsToOrganization(
   objectKey: string,
   organizationId: string,

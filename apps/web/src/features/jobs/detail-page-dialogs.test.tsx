@@ -15,12 +15,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildJobDetail } from '@calibra-facil/contracts/fixtures'
 import type { JobStatus } from '@calibra-facil/schemas'
 
-// The job page's command dialogs (approve / reject / cancel / assign) share one
-// frame (`JobCommandDialog`): while the command runs nothing closes it, success
-// closes it with the success toast and focus on a control that still exists,
-// and a failure keeps what was typed. These run the real page, its mutations
-// and its dialog state; only the transport is replaced.
-
 const queryMocks = vi.hoisted(() => ({
   getJobCertificateDownloadUrl: vi.fn(),
   getJobLabelDownloadUrl: vi.fn(),
@@ -72,14 +66,12 @@ vi.mock('@/runtime/use-operation-availability', () => ({
 
 import { JobDetailPage } from './detail-page'
 
-// cmdk (the "⋯" action panel) measures items and scrolls the active one.
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
   disconnect() {}
 }
 Element.prototype.scrollIntoView ??= function scrollIntoView() {}
-// Base UI waits for a popup's exit animations; jsdom has none to wait for.
 Element.prototype.getAnimations ??= () => []
 
 const REASON = 'Ponto 3 sem a leitura de retorno.'
@@ -101,7 +93,6 @@ function renderDetail(status: JobStatus) {
   )
 }
 
-/** A command answer the test settles by hand. */
 function deferred() {
   let resolve: (value: unknown) => void = () => {}
   let reject: (error: Error) => void = () => {}
@@ -112,10 +103,6 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-/**
- * "Devolver para correção" is the review's visible secondary outcome, next to
- * "Aprovar e assinar" in the decision card; focus returns to it.
- */
 function openRejectDialog() {
   const trigger = screen.getByRole('button', {
     name: 'Devolver para correção',
@@ -158,9 +145,7 @@ describe('JobDetailPage command dialogs', () => {
     submitReject()
     await waitFor(() => expect(apiMocks.reject).toHaveBeenCalledTimes(1))
 
-    // Esc reaches the dialog's onOpenChange: the pending guard must refuse it.
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
-    // "Cancelar" is guarded by being disabled while the command runs.
     const cancel = screen.getByRole('button', { name: 'Cancelar' })
     expect(cancel).toHaveProperty('disabled', true)
 
@@ -207,14 +192,12 @@ describe('JobDetailPage command dialogs', () => {
     const dialog = screen.getByRole('dialog')
     expect(dialog.querySelector('textarea')?.value).toBe(REASON)
     expect(toastMocks.success).not.toHaveBeenCalled()
-    // Not pending any more: "Cancelar" closes it again.
     const cancel = screen.getByRole('button', { name: 'Cancelar' })
     expect(cancel).toHaveProperty('disabled', false)
   })
 
   it('when the action removed its trigger, focus goes to the page header', async () => {
     apiMocks.approve.mockImplementation(async () => {
-      // The approval moves the job on: its review actions unmount.
       showJob('GENERATING_PDF')
       return { message: 'ok' }
     })

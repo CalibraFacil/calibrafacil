@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-// Run the GitHub CI gates locally — we're on the free plan and out of Actions
-// minutes, so PRs are validated here instead. The gates are the `run` steps of
-// the `ci` job of .github/workflows/ci.yml, read from it (scripts/lib/ci-steps.mjs),
-// under Node 24 + TZ=UTC to match the runners.
-//
-// Usage:
-//   pnpm ci:local            # test packages changed vs origin/main and their dependents (like CI)
-//   pnpm ci:local --all      # run every package's tests
-//   pnpm ci:local --no-audit # skip the network security audit
-//
-// Runs every gate (doesn't stop at the first failure) and prints a summary so
-// you fix everything in one pass; exits non-zero if any gate failed.
 
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -20,8 +8,6 @@ const args = new Set(process.argv.slice(2));
 const runAllTests = args.has("--all");
 const skipAudit = args.has("--no-audit");
 
-// A pull request tests what it touches (and its dependents); a push to main,
-// and `--all`, test everything. The workflow's Test step reads $EVENT for that.
 const env = {
   ...process.env,
   TZ: "UTC",

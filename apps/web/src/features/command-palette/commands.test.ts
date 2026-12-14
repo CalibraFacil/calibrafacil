@@ -77,7 +77,6 @@ describe('matchCommands', () => {
       command('b', 'Pendências de revisão'),
       command('c', 'Equipe pendente'),
     ]
-    // b starts with it; a and c only have it as a later word (tie: declared order).
     expect(matchCommands(list, 'pen').map((c) => c.id)).toEqual(['b', 'a', 'c'])
   })
 

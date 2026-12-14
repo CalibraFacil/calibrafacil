@@ -79,7 +79,6 @@ describe('StandardRecallPanel', () => {
       name: 'Avaliar impacto e recall',
     })
     expect(open.getAttribute('aria-expanded')).toBe('false')
-    // Collapsed, the page's only ink command is the header's primary.
     expect(
       screen.queryByRole('button', { name: /Aprovar e enviar notificações/ }),
     ).toBeNull()

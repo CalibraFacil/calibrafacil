@@ -19,10 +19,6 @@ afterEach(() => {
 
 type Outcome = { resolve: () => void; reject: (message: string) => void };
 
-/**
- * The caller's side of the contract, as both pages implement it: the dialog
- * closes on success only, and a failure keeps it open with the error.
- */
 function Harness({
   onAttempt,
   midJob = false,
@@ -80,13 +76,11 @@ describe("QuoteRejectDialog", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Confirmar recusa" }));
 
-    // Escape and "Voltar" are ignored while pending.
     fireEvent.keyDown(document.activeElement ?? document.body, {
       key: "Escape",
     });
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
     expect(screen.getByTestId("state").textContent).toBe("open");
-    // The field stays focusable (read-only, not disabled).
     expect(textarea().readOnly).toBe(true);
     expect(textarea().disabled).toBe(false);
 
@@ -95,9 +89,6 @@ describe("QuoteRejectDialog", () => {
       () => expect(screen.getByTestId("state").textContent).toBe("closed"),
       { timeout: 4_000 },
     );
-    // First test of the file: it pays for the cold import of the dialog and
-    // its animation on a busy machine, so it gets an explicit budget instead
-    // of the 5 s default it used to race.
   }, 15_000);
 
   it("keeps the typed reason and shows the error when the refusal fails", () => {
@@ -117,8 +108,6 @@ describe("QuoteRejectDialog", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "Não foi possível recusar o orçamento.",
     );
-    // Focus stayed on the button the user pressed, next to the error: not on
-    // the page, and not moved to another control of the dialog.
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Confirmar recusa" }),
     );

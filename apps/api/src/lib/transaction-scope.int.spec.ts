@@ -1,10 +1,3 @@
-/**
- * transaction-scope.int.spec.ts: the transaction scope against real Postgres
- * (D4). The scope's own rules are unit-tested in packages/db with a fake
- * database; this proves the fake's model is the real one: savepoints, rollback,
- * isolation between concurrent scopes and a stray continuation after the scope.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db, runInTransactionScope } from "@calibra-facil/db";
@@ -93,8 +86,6 @@ describe("transaction scope on real Postgres (D4)", () => {
 
     await runInTransactionScope(async () => {
       await insertMarker("committed");
-      // Created inside the scope, so it carries the scope's context; it only
-      // runs once the scope has committed and closed.
       late = gate.then(markers);
     });
     afterCommit();

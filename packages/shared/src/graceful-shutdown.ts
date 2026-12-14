@@ -1,29 +1,12 @@
-/**
- * Graceful shutdown for the long-running servers (the API, the worker).
- *
- * On SIGTERM/SIGINT a process must (1) stop taking new work, (2) wait for the
- * work already running (a certificate render, a request) up to a deadline, then
- * (3) release its resources (database pools) and exit. An orchestrator that
- * stops a container sends SIGTERM and kills it after its grace period, so the
- * deadline here must stay below that period (`stop_grace_period` in
- * deploy/compose.yaml).
- *
- * The plan is injected so the logic is testable without signals or a real clock.
- */
-
 type ShutdownStep = {
   name: string;
   run: () => void | Promise<void>;
 };
 
 export type ShutdownPlan = {
-  /** Stop accepting new work: close the listener, stop pollers and schedulers. */
   stop: readonly ShutdownStep[];
-  /** Resolve once the work already running has finished. Bounded by the deadline. */
   drain: readonly ShutdownStep[];
-  /** Release resources (database pools) once nothing runs, or the deadline passed. */
   close: readonly ShutdownStep[];
-  /** How long `drain` may take before the process gives up and exits anyway. */
   deadlineMs: number;
 };
 
@@ -33,13 +16,10 @@ export type ShutdownLogger = {
 };
 
 export type ShutdownResult = {
-  /** True when every drain step finished within the deadline. */
   clean: boolean;
-  /** Names of the steps that threw, or were still running at the deadline. */
   failed: string[];
 };
 
-/** Time allowed for closing resources after the drain, so a stuck pool cannot hang the exit. */
 const CLOSE_TIMEOUT_MS = 2_000;
 
 const consoleLogger: ShutdownLogger = {
@@ -50,7 +30,6 @@ const consoleLogger: ShutdownLogger = {
       : console.error(message, error),
 };
 
-/** Runs the steps together; resolves with the names of those that threw. */
 async function runSteps(
   steps: readonly ShutdownStep[],
   logger: ShutdownLogger,
@@ -70,7 +49,6 @@ async function runSteps(
   return failed;
 }
 
-/** Runs the steps, but stops waiting for them at `ms`; the names still running are reported. */
 async function runBounded(
   steps: readonly ShutdownStep[],
   ms: number,
@@ -140,11 +118,6 @@ export async function runGracefulShutdown(
   return { clean, failed };
 }
 
-/**
- * Wires SIGTERM and SIGINT to {@link runGracefulShutdown}, then exits: 0 when
- * everything finished, 1 when the deadline passed or a step failed. A second
- * signal while shutting down exits at once (a second Ctrl-C).
- */
 export function installGracefulShutdown(
   plan: ShutdownPlan,
   options: {

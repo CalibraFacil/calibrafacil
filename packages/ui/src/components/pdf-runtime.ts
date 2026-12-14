@@ -1,13 +1,3 @@
-/**
- * The pdf.js side of `@calibra-facil/ui/pdf-preview`. Only `./pdf-document`
- * imports this file, and only dynamically, so pdf.js, its worker and the text
- * layer CSS form a chunk of their own that loads when a preview first mounts.
- *
- * The worker is a file of this build served from the app's own origin (Vite's
- * `?url`), never a CDN: `default-src 'self'` covers it with no CSP change.
- * pdf.js 6 has no `eval` path left (the `isEvalSupported` option is gone with
- * it), so nothing here needs `'unsafe-eval'`.
- */
 import {
   getDocument,
   GlobalWorkerOptions,
@@ -15,8 +5,6 @@ import {
   type PDFDocumentProxy,
   type PDFPageProxy,
 } from "pdfjs-dist";
-// Vite resolves `?url` to the emitted file's URL (a default string export);
-// the linter cannot see through the query.
 // oxlint-disable-next-line import/default
 import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
@@ -25,7 +13,7 @@ import type {
   PdfPageHandle,
   PdfRenderTask,
 } from "./pdf-types";
-// oxlint-disable-next-line import/no-unassigned-import -- a stylesheet, imported for its side effect
+// oxlint-disable-next-line import/no-unassigned-import
 import "./pdf-text-layer.css";
 
 GlobalWorkerOptions.workerSrc = workerSrc;
@@ -35,12 +23,7 @@ export async function openPdfDocument(
 ): Promise<PdfDocumentHandle> {
   const task = getDocument({
     data,
-    // Optional decoders (JPX, ICC) would fetch WebAssembly from a URL and
-    // need `'wasm-unsafe-eval'`; certificates are vector text and images
-    // pdf.js decodes in JavaScript.
     useWasm: false,
-    // Fonts the file does not embed fall back to system fonts rather than a
-    // fetch of pdf.js's standard-font data.
     useSystemFonts: true,
     enableXfa: false,
   });

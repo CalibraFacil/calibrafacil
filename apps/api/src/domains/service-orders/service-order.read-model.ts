@@ -23,11 +23,6 @@ import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { buildUnitScopeCondition } from "../../lib/units";
 
-/**
- * One service order with everything the detail screens show. Every statement
- * runs on the caller's organization-bound handle (row-level security names the
- * organization once for all of them).
- */
 export async function getServiceOrderDetail(
   o: OrgDb,
   id: number,
@@ -37,8 +32,6 @@ export async function getServiceOrderDetail(
   const [order] = await o
     .select({
       id: serviceOrder.id,
-      // Opaque id the dashboard routes by, so URLs never carry the enumerable
-      // serial. Same identifier the portal already uses.
       publicId: serviceOrder.publicId,
       organizationId: serviceOrder.organizationId,
       organizationName: organization.name,
@@ -236,7 +229,6 @@ export async function getServiceOrderDetail(
       })
       .from(serviceOrderEventLog)
       .leftJoin(user, eq(serviceOrderEventLog.actorId, user.id))
-      // The log has no FK to the order (it outlives it), so scope it by org too.
       .where(
         and(
           eq(serviceOrderEventLog.serviceOrderId, id),
@@ -347,11 +339,7 @@ export function toClientVisibleServiceOrderDetail(
       evaluatedAt: evaluation.evaluatedAt,
     })),
     quotes: detail.quotes
-      .filter(
-        (quote) =>
-          // Every quote that has left the lab (all but drafts).
-          quote.status !== "draft",
-      )
+      .filter((quote) => quote.status !== "draft")
       .map((quote) => ({
         id: quote.id,
         quoteNumber: quote.quoteNumber,

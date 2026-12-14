@@ -5,7 +5,6 @@ import { FocusStepRail, type FocusStep } from '@calibra-facil/ui/focus-shell'
 import { Kbd } from '@calibra-facil/ui/kbd'
 import { cn } from '@calibra-facil/ui/utils'
 
-/** The desktop step rail, with the grid's keyboard hints at its foot. */
 export function BenchStepRail({
   steps,
   onSelect,
@@ -29,17 +28,12 @@ export function BenchStepRail({
   )
 }
 
-/**
- * Phone and tablet: the steps as one scrollable segmented row over the work.
- * Each step keeps its state in an icon and in words (screen readers).
- */
 export function BenchStepHeader({
   steps,
   selectedId,
   onSelect,
 }: {
   steps: FocusStep[]
-  /** The step last chosen (it may be done: it stays highlighted). */
   selectedId: string | null
   onSelect: (id: string) => void
 }) {

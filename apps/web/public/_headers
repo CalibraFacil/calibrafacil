@@ -1,10 +1,3 @@
-# Static-hosting headers (Cloudflare Pages / Netlify format). When the API is
-# served from a different origin than this app, add that origin to connect-src.
-# The certificate preview (pdf.js) fetches the signed file from object storage:
-# connect-src and frame-src list Cloudflare R2's S3 endpoint
-# (https://*.r2.cloudflarestorage.com); with another store or an
-# R2_PUBLIC_ENDPOINT custom domain, add that origin to both. The bucket's CORS
-# rule must allow this app's origin (GET).
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Content-Type-Options: nosniff

@@ -20,7 +20,6 @@ import type {
   IntegrationProviderCapabilities,
 } from '@calibra-facil/shared'
 
-/** Conta Azul brand blue — used sparingly for the native-integration accent. */
 export const CONTA_AZUL_BRAND = '#2687e9'
 
 export const getContaAzulExportModeOptions = () =>

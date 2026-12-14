@@ -7,12 +7,6 @@ import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg, seedService } from "../../../../test/integration/seed";
 
-// Real-DB + real-RBAC integration test. Only the better-auth session is mocked
-// (see test/integration/setup.ts); requireLabAuth -> requireOrganization ->
-// requireOrgType -> requirePermission and the unit-scope resolver run for real
-// against a seeded Postgres. This proves what the vi.mock(db) tier cannot:
-// tenant isolation enforced by the handler's WHERE clause.
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
 describe("servicesRouter — real DB + real middleware", () => {
@@ -59,9 +53,6 @@ describe("servicesRouter — real DB + real middleware", () => {
       headers: JSON_HEADERS,
     });
 
-    // resolveServiceRouteId scopes by org+unit, so a foreign id resolves to null
-    // -> 400 "ID inválido". The security property is what matters: org B's
-    // service data is never returned across the tenant boundary.
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body).not.toHaveProperty("name");

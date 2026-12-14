@@ -1,10 +1,5 @@
 import type { ReactNode } from 'react'
 
-/**
- * One irreversible-ish action of the danger zone: what it does and what it
- * leaves alone on the left, the button that opens its confirmation on the
- * right. Rows stack inside one destructive-tinted container.
- */
 export function DangerRow({
   title,
   description,
@@ -13,7 +8,6 @@ export function DangerRow({
 }: {
   title: ReactNode
   description: ReactNode
-  /** What changes (first) and what is kept (second), as short bullets. */
   consequences?: ReactNode
   action: ReactNode
 }) {

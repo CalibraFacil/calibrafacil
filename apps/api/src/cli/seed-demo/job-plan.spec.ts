@@ -40,8 +40,6 @@ describe("buildJobPlan", () => {
     expect(created.toSorted((a, b) => a - b)).toEqual(created);
   });
 
-  // The seed runs whenever setup runs: mid-week, early on a Monday, at the
-  // weekend, late at night, in the first minutes of a month.
   it.each([
     "2026-10-14T18:00:00.000Z",
     "2026-10-12T11:40:00.000Z",

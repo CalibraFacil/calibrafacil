@@ -1,21 +1,3 @@
-/**
- * Finish the composition-profile catalog migration: strip the stale
- * `compositionProfiles` array out of every reference_standard.metrology_data.
- *
- * The backfill into the normalized `mass_composition_profile` catalog stripped
- * profiles from `certified_values`, but never touched the other per-standard copy
- * in `metrology_data.compositionProfiles`. Nothing reads those copies (the
- * composition builder reads the catalog), and they are STALE — their buoyancy is
- * the pre-÷1000-fix value. This removes them.
- *
- * Safety: a standard's embedded profiles are only stripped if every one of them
- * is already covered by an ACTIVE catalog row for the same (org, class,
- * nominal_g). Anything uncovered is reported and that standard is skipped, so no
- * profile is ever lost. Idempotent. Dry-run by default; pass --apply to write.
- *
- *   DATABASE_URL=<conn> node packages/db/scripts/strip-metrology-data-composition-profiles.mjs
- *   DATABASE_URL=<conn> node packages/db/scripts/strip-metrology-data-composition-profiles.mjs --apply
- */
 import "dotenv/config";
 import postgres from "postgres";
 

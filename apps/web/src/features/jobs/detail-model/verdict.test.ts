@@ -9,10 +9,6 @@ import { decisionFromMargin } from '@/features/jobs/bench/bench-model'
 import type { AdjustmentSummaryRow } from './types'
 import { buildJobVerdictModel, decideJobPoints } from './verdict'
 
-// The record's verdict band and the bench preview must never disagree: both
-// judge a point with `decidePoint` under the method's rule (simple acceptance
-// when it declares none, as the approval does) and use the same words.
-
 function row(
   margin: number | null,
   uncertainty: number | null,
@@ -33,8 +29,6 @@ function row(
 }
 
 const U = 0.02
-// Every zone of ILAC-G8: well inside, inside by less than U, outside by less
-// than U, well outside, the limit itself, and a point with no U.
 const CASES: Array<[number, number | null]> = [
   [0.5, U],
   [0.01, U],

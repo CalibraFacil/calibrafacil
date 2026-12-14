@@ -1,26 +1,3 @@
-// Start-up check of row-level security.
-//
-// Migration 0123 enables RLS on every tenant table (not FORCEd). A role that owns
-// the tables, a superuser and a BYPASSRLS role are exempt; any other role (a
-// member of `calibra_app`) is bound by the `tenant_isolation` policies, and an
-// application that did not name its organization on every statement would
-// silently see nothing. The application now does, so the normal setup is the
-// role split: DATABASE_URL is `calibra_app`, DATABASE_OWNER_URL is the owner (the
-// system path: Better Auth, cross-laboratory lookups; the migrations too). The
-// check makes a typo in either URL a start-up error instead of a silent hole:
-//
-//   - `enforced` (DATABASE_RLS_MODE, the default): DATABASE_URL must be a role
-//     the policies bind on EVERY tenant table (an application that connected as
-//     the owner, owns even one table, or is a member of the owner, so it can
-//     SET ROLE, would run with no second wall there and nobody would know);
-//     DATABASE_OWNER_URL must be set
-//     (otherwise the system path would run as the application role and
-//     silently match nothing) and must NOT be a role the policies bind;
-//   - `shadow`, kept for diagnosis: the application connects as the owner and
-//     start-up REFUSES a role that RLS binds, so shadow mode can never silently
-//     hide data, and warns loudly when that happens in production.
-//
-// Before migration 0123 no table has RLS enabled and the role checks pass.
 import { ConfigError, readDatabaseConfig } from "@calibra-facil/config";
 import { sql } from "drizzle-orm";
 import type { OrgExecutor } from "./for-org";
@@ -28,29 +5,15 @@ import type { OrgExecutor } from "./for-org";
 export type RlsMode = "shadow" | "enforced";
 
 export type RlsRoleFacts = {
-  /** `current_user`. */
   role: string;
-  /** The session's `TimeZone` setting; must be UTC. */
   timeZone: string;
   isSuperuser: boolean;
   bypassesRls: boolean;
-  /** Some table of the `public` schema has row-level security enabled. */
   rlsEnabled: boolean;
-  /**
-   * Some table with RLS enabled would filter this role: it neither owns the
-   * table (directly or through a role it inherits) nor bypasses RLS, or the
-   * table is FORCEd.
-   */
   subjectToRls: boolean;
-  /**
-   * The role owns, or can become (membership, inherited or not: `SET ROLE`), the
-   * owner of SOME table with RLS enabled. Such a role is exempt from the policies
-   * of that table, so the wall would have a hole even though other tables bind it.
-   */
   ownsSomeRlsTable: boolean;
 };
 
-/** The one query of the check. Reads catalogs only. */
 const FACTS_QUERY = sql`
   select
     current_user::text as role,
@@ -92,13 +55,6 @@ function field(row: unknown, name: string): unknown {
     : undefined;
 }
 
-/**
- * The session TimeZone must be UTC: the schema keeps
- * regulated instants in naive `timestamp` columns and some SQL does date
- * arithmetic with now(), so another zone would shift them silently. The clients
- * set it on connect; this catches a pool or proxy that drops the startup
- * parameter, or a role/database default that overrides it.
- */
 export function sessionTimeZoneProblem(timeZone: string): string | null {
   return timeZone === "UTC" || timeZone === "Etc/UTC"
     ? null
@@ -125,7 +81,6 @@ export async function readRlsRoleFacts(
   };
 }
 
-/** The refusal message for the application connection, or null when it may start in `mode`. */
 export function rlsStartupProblem(
   facts: RlsRoleFacts,
   mode: RlsMode,
@@ -139,10 +94,6 @@ export function rlsStartupProblem(
   return `DATABASE_RLS_MODE=shadow, but DATABASE_URL connects as "${facts.role}", which is subject to row-level security (migration 0123: it neither owns the tenant tables nor is superuser/BYPASSRLS), so statements without an organization would silently match no row. Connect as the owner of the tables, or use DATABASE_RLS_MODE=enforced (the default) with DATABASE_OWNER_URL set, see DEPLOYMENT.md ("Row-level security").`;
 }
 
-/**
- * The refusal message when `enforced` mode has no owner connection for the
- * system path, or null. Pure, so it needs no database.
- */
 export function rlsOwnerUrlProblem(
   mode: RlsMode,
   ownerUrl: string | undefined,
@@ -151,11 +102,6 @@ export function rlsOwnerUrlProblem(
   return 'DATABASE_RLS_MODE=enforced (the default) needs DATABASE_OWNER_URL, the connection of the table owner used by the system path (identity, cross-laboratory sweeps, the lookup of a message\'s laboratory): without it those statements would run as the restricted role and silently see nothing. Set DATABASE_OWNER_URL, see DEPLOYMENT.md ("Row-level security").';
 }
 
-/**
- * The refusal message when the system path's role is one the policies bind
- * (`enforced` only), or null. Such a role would match no row on every
- * cross-laboratory lookup (Better Auth, the portal scope) instead of failing.
- */
 export function rlsSystemRoleProblem(
   mode: RlsMode,
   systemFacts: RlsRoleFacts,
@@ -165,28 +111,16 @@ export function rlsSystemRoleProblem(
   return `DATABASE_OWNER_URL connects as "${systemFacts.role}", which is subject to row-level security, so the system path would match no row. It must be the owner of the tables (or superuser/BYPASSRLS). See DEPLOYMENT.md ("Row-level security").`;
 }
 
-/** Shadow mode is for diagnosis; running production on the owner has no second wall. */
 const SHADOW_IN_PRODUCTION_WARNING =
   'WARNING: DATABASE_RLS_MODE=shadow in production: the application connects as the table owner, so row-level security does NOT protect any laboratory\'s data from a missed organization predicate. Shadow mode is for diagnosis only; use DATABASE_RLS_MODE=enforced (the default) with DATABASE_URL as calibra_app and DATABASE_OWNER_URL as the owner, see DEPLOYMENT.md ("Row-level security").';
 
-/**
- * Runs the check on `executor` (default: the application's database) in `mode`
- * (default: DATABASE_RLS_MODE). In `enforced` mode it also needs
- * DATABASE_OWNER_URL (checked before any query) and checks the system path's own
- * connection (`systemExecutor`, default: `getSystemDb()`). Throws a `ConfigError`
- * naming the variable at fault when the process must not start, so `failFast` /
- * `failFastAsync` print it and exit.
- */
 export async function assertRlsStartup(
   options: {
     executor?: Pick<OrgExecutor, "execute">;
     systemExecutor?: Pick<OrgExecutor, "execute">;
     mode?: RlsMode;
-    /** Default: DATABASE_OWNER_URL. */
     ownerUrl?: string | undefined;
-    /** Default: console.warn. */
     warn?: (message: string) => void;
-    /** Default: NODE_ENV. */
     production?: boolean;
   } = {},
 ): Promise<RlsRoleFacts> {

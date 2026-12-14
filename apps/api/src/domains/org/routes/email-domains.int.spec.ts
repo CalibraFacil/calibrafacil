@@ -81,7 +81,6 @@ async function record(orgId = "org-a") {
   });
 }
 
-// Real database and RBAC; every provider operation is mocked and fetch is blocked.
 describe("emailDomainsRouter — managed lifecycle and legacy reads", () => {
   beforeEach(async () => {
     await truncateAll();

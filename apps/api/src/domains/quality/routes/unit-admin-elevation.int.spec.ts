@@ -1,31 +1,3 @@
-/**
- * unit-admin-elevation.int.spec.ts [HIGH RISK].
- *
- * `requirePermission` raises a member's EFFECTIVE role from the unit role
- * (`unit_admin` -> `admin`, `technician` -> `technician`) for the resources in
- * `UNIT_SCOPED_RESOURCES`, on the premise that those resources' routes filter by
- * the member's unit scope. NC, CAPA, competence, proficiency-test and SPC rows
- * are laboratory-wide and their routes carry no unit predicate, so that
- * elevation let a unit administrator approve, verify, close and escalate across
- * the whole laboratory. The five resources are out of the set: their
- * permissions follow the ORGANIZATION role alone.
- *
- * The real middleware chain (requireLabAuth -> requireOrganization ->
- * requireOrgType -> requirePermission) runs against a seeded Postgres; only the
- * Better Auth session is mocked (test/integration/setup.ts).
- *
- *   REQ-P011-1  A unit_admin whose organization role is member or technician is
- *               refused (403) every approval-grade action of the five
- *               organization-wide resources, on a probe route per action.
- *   REQ-P011-2  The same unit_admin keeps the elevated action on every resource
- *               that stays unit-scoped (standard, service, service_order,
- *               request, equipment, certificate, report, audit, calibration).
- *   REQ-P011-3  An organization admin passes every probe (positive control: the
- *               403 above is the elevation, not a broken probe).
- *   REQ-P011-4  On the real routes: unit_admin cannot verify or close a CAPA,
- *               evaluate a competence or set an NC disposition, and nothing
- *               changes; an organization admin can.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";
@@ -58,7 +30,6 @@ const JSON_HEADERS = { "content-type": "application/json" } as const;
 
 type Probe = { name: string; permissions: PermissionCheck };
 
-/** Approval-grade actions on resources whose rows are laboratory-wide. */
 const ORGANIZATION_WIDE: readonly Probe[] = [
   {
     name: "non_conformance:approve_disposition",
@@ -85,10 +56,6 @@ const ORGANIZATION_WIDE: readonly Probe[] = [
   { name: "spc:delete", permissions: { spc: ["delete"] } },
 ];
 
-/**
- * Technician-grade actions (the member role lacks them) on the same resources:
- * a unit role does not grant them either.
- */
 const TECHNICIAN_GRADE: readonly Probe[] = [
   {
     name: "non_conformance:update",
@@ -108,10 +75,6 @@ const TECHNICIAN_GRADE: readonly Probe[] = [
   { name: "spc:recalculate", permissions: { spc: ["recalculate"] } },
 ];
 
-/**
- * `create` on the five quality resources: the one action a unit
- * role elevates there, because it adds a record and touches no existing row.
- */
 const UNIT_CREATE: readonly Probe[] = [
   {
     name: "non_conformance:create",
@@ -126,7 +89,6 @@ const UNIT_CREATE: readonly Probe[] = [
   { name: "competence:create", permissions: { competence: ["create"] } },
 ];
 
-/** An action the admin role holds and member/technician lack, on a resource that stays unit-scoped. */
 const UNIT_SCOPED: readonly Probe[] = [
   { name: "standard:create", permissions: { standard: ["create"] } },
   { name: "standard:renew", permissions: { standard: ["renew"] } },
@@ -139,7 +101,6 @@ const UNIT_SCOPED: readonly Probe[] = [
   { name: "audit:export", permissions: { audit: ["export"] } },
 ];
 
-/** One probe route per permission, behind the real middleware chain. */
 function probeApp(probes: readonly Probe[]) {
   const app = new Hono<{ Variables: AuthVariables }>();
   probes.forEach((probe, index) => {
@@ -245,7 +206,6 @@ describe("unit_admin does not elevate on organization-wide resources (P0-11)", (
     const refused = [...TECHNICIAN_GRADE, ...ORGANIZATION_WIDE];
     expectAll(await statusOf(probeApp(refused), refused), refused, 403);
 
-    // Still elevated on a unit-scoped resource: equipment is technician-grade.
     const scoped: readonly Probe[] = [
       { name: "equipment:create", permissions: { equipment: ["create"] } },
     ];
@@ -365,7 +325,6 @@ describe("unit_admin does not elevate on organization-wide resources (P0-11)", (
     ];
     expect(refused.map((res) => res.status)).toEqual([403, 403, 403, 403]);
 
-    // Nothing moved.
     const [capaAfter] = await db
       .select({
         status: correctiveAction.status,
@@ -394,7 +353,6 @@ describe("unit_admin does not elevate on organization-wide resources (P0-11)", (
       .where(eq(nonConformance.id, nc.id));
     expect(ncAfter).toEqual({ status: "open", disposition: null });
 
-    // Positive control: an organization admin does each of them.
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const allowed = [
       await capaRouter.request(`/${capa.id}/verify`, {

@@ -11,7 +11,6 @@ const PAYMENT_METHOD_LABELS = {
   OTHER: msg`Outro`,
 } satisfies Record<FinancialPaymentMethod, ReturnType<typeof msg>>
 
-/** How a receipt was paid, in the active language. */
 export function paymentMethodLabel(method: FinancialPaymentMethod): string {
   return i18n._(PAYMENT_METHOD_LABELS[method])
 }

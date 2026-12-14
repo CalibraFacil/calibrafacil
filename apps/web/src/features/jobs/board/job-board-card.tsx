@@ -38,17 +38,8 @@ import {
   type CardCommand,
 } from './board-model'
 
-/** The drag payload type: a card's route id, nothing a drop elsewhere reads. */
 export const BOARD_DRAG_TYPE = 'application/x-calibra-job'
 
-/**
- * One calibration on the board: code, instrument (with its family icon),
- * customer, technician, time since the last change, due date, and at most one
- * button (the legal next command for this user), shown on hover or focus so a
- * lane at rest reads as facts, not a column of identical buttons. A click opens the peek; the
- * `⋯` menu opens the page or moves the card to another column by keyboard,
- * under the same rules as a drop.
- */
 export function JobBoardCard({
   job,
   now,
@@ -89,9 +80,6 @@ export function JobBoardCard({
     event.dataTransfer.effectAllowed = 'move'
     onDragStart()
   }
-  // A click anywhere on the card peeks, except on its own controls. React
-  // bubbles clicks out of portals too: a click in the card's menu (rendered
-  // in a portal) reaches this handler, so only targets inside the card count.
   const clickCard = (event: MouseEvent<HTMLDivElement>) => {
     if (
       !(event.target instanceof Node) ||
@@ -122,8 +110,6 @@ export function JobBoardCard({
       )}
       render={<article />}
     >
-      {/* On a narrow column the due date wraps under the code, whole, rather
-          than being cut. */}
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
         <button
           type="button"
@@ -190,10 +176,6 @@ export function JobBoardCard({
         ) : null}
         <span className="ms-auto flex shrink-0 items-center gap-1">
           {command ? (
-            // One visible action per lane at rest: the command shows on hover,
-            // on keyboard focus inside the card and on a selected card, and
-            // always on touch screens and phones. A failed render's retry is
-            // the exception and stays visible.
             <span
               className={cn(
                 'inline-flex',
@@ -278,10 +260,6 @@ function CardCommandButton({
   )
 }
 
-/**
- * The card's menu: open the page, and the keyboard path to a move ("Mover
- * para"), which goes through the same rules as a drop.
- */
 function CardMenu({
   id,
   code,

@@ -116,7 +116,6 @@ const SECTION_NAV = [
   { id: 'mb-certificado', label: msg`Certificado` },
 ]
 
-/** Inset surface for inline editor rows (validations, uncertainty). */
 const INSET_ROW = 'rounded-lg border bg-muted/32 p-3'
 
 function scrollBehavior(): ScrollBehavior {
@@ -131,11 +130,6 @@ function jumpToSection(id: string) {
     ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
 }
 
-/**
- * Below `xl` the compile panel sits under the form, out of sight of the save
- * bar: after "Compilar" the bar offers a jump to it, and focus moves there so a
- * keyboard or screen-reader user lands on the diagnostics, not back at the top.
- */
 function jumpToDiagnostics() {
   const target = document.getElementById(COMPILE_PANEL_ID)
   if (!target) return
@@ -169,7 +163,6 @@ export function MethodBuilder({
   isSaving = false,
   isNew = false,
 }: MethodBuilderProps) {
-  // Cgcre prints the seal; another accrediting body, the accreditation as text.
   const usesSeal = useLabAccreditationUsesSeal()
   const [draft, setDraft] = useState(() => cloneMethodDraft(initialDraft))
   const [sampleDataText, setSampleDataText] = useState(() =>
@@ -177,13 +170,10 @@ export function MethodBuilder({
   )
   const [compileResult, setCompileResult] =
     useState<MethodCompileResult | null>(null)
-  // The compile request itself failed (network, server): `compileResult` then
-  // only carries a warning, and the bar must not read "Compilado sem erros".
   const [compileFailed, setCompileFailed] = useState(false)
   const [previewResult, setPreviewResult] =
     useState<MethodPreviewResult | null>(null)
 
-  // Set by the phone menu's "Ver diagnósticos"; read when the menu has closed.
   const jumpAfterMenu = useRef(false)
 
   const { data: assetTypesData } = useAssetTypesData()
@@ -194,8 +184,6 @@ export function MethodBuilder({
       setCompileFailed(false)
       setCompileResult(result)
       setPreviewResult(null)
-      // The request succeeded, the method may not have: only a compile without
-      // error diagnostics is a "concluída".
       const errors = result.diagnostics.filter(
         (diagnostic) => diagnostic.severity === 'error',
       ).length
@@ -246,7 +234,6 @@ export function MethodBuilder({
     },
     onSuccess: (result) => {
       setPreviewResult(result)
-      // As with the compile: the request succeeded, the preview may not have.
       const errors = result.diagnostics.filter(
         (diagnostic) => diagnostic.severity === 'error',
       ).length
@@ -436,8 +423,6 @@ export function MethodBuilder({
   return (
     <PageContainer width="wide">
       <PageHeader
-        // The same header as the method's record: the way back, the method's
-        // name with its status and revision, then what identifies it.
         back={{
           label: t`Métodos de calibração`,
           render: <button type="button" onClick={onCancel} />,
@@ -703,7 +688,7 @@ export function MethodBuilder({
                           <span>{validation.severity}</span>
                         </SelectTrigger>
                         <SelectContent>
-                          {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
+                          {/* oxlint-disable calibra/no-unlocalized-strings */}
                           <SelectItem value="error">error</SelectItem>
                           <SelectItem value="warning">warning</SelectItem>
                           {/* oxlint-enable calibra/no-unlocalized-strings */}
@@ -950,13 +935,8 @@ export function MethodBuilder({
         >
           {draft.status === 'DRAFT' ? t`Enviar para revisão` : t`Publicar`}
         </Button>
-        {/* Phone: the secondary actions fold into one menu so the bar stays a
-            single row with the status and Salvar. */}
         <Menu
           onOpenChangeComplete={(open) => {
-            // The closing menu gives focus back to its trigger; the jump runs
-            // after that, or focus would end on <body> (and the page would
-            // scroll back to the bar).
             if (!open && jumpAfterMenu.current) {
               jumpAfterMenu.current = false
               jumpToDiagnostics()

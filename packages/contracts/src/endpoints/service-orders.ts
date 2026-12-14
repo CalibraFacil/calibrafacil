@@ -29,30 +29,13 @@ import {
 import { nullableString, paginationSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's service orders (repair / evaluation / intake). Response
- * schemas are wire schemas written from what the handlers in
- * `apps/api/src/domains/service-orders/routes/service-orders.ts` return; the desktop local-server
- * answers `list`, `get` and `create` with the same ones
- * (`apps/local-server/src/contract.test.ts`), so what only the cloud keeps is
- * optional here.
- *
- * Not client-facing, so not defined here: settings, the summary report, the
- * pending-calibration queue, technician assignment, quote edits and manual
- * decisions, execution start/update, close/cancel/reopen, certificate links and
- * the quote PDF (no SDK method calls them), and the portal and public-access
- * routers.
- */
-
 const jsonRecordSchema = z.record(z.string(), z.unknown());
 
 export const serviceOrderStatusSchema = ServiceOrderStatusSchema;
 const serviceOrderPrioritySchema = ServiceOrderPrioritySchema;
 
-/** One row of GET /api/service-orders. */
 const serviceOrderListItemSchema = z.object({
   id: z.number(),
-  /** Opaque id the dashboard links with; the serial never reaches a URL. */
   publicId: z.string(),
   serviceOrderNumber: z.string(),
   customerName: z.string(),
@@ -71,7 +54,6 @@ const serviceOrderListItemSchema = z.object({
   unitName: nullableString,
 });
 
-/** GET /api/service-orders */
 export const serviceOrdersListResponseSchema = z.object({
   data: z.array(serviceOrderListItemSchema),
   pagination: paginationSchema,
@@ -80,7 +62,6 @@ export type ServiceOrdersListResponse = z.infer<
   typeof serviceOrdersListResponseSchema
 >;
 
-/** POST /api/service-orders (201): enough to redirect to the new order. */
 export const serviceOrderCreateResponseSchema = z.object({
   data: z.object({
     id: z.number(),
@@ -164,11 +145,6 @@ const serviceOrderExecutionSchema = z.object({
   items: z.array(serviceOrderQuoteItemSchema),
 });
 
-/**
- * The order as GET /api/service-orders/:id returns it (the `data` of the
- * response). The organization, customer and delivery parts are the cloud's; the
- * offline mirror keeps the core only, so they are optional.
- */
 const serviceOrderDetailSchema = z.object({
   id: z.number(),
   publicId: z.string(),
@@ -248,7 +224,6 @@ const serviceOrderDetailSchema = z.object({
   ),
 });
 
-/** GET /api/service-orders/:id */
 export const serviceOrderDetailResponseSchema = z.object({
   data: serviceOrderDetailSchema,
 });
@@ -267,7 +242,6 @@ export const SERVICE_ORDER_COMMUNICATION_STATUSES = [
 export type ServiceOrderCommunicationStatus =
   (typeof SERVICE_ORDER_COMMUNICATION_STATUSES)[number];
 
-/** GET /api/service-orders/:id/communications: the customer-communication log of the order. */
 const serviceOrderCommunicationsResponseSchema = z.object({
   data: z.array(
     z.object({
@@ -287,22 +261,15 @@ export type ServiceOrderCommunicationsData = z.infer<
   typeof serviceOrderCommunicationsResponseSchema
 >;
 
-/**
- * What the lab's write commands answer: the stored row (or document) under
- * `data`. The command helpers type that row as possibly absent (an insert's
- * `.returning()`), so the schema does too.
- */
 const serviceOrderRecordResponseSchema = z.object({
   data: jsonRecordSchema.nullish(),
 });
 
-/** The presigned URL of a generated PDF. */
 const serviceOrderDocumentUrlSchema = z.object({ url: z.string() });
 export type ServiceOrderDocumentUrl = z.infer<
   typeof serviceOrderDocumentUrlSchema
 >;
 
-/** Path parameters: the order's numeric id, the opaque public id the dashboard routes with, a quote or an evaluation of the order. */
 const orderParams = z.object({ id: routeId });
 const publicIdParams = z.object({ publicId: z.string().trim().min(1) });
 const quoteParams = z.object({ id: routeId, quoteId: routeId });
@@ -318,15 +285,12 @@ export const serviceOrderEndpoints = {
     policy: "local-first-read-through-sync",
     permission: { service_order: ["read"] },
   }),
-  // The opaque id is the dashboard's route key. The desktop does not call this
-  // path (the local server routes on the local id): see `desktop-client.ts`.
   getByPublicId: endpoint({
     method: "get",
     path: "/api/service-orders/by-public-id/:publicId",
     params: publicIdParams,
     response: serviceOrderDetailResponseSchema,
     failure: uiText("Erro ao carregar OS"),
-    // Same policy as `get`: it is the same read, keyed by the opaque id.
     policy: "local-first-read-through-sync",
     permission: { service_order: ["read"] },
   }),

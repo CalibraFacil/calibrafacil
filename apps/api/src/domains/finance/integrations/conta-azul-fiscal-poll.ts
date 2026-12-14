@@ -84,7 +84,6 @@ export async function pollContaAzulFiscalDocuments(params: {
     },
   });
 
-  // The poll's bookkeeping (config watermark, cursor, event) commits together.
   await orgDb(params.organizationId).transaction(async (o) => {
     await o
       .update(integrationConnection)
@@ -236,7 +235,6 @@ export async function pollContaAzulProtocols(params: {
     },
   });
 
-  // The poll's bookkeeping (config watermark, cursor, event) commits together.
   await orgDb(params.organizationId).transaction(async (o) => {
     await o
       .update(integrationConnection)

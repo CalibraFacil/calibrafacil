@@ -19,9 +19,6 @@ function dismissKey(userId: string): string {
   return `${DISMISS_KEY_PREFIX}${userId}`
 }
 
-// "Agora não" snoozes the nudge for this user in this browser for 30 days:
-// asking again on every login would be nagging. It still never leaks across
-// users, and the passkeys settings page is always there.
 const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000
 
 function readDismissed(userId: string, now = Date.now()): boolean {
@@ -36,21 +33,9 @@ function readDismissed(userId: string, now = Date.now()): boolean {
 function writeDismissed(userId: string): void {
   try {
     window.localStorage.setItem(dismissKey(userId), String(Date.now()))
-  } catch {
-    // Best-effort; if storage is unavailable the banner simply reappears.
-  }
+  } catch {}
 }
 
-/**
- * Discovery surface for passkeys: an inline, dismissible nudge, shown ONLY
- * when the signed-in user has no passkey yet and the browser supports
- * WebAuthn. Creating a passkey here clears the list query and the nudge
- * self-hides; "Agora não" (×) snoozes it for 30 days.
- *
- * `variant="foot"` is the compact strip at the foot of the lab app's views
- * panel (spec §2.4: out of the home's main column); `banner` is the full-width
- * row.
- */
 export function PasskeyNudgeBanner({
   variant = 'banner',
 }: {

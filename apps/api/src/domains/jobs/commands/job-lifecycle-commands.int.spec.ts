@@ -1,23 +1,3 @@
-/**
- * job-lifecycle-commands.int.spec.ts: the reject / cancel / assign / edit /
- * amend commands, called directly against a real Postgres (no HTTP, no
- * middleware): each command's closed result union, its transition-table check,
- * the organization and unit scope of its read, the compare-and-set of its
- * write and the audit row it commits in the same transaction. The same rules
- * through every entry point are in job-lifecycle-entry-points.int.spec.ts.
- *
- *   REQ-LC-1a  rejectJob: REVIEW -> REJECTED, reason and rejector stored
- *   REQ-LC-1b  cancelJob: the cancelable statuses -> CANCELED
- *   REQ-LC-1c  assignJob: open statuses only, technician checked
- *   REQ-LC-1d  editJob: technician / due date, no-op writes nothing; the
- *              technician rule and the competence gate are
- *              assignJob's
- *   REQ-LC-1e  amendJob: APPROVED -> SUPERSEDED plus the DRAFT amendment
- *   REQ-LC-1f  every refusal writes nothing; a lost compare-and-set is
- *              `concurrent_update` with no audit row
- *   REQ-LC-1g  the audit row names the actor, and the key for an API key
- */
-
 import {
   amendJobInOrg,
   cancelJobInOrg,
@@ -152,7 +132,6 @@ const COMMANDS = {
 
 type CommandName = keyof typeof COMMANDS;
 
-/** The table command each lifecycle command runs under. */
 const TABLE_COMMAND: Record<CommandName, Parameters<typeof allowedFrom>[0]> = {
   reject: "reject",
   cancel: "cancel",
@@ -566,7 +545,6 @@ describe("job lifecycle commands (real Postgres)", () => {
           changed: { technician: false, dueDate: true },
           job: { status },
         });
-        // due_date is a calendar day; the audit keeps the instant that was sent.
         expect((await jobRow(jobId)).dueDate?.toISOString().slice(0, 10)).toBe(
           "2031-03-04",
         );
@@ -656,8 +634,6 @@ describe("job lifecycle commands (real Postgres)", () => {
 
     it("REQ-LC-1d: Q25, edit and assign take the same technician rule (an org member with a unit assignment, or an admin or owner)", async () => {
       const { jobId, org } = await seedWorld("DRAFT");
-      // An `operator` with a technician assignment in the unit qualifies, as it
-      // always did for assign and the public API.
       await seedExtraMember({
         orgId: ORG,
         userId: "user-lc-operator",
@@ -665,7 +641,6 @@ describe("job lifecycle commands (real Postgres)", () => {
         unitId: org.unitId,
         unitRole: "technician",
       });
-      // A technician with no assignment in the job's unit does not.
       await seedExtraMember({
         orgId: ORG,
         userId: "user-lc-unassigned",
@@ -673,7 +648,7 @@ describe("job lifecycle commands (real Postgres)", () => {
       });
 
       for (const technicianId of ["user-lc-unassigned", "user-lc-other"]) {
-        // eslint-disable-next-line no-await-in-loop -- sequential, same job
+        // eslint-disable-next-line no-await-in-loop
         const viaEdit = await editJob({
           actor: user,
           jobId,
@@ -681,7 +656,7 @@ describe("job lifecycle commands (real Postgres)", () => {
           unitScope: null,
           technicianId,
         });
-        // eslint-disable-next-line no-await-in-loop -- sequential, same job
+        // eslint-disable-next-line no-await-in-loop
         const viaAssign = await assignJob({
           actor: user,
           jobId,
@@ -754,7 +729,6 @@ describe("job lifecycle commands (real Postgres)", () => {
       expect((await jobRow(jobId)).technicianId).toBeNull();
       expect(await auditRows(jobId)).toEqual([]);
 
-      // The competent technician passes both.
       expect(
         (
           await editJob({
@@ -853,7 +827,6 @@ describe("job lifecycle commands (real Postgres)", () => {
         amendmentReason: "Erro de digitacao no certificado",
       });
       const original = await jobRow(jobId);
-      // The original is superseded only when the replacement is issued.
       expect(original).toMatchObject({
         status: "APPROVED",
         supersededById: null,
@@ -868,7 +841,6 @@ describe("job lifecycle commands (real Postgres)", () => {
     });
 
     it("REQ-LC-1f: an already amended certificate is job_already_amended with the successor", async () => {
-      // An approved job is frozen: it is linked to its successor on the way in.
       const { jobId } = await seedWorld("DRAFT");
       await setJobStatus(jobId, "APPROVED", { supersededById: jobId });
 
@@ -887,7 +859,6 @@ function isCommandName(value: string): value is CommandName {
   return value in COMMANDS;
 }
 
-/** A unit scope that does not include the job's unit. */
 function scopedElsewhere(unitId: number) {
   return {
     selectedUnitScope: "unit" as const,

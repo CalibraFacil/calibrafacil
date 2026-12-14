@@ -5,10 +5,6 @@ import { calibrationMethod } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "../../lib/domain-errors";
 
-/**
- * The id of the laboratory's method a route parameter names (numeric id or
- * route slug), or null when none matches.
- */
 export async function resolveMethodRouteId(
   identifier: string,
   organizationId: string,
@@ -45,7 +41,6 @@ export async function resolveMethodRouteId(
   );
 }
 
-/** Like {@link resolveMethodRouteId}; throws 404 when no method matches. */
 export async function requireMethodRouteId(
   identifier: string,
   organizationId: string,
@@ -56,10 +51,6 @@ export async function requireMethodRouteId(
   return id;
 }
 
-/**
- * The laboratory's method a route parameter names, whole row. Throws 404 when
- * no method of this laboratory matches.
- */
 export async function requireLabMethod(
   identifier: string,
   organizationId: string,

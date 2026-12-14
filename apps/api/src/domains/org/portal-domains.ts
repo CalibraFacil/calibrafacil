@@ -16,7 +16,6 @@ function derivePortalBaseUrlFromAppUrl(appUrl: string): string | null {
       /^\d{1,3}(?:\.\d{1,3}){3}$/.test(url.hostname);
 
     if (!isLocalHost) {
-      // Convention: the portal lives on the "portal." subdomain of the app.
       return `${url.protocol}//portal.${url.hostname.replace(/^www\./, "")}`;
     }
 
@@ -52,13 +51,6 @@ export async function getOrganizationCustomDomain(organizationId: string) {
   });
 }
 
-/**
- * Whether ANOTHER laboratory already holds this hostname. A hostname is unique
- * across the platform (it is how a request finds its laboratory), so this check
- * is cross-organization by design and cannot run through an org-bound handle:
- * it runs on the SYSTEM path (`systemDb`, the owner connection), because the
- * policy would hide the other laboratory's row from the one asking.
- */
 export async function findPortalHostnameOwnedByOtherOrganization(
   hostname: string,
   organizationId: string,
@@ -118,8 +110,6 @@ export async function getPortalBaseUrlForLabOrganization(
 export async function getPortalBaseUrlForClientOrganization(
   authOrganizationId: string,
 ): Promise<string> {
-  // SYSTEM PATH: maps a CLIENT organization to the laboratory it belongs to, so
-  // it runs before any laboratory can be named (see portal-customer-scope.ts).
   const linkedCustomer = await systemDb.query.customer.findFirst({
     where: eq(customer.authOrganizationId, authOrganizationId),
   });
@@ -139,8 +129,6 @@ export async function resolveLabOrganizationIdByPortalHostname(
   const normalized = sanitizePortalHostname(hostname);
   if (!normalized) return null;
 
-  // SYSTEM PATH: the host name of the request is what LEARNS the laboratory
-  // (the portal white-label domain), so no laboratory is bound yet.
   const match = await systemDb.query.organizationCustomDomain.findFirst({
     where: and(
       eq(organizationCustomDomain.hostname, normalized),

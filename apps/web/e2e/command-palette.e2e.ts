@@ -11,7 +11,6 @@ const emptyPage = {
   pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
 }
 
-/** Every register the palette asks answers; only the jobs list has a match. */
 async function mockSearchRegisters(page: Page) {
   for (const path of [
     'service-orders',
@@ -95,15 +94,10 @@ test('command palette supports keyboard navigation, root search and organization
   await page.keyboard.press('Control+k')
   const dialog = page.getByRole('dialog', { name: 'Paleta de comandos' })
   await expect(dialog).toBeVisible()
-  // No keyboard hints anywhere in the palette flow, in the whole document
-  // (popups are portaled out of the dialog node). The only `kbd` the page may
-  // hold is the shell's own ⌘K launcher behind the backdrop, not the palette.
   const hints = page.locator('kbd:not([data-tour="search"] kbd)')
   await expect(hints).toHaveCount(0)
   await page.screenshot({ path: testInfo.outputPath('command-palette.png') })
 
-  // Nothing to pick first: a pasted code is searched at the root and its
-  // exact match leads.
   await dialog.getByRole('combobox').fill('CAL-2026-0125')
   await expect(dialog.getByText('Melhor resultado')).toBeVisible()
   await expect(dialog.getByRole('option').first()).toContainText(
@@ -113,8 +107,6 @@ test('command palette supports keyboard navigation, root search and organization
     path: testInfo.outputPath('command-palette-search.png'),
   })
 
-  // The actions of the result are a second page of the same dialog: no popup
-  // over the input, no hints; Escape steps back to the results.
   await page.keyboard.press('Control+Enter')
   await expect(dialog.getByText('Abrir calibração')).toBeVisible()
   await expect(page.locator('[data-slot="action-panel"]')).toHaveCount(0)
@@ -129,7 +121,6 @@ test('command palette supports keyboard navigation, root search and organization
   await expect(dialog.getByRole('combobox')).toHaveValue('CAL-2026-0125')
   await expect(dialog.getByText('Melhor resultado')).toBeVisible()
 
-  // Commands share the list: Enter runs the one that starts with the query.
   await dialog.getByRole('combobox').fill('Trocar')
   await page.keyboard.press('Enter')
   await expect(dialog.getByText('Laboratório Filial')).toBeVisible()

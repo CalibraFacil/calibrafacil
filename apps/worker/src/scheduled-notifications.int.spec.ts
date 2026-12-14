@@ -17,33 +17,6 @@ import {
   seedUser,
 } from "../test/integration/seed-scheduled";
 
-// Real-DB integration tier for the worker's processScheduledNotifications handler
-// (the ISO 17025 daily compliance sweep). The handler takes its entire outside
-// world via the narrow env `{ DATABASE_URL }` and connects with its own raw
-// pg.Client, so it is directly invocable. We seed via drizzle (same physical
-// Postgres).
-//
-// The sweep's step 1 (checkAssetsDueForRecalibration) was crashing the WHOLE run
-// with Postgres SQLSTATE 42703 (undefined_column: asset.organization_id) — the
-// asset table is unit-scoped (unit_id -> organization_unit.organization_id), it
-// has no direct organization_id. Because step 1 runs unconditionally and OUTSIDE
-// the per-row try/catch, that rejection propagated through withDbClient and aborted
-// the sweep before the regulated competence auto-expire (step 6) and every other
-// step could run. The fix joins organization_unit and reads ou.organization_id.
-// These tests now exercise the FULL sweep end-to-end against the real handler.
-//
-// The notify* helpers the sweep calls resolve recipients via
-// getRecipientsByRole(org, ["admin","owner"]) reading the `member` table. The
-// seeds DELIBERATELY omit member rows, so those helpers no-op (no email — RESEND
-// is unset — and no `notification` insert), keeping the DB effects under assertion
-// (competence status / audit log / scheduled_notification) clean. The notify* DB
-// reads run REAL (no mock); they just find zero recipients and return.
-//
-// The worker imports the whole notifications barrel, which transitively pulls in
-// @calibra-facil/email (React-Email `.tsx`). The worker integration Vitest config
-// loads @vitejs/plugin-react so those `.tsx` files transform; nothing here renders
-// an email, but the import graph must compile.
-
 function buildEnv() {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
@@ -54,9 +27,6 @@ function buildEnv() {
   return { DATABASE_URL: databaseUrl };
 }
 
-// Drizzle's db.execute (postgres-js) returns the rows as an array. Narrow it to a
-// plain unknown[] without any `as` assertion (banned by oxlint), then read fields
-// through type-narrowing helpers.
 function toRows(result: unknown): unknown[] {
   return Array.isArray(result) ? result : [];
 }
@@ -126,10 +96,6 @@ async function scheduledNotificationRows(filters?: {
     });
 }
 
-// Read the in-app `notification.message` copy the sweep wrote for a given asset's
-// legal-verification reminder (only populated when an admin/owner `member` exists,
-// so getRecipientsByRole resolves a recipient). Used for the REQ-LVRECALL-006
-// content check against REAL output (no mock).
 async function legalVerificationMessages(assetId: number): Promise<string[]> {
   const result = await db.execute(
     sql`SELECT message
@@ -146,12 +112,6 @@ beforeEach(async () => {
 });
 
 describe("processScheduledNotifications (worker real-DB integration)", () => {
-  // ── REQ-WSN-001 [HIGH RISK]: regulated competence auto-expire (step 6) ──────
-  // The sweep's ISO 17025 Clause 6.2.3 auto-expire: an ACTIVE competence whose
-  // expires_at is in the past must be flipped to EXPIRED and recorded in the
-  // append-only personnel_competence_audit_log (action='expire', performed_by=
-  // 'system'). A second run must be idempotent — the `AND status='ACTIVE'` guard
-  // skips the now-EXPIRED row, so no re-expire and no duplicate audit entry.
   it("REQ-WSN-001 competence auto-expire: ACTIVE+past-expiry -> EXPIRED + 'expire' audit row; 2nd run idempotent", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
     await seedUser({ userId: "tech-1", name: "Técnico Um" });
@@ -163,9 +123,6 @@ describe("processScheduledNotifications (worker real-DB integration)", () => {
       expiresAt: daysFromNow(-3),
     });
 
-    // A non-ACTIVE competence (already SUSPENDED) must be left untouched by the
-    // auto-expire (the WHERE filters on status='ACTIVE'). A different user keeps
-    // the (org, user, asset_type=NULL) unique index from colliding with above.
     const suspendedId = await seedCompetence({
       organizationId: org.orgId,
       userId: "tech-2",
@@ -177,33 +134,23 @@ describe("processScheduledNotifications (worker real-DB integration)", () => {
     const first = await processScheduledNotifications(buildEnv());
     expect(first.competencesExpiredProcessed).toBe(1);
 
-    // Status flipped to EXPIRED + exactly one 'expire' audit row by 'system'.
     expect(await competenceStatus(competenceId)).toBe("EXPIRED");
     const audit = await competenceExpireAuditRows(competenceId);
     expect(audit).toHaveLength(1);
     expect(audit[0]?.performed_by).toBe("system");
 
-    // The non-ACTIVE competence is untouched (no expire, no audit row).
     expect(await competenceStatus(suspendedId)).toBe("SUSPENDED");
     expect(await competenceExpireAuditRows(suspendedId)).toHaveLength(0);
 
-    // Idempotent: a 2nd run does not re-expire and does not write a 2nd audit row.
     const second = await processScheduledNotifications(buildEnv());
     expect(second.competencesExpiredProcessed).toBe(0);
     expect(await competenceStatus(competenceId)).toBe("EXPIRED");
     expect(await competenceExpireAuditRows(competenceId)).toHaveLength(1);
   });
 
-  // ── REQ-WSN-002 [HIGH RISK]: dedupe guard ───────────────────────────────────
-  // Running the sweep twice must yield exactly ONE scheduled_notification per
-  // (org, type, entity, lead_time). Two guards combine: the NOT EXISTS recency
-  // window in each check* query suppresses re-selection, and the recorder's
-  // ON CONFLICT keeps a single row. We also prove a pre-seeded recent sent_at row
-  // suppresses a fresh run entirely.
   it("REQ-WSN-002 dedupe: two sweeps yield exactly one scheduled_notification per (type, entity); pre-seeded sent_at suppresses", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
 
-    // An EXPIRED reference standard (next_calibration_date in the past).
     const expiredStdId = await seedReferenceStandard({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -223,7 +170,6 @@ describe("processScheduledNotifications (worker real-DB integration)", () => {
       }),
     ).toHaveLength(1);
 
-    // Second run: the NOT EXISTS recency guard skips it; ON CONFLICT keeps one row.
     const second = await processScheduledNotifications(buildEnv());
     expect(second.standardsExpiredProcessed).toBe(0);
     expect(
@@ -234,8 +180,6 @@ describe("processScheduledNotifications (worker real-DB integration)", () => {
       }),
     ).toHaveLength(1);
 
-    // A DIFFERENT expired standard that was already notified recently (pre-seeded
-    // sent_at within the 7-day window) is suppressed on a fresh sweep.
     const preNotifiedStdId = await seedReferenceStandard({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -264,10 +208,6 @@ describe("processScheduledNotifications (worker real-DB integration)", () => {
     ).toHaveLength(1);
   });
 
-  // ── REQ-WSN-003: multi-tenant tagging ───────────────────────────────────────
-  // With two seeded orgs each owning an expired standard, every recorded
-  // scheduled_notification must carry ITS OWN organization_id — no cross-tenant
-  // leak (a regression where the asset query read the wrong org would surface here).
   it("REQ-WSN-003 multi-tenant: each scheduled_notification is tagged to its own organization_id", async () => {
     const orgA = await seedScheduledOrg({ orgId: "org-a", userId: "owner-a" });
     const orgB = await seedScheduledOrg({ orgId: "org-b", userId: "owner-b" });
@@ -306,10 +246,6 @@ describe("processScheduledNotifications (worker real-DB integration)", () => {
     expect(rowsB[0]?.organization_id).toBe(orgB.orgId);
   });
 
-  // ── happy-path: a clean multi-entity sweep ──────────────────────────────────
-  // One org with an ACTIVE+expired competence, an EXPIRED standard, and an
-  // EXPIRING (within 30 days) standard. A single clean sweep records exactly the
-  // expected scheduled_notification rows and processed counts across the steps.
   it("happy-path: a clean multi-entity sweep records the expected rows + processed counts", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
     await seedUser({ userId: "tech-1", name: "Técnico Um" });
@@ -368,19 +304,11 @@ describe("processScheduledNotifications (worker real-DB integration)", () => {
       }),
     ).toHaveLength(1);
 
-    // The competence was also auto-expired as part of the same sweep.
     expect(await competenceStatus(competenceId)).toBe("EXPIRED");
   });
 });
 
-// =============================================================================
-// Legal-metrology VERIFICATION recall (Track 2 — Inmetro / RBMLQ-I).
-// A PARALLEL, INDEPENDENT reminder for the regulation-fixed
-// `next_legal_verification_date`, distinct from the recalibration recall.
-// =============================================================================
 describe("processScheduledNotifications — legal-verification recall (REQ-LVRECALL)", () => {
-  // A representative national-fixed period (taxímetro-style): last-verification
-  // anchored, NOT operationalized by a delegate → a hard regulatory deadline.
   const fixedInterval = {
     kind: "fixed_months",
     valueMonths: 12,
@@ -389,7 +317,6 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
     operationalizedByDelegate: false,
   };
 
-  // ── REQ-LVRECALL-001 + 002: select + enqueue + dedupe record ───────────────
   it("REQ-LVRECALL-001/002 LEGAL asset within the 30-day window → 1 reminder + exactly one deduped scheduled_notification (lead_time_days=30)", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
     const { assetId } = await seedScheduledAsset({
@@ -415,12 +342,8 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
     expect(rows[0]?.sent_at).not.toBeNull();
   });
 
-  // ── REQ-LVRECALL-003 [HIGH]: regime gate + null-date gate ───────────────────
-  // Even WITH a legal-verification date present, a non-LEGAL regime is ignored;
-  // and a LEGAL asset with a NULL date is ignored. No reminder in either case.
   it("REQ-LVRECALL-003 non-LEGAL regime OR null next_legal_verification_date → NO legal-verification reminder", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
-    // INDUSTRIAL but with a date in-window → excluded by the regime gate.
     await seedScheduledAsset({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -428,7 +351,6 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
       metrologyRegime: "INDUSTRIAL",
       nextLegalVerificationDate: daysFromNow(10),
     });
-    // LEGAL but no date → excluded by the null-date gate.
     await seedScheduledAsset({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -436,7 +358,6 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
       metrologyRegime: "LEGAL",
       nextLegalVerificationDate: null,
     });
-    // UNKNOWN regime with a date → excluded by the regime gate.
     await seedScheduledAsset({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -454,10 +375,6 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
     ).toHaveLength(0);
   });
 
-  // ── REQ-LVRECALL-004 [HIGH]: distinct track, no cross-suppression ───────────
-  // The SAME asset is due for BOTH recalibration (Track 1, lead 7) and legal
-  // verification (Track 2, lead 30). Each fires under its OWN distinct type;
-  // neither suppresses the other.
   it("REQ-LVRECALL-004 LEGAL asset also due for recalibration → BOTH distinct reminders, neither suppresses the other", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
     const { assetId } = await seedScheduledAsset({
@@ -465,8 +382,8 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
       unitId: org.unitId,
       tag: "DUAL-1",
       metrologyRegime: "LEGAL",
-      nextCalibrationDate: daysFromNow(5), // Track 1 window (<= 7 days)
-      nextLegalVerificationDate: daysFromNow(20), // Track 2 window (<= 30 days)
+      nextCalibrationDate: daysFromNow(5),
+      nextLegalVerificationDate: daysFromNow(20),
       regulatedInterval: fixedInterval,
     });
 
@@ -488,13 +405,11 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
     expect(legal).toHaveLength(1);
     expect(recal[0]?.lead_time_days).toBe(7);
     expect(legal[0]?.lead_time_days).toBe(30);
-    // The two reminders for the same asset carry DISTINCT notification types.
     expect(recal[0]?.type).toBe("ASSET_DUE_FOR_RECALIBRATION");
     expect(legal[0]?.type).toBe("ASSET_DUE_FOR_LEGAL_VERIFICATION");
     expect(recal[0]?.type).not.toBe(legal[0]?.type);
   });
 
-  // ── REQ-LVRECALL-005: idempotent within the dedup window ────────────────────
   it("REQ-LVRECALL-005 second sweep within the dedup window with no state change → no duplicate (idempotent)", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
     const { assetId } = await seedScheduledAsset({
@@ -516,7 +431,6 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
       }),
     ).toHaveLength(1);
 
-    // Second run: the NOT EXISTS recency guard skips it; ON CONFLICT keeps one row.
     const second = await processScheduledNotifications(buildEnv());
     expect(second.legalVerificationsProcessed).toBe(0);
     expect(
@@ -528,9 +442,6 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
     ).toHaveLength(1);
   });
 
-  // ── REQ-LVRECALL-006: indicative copy when operationalizedByDelegate ─────────
-  // Seed an admin `member` so getRecipientsByRole resolves a recipient and the
-  // sweep writes a REAL in-app notification row; assert its message copy.
   it("REQ-LVRECALL-006 operationalizedByDelegate=true → in-app reminder copy is indicative (Ipem), not a hard deadline", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
     await seedMember({
@@ -562,14 +473,11 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
     expect(messages[0]).toContain("operacionalizada pelo Ipem");
     expect(messages[0]).toContain("indicativa");
     expect(messages[0]).toContain("não é um prazo nacional fixo");
-    // Verbatim regulation reference is preserved.
     expect(messages[0]).toContain("Portaria Inmetro nº 157/2022");
-    // It must NOT present the indicative date as a hard deadline.
     expect(messages[0]).not.toContain("vencendo em");
   });
 });
 
-// ── accredited-scope (CMC) line expiry reminders ───────────────
 describe("processScheduledNotifications — accredited-scope line expiry (REQ-CMC-020..022)", () => {
   async function seedScopeLine(params: {
     organizationId: string;
@@ -620,7 +528,6 @@ describe("processScheduledNotifications — accredited-scope line expiry (REQ-CM
       lead_time_days: 30,
     });
 
-    // Idempotent within the same window: the alerted lead day suppresses.
     const second = await processScheduledNotifications(buildEnv());
     expect(second.scopeLinesProcessed).toBe(0);
     expect(
@@ -687,7 +594,6 @@ describe("processScheduledNotifications — accredited-scope line expiry (REQ-CM
     expect(asString(field(rows[0], "action_url"))).toBe(
       "/dashboard/settings/accredited-scope",
     );
-    // 5 days out → inside the ≤7-day window → HIGH priority.
     expect(asString(field(rows[0], "priority"))).toBe("HIGH");
   });
 
@@ -702,18 +608,14 @@ describe("processScheduledNotifications — accredited-scope line expiry (REQ-CM
       validUntil: daysFromNow(20),
     });
 
-    // First cycle: the 30-day window fires and is recorded.
     const first = await processScheduledNotifications(buildEnv());
     expect(first.scopeLinesProcessed).toBe(1);
 
-    // The lab renews the SAME line (edit dialog keeps the id).
     await db
       .update(accreditedScopeLine)
       .set({ validUntil: daysFromNow(10) })
       .where(eq(accreditedScopeLine.id, lineId));
 
-    // Post-renewal sweep must alert again — the previous cycle's recorded
-    // windows are keyed to the OLD valid_until and no longer suppress.
     const second = await processScheduledNotifications(buildEnv());
     expect(second.scopeLinesProcessed).toBe(1);
     const rows = await scheduledNotificationRows({
@@ -721,15 +623,12 @@ describe("processScheduledNotifications — accredited-scope line expiry (REQ-CM
       entityType: "accredited_scope_line",
       entityId: lineId,
     });
-    // 30-day window from cycle 1 plus the 15-day window from the renewed
-    // cycle (10 days out → 15-day window).
     expect(rows.map((row) => row.lead_time_days).sort((a, b) => a - b)).toEqual(
       [15, 30],
     );
   });
 });
 
-// ── signing-certificate expiry warnings at 30, 14 and 7 days ───────────
 describe("processScheduledNotifications — signing-certificate expiry", () => {
   async function seedCertificate(params: {
     organizationId: string;
@@ -800,7 +699,6 @@ describe("processScheduledNotifications — signing-certificate expiry", () => {
         .set({ validUntil: daysFromNow(days) })
         .where(eq(organizationSigningCertificate.id, certificateId));
 
-    // 25 days out: the 30-day threshold fires, once.
     expect(
       (await processScheduledNotifications(buildEnv())).signingCertsProcessed,
     ).toBe(1);
@@ -811,14 +709,12 @@ describe("processScheduledNotifications — signing-certificate expiry", () => {
     ).toBe(0);
     expect(await adminAlerts()).toBe(1);
 
-    // 15 days out is still the 30-day window (the 14-day one has not opened).
     await setValidity(15);
     expect(
       (await processScheduledNotifications(buildEnv())).signingCertsProcessed,
     ).toBe(0);
     expect(await leadDays(certificateId)).toEqual([30]);
 
-    // 14 days out: the 14-day threshold fires, once.
     await setValidity(14);
     expect(
       (await processScheduledNotifications(buildEnv())).signingCertsProcessed,
@@ -829,7 +725,6 @@ describe("processScheduledNotifications — signing-certificate expiry", () => {
     expect(await leadDays(certificateId)).toEqual([30, 14]);
     expect(await adminAlerts()).toBe(2);
 
-    // 7 days out: the 7-day threshold fires, once.
     await setValidity(7);
     expect(
       (await processScheduledNotifications(buildEnv())).signingCertsProcessed,

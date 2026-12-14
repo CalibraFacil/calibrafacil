@@ -63,7 +63,6 @@ describe('evaluation start date/time draft', () => {
         stored,
       ),
     ).toBe(true)
-    // Clearing a value that was set is a change worth saving.
     expect(isServiceStartDirty({ date: undefined, time: '' }, stored)).toBe(
       true,
     )
@@ -196,16 +195,12 @@ function validServiceOrderForm(): ServiceOrderFormData {
 
 describe('serviceOrderCloudCommandTarget', () => {
   it('treats a cloud-read order as canonical', () => {
-    // The browser response carries neither field; absence must not read as
-    // "unsynced" or the web app would block itself.
     expect(
       serviceOrderCloudCommandTarget({ id: 12, publicId: 'so_abc' }),
     ).toEqual({ synced: true, hasPendingLocalChanges: false })
   })
 
   it('blocks cloud commands for an order created offline', () => {
-    // `id` falls back to a stable local surrogate, so it cannot tell this
-    // case apart — only a null remoteId can.
     expect(
       serviceOrderCloudCommandTarget({
         id: 998877,
@@ -328,7 +323,6 @@ describe('counter flow: "Salvar e abrir outra"', () => {
     expect(key({ metaKey: true })).toBe('save')
     expect(key({ ctrlKey: true, shiftKey: true })).toBe('save-and-another')
     expect(key({ metaKey: true, shiftKey: true })).toBe('save-and-another')
-    // A bare Enter is the browser's implicit submit, not ours.
     expect(key({})).toBeNull()
     expect(key({ shiftKey: true })).toBeNull()
     expect(key({ key: 'a', ctrlKey: true })).toBeNull()

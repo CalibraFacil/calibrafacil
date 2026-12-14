@@ -1,13 +1,3 @@
-// Guard: no app (apps/*) may depend on another app.
-//
-// An app depending on another app couples their builds and deploys and lets one
-// reach into the other's internals (apps/api once ran apps/worker in process).
-// Code two apps share belongs in a package (packages/*): e.g. the background-job
-// handlers live in @calibra-facil/jobs-core, which apps/api and apps/worker both
-// import. This script reads every apps/*/package.json and fails when a dependency
-// name is another app's workspace name.
-//
-// Run: node scripts/check-app-boundaries.mjs   (pnpm check:app-boundaries)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,10 +9,6 @@ const DEPENDENCY_FIELDS = [
   "optionalDependencies",
 ];
 
-/**
- * @param {Array<{ dir: string, manifest: Record<string, unknown> }>} apps
- * @returns {string[]} one human-readable violation per offending dependency
- */
 export function findAppToAppDependencies(apps) {
   const appNames = new Map();
   for (const { dir, manifest } of apps) {

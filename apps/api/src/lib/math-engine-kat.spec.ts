@@ -9,31 +9,11 @@ import {
   ENGINE_VERSION,
 } from "@calibra-facil/math-engine";
 
-/**
- * Known-answer tests (KAT) against the REAL @calibra-facil/math-engine.
- *
- * The engine is a workspace package (v0.6.0) and its own test suite is
- * NOT mirrored into this repo — every other GUM test here injects a fake engine.
- * These textbook reference values are the only in-repo guard against a silent
- * GUM-math regression when ENGINE_VERSION is bumped: if any of these fail in CI,
- * the upgraded engine produced a wrong number.
- *
- * See the versioned validation dossiers under validation/math-engine/.
- *
- * All expected values are hand-verifiable from JCGM 100:2008 (GUM):
- *   - Type A standard uncertainty of the mean = s / √n, dof = n − 1
- *   - Type B divisors: rectangular ÷√3, triangular ÷√6
- *   - coverage factor k = t_{(1+p)/2}(ν_eff); k → z_{0.975} = 1.95996 as ν → ∞
- *   - Welch–Satterthwaite ν_eff = u_c⁴ / Σ(u_i⁴ / ν_i)
- */
-
 const SQRT3 = Math.sqrt(3);
 const SQRT6 = Math.sqrt(6);
 
 describe("@calibra-facil/math-engine — GUM known-answer tests (real engine)", () => {
   it("pins the engine version this KAT was validated against", () => {
-    // Bump this deliberately together with the engine tag in package.json so a
-    // surprise upgrade is visible in the diff and re-validates the numbers.
     expect(ENGINE_VERSION).toBe("0.6.0");
   });
 
@@ -76,7 +56,6 @@ describe("@calibra-facil/math-engine — GUM known-answer tests (real engine)", 
   });
 
   it("Welch–Satterthwaite: two equal contributions (u=1, ν=10) give ν_eff = 20", () => {
-    // u_c² = 2, contribution variances [1,1], dofs [10,10] → 2² / (1/10 + 1/10) = 20
     expect(welchSatterthwaiteDegreesOfFreedom(2, [1, 1], [10, 10])).toBeCloseTo(
       20,
       9,

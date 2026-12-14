@@ -74,46 +74,10 @@ import {
 } from "./standards-judgement";
 import { reportServerError } from "../../../lib/observability";
 
-/**
- * Submit and execute (save the worksheet / record results) a calibration job:
- * the ONE implementation behind every entry point (cloud routes, public API
- * v2, desktop sync apply). Route adapters only build the actor, translate the
- * transport's payload into this command and map each result status back to a
- * response. Everything that decides whether the job may move is here:
- *
- *   1. load the job (organization + unit scope)
- *   2. the transition table (`submit` / `execute`) and, for the desktop, the
- *      status its payload claims (the server derives the target)
- *   3. when the work was performed (`resolveExecutionPerformedAt`: not in the
- *      future, a written reason beyond 7 days)
- *   4. the reference standards (`judgeSnapshotStandards`, the one judgement).
- *      A submit refuses any invalid standard; a draft save still refuses one
- *      it ADDS but accepts, with a warning, one already in the saved snapshot
- *      that went stale, so autosave never loses the readings
- *   5. the asset snapshot (and its required specifications)
- *   6. environment, calibration location and phases
- *   7. the official compiled execution: `results` are RECOMPUTED from `data`;
- *      the server never stores results a client computed
- *   8. a submit only: the technician's competence and the accredited-scope
- *      (CMC) classification
- *   9. the compare-and-set write and its audit row, in one transaction
- *
- * A refusal writes nothing. Concurrency: the write carries
- * `WHERE id AND organization_id AND status = <status read>`, so a job that
- * moved (or left the organization) between the read and the write matches no
- * row and yields `concurrent_update`.
- */
-
 const SUBMIT_BACKDATE_NOTE = "Registro retroativo";
 
-/** WHO is submitting / saving: see `JobActor`. */
 export type JobExecutionActor = JobActor;
 
-/**
- * Snapshots a desktop froze offline and sends whole. A key that is present
- * replaces the job's value (null clears it); an absent key leaves it alone.
- * Cloud callers send the inputs the snapshots are built from instead.
- */
 export type FrozenExecutionSnapshots = {
   standards?: { value: StandardSnapshot[] | null };
   environmental?: { value: EnvironmentalSnapshot | null };
@@ -126,58 +90,21 @@ export type JobExecutionCommand = {
   jobId: number;
   organizationId: string;
   timeZone?: string;
-  /**
-   * The units the caller may act in; `null` is organization-wide (an API key
-   * has no unit scope). Never a client-supplied value.
-   */
   unitScope: UnitScope | null;
-  /** The worksheet data. Results are computed from it, never taken. */
   data: Record<string, unknown>;
-  /** What the client says the results are: ignored, kept in the audit row. */
   clientResults?: Record<string, unknown> | null;
   performedAt?: string | null;
   backdateReason?: string | null;
-  /**
-   * When the caller recorded the work, if that is not now (an offline
-   * submission recorded days before it synced). The backdate rule is measured
-   * from it. Defaults to now.
-   */
   recordedAt?: Date;
-  /** §7.8.2.1(n). `undefined` leaves the stored value untouched. */
   methodDeviations?: string | null;
   selectedStandardIds?: number[];
   environment?: EnvironmentalDataInput;
   calibrationLocation?: CalibrationLocationInput;
   calibrationPhases?: CalibrationPhaseInput;
   frozen?: FrozenExecutionSnapshots;
-  /**
-   * A desktop submit written by a build that predates the offline calibration
-   * record rule (no location, no phase reasons collected): the only submit that
-   * is not held to it. Ignored for every other actor.
-   */
   legacyUnvalidatedRecord?: boolean;
-  /**
-   * The status the caller's payload says the job lands in (the desktop sends
-   * its own). It is only checked against the transition table, never written:
-   * a payload that disagrees is refused.
-   */
   claimedStatus?: JobStatus | null;
-  /**
-   * The write also requires the job's `updated_at` to be what this command
-   * read (to the millisecond, the precision the job was read at). A job that
-   * changed after the read without changing status (someone else saved the
-   * worksheet) matches no row and yields `concurrent_update`, like a status
-   * change does. The desktop sets it when it carries a base version, so a
-   * stale-base check that passed is still true when the write happens.
-   */
   requireUnchangedSinceRead?: boolean;
-  /**
-   * A caller-specific check on the loaded job, run once its transition is
-   * known to be legal and before anything else is read or written (the desktop
-   * uses it for payload integrity that depends on the job's stored snapshots).
-   * The command does not interpret the code; it is handed back unchanged, and
-   * it is a sync rejection code because the desktop push is the only caller.
-   */
   precondition?: (
     job: JobRow,
   ) => { code: OutboxRejectionCode; reason: string } | null;
@@ -196,23 +123,16 @@ export type JobExecutionResult =
       status: "ok";
       job: JobRow;
       previousStatus: JobStatus;
-      /**
-       * A draft save accepted standards of the saved snapshot that have since
-       * gone stale (deleted, inactive, expired): the submit will refuse until
-       * they are replaced. Always empty for a submit, which never accepts one.
-       */
       warnings: StandardsDraftWarning[];
     }
   | { status: "not_found" }
   | {
       status: "illegal_transition";
       currentStatus: JobStatus;
-      /** The job as read, for a caller that reports it back (a sync conflict). */
       job: JobRow;
       error: DomainError;
     }
   | {
-      /** The payload's status is not where the transition table lands the job. */
       status: "status_payload_mismatch";
       currentStatus: JobStatus;
       job: JobRow;
@@ -221,7 +141,6 @@ export type JobExecutionResult =
       error: DomainError;
     }
   | {
-      /** The caller's own precondition on the loaded job refused (`precondition`). */
       status: "precondition_failed";
       code: OutboxRejectionCode;
       reason: string;
@@ -244,21 +163,14 @@ export type JobExecutionResult =
       error: DomainError;
     }
   | { status: "competence_missing"; error: DomainError }
-  /**
-   * Compare-and-set lost: the job left the status (or organization) this
-   * command was evaluated against between the read and the write. Nothing was
-   * written.
-   */
   | { status: "concurrent_update" };
 
-/** Save the worksheet / record results. A REJECTED job stays REJECTED. */
 export function executeJob(
   command: JobExecutionCommand,
 ): Promise<JobExecutionResult> {
   return runJobExecution({ ...command, command: "execute" });
 }
 
-/** Submit the job for review: results recomputed, every release gate run. */
 export function submitJob(
   command: JobExecutionCommand,
 ): Promise<JobExecutionResult> {
@@ -279,11 +191,6 @@ type PerformedAtResolution =
   | { ok: true; performedAt: Date | null; backdateDays: number }
   | { ok: false; refusal: JobExecutionResult };
 
-/**
- * When the calibration was performed. A submit records it under
- * `resolveExecutionPerformedAt`; a draft save only remembers a parseable date
- * (the strict rules gate the submit, so autosave never loses readings).
- */
 function resolvePerformedAt(
   command: RunCommand,
   now: Date,
@@ -304,8 +211,6 @@ function resolvePerformedAt(
     return { ok: true, performedAt: recordedAt, backdateDays: 0 };
   }
 
-  // The backdate rule counts from when the work was recorded; an entry later
-  // than that but not in the future is taken as recorded then.
   const parsed = new Date(raw);
   const reference =
     parsed.getTime() > recordedAt.getTime() && parsed.getTime() <= now.getTime()
@@ -339,12 +244,6 @@ function resolvePerformedAt(
 async function runJobExecution(
   command: RunCommand,
 ): Promise<JobExecutionResult> {
-  // One transaction that names the laboratory (row-level security): every read
-  // the gates make, the compare-and-set write and its audit row. The write
-  // still matches on the status it read, so a job that moved before it is
-  // `concurrent_update`, and a failing audit insert rolls the write back. The
-  // derived bookkeeping (the job_standard projection, the visit roll-forward)
-  // reads what the write committed, so it waits for the commit.
   return withOrg(
     command.organizationId,
     {
@@ -363,7 +262,6 @@ async function runJobExecutionIn(
   const isSubmit = command.command === "submit";
   const isDesktop = actor.kind === "desktop_session";
 
-  // 1. Facts: the job, inside the caller's organization and unit scope.
   const existing = await loadScopedJob(
     {
       jobId: command.jobId,
@@ -374,7 +272,6 @@ async function runJobExecutionIn(
   );
   if (!existing) return { status: "not_found" };
 
-  // 2. The transition table.
   const nextStatus = targetOf(existing.status, command.command);
   if (nextStatus === null) {
     return {
@@ -415,7 +312,6 @@ async function runJobExecutionIn(
     };
   }
 
-  // 3. When the work was performed.
   const now = new Date();
   const recordedAt = command.recordedAt ?? now;
   const performed = resolvePerformedAt(command, now, recordedAt);
@@ -423,7 +319,6 @@ async function runJobExecutionIn(
   const performedAt = performed.performedAt;
   const backdateReason = command.backdateReason?.trim() || null;
 
-  // 4. Reference standards.
   let nextStandardsSnapshot: StandardSnapshot[] | null | undefined =
     existing.standardsSnapshot;
   let standardsTouched = false;
@@ -436,14 +331,10 @@ async function runJobExecutionIn(
       command.selectedStandardIds,
       organizationId,
       existing.unitId,
-      // The date the work is recorded at (a draft keeps the one already
-      // saved): a standard is valid through its certificate day, judged on the
-      // laboratory day the calibration was performed.
       standardsPerformedAt(
         command.performedAt,
         isSubmit ? null : existing.performedAt,
       ),
-      // Only a draft save is lenient about a standard it already carries.
       isSubmit ? null : existing.standardsSnapshot,
       o,
     );
@@ -461,11 +352,6 @@ async function runJobExecutionIn(
     }
   }
 
-  // A submit re-judges EVERY standard of the final snapshot (whether or not
-  // this request names standards), at the final performed day, from the
-  // standards table. A desktop save is judged too: it sends the whole snapshot,
-  // and, like the cloud's draft save, accepts with a warning a standard of the
-  // saved snapshot that went stale.
   let standardsJudgement: Extract<StandardsJudgement, { ok: true }> | null =
     null;
   if (isSubmit || isDesktop) {
@@ -478,8 +364,6 @@ async function runJobExecutionIn(
         isDesktop && command.unitScope
           ? buildUnitScopeCondition(referenceStandard.unitId, command.unitScope)
           : undefined,
-      // Only an EXPLICIT performed date moves a desktop judgement off the
-      // sync day.
       performedAt:
         actor.kind === "desktop_session"
           ? explicitPerformedAt
@@ -495,17 +379,11 @@ async function runJobExecutionIn(
         {
           ...judgeInput,
           backdateReason,
-          // A submission must justify a standard that is valid only because the
-          // work is back-dated.
           requireBackdateReason: true,
         },
         o,
       );
     } else {
-      // A desktop draft carries every standard of its own snapshot: the
-      // desktop judged each one strictly when the technician added it, and a
-      // standard that went stale before the first sync must not strand the
-      // readings. Anything else is judged as the cloud's saved snapshot says.
       const draft = await judgeDraftSnapshotStandards(
         {
           ...judgeInput,
@@ -519,7 +397,6 @@ async function runJobExecutionIn(
       if (draft.ok) {
         standardsWarnings = draft.warnings;
         if (command.frozen?.standards && nextStandardsSnapshot) {
-          // Never store the desktop's copy of a stale standard's entry.
           nextStandardsSnapshot = await replaceStaleFrozenStandards(
             {
               frozen: nextStandardsSnapshot,
@@ -545,8 +422,6 @@ async function runJobExecutionIn(
     standardsJudgement = judged;
   }
 
-  // 5. The asset snapshot. Built from the asset when the job has none yet; it
-  //    is persisted by the command's own write, so a refusal leaves no trace.
   const assetResult = await resolveAssetSnapshot(
     {
       organizationId,
@@ -567,7 +442,6 @@ async function runJobExecutionIn(
   }
   const nextAssetSnapshot: AssetSnapshot = assetResult.snapshot;
 
-  // 6. Environment, calibration location and phases.
   let environmentalSnapshot: EnvironmentalSnapshot | null | undefined;
   if (command.frozen?.environmental) {
     environmentalSnapshot = command.frozen.environmental.value;
@@ -607,10 +481,6 @@ async function runJobExecutionIn(
         actor.userId,
       ) ?? null);
 
-  // Every submit carries its calibration location and phase justifications,
-  // the desktop's too (its frozen snapshots are what it recorded offline). The
-  // one exception is an event a desktop build wrote before it enforced this
-  // offline (`legacyUnvalidatedRecord`): applied as before, not dead-lettered.
   const recordCheckExempt = isDesktop && command.legacyUnvalidatedRecord;
   if (isSubmit && !recordCheckExempt) {
     const incomplete = validateCalibrationRecordForSubmit({
@@ -635,10 +505,6 @@ async function runJobExecutionIn(
     existing.methodSnapshot,
   );
 
-  // 7. The official execution. An engine release recompiles the published
-  //    method but never rewrites the copies frozen into open jobs; adopt the
-  //    recompiled method here when it is provably the same definition, or the
-  //    job could never be saved or submitted again.
   const reconciledMethod = await reconcileMethodSnapshotEngine({
     methodSnapshot: existing.methodSnapshot,
     organizationId,
@@ -671,7 +537,6 @@ async function runJobExecutionIn(
   }
   const nextResults = officialExecution.results;
 
-  // 8. A submit only: competence, then the accredited-scope (CMC) guard.
   let scopeCompliance: Awaited<
     ReturnType<typeof classifyJobScopeCompliance>
   >["compliance"] = null;
@@ -695,11 +560,6 @@ async function runJobExecutionIn(
       };
     }
 
-    // ISO/IEC 17025 §7.6/§7.8.3, ILAC P14. Classified here so
-    // the technician and the signer see the warning during review; approval
-    // re-classifies at the emission date and is authoritative. Warn-only:
-    // never blocks the submit. `now`, not performedAt: it predicts the seal
-    // decision approval will make at the emission date.
     const classified = await classifyJobScopeCompliance(
       {
         organizationId,
@@ -715,7 +575,6 @@ async function runJobExecutionIn(
     scopeCompliance = classified.compliance;
   }
 
-  // 9. The compare-and-set write and its audit row, in one transaction.
   const nextDeviations =
     command.methodDeviations === undefined
       ? undefined
@@ -740,8 +599,6 @@ async function runJobExecutionIn(
           ? {
               scopeComplianceStatus: scopeCompliance?.status ?? null,
               scopeComplianceFindings: scopeCompliance?.findings ?? null,
-              // A re-submission restarts the release flow: any override
-              // recorded by a previous approval attempt no longer applies.
               scopeOverrideJustification: null,
             }
           : {}),
@@ -751,16 +608,8 @@ async function runJobExecutionIn(
         calibrationLocationSnapshot: nextCalibrationLocationSnapshot,
         calibrationPhaseSnapshot: nextCalibrationPhaseSnapshot,
         status: nextStatus,
-        // A draft save without a usable date leaves the stored one alone.
         ...(performedAt ? { performedAt } : {}),
-        // Who moved the job to REVIEW, and when (ISO/IEC 17025 §6.2.4): the
-        // person whose work approval must be independent of. Whatever the
-        // entry point (cloud route, public API key's creator, desktop sync
-        // session user), `actor.userId` is the accountable person. A
-        // resubmission overwrites it; a draft save never touches it.
         ...(isSubmit ? { submittedBy: actor.userId, submittedAt: now } : {}),
-        // Absent = untouched: the worksheet auto-saves and a partial payload
-        // must not wipe a deviation already recorded.
         ...(nextDeviations === undefined
           ? {}
           : { methodDeviations: nextDeviations }),
@@ -770,13 +619,7 @@ async function runJobExecutionIn(
         and(
           eq(calibrationJob.id, existing.id),
           eq(calibrationJob.organizationId, organizationId),
-          // Compare-and-set on the status this command validated: a
-          // concurrent transition (approve, reject, cancel...) makes this
-          // match zero rows instead of silently overwriting it.
           eq(calibrationJob.status, existing.status),
-          // Compared as epoch milliseconds in the database: the column holds
-          // microseconds, the Date this command read does not, and a JS round
-          // trip of the stored value would compare unequal.
           ...(command.requireUnchangedSinceRead
             ? [
                 sql`floor(extract(epoch from ${calibrationJob.updatedAt}) * 1000) = ${existing.updatedAt.getTime()}`,
@@ -789,8 +632,6 @@ async function runJobExecutionIn(
 
     const executionChanges: JobExecutionChanges = {
       ...jobActorAuditFields(actor),
-      // Evidence that the frozen compiled method was re-pointed at the
-      // method's current compilation (same definition, new engine).
       methodSnapshotEngine: reconciledMethod.adopted
         ? {
             old: {
@@ -809,14 +650,11 @@ async function runJobExecutionIn(
           : undefined,
       data: { old: existing.data, new: nextData },
       results: { old: existing.results, new: nextResults },
-      // What the client claimed its results were; they were not used.
       ...(command.clientResults
         ? actor.kind === "desktop_session"
           ? { desktopSubmittedResults: command.clientResults }
           : { clientSubmittedResults: command.clientResults }
         : {}),
-      // §7.8.2.1(n) is printed on the certificate, so a change to it is
-      // evidence an assessor may ask about. Logged only when it moved.
       methodDeviations:
         nextDeviations !== undefined &&
         nextDeviations !== existing.methodDeviations
@@ -857,8 +695,6 @@ async function runJobExecutionIn(
       assetSnapshot: assetResult.built
         ? { old: null, new: nextAssetSnapshot }
         : undefined,
-      // Every standard of the final snapshot was judged at the day the work
-      // is recorded as performed, not at the day it is submitted.
       standardsJudgedAt:
         standardsJudgement && standardsJudgement.standardIds.length > 0
           ? {
@@ -904,9 +740,6 @@ async function runJobExecutionIn(
         ...eventBase,
         changes: {
           ...executionChanges,
-          // Whether the calibration location and phase reasons were validated
-          // at this submit; "legacy_exempt" is a desktop submit from a build
-          // that predates the rule (see `recordCheckExempt`).
           calibrationRecordCheck: recordCheckExempt
             ? "legacy_exempt"
             : "enforced",
@@ -918,8 +751,6 @@ async function runJobExecutionIn(
         ...eventBase,
         changes: {
           ...executionChanges,
-          // A draft accepted standards that are no longer valid: the evidence
-          // that the save knew, and what the submit will refuse.
           standardsWarnings:
             standardsWarnings.length > 0 ? standardsWarnings : undefined,
         },
@@ -929,10 +760,6 @@ async function runJobExecutionIn(
   })(o);
   if (!updated) return { status: "concurrent_update" };
 
-  // Reverse traceability: mirror the frozen snapshot into the
-  // indexed job_standard projection, in the same transaction as the write that
-  // froze it: a failure rolls the submit (or save) back instead of leaving the
-  // index missing.
   await syncJobStandardLinks(
     existing.id,
     nextStandardsSnapshot,
@@ -941,7 +768,6 @@ async function runJobExecutionIn(
     o,
   );
 
-  // On-site visits roll forward to IN_PROGRESS once any of their jobs starts.
   const visitId = updated.visitId;
   if (existing.status === "DRAFT" && visitId) {
     afterCommit(async () => {

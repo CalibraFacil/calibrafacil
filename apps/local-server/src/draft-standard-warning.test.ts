@@ -7,10 +7,6 @@ import { applySyncBootstrap, openLocalDatabase } from "@calibra-facil/local-db";
 import { createLocalServer } from "./server";
 import type { LocalServerConfig } from "./bootstrap";
 
-// On the desktop the local draft save runs the cloud's rule. A standard
-// already in the job's saved snapshot that went stale is kept and reported in
-// `warnings`; a standard the save adds is refused; the submit stays the gate.
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -197,8 +193,6 @@ describe("local server draft save with a standard that went stale (P1-11)", () =
   });
 });
 
-// How a refusal of the execute/submit commands reaches the wire: the domain
-// refusals keep their 4xx and message, anything else is a 500 with a fixed one.
 describe("local server job commands: error mapping", () => {
   it("answers a standard that is not in the local cache with 422 and its message", async () => {
     const { app, database } = createApp();

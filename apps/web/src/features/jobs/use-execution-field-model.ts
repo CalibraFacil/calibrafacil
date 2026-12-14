@@ -14,7 +14,6 @@ import {
 import type { AssetBaseMeasurementUnit } from './use-asset-unit-conversion'
 import { toAssetSpecificationFieldDefinition } from './execute-page-helpers'
 
-/** The method's fields split and resolved for display against the asset's unit. */
 export function useExecutionFieldModel({
   job,
   assetBaseMeasurementUnit,

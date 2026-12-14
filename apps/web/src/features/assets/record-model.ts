@@ -1,10 +1,3 @@
-/**
- * The instrument record (spec §4, identity object): the one
- * primary command this role may run, the secondary actions with the reason a
- * role cannot run one, and the timeline merged from what the API already
- * returns (the instrument's audit log, its calibrations, its service orders and
- * its out-of-tolerance events). Pure and tested; the page only renders it.
- */
 import { plural, t } from '@lingui/core/macro'
 import type {
   CustomerOotEvent,
@@ -26,8 +19,6 @@ import {
   type AuditLogRow,
 } from '@/components/record/audit-events'
 
-// — Commands —
-
 type AssetCommandInput = { status: string }
 
 const retiredReason = () =>
@@ -47,7 +38,6 @@ export type AssetCommandId =
 export type AssetCommand = {
   id: AssetCommandId
   label: string
-  /** Present: listed (dimmed) but not runnable, with why. */
   disabledReason?: string
 }
 
@@ -93,13 +83,6 @@ function editCommand(can: PeekCan): AssetCommand {
   }
 }
 
-/**
- * The rail's one primary button: the first of Nova calibração, Nova OS,
- * Editar instrumento this role may run. The card above it says when the
- * instrument falls due, so the command that recalibrates it comes first. A retired instrument
- * keeps the button, disabled with the reason. A role that may run none gets
- * no primary button (read-only).
- */
 export function assetPrimaryCommand(
   can: PeekCan,
   asset: AssetCommandInput,
@@ -109,8 +92,6 @@ export function assetPrimaryCommand(
     serviceOrderCommand(can, asset),
     editCommand(can),
   ]
-  // A role reason means "not yours"; the retired reason still belongs to the
-  // command this role would run.
   return (
     candidates.find(
       (command) =>
@@ -120,7 +101,6 @@ export function assetPrimaryCommand(
   )
 }
 
-/** Every other command of the `⋯` panel, unavailable ones with the reason. */
 export function assetSecondaryCommands(
   can: PeekCan,
   asset: AssetCommandInput,
@@ -136,9 +116,6 @@ export function assetSecondaryCommands(
   return commands.filter((command) => command.id !== primary?.id)
 }
 
-// — Calibration due —
-
-/** "em 12 dias", "hoje", "há 3 dias": the next calibration from today. */
 export function dueDistance(days: number | null): string | null {
   if (days === null) return null
   if (days === 0) return t`hoje`
@@ -148,13 +125,6 @@ export function dueDistance(days: number | null): string | null {
     : t`em ${plural(abs, { 0: '0 dias', one: '# dia', other: '# dias' })}`
 }
 
-// — Open work —
-
-/**
- * The calibrations a customer counts as "em andamento": not yet approved,
- * superseded or canceled (the render states included: the certificate is
- * still in the lab's hands).
- */
 export const RECORD_OPEN_JOB_STATUSES = [
   'DRAFT',
   'IN_PROGRESS',
@@ -164,11 +134,6 @@ export const RECORD_OPEN_JOB_STATUSES = [
   'RENDER_FAILED',
 ] as const satisfies ReadonlyArray<JobListItem['status']>
 
-/**
- * The calibration already under way for this instrument, newest first: while
- * one is open, the instrument's next step is to finish it, not to open a
- * second one.
- */
 export function assetOpenCalibration<
   T extends Pick<JobListItem, 'status' | 'createdAt'>,
 >(jobs: ReadonlyArray<T>): T | null {
@@ -183,18 +148,14 @@ export function assetOpenCalibration<
   return found
 }
 
-// — Timeline —
-
 type ServiceOrderRow = ServiceOrdersListResponse['data'][number]
 
-/** The filter chips over the timeline. */
 export type AssetTimelineFilter =
   | 'all'
   | 'calibrations'
   | 'service-orders'
   | 'changes'
 
-// Getters: the label is resolved where the chips render, in the active language.
 export const ASSET_TIMELINE_FILTERS: ReadonlyArray<{
   value: AssetTimelineFilter
   label: string
@@ -232,7 +193,6 @@ export type AssetTimelineEntry = {
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
 
-/** The instrument's audit vocabulary: its actions and the fields shown. */
 function assetAuditVocabulary(): AuditEventVocabulary {
   return {
     actions: {
@@ -339,10 +299,6 @@ const entryTime = (entry: AssetTimelineEntry) => {
   return Number.isFinite(value) ? value : Number.NEGATIVE_INFINITY
 }
 
-/**
- * One timeline, newest first, from every source the instrument has. Only
- * what the data says: no event is inferred.
- */
 export function buildAssetTimeline({
   auditLog,
   jobs,

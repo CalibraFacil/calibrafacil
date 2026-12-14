@@ -12,21 +12,6 @@ import {
 import { massCertificateFixture } from "./fixtures.js";
 import type { CalibrationCertificateData } from "./types.js";
 
-/**
- * Byte pins of what a Cgcre/RBC laboratory prints. The certificate is a
- * regulated document already in customers' hands: the Cgcre seal (NIE-Cgcre-009
- * rev. 27), the running header and the whole certificate markup must not move
- * by one byte when the accreditation model grows (discussion #416 added the
- * accrediting body; only a non-Cgcre body prints differently).
- *
- * The hashes were taken from the tree BEFORE the accrediting body existed
- * (origin/main b858547f2), with
- * `renderToString` (what the worker renders with: `useId` values included). If
- * one of these fails, a Cgcre certificate changed: fix the code, never the hash.
- * The semantic assertions live in CalibrationCertificateHtml.spec.tsx.
- */
-
-/** SHA-256 of the UTF-8 bytes, as hex (Web Crypto: this package has no Node types). */
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest(
     "SHA-256",
@@ -68,7 +53,6 @@ const GOLDEN = {
 describe("Cgcre output is byte-identical (golden)", async () => {
   it("prints the seal artwork", async () => {
     expect(await sha256(seal("9999"))).toBe(GOLDEN.seal9999);
-    // A number stored before digits-only normalization still prints "CAL 0123".
     expect(await sha256(seal("RBC 0123"))).toBe(GOLDEN.sealLegacyStoredRbc0123);
     expect(await sha256(seal(null))).toBe(GOLDEN.sealNoNumber);
   });
@@ -113,8 +97,6 @@ describe("Cgcre output is byte-identical (golden)", async () => {
   });
 });
 
-// Migration 0147 marks every accredited laboratory "cgcre" and leaves its
-// number and free-text body as they were (here a legacy "Cgcre/Inmetro").
 function cgcreLab(): CalibrationCertificateData {
   const data = massCertificateFixture();
   data.lab.accreditationBodyCode = "cgcre";
@@ -149,8 +131,6 @@ describe("a laboratory marked Cgcre prints what it printed before the body exist
   });
 
   it("a laboratory that never chose a body keeps its sentences too", async () => {
-    // Not marked by the migration (it declared no accreditation): it cannot
-    // be sealed, and its "not covered" sentence is the one it printed.
     const data = massCertificateFixture();
     data.lab.accreditationBodyCode = null;
     data.accredited = false;

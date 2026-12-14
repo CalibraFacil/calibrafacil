@@ -9,13 +9,6 @@ import {
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * One step of the execution bench: a numbered card the technician works
- * through top to bottom (date, standards, location, environment, readings).
- * The step marker turns into a check once the step holds what submission
- * needs. With `open`/`onOpenChange` the whole header is a 56px+ toggle, easy
- * to hit with a gloved thumb on a tablet.
- */
 export function ExecuteSection({
   step,
   title,
@@ -27,11 +20,9 @@ export function ExecuteSection({
   contentClassName,
   children,
 }: {
-  /** Shown in the marker; omit for the side panels. */
   step?: number
   title: ReactNode
   description?: ReactNode
-  /** A short badge or count after the title ("2 selecionados"). */
   status?: ReactNode
   complete?: boolean
   open?: boolean
@@ -102,10 +93,6 @@ export function ExecuteSection({
     )
   }
 
-  // The heading holds the toggle (a button inside the h2, not a heading
-  // inside a button); the description and the badge sit outside it and the
-  // button points at the description. The button's ::after stretches over the
-  // whole header, so the 56px+ row stays one big target for a gloved thumb.
   return (
     <section className={cardClass}>
       <Collapsible open={open} onOpenChange={onOpenChange}>

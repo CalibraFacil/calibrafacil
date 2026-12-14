@@ -92,11 +92,6 @@ export * from "./materials";
 export * from "./units";
 export * from "./integrations";
 
-/**
- * Every converted domain, keyed by its `CalibraApi` namespace. This is the one
- * list the SDK clients, the policy registry, the desktop stubs and the route-drift
- * spec are built from; converting a domain adds its group here.
- */
 export const ENDPOINT_GROUPS = {
   assets: assetEndpoints,
   assetTypes: assetTypeEndpoints,

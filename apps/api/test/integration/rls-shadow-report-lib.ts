@@ -1,10 +1,3 @@
-// Pure helpers of the RLS shadow report: the harness
-// (app-role-mode.ts) uses the request-path and call-site attribution, the report
-// script (scripts/rls-shadow-report.mjs, run with Node's type stripping) uses
-// everything else. No imports and only erasable TypeScript syntax, so both can load
-// this file as is; rls-shadow-report-lib.spec.ts covers it.
-
-/** Collapse whitespace so the same statement compares equal wherever it was logged. */
 export function normalizeStatement(statement: string): string {
   return statement.replace(/\s+/g, " ").trim();
 }
@@ -15,7 +8,6 @@ function stringField(value: unknown, key: string): string | undefined {
   return typeof field === "string" ? field : undefined;
 }
 
-/** Pathname of whatever `app.request(...)` was given (string, URL or Request). */
 export function requestPathOf(input: unknown): string {
   const raw =
     typeof input === "string"
@@ -31,7 +23,6 @@ export function requestPathOf(input: unknown): string {
   }
 }
 
-/** `/api/assets/42/history` -> `/api/assets`; `/health` -> `/health`. */
 export function pathGroupOf(pathname: string): string {
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length === 0) return "/";
@@ -41,15 +32,9 @@ export function pathGroupOf(pathname: string): string {
 
 const FRAME = /\(?((?:file:\/\/)?\/[^():]+):(\d+):\d+\)?\s*$/;
 
-/** Frames that are plumbing, not the code that decided to issue the statement. */
 const PLUMBING =
   /\/node_modules\/|\/drizzle-orm\/|(^|\/)packages\/db\/src\/|(^|\/)apps\/api\/src\/lib\/org-db\.ts$|(^|\/)test\/integration\/|\.(spec|test)\.tsx?$|(^|\/)__tests__\//;
 
-/**
- * The application module (repo-relative file, no line) that obtained the database
- * handle: the innermost stack frame that is not drizzle, the db package, the
- * organization-bound handle wrapper or the test harness. `null` when there is none.
- */
 export function sourceModuleFromStack(
   stack: string,
   repoRoot: string,
@@ -70,16 +55,11 @@ export function sourceModuleFromStack(
   return null;
 }
 
-/**
- * `apps/api/src/lib/units.ts` -> `lib`; `apps/api/src/domains/jobs/x.ts` ->
- * `domains/jobs`; anything outside apps/api/src keeps its package directory.
- */
 export function layerOf(module: string): string {
   const api = "apps/api/src/";
   if (module.startsWith(api)) {
     const segments = module.slice(api.length).split("/");
     if (segments.length === 1) return "(root)";
-    // `domains/<d>` is the layer that has sub-areas.
     return segments[0] === "domains" && segments.length > 2
       ? `domains/${segments[1]}`
       : (segments[0] ?? "(root)");
@@ -88,12 +68,10 @@ export function layerOf(module: string): string {
   return module.split("/").slice(0, 2).join("/");
 }
 
-/** vitest names a test `a b c`, the harness records `a > b > c`. */
 export function normalizeTestName(name: string): string {
   return name.replace(/ > /g, " ");
 }
 
-/** `--group` filter: a spec file matches when it starts with a prefix (`src/` optional). */
 export function matchesGroup(
   file: string,
   prefixes: readonly string[],
@@ -106,21 +84,17 @@ export function matchesGroup(
 }
 
 export type UnscopedStatement = {
-  /** Spec file, relative to apps/api. */
   file: string;
   statement: string;
   count: number;
   tests: string[];
-  /** Application module that issued it, or `(unattributed)`. */
   module: string;
-  /** `/api/assets`-style request path group, or `(unknown)`. */
   pathGroup: string;
 };
 
 export const UNATTRIBUTED = "(unattributed)";
 export const UNKNOWN_PATH = "(unknown)";
 
-/** Parse the JSON lines the harness appends; keep `no-organization` entries, de-duplicated. */
 export function parseViolations(
   text: string,
   relativeToApi: (file: string) => string,
@@ -175,7 +149,6 @@ export type SpecRow = {
   ownerFailing: number;
   appBroken: number;
   broken: BrokenTest[];
-  /** The suite failed to load at all in the baseline or the strict pass. */
   suiteFailure: boolean;
   unscopedStatements: number;
   unscopedExecutions: number;
@@ -194,7 +167,6 @@ function brokenReason(seen: TestResult | undefined): string {
     : "test did not run";
 }
 
-/** One row per spec: baseline (owner) against strict (calibra_app) plus the audit statements. */
 export function buildSpecRows(
   files: readonly string[],
   baseline: ReadonlyMap<string, SpecResults>,
@@ -235,22 +207,13 @@ export function buildSpecRows(
 }
 
 export type GroupCounts = {
-  /** Distinct SQL texts of the audit pass in the group. */
   distinctStatements: number;
-  /** Executions of those statements. */
   runs: number;
-  /** Tests that break under calibra_app AND ran an unscoped statement of this group. */
   testsBroken: number;
 };
 
 export type GroupSummary = Record<string, GroupCounts>;
 
-/**
- * Counts per group (`by` picks the group of a statement). A broken test is credited
- * to every group whose unscoped statement it executed; one that fails for another
- * reason (a WITH CHECK refusal on a statement that had an organization set) shows
- * only in its spec's row.
- */
 export function summarizeGroups(
   statements: readonly UnscopedStatement[],
   rows: readonly SpecRow[],
@@ -290,7 +253,6 @@ export function summarizeGroups(
   return result;
 }
 
-/** Groups as rows sorted by distinct statements, then runs, descending. */
 export function sortedGroups(
   summary: GroupSummary,
 ): Array<[string, GroupCounts]> {
@@ -302,7 +264,6 @@ export function sortedGroups(
   );
 }
 
-/** GitHub markdown table of a group summary (the docs baseline). */
 export function groupTable(summary: GroupSummary, heading: string): string {
   const lines = [
     `| ${heading} | distinct statements | runs | tests broken |`,

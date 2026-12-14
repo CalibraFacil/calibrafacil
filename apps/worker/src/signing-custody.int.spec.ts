@@ -16,19 +16,6 @@ import { makeMinimalPdf, makeSignerP12 } from "../test/integration/mock-tsa";
 import { seedOrg, type SeededOrg } from "../test/integration/seed";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 
-/**
- * REQ-B4A-1 at the point of use: the worker opens the unit's
- * signing credential with the KEK named in its record and the AAD it is bound to
- * (organization + unit + serial), and signs. Legacy rows keep working; a KEK
- * rotation (current + previous keys, through the validated worker configuration)
- * keeps every credential usable; a credential that does not open (an unknown KEK,
- * another unit's AAD) FAILS CLOSED: the job is rejected, never issued unsigned.
- *
- * Real: Postgres, the issuance path (processBackgroundJob), the credential
- * storage, the signer. Stubbed: Gotenberg (HTML -> PDF), R2 (in-memory) and the
- * notification service.
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));
@@ -83,7 +70,6 @@ async function jobRow(jobId: number) {
 type Layout =
   | { kind: "legacy"; key: string }
   | { kind: "envelope"; currentKey: string; currentId: string }
-  // Sealed under a ring, but bound to another unit (a copied/misrouted record).
   | { kind: "envelope-other-unit"; currentKey: string; currentId: string };
 
 async function seedCertificate(org: SeededOrg, layout: Layout) {
@@ -138,11 +124,6 @@ async function seedCertificate(org: SeededOrg, layout: Layout) {
   return signer;
 }
 
-/**
- * The worker environment as a deployment builds it: the validated worker
- * configuration, signing variables through the shared builder (so the KEK id and
- * the previous keys reach the worker the way they do in production).
- */
 function makeEnv(signing: {
   SIGNING_MASTER_KEY: string;
   SIGNING_MASTER_KEY_ID?: string;
@@ -250,7 +231,6 @@ describe("signing with enveloped and legacy credentials (REQ-B4A-1)", () => {
       SIGNING_MASTER_KEY_PREVIOUS: `k1:${KEY_K1}`,
     };
 
-    // envelope sealed under k1 before the rotation
     {
       await truncateAll();
       const { env } = makeEnv(rotated);
@@ -264,7 +244,6 @@ describe("signing with enveloped and legacy credentials (REQ-B4A-1)", () => {
       expect((await jobRow(job.jobId)).status).toBe("APPROVED");
     }
 
-    // legacy row encrypted with the old master key
     {
       await truncateAll();
       const { env } = makeEnv(rotated);
@@ -274,7 +253,6 @@ describe("signing with enveloped and legacy credentials (REQ-B4A-1)", () => {
       expect((await jobRow(job.jobId)).status).toBe("APPROVED");
     }
 
-    // sealed under the new current key
     {
       await truncateAll();
       const { env } = makeEnv(rotated);

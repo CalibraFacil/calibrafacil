@@ -4,17 +4,6 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { applySyncPushResult, openLocalDatabase } from "./index";
 
-// REL-01 slice 2 — REQ-REL-SYNC-204: a version-based ("concurrent_update")
-// conflict returned by the server for ANY of the three newly-guarded event
-// types (asset / customer / service-order execution) is recorded into the local
-// `sync_conflicts` table by the SAME generic push-response handler the
-// job-execution conflict already flows through — no per-entity mapping added.
-//
-// This proves the desktop-side recording is generic: applySyncPushResult
-// iterates `response.conflicts` and inserts each one regardless of entityType /
-// conflictType. If someone added a `switch (entityType)` that dropped the new
-// types, this test would go RED.
-
 const tempDirectories: string[] = [];
 
 function createTempDatabasePath() {

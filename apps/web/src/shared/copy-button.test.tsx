@@ -45,7 +45,6 @@ describe('CopyButton', () => {
     })
 
     expect(writeText).toHaveBeenCalledWith('abc')
-    // The live region carries the news; the focused button keeps its name.
     expect(status.getAttribute('aria-live')).toBe('polite')
     expect(status.textContent).toBe(
       'Copiado: o valor do registro TXT (h.exemplo)',

@@ -13,31 +13,12 @@ import {
 } from "./job-actor";
 import { isCancelableJobStatus } from "./job-status-transitions";
 
-/**
- * Cancel a job (the soft delete: status CANCELED, the row and its history
- * stay): the ONE implementation behind the cloud route, the public API
- * (`DELETE /jobs/:id`) and the visit's remove-job.
- *
- *   1. load the job (organization + unit scope)
- *   2. the transition table (`cancel`): APPROVED (immutable, ISO/IEC 17025),
- *      SUPERSEDED, CANCELED and GENERATING_PDF (an approval in progress, owned
- *      by the worker) are refused
- *   3. the compare-and-set write and its audit row, in one transaction
- *
- * A refusal writes nothing.
- */
 export type CancelJobCommand = {
   actor: JobLifecycleActor;
   jobId: number;
   organizationId: string;
-  /** The units the caller may act in; `null` is organization-wide (an API key). */
   unitScope: UnitScope | null;
   reason: string;
-  /**
-   * The status the caller's own checks validated (the visit's remove-job
-   * judges DRAFT only). A job in any other status when the command reads it is
-   * `concurrent_update`, even if that status is cancelable too.
-   */
   expectedStatus?: JobStatus;
 };
 
@@ -49,7 +30,6 @@ export type CancelJobResult =
       currentStatus: JobStatus;
       error: DomainError;
     }
-  /** The job left the status (or organization) it was judged in; nothing written. */
   | { status: "concurrent_update" };
 
 function cancelRefusal(status: JobStatus): DomainError {
@@ -68,11 +48,6 @@ function cancelRefusal(status: JobStatus): DomainError {
   );
 }
 
-/**
- * The command inside the caller's transaction (a `withOrg` context). The read
- * and the compare-and-set write run on its one transaction; the write still
- * matches on the status it read.
- */
 export async function cancelJob(
   { o, tx }: Pick<OrgContext, "o" | "tx">,
   command: CancelJobCommand,
@@ -127,10 +102,6 @@ export async function cancelJob(
     reason: command.reason,
   });
 
-  // An amendment cancelled before it was issued: the original was never
-  // superseded (it stays APPROVED, the valid certificate) and may be amended
-  // again, because a CANCELED job no longer occupies the one-amendment slot
-  // (migration 0130). Say so on the original's own trail.
   if (existing.supersedesId !== null) {
     await appendJobEvent(tx, {
       action: "amendment_canceled",

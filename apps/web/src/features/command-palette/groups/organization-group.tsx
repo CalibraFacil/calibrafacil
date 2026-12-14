@@ -34,8 +34,6 @@ export function OrganizationGroup() {
     setPendingId(organizationId)
     setError('')
     try {
-      // Cancels in-flight requests, applies the switch and discards the cached
-      // data of the previous organization before the new scope loads.
       const result = await switchActiveOrganization(queryClient, organizationId)
       if (result.error) throw new Error(result.error.message)
       await navigate({ to: '/dashboard' })

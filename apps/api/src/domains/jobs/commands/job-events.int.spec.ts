@@ -1,18 +1,3 @@
-/**
- * job-events.int.spec.ts: the rows the job lifecycle commands commit through
- * appendJobEvent, read back from a real Postgres and compared WHOLE (the stored
- * columns and the `changes` JSON), not by matching a subset. The audit timeline,
- * the exports and the auditors' queries read these rows by shape, so a command
- * that gained, lost or renamed a key fails here.
- *
- *   REQ-AUD-2  one exact stored row per lifecycle action: reject, cancel,
- *              assign, update, supersede and create_amendment, for a signed-in
- *              user and for an API key
- *   REQ-AUD-4  the audit row commits with the state change and rolls back with
- *              it (the unit-level fixtures of the other actions live in
- *              packages/db/src/job-events.test.ts)
- */
-
 import {
   amendJobInOrg,
   cancelJobInOrg,
@@ -78,7 +63,6 @@ async function seedWorld(status: JobStatus) {
   return { jobId, technician };
 }
 
-/** The stored row, without its generated id and clock and the hash-chain columns (migration 0131; audit-chain.int.spec.ts covers those). */
 async function storedRows(jobId: number) {
   const rows = await db
     .select()

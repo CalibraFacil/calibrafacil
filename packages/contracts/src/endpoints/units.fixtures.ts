@@ -7,12 +7,6 @@ import type {
   UnitsContext,
 } from "./units";
 
-/**
- * Contract-valid example payloads for the units endpoints, for tests in any
- * package. Every value mirrors what the handlers return today; `units.test.ts`
- * parses every builder against its response schema.
- */
-
 export function buildGovernanceViewer(
   overrides: Partial<GovernanceViewer> = {},
 ): GovernanceViewer {

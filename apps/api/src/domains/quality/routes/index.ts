@@ -1,5 +1,3 @@
-// Mount entry of the "quality" domain: the routers server/route-mounts mounts.
-// Extend it by adding the name another module needs.
 export { accreditedScopeRouter } from "./accredited-scope";
 export { authorizedSignatoriesRouter } from "./authorized-signatories";
 export { capaRouter } from "./capa";

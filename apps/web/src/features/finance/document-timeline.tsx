@@ -1,8 +1,3 @@
-/**
- * Document lifecycle timeline — merges the audit trail and payment receipts
- * into one chronological event log (newest first) using the shared Timeline
- * primitive, so it reads like every other timeline in the app.
- */
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 import { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -31,8 +26,6 @@ type TimelineEvent = {
   tone: SignalTone
 }
 
-// Audit actions arrive namespaced (e.g. "document.issue"); map both the
-// namespaced and bare forms to lab-facing pt-BR labels.
 const AUDIT_ACTION_LABELS: Record<string, MessageDescriptor> = {
   'document.create': msg`Documento criado`,
   'document.update': msg`Parâmetros atualizados`,
@@ -111,7 +104,7 @@ export function DocumentTimeline({
       tone: 'ok' as const,
     })),
   ]
-  // oxlint-disable-next-line unicorn/no-array-sort -- toSorted needs es2023; this array is freshly constructed so in-place sort is safe.
+  // oxlint-disable-next-line unicorn/no-array-sort
   events.sort((a, b) => b.timestamp - a.timestamp)
 
   if (events.length === 0) {

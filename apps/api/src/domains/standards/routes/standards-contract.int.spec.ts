@@ -1,18 +1,3 @@
-/**
- * standards-contract.int.spec.ts: P2-15 REQ-TC-1. The standards endpoints'
- * REAL responses (real handlers, real middleware, real Postgres) must parse
- * with the response schemas in `@calibra-facil/contracts` that the client SDK
- * validates against and the desktop local-server mirrors. A handler that
- * changes the shape it returns fails here before a client sees it.
- *
- * Covered: GET /, GET /:id, POST /, PUT /:id (changed and unchanged),
- * the composition-profile catalog (read and writes), the audit log, renew,
- * delete, the recall and reverse-traceability reads, POST
- * /:id/certificate-document and GET /:id/certificate-document/download (object
- * storage is stubbed). Every body is parsed with the response schema of the
- * endpoint definition (`packages/contracts/src/endpoints/standards.ts`).
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import { standardEndpoints } from "@calibra-facil/contracts";
@@ -66,7 +51,6 @@ const NEW_STANDARD = {
   status: "ACTIVE",
 } as const;
 
-/** Parses with the contract schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -142,7 +126,6 @@ describe("standards endpoints: real responses honor the contract schemas (P2-15 
     );
     expect(updated.status).toBe("INACTIVE");
 
-    // No field changed: the handler returns the row it read.
     const unchanged = await parsedBody(
       await standardsRouter.request(`/${created.id}`, {
         method: "PUT",

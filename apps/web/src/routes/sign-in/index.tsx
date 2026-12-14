@@ -5,9 +5,7 @@ import { hasDesktopSession } from '@/runtime/desktop-auth'
 
 type SignInSearch = {
   redirect?: string
-  /** Better Auth's error code, appended when a sign-in fails. */
   error?: string
-  /** `sso`: the error is an SSO one (`POST /api/sso/start`'s errorCallbackURL). */
   source?: string
 }
 
@@ -22,8 +20,6 @@ export const Route = createFileRoute('/sign-in/')({
     source: optionalString(search.source),
   }),
   beforeLoad: async () => {
-    // Only the desktop has a session worth skipping sign-in for (a local
-    // snapshot); `hasDesktopSession` is false in the cloud web app.
     if (await hasDesktopSession()) {
       throw redirect({ to: '/dashboard' })
     }

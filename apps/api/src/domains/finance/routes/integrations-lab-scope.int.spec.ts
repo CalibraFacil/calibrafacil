@@ -1,26 +1,3 @@
-/**
- * integrations-lab-scope.int.spec.ts [HIGH RISK].
- *
- * The ERP integration routes (settings, schedule, validation, runs, events, the
- * Conta Azul disconnect, the drift queue) run every statement in
- * `orgDb(lab).transaction(...)`, so a change and the events that record it commit
- * together. integrations.int.spec.ts covers list / create / the cross-laboratory
- * read of events; this one covers the success paths it does not reach, each with
- * a cross-laboratory negative:
- *
- *   REQ-18H-INTG-1  Editing, disabling and scheduling an integration commits the
- *                   change with its integration event and its audit event, under
- *                   the laboratory; the other laboratory's admin cannot do any of
- *                   it by id (404) and the row stays as it was.
- *   REQ-18H-INTG-2  Runs, run items and events are listed from the laboratory's
- *                   own integration only.
- *   REQ-18H-INTG-3  Disconnecting Conta Azul removes the connection, links and
- *                   cursor of THAT integration in one transaction with its
- *                   events; another laboratory's admin cannot.
- *   REQ-18H-INTG-4  The drift queue lists, and an acknowledgement updates, the
- *                   laboratory's own links; another laboratory's acknowledgement
- *                   of the same link id changes nothing.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -143,7 +120,6 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
     const b = await seedOrg({ orgId: "lab-b", role: "admin" });
     const integrationA = await seedIntegration(a, "generic_http");
 
-    // Laboratory B: every write by id answers as missing and changes nothing.
     as(b);
     expect(
       (await call(`/${integrationA}`, "PUT", { name: "Tomada por B" })).status,
@@ -169,7 +145,6 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
     expect(await eventNames(b.orgId)).toEqual([]);
     expect(await eventNames(a.orgId)).toEqual([]);
 
-    // Laboratory A: the same calls commit, each with its events.
     as(a);
     expect(
       (await call(`/${integrationA}`, "PUT", { name: "ERP revisado" })).status,
@@ -268,11 +243,9 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
     expect(
       events.data.map((event: { message: string }) => event.message),
     ).toEqual(["Concluída lab-a"]);
-    // The other laboratory's run id, asked under A's integration, is not found.
     expect((await call(`/${integrationA}/runs/run-lab-b/items`)).status).toBe(
       404,
     );
-    // The overview lists only A's integration; B's id answers as missing.
     expect((await call(`/${integrationB}/runs`)).status).toBe(404);
     expect((await call(`/${integrationB}/overview`)).status).toBe(404);
     const overview = await call(`/${integrationA}/overview`);
@@ -303,7 +276,6 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
       });
     }
 
-    // Laboratory B cannot disconnect A's integration.
     as(b);
     expect(
       (await call(`/${integrationA}/conta-azul/disconnect`, "POST")).status,
@@ -345,7 +317,6 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
       links: 0,
       cursors: 0,
     });
-    // Laboratory B's connection, link and cursor are untouched.
     expect(await remaining(b.orgId)).toEqual({
       connections: 1,
       links: 1,
@@ -393,7 +364,6 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
       "link-lab-a",
     ]);
 
-    // B acknowledges A's link id: nothing changes.
     as(b);
     expect(
       (await call("/drift/link-lab-a/acknowledge", "POST", { reason: "Ok" }))
@@ -435,7 +405,6 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
 
     as(a);
     for (const [path, eventPrefix] of kinds) {
-      // The stored secret cannot be decrypted: the poll itself fails.
       const failed = await call(`/${contaAzul}/conta-azul/${path}`, "POST", {
         limit: 10,
       });
@@ -444,7 +413,6 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
         "integration_request_failed",
       );
 
-      // Another laboratory's integration, and one of another provider: 404, no event.
       for (const id of [contaAzulOfB, generic]) {
         const refused = await call(`/${id}/conta-azul/${path}`, "POST", {
           limit: 10,
@@ -459,7 +427,6 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
     }
     expect(await eventNames(b.orgId)).toEqual([]);
 
-    // An integration that is switched off is a conflict, not a poll.
     await withStatusRepair((tx) =>
       tx
         .update(organizationIntegration)

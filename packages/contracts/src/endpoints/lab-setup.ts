@@ -3,16 +3,6 @@ import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The first-access (claim) flow of a laboratory account: the setup token the
- * invitation e-mail carries. Public, authenticated by the token alone. Response
- * schemas are the wire bodies of `apps/api/src/domains/org/routes/lab-setup.ts`. Cloud-only.
- *
- * A refused token answers 400, 404 or 410 with the metadata body (`status`
- * says why): the SDK's `get` hands that body back instead of throwing
- * (`client-runtime/src/modules/lab-setup.ts`).
- */
-
 const LAB_SETUP_STATUSES = [
   "ready",
   "invalid",
@@ -25,7 +15,6 @@ const LAB_SETUP_STATUSES = [
   "invitation_invalid",
 ] as const;
 
-/** GET /api/lab-setup/:token: what the token is good for. */
 export const labSetupMetadataSchema = z.object({
   status: z.enum(LAB_SETUP_STATUSES),
   email: z.string().optional(),

@@ -4,16 +4,8 @@ import {
 } from "@calibra-facil/shared/format";
 import { portalBaseUrl as sharedPortalBaseUrl } from "@calibra-facil/shared/public-urls";
 
-// =============================================================================
-// AUDIT PACK — customer-requested bulk export of released certificates
-// + fleet-status report + verification-links index, zipped and uploaded to R2.
-// =============================================================================
-
-// The certificate cap (AUDIT_PACK_MAX_CERTIFICATES) is shared with the API's enqueue check;
-// it is re-checked at generation because the certificate set is re-derived then.
 export const AUDIT_PACK_MAX_TOTAL_BYTES = 512 * 1024 * 1024;
 
-// 512 MB
 export const AUDIT_PACK_EXPIRY_DAYS = 7;
 
 type AuditPackParams = {
@@ -28,7 +20,6 @@ type AuditPackParams = {
   customerIds: number[];
 };
 
-/** Defensive parse of the portal_export_job.params jsonb column. */
 export function parseAuditPackParams(value: unknown): AuditPackParams {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Invalid audit pack params");
@@ -67,7 +58,6 @@ export function portalBaseUrl(): string {
   return sharedPortalBaseUrl();
 }
 
-/** Sanitize a ZIP entry filename segment (keeps readable pt-BR-ish names). */
 export function auditPackFileName(value: string): string {
   const sanitized = value
     .normalize("NFD")
@@ -100,11 +90,6 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/**
- * Verification-links index: one row per certificate pointing at the PUBLIC
- * verification page (`/v/{token}`), so an auditor can independently confirm
- * authenticity and signature without a portal login.
- */
 export function renderAuditPackIndexHtml(params: {
   labName: string;
   customerName: string;

@@ -9,7 +9,6 @@ import { useFieldControlId } from "./field-control-context";
 import { INPUT_CONTROL_CLASS } from "./input";
 import { ScrollArea } from "./scroll-area";
 
-/** Control heights matching `Input`'s `sm` / `default` / `lg`. */
 const INPUT_SIZE_CLASS = {
   sm: "h-8 px-[calc(--spacing(2.5)-1px)] sm:h-7",
   default: "h-9 px-[calc(--spacing(3)-1px)] sm:h-8",
@@ -86,7 +85,6 @@ export function ComboboxInput({
   clearProps?: ComboboxPrimitive.Clear.Props;
 }): React.ReactElement {
   const sizeName = typeof size === "string" ? size : "default";
-  // Inside a labelled `Field`, the input takes the id the label points at.
   const fieldControlId = useFieldControlId();
 
   return (
@@ -305,8 +303,6 @@ export function ComboboxEmpty({
     <ComboboxPrimitive.Empty
       className={cn(
         "not-empty:p-2 text-center text-base text-muted-foreground sm:text-sm",
-        // Base UI clears Empty's children only when the root has `items`; with
-        // items rendered as children, it shows only while the popup is empty.
         "hidden group-data-empty/combobox-popup:block",
         className,
       )}

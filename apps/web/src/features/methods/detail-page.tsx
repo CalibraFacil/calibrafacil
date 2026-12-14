@@ -79,12 +79,10 @@ type ReturnToDraftMutation = {
   isPending: boolean
 }
 
-/** Why the cloud-only command cannot run right now (nothing when it can). */
 function offline(availability: OperationAvailability): string | undefined {
   return availability.available ? undefined : availability.message
 }
 
-/** The signed step that is pending, confirmed before it runs. */
 type PendingSign = 'technical-review' | 'quality-approve' | 'archive'
 
 export function MethodDetailPage({ id }: { id: string }) {
@@ -103,12 +101,8 @@ export function MethodDetailPage({ id }: { id: string }) {
   } | null>(null)
   const closePendingSign = () =>
     setPendingSign((current) => (current ? { ...current, open: false } : null))
-  // Return-to-draft confirmation: the page owns it so the header action and
-  // the dialog share one state, and the typed reason survives a failed request.
   const [returnOpen, setReturnOpen] = useState(false)
   const [returnReason, setReturnReason] = useState('')
-  // Once the method is a draft the command that opened the dialog is gone:
-  // focus lands on the page header (the way back).
   const focusTitleOnClose = useRef(false)
   const returnToDraftAvailability = useOperationAvailability(
     'methods',
@@ -128,8 +122,6 @@ export function MethodDetailPage({ id }: { id: string }) {
   )
   const archiveAvailability = useOperationAvailability('methods', 'archive')
 
-  // The other revisions of this method: same name, any status. Found through
-  // the list's search (there is no revisions endpoint).
   const revisionsQuery = useQuery({
     ...methodsListQueryOptions({
       organizationId: activeOrganizationId ?? 'no-org',
@@ -198,7 +190,6 @@ export function MethodDetailPage({ id }: { id: string }) {
     onError: (mutationError) => toast.error(mutationError.message),
   })
 
-  // A new revision is a new draft: it opens in the editor once the API made it.
   const newVersionMutation = useMutation({
     mutationFn: async () => {
       if (!method?.id) throw new Error(t`Método não carregado`)
@@ -262,8 +253,6 @@ export function MethodDetailPage({ id }: { id: string }) {
   const editLink = <Link to="/dashboard/methods/$id/edit" params={{ id }} />
   const primary = (() => {
     if (!command) return null
-    // A command held back for the role keeps its reason; otherwise the cloud
-    // being unreachable explains the disabled button.
     switch (command.kind) {
       case 'edit':
         return (
@@ -565,11 +554,6 @@ export function MethodDetailPage({ id }: { id: string }) {
   )
 }
 
-/**
- * Asks why a method goes back to draft. The dialog closes, and the reason is
- * cleared, only once the API accepted it: a failed request keeps both so the
- * reviewer does not retype.
- */
 function ReturnToDraftDialog({
   method,
   open,
@@ -636,7 +620,6 @@ function revisionCode(version: number): string {
   return t`rev. ${version}`
 }
 
-/** When the revision was compiled and what its publication checked. */
 function publicationSummary(method: MethodDetail): string {
   const compiledAt =
     method.methodCompiledAt || method.publicationEvidence?.compiledAt
@@ -663,12 +646,6 @@ function publicationLine(method: MethodDetail): string {
   return t`Publicação: ${summary}`
 }
 
-/**
- * The publication evidence as ONE quiet line, no section of its own: when the
- * revision was compiled and what its publication checked, then the two
- * fingerprints that fix it behind a disclosure (an auditor opens them;
- * nobody reads 64 hex characters on the way past).
- */
 function PublicationEvidence({ method }: { method: MethodDetail }) {
   const [open, setOpen] = useState(false)
   const publication = method.publicationEvidence?.publicationFingerprint

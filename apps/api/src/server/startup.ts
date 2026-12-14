@@ -4,12 +4,6 @@ import {
   type EnvSource,
 } from "@calibra-facil/config";
 
-// What the Bun entry (src/bun.ts) does with the environment before it serves a
-// request, kept free of Bun APIs so it is testable: assemble the bindings (the
-// development defaults, then the local .env files, then the real environment)
-// and validate them with the API configuration schema. A bad deploy fails here,
-// at start, with one error that lists every problem.
-
 const LOCAL_URL_DEFAULTS = {
   API_URL: "http://localhost:3000",
   APP_URL: "http://localhost:5173",
@@ -17,7 +11,6 @@ const LOCAL_URL_DEFAULTS = {
 };
 
 export type ApiBootEnv = {
-  /** The bindings handed to the Hono app (and mirrored into the process env). */
   bindings: Record<string, unknown>;
   config: ApiConfig;
 };
@@ -30,11 +23,6 @@ function stringEntries(env: Record<string, unknown>): EnvSource {
   return strings;
 }
 
-/**
- * @param processEnv the real environment
- * @param localEnv   the parsed `.env` / `.env.local` files (empty in production)
- * @throws ConfigError when the resulting configuration is invalid
- */
 export function buildApiBootEnv(
   processEnv: EnvSource,
   localEnv: Readonly<Record<string, string>> = {},

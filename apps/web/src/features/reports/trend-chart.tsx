@@ -13,11 +13,9 @@ import { Panel } from '@calibra-facil/ui/instrument-panel'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { fillTrendDays, type TrendPoint } from '@/features/reports/model'
 
-// The rejected series is hatched, so the two read apart without red and green.
 const HATCH =
   'bg-[repeating-linear-gradient(135deg,var(--destructive)_0_2px,transparent_2px_4px)] ring-1 ring-destructive'
 
-// The status tokens, so the two series read in light and dark alike.
 function trendChartConfig() {
   return {
     approved: { label: t`Aprovadas`, color: 'var(--success)' },
@@ -25,11 +23,6 @@ function trendChartConfig() {
   } satisfies ChartConfig
 }
 
-/**
- * Calibrations approved and rejected per day for the page's period. Stacked
- * columns (one count per day, two parts); the series are named in the header
- * with their totals instead of a separate legend.
- */
 export function CalibrationTrendChart({
   data,
   isLoading,

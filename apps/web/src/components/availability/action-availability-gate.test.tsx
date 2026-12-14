@@ -48,8 +48,6 @@ describe('ActionAvailabilityGate', () => {
   })
 
   it('disables the action when the operation is unavailable', () => {
-    // One boolean drives both the control and the explanation, so a blocked
-    // button can never disagree with its own tooltip.
     render(
       <ActionAvailabilityGate availability={blocked()}>
         {({ disabled }) => (
@@ -94,8 +92,6 @@ describe('OperationUnavailableNotice', () => {
   })
 
   it('omits the sync affordance outside the dashboard shell', () => {
-    // No sync provider mounted: offering "sincronizar agora" would be a button
-    // that does nothing.
     render(
       <OperationUnavailableNotice
         availability={blocked({ resolvableBySync: true })}

@@ -4,7 +4,6 @@ import { msg } from '@lingui/core/macro'
 
 import type { ReferenceStandardKind } from '@calibra-facil/schemas'
 
-/** A kind as the form and the page read it: the text already translated. */
 export type MetrologyKindDefinition = {
   kind: ReferenceStandardKind
   label: string
@@ -19,7 +18,6 @@ export type MetrologyKindDefinition = {
   }>
 }
 
-/** The kinds as declared: text is a `msg` descriptor, translated by `resolve`. */
 type MetrologyKindSource = {
   kind: ReferenceStandardKind
   label: MessageDescriptor
@@ -261,7 +259,6 @@ function resolveKind(source: MetrologyKindSource): MetrologyKindDefinition {
   }
 }
 
-/** Every kind, translated into the active language (call at render). */
 export function metrologyKindDefinitions(): MetrologyKindDefinition[] {
   return METROLOGY_KIND_DEFINITIONS.map(resolveKind)
 }

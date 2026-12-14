@@ -1,11 +1,3 @@
-/**
- * Display model for the asset detail screen.
- *
- * The headline fact about a calibrated instrument is whether its calibration is
- * still valid — so we derive a single calibration "verdict" (valid / due soon /
- * overdue / unscheduled / retired) that drives the instrument-panel hero. Keep
- * this logic here (tested) rather than in JSX, per the schema-first rule.
- */
 import { plural, t } from '@lingui/core/macro'
 import { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
@@ -20,7 +12,6 @@ export type AssetCalibrationLevel =
   | 'unscheduled'
   | 'retired'
 
-/** A calibration date is a calendar date (a Postgres date): show its day. */
 export function formatDate(date: string | Date | null | undefined): string {
   return formatCalendarDate(date)
 }
@@ -30,11 +21,9 @@ export type AssetCalibrationStatus = {
   tone: SignalTone
   label: string
   description: string
-  /** Whole days until next calibration; negative when overdue, null otherwise. */
   daysUntilNext: number | null
 }
 
-/** Minimal shape needed to derive calibration validity (accepts string or Date). */
 export type AssetCalibrationInput = {
   status: string
   nextCalibrationDate?: string | Date | null
@@ -68,8 +57,6 @@ export function buildAssetCalibrationStatus(
     }
   }
 
-  // Whole laboratory days to the day the next calibration NAMES (read in the
-  // browser's zone, its UTC-midnight value would be the evening before).
   const daysUntilNext = dateOnlyDaysBetween(now, next)
 
   if (daysUntilNext < 0) {

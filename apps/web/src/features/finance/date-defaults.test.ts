@@ -7,7 +7,6 @@ import {
 } from './date-defaults'
 import { formatFinanceDate } from '@/lib/finance-formatters'
 
-// 23:30 in Sao Paulo on 2026-05-20 = 02:30Z on the 21st.
 const EVENING = new Date('2026-05-20T23:30:00-03:00')
 
 describe('finance date defaults (REQ-DATE-006)', () => {
@@ -23,9 +22,6 @@ describe('finance date defaults (REQ-DATE-006)', () => {
     const instant = receivedAtPayload('2026-05-20')
     expect(instant).toBe('2026-05-20T15:00:00.000Z')
     expect(formatFinanceDate(instant)).toBe('20/05/2026')
-    // A bare-date parse is UTC midnight. A day-only value stored that way
-    // names its own day, so it reads as the 20th (not the 19th, the evening
-    // before in Brazil).
     expect(formatFinanceDate(new Date('2026-05-20').toISOString())).toBe(
       '20/05/2026',
     )

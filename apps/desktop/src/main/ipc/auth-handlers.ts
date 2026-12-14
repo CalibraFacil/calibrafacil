@@ -4,7 +4,6 @@ import type {
 } from "@calibra-facil/contracts";
 import type { HandlersFor } from "./handler-types";
 
-/** Cloud sign-in and API calls made on the renderer's behalf. */
 export function authHandlers(deps: {
   authFetch(
     request: DesktopAuthFetchRequest,

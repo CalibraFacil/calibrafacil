@@ -54,7 +54,6 @@ const notificationIcons = {
   COMPETENCE_APPROVED: CircleCheckIcon,
 } as const
 
-// What the event means for the lab, painted through the shared status tones.
 const notificationTones: Record<string, SignalTone> = {
   JOB_SUBMITTED_FOR_REVIEW: 'info',
   JOB_APPROVED: 'ok',
@@ -132,10 +131,6 @@ export function NotificationItem({
             {timeAgo}
           </time>
           {isUnread && <span className="sr-only">{t`Não lida`}</span>}
-          {/* Only URGENT earns the red badge: most event recipes send HIGH,
-              so marking HIGH turned every notice red and the mark into
-              noise. The event's own tone (the icon) already says what it
-              means. */}
           {notification.priority === 'URGENT' && (
             <StatusBadge tone="critical">{t`Urgente`}</StatusBadge>
           )}
@@ -167,10 +162,6 @@ export function NotificationItem({
   )
 }
 
-/**
- * Opens the bell's popover (the shell renders exactly one; its trigger has
- * `data-notification-center-trigger`), when present.
- */
 export function openNotificationCenter() {
   if (typeof document === 'undefined') return
   const trigger = document.querySelector('[data-notification-center-trigger]')
@@ -180,12 +171,6 @@ export function openNotificationCenter() {
   }
 }
 
-/**
- * A notice as one 44 px line (the home's Avisos): unread dot, title, what it
- * is about (muted, cut to fit), time. A click (or Enter) expands the full
- * message with "Abrir" when the notice links somewhere, and calls `onOpen`
- * (the home marks it read, as the bell does).
- */
 export function NotificationNoticeRow({
   notification,
   onOpen,

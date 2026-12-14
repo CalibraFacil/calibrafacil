@@ -1,17 +1,3 @@
-/**
- * customers-contract.int.spec.ts: the cloud half of the customers endpoint
- * definitions (`packages/contracts/src/endpoints/customers.ts`). Every
- * client-facing customers endpoint is called for real (real handlers, real
- * middleware, real Postgres) and its body is parsed with the response schema of
- * its definition. `mount` also checks each body with that schema in the
- * integration tier (`checkEndpointResponses`), so a drift fails the request
- * itself; the explicit parse here names the drifting path and the status.
- *
- * Not covered: `POST /` (it provisions the CLIENT organization through the
- * better-auth service account) and the invitation writes (same reason); the
- * handlers' bodies are typed at compile time against the same schemas.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import { customerEndpoints } from "@calibra-facil/contracts";
@@ -40,7 +26,6 @@ vi.mock("../../../lib/background-jobs", () => ({
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -64,7 +49,6 @@ async function seedLab() {
     taxId: "12.345.678/0001-90",
   });
 
-  // A portal user of the CLIENT organization and a pending invitation to it.
   await db.insert(user).values({
     id: "portal-user-customers-contract",
     name: "Usuária do Portal",
@@ -278,7 +262,6 @@ describe("customers endpoints: real responses honor the definitions' response sc
     const paths = ["", "/members", "/invitations", "/audit-log", "/oot-events"];
     for (const path of paths) {
       const response = await customersRouter.request(`/${foreignId}${path}`);
-      // The route id does not resolve in this laboratory: 400 (unreadable id) or 404.
       expect([400, 404], path).toContain(response.status);
     }
   });

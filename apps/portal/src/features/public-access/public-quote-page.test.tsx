@@ -15,14 +15,12 @@ import { PublicQuotePage } from "./public-quote-page";
 
 const TOKEN = "b".repeat(64);
 
-/** Tick "Li os itens e autorizo…", which unlocks "Aprovar orçamento". */
 async function acknowledge() {
   fireEvent.click(
     await screen.findByRole("checkbox", { name: /Li os itens e autorizo/ }),
   );
 }
 
-/** Type the refusal reason the dialog requires. */
 function typeReason(text = "Valor acima do esperado") {
   fireEvent.change(screen.getByLabelText("Motivo da recusa"), {
     target: { value: text },
@@ -120,14 +118,10 @@ describe("PublicQuotePage (REQ-QPUB-042/043/044/045)", () => {
     expect(
       await screen.findByText("Ordem de serviço OS-2026-042"),
     ).toBeTruthy();
-    // BlueprintField labels from the instrument-identification grid
     expect(screen.getByText("Fabricante / Modelo")).toBeTruthy();
     expect(screen.getByText("Defeito reclamado")).toBeTruthy();
-    // instrument-agnostic displaySpecs row
     expect(screen.getByText("Capacidade")).toBeTruthy();
-    // SignalTile total in BRL
     expect(screen.getAllByText(/1\.150,00/).length).toBeGreaterThan(0);
-    // evaluation panel
     expect(screen.getByText("Célula de carga desgastada")).toBeTruthy();
   });
 
@@ -147,8 +141,6 @@ describe("PublicQuotePage (REQ-QPUB-042/043/044/045)", () => {
     expect(
       await screen.findByRole("heading", { name: "Orçamento aprovado" }),
     ).toBeTruthy();
-    // exactly one GET + one POST — no post-decision refetch (the token is
-    // revoked; a refetch would 410 and blank the page)
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const postCall = fetchMock.mock.calls[1];
     expect(String(postCall?.[0])).toContain(`/${TOKEN}/approve-quote`);
@@ -166,7 +158,6 @@ describe("PublicQuotePage (REQ-QPUB-042/043/044/045)", () => {
       await screen.findByRole("button", { name: "Recusar orçamento" }),
     );
 
-    // Confirmation dialog: nothing is sent until the customer confirms.
     expect(
       await screen.findByRole("dialog", { name: /Recusar o orçamento/ }),
     ).toBeTruthy();

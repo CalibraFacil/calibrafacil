@@ -124,7 +124,6 @@ describe('request commands legal now (machine × RBAC)', () => {
     expect(
       states.find((s) => s.command === 'approveAndConvert')?.disabledReason,
     ).toBe('Escolha o serviço')
-    // Approving alone does not need the plan.
     expect(
       states.find((s) => s.command === 'approve')?.disabledReason,
     ).toBeUndefined()

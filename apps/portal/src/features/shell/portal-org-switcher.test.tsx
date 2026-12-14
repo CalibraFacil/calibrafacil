@@ -12,9 +12,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { buildPortalOverview } from "@calibra-facil/contracts/fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// A tiny external store stands in for better-auth's active-organization atom
-// and for the server-side session cookie (which decides which org the API
-// answers for).
 const orgs = [
   { id: "org-a", name: "Cliente A", slug: "a", type: "CLIENT" },
   { id: "org-b", name: "Cliente B", slug: "b", type: "CLIENT" },
@@ -48,13 +45,6 @@ vi.mock("@calibra-facil/auth/client", () => ({
   },
 }));
 
-// The menu primitive (Base UI: floating-ui positioning, portal, focus
-// management) is not what these tests are about, and in jsdom it is the most
-// expensive part of the first test: its style and selector queries run on the
-// jsdom CSS machinery, ~300 ms on a quiet machine and several seconds on a CI
-// runner running every package's tests at once, which is what repeatedly pushed
-// this file past the 5 s test timeout. A stand-in that renders the items inline
-// keeps what is under test: choosing an item runs the switcher's handler.
 vi.mock("@calibra-facil/ui/menu", () => {
   type Props = { children?: ReactNode; render?: ReactElement };
   const Passthrough = ({ children }: Props) => <>{children}</>;
@@ -85,8 +75,6 @@ import { SidebarProvider } from "@calibra-facil/ui/sidebar";
 import { PortalOrgProvider } from "@/lib/portal-org-context";
 import { PortalOrgSwitcher } from "./portal-org-switcher";
 
-// A contract-valid overview whose first attention row names the organization
-// the API answered for, so the test can tell whose data is on screen.
 function overviewFor(orgId: string) {
   const base = buildPortalOverview();
   const [row] = base.equipment.attention;
@@ -148,8 +136,6 @@ describe("PortalOrgSwitcher cache isolation", () => {
         if (!url.endsWith("/api/portal/overview")) {
           return new Response("{}", { status: 404 });
         }
-        // The API answers for whichever org the session cookie names *when
-        // the request reaches it*.
         const orgId = store.activeId;
         overviewRequests.push(orgId);
         if (holdFirstRequest && overviewRequests.length === 1) {
@@ -167,8 +153,6 @@ describe("PortalOrgSwitcher cache isolation", () => {
     vi.unstubAllGlobals();
   });
 
-  // The items are always rendered (see the menu stand-in above); a
-  // `button` selector tells the menu item from the trigger's label.
   async function switchTo(name: string) {
     fireEvent.click(await screen.findByText(name, { selector: "button" }));
   }
@@ -188,7 +172,6 @@ describe("PortalOrgSwitcher cache isolation", () => {
     );
     expect(overviewRequests).toEqual(["org-a"]);
 
-    // Record every value the overview slot shows from here on.
     const seen: Array<string> = [];
     const observer = new MutationObserver(() => {
       seen.push(screen.getByTestId("overview").textContent ?? "");
@@ -235,7 +218,6 @@ describe("PortalOrgSwitcher cache isolation", () => {
     await waitFor(() => expect(deferred).toHaveLength(1));
 
     await switchTo("Cliente B");
-    // The stale request finally answers after the switch.
     deferred[0]?.resolve();
 
     await waitFor(() =>

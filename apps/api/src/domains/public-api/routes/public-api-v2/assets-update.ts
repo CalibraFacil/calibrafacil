@@ -66,8 +66,6 @@ export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
       return answeringRefusals(c, async () => {
         let written;
         try {
-          // Look-up, tag check, the update, its audit entry and the caller's
-          // external id commit together; a tag collision rolls all of them back.
           written = await withOrg(
             apiKey.organizationId,
             apiKeyActor(apiKey, c),
@@ -144,7 +142,6 @@ export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
                 input.installedAt === undefined
                   ? undefined
                   : calendarDateFromInput(input.installedAt, labZone);
-              // Install anchor + legal-metrology regime: the lab's rule.
               const regimeUpdate = planAssetRegimeUpdate(existing, {
                 metrologyRegime: input.metrologyRegime,
                 regulatedInterval: input.regulatedInterval,
@@ -209,7 +206,6 @@ export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
                   },
                   ctx.o,
                 ));
-              // The event is queued with the update and goes out after it commits.
               await stagePublicApiWebhookEvent(ctx, {
                 organizationId: apiKey.organizationId,
                 eventType: "asset.updated",
@@ -220,10 +216,6 @@ export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
             },
           );
         } catch (error) {
-          // The org-scoped check ran first; this backstops a SAME-org
-          // race that hits the per-org unique (asset_lab_org_tag_uidx → 23505).
-          // Answer the SAME 409 asset_tag_conflict the app
-          // check returns (never 500).
           if (isUniqueViolation(error)) {
             throw invalid("asset_tag_conflict", "Tag já está em uso");
           }
@@ -263,8 +255,6 @@ export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
     }
 
     return withIdempotentMutation(c, { assetId: resolvedId }, async (ctx) => {
-      // Look-up, soft delete and audit entry are one transaction (and the
-      // idempotency record commits with them).
       const [existing] = await ctx.o
         .select()
         .from(asset)

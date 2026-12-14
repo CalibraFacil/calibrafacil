@@ -1,28 +1,6 @@
-/**
- * Tests for REQ-SOEMAIL-011 and REQ-SOEMAIL-012 "Nova OS"
- *
- * Verifies:
- *  - REQ-011: WHEN a service order is created, a "nova OS" email is sent
- *    containing serviceOrderNumber, asset brand/model/serial, intake date, and
- *    claimedDefect.
- *  - REQ-012: IF no contact email resolves, creation still succeeds and the
- *    email is skipped (no throw).
- *
- * Strategy: test the helper `dispatchNovaOsEmail` in isolation, mocking both
- * the dispatcher (sendServiceOrderCustomerEmail) and getLabEmailBrand.
- * The helper is the testable unit; it is called in createServiceOrder after
- * the transaction commits.
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { NovaOsEmailDispatchInput } from "./nova-os-email-dispatch";
 
-// ---------------------------------------------------------------------------
-// Hoist mocks
-// ---------------------------------------------------------------------------
-
-// All mock functions must be hoisted so they are available inside vi.mock
-// factory callbacks (vi.mock is hoisted by Vitest's transformer).
 const { mockSendSOEmail, mockGetLabEmailBrand, mockNovaOsEmail } = vi.hoisted(
   () => ({
     mockSendSOEmail: vi
@@ -38,20 +16,11 @@ vi.mock("@calibra-facil/notifications", () => ({
   getLabEmailBrand: mockGetLabEmailBrand,
 }));
 
-// Mock @calibra-facil/email — we only care that ServiceOrderCreatedEmail is a function
-// that gets called with the right props; we don't need real rendering.
 vi.mock("@calibra-facil/email", () => ({
   ServiceOrderCreatedEmail: mockNovaOsEmail,
 }));
 
-// ---------------------------------------------------------------------------
-// Import after mocks
-// ---------------------------------------------------------------------------
 import { dispatchNovaOsEmail } from "./nova-os-email-dispatch";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function makeInput(
   overrides: Partial<NovaOsEmailDispatchInput> = {},
@@ -73,13 +42,6 @@ function makeInput(
     ...overrides,
   };
 }
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-011 (dispatch wiring): the helper passes the required fields to
-// the template. The template's ACTUAL field rendering is proven by a real-HTML
-// render test co-located with the template in
-// packages/email/emails/service-order-created-email.spec.ts (tautology guard, mirrors A's REQ-006).
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => {
   beforeEach(() => {
@@ -113,8 +75,6 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
     const input = makeInput({ serviceOrderNumber: "OS-2024-042" });
     await dispatchNovaOsEmail(input);
 
-    // The renderEmail callback is passed to sendServiceOrderCustomerEmail.
-    // Invoke it to see what props ServiceOrderCreatedEmail receives.
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
     const emailInput = call[0];
@@ -178,8 +138,6 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
   });
 
   it("REQ-SOEMAIL-011: renderEmail passes intake date (pt-BR formatted) to ServiceOrderCreatedEmail", async () => {
-    // 01:30 UTC on the 19th is 22:30 on the 18th at the lab, the day the
-    // intake PDF shows.
     const input = makeInput({
       openedAt: new Date("2026-06-19T01:30:00.000Z"),
     });
@@ -245,10 +203,6 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
     expect(mockGetLabEmailBrand).toHaveBeenCalledWith("org-xyz");
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-012: no email → creation still succeeds, email skipped
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-012: no contact email → skip, creation success unchanged", () => {
   beforeEach(() => {

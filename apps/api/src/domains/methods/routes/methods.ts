@@ -55,7 +55,6 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 
-/** The template governance as the wire carries it (the registry's arrays are read-only). */
 function wireGovernance(
   governance: NonNullable<
     ReturnType<typeof listTemplates>[number]["governance"]
@@ -301,17 +300,6 @@ function diagnosticsMessage(diagnostics: MethodDiagnostic[]): string {
   );
 }
 
-/**
- * Dimensional publish gate. Runs the publish-time dimensional lint over a
- * raw method shape (dataFields / formulas / measurementModels) and, when it
- * finds a dimensional incoherence, returns a structured pt-BR error carrying the
- * named `DIMENSIONAL_ERROR` code plus a per-formula diagnostics array. Returns
- * `null` when the method is dimensionally coherent (or has nothing to check).
- *
- * The response mirrors the existing compile-failure shape ({ error, diagnostics }
- * at HTTP 422) so the frontend handles a dimensional rejection identically — it
- * only adds the `code` discriminator and the formatted-dimension messages.
- */
 function formatDimensionalDiagnostic(d: DimensionalDiagnostic): string {
   return `Erro dimensional na fórmula '${d.formulaId}': ${d.message}`;
 }
@@ -347,7 +335,6 @@ function assertDimensionallyCoherent(shape: {
   });
 }
 
-/** The 422 for a method draft the compiler refused (diagnostics ride along). */
 function methodCompileFailure(diagnostics: MethodDiagnostic[]) {
   return unprocessable(
     "method_compile_failed",
@@ -358,12 +345,6 @@ function methodCompileFailure(diagnostics: MethodDiagnostic[]) {
   );
 }
 
-/**
- * Map the dimensional diagnostics of a compiled draft to error-severity
- * {@link MethodDiagnostic}s so the live Method Builder compile/preview panel
- * (`compile-preview-panel.tsx`, which already lists `diagnostics[]` per formula)
- * surfaces them — no new UI, and a no-op for dimensionally coherent drafts.
- */
 function dimensionalMethodDiagnostics(draft: MethodDraft): MethodDiagnostic[] {
   return checkMethodDraftDimensions(draft).map((d) =>
     errorDiagnostic(
@@ -374,11 +355,6 @@ function dimensionalMethodDiagnostics(draft: MethodDraft): MethodDiagnostic[] {
   );
 }
 
-/**
- * Append dimensional diagnostics to a compile response (and force `ok: false`
- * when present) so the editor treats a dimensional incoherence as a hard error
- * BEFORE save. Byte-identical to the input response when the draft is coherent.
- */
 function augmentCompileResponseWithDimensions(
   response: ReturnType<typeof methodCompileResponse>,
   draft: MethodDraft,
@@ -687,7 +663,6 @@ mount(methodsRouter, PREFIX, methodEndpoints.listMethodTemplates, async (c) => {
           verificar: governance.verificarItems.length,
           omitted: governance.omittedComponents.length,
         },
-        // Served verbatim: the picker's "informed, not trust-me" surface.
         governance: wireGovernance(governance),
         spec: {
           dataFields: [...def.dataFields],
@@ -705,7 +680,6 @@ mount(methodsRouter, PREFIX, methodEndpoints.listMethodTemplates, async (c) => {
   return entries;
 });
 
-// Not client-facing (nothing in the frontends calls it), so a plain route.
 methodsRouter.get(
   "/:id/label",
   ...withLabPermission({ template: ["read"] }),
@@ -833,8 +807,6 @@ mount(
           );
         }
 
-        // Dimensional gate: reject an incoherent field/formula set before
-        // it is ever persisted (no method row escapes the check when written).
         assertDimensionallyCoherent(input);
 
         const [newMethod] = await ctx.o
@@ -889,9 +861,6 @@ mount(
       throw notFound("template_not_found", "Template não encontrado");
     }
 
-    // Informed-adoption gate (ISO/IEC 17025 §7.2.1.5): every action-severity
-    // [VERIFICAR] item that carries a ref must be explicitly acknowledged.
-    // (The three consent booleans are already enforced by FromTemplateSchema.)
     const governance = template.governance;
     const acknowledgements = input.acknowledgements;
     const requiredActionRefs = (governance?.verificarItems ?? [])
@@ -912,8 +881,6 @@ mount(
     const def = template.productDefinition;
     const name = input.name ?? def.name;
 
-    // Resolve the asset type: explicit override wins, else the template's
-    // slug -> asset_type.id, else null.
     let assetTypeId: number | null = input.assetTypeId ?? null;
     const result = await withOrg(
       member.organizationId,
@@ -928,7 +895,6 @@ mount(
           assetTypeId = matchedAssetType?.id ?? null;
         }
 
-        // Same uniqueness guard as POST /.
         const [existing] = await ctx.o
           .select()
           .from(calibrationMethod)
@@ -948,8 +914,6 @@ mount(
           );
         }
 
-        // Dimensional gate on template instantiation: a curated template
-        // must be dimensionally coherent before it becomes a DRAFT method.
         assertDimensionallyCoherent(def);
 
         const [newMethod] = await ctx.o
@@ -981,10 +945,6 @@ mount(
 
         await ctx.audit("method", newMethod.id, {
           action: "create",
-          // Freeze the adoption evidence (ISO/IEC 17025 §7.2.1.5): the
-          // acknowledgements + an immutable snapshot of the cited sources (with
-          // editions) and the verbatim [VERIFICAR]/omitted items at adoption
-          // time — demonstrable to an auditor and immune to later template edits.
           changes: {
             fromTemplate: template.key,
             templateVersion: template.templateVersion,
@@ -1030,8 +990,6 @@ mount(
           );
         }
 
-        // Check for name conflict if name is being changed
-        // Check against all versions to prevent naming conflicts
         if (input.name && input.name !== existing.name) {
           const [duplicate] = await ctx.o
             .select()
@@ -1135,9 +1093,6 @@ mount(
           return existing;
         }
 
-        // Dimensional gate on the EFFECTIVE post-update field/formula set
-        // (incoming edits overlaid on the stored draft). Reject before persisting
-        // so the row stays unchanged on a dimensional incoherence.
         assertDimensionallyCoherent({
           dataFields: input.dataFields ?? existing.dataFields,
           variableBindings: input.variableBindings ?? existing.variableBindings,
@@ -1163,8 +1118,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row: the method
-          // moved under the caller (METHOD_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "O método mudou de status durante a operação. Recarregue e tente novamente.",
@@ -1236,9 +1189,6 @@ mount(
         if (uncertaintyDiagnostics.length > 0) {
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
-        // Dimensional gate on the publish-transition recompile (the engine
-        // is dimension-blind by design, so this is the check that catches an
-        // incoherent unit set on submit-for-approval).
         assertDimensionallyCoherent(existing);
 
         const [updated] = await ctx.o
@@ -1272,8 +1222,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row: the method
-          // moved under the caller (METHOD_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "O método mudou de status durante a operação. Recarregue e tente novamente.",
@@ -1344,8 +1292,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row: the method
-          // moved under the caller (METHOD_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "O método mudou de status durante a operação. Recarregue e tente novamente.",
@@ -1440,8 +1386,6 @@ mount(
         if (uncertaintyDiagnostics.length > 0) {
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
-        // Dimensional gate on the publish recompile — no method row
-        // reaches PUBLISHED with a dimensional incoherence.
         assertDimensionallyCoherent(existing);
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
@@ -1461,7 +1405,6 @@ mount(
           measurementModels: existing.measurementModels,
         });
 
-        // Archive any previously published version with same name
         await ctx.o
           .update(calibrationMethod)
           .set({
@@ -1501,8 +1444,6 @@ mount(
           )
           .returning();
         if (!published) {
-          // The compare-and-set on the status matched no row: the method
-          // moved under the caller (METHOD_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "O método mudou de status durante a operação. Recarregue e tente novamente.",
@@ -1578,8 +1519,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row: the method
-          // moved under the caller (METHOD_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "O método mudou de status durante a operação. Recarregue e tente novamente.",
@@ -1672,8 +1611,6 @@ mount(
         if (uncertaintyDiagnostics.length > 0) {
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
-        // Dimensional gate on the publish recompile — no method row
-        // reaches PUBLISHED with a dimensional incoherence.
         assertDimensionallyCoherent(existing);
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
@@ -1693,7 +1630,6 @@ mount(
           measurementModels: existing.measurementModels,
         });
 
-        // Archive any previously published version with same name
         await ctx.o
           .update(calibrationMethod)
           .set({
@@ -1733,8 +1669,6 @@ mount(
           )
           .returning();
         if (!published) {
-          // The compare-and-set on the status matched no row: the method
-          // moved under the caller (METHOD_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "O método mudou de status durante a operação. Recarregue e tente novamente.",
@@ -1794,8 +1728,6 @@ mount(methodsRouter, PREFIX, methodEndpoints.archive, async (c, { params }) => {
         )
         .returning();
       if (!archived) {
-        // The compare-and-set on the status matched no row: the method
-        // moved under the caller (METHOD_MACHINE).
         throw conflict(
           "status_transition_conflict",
           "O método mudou de status durante a operação. Recarregue e tente novamente.",
@@ -1915,7 +1847,6 @@ mount(
   },
 );
 
-// Not client-facing (the SDK has no method delete), so a plain route.
 methodsRouter.delete(
   "/:id",
   ...withLabPermission({ template: ["delete"] }),
@@ -1939,9 +1870,6 @@ methodsRouter.delete(
           );
         }
 
-        // Record the deletion in the audit trail BEFORE deleting —
-        // mirrors customers.ts. The method_id FK no longer cascades (soft
-        // reference), so this row outlives the method it documents.
         await ctx.audit("method", id, {
           action: "delete",
 
@@ -1959,7 +1887,6 @@ methodsRouter.delete(
   },
 );
 
-// Not client-facing (nothing in the frontends calls it), so a plain route.
 methodsRouter.get(
   "/:id/versions",
   ...withLabPermission({ template: ["read"] }),

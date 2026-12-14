@@ -23,7 +23,6 @@ describe('assetFamilyIcon', () => {
   })
 
   it('checks the more specific fragment first', () => {
-    // "balanca-analitica" holds both "balanca" and "analitica".
     expect(assetFamilyIcon('balanca-analitica')).toBe(AnalyticalBalanceIcon)
   })
 

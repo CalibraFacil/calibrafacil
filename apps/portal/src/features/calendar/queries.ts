@@ -25,7 +25,6 @@ async function fetchCalendar(
   return portalApi.dashboard.calendar({ query: { from, to, unitId } });
 }
 
-/** Instruments coming due inside [from, to] (inclusive, YYYY-MM-DD). */
 export function useCalendarDues(from: string, to: string, unitId?: number) {
   const keys = usePortalKeys();
   return useQuery({

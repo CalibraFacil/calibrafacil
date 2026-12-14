@@ -27,35 +27,20 @@ import {
   type SignInCodeStatus,
 } from '@/components/sign-in-code-step'
 
-/**
- * Matches the emailOTP rate limit (5 requests / 60s) with room to spare. The
- * access link uses the same pause: both send an email to the same inbox.
- */
 const RESEND_COOLDOWN_SECONDS = 30
 
-/** Rejections that retyping the same code cannot fix. */
 const NEEDS_FRESH_CODE = new Set(['otp_expired', 'too_many_attempts'])
 
 function needsFreshCode(message: string | null | undefined) {
   return NEEDS_FRESH_CODE.has(message?.trim().toLowerCase() ?? '')
 }
 
-/**
- * A beat between "code accepted" and the redirect, so the confirmation is seen
- * instead of the page vanishing mid-keystroke.
- */
 const VERIFIED_HOLD_MS = 450
 
 interface SignInFormProps extends React.ComponentProps<'form'> {
   redirect?: string
-  /** Opens the SSO form (the laboratory's slug and an e-mail hint). */
   onSwitchToSso?: () => void
-  /**
-   * The instance's own identity provider, by name: one button that signs in
-   * through it with no slug or e-mail (`SSO_DEFAULT_ORGANIZATION`).
-   */
   instanceSsoProviderName?: string
-  /** A message the page opens with (why the last SSO sign-in failed). */
   initialStatus?: AuthStatus
 }
 
@@ -104,11 +89,6 @@ export function SignInForm({
     deferredRef.current.push(setTimeout(callback, delayMs))
   }
 
-  // Conditional-UI autofill: when the browser supports conditional mediation,
-  // pre-arm a passkey request on mount so the email field (autoComplete
-  // "username webauthn") surfaces saved passkeys / lets password managers fill.
-  // This is what makes Apple, Google, 1Password and Bitwarden actually prompt on
-  // page load. Best-effort: cancellations/absence of credentials are ignored.
   useMountEffect(() => {
     let isActive = true
 
@@ -134,9 +114,7 @@ export function SignInForm({
         clearDesktopSignedOut()
         startDesktopInitialSync()
         navigate({ to: safeRedirect })
-      } catch {
-        // Conditional UI is best-effort; ignore failures/cancellations.
-      }
+      } catch {}
     })()
 
     return () => {
@@ -147,24 +125,14 @@ export function SignInForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
-    // Enter inside the code field must verify the code, not fire the passkey
-    // prompt that owns this form's submit in the first step.
     if (isCodeStep) {
       await handleOtpSignIn(otp)
       return
     }
 
-    // Enter in the email field takes the fast path: a code by email. The
-    // passkey has its own button and the browser's autofill prompt.
     await handleRequestOtp()
   }
 
-  /**
-   * The email methods (code and link) need a valid address; say so on the
-   * field instead of greying the buttons out. One check for both paths: the
-   * form is `noValidate`, so Enter does not get the browser's bubble while
-   * the link button gets this message.
-   */
   function requireEmail(): boolean {
     const error = !email.trim()
       ? t`Informe seu email para receber o acesso.`
@@ -181,7 +149,6 @@ export function SignInForm({
   async function handleInstanceSsoSignIn() {
     setAuthStatus(null)
     setIsInstanceSsoLoading(true)
-    // On success the browser is leaving for the provider: keep the spinner.
     if (await startSsoSignIn({ redirect })) return
 
     setIsInstanceSsoLoading(false)
@@ -317,8 +284,6 @@ export function SignInForm({
   }
 
   async function handleOtpSignIn(code: string) {
-    // `onComplete` and the fallback button can both land on the same value;
-    // one verification at a time.
     if (otpStatus !== 'idle' || code.length < OTP_CODE_LENGTH) return
 
     setAuthStatus(null)
@@ -332,8 +297,6 @@ export function SignInForm({
       })
 
       if (otpSignInError) {
-        // "Solicite um novo código" must not point at a button still counting
-        // down: when retrying this code is pointless, free the resend now.
         if (needsFreshCode(otpSignInError.message)) resendCooldown.reset()
         rejectOtp(
           translateUiText(
@@ -355,21 +318,14 @@ export function SignInForm({
     }
   }
 
-  /**
-   * A rejected code is cleared rather than left in place: retyping six digits is
-   * faster than hunting for the wrong one, and it re-arms the auto-submit.
-   */
   function rejectOtp(message: string) {
     setOtpStatus('idle')
     setOtp('')
     setOtpError(message)
     setOtpErrorNonce((nonce) => nonce + 1)
-    // After the re-enable has been committed, not before it.
     defer(() => otpInputRef.current?.focus(), 0)
   }
 
-  // Labelled Field: the error is tied to the input (aria-invalid,
-  // aria-describedby) and announced.
   const emailField = (
     <Field label={t`Email`} error={emailError}>
       <Input
@@ -533,7 +489,5 @@ export function SignInForm({
 export function startDesktopInitialSync() {
   if (typeof window === 'undefined' || !window.calibraBridge) return
 
-  void window.calibraBridge.startSync().catch(() => {
-    // The sync status banner surfaces failures after navigation.
-  })
+  void window.calibraBridge.startSync().catch(() => {})
 }

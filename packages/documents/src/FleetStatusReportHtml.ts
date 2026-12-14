@@ -7,33 +7,16 @@ import {
   getDateOnlyDay,
   getLabCalendarDay,
 } from "@calibra-facil/shared/calendar-date";
-/**
- * Fleet calibration-status report for the portal audit pack.
- * A self-contained, print-optimized HTML snapshot of the customer's instrument
- * fleet at generation time: last/next calibration, customer-owned interval,
- * legal-verification track and due status. Plain string template (no React)
- * so the worker can render it straight through the Gotenberg HTML→PDF path.
- *
- * It is DELIBERATELY NOT a calibration certificate: no certificate number, no
- * signature, no accreditation seal — it carries the same informational
- * disclaimer as the interval-analysis report (§7.8.4.3: the calibration
- * interval is the customer's decision).
- */
 
 type FleetDueStatus = "OVERDUE" | "DUE_SOON" | "OK" | "UNSCHEDULED";
 
 export type FleetStatusClassification = {
   status: FleetDueStatus;
-  /** pt-BR label rendered in both the PDF and the XLSX ("vence em X dias"). */
   label: string;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Classify an instrument's calibration due status at `now`. Shared by the
- * PDF and XLSX renderings so the two report formats can never disagree.
- */
 export function classifyFleetDueStatus(
   nextCalibrationDate: Date | null,
   now: Date,
@@ -43,8 +26,6 @@ export function classifyFleetDueStatus(
   if (!nextCalibrationDate) {
     return { status: "UNSCHEDULED", label: "Sem programação" };
   }
-  // Whole laboratory days: the due date names a day, so it is overdue only
-  // once that day is over, whatever hour the report is generated at.
   const from = getLabCalendarDay(now, timeZone);
   const to = getDateOnlyDay(nextCalibrationDate, timeZone);
   const days = Math.round(
@@ -77,14 +58,11 @@ export type FleetStatusAsset = {
   serialNumber: string | null;
   manufacturer: string | null;
   model: string | null;
-  /** Branch customer name; rendered only when the pack spans multiple units. */
   unitName: string | null;
   lastCalibrationDate: string | null;
   nextCalibrationDate: string | null;
-  /** Customer-owned recalibration interval (ISO 17025 §7.8.4.3). */
   calibrationIntervalMonths: number | null;
   metrologyRegime: string;
-  /** Legal-metrology TRACK 2 (regulation-fixed verification), when LEGAL. */
   nextLegalVerificationDate: string | null;
 };
 

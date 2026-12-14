@@ -14,12 +14,6 @@ function applyOptimisticContaAzulConfig(
   integrationId: string,
   input: ContaAzulConfigInput,
 ): SettingsIntegrationsData | undefined {
-  // Domain toggles are the field the user mutates rapidly — and the only one
-  // where the cache-vs-server-roundtrip lag is visible enough to matter.
-  // Optimistically merging only `enabledTargets` keeps the types narrow; other
-  // field changes (default selects, modes) get the same cache-vs-fetch speedup
-  // via `setQueryData(data)` in `onSuccess`, which is one round-trip faster
-  // than `invalidateQueries`.
   if (!cache || !input.enabledTargets) return cache
   const enabledTargetsPatch = input.enabledTargets
   return {
@@ -27,9 +21,6 @@ function applyOptimisticContaAzulConfig(
     data: cache.data.map((integration) => {
       if (integration.id !== integrationId) return integration
       const currentConfig = integration.connection.config
-      // Only the Conta Azul branch takes these enabledTargets. Skip the
-      // optimistic merge for a missing config, the generic-HTTP variant (no
-      // `provider`) and Omie's.
       if (
         !currentConfig ||
         !('provider' in currentConfig) ||
@@ -77,7 +68,6 @@ function pollMutation({
   }
 }
 
-/** Conta Azul native operations: config, reconciliation polls, token, disconnect. */
 export function useContaAzulMutations({
   integrationId,
   onRefresh,
@@ -94,10 +84,6 @@ export function useContaAzulMutations({
         params: { id: integrationId },
         body: input,
       }),
-    // Optimistic update: write the partial change into the cache before the
-    // server responds so the toggle/select moves at click-speed. The server is
-    // the source of truth and its response overwrites the cache on success;
-    // failures roll back to the pre-mutation snapshot.
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: INTEGRATIONS_QUERY_KEY })
       const previous = queryClient.getQueryData<SettingsIntegrationsData>(
@@ -110,8 +96,6 @@ export function useContaAzulMutations({
       return { previous }
     },
     onSuccess: (data) => {
-      // Replace the optimistic cache with the server's authoritative payload —
-      // skips the extra refetch round-trip that invalidateQueries would force.
       queryClient.setQueryData<SettingsIntegrationsData>(
         INTEGRATIONS_QUERY_KEY,
         data,

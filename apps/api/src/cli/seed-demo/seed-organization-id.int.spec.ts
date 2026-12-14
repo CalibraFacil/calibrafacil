@@ -1,17 +1,3 @@
-/**
- * seed-organization-id.int.spec.ts: REQ-ORG-5 for the demo seed and the seeds of
- * packages/db.
- *
- * The demo seed creates its tenant rows through the application's own writers (the
- * HTTP API in-process), which set organization_id; the only direct database writes
- * of the seed are the back-dating updates of apps/api/src/cli/seed-demo/timeline.ts.
- * So the guarantee has two halves, both tested here:
- *   1. the back-dating rewrites the audit rows, standards links and the job's
- *      timeline WITHOUT touching their organization (non-null, the lab's);
- *   2. no seed writer inserts into a tenant child table without naming
- *      organizationId (a source scan over apps/api/src/cli/seed-demo and the
- *      packages/db seeds, so a new writer cannot skip it).
- */
 import { z } from "zod";
 import { readdirSync, readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -39,13 +25,10 @@ const TENANT_CHILD_EXPORTS = new Set(
 
 function sourceFiles(directory: URL): URL[] {
   const inDb = directory.pathname.endsWith("/packages/db/src/");
-  return (
-    readdirSync(directory)
-      .filter((name) => name.endsWith(".ts") && !name.includes(".spec."))
-      // packages/db/src also holds the schema and runtime modules: only its seeds are seed writers.
-      .filter((name) => !inDb || name.startsWith("seed-"))
-      .map((name) => new URL(name, directory))
-  );
+  return readdirSync(directory)
+    .filter((name) => name.endsWith(".ts") && !name.includes(".spec."))
+    .filter((name) => !inDb || name.startsWith("seed-"))
+    .map((name) => new URL(name, directory));
 }
 
 describe("REQ-ORG-5: the seeds set the lab organization on tenant child rows", () => {
@@ -56,7 +39,6 @@ describe("REQ-ORG-5: the seeds set the lab organization on tenant child rows", (
   it("REQ-ORG-5: the seed's back-dating keeps every audit row and standards link attributed to the lab (non-null)", async () => {
     const lab = await seedTenant("org-seed");
     await seedTenantChildren(lab);
-    // The "last calibration date advanced" row the timeline back-dates.
     await db.insert(assetAuditLog).values({
       organizationId: lab.orgId,
       assetId: lab.assetId,
@@ -96,7 +78,6 @@ describe("REQ-ORG-5: the seeds set the lab organization on tenant child rows", (
         expect(row.organization_id, table).toBe(lab.orgId);
       }
     }
-    // ... and the rewrite really happened on those rows.
     const [audit] = await db
       .select({ performedAt: jobAuditLog.performedAt })
       .from(jobAuditLog)
@@ -127,7 +108,6 @@ describe("REQ-ORG-5: the seeds set the lab organization on tenant child rows", (
         }
       }
     }
-    // Today the seeds insert none (they go through the API); the scan is the guard.
     expect(inserts).toEqual([]);
   });
 });

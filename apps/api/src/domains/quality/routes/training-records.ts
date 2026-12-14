@@ -27,9 +27,6 @@ import { requestActor } from "../../../middleware/request-actor";
 
 const PREFIX = "/api/training-records";
 
-/**
- * Training Records Router - ISO 17025:2017 Clause 6.2.3 (Training Evidence)
- */
 export const trainingRecordsRouter = createRouter<{
   Variables: AuthVariables;
 }>();
@@ -191,7 +188,6 @@ mount(
           );
         }
 
-        // Validate competenceId belongs to the same org if provided
         if (input.competenceId) {
           const [comp] = await ctx.o
             .select({ id: personnelCompetence.id })

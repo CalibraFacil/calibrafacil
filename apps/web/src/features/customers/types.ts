@@ -22,8 +22,6 @@ export type CustomersListQueryInput = {
   search: string
 }
 
-// The customer DTOs are the contract's (`@calibra-facil/contracts`,
-// `endpoints/customers.ts`); the names below are the views the pages use.
 export type CustomerDetail = ContractCustomerDetail
 export type CustomerCompliance = NonNullable<CustomerDetail['compliance']>
 

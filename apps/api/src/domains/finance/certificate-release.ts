@@ -24,17 +24,10 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { CERTIFICATE_RELEASE_MACHINE } from "@calibra-facil/schemas/machines";
 import { loadServiceOrdersOfJob } from "./job-billing-ownership";
 
-// ---------------------------------------------------------------------------
-// Pure evaluator. Decides target release status from policy mode + payment
-// state. ERP payment status is read-only here; the only mutation downstream
-// is `certificate_release` + `certificate_release_audit_log`. Never reads or
-// writes `calibration_job.status` or `issued_certificate_snapshot.status`.
-// ---------------------------------------------------------------------------
-
 export interface CertificateReleaseEvaluatorPaymentState {
   hasBillingDocument: boolean;
   billingDocumentStatus: BillingDocumentStatus | null;
-  installmentStatuses: ReceivableInstallmentStatus[]; // VOID excluded by caller
+  installmentStatuses: ReceivableInstallmentStatus[];
   anyInstallmentPaid: boolean;
   allActiveInstallmentsPaid: boolean;
   continuityStatus: FinancialContinuityStatus | null;
@@ -49,8 +42,6 @@ export interface CertificateReleaseEvaluatorInput {
 export function evaluateReleaseStatus(
   input: CertificateReleaseEvaluatorInput,
 ): CertificateReleaseStatus {
-  // Exception release is sticky. The only way out is policy_change or a
-  // future "reset to policy" action — not modeled yet.
   if (input.hasExceptionRelease) return "RELEASED_BY_EXCEPTION";
 
   const { mode, paymentState } = input;
@@ -84,7 +75,6 @@ export function evaluateReleaseStatus(
     return "HELD_FOR_PAYMENT";
   }
 
-  // Exhaustive fallback. New modes added to the enum must extend the switch.
   return "HELD_FOR_PAYMENT";
 }
 
@@ -109,7 +99,6 @@ const FALLBACK_POLICY: ResolvedCertificateReleasePolicy = {
 
 export async function resolveCertificateReleasePolicy(
   input: CertificateReleasePolicyResolutionInput,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
 ): Promise<ResolvedCertificateReleasePolicy> {
   return resolvePolicyOn(executor, input);
@@ -138,8 +127,6 @@ async function resolvePolicyOn(
 
   if (rows.length === 0) return FALLBACK_POLICY;
 
-  // Specificity: customer > agreement > service category > org default.
-  // Within a specificity tier, higher priority wins; ties resolve by id desc.
   const customerMatch = rows
     .filter(
       (row) =>
@@ -221,14 +208,7 @@ function byPriorityThenId(
   return b.id - a.id;
 }
 
-// ---------------------------------------------------------------------------
-// Recompute helper. Reads job + customer + service + agreement + financial
-// state, resolves the active policy, runs the evaluator, persists state +
-// audit. Returns the resulting release row.
-// ---------------------------------------------------------------------------
-
 export interface RecomputeCertificateReleaseInput {
-  /** The laboratory the job belongs to: every statement runs bound to it. */
   organizationId: string;
   calibrationJobId: number;
   source: CertificateReleaseAuditSource;
@@ -244,7 +224,6 @@ export interface RecomputedCertificateRelease {
 
 export async function recomputeCertificateRelease(
   input: RecomputeCertificateReleaseInput,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
 ): Promise<RecomputedCertificateRelease | null> {
   return recomputeOn(executor, input);
@@ -273,9 +252,6 @@ async function recomputeOn(
 
   if (!job) return null;
   if (job.status !== "APPROVED" && job.status !== "SUPERSEDED") {
-    // Certificate is not yet eligible for release surfacing. Leave any
-    // existing row untouched (likely was created via backfill or won't be
-    // created until approval).
     return null;
   }
 
@@ -320,7 +296,6 @@ async function recomputeOn(
     .from(certificateRelease)
     .where(eq(certificateRelease.calibrationJobId, job.id))
     .limit(1)
-    // Locked: the evaluation below decides from this status and writes it.
     .for("update");
 
   const hasExceptionRelease = existing?.status === "RELEASED_BY_EXCEPTION";
@@ -351,7 +326,6 @@ async function recomputeOn(
         paymentStateSnapshot: snapshotJson,
         updatedAt: now,
       })
-      // Compare-and-set on the status this evaluation started from.
       .where(
         and(
           eq(certificateRelease.id, existing.id),
@@ -423,12 +397,7 @@ async function recomputeOn(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Manual / exception release. Reason is required and trimmed non-empty.
-// ---------------------------------------------------------------------------
-
 export interface ReleaseByExceptionInput {
-  /** The laboratory the job belongs to: every statement runs bound to it. */
   organizationId: string;
   calibrationJobId: number;
   actorUserId: string;
@@ -439,10 +408,6 @@ export interface ExceptionReleaseError {
   code: "job_not_found" | "reason_required" | "not_approved";
 }
 
-/**
- * `o` is the org-bound handle of the caller's `withOrg` transaction: the release
- * and its audit row commit with it.
- */
 export async function releaseByException(
   input: ReleaseByExceptionInput,
   o: OrgDb,
@@ -564,12 +529,6 @@ export async function releaseByException(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Payment state assembly for a job. Reads the job's SOs (opened from or
-// linked to), their billing documents and installments, and derives the
-// continuity status. Read-only: never touches calibrationJob or issuedCertificateSnapshot.
-// ---------------------------------------------------------------------------
-
 async function buildPaymentStateForJob(
   o: OrgDb,
   calibrationJobId: number,
@@ -578,8 +537,6 @@ async function buildPaymentStateForJob(
   evaluatorInput: CertificateReleaseEvaluatorPaymentState;
   snapshot: CertificateReleasePaymentStateSnapshot;
 }> {
-  // The orders the job belongs to — opened from or linked to (spec §3.6) —
-  // and so the documents that bill it.
   const orders = await loadServiceOrdersOfJob(
     o,
     organizationId,
@@ -612,9 +569,6 @@ async function buildPaymentStateForJob(
         ),
       );
 
-    // If a job is linked to multiple SOs that point at different billing
-    // documents, pick the most advanced (PAID > OVERDUE > ISSUED > DRAFT >
-    // VOID) so a single split-billing edge case can't downgrade the gate.
     const ranked = docs.slice().sort(rankBillingDocument).reverse();
     const top = ranked[0];
     if (top) {

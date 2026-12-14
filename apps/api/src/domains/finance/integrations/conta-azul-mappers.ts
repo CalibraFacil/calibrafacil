@@ -74,15 +74,6 @@ function optionalTrimmed(value: string | null | undefined) {
   return trimmed ? trimmed : null;
 }
 
-// Conta Azul's COMMERCIAL endpoints — both /v1/venda (sales) and /v1/contratos
-// (recurring contracts) — share one `tipo_pagamento` enum, verified against the
-// live API:
-//   - PIX billing is `COBRANCA_PIX`
-//   - the payment-link value is `LINK_PAGAMENTO`
-// Note this is the INVERSE of the financial-event/baixa enum, where PIX billing
-// is `PIX_COBRANCA` (handled separately). Translate a configured/generic method
-// into the commercial enum. The contract endpoint additionally REQUIRES the
-// field (a condition without it is rejected as "não pode ser nula").
 function normalizeCommercialTipoPagamento(value: string | null): string | null {
   switch (value) {
     case "PIX":
@@ -178,22 +169,14 @@ function toDateOnly(value: string | null, fieldName: string) {
   return dateOnly;
 }
 
-// Server "today" as a YYYY-MM-DD string (UTC). UTC is always >= Brazil local
-// time (UTC-3), so a date >= this is never "anterior à data de hoje" for
-// Conta Azul.
 function todayDateOnly(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-// Conta Azul rejects a contract `primeira_data_vencimento` in the past. For an
-// active recurring contract whose configured first due date has already passed
-// (common for contracts that started months ago), roll it forward to the next
-// occurrence of the same billing day on/after today, preserving the day so the
-// derived `dia_vencimento` stays consistent.
 function rollDueDateForward(dateOnly: string, todayOnly: string): string {
   if (dateOnly >= todayOnly) return dateOnly;
   let year = Number(dateOnly.slice(0, 4));
-  let month = Number(dateOnly.slice(5, 7)); // 1-based
+  let month = Number(dateOnly.slice(5, 7));
   const day = Number(dateOnly.slice(8, 10));
   for (let i = 0; i < 1200; i += 1) {
     month += 1;
@@ -456,18 +439,11 @@ function mapContractPaymentCondition(
   if (!firstDueDate) {
     throw new Error("Primeiro vencimento do contrato é obrigatório");
   }
-  // Roll a past first-due-date forward to the next billing-day occurrence —
-  // Conta Azul rejects a primeira_data_vencimento anterior à data de hoje.
   const parsedDueDate = rollDueDateForward(
     toDateOnly(firstDueDate, "Primeiro vencimento do contrato"),
     todayDateOnly(),
   );
-  // Conta Azul requires `dia_vencimento` to equal the day-of-month of
-  // `primeira_data_vencimento`; derive it from the (possibly rolled) date so
-  // they always agree.
   const dueDay = Number(parsedDueDate.slice(8, 10));
-  // Contracts REQUIRE a payment method (a condition without it is rejected as
-  // "não pode ser nula"), and use the contract-specific enum.
   const paymentMethod = normalizeCommercialTipoPagamento(
     optionalTrimmed(
       paymentTerms.paymentMethodId ?? config.defaultPaymentMethodId,
@@ -501,7 +477,6 @@ export function mapPessoaToContaAzulPessoa(
     );
   }
 
-  // normalizeCnpj preserves alphanumeric CNPJ chars (length stays 14); CPFs stay numeric (11).
   const taxId = normalizeCnpj(payload.taxId);
   if (taxId.length !== 11 && taxId.length !== 14) {
     throw new Error(
@@ -541,12 +516,6 @@ export function mapCustomerToContaAzulPessoa(
   });
 }
 
-/**
- * Map a service-kind catalog item to the Conta Azul /v1/servicos shape.
- *
- * Schema: https://developers.contaazul.com/_bundle/open-api-docs/open-api-service.yaml
- * (POST /v1/servicos → CriarServico, PATCH /v1/servicos/{id} → atualizar parcial)
- */
 export function mapCatalogItemToContaAzulServico(
   payload: IntegrationCatalogItemPayload,
 ): ContaAzulServicoPayload {
@@ -562,12 +531,8 @@ export function mapCatalogItemToContaAzulServico(
   }
 
   const mapped: ContaAzulServicoPayload = {
-    // descricao is required (1..100 per CriarServico schema). Truncate
-    // defensively rather than trip API-side validation on legacy names.
     descricao: descricao.slice(0, 100),
     status: payload.active ? "ATIVO" : "INATIVO",
-    // The catalog represents services that the lab provides — always
-    // PRESTADO (provided) on the Conta Azul side.
     tipo_servico: "PRESTADO",
   };
 
@@ -733,9 +698,6 @@ export function mapContractToContaAzulContract(
   }
 
   const dataInicio = toDateOnly(payload.startsAt, "Data inicial do contrato");
-  // Conta Azul requires data_fim on the recurrence even for tipo_expiracao
-  // NUNCA (verified against the live API), so the contract end date is
-  // mandatory and the expiration is always DATA.
   const dataFim = toDateOnly(payload.endsAt, "Data final do contrato");
   const categoria = optionalTrimmed(
     payload.categoryId ?? config.defaultCategoryId,
@@ -916,8 +878,6 @@ export function mapBillingDocumentToReceivableEvent(
   const valor = centsToDecimal(payload.totalCents, "Valor da fatura");
   const descricao = buildBillingDescription(payload);
   const nota = buildBillingNote(payload);
-  // Conta Azul requires the rateio to carry at least one financial category,
-  // so a default category is mandatory to export financial documents.
   const categoria = optionalTrimmed(config.defaultCategoryId);
   if (!categoria) {
     throw new Error(
@@ -995,7 +955,6 @@ export function mapPayableToContaAzulPayableEvent(
   const valor = centsToDecimal(payload.amountCents, "Valor da conta a pagar");
   const descricao = buildPayableDescription(payload);
   const nota = buildPayableNote(payload);
-  // Conta Azul requires the rateio to carry at least one financial category.
   const categoria = optionalTrimmed(
     payload.categoryId ?? config.defaultExpenseCategoryId,
   );
@@ -1122,14 +1081,6 @@ export function mapContaAzulInstallmentStatus(
   }
 }
 
-/**
- * Extract the on-hand stock quantity from a Conta Azul product read
- * (GET /v1/produtos/{id}). The Inventory API models stock as a property of
- * the product; field naming has drifted across API revisions, so accept the
- * known spellings and return null when none parses — the poll stores null
- * rather than guessing. Defensive by design: there is no Conta Azul sandbox
- * to pin the exact shape against.
- */
 export function extractContaAzulProductStockQuantity(
   product: unknown,
 ): number | null {

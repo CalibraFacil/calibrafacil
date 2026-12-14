@@ -69,12 +69,6 @@ function getStringProperty(value: unknown, key: string) {
   return typeof property === "string" ? property : undefined;
 }
 
-/**
- * Accent-insensitive customer search. Name + trade name match through the
- * `immutable_unaccent` wrapper (so "construcao" finds "construção"), accelerated by the
- * pg_trgm GIN indexes from migration 0071. Tax id and email stay plain ilike (ASCII, no
- * accents to fold). The matched value is normalized only for comparison — never stored.
- */
 function customerSearchCondition(query: string) {
   const pattern = `%${query}%`;
   return or(
@@ -89,9 +83,6 @@ const PREFIX = "/api/customers";
 
 export const customersRouter = createRouter<{ Variables: AuthVariables }>();
 
-// Route order matters: the static `/search`, `/cnpj-lookup/:cnpj` and
-// `/:id/...` segments are registered before the bare `/:id` routes.
-
 mount(
   customersRouter,
   PREFIX,
@@ -99,7 +90,6 @@ mount(
   async (c, { body: input }) => {
     const memberData = c.get("member");
 
-    // Fail fast on an invalid group before provisioning the CLIENT org.
     const { groupId } = input;
     if (
       groupId != null &&
@@ -110,7 +100,6 @@ mount(
       throw invalid("invalid_request", "Grupo invalido");
     }
 
-    // Step 1: Create CLIENT organization via service account (3B model)
     const orgResult = await provisionCustomerOrganization(input.name);
 
     if (!orgResult?.id) {
@@ -121,16 +110,12 @@ mount(
       });
     }
 
-    // Step 2: Insert customer record
-    // - authOrganizationId: The CLIENT org (for portal access)
-    // - labOrganizationId: The LAB org that manages this customer (current user's org)
     const newCustomer = await withOrg(
       memberData.organizationId,
       requestActor(c),
       (ctx) => createLabCustomer(ctx, input, orgResult.id),
     );
 
-    // Step 3: If email provided, create invitation for client portal access.
     let invitationId: string | null = null;
     if (input.email && input.email.trim() !== "") {
       try {
@@ -141,7 +126,6 @@ mount(
         });
         invitationId = inviteResult?.id ?? null;
       } catch (inviteError) {
-        // Log but don't fail - customer was created successfully
         reportServerError(inviteError, {
           surface: "customers",
           tags: { step: "portal-invitation" },
@@ -153,8 +137,6 @@ mount(
   },
 );
 
-// GET /search - Lightweight search for the command palette. Server-side only:
-// no SDK method, so no endpoint definition.
 customersRouter.get(
   "/search",
   ...withLabPermission({ client: ["read"] }),
@@ -186,10 +168,6 @@ customersRouter.get(
   },
 );
 
-// GET /cnpj-lookup/:cnpj - Resolve a CNPJ against the Receita Federal mirrors
-// to pre-fill the cadastro. Read-only enrichment; never persists on its own.
-// The static "cnpj-lookup" segment is registered before the /:id routes and
-// cannot collide with them (their third segment is always static).
 mount(
   customersRouter,
   PREFIX,
@@ -207,7 +185,6 @@ mount(
           "CNPJ nao encontrado na Receita Federal",
         );
       case "error":
-        // 502 is not a DomainError status (the registry is a mirror, not us).
         return c.json(
           {
             error: "Nao foi possivel consultar o CNPJ agora. Tente novamente.",
@@ -231,7 +208,6 @@ mount(
       eq(customer.labOrganizationId, memberData.organizationId),
     ];
 
-    // Add search condition if query provided
     if (query) {
       const searchCondition = customerSearchCondition(query);
       if (searchCondition) {
@@ -255,7 +231,6 @@ mount(
 
       const total = countResult[0]?.total ?? 0;
 
-      // Resolve group names for the rows on this page (batched single query).
       const pageGroupIds = [
         ...new Set(
           customers
@@ -300,7 +275,6 @@ mount(
   },
 );
 
-// GET /:id/label - Get customer label by ID. Server-side only (no SDK method).
 customersRouter.get(
   "/:id/label",
   ...withLabPermission({ client: ["read"] }),
@@ -335,9 +309,6 @@ customersRouter.get(
   },
 );
 
-// GET /:id/oot-events - customer's asset OOT events + assessment status
-// Lab visibility: read-only view of whether the customer has
-// closed their ISO 9001 §7.1.5.2 impact-assessment loop per OOT event.
 mount(
   customersRouter,
   PREFIX,
@@ -422,7 +393,6 @@ mount(
   },
 );
 
-// DELETE /:id - Delete customer. Server-side only (no SDK method).
 customersRouter.delete(
   "/:id",
   ...withLabPermission({ client: ["delete"] }),
@@ -433,11 +403,6 @@ customersRouter.delete(
       memberData.organizationId,
     );
 
-    // Retention: a customer that still has regulated records
-    // (jobs, certificates, service orders, billing documents, requests,
-    // visits, OOT events) cannot be deleted. Those foreign keys are RESTRICT, so
-    // Postgres refuses the DELETE; the audit rows below are written in the same
-    // transaction so a refused delete leaves no "delete" entry behind.
     try {
       await withOrg(memberData.organizationId, requestActor(c), (ctx) =>
         deleteLabCustomer(ctx, existingCustomer),
@@ -467,10 +432,6 @@ mount(
       memberData.organizationId,
     );
 
-    // Get members of the CLIENT organization with user details
-    // `member` rows of the CLIENT organization carry that organization as
-    // their tenant column: it is the one the transaction names (the lab
-    // already proved the customer is its own above).
     return orgDb(foundCustomer.authOrganizationId).transaction((o) =>
       o
         .select({
@@ -505,8 +466,6 @@ mount(
       memberData.organizationId,
     );
 
-    // Get invitations for the CLIENT organization
-    // The CLIENT organization's own invitation rows (see the members read).
     return orgDb(foundCustomer.authOrganizationId).transaction((o) =>
       o
         .select({
@@ -784,7 +743,6 @@ mount(
         compliance.qualityRequirementsAcknowledged ??
         baseCompliance.qualityRequirementsAcknowledged ??
         false,
-      // Auto-set acknowledgment timestamp if acknowledged
       ...(compliance.qualityRequirementsAcknowledged &&
       !baseCompliance.qualityRequirementsAcknowledged
         ? { qualityRequirementsAcknowledgedAt: new Date().toISOString() }

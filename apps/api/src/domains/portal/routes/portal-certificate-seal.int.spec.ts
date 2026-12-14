@@ -17,17 +17,10 @@ import {
 import { portalRouter } from "./portal";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The accreditation seal (and the number printed with it) the portal shows for an
-// ISSUED certificate is the decision FROZEN at approval (certificate_input), never
-// re-decided from the lab's live accreditation fields. Same property as the public
-// verification page (verify.int.spec.ts), on the customer-facing portal route. Real DB,
-// real portal scoping; only the portal better-auth session is mocked.
-
 const LOCAL_ORIGIN = { origin: "http://localhost" };
 const APPROVED_AT = new Date("2026-03-01T12:00:00.000Z");
 
 async function seedCertificate(options: {
-  /** Whether the lab's LIVE fields would seal the certificate. */
   liveEligible: boolean;
   liveNumber?: string;
 }) {
@@ -72,7 +65,6 @@ async function seedCertificate(options: {
     customerId: ctx.customerId,
     assetId: ast.id,
     serviceId,
-    // The method is in scope: the live fields alone would seal this certificate.
     methodSnapshot: { accreditedScope: true },
     status: "APPROVED",
     createdBy: ctx.portalUserId,

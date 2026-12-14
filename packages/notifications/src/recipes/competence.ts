@@ -1,6 +1,3 @@
-// Recipes of the personnel-competence notifications.
-// One row per notification type: load the entity, resolve the recipients and
-// yield what each one receives. `notify()` sends the yielded rows one by one.
 import { user, personnelCompetence } from "@calibra-facil/db/schema";
 import { eq, and } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -15,10 +12,6 @@ import {
 import type { NotificationRecipes } from "./types";
 
 export const competenceRecipes = {
-  /**
-   * Notify admins when a competence is expiring
-   * Called by scheduled worker
-   */
   async *COMPETENCE_EXPIRING({ competenceId, organizationId }) {
     const timeZone = await getLabTimeZone(organizationId);
     const [comp] = await inOrg(organizationId, (o) =>
@@ -39,8 +32,6 @@ export const competenceRecipes = {
         .limit(1),
     );
 
-    // userId is nullable since migration 0083; skip when the competence has no
-    // owning user (deleted) — there is no technician to notify about.
     if (!comp?.expiresAt || !comp.userId) return;
 
     const techName = await getUserName(comp.userId, "Um técnico");
@@ -75,10 +66,6 @@ export const competenceRecipes = {
     }
   },
 
-  /**
-   * Notify admins when a competence has expired
-   * Called by scheduled worker
-   */
   async *COMPETENCE_EXPIRED({ competenceId, organizationId }) {
     const timeZone = await getLabTimeZone(organizationId);
     const [comp] = await inOrg(organizationId, (o) =>
@@ -98,9 +85,6 @@ export const competenceRecipes = {
         .limit(1),
     );
 
-    // userId is nullable since migration 0083 (a deleted user leaves the
-    // competence with user_id NULL). These notifications are about a specific
-    // technician, so skip when there is no owning user.
     if (!comp?.userId) return;
 
     const techName = await getUserName(comp.userId, "Um técnico");
@@ -135,10 +119,6 @@ export const competenceRecipes = {
     }
   },
 
-  /**
-   * Notify admins when a new competence request is submitted
-   * Called from POST /api/competences
-   */
   async *COMPETENCE_REQUESTED({
     competenceId,
     organizationId,
@@ -160,9 +140,6 @@ export const competenceRecipes = {
         .limit(1),
     );
 
-    // userId is nullable since migration 0083 (a deleted user leaves the
-    // competence with user_id NULL). These notifications are about a specific
-    // technician, so skip when there is no owning user.
     if (!comp?.userId) return;
 
     const [requester] = await db
@@ -209,10 +186,6 @@ export const competenceRecipes = {
     }
   },
 
-  /**
-   * Notify technician when their competence is approved
-   * Called from POST /api/competences/:id/evaluate (when passed)
-   */
   async *COMPETENCE_APPROVED({
     competenceId,
     organizationId,
@@ -234,9 +207,6 @@ export const competenceRecipes = {
         .limit(1),
     );
 
-    // userId is nullable since migration 0083 (a deleted user leaves the
-    // competence with user_id NULL). These notifications are about a specific
-    // technician, so skip when there is no owning user.
     if (!comp?.userId) return;
 
     const approverName = await getUserName(approvedByUserId, "Um gestor");

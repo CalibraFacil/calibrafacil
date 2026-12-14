@@ -10,12 +10,6 @@ import { Container } from "./section";
 import { Frame, Shot } from "./shot";
 import { recordShot } from "./shots";
 
-/*
- * The claim, one sentence of what gets better, the next step, then the
- * product: the review of one calibration in the lab app, its results and
- * its uncertainty, at the column's exact width. Everything left-aligned, at
- * every width.
- */
 export function Hero() {
   return (
     <section id="produto" aria-labelledby="hero-title">
@@ -24,7 +18,6 @@ export function Hero() {
           id="hero-title"
           className="text-[clamp(2.125rem,1.3rem+3.6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.034em] text-tx"
         >
-          {/* Two lines on a phone, never a lone last word. */}
           <Trans>
             Do pedido ao{" "}
             <span className="min-[370px]:whitespace-nowrap">

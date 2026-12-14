@@ -1,19 +1,8 @@
-/**
- * HTTP CRL fetcher for the injected `VerifyPdfOptions.fetchCrl` seam.
- * Kept separate from verify.ts so the verifier itself stays
- * network-free; the API verify route and the worker precompute share this.
- *
- * ICP-Brasil LCRs are re-published on fixed schedules (hours), so a short
- * module-level TTL cache avoids hammering the CA on every public-page hit.
- * Failures return null — the verdict degrades to `revocationChecked: false`,
- * never an error and never a false REVOKED.
- */
-
 import { readOutboundPolicy } from "@calibra-facil/shared/outbound-policy";
 import { safeOutboundFetch } from "@calibra-facil/shared/safe-outbound-fetch";
 
 const DEFAULT_TIMEOUT_MS = 4_000;
-const DEFAULT_MAX_BYTES = 2 * 1024 * 1024; // ICP LCRs are typically well under 2 MB.
+const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;
 const DEFAULT_CACHE_TTL_MS = 30 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 64;
 
@@ -45,10 +34,6 @@ export function createCrlFetcher(
     }
 
     try {
-      // The CRL address comes from the certificate of the document being
-      // checked, so it is not trusted: public addresses only, pinned DNS,
-      // bounded time and size. CRL distribution points are conventionally
-      // plain http, so that scheme stays open here (a refused address does not).
       const response = await safeOutboundFetch(
         url,
         {},

@@ -47,8 +47,6 @@ import { useCapaResponsibleMembersData } from '@/features/quality/queries'
 import { IconTile } from '@/shared/icon-tile'
 import { RadioOptionList, type RadioOption } from '@/shared/radio-option-list'
 
-// proficiency_test / spc_signal CAPAs are opened automatically by the §7.7
-// escalation flows: they are not valid manual-creation sources.
 const MANUAL_SOURCES = [
   'nc_detection',
   'internal_audit',
@@ -103,7 +101,6 @@ function severities(): ReadonlyArray<RadioOption<string>> {
   ]
 }
 
-/** The label of a known key, or null (the caller shows its own placeholder). */
 function knownLabel(
   map: Record<string, MessageDescriptor>,
   key: string,
@@ -114,7 +111,6 @@ function knownLabel(
 
 type CapaCreateInput = EndpointClientInput<typeof capaEndpoints.create>['body']
 
-/** The inputs in the order they sit on the page: a refusal focuses the first. */
 const FIELD_ORDER: ReadonlyArray<CapaFormField> = [
   'title',
   'description',
@@ -129,14 +125,12 @@ const FIELD_ORDER: ReadonlyArray<CapaFormField> = [
   'dueDate',
 ]
 
-/** The two day pickers, kept beside the form (they are not registered inputs). */
 type DayField = 'detectionDate' | 'dueDate'
 
 function isDayField(field: CapaFormField): field is DayField {
   return field === 'detectionDate' || field === 'dueDate'
 }
 
-/** The first day (local midnight) a due date may take: today. */
 function startOfToday() {
   const now = new Date()
   return new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -150,7 +144,6 @@ export function NewCAPAPage() {
     new Date(),
   )
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined)
-  // What the last submit refused on the two pickers (the rest is the form's).
   const [dayErrors, setDayErrors] = useState<Partial<Record<DayField, string>>>(
     {},
   )
@@ -214,9 +207,6 @@ export function NewCAPAPage() {
     onError: (error) => toast.error(error.message),
   })
 
-  // Each refusal sits on its field (never a toast on top of it), and the first
-  // one in page order takes focus. `alsoFailing` are the inputs the form's own
-  // rules already marked.
   const refuse = (
     issues: ReadonlyArray<{ field: CapaFormField; message: string }>,
     alsoFailing: ReadonlyArray<CapaFormField> = [],
@@ -238,8 +228,6 @@ export function NewCAPAPage() {
     if (first) document.getElementById(inputId(first))?.focus()
   }
 
-  // A text rule of the form refused (a required title): the days and the rest
-  // are reported in the same pass, not one refusal per attempt.
   const onInvalid = (formErrors: FieldErrors<CapaFormData>) => {
     const parsed = parseCapaForm(getValues(), detectionDate, dueDate)
     refuse(
@@ -535,7 +523,6 @@ export function NewCAPAPage() {
                   setDueDate(date)
                 }}
                 placeholder={t`Selecione a data alvo`}
-                // A target day already past is no target: today is the first.
                 calendarProps={{ disabled: { before: startOfToday() } }}
               />
             </Field>

@@ -1,21 +1,3 @@
-/**
- * Seed for the legal-metrology regulation catalog.
- *
- * Populates `legal_metrology_regulation` with the primary-grounded Portaria → regulated-
- * interval-shape table (research 2026-06-29; see specs/legal-metrology-catalog/spec.md).
- * There is no public Inmetro registry, so the rows are curated in-house WITH provenance:
- *   - `primary`   the period shape was confirmed against the official Inmetro RTM / DOU.
- *   - `secondary` corroborated, but the exact article still needs operator re-confirmation
- *                 before it backs a compliance certificate (gás per-technology + hidrômetro).
- *
- * Idempotent: ON CONFLICT DO NOTHING on `category` (the natural key), so re-running never
- * duplicates a row. DATA-ONLY — it touches no `asset` row (REQ-CATALOG-006).
- *
- * Usage: bun run src/seed-legal-metrology-regulations.ts   (or via seed-asset-types.ts).
- *
- * Spec: `specs/legal-metrology-catalog/spec.md` (REQ-CATALOG-001/002).
- */
-
 import { db as defaultDb } from "./db";
 import {
   legalMetrologyRegulation,
@@ -35,10 +17,6 @@ export type LegalMetrologyRegulationSeed = {
   note: string | null;
 };
 
-/**
- * The grounded catalog rows (verbatim Portaria references; provenance per the seed doc).
- * gás + hidrômetro are SECONDARY — they ship flagged so the UI shows the DOU caveat.
- */
 export const LEGAL_METROLOGY_REGULATION_SEED: LegalMetrologyRegulationSeed[] = [
   {
     category: "Taxímetros",
@@ -149,11 +127,6 @@ export const LEGAL_METROLOGY_REGULATION_SEED: LegalMetrologyRegulationSeed[] = [
 
 type SeedDb = Pick<typeof defaultDb, "insert">;
 
-/**
- * Idempotently seed the catalog. Inserts the grounded rows, skipping any whose `category`
- * already exists (ON CONFLICT DO NOTHING). Never updates or deletes — so a re-run is a
- * no-op and no `asset` row is ever touched.
- */
 export async function seedLegalMetrologyRegulations(
   database: SeedDb = defaultDb,
 ): Promise<void> {

@@ -344,11 +344,9 @@ describe("redirects", () => {
     expect(requests).toHaveLength(2);
     expect(requests[0]?.headers.authorization).toBe("Bearer secret");
     expect(requests[1]?.headers.authorization).toBeUndefined();
-    // Only content negotiation follows a redirect to another origin.
     expect(requests[1]?.headers["x-api-key"]).toBeUndefined();
     expect(requests[1]?.headers["x-tenant"]).toBeUndefined();
     expect(requests[1]?.headers.accept).toBe("application/json");
-    // Within the same origin everything is kept.
     expect(requests[0]?.headers["x-api-key"]).toBe("key");
     expect(requests[1]?.method).toBe("POST");
     expect(new TextDecoder().decode(requests[1]?.body)).toBe("payload");
@@ -442,7 +440,7 @@ describe("allowlist (OUTBOUND_ALLOW_PRIVATE_HOSTS)", () => {
     const policy = buildOutboundPolicy({ allowPrivateHosts: ["10.0.0.0/24"] });
     const { transport } = recordingTransport(() => answer(200));
     for (const resolved of ["10.0.1.7", "192.168.0.1", "127.0.0.1"]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- independent refusals, order is irrelevant.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const error = await rejection(
         safeOutboundFetch(
           "https://erp.lan/",
@@ -604,9 +602,7 @@ describe("over a real socket", () => {
   });
 
   it("times out on a destination that never answers", async () => {
-    const { base } = await listen(() => {
-      // Accepts the request and says nothing.
-    });
+    const { base } = await listen(() => {});
     const started = Date.now();
     const error = await rejection(
       safeOutboundFetch(base, {}, { policy: LOOPBACK_ALLOWED, timeoutMs: 250 }),
@@ -796,7 +792,6 @@ describe("what the caller is told", () => {
         /172\.18|169\.254|metadata|private|privad|link-local|db\.internal|nope\.internal/i,
       );
     }
-    // The detail is for the operator.
     expect(warn.mock.calls.flat().join(" ")).toMatch(
       /172\.18\.0\.3|private network/,
     );

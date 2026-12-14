@@ -1,33 +1,8 @@
-/**
- * ISO/IEC 17025 accreditation helpers shared by web, portal, API and worker.
- *
- * The laboratory names its accrediting body (`organization.accreditation_body_code`)
- * and stores its accreditation number as free text, exactly as the body
- * issued it ("7486.01", "D-K-12345-01-00"). How the number and the mark print
- * follows the body:
- *
- *  - Cgcre/RBC: the NIE-Cgcre-009 rev. 27 seal artwork, with the number as
- *    "CAL 0123" (the calibration prefix is a fixed display concern, never
- *    persisted; the digits are what Cgcre issues). Unchanged since before the
- *    body was modelled.
- *  - any other body: no seal artwork (each body's symbol rules are its own and
- *    none is implemented), the body's name and the number as stored, as text.
- *
- * A laboratory accredited before the body existed is Cgcre (migration 0147),
- * and a certificate input frozen before it carries no body: it is Cgcre too.
- */
-
 import { uiText, uiTextRecord } from "./ui-text.js";
 import { getLabClock, labTimeZone, startOfLabDay } from "./calendar-date.js";
 
 export const ACCREDITATION_NUMBER_PREFIX = "CAL";
 
-/**
- * The accrediting bodies a laboratory can name: Cgcre (Brazil) and the ILAC MRA
- * signatories a laboratory using the product is likely to hold, plus "other"
- * with a free-text name. `name` is how the body writes itself and what the
- * certificate prints; `fullName` and `country` only help the choice.
- */
 export const ACCREDITATION_BODIES = [
   {
     code: "cgcre",
@@ -111,7 +86,6 @@ export const ACCREDITATION_BODIES = [
 
 type NamedAccreditationBodyCode = (typeof ACCREDITATION_BODIES)[number]["code"];
 
-/** "other": a body outside the list, named in `organization.accreditation_body`. */
 export type AccreditationBodyCode = NamedAccreditationBodyCode | "other";
 
 export const ACCREDITATION_BODY_CODES: readonly AccreditationBodyCode[] = [
@@ -125,26 +99,14 @@ export function isAccreditationBodyCode(
   return ACCREDITATION_BODY_CODES.some((code) => code === value);
 }
 
-/** Longest free-text body name ("other"); the column's existing bound. */
 export const ACCREDITATION_BODY_NAME_MAX_LENGTH = 120;
 
-/** Longest accreditation number. */
 export const ACCREDITATION_NUMBER_MAX_LENGTH = 64;
 
-/**
- * The characters an accreditation number may hold: letters, digits, spaces and
- * the separators bodies use (". , - / ( ) # :"). It starts with a letter or a
- * digit. Nothing is ever removed: the number is stored and printed as typed.
- */
 const ACCREDITATION_NUMBER_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} .,\-/()#:]*$/u;
 
 export type AccreditationNumberProblem = "too_long" | "invalid_characters";
 
-/**
- * Why a typed accreditation number cannot be stored, or null when it can (an
- * empty value can: it clears the number). Length and characters only; the
- * value is never rewritten.
- */
 export function accreditationNumberProblem(
   value: string,
 ): AccreditationNumberProblem | null {
@@ -156,28 +118,11 @@ export function accreditationNumberProblem(
     : "invalid_characters";
 }
 
-/** The fields that say who accredited the laboratory. */
 export type AccreditationBodyFields = {
-  /**
-   * `organization.accreditation_body_code`. Absent (`undefined`) on anything
-   * read before the body was modelled — a certificate input frozen then, a
-   * caller that does not select it — which is Cgcre. Null is a laboratory that
-   * has not chosen a body.
-   */
   accreditationBodyCode?: string | null;
-  /** The free-text name; the body's name when the code is "other". */
   accreditationBody?: string | null;
 };
 
-/**
- * How the accreditation prints:
- *
- *  - `cgcre`: the Cgcre/RBC seal artwork and "CAL 0123", byte-for-byte as before
- *    the body was modelled. Also a laboratory that never chose a body (its
- *    certificate cannot carry the seal: {@link getAccreditationStatus} reads it
- *    as incomplete), so the sentences it already printed do not change;
- *  - `text`: any other body. No artwork; `bodyName` and the number as stored.
- */
 export type AccreditationScheme =
   | { kind: "cgcre"; bodyCode: "cgcre" | null }
   | {
@@ -186,11 +131,6 @@ export type AccreditationScheme =
       bodyName: string | null;
     };
 
-/**
- * The body's name as printed: the listed body's own name, or the free-text name
- * for "other" (and for a laboratory that has not chosen a body yet, whose free
- * text predates the list). Cgcre for a profile read before the body existed.
- */
 export function accreditationBodyName(
   fields: AccreditationBodyFields,
 ): string | null {
@@ -214,13 +154,6 @@ export function resolveAccreditationScheme(
   };
 }
 
-/**
- * Whether an accreditation by `bodyCode` prints the seal artwork, so the
- * screens may speak of "the seal" ("selo"): Cgcre, a laboratory that has not
- * chosen a body (it predates the choice; it cannot be sealed anyway) and a
- * record read before the body existed (`undefined`). Any other body prints the
- * accreditation as text: the screens say "the accreditation" instead.
- */
 export function accreditationUsesSeal(
   bodyCode: string | null | undefined,
 ): boolean {
@@ -231,12 +164,6 @@ export function accreditationUsesSeal(
   );
 }
 
-/**
- * The accreditation number as the certificate, the seal and the public pages
- * print it: "CAL 0123" for Cgcre ({@link formatAccreditationNumber}), the
- * stored text for any other body (trimmed, nothing else touched). Null when
- * there is none.
- */
 export function accreditationNumberText(
   profile: AccreditationBodyFields & {
     accreditationNumber?: string | null;
@@ -248,56 +175,21 @@ export function accreditationNumberText(
   return profile.accreditationNumber?.trim() || null;
 }
 
-/**
- * Upper band of the accreditation symbol: the norm of the accreditation
- * scheme, per NIE-Cgcre-009 rev. 27 (Jul/2024) A.5 —
- * *"Na parte superior do símbolo de acreditação, o OAC deve inserir a norma
- * referente ao esquema de acreditação"*. Rendered on two lines, as in the
- * A.5/A.8 artwork.
- *
- * Rev. 27 changed these words: the previous band read
- * "Calibração / NBR ISO/IEC / 17025" on three lines. "Calibração" is gone —
- * the accreditation TYPE is carried by the `CAL` prefix in the lower band
- * ("codificação do tipo da acreditação", A.8), not spelled out up top.
- * See docs/referencias/nie-cgcre-009-simbolo-acreditacao.md.
- */
 export const ACCREDITATION_SEAL_SCHEME = "ABNT NBR ISO/IEC 17025";
 
 export const ACCREDITATION_SEAL_SCHEME_LINE1 = "ABNT NBR";
 
 export const ACCREDITATION_SEAL_SCHEME_LINE2 = "ISO/IEC 17025";
 
-/**
- * The standard as printed for an accreditation by any body other than Cgcre:
- * the international one, not the Brazilian adoption ("ABNT NBR ...") that the
- * Cgcre scheme names.
- */
 export const ACCREDITATION_STANDARD = "ISO/IEC 17025";
 
-/**
- * A.6.2 — *"A fonte da letra a ser usada no símbolo é a Arial obedecendo a
- * proporcionalidade do símbolo."* Liberation Sans is the metric-compatible
- * substitute present in the Gotenberg Chromium container; Carlito (a Calibri
- * clone) must NOT come first or it wins there and the symbol stops being set
- * in Arial.
- */
 export const ACCREDITATION_SEAL_FONT_FAMILY =
   'Arial, "Liberation Sans", Helvetica, sans-serif';
 
-/**
- * Cgcre only: normalizes free-form input (pasted "RBC 0123", "CAL-0123",
- * "0123") down to the digits of a Cgcre number. Never apply it to another
- * body's number: it would drop the dots and letters the body issued ("7486.01"
- * is not "748601").
- */
 export function normalizeAccreditationNumber(value: string): string {
   return value.replace(/\D/g, "").slice(0, 6);
 }
 
-/**
- * Cgcre only: the display form on the Cgcre seal and documents, e.g.
- * "CAL 0123". For a number of any body use {@link accreditationNumberText}.
- */
 export function formatAccreditationNumber(
   value: string | null | undefined,
 ): string | null {
@@ -308,7 +200,6 @@ export function formatAccreditationNumber(
 export type AccreditationProfile = AccreditationBodyFields & {
   accreditationActive?: boolean | null;
   accreditationNumber?: string | null;
-  /** Vigência window. Null bounds impose no constraint (REQ-CMP-VIG-004). */
   accreditationValidFrom?: Date | string | null;
   accreditationValidUntil?: Date | string | null;
   timeZone?: string | null;
@@ -326,16 +217,10 @@ function toDate(value: Date | string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-// The vigência window is a pair of CALENDAR DAYS of the laboratory, not a pair
-// of UTC instants. The API and worker clocks run in UTC, so an instant at
-// 23:30 -03:00 on the window's last day is already the next UTC day.
-// (The laboratory's wall clock comes from ./calendar-date.)
-
 function dayKey(year: number, month: number, day: number): string {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-/** The laboratory's calendar day of an instant, as "2027-03-05". */
 function labDayKey(date: Date, timeZone: string): string {
   const { year, month, day } = getLabClock(date, timeZone);
   return dayKey(year, month, day);
@@ -372,14 +257,6 @@ export function accreditationDayToInstant(
   return new Date(next.getTime() - 1);
 }
 
-/**
- * The calendar day a stored window bound names, as "2027-03-05" (null when
- * missing or unparseable). Bounds written by the lab-day anchor
- * ({@link accreditationDayToInstant}) are read in the laboratory's zone.
- * Legacy bounds were anchored in UTC: a start at exactly UTC midnight names
- * that UTC day (read in São Paulo it would be the evening before), and a UTC
- * 23:59:59.999 end already falls on its own day in São Paulo.
- */
 export function accreditationBoundDay(
   value: Date | string | null | undefined,
   timeZone: string = labTimeZone(),
@@ -401,12 +278,6 @@ export function accreditationBoundDay(
   return labDayKey(date, timeZone);
 }
 
-/**
- * Whether `atDate` falls inside the accreditation vigência window, judged by
- * the laboratory's calendar day (both bounds inclusive). Bounds are
- * independent: a missing side imposes no constraint, so orgs that never filled
- * the window keep working as before (REQ-CMP-VIG-004).
- */
 function isWithinAccreditationWindow(
   profile: AccreditationProfile,
   atDate: Date,
@@ -419,11 +290,6 @@ function isWithinAccreditationWindow(
   );
 }
 
-/**
- * The same day-based test for any stored vigência pair (the accredited scope
- * lines share the window's anchor): `atDate`'s laboratory day against the
- * days the bounds name, both inclusive, a missing side unconstrained.
- */
 export function isLabDayWithinBounds(
   validFrom: Date | string | null | undefined,
   validUntil: Date | string | null | undefined,
@@ -438,10 +304,6 @@ export function isLabDayWithinBounds(
   return true;
 }
 
-/**
- * Whether the profile names its accrediting body: a listed body, or "other"
- * with a name. A profile read before the body was modelled (no field) is Cgcre.
- */
 function namesAccreditationBody(profile: AccreditationBodyFields): boolean {
   const code = profile.accreditationBodyCode;
   if (code === undefined) return true;
@@ -449,14 +311,6 @@ function namesAccreditationBody(profile: AccreditationBodyFields): boolean {
   return accreditationBodyName(profile) !== null;
 }
 
-/**
- * Single source of truth for "the lab is accredited": the explicit toggle is
- * on, the accrediting body and an accreditation number are present AND
- * `atDate` (default: now) falls inside the vigência window. Drives both the
- * holographic state of the settings seal and seal emission on issued
- * certificates — callers evaluating a stored certificate should pass its
- * EMISSION date, not the viewing time.
- */
 export function getAccreditationStatus(
   profile: AccreditationProfile,
   atDate: Date = /* @__PURE__ */ new Date(),
@@ -469,65 +323,25 @@ export function getAccreditationStatus(
   return "active";
 }
 
-/** What decides whether the lab and the method are eligible for the seal at all. */
 export type AccreditationSealEligibilityParams = {
   lab: AccreditationProfile;
   methodAccreditedScope: boolean | null | undefined;
   atDate?: Date;
-  /** Frozen `calibration_job.scope_override_justification`; non-empty = downgraded. */
   scopeOverrideJustification?: string | null;
-  /**
-   * Whether ANY result on this certificate came from an external provider
-   * (subcontracted work).
-   *
-   * FAIL-CLOSED TRIPWIRE, not a finished feature. Subcontracting is not
-   * modelled anywhere in the product yet, so this is `undefined` at every
-   * call site today and the behaviour is unchanged. It exists so that
-   * whoever DOES model it cannot ship the certificate before handling:
-   *
-   *   NIE-Cgcre-009 §11.5.3 — a certificate bearing the symbol may contain
-   *     only accredited results, whether the lab's own or an accredited
-   *     external provider's;
-   *   §11.5.4 — external results must be identified with the provider's name,
-   *     accreditation number and accrediting body;
-   *   §11.5.5 — the certificate may NOT bear the symbol at all if every
-   *     result came from an external provider.
-   *
-   * Distinguishing "some external, all accredited" (allowed, §11.5.3 b) from
-   * "all external" (forbidden, §11.5.5) needs per-result attribution that does
-   * not exist. Until it does, the safe answer to "any external results?" is to
-   * suppress the seal — an unsealed certificate is merely not-accredited,
-   * whereas a wrongly sealed one is a symbol misuse under §11.1.8.
-   */
   hasExternalProviderResults?: boolean;
 };
 
-/**
- * The first half of the seal rule: the lab is accredited at `atDate`, the
- * method is inside the accredited scope, nothing downgraded the issuance and
- * no result is external. It says nothing about the calibrated points: the
- * seal is decided by {@link decideAccreditationSeal}, which also needs the
- * frozen scope verdict. This predicate alone is what a record approved before
- * the verdict was frozen (no `certificate_input`) was sealed under.
- */
 export function isAccreditationSealEligible(
   params: AccreditationSealEligibilityParams,
 ): boolean {
   return eligibilityWithheldReason(params) === null;
 }
 
-/**
- * The scope (CMC) evaluation frozen at approval, as the seal rule reads it.
- * Structural so the rule does not depend on the scope-compliance module (which
- * depends on this one): `status` is a `ScopeComplianceStatus`, `findings` the
- * frozen findings.
- */
 export type AccreditationSealScopeEvaluation = {
   status: string;
   findings?: ReadonlyArray<{ kind: string }> | null;
 };
 
-/** Why a certificate was issued WITHOUT the accreditation seal. */
 export type AccreditationSealWithheldReason =
   | "external_provider_results"
   | "lab_accreditation_inactive"
@@ -573,9 +387,6 @@ function scopeWithheldReason(
   if (!evaluation) return "scope_not_assessed";
   switch (evaluation.status) {
     case "PASS":
-      // A positive PASS has no point left unchecked. The findings are read as
-      // well so a PASS stored before the partial status existed (it counted
-      // as PASS with `not_evaluated` points) can never seal.
       return (evaluation.findings ?? []).some(
         (finding) => finding.kind === "not_evaluated",
       )
@@ -596,26 +407,6 @@ function scopeWithheldReason(
   }
 }
 
-/**
- * A certificate carries the accreditation seal only when ALL of:
- *
- *  1. the lab is accredited at `atDate` (the emission date for a stored
- *     certificate): toggle on, a number, and the vigência window covers it;
- *  2. the method is inside the accredited scope;
- *  3. no documented scope-violation override downgraded the issuance and no
- *     result is external;
- *  4. the frozen scope evaluation is a positive PASS: every calibrated point
- *     was compared to the accredited scope (zero `not_evaluated`). Anything
- *     else — OUT_OF_SCOPE, U_BELOW_CMC, partially evaluated, not evaluated,
- *     no scope lines configured, or no evaluation at all — issues WITHOUT the
- *     seal (NIE-Cgcre-009 / ILAC P8: an unsealed certificate is merely not
- *     accredited, a wrongly sealed one is a symbol misuse).
- *
- * `scopeEvaluation` has no default on purpose: a caller must say what it knows
- * (`null` = no evaluation), never silently skip the verdict. The decision is
- * taken ONCE, at approval, and frozen in the certificate input; render and
- * verification read it, they do not call this again.
- */
 export function decideAccreditationSeal(
   params: AccreditationSealEligibilityParams & {
     scopeEvaluation: AccreditationSealScopeEvaluation | null;
@@ -635,7 +426,6 @@ export function shouldRenderAccreditationSeal(
   return decideAccreditationSeal(params).accredited;
 }
 
-/** pt-BR explanation of a withheld seal, for the job and the lab's screens. */
 export const ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT: Readonly<
   Record<AccreditationSealWithheldReason, string>
 > = uiTextRecord({
@@ -675,7 +465,6 @@ export const ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT: Readonly<
   ),
 });
 
-/** The pt-BR text for a stored reason code; null for none, the code itself when unknown. */
 export function accreditationSealWithheldMessage(
   reason: string | null | undefined,
 ): string | null {
@@ -686,18 +475,6 @@ export function accreditationSealWithheldMessage(
   return known ? known[1] : reason;
 }
 
-/**
- * The seal decision of an ISSUED certificate, for the screens that show it
- * (public verification, portal, the lab's job page). The frozen decision
- * (`certificate_input.seal`) is the only authority: the lab's current
- * accreditation fields must not re-decide a certificate that was already
- * issued.
- *
- * A record approved before the input was frozen (migration 0120) has no
- * decision. It keeps the rule it was issued under — the eligibility of the lab
- * and method at the emission date — because the PDF in the customer's hands
- * carries whatever that rule printed; it is never re-judged under a newer rule.
- */
 export function resolveIssuedAccreditationSeal(params: {
   frozenSeal:
     | { accredited?: unknown; withheldReason?: unknown }

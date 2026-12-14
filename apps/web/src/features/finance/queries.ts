@@ -15,12 +15,6 @@ import type {
 } from './types'
 import { financeKeys } from '@/features/finance/keys'
 
-/**
- * The document and contract lists filter on the client (the pages read the
- * unfiltered list), so the loaders and prewarm load the same key the pages
- * read: `search: ''`. A server-filtered key here would be a wasted request and a
- * second fetch on a cold load.
- */
 const UNFILTERED_SEARCH = { search: '' } satisfies FinanceSearchQueryInput
 
 export function financeOverviewQueryOptions() {

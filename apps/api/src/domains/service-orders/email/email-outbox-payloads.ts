@@ -1,66 +1,14 @@
-/**
- * Payload schemas for B/C/D outbox emails.
- *
- * Defines Zod schemas for the `payload` column of `service_order_email_outbox`
- * rows whose `eventKey` belongs to one of the B/C/D namespaces:
- *
- *   nova_os           → NovaOsOutboxPayloadSchema
- *   orcamento_sent:*  → OrcamentoSentOutboxPayloadSchema
- *   quote_approved:*  → QuoteApprovedOutboxPayloadSchema
- *   quote_rejected:*  → QuoteRejectedOutboxPayloadSchema
- *
- * These schemas are the contract that:
- *  - The command wiring fills when it enqueues the row
- *  - The drain router reads when it dispatches the email
- *
- * Each schema mirrors the corresponding dispatch-helper input interface
- * (`NovaOsEmailDispatchInput`, `NovoOrcamentoEmailDispatchInput`,
- * `OrcamentoAprovadoEmailDispatchInput`, `OrcamentoRecusadoEmailDispatchInput`)
- * so the drain can pass the parsed payload directly to the helper.
- *
- * No `as` type assertions — use `.safeParse()` + type guards throughout.
- */
-
 import { z } from "zod";
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import { serviceOrderEmailOutbox } from "@calibra-facil/db/schema";
 
-/**
- * A nullable, optional string field — common to several dispatch inputs.
- */
 const nullableString = z.string().nullable().optional();
 
-/**
- * clientContactSnapshot: a record of unknown values or null, serialised to
- * JSON in the outbox payload. The drain passes it to the dispatcher as-is.
- */
 const clientContactSnapshotSchema = z
   .record(z.string(), z.unknown())
   .nullable()
   .optional();
 
-// =============================================================================
-// nova_os payload schema (matches NovaOsEmailDispatchInput)
-// =============================================================================
-
-/**
- * Payload stored for a `nova_os` outbox row.
- *
- * Field list (mirrors NovaOsEmailDispatchInput):
- *  serviceOrderId       number
- *  serviceOrderNumber   string
- *  organizationId       string
- *  publicId             string
- *  customerId           number
- *  clientContactSnapshot  Record<string,unknown> | null | undefined
- *  customerName         string
- *  customerEmail        string | null | undefined
- *  assetManufacturer    string | null | undefined
- *  assetModel           string | null | undefined
- *  assetSerialNumber    string | null | undefined
- *  openedAt             string (ISO-8601; deserialized to Date by the drain)
- *  claimedDefect        string
- */
 const NovaOsOutboxPayloadSchema = z.object({
   serviceOrderId: z.number().int(),
   serviceOrderNumber: z.string().min(1),
@@ -73,20 +21,12 @@ const NovaOsOutboxPayloadSchema = z.object({
   assetManufacturer: nullableString,
   assetModel: nullableString,
   assetSerialNumber: nullableString,
-  openedAt: z.string().min(1), // ISO-8601; drain converts to Date
+  openedAt: z.string().min(1),
   claimedDefect: z.string(),
 });
 
 export type NovaOsOutboxPayload = z.infer<typeof NovaOsOutboxPayloadSchema>;
 
-// =============================================================================
-// orcamento_sent payload schema (matches NovoOrcamentoEmailDispatchInput)
-// =============================================================================
-
-/**
- * A single quote item stored in the orcamento_sent payload.
- * Mirrors QuoteEmailItem from @calibra-facil/email.
- */
 const orcamentoItemSchema = z.object({
   id: z.number().int(),
   type: z.string(),
@@ -97,36 +37,6 @@ const orcamentoItemSchema = z.object({
   totalPriceCents: z.number().int(),
 });
 
-/**
- * Payload stored for an `orcamento_sent:<quoteId>` outbox row.
- *
- * Field list (mirrors NovoOrcamentoEmailDispatchInput):
- *  serviceOrderId           number
- *  quoteId                  number
- *  serviceOrderNumber       string
- *  organizationId           string
- *  publicId                 string
- *  customerId               number
- *  clientContactSnapshot    Record<string,unknown> | null | undefined
- *  customerName             string
- *  customerEmail            string | null | undefined
- *  customerTaxId            string | null | undefined
- *  assetManufacturer        string | null | undefined
- *  assetModel               string | null | undefined
- *  assetInventoryCode       string | null | undefined
- *  openedAt                 string (ISO-8601)
- *  assetSerialNumber        string | null | undefined
- *  displaySpecs             {label:string;value:string}[] | null | undefined
- *  claimedDefect            string
- *  items                    QuoteEmailItem[]
- *  subtotalServicesCents    number
- *  subtotalPartsCents       number
- *  freightCents             number
- *  discountCents            number
- *  totalCents               number
- *  publicAccessToken        string
- *  portalAppUrl             string
- */
 const OrcamentoSentOutboxPayloadSchema = z.object({
   serviceOrderId: z.number().int(),
   quoteId: z.number().int(),
@@ -156,9 +66,6 @@ const OrcamentoSentOutboxPayloadSchema = z.object({
   totalCents: z.number().int(),
   currency: z.string().min(3).optional(),
   publicAccessToken: z.string().min(1),
-  // REQ-QPUB-020/021: human-typeable approval code captured at send time.
-  // OPTIONAL on purpose — rows enqueued before the code feature shipped carry
-  // none and must still send (the template renders the code conditionally).
   approvalCode: z.string().min(1).optional(),
   portalAppUrl: z.string().min(1),
 });
@@ -167,25 +74,6 @@ export type OrcamentoSentOutboxPayload = z.infer<
   typeof OrcamentoSentOutboxPayloadSchema
 >;
 
-// =============================================================================
-// quote_approved payload schema (matches OrcamentoAprovadoEmailDispatchInput)
-// =============================================================================
-
-/**
- * Payload stored for a `quote_approved:<quoteId>` outbox row.
- *
- * Field list (mirrors OrcamentoAprovadoEmailDispatchInput):
- *  serviceOrderId       number
- *  quoteId              number
- *  serviceOrderNumber   string
- *  organizationId       string
- *  publicId             string
- *  customerId           number
- *  clientContactSnapshot  Record<string,unknown> | null | undefined
- *  customerName         string
- *  customerEmail        string | null | undefined
- *  totalApprovedCents   number
- */
 const QuoteApprovedOutboxPayloadSchema = z.object({
   serviceOrderId: z.number().int(),
   quoteId: z.number().int(),
@@ -204,25 +92,6 @@ export type QuoteApprovedOutboxPayload = z.infer<
   typeof QuoteApprovedOutboxPayloadSchema
 >;
 
-// =============================================================================
-// quote_rejected payload schema (matches OrcamentoRecusadoEmailDispatchInput)
-// =============================================================================
-
-/**
- * Payload stored for a `quote_rejected:<quoteId>` outbox row.
- *
- * Field list (mirrors OrcamentoRecusadoEmailDispatchInput):
- *  serviceOrderId       number
- *  quoteId              number
- *  serviceOrderNumber   string
- *  organizationId       string
- *  publicId             string
- *  customerId           number
- *  clientContactSnapshot  Record<string,unknown> | null | undefined
- *  customerName         string
- *  customerEmail        string | null | undefined
- *  rejectionReason      string | null | undefined
- */
 const QuoteRejectedOutboxPayloadSchema = z.object({
   serviceOrderId: z.number().int(),
   quoteId: z.number().int(),
@@ -240,9 +109,6 @@ export type QuoteRejectedOutboxPayload = z.infer<
   typeof QuoteRejectedOutboxPayloadSchema
 >;
 
-/**
- * Result type for parseOutboxPayloadByNamespace.
- */
 export type OutboxPayloadParseResult =
   | { namespace: "nova_os"; payload: NovaOsOutboxPayload }
   | { namespace: "orcamento_sent"; payload: OrcamentoSentOutboxPayload }
@@ -251,21 +117,6 @@ export type OutboxPayloadParseResult =
   | { namespace: "unknown" }
   | { namespace: "invalid"; error: string };
 
-/**
- * Determine the eventKey namespace and parse the payload with the matching schema.
- *
- * Routing rules (keyed by the start of `eventKey`):
- *   "nova_os"        → NovaOsOutboxPayloadSchema
- *   "orcamento_sent" → OrcamentoSentOutboxPayloadSchema
- *   "quote_approved" → QuoteApprovedOutboxPayloadSchema
- *   "quote_rejected" → QuoteRejectedOutboxPayloadSchema
- *   other            → { namespace: "unknown" }
- *
- * Returns `{ namespace: "invalid", error }` when the schema parse fails —
- * the drain treats this as a graceful skip.
- *
- * No `as` assertions — uses `.safeParse()` + tagged result objects.
- */
 export function parseOutboxPayloadByNamespace(
   eventKey: string,
   rawPayload: unknown,
@@ -305,55 +156,17 @@ export function parseOutboxPayloadByNamespace(
   return { namespace: "unknown" };
 }
 
-/**
- * The executor type accepted by enqueueServiceOrderEmail — matches the
- * `ServiceOrderDbExecutor` used throughout service-order-workflow.ts, so a
- * command passes its `ctx.o`.
- */
 type DbExecutor = Pick<OrgExecutor, "insert" | "select" | "update" | "delete">;
 
-/**
- * Parameters for enqueueServiceOrderEmail.
- */
 export interface EnqueueServiceOrderEmailParams {
   organizationId: string;
   unitId: number | null | undefined;
   serviceOrderId: number;
-  /**
-   * Stable per-transition dedup key, e.g.:
-   *   "nova_os"
-   *   "orcamento_sent:42"
-   *   "quote_approved:42"
-   *   "quote_rejected:42"
-   *
-   * The command constructs this from the event type and the quoteId (for C/D).
-   */
   eventKey: string;
-  /**
-   * The current service order status (or empty string) at enqueue time.
-   * Stored in targetStatus for visibility; NOT used for routing in the drain
-   * (routing is by eventKey namespace, not targetStatus, for B/C/D rows).
-   */
   targetStatus: string;
-  /**
-   * The per-email payload. Must satisfy the schema for the given eventKey
-   * namespace so the drain can parse and dispatch correctly. The command constructs
-   * this from live command data.
-   */
   payload: Record<string, unknown>;
 }
 
-/**
- * Insert ONE `serviceOrderEmailOutbox` row through the caller's executor, so the
- * row commits atomically with the triggering command (REQ-SOEMAIL-072): the
- * executor is the command's `ctx.o`, never a transaction of its own.
- *
- * `onConflictDoNothing` on UNIQUE(serviceOrderId, eventKey) deduplicates
- * concurrent enqueues (REQ-SOEMAIL-074).
- *
- * Does NOT validate the payload — the caller is responsible for constructing a
- * valid payload that matches the eventKey namespace schema.
- */
 export async function enqueueServiceOrderEmail(
   params: EnqueueServiceOrderEmailParams,
   executor: DbExecutor,

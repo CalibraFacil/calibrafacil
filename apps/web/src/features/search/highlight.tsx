@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react'
 
-/** One character of the folded text and the original range it came from. */
 type FoldedChar = { char: string; start: number; end: number }
 
-/**
- * The text folded for matching (lower case, accents removed), each folded
- * character remembering the span of the original it came from, so a match in
- * the folded text marks the original letters ("balanca" marks "Balança").
- */
 function foldWithMap(text: string): FoldedChar[] {
   const out: FoldedChar[] = []
   let offset = 0
@@ -28,10 +22,6 @@ function foldQuery(value: string): string {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
-/**
- * The original-text ranges `[start, end)` where any word of the query
- * appears, accent- and case-insensitively, merged where they touch.
- */
 export function matchRanges(
   text: string,
   query: string,
@@ -65,10 +55,6 @@ export function matchRanges(
   return merged
 }
 
-/**
- * `text` with every match of the query wrapped in `<mark>` (spec K1). Without
- * a query, or without a match, the plain text.
- */
 export function Highlight({
   text,
   query,

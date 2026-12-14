@@ -9,21 +9,17 @@ import {
 
 export { signingOutcome }
 export type { SigningOutcome }
-/** What the page knows of a unit's signing setup (see `signingOutcome`). */
 export type SigningPolicyInput = SigningOutcomeInput
 
 export interface SigningSummary {
   outcome: SigningOutcome
-  /** The setting, as a short value. */
   value: string
-  /** What happens at issuance today, in one line. */
   hint: string
   tone: SignalTone
 }
 
 export function describeSigning(input: SigningPolicyInput): SigningSummary {
   const outcome = signingOutcome(input)
-  // `requireSignature` wins over the unsigned choice in the policy.
   const setting = input.requireSignature
     ? t`Obrigatória`
     : input.unsignedOn
@@ -40,9 +36,6 @@ export function describeSigning(input: SigningPolicyInput): SigningSummary {
       }
     case 'blocked_lapsed':
     case 'blocked_required': {
-      // Blocked is critical when the signature is required (the unit asked for
-      // exactly this). An OPTIONAL setting that still blocks is not a fault of
-      // the setting: the value says so in warning, not a red "Opcional".
       const required = input.requireSignature
       return {
         outcome,
@@ -74,12 +67,6 @@ function pluralCertificates(count: number) {
   })
 }
 
-/**
- * The hint of the "Certificado padrão" tile when the unit has no usable
- * default. `validCount` is the valid certificates already in the wallet: the
- * issuance is blocked by the missing DEFAULT, not by the missing certificate,
- * so the way out is to pick one, not to upload another.
- */
 export function noDefaultHint(outcome: SigningOutcome, validCount = 0): string {
   if (validCount > 0)
     return t`Defina um padrão: há ${{ certificates: pluralCertificates(validCount) }}`
@@ -88,23 +75,15 @@ export function noDefaultHint(outcome: SigningOutcome, validCount = 0): string {
     : t`Sem padrão, a emissão é bloqueada`
 }
 
-/** The hint of the "Validade do padrão" tile when there is no usable default. */
 export function noDefaultValidityHint(validCount: number): string {
   return validCount > 0
     ? t`Defina um padrão na carteira`
     : t`Envie um certificado A1`
 }
 
-/**
- * What revoking the DEFAULT certificate does to issuance, as a sentence for
- * the confirmation. Revoking never promotes another certificate, so the unit
- * has no default afterwards whatever else the wallet holds: the outcome is the
- * policy's own, derived here rather than guessed ("pode ser bloqueada").
- */
 export function revokeDefaultConsequence(input: {
   requireSignature: boolean
   unsignedOn: boolean
-  /** Valid certificates other than the one being revoked. */
   otherValidCount: number
 }): string {
   const outcome = signingOutcome({
@@ -122,7 +101,6 @@ export function revokeDefaultConsequence(input: {
     : ` ${t`Ele é o padrão da unidade e não há outro certificado válido: a emissão será bloqueada até você enviar um novo certificado A1.`}`
 }
 
-/** What turning the signature to "optional" actually changes, for the confirmation. */
 export function optionalSignatureConsequence(
   unitName: string,
   hadCertificate: boolean,

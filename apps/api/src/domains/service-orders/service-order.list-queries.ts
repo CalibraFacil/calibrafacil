@@ -42,13 +42,6 @@ export type ServiceOrdersListQuery = {
   query?: string;
 };
 
-/**
- * The portal service-order scope resolver: maps the session's CLIENT
- * organization (`customer.auth_organization_id`) to its customer and therefore
- * to the laboratory every following portal service-order statement is bound to.
- * It is the lookup that LEARNS the laboratory, so it runs on the SYSTEM path
- * (`systemDb`, the owner connection), like portal-customer-scope.ts.
- */
 export async function getPortalCustomerForAuthOrganization(
   authOrganizationId: string,
   labOrganizationId?: string | null,
@@ -69,12 +62,6 @@ export async function getPortalCustomerForAuthOrganization(
   return linkedCustomer ?? null;
 }
 
-/**
- * Resolve a service order's opaque public id to its numeric id, scoped to the
- * given customer inside the customer's laboratory. Returns null when the order
- * doesn't exist, isn't theirs or belongs to another laboratory, so the portal
- * can route by `publicId` without exposing the serial id.
- */
 export async function resolvePortalServiceOrderIdByPublicId(
   publicId: string,
   customerId: number,
@@ -145,7 +132,6 @@ export async function listServiceOrdersForLab(
       const pageRows = await o
         .select({
           id: serviceOrder.id,
-          // The dashboard links by the opaque id, never the serial.
           publicId: serviceOrder.publicId,
           serviceOrderNumber: serviceOrder.serviceOrderNumber,
           customerName: customer.name,
@@ -193,18 +179,6 @@ export async function listServiceOrdersForLab(
   };
 }
 
-/**
- * DOM-02 — REQ-DOM-REP-001: the "calibração pendente após reparo" queue.
- *
- * A service order belongs here when its execution was FINALIZED
- * (`finishedAt` set) with `calibrationRequiredAfterRepair = true` and no
- * calibration job has been opened from it yet (no `calibration_job` back-links to
- * it via `sourceServiceOrderId`). Once the follow-up calibration is opened the
- * left-joined job exists, so the OS drops off the queue.
- *
- * Org + unit scoped like every other lab query; only the caller's own pending
- * OSs are ever returned.
- */
 export async function listServiceOrdersPendingCalibrationAfterRepair(
   member: ServiceOrderScope,
 ) {

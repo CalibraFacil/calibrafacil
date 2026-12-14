@@ -19,37 +19,15 @@ import {
 } from "./desktop";
 import { nullableString } from "./common";
 
-/**
- * The desktop bridge, declared once.
- *
- * `window.calibraBridge` is what the Electron shell hands the web app. Each
- * method is a row here: the IPC channel it travels on and the schemas of what
- * crosses that channel. Everything else is derived from the table:
- *
- *  - the `CalibraBridge` type the web app programs against;
- *  - the preload script, which builds the exposed object from the rows;
- *  - the main process, which registers one validated handler per `invoke` row
- *    and cannot compile without a handler for each;
- *  - the tests and the smoke script, which list the surface from it.
- *
- * Adding a method is one row here plus its handler in the desktop main process
- * (the type checker names the missing one). The browser fake in
- * `apps/web/e2e` is held to the table by a test.
- */
-
 type ArgsSchema = z.ZodType<readonly unknown[]>;
 
-/** A request/response method: the renderer calls it, the main process answers. */
 interface InvokeRow<Args extends ArgsSchema, Response extends z.ZodType> {
   readonly kind: "invoke";
   readonly channel: string;
-  /** The arguments the renderer passes, validated before the handler runs. */
   readonly args: Args;
-  /** What the handler returns, validated before the renderer sees it. */
   readonly response: Response;
 }
 
-/** An older desktop build does not have it: callers must tolerate absence. */
 interface OptionalInvokeRow<
   Args extends ArgsSchema,
   Response extends z.ZodType,
@@ -57,7 +35,6 @@ interface OptionalInvokeRow<
   readonly optional: true;
 }
 
-/** A push from the main process: the renderer subscribes with a listener. */
 interface EventRow<Payload extends z.ZodType> {
   readonly kind: "event";
   readonly channel: string;
@@ -161,21 +138,11 @@ export const desktopBridge = {
     args: noArgs,
     response: syncActionResultSchema,
   }),
-  /**
-   * Nudge the continuous sync loop because something outside it changed —
-   * the network came back, the window regained focus, the machine woke.
-   * Coalesced by the scheduler, so calling it liberally is safe and calling
-   * it twice is not two syncs.
-   */
   wakeSync: invoke({
     channel: "calibra:sync:wake",
     args: z.tuple([syncTriggerSchema]),
     response: syncActionResultSchema,
   }),
-  /**
-   * Subscribe to `calibrafacil://` links the OS handed the app. The payload is
-   * an in-app route path, already validated by the main process.
-   */
   onDeepLink: event({
     channel: "calibra:deep-link:requested",
     payload: z
@@ -185,55 +152,25 @@ export const desktopBridge = {
         "Deep-link events carry an in-app route path.",
       ),
   }),
-  /**
-   * Tell the main process the renderer can receive links. A link that arrived
-   * during a cold launch is buffered until this is called, so the first thing
-   * a user sees after clicking a link is the linked screen — not the
-   * dashboard, with the link silently dropped.
-   */
   notifyDeepLinkReady: invoke({
     channel: "calibra:deep-link:ready",
     args: noArgs,
     response: z.boolean(),
   }),
-  /**
-   * Publish the unread count and the current feed page so the host can update
-   * the taskbar badge and announce anything new. Safe to call on every poll:
-   * the host de-duplicates by notification id and stays quiet while the window
-   * is focused.
-   */
   publishNotifications: invoke({
     channel: "calibra:notifications:publish",
     args: z.tuple([desktopNotificationsPublishSchema]),
     response: z.boolean(),
   }),
-  /**
-   * Back/forward gestures the OS reports to the host rather than the page:
-   * mouse thumb buttons on Windows and Linux, trackpad swipe on macOS.
-   * Keyboard shortcuts are handled in the renderer, where text-field focus is
-   * visible. The payload is "back" or "forward".
-   */
   onHistoryCommand: event({
     channel: "calibra:history:command",
     payload: z.string().min(1),
   }),
-  /**
-   * Ask the host to open the local database for this account and organization.
-   *
-   * The host decides — a caller cannot assert its way into another account's
-   * data. `switched` in the result means a different database is now open and
-   * the renderer must drop everything it had cached.
-   */
   activateLocalPartition: invoke({
     channel: "calibra:local-partition:activate",
     args: z.tuple([localPartitionActivationRequestSchema]),
     response: localPartitionActivationResultSchema,
   }),
-  /**
-   * Forget the offline-access grant (sign-out): the next offline start opens no
-   * account's database until someone signs in online again. The database and
-   * its queued field work stay on disk for that sign-in.
-   */
   forgetOfflineAccess: optionalInvoke({
     channel: "calibra:local-partition:forget",
     args: noArgs,
@@ -307,7 +244,6 @@ type OptionalMethod = {
   [K in DesktopBridgeMethod]: Bridge[K] extends { optional: true } ? K : never;
 }[DesktopBridgeMethod];
 
-/** How the renderer calls a row. */
 type BridgeMember<Row> =
   Row extends InvokeRow<infer Args, infer Response>
     ? (...args: z.output<Args>) => Promise<z.output<Response>>
@@ -315,18 +251,12 @@ type BridgeMember<Row> =
       ? (listener: (payload: z.output<Payload>) => void) => () => void
       : never;
 
-/** What the web app programs against: `window.calibraBridge`. */
 export type CalibraBridge = {
   [K in Exclude<DesktopBridgeMethod, OptionalMethod>]: BridgeMember<Bridge[K]>;
 } & {
   [K in OptionalMethod]?: BridgeMember<Bridge[K]>;
 };
 
-/**
- * What the main process implements: one function per `invoke` row, taking the
- * validated arguments. A row without a handler, or a handler without a row,
- * does not compile.
- */
 export type DesktopInvokeHandlers = {
   [K in DesktopBridgeInvokeMethod]: Bridge[K] extends InvokeRow<
     infer Args,
@@ -338,7 +268,6 @@ export type DesktopInvokeHandlers = {
     : never;
 };
 
-/** What the main process pushes to the renderer, per `event` row. */
 export type DesktopBridgeEventPayloads = {
   [K in DesktopBridgeEventMethod]: Bridge[K] extends EventRow<infer Payload>
     ? z.output<Payload>
@@ -349,7 +278,6 @@ export function isDesktopBridgeMethod(key: string): key is DesktopBridgeMethod {
   return Object.hasOwn(desktopBridge, key);
 }
 
-/** Every bridge method, `invoke` and `event`, in table order. */
 export const desktopBridgeMethods: readonly DesktopBridgeMethod[] = Object.keys(
   desktopBridge,
 ).filter(isDesktopBridgeMethod);

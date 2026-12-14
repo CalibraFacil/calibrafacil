@@ -2,24 +2,13 @@ import { isRecord } from "@calibra-facil/shared/record";
 
 import type { EndpointDef } from "./define";
 
-/**
- * The HTTP request an endpoint definition and a caller's input make: the one
- * place `:name` path parameters are filled and the query is serialised, shared
- * by every client of the definitions (the SDK's `endpointClient` in
- * `client-runtime` and the portal's own transport), so the two cannot disagree
- * on how a call becomes a URL.
- */
 export type EndpointRequest = {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-  /** The path with its parameters filled in (and encoded). */
   path: string;
-  /** Scalars serialised with `String()` (an array becomes `a,b`); `undefined` and `null` entries are dropped. */
   query: URLSearchParams;
-  /** JSON-serialisable body; absent for a request without one. */
   body: unknown;
 };
 
-/** The `{ params, query, body }` object of a call (the type is `EndpointClientInput`). */
 export function buildEndpointRequest(
   def: Pick<EndpointDef, "method" | "path">,
   input: unknown,
@@ -35,13 +24,11 @@ export function buildEndpointRequest(
   };
 }
 
-/** `path?query` of a request: what goes after the API's origin. */
 export function requestTarget({ path, query }: EndpointRequest): string {
   const queryString = query.toString();
   return queryString ? `${path}?${queryString}` : path;
 }
 
-/** The target of a call for a link the browser opens (a document download). */
 export function endpointRequestUrl(
   def: Pick<EndpointDef, "method" | "path">,
   input: unknown,

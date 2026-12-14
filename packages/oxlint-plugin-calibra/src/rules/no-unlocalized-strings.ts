@@ -7,25 +7,6 @@ import {
   type UnknownRecord,
 } from "../lib/rule-support.ts";
 
-// The lab app, the client portal and the shared UI package are translated with
-// Lingui (docs/architecture/i18n.md): the pt-BR text in the code is the source
-// message, wrapped in `t` / `<Trans>` so `lingui extract` takes it to the
-// catalogs. Text left outside shows in pt-BR to everyone, whatever language
-// they chose.
-//
-// Flags, in apps/web/src, apps/portal/src and packages/ui/src (tests exempt):
-// - JSX text with words in it: `<p>Salvar</p>`;
-// - a literal in a text attribute: `aria-label="Fechar"`, `placeholder`,
-//   `title`, `alt`, and any prop named like a label/description/message;
-// - a literal rendered as a child: `{"Salvar"}`, `{ok ? "Sim" : "Não"}`;
-// - a literal handed straight to a toast: `toast.error("Falhou")`;
-// - `t` from @lingui/core/macro at module level, where it runs once, before
-//   any locale is active, and freezes the text in pt-BR (use `msg` there).
-//
-// Text that reads the same in every language is let through: no letters,
-// acronyms (PDF, CNPJ), units (kgf, °C) and the product name. Anything else
-// that must stay as written takes an oxlint-disable comment with the reason.
-
 const SCOPE = /(^|\/)(apps\/(web|portal)\/src|packages\/ui\/src)\//;
 const EXCLUDED = /\/routeTree\.gen\.ts$|\/locales\/|\.stories\.tsx?$/;
 
@@ -76,7 +57,6 @@ const SAME_IN_EVERY_LANGUAGE = new Set([
   "ABNT NBR ISO/IEC 17025",
 ]);
 
-/** Acronyms and codes, which no locale translates: PDF, CNPJ, ZPL, QR, ISO 9001. */
 const ACRONYM = /^[\p{Lu}\d][\p{Lu}\d./\-_:#+ ]{0,11}$/u;
 
 function needsTranslation(raw: string): boolean {
@@ -86,8 +66,6 @@ function needsTranslation(raw: string): boolean {
   return !ACRONYM.test(text);
 }
 
-// `title`, `placeholder`, `alt` and the aria texts; then any prop whose name
-// ends like a text slot: `label`, `emptyLabel`, `description`, `message`, ...
 const TEXT_ATTRIBUTE =
   /^(?:aria-(?:label|description|roledescription|valuetext|placeholder)|title|placeholder|alt)$|^(?!data-)[a-zA-Z]*(?:[lL]abel|[dD]escription|[mM]essage|[hH]int|[cC]aption|[hH]eading|[tT]ooltip|[pP]laceholder|[sS]ummary|[lL]egend|[eE]yebrow|[sS]ubtitle|[tT]itle|[tT]ext)$/;
 
@@ -96,7 +74,6 @@ const NOT_TEXT_ATTRIBUTE = /(?:ClassName|Id|Key|Href|Icon|Variant|Tone)$/;
 const HINT =
   "Wrap pt-BR text with t`…` (@lingui/core/macro) or <Trans> (@lingui/react/macro) so it reaches the catalogs (docs/architecture/i18n.md).";
 
-/** The text of a string literal or an expression-free template, else null. */
 function literalText(node: UnknownRecord | null): string | null {
   if (!node) return null;
   if (node.type === "Literal" && typeof node.value === "string") {
@@ -113,7 +90,6 @@ function literalText(node: UnknownRecord | null): string | null {
   return null;
 }
 
-/** Literal texts a rendered expression can evaluate to: `a ? "x" : "y"`, `a && "x"`, `a ?? "x"`. */
 function renderedLiterals(node: UnknownRecord | null): string[] {
   if (!node) return [];
   const literal = literalText(node);
@@ -140,7 +116,6 @@ function attributeName(attribute: UnknownRecord): string | null {
   return null;
 }
 
-/** `toast("x")`, `toast.error("x")`, `toastManager.add(...)` is left to review. */
 function isToastCall(callee: UnknownRecord | null): boolean {
   if (!callee) return false;
   if (callee.type === "Identifier") return callee.name === "toast";
@@ -157,7 +132,6 @@ const FUNCTION_TYPES = new Set([
   "PropertyDefinition",
 ]);
 
-/** Whether `node` sits inside a `<Trans>` / `<Plural>` / ... macro element. */
 function insideJsxMacro(
   node: UnknownRecord,
   macros: ReadonlySet<string>,
@@ -212,8 +186,6 @@ const rule: RuleModule = {
       });
     };
 
-    // Local names `t` is imported under from @lingui/core/macro, and the JSX
-    // macros (Trans, Plural, Select, SelectOrdinal) from @lingui/react/macro.
     const coreMacroT = new Set<string>();
     const jsxMacros = new Set<string>();
 
@@ -273,7 +245,6 @@ const rule: RuleModule = {
       JSXExpressionContainer(node: unknown) {
         const container = toRecord(node);
         const parent = toRecord(container?.parent);
-        // Attribute values are handled (and filtered by name) above.
         if (!container || parent?.type === "JSXAttribute") return;
         if (insideJsxMacro(container, jsxMacros)) return;
         for (const text of renderedLiterals(toRecord(container.expression))) {

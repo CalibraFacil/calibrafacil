@@ -19,17 +19,6 @@ import {
 } from "./index";
 import { stableLocalNumericId } from "./ids";
 
-// REQ-SP-5: the desktop's half of the stale-base check on a job execution.
-//
-// The base version of a job is its cloud `updatedAt` as the desktop last saw it:
-// the value pulled with the job, moved forward each time the cloud accepts one
-// of the desktop's own executions. Every job execution event carries it as
-// `baseUpdatedAt` (in the envelope, lifted from the payload key of the same
-// name), so the cloud can tell its own copy moved since.
-//
-// REQ-SP-1: every event the desktop's writers produce is a member of the typed
-// push protocol.
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -200,7 +189,6 @@ describe("base version of a job execution (REQ-SP-5)", () => {
     expect(remaining[0]?.baseUpdatedAt).toBe(ACCEPTED);
     expect(localUpdatedAt(database)).toBe(ACCEPTED);
 
-    // Once everything is accepted, the next edit is made against the accepted version.
     const [second] = remaining;
     if (!second) throw new Error("expected a second event");
     acceptJobEvent(database, second.eventId, "2026-01-15T13:00:00.000Z");
@@ -317,7 +305,6 @@ describe("the desktop's events are members of the typed push protocol (REQ-SP-1)
         (name) =>
           name.endsWith(".ts") &&
           !name.includes(".test.") &&
-          // What an older build wrote, for the suites of an upgraded database: not a writer.
           name !== "legacy-outbox-fixtures.ts",
       )
       .map((name) => readFileSync(path.join(sourceDirectory, name), "utf8"))

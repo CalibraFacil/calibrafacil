@@ -16,58 +16,31 @@ import { CommandLabel } from '@/components/command-label'
 
 import type { ListPeek } from './use-list-peek'
 
-/** Events the peek lists, newest first (spec §2.1: "last 5 timeline events"). */
 const PEEK_EVENTS = 5
 
-/**
- * One field of the peek (spec P2). Long values ("Instrumento", "Método") get a
- * full-width row with the label at a fixed width and the value wrapping, so
- * nothing is cut; `short` ones (tag, serial, dates) gather in a two-column
- * block after them.
- */
 export type PeekField = {
   id: string
   label: string
-  /** `null`/`undefined`/`""` shows "—" (read "não informado"). */
   value: ReactNode
-  /** An identifier that gets typed or compared (tag, serial, CNPJ): Geist Mono. */
   mono?: boolean
   tone?: SignalTone
-  /** A short value for the two-column block at the end. */
   short?: boolean
-  /** Free text (a reported defect, notes): wraps in full instead of two lines. */
   multiline?: boolean
 }
 
-/** A linked record in the peek ("Cliente", "Instrumento"). */
 export type PeekRelation = {
   id: string
   label: string
   value: ReactNode
-  /** A router `<Link />` to the related record. */
   render?: ReactElement
 }
 
-/**
- * The record's legal next command, as a link to the page where it is run:
- * the peek never runs a regulated action itself (spec §7.2).
- */
 export type PeekNextStep = {
-  /** One sentence: "Próximo: revisão técnica por um aprovador". */
   sentence?: ReactNode
-  /**
-   * The command's button, a navigation link ("Revisar", "Continuar execução"),
-   * with the record it acts on as its object ("Revisar CAL-2026-0130").
-   */
   action?: { label: string; object?: string | null; render: ReactElement }
-  /**
-   * Why this role has no button for the step ("Seu papel não permite executar
-   * calibrações."): said after the sentence instead of a dead button.
-   */
   blockedReason?: ReactNode
 }
 
-/** The step's sentence, followed by why this role cannot take it. */
 function nextSentence(next: PeekNextStep | undefined): ReactNode {
   if (!next?.blockedReason) return next?.sentence
   return (
@@ -78,13 +51,6 @@ function nextSentence(next: PeekNextStep | undefined): ReactNode {
   )
 }
 
-/**
- * The peek of a list row (spec §2.1, §4 "Peek drawer"): a compact version of
- * the record page. Header with the title, status and the next command; then
- * the stage tracker of a workflow object, the record's fields in a plain
- * `DataPlate`, its key relations and its last events. "Abrir ↵" goes to the
- * page. Full height on a phone.
- */
 export function RecordPeek({
   peek,
   title,
@@ -106,24 +72,18 @@ export function RecordPeek({
   peek: ListPeek['peekProps']
   title: ReactNode
   icon?: ReactNode
-  /** A `StatusBadge`, next to the subtitle. */
   status?: ReactNode
   subtitle?: ReactNode
   openLabel?: string
-  /** The detail is loading: the header shows what the row knew. */
   isLoading?: boolean
   error?: Error | null
   stages?: ReadonlyArray<Stage>
   stagesLabel?: string
   next?: PeekNextStep
-  /** The record's fields, one per row (spec P2). */
   fields?: ReadonlyArray<PeekField>
-  /** Accessible name of the fields list ("Dados da calibração"). */
   fieldsLabel?: string
-  /** Anything the record adds after its fields (the certificate release). */
   plate?: ReactNode
   relations?: ReadonlyArray<PeekRelation>
-  /** Newest first; the peek shows the last five (spec §2.1). */
   events?: ReadonlyArray<TimelineEvent>
 }) {
   const stagesLabel = stagesLabelProp ?? t`Etapas`
@@ -253,11 +213,6 @@ function valueClass(field: PeekField) {
   )
 }
 
-/**
- * The record's fields in the peek: long values one per row (label at a fixed
- * 7 rem, value wrapping to two lines, free text in full), then the short ones
- * as a two-column block.
- */
 function PeekFields({
   label,
   fields,

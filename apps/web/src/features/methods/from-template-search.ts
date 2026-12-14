@@ -1,9 +1,3 @@
-/**
- * Search schema for the from-template wizard.
- *
- * REQ-FTPL-001: step defaults to 'catalog' when absent.
- * REQ-FTPL-002: unknown step values resolve to 'catalog' without throwing.
- */
 type FromTemplateStep = 'catalog' | 'context' | 'confirm'
 
 export type FromTemplateSearch = {

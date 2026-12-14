@@ -34,25 +34,11 @@ export type PendingOutboxEvent = {
   deviceId: string;
   idempotencyKey: string;
   localVersion: number;
-  // Base version the local edit was made against (the cloud row's `updatedAt`
-  // captured at pull time), or null when the row was never pulled / is legacy.
   baseUpdatedAt: string | null;
-  /**
-   * The version of the record the cloud must be at for this event to apply: the version
-   * it confirmed for the record's previous event, counted forward over the earlier events
-   * of the same record in this batch. Null: no expectation (see `baseExpectedVersion`).
-   */
   expectedVersion: number | null;
-  /** Position in this database's own event sequence: the order the outbox is pushed in. */
   sequence: number;
 };
 
-/**
- * The SQL predicate "the outbox row is in a state `command` leaves"
- * (OUTBOX_MACHINE). A push result that arrives for an event already moved on
- * (discarded by the user, dead) matches no row instead of being refused by the
- * status trigger.
- */
 function outboxStatusAllows(command: OutboxCommand): string {
   return `status IN (${OUTBOX_MACHINE.allowedFrom(command)
     .map((status) => `'${status}'`)
@@ -79,11 +65,6 @@ const recordedActorSql = (
     AND ${events}.actor_user_id NOT IN ('', 'local'))`;
 const RECORDED_ACTOR_SQL = recordedActorSql("domain_events");
 
-/**
- * Whether the outbox row `o` (of the event row `d`) is not due on a scheduled run: it waits
- * out a retry delay itself, or an earlier event of the same record does (it goes after that
- * one, whatever its own delay).
- */
 const notDueSql = (o: string, d: string) => `(
     (${o}.next_attempt_at IS NOT NULL AND ${o}.next_attempt_at > @now)
     OR EXISTS (
@@ -101,11 +82,6 @@ const notDueSql = (o: string, d: string) => `(
     )
   )`;
 
-/**
- * Whether the outbox row `o` (of the event row `d`) can be sent now: still to be sent, not
- * waiting for another event, due (or deferral waived), and written by the signed-in user
- * (or by nobody in particular).
- */
 const sendableSql = (o: string, d: string) => `(
     ${o}.status IN ('pending', 'failed')
     AND ${o}.blocked_by_event_id IS NULL
@@ -121,12 +97,6 @@ const sendableSql = (o: string, d: string) => `(
     )
   )`;
 
-/**
- * An outbox event whose recorded author is not `actorUserId`. Events with no
- * recorded author (older rows, or the "local" placeholder) belong to nobody in
- * particular and are never counted. `null` (the signed-in user is not known)
- * counts nothing: there is no one to compare against.
- */
 export function countPendingOutboxForOtherUsers(
   database: LocalDatabase,
   actorUserId: string | null,
@@ -215,12 +185,6 @@ export function listPendingOutboxEvents(
   limit = 50,
   options: {
     includeDeferred?: boolean;
-    /**
-     * The signed-in user. When given, only events authored by them (or with no
-     * recorded author) are returned: the cloud attributes a pushed event to the
-     * session that pushes it, so another user's event must wait until that user
-     * is signed in. It stays queued, untouched.
-     */
     actorUserId?: string | null;
   } = {},
 ): PendingOutboxEvent[] {
@@ -286,8 +250,6 @@ LIMIT @limit
       actorUserId: options.actorUserId ?? null,
     });
 
-  // Expected versions: the record's confirmed version for its first event of the batch,
-  // then one more for each event of the same record that goes before it in this batch.
   const nextVersion = new Map<string, number | null>();
   const withVersions = rows.map((row) => {
     const key = `${row.aggregate_kind}\u0000${row.aggregate_id}`;
@@ -320,11 +282,6 @@ LIMIT @limit
   }));
 }
 
-/**
- * An event the cloud refused for good (see `@calibra-facil/contracts` outbox-rejections). It is not
- * pending: nothing selects it, and it waits for a person to discard or
- * re-queue it.
- */
 export type DeadOutboxEvent = {
   eventId: string;
   entityType: string;
@@ -335,15 +292,9 @@ export type DeadOutboxEvent = {
   attemptCount: number;
   occurredAt: string;
   deadAt: string | null;
-  /** Carries calibration readings: discarding it leaves them only on this computer. */
   regulated: boolean;
 };
 
-/**
- * Pending events that cannot be sent on a scheduled run yet: waiting out a retry delay, or
- * held behind an earlier event of the same record that is. Blocked events are counted apart
- * (`countBlockedOutbox`).
- */
 export function countDeferredOutbox(database: LocalDatabase) {
   const row = database
     .prepare<{ now: string }, { total: number }>(
@@ -390,21 +341,10 @@ LIMIT @limit`,
 }
 
 export type DiscardOutboxEventOptions = {
-  /** The signed-in user who decided: recorded with the discard. */
   discardedBy?: string | null;
-  /** Why: recorded with the discard. */
   reason?: string | null;
 };
 
-/**
- * Takes an event the user decided to give up out of the queue for good: a dead event, or one
- * that waits behind another (`blocked_by`). The row stays, as `discarded` with who discarded
- * it, when and why, and the event stays in `domain_events`: that is the local audit trace.
- * It is never sent. The local data the event described is not touched.
- *
- * Discarding the creation of a record the cloud never received keeps that record's
- * dependents blocked by it, so each one gets its own decision.
- */
 export function discardDeadOutboxEvent(
   database: LocalDatabase,
   eventId: string,
@@ -454,21 +394,13 @@ WHERE event_id = @eventId
       )
       .run({ eventId });
 
-    // Discarding gives up the local change: a pull that skipped the row while
-    // the change was queued can bring the cloud's version in now.
     releaseSettledSkippedRows(database);
-    // What waited for it is released, or stays blocked by it when it was a creation.
     recomputeBlockedOutbox(database);
   })();
 
   return mapDeadOutboxEvent(existing);
 }
 
-/**
- * Sends a dead event through the queue again, for when whatever the cloud
- * refused it over has been fixed (a renewed standard, a granted competence).
- * Only a dead event can be re-queued; one refused again goes back to dead.
- */
 export function requeueDeadOutboxEvent(
   database: LocalDatabase,
   eventId: string,
@@ -500,7 +432,6 @@ WHERE event_id = @eventId
 `,
       )
       .run({ eventId });
-    // A dead attachment goes through the upload leg again, from the start.
     const requeuedEvent = database
       .prepare<
         { eventId: string },
@@ -510,7 +441,6 @@ WHERE event_id = @eventId
     if (requeuedEvent?.aggregate_kind === "attachment") {
       resetAttachmentUpload(database, requeuedEvent.aggregate_id);
     }
-    // What waited for it is released (it is ahead of them again, as an ordinary event).
     recomputeBlockedOutbox(database);
     requeued = true;
   })();
@@ -663,8 +593,6 @@ WHERE event_id = @eventId
         )
         .run({ eventId });
       applyAcceptedRemoteEntity(database, eventsById.get(eventId), accepted);
-      // The version the cloud confirmed for the record: the next event of it expects it.
-      // A cloud that predates versions sends none, and nothing is remembered.
       const acceptedEvent = eventsById.get(eventId);
       if (acceptedEvent && accepted.aggregateVersion !== undefined) {
         recordAggregateVersion(
@@ -676,10 +604,6 @@ WHERE event_id = @eventId
       }
     }
 
-    // Child acceptances leave the parent order dirty on their own; recompute
-    // after every acceptance in this batch has landed, so an order with two
-    // queued children is not cleared by the first of them. Batched, because
-    // this runs on every push cycle while a backlog drains.
     recomputeServiceOrderSyncStates(
       database,
       resolveServiceOrdersForAggregates(
@@ -699,10 +623,6 @@ WHERE event_id = @eventId
       const lastError = `${rejection.code}: ${rejection.reason}`;
       const rejectedEvent = eventsById.get(eventId);
 
-      // Not looked at: an earlier event of the same record, in the same push, was not
-      // applied. This is no attempt and no failure of its own; it stays where it was and
-      // is held behind that event (head-of-line, and `blocked_by` once that one is dead
-      // or in conflict).
       if (rejection.code === "SYNC_PRECEDING_EVENT_NOT_APPLIED") {
         database
           .prepare(
@@ -712,9 +632,6 @@ WHERE event_id = @eventId
         continue;
       }
 
-      // The cloud does not confirm the file (never completed, or not the file
-      // that was verified): a retry uploads it again before sending the event.
-      // A permanent refusal leaves the attachment dead alongside its event.
       if (rejectedEvent?.aggregate_kind === "attachment") {
         if (classifyOutboxRejection(rejection.code) === "permanent") {
           database
@@ -728,8 +645,6 @@ WHERE event_id = @eventId
       }
 
       if (classifyOutboxRejection(rejection.code) === "permanent") {
-        // Never going to be accepted as it stands: park it where nothing
-        // selects it, keeping the code and message for the person who decides.
         database
           .prepare(
             `
@@ -861,19 +776,9 @@ INSERT OR IGNORE INTO sync_conflicts (
         });
     }
 
-    // What waits for an event that now needs a person is held behind it.
     recomputeBlockedOutbox(database);
 
-    // Accepted events have cleared their rows; a skipped pull row that is now
-    // clean is fetched again (an accepted change normally comes back through
-    // the pull anyway, this also covers one the cloud answered without changing).
     releaseSettledSkippedRows(database);
-
-    // `response.newCursor` is deliberately not stored. It is the push batch's
-    // marker (`cursor:<batch>:<n>`), not a position in the pull stream; saving
-    // it as the pull cursor made the next pull restart from the epoch and
-    // re-download (and re-apply) every row after each push. Only a pull or a
-    // bootstrap moves the pull cursor.
   })();
 }
 
@@ -901,7 +806,6 @@ WHERE event_id IN (${eventIds.map(() => "?").join(",")})
   return new Map(rows.map((row) => [row.event_id, row]));
 }
 
-/** The aggregates a batch of accepted events touched. */
 function acceptedAggregates(
   acceptedById: Map<string, unknown>,
   eventsById: Map<string, DomainEventRow>,
@@ -918,12 +822,6 @@ function acceptedAggregates(
   return aggregates;
 }
 
-/**
- * Moves the base version of every execution still queued for a job (not yet
- * sent, or waiting for a review) to `baseUpdatedAt`: the cloud job's updatedAt
- * after an accepted write, or the version the technician reviewed in a
- * conflict they resolved by keeping the local execution.
- */
 export function rebaseQueuedJobEvents(
   database: LocalDatabase,
   aggregateId: string,
@@ -962,11 +860,6 @@ function applyAcceptedRemoteEntity(
   accepted: SyncPushResponse["accepted"][number],
 ) {
   if (event?.aggregate_kind === "attachment") {
-    // Synced means the cloud holds the file: only an attachment that has a
-    // `remote_key` (set by the upload leg once the cloud verified the bytes, or
-    // returned by this acknowledgement) can become synced. An acknowledgement
-    // alone proves nothing about the bytes: an older cloud accepted the event
-    // without ever having them, which is how files were lost before.
     database
       .prepare(
         `
@@ -1014,9 +907,6 @@ WHERE id = @localId
         remoteUpdatedAt,
         localId: event.aggregate_id,
       });
-    // REQ-SP-5: the cloud job's updatedAt moved with this accepted write. The
-    // executions still queued for the job were made against the version before
-    // it; left alone they would be refused as somebody else's change.
     if (remoteUpdatedAt !== null) {
       rebaseQueuedJobEvents(database, event.aggregate_id, remoteUpdatedAt);
     }

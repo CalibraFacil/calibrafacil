@@ -17,25 +17,6 @@ import {
   seedUser,
 } from "../test/integration/seed-scheduled";
 
-/**
- * The daily compliance sweep as `calibra_app`. The laboratories are
- * listed on the owner connection (`DATABASE_OWNER_URL`, one statement); every
- * step then runs per laboratory on the application connection, each statement in
- * a short transaction that names the laboratory, and every `check*` query also
- * carries an explicit `organization_id = $3`. Without the setting the sweep
- * would read no row as `calibra_app` (or be refused by WITH CHECK on the audit
- * and notification writes).
- *
- *   REQ-WRLS-SCH-1  two laboratories, one sweep: each laboratory's own rows are processed (competence
- *                   auto-expire with its audit row, expired / expiring standards, legal verification)
- *   REQ-WRLS-SCH-2  every audit row and scheduled_notification row is written in the laboratory that owns
- *                   the entity (no row crosses laboratories); the totals are summed across laboratories
- *   REQ-WRLS-SCH-3  a second sweep is idempotent per laboratory
- *
- * The notify* helpers find no admin/owner member (the seeds create none), so no
- * e-mail goes out and no in-app notification is written.
- */
-
 async function competenceStatus(id: number): Promise<string> {
   return asString(
     field(
@@ -93,7 +74,6 @@ async function seedTwoLabs() {
     userId: "tech-B",
     expiresAt: daysFromNow(-4),
   });
-  // Laboratory A: an expired standard. Laboratory B: one expiring in 10 days.
   const standardA = await seedReferenceStandard({
     organizationId: orgA.orgId,
     unitId: orgA.unitId,
@@ -108,8 +88,6 @@ async function seedTwoLabs() {
     serialNumber: "SN-B",
     nextCalibrationDate: daysFromNow(10),
   });
-  // Laboratory B: an asset whose recalibration is due in 3 days (asset rows
-  // reach their laboratory through organization_unit).
   const assetB = await seedScheduledAsset({
     organizationId: orgB.orgId,
     unitId: orgB.unitId,

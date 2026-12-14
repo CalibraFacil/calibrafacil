@@ -6,13 +6,6 @@ import { t } from '@lingui/core/macro'
 
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * A record's properties (direction B, principle 4): the one home of every
- * fact that is not the title, the identity line or the evidence. A 104 px
- * muted label column, the value beside it, 32 px rows, no card and no inner
- * borders. Each fact appears once on the page: what is here is not repeated
- * in the header, the evidence or a relations card.
- */
 export function PropertiesList({
   title,
   hideTitle = false,
@@ -20,7 +13,6 @@ export function PropertiesList({
   className,
 }: {
   title?: string
-  /** Keeps the title for assistive tech when the surrounding section already names the list. */
   hideTitle?: boolean
   children: ReactNode
   className?: string
@@ -48,12 +40,6 @@ export function PropertiesList({
   )
 }
 
-/**
- * One property: label, value, and an optional muted second line ("atrasada
- * há 1 dia", "Motor GUM 0.6.0"). `detailTone` colours that line only for a
- * fact that needs attention (a late deadline). Renders nothing without a
- * value unless `empty` says what is missing.
- */
 export function Property({
   label,
   children,
@@ -65,7 +51,6 @@ export function Property({
   children?: ReactNode
   detail?: ReactNode
   detailTone?: SignalTone
-  /** Shown muted when there is no value ("Sem técnico"). */
   empty?: string
 }) {
   const hasValue =

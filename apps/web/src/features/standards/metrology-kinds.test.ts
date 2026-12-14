@@ -10,8 +10,6 @@ describe('metrology-kinds channels reconcile with the quantity-kind adapter', ()
       const allowed = quantityKindForReferenceStandardKind(definition.kind)
       for (const channel of definition.channels) {
         const kind = unitKind(channel.unit)
-        // Channel units that are not registry tokens (e.g. barometer "hPa", the
-        // empty generic unit) are informational only — skip them.
         if (kind === null) continue
         expect(
           allowed,

@@ -31,18 +31,12 @@ export function StandardCertificateDocumentPanel({
   prominent = false,
 }: {
   standard: StandardDetail
-  /**
-   * Fills "Enviar PDF" while the standard has no PDF yet. Only the edit page
-   * sets it: on the detail page the primary action is "Editar", and a second
-   * filled button in the rail would compete with it.
-   */
   prominent?: boolean
 }) {
   const queryClient = useQueryClient()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null)
   const document = standard.certificateDocument
-  // The standard's certificate PDF lives in the cloud (online-only).
   const uploadAvailability = useOperationAvailability(
     'standards',
     'uploadCertificateDocument',

@@ -51,7 +51,7 @@ export function methodsListQueryOptions(input: MethodsListQueryInput) {
     queryKey: methodKeys.list(input),
     queryFn: async (): Promise<MethodsListData> => {
       const fetchPage = (page: number) =>
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- method list DTOs need schema-backed normalization before this status-narrowing cast can be removed.
+        // oxlint-disable-next-line typescript/consistent-type-assertions
         calibraApi.methods.list({
           query: {
             page,
@@ -61,9 +61,6 @@ export function methodsListQueryOptions(input: MethodsListQueryInput) {
           },
         }) as Promise<MethodsListData>
       const result = await fetchPage(input.page)
-      // A stale `?page=9` (a filter or an archive shrank the list) lands past
-      // the end: answer with the last page instead of an empty one. The pager
-      // clamps what it shows the same way.
       const pageCount = Math.max(
         1,
         Math.ceil(result.pagination.total / input.limit),
@@ -87,7 +84,7 @@ export function methodDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: methodKeys.detail(id),
     queryFn: () =>
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- method detail DTOs need schema-backed normalization before this view-model cast can be removed.
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       calibraApi.methods.get({ params: { id } }) as Promise<MethodDetail>,
   })
 }
@@ -96,7 +93,7 @@ export function methodEditQueryOptions(id: string) {
   return queryOptions({
     queryKey: methodKeys.detail(id),
     queryFn: () =>
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- method edit DTOs need schema-backed normalization before this builder-model cast can be removed.
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       calibraApi.methods.get({ params: { id } }) as Promise<MethodEditData>,
   })
 }
@@ -110,7 +107,6 @@ export function methodAuditLogQueryOptions(id: string) {
         data: log.data.map(
           (entry): MethodAuditLogRecord => ({
             ...entry,
-            // The column is untyped JSON; the timeline reads it as a record.
             changes: isRecord(entry.changes) ? entry.changes : null,
           }),
         ),
@@ -199,11 +195,6 @@ function methodStatusCountQueryOptions(
   })
 }
 
-/**
- * How many methods each status tab would show for the current search
- * ("Todos 12 · Publicados 8 · …"). One-row requests, so the totals come from
- * the pagination envelope; `undefined` until the first answer.
- */
 export function useMethodStatusCounts({
   activeOrganizationId,
   enabled,
@@ -252,10 +243,6 @@ export function useMethodAuditLogData(id: string) {
   return useQuery(methodAuditLogQueryOptions(id))
 }
 
-// --- From-template catalog (PR4) ----------------------------------------------
-// The curated method-template catalog is a cloud-only read; it returns only
-// governance-complete templates so the picker never renders a bare "trust-me"
-// card.
 function methodTemplatesQueryOptions() {
   return queryOptions({
     queryKey: methodKeys.templates,

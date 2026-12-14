@@ -52,8 +52,6 @@ function createResolver(
 
 describe('createLocalApiEndpointResolver', () => {
   it('discovers the port the local server actually bound to', async () => {
-    // The manager scans forward when the default port is occupied, so the
-    // renderer's hardcoded URL points at nothing.
     const resolver = createResolver({
       getLocalEnvironmentBootstrap: async () => bootstrap(),
     })
@@ -74,8 +72,6 @@ describe('createLocalApiEndpointResolver', () => {
   })
 
   it('does not cache a failure, so a late-starting server still works', async () => {
-    // The bug this replaces: one lookup during boot cached `null` forever and
-    // the local API never worked again until the window reloaded.
     const getLocalEnvironmentBootstrap = vi
       .fn<LocalEndpointBridge['getLocalEnvironmentBootstrap']>()
       .mockResolvedValueOnce(null)
@@ -119,7 +115,6 @@ describe('createLocalApiEndpointResolver', () => {
     await resolver.resolve()
     expect(getLocalEnvironmentBootstrap).toHaveBeenCalledOnce()
 
-    // A restarted server issues a new token; the TTL is what picks it up.
     clock.advance(2)
     await expect(resolver.resolve()).resolves.toMatchObject({
       token: 'token-run-2',
@@ -127,8 +122,6 @@ describe('createLocalApiEndpointResolver', () => {
   })
 
   it('collapses a burst of concurrent reads into one lookup', async () => {
-    // A screen mounting a dozen local-first queries must not produce a dozen
-    // IPC round trips.
     const getLocalEnvironmentBootstrap = vi
       .fn<LocalEndpointBridge['getLocalEnvironmentBootstrap']>()
       .mockResolvedValue(bootstrap())
@@ -212,8 +205,6 @@ describe('createDesktopLocalFetch', () => {
   })
 
   it('re-discovers and retries once when the token is rejected', async () => {
-    // The desktop restarted the local server; this renderer is holding the
-    // previous run's token.
     const { calls, localFetch } = setup(
       [
         new Response(null, { status: 401 }),
@@ -229,9 +220,6 @@ describe('createDesktopLocalFetch', () => {
   })
 
   it('retries once and no more, so a genuine 401 still surfaces', () => {
-    // The retry rewrites the Authorization header, so it is worth making even
-    // when the resolver's token is unchanged — the *request* may have carried
-    // a stale one. What must not happen is looping.
     return (async () => {
       const { calls, localFetch } = setup(
         [
@@ -261,8 +249,6 @@ describe('createDesktopLocalFetch', () => {
   })
 
   it('sends the rediscovered token on the retry', async () => {
-    // The caller built its header before this wrapper ran, so reusing `init`
-    // would repeat the same rejected request.
     const { baseFetch, localFetch } = setup(
       [
         new Response(null, { status: 401 }),

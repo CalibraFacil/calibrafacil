@@ -43,22 +43,10 @@ import {
   type PortalOverview,
 } from "./queries";
 
-/**
- * Início, decision first (spec §3.9): what needs the customer, each step
- * tagged with its owner; what the laboratory is doing for them; how the
- * fleet stands (plain counts, each opening the list it counts); the next
- * instruments to fall due. Certificates and the full order history live in
- * Documentos and Pedidos, not here.
- */
 export function DashboardPage() {
   const { data, isLoading, isError, isFetching, refetch } = useOverview();
-  // Out-of-tolerance events awaiting the customer's §7.1.5.2 impact assessment
-  // and §7.10 notices awaiting acknowledgement: inputs of the checklist.
   const ootEvents = useOotEvents("OPEN");
   const ootNotices = useOotNotifications();
-  // Which overdue instruments are already at the laboratory: the overview
-  // only counts them, the fleet list says `inLab` (fetched only when any is
-  // overdue).
   const overdueAssets = useOverdueAssets((data?.equipment.overdue ?? 0) > 0);
   const overdue = overdueAssets.data
     ? splitOverdue(overdueAssets.data.data)
@@ -152,10 +140,6 @@ export function DashboardPage() {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Checklist                                                                  */
-/* -------------------------------------------------------------------------- */
-
 function SectionTitle({
   id,
   title,
@@ -215,7 +199,6 @@ function ChecklistRow({ item }: { item: ChecklistItem }) {
           </span>
         </span>
         {item.owner === "you" ? (
-          // Looks like a button; the whole row is the one link.
           <span
             aria-hidden
             className={cn(
@@ -247,7 +230,6 @@ function YourChecklist({
 }: {
   items: Array<ChecklistItem>;
   loading: boolean;
-  /** What could not be checked, in words ("os instrumentos vencidos"). */
   failedFeeds: Array<"oot" | "overdue">;
   retrying: boolean;
   onRetry: () => void;
@@ -294,8 +276,6 @@ function YourChecklist({
         </Card>
       ) : null}
       {failedFeeds.length > 0 ? (
-        // The all-clear needs every input: with a feed failed, "nothing
-        // pending" would be a claim nobody checked.
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
           <p className={cn("text-sm text-pretty", STATUS_TONE.warning.text)}>
             {failedFeedsMessage(failedFeeds)}
@@ -341,10 +321,6 @@ function LabChecklist({ items }: { items: Array<ChecklistItem> }) {
     </section>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Fleet strip: plain counts                                                  */
-/* -------------------------------------------------------------------------- */
 
 function FleetCount({
   label,
@@ -392,15 +368,6 @@ function FleetCount({
   );
 }
 
-/**
- * The fleet in four plain counts. The three due buckets partition the
- * dated fleet (with "sem data" they add up to the total, said below), each
- * opening Instrumentos on the same filter. "Fora de tolerância" counts the
- * instruments with an open out-of-tolerance event (a different axis, not a
- * fourth bucket); no list filters by it, so it is not a link, and the
- * instruments are the "Avaliar o impacto" steps of the checklist.
- */
-/** What the checklist could not load, as one sentence. */
 function failedFeedsMessage(feeds: ReadonlyArray<"oot" | "overdue">): string {
   const oot = feeds.includes("oot");
   const overdue = feeds.includes("overdue");
@@ -488,10 +455,6 @@ function FleetStrip({
     </section>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Upcoming dues                                                              */
-/* -------------------------------------------------------------------------- */
 
 function UpcomingDue({ total }: { total: number }) {
   const { data, isLoading, isError, refetch, isFetching } = useUpcomingDue();
@@ -594,14 +557,9 @@ function UpcomingDue({ total }: { total: number }) {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Per-unit breakdown: only for a consolidated (group) view                   */
-/* -------------------------------------------------------------------------- */
-
 function UnitBreakdown() {
   const { data } = useUnitSummary();
   const units = data?.units ?? [];
-  // Single-customer portals have nothing to break down.
   if (units.length <= 1) return null;
 
   return (

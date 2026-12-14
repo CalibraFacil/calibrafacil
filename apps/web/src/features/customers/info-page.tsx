@@ -258,7 +258,6 @@ function ClientInfoForm({
 }) {
   const navigate = useNavigate()
   const { activeOrganizationId } = useDashboardContextState()
-  // Finance and customer groups are cloud-only: shown whenever their calls can run.
   const { query: financialTimelineQuery, available: hasFinancial } =
     useCustomerFinancialTimelineData({ id: customerId })
   const { query: groupsQuery, available: hasCustomerGroups } =

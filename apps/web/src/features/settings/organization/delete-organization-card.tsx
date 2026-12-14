@@ -32,12 +32,6 @@ import { Textarea } from '@calibra-facil/ui/textarea'
 
 import { DangerRow } from '../danger-row'
 
-/**
- * Danger zone of the organization settings. Records retention:
- * "excluir" is a soft delete. The laboratory's regulated records are kept for
- * the retention period (10 years by default, never below 5), the laboratory is
- * locked and its API keys are revoked. Owner only (the API enforces it too).
- */
 export function DeleteOrganizationCard({
   organizationName,
 }: {
@@ -83,9 +77,7 @@ export function DeleteOrganizationCard({
     }
 
     toast.success(t`Organização excluída. Os registros foram mantidos.`)
-    // The laboratory is locked from now on: end this session and leave.
     await signOut().catch(() => undefined)
-    // Nothing cached may outlive the organization it belonged to.
     queryClient.clear()
     window.location.replace('/sign-in')
   }
@@ -111,19 +103,6 @@ export function DeleteOrganizationCard({
                 {t`Os registros regulados são mantidos durante o período de retenção (10 anos por padrão, nunca menos de 5) e só podem ser removidos depois dele. A organização será bloqueada e esta sessão será encerrada.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
-            {/* Every line below is what `softDeleteLabOrganization`
-                (apps/api/src/domains/org/records-retention.ts) and
-                docs/architecture/records-retention.md say happens:
-                - "Ninguém consegue entrar": the organization is SUSPENDED, so
-                  `requireOrganization` (middleware/permission.ts) answers 403
-                  to every member, and the sign-in lookups skip it.
-                - "chaves de API revogadas": the same transaction revokes every
-                  active key and writes the audit rows.
-                - kept: the evidence foreign keys are RESTRICT and the purge job
-                  only runs when an operator enables it; the public verification page ignores the
-                  organization's lifecycle.
-                Not claimed: the client portal. It checks the CLIENT
-                organization, which this does not touch. */}
             <div className="grid gap-3 text-sm sm:grid-cols-2">
               <div className="rounded-lg border border-destructive/32 bg-destructive/4 p-3">
                 <p className="font-medium">{t`O que muda agora`}</p>

@@ -1,3 +1,2 @@
-# The lab app is private by default. The public project site lives in apps/site.
 User-agent: *
 Disallow: /

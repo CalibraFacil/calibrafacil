@@ -38,7 +38,6 @@ import {
 import { developmentPath, docsBasePath, selfHostingPath } from "@/lib/site";
 import { docsStrings, uiTranslations } from "@/lib/translations";
 
-/** The language of the page the dialog opens on (fumadocs' provider has it). */
 function useLang(): Lang {
   const { locale } = useI18n();
   return locale !== undefined && isLang(locale) ? locale : defaultLanguage;
@@ -53,11 +52,6 @@ type ListItem = NonNullable<
   ComponentProps<typeof SearchDialogList>["items"]
 >[number];
 
-/**
- * Renders nothing for the result that is not highlighted. For the one that is,
- * it publishes its id (activeOption) from a ref callback: it runs when the
- * highlight moves here, which is when the input has to point at it.
- */
 function ActiveOptionMarker({ resultId }: { resultId: string }) {
   const { active } = useSearchList();
   if (active !== resultId) return null;
@@ -71,15 +65,6 @@ function ActiveOptionMarker({ resultId }: { resultId: string }) {
   );
 }
 
-/**
- * A result as an option of the results listbox (the base item is a bare
- * button). fumadocs calls this as a function, not as a component: no hooks
- * here, the marker is the component.
- *
- * An option is not a tab stop: the arrow keys move the highlight
- * (`aria-activedescendant` on the input points at it) and Enter opens it, so
- * Tab goes from the field to the close button instead of through every result.
- */
 function ResultOption(props: ListItemProps) {
   return (
     <>
@@ -94,12 +79,6 @@ function ResultOption(props: ListItemProps) {
   );
 }
 
-/**
- * After a result is chosen the dialog closes and the router moves to its page,
- * and focus would be left on the body. It goes to the new page's title (or to
- * the heading the result names) once the page is there: the router changes the
- * pathname when the new page renders.
- */
 function focusDestination(url: string) {
   const { pathname, id } = destinationOf(url, docsBasePath);
   let attempts = 0;
@@ -110,7 +89,6 @@ function focusDestination(url: string) {
         document.querySelector<HTMLElement>("#nd-page h1") ??
         document.getElementById("nd-page");
       if (target) {
-        // A heading is not focusable by itself; -1 lets a script focus it.
         if (!target.hasAttribute("tabindex")) {
           target.setAttribute("tabindex", "-1");
         }
@@ -124,7 +102,6 @@ function focusDestination(url: string) {
   window.setTimeout(attempt, 50);
 }
 
-/** The visible button that opens the search: where focus goes back to when the page had none. */
 function searchTrigger(): HTMLElement | null {
   const triggers = document.querySelectorAll<HTMLElement>(
     "button[data-search-full], button[data-search]",
@@ -140,12 +117,10 @@ function searchTrigger(): HTMLElement | null {
   return null;
 }
 
-/** The text of a result with its `<mark>`ed words (lib/search-client.ts) as the list shows them. */
 function Highlighted({ content }: { content: string }) {
   let offset = 0;
   const parts: ReactNode[] = [];
   for (const part of content.split(/(<mark>.*?<\/mark>)/g)) {
-    // Where the part starts in the text: no two parts share it.
     const key = offset;
     offset += part.length;
     parts.push(
@@ -161,12 +136,6 @@ function Highlighted({ content }: { content: string }) {
   return <>{parts}</>;
 }
 
-/**
- * A result that leaves the docs (a card to the guides in the repository), as
- * the list shows it: its trail says where it goes ("Repositório (GitHub)", in
- * the place of the docs' name), the arrow says it opens another site, and the
- * name a screen reader gives it says in which tab.
- */
 function ExternalResult({
   result,
   lang,
@@ -202,13 +171,6 @@ function ExternalResult({
   );
 }
 
-/**
- * A result as a row of the list. One that leaves the docs is an action of the
- * list, not a link for fumadocs to open: fumadocs opens an external result
- * with `window.open(url, "_blank")`, which hands the new tab a reference to
- * this page (`window.opener`), and focuses it. The action opens it with
- * `noopener` and nothing else.
- */
 function toListItem(result: SortedResult, lang: Lang): ListItem {
   if (!("external" in result) || result.external !== true) return result;
   return {
@@ -221,11 +183,6 @@ function toListItem(result: SortedResult, lang: Lang): ListItem {
   };
 }
 
-/**
- * What the list says when nothing matched: a reader looking for how to host
- * the system or for the code's design is pointed at the two sections for
- * people who run and change it.
- */
 function NoResults() {
   const lang = useLang();
   const text = docsStrings[lang];
@@ -254,7 +211,6 @@ function NoResults() {
   );
 }
 
-/** Search over the static index exported with the docs, ranked by title first (lib/search-client.ts). */
 export function DocsSearchDialog(props: SharedProps) {
   const lang = useLang();
   const text = docsStrings[lang];
@@ -262,16 +218,12 @@ export function DocsSearchDialog(props: SharedProps) {
     client: docsSearchClients[lang],
   });
   const results = Array.isArray(query.data) ? query.data : null;
-  // The same array until the results change: the list puts the highlight back
-  // on the first row whenever it gets a new one.
   const items = useMemo(
     () => results?.map((result) => toListItem(result, lang)) ?? null,
     [results, lang],
   );
   const hasResults = items !== null && items.length > 0;
 
-  // The highlighted result, as the input's active descendant: only while that
-  // result is in the list.
   const highlighted = useSyncExternalStore(
     activeOption.subscribe,
     activeOption.get,
@@ -283,9 +235,6 @@ export function DocsSearchDialog(props: SharedProps) {
     ? (highlighted ?? undefined)
     : undefined;
 
-  // Focus goes back to what opened the dialog, whether the click on the
-  // search button or Ctrl+K from the page (the button then), unless a result
-  // was chosen: that moves to another page.
   const opener = useRef<HTMLElement | null>(null);
   const chosen = useRef(false);
 
@@ -295,9 +244,6 @@ export function DocsSearchDialog(props: SharedProps) {
       onSearchChange={setSearch}
       isLoading={query.isLoading}
       onSelect={(item) => {
-        // A card that leaves the docs is an action: it opened its own tab and
-        // the dialog closed, and focus goes back to the opener like it does on
-        // Esc. Only a page of the docs takes it away.
         if (item.type === "action") return;
         chosen.current = true;
         focusDestination(item.url);
@@ -307,7 +253,6 @@ export function DocsSearchDialog(props: SharedProps) {
       <SearchDialogOverlay />
       <SearchDialogContent
         onOpenAutoFocus={() => {
-          // Radix has not moved focus yet: this is the element that had it.
           chosen.current = false;
           opener.current =
             document.activeElement instanceof HTMLElement &&
@@ -335,7 +280,6 @@ export function DocsSearchDialog(props: SharedProps) {
             aria-controls={hasResults ? LIST_ID : undefined}
             aria-activedescendant={activeDescendant}
           />
-          {/* The visible label is "ESC": the name has to contain it. */}
           <SearchDialogClose aria-label={text.searchCloseLabel} />
           <p role="status" className="sr-only">
             {resultsStatus(

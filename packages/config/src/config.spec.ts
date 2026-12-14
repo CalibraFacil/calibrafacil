@@ -15,7 +15,6 @@ import {
 
 const SECRET_SENTINEL = "s3cr3t-sentinel-value-0123456789";
 
-/** Every value a production API needs, with throwaway values. */
 function productionEnv(
   overrides: Record<string, string | undefined> = {},
 ): Record<string, string | undefined> {
@@ -167,7 +166,6 @@ describe("REQ-CFG-1 defaults", () => {
       }
     }
 
-    // Blank is unset, as everywhere else.
     expect(loadApiConfig({ DOCUMENT_WORKER_URL: "  " }).jobs.mode).toBe(
       "local",
     );
@@ -246,7 +244,6 @@ describe("REQ-CFG-1 required in production", () => {
     expect(() => loadApiConfig({ NODE_ENV: "production" })).toThrow(
       ConfigError,
     );
-    // Platform variables no longer imply production.
     expect(() => loadApiConfig({ VERCEL: "1" })).not.toThrow();
   });
 
@@ -273,7 +270,6 @@ describe("REQ-CFG-1 required in production", () => {
       expect(named).toContain(name);
       expect(error.message).toContain(name);
     }
-    // Cross-variable rules are reported in the same pass.
     expect(error.message).toContain("R2_ACCOUNT_ID or R2_ENDPOINT");
     expect(error.message).toContain("SMTP_HOST or RESEND_API_KEY");
     expect(error.message).toContain("api");
@@ -310,7 +306,6 @@ describe("REQ-CFG-1 required in production", () => {
     const named = error.issues.map((issue) => issue.variable);
     expect(named).toContain("BETTER_AUTH_SECRET");
     expect(named).toContain("SIGNING_MASTER_KEY");
-    // Development keeps working with short placeholder secrets.
     expect(() =>
       loadApiConfig({
         BETTER_AUTH_SECRET: "short",

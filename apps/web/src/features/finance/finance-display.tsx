@@ -10,10 +10,6 @@ import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 
-// — Tone map. The finance statuses with a vocabulary (document, installment, export,
-//   agreement) read it from `@calibra-facil/shared`; this one is `satisfies Record<Union, SignalTone>` so that if a
-//   shared status enum gains a member, tsgo fails here until we classify it. —
-
 const BILLING_READINESS_TONE = {
   READY: 'info',
   BLOCKED: 'critical',
@@ -26,10 +22,6 @@ export function billingReadinessTone(
 ): SignalTone {
   return BILLING_READINESS_TONE[status]
 }
-
-// — String-accepting variants. The API hands back loose `string`s for status
-//   fields; these parse-then-map so callers stay free of `as` assertions and
-//   unknown values degrade gracefully to `neutral`. —
 
 export function billingDocumentToneOf(status: string): SignalTone {
   const known = BILLING_DOCUMENT_STATUS.parse(status)
@@ -46,13 +38,6 @@ export function exportStatusToneOf(status: string): SignalTone {
   return known ? BILLING_DOCUMENT_EXPORT_STATUS.tone(known) : 'neutral'
 }
 
-/**
- * Canonical money rendering: tabular-nums so columns of values align and a
- * digit never jumps as it changes (pt-BR: "R$ 1.234,56"). `tone` tints the
- * value for at-a-glance reads (e.g. overdue balances); neutral keeps the text
- * colour. `muted` dims zero/empty values so a wall of "R$ 0,00" recedes.
- * Right-align it in a table cell (`text-end`).
- */
 export function Money({
   cents,
   currency,

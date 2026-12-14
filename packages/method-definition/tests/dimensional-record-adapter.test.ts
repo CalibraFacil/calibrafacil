@@ -5,11 +5,6 @@ import {
   dimensionalInputFromMethodRecord,
 } from "../src/dimensional";
 
-// The record adapter feeds BOTH the API write-gate and the read-only audit
-// script, so it must map the untyped persisted/payload shape (dataFields /
-// formulas / measurementModels) to the checker input without throwing on
-// partial rows.
-
 describe("dimensionalInputFromMethodRecord", () => {
   test("flattens scalar fields, table columns and formulas (with units)", () => {
     const input = dimensionalInputFromMethodRecord({

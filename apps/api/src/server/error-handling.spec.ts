@@ -4,10 +4,6 @@ import { HTTPException } from "hono/http-exception";
 import { applyErrorHandling, type ErrorHandlingDeps } from "./error-handling";
 import type { Env } from "./env";
 
-// Unit tier for the onError hook: uncaught route errors become a
-// structured report + generic JSON 500; intentional HTTPExceptions pass
-// through untouched. The reporter/flush are injected — no network, no env.
-
 function makeApp(deps: ErrorHandlingDeps) {
   const app = new Hono<{ Bindings: Env }>();
   applyErrorHandling(app, deps);
@@ -54,7 +50,6 @@ describe("applyErrorHandling", () => {
       surface: "api",
       tags: { method: "GET", path: "/api/jobs/:id" },
     });
-    // The event must be flushed before the handler returns.
     expect(deps.flush).toHaveBeenCalledTimes(1);
   });
 

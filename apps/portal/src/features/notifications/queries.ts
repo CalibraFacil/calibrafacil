@@ -14,11 +14,6 @@ import type { PortalNotificationType } from "@calibra-facil/schemas";
 import { usePortalKeys } from "@/lib/portal-keys";
 import { portalApi } from "@/lib/portal-api";
 
-/**
- * General in-app notification center. The shapes are the
- * contracts of `/api/portal/notifications` and `/notification-preferences`.
- */
-
 export type NotificationFeedPage = PortalNotificationFeedResponse;
 export type PortalNotificationItem = NotificationFeedPage["data"][number];
 
@@ -26,10 +21,6 @@ export type NotificationPreferences = PortalNotificationPreferencesResponse;
 export type NotificationChannels =
   NotificationPreferences["preferences"][string];
 
-/**
- * Bell badge. Polled — the portal has no realtime channel by design; a
- * once-a-minute count is plenty for a surface visited a few times a week.
- */
 export function useUnreadNotificationCount() {
   const keys = usePortalKeys();
   return useQuery({
@@ -45,7 +36,6 @@ export function useUnreadNotificationCount() {
   });
 }
 
-/** Cursor-paginated feed; fetched only while the popover/page is open. */
 export function useNotificationFeed(enabled: boolean) {
   const keys = usePortalKeys();
   return useInfiniteQuery({
@@ -123,11 +113,6 @@ export type UpdatePreferencesInput = {
   preferences?: Partial<Record<PortalNotificationType, NotificationChannels>>;
 };
 
-/**
- * Optimistic: toggles must flip instantly. The cache is patched from the
- * partial input; on error it rolls back, and it always settles by refetching
- * the server truth.
- */
 export function useUpdateNotificationPreferences() {
   const keys = usePortalKeys();
   const queryClient = useQueryClient();

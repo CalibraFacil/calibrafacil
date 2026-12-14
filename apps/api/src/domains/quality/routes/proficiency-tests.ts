@@ -40,14 +40,6 @@ import { notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
-/**
- * Proficiency Testing Router - ISO/IEC 17025 §7.7.2
- *
- * PT register (rounds + provider reports scored per ISO 13528) and the
- * risk-based participation plan (NIT-DICLA-026 §9.4, 4-year default cycle).
- * Unsatisfactory results auto-open a CAPA (§7.7.3).
- */
-
 function computeResultPoint(point: PtResultPointInput): PtResultPoint {
   let score: number | null = null;
   if (point.scoreType === "en") {
@@ -74,7 +66,6 @@ function computeResultPoint(point: PtResultPointInput): PtResultPoint {
       point.refUncertainty ?? 0,
     );
   }
-  // An uncomputable score must never read as a pass (§7.7.3).
   const verdict: PtScoreVerdict =
     score === null ? "unsatisfactory" : classifyScore(point.scoreType, score);
   return {
@@ -120,7 +111,6 @@ function nextPtDueDay(
   );
 }
 
-/** The laboratory's PT round, or a 404. */
 async function requireProficiencyTest(
   id: number,
   organizationId: string,
@@ -145,7 +135,6 @@ async function requireProficiencyTest(
   return round;
 }
 
-/** A reference standard of the laboratory, or a 404. */
 async function requireLabStandard(
   standardId: number,
   organizationId: string,
@@ -312,9 +301,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /plan - Participation plan (NIT-DICLA-026 §9.4)
-// =========================================================================
 mount(
   proficiencyTestsRouter,
   PREFIX,
@@ -348,7 +334,6 @@ mount(
   async (c, { body: input }) => {
     const member = c.get("member");
 
-    // A body-supplied unit must be one the caller can access (403 otherwise).
     const planUnitId =
       input.unitId == null
         ? null
@@ -557,7 +542,6 @@ mount(
     const member = c.get("member");
     const id = params.id;
 
-    // Tenant check before exposing the (FK-less) audit trail
     return await orgDb(member.organizationId).transaction(async (tx) => {
       await requireProficiencyTest(id, member.organizationId, tx);
 
@@ -600,7 +584,6 @@ mount(
           );
         }
 
-        // A body-supplied unit must be one the caller can access (403 otherwise).
         const testUnitId =
           input.unitId == null
             ? null
@@ -648,9 +631,6 @@ mount(
   },
 );
 
-// =========================================================================
-// PUT /:id - Update a PT round (metadata only; results via /:id/results)
-// =========================================================================
 mount(
   proficiencyTestsRouter,
   PREFIX,
@@ -737,12 +717,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/results - Enter the provider's final report.
-// Scores + verdicts are computed server-side (ISO 13528); unsatisfactory
-// results auto-open a CAPA (§7.7.3) and a satisfactory round advances the
-// participation-plan clock for its scope part.
-// =========================================================================
 mount(
   proficiencyTestsRouter,
   PREFIX,
@@ -765,8 +739,6 @@ mount(
         const overallStatus = overallStatusFromResults(results);
         const resultReportedAt = new Date(input.resultReportedAt);
 
-        // §7.7.3 auto-escalation — guarded against double-escalation like the
-        // NC escalate-to-capa flow.
         let capaId = existing.capaId;
         if (overallStatus === "unsatisfactory" && !existing.capaId) {
           const failedPoints = results
@@ -827,7 +799,6 @@ mount(
           },
         });
 
-        // Advance the 4-year compliance clock for this scope part
         if (overallStatus === "satisfactory") {
           const [planItem] = await ctx.o
             .select()
@@ -895,7 +866,6 @@ mount(
         );
       }
 
-      // Audit rows are FK-less on purpose — the trail survives the delete.
       await ctx.audit("proficiencyTest", id, { action: "delete" });
     });
     return { message: "Ensaio removido" };

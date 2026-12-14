@@ -1,12 +1,3 @@
-/**
- * public-api-v2-error-bodies.int.spec.ts: what an API-key holder is told when a
- * write fails for a reason that is not a refusal.
- *
- * A failed query's message carries the SQL and the bound row values. The lab's
- * organization id is one such value (every statement is org-scoped), so it
- * stands for the row data: it must reach neither the response nor the
- * idempotency record, while the cause still reaches the redacted error log.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import { publicApiIdempotencyKey } from "@calibra-facil/db/schema";
@@ -38,7 +29,6 @@ describe("POST /jobs when the database fails", () => {
       scopes: [...PUBLIC_API_SCOPES],
     });
 
-    // The first statement of the job creation reads `asset`: take it away.
     await db.execute(sql`ALTER TABLE asset RENAME TO asset_away`);
     let response: Response;
     try {
@@ -73,7 +63,6 @@ describe("POST /jobs when the database fails", () => {
     });
     expect(text).not.toContain(LAB_ID);
     expect(text).not.toContain("Failed query");
-    // A server error is not a final answer: the retry runs again.
     expect(await db.select().from(publicApiIdempotencyKey)).toEqual([]);
     const logged = stderr.mock.calls.map((call) => String(call[0])).join("\n");
     expect(logged).toContain("Failed query");

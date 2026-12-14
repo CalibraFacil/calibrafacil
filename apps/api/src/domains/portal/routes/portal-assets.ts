@@ -1,5 +1,3 @@
-// The portal's instruments: list, detail, interval insight and setting, drift series.
-
 import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
@@ -58,11 +56,6 @@ import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 
-// The portal routes assets by the opaque `publicId` (uuid) so URLs never
-// expose the enumerable serial id; plain numeric params stay accepted so
-// pre-existing links and integrations keep working. Resolves to the internal
-// serial id or null when the param matches nothing. Scope checks still happen
-// downstream — this only translates the identifier.
 async function resolvePortalAssetIdParam(
   o: Pick<OrgDb, "select">,
   param: string,
@@ -79,11 +72,6 @@ async function resolvePortalAssetIdParam(
   return row?.id ?? null;
 }
 
-/**
- * Portal routes - endpoints specific to the client portal.
- * These routes handle client-facing functionality.
- * Uses Portal auth (portal_session cookie) for authentication.
- */
 const PREFIX = "/api/portal";
 
 export const portalAssetsRouter = createRouter<{
@@ -153,8 +141,6 @@ mount(
         nextCalibrationDate: asset.nextCalibrationDate,
         lastCalibrationDate: asset.lastCalibrationDate,
       }[sortBy];
-      // "nulls last" so unscheduled instruments don't lead a desc date sort;
-      // tie-break on tag for a stable page order.
       const primaryOrder =
         sortDir === "desc"
           ? sql`${sortColumn} desc nulls last`
@@ -193,7 +179,6 @@ mount(
         .limit(limit)
         .offset(offset);
 
-      // Latest approved certificate per instrument on this page, one query.
       const assetIds = assets.map((assetItem) => assetItem.id);
       const lastCertificateByAssetId = new Map<
         number,
@@ -291,12 +276,8 @@ mount(
           specifications: asset.specifications,
           lastCalibrationDate: asset.lastCalibrationDate,
           nextCalibrationDate: asset.nextCalibrationDate,
-          // Customer-owned calibration interval (§7.8.4.3 + ILAC-G24): the
-          // periodicity the customer sets/owns in the portal (for EVERY regime).
           calibrationIntervalMonths: asset.calibrationIntervalMonths,
           intervalSetBy: asset.intervalSetBy,
-          // Legal-metrology regime + the regulation-fixed verification
-          // periodicity (independent of the customer-owned interval; lab-recorded, read-only for the customer).
           metrologyRegime: asset.metrologyRegime,
           regulatedInterval: asset.regulatedInterval,
           nextLegalVerificationDate: asset.nextLegalVerificationDate,
@@ -355,7 +336,6 @@ mount(
         .orderBy(desc(calibrationJob.approvedAt))
         .limit(5);
 
-      // Hide certificateUrl for held releases.
       const certificates = await applyPortalCertificateReleaseGate(
         certificatesRaw,
         scope.labOrganizationId,
@@ -378,18 +358,6 @@ mount(
   },
 );
 
-// =========================================================================
-// PUT /notification-preferences - Update digest opt-in
-// =========================================================================
-// =========================================================================
-// GET /assets/:id/interval-insight - reliability-based suggestion (read-only)
-// =========================================================================
-// Computes the ILAC-G24 / NCSL RP-1 classification + suggestion from the asset's
-// approved as-found history. Tenant-scoped. Regime-agnostic (REQ-MLR-050): a
-// legal-metrology asset is analyzed like any other — there is NO LEGAL_FIXED
-// suppression; its mandatory legal-verification periodicity is a separate,
-// independent Track-2. This NEVER writes — the customer applies via PUT.
-// =========================================================================
 mount(
   portalAssetsRouter,
   PREFIX,
@@ -449,17 +417,11 @@ mount(
         )
         .orderBy(asc(calibrationJob.approvedAt));
 
-      // Family borrow-strength (REQ-ENGINE-FAMILY-001): only when this unit's own
-      // history is thin and it has a model to pool by; same assetType+model,
-      // tenant-scoped, excluding legal-metrology siblings.
       const singleKnown = rows.filter(
         (r) =>
           r.asFoundConformity === "CONFORMING" ||
           r.asFoundConformity === "NON_CONFORMING",
       ).length;
-      // Fetch the family whenever the unit itself would be INSUFFICIENT — matching the
-      // engine's gate (too few KNOWN cycles OR too little coverage). The family pool is
-      // tenant-scoped, same assetType+model, excludes legal-metrology + soft-deleted.
       const singleCoverageLow =
         rows.length > 0 &&
         singleKnown / rows.length < DEFAULT_INTERVAL_CONFIG.minCoverage;
@@ -498,13 +460,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /assets/:id/interval-insight/report - printable HTML report
-// =========================================================================
-// Self-contained, print-optimized HTML of the reliability analysis the customer
-// can save as a PDF. Explicitly NOT a calibration certificate (§7.8.4.3 disclaimer);
-// never rendered through the certificate path. Tenant-scoped, read-only.
-// =========================================================================
 portalAssetsRouter.get(
   "/assets/:id/interval-insight/report",
   ...requirePortalProtected,
@@ -572,9 +527,6 @@ portalAssetsRouter.get(
           r.asFoundConformity === "CONFORMING" ||
           r.asFoundConformity === "NON_CONFORMING",
       ).length;
-      // Fetch the family whenever the unit itself would be INSUFFICIENT — matching the
-      // engine's gate (too few KNOWN cycles OR too little coverage). The family pool is
-      // tenant-scoped, same assetType+model, excludes legal-metrology + soft-deleted.
       const singleCoverageLow =
         rows.length > 0 &&
         singleKnown / rows.length < DEFAULT_INTERVAL_CONFIG.minCoverage;
@@ -627,19 +579,6 @@ portalAssetsRouter.get(
   },
 );
 
-// =========================================================================
-// PUT /assets/:id/interval - Customer sets their OWN calibration interval
-// =========================================================================
-// The interval/periodicity is the equipment owner's decision, never the lab's
-// (ISO/IEC 17025:2017 §7.8.4.3 + ILAC-G24 / OIML D 10). Tenant scope (404) is
-// decided by the pure, unit-tested resolver `decidePortalIntervalWrite` — the
-// ONLY guard: the customer owns the calibration interval for every regime
-// (REQ-MLR-040/041; a legal instrument's regulation-fixed VERIFICATION
-// periodicity is a separate, lab-recorded track). `rationale` is the required
-// §7.5 technical record, persisted on the asset and the audit log.
-// `next_calibration_date` is derived from the asset's last-calibration date +
-// the chosen interval.
-// =========================================================================
 mount(
   portalAssetsRouter,
   PREFIX,
@@ -651,7 +590,6 @@ mount(
     const portalLabScope = await requirePortalLabScope(c);
 
     const { intervalMonths, rationale, source } = body;
-    // REQ-ENGINE-APPLY-001: applying an engine suggestion records `engine_applied`.
     const intervalSetBy =
       source === "engine" ? "engine_applied" : "customer_confirmed";
 
@@ -690,22 +628,14 @@ mount(
           scopedCustomerIds,
         });
 
-        // REQ-MLR-040/041: the only guard is tenant scope (404). The customer owns the
-        // calibration interval for every regime — a legal asset is NOT locked here.
         if (!decision.allowed) {
           throw notFound("asset_not_found", "Ativo nao encontrado");
         }
 
-        // `decision.allowed` guarantees a row matched; narrow explicitly for TS.
         if (!existing) {
           throw notFound("asset_not_found", "Ativo nao encontrado");
         }
 
-        // next = last + interval (REQ-INTERVAL-003). When the asset has no
-        // last-calibration date yet, the interval alone derives nothing — keep
-        // any pre-existing (grandfathered, pre-flip lab-set) next date instead
-        // of erasing it, so the asset does not silently drop out of the
-        // due-calibration reminders the moment the customer sets an interval.
         const nextCalibrationDate =
           deriveNextCalibrationDate(
             existing.lastCalibrationDate,
@@ -722,11 +652,6 @@ mount(
             intervalRationale: rationale,
             nextCalibrationDate,
           })
-          // Defense-in-depth: the portal tenant boundary is the customer
-          // (asset has no organizationId; org is derived via unit). Repeat the
-          // exact scope `decidePortalIntervalWrite` already proved — the asset's
-          // customer must be in the caller's in-scope set — so the UPDATE stays
-          // customer-scoped even if that guard is refactored away.
           .where(
             and(eq(asset.id, id), inArray(asset.customerId, scopedCustomerIds)),
           );
@@ -758,14 +683,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /assets/:id/drift-series - matched-point as-found margin series
-// =========================================================================
-// The data drift.ts regresses, exposed for the portal drift chart: per
-// positional point, the signed margin toward the 0 tolerance limit over
-// time + OLS regression. Degrades honestly: cycles without margins are
-// reported in coverage and simply absent from the series.
-// =========================================================================
 mount(
   portalAssetsRouter,
   PREFIX,

@@ -7,11 +7,6 @@ const base: SigningOutcomeInput = {
   hasUsableCertificate: false,
 };
 
-/**
- * Every case of the signing policy (platform key present), as the page's facts
- * and the outcome issuance must reach. The web summary and jobs-core's
- * `resolveSigningPolicy` both run over this table, so neither can drift.
- */
 export const SIGNING_OUTCOME_CASES: ReadonlyArray<
   readonly [string, SigningOutcomeInput, SigningOutcome]
 > = [

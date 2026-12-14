@@ -5,14 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
-// Spawn-the-real-oxlint test harness. Rules are exercised
-// through the actual `oxlint` binary against a temp fixture tree — the same
-// loader, parser and config resolution `pnpm lint` uses — instead of a mocked
-// rule-tester that could pass while the real integration is broken.
-//
-// Fixture files are written at their repo-shaped relative paths (e.g.
-// apps/web/src/features/x.tsx) because every rule scopes itself by path.
-
 const execFileAsync = promisify(execFile);
 
 const packageRoot = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -35,8 +27,6 @@ export async function lintFixtures(
       join(fixtureDir, ".oxlintrc.json"),
       JSON.stringify({
         jsPlugins: [pluginPath],
-        // Only the rule under test — default categories stay off so the
-        // outcome reflects exactly this rule.
         categories: { correctness: "off" },
         rules: {
           [`calibra/${ruleName}`]: "error",
@@ -78,11 +68,6 @@ export async function lintFixtures(
   }
 }
 
-/**
- * Lint real files of this repository with ONLY `ruleName` on (same loader and
- * parser as `pnpm lint`). For ratchet tests that must see the live source:
- * a baseline that no longer matches the code, in either direction.
- */
 export async function lintRepoPaths(
   ruleName: string,
   paths: string[],
@@ -126,7 +111,6 @@ export async function lintRepoPaths(
   }
 }
 
-/** Expect the rule to pass (exit 0, no diagnostic from this rule). */
 export async function expectClean(
   ruleName: string,
   files: Record<string, string>,
@@ -139,7 +123,6 @@ export async function expectClean(
   }
 }
 
-/** Expect the rule to fail with its own diagnostic. */
 export async function expectViolation(
   ruleName: string,
   files: Record<string, string>,

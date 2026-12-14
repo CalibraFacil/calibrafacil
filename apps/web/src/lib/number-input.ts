@@ -11,13 +11,6 @@ import {
   type NumberInputResult,
 } from '@calibra-facil/shared/number-input'
 
-/**
- * What a person reads when the number they typed is refused for its
- * separators (`@calibra-facil/shared/number-input`): an ambiguous text names
- * its readings, a comma where the UI writes a decimal point says to use the
- * point. Null when the result is a number, blank, or plainly not a number (the
- * field says that in its own words).
- */
 export function numberRefusalMessage(
   text: string,
   result: NumberInputResult,
@@ -59,11 +52,6 @@ export type TypedNumber =
   | { ok: true; value: number }
   | { ok: false; reason: NumberInputRefusal; message: string }
 
-/**
- * A number typed in a form field, read in the UI's language by the one shared
- * reader, with the message to show when it is refused (blank included: the
- * caller decides first whether blank is allowed).
- */
 export function readTypedNumber(
   text: string,
   options: NumberInputOptions = {},
@@ -80,12 +68,6 @@ export function readTypedNumber(
   }
 }
 
-/**
- * A placeholder that shows an example number, written in the UI's language
- * ("Ex.: 0,02" in pt-BR, "e.g. 0.02" in en): exactly `decimals` places, no
- * grouping, as the field reads it. `prefix` keeps the spelling each form
- * already used ("Ex.:", "ex.:" or "Ex:").
- */
 export function numberExamplePlaceholder(
   value: number,
   decimals: number,
@@ -102,12 +84,6 @@ export function numberExamplePlaceholder(
   }
 }
 
-/**
- * The message for a number field's text when the reader refuses it for its
- * separators (a comma in en, or an ambiguous text), else null. A field shows
- * it (`aria-invalid` and its title) instead of storing anything. In pt-BR a
- * field without grouping never gets one: it reads a comma or a point.
- */
 export function numberFieldRefusal(
   text: string,
   options: Pick<NumberInputOptions, 'grouping'> = {},

@@ -55,7 +55,6 @@ describe("resolveTsaConfig (#646 / CMP-03)", () => {
     expect(generic?.icpBrasilConformant).toBe(false);
     expect(generic?.headers).toBeUndefined();
 
-    // Anything but the literal "true" stays false.
     const almost = resolveTsaConfig({
       SIGNING_TSA_URL: "https://act.example",
       SIGNING_TSA_ICP_CONFORMANT: "TRUE ",

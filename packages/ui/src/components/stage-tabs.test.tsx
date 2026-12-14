@@ -92,7 +92,6 @@ describe("StageTabs", () => {
     expect(blocked.getAttribute("aria-disabled")).toBe("true");
     expect(blocked.textContent).toContain("Disponível após a aprovação.");
     expect(blocked.hasAttribute("disabled")).toBe(false);
-    // The tooltip trigger does not rename the tab's slot.
     expect(blocked.getAttribute("data-slot")).toBe("tabs-tab");
   });
 
@@ -117,8 +116,6 @@ describe("StageTabs", () => {
     );
     expect(list).toBeTruthy();
     if (!list) return;
-    // jsdom has no layout: give the list a phone-sized box and the tabs
-    // positions, then let the list measure itself.
     Object.defineProperty(list, "clientWidth", { value: 200 });
     Object.defineProperty(list, "scrollWidth", { value: 600 });
     const active = screen.getByRole("tab", { name: /Revisão/ });
@@ -129,7 +126,6 @@ describe("StageTabs", () => {
     expect(list.hasAttribute("data-fade-end")).toBe(true);
     expect(list.hasAttribute("data-fade-start")).toBe(false);
 
-    // Opening another stage scrolls it into view (on the next frame).
     fireEvent.click(active);
     await act(
       () => new Promise((resolve) => requestAnimationFrame(() => resolve(0))),
@@ -146,8 +142,6 @@ describe("StageTabs", () => {
     );
     expect(captions).toHaveLength(3);
     for (const caption of captions) {
-      // The tab trigger is `whitespace-nowrap`; below `sm` the caption is
-      // not, and it never truncates (no ellipsis, no overflow clip).
       expect(caption.className).toContain("max-sm:whitespace-normal");
       expect(caption.className).not.toMatch(/truncate|text-ellipsis/);
     }
@@ -206,7 +200,6 @@ describe("StageTabs", () => {
     expect(
       document.querySelector('[data-slot="stage-tabs-more"]'),
     ).not.toBeNull();
-    // Scrolled to the end: nothing left to hint at.
     list.scrollLeft = 300;
     fireEvent.scroll(list);
     expect(document.querySelector('[data-slot="stage-tabs-more"]')).toBeNull();

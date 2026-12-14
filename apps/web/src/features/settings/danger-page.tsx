@@ -72,8 +72,6 @@ export function DangerSettingsPage() {
         open={signOutDialogOpen}
         onOpenChange={setSignOutDialogOpen}
         destructive
-        // Another settings write in flight (`isUpdating`) holds the confirmation
-        // too: ending every session under it would race that request.
         pending={isSigningOut || isUpdating}
         title={t`Sair de todos os dispositivos?`}
         description={t`Todas as suas sessões ativas serão encerradas, incluindo esta, e você precisará entrar novamente. Os dados do laboratório continuam como estão.`}

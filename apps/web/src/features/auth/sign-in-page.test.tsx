@@ -30,7 +30,6 @@ vi.mock('@calibra-facil/auth/client', () => ({
   signIn: {},
 }))
 
-// WebGL: not what this page test is about.
 vi.mock('@/features/auth/components/auth-shader-panel', () => ({
   AuthShaderPanel: () => null,
 }))
@@ -102,7 +101,6 @@ describe('SignInPage SSO', () => {
     expect(mocks.start).toHaveBeenCalledWith({
       body: { redirectPath: '/dashboard/jobs' },
     })
-    // The slug form is not offered next to it.
     expect(
       screen.queryByRole('button', { name: 'Entrar com SSO corporativo' }),
     ).toBeNull()

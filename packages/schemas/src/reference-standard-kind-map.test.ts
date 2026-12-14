@@ -17,7 +17,6 @@ describe("reference-standard-kind ↔ quantity-kind adapter", () => {
   it("every mapped quantity kind is a real unit kind", () => {
     for (const kind of ReferenceStandardKindSchema.options) {
       for (const quantity of quantityKindForReferenceStandardKind(kind)) {
-        // canonicalUnitFor only returns a unit for a known QuantityKind.
         expect(canonicalUnitFor(quantity)).toBeTruthy();
       }
     }

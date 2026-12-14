@@ -1,16 +1,5 @@
 import { rawEnv, readRuntimeConfig } from "@calibra-facil/config";
 
-/**
- * The client's address, for the audit trail, rate limits and throttles.
- *
- * The connection's peer (`REMOTE_ADDRESS`, set by the Bun entry from the socket)
- * is the client unless reverse proxies stand in front of the API. Each trusted
- * proxy appends the address it received the request from to X-Forwarded-For, so
- * with `TRUSTED_PROXY_HOPS` = n the client is the n-th entry from the right.
- * Anything further left was written by the client itself and is never believed;
- * nor are `X-Real-IP` and `CF-Connecting-IP`. With 0 hops (the default) the
- * forwarded headers are ignored altogether.
- */
 export function clientIp(c: ClientIpContext): string | null {
   const peer = remoteAddressOf(c.env);
   const hops = trustedProxyHops(c.env);

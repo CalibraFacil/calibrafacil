@@ -9,12 +9,6 @@ import {
   isUniqueViolationOf,
 } from "./db-errors";
 
-// Supports REQ-SEC-TAG-005a: the tag-conflict catch relies on recognizing a
-// Postgres unique_violation (23505) even when postgres-js wraps it in a Drizzle
-// `DrizzleQueryError` whose own `code` is undefined and the real 23505 lives on
-// `.cause`. A regression to a bare `error.code === "23505"` check would 500
-// cross-org duplicates; these assertions pin the recursive unwrap.
-
 describe("db-errors: isUniqueViolation / extractPgErrorCode", () => {
   it("detects a bare PostgresError (code on the top-level object)", () => {
     const bare = { code: "23505", constraint_name: "asset_tag_unique" };
@@ -23,8 +17,6 @@ describe("db-errors: isUniqueViolation / extractPgErrorCode", () => {
   });
 
   it("detects a Drizzle-wrapped error (own code undefined, 23505 on .cause)", () => {
-    // Shape mirrors DrizzleQueryError over postgres-js: outer `.code` is
-    // undefined, the real SQLSTATE is on the wrapped cause.
     const wrapped = {
       name: "DrizzleQueryError",
       code: undefined,
@@ -49,8 +41,6 @@ describe("db-errors: isUniqueViolation / extractPgErrorCode", () => {
 });
 
 describe("db-errors: isUniqueViolationOf / extractPgConstraintName", () => {
-  // Supports REQ-CREL-006 / REQ-AUTOSEND-001: the 409 mapping must fire only for
-  // the org-default index, so a 23505 on any other index keeps surfacing as 500.
   const wrappedDefault = {
     name: "DrizzleQueryError",
     code: undefined,

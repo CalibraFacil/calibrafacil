@@ -1,18 +1,3 @@
-/**
- * sync-protocol.int.spec.ts: the typed, versioned desktop push protocol, against
- * real Postgres and the real sync middleware (only the better-auth session, the
- * queue and the notifications are faked).
- *
- *   REQ-SP-2  an event that fails its schema is refused for good (a permanent
- *             code, so the desktop dead-letters it), never a 500, never a retry loop
- *   REQ-SP-3  each event is applied in its own transaction with its audit rows
- *             and its idempotency record; a failure rolls back that event only
- *   REQ-SP-4  re-pushing an applied event returns the original result, applies nothing
- *   REQ-SP-5  a job execution made against a stale base is a conflict, not an overwrite
- *   REQ-SP-6  a minimum desktop version: older desktops are told to update (the
- *             queue is untouched) and the legacy calibration-record exemption ends
- */
-
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
@@ -284,7 +269,6 @@ describe("REQ-SP-2: an event that fails its schema is refused for good", () => {
     for (const rejection of body.rejected) {
       expect(classifyOutboxRejection(rejection.code)).toBe("permanent");
     }
-    // Named by their position in the batch, not by an empty id.
     expect(body.rejected.map((rejection) => rejection.eventId)).toEqual([
       "batch-index:0",
       "batch-index:2",
@@ -392,11 +376,9 @@ describe("REQ-SP-3: one transaction per event", () => {
         code: "DESKTOP_SYNC_APPLY_FAILED",
       }),
     ]);
-    // The failed event left nothing: no asset, no asset audit row, no claim.
     expect(await assetsByTag("SP3-FAIL")).toEqual([]);
     expect(await claimsFor("evt-sp3-fail")).toEqual([]);
     expect(await eventLogFor("evt-sp3-fail")).toEqual([]);
-    // The neighbours are complete: state, domain audit row, sync audit row, claim.
     for (const [eventId, tag] of [
       ["evt-sp3-ok-1", "SP3-OK-1"],
       ["evt-sp3-ok-2", "SP3-OK-2"],
@@ -606,8 +588,6 @@ describe("REQ-SP-5: a job execution made against a stale base is a conflict", ()
       const world = await seedWorld();
       await setJobUpdatedAt(world.jobId, BASE);
       const before = await jobRow(world.jobId);
-      // After the check, before the write: someone else saves the worksheet.
-      // The status stays IN_PROGRESS, so only the updatedAt moves.
       changeJobBeforeNextTransaction(world.jobId, {
         data: { foreign: "write" },
         updatedAt: new Date(NEWER),
@@ -781,7 +761,6 @@ describe("REQ-SP-5: a job execution made against a stale base is a conflict", ()
         ? String(accepted.updatedAt)
         : null;
     expect(anchor).not.toBeNull();
-    // Someone else saves the job after the desktop's accepted write.
     await setJobUpdatedAt(
       world.jobId,
       new Date(Date.parse(anchor ?? BASE) + 60 * 60 * 1000).toISOString(),
@@ -817,7 +796,6 @@ describe("REQ-SP-6: the minimum desktop version", () => {
         version: "0.2.9",
       },
       {
-        // A build that reports a current version but speaks protocol 2 cannot exist; refused anyway.
         options: {
           protocolVersion: 2,
           desktopVersion: SYNC_DESKTOP_VERSION_FLOOR,
@@ -955,7 +933,6 @@ describe("REQ-SP-6: the minimum desktop version", () => {
       world,
       [
         executionEvent(world, "evt-sp6-legacy", "submit_local_execution", {
-          // What a build before the stamp wrote: no stamp, location null.
           payload: {
             executionPayloadVersion: undefined,
             calibrationLocationSnapshot: null,

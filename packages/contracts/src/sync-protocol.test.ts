@@ -35,7 +35,6 @@ const envelope = {
   localVersion: 0,
 };
 
-/** One valid event per member of the union: [entityType, operation, payload]. */
 const SAMPLES = [
   ["asset", "create_local_asset", { name: "Balança", tag: "B-1" }],
   ["calibration_job", "save_local_execution", { remoteId: 7, data: {} }],
@@ -122,8 +121,6 @@ describe("SyncCommand union (REQ-SP-1)", () => {
     expect(isRegulatedSyncOperation("create_local_asset")).toBe(false);
     expect(isRegulatedSyncOperation("approve_from_the_future")).toBe(false);
 
-    // The retired creations count too: one left in an upgraded outbox and refused still
-    // holds back what refers to its record.
     expect(sorted(SYNC_CREATE_OPERATIONS)).toEqual([
       "create_local_asset",
       "create_local_attachment",
@@ -145,8 +142,6 @@ describe("SyncCommand union (REQ-SP-1)", () => {
     expect(isSyncOperationCarriedBy("create_local_attachment", 3)).toBe(false);
     expect(isSyncOperationCarriedBy("create_local_attachment", 4)).toBe(true);
     expect(isSyncOperationCarriedBy("create_local_asset", 3)).toBe(true);
-    // An operation outside the table (a retired one) always travels: the cloud refuses it
-    // with a precise code.
     expect(isSyncOperationCarriedBy("create_local_customer", 3)).toBe(true);
     expect(
       sorted(
@@ -388,7 +383,6 @@ describe("minimum desktop version (REQ-SP-6)", () => {
     expect(effectiveMinimumDesktopVersion("0.3.0-rc.1")).toBe(
       SYNC_DESKTOP_VERSION_FLOOR,
     );
-    // An unreadable value cannot lower it either.
     expect(effectiveMinimumDesktopVersion("soon")).toBe(
       SYNC_DESKTOP_VERSION_FLOOR,
     );

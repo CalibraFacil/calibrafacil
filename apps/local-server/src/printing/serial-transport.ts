@@ -1,7 +1,6 @@
 import { PrinterTransportError } from "./errors";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-// serialport is a native module; import it lazily (see usb-transport.ts).
 async function loadSerial() {
   try {
     return await import("serialport");
@@ -13,10 +12,6 @@ async function loadSerial() {
   }
 }
 
-/**
- * Send printer commands to a serial printer: open the port, write, drain (wait
- * for the bytes to leave the buffer), then close.
- */
 export async function sendCommandsOverSerial(
   connection: { path: string; baudRate: number },
   commands: string,

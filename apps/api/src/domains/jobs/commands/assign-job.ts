@@ -19,27 +19,10 @@ import {
   technicianNotFound,
 } from "./technician-assignment";
 
-/**
- * Assign a technician to a job: the ONE implementation behind the cloud route.
- *
- *   1. load the job (organization + unit scope)
- *   2. the transition table (`assign`): only DRAFT, IN_PROGRESS,
- *      REVIEW and REJECTED take a technician; CANCELED, GENERATING_PDF,
- *      APPROVED and SUPERSEDED are refused
- *   3. the technician: a member of the organization with an assignment in the
- *      job's unit (org admins and owners need none)
- *   4. ISO/IEC 17025 §6.2.5: an active competence for the instrument type of
- *      the job's service, once the organization keeps competence records
- *   5. the compare-and-set write and its audit row, in one transaction
- *
- * A refusal writes nothing. The status is kept. Notifying the technician is
- * the caller's, after the write.
- */
 export type AssignJobCommand = {
   actor: JobLifecycleActor;
   jobId: number;
   organizationId: string;
-  /** The units the caller may act in; `null` is organization-wide. */
   unitScope: UnitScope | null;
   technicianId: string;
 };
@@ -59,21 +42,14 @@ export type AssignJobResult =
     }
   | { status: "technician_not_found"; error: DomainError }
   | { status: "competence_missing"; error: DomainError }
-  /** The job left the status (or organization) it was judged in; nothing written. */
   | { status: "concurrent_update" };
 
 export function assignJob(command: AssignJobCommand): Promise<AssignJobResult> {
-  // One transaction that names the laboratory (row-level security): the read,
-  // the gates, the compare-and-set write and its audit row. See `editJob`.
   return orgDb(command.organizationId).transaction((o) =>
     assignJobIn(o, command),
   );
 }
 
-/**
- * The command inside the caller's transaction (`ctx.o` of a `withOrg`): the
- * route runs it there so the notification waits for the commit.
- */
 export async function assignJobIn(
   o: OrgDb,
   command: AssignJobCommand,

@@ -4,11 +4,6 @@ import { type R2Env } from "../../lib/storage";
 import { prepareCreateLocalAttachment } from "./apply-attachment";
 import { type PreparedDesktopEventSideEffects } from "./desktop-event-support";
 
-/**
- * What an event needs before its own transaction (see PreparedDesktopEventSideEffects):
- * only an attachment does (its bytes were uploaded through the attachment endpoints and are
- * verified here); every other operation gets nothing.
- */
 export async function prepareDesktopEventSideEffects(
   command: SyncCommand,
   memberData: MemberData,

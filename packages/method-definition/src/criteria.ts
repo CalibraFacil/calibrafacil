@@ -8,12 +8,6 @@ import type {
 const COMPARATORS = ["<=", ">=", "==", "!=", "<", ">"] as const;
 const LINE_TERMINATOR = /[\n\r\u2028\u2029]/;
 
-/**
- * Splits "left <op> right" at the first comparator that has a non-empty left
- * side. A scan rather than a regex: every lazy-group pattern for this shape
- * backtracks quadratically on input like "a<a<a<...\n" (CodeQL
- * js/polynomial-redos), and method definitions are compiled on the server.
- */
 function splitComparison(
   expression: string,
 ): { left: string; operator: string; right: string } | null {

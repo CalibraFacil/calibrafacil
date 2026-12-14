@@ -70,7 +70,6 @@ function formatJobDate(job: CustomerJob): string {
   )
 }
 
-/** The execution entry a row offers, by status (none once it left the bench). */
 function executionEntry(status: JobStatus) {
   if (status === 'DRAFT') return t`Iniciar execução`
   if (status === 'IN_PROGRESS' || status === 'REJECTED') {
@@ -131,8 +130,6 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
       <Link
         to="/dashboard/jobs/$id"
         params={{ id: jobRouteId(row.original) }}
-        // The row is the tab stop (Enter opens); the link stays for
-        // Cmd/Ctrl-click and a new tab.
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >
@@ -141,7 +138,6 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
     ),
   },
   {
-    // The flexible column: the name truncates first (tooltip), the tag never.
     accessorKey: 'assetName',
     header: () => t`Instrumento`,
     meta: columnFit({ flex: 'full' }),
@@ -202,7 +198,6 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
   },
 ]
 
-/** One calibration on a phone: number and status, instrument, date. */
 function CalibrationStackedRow({ job }: { job: CustomerJob }) {
   return (
     <StackedRow

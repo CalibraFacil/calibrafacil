@@ -1,19 +1,3 @@
-/**
- * Backfill the normalized mass_composition_profile catalog from the denormalized
- * compositionProfile:true entries currently copied onto every mass
- * reference_standard.certified_values, then strip those entries out of
- * certified_values (each standard keeps only its own real measured pieces).
- *
- * Profile values are copied VERBATIM (value = nominal preserved) so that
- * buildMassCompositionValue totals are unchanged. Idempotent.
- *
- * Dry-run by default. Pass --apply to write.
- *   DATABASE_URL=<dev> node packages/db/scripts/backfill-mass-composition-profile.mjs
- *   DATABASE_URL=<dev> node packages/db/scripts/backfill-mass-composition-profile.mjs --apply
- *
- * Always dumps the deduped catalog candidates to /tmp/orig-mass-profiles.json
- * for the buildMassCompositionValue parity check.
- */
 import "dotenv/config";
 import { writeFileSync } from "node:fs";
 import postgres from "postgres";
@@ -36,7 +20,7 @@ try {
     where deleted_at is null and certified_values is not null
     order by id`;
 
-  const byKey = new Map(); // org|class|nominalG -> candidate
+  const byKey = new Map();
   const divergences = [];
   const skippedNoClass = [];
   let profileEntries = 0;

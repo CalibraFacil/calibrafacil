@@ -26,10 +26,6 @@ import {
   saveLocalServiceOrderExecutionNotes,
 } from "./legacy-outbox-fixtures";
 
-// A pull must not overwrite a row that still has queued local changes. The
-// upserts were blind and forced `sync_state = 'synced'`, so a pull that landed
-// while an edit was waiting in the outbox silently replaced the edit.
-
 const tempDirectories: string[] = [];
 
 function createTempDatabasePath() {
@@ -171,11 +167,6 @@ function readRow(database: Database, table: string, id: string) {
   return row;
 }
 
-/**
- * A cloud that answers pulls the way the real one does: everything stamped
- * strictly after the cursor (composite `v2|<iso>|…` or a bare ISO timestamp),
- * and a new cursor at the newest row returned.
- */
 class FakeCloud {
   private rows = new Map<
     string,
@@ -354,7 +345,6 @@ describe("pull does not clobber queued local changes", () => {
         customerRow("Cloud v2", NEWER_CLOUD_UPDATED_AT),
       );
 
-      // A real pull: the row is skipped and the cursor moves past it.
       const first = pullFromCursor(database, cloud);
       expect(first.summary.skipped).toEqual([
         { entityType: "customer", localId: "customer:123" },
@@ -367,17 +357,14 @@ describe("pull does not clobber queued local changes", () => {
       );
       expect(countSkippedRows(database)).toBe(1);
 
-      // Still queued: nothing is re-fetched yet.
       expect(releaseSettledSkippedRows(database)).toBe(0);
 
       ignoreConflictFor(database, "customer");
 
-      // The cursor is back in front of the version that was passed over...
       expect(countSkippedRows(database)).toBe(0);
       expect(Date.parse(String(getSyncCursor(database)))).toBe(
         Date.parse(NEWER_CLOUD_UPDATED_AT) - 1,
       );
-      // ...so the next pull, from the cursor actually stored, returns it.
       const second = pullFromCursor(database, cloud);
       expect(second.summary.skipped).toEqual([]);
       const row = readRow(database, "customers", "customer:123");
@@ -408,7 +395,6 @@ describe("pull does not clobber queued local changes", () => {
       );
       pullFromCursor(database, cloud);
 
-      // The cloud takes the edit (and stamps the row again).
       cloud.set(
         "customer",
         123,
@@ -478,7 +464,6 @@ describe("pull does not clobber queued local changes", () => {
         customerRow("Cloud v2", NEWER_CLOUD_UPDATED_AT),
       );
       pullFromCursor(database, cloud);
-      // A paged pull is still working through older rows.
       setSyncCursor(database, "2026-01-10T00:00:00.000Z");
 
       ignoreConflictFor(database, "customer");
@@ -628,8 +613,6 @@ describe("pull does not clobber queued local changes", () => {
 
   it("refreshes an order header but keeps it dirty while a child event is queued", () => {
     const database = openLocalDatabase({ filePath: createTempDatabasePath() });
-    // An approved quote: saving the execution starts the repair
-    // (SERVICE_ORDER_MACHINE `start_repair`), a local change of the header.
     pull(database, {
       serviceOrders: [serviceOrderRow("quote_approved", BASE_UPDATED_AT)],
     });

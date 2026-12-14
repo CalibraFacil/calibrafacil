@@ -1,21 +1,3 @@
-/**
- * Platform e-mail transport.
- *
- * Every e-mail the platform sends in its own name (sign-in links, invitations,
- * notifications, digests) leaves through one transport chosen from the
- * environment:
- *
- *  - `smtp`: any SMTP server (SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER,
- *    SMTP_PASSWORD). Self-hosted installs point it at their own mail server or
- *    relay; development points it at Mailpit.
- *  - `resend`: the Resend HTTP API (RESEND_API_KEY; RESEND_BASE_URL points the
- *    SDK at a compatible endpoint).
- *
- * EMAIL_TRANSPORT picks one explicitly. Unset, SMTP wins when SMTP_HOST is set
- * and Resend when RESEND_API_KEY is. Lab-owned sender domains are a
- * Resend feature: those messages always go through the Resend API (send.ts).
- */
-
 import { render, toPlainText } from "@react-email/render";
 import {
   createTransport,
@@ -38,13 +20,6 @@ export type EmailDeliveryResult =
   | { ok: true; emailId?: string }
   | { ok: false; retryable: boolean; error: string };
 
-/**
- * The configured platform transport, or null when e-mail is not configured.
- * Throws when EMAIL_TRANSPORT names an unknown transport or one whose settings
- * are missing, so a typo fails at boot instead of silently dropping mail. The
- * settings come from the e-mail concern of `@calibra-facil/config`; `env`
- * overrides the process environment (tests).
- */
 export function resolvePlatformEmailTransport(
   env?: Env,
 ): PlatformEmailTransport | null {
@@ -53,11 +28,6 @@ export function resolvePlatformEmailTransport(
 
 let loggedConfigError = false;
 
-/**
- * Whether the platform can send e-mail. A misconfigured transport counts as
- * not configured (logged once) so callers degrade to in-app only; production
- * boot validates the transport with {@link resolvePlatformEmailTransport}.
- */
 export function isPlatformEmailConfigured(env?: Env): boolean {
   try {
     return resolvePlatformEmailTransport(env) !== null;
@@ -72,11 +42,6 @@ export function isPlatformEmailConfigured(env?: Env): boolean {
   }
 }
 
-/**
- * From-header for platform e-mail: RESEND_FROM_EMAIL, then EMAIL_FROM. A
- * misconfigured e-mail setup counts as not configured (see
- * {@link isPlatformEmailConfigured}), so this never throws.
- */
 export function getPlatformFromEmail(env?: Env): string | undefined {
   try {
     return readEmailConfig(env).fromEmail;
@@ -130,7 +95,6 @@ function smtpTransporter(
   return cachedSmtp.transporter;
 }
 
-/** Turns a Resend payload into a nodemailer message. */
 export async function toSmtpMessage(
   payload: CreateEmailOptions,
 ): Promise<SendMailOptions> {
@@ -144,12 +108,10 @@ export async function toSmtpMessage(
     replyTo: payload.replyTo,
     subject: payload.subject,
     html,
-    // Resend derives the plain-text part server-side; over SMTP we do it here.
     text: payload.text ?? (html ? toPlainText(html) : undefined),
     headers: payload.headers,
     attachments: payload.attachments?.map((attachment) => ({
       filename: attachment.filename || undefined,
-      // Resend takes string content as base64.
       content:
         typeof attachment.content === "string"
           ? Buffer.from(attachment.content, "base64")
@@ -167,11 +129,6 @@ function readField(value: unknown, field: string): unknown {
     : undefined;
 }
 
-/**
- * SMTP failures worth retrying: connection trouble and 4xx replies. 5xx
- * replies (rejected sender or recipient), authentication and envelope errors
- * fail the same way on every attempt.
- */
 export function isRetryableSmtpError(error: unknown): boolean {
   const responseCode = readField(error, "responseCode");
   if (typeof responseCode === "number") return responseCode < 500;
@@ -210,10 +167,6 @@ async function sendViaSmtp(
   }
 }
 
-/**
- * Send one message through the platform transport. Never throws: failures
- * come back as `{ ok: false }` with a retry hint.
- */
 export async function sendPlatformEmail(
   payload: CreateEmailOptions,
 ): Promise<EmailDeliveryResult> {

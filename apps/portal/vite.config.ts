@@ -8,7 +8,6 @@ import { lingui } from "@lingui/vite-plugin";
 import viteTsConfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 
-// Only load HTTPS certs in dev (they don't exist in CI)
 const keyPath = path.resolve(__dirname, "./certs/localhost+1-key.pem");
 const certPath = path.resolve(__dirname, "./certs/localhost+1.pem");
 const useHttpsInDev = process.env.VITE_DEV_HTTPS === "true";
@@ -28,11 +27,7 @@ export default defineConfig({
   },
   server: {
     host: true,
-    // Overridable so scripts/dev-runner.mjs can give each git
-    // worktree its own port slot.
     port: Number(process.env.PORTAL_DEV_PORT ?? 5174),
-    // Extra hostnames the dev server answers to (tunnels, LAN devices),
-    // comma-separated. Localhost always works.
     allowedHosts: (process.env.VITE_DEV_ALLOWED_HOSTS ?? "")
       .split(",")
       .map((host) => host.trim())
@@ -46,7 +41,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    exclude: ["better-auth"], // Avoid ESM/CJS interop issues with Better Auth
+    exclude: ["better-auth"],
   },
   plugins: [
     viteTsConfigPaths({
@@ -57,8 +52,6 @@ export default defineConfig({
       autoCodeSplitting: true,
     }),
     viteReact(),
-    // Lingui macros (t, msg, Trans) compile natively; .po imports compile to
-    // messages on the fly. One config at the root (lingui.config.ts).
     lingui({
       macroTransform: true,
       configPath: path.resolve(__dirname, "../../lingui.config.ts"),
@@ -67,11 +60,6 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // Same policy as apps/web (see its vite.config.ts): Rolldown captures a
-        // matching module's whole dependency tree into the first group that
-        // reaches it, so shared helpers (clsx, imported by recharts too) need a
-        // higher-priority group of their own or they end up inside
-        // vendor-charts and every page preloads recharts/d3.
         codeSplitting: {
           groups: [
             {
@@ -85,8 +73,6 @@ export default defineConfig({
               priority: 50,
             },
             { name: "vendor-motion", test: /\/motion\//, priority: 40 },
-            // Only chart routes import recharts (lazily, via drift-chart /
-            // trend-bar-chart), so it must stay out of the initial graph.
             {
               name: "vendor-charts",
               test: /\/recharts\/|\/d3-/,

@@ -55,7 +55,6 @@ describe("TSPL renderer", () => {
     expect(out).toContain("CODEPAGE UTF-8");
     expect(out).toContain('"Calibração"');
     expect(out).toContain("TAG: A'B C");
-    // No stray PRINT injected via the field data.
     expect(out.match(/^PRINT 1$/gm)).toHaveLength(1);
   });
 

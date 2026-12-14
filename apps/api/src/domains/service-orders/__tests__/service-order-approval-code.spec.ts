@@ -46,12 +46,10 @@ describe("public access token generation (REQ-QPUB-002 regression)", () => {
   it("generates 256-bit tokens rendered as 64 lowercase hex chars", () => {
     const token = createServiceOrderPublicToken();
     expect(token).toMatch(/^[0-9a-f]{64}$/);
-    // 32 CSPRNG bytes → practically no chance of a collision between two calls
     expect(createServiceOrderPublicToken()).not.toBe(token);
   });
 
   it("hashes tokens with SHA-256 (hex) for at-rest storage", async () => {
-    // Known SHA-256 vector: sha256("abc")
     expect(await hashServiceOrderToken("abc")).toBe(
       "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
     );
@@ -114,7 +112,6 @@ describe("hashServiceOrderApprovalCode (REQ-QPUB-011)", () => {
       "pepper-2",
     );
     expect(withPepper1).not.toBe(withPepper2);
-    // and is NOT the plain unkeyed SHA-256 of the code
     expect(withPepper1).not.toBe(await hashServiceOrderToken("K7WM3P9A"));
   });
 

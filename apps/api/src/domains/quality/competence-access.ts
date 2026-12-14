@@ -3,10 +3,6 @@ import { personnelCompetence } from "@calibra-facil/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { notFound } from "../../lib/domain-errors";
 
-/**
- * The laboratory's live (not soft-deleted) personnel competence. Throws 404
- * when none of this laboratory matches.
- */
 export async function requireLabCompetence(
   id: number,
   labOrganizationId: string,

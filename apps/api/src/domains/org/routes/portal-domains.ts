@@ -315,7 +315,6 @@ mount(
       },
     );
 
-    // 201 for a new domain: a status the definition (200) does not describe.
     return c.json({ domain: serializeDomain(created || null) }, 201);
   },
 );

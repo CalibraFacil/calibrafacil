@@ -19,7 +19,6 @@ import {
 } from "./verdict";
 import { useCertificateDetail } from "./queries";
 
-/** `id` is the certificate's job code (`jobId`). */
 export function CertificateDetailPage({ id }: { id: string }) {
   const {
     data: certificate,
@@ -28,8 +27,6 @@ export function CertificateDetailPage({ id }: { id: string }) {
     isFetching,
     refetch,
   } = useCertificateDetail(id);
-  // The next calibration belongs to the instrument, not to the certificate
-  // (whose `dueDate` is the lab's job deadline): read it from the asset.
   const asset = useAssetDetail(certificate?.assetPublicId ?? "", {
     enabled: Boolean(certificate),
   });
@@ -58,8 +55,6 @@ export function CertificateDetailPage({ id }: { id: string }) {
     );
   }
 
-  // Full-page error only when there is nothing to show: a failed background
-  // refetch (window focus) keeps the loaded certificate and says so inline.
   if (error && !certificate && !isPortalNotFound(error)) {
     return (
       <PortalPage>

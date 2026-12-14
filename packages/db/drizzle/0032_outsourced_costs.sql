@@ -1,8 +1,3 @@
--- Phase 2 slice 6: outsourced cost capture per service order so margin
--- per job becomes visible. expected_cost_cents is operator-entered;
--- actual_cost_cents + payable_link_id are reconciled by the Conta Azul
--- payable poll. Additive only.
-
 CREATE TABLE "service_order_outsourced_cost" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

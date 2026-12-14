@@ -13,23 +13,12 @@ import { organizationOf } from "./organization-of";
 import { seedOrg } from "./seed";
 import { withStatusRepair } from "./state-fixtures";
 
-// Harness code: a laboratory with everything the service-order and finance
-// endpoints read (a customer with complete billing data, an asset, a priced
-// service), plus builders for approved certificate jobs and service orders.
-// Shared by service-orders-lab-scope.int.spec.ts and
-// domains/finance/routes/finance-lab-scope.int.spec.ts.
-
 const NOW = new Date("2026-01-01T00:00:00.000Z");
 
 export const SERVICE_PRICE_CENTS = 15_000;
 
 export type BillingLab = Awaited<ReturnType<typeof seedBillingLab>>;
 
-/**
- * A laboratory (admin session user, default unit) with a customer that has the
- * tax id, e-mail and address the billing blockers ask for, an asset of that
- * customer and a service priced at SERVICE_PRICE_CENTS.
- */
 export async function seedBillingLab(
   orgId: string,
   role: "owner" | "admin" | "technician" | "operator" | "member" = "admin",
@@ -98,7 +87,6 @@ export async function seedBillingLab(
   };
 }
 
-/** An APPROVED calibration job of the laboratory's customer, asset and service. */
 export async function seedApprovedJob(
   lab: BillingLab,
   jobId: string,
@@ -129,11 +117,6 @@ export async function seedApprovedJob(
   return row.id;
 }
 
-/**
- * A service order of the laboratory's customer and asset, written directly (not
- * through the intake workflow). Defaults to a closed, billable order with an
- * approved total.
- */
 export async function seedBillableOrder(
   lab: BillingLab,
   params: {

@@ -37,41 +37,6 @@ import {
   AddressSchema,
 } from "@calibra-facil/schemas";
 
-/**
- * Response contracts for the calibration-jobs endpoints (`/api/jobs/*`).
- *
- * These are WIRE schemas: they describe the JSON the API sends, so every
- * timestamp is an ISO string (the handlers hold `Date`s; `JSON.stringify`
- * turns them into strings). They are written from what the handlers return
- * today — nothing here changes API output.
- *
- * Rules for every schema in this file (the client relies on them):
- * - No `.default()`, `.transform()`, `.coerce`, `.preprocess()`. A schema here
- *   only ever *validates*. The client hands back the original payload once it
- *   validates, so frozen evidence (method / standards snapshots) keeps every
- *   key the server sent, including keys this contract does not know about.
- * - Object schemas stay non-strict (unknown keys allowed), so the server can
- *   add a field without breaking old clients.
- *
- * The API proves it honors a schema with `satisfies ServerShape<...>` at the
- * handler (see `ServerShape`), and an int spec parses the real response with it.
- */
-
-// ---------------------------------------------------------------------------
-// Server-side view of a wire type
-// ---------------------------------------------------------------------------
-
-/**
- * What a handler may hold before `c.json()` serializes it to the wire type `T`:
- * the same shape, except any free-form `string` may also be a `Date` (it
- * serializes to an ISO string). String literal unions stay exact, so an enum
- * drift (a new status) still fails `check-types`. Use as
- * `body satisfies ServerShape<z.infer<typeof schema>>`.
- *
- * Limitation: a `Date` returned where the schema says `string` for a
- * non-timestamp field is accepted; number/boolean/null/missing-field drift is
- * not.
- */
 export type ServerShape<T> = T extends string
   ? string extends T
     ? string | Date
@@ -81,10 +46,6 @@ export type ServerShape<T> = T extends string
     : T extends object
       ? { [Key in keyof T]: ServerShape<T[Key]> }
       : T;
-
-// ---------------------------------------------------------------------------
-// Shared building blocks
-// ---------------------------------------------------------------------------
 
 const isoTimestamp = z.string();
 const nullableTimestamp = z.string().nullable();
@@ -96,7 +57,6 @@ export type JobStatus = z.infer<typeof jobStatusSchema>;
 
 const financialStatusSchema = z.enum(FINANCIAL_STATUSES);
 
-/** Fields `loadJobFinancialContexts` spreads onto a job (absent => omitted). */
 const jobFinancialContextShape = {
   documentId: nullableNumber.optional(),
   financialStatus: financialStatusSchema.optional(),
@@ -104,10 +64,6 @@ const jobFinancialContextShape = {
   invoiceEligibility: z.boolean().optional(),
   overdueBalanceFlag: z.boolean().optional(),
 };
-
-// ---------------------------------------------------------------------------
-// Frozen evidence snapshots (ISO/IEC 17025: reproducible exactly as performed)
-// ---------------------------------------------------------------------------
 
 const massUnitSchema = z.enum(MASS_UNITS);
 
@@ -259,13 +215,6 @@ const methodFormulaSchema = z.object({
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
-/**
- * The part of a job's compiled method the worksheet reads (its calculation
- * formulas and acceptance criteria). `methodSnapshot.compiledMethod` itself is
- * typed `unknown` in the job schema because the database column is; a client
- * that needs it parses it with this schema (`safeParse`), once, at the point
- * of use.
- */
 export const compiledMethodSnapshotSchema = z.object({
   methodFingerprint: z.string(),
   engine: z
@@ -360,7 +309,6 @@ const methodCertificateContentSchema = z.object({
     .optional(),
 });
 
-/** Frozen copy of the method at job creation (`calibration_job.method_snapshot`). */
 export const jobMethodSnapshotSchema = z.object({
   methodId: z.number(),
   methodName: z.string(),
@@ -374,7 +322,6 @@ export const jobMethodSnapshotSchema = z.object({
   dataFields: z.array(methodInputFieldSchema),
   variableBindings: z.array(methodVariableBindingSchema),
   formulas: z.array(methodFormulaSchema),
-  // The measurement-model shape is owned by the method-definition compiler.
   measurementModels: z.array(z.unknown()),
   validations: z.array(methodValidationSchema),
   uncertaintyParams: z.array(methodTypeBComponentSchema),
@@ -448,7 +395,6 @@ export const metrologyDataSchema = z.object({
   notes: nullableString.optional(),
 });
 
-/** One reference standard frozen at execution time (traceability, §6.5). */
 const jobStandardSnapshotSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -516,19 +462,10 @@ const scopeComplianceStatusSchema = z.enum([
   "NO_SCOPE_LINES",
 ]);
 
-/**
- * The accreditation-seal decision frozen at approval (`certificate_input.seal`):
- * whether the certificate carries the seal and, when it does not, the
- * code of the reason (see `ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT` in
- * `@calibra-facil/shared`). Null until the job is approved, and for records
- * approved before the decision was frozen.
- */
 const jobAccreditationSealSchema = z.object({
   accredited: z.boolean(),
   withheldReason: nullableString,
   evaluatedAt: z.string(),
-  // The accrediting body the certificate was frozen with ("cgcre" before the
-  // body existed): "cgcre" prints the seal, any other body prints text.
   bodyCode: z.string().optional(),
 });
 
@@ -551,10 +488,6 @@ const asFoundConformitySchema = z.enum([
 
 const jsonRecordSchema = z.record(z.string(), z.unknown());
 
-// ---------------------------------------------------------------------------
-// GET /api/jobs
-// ---------------------------------------------------------------------------
-
 const jobListItemSchema = z.object({
   id: z.number(),
   jobId: z.string(),
@@ -574,14 +507,11 @@ const jobListItemSchema = z.object({
   serviceName: nullableString,
   technicianId: nullableString,
   technicianName: nullableString,
-  // Display summary read out of the (not sent) method snapshot; omitted when
-  // the snapshot carries no name / version.
   methodName: z.string().optional(),
   methodVersion: z.number().optional(),
   isOverdue: z.boolean().nullable(),
   daysUntilDue: nullableNumber,
   ...jobFinancialContextShape,
-  // Desktop local-server only; the cloud API never sends it.
   syncState: nullableString.optional(),
 });
 export type JobListItem = z.infer<typeof jobListItemSchema>;
@@ -596,10 +526,6 @@ export const jobsListResponseSchema = z.object({
   }),
 });
 export type JobsListResponse = z.infer<typeof jobsListResponseSchema>;
-
-// ---------------------------------------------------------------------------
-// GET /api/jobs/:id
-// ---------------------------------------------------------------------------
 
 const JOB_ACTIONS = [
   "approve",
@@ -616,7 +542,6 @@ const jobActionVerdictSchema = z.union([
   z.object({ allowed: z.literal(true) }),
   z.object({
     allowed: z.literal(false),
-    /** Why not: the status machine, the role, separation of duties, the certificate. */
     reason: z.enum([
       "status",
       "permission",
@@ -635,7 +560,6 @@ const jobAllowedActionsSchema = z.object({
   assign: jobActionVerdictSchema,
   amend: jobActionVerdictSchema,
   withdraw: jobActionVerdictSchema,
-  /** Render again a certificate whose render failed (RENDER_FAILED). */
   retry_render: jobActionVerdictSchema,
 });
 export type JobAllowedActions = z.infer<typeof jobAllowedActionsSchema>;
@@ -646,9 +570,7 @@ const certificateLifecycleStatusSchema = z.enum(
 
 const jobCertificateLifecycleSchema = z.object({
   status: certificateLifecycleStatusSchema,
-  /** When the latest status event happened; null for a certificate with no event. */
   changedAt: nullableTimestamp,
-  /** The written reason of the latest event (a withdrawal always has one). */
   reason: nullableString,
 });
 
@@ -676,27 +598,13 @@ export const jobDetailSchema = z.object({
   scopeComplianceStatus: scopeComplianceStatusSchema.nullable(),
   scopeComplianceFindings: z.array(scopeComplianceFindingSchema).nullable(),
   scopeOverrideJustification: nullableString,
-  // The seal decision frozen at approval, with the reason it was withheld.
-  // Absent from the desktop local server (cloud-frozen data only).
   accreditationSeal: jobAccreditationSealSchema.nullable().optional(),
-  // The lifecycle of the issued certificate, derived from its append-only
-  // status events (ISO/IEC 17025 §7.8.8, §7.10): ISSUED, SUPERSEDED once an
-  // amendment was issued, WITHDRAWN. Null for a job with no issued certificate;
-  // absent from the desktop local server (cloud-only data).
   certificateLifecycle: jobCertificateLifecycleSchema.nullable().optional(),
-  // The open amendment of this certificate, when there is one: the original
-  // stays APPROVED (the valid certificate) until the replacement is issued.
   amendmentInProgress: jobAmendmentInProgressSchema.nullable().optional(),
-  // What the signed-in member may do with the job now: decided by
-  // the server (status machine, RBAC, separation of duties, certificate
-  // lifecycle). Absent from the desktop local server: it keeps its own rules.
   allowedActions: jobAllowedActionsSchema.optional(),
   methodDeviations: nullableString,
-  // Frozen snapshot, or (for jobs still open) one derived from the live asset.
   assetSnapshot: jobAssetSnapshotSchema.nullable(),
   certificateUrl: nullableString,
-  // Whether the issued PDF carries an ICP-Brasil signature (false when it was
-  // issued without an A1 certificate). Absent from the desktop local server.
   certificateSigned: z.boolean().optional(),
   labelUrl: nullableString,
   methodSnapshot: jobMethodSnapshotSchema,
@@ -754,11 +662,6 @@ export const jobDetailSchema = z.object({
 });
 export type JobDetail = z.infer<typeof jobDetailSchema>;
 
-// ---------------------------------------------------------------------------
-// Mutations: the `data` of execute / submit / approve / reject / cancel /
-// assign is the full `calibration_job` row (`.returning()`).
-// ---------------------------------------------------------------------------
-
 export const jobRowSchema = z.object({
   id: z.number(),
   jobId: z.string(),
@@ -811,12 +714,6 @@ export const jobRowSchema = z.object({
 });
 export type JobRow = z.infer<typeof jobRowSchema>;
 
-/**
- * A draft save (POST /:id/execute) was accepted, but a reference standard the
- * job already carries is no longer valid (deleted, inactive or expired). The
- * save keeps the readings; the submit refuses until the standard is replaced.
- * `standardNames` runs parallel to `standardIds`.
- */
 export const jobExecutionWarningSchema = z.object({
   code: z.literal("standard_no_longer_valid"),
   reason: z.enum(["standard_deleted", "standard_inactive", "standard_expired"]),
@@ -825,10 +722,6 @@ export const jobExecutionWarningSchema = z.object({
 });
 export type JobExecutionWarning = z.infer<typeof jobExecutionWarningSchema>;
 
-/**
- * POST /:id/execute, /:id/submit, /:id/approve, /:id/reject, DELETE /:id, POST /:id/assign.
- * `warnings` is sent by a draft save only (always, possibly empty).
- */
 export const jobMutationResponseSchema = z.object({
   message: z.string(),
   data: jobRowSchema,
@@ -836,14 +729,6 @@ export const jobMutationResponseSchema = z.object({
 });
 export type JobMutationResponse = z.infer<typeof jobMutationResponseSchema>;
 
-/**
- * What a save / submit (POST /:id/execute, /:id/submit) guarantees on EVERY
- * transport: the cloud answers with its whole `calibration_job` row
- * ({@link jobMutationResponseSchema}), the desktop local-server with its local
- * job read model, which has no cloud-only columns (`verificationToken`,
- * signature data, `createdBy`...). The worksheet relies on this common core
- * (and `warnings`) only, so the shared SDK method is typed by it.
- */
 export const jobExecutionResponseSchema = jobMutationResponseSchema.extend({
   data: jobRowSchema.pick({
     id: true,
@@ -871,10 +756,8 @@ export const jobExecutionResponseSchema = jobMutationResponseSchema.extend({
 });
 export type JobExecutionResponse = z.infer<typeof jobExecutionResponseSchema>;
 
-/** POST /:id/amend */
 export const jobAmendResponseSchema = z.object({
   message: z.string(),
-  // Still APPROVED: the original is superseded only when the replacement is issued.
   originalJob: z.object({
     id: z.number(),
     jobId: z.string(),
@@ -889,7 +772,6 @@ export const jobAmendResponseSchema = z.object({
 });
 export type JobAmendResponse = z.infer<typeof jobAmendResponseSchema>;
 
-/** POST /:id/certificate/withdraw */
 export const jobWithdrawCertificateResponseSchema = z.object({
   message: z.string(),
   job: z.object({
@@ -904,7 +786,6 @@ export type JobWithdrawCertificateResponse = z.infer<
   typeof jobWithdrawCertificateResponseSchema
 >;
 
-/** GET /technicians/list */
 export const jobTechniciansResponseSchema = z.object({
   data: z.array(
     z.object({
@@ -919,24 +800,14 @@ export type JobTechniciansResponse = z.infer<
   typeof jobTechniciansResponseSchema
 >;
 
-/** GET /:id/download and /:id/download-label */
 export const jobDownloadUrlResponseSchema = z.object({ url: z.string() });
 export type JobDownloadUrlResponse = z.infer<
   typeof jobDownloadUrlResponseSchema
 >;
 
-// ---------------------------------------------------------------------------
-// POST /api/jobs, POST /:id/flag-oot, POST /:id/generate-label
-// ---------------------------------------------------------------------------
-
-/**
- * POST / (201): the created `calibration_job` row (`.returning()`), the same
- * row the mutations answer with.
- */
 export const jobCreateResponseSchema = jobRowSchema;
 export type JobCreateResponse = z.infer<typeof jobCreateResponseSchema>;
 
-/** The out-of-tolerance non-conformance a flag opens (or finds already open). */
 const jobOotNonConformanceSchema = z.object({
   id: z.number(),
   ncNumber: z.string(),
@@ -956,7 +827,6 @@ const jobOotNonConformanceSchema = z.object({
   updatedAt: isoTimestamp,
 });
 
-/** The §7.10 customer notification record created with the flag. */
 const jobOotNotificationSchema = z.object({
   id: z.number(),
   organizationId: z.string(),
@@ -975,7 +845,6 @@ const jobOotNotificationSchema = z.object({
   updatedAt: isoTimestamp,
 });
 
-/** POST /:id/flag-oot (201). `notification` is null when the lab chose not to notify. */
 export const jobFlagOotResponseSchema = z.object({
   message: z.string(),
   data: z.object({
@@ -985,7 +854,6 @@ export const jobFlagOotResponseSchema = z.object({
 });
 export type JobFlagOotResponse = z.infer<typeof jobFlagOotResponseSchema>;
 
-/** POST /:id/generate-label: the label render was queued. */
 export const jobGenerateLabelResponseSchema = z.object({
   message: z.string(),
   jobId: z.number(),

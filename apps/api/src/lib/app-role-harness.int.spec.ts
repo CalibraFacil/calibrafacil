@@ -10,15 +10,6 @@ import {
 } from "../../test/integration/app-role-mode";
 import { seedTenant } from "../../test/integration/tenancy-fixture";
 
-// The harness itself: the integration tier runs every request of a spec
-// as `calibra_app`, under the real `tenant_isolation` policies, so a statement
-// that forgets its organization fails the suite instead of a deployment. These
-// tests pin that: if the routing silently fell back to the owner, every other
-// spec would keep passing and RLS would go unprotected again.
-//
-// They are skipped with CALIBRA_API_DB_ROLE=owner, the debugging switch that
-// deliberately turns the routing off.
-
 function rowsOf(result: unknown): Array<Record<string, unknown>> {
   if (Array.isArray(result)) return result;
   if (typeof result === "object" && result !== null) {
@@ -58,10 +49,7 @@ describe.skipIf(!appRoleEnabled())(
       const response = await app.request("/who");
       const body: unknown = await response.json();
       expect(body).toEqual({ application: "calibra_app", system: "postgres" });
-      // The spec's seeding and assertions are the harness, not the application.
       expect(await currentUserOf(db)).toBe("postgres");
-      // A route may step out of the application context, like the other actor
-      // of an interleaving.
       const out = new Hono();
       out.get("/out", async (c) =>
         c.json({ who: await outsideApplication(() => currentUserOf(db)) }),

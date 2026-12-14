@@ -87,7 +87,6 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
       { antes: 10, apos: 11 },
       { antes: 20, apos: 21 },
     ])
-    // The offset (text) column is intentionally left untouched by the parser.
     expect(ok.rows[0]).not.toHaveProperty('ponto')
   })
 

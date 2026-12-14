@@ -37,51 +37,24 @@ import {
 
 const technicianUser = alias(user, "calibrationVisitTechnician");
 
-/**
- * On-site (calibração in loco) visits — one scheduled technician trip covering
- * many instruments. The customer proposes a date on the request; the lab
- * confirms + assigns a technician here. Technicians read their own trips via the
- * `mine` filter ("Minhas visitas"); the actual calibration uses the existing job
- * execute flow (each job links back via visit_id, location pre-frozen).
- */
-
-/** A visit the lab can no longer edit (VISIT_MACHINE: no `edit` from it). */
 const isTerminal = isVisitTerminal;
 
-/** A compare-and-set on the visit's status matched no row: it moved under the caller. */
 const VISIT_STATUS_CHANGED =
   "A visita mudou durante a operacao. Recarregue e tente novamente.";
 
-/**
- * The technician named in the body must be a member of the caller's
- * organization who can work in the visit's unit (same rule as
- * `POST /jobs/:id/assign`). One generic answer for "does not exist" and "belongs
- * to another tenant" so the response is not an existence oracle for user ids.
- */
 const TECHNICIAN_REFUSED = "Tecnico nao encontrado ou sem permissao";
 
-/** The visit can still be edited: VISIT_MACHINE has no `edit` from a terminal one. */
 function assertVisitOpen(status: string) {
   if (isTerminal(status)) {
     throw conflict("visit_closed", "Visita ja finalizada ou cancelada");
   }
 }
 
-/**
- * Reset of the customer's acknowledgement when the visit date moves —
- * the customer confirmed a *specific* date, so a new date needs a new
- * confirmation. Spread into the caller's `.set()`.
- */
 const RESET_CUSTOMER_CONFIRMATION = {
   customerConfirmedBy: null,
   customerConfirmedAt: null,
 };
 
-/**
- * A lab-driven date change supersedes any PENDING customer reschedule
- * request — in the caller's transaction, so a lab reschedule can never race a
- * pending request into a stale state.
- */
 async function supersedePendingRescheduleRequests(
   tx: Pick<OrgDb, "update">,
   visitId: number,
@@ -109,9 +82,6 @@ const PREFIX = "/api/visits";
 
 export const visitsRouter = createRouter<{ Variables: AuthVariables }>();
 
-// ===========================================================================
-// GET / — list visits (status / technician / date filters; `mine` for técnico)
-// ===========================================================================
 mount(visitsRouter, PREFIX, visitEndpoints.list, async (c, { query }) => {
   const member = c.get("member");
   const session = c.get("session");
@@ -177,7 +147,6 @@ mount(visitsRouter, PREFIX, visitEndpoints.list, async (c, { query }) => {
       .limit(limit)
       .offset(offset);
 
-    // Asset count per visit (one job per asset).
     const visitIds = visits.map((visit) => visit.id);
     const jobCounts =
       visitIds.length > 0
@@ -194,7 +163,6 @@ mount(visitsRouter, PREFIX, visitEndpoints.list, async (c, { query }) => {
       jobCounts.map((row) => [row.visitId, row.total] as const),
     );
 
-    // Badge visits with a pending customer reschedule request.
     const pendingReschedules =
       visitIds.length > 0
         ? await o
@@ -281,7 +249,6 @@ mount(visitsRouter, PREFIX, visitEndpoints.get, async (c, { params }) => {
       .where(eq(calibrationJob.visitId, id))
       .orderBy(calibrationJob.id);
 
-    // Pending customer reschedule request (feeds the detail banner).
     const [pendingReschedule] = await o
       .select({
         id: visitRescheduleRequest.id,
@@ -367,9 +334,6 @@ mount(
   },
 );
 
-// ===========================================================================
-// POST /:id/confirm — confirm the visit (optionally set date/technician)
-// ===========================================================================
 mount(
   visitsRouter,
   PREFIX,
@@ -416,8 +380,6 @@ mount(
         const [updated] = await ctx.o
           .update(calibrationVisit)
           .set({
-            // `confirm`: a proposed visit becomes CONFIRMED; a confirmed or
-            // started one keeps its status (only the date/technician change).
             status: VISIT_MACHINE.requireTargetOf(visit.status, "confirm"),
             scheduledAt,
             technicianId,
@@ -555,8 +517,6 @@ mount(
         if (!updated) {
           throw conflict("status_transition_conflict", VISIT_STATUS_CHANGED);
         }
-        // A cancelled trip has no date to move: its pending customer request
-        // is superseded with it.
         await supersedePendingRescheduleRequests(ctx.o, id, ctx.actor.userId);
 
         ctx.afterCommit(() =>
@@ -614,17 +574,8 @@ mount(visitsRouter, PREFIX, visitEndpoints.complete, async (c, { params }) => {
   return updated;
 });
 
-/**
- * Visit-jobs sub-router — mounted separately to avoid Hono type chain length
- * limits (TS7056) on the main visitsRouter.
- *
- * REQ-VISITJOB-001,002,003,004,005,006,007,008,009,010
- */
 export const visitJobsRouter = createRouter<{ Variables: AuthVariables }>();
 
-// ===========================================================================
-// POST /:id/jobs — add an instrument (calibration job) to a PROPOSED visit
-// ===========================================================================
 mount(
   visitJobsRouter,
   PREFIX,
@@ -634,20 +585,14 @@ mount(
     const id = params.id;
     const { assetId, serviceId } = body;
 
-    // One organization-named transaction: the visit and asset guards, and
-    // the job it creates, commit together. Job creation still takes a
-    // Drizzle executor with `execute` (the numbering locks), hence `ctx.tx`.
     const newJob = await withOrg(
       member.organizationId,
       requestActor(c),
       async (ctx) => {
-        // REQ-VISITJOB-005: scope via requireScopedVisit (org+unit scoped)
         const visit = await requireScopedVisit(id, member, ctx.o);
 
-        // REQ-VISITJOB-003: visit must be PROPOSED
         assertGuard(canAddJobToVisit(visit));
 
-        // REQ-VISITJOB-004: asset must belong to visit's customer (scope via customer.labOrganizationId)
         const [foundAsset] = await ctx.o
           .select({ id: asset.id, customerId: asset.customerId })
           .from(asset)
@@ -666,9 +611,6 @@ mount(
 
         assertGuard(assertAssetBelongsToVisitCustomer(foundAsset, visit));
 
-        // REQ-VISITJOB-001,002: create job via createCalibrationJob with onsiteLocation
-        // A refusal is a typed DomainError (asset_not_found, service_not_found,
-        // ...): it keeps its status and code, and nothing of the job stays.
         return createCalibrationJob({
           organizationId: member.organizationId,
           unitId: visit.unitId,
@@ -688,9 +630,6 @@ mount(
   },
 );
 
-// ===========================================================================
-// DELETE /:id/jobs/:jobId — remove (soft-cancel) a DRAFT job from a PROPOSED visit
-// ===========================================================================
 mount(
   visitJobsRouter,
   PREFIX,
@@ -703,7 +642,6 @@ mount(
       member.organizationId,
       requestActor(c),
       async (ctx) => {
-        // REQ-VISITJOB-005: scope via requireScopedVisit
         const visit = await requireScopedVisit(id, member, ctx.o);
 
         const [foundJob] = await ctx.o
@@ -721,7 +659,6 @@ mount(
           )
           .limit(1);
 
-        // REQ-VISITJOB-006,007,008,009: run all guards
         assertGuard(
           resolveVisitJobRemoval({
             visitStatus: visit.status,
@@ -729,19 +666,10 @@ mount(
             visitId: id,
           }),
         );
-        // The guard already rejects a missing job with 404; narrow for TS.
         if (!foundJob) {
           throw notFound("job_not_found", "Job nao encontrado nesta visita");
         }
 
-        // REQ-VISITJOB-006: soft-cancel (CANCELED with single L per JobStatus
-        // enum). The guards above allow DRAFT only; `cancelJob` keeps the
-        // transition table as the final word, pins the status the guards
-        // validated (a job that moved meanwhile is a 409) and commits the audit
-        // row (append-only ISO 17025 trail, parity with the main job-cancel
-        // route) with the write.
-        // The command reads and writes on the door's transaction; its
-        // compare-and-set keeps guarding the status.
         const result = await cancelJob(ctx, {
           actor: {
             kind: "user",
@@ -750,8 +678,6 @@ mount(
           },
           jobId,
           organizationId: member.organizationId,
-          // The visit was scoped above (requireScopedVisit) and the removal
-          // guard checked that the job belongs to it.
           unitScope: null,
           reason: `Instrumento removido da visita #${id}`,
           expectedStatus: foundJob.status,
@@ -776,7 +702,6 @@ mount(
   },
 );
 
-/** Load a reschedule request that belongs to the given visit (any status). */
 async function requireVisitRescheduleRequest(
   requestId: number,
   visitId: number,
@@ -803,20 +728,10 @@ async function requireVisitRescheduleRequest(
 
 const RESCHEDULE_REQUEST_RESOLVED = "Solicitacao ja resolvida";
 
-/**
- * Lab resolution of customer reschedule requests. Mounted separately
- * (like visitJobsRouter) to keep the main visitsRouter under Hono's type
- * chain limits (TS7056).
- */
 export const visitRescheduleRequestsRouter = createRouter<{
   Variables: AuthVariables;
 }>();
 
-// ===========================================================================
-// POST /:id/reschedule-requests/:requestId/accept — move the visit to the
-// agreed date and close the request. Fires the existing reschedule
-// notification toward technician + customer.
-// ===========================================================================
 mount(
   visitRescheduleRequestsRouter,
   PREFIX,
@@ -889,8 +804,6 @@ mount(
             ),
           )
           .returning({ id: visitRescheduleRequest.id });
-        // The request was resolved under the caller: throwing rolls the
-        // visit's new date back too.
         if (!accepted) {
           throw conflict(
             "status_transition_conflict",
@@ -921,10 +834,6 @@ mount(
   },
 );
 
-// ===========================================================================
-// POST /:id/reschedule-requests/:requestId/decline — keep the visit as is;
-// the reason goes back to the customer.
-// ===========================================================================
 mount(
   visitRescheduleRequestsRouter,
   PREFIX,

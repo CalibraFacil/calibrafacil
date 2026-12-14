@@ -41,12 +41,8 @@ export function bucketByDueDate(
   now: Date,
   timeZone?: string,
 ): Record<CashForecastBucket, CashForecastInstallmentInput[]> {
-  // Due dates are calendar days (UTC midnight of the day they name), so the
-  // boundaries are the laboratory's today and the days after it: the UTC day
-  // is already tomorrow from 21:00 in Sao Paulo.
   const todayStart = labToday(now, timeZone);
 
-  // For simplicity treat the bucket boundaries as rolling-from-today.
   const day = DAY_MS;
   const thisWeekEnd = new Date(todayStart.getTime() + 7 * day);
   const nextWeekEnd = new Date(todayStart.getTime() + 14 * day);
@@ -78,7 +74,6 @@ export function bucketByDueDate(
     } else if (t < in90.getTime()) {
       result.IN_90_DAYS.push(item);
     }
-    // Beyond 90d ignored — out of forecast window.
   }
 
   return result;
@@ -102,19 +97,11 @@ export interface CashForecastSummary {
 const BUCKET_DAYS: Record<Exclude<CashForecastBucket, "OVERDUE">, number> = {
   THIS_WEEK: 7,
   NEXT_WEEK: 7,
-  IN_30_DAYS: 16, // days 14..30 = 16 days
+  IN_30_DAYS: 16,
   IN_60_DAYS: 30,
   IN_90_DAYS: 30,
 };
 
-/**
- * Pure cash-forecast aggregator. `recurringMonthlyCents` is the total
- * monthly recurring revenue from active priced agreements (from
- * `summarizeRecurringRevenue`); we allocate it linearly across the
- * forward buckets (`OVERDUE` gets no projection).
- *
- * `now` is injected for deterministic tests.
- */
 export function summarizeCashForecast(input: {
   installments: ReadonlyArray<CashForecastInstallmentInput>;
   recurringMonthlyCents: number;
@@ -167,7 +154,6 @@ export function summarizeCashForecast(input: {
 export interface BuildCashForecastInput {
   organizationId: string;
   scope: Parameters<typeof buildUnitScopeCondition>[1] & {
-    // Whether the viewer may see every unit of the laboratory.
     canAccessAllUnits: boolean;
   };
   now?: Date;
@@ -175,19 +161,11 @@ export interface BuildCashForecastInput {
 
 export async function buildCashForecast(
   input: BuildCashForecastInput,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
 ): Promise<CashForecastSummary> {
   return readCashForecast(executor, input);
 }
 
-/**
- * A viewer who sees the whole laboratory (every unit selected) counts every
- * installment of the lab, including those of documents no service order points
- * at (standalone invoices, contract installments). A unit-scoped viewer counts
- * only the installments whose service order belongs to one of their units; a
- * document without an order has no unit to match and stays out for them.
- */
 function unitScopeOfDocument(input: BuildCashForecastInput): SQL | undefined {
   if (
     input.scope.canAccessAllUnits &&
@@ -211,8 +189,6 @@ async function readCashForecast(
 ): Promise<CashForecastSummary> {
   const now = input.now ?? new Date();
 
-  // Firm receivables: non-VOID installments not yet PAID, on
-  // non-VOID billing documents in the caller's org + unit scope.
   const installments = await o
     .select({
       amountCents: receivableInstallment.amountCents,
@@ -236,10 +212,6 @@ async function readCashForecast(
       : [{ amountCents: row.amountCents, dueDate: row.dueDate }],
   );
 
-  // Recurring projection: active agreements with a priced
-  // monthlyRecurringCents field. The current schema doesn't carry
-  // this column, so the priced aggregate is the count × 0 until
-  // per-agreement pricing exists. Honest fallback.
   const agreements = await o
     .select({
       status: commercialAgreement.status,

@@ -19,8 +19,6 @@ async function setupIntegrationsPage(
   const org = labOrganization({
     id: 'lab-1',
     name: 'Laboratório Central',
-    // The integrations page resolves the role by matching the session user id,
-    // so the member must carry userId: 'user-1' (the mocked session user).
     members: [{ userId: 'user-1', role: 'owner' }],
   })
 
@@ -35,7 +33,6 @@ async function setupIntegrationsPage(
     window.localStorage.setItem('dashboard-active-org', 'lab-1')
   })
 
-  // Single handler so the specific OAuth-start POST always wins over the list GET.
   await page.route('**/api/integrations**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
@@ -57,8 +54,6 @@ async function setupIntegrationsPage(
       return
     }
 
-    // The SDK parses every body with the endpoint's contract, so the
-    // application summary must be a real one (the server's own application).
     if (path.endsWith('/conta-azul/app') && request.method() === 'GET') {
       await route.fulfill({
         status: 200,
@@ -91,7 +86,6 @@ async function setupIntegrationsPage(
     })
   })
 
-  // Intercept the redirect target so window.location.assign doesn't leave the app.
   await page.route('https://auth.contaazul.com/**', async (route) => {
     await route.fulfill({
       status: 200,
@@ -116,13 +110,11 @@ test.describe('Conta Azul OAuth connect button', () => {
 
     await connectButton.click()
 
-    // The click must hit the OAuth-start endpoint with the return path...
     await expect.poll(() => oauthStartCalls.length).toBeGreaterThan(0)
     expect(oauthStartCalls[0]).toMatchObject({
       returnTo: '/dashboard/settings/integrations',
     })
 
-    // ...and then redirect the browser to the Conta Azul authorization URL.
     await expect.poll(() => page.url()).toContain('auth.contaazul.com')
   })
 })

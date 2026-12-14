@@ -6,25 +6,6 @@ import {
 
 import type { CalibrationCertificateData } from "./types.js";
 
-/**
- * Print CSS for the fixed calibration certificate.
- *
- * Every rule here traces to the survey of real accredited certificates in
- * docs/referencias/certificados-internacionais/README.md — UKAS LAB 5 ed. 5,
- * a DAkkS certificate, a COFRAC certificate and a Brazilian RBC certificate.
- * The short version: this is a DOCUMENT, not an interface. Monochrome with
- * hairlines, no semantic colour, no icons, no cards, no status pills. Colour
- * appears only in the lab's own logo and the accreditation symbol.
- *
- * Typography is measured, not assumed — see
- * docs/referencias/certificados-internacionais/tipografia-gotenberg.md.
- * The Gotenberg Chromium container ships Liberation Serif (regular/bold/
- * italic), Liberation Sans (regular/bold) and Liberation Mono, all embedded
- * and subsetted into the PDF automatically, so nothing is @font-face'd and no
- * font bytes live in the repo. The generic aliases resolve the same way in the
- * operator's browser, so preview and PDF agree.
- */
-
 const INK = "#111111";
 const MUTED = "#4a4a4a";
 const FAINT = "#6b6b6b";
@@ -292,31 +273,6 @@ export const CERTIFICATE_PAGE_STYLES = `
   .page-break { break-before: page; }
 `;
 
-/**
- * Running header for continuation pages, injected by Gotenberg as an isolated
- * mini-document. It carries the NIE-Cgcre-009 §11.5.2 sentence — the norm's
- * own wording for pages after the first, where the symbol may be replaced by
- * text — plus the certificate number, so a detached sheet is still
- * identifiable (§7.8.2.1 d).
- *
- * Gotenberg header/footer templates get no page CSS and no @font-face, so
- * every style is inline and the font is a generic family.
- *
- * CAVEAT: Chromium renders headerTemplate on
- * EVERY page, page one included — there is no first-page opt-out. So the §11.5.2
- * text form will also sit above the masthead that already carries the symbol.
- * That is redundant rather than wrong (the clause permits the text form; it
- * does not forbid it appearing alongside the symbol), but if the duplication
- * reads badly in print the fix is to move the sentence out of the running
- * header and into the body of the continuation content, not to try to suppress
- * it per page.
- */
-/**
- * These two templates are raw strings, not JSX, so React's escaping does not
- * apply. The certificate number is org-configurable (prefixes come from
- * /api/certificate-numbering), which makes it the one value here a lab can put
- * a `<` into and corrupt the header markup.
- */
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -326,13 +282,6 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/**
- * The running header. `accreditationNumberText` is the printed number (null:
- * the certificate carries no accreditation). Without `accreditationBodyName`
- * the sentence is the Cgcre one (NIE-Cgcre-009 §11.5.2), unchanged; with it
- * (any other body; null when that body has no name) it names that body and
- * the international standard.
- */
 export function certificateHeaderHtml(params: {
   certificateNumber: string;
   accreditationNumberText: string | null;
@@ -350,17 +299,12 @@ export function certificateHeaderHtml(params: {
 </div>`;
 }
 
-/** Running footer: "Página X de Y" on every page (§7.8.2.1 d). */
 export function certificateFooterHtml(): string {
   return `<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;text-align:right;">
   Página <span class="pageNumber"></span> de <span class="totalPages"></span>
 </div>`;
 }
 
-/**
- * The running header of a certificate as laid out: the Cgcre sentence for a
- * Cgcre (or pre-body) certificate, the body's own for any other.
- */
 export function certificateHeaderHtmlFor(
   data: Pick<
     CalibrationCertificateData,

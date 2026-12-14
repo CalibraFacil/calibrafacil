@@ -235,7 +235,6 @@ describe('Meu trabalho, técnico', () => {
     expect(section('Em execução')).toBeTruthy()
     expect(section('Avaliações técnicas de OS')).toBeTruthy()
 
-    // Every job queue is read for the signed-in technician only.
     await waitFor(() => expect(api.jobsList).toHaveBeenCalledTimes(3))
     for (const [{ query }] of api.jobsList.mock.calls) {
       expect(query.technicianId).toBe('user-1')
@@ -347,9 +346,6 @@ describe('Meu trabalho, administrador', () => {
     const overdue = section('Calibrações atrasadas')
     const link = (await within(overdue).findByText('CAL-0022')).closest('a')
     const [line1, line2] = Array.from(link?.children ?? [])
-    // Line 1 is the code and the instrument only (nothing squeezes the
-    // name); the lateness follows the customer on line 2; the status badge
-    // ends the row, in the place of a second "Abrir" to the same record.
     expect(line1?.textContent).toBe(`CAL-0022${row?.assetName ?? ''}`)
     expect(line1?.textContent).not.toMatch(/atrasada|Em revisão/i)
     expect(line2?.textContent).toMatch(
@@ -379,7 +375,6 @@ describe('Meu trabalho, administrador', () => {
     renderHome()
     const lenses = screen.getByRole('tablist', { name: 'Lente' })
     expect(within(lenses).queryByRole('tab', { name: 'Financeiro' })).toBeNull()
-    // The remembered lens is gone: back to the safe default.
     expect(
       within(lenses)
         .getByRole('tab', { name: 'Revisão' })

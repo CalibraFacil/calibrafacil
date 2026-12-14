@@ -3,8 +3,6 @@ import type { Interface, OutEndpoint } from "usb";
 import { PrinterTransportError } from "./errors";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-// node-usb is a native module; import it lazily so network/serial printing never
-// loads it and so a missing/blocked module degrades to a clear error.
 async function loadUsb() {
   try {
     return await import("usb");
@@ -32,11 +30,6 @@ function describeUsbError(
   return `Falha na impressão USB ${hex(vendorId)}:${hex(productId)}: ${message}`;
 }
 
-/**
- * Send printer commands to a USB printer via node-usb: claim interface 0, find
- * the bulk OUT endpoint, transfer, then release/close. On Linux a kernel driver
- * (usblp) may own the device — detach it first.
- */
 export async function sendCommandsOverUsb(
   connection: { vendorId: number; productId: number; serialNumber?: string },
   commands: string,
@@ -85,8 +78,6 @@ export async function sendCommandsOverUsb(
   } finally {
     try {
       device.close();
-    } catch {
-      // Device may not be open if it failed early; ignore.
-    }
+    } catch {}
   }
 }

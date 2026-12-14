@@ -3,10 +3,6 @@ import { Socket } from "node:net";
 import { PrinterTransportError } from "./errors";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-// Zebra/ZPL printers accept raw bytes on TCP port 9100. We open a socket, write
-// the ZPL, flush, and close. No driver, no spooler — the most reliable path for
-// a shared LAN label printer.
-
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 function nodeErrorCode(error: unknown): string | undefined {
@@ -47,10 +43,6 @@ function describeSocketError(
   }
 }
 
-/**
- * Send printer commands to a network printer. Resolves with the number of bytes
- * written, or rejects with a {@link PrinterTransportError}.
- */
 export function sendCommandsOverNetwork(
   host: string,
   port: number,
@@ -58,8 +50,6 @@ export function sendCommandsOverNetwork(
   timeoutMs: number = DEFAULT_TIMEOUT_MS,
 ): Promise<number> {
   return new Promise((resolve, reject) => {
-    // Commands are single-byte (ASCII / hex-escaped), so latin1 maps each code
-    // unit to one byte without mangling.
     const payload = Buffer.from(commands, "latin1");
     const socket = new Socket();
     let settled = false;

@@ -170,12 +170,6 @@ async function syncCustomerComplianceContract(
   return updatedCustomer ?? null;
 }
 
-/**
- * The units and services a contract names (scope + price terms) are body-supplied
- * ids: every one must belong to the caller's organization, otherwise the
- * agreement would price or scope another tenant's catalog. Throws 400 when one
- * is not.
- */
 async function assertAgreementRefsInOrganization(
   o: OrgDb,
   organizationId: string,
@@ -196,10 +190,6 @@ async function assertAgreementRefsInOrganization(
   }
 }
 
-/**
- * The laboratory's commercial agreement with its unit scope and service terms.
- * Throws 404 when none of this laboratory matches.
- */
 async function requireLabAgreement(
   o: OrgDb,
   organizationId: string,
@@ -212,7 +202,6 @@ async function requireLabAgreement(
   return agreement;
 }
 
-/** The laboratory's customer a contract names; throws 404 when it is not theirs. */
 async function requireOwnedCustomer(
   o: OrgDb,
   organizationId: string,
@@ -387,14 +376,12 @@ mount(
     return { data: agreement };
   },
 );
-/** The numeric id of a contract route parameter; throws 400 when unreadable (the plain update route). */
 function requireAgreementRouteId(routeId: string): number {
   const id = Number.parseInt(routeId, 10);
   if (!Number.isInteger(id)) throw invalid("invalid_request", "ID invalido");
   return id;
 }
 
-// A plain route: nothing in the frontends calls the contract update.
 financeContractsRouter.put(
   "/:id",
   ...withLabPermission({ financial: ["contract_update"] }),
@@ -492,11 +479,7 @@ financeContractsRouter.put(
           })),
         );
 
-        // The agreement update and the customers' compliance follow-up are
-        // separate writes; they share this transaction.
         if ((input.status ?? existing.status) === "ACTIVE") {
-          // Ascending, so two reassignments in opposite directions lock the
-          // customer rows in the same order and cannot deadlock.
           const customerIdsToSync = [
             ...new Set([existing.customerId, input.customerId]),
           ].sort((a, b) => a - b);
@@ -590,7 +573,6 @@ mount(
         const [agreement] = await ctx.o
           .update(commercialAgreement)
           .set({
-            // `cancel` of COMMERCIAL_AGREEMENT_MACHINE (from any status).
             status: "CANCELED",
             updatedAt: new Date(),
             updatedBy: ctx.actor.userId,

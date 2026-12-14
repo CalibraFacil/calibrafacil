@@ -97,7 +97,7 @@ describe("acquirePdfDocument", () => {
     const lease = acquirePdfDocument("https://files.test/a.pdf");
     await lease.promise;
     lease.release();
-    lease.release(); // a second release is a no-op
+    lease.release();
 
     await vi.advanceTimersByTimeAsync(19_000);
     expect(document.destroy).not.toHaveBeenCalled();

@@ -1,20 +1,3 @@
-/**
- * admin-identity-contract.int.spec.ts: the cloud half of the portal-domains,
- * SSO and signing-certificates endpoint definitions
- * (`packages/contracts/src/endpoints/{portal-domains,sso,signing-certificates}.ts`).
- * Each client-facing endpoint reachable without an external identity provider
- * or an ICP-Brasil credential is called for real (real handlers, real
- * middleware, real Postgres) and its body is parsed with the response schema of
- * its definition. `mount` also checks each body with that schema in the
- * integration tier (`checkEndpointResponses`), so a drift fails the request
- * itself; the explicit parse here names the drifting path and the status.
- *
- * Not covered here: `sso.start` and the provider writes (they go through
- * Better Auth), the certificate upload, set-default and revoke (they need a
- * PKCS#12 credential); `signing.int.spec.ts`, `sso.int.spec.ts` call them and
- * `mount` checks those bodies against the definitions.
- */
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
@@ -31,7 +14,6 @@ import { seedOrg } from "../../../../test/integration/seed";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -64,7 +46,6 @@ async function seedOwner(orgId: string) {
 describe("portal-domains endpoints: real responses honor the definitions' response schemas", () => {
   beforeEach(async () => {
     await truncateAll();
-    // The status summary reads the TXT records through DNS over HTTPS: none is published.
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response(JSON.stringify({ Answer: [] }))),

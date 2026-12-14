@@ -14,9 +14,6 @@ import { ActivationChecklist } from '@/features/onboarding/activation-checklist'
 import { useActivationChecklist } from '@/features/onboarding/queries'
 import { buildActivationChecklistView } from '@/features/onboarding/steps'
 
-// The key `ActivationChecklist` keeps its "Ocultar" under (the raw string
-// `true`, which is also its JSON): hiding the strip and hiding the full
-// checklist are the same per-laboratory preference.
 const setupDismissedStore = createLocalStore<boolean>({
   parse: (raw) => raw === true,
   fallback: false,
@@ -26,15 +23,6 @@ function dismissalKey(organizationId: string) {
   return `calibra:onboarding-dismissed:${organizationId}`
 }
 
-/**
- * "Configuração 5/6": what a laboratory still owes before its first
- * certificate, as a compact strip at the foot of the views panel (spec §2.4,
- * kill list §7.1 #1: out of the home's main column). The next step is one
- * link; "Ver etapas" opens the full checklist beside the panel. It hides with
- * "×" (per laboratory, in this browser; storage can be missing and the strip
- * then just shows again) and goes away on its own once the first certificate
- * is issued.
- */
 export function SetupFootStrip({ organizationId }: { organizationId: string }) {
   const key = dismissalKey(organizationId)
   const dismissed = useLocalStore(setupDismissedStore, key)

@@ -8,8 +8,6 @@ import type { z } from "zod";
 import { CalibraApiError } from "./errors";
 
 export async function readApiError(response: Response, fallback: string) {
-  // The fallback is client text (a `uiText` mark), so it reads in the active
-  // locale; the server's own `error` stays as sent.
   const fallbackText = translateUiText(fallback);
   const body = await response.text();
   if (!body) return fallbackText;
@@ -21,7 +19,6 @@ export async function readApiError(response: Response, fallback: string) {
   }
 }
 
-/** The JSON body of a 2xx answer; any other status is a `CalibraApiError` (the body's `error`, else `fallback`). */
 export async function readJsonResponse(
   response: Response,
   fallback: string,
@@ -47,12 +44,6 @@ export async function readJsonResponse(
   throw new CalibraApiError(message, response.status, payload);
 }
 
-/**
- * {@link readJsonResponse} + contract validation: HTTP errors are still raised
- * as `CalibraApiError` first, only a successful body is checked against its
- * `@calibra-facil/contracts` schema (see `validateResponsePayload` for the
- * strict vs warn behavior).
- */
 async function readValidatedJsonResponse<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -62,11 +53,6 @@ async function readValidatedJsonResponse<TSchema extends z.ZodType>(
   return validateResponsePayload(schema, payload, context.endpoint, context);
 }
 
-/**
- * {@link readValidatedJsonResponse} with the client's validation mode bound
- * once: a domain module builds one reader from its options and calls it as
- * `read(response, schema, "GET /api/x", "pt-BR failure message")`.
- */
 export function createValidatedReader(options: ResponseValidationOptions) {
   return <TSchema extends z.ZodType>(
     response: Response,

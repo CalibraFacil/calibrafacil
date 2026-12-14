@@ -9,7 +9,6 @@ import type { DemoTemplateKey, MethodIds } from "./methods";
 type ServiceSpec = {
   name: string;
   description: string;
-  /** Catalog method backing the service; absent for repair/other services. */
   templateKey?: DemoTemplateKey;
   assetTypeSlug?: string;
   priceCents: number;
@@ -66,10 +65,8 @@ export const DEMO_SERVICES: readonly ServiceSpec[] = [
   },
 ];
 
-/** service.id by service name. */
 export type ServiceIds = Map<string, number>;
 
-/** The commercial catalog: every adopted method sells as a service. */
 export async function seedServices(
   ctx: SeedContext,
   refs: SeedRefs,

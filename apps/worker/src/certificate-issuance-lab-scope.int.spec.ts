@@ -6,26 +6,6 @@ import { applicationRoleUrl, makeTestEnv } from "../test/integration/env";
 import { seedOrg } from "../test/integration/seed";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 
-/**
- * The certificate worker as `calibra_app`: every connection the
- * handlers open is a session of the application role, which the
- * `tenant_isolation` policies bind (migration 0123), and only the one lookup
- * that learns which laboratory a queue message belongs to uses the owner
- * connection (`DATABASE_OWNER_URL`). If any per-job statement ran without
- * naming the laboratory (`calibra.organization_id`), it would read nothing or
- * be refused by WITH CHECK, and the issuance below would not reach APPROVED.
- *
- *   REQ-WRLS-1  a GENERATING_PDF job is issued as calibra_app: status, snapshot, audit row
- *   REQ-WRLS-2  the final failed delivery rejects the job as calibra_app (setJobError)
- *   REQ-WRLS-3  a label is generated for an approved job as calibra_app, its audit row with it
- *   REQ-WRLS-4  another laboratory's job is untouched
- *   REQ-WRLS-5  the job's laboratory is learnt on the owner connection only: without one, under
- *               DATABASE_RLS_MODE=enforced, the lookup fails loudly (a retryable error, not a
- *               permanent "job not found"), the job stays GENERATING_PDF and nothing is written
- *
- * Gotenberg is the only stub (see certificate-issuance.int.spec.ts).
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));
@@ -90,7 +70,6 @@ async function snapshotCount(jobId: number): Promise<number> {
   ).length;
 }
 
-/** The default test env is already the application role; `withOwnerUrl: false` drops the system path. */
 function envAsApplicationRole(options: { withOwnerUrl: boolean }): Env {
   const ownerUrl = process.env.DATABASE_URL;
   if (!ownerUrl) throw new Error("DATABASE_URL is not set");
@@ -159,7 +138,6 @@ describe("certificate worker as calibra_app (P2-18f)", () => {
       processBackgroundJob(
         envAsApplicationRole({ withOwnerUrl: true }),
         { type: "CERTIFICATE", jobId: job.jobId, userId: org.userId },
-        // The last delivery: the failure is final, the job is RENDER_FAILED.
         { attempt: 1, maxAttempts: 1 },
       ),
     ).rejects.toThrow();
@@ -218,8 +196,6 @@ describe("certificate worker as calibra_app (P2-18f)", () => {
       processBackgroundJob(
         env,
         { type: "CERTIFICATE", jobId: job.jobId, userId: org.userId },
-        // A delivery that is NOT the last: a permanent "job not found" would
-        // reject the job here; the loud error leaves it for the redelivery.
         { attempt: 1, maxAttempts: 3 },
       ),
     ).rejects.toThrow(/DATABASE_OWNER_URL/);
@@ -230,8 +206,6 @@ describe("certificate worker as calibra_app (P2-18f)", () => {
     expect(await snapshotCount(job.jobId)).toBe(0);
     expect(await auditActions(job.jobId)).toEqual([]);
 
-    // The same on the last delivery: the failure path cannot learn the
-    // laboratory either, so it does not reject the job on a lie.
     await expect(
       processBackgroundJob(
         env,

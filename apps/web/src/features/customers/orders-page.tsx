@@ -86,12 +86,6 @@ const requestColumns: ColumnDef<CalibrationRequestListItem>[] = [
   },
 ]
 
-/**
- * Pedidos (spec §2.6, new customer tab): what the customer asked for and
- * what came in, as two registers: the requests sent from the portal and the
- * service orders opened at the counter. A request converts into calibrations,
- * not into an OS (spec D6 [API]), so the two are not linked here.
- */
 export function ClientOrdersTab({ id }: { id: string }) {
   const navigate = useNavigate()
   const can = usePeekCan()

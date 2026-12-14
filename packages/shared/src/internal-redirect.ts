@@ -1,11 +1,3 @@
-/**
- * Sanitizer for the `redirect` search param of the sign-in routes: only a path
- * on the current origin, under one of the app's own prefixes, survives; anything
- * else (another origin, a protocol-relative `//host`, a blocked prefix, an
- * unparsable value) becomes the fallback. Shared by the lab app and the portal.
- */
-
-/** Origin used where there is no `window` (tests, SSR) to resolve a relative path. */
 const DETACHED_ORIGIN = "https://calibra.local";
 
 export type InternalRedirectOptions = {
@@ -23,8 +15,6 @@ function pathMatchesPrefix(path: string, prefix: string): boolean {
   );
 }
 
-// Read through globalThis so the module also type-checks where `window` is not
-// declared (this package builds against Node types).
 function currentOrigin(): string {
   const location: unknown = Reflect.get(globalThis, "location");
   const origin: unknown =

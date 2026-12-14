@@ -1,14 +1,3 @@
-/**
- * REQ-SOEMAIL-041..062 (template rendering): the customer-facing email each
- * service-order status sends.
- *
- * The expected bodies below are the text of the emails as the eleven
- * per-status templates rendered it before they became one table-driven
- * template, so this is the regression pin for the copy: change a word in the
- * table and the matching case goes red. The vocabulary's own label appears
- * in the "Status" / "Etapa atual" row.
- */
-
 import { describe, it, expect } from "vitest";
 import { render } from "@react-email/components";
 import {
@@ -32,7 +21,6 @@ const EXPECTED: readonly {
   status: ServiceOrderEmailStatus;
   req: string;
   subject: string;
-  /** The card of the email: from the badge to the closing paragraph. */
   body: string;
 }[] = [
   {

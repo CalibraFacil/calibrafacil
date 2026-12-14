@@ -48,7 +48,6 @@ test.describe('method execution', () => {
     await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible()
     await expect(page.getByText('Cliente Exemplo · Balança')).toBeVisible()
 
-    // Submitting requires the execution date, which a fresh draft does not have.
     await page.getByRole('button', { name: 'Abrir calendário' }).click()
     await page.getByRole('button', { name: 'Hoje' }).click()
     await expect(page.getByRole('textbox', { name: 'Data' })).not.toHaveValue(

@@ -4,12 +4,6 @@ import type {
   ServiceOrdersListResponse,
 } from "./service-orders";
 
-/**
- * Contract-valid example payloads for the service-order endpoints, for tests in
- * any package. `service-orders.test.ts` parses every builder against its
- * response schema.
- */
-
 export function buildServiceOrdersListResponse(): ServiceOrdersListResponse {
   return {
     data: [

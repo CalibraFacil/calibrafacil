@@ -10,14 +10,6 @@ import { jobNotFound } from "../job-access";
 import type { ApproveJobResult } from "./approve-job";
 import { approvalStandardsRefusalDomainError } from "./standards-judgement";
 
-/**
- * The cloud route's answer to an approval that did not release the
- * certificate: the refusal as the `DomainError` the route throws. Status, the
- * stable code and the pt-BR message; `environmentalSnapshot` and
- * `scopeCompliance` stay top-level fields of their bodies. The public API
- * (`public-api-v2/jobs-decisions.ts`) maps the same results to its own codes
- * (the same spelling for the refusals both answer).
- */
 export function approvalRefusalError(
   result: Exclude<ApproveJobResult, { status: "approved" }>,
 ): DomainError {

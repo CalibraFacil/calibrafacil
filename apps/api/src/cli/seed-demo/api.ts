@@ -1,12 +1,3 @@
-/**
- * In-process client for the demo seed: it calls the real Hono app (the very
- * routes the web app uses) with a genuine Better Auth session cookie, so every
- * row the seed writes through it gets the same validation, numbering, audit
- * trail and snapshots as a row created in the UI.
- *
- * Sessions are written straight to the `session` table (signed the way Better
- * Auth signs its cookie) and removed again when the seed finishes.
- */
 import { createHmac, randomBytes } from "node:crypto";
 import { systemDb as ownerDb } from "@calibra-facil/db";
 import { session } from "@calibra-facil/db/schema";
@@ -66,24 +57,18 @@ export type SeedApi = {
     path: string,
     body?: unknown,
   ): Promise<ApiResult>;
-  /** Like `request`, but throws a `SeedApiError` unless the response is 2xx. */
   call(
     actor: Actor,
     method: string,
     path: string,
     body?: unknown,
   ): Promise<unknown>;
-  /**
-   * A call made as a customer's portal user (separate Better Auth instance,
-   * `portal` cookie), e.g. to file a calibration request.
-   */
   portalCall(
     portal: { userId: string; organizationId: string },
     method: string,
     path: string,
     body?: unknown,
   ): Promise<unknown>;
-  /** Multipart upload (e.g. a PDF) with the same session handling. */
   upload(
     actor: Actor,
     path: string,
@@ -212,8 +197,6 @@ export async function createSeedApi(): Promise<SeedApi> {
     },
   };
 }
-
-// --- narrow readers for untyped JSON (no `as` assertions) -------------------
 
 export function recordOf(
   value: unknown,

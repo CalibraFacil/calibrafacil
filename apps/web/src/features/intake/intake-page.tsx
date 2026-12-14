@@ -66,17 +66,9 @@ type TypeFilterValue = IntakeTypeFilter | 'all'
 
 export type IntakePageProps = {
   search: IntakeSearch
-  /** Writes the URL state; `replace` for selection, search and filters. */
   onSearchChange: (next: IntakeSearch, options: { replace: boolean }) => void
 }
 
-/**
- * Entrada (spec §3.1): requests and service orders that arrived and have not
- * reached the bench, as one triage pipeline. Lanes are tabs with counts; the
- * list (oldest first) and the selected record's pane sit side by side; the
- * pane runs the commands legal now for this user. Each row keeps its own
- * machine: this is a presentation merge of two sources, not a new object.
- */
 export function IntakePage({ search, onSearchChange }: IntakePageProps) {
   const navigate = useNavigate()
   const can = usePeekCan()
@@ -140,7 +132,6 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
     selectedId: selectedKey,
     onSelect: (key) => update({ item: key }),
     onActivate: openRecord,
-    // Space: the record is already beside the list; on a phone it opens it.
     onPeek: (key) => update({ item: key }),
     label: entradaLabel(intakeLane(lane).label),
     global: singleKeyShortcuts,
@@ -208,7 +199,6 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
   const detailEnabled = enabled
   const detail =
     selectedRef === null ? (
-      // An empty lane already says so in the list; the pane stays quiet.
       <div aria-hidden className="hidden md:block" />
     ) : selectedRef.kind === 'request' ? (
       available.requests ? (
@@ -281,8 +271,6 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
             row={row}
             lane={shownLane}
             itemProps={navigation.getItemProps(row.key)}
-            // The first row shows as selected before any choice: a tap on it
-            // must still write `?item=` (on a phone it opens the record).
             onOpen={() => update({ item: row.key })}
             className={navigation.itemClassName(row.key === selectedKey)}
           />
@@ -321,8 +309,6 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
           </AlertDescription>
         </Alert>
       ) : null}
-      {/* One surface: the toolbar sits on the page and the split view is the
-          only card (not a card inside the list tray). */}
       <div className="flex min-w-0 flex-col gap-3">
         <ListToolbar className="p-0 sm:px-0">
           <SavedViewTabs
@@ -424,12 +410,6 @@ function IntakeListRow({
   )
 }
 
-/**
- * A state of this lane holds more rows than the lane read: the lists answer
- * newest first, so the oldest (the longest waits) may be the ones missing.
- * Said at the top of the lane, in the critical tone, with a link to each
- * state's own list. Reading oldest first needs a list `order` parameter [API].
- */
 function LaneOverflowNote({
   overflow,
   search,
@@ -507,7 +487,6 @@ function lateByText(date: string) {
   return t`Prazo pedido vencido em ${date}`
 }
 
-/** "Mostrando as 50 mais recentes de 72 solicitações em “Pendente”." */
 function overflowText(
   isRequest: boolean,
   shown: number,

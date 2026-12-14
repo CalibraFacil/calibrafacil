@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// The multi-column lifecycle invariants of migration 0141: the migration adds
-// each CHECK (NOT VALID) and sql/schema-extras.sql carries it for new databases.
 const CONSTRAINTS = [
   "service_order_closed_xor_canceled",
   "service_order_quote_single_approver",

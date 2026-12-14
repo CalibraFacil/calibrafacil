@@ -3,12 +3,6 @@ import type {
   TrainingRecordsListResponse,
 } from "./training-records";
 
-/**
- * Contract-valid example payloads for the training-records endpoints, for tests
- * in any package. `training-records.test.ts` parses every builder against its
- * response schema.
- */
-
 export function buildTrainingRecordListItem(
   overrides: Partial<TrainingRecordListItem> = {},
 ): TrainingRecordListItem {

@@ -44,10 +44,6 @@ import {
   formatPercentPoints,
 } from "@calibra-facil/shared/format";
 
-/* -------------------------------------------------------------------------- */
-/* Formatting + tone helpers                                                  */
-/* -------------------------------------------------------------------------- */
-
 function ootRateTone(rate: number | null): SignalTone {
   if (rate === null) return "neutral";
   if (rate >= 20) return "critical";
@@ -75,15 +71,6 @@ const BUCKET_OPTIONS: Array<{
   { value: "year", label: msg`Por ano` },
 ];
 
-/* -------------------------------------------------------------------------- */
-/* Page                                                                       */
-/* -------------------------------------------------------------------------- */
-
-/**
- * The Confiabilidade view of Instrumentos: how the customer's instruments
- * arrive at the laboratory (out of tolerance "como recebido"), by period, by
- * type and by instrument. The lab's verdicts, never recomputed.
- */
 export function ReliabilityView() {
   const [periodMonths, setPeriodMonths] = useState("24");
   const [bucket, setBucket] = useState<FleetAnalyticsBucket>("quarter");
@@ -205,11 +192,6 @@ export function ReliabilityView() {
 
 const NO_VERDICT_HINT = msg`sem dados com parecer “como recebido”`;
 
-/**
- * One figure of the period, as plain text (the portal's "counts, no tiles"
- * rule, like Início's fleet counts): a muted label with a tone dot, the
- * number, and one line of context. No cell borders between figures.
- */
 function PeriodFigure({
   label,
   value,
@@ -247,13 +229,10 @@ function PeriodFigure({
 
 function ReliabilityContent({ data }: { data: FleetAnalytics }) {
   const { totals } = data;
-  // With no "como recebido" verdict in the period there is nothing to rate:
-  // a 0% rate and "Nenhuma reprovação" would claim a clean record.
   const noVerdicts = totals.known === 0;
 
   return (
     <>
-      {/* Vitals */}
       <div className="flex flex-col gap-2">
         <Card>
           <CardPanel
@@ -296,7 +275,6 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
             />
           </CardPanel>
         </Card>
-        {/* Coverage honesty line — always visible so nothing is overstated */}
         <p className="px-1 text-xs text-muted-foreground text-pretty">
           {[
             t`${{ unknown: totals.unknown }} de ${{ jobs: totals.jobs }} calibrações sem parecer “como recebido” no período.`,
@@ -309,7 +287,6 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
         </p>
       </div>
 
-      {/* Trend */}
       <Panel className="p-5">
         <PanelHeader
           title={t`Fora de tolerância por período`}
@@ -320,7 +297,6 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
         </div>
       </Panel>
 
-      {/* By asset type */}
       <Panel className="p-5">
         <PanelHeader
           title={t`Por tipo de instrumento`}
@@ -376,7 +352,6 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
         </div>
       </Panel>
 
-      {/* Worst offenders */}
       <Panel className="p-5">
         <PanelHeader
           title={t`Instrumentos que mais reincidem`}
@@ -450,17 +425,12 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
         </div>
       </Panel>
 
-      {/* Verdict attribution (ISO/IEC 17025 §7.8.6 / ILAC-G8) */}
       <p className="px-1 text-xs text-muted-foreground text-pretty">
         {data.attribution}
       </p>
     </>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Trend bar chart — the recharts body loads on demand (trend-bar-chart.tsx)   */
-/* -------------------------------------------------------------------------- */
 
 const TrendBarChartBody = lazy(() =>
   import("./trend-bar-chart").then((module) => ({

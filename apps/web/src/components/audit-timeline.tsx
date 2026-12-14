@@ -23,7 +23,6 @@ import {
   type EventTimelineItem,
 } from '@/components/event-timeline'
 
-// Use the type of an actual icon for the icon prop
 type IconComponent = typeof ClockIcon
 
 export interface TimelineEvent {
@@ -214,9 +213,6 @@ export function AuditTimeline({
   )
 }
 
-/**
- * Action label mappings for audit logs (Portuguese)
- */
 const actionLabels: Record<string, MessageDescriptor> = {
   create: msg`Criado`,
   update: msg`Atualizado`,
@@ -251,9 +247,6 @@ const actionLabels: Record<string, MessageDescriptor> = {
   render_retried: msg`Emissão do certificado reenviada`,
 }
 
-/**
- * Maps API action names to timeline event types
- */
 function mapActionToEventType(action: string): TimelineEvent['type'] {
   const actionMap: Record<string, TimelineEvent['type']> = {
     create: 'created',
@@ -291,13 +284,9 @@ function mapActionToEventType(action: string): TimelineEvent['type'] {
   return actionMap[action] || 'custom'
 }
 
-/**
- * Generic audit log record type from API
- */
 export interface AuditLogRecord {
   id: number
   action: string
-  /** The audit row's jsonb diff; entity-specific, narrowed where it is read. */
   changes?: unknown
   performedAt: string
   performedBy?: string | null
@@ -307,12 +296,6 @@ export interface AuditLogRecord {
   reason?: string | null
 }
 
-/**
- * Surfaces the `changes` recorded on a from-template `create` entry — the frozen
- * adoption evidence (template + version, acknowledgements, cited-source count) —
- * so the acks are demonstrable to an auditor. Defensive (the jsonb is untyped);
- * returns undefined for entries that aren't from-template adoptions.
- */
 function describeAuditChanges(log: AuditLogRecord): string | undefined {
   if (log.action !== 'create' || !isRecord(log.changes)) return undefined
   const changes = log.changes
@@ -349,10 +332,6 @@ function describeAuditChanges(log: AuditLogRecord): string | undefined {
   return parts.join(' · ')
 }
 
-/**
- * Build timeline events from generic audit log records
- * Works with any entity's audit log (standards, methods, assets, services, etc.)
- */
 export function buildAuditTimelineEvents(
   logs: AuditLogRecord[],
 ): TimelineEvent[] {

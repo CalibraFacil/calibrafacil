@@ -87,12 +87,10 @@ describe('TableInputRenderer standard_value branch', () => {
     const calls: Array<Array<Record<string, unknown>>> = []
     render(<Harness onChange={(rows) => calls.push(rows)} />)
 
-    // Open the certified-value picker (the icon button beside the input).
     fireEvent.click(
       screen.getByRole('button', { name: 'Preencher a partir do padrão' }),
     )
 
-    // Pick the matching option (the popover button shows nominal + "· k").
     const optionButton = screen
       .getAllByRole('button')
       .find((node) => node.textContent?.includes('· k 2.1'))
@@ -120,7 +118,6 @@ describe('TableInputRenderer standard_value branch', () => {
     )
 
     const input = screen.getAllByRole('textbox')[1]
-    // The field shows 12 significant digits; the stored value has more.
     expect(input).toHaveProperty('value', '100,123456789')
     fireEvent.focus(input)
     fireEvent.blur(input)
@@ -131,19 +128,16 @@ describe('TableInputRenderer standard_value branch', () => {
     const calls: Array<Array<Record<string, unknown>>> = []
     render(<Harness options={[]} onChange={(rows) => calls.push(rows)} />)
 
-    // With no options there is no picker button — only the manual inputs.
     expect(
       screen.queryByRole('button', { name: 'Preencher a partir do padrão' }),
     ).toBeNull()
 
     const inputs = screen.getAllByRole('textbox')
-    // The standard_value column input accepts a typed (manual) value.
     fireEvent.change(inputs[1], { target: { value: '42' } })
     expect(calls.at(-1)?.[0]?.valor_padrao).toBe(42)
   })
 })
 
-/** What the cell last stored (its commits and restores). */
 function store(initial: unknown) {
   const stored = {
     value: initial,
@@ -180,7 +174,6 @@ function StoredStandardCell({
 }
 
 describe('StandardValueCell never stores the shown text over the precise value', () => {
-  // Shown to 12 significant digits: 0,123456789012.
   const PRECISE = 0.123456789012345
 
   it('typing back to the shown text keeps the stored value', () => {

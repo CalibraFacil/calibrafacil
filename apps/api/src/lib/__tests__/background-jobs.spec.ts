@@ -11,7 +11,6 @@ vi.mock("@calibra-facil/db/queue", async (importOriginal) => ({
   enqueueQueueJob: mocks.enqueueQueueJob,
 }));
 
-// The in-process runners load these lazily.
 vi.mock("@calibra-facil/jobs-core", () => ({
   processBackgroundJob: mocks.processBackgroundJob,
 }));
@@ -24,15 +23,12 @@ import { enqueueBackgroundJob } from "../background-jobs";
 
 const savedMode = process.env.BACKGROUND_JOBS_MODE;
 
-// A queue job used as the sample for the routing rules below; the routing under
-// test is job-type agnostic.
 const auditPackMessage: BackgroundJobMessage = {
   type: "AUDIT_PACK",
   exportId: 1,
   userId: "user-1",
 };
 
-// CERTIFICATE job dispatched with `type` omitted (the optional-type variant).
 const certificateMessage: BackgroundJobMessage = {
   jobId: 10,
   userId: "user-1",
@@ -125,7 +121,6 @@ describe("enqueueBackgroundJob — local mode", () => {
       { messageId: expect.stringMatching(/^local-/) },
     );
     await vi.waitFor(() => expect(console.error).toHaveBeenCalledTimes(1));
-    // One redacted JSON line from the reporter; the job payload is not in it.
     const line = String(vi.mocked(console.error).mock.calls[0]?.[0]);
     expect(JSON.parse(line)).toMatchObject({
       level: "error",

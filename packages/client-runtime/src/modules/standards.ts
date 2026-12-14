@@ -15,11 +15,6 @@ import { networkSafeFetch } from "../transport/errors";
 import { appendNamedBlob } from "../transport/form-data";
 import { createValidatedReader } from "../transport/response";
 
-/**
- * The standards client is its endpoint group (`standardEndpoints` in
- * `@calibra-facil/contracts`) plus the one thing a JSON definition cannot
- * describe: the certificate upload is a multipart form, sent from a `File`.
- */
 export type StandardsApi = Omit<
   EndpointClient<typeof standardEndpoints>,
   "uploadCertificateDocument"
@@ -54,7 +49,6 @@ export function createStandardsApi(
           method: "POST",
           body: formData,
           credentials: "include",
-          // No Content-Type: the browser sets the multipart boundary.
           headers: createCloudHeaders(options.activeUnitProvider),
         },
       );

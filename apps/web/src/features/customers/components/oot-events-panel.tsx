@@ -37,11 +37,6 @@ function decisionLabel(decision: string) {
   return label ? i18n._(label) : decision
 }
 
-/**
- * Read-only lab view of the customer's asset OOT events and whether the
- * customer closed their ISO 9001 §7.1.5.2 impact-assessment loop.
- * The assessment itself is the customer's record, made in the portal.
- */
 export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
   const { data, isLoading } = useQuery({
     queryKey: customerKeys.ootEvents(customerId),

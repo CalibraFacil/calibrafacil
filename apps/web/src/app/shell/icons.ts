@@ -40,11 +40,6 @@ import {
 
 import type { DashboardIconId } from '@/app/router/route-meta'
 
-/**
- * The navigation's icons. Generic concepts come from Lucide; the
- * laboratory's own objects (calibration, service order, standard, the quality
- * system) from the metrology set, which is the app's identity (spec §5.5).
- */
 export const navIcons = {
   alert: TriangleAlertIcon,
   analytics: ChartColumnIcon,

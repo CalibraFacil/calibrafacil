@@ -10,10 +10,6 @@ import {
   type RlsRoleFacts,
 } from "./rls-startup";
 
-// The decision table of the start-up check. The same four cases against a real
-// Postgres (owner, BYPASSRLS, a calibra_app member in shadow mode, enforced mode)
-// are in apps/api/src/lib/rls-startup.int.spec.ts.
-
 const OWNER: RlsRoleFacts = {
   role: "calibra_owner",
   timeZone: "UTC",
@@ -192,7 +188,7 @@ describe("assertRlsStartup", () => {
       },
     };
     for (const ownerUrl of [undefined, ""]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- two cases.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const refused = await assertRlsStartup({
         executor,
         mode: "enforced",

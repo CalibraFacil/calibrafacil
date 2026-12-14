@@ -1,6 +1,4 @@
-/** Query keys of the finance feature. See `assets/keys.ts`. */
 export const financeKeys = {
-  /** Every finance query. */
   all: ['finance'] as const,
   overview: ['finance', 'overview'] as const,
   documents: ['finance', 'documents'] as const,
@@ -22,7 +20,6 @@ export const financeKeys = {
   ] as const,
   receipts: ['finance', 'receipts'] as const,
   erp: ['finance', 'erp'] as const,
-  /** Every billing-readiness status filter. */
   billingReadiness: ['finance', 'billing-readiness'] as const,
   billingReadinessFor: (status: string | null | undefined) =>
     ['finance', 'billing-readiness', status ?? 'all'] as const,

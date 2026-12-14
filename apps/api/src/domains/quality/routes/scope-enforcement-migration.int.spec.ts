@@ -9,11 +9,6 @@ import { eq, sql } from "drizzle-orm";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 
-// Migration 0128: the scope enforcement mode becomes "never chosen" (NULL)
-// where it was only the old column default, and an explicit choice survives. The
-// test database is built from schema.ts (already nullable), so the SQL of the
-// migration is run here against rows seeded the way a pre-0128 database holds them.
-
 const MIGRATION = new URL(
   "../../../../../../packages/db/drizzle/0128_scope_enforcement_default.sql",
   import.meta.url,
@@ -62,8 +57,6 @@ describe("migration 0128 — scope enforcement default (Q45)", () => {
       .update(organization)
       .set({ scopeEnforcementMode: "enforce" })
       .where(eq(organization.id, "org-enforce"));
-    // The lab that chose 'warn' got there by switching away from 'enforce' once:
-    // the audit trail is what tells it from the default.
     await db.insert(accreditedScopeLineAuditLog).values({
       scopeLineId: null,
       organizationId: chosenWarn.orgId,

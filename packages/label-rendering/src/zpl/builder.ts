@@ -1,27 +1,20 @@
-// Typed ZPL II primitives. Each function returns a ZPL fragment string; the ZPL
-// renderer composes them. Pure and dependency-free.
-
 import { escapeZplField } from "./escape";
 
 type ZplOrientation = "N" | "R" | "I" | "B";
 type QrErrorCorrection = "L" | "M" | "Q" | "H";
 
-/** `^XA` — start of label format. */
 export function startLabel(): string {
   return "^XA";
 }
 
-/** `^XZ` — end of label format. */
 export function endLabel(): string {
   return "^XZ";
 }
 
-/** `^CI28` — interpret field data as UTF-8 (so accented hex round-trips). */
 export function setEncodingUtf8(): string {
   return "^CI28";
 }
 
-/** `^PW`/`^LL` — print width and label length, in dots. */
 export function setLabelDimensions(
   widthDots: number,
   heightDots: number,
@@ -29,18 +22,15 @@ export function setLabelDimensions(
   return `^PW${Math.round(widthDots)}^LL${Math.round(heightDots)}`;
 }
 
-/** `~SD` — darkness (0–30). */
 export function setDarkness(darkness: number): string {
   const clamped = Math.min(30, Math.max(0, Math.round(darkness)));
   return `~SD${String(clamped).padStart(2, "0")}`;
 }
 
-/** `^PR` — print speed, in inches/second. */
 export function setPrintSpeed(speed: number): string {
   return `^PR${Math.round(speed)}`;
 }
 
-/** `^LH` — label home offset, in dots (top-of-form calibration). */
 export function setLabelHome(xDots: number, yDots: number): string {
   return `^LH${Math.round(xDots)},${Math.round(yDots)}`;
 }
@@ -51,12 +41,10 @@ export interface TextFieldOptions {
   fontHeight: number;
   fontWidth: number;
   text: string;
-  /** ZPL font name; `0` is the scalable default font. */
   font?: string;
   orientation?: ZplOrientation;
 }
 
-/** `^FO … ^A … ^FH^FD … ^FS` — a positioned text field (hex-escaped). */
 export function textField(options: TextFieldOptions): string {
   const font = options.font ?? "0";
   const orientation = options.orientation ?? "N";
@@ -72,7 +60,6 @@ export function textField(options: TextFieldOptions): string {
 export interface QrFieldOptions {
   x: number;
   y: number;
-  /** Module magnification, 1–10. */
   magnification: number;
   data: string;
   model?: 1 | 2;
@@ -80,11 +67,6 @@ export interface QrFieldOptions {
   orientation?: ZplOrientation;
 }
 
-/**
- * `^FO … ^BQ … ^FH^FD … ^FS` — a native QR code. The `^FD` payload for `^BQ`
- * is `<errorCorrection><inputMode>,<data>`; input mode `A` (automatic), data
- * hex-escaped so it can't break out of the field.
- */
 export function qrField(options: QrFieldOptions): string {
   const model = options.model ?? 2;
   const orientation = options.orientation ?? "N";

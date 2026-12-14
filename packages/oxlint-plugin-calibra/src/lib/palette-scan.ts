@@ -5,10 +5,6 @@ import { isTestFile } from "./rule-support.ts";
 
 const SOURCE_FILE = /\.(ts|tsx)$/;
 
-/**
- * Every non-test source file under apps/web/src/features and
- * apps/portal/src/features: the files the palette ratchet covers.
- */
 export function collectFeatureFiles(repoRoot: string): string[] {
   const files: string[] = [];
   const visit = (dir: string) => {

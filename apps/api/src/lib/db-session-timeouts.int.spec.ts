@@ -1,11 +1,3 @@
-/**
- * db-session-timeouts.int.spec.ts: the application connections carry server-side
- * limits, so a runaway statement or a transaction left
- * open cannot hold a connection of the pool indefinitely.
- *
- *   REQ-D4-3  statement_timeout and idle_in_transaction_session_timeout are set
- *             on the DATABASE_URL session (defaults: 60 s each)
- */
 import { describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";

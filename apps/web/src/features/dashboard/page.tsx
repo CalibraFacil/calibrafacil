@@ -88,14 +88,6 @@ function mark(name: string) {
   window.performance.mark(name)
 }
 
-/**
- * Meu trabalho (spec §2.4): what waits on the signed-in user, by role. A
- * technician sees their own queues and one "Continuar" for the most urgent
- * item; an operator the intake; owner/admin pick a lens; a member gets a
- * read-only overview. On a disconnected desktop the page shows the
- * calibrations (and service orders) on the device and names what comes back
- * online.
- */
 export function DashboardIndex() {
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
@@ -129,9 +121,6 @@ export function DashboardIndex() {
     userId,
     enabled,
   })
-  // Owner/admin figures read from their own lists (NC, methods, CAPA): the
-  // same `limit=1` reads as the views panel's numbers.
-  // A member's hero counts the open work too, returned included.
   const figureIds: HomeFigureId[] = offline
     ? []
     : audience === 'manager'
@@ -356,13 +345,9 @@ function PrimaryAction({
   return null
 }
 
-// — Data —
-
 const HOME_FIGURE_IDS: HomeFigureId[] = Object.keys(HOME_FIGURES).filter(
   (id): id is HomeFigureId => id in HOME_FIGURES,
 )
-
-// — Sections —
 
 function SectionView({
   section,
@@ -491,8 +476,6 @@ function VisitsSection({
     <HomeSection
       id={section.id}
       title={section.title}
-      // No "Ver todos": the visits list has no date filter, so it cannot
-      // open exactly today's visits.
       link={undefined}
       total={result.data ? today.length : undefined}
       loading={result.isPending}

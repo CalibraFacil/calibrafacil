@@ -35,14 +35,11 @@ describe('NextActionCard and PrimaryCommandButton', () => {
     )
     const button = screen.getByRole('button', { name: 'Aprovar e assinar' })
     expect(button.getAttribute('aria-disabled')).toBe('true')
-    // No hover, no tap: the reason is on the page.
     expect(note()?.textContent).toBe(
       'Você executou esta calibração: outro aprovador deve liberar o certificado.',
     )
-    // Not announced on load…
     expect(live()?.textContent).toBe('')
     fireEvent.click(button)
-    // …but when asked; and nothing runs.
     expect(live()?.textContent).toContain('outro aprovador deve liberar')
     expect(run).not.toHaveBeenCalled()
   })
@@ -104,11 +101,8 @@ describe('NextActionCard and PrimaryCommandButton', () => {
     )
     const rail = document.querySelector('[data-slot="record-rail"]')
     const card = document.querySelector('[data-slot="next-action-card"]')
-    // The aside lends its children to the one-column grid below xl…
     expect(rail?.className).toContain('max-xl:contents')
-    // …where the card takes the first row.
     expect(card?.className).toContain('max-xl:order-first')
-    // The landmark stays (the card is still inside it, for a screen reader).
     expect(
       screen.getByRole('complementary', {
         name: 'Próximo passo e propriedades',
@@ -125,7 +119,6 @@ describe('NextActionCard and PrimaryCommandButton', () => {
     const flat = document.querySelector('[data-slot="next-action-card"]')
     expect(flat?.getAttribute('data-slim')).toBe('true')
     expect(flat?.className).toContain('max-md:border-0')
-    // The sentence is still ONE paragraph in the page (no duplicate line).
     expect(screen.getAllByText('A NC não aceita alterações.')).toHaveLength(1)
     unmount()
 

@@ -78,12 +78,6 @@ export const jobDecisionRoutes = createRouter<PublicApiV2Env>()
           };
         }
 
-        // Approval is a regulated release (ISO/IEC 17025 §6.2.6) and a key is
-        // a credential, not a person: it acts FOR its creator, who is the
-        // accountable approver. The creator's current role, unit scope,
-        // signatory authorization and separation of duties are checked by the
-        // same command the cloud route and the desktop sync use, and the audit
-        // row records the key the approval went through.
         const approver = await orgDb(apiKey.organizationId).transaction((o) =>
           resolveApiKeyApprover(
             {
@@ -266,8 +260,6 @@ export const jobDecisionRoutes = createRouter<PublicApiV2Env>()
       }
 
       return withIdempotentCommand(c, input, async () => {
-        // Transport only: the policy is `rejectJob` (the same command the
-        // cloud route runs).
         const result = await rejectJob({
           actor: publicApiJobActor(apiKey, c),
           jobId: resolvedId,
@@ -333,8 +325,6 @@ export const jobDecisionRoutes = createRouter<PublicApiV2Env>()
       }
 
       return withIdempotentCommand(c, input, async (afterCommit) => {
-        // Transport only: the policy is `cancelJob` (the same command the
-        // cloud route and the visit's remove-job run).
         const result = await withOrg(
           apiKey.organizationId,
           apiKeyActor(apiKey, c),

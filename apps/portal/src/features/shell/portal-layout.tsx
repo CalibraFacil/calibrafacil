@@ -119,7 +119,6 @@ function CompleteProfilePrompt() {
   );
 }
 
-/** What the route's `beforeLoad` hands the layout: a signed-out startup redirects. */
 type ReadyPortalStartup = Extract<PortalStartup, { status: "ready" }>;
 
 export function PortalLayout({
@@ -137,14 +136,10 @@ export function PortalLayout({
   const { data: liveSession, isPending: sessionPending } = usePortalSession();
   const { data: activeOrg } = usePortalActiveOrganization();
 
-  // Primed by the route's beforeLoad, so this is a cache read on first paint;
-  // it only fetches when that entry was invalidated (e.g. an accepted invite).
   const { data: clientOrganizations = [], isPending: orgsLoading } = useQuery(
     portalOrganizationsQueryOptions(),
   );
 
-  // The startup snapshot carries the first paint; the live session takes over
-  // as soon as it is known (and signals a session lost after load).
   const session = liveSession ?? startup?.session ?? null;
 
   if (!startup && sessionPending) {
@@ -203,10 +198,6 @@ export function PortalLayout({
   );
 
   return (
-    // Every portal query key is scoped to this id (see portal-query-keys.ts),
-    // so one client org's cached data can never be served to another. The
-    // live active organization follows the sidebar switcher; until it loads,
-    // the organization activated at startup is already the right one.
     <PortalOrgProvider organizationId={activeOrganizationId}>
       <CrossTabOrgSync />
       <SidebarProvider>

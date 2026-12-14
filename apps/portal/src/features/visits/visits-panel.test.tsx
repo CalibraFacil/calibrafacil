@@ -87,7 +87,6 @@ describe("PortalVisitsPanel (#739 customer actions)", () => {
   });
 
   it("lists a visit stored at UTC midnight on the day it was scheduled", async () => {
-    // 10/08 at UTC midnight is 21:00 on 09/08 in Sao Paulo.
     stubVisits([visitFixture({ scheduledAt: "2026-08-10T00:00:00.000Z" })]);
     renderPanel();
 
@@ -100,7 +99,6 @@ describe("PortalVisitsPanel (#739 customer actions)", () => {
 
     expect(await screen.findByText("Presença confirmada")).toBeTruthy();
     expect(screen.queryByText("Confirmar presença")).toBeNull();
-    // Reschedule stays available for a confirmed-attendance visit.
     expect(screen.getByText("Solicitar reagendamento")).toBeTruthy();
   });
 
@@ -146,7 +144,6 @@ describe("PortalVisitsPanel (#739 customer actions)", () => {
       await screen.findByText(/O laboratório manteve a data original/),
     ).toBeTruthy();
     expect(screen.getByText(/Sem agenda no mês/)).toBeTruthy();
-    // The customer can act again after a decline.
     expect(screen.getByText("Confirmar presença")).toBeTruthy();
   });
 

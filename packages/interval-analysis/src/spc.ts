@@ -1,15 +1,3 @@
-/**
- * Statistical process control for check/working-standard monitoring
- * (ISO/IEC 17025 §7.7.1). Pure + deterministic — same style as
- * `analyzeInterval`: typed result, engine version, provenance fingerprint.
- *
- * I-MR is the default chart: check-standard monitoring usually yields one
- * reading per run (n=1), which X-bar/R cannot chart. Constants and rule
- * definitions per NIST/SEMATECH e-Handbook §6.3.2 and the Western Electric
- * zone rules. Each rule is individually toggleable: WECO all-on raises the
- * in-control false-alarm rate to ~1/92 points vs ~1/371 for 3σ-only.
- */
-
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 
@@ -47,23 +35,17 @@ export const ALL_SPC_RULES: readonly SpcRuleId[] = [
 export type SpcRuleHit = {
   rule: SpcRuleId;
   severity: "trending" | "out_of_control";
-  /** Chronological indices into the plotted-statistic sequence. */
   pointIndices: number[];
   description: string;
 };
 
 export type SpcChartParams = {
-  /** Points used to estimate centerline/sigma (default: all, capped at 25). */
   baselineWindow?: number | null;
-  /** Frozen centerline/sigma — when set, estimation is skipped. */
   centerline?: number | null;
   sigma?: number | null;
-  /** Subgroup size for X-bar/R (consecutive readings; default 5, range 2–10). */
   subgroupSize?: number | null;
-  /** CUSUM reference value k and decision interval h, in sigma units. */
   cusumK?: number | null;
   cusumH?: number | null;
-  /** EWMA smoothing constant λ and limit width in sigmas. */
   ewmaLambda?: number | null;
   ewmaK?: number | null;
   enabledRules?: readonly string[] | null;
@@ -74,7 +56,6 @@ export type SpcLimits = {
   sigma: number;
   ucl: number;
   lcl: number;
-  /** Secondary (MR / R) chart limits when applicable. */
   secondaryUcl?: number | null;
   secondaryLcl?: number | null;
 };
@@ -89,14 +70,9 @@ export type SpcEvaluation = {
   evaluatedAt?: string | null;
 };
 
-/** Fewer plotted points than this ⇒ insufficient_data (limits too unstable). */
 export const MIN_PLOTTED_POINTS = 8;
 const DEFAULT_BASELINE_CAP = 25;
 
-/**
- * Shewhart constants for subgroup sizes 2–10 (NIST e-Handbook §6.3.2.1):
- * d2 (mean-range → sigma), A2 (X-bar limits), D3/D4 (R-chart limits).
- */
 const SHEWHART_CONSTANTS: Record<
   number,
   { d2: number; a2: number; d3: number; d4: number }
@@ -116,11 +92,6 @@ function mean(values: readonly number[]): number {
   return values.reduce((acc, v) => acc + v, 0) / values.length;
 }
 
-/**
- * I-MR limits from the mean moving range (NIST §6.3.2.2): individuals chart
- * x̄ ± 2.66·MR̄ (2.66 = 3/d2 for n=2), sigma estimate MR̄/1.128; MR chart
- * UCL = 3.267·MR̄, LCL = 0.
- */
 export function iMrLimits(
   values: readonly number[],
   frozen?: { centerline?: number | null; sigma?: number | null },
@@ -143,11 +114,6 @@ export function iMrLimits(
   };
 }
 
-/**
- * X-bar/R limits (NIST §6.3.2.1): x̿ ± A₂·R̄ and D₃·R̄ / D₄·R̄, over subgroup
- * means/ranges. `sigma` is the sigma of the PLOTTED statistic (A₂·R̄ / 3) so
- * the zone rules apply unchanged.
- */
 export function xbarRLimits(
   subgroupMeans: readonly number[],
   subgroupRanges: readonly number[],
@@ -169,7 +135,6 @@ export function xbarRLimits(
   };
 }
 
-/** Western Electric zone rules + supplementary trend rules over a plotted series. */
 export function detectRuleHits(
   values: readonly number[],
   centerline: number,
@@ -266,7 +231,6 @@ export function detectRuleHits(
           i < values.length &&
           ((values[i] ?? 0) - (values[i - 1] ?? 0)) * dir > 0;
         if (!continues) {
-          // Run of increments [runStart..i-1] ⇒ i - runStart points
           if (i - runStart >= 6) {
             for (let j = runStart; j < i; j += 1) indices.add(j);
           }
@@ -312,11 +276,6 @@ export function detectRuleHits(
   return hits;
 }
 
-/**
- * Tabular CUSUM (NIST §6.3.2.3): C⁺ᵢ = max(0, xᵢ − (μ₀ + kσ) + C⁺ᵢ₋₁),
- * C⁻ᵢ = max(0, (μ₀ − kσ) − xᵢ + C⁻ᵢ₋₁); signal when either exceeds hσ.
- * Defaults k = 0.5, h = 4.
- */
 export function cusumSignals(
   values: readonly number[],
   mu0: number,
@@ -339,10 +298,6 @@ export function cusumSignals(
   return indices;
 }
 
-/**
- * EWMA (NIST §6.3.2.4): zᵢ = λxᵢ + (1−λ)zᵢ₋₁ with exact time-varying limits
- * μ₀ ± Lσ√(λ/(2−λ)·(1−(1−λ)^{2i})). Defaults λ = 0.2, L = 3.
- */
 export function ewmaSignals(
   values: readonly number[],
   mu0: number,
@@ -390,13 +345,6 @@ function spcFingerprint(
   return `sha256:${bytesToHex(sha256(utf8ToBytes(canonical)))}`;
 }
 
-/**
- * Evaluates a chronological reading series against the configured chart.
- * Baseline (centerline/sigma) is estimated from the first `baselineWindow`
- * plotted points (default: all, capped at 25) unless frozen values are given;
- * rules are then applied to the FULL series. Deterministic: same inputs ⇒
- * same fingerprint ⇒ same result (audit evidence for §7.7.1).
- */
 export function evaluateChart(
   values: readonly number[],
   chartType: SpcChartType,
@@ -409,7 +357,6 @@ export function evaluateChart(
   };
   const enabledRules = params.enabledRules ?? ALL_SPC_RULES;
 
-  // Resolve the plotted statistic
   let plotted: number[] = [...values];
   let subgroupRanges: number[] | null = null;
   const subgroupSize = params.subgroupSize ?? 5;

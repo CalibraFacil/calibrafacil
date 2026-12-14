@@ -1,10 +1,4 @@
 import { t } from '@lingui/core/macro'
-/**
- * Thin client for the desktop local-server thermal-printing routes
- * (`/api/printer/*`). Only meaningful in desktop runtime — the local-server is
- * what physically reaches the printer. Cloud thermal printing (Zebra Browser
- * Print) arrives in a later phase.
- */
 import {
   PrinterDiscoverResultSchema,
   PrinterProfileSchema,

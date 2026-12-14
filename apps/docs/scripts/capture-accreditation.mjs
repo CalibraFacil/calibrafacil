@@ -1,61 +1,4 @@
-// Captures the screenshots of the accrediting body (discussion #416) for the
-// docs, from the real lab app, the real client portal and the real
-// certificate template:
-//
-//   content/docs/laboratorio/accreditation-<shot>.webp      (pt-BR)
-//   content/docs/laboratorio/accreditation-<shot>.en.webp   (English)
-//   content/docs/certificados/accreditation-<shot>(.en).webp
-//
-// What it captures, in each language, light theme, 1440 px wide, 2x:
-//
-//   settings-bodies    Settings → General → Accreditation, the body dropdown
-//                      open (laboratorio/)
-//   settings-a2la      A2LA chosen: the free-text number 7486.01 and the
-//                      preview's text block (laboratorio/)
-//   settings-cgcre     Cgcre chosen: the CAL input and the seal preview
-//                      (certificados/)
-//   settings-other     "Other body" with its name (certificados/)
-//   verify-a2la        the public verification page of an A2LA certificate,
-//                      its identification block (certificados/)
-//   verify-cgcre       the same for a Cgcre certificate (certificados/)
-//
-// and once, with no language suffix (the certificate is always pt-BR):
-//
-//   certificate-a2la   the first page of an A2LA lab's certificate, cropped to
-//                      the running header, the masthead and its text block
-//                      (certificados/)
-//   certificate-cgcre  the same for a Cgcre lab, with the seal (certificados/)
-//
-// The screens: the active organization (read by Better Auth) is the real one
-// with its accreditation fields replaced, and the verification GETs are
-// fixtures; every fixture is parsed with its contract's response schema
-// (packages/contracts) before the browser starts. Everything else (session,
-// permissions, the app shell) is the real dev stack.
-//
-// The certificates: the real template (packages/documents) and running header,
-// fed the review fixture with the body set, rendered to PDF by the Gotenberg
-// of `pnpm services:up` through the worker's own call (generatePdfFromHtml)
-// and rasterized with pdftoppm.
-//
-// Requirements: the dev stack with the dev seed (`pnpm services:up`, then
-// `pnpm dev:isolated`, which prints the web and portal ports; the API's
-// database must have migration 0147), Mailpit on :8025 for the sign-in code,
-// Gotenberg (GOTENBERG_URL, default http://localhost:3001), pdftoppm, Chromium
-// (CHROMIUM, default /usr/bin/chromium). Playwright is loaded from apps/web,
-// sharp from apps/docs' Next.js, tsx from the workspace root.
-//
-//   node apps/docs/scripts/capture-accreditation.mjs \
-//     --web http://localhost:5403 --portal http://localhost:5404
-//
-//   --locale pt-BR|en|all   which page's shots (default all)
-//   --only verify-a2la,...  a subset of the shots
-//
-// It only reads. The dev database may be shared with other sessions, so every
-// request that is not a GET is aborted, except the sign-in calls
-// (/api/auth/...); nothing is created, changed or deleted. Nothing is saved in
-// the settings form: the shots only type into it.
-/* oxlint-disable no-await-in-loop -- one shot at a time: the dev stack and its
-   database are shared, and the captures must not race each other. */
+/* oxlint-disable no-await-in-loop */
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -113,10 +56,6 @@ const CLOCK = new Date("2026-12-12T15:00:00-03:00");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// ---------------------------------------------------------------------------
-// Fixtures, parsed with the endpoints' response schemas.
-// ---------------------------------------------------------------------------
-
 const profileContract = await tsImport(
   "../../../packages/contracts/src/endpoints/organization-profile.ts",
   import.meta.url,
@@ -126,7 +65,6 @@ const publicAccess = await tsImport(
   import.meta.url,
 );
 
-/** The accreditation fields of the active organization, per state. */
 const ACCREDITATION = {
   a2la: {
     accreditationActive: true,
@@ -153,8 +91,6 @@ const ACCREDITATION = {
     accreditationValidUntil: "2029-02-28T02:59:59.999Z",
   },
 };
-// The profile route answers these fields with this schema: a state it refuses
-// stops here.
 const profileFields = profileContract.organizationProfileResponseSchema.pick({
   accreditationActive: true,
   accreditationBodyCode: true,
@@ -240,11 +176,6 @@ const SIGNATURE = publicAccess.signatureVerificationResponseSchema.parse({
 });
 console.log("fixtures match the contracts");
 
-// ---------------------------------------------------------------------------
-// The browser
-// ---------------------------------------------------------------------------
-
-/** The newest Mailpit message to `to` received after `since`. */
 async function waitForMail(to, since) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const response = await fetch(
@@ -263,11 +194,6 @@ async function waitForMail(to, since) {
 
 const ACTIVE_ORG = /^\/api\/auth\/(lab\/)?organization\/get-full-organization$/;
 
-/**
- * Only GETs reach the dev stack (and the sign-in calls). A shot's `fixtures`
- * answer its GETs; `accreditation` replaces the accreditation fields of the
- * active organization Better Auth reads.
- */
 async function guard(context, { fixtures = [], accreditation } = {}) {
   await context.route("**/*", async (route) => {
     const request = route.request();
@@ -314,7 +240,6 @@ async function newContext(browser, { locale, storageState, ...shot }) {
   return context;
 }
 
-/** Signs in to the lab app with the e-mailed code; returns the storage state. */
 async function labSession(browser) {
   const context = await newContext(browser, { locale: "pt-BR" });
   const page = await context.newPage();
@@ -335,7 +260,6 @@ async function labSession(browser) {
   return state;
 }
 
-/** The region that holds every one of `locators` (page coordinates). */
 function union(...locators) {
   return {
     async boundingBox() {
@@ -353,15 +277,10 @@ function union(...locators) {
   };
 }
 
-// ---------------------------------------------------------------------------
-// The shots
-// ---------------------------------------------------------------------------
-
 const SETTINGS = "/dashboard/settings/organization";
 const SECTION = "#acreditacao";
 const BODY_SELECT = /^(Organismo de acreditação|Accreditation body)$/;
 
-/** The accreditation section, once its preview has rendered. */
 async function accreditationSection(page) {
   const section = page.locator(SECTION);
   await section.waitFor();
@@ -437,8 +356,6 @@ const SHOTS = [
       [new RegExp(`^/api/verify/${VERIFY_TOKEN}$`), VERIFY[state]],
       [new RegExp(`^/api/verify/${VERIFY_TOKEN}/signature$`), SIGNATURE],
     ],
-    // The identification block: the certificate's facts and its
-    // accreditation.
     region: async (page) => {
       const section = page.locator(
         "section[aria-labelledby='identification-title']",
@@ -473,8 +390,6 @@ async function capture(browser, storageState, locale, shot) {
   const rect = await region.boundingBox();
   if (!rect) throw new Error(`${shot.name}: no region`);
   const pad = shot.pad ?? 16;
-  // Inside the viewport, a plain screenshot: a full-page one resizes the
-  // viewport, which closes an open dropdown.
   const fits = rect.y - pad >= 0 && rect.y + rect.height + pad <= HEIGHT;
   const scrollY = fits ? 0 : await page.evaluate(() => window.scrollY);
   const clip = {
@@ -494,13 +409,7 @@ async function capture(browser, storageState, locale, shot) {
   await context.close();
 }
 
-// ---------------------------------------------------------------------------
-// The certificates: real template, real Gotenberg, pdftoppm
-// ---------------------------------------------------------------------------
-
 async function captureCertificates() {
-  // tsx compiles the template's JSX with the classic runtime, which reads a
-  // global React (the same instance packages/documents resolves).
   globalThis.React = React;
   const documents = await tsImport(
     "../../../packages/documents/src/index.ts",
@@ -534,7 +443,6 @@ async function captureCertificates() {
     });
     const pdfPath = join(work, `${name}.pdf`);
     await writeFile(pdfPath, pdf);
-    // Page 1 at 200 dpi: A4 is 1654 × 2339 px.
     execFileSync("pdftoppm", [
       "-png",
       "-r",
@@ -549,9 +457,6 @@ async function captureCertificates() {
     ]);
     const page = await readFile(join(work, `${name}.png`));
     const { width } = await sharp(page).metadata();
-    // The running header and the masthead (lab identity and the seal or the
-    // text block): down to the rule under the masthead, the first row that is
-    // dark across most of the page width.
     const height = (await mastheadRuleRow(page, width)) + 24;
     const file = `${CERT_DIR}accreditation-${name}.webp`;
     await writeFile(
@@ -565,7 +470,6 @@ async function captureCertificates() {
   }
 }
 
-/** The y (px) of the masthead's bottom rule on a rasterized first page. */
 async function mastheadRuleRow(png, width) {
   const { data, info } = await sharp(png)
     .greyscale()

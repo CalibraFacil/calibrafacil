@@ -4,13 +4,6 @@ import { calibrationJob } from "@calibra-facil/db/schema";
 import { JOB_TRANSITIONS } from "@calibra-facil/schemas";
 import type { JobStatus } from "@calibra-facil/schemas";
 
-// Harness code: fixtures for calibration_job rows that must be in a status other
-// than DRAFT. Postgres enforces the status machine (migration 0119), so a
-// fixture cannot insert an APPROVED job or flip a status at will: it inserts in
-// DRAFT and walks the real transitions of packages/schemas/src/job-transitions.ts,
-// as a user would. A state no sequence of legal moves reaches is put in place
-// with the audited-repair hatches instead (see `setJobStatus`).
-
 const DRAFT: JobStatus = "DRAFT";
 
 type JobInsert = typeof calibrationJob.$inferInsert;
@@ -18,7 +11,6 @@ type JobRow = typeof calibrationJob.$inferSelect;
 type JobColumns = Partial<Omit<JobInsert, "status">>;
 type Executor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-/** Shortest chain of legal moves from `from` to `to` (table order), null when none exists. */
 function pathBetween(from: JobStatus, to: JobStatus): JobStatus[] | null {
   if (from === to) return [];
   const previous = new Map<JobStatus, JobStatus>();
@@ -43,15 +35,6 @@ function pathBetween(from: JobStatus, to: JobStatus): JobStatus[] | null {
   return path;
 }
 
-/**
- * Moves a job to `target` through legal transitions only, with `columns`
- * written by the last move (every move keeps `updatedAt` when given). A
- * SUPERSEDED target needs `supersededById` (the amendment link), and a target no
- * chain of legal moves reaches (CANCELED back to REVIEW, APPROVED to REJECTED...)
- * is a state no writer produces: it is put in place by an audited repair
- * (SET LOCAL calibra.allow_status_repair / allow_audit_rewrite, one transaction),
- * which is also what a test about a pre-existing illegal state does.
- */
 export async function setJobStatus(
   jobId: number,
   target: JobStatus,
@@ -120,12 +103,6 @@ export async function setJobStatus(
   return last;
 }
 
-/**
- * Inserts job rows the way the app creates them (DRAFT) and walks each one to
- * the status its `values` ask for. Every other column is written at insert, so
- * the rows are what a direct insert would have produced (`updatedAt` and the
- * amendment link are carried by the last move).
- */
 export async function insertJobs(
   values: JobInsert | JobInsert[],
 ): Promise<JobRow[]> {
@@ -135,7 +112,6 @@ export async function insertJobs(
     .insert(calibrationJob)
     .values(
       list.map((row) =>
-        // The amendment link is written by the move that supersedes the job.
         row.status === "SUPERSEDED"
           ? {
               ...row,

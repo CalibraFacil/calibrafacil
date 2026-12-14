@@ -3,24 +3,6 @@ import { is } from "drizzle-orm";
 import * as schema from "@calibra-facil/db/schema";
 import { normalizeSql, type TenantTables } from "./tenant-sql-analyzer";
 
-// "Reached through an org-scoped read" provenance for the tenant SQL guard.
-//
-// Most handlers read a row through an organization-scoped query (404 when it
-// belongs to another tenant) and then update/read related rows by primary key
-// or by a foreign key to that row. Those follow-up statements carry no org
-// predicate of their own, but they are safe: they only run for ids that the
-// scoped read just returned. The tracker makes that explicit and checkable:
-//
-//   * every CLEAN (org-scoped) statement records the primary-key values it
-//     looked up (`"t"."id" = $n` / `in ($n, ...)`), per table;
-//   * a later FLAGGED statement is covered when one of its equality predicates
-//     is `"T"."id" = <value>` for a value recorded for T, or `"T"."col" = <value>`
-//     where `col` is a foreign key to a table P and <value> was recorded for P.
-//
-// An unscoped PK access to an id that was never read through a scoped query in
-// the same test (the actual cross-tenant hole) is NOT covered and fails.
-
-/** table -> column -> referenced table, derived from schema.ts foreign keys. */
 export function deriveForeignKeys(): ReadonlyMap<
   string,
   ReadonlyMap<string, string>
@@ -56,9 +38,6 @@ export function extractEqualities(
   const sql = normalizeSql(statement);
   const at = sql.indexOf(" where ");
   const fromAt = sql.indexOf(" from ");
-  // Predicates live after FROM (selects) / WHERE (writes); for simplicity scan
-  // everything after the first FROM/WHERE keyword (SET lists carry no `= $n`
-  // that matches a key column used for provenance except the keys themselves).
   const region = sql.slice(at === -1 ? Math.max(fromAt, 0) : at);
   const found: Equality[] = [];
   for (const match of region.matchAll(EQUALITY)) {
@@ -108,7 +87,6 @@ export class ScopedRowTracker {
     this.clock = 0;
   }
 
-  /** Record the primary keys an org-scoped (clean) statement looked up. */
   record(
     statement: string,
     params: readonly unknown[],
@@ -132,7 +110,6 @@ export class ScopedRowTracker {
     return at !== undefined && this.clock - at <= WINDOW;
   }
 
-  /** True when a flagged statement only touches rows a scoped read returned. */
   covers(
     statement: string,
     params: readonly unknown[],

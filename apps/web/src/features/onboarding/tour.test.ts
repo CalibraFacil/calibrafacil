@@ -29,8 +29,6 @@ describe('stepsOnScreen', () => {
   })
 })
 
-// jsdom has no layout: say which copy takes space (the field is hidden below
-// md, so on a phone only the icon button does).
 const isRendered = (element: Element) => element.id === 'icon'
 
 describe('findOnScreen', () => {

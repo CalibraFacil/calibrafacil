@@ -1,6 +1,3 @@
-// Recipes of the on-site visit notifications (calibração in loco): technician, customer and lab staff.
-// One row per notification type: load the entity, resolve the recipients and
-// yield what each one receives. `notify()` sends the yielded rows one by one.
 import {
   user,
   customer,
@@ -23,7 +20,6 @@ import { getUserName } from "./lookups";
 import type { CustomerAddress } from "@calibra-facil/db/schema";
 import type { NotificationRecipes } from "./types";
 
-/** The on-site address as the customer e-mail prints it: absent when there is none. */
 function formatVisitAddressText(
   address: CustomerAddress | null,
 ): string | undefined {
@@ -88,10 +84,6 @@ async function getVisitDetails(visitId: number): Promise<{
 
 const VISIT_LAB_STAFF_ROLES = ["owner", "admin", "operator"];
 
-/**
- * Resolve the portal (CLIENT) organization for a customer: the customer's own
- * linked org, or its group's org in multi-unit (group) mode.
- */
 async function getPortalOrgForCustomer(
   laboratoryId: string,
   customerId: number,
@@ -111,10 +103,6 @@ async function getPortalOrgForCustomer(
 }
 
 export const visitRecipes = {
-  /**
-   * Notify the assigned technician when an on-site visit is scheduled/assigned.
-   * Fired on convert (and on assign). No-op when the visit has no technician.
-   */
   async *VISIT_SCHEDULED({ visitId, actorUserId }) {
     const visit = await getVisitDetails(visitId);
     if (!visit || !visit.technicianId) return;
@@ -149,10 +137,6 @@ export const visitRecipes = {
     };
   },
 
-  /**
-   * Notify the customer (request submitter) when their on-site visit is confirmed.
-   * Fired on confirm. No-op when the visit has no linked portal request.
-   */
   async *VISIT_CONFIRMED({ visitId, actorUserId }) {
     const visit = await getVisitDetails(visitId);
     if (
@@ -198,10 +182,6 @@ export const visitRecipes = {
     };
   },
 
-  /**
-   * Notify the technician + customer when an on-site visit is rescheduled.
-   * No-op for the recipient that triggered the change.
-   */
   async *VISIT_RESCHEDULED({ visitId, actorUserId }) {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
@@ -252,10 +232,6 @@ export const visitRecipes = {
     }
   },
 
-  /**
-   * Notify the technician + customer when an on-site visit is cancelled.
-   * No-op for the recipient that triggered the cancellation.
-   */
   async *VISIT_CANCELLED({ visitId, actorUserId, reason }) {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
@@ -310,10 +286,6 @@ export const visitRecipes = {
     }
   },
 
-  /**
-   * Remind the technician + customer that an on-site visit is coming up.
-   * Driven by the scheduled-notifications cron (no actor — system reminder).
-   */
   async *VISIT_REMINDER({ visitId }) {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
@@ -360,10 +332,6 @@ export const visitRecipes = {
     }
   },
 
-  /**
-   * Notify the lab (unit staff) that the portal customer confirmed
-   * attendance for a visit — schedulers chase only the unconfirmed ones.
-   */
   async *VISIT_CUSTOMER_CONFIRMED({ visitId, actorUserId }) {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
@@ -389,10 +357,6 @@ export const visitRecipes = {
     }
   },
 
-  /**
-   * Notify the lab (unit staff) that the portal customer asked to
-   * reschedule a visit — actionable: someone must accept or decline.
-   */
   async *VISIT_RESCHEDULE_REQUESTED({ visitId, actorUserId }) {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
@@ -418,12 +382,6 @@ export const visitRecipes = {
     }
   },
 
-  /**
-   * Notify the requesting portal user that the lab declined their
-   * reschedule request (the visit keeps its date). The recipient is whoever
-   * opened the most recently declined request, not the original request
-   * submitter — in group mode those can differ.
-   */
   async *VISIT_RESCHEDULE_DECLINED({ visitId, actorUserId, reason }) {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;

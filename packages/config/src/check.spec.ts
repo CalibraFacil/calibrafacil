@@ -164,7 +164,6 @@ describe("REQ-CFG-6 the check-config script", () => {
     return spawnSync(tsx, [script, ...args], {
       encoding: "utf8",
       cwd,
-      // Only PATH: the check must not see this process's own environment.
       env: { PATH: process.env.PATH ?? "", ...env },
     });
   }
@@ -240,8 +239,6 @@ describe("REQ-CFG-6 the check-config script", () => {
     expect(unknown.status).toBe(2);
     expect(unknown.stderr).toMatch(/api\|worker\|local-server/);
 
-    // Node itself also reads `--env-file`, so a missing file is reported by the
-    // runtime (non-zero, "not found") before the script runs.
     const nofile = run([
       "--runtime",
       "api",

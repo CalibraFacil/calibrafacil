@@ -80,7 +80,6 @@ function renderPage() {
 describe("ServiceOrderDetailPage status card", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
-    // A desktop viewport: the status card draws the horizontal track.
     vi.stubGlobal(
       "matchMedia",
       vi.fn(() => ({

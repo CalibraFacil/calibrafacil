@@ -440,8 +440,6 @@ describe("createLocalSyncRuntime", () => {
       await runtime.runPushSync();
     }
 
-    // The push response's batch marker must never become the pull position:
-    // the server cannot parse it and would restart the pull from the epoch.
     expect(pullCursors).toEqual([
       "cursor-after-bootstrap",
       "v2|2026-01-15T10:00:01.000Z|customer|7",
@@ -490,12 +488,10 @@ describe("createLocalSyncRuntime", () => {
             });
           }
 
-          // The cloud answers like the real pull: rows stamped after the cursor.
           const cursor = url.searchParams.get("cursor");
           pullCursors.push(cursor);
           const iso = cursor?.startsWith("v2|") ? cursor.split("|")[1] : cursor;
           const parsed = iso ? Date.parse(iso) : 0;
-          // (The bootstrap cursor of these tests is not a date: from the start.)
           const after = Number.isNaN(parsed) ? 0 : parsed;
           return Response.json({
             cursor: `v2|${cloudUpdatedAt}|customer|123`,
@@ -525,12 +521,10 @@ describe("createLocalSyncRuntime", () => {
       deviceId: "device-test",
     });
 
-    // First run: the edit conflicts, and the pull skips the row but moves on.
     await runtime.runPushSync();
     expect(customerNames(database)).toEqual(["Edited offline"]);
     expect(getSyncCursor(database)).toBe(`v2|${cloudUpdatedAt}|customer|123`);
 
-    // The user keeps the cloud's version.
     const [conflict] = listSyncConflicts(database).data;
     if (!conflict) throw new Error("Expected an open conflict");
     resolveSyncConflict(database, conflict.id, "ignored");
@@ -612,7 +606,6 @@ describe("createLocalSyncRuntime", () => {
         "user-bruno",
         "user-bruno",
       ]);
-      // Waiting, not failed: untouched until Ana signs in.
       const anaEvent = database
         .prepare<
           [],
@@ -623,7 +616,6 @@ describe("createLocalSyncRuntime", () => {
       expect(status).toMatchObject({
         pendingOutboxCount: 1,
         pendingForOtherUserCount: 1,
-        // Nothing the signed-in user can send is left: not an error.
         state: "idle",
       });
       expect(runtime.getStatus().pendingForOtherUserCount).toBe(1);
@@ -642,7 +634,6 @@ describe("createLocalSyncRuntime", () => {
       expect(bruno.pushed).toEqual([]);
       bruno.database.close();
 
-      // Same database, now with Ana's session.
       const ana = setup("user-ana", dbPath);
       const status = await ana.runtime.runPushSync();
 
@@ -724,8 +715,6 @@ describe("createLocalSyncRuntime", () => {
 
     const status = await runtime.runPushSync();
 
-    // REQ-OB-1: an unsupported operation is refused for good, so it leaves the
-    // push queue (dead) instead of being retried every cycle, and is counted.
     expect(status.state).toBe("idle");
     expect(status.pendingOutboxCount).toBe(0);
     expect(status.deadOutboxCount).toBe(1);

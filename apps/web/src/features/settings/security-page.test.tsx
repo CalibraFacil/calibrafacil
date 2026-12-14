@@ -60,7 +60,6 @@ describe('SecuritySettingsPage', () => {
     expect(
       screen.getByText('Não foi possível carregar as sessões desta conta'),
     ).toBeTruthy()
-    // No raw error text, no session count for a list that was never read.
     expect(screen.queryByText(/Failed to fetch/)).toBeNull()
     expect(screen.queryByText(/sessões ativas/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
@@ -87,7 +86,6 @@ describe('SecuritySettingsPage', () => {
     rerender(<SecuritySettingsPage />)
     const button = screen.getByRole('button', { name: /^Encerrar a sessão em/ })
     button.focus()
-    // A background refetch does not flip `sessionsLoading` any more.
     rerender(<SecuritySettingsPage />)
     expect(document.activeElement).toBe(button)
   })

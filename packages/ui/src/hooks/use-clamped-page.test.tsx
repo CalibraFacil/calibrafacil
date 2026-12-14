@@ -66,8 +66,6 @@ describe("useClampedPage", () => {
   });
 
   it("does not clamp on the total of a placeholder", () => {
-    // The screen still holds another query's answer (total 0): that must not
-    // pull the requested page down to 1.
     const { result } = clamp({
       page: 4,
       total: 0,
@@ -80,8 +78,6 @@ describe("useClampedPage", () => {
   });
 
   it("does not call an empty placeholder page a result while the clamped page loads", () => {
-    // After the URL write: page 3 is requested, the screen still holds the
-    // out-of-range page 9 (zero rows) as placeholder data.
     const { result } = clamp({
       page: 3,
       total: 45,

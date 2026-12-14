@@ -133,8 +133,6 @@ export const webhookRoutes = createRouter<PublicApiV2Env>()
             targetUrl: input.targetUrl ?? existing.targetUrl,
             events: input.events ?? existing.events,
             status: input.status ?? existing.status,
-            // Switching it on again clears why it was switched off and the
-            // failure streak that did it.
             ...(input.status === "ACTIVE" && existing.status !== "ACTIVE"
               ? {
                   disabledAt: null,

@@ -25,12 +25,6 @@ interface AssetOotEmailProps {
   brand?: EmailBrand;
 }
 
-/**
- * Customer-facing alert: the customer's own instrument was
- * reproved in the as-found ("como recebido") condition. The impact assessment
- * is the CUSTOMER'S obligation (ISO 9001:2015 §7.1.5.2) — the copy frames the
- * portal as the workspace for recording it, never as the lab assuming it.
- */
 export function AssetOotEmail({
   recipientName = "Usuário",
   assetTag = "EQ-0001",

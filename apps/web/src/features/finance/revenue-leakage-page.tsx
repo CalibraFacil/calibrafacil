@@ -150,11 +150,6 @@ function makeAlertColumns(): ColumnDef<AlertItem, unknown>[] {
   ]
 }
 
-/**
- * The leakage analysis. The class filter is controlled by the caller (URL
- * state: the standalone route and the Análises hub each keep their own) and
- * local when the caller does not pass `onClassFilterChange`.
- */
 export function RevenueLeakageContent({
   classFilter,
   onClassFilterChange,
@@ -190,7 +185,6 @@ export function RevenueLeakageContent({
 
   const alerts = data.alerts
   const initialFilters: ColumnFiltersState = []
-  // Nothing flagged: the table's empty state says it once, no row of zeros.
   const hasAlerts =
     alerts.length > 0 ||
     CLASS_ORDER.some((cls) => data.summary.classes[cls].count > 0)

@@ -37,8 +37,6 @@ export function parsePasskeyNameForm(input: {
   return { success: true, data: parsed.data }
 }
 
-// Default label applied when a user creates a passkey without naming it (the
-// one-click banner / "Adicionar passkey" button). Editable later in Settings.
 export function defaultPasskeyName(now: Date): string {
   return `Passkey • ${formatInstant(now, 'date')}`
 }

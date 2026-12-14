@@ -15,11 +15,8 @@ import {
 type UnavailableReason = 'permission' | 'offline'
 
 export type SearchScope = {
-  /** The registers to ask. */
   fetchers: SearchFetcher[]
-  /** The types those registers answer, in the fixed order. */
   types: SearchType[]
-  /** The types left out and why. */
   unavailable: Array<{ type: SearchType; reason: UnavailableReason }>
 }
 
@@ -29,12 +26,6 @@ const cloudOnlyLists: ReadonlySet<string> = new Set(
     .map((entry) => entry.namespace),
 )
 
-/**
- * Which registers this user can search right now: only those whose list they
- * may read (the server still decides; this keeps the search from asking what
- * it will be refused), and, on a disconnected desktop, only those whose list
- * is not `cloud-only` in the data-policy registry.
- */
 export function resolveSearchScope({
   can,
   offline,
@@ -68,7 +59,6 @@ function orderOf(type: SearchType): number {
 }
 
 function listLabels(types: readonly SearchType[]): string {
-  // Lower case mid-sentence, except an acronym ("CAPA").
   const labels = types.map((type) => {
     const label = searchTypeLabel(type)
     return label === label.toUpperCase()
@@ -78,11 +68,6 @@ function listLabels(types: readonly SearchType[]): string {
   return joinNames(labels)
 }
 
-/**
- * What the palette says on a disconnected desktop: what it is searching on
- * the device and what it cannot search. Null when nothing was left out
- * because of the connection.
- */
 export function offlineSearchNotice(scope: SearchScope): string | null {
   const missing = scope.unavailable
     .filter((entry) => entry.reason === 'offline')

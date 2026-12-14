@@ -1,9 +1,3 @@
--- Phase 2 slice 3: operator-acknowledged drift on integration_object_link.
---
--- Lets operators flag a drift entry as reviewed without resolving the
--- underlying remote difference. Acknowledged links drop out of the drift
--- queue until drift state changes again. Additive only.
-
 ALTER TABLE "integration_object_link"
   ADD COLUMN "drift_acknowledged_at" timestamp;
 --> statement-breakpoint

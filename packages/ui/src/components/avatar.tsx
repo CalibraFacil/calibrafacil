@@ -10,7 +10,6 @@ export function Avatar({
   size = "default",
   ...props
 }: AvatarPrimitive.Root.Props & {
-  /** `sm` is 24px, `default` 32px, `lg` 40px (or set `--avatar-size`). */
   size?: "default" | "sm" | "lg";
 }): ReactElement {
   return (

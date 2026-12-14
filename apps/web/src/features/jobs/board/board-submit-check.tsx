@@ -76,35 +76,14 @@ import {
 } from './board-submit-warnings'
 
 export type BoardSubmitCheckProps = {
-  /** The job's route id (what `/dashboard/jobs/$id` takes). */
   jobId: string
   jobCode: string
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** The submit went through (server-confirmed). */
   onSubmitted: (jobCode: string) => void
-  /** Open the bench, where whatever is missing is filled in. */
   onOpenBench: (jobId: string) => void
 }
 
-/**
- * The submit check of a card dropped on "Em revisão" (spec §3.2): the bench's
- * own gate, run over what the server saved. It reads the same job, standards,
- * environment limits and method engine as the bench, loads the worksheet with
- * the bench's own loader (`executionInitialValues`), and asks
- * `executionSubmitGate` (the bench's single source for its "Enviar para
- * revisão" button) whether the job can go. When something is missing, or this
- * device holds readings the server has not seen, it names it and offers the
- * bench; it never sends around the gate. The bench's alerts (environment out
- * of limits, acceptance criteria, formula errors, a stale standard) are listed
- * and make the bench the primary action: sending stays possible, as a second
- * button, only where the bench itself would let it through (never past a
- * standard the server refuses). With nothing to say, it confirms and runs
- * `submit` with the bench's payload builders; the server recomputes the
- * results and runs every release gate again.
- *
- * Loaded lazily by the board: the method engine stays out of the list's chunk.
- */
 export function BoardSubmitCheck({
   jobId,
   jobCode,
@@ -123,16 +102,12 @@ export function BoardSubmitCheck({
   const { data: standardsData, isPending: standardsPending } =
     useActiveReferenceStandardsData()
   const { data: compositionProfilesData } = useCompositionProfilesData()
-  // The bench's environment limits (`ExecuteJobPage`): what its environment
-  // alerts are measured against.
   const { data: envLimitsData, isLoading: envLimitsLoading } =
     useEffectiveEnvironmentalLimitsData({
       assetTypeId: job?.assetTypeId,
       unitId: job?.unitId,
       enabled: !!job?.assetTypeId && !!job?.unitId,
     })
-  // The ACTIVE list is complete only when one page holds it: a standard
-  // missing from a longer list is not called stale.
   const activeListComplete =
     !!standardsData &&
     standardsData.pagination.total <= standardsData.data.length
@@ -201,7 +176,6 @@ export function BoardSubmitCheck({
           </>
         ) : (
           <SubmitCheckBody
-            // The worksheet is hydrated once per job and owner, like the bench.
             key={`${job.id}:${draftOwner?.organizationId ?? ''}:${draftOwner?.userId ?? ''}`}
             job={job}
             jobId={jobId}
@@ -244,12 +218,8 @@ function SubmitCheckBody({
   onOpenBench: () => void
 }) {
   const queryClient = useQueryClient()
-  // The bench's own loader: the board judges exactly the worksheet the bench
-  // would open with.
   const [values] = useState(() => executionInitialValues(job))
   const scope = draftOwner ? { ...draftOwner, jobId: String(job.id) } : null
-  // Readings typed on this device and not yet saved: the bench offers them on
-  // opening, so a submit from here would send something else.
   const [unsavedDraft] = useState(() =>
     scope
       ? resolveExecutionDraftOffer({
@@ -304,8 +274,6 @@ function SubmitCheckBody({
     phaseBlocks,
     calibrationPhases: values.calibrationPhases,
   })
-  // The rules are measured against the real clock at the moment of the
-  // check, exactly as the bench does (`ExecuteJobForm`).
   // oxlint-disable-next-line react/purity
   const performedAtState = parseExecutionPerformedAt(
     { date: values.performedAt, backdateReason: values.backdateReason },
@@ -348,10 +316,7 @@ function SubmitCheckBody({
     standardsCount: new Set(values.selectedStandardIds).size,
     hasEnvironmentLimits:
       envLimits !== null && Object.values(envLimits).some((v) => v != null),
-    // One result per acceptance criterion of the performed phases.
     criteriaCount: validationResults.length,
-    // What the bench shows: the stored (official) results when the saved
-    // worksheet has them, else the local preview.
     formulas: formulaProgress({
       formulas: activeCalculationFormulas,
       formulaResults: displayedFormulaResults,
@@ -566,11 +531,6 @@ const CHECK_ICON = {
   },
 } as const
 
-/**
- * The gates of the submit, one 28 px line each: an icon (with its state in
- * words for assistive tech: never colour alone), the gate, and its fact at
- * the right.
- */
 function SubmitChecklist({
   summary,
   checks,
@@ -620,10 +580,6 @@ function SubmitChecklist({
   )
 }
 
-/**
- * The bench's alert sentences (formula and criterion names included), folded
- * under one disclosure: the checklist above says which gate they belong to.
- */
 function TechnicalDetails({ warnings }: { warnings: readonly BenchWarning[] }) {
   if (warnings.length === 0) return null
   const count = warnings.length

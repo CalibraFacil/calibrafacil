@@ -1,20 +1,3 @@
-/**
- * signatures-signing-lab-scope.int.spec.ts [HIGH RISK].
- *
- * Success paths (each with a cross-laboratory negative) of the visual-signature
- * and signing-certificate handlers that signatures.int.spec.ts and
- * signing.int.spec.ts do not reach. Run as the owner here and, through
- * `pnpm --filter @calibra-facil/api rls:shadow-report`, as `calibra_app` under
- * the `tenant_isolation` policies.
- *
- *   REQ-18E-SIG-1   Upload, replace (upsert), read and delete of the member's own visual
- *                   signature touch only that member's row; lab B's signature survives
- *                   and a second delete is a 404.
- *   REQ-18E-SIG-2   GET /member/:memberId returns the signature of a member of the caller's
- *                   lab and is a 404 for lab B's member.
- *   REQ-18E-CERT-1  POST /certificates/:id/set-default moves the unit default (and only that
- *                   unit's); lab B's default certificate keeps its flag.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -37,7 +20,6 @@ vi.mock("../../../lib/storage", () => ({
   resolveReadBucketName: () => Promise.resolve("media-test"),
 }));
 
-/** A 25-byte stub whose PNG magic and IHDR declare the given dimensions. */
 function pngBuffer(width: number, height: number): Buffer {
   const buffer = Buffer.alloc(25);
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buffer);
@@ -82,7 +64,6 @@ describe("signatures router: own visual signature (P2-18e)", () => {
   it("REQ-18E-SIG-1: upload, replace, read and delete touch only the caller's own row; lab B's signature survives", async () => {
     const { a, b } = await twoLabs();
 
-    // Lab B uploads first, so there is a foreign row to survive.
     loginAs({ userId: b.userId, organizationId: b.orgId });
     expect((await upload(300, 120)).status).toBe(200);
     const [foreign] = await signatureRows(b.orgId);
@@ -101,7 +82,6 @@ describe("signatures router: own visual signature (P2-18e)", () => {
       height: 100,
     });
 
-    // The second upload replaces the same row.
     expect((await upload(400, 150)).status).toBe(200);
     const afterReplace = await signatureRows(a.orgId);
     expect(afterReplace).toHaveLength(1);
@@ -235,7 +215,6 @@ describe("signing router: default certificate (P2-18e)", () => {
     expect(await isDefault(current)).toBe(false);
     expect(await isDefault(foreignDefault)).toBe(true);
 
-    // Lab B's certificate id from lab A's session: a 404, nothing moves.
     const refused = await signingRouter.request(
       `/certificates/${foreignDefault}/set-default`,
       { method: "POST", headers },

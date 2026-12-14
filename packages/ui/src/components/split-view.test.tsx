@@ -182,7 +182,6 @@ describe("useListNavigation", () => {
 
     fireEvent.keyDown(document.body, { key: "j" });
     expect(screen.getByTestId("detail").textContent).toBe("CAL-2026-0117");
-    // Focus is not stolen from where the user is.
     expect(document.activeElement).toBe(document.body);
 
     const field = screen.getByRole("textbox", { name: "Comentário" });

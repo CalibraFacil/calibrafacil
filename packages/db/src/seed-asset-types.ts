@@ -1,14 +1,3 @@
-/**
- * Seed script for ISO 17025 / RBC / Inmetro equipment types.
- * Run this after migration to populate the asset_type table with common calibration instruments.
- *
- * Usage: bun run src/seed-asset-types.ts (also run by apps/api's `init`)
- */
-
-// `asset_type` is a global catalog whose change-log trigger writes an entry for EVERY
-// laboratory (migration 0122), which a `calibra_app` session may not do: the catalog is
-// written on the system path (the owner connection, `DATABASE_OWNER_URL`), by this seed
-// only; no route writes it.
 import { systemDb } from "./db";
 import { assetType, type AssetTypeFieldDefinition } from "./schema";
 import { seedLegalMetrologyRegulations } from "./seed-legal-metrology-regulations";
@@ -626,8 +615,6 @@ export const ASSET_TYPE_SEED: AssetTypeSeed[] = [
       "Hidrômetros para medição de volume de água (metrologia legal — verificação periódica)",
     definition: [
       {
-        // Taxonomy per NBR 8194 / mercado: velocimétricos (unijato, multijato,
-        // Woltmann), volumétricos e estáticos (ultrassônico, eletromagnético).
         key: "measurementPrinciple",
         label: "Princípio de Medição",
         type: "select",
@@ -656,8 +643,6 @@ export const ASSET_TYPE_SEED: AssetTypeSeed[] = [
         required: false,
       },
       {
-        // Rosca BSP conforme NBR 8194 / NBR NM-ISO 7-1 (DN15 → 3/4", DN20 → 1");
-        // acima de DN40 a conexão é usualmente flangeada.
         key: "connectionThread",
         label: "Rosca de Conexão",
         type: "select",
@@ -748,9 +733,6 @@ export const ASSET_TYPE_SEED: AssetTypeSeed[] = [
       "Medidores de gás para medição de volume (diafragma, ultrassônico, turbina, rotativo)",
     definition: [
       {
-        // Values match the technology keys of the "Medidores de gás"
-        // legal-metrology catalog entry (byTechnology), so the asset spec and
-        // the regulated-interval technology stay consistent.
         key: "technology",
         label: "Tecnologia de Medição",
         type: "select",
@@ -1135,10 +1117,6 @@ export const ASSET_TYPE_SEED: AssetTypeSeed[] = [
   },
 ];
 
-/**
- * Insert the catalog (and the legal-metrology regulations it relies on).
- * Idempotent: existing slugs are left untouched.
- */
 export async function seedAssetTypes(
   options: { verbose?: boolean } = {},
 ): Promise<void> {
@@ -1157,8 +1135,6 @@ export async function seedAssetTypes(
     }
   }
 
-  // Also seed the GLOBAL legal-metrology regulation catalog.
-  // Idempotent + data-only (ON CONFLICT DO NOTHING on `category`; touches no asset row).
   log("Seeding legal-metrology regulations...");
   await seedLegalMetrologyRegulations(systemDb);
   log("  ✓ legal-metrology regulation catalog");
@@ -1170,8 +1146,6 @@ async function seed() {
   process.exit(0);
 }
 
-// Only run when executed directly (`bun run src/seed-asset-types.ts`), so the
-// seed array stays importable by tests without touching a database.
 const invokedDirectly =
   typeof process !== "undefined" &&
   Array.isArray(process.argv) &&

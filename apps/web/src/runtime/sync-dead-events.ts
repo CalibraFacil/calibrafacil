@@ -16,23 +16,8 @@ import {
 } from '@calibra-facil/contracts/sync-protocol'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 
-/**
- * How the desktop presents an event the cloud refused for good.
- *
- * The cloud answers with a code (`STANDARD_EXPIRED`) and an English message
- * written for logs. The person looking at the queue is a technician or a quality
- * manager: they get the reason in their words, and the cloud's own message
- * stays underneath as detail for support.
- */
-
 const GENERIC_REASON = msg`A nuvem recusou esta alteração e ela não será reenviada sozinha.`
 
-/**
- * Why the cloud (or the desktop itself) refused an event, by code. Typed against the
- * decision tables of the contract (`OutboxFailureCode`): a code that does not exist
- * cannot be given a reason. A code without one (the transient ones, a code of a newer
- * cloud) reads as the generic reason.
- */
 const REASONS: Partial<Record<OutboxFailureCode, MessageDescriptor>> = {
   UNSUPPORTED_SYNC_OPERATION: msg`A nuvem não reconhece este tipo de alteração, provavelmente feita por uma versão antiga do aplicativo.`,
   STATUS_PAYLOAD_MISMATCH: msg`O status informado por esta alteração não é o que a calibração assume na nuvem.`,
@@ -65,10 +50,6 @@ const REASONS: Partial<Record<OutboxFailureCode, MessageDescriptor>> = {
   TECHNICIAN_COMPETENCE_MISSING: msg`O técnico da calibração não tem competência ativa para este tipo de instrumento.`,
 }
 
-/**
- * The entity types of the push protocol's commands and of the retired ones an upgraded
- * outbox may still hold, in the words of the person at the queue.
- */
 const ENTITY_LABELS: Record<
   SyncCommandEntityType | RetiredSyncEntityType,
   MessageDescriptor
@@ -93,7 +74,6 @@ function entityLabel(entityType: string | null): string | undefined {
   return label ? i18n._(label) : undefined
 }
 
-/** The label of a sync operation, in the active language. */
 function operationLabel(operation: string | null): string | undefined {
   const label = syncOperationLabel(operation)
   return label === undefined ? undefined : translateUiText(label)
@@ -116,9 +96,7 @@ function lookup(
 
 export type DeadEventDescription = {
   title: string
-  /** Why the cloud refused it, in pt-BR. */
   reason: string
-  /** The cloud's own message, for support. */
   detail: string | null
 }
 
@@ -139,16 +117,9 @@ export type DeadEventDiscardWarning = {
   title: string
   description: string
   confirmLabel: string
-  /** The event carries calibration readings. */
   regulated: boolean
 }
 
-/**
- * What to say before a dead event is thrown away. Discarding an execution is
- * not like discarding an edit: the readings were taken at the bench and the
- * cloud will never receive them, so the person must know they now live only on
- * this computer.
- */
 export function getDeadEventDiscardWarning(
   event: LocalDeadOutboxEvent,
 ): DeadEventDiscardWarning {
@@ -182,15 +153,9 @@ const BLOCKER_STATUS_REASONS: ReadonlyArray<
 
 export type BlockedEventDescription = {
   title: string
-  /** Why it is not being sent, in pt-BR. */
   reason: string
 }
 
-/**
- * An event that is not sent because another one it depends on (an earlier edit of the same
- * record, or the record's parent) was refused or is in conflict. It leaves the queue by itself
- * once that one is resolved; it can also be discarded here.
- */
 export function describeBlockedEvent(
   event: LocalBlockedOutboxEvent,
 ): BlockedEventDescription {

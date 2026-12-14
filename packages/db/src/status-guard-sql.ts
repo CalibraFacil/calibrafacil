@@ -1,25 +1,3 @@
-// The Postgres guard of a status column, generated from its state machine
-// (packages/schemas `defineStateMachine`). It generalises the calibration_job
-// guard (job-transitions-sql.ts), which keeps its own generator and migration.
-//
-// For every column in STATUS_GUARDED_COLUMNS (status-machines.ts) the block
-// below defines `calibra_<table>_<column>_guard()`; a BEFORE INSERT OR UPDATE OF
-// <column> trigger runs it. It refuses:
-//   - an INSERT in a state the machine does not create rows in;
-//   - an UPDATE that moves the column along a pair the machine does not list.
-// Writing the same value again is always allowed (an UPDATE that touches other
-// columns). The hatches are the job guard's (migration 0130): the seed/owner
-// rewrite setting and `calibra.allow_status_repair = on` for one audited repair
-// transaction, both for a session of the table owner only, so the application
-// role (calibra_app) cannot lift a guard by setting them.
-//
-// `pnpm --filter @calibra-facil/db gen:status-guards-sql` prints every block and
-// trigger. The blocks are pasted verbatim into the migration that (re)defines
-// them and into sql/schema-extras.sql; status-guard-sql.test.ts fails when a
-// copy differs from what the current machines generate, so a change to a table
-// cannot ship without a migration that carries it.
-
-/** The part of a machine the guard reads. */
 type GuardMachine = {
   readonly name: string;
   creationStates(): readonly string[];
@@ -30,17 +8,11 @@ export type GuardedColumn = {
   readonly table: string;
   readonly column: string;
   readonly machine: GuardMachine;
-  /**
-   * A nullable column: NULL is a legal value on insert and a legal starting
-   * point of any listed move (cron_run.last_status before the first outcome).
-   */
   readonly nullable?: boolean;
 };
 
-/** SQLSTATE of an illegal status write: a user-defined class, never P0001. */
 const STATUS_TRANSITION_SQLSTATE = "CF001";
 
-/** Setting that lifts the guards for one transaction (audited data repair). */
 const STATUS_REPAIR_SETTING = "calibra.allow_status_repair";
 
 function statusGuardFunctionName(guarded: GuardedColumn): string {
@@ -126,7 +98,6 @@ $$;
 ${statusGuardEnd(guarded)}`;
 }
 
-/** The trigger that runs the function; static, repeated beside the block. */
 export function statusGuardTriggerSql(guarded: GuardedColumn): string {
   const trigger = statusGuardTriggerName(guarded);
   return `DROP TRIGGER IF EXISTS ${trigger} ON public.${guarded.table};
@@ -135,7 +106,6 @@ CREATE TRIGGER ${trigger}
   FOR EACH ROW EXECUTE FUNCTION ${statusGuardFunctionName(guarded)}();`;
 }
 
-/** Block and trigger of every column, in registry order: what a migration and schema-extras carry. */
 export function statusGuardsSql(columns: readonly GuardedColumn[]): string {
   return columns
     .map(
@@ -145,7 +115,6 @@ export function statusGuardsSql(columns: readonly GuardedColumn[]): string {
     .join("\n\n");
 }
 
-/** The generated block of `guarded` inside `text`, markers included; null when absent. */
 export function statusGuardBlockIn(
   text: string,
   guarded: GuardedColumn,

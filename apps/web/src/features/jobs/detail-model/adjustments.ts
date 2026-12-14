@@ -6,11 +6,6 @@ import {
 } from './types'
 import { arrayValueAt, numericValues } from './job-values'
 
-/**
- * One row per calibration point: readings, error and conformity margin of each
- * phase, and the phase's expanded uncertainty U when it is in the margin's
- * unit (`uncertaintyComparable`; a guard band compares the two).
- */
 export function buildAdjustmentSummaryRows({
   indicationRows,
   displayReviewResults,

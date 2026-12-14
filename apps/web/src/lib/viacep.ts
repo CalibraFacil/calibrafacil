@@ -80,7 +80,6 @@ export function useViaCepLookup({
         setStatus('loading')
 
         try {
-          // react-doctor-disable-next-line react-doctor/async-defer-await -- the post-await guard discards results aborted mid-fetch; it cannot run before the await
           const address = await queryClient.fetchQuery({
             queryKey: lookupKeys.viaCep(cepDigits),
             queryFn: () => fetchViaCepAddress(cepDigits, controller.signal),

@@ -81,10 +81,6 @@ function profileSummary(profile: PrinterProfile): string {
   return t`${connection} · ${dpi} dpi · ${language}`
 }
 
-// ---------------------------------------------------------------------------
-// Desktop — network printer profiles persisted in the local-server SQLite store
-// ---------------------------------------------------------------------------
-
 function DesktopPrinterSettings() {
   const profilesQuery = usePrinterProfiles(true)
   const saveMutation = useSavePrinterProfile()
@@ -424,10 +420,6 @@ function DesktopPrinterSettings() {
   )
 }
 
-// ---------------------------------------------------------------------------
-// Cloud — Zebra Browser Print devices exposed by the local agent
-// ---------------------------------------------------------------------------
-
 function BrowserPrintSection() {
   const availableQuery = useBrowserPrintAvailable(true)
   const isAvailable = availableQuery.data === true
@@ -549,10 +541,6 @@ function BrowserPrintSection() {
     </div>
   )
 }
-
-// ---------------------------------------------------------------------------
-// Cloud — no-install WebUSB / Web Serial (Chromium, HTTPS, per-device prompt)
-// ---------------------------------------------------------------------------
 
 function usbConnectedMessage(productName: string | null | undefined): string {
   if (productName) return t`"${productName}" conectada.`

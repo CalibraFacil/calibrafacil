@@ -135,8 +135,6 @@ export function SignatureSettingsPage() {
     return <SignatureSkeleton />
   }
 
-  // An upload zone drawn without knowing whether a signature exists would
-  // invite replacing one the page could not see.
   if (!signatureData) {
     return (
       <SettingsPage
@@ -210,7 +208,6 @@ export function SignatureSettingsPage() {
           >
             {signatureUrl ? (
               <div className="flex min-h-56 flex-col items-center justify-center gap-3 p-6">
-                {/* The certificate is white paper: preview the image on it. */}
                 <div className="rounded-lg bg-white p-4 shadow-xs ring-1 ring-black/8">
                   <img
                     src={signatureUrl}

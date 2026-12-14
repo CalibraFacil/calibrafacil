@@ -1,42 +1,3 @@
-/**
- * user-cascade-soft-delete.int.spec.ts — Real-DB integration tests for the
- * Better Auth `deleteUser` preservation hook.
- *
- * ISO/IEC 17025 §6.2: a user self-deletion must NOT cascade-wipe the regulated
- * competence / training / authorized-signatory records that point at that user.
- * The subject FKs are ON DELETE SET NULL (migration 0083, mirrored in schema.ts)
- * and `preserveRegulatedRecordsOnUserDeletion` (packages/auth) soft-deletes /
- * revokes + writes an identity-snapshot audit row BEFORE the user row is deleted.
- *
- * The harness builds the schema from schema.ts via `drizzle-kit push`, so the
- * SET-NULL FK change drives real behavior here. We exercise the exported hook
- * directly and then delete the user row (what Better Auth's internalAdapter does
- * right after `beforeDelete`), because the integration harness globally mocks the
- * Better Auth create* factories (test/integration/setup.ts) — driving the full
- * /delete-user endpoint through that mock is impractical.
- *
- * Proven properties (oracle):
- *   REQ-CMP-USR-001 [HIGH RISK] competence/training/signatory rows PERSIST after
- *                   user deletion, with user_id NULL (competence+training soft-
- *                   deleted, signatory REVOKED).
- *   REQ-CMP-USR-002 [HIGH RISK] deletion writes audit rows carrying a name/email
- *                   identity snapshot that survive the user's deletion; the
- *                   pre-existing audit rows also survive.
- *   REQ-CMP-USR-003 a user with NO such records deletes with no regression (no
- *                   new audit rows, user row gone).
- *   REQ-CMP-USR-004 R2 keys on surviving training/competence rows are untouched.
- *   REQ-CMP-USR-005 [HIGH RISK] REWORK (verifier-reproduced defect): two users
- *                   in the SAME org sharing the same (org, asset_type) scope
- *                   (e.g. both org-wide signatories, both org-wide competences)
- *                   can BOTH be deleted — the second tombstone (user_id NULL)
- *                   must not collide with the first on the NULLS-NOT-DISTINCT
- *                   composite unique key. Requires the partial unique indexes
- *                   (migration 0083 rework: `WHERE user_id IS NOT NULL`).
- *   REQ-CMP-USR-006 sanity: the composite unique constraint still rejects a
- *                   genuine duplicate ACTIVE (org, user, asset_type) row —
- *                   the partial-index rework did not weaken live-row dedup.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { organizationOf } from "../../test/integration/organization-of";
 import { preserveRegulatedRecordsOnUserDeletion } from "@calibra-facil/auth";
@@ -55,12 +16,6 @@ import { truncateAll } from "../../test/integration/db";
 import { seedOrg } from "../../test/integration/seed";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-/**
- * postgres-js surfaces a duplicate insert as a Drizzle `DrizzleQueryError`
- * wrapper whose OWN `code` is undefined — the real Postgres error code
- * (23505 = unique_violation) lives one level down on `error.cause`. Reads it with
- * `Reflect.get`, not a type assertion.
- */
 function hasCode(value: unknown, code: string): boolean {
   return Boolean(
     value &&
@@ -83,7 +38,6 @@ const SUBJECT_EMAIL = "marina@lab.test";
 const COMPETENCE_R2_KEY = "competence/marina-cert.pdf";
 const TRAINING_R2_KEY = "training/marina-gum-cert.pdf";
 
-/** Seed a subject user plus one row in each of the 3 regulated tables. */
 async function seedSubjectWithRecords(params: {
   orgId: string;
   adminUserId: string;
@@ -148,7 +102,6 @@ async function seedSubjectWithRecords(params: {
   );
   if (!signatory) throw new Error("seed signatory failed");
 
-  // Pre-existing audit rows (the "create"/"grant" trail) that must ALSO survive.
   const [compAudit] = await db
     .insert(personnelCompetenceAuditLog)
     .values({
@@ -207,8 +160,6 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
       subjectUserId,
     });
 
-    // (1) run the beforeDelete hook, then (2) delete the user row exactly as
-    // Better Auth's internalAdapter.deleteUser does right after beforeDelete.
     await preserveRegulatedRecordsOnUserDeletion({
       id: subjectUserId,
       name: SUBJECT_NAME,
@@ -216,14 +167,12 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
     });
     await db.delete(user).where(eq(user.id, subjectUserId));
 
-    // --- user row is gone (REQ-001 precondition) ---
     const remainingUser = await db
       .select()
       .from(user)
       .where(eq(user.id, subjectUserId));
     expect(remainingUser).toHaveLength(0);
 
-    // --- REQ-CMP-USR-001: competence survives, soft-deleted, user_id NULL ---
     const [competence] = await db
       .select()
       .from(personnelCompetence)
@@ -231,10 +180,8 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
     expect(competence).toBeDefined();
     expect(competence?.userId).toBeNull();
     expect(competence?.deletedAt).not.toBeNull();
-    // REQ-CMP-USR-004: R2 key untouched.
     expect(competence?.certificateR2Key).toBe(COMPETENCE_R2_KEY);
 
-    // --- REQ-CMP-USR-001: training survives, soft-deleted, user_id NULL ---
     const [training] = await db
       .select()
       .from(trainingRecord)
@@ -242,10 +189,8 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
     expect(training).toBeDefined();
     expect(training?.userId).toBeNull();
     expect(training?.deletedAt).not.toBeNull();
-    // REQ-CMP-USR-004: R2 key untouched.
     expect(training?.certificateR2Key).toBe(TRAINING_R2_KEY);
 
-    // --- REQ-CMP-USR-001: signatory survives, REVOKED, user_id NULL ---
     const [signatory] = await db
       .select()
       .from(authorizedSignatory)
@@ -255,14 +200,11 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
     expect(signatory?.status).toBe("REVOKED");
     expect(signatory?.revokedAt).not.toBeNull();
 
-    // --- REQ-CMP-USR-002: new audit rows identify the PERSON via snapshot ---
     const competenceAudits = await db
       .select()
       .from(personnelCompetenceAuditLog)
       .where(eq(personnelCompetenceAuditLog.competenceId, seeded.competenceId));
-    // pre-existing "create" + new "delete"
     expect(competenceAudits).toHaveLength(2);
-    // pre-existing row survived
     expect(
       competenceAudits.some(
         (r) => r.id === seeded.preExistingCompetenceAuditId,
@@ -338,7 +280,6 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
       .where(eq(user.id, subjectUserId));
     expect(remainingUser).toHaveLength(0);
 
-    // admin (creator) is untouched.
     const remainingAdmin = await db
       .select()
       .from(user)
@@ -358,9 +299,6 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
       { id: userB, name: "Usuário B", email: "user-b@lab.test" },
     ]);
 
-    // Both users: an org-wide (asset_type_id NULL) competence AND an org-wide
-    // signatory — the exact "two org-wide signatories" shape the verifier
-    // flagged as the NORM, colliding at (org, NULL, NULL) once tombstoned.
     const [competenceA] = await withStatusRepair((tx) =>
       tx
         .insert(personnelCompetence)
@@ -413,7 +351,6 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
       throw new Error("seed failed");
     }
 
-    // Delete user A first — tombstones competenceA/signatoryA (user_id NULL).
     await preserveRegulatedRecordsOnUserDeletion({
       id: userA,
       name: "Usuário A",
@@ -421,10 +358,6 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
     });
     await db.delete(user).where(eq(user.id, userA));
 
-    // Delete user B SECOND — must ALSO succeed. Pre-fix (non-partial NULLS NOT
-    // DISTINCT index) this throws 23505: the UPDATE ... SET user_id = NULL
-    // inside the hook collides with user A's already-NULL tombstone key
-    // (org, NULL, NULL), aborting the whole transaction.
     await expect(
       (async () => {
         await preserveRegulatedRecordsOnUserDeletion({
@@ -436,7 +369,6 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
       })(),
     ).resolves.toBeUndefined();
 
-    // Both users actually gone.
     const remainingUsers = await db
       .select()
       .from(user)
@@ -448,7 +380,6 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
       .where(eq(user.id, userB));
     expect(remainingUsersB).toHaveLength(0);
 
-    // Both tombstone sets present, user_id NULL, deletedAt/revokedAt set.
     const [compA] = await db
       .select()
       .from(personnelCompetence)
@@ -475,7 +406,6 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
     expect(sigB?.userId).toBeNull();
     expect(sigB?.status).toBe("REVOKED");
 
-    // Audit rows for BOTH users present (identity snapshot each).
     const compAudits = await db.select().from(personnelCompetenceAuditLog);
     expect(compAudits.some((r) => r.performedBy === userA)).toBe(true);
     expect(compAudits.some((r) => r.performedBy === userB)).toBe(true);

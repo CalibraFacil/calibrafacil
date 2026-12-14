@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 import { ActionPanel, type ActionPanelAction } from "./action-panel";
 import { matchesShortcut, shortcutTokens } from "./keyboard";
 
-// cmdk measures items with ResizeObserver and scrolls the active one into view.
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
@@ -146,11 +145,9 @@ describe("ActionPanel", () => {
     );
     await openPanel();
 
-    // The popup is portaled to body: look at the whole document, not a node.
     expect(document.querySelector("kbd")).toBeNull();
     expect(document.body.textContent).not.toContain("executar");
     expect(document.body.textContent).not.toContain("navegar");
-    // Without the visible hint the screen-reader text stays.
     expect(
       screen.getByRole("option", { name: /Etiqueta/ }).textContent,
     ).toContain("atalho Ctrl E");

@@ -9,11 +9,6 @@ import { TriangleAlertIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 
-/**
- * The error state of a page or list: what failed, the server's message when
- * there is one, and a retry that refetches the query. Use it where there is
- * nothing to show; when the page already has data, use `RefetchErrorAlert`.
- */
 export function QueryErrorAlert({
   title,
   message,
@@ -21,7 +16,6 @@ export function QueryErrorAlert({
   retrying = false,
 }: {
   title: string;
-  /** One line under the title; defaults to a generic "try again" sentence. */
   message?: string;
   onRetry: () => void;
   retrying?: boolean;
@@ -47,11 +41,6 @@ export function QueryErrorAlert({
   );
 }
 
-/**
- * A background refetch failed while the page still holds data (TanStack Query
- * keeps `data` and sets `error`; window focus refetches). The page stays: this
- * one-line notice says the numbers may be stale and offers a retry.
- */
 export function RefetchErrorAlert({
   onRetry,
   retrying = false,
@@ -61,8 +50,6 @@ export function RefetchErrorAlert({
 }) {
   return (
     <Alert variant="warning">
-      {/* The icon gives the grid its leading column, so on a phone the action
-          stacks under the text instead of squeezing the title beside it. */}
       <TriangleAlertIcon aria-hidden />
       <AlertTitle>{t`Não foi possível atualizar agora`}</AlertTitle>
       <AlertDescription>

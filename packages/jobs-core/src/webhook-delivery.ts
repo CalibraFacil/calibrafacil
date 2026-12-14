@@ -21,7 +21,6 @@ import {
 } from "./runtime-types.js";
 import { log } from "./log";
 
-/** Calls kept on the delivery row (the newest ones). */
 const MAX_RECORDED_ATTEMPTS = 10;
 
 function signWebhookPayload(secret: string, payload: string) {
@@ -54,16 +53,8 @@ function isAttemptList(value: unknown): value is PublicApiWebhookAttempt[] {
   return Array.isArray(value);
 }
 
-/**
- * The subscriber's answer as a short text snippet. It is untrusted and never
- * stored whole: the first `PUBLIC_API_WEBHOOK_RESPONSE_SNIPPET_BYTES` bytes,
- * without the NUL characters Postgres text refuses.
- */
 function toSnippet(bytes: Uint8Array): string | null {
   if (bytes.length === 0) return null;
-  // Invalid UTF-8 decodes to U+FFFD (3 bytes each), so the decoded text can be
-  // longer than the bytes it came from: the cap is applied to the TEXT, on a
-  // character boundary.
   const text = new TextDecoder()
     .decode(bytes.subarray(0, PUBLIC_API_WEBHOOK_RESPONSE_SNIPPET_BYTES))
     .replaceAll("\u0000", "");
@@ -75,7 +66,6 @@ type Outcome = {
   snippet: string | null;
   error: string | null;
   durationMs: number;
-  /** A failure a retry cannot fix (a refused address, an unusable URL). */
   permanent: boolean;
 };
 
@@ -98,8 +88,6 @@ async function callSubscriber(
         },
         body,
       },
-      // The answer is only ever kept as a snippet; a subscriber that streams
-      // more is cut off, not waited for. No redirects: a 3xx is a failure.
       { onOversize: "truncate" },
     );
     const bytes = new Uint8Array(await response.arrayBuffer());
@@ -124,11 +112,6 @@ async function callSubscriber(
   }
 }
 
-/**
- * One call to the subscriber. A secret that cannot be read (the master key is
- * missing or wrong) is a failure no retry fixes: it ends the delivery as
- * FAILED instead of leaving it PENDING behind a job that keeps throwing.
- */
 async function deliverOnce(env: Env, row: DeliveryRow): Promise<Outcome> {
   let secret: string;
   try {
@@ -171,15 +154,6 @@ async function loadDelivery(
   return result.rows[0] ?? null;
 }
 
-/**
- * Delivers one queued webhook event. The queue calls it again, with
- * exponential backoff, while it throws; the last delivery records the failure
- * and counts it against the subscription, which switches itself off after
- * `PUBLIC_API_WEBHOOK_AUTO_DISABLE_AFTER` deliveries in a row that gave up.
- * Delivery is at-least-once (a lease reclaim can repeat a call): subscribers
- * deduplicate on `x-calibra-event-id`. No database transaction is open while
- * the subscriber is called.
- */
 export async function processWebhookDelivery(
   env: Env,
   message: WebhookDeliveryBackgroundJobMessage,
@@ -188,17 +162,11 @@ export async function processWebhookDelivery(
   await withOrgSession(env, message.organizationId, async (session) => {
     const row = await loadDelivery(session, message.deliveryId);
     if (!row) {
-      // The subscription (and with it the delivery) was deleted meanwhile.
       log.warn(
         `[Webhook] delivery ${message.deliveryId} no longer exists; nothing to send`,
       );
       return;
     }
-    // A repeated message (lease reclaim, redelivery after the final attempt)
-    // for a delivery that already ended: delivered, or given up on.
-    // WEBHOOK_DELIVERY_MACHINE: only a PENDING delivery is attempted, and every
-    // write below is a compare-and-set on PENDING (a concurrent worker that
-    // finished it first wins).
     if (row.status !== "PENDING") return;
 
     const isReplay = row.replay_of_delivery_id !== null;
@@ -208,8 +176,6 @@ export async function processWebhookDelivery(
     const record = (entry: PublicApiWebhookAttempt) =>
       [...previous, entry].slice(-MAX_RECORDED_ATTEMPTS);
 
-    // Switched off while the event waited: do not call a subscriber that no
-    // longer wants it. (A replay is an operator's explicit request.)
     if (row.subscription_status !== "ACTIVE" && !isReplay) {
       await session.query(
         `update public_api_webhook_delivery
@@ -286,7 +252,6 @@ export async function processWebhookDelivery(
           delayMs,
         ],
       );
-      // The queue redelivers after its backoff.
       throw new Error(`Webhook delivery failed: ${outcome.error}`);
     }
 
@@ -307,8 +272,6 @@ export async function processWebhookDelivery(
           outcome.error,
         ],
       );
-      // A replay is an operator's own request: it does not count against the
-      // subscription's health.
       if (isReplay) return;
       await client.query(
         `update public_api_webhook_subscription

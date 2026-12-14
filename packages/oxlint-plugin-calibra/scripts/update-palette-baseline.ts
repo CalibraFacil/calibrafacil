@@ -1,12 +1,3 @@
-// Regenerates src/lib/palette-baseline.ts: the exact number of raw Tailwind
-// palette colour classes each feature file still carries. Run after migrating
-// a file to status-tone / theme tokens so its allowance shrinks with it:
-//
-//   pnpm --filter @calibra-facil/oxlint-plugin-calibra baseline:palette
-//
-// The baseline test fails if a count here differs from the file's real count,
-// so the allowance can only move down.
-
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -10,9 +10,8 @@ import {
 
 describe("logGamma", () => {
   it("matches known factorials: Γ(n) = (n-1)!", () => {
-    expect(Math.exp(logGamma(5))).toBeCloseTo(24, 6); // 4!
-    expect(Math.exp(logGamma(6))).toBeCloseTo(120, 5); // 5!
-    // Γ(1/2) = √π
+    expect(Math.exp(logGamma(5))).toBeCloseTo(24, 6);
+    expect(Math.exp(logGamma(6))).toBeCloseTo(120, 5);
     expect(Math.exp(logGamma(0.5))).toBeCloseTo(Math.sqrt(Math.PI), 8);
   });
 });
@@ -41,7 +40,6 @@ describe("inverseRegularizedIncompleteBeta", () => {
       expect(regularizedIncompleteBeta(x, a, b)).toBeCloseTo(p, 6);
     }
   });
-  // The two Clopper–Pearson endpoints used by REQ-ENGINE-FAMILY-003 (n=20, x=18, 90%).
   it("computes the Clopper–Pearson endpoints for 18/20 at 90%", () => {
     expect(inverseRegularizedIncompleteBeta(0.05, 18, 3)).toBeCloseTo(0.717, 3);
     expect(inverseRegularizedIncompleteBeta(0.95, 19, 2)).toBeCloseTo(0.982, 3);

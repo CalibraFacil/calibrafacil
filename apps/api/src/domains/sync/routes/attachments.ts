@@ -32,7 +32,6 @@ import { type SyncRouterEnv, getMemberData } from "./env";
 
 const SYNC_ATTACHMENT_URL_EXPIRES_IN_SECONDS = 900;
 
-/** A refusal of the upload leg as the endpoints' `{ error, code }` error. */
 function refusalError(refusal: SyncAttachmentRefusal) {
   return new DomainError({
     code: refusal.apiCode,
@@ -57,9 +56,6 @@ export const attachmentRoutes = createRouter<SyncRouterEnv>()
       const { mimeType } = declaration;
 
       const objectKey = buildSyncAttachmentObjectKey(memberData, body);
-      // The URL is bound to the declared size and type: the store refuses any
-      // other body, so the key can only ever hold what the desktop declared.
-      // complete-upload still verifies the stored object, bytes included.
       const uploadUrl = await generateBoundPresignedUploadUrl(
         createR2Client(c.env),
         c.env.R2_BUCKET_NAME,
@@ -108,8 +104,6 @@ export const attachmentRoutes = createRouter<SyncRouterEnv>()
         );
       }
 
-      // The key is made of the laboratory, the target entity, the SHA-256 and
-      // the event: a completion may only vouch for the key those facts produce.
       const expectedKey = buildSyncAttachmentObjectKey(memberData, {
         eventId: body.eventId,
         entityType: body.entityType,
@@ -129,8 +123,6 @@ export const attachmentRoutes = createRouter<SyncRouterEnv>()
         throw refusalError(declaration.refusal);
       }
 
-      // Nothing is recorded as present until the stored object is read back and
-      // matches the declared size, type and SHA-256.
       const stored = await checkStoredSyncAttachment(c.env, objectKey, body);
       if (!stored.ok) {
         if (stored.discard) {
@@ -170,8 +162,6 @@ export const attachmentRoutes = createRouter<SyncRouterEnv>()
       const memberData = getMemberData(c);
       const attachmentId = c.req.param("attachmentId");
       const objectKey = tryDecodeSyncAttachmentId(attachmentId);
-      // The id is the object key in base64 and carries no authority: only the
-      // laboratory's own partition of the bucket is served.
       if (
         !objectKey ||
         !syncAttachmentObjectKeyBelongsToOrganization(

@@ -47,15 +47,10 @@ function renderBar(
 describe('BenchGateBar', () => {
   it('keeps the submit closed while the gate fails, and pressing it opens what blocks it', () => {
     const props = renderBar()
-    // REQ-P112-2's query: the one button named "Enviar para revisão" is the
-    // real submit, disabled.
     const submit = screen.getByRole('button', { name: /enviar para revisão/i })
     expect(submit.hasAttribute('disabled')).toBe(true)
-    // Out of the accessibility tree and of hit testing in a browser.
     expect(submit.hasAttribute('inert')).toBe(true)
 
-    // The control over it starts with the visible label (WCAG 2.5.3) and is
-    // described by the "Falta: …" line.
     const gaps = screen.getByRole('link', {
       name: 'Enviar para revisão: ver o que falta',
     })
@@ -77,7 +72,6 @@ describe('BenchGateBar', () => {
     const submit = screen.getByRole('button', { name: /enviar para revisão/i })
     expect(submit.textContent).toBe('Enviar para revisão CAL-2026-0130')
     expect(submit.hasAttribute('disabled')).toBe(true)
-    // The gated control starts with the verb every width shows.
     expect(
       screen.getByRole('link', {
         name: 'Enviar para revisão: ver o que falta',

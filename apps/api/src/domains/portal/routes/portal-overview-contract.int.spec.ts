@@ -1,12 +1,3 @@
-/**
- * portal-overview-contract.int.spec.ts: REQ-TC-5 for the portal. The real
- * `GET /api/portal/overview` response (real handler, real portal middleware,
- * real Postgres) must parse with `portalOverviewResponseSchema`, the schema the
- * portal validates its dashboard fetch with. Every section is populated so each
- * nested row shape (equipment, certificate, request, service order) is checked,
- * and the empty overview a customer without data receives is checked too.
- */
-
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it } from "vitest";
 import { portalOverviewResponseSchema } from "@calibra-facil/contracts";

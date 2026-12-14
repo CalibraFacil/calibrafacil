@@ -9,15 +9,6 @@ import {
 import type { CommercialAgreementStatus } from "@calibra-facil/shared";
 import { and, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
 
-/**
- * The agreement term that prices a service for a customer and unit: the
- * customer's newest active agreement in force whose unit scope admits the
- * unit and that has an active term for the service (the unit's own term
- * first, then the agreement-wide one). Reads only; shared by the commercial
- * snapshot (finance.ts) and the order's calibration prices
- * (job-billing-ownership.ts), so a job with no snapshot is priced the same way
- * in readiness as in the document.
- */
 export type AgreementResolution = {
   agreement: typeof commercialAgreement.$inferSelect;
   term: typeof commercialAgreementServiceTerm.$inferSelect | null;

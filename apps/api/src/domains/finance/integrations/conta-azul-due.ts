@@ -61,10 +61,6 @@ function isContaAzulPayablePollingDue(params: {
   lastRemoteUpdatedAt?: string | null;
   pendingNextPage?: number | null;
 }) {
-  // Payable export already runs when either `payables` or `expenses` is on
-  // (see isContaAzulPayableExportEnabled). Polling has to track the same set
-  // so scheduled status reconciliation does not silently stall for
-  // expenses-only configurations.
   const payablesOrExpensesEnabled =
     params.config.enabledTargets.payables ||
     params.config.enabledTargets.expenses;
@@ -231,7 +227,6 @@ export function isContaAzulPollEnabled(
     return config.enabledTargets.protocols;
   }
   if (kind === "productStock") {
-    // The stock mirror rides on the products catalog sync opt-in.
     return config.enabledTargets.products;
   }
   return config.enabledTargets.driftChecks;

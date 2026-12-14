@@ -21,14 +21,6 @@ import {
 import { SearchResultContent } from '@/features/search/search-result-content'
 import type { SearchHit } from '@/features/search/types'
 
-/**
- * The palette's second page for a result (Raycast-style): the actions legal on
- * the record the user was on, in the same dialog, under a title row that names
- * it. Nothing floats over the input, and there are no key hints. Esc (handled
- * by the dialog), Backspace on an empty filter and "Voltar" return to the
- * results; every effect is a navigation or a copy, and an action this role
- * cannot take stays listed, dimmed, with the reason.
- */
 export function ResultActionsPage({
   hit,
   can,
@@ -95,7 +87,6 @@ export function ResultActionsPage({
                 key={spec.id}
                 onSelect={() => {
                   if (unavailable) return
-                  // The caller's `apply` closes the palette.
                   onApply(spec.effect)
                 }}
                 value={`${spec.id} ${spec.label}`}

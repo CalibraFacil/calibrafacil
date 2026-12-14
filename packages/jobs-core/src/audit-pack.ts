@@ -42,16 +42,9 @@ export async function processAuditPackJob(
   const exportId = message.exportId;
   console.log(`[AUDIT PACK ${exportId}] Starting`);
 
-  // The laboratory of the export, once learnt: every statement below runs in a
-  // transaction that names it (row-level security) and no transaction spans the
-  // R2 downloads, Gotenberg or the zip. Still null in the failure path when the
-  // lookup itself failed or the export does not exist.
   let labOrganizationId: string | null = null;
 
   try {
-    // The one lookup that cannot name a laboratory: the message names an export,
-    // not its laboratory, so this reads one column of one row by primary key on
-    // the system path (the owner connection). Everything after it is scoped.
     labOrganizationId = await findOrganizationOnSystemPath(
       env,
       `audit pack export ${exportId}`,
@@ -98,9 +91,6 @@ export async function processAuditPackJob(
     });
 
     if (!exportRow) {
-      // `claim` of PORTAL_EXPORT_JOB_MACHINE leaves PENDING/PROCESSING only: a
-      // redelivery after the export finished (or failed) has nothing to do,
-      // and must not overwrite the recorded outcome.
       log.warn(
         `[AUDIT PACK ${exportId}] Not claimable (finished or missing); skipped`,
       );
@@ -114,7 +104,6 @@ export async function processAuditPackJob(
     const customerName = exportRow.auth_organization_name;
     const showUnit = params.customerIds.length > 1;
 
-    // Certificates are needed for both the PDF folder and the index.
     const wantsCertificateRows =
       params.include.certificates || params.include.verificationIndex;
 
@@ -149,9 +138,6 @@ export async function processAuditPackJob(
 
           if (candidates.rows.length === 0) return [];
 
-          // RELEASE GATE (hard requirement): re-evaluated here at
-          // generation time — a certificate held for billing/payment must
-          // never reach the ZIP, even if it was released at enqueue time.
           const releases = await client.query<{
             calibration_job_id: number;
             status: string;
@@ -193,7 +179,7 @@ export async function processAuditPackJob(
       const usedNames = new Set<string>();
       for (const cert of certificates) {
         const key = new URL(cert.certificate_url).pathname.slice(1);
-        // oxlint-disable-next-line eslint/no-await-in-loop -- sequential downloads keep peak memory bounded to one PDF + the accumulated zip entries.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         const object = await getStoredObject(env, "documents", key);
         if (!object) {
           missingCount += 1;
@@ -203,7 +189,7 @@ export async function processAuditPackJob(
           );
           continue;
         }
-        // oxlint-disable-next-line eslint/no-await-in-loop -- see above.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         const bytes = new Uint8Array(await object.arrayBuffer());
         totalBytes += bytes.byteLength;
         if (totalBytes > AUDIT_PACK_MAX_TOTAL_BYTES) {
@@ -219,7 +205,6 @@ export async function processAuditPackJob(
           name = `certificados/${base}-${n}.pdf`;
         }
         usedNames.add(name);
-        // PDFs are already compressed — store them instead of re-deflating.
         zipEntries[name] = [bytes, { level: 0 }];
         includedJobIds.push(cert.id);
       }
@@ -411,7 +396,6 @@ export async function processAuditPackJob(
       ),
     );
 
-    // Non-fatal: the pack is ready even if the notification fails.
     try {
       await notify("AUDIT_PACK_READY", { exportId });
     } catch (notifyError) {
@@ -426,8 +410,6 @@ export async function processAuditPackJob(
     );
   } catch (error) {
     const failureReason = errorMessage(error);
-    // Without the laboratory (the lookup failed, or there is no such export) the
-    // row cannot be written as the application role: nothing to record.
     if (labOrganizationId !== null) {
       await withOrgDbClient(env, labOrganizationId, (client) =>
         client.query(

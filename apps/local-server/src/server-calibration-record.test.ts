@@ -14,11 +14,6 @@ import {
 import { createLocalServer } from "./server";
 import type { LocalServerConfig } from "./bootstrap";
 
-// The desktop execution form posts the calibration location and the phase
-// reasons to the local server; a submit without them is refused with the
-// cloud's messages (REQ-P112-1), and what is posted is stored and queued for
-// sync (REQ-P112-2).
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -130,8 +125,6 @@ describe("local server: the calibration record on execute and submit", () => {
     const blank = await post(app, "submit", {
       calibrationLocation: { type: "lab", addressText: "   " },
     });
-    // The cloud's request schema refuses a blank address before the record
-    // rule runs; the desktop answers the same way.
     expect(blank.status).toBe(400);
     await expect(blank.json()).resolves.toMatchObject({
       issues: [
@@ -193,9 +186,6 @@ describe("local server: the calibration record on execute and submit", () => {
     database.close();
   });
 
-  // The execute/submit body is parsed with the cloud's own schemas
-  // (ExecuteJobSchema / SubmitForReviewSchema), so a payload the cloud refuses
-  // is refused here too instead of being cleaned up silently.
   it.each([
     ["a body without data", { data: undefined }],
     [

@@ -5,12 +5,6 @@ import { withOrg } from "../../../lib/org-context";
 import { generateServiceOrderNumber } from "../../service-orders/service-order-numbering";
 import { generateBillingDocumentNumber } from "../finance";
 
-/**
- * REQ-NUM-YEAR: a document number is named after the LABORATORY's calendar year
- * (America/Sao_Paulo), not the server's. At 02:30 UTC on 1 January the lab is
- * still on 31 December: the number belongs to the old year; an hour later it
- * belongs to the new one.
- */
 const LAB_STILL_LAST_YEAR = new Date("2027-01-01T02:30:00.000Z");
 const LAB_NEW_YEAR = new Date("2027-01-01T03:30:00.000Z");
 

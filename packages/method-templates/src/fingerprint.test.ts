@@ -9,17 +9,6 @@ import {
 import { buildDraft as buildMassBalanceDraft } from "./templates/mass-balance";
 import type { BuildDraftArgs } from "./types";
 
-/**
- * Fingerprint-stability gate.
- *
- * Each fixture pins a lab-specific method's compiled `methodFingerprint`. The
- * module (e.g. `mass-balance.ts`, imported directly — it is NOT a platform
- * catalog template) MUST reproduce it byte-for-byte, compiled with no preview
- * scenarios and the same `methodId`/`version`. A drift here means a published
- * method would silently change; update a fixture only with a deliberate,
- * reviewed metrology change (or an engine release, which embeds
- * `engine.version` in every compiled method).
- */
 const FINGERPRINT_FIXTURES: ReadonlyArray<{
   label: string;
   buildDraft: (args?: BuildDraftArgs) => MethodDraft;

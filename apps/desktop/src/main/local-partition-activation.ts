@@ -1,10 +1,5 @@
 import type { LocalDatabasePartition } from "@calibra-facil/contracts";
 
-/**
- * Inlined rather than imported from `local-db`: the comparison is three lines,
- * and pulling that package into the Electron main bundle would drag a native
- * SQLite binding into a module whose whole job is a decision.
- */
 function isSamePartition(
   a: LocalDatabasePartition | null,
   b: LocalDatabasePartition | null,
@@ -30,46 +25,12 @@ export type LocalPartitionRefusal =
   | "no-authorized-identity";
 
 export type ResolveLocalPartitionInput = {
-  /** The identity the renderer is asking for, when it knows one. */
   requested: LocalDatabasePartition | null;
-  /**
-   * `true` only when the identity was checked against the cloud in this
-   * attempt. A session restored from a cookie cache is **not** verified: it
-   * says who the browser thinks you are, not whether that is still true.
-   */
   identityVerified: boolean;
-  /** What the running local server currently serves, if anything. */
   running: LocalDatabasePartition | null;
-  /** The last identity this device authorized online. */
   remembered: LocalDatabasePartition | null;
 };
 
-/**
- * When the desktop may open a local database, and whose.
- *
- * Separated from the machinery that stops and starts the local server so the
- * rule itself can be read and tested. The rule matters more than the
- * plumbing: it is what decides whether one account's offline calibration
- * records can be served to another.
- *
- * The policy, in the order the cases arise:
- *
- * 1. **Offline start** — no verified identity yet, but this device previously
- *    authorized one: open that partition and only that one. This is what lets
- *    a technician open a laptop with no signal and keep working.
- * 2. **Steady state** — the verified identity already matches what is open:
- *    carry on.
- * 3. **Switch** — a different identity, verified against the cloud just now:
- *    close the current database and open theirs.
- * 4. **Unverified switch** — a different identity that could *not* be checked
- *    against the cloud: refuse. A cached session must never be enough to open
- *    another account's data, because offline there is nothing to check a
- *    revoked membership or a changed role against.
- * 5. **Nothing to open** — no verified identity and no prior authorization.
- *
- * Nothing here deletes anything. The outgoing account's queued work stays in
- * its own database, to be resumed after that account authenticates again.
- */
 export function resolveLocalPartitionActivation({
   requested,
   identityVerified,
@@ -90,8 +51,6 @@ export function resolveLocalPartitionActivation({
   }
 
   if (!identityVerified) {
-    // Offline, and being asked for something other than what is already open.
-    // Opening it would mean trusting a claim nothing can corroborate.
     if (running || remembered) {
       return {
         action: "refuse",

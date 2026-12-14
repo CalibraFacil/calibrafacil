@@ -4,12 +4,6 @@ import { db, truncateAll } from "../test/integration/db";
 import { seedOrg } from "../test/integration/seed";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 
-/**
- * The worker writes to calibration_job after approval (the thermal label, the
- * SUPERSEDED watermark refresh). Migration 0115 freezes an approved job in
- * Postgres, so the worker tier must run against those triggers and prove the
- * worker's own statements stay inside the allow-list.
- */
 beforeEach(async () => {
   await truncateAll();
 });

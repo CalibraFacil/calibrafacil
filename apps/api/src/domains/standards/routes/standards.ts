@@ -100,9 +100,6 @@ const CommandPaletteStandardSearchQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(10).default(5),
 });
 
-// Client-facing shape of a mass composition profile (the catalog DTO). Shared
-// by the list read (.select) and the CRUD writes (map over .returning()) so
-// they never drift.
 const compositionProfileDtoColumns = {
   id: massCompositionProfile.id,
   profileKey: massCompositionProfile.profileKey,
@@ -143,13 +140,6 @@ type ProviderFactsOutcome =
   | { ok: true; number: string | null; mraRecognized: boolean }
   | { ok: false; message: string };
 
-/**
- * The calibration provider's accreditation facts after a write.
- * They describe the provider named in `calibratedBy`, so a write that names a
- * DIFFERENT provider without supplying its facts resets them (not verified)
- * instead of carrying the previous provider's accreditation over. The MRA flag
- * needs an accreditation number.
- */
 function nextProviderFacts(
   existing: {
     calibratedBy: string | null;
@@ -251,25 +241,6 @@ async function currentCertificateDocumentsByStandardId(
   );
 }
 
-/**
- * Reference Standards Router - Lab's Own Calibration Equipment (ISO 17025 Clause 6.4)
- *
- * Reference Standards are the lab's master instruments used to calibrate client equipment.
- * They are the "Truth" - their certificate values are used in uncertainty calculations.
- *
- * Key differences from Client Assets:
- * - Client Asset: The thing being tested. We measure its error.
- * - Reference Standard: The "Truth". We rely on its certificate values (U, k, Drift).
- *
- * Permissions:
- * - GET /: standard:read (all roles)
- * - GET /:id: standard:read (all roles)
- * - POST /: standard:create (admin, owner - LAB only)
- * - PUT /:id: standard:update (admin, owner - LAB only)
- * - DELETE /:id: standard:delete (admin, owner - LAB only) - soft delete
- * - POST /:id/renew: standard:renew (admin, owner - LAB only) - certificate renewal
- */
-/** The calibration-history row of a standard's current certificate. */
 function calibrationRecordOf(
   standard: typeof referenceStandard.$inferSelect,
   source: "create" | "renew",
@@ -372,8 +343,6 @@ mount(
     }
 
     if (expiringWithinDays) {
-      // next_calibration_date is a calendar day: valid through that day, so
-      // "expiring" runs from the laboratory's today to today + N, inclusive.
       const today = labToday(new Date(), memberTimeZone(member));
       conditions.push(
         lte(
@@ -616,7 +585,6 @@ mount(
           .returning(),
       );
     } catch (error) {
-      // 23505 = unique_violation: identity moved onto an existing (class, nominal_g).
       if (
         error &&
         typeof error === "object" &&
@@ -769,8 +737,6 @@ mount(
       .update(Buffer.from(buffer))
       .digest("hex");
 
-    // The pending row commits before the upload: a failed upload leaves a
-    // placeholder-key row that is never current, as before.
     const registered = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -1013,7 +979,6 @@ mount(
           throw new Error("Falha ao criar padrão");
         }
 
-        // The standard's first certificate.
         await ctx.o
           .insert(referenceStandardCalibration)
           .values(calibrationRecordOf(newStandard, "create", session.user.id));
@@ -1264,7 +1229,6 @@ mount(
           .where(eq(referenceStandard.id, id))
           .returning();
 
-        // Deleted between the read above and this write.
         if (!row) {
           throw notFound("standard_not_found", "Padrão não encontrado");
         }
@@ -1274,11 +1238,6 @@ mount(
           changes,
         });
 
-        // Flagging a standard OUT_OF_TOLERANCE auto-opens the
-        // §7.10 recall workflow (typed NC + DRAFT recall). Best-effort, in its
-        // own transaction once the status change has committed: a failing
-        // hook never undoes the change (the wizard's send endpoint re-ensures
-        // the recall exists).
         if (
           changes.status &&
           row.status === "OUT_OF_TOLERANCE" &&
@@ -1367,8 +1326,6 @@ mount(
         tx,
       );
 
-      // The jobs still on their way to a certificate (§6.4, §7.10): not in the
-      // issued list, but a recalled standard would reach their certificate.
       const inFlight = await findInFlightJobsUsingStandard(
         { standardId: id, organizationId: member.organizationId },
         tx,
@@ -1446,8 +1403,6 @@ mount(
         )
         .orderBy(desc(ootNotification.createdAt));
 
-      // Bounce/complaint signal from the Resend suppression webhook: an
-      // address on the "all" suppression list with a delivery-failure reason.
       const recipientEmails = [
         ...new Set(
           notifications
@@ -1499,8 +1454,6 @@ mount(
   async (c, { params, body: input }) => {
     const member = c.get("member");
     const session = c.get("session");
-    // Phase 1: the standard, the (re-ensured) recall, the reviewed list and the
-    // approval stamp commit together.
     const approvedRecall = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -1512,9 +1465,6 @@ mount(
           "Padrao nao encontrado",
         );
 
-        // Elevated approval gate: same pattern as NC use_as_is/concession
-        // dispositions — org-level admin/owner only (a unit_admin elevation is
-        // not enough to approve a customer-facing batch recall).
         if (member.role !== "admin" && member.role !== "owner") {
           throw forbidden(
             "forbidden",
@@ -1545,7 +1495,6 @@ mount(
           );
         }
 
-        // Re-ensure the recall exists (covers a failed status-change hook).
         const { recall } = await ensureStandardRecall(
           {
             organizationId: member.organizationId,
@@ -1561,8 +1510,6 @@ mount(
           ctx,
         );
 
-        // Every selected job must actually be linked to this standard — the
-        // reviewed list from the wizard is re-validated, never trusted.
         const linkedRows = await ctx.o
           .select({ jobId: jobStandard.jobId })
           .from(jobStandard)
@@ -1585,8 +1532,6 @@ mount(
           );
         }
 
-        // Stamp the approval + reviewed window before dispatching (§7.10.2
-        // evidence: who approved the batch and what window was reviewed).
         const [stamped] = await ctx.o
           .update(standardRecall)
           .set({
@@ -1627,7 +1572,6 @@ mount(
       },
     );
 
-    // Phase 2: one notification per certificate (the PDF jobs run after the commit).
     const result = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -1726,7 +1670,6 @@ mount(
           };
           updateData.calibratedBy = input.calibratedBy;
         }
-        // A renewal from another provider must re-attest its accreditation.
         const renewedProviderFacts = nextProviderFacts(existing, input);
         if (!renewedProviderFacts.ok) {
           throw invalid("invalid_request", renewedProviderFacts.message);
@@ -1801,8 +1744,6 @@ mount(
           updateData.metrologyData = input.metrologyData;
         }
 
-        // `renew` (REFERENCE_STANDARD_MACHINE): a new certificate brings an
-        // out-of-tolerance or sent standard back to ACTIVE.
         if (
           REFERENCE_STANDARD_MACHINE.canTransition(existing.status, "renew")
         ) {
@@ -1820,15 +1761,12 @@ mount(
           .where(eq(referenceStandard.id, id))
           .returning();
 
-        // The new certificate is appended to the history; the one it replaces
-        // stays, for the work it covered.
         if (row) {
           await ctx.o
             .insert(referenceStandardCalibration)
             .values(calibrationRecordOf(row, "renew", session.user.id));
         }
 
-        // Audit log with reason (required for ISO 17025)
         await ctx.audit("referenceStandard", id, {
           action: "renew",
           changes,

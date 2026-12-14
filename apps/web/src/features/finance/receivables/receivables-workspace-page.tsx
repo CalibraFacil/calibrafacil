@@ -87,7 +87,6 @@ import { StackedRow } from '@/shared/stacked-rows'
 import { paymentMethodLabel } from '@/features/finance/payment-methods'
 import { useLabCurrency } from '@/hooks/use-lab-currency'
 
-// Display order of the picker; the vocabulary is FINANCIAL_PAYMENT_METHODS.
 const PAYMENT_METHODS: readonly FinancialPaymentMethod[] = [
   'BANK_TRANSFER',
   'PIX',
@@ -210,8 +209,6 @@ function makeDocumentColumns(): ColumnDef<BillingDocumentListItem, unknown>[] {
             <Link
               to="/dashboard/finance/documents/$id"
               params={{ id: row.original.publicId }}
-              // The row is the tab stop (Enter opens it); the link stays for
-              // Cmd/Ctrl-click and a new tab.
               tabIndex={-1}
               className="font-medium font-mono hover:underline"
             >
@@ -399,7 +396,6 @@ export function FinanceReceivablesPage({
   const navigate = useNavigate()
   const tab = search.tab ?? 'documentos'
 
-  /** Writes one search param, dropping it when empty; filters reset nothing else. */
   function setParam(patch: Partial<ReceivablesSearch>) {
     void navigate({
       to: '/dashboard/finance/receivables',
@@ -411,7 +407,6 @@ export function FinanceReceivablesPage({
   function setTab(next: string) {
     void navigate({
       to: '/dashboard/finance/receivables',
-      // The status filters belong to their tab: switching drops the other's.
       search: {
         tab: next === 'recebimentos' ? 'recebimentos' : 'documentos',
         query: search.query,
@@ -419,8 +414,6 @@ export function FinanceReceivablesPage({
     })
   }
 
-  // The ERP facet lives in the URL (`export=FAILED,NOT_EXPORTED`): shareable,
-  // and kept across a reload like the other filters.
   const exportParam = search.export ?? ''
   const facetFilters = useMemo<ColumnFiltersState>(
     () =>
@@ -447,7 +440,6 @@ export function FinanceReceivablesPage({
   const [bulk, setBulk] = useState<BulkRequest | null>(null)
   const bulkPending = bulkIssue.isPending || bulkExport.isPending
   const [receiptRow, setReceiptRow] = useState<ReceiptRow | null>(null)
-  // The last parcel the dialog showed: its text stays while the dialog closes.
   const [shownRow, setShownRow] = useState<ReceiptRow | null>(null)
   const [paymentMethod, setPaymentMethod] =
     useState<FinancialPaymentMethod>('BANK_TRANSFER')
@@ -499,8 +491,6 @@ export function FinanceReceivablesPage({
       bulk.kind === 'issue' ? bulkIssue : bulkExport
     ).mutateAsync(bulk.ids)
     toastBulkOutcome(outcome, copy.toast)
-    // A total failure keeps the dialog and the selection for a retry. A partial
-    // one closes it and leaves only the refused documents selected.
     if (outcome.ok > 0) {
       bulk.selection.keepOnly(outcome.failedIds.map(String))
       setBulk(null)
@@ -797,8 +787,6 @@ export function FinanceReceivablesPage({
       <Dialog
         open={receiptRow !== null}
         onOpenChange={(open) => {
-          // A running request keeps the dialog: the optimistic row is already
-          // flipped, and closing now would hide a failure.
           if (!open && !receiveMutation.isPending) setReceiptRow(null)
         }}
       >

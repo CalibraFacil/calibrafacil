@@ -27,31 +27,12 @@ import {
   type PersonalViewsControl,
 } from './use-personal-views'
 
-/** One saved view of a list: a status (or other URL filter) and its row count. */
 export type SavedView<TValue extends string> = {
   value: TValue
-  /** Plural, naming the rows ("Devolvidas"), the same word as the views panel. */
   label: string
-  /** Rows in the view; unknown while it loads. */
   count?: number
 }
 
-/**
- * The saved views of a list as status tabs with counts (spec §1.2, §2.3),
- * URL-synced by the caller. The rarer views sit in a "Mais" menu and join the
- * tabs while one of them is the active view, so exactly one tab is always
- * pressed. A pressed-button group, not a tab list: every view narrows the
- * same list below it.
- *
- * On a phone the row of tabs would scroll and cut a label or its count, so it
- * becomes one menu button naming the active view and its count, listing every
- * view (the "Mais" ones included) with theirs.
- *
- * With `personal` (spec L1), the user's own saved views follow the status
- * tabs, and once the search or filters narrow the list beyond its tab a
- * "Salvar visão" button after them saves the combination as a view. The active saved
- * view gets a "⋯" to rename or delete it.
- */
 export function SavedViewTabs<TValue extends string>({
   value,
   onValueChange,
@@ -65,13 +46,10 @@ export function SavedViewTabs<TValue extends string>({
   value: TValue
   onValueChange: (value: TValue) => void
   views: ReadonlyArray<SavedView<TValue>>
-  /** Views offered from the "Mais" menu. */
   moreViews?: ReadonlyArray<SavedView<TValue>>
   moreLabel?: string
-  /** Called once the menu opens (count the rare views lazily). */
   onMoreOpen?: () => void
   label?: string
-  /** The user's saved views of this list (`usePersonalViews`). */
   personal?: PersonalViewsControl
 }) {
   const moreLabel = moreLabelProp ?? t`Mais`
@@ -82,8 +60,6 @@ export function SavedViewTabs<TValue extends string>({
   const activePersonal = personalViews.find(
     (view) => view.id === personal?.activeId,
   )
-  // A saved view that matches the URL is the one pressed tab; the status
-  // tab it also narrows by is not pressed beside it.
   const pressed = activePersonal ? personalValue(activePersonal.id) : value
   const active = activePersonal
     ? { label: activePersonal.name, count: undefined }
@@ -176,7 +152,6 @@ export function SavedViewTabs<TValue extends string>({
                 <Button
                   variant="ghost"
                   size="sm"
-                  // Starts with the visible word (WCAG 2.5.3).
                   aria-label={t`${moreLabel} visões`}
                   className="shrink-0 text-muted-foreground"
                 />
@@ -236,7 +211,6 @@ function personalIdOf(value: string): string | null {
     : null
 }
 
-/** The name field of the save and rename popovers. */
 function ViewNameForm({
   initialName = '',
   submitLabel,
@@ -273,13 +247,6 @@ function ViewNameForm({
   )
 }
 
-/**
- * "Salvar visão" (a bookmark icon, named for assistive tech and on hover)
- * after the tabs, shown only once the search or filters narrow the list
- * beyond its tab: a tab alone is already a view, so there is nothing to save
- * and nothing to take room in the toolbar. Saves the current URL
- * filters under a name, for this user in this browser.
- */
 function SaveViewPopover({ onSave }: { onSave: (name: string) => void }) {
   const [open, setOpen] = useState(false)
   return (
@@ -317,7 +284,6 @@ function SaveViewPopover({ onSave }: { onSave: (name: string) => void }) {
   )
 }
 
-/** "⋯" beside the active saved view: rename it or delete it. */
 function ManageViewPopover({
   name,
   onRename,

@@ -9,12 +9,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildCertificateLayoutData } from "./layout-data";
 import { loadCertificateRenderSource, type RowQuery } from "./frozen-input";
 
-/**
- * The worker's side of the frozen certificate input (ISO/IEC 17025 §7.8):
- * which source a certificate is rendered from, and that the data handed to the
- * template does not depend on the clock of whoever renders it.
- */
-
 function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
   return {
     jobId: "CAL-2026-0001",
@@ -32,7 +26,6 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
       accreditationNumber: "9999",
       accreditationActive: true,
       accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
-      // valid when approved, long gone by the time of a re-render
       accreditationValidUntil: new Date("2026-02-01T00:00:00.000Z"),
       technicalManagerTitle: "Signatário Autorizado",
     },
@@ -150,11 +143,6 @@ describe("REQ-CIN-4: the data handed to the template depends on the frozen input
   });
 });
 
-/**
- * A client answering both reads: the `certificate_input` row(s), and the sha256
- * the latest approve audit row recorded (`null`: an approval made before 0120,
- * or no approval event at all).
- */
 function clientReturning(
   rows: Record<string, unknown>[],
   recordedSha256: string | null = null,
@@ -194,7 +182,6 @@ describe("REQ-CIN-2: which source a certificate is rendered from", () => {
       sha256: certificateInputSha256(input),
     });
     expect(legacy).not.toHaveBeenCalled();
-    // and it is looked up for the job's own organization
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining("organization_id"),
       [7, "org-1"],

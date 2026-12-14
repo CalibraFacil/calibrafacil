@@ -68,7 +68,6 @@ describe("Table", () => {
     );
     expect(screen.getByRole("table", { name: "Leituras" })).toBeTruthy();
     const region = screen.getByRole("region", { name: "Leituras" });
-    // Nothing overflows in jsdom: named, but not a tab stop.
     expect(region.hasAttribute("tabindex")).toBe(false);
   });
 
@@ -94,7 +93,6 @@ describe("Table", () => {
     expect(header.hasAttribute("data-numeric")).toBe(true);
     expect(header.className).toContain("data-numeric:text-end");
     expect(screen.getByText("0,012").hasAttribute("data-numeric")).toBe(true);
-    // Tabular figures come from the global `table` rule in tokens.css.
     expect(
       readFileSync(
         join(import.meta.dirname, "..", "styles", "tokens.css"),
@@ -113,7 +111,6 @@ describe("Table", () => {
       '[data-slot="table-container"]',
     );
     expect(containerEl?.getAttribute("data-density")).toBe("compact");
-    // The tokens themselves are plain CSS on `data-density`.
     const css = readTablesCss();
     expect(css).toMatch(
       /\[data-density="compact"\] \{[^}]*--table-row-h: 2rem;[^}]*--table-head-font-size: 0\.75rem;/,
@@ -124,8 +121,6 @@ describe("Table", () => {
   });
 
   it("sets every token in every density, so the nearest one wins outright", () => {
-    // A `default` table inside a `rich` frame must not inherit 56 px rows,
-    // and `entry` inside `rich` gets entry rows.
     const css = readTablesCss();
     const tokens = [
       "--table-row-h",
@@ -134,8 +129,6 @@ describe("Table", () => {
       "--table-font-size",
       "--table-head-font-size",
     ];
-    // default, rich and entry share one rule with all five (rich and entry
-    // then override what differs); compact has its own.
     const shared =
       /\[data-density="default"\],\s*\[data-density="rich"\],\s*\[data-density="entry"\] \{([^}]*)\}/.exec(
         css,
@@ -152,7 +145,6 @@ describe("Table", () => {
   });
 });
 
-/** Fakes the table container's scroll geometry (jsdom has no layout). */
 function withLayout(
   sizes: { scrollWidth: number; clientWidth: number; scrollHeight: number },
   run: () => void,
@@ -202,7 +194,6 @@ describe("Table horizontal overflow", () => {
         expect(scroller?.hasAttribute("data-overflow-start")).toBe(true);
         expect(scroller?.hasAttribute("data-overflow-end")).toBe(true);
 
-        // Scrolled to the end: the end no longer fades.
         scroller!.scrollLeft = 600;
         fireEvent.scroll(scroller!);
         expect(scroller?.hasAttribute("data-overflow-end")).toBe(false);
@@ -223,7 +214,6 @@ describe("Table horizontal overflow", () => {
         const scroller = container.querySelector<HTMLElement>(
           '[data-slot="table-container"]',
         );
-        // Focusable (it scrolls), but no edge fades.
         expect(scroller?.tabIndex).toBe(0);
         expect(scroller?.hasAttribute("data-overflow-end")).toBe(false);
         expect(scroller?.hasAttribute("data-overflow-start")).toBe(false);
@@ -241,11 +231,9 @@ describe("Table horizontal overflow", () => {
     expect(css).toMatch(
       /:is\(\[data-slot="table-container"\], \[data-slot="list-filter"\]\):is\(\s*\[data-overflow-start\],\s*\[data-overflow-end\]\s*\) \{\s*--fade-mask: linear-gradient\([^}]*mask-image: var\(--fade-mask\);/,
     );
-    // A pinned table never fades its start (the pinned column is there).
     expect(css).toMatch(
       /\[data-table-pin-first\] \[data-overflow-start\] \{\s*--fade-start: #000;/,
     );
-    // The card variant scrolls inside the card's curve.
     expect(css).toMatch(
       /\[data-slot="table-container"\]\[data-variant="card"\] \{[^}]*border-radius: var\(--radius-xl\);/,
     );
@@ -293,7 +281,6 @@ describe("TableFrame (embedded recipe)", () => {
     );
     expect(scroller?.style.maxHeight).toBe("20rem");
     expect(scroller?.className).toContain("overflow-auto");
-    // Sticky with an opaque fill and an inset hairline under it (tables.css).
     const css = readTablesCss();
     expect(css).toMatch(
       /\[data-table-sticky\] th \{[^}]*position: sticky;[^}]*background-color: var\(--table-head-bg\);[^}]*box-shadow: inset 0 -1px var\(--border\);/,
@@ -315,7 +302,6 @@ describe("TableFrame (embedded recipe)", () => {
     expect(css).toMatch(
       /\[data-table-pin-first\] tbody tr:hover > :first-child \{[^}]*color-mix/,
     );
-    // A row header in a sticky-header frame does not stick to the top.
     expect(css).toMatch(
       /\[data-table-sticky\] tbody th \{[^}]*position: static;[^}]*top: auto;/,
     );
@@ -323,7 +309,6 @@ describe("TableFrame (embedded recipe)", () => {
 
   it("keeps the row hairlines through the pinned column and draws its end edge once scrolled", () => {
     const css = readTablesCss();
-    // Separated borders on the cells: the opaque sticky cell carries its own.
     expect(css).toMatch(
       /\[data-table-pin-first\] table \{[^}]*border-collapse: separate;/,
     );

@@ -1,25 +1,3 @@
-/**
- * approval-effects-reconciler.int.spec.ts [HIGH RISK].
- *
- * ISO/IEC 17025 7.10. The approval transaction writes the asset out-of-tolerance
- * event and the asset calibration-date advance and stages the notification
- * jobs; this file proves the two things that stay outside it, against the real
- * database and with the application work running as `calibra_app` (bound by the
- * `tenant_isolation` policies; the seeding and the assertions keep the owner):
- *
- *   REQ-B2-NOTIFY-1  the post-approval notification handlers (the technician
- *                    notification, the customer out-of-tolerance alert) deliver,
- *                    are idempotent per event, retry after a failure and ignore
- *                    another laboratory's event.
- *   REQ-B2-RECON-1   the nightly reconciler repairs a seeded gap (the missing
- *                    event, the un-advanced asset dates, the alert that never
- *                    left), per laboratory, with audit rows marked as reconciled.
- *   REQ-B2-RECON-2   it is idempotent: a second run finds nothing.
- *   REQ-B2-RECON-3   it leaves a job approved moments ago alone and never
- *                    repairs beyond its look-back window (it counts the gap).
- *   REQ-B2-RECON-4   a SUPERSEDED job gets no event and no customer alert: its
- *                    amendment carries the verdict.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createRoleDatabase } from "@calibra-facil/db/role-connection";
@@ -36,9 +14,6 @@ const appRole = vi.hoisted(() => {
   return state;
 });
 
-// `db` resolves to a `calibra_app` session while `asApp` runs; the specs' own
-// seeding and assertions (outside it) keep the owner connection, and so does
-// `systemDb` (the system path of the reconciler's candidate listing).
 vi.mock("@calibra-facil/db", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@calibra-facil/db")>();
   const db = new Proxy(actual.db, {
@@ -90,7 +65,6 @@ async function asApp<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-/** The handlers read nothing from the env for these two messages. */
 const ENV: Env = {
   CERTIFICATES_BUCKET: { get: async () => null, put: async () => undefined },
   MEDIA_BUCKET: { get: async () => null, put: async () => undefined },
@@ -100,7 +74,6 @@ const ENV: Env = {
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
-/** An approved job of the laboratory's asset, approved `ageMs` ago. */
 async function seedApproved(
   lab: BillingLab,
   number: string,
@@ -365,7 +338,6 @@ describe("approval effects reconciler (REQ-B2-RECON-1..3)", () => {
     const state = await assetState(lab.assetId);
     expect(state.last).not.toBeNull();
     expect(state.sources).toEqual(["job_approval_reconciliation"]);
-    // In-process dispatch (local mode): the customer alert goes out after the commit.
     expect(mocks.enqueue).toHaveBeenCalledExactlyOnceWith({
       type: "ASSET_OOT_NOTIFICATION",
       eventId: events[0]?.id,
@@ -451,8 +423,6 @@ describe("approval effects reconciler (REQ-B2-RECON-1..3)", () => {
       enqueued: mocks.enqueue.mock.calls.length,
     };
 
-    // The alert of the first run was delivered: its notify entry exists, so the
-    // alert is not restaged either.
     await db.insert(assetOotAuditLog).values({
       organizationId: lab.orgId,
       eventId: before.events[0]?.id ?? 0,
@@ -495,7 +465,6 @@ describe("approval effects reconciler (REQ-B2-RECON-1..3)", () => {
     });
     expect(await eventsOf(lab)).toEqual([]);
     expect(await eventsOf(old)).toEqual([]);
-    // The count is logged as one structured warning, not repaired.
     expect(
       logged.mock.calls.map((call) => JSON.parse(String(call[0]))),
     ).toContainEqual(
@@ -516,7 +485,6 @@ describe("approval effects reconciler (REQ-B2-RECON-1..3)", () => {
       ageMs: 2 * HOUR,
       status: "SUPERSEDED",
     });
-    // A superseded job whose event exists but whose alert never left.
     const withEvent = await seedApproved(lab, "CAL-A-2", {
       nonConforming: true,
       ageMs: 2 * HOUR,
@@ -577,7 +545,6 @@ describe("approval effects reconciler (REQ-B2-RECON-1..3)", () => {
     const neverEvent = await seed(never);
     const queuedEvent = await seed(queued);
     const deliveredEvent = await seed(delivered);
-    // Event rows are written "now": age them past the grace period.
     await db
       .update(assetOotEvent)
       .set({ createdAt: new Date(Date.now() - 2 * HOUR) });
@@ -614,7 +581,6 @@ describe("approval effects reconciler (REQ-B2-RECON-1..3)", () => {
       "ASSET_OOT_NOTIFICATION",
       "ASSET_OOT_NOTIFICATION",
     ]);
-    // Idempotent: the restaged job is now live in the queue, so nothing is added.
     await asApp(() => reconcileApprovalEffects());
     expect(
       await db

@@ -1,20 +1,3 @@
-/**
- * portal-cross-tenant.int.spec.ts - REQ-ORGDB-4 [HIGH RISK].
- *
- * Two laboratories, each with a portal customer and a full set of records
- * (asset, certificate, request, visit, out-of-tolerance event and notification,
- * audit pack, notification, service order). The portal session of lab A's
- * customer presents lab B's ids / public ids / request ids / tokens on every
- * portal endpoint: the answer is 404 (or an empty / own-data-only list), never
- * lab B's data, and lab B's rows are untouched afterwards.
- *
- * Only the portal session is mocked (test/integration/setup). The tenant SQL
- * guard runs in enforce mode: a statement on a tenant table without an
- * organization predicate fails the test that issued it, which is how the
- * statements (request-detail visit lookup, request-batch
- * duplicate check, service-order resolvers, out-of-tolerance acknowledge
- * update, publicId asset resolver) are held to the predicate.
- */
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -52,9 +35,6 @@ import {
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
 const ORIGIN = { origin: "http://localhost" };
 const JSON_HEADERS = { ...ORIGIN, "content-type": "application/json" };
 
@@ -75,7 +55,6 @@ async function call(
   return { status: response.status, text: await response.text() };
 }
 
-/** Everything lab B owns carries this marker in a name the API could echo. */
 const MARKER = "SECRET-B";
 
 type Lab = Awaited<ReturnType<typeof seedLab>>;
@@ -83,7 +62,6 @@ type Lab = Awaited<ReturnType<typeof seedLab>>;
 async function seedLab(params: {
   tag: "a" | "b";
   assetTypeId: number;
-  // The marker only goes on lab B's records.
   label: string;
 }) {
   const { tag, assetTypeId, label } = params;
@@ -341,7 +319,6 @@ function asLabAPortalUser() {
   });
 }
 
-/** 404, or a 200 that carries none of lab B's records. */
 function expectNotFound(result: { status: number; text: string }) {
   expect(result.status).toBe(404);
   expect(result.text).not.toContain(MARKER);
@@ -368,7 +345,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     asLabAPortalUser();
   });
 
-  // ---------------------------------------------------------------- positive
   it("REQ-ORGDB-4: control - lab A's own records resolve in its own session", async () => {
     const own = await call(portalRouter, "GET", `/assets/${labA.assetId}`);
     expect(own.status).toBe(200);
@@ -390,7 +366,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     ).toBe(200);
   });
 
-  // ------------------------------------------------------------------ assets
   it("REQ-ORGDB-4: asset detail, interval-insight, report, drift series, by id and by publicId", async () => {
     for (const param of [labB.assetId, labB.assetPublicId]) {
       for (const suffix of [
@@ -399,7 +374,7 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
         "/interval-insight/report",
         "/drift-series",
       ]) {
-        // eslint-disable-next-line no-await-in-loop -- sequential keeps failures readable
+        // eslint-disable-next-line no-await-in-loop
         expectNotFound(
           await call(portalRouter, "GET", `/assets/${param}${suffix}`),
         );
@@ -413,7 +388,7 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
       .from(asset)
       .where(eq(asset.id, labB.assetId));
     for (const param of [labB.assetId, labB.assetPublicId]) {
-      // eslint-disable-next-line no-await-in-loop -- sequential keeps failures readable
+      // eslint-disable-next-line no-await-in-loop
       expectNotFound(
         await call(portalRouter, "PUT", `/assets/${param}/interval`, {
           intervalMonths: 6,
@@ -440,12 +415,11 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
       "/analytics/fleet",
       "/overview",
     ]) {
-      // eslint-disable-next-line no-await-in-loop -- sequential keeps failures readable
+      // eslint-disable-next-line no-await-in-loop
       const result = await call(portalRouter, "GET", path);
       expect(result.status, path).toBe(200);
       expect(result.text, path).not.toContain(MARKER);
     }
-    // A unit filter naming lab B's customer is not one of lab A's units.
     expectNotFound(
       await call(portalRouter, "GET", `/analytics/fleet?unitId=${unit}`),
     );
@@ -471,16 +445,15 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     expect(JSON.parse(result.text).digestFrequency).toBe("NONE");
   });
 
-  // ------------------------------------------------------------ certificates
   it("REQ-ORGDB-4: certificate detail/download by id and by number, list filtered by lab B's asset", async () => {
     for (const param of [labB.jobId, labB.certificateCode]) {
       for (const suffix of ["", "/download"]) {
-        // eslint-disable-next-line no-await-in-loop -- sequential keeps failures readable
+        // eslint-disable-next-line no-await-in-loop
         expectNotFound(
           await call(portalRouter, "GET", `/certificates/${param}${suffix}`),
         );
       }
-      // eslint-disable-next-line no-await-in-loop -- sequential keeps failures readable
+      // eslint-disable-next-line no-await-in-loop
       expectNotFound(
         await call(
           portalRouter,
@@ -499,7 +472,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     expectNoLabBData(await call(portalRouter, "GET", "/certificates"));
   }, 60_000);
 
-  // ------------------------------------------------------------- audit packs
   it("REQ-ORGDB-4: audit packs - lab B's pack cannot be listed or downloaded, its customer is not a valid unit", async () => {
     expectNotFound(
       await call(portalRouter, "GET", `/audit-packs/${labB.packId}/download`),
@@ -528,7 +500,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     ).toHaveLength(1);
   });
 
-  // -------------------------------------------------------------- OOT notices
   it("REQ-ORGDB-4: lab B's out-of-tolerance notice cannot be listed or acknowledged with its token", async () => {
     const list = await call(portalRouter, "GET", "/oot-notifications");
     expectNoLabBData(list);
@@ -577,7 +548,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     );
   });
 
-  // --------------------------------------------------------------- OOT events
   it("REQ-ORGDB-4: lab B's out-of-tolerance event and its assessment are invisible and unwritable", async () => {
     const auditBefore = await db
       .select({ id: assetOotAuditLog.id })
@@ -612,7 +582,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     ).toEqual(auditBefore);
   });
 
-  // ---------------------------------------------------------------- requests
   it("REQ-ORGDB-4: calibration requests - lab B's request id, list, create and batch", async () => {
     expectNotFound(
       await call(portalRequestsRouter, "GET", `/${labB.requestId}`),
@@ -621,7 +590,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     expectNoLabBData(list);
     expect(JSON.parse(list.text).pagination.total).toBe(1);
 
-    // Own request detail: the visit lookup returns lab A's visit only.
     const own = await call(portalRequestsRouter, "GET", `/${labA.requestId}`);
     expect(own.status).toBe(200);
     expect(own.text).not.toContain(MARKER);
@@ -631,7 +599,7 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
       .from(calibrationRequest)
       .where(eq(calibrationRequest.organizationId, labB.ctx.labOrgId));
     for (const path of ["/", "/batch"]) {
-      // eslint-disable-next-line no-await-in-loop -- sequential keeps failures readable
+      // eslint-disable-next-line no-await-in-loop
       const created = await call(portalRequestsRouter, "POST", path, {
         assetIds: [labB.assetId],
         deliveryMethod: "dropoff",
@@ -647,9 +615,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
   }, 60_000);
 
   it("REQ-ORGDB-4: the request-batch duplicate check only looks at lab A's own requests", async () => {
-    // Lab B's asset already has an active request; lab A's asset also has one
-    // (seeded above), so a batch for A's asset is a duplicate, never one for a
-    // fresh asset that merely shares a number space with lab B's rows.
     const duplicate = await call(portalRequestsRouter, "POST", "/batch", {
       assetIds: [labA.assetId],
       deliveryMethod: "dropoff",
@@ -658,7 +623,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     expect(duplicate.text).toContain("ativa");
   });
 
-  // ------------------------------------------------------------------ visits
   it("REQ-ORGDB-4: visits - lab B's visit is not listed, confirmed or rescheduled", async () => {
     const list = await call(portalVisitsRouter, "GET", "/");
     expectNoLabBData(list);
@@ -691,7 +655,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     ).toEqual([]);
   });
 
-  // ----------------------------------------------------------- notifications
   it("REQ-ORGDB-4: the bell only carries lab A's rows; marking lab B's ids read changes nothing", async () => {
     const list = await call(portalNotificationsRouter, "GET", "/");
     expectNoLabBData(list);
@@ -712,7 +675,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     expect(bell?.status).toBe("UNREAD");
   });
 
-  // ----------------------------------------------------------- service orders
   it("REQ-ORGDB-4: service orders - lab B's public id and quote resolve to 404, the list is lab A's", async () => {
     const list = await call(portalServiceOrdersRouter, "GET", "/");
     expectNoLabBData(list);
@@ -722,11 +684,11 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
       `/${labB.orderPublicId}`,
       `/${labB.orderPublicId}/financial-summary`,
     ]) {
-      // eslint-disable-next-line no-await-in-loop -- sequential keeps failures readable
+      // eslint-disable-next-line no-await-in-loop
       expectNotFound(await call(portalServiceOrdersRouter, "GET", path));
     }
     for (const action of ["approve", "reject"]) {
-      // eslint-disable-next-line no-await-in-loop -- sequential keeps failures readable
+      // eslint-disable-next-line no-await-in-loop
       const result = await call(
         portalServiceOrdersRouter,
         "POST",
@@ -742,7 +704,6 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     expect(quote?.status).toBe("draft");
   });
 
-  // ------------------------------------------------------------- raw sanity
   it("REQ-ORGDB-4: the seeded world really has two laboratories with their own rows", async () => {
     const rows = await db
       .select({ org: service.organizationId })

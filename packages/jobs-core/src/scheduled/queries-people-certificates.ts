@@ -12,12 +12,6 @@ import {
   type VisitDueRow,
 } from "./types.js";
 
-/**
- * Check for personnel competences expiring within 30 days.
- * ISO 17025 Clause 6.2.3 - Personnel competence tracking.
- *
- * Duplicate prevention: Competences are notified once per 7-day window.
- */
 export async function checkCompetencesExpiring(
   lab: OrgSession,
   offset = 0,
@@ -58,12 +52,6 @@ export async function checkCompetencesExpiring(
   return result.rows;
 }
 
-/**
- * Check for personnel competences that have EXPIRED.
- * Auto-expire: update status to EXPIRED.
- *
- * Duplicate prevention: Expired competences are notified weekly until renewed.
- */
 export async function checkCompetencesExpired(
   lab: OrgSession,
   offset = 0,
@@ -140,22 +128,6 @@ export async function checkVisitsDueSoon(
   return result.rows;
 }
 
-/**
- * Check for ICP-Brasil A1 signing certificates nearing `validUntil`.
- * When a signing certificate expires, emission silently degrades
- * to unsigned, so admins are warned ahead of time.
- *
- * This scan is a COARSE candidate filter: still-valid, active, non-revoked
- * certificates whose validity ends within the widest lead window (30 days),
- * scoped per organization + unit. The escalating-window decision and the
- * idempotency-per-window logic live in the pure decider
- * (`decideSigningCertificateExpiryAlert`); this query only gathers its inputs,
- * including the set of lead windows already alerted for each certificate.
- *
- * Signing certificates are low-cardinality (roughly one per unit), and this
- * scan carries no NOT-EXISTS narrowing, so the candidate set is stable across a
- * single run and pagination advances by the full page.
- */
 export async function checkSigningCertificatesExpiring(
   lab: OrgSession,
   offset = 0,
@@ -195,12 +167,6 @@ export async function checkSigningCertificatesExpiring(
   return result.rows;
 }
 
-/**
- * Accreditation vigência nearing its end. Reuses the signing-cert
- * escalating-window decider (30/15/7) — same shape of problem: one validity
- * end date per entity + idempotency-per-window via scheduled_notification.
- * Only active accreditations with a filled validUntil are candidates.
- */
 export async function checkAccreditationsExpiring(
   lab: OrgSession,
   offset = 0,
@@ -252,13 +218,6 @@ export async function checkAccreditationsExpiring(
   return result.rows;
 }
 
-/**
- * Accredited-scope (CMC) line vigência nearing its end. Same
- * escalating-window shape as the org-level accreditation above, but per line:
- * once a line expires, points it covered stop matching the scope and
- * accredited issuance in that range classifies OUT_OF_SCOPE (blocking under
- * enforce mode). Lines without a validUntil never expire and are skipped.
- */
 export async function checkAccreditedScopeLinesExpiring(
   lab: OrgSession,
   offset = 0,

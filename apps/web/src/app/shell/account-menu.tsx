@@ -52,10 +52,6 @@ function initialsOf(name: string) {
     .toUpperCase()
 }
 
-/**
- * The signed-in user at the foot of the module rail: profile, theme,
- * language, the shortcut sheet, documentation and sign-out.
- */
 export function AccountMenu({
   onShowShortcuts,
 }: {
@@ -68,9 +64,6 @@ export function AccountMenu({
   const queryClient = useQueryClient()
 
   const handleSignOut = async () => {
-    // Unsent field work stays in this account's own local database: never
-    // deleted, never handed to whoever signs in next. The person walking away
-    // from a shared bench PC cannot see that, so say it before they go.
     const warning = resolveSignOutWarning({
       isDesktop: sync.isDesktop,
       pendingOutboxCount: sync.pendingOutboxCount,
@@ -84,8 +77,6 @@ export function AccountMenu({
     await signOut()
     markDesktopSignedOut()
     await forgetDesktopOfflineAccess()
-    // Nothing cached may outlive the session that fetched it, Fixados and
-    // Recentes (record names) included.
     queryClient.clear()
     forgetRecordMemory()
     window.location.replace('/sign-in')
@@ -142,7 +133,6 @@ export function AccountMenu({
             <KeyboardIcon />
             {t`Atalhos de teclado`}
           </MenuItem>
-          {/* The tour points at the rail, which a phone keeps in a drawer. */}
           {!isMobile ? (
             <MenuItem onClick={startInterfaceTour}>
               <CompassIcon />

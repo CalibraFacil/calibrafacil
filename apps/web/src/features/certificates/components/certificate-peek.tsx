@@ -23,12 +23,6 @@ import {
 import { certificateTitleOf, type CertificateRow } from './columns'
 import { STATUS_HELP } from '@/lib/status-help'
 
-/**
- * The peek of a certificate (spec §3.5): its number and lifecycle, what it
- * certifies (instrument, customer, method revision, approver, dates), the
- * release to the customer and the last events. The documents and the
- * lifecycle commands (rectify, withdraw) are on the record ("Abrir").
- */
 export function CertificatePeek({
   peek,
   id,

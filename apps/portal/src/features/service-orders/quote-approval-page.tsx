@@ -55,18 +55,6 @@ import { itemTypeLabel, quoteDecisionEvent, quoteSentAt } from "./quote-lib";
 
 type Quote = NonNullable<PortalServiceOrderDetail["quotes"]>[number];
 
-/**
- * The quote as a document the customer signs off (Inspora C2): itemized
- * lines, the total and validity, who issued it and where the customer's side
- * stands, the consequence of approving said before the button, and an
- * explicit acknowledgement that unlocks "Aprovar orçamento de R$ …".
- *
- * Both answers go through the existing portal commands (approve / reject the
- * quote). Nothing is optimistic: the buttons spin until the server answered
- * and the order was read again, and the decided state shown afterwards is the
- * server's (the quote's status and the order's event time), never the click.
- * A refusal needs a reason here.
- */
 export function QuoteApprovalPage({ id }: { id: string }) {
   const orderQuery = useServiceOrderDetail(id);
   const [acknowledged, setAcknowledged] = useState(false);
@@ -89,7 +77,6 @@ export function QuoteApprovalPage({ id }: { id: string }) {
   });
   const rejectMutation = useRejectQuote(id, {
     onSuccess: () => {
-      // Close on success only: a failure keeps the dialog and the typed reason.
       setRejectOpen(false);
       setRejectionReason("");
       setRejectError(null);
@@ -148,8 +135,6 @@ export function QuoteApprovalPage({ id }: { id: string }) {
 
   const deciding = approveMutation.isPending || rejectMutation.isPending;
   const canAnswer = quote.status === "sent";
-  // A failed refresh may be hiding a withdrawn or replaced quote: decide on
-  // current information only.
   const stale = Boolean(orderQuery.error);
   const sentAt = quoteSentAt(order.events);
   const decision = quoteDecisionEvent(order.events, quote.status);
@@ -428,7 +413,6 @@ function QuoteItemsTable({
   );
 }
 
-/** After the answer: the server's state, with the time the order recorded it. */
 function DecidedCard({
   quote,
   decidedAt,

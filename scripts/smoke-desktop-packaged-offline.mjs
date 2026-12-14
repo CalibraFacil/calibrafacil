@@ -63,9 +63,6 @@ const onlineWebParityRoutes = [
     text: "Gerencie seu perfil de usuário.",
   },
 ];
-// What each offline-capable list page says once it has loaded. This is UI copy
-// and cannot be derived; which routes are offline-capable can, and is: the
-// routes visited below are the desktop offline allowlist's, never a second list.
 const offlinePageCopy = {
   "/dashboard/standards":
     "Gerencie os padrões e equipamentos de calibração do laboratório",
@@ -206,8 +203,6 @@ try {
     "/api/jobs?page=1&limit=50",
     firstLocalHeaders,
   );
-  // Field capture runs on a job the cloud already assigned; offline mode does
-  // not create jobs.
   const localJob = localJobs.data?.find(
     (job) => job.status === "DRAFT" || job.status === "IN_PROGRESS",
   );
@@ -1142,8 +1137,6 @@ ON CONFLICT(id) DO NOTHING
           now,
         });
 
-      // The outbox lifecycle (local-db state-machines.ts, migration 0026)
-      // creates every row pending; the push result moves it to conflict.
       database
         .prepare(
           `

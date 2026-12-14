@@ -48,7 +48,6 @@ describe("NotificationAnnouncer", () => {
     const announcer = new NotificationAnnouncer();
     announcer.observe(page("org-a", [1]), false);
 
-    // B's existing unread rows must be seeded, not announced.
     expect(announcer.observe(page("org-b", [10, 11]), false).deliver).toEqual(
       [],
     );
