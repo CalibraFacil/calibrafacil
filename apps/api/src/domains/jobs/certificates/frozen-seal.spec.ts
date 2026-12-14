@@ -11,7 +11,27 @@ describe("frozenSealOf", () => {
       withheldReason: null,
       evaluatedAt: "2026-05-20T10:00:00.000Z",
       bodyCode: "a2la",
+      verdict: "inside",
+      outsidePointsMarked: false,
     });
+  });
+
+  it("reads the frozen scope verdict, and derives it for a seal frozen before verdicts", () => {
+    expect(
+      frozenSealOf({
+        accredited: true,
+        evaluatedAt: "2026-12-14T10:00:00.000Z",
+        verdict: "partly_outside",
+        outsidePointsMarked: true,
+      }),
+    ).toMatchObject({ verdict: "partly_outside", outsidePointsMarked: true });
+    expect(
+      frozenSealOf({
+        accredited: false,
+        evaluatedAt: "2026-05-20T10:00:00.000Z",
+        withheldReason: "lab_accreditation_inactive",
+      })?.verdict,
+    ).toBe("not_accredited");
   });
 
   it("reads a certificate frozen before the body existed as Cgcre", () => {

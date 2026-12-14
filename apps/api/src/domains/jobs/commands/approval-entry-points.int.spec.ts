@@ -77,10 +77,12 @@ vi.mock("../../quality/scope-compliance", async (importOriginal) => {
             compliance: {
               status: "OUT_OF_SCOPE",
               findings: [],
+              pointsEvaluated: 0,
+              pointsTotal: 1,
             },
-            enforcementMode: "enforce",
+            verdict: "outside",
           }
-        : { compliance: null, enforcementMode: "warn" };
+        : { compliance: null, verdict: "not_accredited" };
     }),
   };
 });
@@ -450,7 +452,7 @@ describe("approval policy — one policy across every entry point", () => {
   );
 
   eachEntryPoint(
-    "REQ-APPROVAL-003: an enforced accredited-scope violation blocks the release",
+    "REQ-APPROVAL-003: a result outside the scope of accreditation is not released without the reviewer's confirmation",
     async (entry) => {
       mocks.scope.adverse = true;
       const jobId = await seedReviewJob(fixture);

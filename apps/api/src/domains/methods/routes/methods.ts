@@ -507,7 +507,6 @@ mount(
           measurementModels: calibrationMethod.measurementModels,
           validations: calibrationMethod.validations,
           certificateContent: calibrationMethod.certificateContent,
-          accreditedScope: calibrationMethod.accreditedScope,
           methodFingerprint: calibrationMethod.methodFingerprint,
           methodEngine: calibrationMethod.methodEngine,
           methodCompiledAt: calibrationMethod.methodCompiledAt,
@@ -737,7 +736,6 @@ mount(methodsRouter, PREFIX, methodEndpoints.get, async (c, { params }) => {
         validations: calibrationMethod.validations,
         uncertaintyParams: calibrationMethod.uncertaintyParams,
         certificateContent: calibrationMethod.certificateContent,
-        accreditedScope: calibrationMethod.accreditedScope,
         compiledMethod: calibrationMethod.compiledMethod,
         methodFingerprint: calibrationMethod.methodFingerprint,
         methodEngine: calibrationMethod.methodEngine,
@@ -825,7 +823,6 @@ mount(
             validations: input.validations,
             uncertaintyParams: input.uncertaintyParams,
             certificateContent: input.certificateContent ?? null,
-            accreditedScope: input.accreditedScope ?? false,
             createdBy: session.user.id,
           })
           .returning();
@@ -932,7 +929,6 @@ mount(
             validations: def.validations,
             uncertaintyParams: def.uncertaintyParams,
             certificateContent: def.certificateContent,
-            accreditedScope: def.accreditedScope,
             templateKey: template.key,
             templateVersion: template.templateVersion,
             createdBy: session.user.id,
@@ -1076,16 +1072,6 @@ mount(
           changes.certificateContent = {
             old: existing.certificateContent,
             new: input.certificateContent,
-          };
-        }
-        if (
-          input.accreditedScope !== undefined &&
-          input.accreditedScope !== existing.accreditedScope
-        ) {
-          updateData.accreditedScope = input.accreditedScope;
-          changes.accreditedScope = {
-            old: existing.accreditedScope,
-            new: input.accreditedScope,
           };
         }
 
@@ -1820,7 +1806,6 @@ mount(
             validations: normalizeMethodValidationsInput(existing.validations),
             uncertaintyParams: existing.uncertaintyParams,
             certificateContent: existing.certificateContent,
-            accreditedScope: existing.accreditedScope,
             parentId: existing.id,
             createdBy: session.user.id,
           })

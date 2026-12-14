@@ -23,10 +23,12 @@ import { stageBackgroundJob } from "../../../lib/background-job-outbox";
 import { buildAsFoundReliabilityVerdict } from "../as-found-reliability-verdict";
 import {
   classifyJobScopeCompliance,
-  isAdverseScopeCompliance,
   checkApproverIsAuthorizedSignatory,
 } from "../../quality";
-import type { ScopeComplianceResult } from "@calibra-facil/shared";
+import type {
+  ScopeComplianceResult,
+  ScopeVerdict,
+} from "@calibra-facil/shared";
 import {
   recordAssetOotEvent,
   withdrawAssetOotEvent,
@@ -99,6 +101,7 @@ export type ApproveJobResult =
   | {
       status: "scope_violation";
       scopeCompliance: ScopeComplianceResult;
+      scopeVerdict: ScopeVerdict;
     }
   | {
       status: "approved";
@@ -125,14 +128,21 @@ type PreparedApproval =
     };
 
 type ReleaseEvaluation =
-  | { status: "scope_violation"; scopeCompliance: ScopeComplianceResult }
+  | {
+      status: "scope_violation";
+      scopeCompliance: ScopeComplianceResult;
+      scopeVerdict: ScopeVerdict;
+    }
   | {
       status: "ok";
       asFound: ReturnType<typeof buildAsFoundReliabilityVerdict>;
       scopeCompliance: {
         status: JobRow["scopeComplianceStatus"];
         findings: JobRow["scopeComplianceFindings"];
+        pointsTotal: number | null;
       };
+      scopeVerdict: ScopeVerdict;
+      outsideScopeConfirmed: boolean;
       appliedScopeOverride: string | null;
       environmentalSnapshot: JobRow["environmentalSnapshot"] | undefined;
     };
@@ -163,7 +173,7 @@ async function evaluateRelease(
     decisionRule: existing.methodSnapshot?.certificateContent?.decisionRuleKind,
   });
 
-  const { compliance, enforcementMode } = await classifyJobScopeCompliance(
+  const { compliance, verdict } = await classifyJobScopeCompliance(
     {
       organizationId: params.organizationId,
       unitId: existing.unitId,
@@ -176,12 +186,15 @@ async function evaluateRelease(
     o,
   );
 
-  const scopeOverrideJustification =
-    values.scopeOverrideJustification?.trim() || null;
-  const scopeBlocked =
-    enforcementMode === "enforce" && isAdverseScopeCompliance(compliance);
-  if (scopeBlocked && compliance && !scopeOverrideJustification) {
-    return { status: "scope_violation", scopeCompliance: compliance };
+  const scopeNote = values.scopeOverrideJustification?.trim() || null;
+  const outsideScope = needsOutsideScopeConfirmation(verdict);
+  const confirmed = values.outsideScopeConfirmed === true || scopeNote !== null;
+  if (outsideScope && compliance && !confirmed) {
+    return {
+      status: "scope_violation",
+      scopeCompliance: compliance,
+      scopeVerdict: verdict,
+    };
   }
 
   return {
@@ -190,11 +203,31 @@ async function evaluateRelease(
     scopeCompliance: {
       status: compliance?.status ?? null,
       findings: compliance?.findings ?? null,
+      pointsTotal: compliance?.pointsTotal ?? null,
     },
-    appliedScopeOverride: scopeBlocked ? scopeOverrideJustification : null,
+    scopeVerdict: verdict,
+    outsideScopeConfirmed: outsideScope,
+    appliedScopeOverride: outsideScope ? scopeNote : null,
     environmentalSnapshot,
   };
 }
+
+export function needsOutsideScopeConfirmation(verdict: ScopeVerdict): boolean {
+  return (
+    verdict === "outside" ||
+    verdict === "partly_outside" ||
+    verdict === "unverified"
+  );
+}
+
+const OUTSIDE_SCOPE_APPROVAL_REASON: Record<ScopeVerdict, string | null> = {
+  inside: null,
+  not_accredited: null,
+  outside: "Aprovado fora do escopo da acreditação",
+  partly_outside: "Aprovado com parte dos pontos fora do escopo da acreditação",
+  unverified:
+    "Aprovado sem o símbolo de acreditação: escopo da acreditação não verificado por completo",
+};
 
 export async function approveJob(
   input: ApproveJobCommand,
@@ -348,6 +381,9 @@ export async function approveJob(
         }
       : {};
   const appliedScopeOverride = evaluation.appliedScopeOverride;
+  const outsideScopeReason = evaluation.outsideScopeConfirmed
+    ? OUTSIDE_SCOPE_APPROVAL_REASON[evaluation.scopeVerdict]
+    : null;
 
   const approvedVia: Pick<JobApprovedChanges, "approvedVia"> =
     actor.kind === "api_key"
@@ -408,7 +444,9 @@ export async function approveJob(
         return null;
       }
 
-      const frozen = await freezeCertificateInput(tx, updated, images);
+      const frozen = await freezeCertificateInput(tx, updated, images, {
+        pointsTotal: evaluation.scopeCompliance.pointsTotal,
+      });
 
       await appendJobEvent(tx, {
         action: "approve",
@@ -419,6 +457,10 @@ export async function approveJob(
           status: { old: existing.status, new: approvedStatus },
           ...approvedVia,
           certificateInputSha256: frozen.sha256,
+          scopeVerdict: evaluation.scopeVerdict,
+          ...(evaluation.outsideScopeConfirmed
+            ? { outsideScopeConfirmed: true }
+            : {}),
           ...scopeChanges,
           ...(appliedScopeOverride
             ? {
@@ -430,9 +472,11 @@ export async function approveJob(
             : {}),
         },
         ipAddress: input.metadata.ipAddress ?? null,
-        reason: appliedScopeOverride
+        reason: outsideScopeReason
           ? [
-              `Aprovado SEM selo de acreditação (violação de escopo/CMC documentada): ${appliedScopeOverride}`,
+              appliedScopeOverride
+                ? `${outsideScopeReason}: ${appliedScopeOverride}`
+                : outsideScopeReason,
               values.reason?.trim() || null,
             ]
               .filter(Boolean)

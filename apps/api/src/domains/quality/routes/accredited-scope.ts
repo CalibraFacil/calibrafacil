@@ -3,14 +3,14 @@ import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { accreditedScopeEndpoints } from "@calibra-facil/contracts";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
-import { writeComplianceAuditEvent } from "../../../lib/compliance-audit";
 import {
   accreditedScopeLine,
-  accreditedScopeLineAuditLog,
-  organization,
+  assetType,
+  calibrationMethod,
 } from "@calibra-facil/db/schema";
 import { eq, and, asc } from "drizzle-orm";
-import { resolveScopeEnforcementMode, unitKind } from "@calibra-facil/shared";
+import type { OrgExecutor } from "@calibra-facil/db/for-org";
+import { unitKind } from "@calibra-facil/shared";
 import {
   requireLabProtected,
   requireOrgType,
@@ -27,6 +27,75 @@ import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
 type ScopeLineRow = typeof accreditedScopeLine.$inferSelect;
+
+type MethodRow = {
+  id: number;
+  parentId: number | null;
+  name: string;
+  version: number;
+};
+
+function rootOf(id: number, byId: ReadonlyMap<number, MethodRow>): number {
+  let current = id;
+  const seen = new Set<number>();
+  for (;;) {
+    if (seen.has(current)) return current;
+    seen.add(current);
+    const parentId = byId.get(current)?.parentId;
+    if (parentId == null || !byId.has(parentId)) return current;
+    current = parentId;
+  }
+}
+
+async function loadMethodRows(
+  executor: Pick<OrgExecutor, "select">,
+  organizationId: string,
+): Promise<Map<number, MethodRow>> {
+  const rows = await executor
+    .select({
+      id: calibrationMethod.id,
+      parentId: calibrationMethod.parentId,
+      name: calibrationMethod.name,
+      version: calibrationMethod.version,
+    })
+    .from(calibrationMethod)
+    .where(eq(calibrationMethod.organizationId, organizationId));
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+async function listMethodLineages(
+  executor: Pick<OrgExecutor, "select">,
+  organizationId: string,
+): Promise<Array<{ rootId: number; name: string; version: number }>> {
+  const byId = await loadMethodRows(executor, organizationId);
+  const latest = new Map<number, MethodRow>();
+  for (const row of byId.values()) {
+    const rootId = rootOf(row.id, byId);
+    const current = latest.get(rootId);
+    if (!current || row.version > current.version) latest.set(rootId, row);
+  }
+  return [...latest.entries()]
+    .map(([rootId, row]) => ({ rootId, name: row.name, version: row.version }))
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+}
+
+async function normalizeMethodRootIds(
+  executor: Pick<OrgExecutor, "select">,
+  organizationId: string,
+  ids: readonly number[] | null,
+): Promise<number[] | null> {
+  if (ids === null) return null;
+  if (ids.length === 0) return [];
+  const byId = await loadMethodRows(executor, organizationId);
+  const unknown = ids.filter((id) => !byId.has(id));
+  if (unknown.length > 0) {
+    throw invalid(
+      "scope_line_method_unknown",
+      "Método não encontrado neste laboratório",
+    );
+  }
+  return [...new Set(ids.map((id) => rootOf(id, byId)))].sort((a, b) => a - b);
+}
 
 function diffScopeLine(
   before: ScopeLineRow,
@@ -45,15 +114,25 @@ function diffScopeLine(
     "description",
     "validFrom",
     "validUntil",
+    "assetTypeId",
+    "methodRootIds",
   ] satisfies ReadonlyArray<keyof ScopeLineRow>;
   const changes: Record<string, { old: unknown; new: unknown }> = {};
   for (const key of keys) {
     const oldValue = before[key] ?? null;
     const newValue = after[key] ?? null;
     const oldText =
-      oldValue instanceof Date ? oldValue.toISOString() : oldValue;
+      oldValue instanceof Date
+        ? oldValue.toISOString()
+        : Array.isArray(oldValue)
+          ? oldValue.join(",")
+          : oldValue;
     const newText =
-      newValue instanceof Date ? newValue.toISOString() : newValue;
+      newValue instanceof Date
+        ? newValue.toISOString()
+        : Array.isArray(newValue)
+          ? newValue.join(",")
+          : newValue;
     if (oldText !== newText) {
       changes[key] = { old: oldText, new: newText };
     }
@@ -80,7 +159,7 @@ mount(
     const unit = resolveAccessibleUnitContext(memberData);
 
     return await orgDb(memberData.organizationId).transaction(async (tx) => {
-      const [lines, [org]] = await Promise.all([
+      const [lines, assetTypes, methods] = await Promise.all([
         tx
           .select()
           .from(accreditedScopeLine)
@@ -95,104 +174,14 @@ mount(
             asc(accreditedScopeLine.rangeMin),
           ),
         tx
-          .select({
-            scopeEnforcementMode: organization.scopeEnforcementMode,
-            accreditationActive: organization.accreditationActive,
-          })
-          .from(organization)
-          .where(eq(organization.id, memberData.organizationId))
-          .limit(1),
+          .select({ id: assetType.id, name: assetType.name })
+          .from(assetType)
+          .orderBy(asc(assetType.name)),
+        listMethodLineages(tx, memberData.organizationId),
       ]);
 
-      return {
-        lines,
-        unit,
-        enforcementMode: resolveScopeEnforcementMode({
-          stored: org?.scopeEnforcementMode,
-          accreditationActive: org?.accreditationActive,
-        }),
-        enforcementModeIsDefault: !org?.scopeEnforcementMode,
-      };
+      return { lines, unit, assetTypes, methods };
     });
-  },
-);
-
-mount(
-  accreditedScopeRouter,
-  PREFIX,
-  accreditedScopeEndpoints.setEnforcementMode,
-  [...labMiddleware, requirePermission({ settings: ["update"] })],
-  async (c, { body: input }) => {
-    const memberData = c.get("member");
-
-    await withOrg(memberData.organizationId, requestActor(c), async (ctx) => {
-      const [before] = await ctx.o
-        .select({
-          scopeEnforcementMode: organization.scopeEnforcementMode,
-          accreditationActive: organization.accreditationActive,
-        })
-        .from(organization)
-        .where(eq(organization.id, memberData.organizationId))
-        .limit(1);
-
-      const effectiveBefore = before
-        ? resolveScopeEnforcementMode({
-            stored: before.scopeEnforcementMode,
-            accreditationActive: before.accreditationActive,
-          })
-        : null;
-
-      await ctx.o
-        .update(organization)
-        .set({ scopeEnforcementMode: input.mode })
-        .where(eq(organization.id, memberData.organizationId));
-
-      if (
-        before &&
-        (effectiveBefore !== input.mode || !before.scopeEnforcementMode)
-      ) {
-        await ctx.o.insert(accreditedScopeLineAuditLog).values({
-          scopeLineId: null,
-          organizationId: memberData.organizationId,
-          action: "enforcement_mode_change",
-          changes: {
-            scopeEnforcementMode: {
-              old: effectiveBefore,
-              new: input.mode,
-            },
-            wasDefault: !before.scopeEnforcementMode,
-          },
-          performedBy: ctx.actor.userId,
-          ipAddress: ctx.actor.ipAddress,
-        });
-        await writeComplianceAuditEvent(
-          {
-            organizationId: memberData.organizationId,
-            action: "accreditation.scope_enforcement_changed",
-            entityType: "organization",
-            entityId: memberData.organizationId,
-            changes: {
-              before: {
-                scopeEnforcementMode: effectiveBefore,
-                wasDefault: !before.scopeEnforcementMode,
-              },
-              after: { scopeEnforcementMode: input.mode },
-            },
-            performedBy: ctx.actor.userId,
-            ipAddress: c.req.header("x-forwarded-for") || null,
-          },
-          ctx.o,
-        );
-      }
-    });
-
-    return {
-      message:
-        input.mode === "enforce"
-          ? "Guarda de escopo ativada: violações bloqueiam a emissão acreditada"
-          : "Guarda de escopo em modo aviso",
-      enforcementMode: input.mode,
-    };
   },
 );
 
@@ -235,6 +224,7 @@ mount(
         input.validUntil,
         memberTimeZone(memberData),
       ),
+      assetTypeId: input.assetTypeId ?? null,
       updatedBy: session.user.id,
     };
 
@@ -242,6 +232,24 @@ mount(
       memberData.organizationId,
       requestActor(c),
       async (ctx) => {
+        if (values.assetTypeId != null) {
+          const [known] = await ctx.o
+            .select({ id: assetType.id })
+            .from(assetType)
+            .where(eq(assetType.id, values.assetTypeId))
+            .limit(1);
+          if (!known) {
+            throw invalid(
+              "scope_line_asset_type_unknown",
+              "Tipo de instrumento não encontrado",
+            );
+          }
+        }
+        const methodRootIds = await normalizeMethodRootIds(
+          ctx.o,
+          memberData.organizationId,
+          input.methodRootIds ?? null,
+        );
         if (input.id != null) {
           const [existing] = await ctx.o
             .select()
@@ -268,6 +276,7 @@ mount(
             .update(accreditedScopeLine)
             .set({
               ...values,
+              methodRootIds,
               coverageFactor: input.coverageFactor ?? existing.coverageFactor,
             })
             .where(eq(accreditedScopeLine.id, existing.id))
@@ -297,6 +306,7 @@ mount(
             organizationId: memberData.organizationId,
             unitId: unit.unitId,
             ...values,
+            methodRootIds,
             coverageFactor: input.coverageFactor ?? 2,
           })
           .returning();

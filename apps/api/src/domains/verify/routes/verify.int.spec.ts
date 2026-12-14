@@ -661,6 +661,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       number: "0123",
       bodyCode: "cgcre",
       bodyName: "Cgcre",
+      verdict: "inside",
     });
   });
 
@@ -682,6 +683,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       number: "7486.01",
       bodyCode: "a2la",
       bodyName: "A2LA",
+      verdict: "inside",
     });
   });
 
@@ -704,6 +706,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       number: "OEA-17025/12",
       bodyCode: "other",
       bodyName: "Organismo Exemplo",
+      verdict: "inside",
     });
   });
 

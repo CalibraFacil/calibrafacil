@@ -54,10 +54,15 @@ vi.mock("../../quality/scope-compliance", async (importOriginal) => {
     classifyJobScopeCompliance: vi.fn(async () =>
       mocks.scope.status
         ? {
-            compliance: { status: mocks.scope.status, findings: [] },
-            enforcementMode: "warn",
+            compliance: {
+              status: mocks.scope.status,
+              findings: [],
+              pointsEvaluated: 0,
+              pointsTotal: 1,
+            },
+            verdict: "outside",
           }
-        : { compliance: null, enforcementMode: "warn" },
+        : { compliance: null, verdict: "not_accredited" },
     ),
   };
 });
@@ -395,7 +400,7 @@ describe.each(ENTRY_POINTS)("submit and execute policy [$name]", (entry) => {
     expect(job.status).toBe("REVIEW");
     expect(job.scopeComplianceStatus).toBe("OUT_OF_SCOPE");
     const [audit] = await auditRows(world.jobId);
-    expect(audit?.reason).toContain("fora do escopo acreditado (CMC)");
+    expect(audit?.reason).toContain("Submetido fora do escopo da acreditação");
   });
 
   describe("technician competence (REQ-SUB-5c)", () => {

@@ -106,6 +106,7 @@ import {
   resolveCertificateLanguageWithSource,
 } from "@calibra-facil/shared/certificate-language";
 import { alias } from "drizzle-orm/pg-core";
+import { classifyJobScopeCompliance } from "../../quality";
 import { buildUnitScopeCondition } from "../../../lib/units";
 import { r2EnvFromUnknown, methodSnapshotDisplay } from "../commands/helpers";
 import { approveJob } from "../commands/approve-job";
@@ -479,12 +480,28 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
               o,
             )
           : false;
+      const scopeAssessment =
+        job.status === "REVIEW" && job.methodSnapshot
+          ? await classifyJobScopeCompliance(
+              {
+                organizationId: memberData.organizationId,
+                unitId: job.unitId,
+                methodSnapshot: job.methodSnapshot,
+                assetSnapshot: job.assetSnapshot,
+                data: job.data,
+                results: job.results,
+                atDate: new Date(),
+              },
+              o,
+            )
+          : null;
       return {
         job,
         financialContextMap,
         certificateLifecycle,
         amendmentInProgress: amendmentInProgress ?? null,
         approvalBlockedForMember,
+        scopeAssessment,
       };
     },
   );
@@ -497,6 +514,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
     certificateLifecycle,
     amendmentInProgress,
     approvalBlockedForMember,
+    scopeAssessment,
   } = loaded;
   const {
     frozenSeal,
@@ -534,6 +552,15 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
     ...job,
     assetSnapshot: derivedAssetSnapshot,
     accreditationSeal: frozenSealOf(frozenSeal, frozenAccreditationBodyCode),
+    scopeAssessment: scopeAssessment
+      ? {
+          verdict: scopeAssessment.verdict,
+          status: scopeAssessment.compliance?.status ?? null,
+          findings: scopeAssessment.compliance?.findings ?? [],
+          pointsTotal: scopeAssessment.compliance?.pointsTotal ?? 0,
+          pointsEvaluated: scopeAssessment.compliance?.pointsEvaluated ?? 0,
+        }
+      : null,
     certificateLanguage: frozenCertificateLanguage
       ? {
           language: certificateLanguageOrDefault(frozenCertificateLanguage),

@@ -537,9 +537,9 @@ async function runJobExecutionIn(
   }
   const nextResults = officialExecution.results;
 
-  let scopeCompliance: Awaited<
+  let scopeClassification: Awaited<
     ReturnType<typeof classifyJobScopeCompliance>
-  >["compliance"] = null;
+  > | null = null;
   if (isSubmit) {
     const competent = await technicianHasCompetence(
       {
@@ -572,8 +572,10 @@ async function runJobExecutionIn(
       },
       o,
     );
-    scopeCompliance = classified.compliance;
+    scopeClassification = classified;
   }
+  const scopeCompliance = scopeClassification?.compliance ?? null;
+  const scopeVerdict = scopeClassification?.verdict ?? null;
 
   const nextDeviations =
     command.methodDeviations === undefined
@@ -714,14 +716,14 @@ async function runJobExecutionIn(
             nextEnvironmentalSnapshot && !nextEnvironmentalSnapshot.withinLimits
               ? "Submetido com condições ambientais fora dos limites"
               : null,
-            scopeCompliance?.status === "OUT_OF_SCOPE"
-              ? "Submetido com ponto fora do escopo acreditado (CMC)"
-              : scopeCompliance?.status === "U_BELOW_CMC"
-                ? "Submetido com incerteza menor que a CMC acreditada"
-                : scopeCompliance?.status === "PARTIALLY_EVALUATED" ||
-                    scopeCompliance?.status === "NOT_EVALUATED" ||
-                    scopeCompliance?.status === "NO_SCOPE_LINES"
-                  ? "Escopo acreditado (CMC) não verificado por completo: o certificado será emitido sem o selo de acreditação"
+            scopeVerdict === "partly_outside"
+              ? "Submetido com parte dos pontos fora do escopo da acreditação"
+              : scopeVerdict === "outside"
+                ? scopeCompliance?.status === "U_BELOW_CMC"
+                  ? "Submetido com incerteza menor que a CMC: fora do escopo da acreditação"
+                  : "Submetido fora do escopo da acreditação"
+                : scopeVerdict === "unverified"
+                  ? "Escopo da acreditação não verificado por completo: o certificado será emitido sem o símbolo de acreditação"
                   : null,
             backdated
               ? `${SUBMIT_BACKDATE_NOTE} (${performed.backdateDays} dias): ${backdateReason}`

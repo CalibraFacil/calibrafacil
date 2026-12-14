@@ -47,7 +47,7 @@ vi.mock("../../quality/scope-compliance", async (importOriginal) => {
     ...actual,
     classifyJobScopeCompliance: vi.fn(async () => ({
       compliance: null,
-      enforcementMode: "warn",
+      verdict: "not_accredited",
     })),
   };
 });

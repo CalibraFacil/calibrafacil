@@ -68,7 +68,6 @@ async function setProcedureCode(
     measurementModels: row.measurementModels,
     validations: row.validations,
     uncertaintyParams: row.uncertaintyParams,
-    accreditedScope: row.accreditedScope,
     certificateContent: { ...current, procedureCode: PROCEDURE_CODES[key] },
   });
 }

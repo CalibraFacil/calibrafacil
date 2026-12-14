@@ -845,7 +845,7 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     expect(layoutVersion).toBe("1.0.0");
   });
 
-  it("an input frozen now renders under the current rules: the record's title, the calibrating body, the frozen-result coverage sentence; layout 1.2.0", async () => {
+  it("an input frozen now renders under the current rules: the record's title, the calibrating body, the frozen-result coverage sentence; layout 1.3.0", async () => {
     const rendered: string[] = [];
     stubGotenberg(rendered);
     const { job } = await seedApprovedJob();
@@ -867,7 +867,7 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     const result = await db.execute(
       sql`SELECT layout_version FROM issued_certificate_snapshot WHERE job_id = ${job.jobId}`,
     );
-    expect(field(toRows(result)[0], "layout_version")).toBe("1.2.0");
+    expect(field(toRows(result)[0], "layout_version")).toBe("1.3.0");
   });
 });
 
@@ -1011,7 +1011,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       fromLegacy,
     );
 
-    expect(input.layout.version).toBe("1.2.0");
+    expect(input.layout.version).toBe("1.3.0");
     expect(certificateContentRulesFor(input.layout.version)).toBe("current");
     const fromFrozenCurrent = buildCertificateLayoutData(input.job, {
       qrCodeDataUrl: null,

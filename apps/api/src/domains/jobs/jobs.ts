@@ -326,7 +326,6 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     validations: normalizeMethodValidationsInput(methodData.validations),
     uncertaintyParams: methodData.uncertaintyParams,
     certificateContent: methodData.certificateContent ?? null,
-    accreditedScope: methodData.accreditedScope ?? false,
   };
 
   validateRequiredAssetSpecs(

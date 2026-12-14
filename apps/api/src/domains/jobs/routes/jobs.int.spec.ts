@@ -32,7 +32,7 @@ import {
   calendarDateKey,
   labToday,
 } from "@calibra-facil/shared";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
@@ -821,6 +821,7 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
 function scopeGuardMethodSnapshot(
   options: {
     unresolvableSecondTable?: boolean;
+    accreditedScope?: boolean;
   } = {},
 ) {
   const secondTable = options.unresolvableSecondTable === true;
@@ -900,7 +901,7 @@ function scopeGuardMethodSnapshot(
     measurementModels: [],
     validations: [],
     uncertaintyParams: [],
-    accreditedScope: true,
+    accreditedScope: options.accreditedScope ?? true,
   } satisfies Record<string, unknown>;
 }
 
@@ -908,9 +909,11 @@ async function seedScopeGuardWorld(params: {
   orgId: string;
   userId: string;
   tagSuffix: string;
-  enforcementMode: "warn" | "enforce" | null;
   reportedU: number;
   point?: number;
+  secondPoint?: number;
+  methodAccreditedScope?: boolean;
+  lineMethodRootIds?: number[] | null;
   withScopeLines?: boolean;
   rowWithoutUncertainty?: boolean;
   unresolvableSecondTable?: boolean;
@@ -928,7 +931,6 @@ async function seedScopeGuardWorld(params: {
       accreditationActive: params.accreditationActive ?? true,
       accreditationNumber: "1234",
       accreditationBodyCode: "cgcre",
-      scopeEnforcementMode: params.enforcementMode,
     })
     .where(eq(organization.id, params.orgId));
   const maker = `${params.userId}-maker`;
@@ -961,6 +963,7 @@ async function seedScopeGuardWorld(params: {
       cmcType: "fixed",
       cmcA: 0.01,
       cmcUnit: "g",
+      methodRootIds: params.lineMethodRootIds ?? null,
       updatedBy: params.userId,
     });
   }
@@ -978,11 +981,15 @@ async function seedScopeGuardWorld(params: {
     status: "REVIEW",
     methodSnapshot: scopeGuardMethodSnapshot({
       unresolvableSecondTable: params.unresolvableSecondTable === true,
+      accreditedScope: params.methodAccreditedScope ?? true,
     }),
     certificateName: `JOB-${params.tagSuffix}`,
     data: {
       pontos_indicacao: [
         { carga_nominal: params.point ?? 100 },
+        ...(params.secondPoint !== undefined
+          ? [{ carga_nominal: params.secondPoint }]
+          : []),
         ...(params.rowWithoutUncertainty ? [{ carga_nominal: 200 }] : []),
       ],
       ...(params.unresolvableSecondTable
@@ -990,8 +997,11 @@ async function seedScopeGuardWorld(params: {
         : {}),
     },
     results: {
-      incerteza_expandida_apos: [params.reportedU],
-      fator_k_apos: [2],
+      incerteza_expandida_apos:
+        params.secondPoint !== undefined
+          ? [params.reportedU, params.reportedU]
+          : [params.reportedU],
+      fator_k_apos: params.secondPoint !== undefined ? [2, 2] : [2],
       ...(params.unresolvableSecondTable
         ? { incerteza_expandida_extra_apos: [0.02], fator_k_extra_apos: [2] }
         : {}),
@@ -1003,134 +1013,6 @@ async function seedScopeGuardWorld(params: {
   return { ...fixture, jobId: job.id };
 }
 
-describe("jobsRouter — accredited-scope (CMC) guard at approval (#427 Phase 1)", () => {
-  beforeEach(async () => {
-    await truncateAll();
-  });
-
-  it("REQ-CMC-010: enforce mode blocks U-below-CMC approval with 422 scope_violation", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-cmc-block",
-      userId: "user-cmc-block",
-      tagSuffix: "cmc-block",
-      enforcementMode: "enforce",
-      reportedU: 0.002,
-    });
-
-    loginAs({ userId: "user-cmc-block", organizationId: "org-cmc-block" });
-    const res = await jobsRouter.request(`/${world.jobId}/approve`, {
-      method: "POST",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({}),
-    });
-
-    expect(res.status).toBe(422);
-    const body = await res.json();
-    expect(body.code).toBe("scope_violation");
-    expect(body.scopeCompliance.status).toBe("U_BELOW_CMC");
-
-    const [row] = await db
-      .select({ status: calibrationJob.status })
-      .from(calibrationJob)
-      .where(eq(calibrationJob.id, world.jobId));
-    expect(row?.status).toBe("REVIEW");
-  });
-
-  it("REQ-CMC-011: documented override approves WITHOUT the seal and freezes the justification", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-cmc-override",
-      userId: "user-cmc-override",
-      tagSuffix: "cmc-override",
-      enforcementMode: "enforce",
-      reportedU: 0.002,
-    });
-
-    loginAs({
-      userId: "user-cmc-override",
-      organizationId: "org-cmc-override",
-    });
-    const res = await jobsRouter.request(`/${world.jobId}/approve`, {
-      method: "POST",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({
-        scopeOverrideJustification:
-          "Cliente aceitou emissão sem selo; ponto fora da capacidade declarada.",
-      }),
-    });
-
-    expect(res.status).toBe(200);
-    const [row] = await db
-      .select({
-        status: calibrationJob.status,
-        scopeComplianceStatus: calibrationJob.scopeComplianceStatus,
-        scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
-      })
-      .from(calibrationJob)
-      .where(eq(calibrationJob.id, world.jobId));
-    expect(row?.status).toBe("GENERATING_PDF");
-    expect(row?.scopeComplianceStatus).toBe("U_BELOW_CMC");
-    expect(row?.scopeOverrideJustification).toContain("sem selo");
-  });
-
-  it("REQ-CMC-012: warn mode approves the violation and stamps the classification without an override", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-cmc-warn",
-      userId: "user-cmc-warn",
-      tagSuffix: "cmc-warn",
-      enforcementMode: "warn",
-      reportedU: 0.002,
-    });
-
-    loginAs({ userId: "user-cmc-warn", organizationId: "org-cmc-warn" });
-    const res = await jobsRouter.request(`/${world.jobId}/approve`, {
-      method: "POST",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({ scopeOverrideJustification: "não se aplica" }),
-    });
-
-    expect(res.status).toBe(200);
-    const [row] = await db
-      .select({
-        status: calibrationJob.status,
-        scopeComplianceStatus: calibrationJob.scopeComplianceStatus,
-        scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
-      })
-      .from(calibrationJob)
-      .where(eq(calibrationJob.id, world.jobId));
-    expect(row?.status).toBe("GENERATING_PDF");
-    expect(row?.scopeComplianceStatus).toBe("U_BELOW_CMC");
-    expect(row?.scopeOverrideJustification).toBeNull();
-  });
-
-  it("REQ-CMC-013: enforce mode approves a passing U and stamps PASS", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-cmc-pass",
-      userId: "user-cmc-pass",
-      tagSuffix: "cmc-pass",
-      enforcementMode: "enforce",
-      reportedU: 0.02,
-    });
-
-    loginAs({ userId: "user-cmc-pass", organizationId: "org-cmc-pass" });
-    const res = await jobsRouter.request(`/${world.jobId}/approve`, {
-      method: "POST",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({}),
-    });
-
-    expect(res.status).toBe(200);
-    const [row] = await db
-      .select({
-        scopeComplianceStatus: calibrationJob.scopeComplianceStatus,
-        scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
-      })
-      .from(calibrationJob)
-      .where(eq(calibrationJob.id, world.jobId));
-    expect(row?.scopeComplianceStatus).toBe("PASS");
-    expect(row?.scopeOverrideJustification).toBeNull();
-  });
-});
-
 async function frozenSealOf(jobId: number) {
   const [row] = await db
     .select({ input: certificateInput.input })
@@ -1140,27 +1022,125 @@ async function frozenSealOf(jobId: number) {
   return seal;
 }
 
-async function approveAs(userId: string, orgId: string, jobId: number) {
+async function approveAs(
+  userId: string,
+  orgId: string,
+  jobId: number,
+  body: Record<string, unknown> = {},
+) {
   loginAs({ userId, organizationId: orgId });
   return jobsRouter.request(`/${jobId}/approve`, {
     method: "POST",
     headers: JSON_HEADERS,
-    body: JSON.stringify({}),
+    body: JSON.stringify(body),
   });
 }
 
-describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () => {
+const CONFIRMED = { outsideScopeConfirmed: true };
+
+async function jobStatusOf(jobId: number) {
+  const [row] = await db
+    .select({ status: calibrationJob.status })
+    .from(calibrationJob)
+    .where(eq(calibrationJob.id, jobId));
+  return row?.status;
+}
+
+describe("jobsRouter — the registered scope decides the accreditation mark at approval", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  it("REQ-SEAL-001 [HIGH RISK]: a PASS freezes the certificate WITH the seal and the evaluation it rests on", async () => {
+  it("[HIGH RISK] an uncertainty below the CMC is outside the scope: no release without the approver's confirmation", async () => {
+    const world = await seedScopeGuardWorld({
+      orgId: "org-cmc-block",
+      userId: "user-cmc-block",
+      tagSuffix: "cmc-block",
+      reportedU: 0.002,
+    });
+
+    const res = await approveAs("user-cmc-block", "org-cmc-block", world.jobId);
+
+    expect(res.status).toBe(422);
+    const body = await res.json();
+    expect(body.code).toBe("scope_violation");
+    expect(body.scopeCompliance.status).toBe("U_BELOW_CMC");
+    expect(body.scopeVerdict).toBe("outside");
+    expect(await jobStatusOf(world.jobId)).toBe("REVIEW");
+    expect(await frozenSealOf(world.jobId)).toBeUndefined();
+  });
+
+  it("[HIGH RISK] confirmed, it is issued outside the scope: no mark, the verdict and the confirmation recorded", async () => {
+    const world = await seedScopeGuardWorld({
+      orgId: "org-cmc-confirm",
+      userId: "user-cmc-confirm",
+      tagSuffix: "cmc-confirm",
+      reportedU: 0.002,
+    });
+
+    const res = await approveAs(
+      "user-cmc-confirm",
+      "org-cmc-confirm",
+      world.jobId,
+      CONFIRMED,
+    );
+
+    expect(res.status).toBe(200);
+    expect(await jobStatusOf(world.jobId)).toBe("GENERATING_PDF");
+    expect(await frozenSealOf(world.jobId)).toMatchObject({
+      accredited: false,
+      withheldReason: "scope_u_below_cmc",
+      verdict: "outside",
+      outsidePointsMarked: false,
+      scopeEvaluation: { status: "U_BELOW_CMC", pointsTotal: 1 },
+    });
+    const [event] = await db
+      .select({ changes: jobAuditLog.changes, reason: jobAuditLog.reason })
+      .from(jobAuditLog)
+      .where(
+        and(
+          eq(jobAuditLog.jobId, world.jobId),
+          eq(jobAuditLog.action, "approve"),
+        ),
+      );
+    expect(event?.changes).toMatchObject({
+      scopeVerdict: "outside",
+      outsideScopeConfirmed: true,
+    });
+    expect(event?.reason).toContain("fora do escopo da acreditação");
+  });
+
+  it("an API client's scopeOverrideJustification still counts as the confirmation, and is kept as the note", async () => {
+    const world = await seedScopeGuardWorld({
+      orgId: "org-cmc-note",
+      userId: "user-cmc-note",
+      tagSuffix: "cmc-note",
+      reportedU: 0.002,
+    });
+
+    const res = await approveAs("user-cmc-note", "org-cmc-note", world.jobId, {
+      scopeOverrideJustification: "Ponto fora da capacidade declarada.",
+    });
+
+    expect(res.status).toBe(200);
+    const [row] = await db
+      .select({
+        note: calibrationJob.scopeOverrideJustification,
+        status: calibrationJob.scopeComplianceStatus,
+      })
+      .from(calibrationJob)
+      .where(eq(calibrationJob.id, world.jobId));
+    expect(row?.status).toBe("U_BELOW_CMC");
+    expect(row?.note).toContain("capacidade declarada");
+  });
+
+  it("[HIGH RISK] every point inside the scope is sealed with no confirmation, whatever the old per-method switch said", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-pass",
       userId: "user-seal-pass",
       tagSuffix: "seal-pass",
-      enforcementMode: "warn",
       reportedU: 0.02,
+      methodAccreditedScope: false,
     });
 
     const res = await approveAs("user-seal-pass", "org-seal-pass", world.jobId);
@@ -1169,63 +1149,128 @@ describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () =>
     expect(await frozenSealOf(world.jobId)).toMatchObject({
       accredited: true,
       withheldReason: null,
+      verdict: "inside",
       scopeEvaluation: { status: "PASS", findings: [] },
     });
+    const [row] = await db
+      .select({ note: calibrationJob.scopeOverrideJustification })
+      .from(calibrationJob)
+      .where(eq(calibrationJob.id, world.jobId));
+    expect(row?.note).toBeNull();
   });
 
-  it("REQ-SEAL-002 [HIGH RISK]: U below CMC approved in warn mode is frozen WITHOUT the seal", async () => {
+  it("[HIGH RISK] with Cgcre, some points inside and some outside: confirmed, issued with no mark (partly outside)", async () => {
     const world = await seedScopeGuardWorld({
-      orgId: "org-seal-cmc",
-      userId: "user-seal-cmc",
-      tagSuffix: "seal-cmc",
-      enforcementMode: "warn",
-      reportedU: 0.002,
+      orgId: "org-seal-partly",
+      userId: "user-seal-partly",
+      tagSuffix: "seal-partly",
+      reportedU: 0.02,
+      point: 100,
+      secondPoint: 600,
     });
 
-    const res = await approveAs("user-seal-cmc", "org-seal-cmc", world.jobId);
+    const refused = await approveAs(
+      "user-seal-partly",
+      "org-seal-partly",
+      world.jobId,
+    );
+    expect(refused.status).toBe(422);
+    expect((await refused.json()).scopeVerdict).toBe("partly_outside");
+
+    const res = await approveAs(
+      "user-seal-partly",
+      "org-seal-partly",
+      world.jobId,
+      CONFIRMED,
+    );
 
     expect(res.status).toBe(200);
     expect(await frozenSealOf(world.jobId)).toMatchObject({
       accredited: false,
-      withheldReason: "scope_u_below_cmc",
-      scopeEvaluation: { status: "U_BELOW_CMC" },
+      withheldReason: "scope_partly_outside",
+      verdict: "partly_outside",
+      scopeEvaluation: {
+        status: "OUT_OF_SCOPE",
+        pointsTotal: 2,
+        findings: [
+          { kind: "out_of_scope", tableKey: "pontos_indicacao", rowIndex: 1 },
+        ],
+      },
     });
   });
 
-  it("REQ-SEAL-003 [HIGH RISK]: a point outside the scope approved in warn mode is frozen WITHOUT the seal", async () => {
+  it("[HIGH RISK] with a body that allows it, a partly outside calibration keeps the mark and freezes the points to identify", async () => {
     const world = await seedScopeGuardWorld({
-      orgId: "org-seal-oos",
-      userId: "user-seal-oos",
-      tagSuffix: "seal-oos",
-      enforcementMode: "warn",
+      orgId: "org-seal-ukas",
+      userId: "user-seal-ukas",
+      tagSuffix: "seal-ukas",
       reportedU: 0.02,
-      point: 600,
+      point: 100,
+      secondPoint: 600,
+    });
+    await db
+      .update(organization)
+      .set({ accreditationBodyCode: "ukas", accreditationNumber: "0123" })
+      .where(eq(organization.id, "org-seal-ukas"));
+
+    const res = await approveAs(
+      "user-seal-ukas",
+      "org-seal-ukas",
+      world.jobId,
+      CONFIRMED,
+    );
+
+    expect(res.status).toBe(200);
+    expect(await frozenSealOf(world.jobId)).toMatchObject({
+      accredited: true,
+      withheldReason: null,
+      verdict: "partly_outside",
+      outsidePointsMarked: true,
+    });
+  });
+
+  it("a line limited to other methods does not cover the calibration: outside the scope", async () => {
+    const world = await seedScopeGuardWorld({
+      orgId: "org-seal-method",
+      userId: "user-seal-method",
+      tagSuffix: "seal-method",
+      reportedU: 0.02,
+      lineMethodRootIds: [],
     });
 
-    const res = await approveAs("user-seal-oos", "org-seal-oos", world.jobId);
+    const res = await approveAs(
+      "user-seal-method",
+      "org-seal-method",
+      world.jobId,
+      CONFIRMED,
+    );
 
     expect(res.status).toBe(200);
     expect(await frozenSealOf(world.jobId)).toMatchObject({
       accredited: false,
       withheldReason: "scope_out_of_scope",
-      scopeEvaluation: { status: "OUT_OF_SCOPE" },
+      verdict: "outside",
     });
   });
 
-  it("REQ-SEAL-004 [HIGH RISK]: a partially evaluated job is NOT a PASS and is frozen WITHOUT the seal", async () => {
+  it("[HIGH RISK] a partially evaluated job is not a PASS: confirmed, frozen without the mark as unverified", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-partial",
       userId: "user-seal-partial",
       tagSuffix: "seal-partial",
-      enforcementMode: "warn",
       reportedU: 0.02,
       unresolvableSecondTable: true,
     });
 
+    expect(
+      (await approveAs("user-seal-partial", "org-seal-partial", world.jobId))
+        .status,
+    ).toBe(422);
     const res = await approveAs(
       "user-seal-partial",
       "org-seal-partial",
       world.jobId,
+      CONFIRMED,
     );
 
     expect(res.status).toBe(200);
@@ -1243,21 +1288,25 @@ describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () =>
     expect(await frozenSealOf(world.jobId)).toMatchObject({
       accredited: false,
       withheldReason: "scope_partially_evaluated",
-      scopeEvaluation: { status: "PARTIALLY_EVALUATED" },
+      verdict: "unverified",
     });
   });
 
-  it("REQ-SEAL-008 [HIGH RISK] (Q52): a row with a measurement point but no uncertainty is 'sem incerteza', not a silent PASS: partially evaluated, no seal", async () => {
+  it("(Q52) a row with a measurement point but no uncertainty is 'sem incerteza', never a silent PASS", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-nou",
       userId: "user-seal-nou",
       tagSuffix: "seal-nou",
-      enforcementMode: "warn",
       reportedU: 0.02,
       rowWithoutUncertainty: true,
     });
 
-    const res = await approveAs("user-seal-nou", "org-seal-nou", world.jobId);
+    const res = await approveAs(
+      "user-seal-nou",
+      "org-seal-nou",
+      world.jobId,
+      CONFIRMED,
+    );
 
     expect(res.status).toBe(200);
     const [job] = await db
@@ -1275,20 +1324,24 @@ describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () =>
     });
   });
 
-  it("REQ-SEAL-005 [HIGH RISK]: a unit with no scope lines gets NO_SCOPE_LINES, never a PASS, and no seal", async () => {
+  it("[HIGH RISK] a unit with no scope lines is outside the scope: confirmed, no mark", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-nolines",
       userId: "user-seal-nolines",
       tagSuffix: "seal-nolines",
-      enforcementMode: "warn",
       reportedU: 0.02,
       withScopeLines: false,
     });
 
+    expect(
+      (await approveAs("user-seal-nolines", "org-seal-nolines", world.jobId))
+        .status,
+    ).toBe(422);
     const res = await approveAs(
       "user-seal-nolines",
       "org-seal-nolines",
       world.jobId,
+      CONFIRMED,
     );
 
     expect(res.status).toBe(200);
@@ -1300,121 +1353,59 @@ describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () =>
     expect(await frozenSealOf(world.jobId)).toMatchObject({
       accredited: false,
       withheldReason: "scope_no_scope_lines",
+      verdict: "outside",
     });
   });
 
-  it("REQ-SEAL-005: no scope lines does not block an enforce-mode approval (only an adverse verdict does); it just issues unsealed", async () => {
+  it("[HIGH RISK] a laboratory without accreditation approves with no confirmation and makes no claim", async () => {
     const world = await seedScopeGuardWorld({
-      orgId: "org-seal-nolines-enf",
-      userId: "user-seal-nolines-enf",
-      tagSuffix: "seal-nolines-enf",
-      enforcementMode: "enforce",
-      reportedU: 0.02,
-      withScopeLines: false,
-    });
-
-    const res = await approveAs(
-      "user-seal-nolines-enf",
-      "org-seal-nolines-enf",
-      world.jobId,
-    );
-
-    expect(res.status).toBe(200);
-    expect(await frozenSealOf(world.jobId)).toMatchObject({
-      accredited: false,
-      withheldReason: "scope_no_scope_lines",
-    });
-  });
-
-  it("REQ-SEAL-006: enforce mode blocks an out-of-scope approval with 422 scope_violation and freezes nothing", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-seal-block",
-      userId: "user-seal-block",
-      tagSuffix: "seal-block",
-      enforcementMode: "enforce",
-      reportedU: 0.02,
-      point: 600,
-    });
-
-    const res = await approveAs(
-      "user-seal-block",
-      "org-seal-block",
-      world.jobId,
-    );
-
-    expect(res.status).toBe(422);
-    expect((await res.json()).scopeCompliance.status).toBe("OUT_OF_SCOPE");
-    expect(await frozenSealOf(world.jobId)).toBeUndefined();
-  });
-
-  it("REQ-ENF-001 [HIGH RISK]: a lab that never chose a mode is ENFORCED while accredited: an adverse result is blocked", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-enf-default",
-      userId: "user-enf-default",
-      tagSuffix: "enf-default",
-      enforcementMode: null,
-      reportedU: 0.002,
-    });
-
-    const res = await approveAs(
-      "user-enf-default",
-      "org-enf-default",
-      world.jobId,
-    );
-
-    expect(res.status).toBe(422);
-    expect((await res.json()).code).toBe("scope_violation");
-    expect(await frozenSealOf(world.jobId)).toBeUndefined();
-  });
-
-  it("REQ-ENF-002 [HIGH RISK]: an EXPLICIT 'warn' is never overridden by the default: the adverse result is approved, unsealed", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-enf-warn",
-      userId: "user-enf-warn",
-      tagSuffix: "enf-warn",
-      enforcementMode: "warn",
-      reportedU: 0.002,
-    });
-
-    const res = await approveAs("user-enf-warn", "org-enf-warn", world.jobId);
-
-    expect(res.status).toBe(200);
-    expect(await frozenSealOf(world.jobId)).toMatchObject({
-      accredited: false,
-      withheldReason: "scope_u_below_cmc",
-    });
-  });
-
-  it("REQ-ENF-003: a lab that never chose and is NOT accredited keeps the warn default (nothing to guard)", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-enf-plain",
-      userId: "user-enf-plain",
-      tagSuffix: "enf-plain",
-      enforcementMode: null,
+      orgId: "org-plain",
+      userId: "user-plain",
+      tagSuffix: "plain",
       reportedU: 0.002,
       accreditationActive: false,
     });
 
-    const res = await approveAs("user-enf-plain", "org-enf-plain", world.jobId);
+    const res = await approveAs("user-plain", "org-plain", world.jobId);
 
     expect(res.status).toBe(200);
     expect(await frozenSealOf(world.jobId)).toMatchObject({
       accredited: false,
       withheldReason: "lab_accreditation_inactive",
+      verdict: "not_accredited",
     });
   });
 
-  it("REQ-SEAL-007: the job detail carries the frozen decision and the reason the seal was withheld", async () => {
+  it("the job in review carries the live scope verdict; once approved, the frozen one", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-detail",
       userId: "user-seal-detail",
       tagSuffix: "seal-detail",
-      enforcementMode: "warn",
       reportedU: 0.002,
     });
+
+    loginAs({ userId: "user-seal-detail", organizationId: "org-seal-detail" });
+    const open = await jobsRouter.request(`/${world.jobId}`, {
+      headers: JSON_HEADERS,
+    });
+    expect(open.status).toBe(200);
+    const openBody = await open.json();
+    expect(openBody.accreditationSeal).toBeNull();
+    expect(openBody.scopeAssessment).toMatchObject({
+      verdict: "outside",
+      status: "U_BELOW_CMC",
+      pointsTotal: 1,
+    });
+
     expect(
-      (await approveAs("user-seal-detail", "org-seal-detail", world.jobId))
-        .status,
+      (
+        await approveAs(
+          "user-seal-detail",
+          "org-seal-detail",
+          world.jobId,
+          CONFIRMED,
+        )
+      ).status,
     ).toBe(200);
 
     loginAs({ userId: "user-seal-detail", organizationId: "org-seal-detail" });
@@ -1427,26 +1418,10 @@ describe("jobsRouter — accreditation seal from the scope verdict (Q42)", () =>
     expect(body.accreditationSeal).toMatchObject({
       accredited: false,
       withheldReason: "scope_u_below_cmc",
+      verdict: "outside",
     });
+    expect(body.scopeAssessment).toBeNull();
     expect(body).not.toHaveProperty("frozenSeal");
-  });
-
-  it("REQ-SEAL-007: a job that is not approved yet has no frozen decision", async () => {
-    const world = await seedScopeGuardWorld({
-      orgId: "org-seal-open",
-      userId: "user-seal-open",
-      tagSuffix: "seal-open",
-      enforcementMode: "warn",
-      reportedU: 0.02,
-    });
-
-    loginAs({ userId: "user-seal-open", organizationId: "org-seal-open" });
-    const res = await jobsRouter.request(`/${world.jobId}`, {
-      headers: JSON_HEADERS,
-    });
-
-    expect(res.status).toBe(200);
-    expect((await res.json()).accreditationSeal).toBeNull();
   });
 });
 

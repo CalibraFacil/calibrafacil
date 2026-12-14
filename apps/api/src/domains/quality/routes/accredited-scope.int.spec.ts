@@ -4,9 +4,11 @@ import { db } from "@calibra-facil/db";
 import {
   accreditedScopeLine,
   accreditedScopeLineAuditLog,
-  organization,
+  assetType,
+  calibrationMethod,
 } from "@calibra-facil/db/schema";
-import { eq, and } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { grantUnitAdmin, seedOrg } from "../../../../test/integration/seed";
@@ -237,53 +239,38 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     expect(audit[0]?.action).toBe("delete");
   });
 
-  async function readMode(orgId: string) {
-    const [row] = await db
-      .select({ mode: organization.scopeEnforcementMode })
-      .from(organization)
-      .where(eq(organization.id, orgId));
-    return row?.mode;
+  async function seedMethod(params: {
+    organizationId: string;
+    userId: string;
+    name: string;
+    version: number;
+    parentId?: number | null;
+  }): Promise<number> {
+    const [row] = await withStatusRepair((tx) =>
+      tx
+        .insert(calibrationMethod)
+        .values({
+          organizationId: params.organizationId,
+          name: params.name,
+          version: params.version,
+          parentId: params.parentId ?? null,
+          status: "DRAFT",
+          dataFields: [],
+          createdBy: params.userId,
+        })
+        .returning({ id: calibrationMethod.id }),
+    );
+    if (!row) throw new Error("seedMethod: insert failed");
+    return row.id;
   }
 
-  it.each(["admin", "owner"] as const)(
-    "REQ-CMC-006: PUT /enforcement as role=%s -> 200, persists and writes the audit row",
-    async (role) => {
-      const org = await seedOrg({ orgId: "org-a", role });
-      await db
-        .update(organization)
-        .set({ scopeEnforcementMode: "warn" })
-        .where(eq(organization.id, org.orgId));
-
-      loginAs({ userId: org.userId, organizationId: org.orgId });
-      const res = await accreditedScopeRouter.request("/enforcement", {
-        method: "PUT",
-        headers: JSON_HEADERS,
-        body: JSON.stringify({ mode: "enforce" }),
-      });
-
-      expect(res.status).toBe(200);
-      expect(await readMode(org.orgId)).toBe("enforce");
-      const audit = await db
-        .select()
-        .from(accreditedScopeLineAuditLog)
-        .where(
-          and(
-            eq(accreditedScopeLineAuditLog.organizationId, org.orgId),
-            eq(accreditedScopeLineAuditLog.action, "enforcement_mode_change"),
-          ),
-        );
-      expect(audit).toHaveLength(1);
-      expect(audit[0]?.performedBy).toBe(org.userId);
-    },
-  );
-
-  async function seedUnsetLab(accreditationActive: boolean) {
-    const org = await seedOrg({ orgId: "org-a", role: "admin" });
-    await db
-      .update(organization)
-      .set({ scopeEnforcementMode: null, accreditationActive })
-      .where(eq(organization.id, org.orgId));
-    return org;
+  async function seedType(slug: string): Promise<number> {
+    const [row] = await db
+      .insert(assetType)
+      .values({ name: `Tipo ${slug}`, slug, definition: [] })
+      .returning({ id: assetType.id });
+    if (!row) throw new Error("seedType: insert failed");
+    return row.id;
   }
 
   async function getScope(org: {
@@ -299,112 +286,121 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     return res.json();
   }
 
-  it("REQ-ENF-004: GET / reports the EFFECTIVE default: enforce for an accredited lab that never chose", async () => {
-    const org = await seedUnsetLab(true);
-
-    const body = await getScope(org);
-
-    expect(body.enforcementMode).toBe("enforce");
-    expect(body.enforcementModeIsDefault).toBe(true);
-  });
-
-  it("REQ-ENF-004: GET / reports warn for a lab that never chose and is not accredited", async () => {
-    const org = await seedUnsetLab(false);
-
-    const body = await getScope(org);
-
-    expect(body.enforcementMode).toBe("warn");
-    expect(body.enforcementModeIsDefault).toBe(true);
-  });
-
-  it("REQ-ENF-005: an explicit mode is reported as chosen, whatever the accreditation", async () => {
-    const org = await seedUnsetLab(true);
-    await db
-      .update(organization)
-      .set({ scopeEnforcementMode: "warn" })
-      .where(eq(organization.id, org.orgId));
-
-    const body = await getScope(org);
-
-    expect(body.enforcementMode).toBe("warn");
-    expect(body.enforcementModeIsDefault).toBe(false);
-  });
-
-  it("REQ-ENF-006: relaxing the default to 'warn' is audited as enforce -> warn (by whom, and that it was the default) and sticks", async () => {
-    const org = await seedUnsetLab(true);
-
+  async function putLine(
+    org: { userId: string; orgId: string; unitId: number },
+    body: Record<string, unknown>,
+  ) {
     loginAs({ userId: org.userId, organizationId: org.orgId });
-    const res = await accreditedScopeRouter.request("/enforcement", {
-      method: "PUT",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({ mode: "warn" }),
-    });
-
-    expect(res.status).toBe(200);
-    expect(await readMode(org.orgId)).toBe("warn");
-    const audit = await db
-      .select()
-      .from(accreditedScopeLineAuditLog)
-      .where(
-        and(
-          eq(accreditedScopeLineAuditLog.organizationId, org.orgId),
-          eq(accreditedScopeLineAuditLog.action, "enforcement_mode_change"),
-        ),
-      );
-    expect(audit).toHaveLength(1);
-    expect(audit[0]?.performedBy).toBe(org.userId);
-    expect(audit[0]?.changes).toEqual({
-      scopeEnforcementMode: { old: "enforce", new: "warn" },
-      wasDefault: true,
-    });
-    expect((await getScope(org)).enforcementModeIsDefault).toBe(false);
-  });
-
-  it("REQ-ENF-006: choosing 'enforce' on an unset accredited lab records the choice (it was already enforced)", async () => {
-    const org = await seedUnsetLab(true);
-
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-    const res = await accreditedScopeRouter.request("/enforcement", {
-      method: "PUT",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({ mode: "enforce" }),
-    });
-
-    expect(res.status).toBe(200);
-    expect(await readMode(org.orgId)).toBe("enforce");
-    const audit = await db
-      .select()
-      .from(accreditedScopeLineAuditLog)
-      .where(eq(accreditedScopeLineAuditLog.organizationId, org.orgId));
-    expect(audit).toHaveLength(1);
-    expect(audit[0]?.changes).toEqual({
-      scopeEnforcementMode: { old: "enforce", new: "enforce" },
-      wasDefault: true,
-    });
-  });
-
-  it("REQ-CMC-006: PUT /enforcement as a single-unit unit_admin -> 403 and the org mode is unchanged", async () => {
-    const org = await seedOrg({ orgId: "org-a", role: "technician" });
-    await grantUnitAdmin(org);
-    await db
-      .update(organization)
-      .set({ scopeEnforcementMode: "enforce" })
-      .where(eq(organization.id, org.orgId));
-
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-    const res = await accreditedScopeRouter.request("/enforcement", {
+    return accreditedScopeRouter.request("/", {
       method: "PUT",
       headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
-      body: JSON.stringify({ mode: "warn" }),
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("GET / offers the instrument types and this laboratory's methods, one per lineage, named by the latest version", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    const other = await seedOrg({ orgId: "org-b", userId: "u-b" });
+    const typeId = await seedType("balanca-escopo");
+    const v1 = await seedMethod({
+      organizationId: org.orgId,
+      userId: org.userId,
+      name: "Balanças",
+      version: 1,
+    });
+    await seedMethod({
+      organizationId: org.orgId,
+      userId: org.userId,
+      name: "Balanças",
+      version: 2,
+      parentId: v1,
+    });
+    await seedMethod({
+      organizationId: other.orgId,
+      userId: other.userId,
+      name: "Outro laboratório",
+      version: 1,
     });
 
-    expect(res.status).toBe(403);
-    expect(await readMode(org.orgId)).toBe("enforce");
-    const audit = await db
+    const body = await getScope(org);
+
+    expect(body.assetTypes).toContainEqual({
+      id: typeId,
+      name: "Tipo balanca-escopo",
+    });
+    expect(body.methods).toEqual([
+      { rootId: v1, name: "Balanças", version: 2 },
+    ]);
+    expect(body).not.toHaveProperty("enforcementMode");
+  });
+
+  it("PUT / stores an instrument type and methods by lineage: a newer version is saved as its first", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    const typeId = await seedType("balanca-linha");
+    const v1 = await seedMethod({
+      organizationId: org.orgId,
+      userId: org.userId,
+      name: "Balanças",
+      version: 1,
+    });
+    const v2 = await seedMethod({
+      organizationId: org.orgId,
+      userId: org.userId,
+      name: "Balanças",
+      version: 2,
+      parentId: v1,
+    });
+
+    const res = await putLine(org, {
+      ...validLine,
+      assetTypeId: typeId,
+      methodRootIds: [v2, v1],
+    });
+
+    expect(res.status).toBe(200);
+    const [row] = await db
       .select()
-      .from(accreditedScopeLineAuditLog)
-      .where(eq(accreditedScopeLineAuditLog.organizationId, org.orgId));
-    expect(audit).toHaveLength(0);
+      .from(accreditedScopeLine)
+      .where(eq(accreditedScopeLine.organizationId, org.orgId));
+    expect(row?.assetTypeId).toBe(typeId);
+    expect(row?.methodRootIds).toEqual([v1]);
+  });
+
+  it("PUT / refuses another laboratory's method and an unknown instrument type", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    const other = await seedOrg({ orgId: "org-b", userId: "u-b" });
+    const foreign = await seedMethod({
+      organizationId: other.orgId,
+      userId: other.userId,
+      name: "Alheio",
+      version: 1,
+    });
+
+    const byMethod = await putLine(org, {
+      ...validLine,
+      methodRootIds: [foreign],
+    });
+    expect(byMethod.status).toBe(400);
+
+    const byType = await putLine(org, { ...validLine, assetTypeId: 999_999 });
+    expect(byType.status).toBe(400);
+
+    const rows = await db
+      .select()
+      .from(accreditedScopeLine)
+      .where(eq(accreditedScopeLine.organizationId, org.orgId));
+    expect(rows).toHaveLength(0);
+  });
+
+  it("there is no enforcement mode to switch off any more", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    const res = await accreditedScopeRouter.request("/enforcement", {
+      method: "PUT",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ mode: "warn" }),
+    });
+    expect(res.status).toBe(404);
   });
 
   it("REQ-CMC-006: unit_admin keeps unit-scoped access (PUT / scope line still 200)", async () => {

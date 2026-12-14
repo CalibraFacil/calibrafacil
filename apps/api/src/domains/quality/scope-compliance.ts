@@ -1,6 +1,7 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import {
   accreditedScopeLine,
+  calibrationMethod,
   organization,
   type AssetSnapshot,
   type MethodSnapshot,
@@ -8,25 +9,56 @@ import {
 import {
   evaluateScopeCompliance,
   extractScopeEvaluationPoints,
-  isAccreditationSealEligible,
-  resolveScopeEnforcementMode,
+  getAccreditationStatus,
+  scopeVerdictOf,
   type ScopeComplianceResult,
-  type ScopeEnforcementMode,
+  type ScopeVerdict,
 } from "@calibra-facil/shared";
 import { and, eq } from "drizzle-orm";
 
 export type JobScopeClassification = {
   compliance: ScopeComplianceResult | null;
-  enforcementMode: ScopeEnforcementMode;
+  verdict: ScopeVerdict;
 };
 
-export function isAdverseScopeCompliance(
-  compliance: ScopeComplianceResult | null | undefined,
-): boolean {
-  return (
-    compliance?.status === "OUT_OF_SCOPE" ||
-    compliance?.status === "U_BELOW_CMC"
-  );
+const MAX_METHOD_LINEAGE_DEPTH = 200;
+
+export async function methodRootIdOf(
+  executor: Pick<OrgExecutor, "select">,
+  organizationId: string,
+  methodId: number,
+): Promise<number | null> {
+  let currentId = methodId;
+  const seen = new Set<number>();
+  for (let depth = 0; depth < MAX_METHOD_LINEAGE_DEPTH; depth += 1) {
+    if (seen.has(currentId)) return currentId;
+    seen.add(currentId);
+    const [row] = await executor
+      .select({ parentId: calibrationMethod.parentId })
+      .from(calibrationMethod)
+      .where(
+        and(
+          eq(calibrationMethod.id, currentId),
+          eq(calibrationMethod.organizationId, organizationId),
+        ),
+      )
+      .limit(1);
+    if (!row) return depth === 0 ? null : currentId;
+    if (row.parentId == null) return currentId;
+    const [parent] = await executor
+      .select({ id: calibrationMethod.id })
+      .from(calibrationMethod)
+      .where(
+        and(
+          eq(calibrationMethod.id, row.parentId),
+          eq(calibrationMethod.organizationId, organizationId),
+        ),
+      )
+      .limit(1);
+    if (!parent) return currentId;
+    currentId = parent.id;
+  }
+  return currentId;
 }
 
 export async function classifyJobScopeCompliance(
@@ -49,25 +81,15 @@ export async function classifyJobScopeCompliance(
       accreditationBody: organization.accreditationBody,
       accreditationValidFrom: organization.accreditationValidFrom,
       accreditationValidUntil: organization.accreditationValidUntil,
-      scopeEnforcementMode: organization.scopeEnforcementMode,
       timeZone: organization.timeZone,
     })
     .from(organization)
     .where(eq(organization.id, input.organizationId))
     .limit(1);
-  const enforcementMode = resolveScopeEnforcementMode({
-    stored: lab?.scopeEnforcementMode,
-    accreditationActive: lab?.accreditationActive,
-  });
 
-  const sealWouldRender =
-    lab !== undefined &&
-    isAccreditationSealEligible({
-      lab,
-      methodAccreditedScope: input.methodSnapshot.accreditedScope ?? false,
-      atDate: input.atDate,
-    });
-  if (!sealWouldRender) return { compliance: null, enforcementMode };
+  if (!lab || getAccreditationStatus(lab, input.atDate) !== "active") {
+    return { compliance: null, verdict: "not_accredited" };
+  }
 
   const scopeLines = await executor
     .select()
@@ -78,17 +100,6 @@ export async function classifyJobScopeCompliance(
         eq(accreditedScopeLine.unitId, input.unitId),
       ),
     );
-  if (scopeLines.length === 0) {
-    return {
-      compliance: {
-        status: "NO_SCOPE_LINES",
-        findings: [],
-        pointsEvaluated: 0,
-        pointsTotal: 0,
-      },
-      enforcementMode,
-    };
-  }
 
   const points = extractScopeEvaluationPoints({
     data: input.data,
@@ -98,13 +109,35 @@ export async function classifyJobScopeCompliance(
     fallbackUnit: input.assetSnapshot?.baseMeasurementUnit ?? null,
   });
 
+  const compliance: ScopeComplianceResult =
+    scopeLines.length === 0
+      ? {
+          status: "NO_SCOPE_LINES",
+          findings: [],
+          pointsEvaluated: 0,
+          pointsTotal: points.length,
+        }
+      : evaluateScopeCompliance({
+          scopeLines,
+          points,
+          atDate: input.atDate,
+          timeZone: lab.timeZone,
+          service: {
+            assetTypeId: input.assetSnapshot?.assetTypeId ?? null,
+            methodRootId: await methodRootIdOf(
+              executor,
+              input.organizationId,
+              input.methodSnapshot.methodId,
+            ),
+          },
+        });
+
   return {
-    compliance: evaluateScopeCompliance({
-      scopeLines,
-      points,
+    compliance,
+    verdict: scopeVerdictOf({
+      lab,
       atDate: input.atDate,
-      timeZone: lab.timeZone,
+      scopeEvaluation: compliance,
     }),
-    enforcementMode,
   };
 }
