@@ -17,6 +17,7 @@ import { calendarDate } from "../calendar-date";
 import type { MeasurementUnit } from "@calibra-facil/shared";
 import { organization, organizationUnit, user } from "./identity";
 import { customer } from "./customers";
+import { instrumentModel } from "./instrument-catalog";
 
 export type AssetTypeFieldDefinition = {
   key: string;
@@ -74,6 +75,9 @@ export const asset = pgTable(
     name: text("name").notNull(),
     manufacturer: text("manufacturer"),
     model: text("model"),
+    modelId: text("model_id").references(() => instrumentModel.id, {
+      onDelete: "restrict",
+    }),
     serialNumber: text("serial_number").notNull(),
     tag: text("tag").notNull(),
     status: text("status").$type<AssetStatus>().default("ACTIVE").notNull(),
@@ -109,6 +113,7 @@ export const asset = pgTable(
     index("asset_customer_id_idx").on(table.customerId),
     index("asset_type_id_idx").on(table.assetTypeId),
     index("asset_status_idx").on(table.status),
+    index("asset_model_id_idx").on(table.modelId),
     uniqueIndex("asset_lab_org_tag_uidx").on(
       table.labOrganizationId,
       table.tag,

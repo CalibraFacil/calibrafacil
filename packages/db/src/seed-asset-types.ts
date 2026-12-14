@@ -1,4 +1,5 @@
 import { systemDb } from "./db";
+import { seedInstrumentCatalog } from "./seed-instrument-catalog";
 import { assetType, type AssetTypeFieldDefinition } from "./schema";
 import { seedLegalMetrologyRegulations } from "./seed-legal-metrology-regulations";
 
@@ -29,6 +30,33 @@ export const ASSET_TYPE_SEED: AssetTypeSeed[] = [
         type: "number",
         unit: "g",
         required: true,
+      },
+      {
+        key: "accuracyClass",
+        label: "Classe de exatidão",
+        type: "select",
+        options: ["I", "II", "III", "IIII"],
+        required: false,
+      },
+      {
+        key: "verificationScaleInterval",
+        label: "Divisão de verificação (e)",
+        type: "number",
+        unit: "g",
+        required: false,
+      },
+      {
+        key: "minimumCapacity",
+        label: "Carga mínima (Min)",
+        type: "number",
+        unit: "g",
+        required: false,
+      },
+      {
+        key: "verificationScaleIntervals",
+        label: "Número de divisões (n)",
+        type: "number",
+        required: false,
       },
       {
         key: "weighingRanges",
@@ -1138,6 +1166,12 @@ export async function seedAssetTypes(
   log("Seeding legal-metrology regulations...");
   await seedLegalMetrologyRegulations(systemDb);
   log("  ✓ legal-metrology regulation catalog");
+
+  log("Seeding the instrument catalog...");
+  const catalog = await seedInstrumentCatalog();
+  log(
+    `  ✓ ${catalog.approvals} Inmetro acts, ${catalog.brands + catalog.handBrands} brands, ${catalog.models + catalog.handModels} models`,
+  );
 }
 
 async function seed() {

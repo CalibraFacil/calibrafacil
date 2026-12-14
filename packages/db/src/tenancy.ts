@@ -24,6 +24,18 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
     "Global catalog of instrument types shared by every laboratory (slug unique platform-wide).",
   legal_metrology_regulation:
     "Global regulatory catalog (Inmetro regimes by category), read-only for laboratories.",
+  instrument_manufacturer:
+    "Global catalog of instrument manufacturers (Inmetro model approvals and hand-made rows), written only on the owner path.",
+  instrument_brand:
+    "Global catalog of instrument brands, the same for every laboratory, written only on the owner path.",
+  instrument_model:
+    "Global catalog of instrument models: laboratories read it and link an asset to a row; the owner path writes it and records a reviewer's decision.",
+  inmetro_type_approval:
+    "Public Inmetro model-approval acts (Portarias de Aprovação de Modelo), written only on the owner path.",
+  instrument_model_approval:
+    "Links between global catalog models and public Inmetro acts, written only on the owner path.",
+  inmetro_catalog_sync_run:
+    "Platform ledger of the weekly reading of Inmetro's model approvals (one row per run).",
   app_queue_job:
     "Platform job queue: an opaque payload and a lease, not tenant data. The jobs it carries re-check their organization.",
   queue_job_receipt:

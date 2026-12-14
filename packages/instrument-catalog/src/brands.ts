@@ -175,7 +175,7 @@ export function displayBrandName(spellings: readonly string[]): string {
   for (const spelling of spellings) {
     counts.set(spelling, (counts.get(spelling) ?? 0) + 1);
   }
-  const ranked = [...counts.entries()].toSorted((a, b) => b[1] - a[1]);
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   const mixedCase = ranked.find(
     ([spelling]) => spelling !== spelling.toUpperCase(),
   );

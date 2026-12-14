@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-77 evidence tables out of 147; 433 foreign keys in schema.ts, 123 of them ON DELETE CASCADE.
+77 evidence tables out of 153; 440 foreign keys in schema.ts, 123 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -760,7 +760,7 @@ Refused by:
 
 ## Organization footprint
 
-Tables with no organization footprint (16): `account`, `app_queue_job`, `asset_type`, `cron_run`, `email_suppression`, `email_webhook_event`, `legal_metrology_regulation`, `notification_preference`, `organization`, `passkey`, `platform_event_log`, `public_code_redeem_throttle`, `queue_job_receipt`, `session`, `user`, `verification`.
+Tables with no organization footprint (22): `account`, `app_queue_job`, `asset_type`, `cron_run`, `email_suppression`, `email_webhook_event`, `inmetro_catalog_sync_run`, `inmetro_type_approval`, `instrument_brand`, `instrument_manufacturer`, `instrument_model`, `instrument_model_approval`, `legal_metrology_regulation`, `notification_preference`, `organization`, `passkey`, `platform_event_log`, `public_code_redeem_throttle`, `queue_job_receipt`, `session`, `user`, `verification`.
 
 Evidence outside the footprint: `platform_event_log`.
 

@@ -171,7 +171,7 @@ export function actRefs(text: string): ActRef[] {
   }
   const seen = new Set<string>();
   return found
-    .toSorted((a, b) => a.at - b.at)
+    .sort((a, b) => a.at - b.at)
     .map((entry) => entry.ref)
     .filter((ref) => {
       const key = `${ref.number}/${ref.year}`;

@@ -1,5 +1,12 @@
-import { evidenceGrantsBlock, rlsSqlBlock } from "../src/rls-sql";
+import {
+  evidenceGrantsBlock,
+  readOnlyGlobalGrantsBlock,
+  rlsSqlBlock,
+} from "../src/rls-sql";
 
-console.log(
-  process.argv[2] === "evidence" ? evidenceGrantsBlock() : rlsSqlBlock(),
-);
+const blocks: Record<string, () => string> = {
+  evidence: evidenceGrantsBlock,
+  "read-only": readOnlyGlobalGrantsBlock,
+};
+
+console.log((blocks[process.argv[2] ?? ""] ?? rlsSqlBlock)());

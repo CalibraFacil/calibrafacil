@@ -1016,6 +1016,9 @@ importers:
       '@calibra-facil/config':
         specifier: workspace:^
         version: link:../config
+      '@calibra-facil/instrument-catalog':
+        specifier: workspace:^
+        version: link:../instrument-catalog
       '@calibra-facil/schemas':
         specifier: workspace:^
         version: link:../schemas

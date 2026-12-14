@@ -20,6 +20,8 @@
     "./testing": "./src/testing.ts",
     "./seed-asset-types": "./src/seed-asset-types.ts",
     "./seed-legal-metrology-regulations": "./src/seed-legal-metrology-regulations.ts",
+    "./seed-instrument-catalog": "./src/seed-instrument-catalog.ts",
+    "./instrument-catalog-store": "./src/instrument-catalog-store.ts",
     "./standard-certificate-documents": "./src/standard-certificate-documents.ts",
     "./status-guard-sql": "./src/status-guard-sql.ts",
     "./status-machines": "./src/status-machines.ts"
@@ -33,6 +35,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio --port 4000",
     "db:seed:legal-metrology-regulations": "tsx ./src/seed-legal-metrology-regulations.ts",
+    "db:seed:instrument-catalog": "tsx ./src/seed-instrument-catalog.ts",
     "security:migrate-p12": "node ./scripts/migrate-p12-encryption.mjs",
     "db:audit:method-dimensions": "tsx ./scripts/audit-method-dimensions.mjs",
     "lint": "oxlint",
@@ -48,6 +51,7 @@
   "license": "MIT",
   "dependencies": {
     "@calibra-facil/config": "workspace:^",
+    "@calibra-facil/instrument-catalog": "workspace:^",
     "@calibra-facil/schemas": "workspace:^",
     "@calibra-facil/shared": "workspace:^",
     "dotenv": "^17.4.2",
