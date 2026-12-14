@@ -9,7 +9,10 @@ import {
   DetailsList,
   DetailsSection,
 } from '@calibra-facil/ui/details-list'
-import { Timeline, type TimelineEvent } from '@calibra-facil/ui/record-timeline'
+import {
+  RecordTimeline,
+  type TimelineEvent,
+} from '@calibra-facil/ui/record-timeline'
 import { StageTracker } from '@calibra-facil/ui/stage-tracker'
 import {
   StatusBadge,
@@ -161,17 +164,11 @@ export function CalibrationEvidence({
         <h3 id="review-history" className="font-semibold text-[0.9375rem]">
           <Trans>Histórico</Trans>
         </h3>
-        <Timeline
+        <RecordTimeline
           label={t`Histórico da calibração`}
-          events={jobEvents(job)}
-          density="compact"
-          groupByDay
-          headingLevel={4}
-          empty={
-            <p className="text-muted-foreground text-sm">
-              <Trans>Sem eventos datados.</Trans>
-            </p>
-          }
+          title={null}
+          entries={jobEvents(job)}
+          empty={t`Sem eventos datados.`}
         />
       </section>
     </div>

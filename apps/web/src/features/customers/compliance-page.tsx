@@ -22,25 +22,8 @@ import type {
   CustomerCompliance,
   CustomerDetail,
 } from '@/features/customers/types'
-import {
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableState,
-} from '@calibra-facil/ui/table'
-import { TableFrame } from '@calibra-facil/ui/table-frame'
-import { FLEX_FILL } from '@/components/list/column-fit'
-import { cn } from '@calibra-facil/ui/utils'
-import {
-  EmptyValue,
-  TruncatedText,
-  TwoLineCell,
-} from '@calibra-facil/ui/table-cells'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { Badge } from '@calibra-facil/ui/badge'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Input } from '@calibra-facil/ui/input'
 import { Textarea } from '@calibra-facil/ui/textarea'
@@ -61,13 +44,6 @@ import {
 import { Switch } from '@calibra-facil/ui/switch'
 import { Label } from '@calibra-facil/ui/label'
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -84,7 +60,8 @@ import {
   ClientPanelBody,
   ClientSection,
 } from '@/features/customers/components/client-detail-ui'
-import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import { customerKeys } from '@/features/customers/keys'
 import {
   qualificationPresentation,
@@ -523,73 +500,20 @@ function ClientComplianceForm({
         >
           {auditLoading ? (
             <AuditLogSkeleton />
-          ) : !auditLogData?.data.length ? (
-            <TableState>
-              <Empty className="py-10">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <ClockIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>{t`Nenhum registro`}</EmptyTitle>
-                  <EmptyDescription>
-                    {t`O histórico de alterações aparecerá aqui.`}
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            </TableState>
           ) : (
-            <TableFrame
+            <RecordTimeline
               label={t`Log de alterações de conformidade`}
-              density="rich"
-            >
-              <TableHeader>
-                <AuditLogHeaderRow />
-              </TableHeader>
-              <TableBody>
-                {auditLogData.data.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell>
-                      <TwoLineCell
-                        primary={formatInstant(entry.performedAt, 'date')}
-                        secondary={formatInstant(entry.performedAt, 'time')}
-                      />
-                    </TableCell>
-                    <TableCell className="w-1/2">
-                      <TwoLineCell
-                        primary={
-                          <TruncatedText
-                            className={cn(FLEX_FILL, 'font-medium')}
-                          >
-                            {entry.performedByName}
-                          </TruncatedText>
-                        }
-                        secondary={
-                          entry.performedByEmail ? (
-                            <TruncatedText className={FLEX_FILL}>
-                              {entry.performedByEmail}
-                            </TruncatedText>
-                          ) : null
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">
-                        {formatAction(entry.action)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="w-1/2">
-                      {entry.reason ? (
-                        <TruncatedText className={FLEX_FILL}>
-                          {entry.reason}
-                        </TruncatedText>
-                      ) : (
-                        <EmptyValue />
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </TableFrame>
+              title={null}
+              entries={(auditLogData?.data ?? []).map((entry) => ({
+                id: String(entry.id),
+                type: 'edited' as const,
+                title: formatAction(entry.action),
+                actor: entry.performedByName,
+                at: entry.performedAt,
+                quote: entry.reason,
+              }))}
+              empty={t`O histórico de alterações aparecerá aqui.`}
+            />
           )}
         </ClientSection>
       </ClientPanelBody>
@@ -628,44 +552,12 @@ function ComplianceSkeleton() {
   )
 }
 
-function AuditLogHeaderRow() {
-  return (
-    <TableRow>
-      <TableHead>{t`Data`}</TableHead>
-      <TableHead className="w-1/2">{t`Usuário`}</TableHead>
-      <TableHead>{t`Ação`}</TableHead>
-      <TableHead className="w-1/2">{t`Motivo`}</TableHead>
-    </TableRow>
-  )
-}
-
 function AuditLogSkeleton() {
   return (
-    <TableFrame label={t`Log de alterações de conformidade`} density="rich">
-      <TableHeader>
-        <AuditLogHeaderRow />
-      </TableHeader>
-      <TableBody>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <TableRow key={i}>
-            <TableCell>
-              <Skeleton className="h-4 w-32" />
-            </TableCell>
-            <TableCell>
-              <div className="space-y-1">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-3 w-32" />
-              </div>
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-5 w-28" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-40" />
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </TableFrame>
+    <div className="flex flex-col gap-3" aria-busy="true">
+      <Skeleton className="h-5 w-full" />
+      <Skeleton className="h-5 w-2/3" />
+      <Skeleton className="h-5 w-3/4" />
+    </div>
   )
 }

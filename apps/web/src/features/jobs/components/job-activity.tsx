@@ -28,8 +28,8 @@ import { cn } from '@calibra-facil/ui/utils'
 import {
   RecordCommentComposer,
   RecordTimeline,
-  type RecordTimelineEntry,
-} from '@/components/record/record-timeline'
+  type TimelineEntry,
+} from '@calibra-facil/ui/record-timeline'
 import { useRecordComments } from '@/components/record/use-record-comments'
 import { useOperationAvailability } from '@/runtime/use-operation-availability'
 import { calibraApi } from '@/utils/api'
@@ -62,7 +62,7 @@ const ICONS: Record<JobActivityIcon, ReactNode> = {
   other: <CircleDotIcon />,
 }
 
-function toEntry(item: JobActivityItem): RecordTimelineEntry {
+function toEntry(item: JobActivityItem): TimelineEntry {
   if (item.kind === 'comment') return item
   return {
     kind: 'event',
@@ -70,15 +70,16 @@ function toEntry(item: JobActivityItem): RecordTimelineEntry {
     icon: ICONS[item.icon],
     tone: item.tone,
     actor: item.actor,
-    text: item.text,
+    title: item.text,
     at: item.at,
-    atLabel: item.atLabel,
+    timeLabel: item.atLabel,
     position: item.position,
     quote: item.quote,
-    note: item.note,
+    meta: item.note,
     computedNote: item.computedNote,
     changes: item.changes,
-    changedFields: item.changedFields,
+    detail:
+      item.changedFields.length > 0 ? item.changedFields.join(', ') : undefined,
   }
 }
 
@@ -99,23 +100,12 @@ function OfflineActivity({
   job: JobDetailData
   message: string
 }) {
-  const entries: RecordTimelineEntry[] = jobRecordEvents(job)
-    .slice()
-    .reverse()
-    .map((event) => ({
-      kind: 'event',
-      id: event.id,
-      icon: <CircleDotIcon />,
-      tone: event.tone,
-      actor: null,
-      text: event.title,
-      at: typeof event.at === 'string' ? event.at : event.at.toISOString(),
-    }))
   return (
     <RecordTimeline
       label={t`Atividade da calibração`}
       status={<span>{message}</span>}
-      entries={entries}
+      entries={jobRecordEvents(job)}
+      className="border-t pt-6"
     />
   )
 }
@@ -222,6 +212,7 @@ export function JobActivity({
         ) : null
       }
       entries={items.map(toEntry)}
+      className="border-t pt-6"
     >
       <RecordCommentComposer
         pending={comments.pending}

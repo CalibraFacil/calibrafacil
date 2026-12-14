@@ -1,29 +1,28 @@
-import { Trans } from "@lingui/react/macro";
-import { msg, t } from "@lingui/core/macro";
+import { msg, plural, t } from "@lingui/core/macro";
 import { i18n, type MessageDescriptor } from "@lingui/core";
 import {
+  ArrowUpIcon,
   ChevronRightIcon,
-  CircleIcon,
-  FileIcon,
+  CircleDotIcon,
+  CirclePlusIcon,
+  FileTextIcon,
+  InfoIcon,
   MessageSquareIcon,
   PencilLineIcon,
-  PlusIcon,
+  RefreshCwIcon,
   SignatureIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import { labCalendarDayKey } from "@calibra-facil/shared/calendar-date";
 import { formatInstant } from "@calibra-facil/shared/format";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { STATUS_TONE } from "../lib/status-tone";
 import { cn } from "../lib/utils";
-import {
-  type CssVarStyle,
-  SECTION_TITLE_CLASS,
-  SOFT_BLOCK_CLASS,
-} from "./record-styles";
-import { SegmentedControl } from "./segmented-control";
+import { Avatar, AvatarFallback } from "./avatar";
+import { Button } from "./button";
+import { Spinner } from "./spinner";
+import { Textarea } from "./textarea";
 
 export type TimelineEventType =
   | "created"
@@ -42,8 +41,9 @@ export type TimelineChange = {
 };
 
 export type TimelineEvent = {
+  kind?: "event";
   id: string;
-  type: TimelineEventType;
+  type?: TimelineEventType;
   title: ReactNode;
   actor?: ReactNode;
   handoffTo?: ReactNode;
@@ -51,39 +51,34 @@ export type TimelineEvent = {
   timeLabel?: string;
   tone?: SignalTone;
   icon?: ReactNode;
+  position?: string | null;
+  quote?: ReactNode;
   meta?: ReactNode;
+  computedNote?: ReactNode;
   changes?: ReadonlyArray<TimelineChange>;
   detail?: ReactNode;
 };
 
-export type TimelineDensity = "rows" | "default" | "compact";
-
-export type TimelineProps = Omit<ComponentProps<"div">, "children"> & {
-  label: string;
-  events: ReadonlyArray<TimelineEvent>;
-  groupByDay?: boolean;
-  headingLevel?: 2 | 3 | 4;
-  formatDay?: (at: Date) => string;
-  formatTime?: (at: Date, grouped: boolean) => string;
-  density?: TimelineDensity;
-  empty?: ReactNode;
+export type TimelineComment = {
+  kind: "comment";
+  id: string;
+  author: string;
+  at: Date | string;
+  body: string;
+  position?: string | null;
 };
 
-const TYPE_ICON = {
-  created: PlusIcon,
-  status: ChevronRightIcon,
-  edited: PencilLineIcon,
-  signed: SignatureIcon,
-  comment: MessageSquareIcon,
-  document: FileIcon,
-  alert: TriangleAlertIcon,
-  other: CircleIcon,
-} satisfies Record<TimelineEventType, unknown>;
+export type TimelineEntry = TimelineEvent | TimelineComment;
 
-const HEADING_TAG: Record<2 | 3 | 4, "h2" | "h3" | "h4"> = {
-  2: "h2",
-  3: "h3",
-  4: "h4",
+const TYPE_ICON: Record<TimelineEventType, ReactNode> = {
+  created: <CirclePlusIcon />,
+  status: <RefreshCwIcon />,
+  edited: <PencilLineIcon />,
+  signed: <SignatureIcon />,
+  comment: <MessageSquareIcon />,
+  document: <FileTextIcon />,
+  alert: <TriangleAlertIcon />,
+  other: <CircleDotIcon />,
 };
 
 const TYPE_SPOKEN: Record<TimelineEventType, MessageDescriptor> = {
@@ -97,58 +92,49 @@ const TYPE_SPOKEN: Record<TimelineEventType, MessageDescriptor> = {
   other: msg`Evento`,
 };
 
-const TYPE_WEIGHT: Record<TimelineEventType, "handoff" | "routine" | "plain"> =
-  {
-    created: "plain",
-    status: "handoff",
-    edited: "routine",
-    signed: "handoff",
-    comment: "routine",
-    document: "plain",
-    alert: "plain",
-    other: "routine",
-  };
-
-const NODE_TONE: Record<SignalTone, string> = {
-  ok: `bg-success/10 dark:bg-success/16 ${STATUS_TONE.ok.icon}`,
-  critical: `bg-destructive/8 dark:bg-destructive/16 ${STATUS_TONE.critical.icon}`,
-  warning: `bg-warning/10 dark:bg-warning/16 ${STATUS_TONE.warning.icon}`,
-  info: `bg-info/8 dark:bg-info/16 ${STATUS_TONE.info.icon}`,
-  neutral: "bg-muted text-muted-foreground",
-};
+const DEFAULT_COLLAPSE_AFTER = 8;
+const SHOWN_WHEN_COLLAPSED = 5;
 
 function toDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value);
 }
 
-function defaultFormatTime(at: Date, grouped: boolean): string {
-  return formatInstant(at, grouped ? "time" : "date-time");
+function timeOf(value: Date | string): number {
+  const time = toDate(value).getTime();
+  return Number.isNaN(time) ? 0 : time;
 }
 
-function defaultFormatDay(at: Date): string {
-  return formatInstant(at, "date-long").replace(/^0(?=\d)/, "");
+function isoOf(value: Date | string): string | undefined {
+  const date = toDate(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-function ChangeValue({
-  kind,
-  children,
-}: {
-  kind: "from" | "to";
-  children: ReactNode;
-}) {
-  const Tag = kind === "from" ? "del" : "ins";
+function whenText(value: Date | string, label?: string): string {
+  if (label) return label;
+  const date = toDate(value);
+  return Number.isNaN(date.getTime()) ? "—" : formatInstant(date, "date-time");
+}
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "";
+  return `${first}${last}`.toUpperCase() || "?";
+}
+
+function hasText(node: ReactNode): boolean {
+  return node !== undefined && node !== null && node !== false && node !== "";
+}
+
+function Position({ value }: { value?: string | null }) {
+  if (!value) return null;
   return (
-    <Tag
-      className={cn(
-        "no-underline",
-        kind === "from"
-          ? "text-muted-foreground line-through decoration-muted-foreground/48"
-          : "font-medium text-foreground",
-      )}
+    <span
+      className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums"
+      title={t`Posição na cadeia de auditoria`}
     >
-      <span className="sr-only">{kind === "from" ? t`de` : t`para`} </span>
-      {children}
-    </Tag>
+      {value}
+    </span>
   );
 }
 
@@ -157,526 +143,385 @@ function ChangeLine({ change }: { change: TimelineChange }) {
     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
       <span className="text-muted-foreground">{change.field}:</span>
       {change.from === undefined ? null : (
-        <ChangeValue kind="from">{change.from}</ChangeValue>
+        <del className="text-muted-foreground line-through decoration-muted-foreground/48">
+          <span className="sr-only">{t`de`} </span>
+          {change.from}
+        </del>
       )}
       <ChevronRightIcon
         aria-hidden="true"
         className="size-3 text-muted-foreground/72"
       />
-      {change.to === undefined ? (
+      {change.to === undefined || change.to === null ? (
         <span className="text-muted-foreground">{t`(vazio)`}</span>
       ) : (
-        <ChangeValue kind="to">{change.to}</ChangeValue>
+        <ins className="font-medium text-foreground no-underline">
+          <span className="sr-only">{t`para`} </span>
+          {change.to}
+        </ins>
       )}
     </span>
   );
 }
 
-function Collapsible({
-  summary,
-  children,
+function Expandable({
+  changes,
+  detail,
 }: {
-  summary: string;
-  children: ReactNode;
+  changes: ReadonlyArray<TimelineChange>;
+  detail: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const label =
+    changes.length > 0
+      ? open
+        ? t`Ocultar alterações`
+        : t`Ver alterações`
+      : open
+        ? t`Ocultar detalhes`
+        : t`Ver detalhes`;
   return (
-    <div className="mt-1.5">
+    <div className="mt-1">
       <button
-        aria-controls={panelId}
-        aria-expanded={open}
-        className="rounded-sm font-medium text-link text-xs leading-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-        onClick={() => setOpen((value) => !value)}
         type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex items-center gap-1 rounded-sm text-link text-xs outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {open ? t`ocultar` : summary}
+        <ChevronRightIcon
+          aria-hidden="true"
+          className={cn("size-3 transition-transform", open && "rotate-90")}
+        />
+        {label}
       </button>
       <div
-        className={cn(
-          SOFT_BLOCK_CLASS,
-          "mt-2 flex flex-col gap-1.5 text-xs leading-4",
-        )}
-        hidden={!open}
         id={panelId}
+        hidden={!open}
+        className="mt-1.5 flex w-fit max-w-full flex-col gap-1 rounded-md bg-muted/64 px-2.5 py-2 text-xs"
+        data-slot="timeline-detail"
       >
-        {children}
+        {changes.map((change) => (
+          <ChangeLine change={change} key={change.field} />
+        ))}
+        {hasText(detail) ? (
+          <div className="text-muted-foreground">{detail}</div>
+        ) : null}
       </div>
     </div>
   );
 }
 
-function Handoff({ event }: { event: TimelineEvent }) {
-  return (
-    <span className="font-medium text-foreground" data-slot="timeline-handoff">
-      {event.actor}
-      {event.handoffTo === undefined ? null : (
-        <>
-          <span aria-hidden="true"> → </span>
-          <span className="sr-only"> {t`para`} </span>
-          {event.handoffTo}
-        </>
-      )}
-    </span>
-  );
-}
-
-function eventHasDetail(event: TimelineEvent): boolean {
-  return (
-    event.meta !== undefined ||
-    (event.changes ?? []).length > 0 ||
-    event.detail !== undefined
-  );
-}
-
-export function timelineNeedsDensitySwitch(
-  events: ReadonlyArray<TimelineEvent>,
-): boolean {
-  let withDetail = 0;
-  for (const event of events) {
-    if (eventHasDetail(event)) withDetail += 1;
-    if (withDetail > 1) return true;
-  }
-  return false;
-}
-
-function RowItem({ event, time }: { event: TimelineEvent; time: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const detailId = useId();
-  const changes = event.changes ?? [];
-  const weight =
-    event.handoffTo !== undefined ? "handoff" : TYPE_WEIGHT[event.type];
-  const showHandoff = weight === "handoff" && event.actor !== undefined;
-  const expandable = eventHasDetail(event);
+function EventRow({ event }: { event: TimelineEvent }) {
   const tone = event.tone ?? "neutral";
-
+  const type = event.type ?? "other";
+  const changes = event.changes ?? [];
+  const expandable = changes.length > 0 || hasText(event.detail);
+  const hasActor = hasText(event.actor);
   return (
     <li
-      className="relative"
-      data-expanded={open || undefined}
+      className="relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 pb-4 last:pb-0"
       data-slot="timeline-row"
-      data-type={event.type}
-    >
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
-      <div
-        className={cn(
-          "flex min-h-8 items-start gap-3 py-1.5 text-sm leading-5",
-          expandable && "cursor-pointer",
-        )}
-        onClick={(clickEvent) => {
-          if (!expandable) return;
-          if (
-            clickEvent.target instanceof Element &&
-            clickEvent.target.closest("a,button") !== null
-          ) {
-            return;
-          }
-          setOpen((value) => !value);
-        }}
-      >
-        <span className="w-(--timeline-time) shrink-0">{time}</span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            "relative z-10 mt-[7px] size-1.5 shrink-0 rounded-full",
-            STATUS_TONE[tone].dot,
-          )}
-          data-slot="timeline-dot"
-        />
-        <span
-          className={cn(
-            "min-w-0 flex-1 break-words",
-            !open && "@md/timeline:truncate",
-          )}
-          data-slot="timeline-line"
-        >
-          <span className="sr-only">{i18n._(TYPE_SPOKEN[event.type])}: </span>
-          {showHandoff ? (
-            <>
-              <Handoff event={event} />
-              <span aria-hidden="true" className="text-muted-foreground">
-                {" · "}
-              </span>
-            </>
-          ) : null}
-          <span
-            className={
-              weight === "routine" ? "text-muted-foreground" : "text-foreground"
-            }
-          >
-            {event.title}
-          </span>
-          {!showHandoff && event.actor !== undefined ? (
-            <span className="text-muted-foreground">
-              <span aria-hidden="true">{" · "}</span>
-              <span className="sr-only">{t`, por`} </span>
-              {event.actor}
-            </span>
-          ) : null}
-        </span>
-        {expandable ? (
-          <button
-            aria-controls={detailId}
-            aria-expanded={open}
-            aria-label={open ? t`Ocultar detalhes` : t`Mostrar detalhes`}
-            className="-my-0.5 grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => setOpen((value) => !value)}
-            type="button"
-          >
-            <ChevronRightIcon
-              aria-hidden="true"
-              className={cn(
-                "size-3.5 transition-transform",
-                open && "rotate-90",
-              )}
-            />
-          </button>
-        ) : null}
-      </div>
-      {expandable ? (
-        <div
-          className="flex flex-col gap-1.5 ps-[calc(var(--timeline-time)+1.5rem+6px)] pb-2 text-muted-foreground text-xs leading-4"
-          data-slot="timeline-row-detail"
-          hidden={!open}
-          id={detailId}
-        >
-          {event.meta === undefined ? null : <div>{event.meta}</div>}
-          {changes.length === 0 ? null : (
-            <div
-              className={cn(
-                SOFT_BLOCK_CLASS,
-                "flex w-fit max-w-full flex-col gap-1.5",
-              )}
-            >
-              {changes.map((change) => (
-                <ChangeLine change={change} key={change.field} />
-              ))}
-            </div>
-          )}
-          {event.detail === undefined ? null : <div>{event.detail}</div>}
-        </div>
-      ) : null}
-    </li>
-  );
-}
-
-function EventItem({
-  event,
-  grouped,
-  formatTime,
-  density,
-}: {
-  event: TimelineEvent;
-  grouped: boolean;
-  formatTime: (at: Date, grouped: boolean) => string;
-  density: TimelineDensity;
-}) {
-  const at = toDate(event.at);
-  const valid = !Number.isNaN(at.getTime());
-  const timeText = event.timeLabel ?? (valid ? formatTime(at, grouped) : "—");
-  const time = (
-    <time
-      className="whitespace-nowrap text-muted-foreground text-xs leading-5 tabular-nums"
-      dateTime={valid ? at.toISOString() : undefined}
-    >
-      {timeText}
-    </time>
-  );
-
-  if (density === "rows") return <RowItem event={event} time={time} />;
-
-  if (density === "compact") {
-    const actor = event.actor;
-    return (
-      <li
-        className="flex items-baseline gap-3 py-1 text-[0.8125rem] text-foreground leading-5"
-        data-type={event.type}
-      >
-        <span className="w-20 shrink-0">{time}</span>
-        <span className="min-w-0">
-          <span className="sr-only">{i18n._(TYPE_SPOKEN[event.type])}: </span>
-          {event.title}
-          {actor === undefined ? null : (
-            <span className="sr-only">
-              <Trans>, por {actor}</Trans>
-            </span>
-          )}
-        </span>
-      </li>
-    );
-  }
-
-  const changes = event.changes ?? [];
-  const inlineChange = changes.length === 1 ? changes[0] : undefined;
-  const changeCount = changes.length;
-  const tone = event.tone ?? "neutral";
-
-  const weight =
-    event.handoffTo !== undefined ? "handoff" : TYPE_WEIGHT[event.type];
-  const metaParts = [
-    event.actor === undefined ? null : weight === "handoff" ? (
-      <Handoff event={event} key="actor" />
-    ) : (
-      <span
-        className={
-          weight === "routine" ? "text-muted-foreground" : "text-foreground"
-        }
-        key="actor"
-      >
-        {event.actor}
-      </span>
-    ),
-    event.meta === undefined ? null : <span key="meta">{event.meta}</span>,
-  ].filter((part) => part !== null);
-  const TypeIcon = TYPE_ICON[event.type];
-
-  return (
-    <li
-      className="relative grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 pb-5 @md/timeline:grid-cols-[28px_minmax(0,1fr)_auto] before:absolute before:start-[13.5px] before:top-9 before:bottom-1 before:w-px before:rounded-full before:bg-border last:pb-0 last:before:hidden"
-      data-type={event.type}
+      data-type={type}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "relative grid size-7 place-items-center rounded-full [&_svg]:size-3.5",
-          NODE_TONE[tone],
+          "relative z-10 mt-0.5 flex size-5 items-center justify-center bg-background [&_svg]:size-4",
+          tone === "neutral" ? "text-muted-foreground" : STATUS_TONE[tone].icon,
         )}
       >
-        {event.icon ?? <TypeIcon />}
+        {event.icon ?? TYPE_ICON[type]}
       </span>
-      <div className="min-w-0 pt-1">
-        <div className="text-foreground text-sm leading-5">
-          <span className="sr-only">{i18n._(TYPE_SPOKEN[event.type])}: </span>
-          {event.title}
-        </div>
-        {metaParts.length === 0 ? null : (
-          <div className="mt-0.5 overflow-hidden text-muted-foreground text-xs leading-5">
-            <div className="-ms-4 flex flex-wrap items-center">
-              {metaParts.map((part) => (
+      <div className="min-w-0">
+        <div className="flex min-w-0 items-start gap-3">
+          <p className="min-w-0 flex-1 text-pretty text-muted-foreground text-sm leading-5">
+            <span className="sr-only">{i18n._(TYPE_SPOKEN[type])}: </span>
+            {hasActor ? (
+              <>
                 <span
-                  className="inline-flex min-w-0 items-center"
-                  key={part.key}
+                  className="font-medium text-foreground"
+                  data-slot="timeline-actor"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="w-4 shrink-0 text-center opacity-60"
-                  >
-                    ·
-                  </span>
-                  {part}
+                  {event.actor}
+                  {hasText(event.handoffTo) ? (
+                    <>
+                      <span aria-hidden="true"> → </span>
+                      <span className="sr-only"> {t`para`} </span>
+                      {event.handoffTo}
+                    </>
+                  ) : null}
                 </span>
-              ))}
-            </div>
-          </div>
-        )}
-        {inlineChange === undefined ? null : (
-          <div
-            className={cn(SOFT_BLOCK_CLASS, "mt-2 w-fit max-w-full text-xs")}
-          >
-            <ChangeLine change={inlineChange} />
-          </div>
-        )}
-        {changes.length > 1 ? (
-          <Collapsible summary={t`ver alterações (${changeCount})`}>
-            {changes.map((change) => (
-              <ChangeLine change={change} key={change.field} />
-            ))}
-          </Collapsible>
+                <span aria-hidden="true"> · </span>
+              </>
+            ) : null}
+            <span data-slot="timeline-title">{event.title}</span>
+            <span aria-hidden="true"> · </span>
+            <time
+              dateTime={isoOf(event.at)}
+              className="whitespace-nowrap tabular-nums"
+            >
+              {whenText(event.at, event.timeLabel)}
+            </time>
+          </p>
+          <Position value={event.position} />
+        </div>
+        {hasText(event.quote) ? (
+          <blockquote className="mt-1.5 border-s-2 ps-3 text-foreground text-sm">
+            {event.quote}
+          </blockquote>
         ) : null}
-        {event.detail === undefined ? null : (
-          <Collapsible summary={t`ver detalhes`}>{event.detail}</Collapsible>
-        )}
-      </div>
-      <div className="col-start-2 @md/timeline:col-start-3 @md/timeline:row-start-1 @md/timeline:pt-1">
-        {time}
+        {hasText(event.meta) ? (
+          <div className="mt-0.5 text-muted-foreground text-xs">
+            {event.meta}
+          </div>
+        ) : null}
+        {hasText(event.computedNote) ? (
+          <div className="mt-0.5 text-muted-foreground text-xs">
+            {event.computedNote}
+          </div>
+        ) : null}
+        {expandable ? (
+          <Expandable changes={changes} detail={event.detail} />
+        ) : null}
       </div>
     </li>
   );
 }
 
-const DENSITY_STORAGE_KEY = "calibra.timeline.density";
-
-function readStoredDensity(): "rows" | "default" {
-  try {
-    return globalThis.localStorage?.getItem(DENSITY_STORAGE_KEY) === "default"
-      ? "default"
-      : "rows";
-  } catch {
-    return "rows";
-  }
-}
-
-function storeDensity(value: "rows" | "default") {
-  try {
-    globalThis.localStorage?.setItem(DENSITY_STORAGE_KEY, value);
-  } catch {}
-}
-
-const DENSITY_OPTIONS = [
-  { value: "rows", label: msg`Compacto` },
-  { value: "default", label: msg`Detalhado` },
-] as const;
-
-export function useTimelineDensity(): [
-  "rows" | "default",
-  (value: "rows" | "default") => void,
-] {
-  const [chosen, setChosen] = useState<"rows" | "default">(readStoredDensity);
-  const choose = (value: "rows" | "default") => {
-    setChosen(value);
-    storeDensity(value);
-  };
-  return [chosen, choose];
-}
-
-export function TimelineDensitySwitch({
-  value,
-  onValueChange,
-}: {
-  value: "rows" | "default";
-  onValueChange: (value: "rows" | "default") => void;
-}) {
-  const name = useId();
-  const labelId = useId();
+function CommentCard({ comment }: { comment: TimelineComment }) {
   return (
-    <div className="flex items-center gap-2" data-slot="timeline-density">
-      <span className="sr-only" id={labelId}>
-        {t`Densidade da linha do tempo`}
-      </span>
-      <SegmentedControl
-        aria-labelledby={labelId}
-        name={name}
-        onValueChange={onValueChange}
-        options={DENSITY_OPTIONS.map((option) => ({
-          value: option.value,
-          label: i18n._(option.label),
-        }))}
-        size="sm"
-        value={value}
-      />
-    </div>
+    <li
+      className="relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 pb-4 last:pb-0"
+      data-slot="timeline-comment"
+    >
+      <Avatar className="relative z-10 size-5 text-[0.5625rem]">
+        <AvatarFallback>{initialsOf(comment.author)}</AvatarFallback>
+      </Avatar>
+      <article className="min-w-0 rounded-xl border bg-card px-4 py-3 shadow-xs/5">
+        <header className="flex min-w-0 items-baseline gap-2">
+          <span className="font-medium text-foreground text-sm">
+            {comment.author}
+          </span>
+          <time
+            dateTime={isoOf(comment.at)}
+            className="text-muted-foreground text-xs tabular-nums"
+          >
+            {whenText(comment.at)}
+          </time>
+          <span className="ms-auto">
+            <Position value={comment.position} />
+          </span>
+        </header>
+        <p className="mt-1.5 whitespace-pre-wrap text-pretty break-words text-foreground text-sm">
+          {comment.body}
+        </p>
+      </article>
+    </li>
+  );
+}
+
+function chronological(entries: ReadonlyArray<TimelineEntry>): TimelineEntry[] {
+  const indexed = entries.map((entry, index) => ({ entry, index }));
+  // oxlint-disable-next-line unicorn/no-array-sort
+  indexed.sort(
+    (a, b) => timeOf(a.entry.at) - timeOf(b.entry.at) || a.index - b.index,
+  );
+  return indexed.map(({ entry }) => entry);
+}
+
+export type RecordTimelineProps = {
+  label: string;
+  title?: ReactNode | null;
+  status?: ReactNode;
+  action?: ReactNode;
+  entries: ReadonlyArray<TimelineEntry>;
+  collapseAfter?: number;
+  empty?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+};
+
+export function RecordTimeline({
+  label,
+  title,
+  status,
+  action,
+  entries,
+  collapseAfter = DEFAULT_COLLAPSE_AFTER,
+  empty,
+  className,
+  children,
+}: RecordTimelineProps) {
+  const titleId = useId();
+  const [showAll, setShowAll] = useState(false);
+  const ordered = chronological(entries);
+  const collapsible = ordered.length > collapseAfter;
+  const hidden =
+    collapsible && !showAll ? ordered.length - SHOWN_WHEN_COLLAPSED : 0;
+  const shown = hidden > 0 ? ordered.slice(hidden) : ordered;
+  const heading = title === undefined ? t`Atividade` : title;
+  const hasMeta = hasText(status) || hasText(action);
+
+  return (
+    <section
+      aria-labelledby={heading === null ? undefined : titleId}
+      aria-label={heading === null ? label : undefined}
+      className={cn("flex min-w-0 flex-col gap-4", className)}
+      data-slot="record-timeline"
+    >
+      {heading !== null || hasMeta ? (
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          {heading === null ? (
+            <span />
+          ) : (
+            <h2
+              id={titleId}
+              className="font-semibold text-[0.9375rem] text-foreground leading-6"
+            >
+              {heading}
+            </h2>
+          )}
+          {hasMeta ? (
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs">
+              {status}
+              {action}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {ordered.length === 0 ? (
+        <div
+          className="text-muted-foreground text-sm"
+          data-slot="timeline-empty"
+        >
+          {empty ?? t`Nenhum evento registrado.`}
+        </div>
+      ) : (
+        <div className="flex min-w-0 flex-col gap-2">
+          {collapsible ? (
+            <button
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((value) => !value)}
+              className="w-fit rounded-sm text-link text-xs outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              data-slot="timeline-show-all"
+            >
+              {showAll
+                ? t`Mostrar só os mais recentes`
+                : plural(hidden, {
+                    0: "Mostrar 0 eventos anteriores",
+                    one: "Mostrar # evento anterior",
+                    other: "Mostrar # eventos anteriores",
+                  })}
+            </button>
+          ) : null}
+          <ol
+            aria-label={label}
+            className="relative flex flex-col before:absolute before:start-[0.625rem] before:top-2 before:bottom-2 before:w-px before:bg-border"
+            data-slot="timeline"
+          >
+            {shown.map((entry) =>
+              entry.kind === "comment" ? (
+                <CommentCard key={entry.id} comment={entry} />
+              ) : (
+                <EventRow key={entry.id} event={entry} />
+              ),
+            )}
+          </ol>
+        </div>
+      )}
+      {children}
+    </section>
   );
 }
 
 export function Timeline({
   label,
   events,
-  groupByDay = false,
-  headingLevel = 3,
-  formatDay = defaultFormatDay,
-  formatTime = defaultFormatTime,
-  density: densityProp,
   empty,
   className,
-  style,
-  ...props
-}: TimelineProps) {
-  const [chosen, choose] = useTimelineDensity();
-  const density = densityProp ?? chosen;
-  const showSwitch =
-    densityProp === undefined && timelineNeedsDensitySwitch(events);
-  const timeWidth = groupByDay ? "2.75rem" : "7.5rem";
-  const rowsStyle: CssVarStyle = { "--timeline-time": timeWidth };
-  const listClass =
-    density === "rows"
-      ? "relative flex flex-col before:absolute before:start-[calc(var(--timeline-time)+0.75rem+2.5px)] before:top-3.5 before:bottom-3.5 before:w-px before:bg-border"
-      : "flex flex-col";
-  const rootStyle = density === "rows" ? { ...rowsStyle, ...style } : style;
-  const densitySwitch = showSwitch ? (
-    <TimelineDensitySwitch onValueChange={choose} value={chosen} />
-  ) : null;
-  if (events.length === 0) {
-    return (
-      <div className={className} data-slot="timeline" style={style} {...props}>
-        {empty ?? (
-          <p className="py-3 text-muted-foreground text-sm">
-            {t`Nenhum evento registrado.`}
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  const renderItems = (items: ReadonlyArray<TimelineEvent>) =>
-    items.map((event) => (
-      <EventItem
-        density={density}
-        event={event}
-        formatTime={formatTime}
-        grouped={groupByDay}
-        key={event.id}
-      />
-    ));
-
-  if (!groupByDay) {
-    return (
-      <div
-        className={cn("@container/timeline flex flex-col gap-3", className)}
-        data-density={density}
-        data-slot="timeline"
-        style={rootStyle}
-        {...props}
-      >
-        {densitySwitch ? (
-          <div className="flex justify-end">{densitySwitch}</div>
-        ) : null}
-        <ol aria-label={label} className={listClass}>
-          {renderItems(events)}
-        </ol>
-      </div>
-    );
-  }
-
-  const groups: Array<{ key: string; at: Date; items: TimelineEvent[] }> = [];
-  for (const event of events) {
-    const at = toDate(event.at);
-    const key = Number.isNaN(at.getTime()) ? "invalid" : labCalendarDayKey(at);
-    const last = groups.at(-1);
-    if (last !== undefined && last.key === key) last.items.push(event);
-    else groups.push({ key, at, items: [event] });
-  }
-  const Heading = HEADING_TAG[headingLevel];
-
+}: {
+  label: string;
+  events: ReadonlyArray<TimelineEntry>;
+  empty?: ReactNode;
+  className?: string;
+  density?: "rows" | "default" | "compact";
+  groupByDay?: boolean;
+  headingLevel?: 2 | 3 | 4;
+}) {
   return (
-    <section
-      aria-label={label}
-      className={cn(
-        "@container/timeline relative flex flex-col",
-        density === "rows" ? "gap-4" : "gap-6",
-        className,
-      )}
-      data-density={density}
-      data-slot="timeline"
-      style={rootStyle}
-      {...props}
+    <RecordTimeline
+      label={label}
+      title={null}
+      entries={events}
+      empty={empty}
+      className={className}
+    />
+  );
+}
+
+export function RecordCommentComposer({
+  onSubmit,
+  pending,
+}: {
+  onSubmit: (body: string) => Promise<boolean>;
+  pending: boolean;
+}) {
+  const [body, setBody] = useState("");
+  const noteId = useId();
+  const trimmed = body.trim();
+  const submit = async () => {
+    if (trimmed === "" || pending) return;
+    if (await onSubmit(trimmed)) setBody("");
+  };
+  const sendLabel = t`Publicar comentário`;
+  return (
+    <form
+      className="flex min-w-0 flex-col rounded-xl border bg-card shadow-xs/5 focus-within:ring-2 focus-within:ring-ring/24"
+      data-slot="record-comment-composer"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
     >
-      {densitySwitch ? (
-        <div className="flex justify-end @md/timeline:absolute @md/timeline:end-0 @md/timeline:top-0">
-          {densitySwitch}
-        </div>
-      ) : null}
-      {groups.map((group, index) => {
-        const headingText =
-          group.key === "invalid" ? "Data desconhecida" : formatDay(group.at);
-        return (
-          <div key={`${group.key}-${group.items[0]?.id ?? ""}`}>
-            <Heading
-              className={cn(
-                SECTION_TITLE_CLASS,
-                density === "rows" ? "pb-1" : "pb-3",
-                showSwitch &&
-                  index === 0 &&
-                  "@md/timeline:flex @md/timeline:min-h-7 @md/timeline:items-center @md/timeline:pe-48",
-              )}
-            >
-              {headingText}
-            </Heading>
-            <ol aria-label={headingText} className={listClass}>
-              {renderItems(group.items)}
-            </ol>
-          </div>
-        );
-      })}
-    </section>
+      <Textarea
+        unstyled
+        value={body}
+        onChange={(event) => setBody(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+            event.preventDefault();
+            void submit();
+          }
+        }}
+        aria-label={t`Comentário`}
+        aria-describedby={noteId}
+        placeholder={t`Escrever um comentário…`}
+        maxLength={4000}
+        className="min-h-16 w-full resize-none bg-transparent px-4 pt-3 text-sm outline-none placeholder:text-muted-foreground/72"
+      />
+      <div className="flex items-center justify-between gap-3 px-3 pt-1 pb-2.5">
+        <p
+          id={noteId}
+          className="flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs"
+        >
+          <InfoIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          {t`Comentários entram na trilha e não alteram o registro.`}
+        </p>
+        <Button
+          type="submit"
+          size="icon-sm"
+          variant="outline"
+          aria-label={sendLabel}
+          title={sendLabel}
+          disabled={trimmed === "" || pending}
+          className="shrink-0 rounded-full"
+        >
+          {pending ? <Spinner /> : <ArrowUpIcon />}
+        </Button>
+      </div>
+    </form>
   );
 }

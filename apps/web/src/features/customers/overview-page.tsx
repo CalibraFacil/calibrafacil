@@ -32,7 +32,7 @@ import {
 import { CALIBRATION_REQUEST_STATUS } from '@calibra-facil/schemas/machines'
 import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
 import { Card } from '@calibra-facil/ui/card'
-import { Timeline } from '@calibra-facil/ui/record-timeline'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
@@ -426,16 +426,14 @@ export function ClientOverviewTab({ id }: { id: string }) {
             <Skeleton className="h-8 w-2/3" />
           </div>
         ) : (
-          <Timeline
+          <RecordTimeline
             label={t`Atividade do cliente`}
-            events={shownTimeline}
-            density="rows"
+            title={null}
+            entries={shownTimeline}
             empty={
-              <p className="py-3 text-muted-foreground text-sm">
-                {timelineCutoff === null
-                  ? t`Nenhum evento registrado para este cliente.`
-                  : t`Nenhum evento no período mostrado.`}
-              </p>
+              timelineCutoff === null
+                ? t`Nenhum evento registrado para este cliente.`
+                : t`Nenhum evento no período mostrado.`
             }
           />
         )}

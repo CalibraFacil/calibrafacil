@@ -1,8 +1,10 @@
-import { t } from '@lingui/core/macro'
 import { useId, type ReactNode } from 'react'
 
 import { Card } from '@calibra-facil/ui/card'
-import { Timeline, type TimelineEvent } from '@calibra-facil/ui/record-timeline'
+import {
+  RecordTimeline,
+  type TimelineEvent,
+} from '@calibra-facil/ui/record-timeline'
 import { cn } from '@calibra-facil/ui/utils'
 
 export function RecordSection({
@@ -113,8 +115,6 @@ export function RecordActivity({
   events: ReadonlyArray<TimelineEvent>
 }) {
   return (
-    <RecordSection title={t`Atividade`}>
-      <Timeline label={label} events={events} density="rows" />
-    </RecordSection>
+    <RecordTimeline label={label} entries={events} className="border-t pt-6" />
   )
 }

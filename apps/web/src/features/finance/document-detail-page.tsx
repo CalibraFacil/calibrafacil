@@ -57,7 +57,8 @@ import {
   useUpdateDocumentMutation,
   useVoidDocumentMutation,
 } from '@/features/finance/mutations'
-import { DocumentTimeline } from '@/features/finance/document-timeline'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
+import { documentActivityEntries } from '@/features/finance/document-activity'
 import { NfseSection } from '@/features/nfse/nfse-section'
 import { paymentMethodLabel } from '@/features/finance/payment-methods'
 import type { BillingDocumentDetails } from '@/features/finance/types'
@@ -588,15 +589,15 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
             </DetailsSection>
           ) : null}
 
-          <DetailsSection title={t`Histórico`}>
-            <Panel className="p-4">
-              <DocumentTimeline
-                audit={document.audit}
-                receipts={document.receipts}
-                currency={document.currency}
-              />
-            </Panel>
-          </DetailsSection>
+          <RecordTimeline
+            label={t`Histórico do documento`}
+            entries={documentActivityEntries({
+              audit: document.audit,
+              receipts: document.receipts,
+              currency: document.currency,
+            })}
+            className="border-t pt-6"
+          />
         </aside>
       </div>
 

@@ -51,8 +51,9 @@ import {
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Textarea } from '@calibra-facil/ui/textarea'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import {
-  EventTimeline,
+  eventTimelineEntries,
   type EventTimelineItem,
 } from '@/components/event-timeline'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
@@ -963,15 +964,11 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
 
           <RelatedRecords records={related} title={t`Calibrações geradas`} />
 
-          <DetailsSection title={t`Histórico`}>
-            <div className="rounded-xl border bg-card p-4 shadow-xs/5">
-              <EventTimeline
-                items={buildRequestTimeline(request)}
-                compact
-                emptyMessage={t`Nenhum evento registrado`}
-              />
-            </div>
-          </DetailsSection>
+          <RecordTimeline
+            label={t`Histórico`}
+            entries={eventTimelineEntries(buildRequestTimeline(request))}
+            className="border-t pt-6"
+          />
         </aside>
       </div>
     </PageContainer>
