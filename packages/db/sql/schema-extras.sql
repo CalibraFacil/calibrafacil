@@ -716,6 +716,7 @@ REVOKE UPDATE, DELETE, TRUNCATE ON public."organization_event_log" FROM calibra_
 REVOKE UPDATE, DELETE, TRUNCATE ON public."personnel_competence_audit_log" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."platform_event_log" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."proficiency_test_audit_log" FROM calibra_app;
+REVOKE UPDATE, DELETE, TRUNCATE ON public."record_comment" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."reference_standard_audit_log" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."reference_standard_calibration" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."service_audit_log" FROM calibra_app;
@@ -1200,6 +1201,11 @@ DROP POLICY IF EXISTS tenant_isolation ON public."receivable_installment";
 CREATE POLICY tenant_isolation ON public."receivable_installment" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."record_comment" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."record_comment";
+CREATE POLICY tenant_isolation ON public."record_comment" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."reference_standard" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."reference_standard";
 CREATE POLICY tenant_isolation ON public."reference_standard" AS PERMISSIVE FOR ALL TO calibra_app
@@ -1668,6 +1674,10 @@ CREATE TRIGGER issued_certificate_status_event_append_only
 DROP TRIGGER IF EXISTS reference_standard_calibration_append_only ON public.reference_standard_calibration;
 CREATE TRIGGER reference_standard_calibration_append_only
   BEFORE UPDATE OR DELETE ON public.reference_standard_calibration
+  FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
+DROP TRIGGER IF EXISTS record_comment_append_only ON public.record_comment;
+CREATE TRIGGER record_comment_append_only
+  BEFORE UPDATE OR DELETE ON public.record_comment
   FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
 ALTER TABLE reference_standard_calibration DROP CONSTRAINT IF EXISTS reference_standard_calibration_interval_check;
 ALTER TABLE reference_standard_calibration

@@ -37,6 +37,7 @@ export * from "./schema/identity";
 export * from "./schema/platform";
 export * from "./schema/instrument-catalog";
 export * from "./schema/list-views";
+export * from "./schema/record-comments";
 export * from "./schema/sync";
 export * from "./schema/public-api";
 export * from "./schema/customers";

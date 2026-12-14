@@ -27,6 +27,7 @@
     "./signing-outcome-fixtures": "./src/signing-outcome.fixtures.ts",
     "./service-orders": "./src/service-orders.ts",
     "./quote-optionals": "./src/quote-optionals.ts",
+    "./record-comments": "./src/record-comments.ts",
     "./record": "./src/record.ts",
     "./route-identifiers": "./src/route-identifiers.ts",
     "./text": "./src/text.ts",
