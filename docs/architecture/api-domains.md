@@ -39,7 +39,7 @@ apps/api/src/
 - Domains form a DAG (`pnpm check:cycles` enforces no import cycles): `customers -> {org, assets, finance}`, `portal ->
 {jobs, visits, assets, org}`, `visits -> jobs`, `jobs -> {assets, finance, org, quality}`, `quality -> org`, `standards -> jobs`,
   `verify -> jobs`, `service-orders -> finance`, `catalog -> finance`, `sync -> {jobs, assets, service-orders}`,
-  `public-api -> {jobs, assets, customers, visits, finance, reports}`; `org`, `finance`, `assets`, `methods`,
+  `public-api -> {jobs, assets, customers, visits, finance, reports}`, `records -> service-orders`; `org`, `finance`, `assets`, `methods`,
   `notifications` and `reports` import no other domain. Two things that look like they belong to one
   domain are not split because both directions exist (finance and the ERP integration are one domain).
 - Code that `middleware/` or `server/` needs from a domain moves down into `lib/` (the portal service
@@ -54,5 +54,5 @@ under `commands/`, certificates under `certificates/`, out-of-tolerance handling
 `methods`, `notifications`, `org` (organization, units, sessions, api keys, sso, signing credentials,
 email and portal domains, invitations, signup, lab setup), `portal`, `public-api` (v1, v2, webhooks,
 OpenAPI), `quality` (NC/CAPA, SPC, proficiency, competences, training, signatories, accredited scope),
-`reports` (dashboard and reports), `service-orders`, `standards`, `sync` (desktop sync protocol),
+`records` (append-only comments on any record), `reports` (dashboard and reports), `service-orders`, `standards`, `sync` (desktop sync protocol),
 `verify` (public certificate verification) and `visits` (visits and calibration requests).
