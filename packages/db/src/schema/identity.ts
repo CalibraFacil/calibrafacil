@@ -53,6 +53,7 @@ export const session = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     activeOrganizationId: text("active_organization_id"),
+    ssoOrganizationId: text("sso_organization_id"),
     impersonatedBy: text("impersonated_by").references(() => user.id, {
       onDelete: "set null",
     }),
