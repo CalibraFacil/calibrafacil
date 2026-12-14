@@ -64,9 +64,9 @@ import { loadNfseSettings, type NfseSettingsView } from "./fiscal-settings";
 import {
   erpIssuesNotesMessage,
   loadErpIssuingNotes,
-  lockBillingDocument,
-  nfseOfBillingDocument,
-} from "./guards";
+  type ErpIssuingNotes,
+} from "./erp-issuing";
+import { lockBillingDocument, nfseOfBillingDocument } from "./guards";
 
 export type IssueBlocker = { code: string; message: string };
 
@@ -124,7 +124,7 @@ type IssueContext = {
   };
   hasLinkedNote: boolean;
   hasSubstitutedNote: boolean;
-  erpIssuingNotes: string | null;
+  erpIssuingNotes: ErpIssuingNotes | null;
 };
 
 function textOrNull(value: string | null | undefined): string | null {
@@ -305,7 +305,7 @@ async function loadIssueContext(
     hasSubstitutedNote: (
       await nfseOfBillingDocument(o, organizationId, document.id)
     ).some((record) => record.status === "SUBSTITUTED"),
-    erpIssuingNotes: await loadErpIssuingNotes(o, organizationId),
+    erpIssuingNotes: settings.erpIssuingNotes,
   };
 }
 
@@ -667,6 +667,7 @@ export async function checkNfseIssue(
         profile?.simplesOption === "me_epp" &&
         nfseIbsCbsAddsToTotal(profile.ibsCbsSimplesRegime),
     },
+    erpIssuingNotes: context.erpIssuingNotes,
   };
 }
 
@@ -849,7 +850,7 @@ export async function confirmNfseDraft(
       "Este documento recebeu uma NFS-e vinculada, emitida fora do sistema, depois que este rascunho foi preparado. Enviar este rascunho geraria uma segunda nota: descarte-o.",
     );
   }
-  const erp = await loadErpIssuingNotes(ctx.o, ctx.org);
+  const erp = await loadErpIssuingNotes(ctx.o, ctx.org, locked.unitId);
   if (erp) {
     throw unprocessable("nfse_cannot_issue", erpIssuesNotesMessage(erp));
   }

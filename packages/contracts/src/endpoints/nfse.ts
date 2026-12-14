@@ -63,6 +63,19 @@ const certificateOptionSchema = z.object({
 });
 export type NfseCertificateOption = z.infer<typeof certificateOptionSchema>;
 
+const erpIssuingNotesSchema = z
+  .object({
+    provider: z.enum(["omie", "conta_azul"]),
+    erpName: z.string(),
+    integrationId: z.string(),
+    integrationName: z.string(),
+    scope: z.enum(["unit", "all_units"]),
+    unitId: nullableNumber,
+    unitName: nullableString,
+  })
+  .nullable();
+export type NfseErpIssuingNotes = z.infer<typeof erpIssuingNotesSchema>;
+
 const nfseSettingsResponseSchemaShape = z.object({
   unit: unitContextSchema,
   emitter: z.object({
@@ -75,6 +88,7 @@ const nfseSettingsResponseSchemaShape = z.object({
   profile: fiscalProfileSchema.nullable(),
   certificates: z.array(certificateOptionSchema),
   blockers: z.array(profileBlockerSchema),
+  erpIssuingNotes: erpIssuingNotesSchema,
 });
 export interface NfseSettingsResponse extends z.infer<
   typeof nfseSettingsResponseSchemaShape
@@ -223,6 +237,7 @@ const nfseIssueCheckResponseSchemaShape = z.object({
     gapsOnSite: z.array(z.enum(NFSE_IBSCBS_GAPS)),
     addsToTotal: z.boolean(),
   }),
+  erpIssuingNotes: erpIssuingNotesSchema,
 });
 export interface NfseIssueCheckResponse extends z.infer<
   typeof nfseIssueCheckResponseSchemaShape
