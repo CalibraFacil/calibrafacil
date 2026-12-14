@@ -8,6 +8,7 @@ import {
   integrationSyncItem,
   integrationSyncRun,
   organizationIntegration,
+  organizationUnit,
 } from "@calibra-facil/db/schema";
 import {
   normalizeContaAzulConnectionConfig,
@@ -141,11 +142,30 @@ describe("integration endpoint definitions (cloud)", () => {
     expect(list.data.map((row) => row.id)).toEqual(["int-generic"]);
     expect(list.data[0]?.recentRuns.map((run) => run.id)).toEqual(["run-1"]);
 
+    const [otherUnit] = await withStatusRepair((tx) =>
+      tx
+        .insert(organizationUnit)
+        .values({
+          organizationId: org.orgId,
+          name: "Filial",
+          slug: "filial",
+          status: "ACTIVE",
+          createdBy: org.userId,
+        })
+        .returning({ id: organizationUnit.id }),
+    );
+    if (!otherUnit) throw new Error("unit insert failed");
+    const moved = await parsedBody(
+      await request("/int-generic/unit", "PUT", { unitId: org.unitId }),
+      integrationEndpoints.setUnit.response,
+    );
+    expect(moved.data[0]?.unitId).toBe(org.unitId);
     await parsedBody(
       await request("/", "POST", {
         name: "Outro ERP",
         baseUrl: "https://other.example.com",
         authToken: "a-valid-auth-token",
+        unitId: otherUnit.id,
       }),
       integrationEndpoints.create.response,
       201,
