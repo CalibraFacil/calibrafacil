@@ -527,6 +527,8 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
               billingDocumentId={document.id}
               currency={document.currency}
               canManage={Boolean(financeAccess.data?.canManageFinancial)}
+              customerId={document.customerId}
+              customerName={document.customerName}
             />
           )}
         </div>

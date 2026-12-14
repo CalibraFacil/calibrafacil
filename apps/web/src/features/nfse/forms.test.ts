@@ -4,6 +4,8 @@ import {
   EMPTY_CANCEL_FORM,
   EMPTY_ISSUE_FORM,
   EMPTY_LINK_FORM,
+  accessKeyProgress,
+  blockerFix,
   buildCancelPayload,
   buildLinkPayload,
   buildPreparePayload,
@@ -12,6 +14,10 @@ import {
   formatBps,
   importResultText,
   linkWarningText,
+  noteSituation,
+  noteTitle,
+  notesSummary,
+  sendStages,
   buildCloseHeldPayload,
   validateCancelForm,
   validateCloseHeldReason,
@@ -211,7 +217,7 @@ describe('the preview of a draft', () => {
     )
     expect(valueOf(sections, 'Data do serviço')).toBe('09/12/2026')
     expect(valueOf(sections, 'Código de tributação nacional')).toBe(
-      '170901 (item 17.09 da LC 116)',
+      '17.09.01 (item 17.09 da lista de serviços)',
     )
     expect(valueOf(sections, 'Valor do serviço')).toBe('R$ 450.00')
     expect(valueOf(sections, 'ISS')).toBe(
@@ -239,5 +245,120 @@ describe('the preview of a draft', () => {
     expect(valueOf(sections, 'ISS')).toContain('2,00%')
     expect(valueOf(sections, 'Tributos aproximados')).toBe('6,00%')
     expect(formatBps(25)).toBe('0,25%')
+  })
+})
+
+describe('what a note is doing and what unblocks it', () => {
+  const base = {
+    status: 'SENT' as const,
+    lastError: null,
+    heldNoteAccessKey: null,
+    rejections: [],
+    dpsSeries: 1,
+    dpsNumber: 42,
+    sendAttempts: 1,
+  }
+
+  it('tells a wait from a send that did not finish and from a number held by another note', () => {
+    expect(noteSituation(base)).toBe('waiting')
+    expect(noteSituation({ ...base, lastError: 'HTTP 503' })).toBe('no_answer')
+    expect(
+      noteSituation({
+        ...base,
+        lastError: 'outra nota',
+        heldNoteAccessKey: 'K',
+      }),
+    ).toBe('held')
+    expect(
+      noteSituation({
+        ...base,
+        status: 'REJECTED',
+        rejections: [{ code: 'E0312', message: 'x' }],
+      }),
+    ).toBe('rejected')
+    expect(
+      noteSituation({
+        ...base,
+        status: 'REJECTED',
+        rejections: [{ code: '', message: 'encerrado' }],
+      }),
+    ).toBe('closed_without_note')
+  })
+
+  it('walks the stages of a send: queued, waiting for the answer, authorised, stopped', () => {
+    const states = (note: Parameters<typeof sendStages>[0]) =>
+      sendStages(note).map((stage) => stage.state)
+    expect(states({ ...base, sendAttempts: 0 })).toEqual([
+      'done',
+      'current',
+      'todo',
+    ])
+    expect(states(base)).toEqual(['done', 'done', 'current'])
+    expect(states({ ...base, status: 'AUTHORIZED' })).toEqual([
+      'done',
+      'done',
+      'done',
+    ])
+    expect(states({ ...base, lastError: 'HTTP 503' })).toEqual([
+      'done',
+      'done',
+      'blocked',
+    ])
+    expect(sendStages({ ...base, sendAttempts: 3 })[1]?.label).toBe(
+      'Enviada ao sistema nacional (3 tentativas)',
+    )
+    expect(sendStages(base)[0]?.label).toBe(
+      'Numerada e assinada: série 1, número 42',
+    )
+  })
+
+  it('names a note by its number, then by its declaration, and a draft as a draft', () => {
+    const named = { nfseNumber: null, dpsSeries: null, dpsNumber: null }
+    expect(
+      noteTitle({ ...named, status: 'AUTHORIZED', nfseNumber: '41' }),
+    ).toBe('NFS-e nº 41')
+    expect(noteTitle({ ...named, status: 'DRAFT' })).toBe('NFS-e em rascunho')
+    expect(
+      noteTitle({ ...named, status: 'SENT', dpsSeries: 1, dpsNumber: 42 }),
+    ).toBe('Declaração 1-42')
+    expect(noteTitle({ ...named, status: 'AUTHORIZED' })).toBe(
+      'NFS-e sem número',
+    )
+  })
+
+  it('sends each blocker to the place that fixes it, and an unknown one nowhere', () => {
+    expect(blockerFix('certificate_missing')).toEqual({
+      kind: 'settings',
+      hash: 'certificado-digital',
+    })
+    expect(blockerFix('lines_without_codes')).toEqual({
+      kind: 'settings',
+      hash: 'codigos-fiscais',
+    })
+    expect(blockerFix('customer_tax_id_invalid')).toEqual({ kind: 'customer' })
+    expect(blockerFix('erp_issues_notes')).toEqual({ kind: 'erp' })
+    expect(blockerFix('material_lines')).toBeNull()
+    expect(blockerFix('a_code_from_a_newer_api')).toBeNull()
+  })
+
+  it('counts a typed access key and accepts it only when complete', () => {
+    const key = '3550308221122233300018100000000000122612000015A7K3'
+    expect(accessKeyProgress('')).toEqual({ length: 0, valid: false })
+    expect(accessKeyProgress('3550 3082')).toEqual({ length: 8, valid: false })
+    expect(accessKeyProgress(` NFS${key} `)).toEqual({
+      length: 50,
+      valid: true,
+    })
+  })
+
+  it('summarises several notes and says nothing for one', () => {
+    const label = (status: string) => status
+    expect(notesSummary([{ status: 'DRAFT' }], label)).toBeNull()
+    expect(
+      notesSummary(
+        [{ status: 'AUTHORIZED' }, { status: 'DRAFT' }, { status: 'DRAFT' }],
+        label,
+      ),
+    ).toBe('3 notas (authorized: 1, draft: 2)')
   })
 })

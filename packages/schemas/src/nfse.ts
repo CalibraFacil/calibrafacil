@@ -387,12 +387,24 @@ export const LIVE_NFSE_DOCUMENT_STATUSES = [
 export const NFSE_DOCUMENT_STATUS = defineStatusVocabulary(
   NFSE_DOCUMENT_STATUSES,
   {
-    DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
-    SENT: { label: uiText("Enviada"), tone: "info" },
-    AUTHORIZED: { label: uiText("Autorizada"), tone: "ok" },
-    REJECTED: { label: uiText("Rejeitada"), tone: "critical" },
-    CANCELED: { label: uiText("Cancelada"), tone: "neutral" },
-    SUBSTITUTED: { label: uiText("Substituída"), tone: "neutral" },
+    DRAFT: { label: uiText("Rascunho"), tone: "neutral", glyph: "planned" },
+    SENT: { label: uiText("Enviada"), tone: "info", glyph: "waiting" },
+    AUTHORIZED: { label: uiText("Autorizada"), tone: "ok", glyph: "done" },
+    REJECTED: {
+      label: uiText("Rejeitada"),
+      tone: "critical",
+      glyph: "refused",
+    },
+    CANCELED: {
+      label: uiText("Cancelada"),
+      tone: "neutral",
+      glyph: "canceled",
+    },
+    SUBSTITUTED: {
+      label: uiText("Substituída"),
+      tone: "neutral",
+      glyph: "returned",
+    },
   },
 );
 

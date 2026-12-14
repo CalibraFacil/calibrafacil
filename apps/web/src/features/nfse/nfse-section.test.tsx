@@ -9,7 +9,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   listDocuments: vi.fn(),
@@ -31,6 +31,19 @@ const toasts = vi.hoisted(() => ({
 }))
 
 vi.mock('@calibra-facil/ui/toast-facade', () => ({ toast: toasts }))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    to,
+    hash,
+    params: _params,
+    ...rest
+  }: React.PropsWithChildren<Record<string, unknown>>) => (
+    <a href={`${String(to)}${hash ? `#${String(hash)}` : ''}`} {...rest}>
+      {children}
+    </a>
+  ),
+}))
 
 vi.mock('@/utils/api', () => ({
   calibraApi: { nfse: mocks },
@@ -90,6 +103,17 @@ function renderSection(canManage = true) {
   )
 }
 
+const NO_CHECK = {
+  canIssue: true,
+  environment: 'restricted_production',
+  noteCount: 1,
+  blockers: [],
+}
+
+beforeEach(() => {
+  mocks.checkIssue.mockResolvedValue(NO_CHECK)
+})
+
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
@@ -103,6 +127,7 @@ describe('NfseSection', () => {
       await screen.findByText(/Nenhuma NFS-e para este documento/),
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Vincular NFS-e' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Emitir NFS-e' })).toBeTruthy()
     expect(mocks.listDocuments).toHaveBeenCalledWith({
       query: { billingDocumentId: 7 },
     })
@@ -177,7 +202,9 @@ describe('NfseSection', () => {
       await screen.findByRole('button', { name: 'Vincular NFS-e' }),
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Vincular nota' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Vincular nota' }),
+    )
     expect(
       await screen.findByText(
         'Informe a chave de acesso ou envie o XML da NFS-e',
@@ -186,8 +213,13 @@ describe('NfseSection', () => {
     expect(mocks.linkDocument).not.toHaveBeenCalled()
 
     fireEvent.change(screen.getByLabelText('Chave de acesso'), {
+      target: { value: KEY.slice(0, 20) },
+    })
+    expect(screen.getByText('20 de 50')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Chave de acesso'), {
       target: { value: KEY },
     })
+    expect(screen.getByText('Chave completa')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Vincular nota' }))
     await waitFor(() => expect(mocks.linkDocument).toHaveBeenCalledTimes(1))
     expect(mocks.linkDocument.mock.calls[0]?.[0]).toEqual({
@@ -217,7 +249,7 @@ describe('NfseSection', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Vincular NFS-e' }),
     )
-    fireEvent.change(screen.getByLabelText('Chave de acesso'), {
+    fireEvent.change(await screen.findByLabelText('Chave de acesso'), {
       target: { value: KEY },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Vincular nota' }))
@@ -232,13 +264,14 @@ describe('NfseSection', () => {
     mocks.removeDocument.mockResolvedValue(undefined)
     renderSection()
     const card = await screen.findByTestId('nfse-9')
-    fireEvent.click(within(card).getByRole('button', { name: 'Desvincular' }))
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Mais ações da NFS-e nº 12' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'Desvincular' }),
+    )
     expect(await screen.findByText(/A nota em si não muda/)).toBeTruthy()
-    const confirm = screen
-      .getAllByRole('button', { name: 'Desvincular' })
-      .at(-1)
-    if (!confirm) throw new Error('no confirm button')
-    fireEvent.click(confirm)
+    fireEvent.click(screen.getByRole('button', { name: 'Desvincular' }))
     await waitFor(() =>
       expect(mocks.removeDocument).toHaveBeenCalledWith({ params: { id: 9 } }),
     )
@@ -286,9 +319,15 @@ describe('NfseSection', () => {
     })
     renderSection()
     const card = await screen.findByTestId('nfse-9')
-    fireEvent.click(
-      within(card).getByRole('button', { name: 'Conferir de novo' }),
-    )
+    const again = async () => {
+      fireEvent.click(
+        within(card).getByRole('button', { name: 'Mais ações da NFS-e nº 12' }),
+      )
+      fireEvent.click(
+        await screen.findByRole('menuitem', { name: 'Conferir de novo' }),
+      )
+    }
+    await again()
     await waitFor(() =>
       expect(toasts.warning).toHaveBeenCalledWith(
         expect.stringContaining('foi cancelada'),
@@ -299,9 +338,7 @@ describe('NfseSection', () => {
     mocks.importDocument.mockRejectedValueOnce(
       new Error('O sistema nacional da NFS-e recusou o certificado digital'),
     )
-    fireEvent.click(
-      within(card).getByRole('button', { name: 'Conferir de novo' }),
-    )
+    await again()
     await waitFor(() =>
       expect(toasts.error).toHaveBeenCalledWith(
         'O sistema nacional da NFS-e recusou o certificado digital',
