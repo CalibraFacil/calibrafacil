@@ -197,6 +197,7 @@ export async function seedCustomers(ctx: SeedContext): Promise<CustomerIds> {
       name: entry.name,
       tradeName: entry.tradeName,
       taxId,
+      country: "BR",
       phone: entry.phone,
       address: entry.address,
     });
