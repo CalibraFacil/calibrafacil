@@ -106,6 +106,12 @@ export const syncBootstrapResponseSchema = z.object({
   organization: z.object({
     id: z.string(),
     type: z.string(),
+    /**
+     * The laboratory's IANA time zone: the desktop reads "today" and overdue
+     * in it while offline. Absent from a cloud that predates the setting (the
+     * default zone, America/Sao_Paulo).
+     */
+    timeZone: z.string().optional(),
   }),
   activeUnits: z.array(
     z.object({

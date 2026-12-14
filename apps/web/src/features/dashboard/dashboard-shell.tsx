@@ -39,6 +39,7 @@ import { isDesktopRuntime } from '@/runtime/desktop'
 import { getDashboardBootstrapState } from './dashboard-bootstrap-model'
 import { isFocusRoute } from '@/app/router/focus-route'
 import { applyLabTimeZone } from './lab-time-zone'
+import { useDesktopLabTimeZone } from '@/runtime/desktop-lab-time-zone'
 
 export function DashboardLayout() {
   const location = useLocation()
@@ -60,7 +61,12 @@ export function DashboardLayout() {
 
   // Every date on screen is read in the active laboratory's zone: set it before
   // the pages under this layout render (the formatters read it when they run).
-  const labZone = applyLabTimeZone(activeOrg)
+  // On the desktop offline the cloud's organization is out of reach: the
+  // local server's snapshot of it carries the zone.
+  const desktopZone = useDesktopLabTimeZone()
+  const labZone = applyLabTimeZone({
+    timeZone: activeOrg?.timeZone ?? desktopZone,
+  })
 
   const storedOrgId = getStoredDashboardOrganizationId()
   const pathname = location.pathname

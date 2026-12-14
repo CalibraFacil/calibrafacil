@@ -5,6 +5,7 @@ import {
   type ReferenceStandardStatus,
 } from "@calibra-facil/schemas/machines";
 import type { LocalDatabase } from "./database";
+import { readLocalLabTimeZone } from "./tenant-snapshot";
 import { stableLocalNumericId } from "./ids";
 import { toRecord } from "@calibra-facil/shared/record";
 
@@ -139,7 +140,9 @@ LIMIT @limit OFFSET @offset
     .all(pageParams);
 
   return {
-    data: rows.map(toLocalStandard),
+    data: rows.map((row) =>
+      toLocalStandard(row, readLocalLabTimeZone(database)),
+    ),
     pagination: {
       page,
       limit,
@@ -154,7 +157,7 @@ export function getLocalStandardDetail(
   identifier: string,
 ): LocalStandard | null {
   const row = resolveLocalStandardRow(database, identifier);
-  return row ? toLocalStandard(row) : null;
+  return row ? toLocalStandard(row, readLocalLabTimeZone(database)) : null;
 }
 
 /**
@@ -274,7 +277,10 @@ function parseTrailingNumericIdentifier(identifier: string): number | null {
   return Number.isSafeInteger(value) && value > 0 ? value : null;
 }
 
-function toLocalStandard(row: LocalStandardRow): LocalStandard {
+function toLocalStandard(
+  row: LocalStandardRow,
+  timeZone: string,
+): LocalStandard {
   const snapshot = safeParseRecord(row.snapshot_json);
   const nextCalibrationDate =
     getString(snapshot, "nextCalibrationDate") ??
@@ -282,7 +288,7 @@ function toLocalStandard(row: LocalStandardRow): LocalStandard {
     row.pulled_at;
   const calibrationDate =
     getString(snapshot, "calibrationDate") ?? row.pulled_at;
-  const expiry = computeExpiry(nextCalibrationDate);
+  const expiry = computeExpiry(nextCalibrationDate, timeZone);
 
   return {
     id: row.remote_id ?? stableLocalNumericId(row.id),
@@ -318,10 +324,14 @@ function toLocalStandard(row: LocalStandardRow): LocalStandard {
   };
 }
 
-function computeExpiry(nextCalibrationDate: string) {
+function computeExpiry(nextCalibrationDate: string, timeZone: string) {
   // Valid THROUGH the certificate day, counted in laboratory days (the same
   // rule the cloud lists and the execution check use).
-  const days = standardDaysUntilExpiry(nextCalibrationDate);
+  const days = standardDaysUntilExpiry(
+    nextCalibrationDate,
+    new Date(),
+    timeZone,
+  );
   if (days === null) {
     return { isExpired: false, daysUntilExpiry: 0 };
   }
