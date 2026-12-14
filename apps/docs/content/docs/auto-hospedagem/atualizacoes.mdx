@@ -84,7 +84,42 @@ As notas que pedem ação do operador ficam em
 uma seção por salto de versão; o resto está no changelog. O `DEPLOYMENT.md` não traz notas para
 as versões 0.4.1 a 0.5.1.
 
-### De 0.3.x para 0.4.0
+### De 0.5.x para 0.6.0
+
+O `init` aplica sozinho as migrações 0143 a 0149. Nenhuma pede um passo manual no banco; a 0149
+reescreve colunas de 21 tabelas e é a única que segura uma tabela por mais que um instante. Faça
+o backup antes, como sempre.
+
+- **Envio automático (0143 a 0146).** O envio em **Certificado aprovado** passa a acontecer quando
+  o certificado é emitido. Uma OS que ainda não pode ser enviada fica numa tabela nova,
+  `automatic_send_open_order`, preenchida a partir do histórico, e a tarefa agendada
+  `automatic-send` (a cada cinco minutos) a avalia de novo. Uma OS cobra as calibrações dela, uma
+  vez só ([Pronto para faturar](../financeiro/pronto-para-faturar.mdx)).
+- **Organismo de acreditação (0147).** Todo laboratório que já declarava acreditação é marcado
+  como acreditado pela Cgcre, e os certificados dele saem como antes, com o selo RBC. Um
+  laboratório acreditado por outro organismo escolhe o dele em **Configurações → Organização**
+  antes de emitir de novo; até lá, os certificados novos saem com o selo da Cgcre. Os
+  certificados já emitidos não mudam.
+- **Moeda (0148).** A organização, as ordens de serviço e os materiais ganham uma moeda, real
+  brasileiro para tudo o que já existe. Um laboratório que cobra em outra moeda a escolhe antes
+  de criar preços nela ([Moeda](../plataforma/organizacao-e-membros.mdx#moeda)).
+- **Fuso horário (0149).** A organização ganha `time_zone`, `America/Sao_Paulo` para todas. A
+  mesma migração converte 21 colunas de data escolhida (CAPA, escopo, competências, treinamentos,
+  ensaios de proficiência, solicitações, contratos, instalação, garantia e períodos de impacto
+  fora de tolerância) de `timestamp` para `date`, mantendo o dia que cada linha indicava, com um
+  bloqueio breve em cada tabela. Um laboratório fora do horário de Brasília escolhe o fuso logo
+  depois da atualização ([Fuso horário](../plataforma/organizacao-e-membros.mdx#fuso-horário)).
+  As conexões continuam em UTC: o fuso do laboratório não é do banco nem do processo
+  ([Banco de dados e papéis](./banco-de-dados.mdx)).
+- **SSO num botão (opcional).** `SSO_DEFAULT_ORGANIZATION` com o slug do laboratório transforma o
+  SSO dele num botão na tela de entrada. Deixe vazia numa instalação com vários laboratórios
+  ([Referência de configuração](./configuracao.mdx#autenticação)).
+- **Pré-visualização do certificado.** O app e o portal mostram o PDF com o pdf.js, que o busca no
+  armazenamento. Fora do Cloudflare R2, acrescente a origem do seu armazenamento a `connect-src`
+  e `frame-src` e uma regra de CORS no bucket; sem isso, a pré-visualização usa o visualizador
+  de PDF do navegador ([Frontends](./implantacao.mdx#frontends)).
+- **Desktop.** Atualize o app desktop: o de antes conta o dia, sem conexão, no horário de
+  Brasília.
 
 O `init` aplica sozinho as migrações 0125 a 0139. São curtas, exceto a 0138, que converte as
 colunas de valor de `reference_standard` de `real` para `double precision` (um bloqueio breve numa
@@ -138,6 +173,7 @@ A lista completa, com o que os laboratórios vão notar, está no `DEPLOYMENT.md
   Fora do compose, com a aplicação antiga ainda no ar, rode o `init` como dono com
   `DATABASE_OWNER_URL=<a DATABASE_URL de hoje>` e `DATABASE_URL=postgres://calibra_app:<senha nova>@host/db`;
   depois aponte a API e o worker para essas duas URLs e reinicie.
+
 - **A Vercel deixou de ser alvo de implantação.** A API roda no Bun e as tarefas esperam na fila
   do banco. `BACKGROUND_JOBS_MODE=vercel` e `inline` são recusados (use `queue` com o worker, ou
   `local` em desenvolvimento), assim como qualquer variável `DOCUMENT_WORKER_*`. `VERCEL` não
