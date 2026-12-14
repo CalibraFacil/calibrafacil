@@ -410,8 +410,8 @@ msgid "O cálculo de incerteza sai pronto"
 msgstr "El cálculo de incertidumbre sale listo"
 
 #: apps/site/src/components/landing/certificate-section.tsx
-msgid "O certificado CAL-2026-0093, em português, gerado pelo modelo de certificado do sistema, que também os emite em inglês, francês e espanhol."
-msgstr "El certificado CAL-2026-0093, en portugués, generado por la plantilla de certificado del sistema, que también los emite en inglés, francés y español."
+msgid "O certificado CAL-2026-0093, em português, gerado pelo modelo de certificado do sistema, que também o emite em inglês, francês e espanhol."
+msgstr "El certificado CAL-2026-0093 en español de México, generado por la plantilla de certificado del sistema, que también lo emite en portugués, inglés y francés."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O certificado no idioma do cliente"
@@ -438,8 +438,8 @@ msgid "O motor refaz cada número"
 msgstr "El motor rehace cada número"
 
 #: apps/site/src/head.ts
-msgid "O painel do sistema do laboratório de calibração CalibraFácil, com dados fictícios."
-msgstr "El panel del sistema del laboratorio de calibración CalibraFácil, con datos ficticios."
+msgid "A tela inicial do sistema do laboratório de calibração CalibraFácil, com as calibrações que aguardam revisão, em dados fictícios."
+msgstr "La pantalla de inicio del sistema del laboratorio de calibración CalibraFácil, en portugués, con las calibraciones que esperan revisión; los datos son ficticios."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "O próprio banco recusa toda consulta que não informe o laboratório."
@@ -631,7 +631,7 @@ msgstr "Tipo"
 
 #: apps/site/src/components/landing/shots.ts
 msgid "Título do certificado: Certificado de Calibração, CAL-2026-0093."
-msgstr "Título del certificado: Certificado de Calibração, CAL-2026-0093."
+msgstr "Título del certificado: Certificado de Calibración, CAL-2026-0093."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Todos são rascunhos: o metrologista revisa e publica."

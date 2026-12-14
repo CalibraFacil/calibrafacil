@@ -98,19 +98,20 @@ describe("English home page", () => {
     expect(BUDGET_POINT.nominal).toBe(10);
   });
 
-  it("shows the app's English screenshots and the shared pt-BR certificate", () => {
+  it("shows the app and the certificate in English", () => {
     const files = imageFiles(HOME);
-    const app = files.filter((path) => !path.startsWith("/shots/cert-"));
-    const certificate = files.filter((path) => path.startsWith("/shots/cert-"));
-    expect(app.length).toBeGreaterThan(0);
-    expect(app.filter((path) => !path.startsWith("/shots/en/"))).toEqual([]);
+    const certificate = files.filter((path) =>
+      path.startsWith("/shots/en/cert-"),
+    );
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((path) => !path.startsWith("/shots/en/"))).toEqual([]);
     expect(certificate.length).toBeGreaterThan(0);
     for (const file of files) {
       const path = fileURLToPath(new URL(`../public${file}`, import.meta.url));
       expect(() => readFileSync(path), file).not.toThrow();
     }
     expect(text(section(HOME, "certificado"))).toContain(
-      "Certificate CAL-2026-0093, in Portuguese,",
+      "Certificate CAL-2026-0093 in English,",
     );
   });
 

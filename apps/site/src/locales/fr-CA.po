@@ -81,7 +81,7 @@ msgstr "La politique tenant_isolation, générée pour chaque table du laboratoi
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A primeira página do certificado CAL-2026-0093, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Marte AUY220, série UWRAZ1FHN, identificação LCB-BAL-009; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; e a seção 7, resultados da calibração em gramas: {results}."
-msgstr "La première page du certificat CAL-2026-0093, en portugais, du titre aux résultats : client Laticínios Coxilha Branca Ltda; article Balança Analítica Marte AUY220, numéro de série UWRAZ1FHN, identification LCB-BAL-009; étalonnage le {date} au Laboratório Modelo; méthode d’étalonnage d’un instrument de pesage à fonctionnement non automatique par erreur d’indication (EURAMET cg-18); ambiance à {temperature} °C et {humidity}; le jeu de poids étalons E2, certificat LRM-0412/26, valide jusqu’au {validUntil}; le code QR de vérification d’authenticité, avec l’adresse portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; et la section 7, résultats de l’étalonnage en grammes : {results}."
+msgstr "La première page du certificat CAL-2026-0093, du titre aux résultats : client Laticínios Coxilha Branca Ltda; article Balança Analítica Marte AUY220, numéro de série UWRAZ1FHN, identification LCB-BAL-009; étalonnage le {date} au Laboratório Modelo; méthode d’étalonnage d’un instrument de pesage à fonctionnement non automatique par erreur d’indication (EURAMET cg-18); ambiance à {temperature} °C et {humidity}; le jeu de poids étalons E2, certificat LRM-0412/26, valide jusqu’au {validUntil}; le code QR de vérification d’authenticité, avec l’adresse portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; et la section 7, résultats de l’étalonnage en grammes : {results}."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: {results}."
@@ -410,8 +410,8 @@ msgid "O cálculo de incerteza sai pronto"
 msgstr "Le calcul d’incertitude est prêt"
 
 #: apps/site/src/components/landing/certificate-section.tsx
-msgid "O certificado CAL-2026-0093, em português, gerado pelo modelo de certificado do sistema, que também os emite em inglês, francês e espanhol."
-msgstr "Le certificat CAL-2026-0093, en portugais, généré par le modèle de certificat du système, qui les émet aussi en anglais, en français et en espagnol."
+msgid "O certificado CAL-2026-0093, em português, gerado pelo modelo de certificado do sistema, que também o emite em inglês, francês e espanhol."
+msgstr "Le certificat CAL-2026-0093 en français canadien, généré par le modèle de certificat du système, qui l’émet aussi en portugais, en anglais et en espagnol."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O certificado no idioma do cliente"
@@ -438,8 +438,8 @@ msgid "O motor refaz cada número"
 msgstr "Le moteur refait chaque nombre"
 
 #: apps/site/src/head.ts
-msgid "O painel do sistema do laboratório de calibração CalibraFácil, com dados fictícios."
-msgstr "Le tableau de bord du système de laboratoire d’étalonnage CalibraFácil, en portugais, avec des données fictives."
+msgid "A tela inicial do sistema do laboratório de calibração CalibraFácil, com as calibrações que aguardam revisão, em dados fictícios."
+msgstr "L’écran d’accueil du système de laboratoire d’étalonnage CalibraFácil, en portugais, avec les étalonnages en attente de révision, sur des données fictives."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "O próprio banco recusa toda consulta que não informe o laboratório."
@@ -631,7 +631,7 @@ msgstr "Type"
 
 #: apps/site/src/components/landing/shots.ts
 msgid "Título do certificado: Certificado de Calibração, CAL-2026-0093."
-msgstr "Titre du certificat : Certificado de Calibração, CAL-2026-0093."
+msgstr "Titre du certificat : Certificat d’étalonnage, CAL-2026-0093."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Todos são rascunhos: o metrologista revisa e publica."

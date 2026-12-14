@@ -21,7 +21,6 @@ export type ShotSpec = {
   phone?: Variant;
   tablet?: Variant;
   themed?: boolean;
-  localized?: boolean;
 };
 
 const PHONE_MEDIA = "(max-width: 639px)";
@@ -34,16 +33,12 @@ const FOLDERS = {
   es: "/shots/es/",
 } as const satisfies Record<Locale, string>;
 
-function shotLocale(spec: ShotSpec): Locale {
-  return spec.localized === false ? "pt-BR" : pageLocale();
+function folder(): string {
+  return FOLDERS[pageLocale()];
 }
 
-function folder(spec: ShotSpec): string {
-  return FOLDERS[shotLocale(spec)];
-}
-
-function heightOf(spec: ShotSpec, variant: Variant): number {
-  return variant.heights?.[shotLocale(spec)] ?? variant.height;
+function heightOf(variant: Variant): number {
+  return variant.heights?.[pageLocale()] ?? variant.height;
 }
 
 function file(
@@ -79,7 +74,7 @@ function Picture({
   imgClassName?: string;
 }) {
   const { desktop, phone, tablet } = spec;
-  const dir = folder(spec);
+  const dir = folder();
   const directed = [
     phone ? { key: "phone", media: PHONE_MEDIA, variant: phone } : null,
     tablet ? { key: "tablet", media: TABLET_MEDIA, variant: tablet } : null,
@@ -101,7 +96,7 @@ function Picture({
           srcSet={srcSet(dir, variant, theme, "webp")}
           sizes={variant.sizes}
           width={variant.width}
-          height={heightOf(spec, variant)}
+          height={heightOf(variant)}
         />
       ))}
       <img
@@ -109,7 +104,7 @@ function Picture({
         srcSet={srcSet(dir, desktop, theme, "webp")}
         sizes={desktop.sizes}
         width={desktop.width}
-        height={heightOf(spec, desktop)}
+        height={heightOf(desktop)}
         alt={spec.alt}
         loading="lazy"
         decoding="async"

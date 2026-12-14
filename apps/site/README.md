@@ -58,9 +58,10 @@ prerender activates each page's catalog before rendering it, and writes its `<ht
 is what `main.tsx` reads to activate the same catalog before hydrating; the shared number
 formatters follow (`1,5` in pt-BR and French, `1.5` in English and in Spanish, written as
 `es-419`). The user documentation (`/docs`) is in pt-BR and English: the French and Spanish
-pages link to the English one. The demo certificate was issued in pt-BR,
-so its crops are shared by every language and the other pages say so in its caption, along with
-the languages certificates can be issued in.
+pages link to the English one. Each page shows the demo certificate in its own language (the
+French page in Canadian French, the Spanish page in Mexican Spanish, which writes the decimal point
+as the page does), and the other pages' caption names that language and the other
+three.
 
 The one `404.html` (Cloudflare serves it for every missing path, `/en/...`, `/fr/...` and `/es/...`
 included) is the pt-BR page with a line in English, French and Spanish that leads to each home
@@ -72,13 +73,28 @@ reader came from, and it never guesses from the browser.
 `public/shots` holds the app as the pt-BR page shows it, and `public/shots/en`, `/fr` and `/es` as
 the English, French and Spanish pages show it, under the same names
 (`src/components/landing/shots.ts`, which records each language's capture height where it
-differs). The certificate crops (`cert-*`) are shared: the demo certificate was issued in pt-BR.
-`scripts/capture-shots.mjs` captures them from the running dev stack, read-only (see the comment
-at its top), one language per run (`--locale pt-BR|en|fr-CA|es`):
+differs). Point the dev stack at a throwaway copy of the seeded demo database, never the shared
+one: both `DATABASE_URL` and `DATABASE_OWNER_URL` name the copy, and you drop it by name
+afterwards. `scripts/capture-shots.mjs` captures the app from it, one language per run
+(`--locale pt-BR|en|fr-CA|es`, `--only record,portal,verify,portal-cert,og`): it signs in through
+Mailpit, aborts every other request that is not a GET and freezes the clock. The pt-BR run also
+writes `public/og-image.jpg`, the lab app's home at 1200×630, shared by every language.
 
 ```bash
-pnpm services:up && pnpm dev:isolated        # note the web and portal ports it prints
+docker exec calibra-facil-postgres-1 createdb -U calibra -T calibra calibra_shots
+pnpm services:up && pnpm dev:isolated        # with both database URLs on calibra_shots
 node apps/site/scripts/capture-shots.mjs --locale fr-CA --web http://localhost:5193 --portal http://localhost:5194
+```
+
+The certificate crops (`cert-*`) come from the demo calibration's frozen certificate input, rendered
+through the certificate layout in each page's language (`es-MX` for the Spanish page) and converted by Gotenberg, with no write
+anywhere. `scripts/capture-certificate.mjs` writes all four languages:
+
+```bash
+docker exec calibra-facil-postgres-1 psql -U calibra -d calibra_shots -Atc \
+  "select input from certificate_input where job_id = (select id from calibration_job where job_id = 'CAL-2026-0093')" > /tmp/certificate-input.json
+node apps/site/scripts/capture-certificate.mjs --input /tmp/certificate-input.json
+docker exec calibra-facil-postgres-1 dropdb -U calibra calibra_shots
 ```
 
 ## Tests
