@@ -1178,6 +1178,7 @@ export const dashboardRoutes = {
     title: msg`Fabricantes e modelos`,
     headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
+    countryModule: 'inmetro',
   },
 
   '/dashboard/settings/certificate-numbering': {

@@ -50,6 +50,7 @@ import {
   withCatalogOption,
   withoutCatalog,
 } from '@/features/assets/catalog-form'
+import { useCountryModuleEnabled } from '@/hooks/use-lab-country'
 import { InstrumentModelPicker } from '@/features/assets/components/instrument-model-picker'
 import {
   CatalogSuggestions,
@@ -118,10 +119,10 @@ export function AssetEditForm({
   const [pickedOption, setPickedOption] = useState<
     CatalogOption | null | undefined
   >(undefined)
-  const catalogAvailable = useOperationAvailability(
-    'instrumentCatalog',
-    'search',
-  ).available
+  const inmetroEnabled = useCountryModuleEnabled('inmetro')
+  const catalogAvailable =
+    useOperationAvailability('instrumentCatalog', 'search').available &&
+    inmetroEnabled
   const storedModel = useInstrumentCatalogModel(
     asset.modelId ?? null,
     catalogAvailable && pickedOption === undefined,

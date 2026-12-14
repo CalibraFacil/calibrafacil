@@ -72,6 +72,7 @@ import {
   withCatalogOption,
   withoutCatalog,
 } from '@/features/assets/catalog-form'
+import { useCountryModuleEnabled } from '@/hooks/use-lab-country'
 import { InstrumentModelPicker } from '@/features/assets/components/instrument-model-picker'
 import {
   CatalogSuggestions,
@@ -150,10 +151,10 @@ export function AssetCreateForm({
   const [customerSearch, setCustomerSearch] = useState('')
   const [assetTypeSearch, setAssetTypeSearch] = useState('')
   const [catalogOption, setCatalogOption] = useState<CatalogOption | null>(null)
-  const catalogAvailable = useOperationAvailability(
-    'instrumentCatalog',
-    'search',
-  ).available
+  const inmetroEnabled = useCountryModuleEnabled('inmetro')
+  const catalogAvailable =
+    useOperationAvailability('instrumentCatalog', 'search').available &&
+    inmetroEnabled
 
   const { data: customersData, isLoading: customersLoading } =
     useNewAssetCustomersData(customerSearch)
