@@ -17,7 +17,10 @@ function VocabularyStatusBadge<S extends string>({
   const known = vocabulary.parse(status)
 
   return (
-    <StatusBadge tone={known ? vocabulary.tone(known) : 'neutral'}>
+    <StatusBadge
+      glyph={known ? vocabulary.glyph(known) : undefined}
+      tone={known ? vocabulary.tone(known) : 'neutral'}
+    >
       {known ? vocabulary.label(known) : status}
     </StatusBadge>
   )
