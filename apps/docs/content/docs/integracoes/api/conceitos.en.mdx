@@ -170,7 +170,7 @@ Other failures (missing or invalid key, scope, validation, request limit) answer
 | `403` | The key lacks the scope, comes from a blocked address, or the organization is suspended or deleted. |
 | `404` | The resource does not exist in that laboratory. |
 | `409` | A state or idempotency conflict (for example, approving a calibration that is not in review). |
-| `422` | A laboratory rule refused the operation (expired standard, technician without competence, accredited scope violation). |
+| `422` | A laboratory rule refused the operation (expired standard, technician without competence, result outside the scope of accreditation without the confirmation). |
 | `429` | Request limit. |
 
 The `code` is stable: handle it, not the text, which is **always in Portuguese** and may change.

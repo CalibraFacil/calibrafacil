@@ -169,7 +169,7 @@ Outras falhas (chave ausente ou inválida, escopo, validação, limite de requis
 | `403` | A chave não tem o escopo, vem de um endereço não permitido, ou a organização está suspensa ou excluída. |
 | `404` | O recurso não existe nesse laboratório. |
 | `409` | Conflito de estado ou de idempotência (por exemplo, aprovar uma calibração que não está em revisão). |
-| `422` | Uma regra do laboratório recusou a operação (padrão vencido, técnico sem competência, violação do escopo acreditado). |
+| `422` | Uma regra do laboratório recusou a operação (padrão vencido, técnico sem competência, resultado fora do escopo da acreditação sem a confirmação). |
 | `429` | Limite de requisições. |
 
 O `code` é estável: trate-o, e não o texto, que está **sempre em português** e pode mudar. Os

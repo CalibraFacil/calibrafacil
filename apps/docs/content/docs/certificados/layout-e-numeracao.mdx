@@ -82,30 +82,33 @@ enquanto elas não estão implementadas o certificado não imprime arte nenhuma 
 nome e o número, como texto, no lugar onde ficaria o selo. O número nunca é encurtado nem convertido;
 aceita letras, números, espaços e os separadores `. , - / ( ) # :`, até 64 caracteres.
 
-O certificado leva o símbolo de acreditação só quando **tudo** isto é verdade na aprovação:
-
-- a acreditação do laboratório está ativa, com organismo e número, e a data está dentro da vigência;
-- o método está no **escopo acreditado**;
-- ninguém liberou a emissão com justificativa de desvio do escopo;
-- a verificação do escopo (CMC) aprovou todos os pontos: nenhum fora do escopo, nenhuma incerteza
-  menor que a CMC e nenhum ponto que não pôde ser comparado.
+O certificado leva o símbolo de acreditação só quando a calibração está **dentro do escopo da
+acreditação** na aprovação: a acreditação do laboratório está ativa, com organismo e número, a data
+está dentro da vigência, e todos os pontos caem numa linha do escopo (grandeza, faixa, tipo de
+instrumento e método) com a incerteza não menor que a CMC. Não há chave por método. Com parte dos
+pontos fora do escopo, vale a regra do organismo (veja [Escopo da acreditação](../laboratorio/escopo-acreditado.mdx)).
 
 A decisão é tomada **uma vez, na aprovação**, e congelada: o selo não é reavaliado na hora de gerar o
 PDF nem na verificação pública. A tela da calibração diz por que o selo foi retido, e o registro do
 certificado mostra **Com o símbolo de acreditação** ou **Sem o símbolo de acreditação** na linha **Selo**.
-O escopo e as CMC se cadastram em [Escopo acreditado](../laboratorio/escopo-acreditado.mdx).
+O escopo e as CMC se cadastram em [Escopo da acreditação](../laboratorio/escopo-acreditado.mdx).
 
 Com a Cgcre e o selo, a primeira página mostra o símbolo, o cabeçalho corrido traz a frase de
 acreditação pela Cgcre com o número e as declarações finais incluem a do Acordo de Reconhecimento Mútuo
-da ILAC. Sem o selo, a declaração final diz que os resultados **não estão cobertos pela acreditação
-Cgcre/Inmetro**. Os certificados de um laboratório Cgcre saem exatamente como antes.
+da ILAC. Sem o selo (layout 1.3.0), o certificado não faz nenhuma menção à acreditação quando a
+calibração está toda fora do escopo ou o laboratório não tem acreditação; quando só parte dos pontos
+está fora, a declaração final diz **Este certificado é emitido fora do escopo da acreditação do
+laboratório.** Certificados congelados em layout anterior continuam com a frase da época (*não estão
+cobertos pela acreditação Cgcre/Inmetro*).
 
 ![Topo da primeira página de um certificado de laboratório Cgcre: a frase de acreditação pela Cgcre de acordo com a ABNT NBR ISO/IEC 17025 sob o número CAL 0123 no cabeçalho corrido, a identidade do laboratório e o selo RBC com CAL 0123](./accreditation-certificate-cgcre.webp)
 
 Com outro organismo e a acreditação aplicada, a primeira página mostra o bloco de texto, e o cabeçalho
 corrido diz *Laboratório de Calibração acreditado de acordo com a ISO/IEC 17025 pelo organismo de
 acreditação A2LA, sob o número 7486.01*. Nenhuma frase cita a Cgcre nem a ABNT NBR. Sem a acreditação,
-a declaração final diz que os resultados **não estão cobertos pela acreditação do laboratório (A2LA)**.
+o certificado segue a mesma regra de layout 1.3.0 (layouts anteriores diziam **não estão cobertos pela
+acreditação do laboratório (A2LA)**). Com a A2LA e outros organismos que permitem, uma calibração com
+parte dos pontos fora do escopo mantém a acreditação e marca esses pontos com **\***.
 
 ![Topo da primeira página de um certificado de laboratório A2LA: a frase de acreditação de acordo com a ISO/IEC 17025 pelo organismo de acreditação A2LA sob o número 7486.01 no cabeçalho corrido, a identidade do laboratório e, no lugar do selo, o bloco ISO/IEC 17025, A2LA, Acreditação nº 7486.01](./accreditation-certificate-a2la.webp)
 

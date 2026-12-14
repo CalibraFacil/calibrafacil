@@ -378,8 +378,8 @@ function CatalogStep({
       <p className="text-center text-xs text-muted-foreground">
         <Trans>
           Todos os modelos entram como{' '}
-          <span className="font-medium">Rascunho · Não acreditado</span> e
-          exigem a verificação do seu laboratório antes do uso.
+          <span className="font-medium">Rascunho</span> e exigem a
+          verificação do seu laboratório antes do uso.
         </Trans>
       </p>
     </div>
@@ -477,7 +477,7 @@ function ContextStep({
       <Panel className="p-4 sm:p-5">
         <PanelHeader
           title={entry.defaultName}
-          description={t`Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso.`}
+          description={t`Rascunho — exige a verificação do seu laboratório antes do uso.`}
         />
         <StatStrip
           columns={4}
