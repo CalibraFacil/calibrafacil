@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/auth.ts",
     "./client": "./src/auth-client.ts",
+    "./portal-client": "./src/portal-auth-client.ts",
     "./lab-access": "./src/lab-access.ts",
     "./error-messages": "./src/error-messages.ts",
     "./access": "./src/access.ts",
