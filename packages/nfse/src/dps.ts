@@ -1,9 +1,10 @@
-import type {
-  NfseEnvironment,
-  NfseIssRetention,
-  NfseSimplesOption,
-  NfseSimplesTaxRegime,
-  NfseSpecialTaxRegime,
+import {
+  nfseCompetenceRequiresIbsCbs,
+  type NfseEnvironment,
+  type NfseIssRetention,
+  type NfseSimplesOption,
+  type NfseSimplesTaxRegime,
+  type NfseSpecialTaxRegime,
 } from "@calibra-facil/schemas";
 import { isValidCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import { bpsToPercent, centsToDecimal } from "./money";
@@ -80,6 +81,7 @@ export const DPS_PROBLEMS = [
   "number_invalid",
   "competence_date_invalid",
   "competence_after_issue",
+  "competence_requires_ibscbs",
   "customer_tax_id_invalid",
   "customer_name_missing",
   "customer_address_incomplete",
@@ -108,6 +110,8 @@ export const DPS_PROBLEM_MESSAGES: Record<DpsProblem, string> = {
   competence_date_invalid: "A data de competência é inválida.",
   competence_after_issue:
     "A data de competência não pode ser posterior à data de emissão.",
+  competence_requires_ibscbs:
+    'A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, o que este sistema ainda não faz. Emita esta nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.',
   customer_tax_id_invalid:
     "O CNPJ ou CPF do cliente está em branco ou é inválido.",
   customer_name_missing:
@@ -247,8 +251,13 @@ export function findDpsProblems(input: DpsInput): DpsProblem[] {
     Number.isNaN(new Date(`${input.competenceDate}T00:00:00Z`).getTime())
   ) {
     problems.push("competence_date_invalid");
-  } else if (input.competenceDate > labDay(input.issuedAt)) {
-    problems.push("competence_after_issue");
+  } else {
+    if (input.competenceDate > labDay(input.issuedAt)) {
+      problems.push("competence_after_issue");
+    }
+    if (nfseCompetenceRequiresIbsCbs(input.competenceDate)) {
+      problems.push("competence_requires_ibscbs");
+    }
   }
 
   if (!customerRegistration(customer.taxId)) {

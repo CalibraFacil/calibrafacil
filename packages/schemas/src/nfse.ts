@@ -95,6 +95,12 @@ export const NFSE_DPS_SERIES_MAX = 49999;
 
 export const NFSE_ISS_RATE_MAX_BPS = 500;
 
+export const NFSE_IBSCBS_REQUIRED_FROM = "2027-01-01";
+
+export function nfseCompetenceRequiresIbsCbs(competenceDate: string): boolean {
+  return competenceDate >= NFSE_IBSCBS_REQUIRED_FROM;
+}
+
 export function lc116ItemOf(nationalTaxCode: string): string | null {
   if (!NFSE_NATIONAL_TAX_CODE.test(nationalTaxCode)) return null;
   return `${nationalTaxCode.slice(0, 2)}.${nationalTaxCode.slice(2, 4)}`;
