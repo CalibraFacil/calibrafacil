@@ -633,9 +633,9 @@ function isRowFormulaOf(formula: MethodFormula, fieldKey: string) {
 function splitPerPoint(displayValue: string): string[] | null {
   const trimmed = displayValue.trim()
   if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return null
-  return trimmed
-    .slice(1, -1)
-    .split(';')
+  const inner = trimmed.slice(1, -1)
+  return inner
+    .split(inner.includes(';') ? ';' : ', ')
     .map((part) => part.trim())
 }
 
