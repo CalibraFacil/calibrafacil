@@ -1,0 +1,119 @@
+---
+title: "The laboratory's country"
+description: "Where the laboratory is: what the country decides, how to choose it at setup and in Settings, when it stops changing, the confirmation after the upgrade and the modules that only exist in Brazil."
+---
+
+The **laboratory's country** decides how the system follows the rules of the place you work in:
+
+- the **identifiers** the laboratory and its customers enter (CNPJ in Brazil, SIREN in France,
+  USt-IdNr. in Germany, EIN in the United States…) and how each one is checked (see
+  [Identifiers and addresses](./identificadores-e-enderecos.mdx));
+- the **address format**: the fields, their order, the postal-code label and whether the state or
+  province is required;
+- the suggested **regional defaults**: currency, time zone, paper size and certificate language. Each
+  one still changes on its own;
+- the **modules** you see. NFS-e, ICP-Brasil signing, Inmetro portarias, Conta Azul and Omie only
+  exist in Brazil and are hidden in any other country.
+
+A Brazilian laboratory has nothing new to fill in: the CNPJ, the CEP and the state work as before.
+
+Only the **owner** and **administrators** choose or change the country.
+
+## Choosing the country at setup
+
+The first setup step asks **Where is your laboratory?**. The list suggests the country of your
+browser's language; type to search. Once you choose, the panel beside it shows that country's
+**regional defaults**, what **You'll be asked for** (the country's identifiers) and what is **Not
+used** there.
+
+![Step 1 of 3, Where is your laboratory?, with France chosen: the regional defaults (Euro, Europe/Paris, A4), the identifiers SIREN, TVA intracommunautaire, RCS and SIRET per unit, and NFS-e, ICP-Brasil signing, Inmetro portarias and Conta Azul and Omie struck through](./pais-onboarding.en.webp)
+
+**Another country** uses a **generic profile**: one free-text tax identifier with no check and an
+address with no format rules. Use it for a country that has no profile yet.
+
+The next steps ask for the **legal identity** (the chosen country's identifiers) and the **contacts**.
+When you finish, the laboratory's currency and time zone become the ones you confirmed.
+
+<Aside type="note">
+  Amounts are **never converted**. The currency you choose applies to prices,
+  quotes and invoices created from then on; see
+  [Currency](./organizacao-e-membros.mdx#currency).
+</Aside>
+
+## Changing it in Settings
+
+**Settings → Organization** (**General** in the side menu) has the **Country and region** section:
+the **Laboratory country**, that country's defaults (currency, paper and certificate language, each
+marked **Default for** the country when it matches) and the **Laboratory time zone**. When the time
+zone is not in the chosen country, the section says so and offers the country's time zone.
+
+![Country and region section of a laboratory in France: Laboratory country France, Euro (EUR), A4, English, time zone Europe/Paris and the notice that NFS-e, ICP-Brasil signing, Inmetro portarias, Conta Azul and Omie are not available and hidden](./pais-e-regiao.en.webp)
+
+Changing the country immediately changes the **Legal identity** and **Address** fields on the same
+screen. The currency and time zone do **not** change by themselves: the section shows the new
+country's default and you change each one in its own place (**Currency**, further down, and the time
+zone).
+
+### When the country stops changing
+
+After the **first certificate or billing document is issued**, the country becomes read-only. An
+issued document keeps the identifiers and address it was issued with, and changing the country after
+that would leave new and old documents following different laws. If the country was entered by
+mistake, ask support to change it (on a self-hosted instance, whoever runs the server).
+
+![The same section with the country read-only and the notice that the laboratory has already issued certificates or billing documents](./pais-bloqueado.en.webp)
+
+## Confirming the country after the upgrade
+
+Laboratories that used the system before this version were given a country inferred from their own
+settings. It is taken as certain only when the laboratory has a valid CNPJ, the currency is the real
+and the time zone is Brazilian. Otherwise the country comes from the currency and time zone (Canadian
+dollars with `America/Toronto` become Canada, for example), and an administrator confirms it on sign-in:
+
+![Confirm the laboratory's country dialog: We set your laboratory's country to Canada from its settings, with the Laboratory country list and the Later and Confirm Canada buttons](./pais-confirmacao.en.webp)
+
+- **Confirm** saves the country shown. If you pick another one from the list, the button becomes
+  **Save** with its name.
+- **Later** closes the dialog until your next session. Meanwhile the system uses the inferred country.
+
+People who are not administrators do not see the dialog. It does not appear in the desktop app;
+confirm it in the browser.
+
+## Modules that only exist in Brazil
+
+These modules depend on Brazilian law and are **hidden** when the laboratory is in another country:
+they disappear from the menu, the command palette and the settings search. In the **Setup** card,
+the ICP-Brasil certificate step becomes **Add a signing certificate**.
+
+| Module                  | What it includes                                                                       |
+| :---------------------- | :------------------------------------------------------------------------------------- |
+| **NFS-e**               | Electronic service invoice issuance and the laboratory's tax details.                  |
+| **ICP-Brasil signing**  | The ICP-Brasil A1 certificate step at setup and the Brazilian signing texts.           |
+| **Inmetro portarias**   | The portaria catalog, the permissionária authorization and the approved-model catalog. |
+| **Conta Azul and Omie** | The integrations with Brazilian ERPs, which only take amounts in reais.                |
+
+In the Settings menu of a laboratory in France, for example, there is no **NFS-e**, and **Modules**
+appears in the **Laboratory** group:
+
+![Settings menu of a laboratory in France: General, Units and governance, Modules, Members and invitations, with no NFS-e](./navegacao-fr.en.webp)
+
+Hiding **deletes nothing**: whatever the laboratory already had in these modules is kept. Opening the
+address of a hidden module says it **is not on for this laboratory**, with a link to **Modules**.
+
+### Settings → Modules
+
+If the laboratory uses one of these modules anyway (a group with a unit in Brazil, for example), an
+administrator turns it on in **Settings → Modules**. Each row says what the module includes, why it
+does not apply in the laboratory's country and whether it is **Hidden** or **On**.
+
+![Modules by country for a laboratory in France: NFS-e, ICP-Brasil signing, Inmetro portarias and Conta Azul and Omie, all Hidden, each with its reason and the switch off](./modulos.en.webp)
+
+In a laboratory in Brazil every module stays visible, and the screen only says so. People who are not
+administrators see the screen but cannot change the switches.
+
+## Next steps
+
+- [Identifiers and addresses](./identificadores-e-enderecos.mdx): the numbers of the laboratory, its
+  units and its customers, and each country's address.
+- [Customers from other countries](../cadastros/clientes.mdx#customers-from-other-countries).
+- [Organization and members](./organizacao-e-membros.mdx): the rest of the **Organization** screen.
