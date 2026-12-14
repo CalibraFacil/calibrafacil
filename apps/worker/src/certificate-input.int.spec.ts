@@ -20,6 +20,8 @@ import {
   memberVisualSignature,
   member,
   organization,
+  organizationUnit,
+  partyIdentifier,
   serviceOrderCertificateLink,
   user,
 } from "@calibra-facil/db/schema";
@@ -1044,6 +1046,224 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     );
     expect(fromFrozen.data.accredited).toBe(true);
     expect(isRecord(input.job.lab)).toBe(true);
+  });
+});
+
+describe("the country and identifiers frozen at approval", () => {
+  async function seedFrenchLab() {
+    const org = await seedOrg({ orgId: "org-1", userId: USER_ID });
+    const job = await seedIssuableJob({
+      organizationId: org.orgId,
+      unitId: org.unitId,
+      userId: org.userId,
+      customerName: "Musterwerk GmbH",
+    });
+    await db
+      .update(organization)
+      .set({
+        name: "Laboratoire Paris",
+        cnpj: null,
+        country: "FR",
+        countryConfirmed: true,
+        street: "rue de la Paix",
+        number: "12",
+        city: "Paris",
+        state: null,
+        cep: null,
+        postalCode: "75002",
+        technicalManagerTitle: "Responsable technique",
+      })
+      .where(eq(organization.id, org.orgId));
+    await db
+      .update(organizationUnit)
+      .set({
+        legalName: "Laboratoire Paris SAS — Lyon",
+        cnpj: null,
+        street: "quai Perrache",
+        number: "8",
+        city: "Lyon",
+        postalCode: "69002",
+      })
+      .where(eq(organizationUnit.id, org.unitId));
+    await db
+      .update(customer)
+      .set({
+        country: "DE",
+        taxId: "DE136695976",
+        address: {
+          country: "DE",
+          street: "Musterstraße",
+          number: "5",
+          city: "Berlin",
+          postalCode: "10115",
+        },
+      })
+      .where(eq(customer.id, job.customerId));
+    const [otherCustomer] = await db
+      .insert(customer)
+      .values({
+        authOrganizationId: org.orgId,
+        labOrganizationId: org.orgId,
+        name: "Autre Client",
+        taxId: "FR40303265045",
+      })
+      .returning({ id: customer.id });
+    if (!otherCustomer) throw new Error("other customer not seeded");
+    const identifier = {
+      organizationId: org.orgId,
+      validationState: "valid",
+    } satisfies Partial<typeof partyIdentifier.$inferInsert>;
+    await db.insert(partyIdentifier).values([
+      {
+        ...identifier,
+        ownerKind: "organization",
+        scheme: "EU_VAT",
+        value: "FR44732829320",
+        display: "FR44732829320",
+        issuingCountry: "FR",
+      },
+      {
+        ...identifier,
+        ownerKind: "organization",
+        scheme: "FR_SIREN",
+        value: "732829320",
+        display: "732 829 320",
+        issuingCountry: "FR",
+        isPrimary: true,
+      },
+      {
+        ...identifier,
+        ownerKind: "unit",
+        unitId: org.unitId,
+        scheme: "FR_SIRET",
+        value: "73282932000074",
+        display: "732 829 320 00074",
+        issuingCountry: "FR",
+        isPrimary: true,
+      },
+      {
+        ...identifier,
+        ownerKind: "customer",
+        customerId: job.customerId,
+        scheme: "EU_VAT",
+        value: "DE136695976",
+        display: "DE136695976",
+        issuingCountry: "DE",
+        isPrimary: true,
+      },
+      {
+        ...identifier,
+        ownerKind: "customer",
+        customerId: otherCustomer.id,
+        scheme: "EU_VAT",
+        value: "FR40303265045",
+        display: "FR40303265045",
+        issuingCountry: "FR",
+        isPrimary: true,
+      },
+    ]);
+    await db.execute(
+      sql`UPDATE calibration_job
+          SET scope_compliance_status = 'PASS',
+              scope_compliance_findings = '[]'::jsonb
+          WHERE id = ${job.jobId}`,
+    );
+    await db
+      .update(user)
+      .set({ name: "Ana Aprovadora" })
+      .where(eq(user.id, USER_ID));
+    return { org, job };
+  }
+
+  it("freezes the lab's, the unit's and the customer's own identifiers and addresses", async () => {
+    const { org, job } = await seedFrenchLab();
+
+    const { input } = await freezeJob(job.jobId, org.orgId);
+
+    expect(input.job.lab).toMatchObject({
+      country: "FR",
+      address: {
+        country: "FR",
+        street: "rue de la Paix",
+        number: "12",
+        city: "Paris",
+        postalCode: "75002",
+      },
+      identifiers: [
+        { scheme: "FR_SIREN", label: "SIREN", display: "732 829 320" },
+        {
+          scheme: "EU_VAT",
+          label: "TVA intracommunautaire",
+          display: "FR44732829320",
+        },
+      ],
+    });
+    expect(input.job.calibratingBody).toMatchObject({
+      source: "unit",
+      unitId: org.unitId,
+      legalName: "Laboratoire Paris SAS — Lyon",
+      cnpj: null,
+      country: "FR",
+      address: { city: "Lyon", postalCode: "69002" },
+      identifiers: [
+        { scheme: "FR_SIRET", label: "SIRET", display: "732 829 320 00074" },
+      ],
+    });
+    expect(input.job.customer).toMatchObject({
+      country: "DE",
+      identifiers: [
+        { scheme: "EU_VAT", label: "USt-IdNr.", display: "DE136695976" },
+      ],
+    });
+    expect(canonicalJson(input)).not.toContain("FR40303265045");
+
+    const layout = buildCertificateLayoutData(input.job, {
+      qrCodeDataUrl: null,
+      accredited: input.seal.accredited,
+      verificationUrl: input.verificationUrl,
+      contentRules: certificateContentRulesFor(input.layout.version),
+    });
+    if (!layout.ok) throw new Error(layout.reasons.join("; "));
+    expect(layout.data.lab).toMatchObject({
+      cnpj: null,
+      identifiers: [],
+      addressText: "8 quai Perrache — 69002 Lyon",
+    });
+    expect(layout.data.calibratingBody).toMatchObject({
+      cnpj: null,
+      identifiers: [],
+    });
+    expect(layout.data.customer).toEqual({
+      name: "Musterwerk GmbH",
+      taxId: null,
+      addressText: "Musterstraße 5 — 10115 Berlin",
+    });
+  });
+
+  it("the legacy live read carries the same lab and customer identity as the frozen one", async () => {
+    const { org, job } = await seedFrenchLab();
+    const client = new Client({
+      connectionString: process.env.DATABASE_URL,
+      types: utcTimestampTypes,
+    });
+    await client.connect();
+    const legacy = await fetchCertificateJobData(client, job.jobId, {
+      resolveLogoDataUrl: async (logo) => logo,
+      resolveSignatureDataUrl: async () => null,
+    }).finally(() => client.end());
+    if (!legacy) throw new Error("legacy read found no job");
+
+    const { input } = await freezeJob(job.jobId, org.orgId);
+
+    for (const key of ["country", "address", "identifiers"] satisfies Array<
+      keyof typeof legacy.lab
+    >) {
+      expect(JSON.parse(JSON.stringify(legacy.lab[key]))).toEqual(
+        input.job.lab[key],
+      );
+    }
+    expect(legacy.customer.country).toBe(input.job.customer.country);
+    expect(legacy.customer.identifiers).toEqual(input.job.customer.identifiers);
   });
 });
 
