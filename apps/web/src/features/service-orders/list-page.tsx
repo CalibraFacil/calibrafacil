@@ -3,6 +3,7 @@ import type { MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
+import { useRef } from 'react'
 import {
   parseAsInteger,
   parseAsString,
@@ -10,11 +11,19 @@ import {
   useQueryState,
 } from 'nuqs'
 import type { ColumnDef } from '@tanstack/react-table'
-import { PlusIcon } from 'lucide-react'
+import { PlusIcon, UserRoundIcon } from 'lucide-react'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
+import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable } from '@calibra-facil/ui/data-table'
+import {
+  FilterBar,
+  FilterMenuButton,
+  type FilterProperty,
+} from '@calibra-facil/ui/filter-bar'
+import { ListDisplayOptions } from '@calibra-facil/ui/list-display-options'
+import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { TableState } from '@calibra-facil/ui/table'
 import {
@@ -30,6 +39,7 @@ import {
   ListPagination,
   ListSearch,
   ListToolbar,
+  ListToolbarEnd,
 } from '@calibra-facil/ui/list-frame'
 import { ServiceOrderIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
@@ -49,7 +59,18 @@ import {
   SavedViewTabs,
   type SavedView,
 } from '@/components/list/saved-view-tabs'
-import { FilterChips, type FilterChip } from '@/components/list/list-filters'
+import { CopySelectionAction } from '@/components/list/copy-selection-action'
+import {
+  listShortcutHint,
+  useListShortcuts,
+} from '@/components/list/list-shortcuts'
+import {
+  LIST_DISPLAY_KEYS,
+  groupRows,
+  useListDisplay,
+  visibleRowsOf,
+} from '@/components/list/use-list-display'
+import { useListSelection } from '@/components/list/use-list-selection'
 import { useSavedViews } from '@/components/list/use-saved-views'
 import { ListErrorState } from '@/components/list/list-states'
 import { useListPeek } from '@/components/list/use-list-peek'
@@ -81,6 +102,15 @@ const QUICK_FILTERS = [
   value: ServiceOrderStatus
   label: MessageDescriptor
 }>
+
+const GROUPED_PAGE_SIZE = 100
+
+const SERVICE_ORDER_PROPERTIES = [
+  'customerName',
+  'assetName',
+  'responsibleTechnicianName',
+  'totalQuotedCents',
+] as const
 
 function isQuickFilter(status: ServiceOrderStatus | '') {
   return QUICK_FILTERS.some((filter) => filter.value === status)
@@ -232,7 +262,10 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
     header: () => t`Status`,
     cell: ({ row }) => (
       <span className="flex items-center gap-1.5">
-        <ServiceOrderStatusBadge status={orderStatus(row.original)} />
+        <ServiceOrderStatusBadge
+          status={orderStatus(row.original)}
+          appearance="plain"
+        />
         <SyncStateBadge syncState={row.original.syncState} />
       </span>
     ),
@@ -266,9 +299,16 @@ export function ServiceOrdersPage({
   const [, setTechnicianParam] = useQueryState('technician')
   const personalViews = useSavedViews({
     listKey: 'service-orders',
-    keys: ['status', 'query', 'technician'],
+    keys: ['status', 'query', 'technician', ...LIST_DISPLAY_KEYS],
     tabKey: 'status',
   })
+  const display = useListDisplay<'status'>({
+    groupings: ['status'],
+    properties: SERVICE_ORDER_PROPERTIES,
+  })
+  const pageSize =
+    display.group === 'none' ? SERVICE_ORDERS_LIST_LIMIT : GROUPED_PAGE_SIZE
+  const searchInput = useRef<HTMLInputElement>(null)
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -285,7 +325,7 @@ export function ServiceOrdersPage({
       activeOrganizationId,
       enabled,
       page: urlPage,
-      limit: SERVICE_ORDERS_LIST_LIMIT,
+      limit: pageSize,
       search: committedSearch,
       statusFilter,
       ...(technicianId ? { technicianId } : {}),
@@ -316,7 +356,7 @@ export function ServiceOrdersPage({
   const rows = data?.data ?? []
   const clamped = useClampedPage({
     page: urlPage,
-    pageSize: SERVICE_ORDERS_LIST_LIMIT,
+    pageSize,
     total: data?.pagination.total ?? 0,
     query: { data, isPlaceholderData },
     rowCount: rows.length,
@@ -342,13 +382,40 @@ export function ServiceOrdersPage({
       to: '/dashboard/service-orders/$publicId',
       params: { publicId },
     })
+  const groups =
+    display.group === 'none'
+      ? undefined
+      : groupRows(
+          rows,
+          (order) => orderStatus(order),
+          SERVICE_ORDER_STATUS.states.map((status) => ({
+            id: status,
+            label: SERVICE_ORDER_STATUS.label(status),
+            leading: (
+              <StatusGlyph
+                glyph={SERVICE_ORDER_STATUS.glyph(status)}
+                tone={SERVICE_ORDER_STATUS.tone(status)}
+              />
+            ),
+          })),
+        )
+  const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
+  const selection = useListSelection({
+    rows: visibleRows,
+    getId: (order) => order.publicId,
+  })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
-    rows,
+    rows: visibleRows,
     getId: (order) => order.publicId,
     label: t`Ordens de serviço`,
     onOpenRecord: openOrder,
     prefetch: (publicId) =>
       void queryClient.prefetchQuery(serviceOrderDetailQueryOptions(publicId)),
+    onToggleSelect: (id) => selection.toggle(id),
+  })
+  useListShortcuts({
+    onSearch: () => searchInput.current?.focus(),
+    onClearSelection: selection.count > 0 ? selection.clear : undefined,
   })
   const changeStatus = (value: ServiceOrderStatus | '') => {
     void setStatusFilter(value)
@@ -372,16 +439,22 @@ export function ServiceOrdersPage({
         count:
           option.value === extraStatus ? counts.get(option.value) : undefined,
       }))
-  const chips: FilterChip[] = technician
-    ? [
-        {
-          id: 'technician',
-          label: t`Atribuídas a mim`,
-          text: t`Atribuídas a mim`,
-          onRemove: clearTechnician,
-        },
-      ]
-    : []
+  const filterProperties: FilterProperty[] = [
+    {
+      id: 'technician',
+      label: t`Técnico`,
+      icon: UserRoundIcon,
+      options: [{ value: 'me', label: t`Atribuídas a mim` }],
+    },
+  ]
+  const filterValues = { technician: technician ? ['me'] : [] }
+  const changeFilter = (id: string, values: ReadonlyArray<string>) => {
+    if (id !== 'technician') return
+    if (values.includes('me')) {
+      void setTechnicianParam('me')
+      void setPage(1)
+    } else clearTechnician()
+  }
 
   const facts: ListFact[] =
     total === undefined
@@ -435,6 +508,7 @@ export function ServiceOrdersPage({
       <ListFrame>
         <ListToolbar>
           <ListSearch
+            inputRef={searchInput}
             value={searchBox.value}
             onValueChange={searchBox.onChange}
             placeholder={t`Buscar OS, cliente ou série…`}
@@ -449,8 +523,39 @@ export function ServiceOrdersPage({
             label={t`Filtrar por status`}
             personal={personalViews}
           />
+          <ListToolbarEnd className="gap-1.5">
+            <FilterMenuButton
+              activeCount={filterValues.technician.length}
+              properties={filterProperties}
+              values={filterValues}
+              onChange={changeFilter}
+              shortcut={listShortcutHint('filter')}
+            />
+            <ListDisplayOptions
+              groupings={[{ value: 'status', label: t`Etapa` }]}
+              group={display.group}
+              onGroupChange={display.setGroup}
+              properties={[
+                { id: 'serviceOrderNumber', label: t`OS`, locked: true },
+                { id: 'customerName', label: t`Cliente` },
+                { id: 'assetName', label: t`Instrumento` },
+                { id: 'responsibleTechnicianName', label: t`Técnico` },
+                { id: 'totalQuotedCents', label: t`Valor` },
+                { id: 'status', label: t`Status`, locked: true },
+              ]}
+              hidden={display.hidden}
+              onHiddenChange={display.setHidden}
+              modified={display.modified}
+              onReset={display.reset}
+            />
+          </ListToolbarEnd>
         </ListToolbar>
-        <FilterChips chips={chips} onClearAll={clearFilters} />
+        <FilterBar
+          properties={filterProperties}
+          values={filterValues}
+          onChange={changeFilter}
+          onClearAll={clearTechnician}
+        />
 
         {error ? (
           <ListErrorState
@@ -464,7 +569,7 @@ export function ServiceOrdersPage({
               <EmptyState
                 size="sm"
                 icon={ServiceOrderIcon}
-                title={t`Nenhum resultado`}
+                title={t`Nenhuma OS com estes filtros`}
                 description={t`Nenhuma OS combina com a busca e o filtro aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
@@ -493,6 +598,13 @@ export function ServiceOrdersPage({
               <DataTable
                 columns={serviceOrderColumns}
                 data={rows}
+                groups={groups}
+                collapsedGroups={display.collapsed}
+                onToggleGroup={display.toggleGroup}
+                columnVisibility={display.columnVisibility}
+                selection={selection.tableSelection(
+                  (order) => t`Selecionar ${order.serviceOrderNumber}`,
+                )}
                 isLoading={isLoading}
                 density="rich"
                 getRowProps={getRowProps}
@@ -504,7 +616,7 @@ export function ServiceOrdersPage({
                 <StackedRowsSkeleton />
               ) : (
                 <StackedRows label={t`Ordens de serviço`}>
-                  {rows.map((order) => {
+                  {visibleRows.map((order) => {
                     const value = orderValue(order)
                     return (
                       <StackedRow
@@ -541,7 +653,7 @@ export function ServiceOrdersPage({
               <ListFooter>
                 <ListPagination
                   page={page}
-                  pageSize={SERVICE_ORDERS_LIST_LIMIT}
+                  pageSize={pageSize}
                   total={data.pagination.total}
                   onPageChange={setPage}
                   itemLabel={t`ordens de serviço`}
@@ -554,6 +666,29 @@ export function ServiceOrdersPage({
         )}
       </ListFrame>
       {urlSync}
+      <BulkActionBar
+        count={selection.count}
+        label={plural(selection.count, {
+          0: 'Nenhuma selecionada',
+          one: '# selecionada',
+          other: '# selecionadas',
+        })}
+        onClear={selection.clear}
+      >
+        <CopySelectionAction
+          values={selection.selectedRows.map(
+            (order) => order.serviceOrderNumber,
+          )}
+          label={t`Copiar números`}
+          copied={(count) =>
+            plural(count, {
+              0: 'Nenhum número copiado',
+              one: '# número copiado',
+              other: '# números copiados',
+            })
+          }
+        />
+      </BulkActionBar>
       <ServiceOrderPeek
         peek={peekProps}
         publicId={shownId}
