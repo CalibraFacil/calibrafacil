@@ -1644,6 +1644,10 @@ msgid "Falha ao buscar instrumentos"
 msgstr "Échec de la recherche d’instruments"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao buscar no catálogo de modelos"
+msgstr "Impossible de chercher dans le catalogue de modèles"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao cancelar convite"
 msgstr "Impossible d’annuler l’invitation"
 
@@ -1658,6 +1662,10 @@ msgstr "Impossible de charger l’analyse."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar a carga da equipe"
 msgstr "Impossible de charger la charge de l’équipe"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a conferência de modelos"
+msgstr "Impossible de charger la vérification des modèles"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar a identidade do laboratório."
@@ -1942,6 +1950,10 @@ msgstr "Impossible de charger la portée d’accréditation"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o idioma dos certificados"
 msgstr "Échec du chargement de la langue des certificats"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o modelo do catálogo"
+msgstr "Impossible de charger le modèle du catalogue"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
@@ -2246,6 +2258,10 @@ msgstr "Impossible de renvoyer l’invitation"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao reenviar o evento recusado"
 msgstr "Impossible de renvoyer l’événement refusé"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar a decisão sobre os modelos"
+msgstr "Impossible d’enregistrer la décision sur les modèles"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar provedor SSO"
