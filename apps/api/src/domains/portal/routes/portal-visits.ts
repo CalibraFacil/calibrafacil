@@ -1,6 +1,6 @@
 import { createRouter } from "../../../server/router";
 import { requirePortalLabScope } from "../portal-lab-scope";
-import { portalVisitEndpoints } from "@calibra-facil/contracts";
+import { portalVisitEndpoints } from "@calibra-facil/contracts/portal-client";
 import {
   calibrationJob,
   calibrationRequest,

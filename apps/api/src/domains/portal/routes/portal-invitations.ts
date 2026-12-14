@@ -1,5 +1,5 @@
 import { createRouter } from "../../../server/router";
-import { portalInvitationEndpoints } from "@calibra-facil/contracts";
+import { portalInvitationEndpoints } from "@calibra-facil/contracts/portal-client";
 import { mount } from "../../../lib/endpoint-mount";
 import { forbidden, notFound } from "../../../lib/domain-errors";
 import {

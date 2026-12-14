@@ -2,7 +2,7 @@ import { createRouter } from "../../../server/router";
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { labTimeZoneOf } from "../../../lib/lab-time-zone";
 import { requirePortalLabScope } from "../portal-lab-scope";
-import { portalRequestEndpoints } from "@calibra-facil/contracts";
+import { portalRequestEndpoints } from "@calibra-facil/contracts/portal-client";
 import { zValidator } from "@hono/zod-validator";
 import {
   asset,

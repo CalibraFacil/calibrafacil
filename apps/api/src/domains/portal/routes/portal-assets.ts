@@ -10,11 +10,11 @@ import {
   assetType,
   service,
 } from "@calibra-facil/db/schema";
+import { type ServerShape } from "@calibra-facil/contracts";
 import {
   portalAssetEndpoints,
   type PortalIntervalUpdateResponse,
-  type ServerShape,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/portal-client";
 import {
   eq,
   ne,

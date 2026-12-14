@@ -1,4 +1,4 @@
-import { DRIFT_REGRESSION_MS_PER_MONTH } from "@calibra-facil/contracts";
+import { DRIFT_REGRESSION_MS_PER_MONTH } from "@calibra-facil/contracts/portal-client";
 import {
   linearRegression,
   slopeIsSignificant,

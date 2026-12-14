@@ -6,11 +6,11 @@ import {
 } from "@calibra-facil/schemas";
 import { requirePortalLabScope } from "../portal-lab-scope";
 import { notificationPreference } from "@calibra-facil/db/schema";
+import { type ServerShape } from "@calibra-facil/contracts";
 import {
   portalNotificationEndpoints,
   type PortalNotificationPreferencesResponse,
-  type ServerShape,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/portal-client";
 import { eq } from "drizzle-orm";
 import {
   requirePortalProtected,
