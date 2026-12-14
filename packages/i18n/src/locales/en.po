@@ -3790,3 +3790,78 @@ msgstr "σ_pt must be greater than zero"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "σ_pt é obrigatório para escores z/z′"
 msgstr "σ_pt is required for z/z′ scores"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A acreditação do laboratório não está ativa nas configurações."
+msgstr "The lab's accreditation is not active in the settings."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A data de emissão está fora da vigência da acreditação do laboratório."
+msgstr "The issue date is outside the lab's accreditation validity period."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A emissão foi liberada com justificativa de desvio do escopo acreditado."
+msgstr "Issuance was allowed with a justification for deviating from the accredited scope."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A incerteza expandida reportada é menor que a CMC do escopo acreditado."
+msgstr "The reported expanded uncertainty is smaller than the CMC of the accredited scope."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
+msgstr "The unit has no accredited scope (CMC) lines registered; the scope could not be checked."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este identificador já está na lista"
+msgstr "This identifier is already on the list"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao alterar o modo da guarda de escopo"
+msgstr "Could not change the scope guard mode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o perfil do laboratório"
+msgstr "Couldn't load the laboratory's profile"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Formato não reconhecido"
+msgstr "Format not recognised"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo)."
+msgstr "A calibrated point is outside the accredited scope (range or quantity with no scope line)."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número"
+msgstr "Enter the number"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
+msgstr "No point could be compared with the accredited scope."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O dígito verificador não confere"
+msgstr "The check digit doesn't match"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O escopo acreditado não foi avaliado para este job."
+msgstr "The accredited scope was not assessed for this job."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O método não está no escopo acreditado."
+msgstr "The method is not in the accredited scope."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
+msgstr "The accreditation body or number is not filled in the laboratory settings."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "País inválido"
+msgstr "Invalid country"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza)."
+msgstr "Some points could not be compared with the accredited scope (unit incompatible with the CMC, or point without uncertainty)."
+
+msgid "Só um identificador pode ser o principal"
+msgstr "Only one identifier can be the primary one"
