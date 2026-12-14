@@ -41,10 +41,10 @@ export function CertificateSection() {
           </SectionTitle>
           <p className={cn(LEDE, "mt-4")}>
             <Trans>
-              Aprovada, a calibração congela e vira o PDF da{" "}
-              <Nowrap>ISO/IEC 17025</Nowrap> §7.8. O QR code do documento abre
-              uma página pública que confere o registro e compara o arquivo, sem
-              ninguém ligar para o laboratório.
+              Aprovada, a calibração congela e vira o certificado em PDF com o
+              que a <Nowrap>ISO/IEC 17025</Nowrap> pede. O QR code do documento
+              abre uma página pública que confere o registro e compara o
+              arquivo, sem ninguém ligar para o laboratório.
             </Trans>
           </p>
         </div>
