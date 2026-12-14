@@ -232,9 +232,7 @@ function TechnicianRow({
         value: technician.id,
         label: technician.name,
         detail: technician.email,
-        keywords: [technician.email],
       }))}
-      searchPlaceholder={t`Buscar técnico…`}
       shortcut={{
         id: JOB_SHORTCUT.technician,
         key: 'a',

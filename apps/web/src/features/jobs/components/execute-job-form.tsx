@@ -673,7 +673,7 @@ export function ExecuteJobForm({
     {
       id: 'standards',
       elementId: BENCH_ELEMENT.standards,
-      icon: <ReferenceStandardIcon />,
+      icon: ReferenceStandardIcon,
       label: firstStandard
         ? moreStandards > 0
           ? t`Padrões: ${standardName} +${moreStandards}`
@@ -707,7 +707,7 @@ export function ExecuteJobForm({
     {
       id: 'date',
       elementId: BENCH_ELEMENT.date,
-      icon: <CalendarIcon />,
+      icon: CalendarIcon,
       label: dateDone
         ? t`Calibrada em ${performedDay}`
         : performedAt
@@ -733,7 +733,7 @@ export function ExecuteJobForm({
     {
       id: 'environment',
       elementId: BENCH_ELEMENT.environment,
-      icon: <EnvironmentalConditionsIcon />,
+      icon: EnvironmentalConditionsIcon,
       label: environmentSummary ?? t`Registrar o ambiente`,
       state:
         envWarnings.length > 0
@@ -763,7 +763,7 @@ export function ExecuteJobForm({
     {
       id: 'location',
       elementId: BENCH_ELEMENT.location,
-      icon: <MapPinIcon />,
+      icon: MapPinIcon,
       label: locationDone
         ? locationLabel(calibrationLocation.type)
         : t`Definir o local`,
@@ -782,7 +782,7 @@ export function ExecuteJobForm({
     {
       id: 'deviations',
       elementId: 'bench-deviations',
-      icon: <FilePenLineIcon />,
+      icon: FilePenLineIcon,
       label: methodDeviations.trim()
         ? t`Com desvios do método`
         : t`Sem desvios do método`,
