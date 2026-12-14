@@ -31,7 +31,6 @@ import { RecordResultsSection } from './record-results-section'
 
 beforeEach(() => {
   vi.clearAllMocks()
-  // The report date is picked from the calendar: pin "today" (only Date).
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 9, 10))
 })
@@ -87,7 +86,6 @@ describe('RecordResultsSection refusals', () => {
     fireEvent.change(screen.getByLabelText('Valor do laboratório'), {
       target: { value: '1000,02' },
     })
-    // "1.000" is ambiguous in pt-BR: refused, not read as 1.
     fireEvent.change(screen.getByLabelText('Valor de referência'), {
       target: { value: '1.000' },
     })

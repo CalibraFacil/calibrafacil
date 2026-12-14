@@ -3,11 +3,6 @@ import { ResponseContractError } from "@calibra-facil/contracts";
 
 import { createDesktopApiClient } from "./desktop-client";
 
-// The desktop client parses what the local server answers with the contract
-// schemas (it used to cast it): a field the server stops sending, or sends in
-// another shape, fails where it is read instead of rendering wrong values on
-// the sync-conflict and attachment screens.
-
 function clientAnswering(body: unknown, status = 200) {
   const fetchMock: typeof fetch = async () => Response.json(body, { status });
   return createDesktopApiClient({

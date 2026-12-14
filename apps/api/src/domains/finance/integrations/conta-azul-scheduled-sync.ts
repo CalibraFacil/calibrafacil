@@ -89,7 +89,6 @@ export async function processScheduledContaAzulIntegrationSyncs(params: {
 
       dueRuns += 1;
 
-      // The run row and the event that requests it commit together.
       const runId = await orgDb(row.organizationId).transaction(async (o) => {
         const created = await createSyncRun(
           {

@@ -58,31 +58,15 @@ function platformKey(): string {
   );
 }
 
-/**
- * Lock the organization, including when no email-domain row exists yet. This
- * serializes create/delete for the same tenant across requests and API workers.
- * A different hostname requires explicit removal first, so we never overwrite
- * the only reference to a managed provider resource.
- */
 export async function saveManagedEmailDomain(
   actor: Actor,
   input: { hostname: string; fromLocalPart: string },
 ) {
   const apiKey = platformKey();
-  // The cross-laboratory hostname question is asked BEFORE the transaction opens
-  // (it runs on the system path, a second pool connection: never open it while
-  // holding the first). It is only acted on below when this laboratory has no
-  // domain row yet, so the order of the errors is unchanged; a laboratory that
-  // claims the hostname in between is stopped by the unique index, and the
-  // provider domain created here is compensated.
   const hostnameHeldElsewhere = await otherOrganizationHoldsHostname(
     input.hostname,
     actor.organizationId,
   );
-  // ONE transaction that names the laboratory: it takes the tenant lock, and it
-  // is held across the provider call ON PURPOSE (it is what serialises a
-  // concurrent create for the same organization and lets a rejected database
-  // write be compensated before the lock is released, see below).
   return withOrg(
     actor.organizationId,
     { userId: actor.userId, ipAddress: null },
@@ -107,8 +91,6 @@ export async function saveManagedEmailDomain(
             409,
           );
         }
-        // Reuse only our own stored ID. Never adopt a provider domain by hostname:
-        // it could belong to another tenant or to the platform itself.
         const fromAddress = buildFromAddress(
           input.fromLocalPart,
           input.hostname,
@@ -181,8 +163,6 @@ export async function saveManagedEmailDomain(
         });
         return { domain: created!, created: true };
       } catch (error) {
-        // Compensate a rejected database write before releasing the tenant lock.
-        // Only the ID returned by this create is eligible for cleanup.
         const cleanup = await deleteResendDomain(apiKey, details.data.id);
         if (!cleanup.ok) {
           log("error", "email_domain_provider_cleanup_required", {
@@ -219,10 +199,8 @@ export async function removeEmailDomain(actor: Actor) {
           platformKey(),
           record.resendDomainId,
         );
-        // Keep the row and provider ID on failure so removal can be retried.
         if (!result.ok) return emailProviderError(result.failureClass);
       }
-      // Legacy domains belong to the laboratory's account; unlink them only.
       await lab
         .delete(organizationEmailDomain)
         .where(eq(organizationEmailDomain.id, record.id));

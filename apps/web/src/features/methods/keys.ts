@@ -1,4 +1,3 @@
-/** Query keys of the methods feature. See `assets/keys.ts`. */
 export type MethodListKeyInput = {
   organizationId: string
   page: number
@@ -17,7 +16,6 @@ export const methodKeys = {
       input.statusFilter,
     ] as const,
   listScope: (organizationId: string) => ['methods', organizationId] as const,
-  /** Rows per status tab for the toolbar counts (one-row requests). */
   statusCount: (organizationId: string, search: string, status: string) =>
     ['methods', organizationId, 'status-count', search, status] as const,
   statusCountScope: (organizationId: string) =>

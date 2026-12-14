@@ -23,7 +23,6 @@ describe("StatStrip", () => {
     expect(screen.getByLabelText("Resumo")).toBeTruthy();
 
     const grid = container.querySelector('[data-slot="stat-strip-grid"]');
-    // `columns` is a maximum: three tiles fill three columns, no empty track.
     expect(grid?.getAttribute("data-columns")).toBe("3");
     const cells = [...(grid?.children ?? [])];
     expect(cells).toHaveLength(3);

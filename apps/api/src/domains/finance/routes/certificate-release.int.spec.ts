@@ -1,39 +1,3 @@
-/**
- * certificate-release.int.spec.ts — Real-DB + real-RBAC integration tests for
- * the certificate-release PAYMENT GATE (regulated: a certificate must not be
- * released while payment is outstanding unless overridden by exception).
- *
- * Only the better-auth session is mocked (see test/integration/setup.ts).
- * RBAC guards, feature-gates, and all SQL run against the real test Postgres.
- * Production code is NOT changed.
- *
- * ESCALATION (noted per instructions):
- *   exception-release requires only financial:export + a non-empty reason string
- *   — no four-eyes / second-approver. ISO 17025 consideration: overriding a
- *   payment hold should arguably require a second authorizer. Flagged for human
- *   review; not enforced by current production code.
- *
- * Proven properties (oracle):
- *   REQ-CREL-001  Tenant isolation: GET org-B job as org-A → 404; policy list
- *                 (GET /settings/) scoped to org-A only + definite count.
- *   REQ-CREL-002  PAYMENT GATE: release_after_full_payment policy — UNPAID job
- *                 (billing DRAFT / installment OPEN) → status HELD_FOR_PAYMENT;
- *                 PAID job (billing PAID / installment PAID) → status RELEASED.
- *   REQ-CREL-003  Exception override: reason + APPROVED job → RELEASED_BY_EXCEPTION
- *                 (sticky on subsequent GET); empty reason → 400; non-APPROVED
- *                 job → 400 {code:"NOT_APPROVED"}.
- *   REQ-CREL-007  Boundary: a hold and a release (by payment, through the
- *                 reconciliation hook) leave the calibration job row exactly as
- *                 it was; technical approval is separate from commercial release.
- *   REQ-CREL-004  RBAC: member/technician lacking financial:export → 403 on
- *                 exception-release; member lacking financial:contract_create →
- *                 403 on POST /settings/; admin succeeds.
- *   REQ-CREL-005  Unauthenticated GET and exception-release → 401.
- *   REQ-CREL-006  One org-wide default policy per organization: a second
- *                 default POST → 409 (pt-BR error, race-safe via the partial
- *                 unique index); scoped policies alongside the default → 200.
- */
-
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it } from "vitest";
 import { organizationOf } from "../../../../test/integration/organization-of";
@@ -65,18 +29,8 @@ import { seedOrg } from "../../../../test/integration/seed";
 import { recomputeCertificateReleasesForBillingDocument } from "../certificate-release-reconciliation";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// ---------------------------------------------------------------------------
-// No notifications or background-jobs imported by certificate-release route or
-// its lib — no vi.mock required.
-// ---------------------------------------------------------------------------
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Inline domain seed helpers
-// ---------------------------------------------------------------------------
-
-/** Insert a minimal CLIENT org (required for customer.authOrganizationId FK). */
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -90,7 +44,6 @@ async function seedClientOrg(clientOrgId: string): Promise<void> {
   );
 }
 
-/** Seed a customer owned by a LAB org. Returns customer.id. */
 async function seedCustomer(params: {
   labOrgId: string;
   clientOrgId: string;
@@ -108,7 +61,6 @@ async function seedCustomer(params: {
   return row.id;
 }
 
-/** Seed an assetType. Returns assetType.id. */
 async function seedAssetType(slug: string): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -118,7 +70,6 @@ async function seedAssetType(slug: string): Promise<number> {
   return row.id;
 }
 
-/** Seed an asset. Returns asset.id. */
 async function seedAsset(params: {
   unitId: number;
   customerId: number;
@@ -131,7 +82,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.unitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: "Test Instrument",
@@ -144,7 +94,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/** Seed a service. Returns service.id. */
 async function seedService(params: {
   organizationId: string;
   unitId: number;
@@ -162,10 +111,6 @@ async function seedService(params: {
   return row.id;
 }
 
-/**
- * Minimal valid MethodSnapshot (required NOT-NULL JSONB on calibration_job).
- * Satisfies the MethodSnapshot interface defined in @calibra-facil/db/schema.
- */
 function minimalMethodSnapshot(): Record<string, unknown> {
   return {
     methodId: 1,
@@ -190,7 +135,6 @@ type JobStatus =
   | "SUPERSEDED"
   | "CANCELED";
 
-/** Seed a calibration_job. Returns the DB-assigned numeric id. */
 async function seedJob(params: {
   jobId: string;
   organizationId: string;
@@ -217,14 +161,6 @@ async function seedJob(params: {
   return row.id;
 }
 
-/**
- * Seed a service_order linked to a job via service_order_certificate_link.
- * The link is what makes loadJobInOrgScope resolve the SO unit and allows
- * recomputeCertificateRelease to read billing state through the SO.
- *
- * Sets service_order.billing_document_id so buildPaymentStateForJob can
- * follow the SO → billing_document chain.
- */
 async function seedServiceOrderWithLink(params: {
   organizationId: string;
   unitId: number;
@@ -263,7 +199,6 @@ async function seedServiceOrderWithLink(params: {
   return soRow.id;
 }
 
-/** Seed a billing_document. Returns the inserted id. */
 async function seedBillingDocument(params: {
   orgId: string;
   unitId: number;
@@ -293,7 +228,6 @@ async function seedBillingDocument(params: {
   return row.id;
 }
 
-/** Seed a receivable_installment on a billing document. */
 async function seedInstallment(params: {
   documentId: number;
   status?: "OPEN" | "PAID" | "OVERDUE" | "VOID";
@@ -311,7 +245,6 @@ async function seedInstallment(params: {
   );
 }
 
-/** Seed a certificate_release_policy (org-level default). Returns id. */
 async function seedReleasePolicy(params: {
   orgId: string;
   createdByUserId: string;
@@ -338,10 +271,6 @@ async function seedReleasePolicy(params: {
   return row.id;
 }
 
-/**
- * Seed a complete domain fixture for one org:
- * org + customer + asset + service.
- */
 async function seedOrgFixture(params: {
   orgId: string;
   role?: "owner" | "admin" | "technician" | "operator" | "member";
@@ -373,35 +302,26 @@ async function seedOrgFixture(params: {
   return { ...org, customerId, assetTypeId, assetId, serviceId };
 }
 
-// ---------------------------------------------------------------------------
-
 describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // =======================================================================
-  // REQ-CREL-001: Tenant isolation
-  // =======================================================================
   it("REQ-CREL-001: GET org-B job as org-A → 404; GET /settings/ scoped to org-A only + definite count", async () => {
-    // Two independent orgs.
     const orgA = await seedOrgFixture({ orgId: "org-a", tagSuffix: "a" });
     const orgB = await seedOrgFixture({ orgId: "org-b", tagSuffix: "b" });
 
-    // Org-A has one policy (trusted_customer).
     await seedReleasePolicy({
       orgId: orgA.orgId,
       createdByUserId: orgA.userId,
       mode: "trusted_customer",
     });
-    // Org-B has a different policy (manual_only) — must NOT leak into org-A.
     await seedReleasePolicy({
       orgId: orgB.orgId,
       createdByUserId: orgB.userId,
       mode: "manual_only",
     });
 
-    // Org-B creates an APPROVED job with SO link.
     const jobBId = await seedJob({
       jobId: "JOB-B-001",
       organizationId: orgB.orgId,
@@ -421,16 +341,13 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
       jobId: jobBId,
     });
 
-    // Authenticate as org-A admin.
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
 
-    // GET org-B's job as org-A → 404 (cross-tenant blocked).
     const getRes = await financeCertificateReleaseRouter.request(`/${jobBId}`, {
       headers: JSON_HEADERS,
     });
     expect(getRes.status).toBe(404);
 
-    // GET /settings/ as org-A → returns exactly org-A's policies (count = 1).
     const settingsRes = await settingsCertificateReleasePolicyRouter.request(
       "/",
       { headers: JSON_HEADERS },
@@ -441,9 +358,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     expect(settingsBody.data[0].mode).toBe("trusted_customer");
   });
 
-  // =======================================================================
-  // REQ-CREL-002 [HIGH RISK]: PAYMENT GATE
-  // =======================================================================
   it("REQ-CREL-002 [HIGH RISK]: release_after_full_payment — UNPAID (billing DRAFT / installment OPEN) → HELD_FOR_PAYMENT; PAID (billing PAID / installment PAID) → RELEASED (DB-verified)", async () => {
     const org = await seedOrgFixture({
       orgId: "org-gate",
@@ -457,7 +371,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // ---- UNPAID scenario ----
     const billingDraftId = await seedBillingDocument({
       orgId: org.orgId,
       unitId: org.unitId,
@@ -493,17 +406,14 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     );
     expect(unpaidRes.status).toBe(200);
     const unpaidBody = await unpaidRes.json();
-    // ORACLE: payment outstanding → release BLOCKED
     expect(unpaidBody.data.status).toBe("HELD_FOR_PAYMENT");
 
-    // Verify the status was persisted to the DB (not just in the response).
     const [dbUnpaidRow] = await db
       .select({ status: certificateRelease.status })
       .from(certificateRelease)
       .where(eq(certificateRelease.calibrationJobId, unpaidJobId));
     expect(dbUnpaidRow?.status).toBe("HELD_FOR_PAYMENT");
 
-    // ---- PAID scenario ----
     const billingPaidId = await seedBillingDocument({
       orgId: org.orgId,
       unitId: org.unitId,
@@ -539,10 +449,8 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     );
     expect(paidRes.status).toBe(200);
     const paidBody = await paidRes.json();
-    // ORACLE: payment complete → release ALLOWED
     expect(paidBody.data.status).toBe("RELEASED");
 
-    // Verify the DB reflects RELEASED.
     const [dbPaidRow] = await db
       .select({ status: certificateRelease.status })
       .from(certificateRelease)
@@ -550,9 +458,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     expect(dbPaidRow?.status).toBe("RELEASED");
   });
 
-  // =======================================================================
-  // REQ-CREL-003 [HIGH RISK]: Exception override
-  // =======================================================================
   it("REQ-CREL-003 [HIGH RISK]: exception release with reason on HELD APPROVED job → 200 + RELEASED_BY_EXCEPTION (sticky); empty reason → 400; non-APPROVED job → 409", async () => {
     const org = await seedOrgFixture({
       orgId: "org-exc",
@@ -566,7 +471,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // Seed an APPROVED job with unpaid billing → will be HELD_FOR_PAYMENT.
     const billingId = await seedBillingDocument({
       orgId: org.orgId,
       unitId: org.unitId,
@@ -596,7 +500,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
       billingDocumentId: billingId,
     });
 
-    // Confirm initial state is HELD_FOR_PAYMENT.
     const initRes = await financeCertificateReleaseRouter.request(
       `/${heldJobId}`,
       { headers: JSON_HEADERS },
@@ -604,7 +507,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     expect(initRes.status).toBe(200);
     expect((await initRes.json()).data.status).toBe("HELD_FOR_PAYMENT");
 
-    // --- Empty reason must be rejected ---
     const emptyReasonRes = await financeCertificateReleaseRouter.request(
       `/${heldJobId}/release-by-exception`,
       {
@@ -615,7 +517,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     );
     expect(emptyReasonRes.status).toBe(400);
 
-    // --- Valid reason on APPROVED job → RELEASED_BY_EXCEPTION ---
     const excRes = await financeCertificateReleaseRouter.request(
       `/${heldJobId}/release-by-exception`,
       {
@@ -630,7 +531,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     const excBody = await excRes.json();
     expect(excBody.data.status).toBe("RELEASED_BY_EXCEPTION");
 
-    // --- Subsequent GET must still return RELEASED_BY_EXCEPTION (sticky) ---
     const stickyRes = await financeCertificateReleaseRouter.request(
       `/${heldJobId}`,
       { headers: JSON_HEADERS },
@@ -639,7 +539,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     const stickyBody = await stickyRes.json();
     expect(stickyBody.data.status).toBe("RELEASED_BY_EXCEPTION");
 
-    // --- non-APPROVED job (REVIEW) → 409 (NOT_APPROVED) ---
     const reviewJobId = await seedJob({
       jobId: "JOB-REVIEW-001",
       organizationId: org.orgId,
@@ -667,13 +566,9 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
         body: JSON.stringify({ reason: "valid reason" }),
       },
     );
-    // Route maps NOT_APPROVED → 409
     expect(notApprovedRes.status).toBe(409);
   });
 
-  // =======================================================================
-  // REQ-CREL-007 [HIGH RISK]: commercial release never touches technical approval
-  // =======================================================================
   it("REQ-CREL-007 [HIGH RISK]: a hold and a release by payment (the reconciliation hook) leave the calibration job row exactly as it was (technical approval is separate from commercial release)", async () => {
     const org = await seedOrgFixture({
       orgId: "org-boundary",
@@ -723,14 +618,12 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     const before = await readJob();
     expect(before?.status).toBe("APPROVED");
 
-    // Held for payment.
     const held = await financeCertificateReleaseRouter.request(`/${jobId}`, {
       headers: JSON_HEADERS,
     });
     expect((await held.json()).data.status).toBe("HELD_FOR_PAYMENT");
     expect(await readJob()).toEqual(before);
 
-    // The payment arrives; the financial reconciliation hook recomputes.
     await withStatusRepair((tx) =>
       tx
         .update(billingDocument)
@@ -757,9 +650,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     expect(await readJob()).toEqual(before);
   });
 
-  // =======================================================================
-  // REQ-CREL-004 [HIGH RISK]: RBAC
-  // =======================================================================
   it("REQ-CREL-004 [HIGH RISK]: member (no financial:export) → 403 on exception-release; member (no financial:contract_create) → 403 on POST /settings/; admin → 200 on both", async () => {
     const adminOrg = await seedOrgFixture({
       orgId: "org-rbac",
@@ -772,7 +662,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
       mode: "release_after_full_payment",
     });
 
-    // Add a second user with "member" role in the same org.
     const memberUserId = "user-member-rbac";
     const memberId = `member-rbac-${memberUserId}`;
     await db.insert(user).values({
@@ -788,9 +677,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
     });
 
-    // Seed an APPROVED job (no billing doc so it resolves via fallback policy
-    // → RELEASED under "release_after_full_payment" without billing = HELD_FOR_BILLING,
-    // but for RBAC tests the status value is irrelevant — only HTTP status matters).
     const jobId = await seedJob({
       jobId: "JOB-RBAC-001",
       organizationId: adminOrg.orgId,
@@ -810,7 +696,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
       jobId,
     });
 
-    // --- Member: lacks financial:export → 403 on exception-release ---
     loginAs({ userId: memberUserId, organizationId: adminOrg.orgId });
     const memberExcRes = await financeCertificateReleaseRouter.request(
       `/${jobId}/release-by-exception`,
@@ -822,7 +707,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     );
     expect(memberExcRes.status).toBe(403);
 
-    // --- Member: lacks financial:contract_create → 403 on POST /settings/ ---
     const memberPolicyRes =
       await settingsCertificateReleasePolicyRouter.request("/", {
         method: "POST",
@@ -831,9 +715,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
       });
     expect(memberPolicyRes.status).toBe(403);
 
-    // --- Admin: has financial:contract_create → 200 on POST /settings/ ---
-    // The org already has its seeded org-wide default, so the admin's valid
-    // request is a scoped policy (one org-wide default per organization).
     loginAs({ userId: adminOrg.userId, organizationId: adminOrg.orgId });
     const adminPolicyRes = await settingsCertificateReleasePolicyRouter.request(
       "/",
@@ -848,8 +729,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     );
     expect(adminPolicyRes.status).toBe(200);
 
-    // --- Admin: has financial:export → 200 on exception-release ---
-    // Trigger initial recompute so the release row exists.
     await financeCertificateReleaseRouter.request(`/${jobId}`, {
       headers: JSON_HEADERS,
     });
@@ -867,9 +746,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     );
   });
 
-  // =======================================================================
-  // REQ-CREL-006: one org-wide default policy per organization
-  // =======================================================================
   it("REQ-CREL-006: POST /settings/ second org-wide default → 409 (pt-BR); scoped policies alongside the default → 200", async () => {
     const fx = await seedOrgFixture({
       orgId: "org-default-409",
@@ -890,14 +766,12 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
         body: JSON.stringify(body),
       });
 
-    // Second org-wide default (no scope) → 409, not a 500 from the unique index.
     const second = await postPolicy({ mode: "trusted_customer" });
     expect(second.status).toBe(409);
     expect((await second.json()).error).toBe(
       "Já existe uma política padrão para a organização",
     );
 
-    // Scoped alongside the default → 200 (customer, then service category).
     const byCustomer = await postPolicy({
       mode: "trusted_customer",
       customerId: fx.customerId,
@@ -909,7 +783,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     });
     expect(byCategory.status).toBe(200);
 
-    // Exactly one org-wide default row survives.
     const defaults = await db
       .select({ id: certificateReleasePolicy.id })
       .from(certificateReleasePolicy)
@@ -949,9 +822,6 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
     expect(defaults).toHaveLength(1);
   });
 
-  // =======================================================================
-  // REQ-CREL-005: Unauthenticated → 401
-  // =======================================================================
   it("REQ-CREL-005: unauthenticated GET and exception-release → 401", async () => {
     logout();
 

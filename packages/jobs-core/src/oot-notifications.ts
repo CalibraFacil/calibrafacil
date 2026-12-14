@@ -19,10 +19,6 @@ import {
 } from "./storage-helpers.js";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-// =============================================================================
-// §7.10 OUT-OF-TOLERANCE CUSTOMER NOTIFICATION
-// =============================================================================
-
 type OotNotificationRow = {
   id: number;
   organization_id: string;
@@ -49,8 +45,6 @@ type OotNotificationRow = {
   asset_name: string | null;
   asset_tag: string | null;
   asset_serial: string | null;
-  // Set when the notification belongs to a standard recall —
-  // switches the letter to the recall variant.
   recall_id: number | null;
   std_name: string | null;
   std_serial: string | null;
@@ -74,10 +68,6 @@ export async function processOotNotification(
   notificationId: number,
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    // The message names a notification, not its laboratory: one lookup on the
-    // system path (one column of one row by primary key), then every statement
-    // runs in a transaction that names it. No transaction spans the logo read,
-    // Gotenberg or storage.
     const organizationId = await findOrganizationOnSystemPath(
       env,
       `OOT notification ${notificationId}`,
@@ -140,8 +130,6 @@ export async function processOotNotification(
         const found = result.rows[0];
         if (!found) return null;
 
-        // Start of the potentially affected period: the previous approved
-        // calibration of the same asset (the last known-good state).
         const previous = await client.query<{
           performed_at: Date | string | null;
         }>(
@@ -232,10 +220,6 @@ export async function processOotNotification(
       contentType: "application/pdf",
     });
 
-    // Record the artifact: `generate` in OOT_NOTIFICATION_MACHINE
-    // (@calibra-facil/schemas/machines). Only PENDING advances to GENERATED; a
-    // re-render keeps the state it reached and never regresses a notification
-    // already SENT/ACKNOWLEDGED (the database guard refuses a regression too).
     await withOrgDbClient(env, organizationId, (client) =>
       client.query(
         `

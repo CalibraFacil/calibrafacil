@@ -1,33 +1,3 @@
-/**
- * db-immutability.int.spec.ts — Real-Postgres proof that the regulated
- * invariants hold at the database, not only in TypeScript (migration 0115):
- *
- *   REQ-DBIMM-001  an APPROVED / SUPERSEDED calibration_job rejects edits to its
- *                  regulated content, naming the job and the column
- *   REQ-DBIMM-002  the operational columns, the amendment, the write-once
- *                  completions and FK SET NULL unlinks stay allowed; a direct
- *                  UPDATE cannot unlink
- *   REQ-DBIMM-003  an APPROVED / SUPERSEDED calibration_job cannot be deleted
- *   REQ-DBIMM-004  issued_certificate_snapshot is append-only
- *   REQ-DBIMM-005  every *_audit_log table and event log is append-only
- *   REQ-DBIMM-006  the seed escape hatch lifts the triggers for one
- *                  transaction only
- *   REQ-DBIMM-007  platform_event_log is append-only for every row (migration
- *                  0142 removed the sign-up reservation exception)
- *   REQ-DBIMM-009  no route writes to an issued certificate: assigning a
- *                  technician or editing a SUPERSEDED / APPROVED job is refused
- *                  with a client error instead of reaching the trigger
- *   REQ-DBIMM-008  evidence survives deletion of the organization / user that
- *                  it documents (no cascading FK, FK SET NULL still works)
- *   REQ-EVID-4..8  (migration 0130) the application role cannot rewrite or delete
- *                  evidence: UPDATE/DELETE/TRUNCATE are not granted, and no GUC lifts
- *                  a guard for a session that is not the table owner
- *
- * The harness builds the schema from schema.ts and applies the migration-0115
- * section of packages/db/sql/schema-extras.sql, so these tests also prove the
- * triggers are present in a freshly built database.
- */
-
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { organizationOf } from "../../../../test/integration/organization-of";
@@ -80,13 +50,8 @@ vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn().mockResolvedValue(undefined),
 }));
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
 type PgFailure = { code: string | null; message: string; hint: string | null };
 
-/** Runs a write and returns the Postgres error it raised (walking drizzle's wrapper). */
 async function failureOf(run: () => PromiseLike<unknown>): Promise<PgFailure> {
   try {
     await run();
@@ -224,8 +189,6 @@ async function statusOf(id: number): Promise<string | undefined> {
   return row?.status;
 }
 
-// ---------------------------------------------------------------------------
-
 describe("calibration_job immutability trigger (migration 0115)", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -338,7 +301,6 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
       .update(calibrationJob)
       .set({ labelUrl: "https://files.test/label.png", updatedAt: new Date() })
       .where(eq(calibrationJob.id, id));
-    // Writing a column back to the value it already holds is not an edit.
     await db
       .update(calibrationJob)
       .set({ results: { value: 10.01, expandedUncertainty: 0.02, k: 2 } })
@@ -375,7 +337,6 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
       certificateUrl: null,
     });
 
-    // as-found backfill and a late certificate url: NULL -> value is allowed.
     await db
       .update(calibrationJob)
       .set({
@@ -402,7 +363,6 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
       supersedesId: id,
     });
 
-    // Without the link to the amendment it is not an amendment.
     const bare = await failureOf(() =>
       db
         .update(calibrationJob)
@@ -411,7 +371,6 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
     );
     expect(bare.message).toContain("column status is frozen");
 
-    // The amendment may not carry an edit of the certificate along with it.
     const smuggled = await failureOf(() =>
       db
         .update(calibrationJob)
@@ -570,8 +529,6 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
   );
 });
 
-// ---------------------------------------------------------------------------
-
 describe("append-only evidence tables (migration 0115)", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -688,7 +645,6 @@ describe("append-only evidence tables (migration 0115)", () => {
        order by 1`);
     const list = Array.from(rows);
 
-    // 23 with organization_compliance_audit_log (migration 0133).
     expect(list.filter((row) => row.tbl.endsWith("_audit_log"))).toHaveLength(
       23,
     );
@@ -781,8 +737,6 @@ describe("append-only evidence tables (migration 0115)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-
 describe("seed escape hatch calibra.allow_audit_rewrite (migration 0115)", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -824,7 +778,6 @@ describe("seed escape hatch calibra.allow_audit_rewrite (migration 0115)", () =>
       "2025-01-01T00:00:00.000Z",
     );
 
-    // Transaction-local: the very next statement on the pool is guarded again.
     const after = await failureOf(() =>
       db
         .update(jobAuditLog)
@@ -925,8 +878,6 @@ describe("seed escape hatch calibra.allow_audit_rewrite (migration 0115)", () =>
   });
 });
 
-// ---------------------------------------------------------------------------
-
 describe("platform_event_log is append-only (migrations 0115, 0142)", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -963,8 +914,6 @@ describe("platform_event_log is append-only (migrations 0115, 0142)", () => {
     expect(await db.select().from(platformEventLog)).toHaveLength(2);
   });
 });
-
-// ---------------------------------------------------------------------------
 
 describe("evidence outlives its parent (migration 0115)", () => {
   beforeEach(async () => {
@@ -1048,7 +997,6 @@ describe("evidence outlives its parent (migration 0115)", () => {
       throw new Error("evidence seed failed");
     }
 
-    // Retention (migration 0117): a LAB organization is only deleted by the purge.
     await hardDeleteOrganizationAsPurge(orgId);
 
     expect(
@@ -1064,14 +1012,9 @@ describe("evidence outlives its parent (migration 0115)", () => {
       db.select().from(serviceOrderEventLog),
     ]);
     expect(survivors.map((rows) => rows.length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
-    // The unit went with the organization (FK SET NULL on the event log): that
-    // is a referential null-out, not a rewrite, so it must not be refused.
     expect(survivors[4]?.[0]?.organizationId).toBe(orgId);
   });
 
-  // issued_certificate_snapshot keeps its organization FK: the cascade it carries
-  // is refused by the append-only trigger (and by the RESTRICT FKs of the job it
-  // certifies), so an organization that issued certificates cannot be deleted.
   it("REQ-DBIMM-008: no audit or event table keeps an ON DELETE CASCADE foreign key", async () => {
     const rows = await db.execute<{ tbl: string; conname: string }>(sql`
       select conrelid::regclass::text as tbl, conname
@@ -1112,7 +1055,6 @@ describe("evidence outlives its parent (migration 0115)", () => {
       .where(eq(organizationEventLog.id, event.id));
     expect(row).toEqual({ actorUserId: null, action: "unit.created" });
 
-    // A direct UPDATE that nulls the same column is still a rewrite.
     const direct = await failureOf(() =>
       db
         .update(organizationEventLog)
@@ -1122,8 +1064,6 @@ describe("evidence outlives its parent (migration 0115)", () => {
     expect(direct.message).toContain("append-only");
   });
 });
-
-// ---------------------------------------------------------------------------
 
 describe("routes refuse writes to an issued certificate (migration 0115)", () => {
   beforeEach(async () => {
@@ -1197,11 +1137,6 @@ describe("routes refuse writes to an issued certificate (migration 0115)", () =>
   });
 });
 
-// ---------------------------------------------------------------------------
-// The application role (calibra_app) against the evidence tables, migration 0130.
-// The specs above run as the table owner (the harness); these run a session as
-// calibra_app, the way the API, the worker and the CLI connect.
-
 const ALL_HATCHES = [
   "calibra.allow_audit_rewrite",
   "calibra.allow_status_repair",
@@ -1211,7 +1146,6 @@ const ALL_HATCHES = [
 type AppDb = ReturnType<typeof openAppRoleDb>["db"];
 type AppTx = Parameters<Parameters<AppDb["transaction"]>[0]>[0];
 
-/** An org-bound transaction of calibra_app with every escape-hatch GUC set. */
 async function asAppWithHatches<T>(
   app: AppDb,
   orgId: string,
@@ -1339,7 +1273,6 @@ describe("calibra_app cannot rewrite or delete evidence (migration 0130)", () =>
     const draft = await seedJob(fixture, "DRAFT", { jobId: "CAL-APP-3" });
     const app = openAppRoleDb().db;
 
-    // The hatch functions answer no for the application, GUC set or not.
     const hatch = await asAppWithHatches(app, fixture.orgId, (tx) =>
       tx.execute<{ open: boolean; owner: boolean; purge: boolean }>(sql`
         select calibra_history_rewrite_allowed() as open,
@@ -1352,7 +1285,6 @@ describe("calibra_app cannot rewrite or delete evidence (migration 0130)", () =>
       purge: false,
     });
 
-    // 0115: a frozen job stays frozen (the application UPDATEs calibration_job, so the trigger answers).
     const frozen = await failureOf(() =>
       asAppWithHatches(app, fixture.orgId, (tx) =>
         tx
@@ -1364,7 +1296,6 @@ describe("calibra_app cannot rewrite or delete evidence (migration 0130)", () =>
     expect(frozen.code).toBe("P0001");
     expect(frozen.message).toContain("column results is frozen");
 
-    // 0119: the status machine still refuses DRAFT -> APPROVED.
     const illegal = await failureOf(() =>
       asAppWithHatches(app, fixture.orgId, (tx) =>
         tx
@@ -1376,7 +1307,6 @@ describe("calibra_app cannot rewrite or delete evidence (migration 0130)", () =>
     expect(illegal.code).toBe("CF001");
     expect(await statusOf(draft)).toBe("DRAFT");
 
-    // 0117: a LAB organization cannot be hard-deleted by the application.
     const purge = await failureOf(() =>
       asAppWithHatches(app, fixture.orgId, (tx) =>
         tx.delete(organization).where(eq(organization.id, fixture.orgId)),
@@ -1385,7 +1315,6 @@ describe("calibra_app cannot rewrite or delete evidence (migration 0130)", () =>
     expect(purge.code).toBe("P0001");
     expect(purge.message).toContain("cannot be hard-deleted");
 
-    // 0115: an approved job cannot be deleted.
     const deleteApproved = await failureOf(() =>
       asAppWithHatches(app, fixture.orgId, (tx) =>
         tx.delete(calibrationJob).where(eq(calibrationJob.id, approved)),
@@ -1454,7 +1383,6 @@ describe("calibra_app cannot rewrite or delete evidence (migration 0130)", () =>
         owner: false,
         open: false,
       });
-      // Refused at the privilege layer like the SET ROLE session.
       expect(
         await sqlStateOf(
           app.db.transaction((tx) =>
@@ -1463,8 +1391,6 @@ describe("calibra_app cannot rewrite or delete evidence (migration 0130)", () =>
         ),
       ).toBe("42501");
 
-      // Postgres runs a foreign-key action as the table owner: with the GUC set
-      // by this session it must not open the hatch, yet a SET NULL keeps working.
       await db
         .insert(user)
         .values({ id: "gone-user", name: "Gone", email: "gone@lab.test" });

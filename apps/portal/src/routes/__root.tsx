@@ -15,9 +15,6 @@ import {
   settleBrandingForFirstPaint,
 } from "@/features/branding/queries";
 
-// The toast stack (Base UI Toast + floating-ui, ~50 KiB) is not needed for the
-// first paint. `toast()` comes from `@calibra-facil/ui/toast-facade`, which
-// queues calls until this chunk has loaded and registered itself.
 const ToastProvider = lazy(() =>
   import("@calibra-facil/ui/toast").then((module) => ({
     default: module.ToastProvider,
@@ -27,13 +24,9 @@ const ToastProvider = lazy(() =>
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
-  // Start the lab identity request first thing, so it runs alongside whatever
-  // the child routes load (session, organizations) instead of after them.
   beforeLoad: ({ context }) => {
     void prefetchBranding(context.queryClient);
   },
-  // Give it a brief head start so the sign-in page renders white-labeled,
-  // but never block on it: a failed or slow request leaves the default brand.
   loader: ({ context }) => settleBrandingForFirstPaint(context.queryClient),
   component: RootComponent,
 });

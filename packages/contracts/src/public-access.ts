@@ -7,13 +7,6 @@ import {
 
 import { nullableString } from "./common";
 
-/**
- * Response contracts for the unauthenticated endpoints the portal calls: the
- * public certificate verification (`/api/verify/:token*`), the portal invitation
- * lookup (`/api/invitations/:token`) and the magic-link preview. Wire schemas
- * (see `jobs.ts`): validate only, unknown keys allowed.
- */
-
 const verificationLinkSchema = z.object({
   id: z.number(),
   jobId: z.string(),
@@ -33,19 +26,14 @@ const digitalSignatureSchema = z.discriminatedUnion("signed", [
   z.object({ signed: z.literal(false) }),
 ]);
 
-/** GET /api/verify/:token */
 export const verificationResponseSchema = z.object({
-  // False for a withdrawn certificate: authentic, but not to be relied on.
   valid: z.boolean(),
-  // The certificate lifecycle (ISO/IEC 17025 §7.8.8, §7.10): ISSUED, SUPERSEDED
-  // once an amendment was issued, WITHDRAWN (`withdrawnAt` then says when).
   certificateStatus: z.enum(CERTIFICATE_LIFECYCLE_STATUS.states),
   withdrawnAt: nullableString,
   jobId: z.string(),
   status: z.string(),
   hasDocument: z.boolean(),
   lab: z.string(),
-  // As the certificate printed it (see portal-certificates.ts `accreditation`).
   accreditation: z
     .object({
       accredited: z.boolean(),
@@ -59,9 +47,7 @@ export const verificationResponseSchema = z.object({
   service: z.string(),
   performedAt: nullableString,
   approvedAt: nullableString,
-  // Digital signature: ISO/IEC 17025 Clause 7.8.2.1(q)
   digitalSignature: digitalSignatureSchema,
-  // Amendment lineage: ISO/IEC 17025 Clause 7.8.4.1
   isSuperseded: z.boolean(),
   isAmendment: z.boolean(),
   amendmentNumber: z.number().nullable(),
@@ -85,7 +71,6 @@ const signatureVerdictSchema = z.object({
   signerChainsToIcpRoot: z.boolean(),
   certNotExpiredAtCheckDate: z.boolean(),
   signaturePresent: z.boolean(),
-  // #646 (PAdES-T): verdicts stored before the time-stamp feature omit these.
   timestampPresent: z.boolean().optional(),
   timestamp: z
     .object({ time: nullableString, tsaCommonName: nullableString })
@@ -100,7 +85,6 @@ const signatureVerdictSchema = z.object({
 });
 export type SignatureVerdictResponse = z.infer<typeof signatureVerdictSchema>;
 
-/** GET /api/verify/:token/signature */
 export const signatureVerificationResponseSchema = z.object({
   signed: z.boolean(),
   source: z.enum(["issue", "live"]).nullable(),
@@ -111,7 +95,6 @@ export type SignatureVerificationResponse = z.infer<
   typeof signatureVerificationResponseSchema
 >;
 
-/** POST /api/verify/:token/match */
 export const verificationMatchResponseSchema = z.object({
   match: z.boolean(),
   expectedSha256: z.string(),
@@ -122,10 +105,8 @@ export type VerificationMatchResponse = z.infer<
   typeof verificationMatchResponseSchema
 >;
 
-/** GET /api/verify/:token/download */
 export const verificationDownloadResponseSchema = z.object({ url: z.string() });
 
-/** GET /api/invitations/:token */
 export const invitationLookupResponseSchema = z.object({
   id: z.string(),
   email: z.string(),
@@ -141,7 +122,6 @@ export type InvitationLookupResponse = z.infer<
   typeof invitationLookupResponseSchema
 >;
 
-/** GET /api/magic-link/preview */
 export const magicLinkPreviewResponseSchema = z.discriminatedUnion("found", [
   z.object({ found: z.literal(false) }),
   z.object({
@@ -157,11 +137,9 @@ export type MagicLinkPreviewResponse = z.infer<
   typeof magicLinkPreviewResponseSchema
 >;
 
-/** GET /api/public/service-order-access/:token */
 export const publicServiceOrderAccessResponseSchema = z.object({
   data: PublicServiceOrderAccessViewSchema,
 });
 
-/** POST /api/public/service-order-access/redeem-code */
 export const publicServiceOrderRedeemResponseSchema =
   RedeemServiceOrderAccessCodeResponseSchema;

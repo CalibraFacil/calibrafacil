@@ -11,10 +11,6 @@ import { truncateAll } from "../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../test/integration/seed";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-// Real-database proof of the org-bound handle (REQ-ORGDB-1): two laboratories
-// own customers; a handle bound to lab A never sees, changes or removes lab B's
-// rows, on the global `db` and inside a transaction alike.
-
 async function seedTwoLabs() {
   await seedOrg({ orgId: "lab-a" });
   await seedOrg({ orgId: "lab-b" });
@@ -60,7 +56,6 @@ describe("forOrg on a real database", () => {
       .orderBy(customer.id);
     expect(all.map((row) => row.id)).toHaveLength(2);
 
-    // Lab B's primary key presented to lab A's handle: nothing.
     const foreign = await o
       .select({ id: customer.id })
       .from(customer)
@@ -92,7 +87,6 @@ describe("forOrg on a real database", () => {
     expect(deleted).toEqual([]);
     expect(await namesOf("lab-b")).toEqual(["B1"]);
 
-    // A bare delete is bound too: it empties lab A and leaves lab B alone.
     await o.delete(customer);
     expect(await namesOf("lab-a")).toEqual([]);
     expect(await namesOf("lab-b")).toEqual(["B1"]);
@@ -180,8 +174,6 @@ describe("forOrg on a real database", () => {
   });
 
   it("REQ-ORGDB-1: an upsert whose unique key matches another organization's row leaves that row untouched", async () => {
-    // organization_custom_domain.hostname is unique across the whole platform,
-    // so lab A's upsert can conflict with a row that belongs to lab B.
     await seedTwoLabs();
     await db.insert(organizationCustomDomain).values({
       id: "domain-b",

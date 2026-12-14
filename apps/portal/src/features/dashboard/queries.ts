@@ -20,7 +20,6 @@ export function useOverview() {
   });
 }
 
-/** Per-unit calibration breakdown; more than one unit only in group mode. */
 export function useUnitSummary() {
   const keys = usePortalKeys();
   return useQuery({
@@ -30,14 +29,8 @@ export function useUnitSummary() {
   });
 }
 
-/** How many upcoming dues Início lists; the rest are one click away. */
 export const UPCOMING_LIMIT = 5;
 
-/**
- * The instruments due in the next 30 days, soonest first: the same filter
- * as Instrumentos `?dueStatus=due_soon`, so its total is the fleet strip's
- * "Vencem em 30 dias" and the list the "Ver todos" link opens.
- */
 export function useUpcomingDue() {
   const keys = usePortalKeys();
   const query = {

@@ -1,10 +1,3 @@
-/**
- * What is still in the lab's hands for a customer (open calibrations,
- * service orders and requests), read once for the record's rail card (the
- * counts) and its overview (the items). Each source is its latest page: a
- * count is exact only when the page held every row (or, for calibrations,
- * the per-status totals answered); otherwise it is a floor and said as one.
- */
 import { plural, t } from '@lingui/core/macro'
 
 import {
@@ -15,7 +8,6 @@ import {
 import { customerWorkInProgress } from '@/features/customers/record-model'
 import { useOpenJobsTotal } from '@/features/assets/queries'
 
-/** Rows of recent calibrations the record reads (the overview's first page). */
 const RECENT_JOBS_LIMIT = 10
 
 export function useCustomerOpenWork(customerId: number | undefined) {
@@ -81,17 +73,13 @@ export function useCustomerOpenWork(customerId: number | undefined) {
   }
 }
 
-/** One source's open count: exact, or a floor taken from its latest page. */
 export type OpenCount = {
-  /** Open records on the loaded page. */
   listed: number
-  /** The exact open total, when known. */
   exact: number | undefined
   pageSize: number
   partialPage: boolean
 }
 
-/** The phrases of one source: its exact count, and its "at least" floor. */
 type PartPhrases = {
   exact: (count: number) => string
   floor: (count: number) => string
@@ -101,7 +89,6 @@ function part(
   count: OpenCount,
   phrases: PartPhrases,
 ): { text: string | null; floor: boolean } {
-  // A page that held every row counts exactly too.
   const exact = count.exact ?? (count.partialPage ? undefined : count.listed)
   if (exact !== undefined) {
     return {
@@ -115,12 +102,6 @@ function part(
   }
 }
 
-/**
- * The rail card's sentence: "2 calibrações abertas · 1 OS aberta."
- * Never states an absence the data does not prove: "nada em aberto" only
- * when every count is exact; a floor reads "ao menos N" and the sentence
- * says older records may hold more.
- */
 export function openWorkSummary(counts: {
   jobs: OpenCount
   orders: OpenCount

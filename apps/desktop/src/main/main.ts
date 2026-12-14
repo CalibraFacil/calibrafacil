@@ -63,21 +63,12 @@ import { isTrustedUrl, resolveTrustedOrigins } from "./trusted-origins";
 import { DesktopUpdater } from "./updater";
 import { DesktopWindowStateStore } from "./window-state";
 
-/**
- * The composition root of the desktop shell: builds each piece from what it
- * needs, wires them together and runs the start-up sequence. The state the
- * shell keeps lives in the pieces (the window host, the deep-link inbox, the
- * partition controller, the notification announcer); this file holds none.
- */
-
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const userData = app.getPath("userData");
 
 const environment = createDesktopEnvironment({
   config: readDesktopConfig(),
   isPackaged: app.isPackaged,
-  // Cloud API and web origin this desktop build talks to, baked in at build
-  // time (see build-env.d.ts); the runtime overrides in the configuration win.
   buildCloudApiUrl: import.meta.env.VITE_DESKTOP_AUTH_API_URL,
   buildCloudWebOrigin: import.meta.env.VITE_DESKTOP_AUTH_ORIGIN,
 });
@@ -136,8 +127,6 @@ function assertTrustedSender(event: IpcInvokeEvent) {
   }
 }
 
-// Every web contents (the main window, but also anything a page manages to
-// spawn) is fenced to the app before it can load a page.
 app.on("web-contents-created", (_event, contents) => {
   installNavigationGuards(contents, {
     trustedOrigins,
@@ -167,13 +156,8 @@ installAppLifecycle({
 
 app.whenReady().then(async () => {
   installDesktopLogger();
-  // Deny-by-default before any window exists, so no page is ever granted a
-  // permission by Electron's allow-all fallback.
   installPermissionPolicy(electronSession.defaultSession, trustedOrigins);
   registerDeepLinkScheme();
-  // Electron: on Linux the badge is bound to the app's .desktop file, and does
-  // nothing at all unless the name matches. `executableName` in
-  // electron-builder.yml produces calibrafacil.desktop.
   if (process.platform === "linux") {
     app.setDesktopName("calibrafacil.desktop");
   }

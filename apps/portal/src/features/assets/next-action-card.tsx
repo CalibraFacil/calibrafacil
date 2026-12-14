@@ -18,7 +18,6 @@ import { getCalibrationStatus } from "@/lib/calibration-status";
 import { ootNoticeAnchor } from "@/features/out-of-tolerance/status";
 import type { Asset, InstrumentNextAction } from "./instrument-timeline";
 
-/** The anchor of the open impact assessment form on the page. */
 export const OOT_ASSESSMENT_ANCHOR = "avaliacao-de-impacto";
 
 function RequestCalibrationButton({
@@ -40,10 +39,6 @@ function RequestCalibrationButton({
   );
 }
 
-/**
- * The card of an instrument that waits on nobody: where it stands relative to
- * its due date. The date itself lives in the properties, not here.
- */
 function dueCopy(asset: Asset): { title: string; description: string } {
   const due = getCalibrationStatus(asset.nextCalibrationDate);
   switch (due.status) {
@@ -70,11 +65,6 @@ function dueCopy(asset: Asset): { title: string; description: string } {
   }
 }
 
-/**
- * The rail's first card: the one thing this instrument waits on, in a
- * sentence, with the button that does it. `null` action = the sources are
- * still loading.
- */
 export function NextActionCard({
   asset,
   action,
@@ -83,9 +73,7 @@ export function NextActionCard({
 }: {
   asset: Asset;
   action: InstrumentNextAction | null;
-  /** The reliability engine flags a drift: one line under the action. */
   drifting: boolean;
-  /** Where the drift analysis lives (the "Deriva" tab). */
   driftHref: ReactElement;
 }) {
   let title: string;
@@ -107,9 +95,6 @@ export function NextActionCard({
 
   switch (action.kind) {
     case "acknowledge": {
-      // The §7.10 acknowledgement is taken only on Fora de tolerância, with
-      // the whole notice in view: this card says what it covers and links to
-      // that notice; it never confirms anything itself.
       const { notice } = action;
       const sent = notice.sentAt ?? notice.createdAt;
       title = t`Aviso de fora de tolerância para confirmar`;
@@ -199,7 +184,6 @@ export function NextActionCard({
       break;
   }
 
-  // A blocking step does not hide the request: it steps down to a secondary.
   if (
     (action.kind === "acknowledge" ||
       action.kind === "assess" ||

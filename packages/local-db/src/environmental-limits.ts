@@ -9,11 +9,6 @@ type EnvironmentalLimitRow = {
   limits_json: string;
 };
 
-/**
- * The limits that apply to an asset type in a unit, and which row won, in the
- * cloud's vocabulary (`GET /api/environmental-limits/effective`): the
- * asset-type override, else the unit default, else nothing.
- */
 export function resolveLocalEffectiveEnvironmentalLimits(
   database: LocalDatabase,
   input: LocalEffectiveEnvironmentalLimitsInput,

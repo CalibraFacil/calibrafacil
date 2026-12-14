@@ -12,12 +12,6 @@ import {
   mockNotifications,
 } from './helpers'
 
-// Decisões (spec §3.4) against a mocked API: tabs with counts, J/K selection
-// in the URL, the executor rule, a return that needs a reason code, and an
-// approval whose next item opens only once the server answered. No request
-// reaches a real server: the two writes are answered here and recorded;
-// anything not answered below is aborted.
-
 const pageOf = (rows: unknown[], total = rows.length) => ({
   data: rows,
   pagination: { page: 1, limit: 25, total, totalPages: 1 },
@@ -107,7 +101,6 @@ async function mockReviewApi(
   )
   await page.route(/\/api\/jobs\/[^/]+\/approve$/, async (route) => {
     writes.push({ path: 'approve', body: route.request().postDataJSON() })
-    // Answer late: nothing may move before the server confirms.
     await new Promise((resolve) => setTimeout(resolve, 600))
     state.firstStatus = 'GENERATING_PDF'
     await route.fulfill({
@@ -132,7 +125,6 @@ async function mockReviewApi(
 }
 
 async function openAsAdmin(page: Page, options?: { selfExecuted?: boolean }) {
-  // Registered first, so it runs last: anything not answered is aborted.
   await page.route('**/api/**', (route) => route.abort())
   await mockLabSession(page)
   const lab = labOrganization({
@@ -158,7 +150,6 @@ test('Decisões: tabs, J/K in the URL, approval with the next item after the ser
   await expect(
     page.getByRole('button', { name: /Calibrações\s*2/ }).first(),
   ).toBeVisible()
-  // No bulk approval, ever.
   await expect(
     page.getByRole('button', { name: /aprovar todos|em lote/i }),
   ).toHaveCount(0)
@@ -173,7 +164,6 @@ test('Decisões: tabs, J/K in the URL, approval with the next item after the ser
   await page.getByRole('button', { name: /^Aprovar e assinar\b/ }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Aprovar e assinar' }).click()
-  // While the server has not answered, the item stays selected.
   await expect(page).toHaveURL(/item=CAL-2026-0122/)
   await expect(page.getByText('Aprovação registrada')).toHaveCount(0)
 
@@ -181,7 +171,6 @@ test('Decisões: tabs, J/K in the URL, approval with the next item after the ser
   await expect(page.getByText(/Aprovação registrada/)).toBeVisible()
   await expect(list.getByRole('option')).toHaveCount(1)
   expect(writes.map((write) => write.path)).toEqual(['approve'])
-  // The keyboard lands on the decision's receipt, not on the page body.
   await expect(
     page.getByRole('region', { name: 'Última decisão' }),
   ).toBeFocused()
@@ -206,7 +195,6 @@ test('Decisões at 390: the outcomes stay on screen in a bar under the evidence'
   ).toBeInViewport()
   await expect(bar).toContainText('Executada por')
   await page.screenshot({ path: testInfo.outputPath('review-390-bar.png') })
-  // It opens the panel's own dialog; cancelling writes nothing.
   await bar.getByRole('button', { name: /^Aprovar e assinar\b/ }).click()
   const dialog = page.getByRole('dialog')
   await expect(
@@ -225,7 +213,6 @@ test('Decisões: the executor cannot approve, and a return needs a reason code',
   await expect(
     page.getByRole('button', { name: /^Aprovar e assinar\b/ }),
   ).toBeDisabled()
-  // In the decision panel (the phone bar's copy is hidden from xl up).
   await expect(
     page
       .getByRole('complementary', { name: 'Decisão' })

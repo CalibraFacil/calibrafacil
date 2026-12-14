@@ -12,8 +12,6 @@ import { useIsLargeScreen } from "@/hooks/use-large-screen";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
 import { LanguageSelect } from "./language-select";
 
-// The WebGL mesh gradient (@paper-design/shaders-react + motion) is purely
-// decorative, so it loads after the form instead of inside the entry bundle.
 const SignInShaderPanel = lazy(() =>
   import("@/components/sign-in-shader-panel").then((module) => ({
     default: module.SignInShaderPanel,
@@ -27,7 +25,6 @@ export function SignInPage({
   redirect?: string;
   magicLinkError?: string;
 }) {
-  // The shader panel is hidden below `lg`; don't even fetch it there.
   const isLargeScreen = useIsLargeScreen();
 
   const [email, setEmail] = useState("");

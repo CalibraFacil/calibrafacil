@@ -19,11 +19,6 @@ import { reportClientError } from '@calibra-facil/shared/client-error'
 const BOUNDARY_WRAPPER_CLASS =
   'flex min-h-[60vh] w-full items-center justify-center p-6'
 
-/**
- * Router-level error boundary: a render or loader crash lands here instead of
- * blanking the app. Reporting happens in `defaultOnCatch` (below), not here,
- * so it needs no effect and fires once per caught error.
- */
 function RouteErrorFallback({ reset }: ErrorComponentProps) {
   const router = useRouter()
 
@@ -101,7 +96,6 @@ function RouteNotFoundFallback() {
   )
 }
 
-/** Spread into `createRouter` so every route inherits the boundaries. */
 export const routeBoundaryOptions = {
   defaultErrorComponent: RouteErrorFallback,
   defaultPendingComponent: RoutePendingFallback,

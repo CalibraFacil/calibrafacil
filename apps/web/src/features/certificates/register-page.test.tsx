@@ -173,7 +173,6 @@ describe('CertificatesRegisterPage', () => {
   it('says in the Emitidos view that withdrawn certificates are included, and what each term means', async () => {
     renderPage()
 
-    // Retificado and retirado are two states: the note tells them apart.
     const note = await screen.findByText(
       /Retificado e retirado são situações diferentes/,
     )
@@ -207,7 +206,6 @@ describe('CertificatesRegisterPage', () => {
 
     await screen.findAllByText('CAL-2026-00115')
     expect(screen.getAllByText('Retirado').length).toBeGreaterThan(0)
-    // Only the row whose detail says so: nothing else is read for it.
     expect(getMock).not.toHaveBeenCalled()
   })
 

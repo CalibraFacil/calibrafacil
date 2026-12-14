@@ -54,13 +54,6 @@ function prefillOf(asset: AssetDetail) {
   return { customerId: asset.customerId, assetId: asset.id }
 }
 
-/**
- * The ONE badge of the header says whether the instrument can be used, so it
- * never contradicts the rail's due sentence: an instrument that is not active
- * shows its lifecycle status; an active one with an overdue or due-soon
- * calibration shows that (critical / warning, the same tone as the rail); an
- * active, in-date one keeps the quiet lifecycle badge ("Ativo").
- */
 function AssetRecordStatusBadge({ asset }: { asset: AssetDetail }) {
   if (asset.status !== 'ACTIVE')
     return <AssetStatusBadge status={asset.status} />
@@ -78,12 +71,6 @@ function AssetRecordStatusBadge({ asset }: { asset: AssetDetail }) {
   return <AssetStatusBadge status={asset.status} />
 }
 
-/**
- * The instrument's header (direction B): the instrument's name as the title,
- * its tag muted beside it, the one status badge (`AssetRecordStatusBadge`), `⋯` with every command (the
- * primary first, Enter runs it), and one identity line: the customer, the
- * make and model, the serial. Every other fact is in `AssetProperties`.
- */
 export function AssetRecordHeader({
   asset,
   routeId,
@@ -92,11 +79,9 @@ export function AssetRecordHeader({
   extraActions = NO_ACTIONS,
 }: {
   asset: AssetDetail
-  /** The record's URL id (the tag slug), for the edit link. */
   routeId: string
   primary: AssetCommand | null
   secondary: ReadonlyArray<AssetCommand>
-  /** Panel commands owned by other features ("Registrar NC", under Qualidade). */
   extraActions?: ReadonlyArray<ActionPanelAction>
 }) {
   const navigate = useNavigate()
@@ -134,7 +119,6 @@ export function AssetRecordHeader({
     }
   }
 
-  // The primary is listed first in ⋯ too, so Enter there runs it (spec §4).
   const actions: ActionPanelAction[] = [
     ...(primary ? [primary] : []).concat(secondary).map((command) => {
       const Icon = COMMAND_ICON[command.id]
@@ -167,7 +151,6 @@ export function AssetRecordHeader({
     },
   ]
   const makeModel = [asset.manufacturer, asset.model].filter(Boolean).join(' ')
-  // Most names already carry the make and model ("Balança Marte AUY220").
   if (makeModel && !asset.name.includes(makeModel)) {
     identity.push({ key: 'make-model', node: makeModel })
   }
@@ -212,7 +195,6 @@ function commandLink(command: AssetCommand, asset: AssetDetail) {
   ) : undefined
 }
 
-/** "Vence em 20/04/2027 (em 130 dias)." with the urgent part toned. */
 function dueSentence(asset: AssetDetail): ReactNode {
   const calibration = buildAssetCalibrationStatus(asset)
   if (calibration.level === 'retired') return calibration.description
@@ -248,12 +230,6 @@ function dueSentence(asset: AssetDetail): ReactNode {
   )
 }
 
-/**
- * The rail's next action for an instrument: when it falls due, then the one
- * command that starts its next calibration (Nova calibração; Nova OS for a
- * role that cannot open a calibration) and, visible beside it, the other way
- * in. A retired instrument keeps the command, blocked with why.
- */
 export function AssetNextActionCard({
   asset,
   primary,
@@ -263,10 +239,6 @@ export function AssetNextActionCard({
   asset: AssetDetail
   primary: AssetCommand | null
   secondary: ReadonlyArray<AssetCommand>
-  /**
-   * A calibration of this instrument already under way: the next step is
-   * to continue it (a second one would duplicate the work).
-   */
   openCalibration?: { jobId: string; statusLabel: string } | null
 }) {
   const calibration = buildAssetCalibrationStatus(asset)
@@ -319,7 +291,6 @@ export function AssetNextActionCard({
   )
   const starts =
     primary?.id === 'new-service-order' || primary?.id === 'new-calibration'
-  // The other way to start a calibration, only when this role may run it.
   const other = secondary.find(
     (command) =>
       (command.id === 'new-service-order' ||
@@ -343,12 +314,6 @@ export function AssetNextActionCard({
   )
 }
 
-/**
- * The instrument's properties, each fact once: the type, the base unit, the
- * metrological regime and its legal verification, the last calibration and
- * the record dates. The customer, the make and model and the serial are in
- * the header's identity line; the next calibration is in the rail's card.
- */
 export function AssetProperties({ asset }: { asset: AssetDetail }) {
   const legalVerificationDate = formatDate(asset.nextLegalVerificationDate)
   return (

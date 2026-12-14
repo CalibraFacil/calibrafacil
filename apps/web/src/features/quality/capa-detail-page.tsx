@@ -83,15 +83,6 @@ function parseRcaMethod(value: unknown): RcaMethod | '' {
   return RCA_METHODS.find((method) => method === value) ?? ''
 }
 
-/**
- * The CAPA record (record direction B): one title line and the status badge;
- * the evidence column with the five stages of CORRECTIVE_ACTION_MACHINE as
- * tabs (progress inside them), where the CAPA came from (origin → NCs) as
- * compact context and the activity last; the rail with the next action (the
- * command legal now: investigate, implement, verify, close; a manager-only
- * step stays visible, disabled with the reason) and the properties. Each
- * command opens its dialog and waits for the server.
- */
 export function CAPADetailPage({ id }: { id: string }) {
   const queryClient = useQueryClient()
   const { activeOrganizationId, isContextSwitching } =
@@ -100,8 +91,6 @@ export function CAPADetailPage({ id }: { id: string }) {
   const can = usePeekCan()
   const [dialog, setDialog] = useState<CapaCommand | null>(null)
   const closeDialog = () => setDialog(null)
-  // Closing a dialog drops the failure it showed (and the single-verifier
-  // waiver an old error offered): reopening starts clean.
   const setOpen = (target: CapaCommand) => (open: boolean) => {
     if (!open) {
       investigateMutation.reset()
@@ -128,8 +117,6 @@ export function CAPADetailPage({ id }: { id: string }) {
     [auditLog],
   )
 
-  // Every command changes what the views panel's CAPA queues count, and the
-  // linked NCs show this CAPA's status in their chain.
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: capaKeys.detail(id) })
     void queryClient.invalidateQueries({ queryKey: capaKeys.auditLog(id) })
@@ -152,7 +139,6 @@ export function CAPADetailPage({ id }: { id: string }) {
       invalidate()
       closeDialog()
     },
-    // A failure shows inside the dialog (`error`), not as a second toast.
   })
 
   const implementMutation = useMutation({
@@ -183,7 +169,6 @@ export function CAPADetailPage({ id }: { id: string }) {
       invalidate()
       closeDialog()
     },
-    // The dialog shows the failure (and the independence waiver it may offer).
   })
 
   const closeMutation = useMutation({
@@ -233,7 +218,6 @@ export function CAPADetailPage({ id }: { id: string }) {
 
   const commands = buildCapaCommands(capa, can)
   const primaryCommand = commands.primary
-  // The primary is listed in the `⋯` panel too (first, Enter runs it).
   const panelActions: ActionPanelAction[] = [
     ...(primaryCommand ? [primaryCommand] : []),
     ...commands.panel,
@@ -245,8 +229,6 @@ export function CAPADetailPage({ id }: { id: string }) {
       : {}),
     onSelect: () => setDialog(command.command),
   }))
-  // Where the CAPA came from: its origin and NCs. This CAPA's own facts and
-  // its effectiveness check are the page itself (the stages), not repeated.
   const chain = buildCapaChain(capa).filter(
     (node) => node.id !== 'effectiveness',
   )
@@ -335,17 +317,12 @@ export function CAPADetailPage({ id }: { id: string }) {
         phoneBar={Boolean(primaryCommand)}
       >
         <RecordStages
-          // A status change opens the stage the CAPA moved to.
           key={`${capa.status}:${capa.implementedAt ?? ''}`}
           label={t`Etapas da CAPA`}
           stages={buildCapaStageTabs(capa)}
-          // The tab of the rail's command, not the status's: an OPEN CAPA
-          // opens on its investigation.
           defaultValue={capaActiveStage(capa)}
           panels={{
             OPEN: (
-              // The tab names the stage: no heading repeating it. Who opened
-              // the CAPA is the Atividade's first event.
               <div className="flex flex-col gap-3">
                 <p className="whitespace-pre-wrap text-pretty text-sm">
                   {capa.description}
@@ -547,21 +524,13 @@ function DetailSkeleton() {
   )
 }
 
-// ============================================================================
-// Command dialogs. Each owns its fields, so what was typed survives a failed
-// request; the page closes the dialog from the mutation's `onSuccess`.
-// ============================================================================
-
 type DialogControl = {
   open: boolean
   onOpenChange: (open: boolean) => void
   pending: boolean
-  /** The last request's failure, shown inside the dialog. */
   error?: string
 }
 
-// Each command moves the CAPA to the next stage and its trigger goes with it
-// (the primary action is replaced): focus goes to the page header.
 const focusHeaderAfterCommand = () => pageHeaderFocusTarget()
 
 function InvestigateDialog({

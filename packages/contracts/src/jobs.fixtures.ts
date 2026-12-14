@@ -13,14 +13,6 @@ import type {
 } from "./jobs";
 import type { PortalOverviewResponse } from "./portal";
 
-/**
- * Contract-valid example payloads for the jobs and portal endpoints, for tests
- * in any package (unit specs and the mocked-API Playwright specs alike). Every
- * value mirrors what the handlers return today; a test that needs a variation
- * passes overrides to the builder. `fixtures.test.ts` parses every builder
- * against its response schema, so a fixture cannot drift from the contract.
- */
-
 const method = {
   methodId: 3,
   methodName: "Método de massa",
@@ -146,7 +138,6 @@ export function buildJobExecutionWarning(
   };
 }
 
-/** `warnings` is what a draft save adds; leave it out for every other mutation. */
 export function buildJobMutationResponse(
   overrides: Partial<JobRow> = {},
   message = "Dados salvos com sucesso",
@@ -341,11 +332,6 @@ export function buildJobWithdrawCertificateResponse(): JobWithdrawCertificateRes
   };
 }
 
-/**
- * A method with a single numeric reading ("load") and nothing computed from
- * it: the smallest compiled method a worksheet can execute. Use it as the
- * `methodSnapshot` override when a test does not care about formulas.
- */
 export function buildSimpleMethodSnapshot(): JobDetail["methodSnapshot"] {
   return {
     ...method,
@@ -368,10 +354,6 @@ export function buildSimpleMethodSnapshot(): JobDetail["methodSnapshot"] {
   };
 }
 
-/**
- * GET /api/jobs/:id for a draft the worksheet can execute: one numeric reading
- * (`load` = 10), no standards chosen yet, no environment recorded.
- */
 export function buildExecutableJobDetail(
   overrides: Partial<JobDetail> = {},
 ): JobDetail {
@@ -384,10 +366,6 @@ export function buildExecutableJobDetail(
   });
 }
 
-/**
- * GET /api/jobs/:id for a job approved and carrying its signed certificate
- * (`certificateUrl` set, so the download action is offered).
- */
 export function buildApprovedJobDetail(
   overrides: Partial<JobDetail> = {},
 ): JobDetail {
@@ -406,21 +384,18 @@ export function buildApprovedJobDetail(
   });
 }
 
-/** GET /api/jobs/:id/download and /download-label: a short-lived signed URL. */
 export function buildJobDownloadUrlResponse(
   url = "https://signed-download.example.test/certificates/7.pdf",
 ): JobDownloadUrlResponse {
   return { url };
 }
 
-/** POST /api/jobs: the created row, still a DRAFT. */
 export function buildJobCreateResponse(
   overrides: Partial<JobCreateResponse> = {},
 ): JobCreateResponse {
   return buildJobRow({ status: "DRAFT", data: null, ...overrides });
 }
 
-/** POST /api/jobs/:id/flag-oot: the opened NC and its customer notification. */
 export function buildJobFlagOotResponse(
   overrides: Partial<JobFlagOotResponse["data"]> = {},
 ): JobFlagOotResponse {
@@ -465,17 +440,12 @@ export function buildJobFlagOotResponse(
   };
 }
 
-/** POST /api/jobs/:id/generate-label: the render was queued. */
 export function buildJobGenerateLabelResponse(
   jobId = 7,
 ): JobGenerateLabelResponse {
   return { message: "Gerando etiqueta...", jobId };
 }
 
-/**
- * GET /api/portal/overview for a customer with one asset due soon, one
- * released certificate, one open request and no service orders.
- */
 export function buildPortalOverview(
   overrides: Partial<PortalOverviewResponse> = {},
 ): PortalOverviewResponse {

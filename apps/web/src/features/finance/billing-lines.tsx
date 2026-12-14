@@ -9,13 +9,6 @@ import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 
 import { Money } from '@/features/finance/finance-display'
 
-/**
- * What the order's document will charge, line by line, before "Enviar": the
- * order's own work (the quote's items, or its total, or the evaluation fee)
- * and each calibration at its price. "Enviar" issues the document with no
- * draft, so this list is the review: a calibration the lab also typed into the
- * quote shows here twice, and the API's warning says so.
- */
 export function BillingLinesList({
   lines,
   warnings,
@@ -40,8 +33,6 @@ export function BillingLinesList({
         >
           {lines.map((line, index) => (
             <li
-              // Lines have no id before the document exists; their order is
-              // the document's (two equal quote items are two lines).
               // oxlint-disable-next-line react/no-array-index-key
               key={index}
               className="flex items-baseline justify-between gap-3 py-1.5"

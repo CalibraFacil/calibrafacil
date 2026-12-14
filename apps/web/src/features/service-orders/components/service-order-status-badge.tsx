@@ -8,7 +8,6 @@ import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
 import { STATUS_HELP } from '@/lib/status-help'
 
-/** A service order's status pill. */
 export function ServiceOrderStatusBadge({
   status,
   className,
@@ -27,7 +26,6 @@ export function ServiceOrderStatusBadge({
   )
 }
 
-/** A quote's status pill. */
 export function ServiceOrderQuoteStatusBadge({
   status,
   className,

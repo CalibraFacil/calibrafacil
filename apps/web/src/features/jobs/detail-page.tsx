@@ -82,7 +82,6 @@ import { jobKeys } from '@/features/jobs/keys'
 
 type Availability = ReturnType<typeof useOperationAvailability>
 
-/** A command that cannot run right now carries the reason (connectivity, outbox). */
 function unavailable(availability: Availability) {
   return availability.available ? {} : { disabledReason: availability.message }
 }
@@ -97,8 +96,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   const queryClient = useQueryClient()
   const can = usePeekCan()
 
-  // The action dialogs: one state, one dialog open at a time, each opened
-  // fresh (job-dialog-state.ts).
   const {
     finalFocus: dialogFinalFocus,
     approveDialogOpen,
@@ -123,7 +120,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     setScopeOverrideJustification,
   } = useJobDialogs()
 
-  // Refreshes the job (the approved record's label polling uses it).
   const refreshJob = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: jobKeys.detail(id) })
   }, [queryClient, id])
@@ -138,10 +134,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     refetchWhileGeneratingPdf: true,
   })
 
-  // Availability is derived, not assumed from the host: a connected desktop
-  // may run every one of these cloud commands, and a *disconnected* browser
-  // may not. What actually blocks is connectivity, the local process, and —
-  // for this job specifically — readings still sitting in the outbox.
   const jobTarget = jobCloudCommandTarget(job)
   const approveAvailability = useOperationAvailability(
     'jobs',
@@ -177,11 +169,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     enabled: assignDialogOpen && techniciansAvailability.available,
   })
 
-  /**
-   * Jobs are read local-first on desktop, so invalidating after a cloud
-   * command would re-read the pre-command row from SQLite and the screen would
-   * appear not to have changed. Reconcile first, then invalidate.
-   */
   const settleAfterCloudCommand = useCallback(
     async (message: string, queryKeys: readonly QueryKey[]) => {
       const result = await reconcileAfterCloudCommand(queryClient, queryKeys)
@@ -264,8 +251,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         jobEventQueryKeys('cancelled'),
       )
       setCancelDialogOpen(false)
-      // The cancelled job's page (and its trigger) is gone: once the list has
-      // rendered, focus its header rather than leaving it on <body>.
       await navigate({ to: '/dashboard/jobs' })
       focusPageHeaderAfterRender()
     },
@@ -323,7 +308,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     )
   }
 
-  // APPROVED or SUPERSEDED: the immutable quality record, same grammar.
   if (
     (job.status === 'APPROVED' || job.status === 'SUPERSEDED') &&
     isApprovedJobRecordData(job)
@@ -332,16 +316,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   }
 
   const isGeneratingPdf = job.status === 'GENERATING_PDF'
-  // Status decides whether the action exists at this point in the lifecycle;
-  // availability decides whether it can run right now. Keeping them apart is
-  // what lets the desktop show the review evidence — and the reason — instead
-  // of an empty panel.
   const inReview = job.status === 'REVIEW'
-  // The server says what this member may do (status machine, role,
-  // separation of duties); the desktop falls back to the status rules.
   const canApprove = serverAllows(job.allowedActions, 'approve', inReview)
-  // A failed render: the approval stands; a manager renders the
-  // certificate again or rejects the job back to rework.
   const renderFailed = job.status === 'RENDER_FAILED'
   const canReject = serverAllows(
     job.allowedActions,
@@ -361,8 +337,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     'cancel',
     ['DRAFT', 'IN_PROGRESS', 'REVIEW', 'REJECTED'].includes(job.status),
   )
-  // The transition table decides, not a list kept here: a technician can be
-  // assigned while the job is open (DRAFT, IN_PROGRESS, REVIEW, REJECTED).
   const canAssign = serverAllows(
     job.allowedActions,
     'assign',
@@ -376,7 +350,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
       {...unavailable(rejectAvailability)}
     >
       <Undo2Icon />
-      {/* "Devolver" in the phone bar; the full name everywhere else. */}
       <span>
         <Trans>
           Devolver <span className="max-md:hidden">para correção</span>
@@ -385,8 +358,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     </PrimaryCommandButton>
   )
 
-  // The rail's next action: the ONE primary the machine makes legal now for
-  // this member, the visible secondary outcome in review, and why.
   let card: ReactNode
   if (isGeneratingPdf) {
     card = (
@@ -427,8 +398,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         title={canApprove ? t`Sua decisão` : t`Aguardando aprovação`}
         description={
           canApprove ? (
-            // Where the evidence is depends on the layout: beside the rail
-            // from xl, below the card in one column.
             <Trans>
               Aprovar congela a evidência{' '}
               <span className="max-xl:hidden">ao lado</span>
@@ -442,7 +411,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         checks={model.checks}
         primary={
           canApprove ? (
-            // Unavailable right now (offline): the reason is on the page.
             <PrimaryCommandButton
               onClick={() => setApproveDialogOpen(true)}
               {...unavailable(approveAvailability)}
@@ -451,8 +419,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
               {approveCommandLabel()}
             </PrimaryCommandButton>
           ) : approvalBlocked ? (
-            // Never hidden: the command stays with the reason it is not
-            // this member's to run (separation of duties, role).
             <PrimaryCommandButton disabledReason={approvalBlocked}>
               <CircleCheckIcon />
               {approveCommandLabel()}
@@ -492,9 +458,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     )
   }
 
-  // Everything that is legal now, in the "⋯" panel; the primary is listed
-  // first there too, so Enter in the panel runs it (spec §4). A command
-  // behind a dialog (approve, return) still only opens its dialog.
   const secondary: ActionPanelAction[] = []
   let primaryId: string | undefined
   if (!isGeneratingPdf && renderFailed && canRetryRender) {
@@ -559,8 +522,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
       label: t`Cancelar calibração`,
       icon: <XIcon />,
       destructive: true,
-      // Not disabled when it cannot run right now: the dialog it opens says
-      // why (and offers the sync that clears it) and holds the command.
       onSelect: () => setCancelDialogOpen(true),
     })
   }
@@ -579,10 +540,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
             primaryId={primaryId}
           />
         }
-        notices={
-          // Amendment Info Banner - ISO 17025 Clause 7.8.4.1
-          job.supersedesId ? <JobAmendmentBanner job={job} /> : null
-        }
+        notices={job.supersedesId ? <JobAmendmentBanner job={job} /> : null}
         rail={
           <>
             {card}
@@ -592,7 +550,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         phoneBar
       >
         <RecordStages
-          // A status change opens the stage the job moved to.
           key={job.status}
           label={t`Etapas da calibração`}
           stages={buildJobStageTabs({
@@ -626,7 +583,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         />
       </RecordLayout>
 
-      {/* Approve Dialog */}
       <ApproveJobDialog
         job={job}
         approveDialogOpen={approveDialogOpen}
@@ -640,7 +596,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         finalFocus={dialogFinalFocus}
       />
 
-      {/* Reject Dialog */}
       <RejectJobDialog
         rejectDialogOpen={rejectDialogOpen}
         setRejectDialogOpen={setRejectDialogOpen}
@@ -650,7 +605,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         finalFocus={dialogFinalFocus}
       />
 
-      {/* Cancel Dialog */}
       <CancelJobDialog
         cancelDialogOpen={cancelDialogOpen}
         setCancelDialogOpen={setCancelDialogOpen}
@@ -661,7 +615,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         finalFocus={dialogFinalFocus}
       />
 
-      {/* Assign Technician Dialog */}
       <AssignTechnicianDialog
         assignDialogOpen={assignDialogOpen}
         setAssignDialogOpen={setAssignDialogOpen}
@@ -675,7 +628,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   )
 }
 
-/** "Próximo: concluir as leituras…" → "Concluir as leituras…" (the card says "Próximo passo"). */
 function stepSentence(sentence: string): string {
   const prefix = `${t`Próximo:`} `
   const text = sentence.startsWith(prefix)

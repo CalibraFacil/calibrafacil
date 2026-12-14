@@ -107,7 +107,6 @@ describe("portal startup", () => {
   it("REQ-PORTAL-START-001: session, organizations and branding are requested concurrently", async () => {
     const result = start();
 
-    // Nothing has resolved yet: every request must already be in flight.
     expect(readSession).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => {
       const urls = requestedUrls();
@@ -120,8 +119,6 @@ describe("portal startup", () => {
     });
     expect(setActiveOrganization).not.toHaveBeenCalled();
 
-    // Resolve out of order: organizations first, session last, branding never
-    // blocks the result.
     organizationsRead.resolve(jsonResponse([ORG_A, ORG_B]));
     sessionRead.resolve({ data: sessionFor("u1", "org-a") });
 
@@ -153,10 +150,8 @@ describe("portal startup", () => {
     const result = start(storage);
     organizationsRead.resolve(jsonResponse([ORG_A, ORG_B]));
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    // Session still pending: switching would be a guess.
     expect(setActiveOrganization).not.toHaveBeenCalled();
 
-    // The session names no active organization, so the first client org wins.
     sessionRead.resolve({ data: sessionFor("u1", null) });
     await vi.waitFor(() =>
       expect(setActiveOrganization).toHaveBeenCalledWith("org-a"),
@@ -204,7 +199,6 @@ describe("portal startup", () => {
     sessionRead.resolve({ data: sessionFor("u1", "org-a") });
     await first;
 
-    // Second user, same SPA session (no reload): fresh deferreds.
     sessionRead = deferred();
     organizationsRead = deferred();
     brandingRead = deferred();

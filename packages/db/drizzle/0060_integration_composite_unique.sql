@@ -1,9 +1,3 @@
--- Convert organization_integration's composite uniqueness from a UNIQUE INDEX to
--- a UNIQUE CONSTRAINT so drizzle emits it BEFORE the integration_* composite FKs
--- on a cold build (a uniqueIndex is emitted after the FKs, which breaks fresh-DB
--- provisioning via drizzle-kit push/migrate). The 6 composite FKs depend on the
--- old index, so Postgres blocks DROP INDEX until they are dropped; this migration
--- drops them, swaps index -> constraint, and re-adds them (atomic per migration tx).
 ALTER TABLE "integration_connection" DROP CONSTRAINT "integration_connection_integration_org_fk";--> statement-breakpoint
 ALTER TABLE "integration_event_log" DROP CONSTRAINT "integration_event_log_integration_org_fk";--> statement-breakpoint
 ALTER TABLE "integration_object_link" DROP CONSTRAINT "integration_object_link_integration_org_fk";--> statement-breakpoint

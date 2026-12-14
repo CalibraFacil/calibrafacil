@@ -22,27 +22,16 @@ import { Container, EXTERNAL, LEDE, PROOF_LINK, reveal } from "./section";
 const LOCAL_APP_URL = "http://localhost:5173";
 const LOCAL_INBOX_URL = "http://localhost:8025";
 
-/**
- * The README's Quick start, command for command (app.test.tsx compares the
- * two). A line that starts with two spaces continues the one before it.
- */
 export const QUICK_START = `git clone \\\n  ${REPOSITORY_URL}.git\ncd calibrafacil\npnpm install\npnpm setup:dev\npnpm dev`;
 
-/** What the Quick start needs (app.test.tsx checks it against the repo). */
 export function requirements(): string {
   return t`Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker sobe PostgreSQL, armazenamento S3, Gotenberg e a caixa de entrada local.`;
 }
 
-/**
- * The command as one paste runs it: each " \" continuation joined to the
- * line it continues, so it also runs in a shell that does not read a trailing
- * backslash as a line continuation (PowerShell, cmd).
- */
 function oneLine(command: string): string {
   return command.replace(/ \\\n\s*/g, " ");
 }
 
-/** The parts of a URL between its slashes, each keyed by where it starts. */
 function slashParts(text: string): { key: number; part: string }[] {
   const parts = text.split("/");
   return parts.map((part, index) => ({
@@ -51,7 +40,6 @@ function slashParts(text: string): { key: number; part: string }[] {
   }));
 }
 
-/** A URL that may break only after a slash, never inside a word. */
 function SlashBreaks({ text }: { text: string }) {
   const parts = slashParts(text);
   return (
@@ -70,7 +58,6 @@ function SlashBreaks({ text }: { text: string }) {
   );
 }
 
-/** What the terminal says after the commands: where to look, how to sign in. */
 function afterLines(): string[] {
   const appUrl = LOCAL_APP_URL;
   const inboxUrl = LOCAL_INBOX_URL;
@@ -82,13 +69,6 @@ function afterLines(): string[] {
   ];
 }
 
-/**
- * The terminal: a title bar with the copy button (never over the text), then
- * the commands. It keeps the page's gutter like every other frame; on a
- * phone the commands are set small enough that the clone URL fits one line
- * at 375px, and narrower still it wraps after a slash. The copy button copies the
- * one-line form. Under the commands, the local addresses, one to a line.
- */
 function Terminal() {
   const codeRef = useRef<HTMLElement>(null);
   return (
@@ -108,9 +88,6 @@ function Terminal() {
         tabIndex={0}
         className="px-3.5 pt-4 pb-3 font-mono text-xs leading-[1.9] whitespace-pre-wrap text-tx [font-variant-ligatures:none] sm:px-5 sm:pt-5 sm:text-sm"
       >
-        {/* The prompt is a pseudo-element, so it is neither in the text a
-            failed copy selects nor read aloud. A continuation line has none
-            and hangs under the command it continues. */}
         <code ref={codeRef}>
           {QUICK_START.split("\n").map((line, index) => (
             <span key={line}>
@@ -139,7 +116,6 @@ function Terminal() {
   );
 }
 
-/** After the one primary action (the hosting guide), the other two ways in. */
 const LINKS: {
   label: MessageDescriptor;
   href: string;
@@ -153,11 +129,6 @@ const LINKS: {
   { label: msg`Ler a documentação`, href: DOCS_URL },
 ];
 
-/**
- * The close: one statement, set larger than a section heading, then the five
- * commands beside what they need and one primary action with two quiet
- * links of one style. Left-aligned like every section.
- */
 export function RunSection() {
   return (
     <section id="rodar" aria-labelledby="rodar-title" className="bg-stage">

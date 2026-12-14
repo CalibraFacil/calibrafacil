@@ -5,7 +5,6 @@ import { ratchetSuite } from "./ratchet.ts";
 
 const RULE = "no-calibration-job-update-outside-owner";
 
-/** `count` distinct exported functions, each with one .update(calibrationJob). */
 function updates(count: number): string {
   return Array.from(
     { length: count },
@@ -77,7 +76,7 @@ describe("calibra/no-calibration-job-update-outside-owner (real oxlint)", () => 
       "apps/api/src/domains/example/routes/public-api-v2.ts",
       "apps/api/src/domains/visits/routes/visits.ts",
     ]) {
-      // eslint-disable-next-line no-await-in-loop -- sequential spawns keep the output readable
+      // eslint-disable-next-line no-await-in-loop
       await expectViolation(RULE, { [file]: UPDATE });
     }
     await expectClean(RULE, {

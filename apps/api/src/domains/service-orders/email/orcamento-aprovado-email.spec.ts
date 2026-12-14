@@ -1,26 +1,5 @@
-/**
- * Tests for REQ-SOEMAIL-031 "Orçamento Aprovado" dispatch wiring.
- *
- * Verifies:
- *  - WHEN a quote is approved (manual OR portal), the "orçamento aprovado"
- *    email is dispatched containing the approved total (totalApprovedCents).
- *  - The dispatch is invoked from BOTH approval paths:
- *    approveServiceOrderQuoteManually and approveServiceOrderQuoteByPortalUser.
- *  - A failed email does NOT throw out of the approve commands.
- *  - The total is passed through unchanged (not recomputed).
- *
- * Strategy: test dispatchOrcamentoAprovadoEmail in isolation, mocking both
- * sendServiceOrderCustomerEmail and getLabEmailBrand. The template's ACTUAL
- * field rendering is proven by the real-HTML render test co-located in
- * packages/email/emails/quote-approved-email.spec.ts.
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { OrcamentoAprovadoEmailDispatchInput } from "./orcamento-aprovado-email-dispatch";
-
-// ---------------------------------------------------------------------------
-// Hoisted mocks
-// ---------------------------------------------------------------------------
 
 const { mockSendSOEmail, mockGetLabEmailBrand, mockOrcamentoAprovadoEmail } =
   vi.hoisted(() => ({
@@ -42,14 +21,7 @@ vi.mock("@calibra-facil/email", () => ({
   QuoteApprovedEmail: mockOrcamentoAprovadoEmail,
 }));
 
-// ---------------------------------------------------------------------------
-// Import after mocks
-// ---------------------------------------------------------------------------
 import { dispatchOrcamentoAprovadoEmail } from "./orcamento-aprovado-email-dispatch";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function makeInput(
   overrides: Partial<OrcamentoAprovadoEmailDispatchInput> = {},
@@ -69,7 +41,6 @@ function makeInput(
   };
 }
 
-// Invoke the renderEmail callback and get the props passed to the template
 function getTemplateProps(
   input: OrcamentoAprovadoEmailDispatchInput,
 ): Parameters<typeof mockOrcamentoAprovadoEmail>[0] {
@@ -94,10 +65,6 @@ function getTemplateProps(
   emailInput.renderEmail(ctx);
   return mockOrcamentoAprovadoEmail.mock.calls[0][0];
 }
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-031: approved email dispatched with totalApprovedCents
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-031: orçamento aprovado email dispatched on quote approval", () => {
   beforeEach(() => {
@@ -132,7 +99,6 @@ describe("REQ-SOEMAIL-031: orçamento aprovado email dispatched on quote approva
   });
 
   it("REQ-SOEMAIL-031: template receives totalApprovedCents as persisted (not recomputed)", async () => {
-    // Use an unusual value to confirm it is passed as-is
     const input = makeInput({ totalApprovedCents: 99999 });
     await dispatchOrcamentoAprovadoEmail(input);
     const props = getTemplateProps(input);
@@ -159,10 +125,6 @@ describe("REQ-SOEMAIL-031: orçamento aprovado email dispatched on quote approva
     expect(mockGetLabEmailBrand).toHaveBeenCalledWith("org-xyz");
   });
 });
-
-// ---------------------------------------------------------------------------
-// Best-effort: failed email must not throw out of dispatchOrcamentoAprovadoEmail
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-031: best-effort containment — failed email does not propagate", () => {
   beforeEach(() => {

@@ -15,10 +15,6 @@ import {
   resolutionDecimalPlaces,
 } from "./measurement-report";
 
-/**
- * The stored engine output of CAL-2026-0093 (Marte AUY220, d = 0,1 mg):
- * the record a reviewer compared across the lab app and the certificate.
- */
 const AUY220 = {
   m_ref: [9.9999988, 20, 50.000006, 99.999988, 200],
   indicacao: [10, 19.9999, 50.0001, 99.9999, 200],

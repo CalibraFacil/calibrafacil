@@ -51,7 +51,6 @@ export interface StandardsTableMeta {
   onDelete?: (standard: ReferenceStandard) => void
 }
 
-/** What a standard certifies, in one short phrase ("19 valores", "2 canais"). */
 function formatStandardMetrology(standard: ReferenceStandard): string {
   const massCount = standard.metrologyData?.massValues.length ?? 0
   const channelCount = standard.metrologyData?.channels.length ?? 0
@@ -80,8 +79,6 @@ function formatStandardMetrology(standard: ReferenceStandard): string {
   }
 
   if (standard.certifiedValues && standard.certifiedValues.length > 0) {
-    // Composition profiles are org-shared (the catalog), not per-standard, so
-    // they no longer count toward a standard's own certified values.
     const certifiedCount = standard.certifiedValues.filter(
       (value) => value.compositionProfile !== true,
     ).length
@@ -100,18 +97,12 @@ function formatStandardMetrology(standard: ReferenceStandard): string {
   return '—'
 }
 
-/**
- * Due date with the validity verdict under it: plain muted text while the
- * certificate is comfortably valid, a tinted pill once it is inside the
- * 30-day window or expired.
- */
 export function StandardDueDate({
   standard,
   inline = false,
   className,
 }: {
   standard: ReferenceStandard
-  /** One wrapping line ("Vence 13/08/2027 · pill") instead of a stack. */
   inline?: boolean
   className?: string
 }) {
@@ -150,10 +141,6 @@ export function StandardDueDate({
   )
 }
 
-/**
- * The list's due cell: the date over the verdict, as a status dot and word
- * (not a pill), so the row stays two lines.
- */
 function StandardDueCell({ standard }: { standard: ReferenceStandard }) {
   const validity = describeStandardValidity(
     standard.daysUntilExpiry,
@@ -164,7 +151,6 @@ function StandardDueCell({ standard }: { standard: ReferenceStandard }) {
       primary={formatStandardDate(standard.nextCalibrationDate)}
       secondary={
         validity.needsAttention ? (
-          // Inline (not inline-flex), so the line keeps the cell's 16 px.
           <span className={cn('font-medium', STATUS_TONE[validity.tone].text)}>
             <span
               aria-hidden
@@ -194,7 +180,6 @@ export function StandardStatusBadge({ status }: { status: StandardStatus }) {
   )
 }
 
-/** The "…" menu of a standard (table row and phone row share it). */
 export function StandardRowActions({
   standard,
   meta,
@@ -280,8 +265,6 @@ export function StandardRowActions({
             </MenuItem>
           </>
         )}
-        {/* Out of tolerance or sent for calibration: back to use only by
-            renewing the certificate (the menu item above), never here. */}
         {REFERENCE_STANDARD_MACHINE.canTransition(
           standard.status,
           'set_status',
@@ -320,8 +303,6 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
             <Link
               to="/dashboard/standards/$id"
               params={{ id: standardRouteId(row.original) }}
-              // The row is the list's tab stop (peek); the link stays for
-              // Cmd/Ctrl-click and a new tab.
               tabIndex={-1}
               className="font-medium hover:underline"
             >
@@ -389,7 +370,7 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
     id: 'actions',
     meta: { align: 'end' },
     cell: ({ row, table }) => {
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- TanStack table meta is supplied by this table instance.
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       const meta = table.options.meta as StandardsTableMeta | undefined
       return <StandardRowActions standard={row.original} meta={meta} />
     },

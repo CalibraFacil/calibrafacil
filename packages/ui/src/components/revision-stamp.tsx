@@ -1,15 +1,3 @@
-/**
- * RevisionStamp: the chip that says which revision of a record, which GUM
- * engine version and which method revision a result came from
- * (`Rev. 0 · GUM 0.6.0 · ROT-002 rev.1`).
- *
- * Real data only (spec §7.2: no decorative seals). A coss outline `Badge`
- * with the revision in the foreground and the rest muted. `stampIn` marks the
- * one rare moment of the redesign ("Certificado assinado") the way coss
- * overlays appear: a 200 ms fade that scales up from 0.96, with CSS
- * `@starting-style` (no animation library). Under reduced motion it only fades.
- */
-
 import { t } from "@lingui/core/macro";
 import type { ComponentProps } from "react";
 
@@ -17,15 +5,10 @@ import { cn } from "../lib/utils";
 import { Badge } from "./badge";
 
 export type RevisionStampProps = Omit<ComponentProps<"span">, "children"> & {
-  /** Record revision ("0", "3"). Shown as `REV. 3`. */
   revision?: string | number;
-  /** GUM engine version ("0.6.0"). Shown as `GUM 0.6.0`. */
   engine?: string;
-  /** Method code with its revision ("ROT-002 rev.1"). Shown as is. */
   method?: string;
-  /** `sm` sits in a heading line or a row; `md` in a card or a decision panel. */
   size?: "sm" | "md";
-  /** Play the stamp-in moment when the chip first renders (after signing). */
   stampIn?: boolean;
 };
 

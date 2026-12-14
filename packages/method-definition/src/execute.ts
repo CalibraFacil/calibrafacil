@@ -10,7 +10,6 @@ import type {
   ExecuteCompiledMethodOptions,
 } from "./types";
 
-/** The version the engine instance reports about itself, when it does. */
 function runningEngineVersion(
   engine: CalculationEngineLike,
 ): string | undefined {
@@ -23,7 +22,6 @@ function runningEngineVersion(
     : undefined;
 }
 
-/** The options fingerprint of the running engine, computed exactly as `compileMethodDraft` computes it. */
 function runningEngineOptionsFingerprint(
   engine: CalculationEngineLike,
 ): string | undefined {
@@ -33,14 +31,6 @@ function runningEngineOptionsFingerprint(
   return fingerprintJson(engineOptions, "engine-options");
 }
 
-/**
- * A compiled method is validated against one engine version AND one normalized
- * engine configuration, and its snapshot stamps both on every execution.
- * Executing it with a different engine would record results under a contract
- * that did not produce them, so the method must be recompiled (and
- * re-approved) first. Methods compiled without engine metadata (`"unknown"`)
- * and engines that do not report their version/options are not checked.
- */
 function engineContractMismatch(
   method: CompiledMethod,
   engine: CalculationEngineLike,
@@ -62,9 +52,6 @@ function engineContractMismatch(
   if (running !== undefined && running !== method.engine.version) {
     return { field: "version", compiled: method.engine.version, running };
   }
-  // Same version, different numeric contract (a changed METHOD_ENGINE_OPTIONS,
-  // or a number-mode engine): the results would differ while still being
-  // stamped with the compiled options fingerprint (review).
   if (
     method.engine.optionsFingerprint ===
     DEFAULT_ENGINE_METADATA.optionsFingerprint
@@ -85,26 +72,6 @@ function engineContractMismatch(
   return undefined;
 }
 
-/**
- * Adopt a method's current compilation into a frozen execution snapshot when
- * the running engine no longer matches the snapshot's.
- *
- * A job freezes its own copy of the compiled method at creation, so recompiling
- * and re-approving the published method does not reach jobs already open. After
- * an engine release those snapshots would be permanently unexecutable (review).
- * The adoption is only safe — and only performed — when the current compilation
- * is of the very same method definition: the canonical normalized method text
- * with the engine block removed must be byte-identical, which proves nothing
- * but the engine contract changed. Anything else (missing, differing or
- * still-mismatched compilation) is left to the execution guard.
- */
-/**
- * Canonical text of a compiled method with the engine block dropped — the
- * method definition alone. `normalizedMethodJson` carries the engine metadata,
- * so it necessarily differs across engine versions and cannot answer "is this
- * the same method?" on its own. Returns `null` when the text is not the
- * canonical JSON object this package produces.
- */
 function methodIdentityWithoutEngine(method: CompiledMethod): string | null {
   let parsed: unknown;
   try {

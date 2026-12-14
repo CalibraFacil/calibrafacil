@@ -37,8 +37,6 @@ describe('Meu trabalho sections link to exactly the list they show', () => {
     const request = listCountRequest(section.link)
     expect(request).not.toBeNull()
     if (!request) return
-    // The rows are this list's first page: a filter the reader dropped would
-    // show more rows than the link opens.
     expect(listCountFilter(request)).toEqual(section.link.search)
     expect(request.list).toBe(section.source.kind)
   })
@@ -71,8 +69,6 @@ describe('Meu trabalho sections link to exactly the list they show', () => {
   })
 
   it('opens the same views as the panel queues of the same name', () => {
-    // Every Meu trabalho queue of the views panel that the home also shows
-    // links to the same URL from both places.
     const panelHrefs = new Set(
       listNavViews()
         .filter((view) => view.module === 'work' && view.kind === 'queue')
@@ -85,7 +81,6 @@ describe('Meu trabalho sections link to exactly the list they show', () => {
   })
 
   it('never offers "Ver todos" on a section no list can show exactly', () => {
-    // The visits list has no date filter: today's visits are not a view.
     for (const section of sections) {
       if (section.source.kind === 'visitsToday') {
         expect(section.linked, section.id).toBe(false)
@@ -101,8 +96,6 @@ describe('home figures count exactly the rows their link opens', () => {
     const count: HomeCount = figure.count
     switch (count.from) {
       case 'list': {
-        // The `limit=1` total of the link's own list, read with that list's
-        // URL reader: every filter of the link must survive it.
         const request = listCountRequest(figure.link)
         expect(
           request,
@@ -119,8 +112,6 @@ describe('home figures count exactly the rows their link opens', () => {
         })
         return
       case 'stats': {
-        // The registry's parity test proves each stats-counted panel view
-        // opens the filter its field is defined by; the figure reuses a pair.
         const href = navViewHref(figure.link)
         const match = listNavViews().find(
           (view) =>
@@ -210,7 +201,6 @@ describe('offline home (D14)', () => {
       for (const section of offline.sections) {
         expect(isSectionAvailableOffline(section), section.id).toBe(true)
         expect(isNavViewAvailableOffline(section.link), section.id).toBe(true)
-        // The local store ignores `technician=me`: offline never claims "yours".
         expect(section.link.search.technician).toBeUndefined()
       }
     },
@@ -245,7 +235,6 @@ describe('offline home (D14)', () => {
       '/dashboard/service-orders',
     )
     expect(offline.onlineOnly).toContain('Solicitações para triar')
-    // Same list and filter on and offline: not "online-only".
     expect(offline.onlineOnly).not.toContain('Prontas para retirada')
   })
 

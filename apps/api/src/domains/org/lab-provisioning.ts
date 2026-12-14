@@ -19,15 +19,6 @@ import { removeLabOrganization } from "./records-retention";
 import { toRecord } from "@calibra-facil/shared/record";
 import { reportServerError } from "../../lib/observability";
 
-/**
- * Everything it takes to turn "a name and an e-mail" into a laboratory that
- * can log in and work.
- *
- * The operator's `create-lab` CLI is the caller: a laboratory is opened by
- * whoever runs the instance, never by an anonymous visitor. It does not send
- * the claim e-mail or write the audit entry; those stay at the call site.
- */
-
 function platformUserFromUnknown(value: unknown) {
   const candidate = toRecord(value);
   const nested = toRecord(candidate.user);
@@ -58,9 +49,6 @@ function labSlugCandidate(
 }
 
 function labOrganizationCreateErrorWasSlugConflict(error: unknown) {
-  // Reads through every shape Better Auth reports a conflict in — a nested
-  // `statusCode` or `body` that this missed would abort provisioning on a name
-  // collision the next suffix would have resolved.
   const { status, message } = authErrorSignals(error);
 
   return (
@@ -73,7 +61,6 @@ function labOrganizationCreateErrorWasSlugConflict(error: unknown) {
   );
 }
 
-/** The identifying fields a laboratory organization is created with. */
 export type LabProvisioningOrganization = {
   name: string;
   slug?: string;
@@ -90,7 +77,7 @@ export async function createLabOrganizationWithUniqueSlug(input: {
 }) {
   for (let attempt = 1; attempt <= 50; attempt += 1) {
     const resolvedSlug = labSlugCandidate(input.lab, attempt);
-    // oxlint-disable-next-line no-await-in-loop -- slug candidates must be checked in order.
+    // oxlint-disable-next-line no-await-in-loop
     const existing = await db.query.organization.findFirst({
       where: eq(organization.slug, resolvedSlug),
     });
@@ -100,7 +87,7 @@ export async function createLabOrganizationWithUniqueSlug(input: {
     }
 
     try {
-      // oxlint-disable-next-line no-await-in-loop -- retry the next suffix only after a slug conflict.
+      // oxlint-disable-next-line no-await-in-loop
       const orgResult = await provisionOrganization(
         {
           type: "LAB",
@@ -177,8 +164,6 @@ export async function ensureLabProvisioningUser(input: {
       body: {
         name: input.name,
         email: input.email,
-        // Never used: the lab surface has no password sign-in. The account is
-        // claimed through a magic link, this only satisfies the admin API.
         password: randomBytes(24).toString("base64url"),
         role: "user",
       },
@@ -209,10 +194,6 @@ async function ensureOwnerMembership(input: {
   organizationId: string;
   userId: string;
 }) {
-  // The laboratory was just created and is known: its first membership is read
-  // and written in ONE transaction that names it (`member` is a tenant table),
-  // so the owner of a new laboratory is created under the role split exactly as
-  // before.
   return orgDb(input.organizationId).transaction(async (lab) => {
     const [existing] = await lab
       .select()
@@ -253,9 +234,6 @@ export async function cleanupFailedLabProvisioning(params: {
 }) {
   try {
     if (params.organizationId) {
-      // Retention: the organization was created a moment ago, so
-      // it normally holds nothing and is hard-deleted; removeLabOrganization
-      // proves that first and soft-deletes it instead if any evidence exists.
       await removeLabOrganization({
         organizationId: params.organizationId,
         deletedBy: null,
@@ -280,11 +258,6 @@ export type ProvisionedLabAccount = {
   membershipStatus: "created" | "promoted" | "existing";
 };
 
-/**
- * Owner user → organization → owner membership, rolling the organization
- * back if any step after it fails. The caller still owns the claim e-mail and
- * the audit entry.
- */
 export async function provisionLabAccount(input: {
   lab: LabProvisioningOrganization;
   owner: { name: string; email: string };

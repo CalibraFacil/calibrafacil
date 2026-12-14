@@ -1,28 +1,19 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { isRecord } from "@calibra-facil/shared/record";
 
-/**
- * Inbound Resend webhooks are Svix-signed. This module is pure (no I/O): the
- * route handler does the persistence/suppression side effects.
- */
-
 const SVIX_PREFIX = "whsec_";
 const DEFAULT_TOLERANCE_SECONDS = 5 * 60;
 
 export interface ResendSignatureInput {
-  /** RESEND_WEBHOOK_SECRET (the `whsec_…` base64 endpoint secret). */
   secret: string;
   svixId: string | null;
   svixTimestamp: string | null;
-  /** The raw `svix-signature` header (space-separated `v1,<b64>` entries). */
   svixSignature: string | null;
-  /** The RAW request body, byte-for-byte. */
   body: string;
   now?: Date;
   toleranceSeconds?: number;
 }
 
-/** Base64-decode the signing key from the `whsec_`-prefixed secret. */
 function svixSecretKey(secret: string): Buffer | null {
   const raw = secret.startsWith(SVIX_PREFIX)
     ? secret.slice(SVIX_PREFIX.length)
@@ -43,12 +34,6 @@ function timestampWithinTolerance(
   return Math.abs(nowSeconds - ts) <= toleranceSeconds;
 }
 
-/**
- * Verify a Svix signature. Signed content is `${svix-id}.${svix-timestamp}.${body}`,
- * HMAC-SHA256 with the base64-decoded secret. The header may carry several
- * space-separated `v1,<b64sig>` entries — accept if ANY matches (timing-safe).
- * Stale timestamps (outside the tolerance window) are rejected.
- */
 export function verifyResendSignature(input: ResendSignatureInput): boolean {
   const { secret, svixId, svixTimestamp, svixSignature, body } = input;
   if (!secret || !svixId || !svixTimestamp || !svixSignature) return false;
@@ -91,7 +76,6 @@ export interface ResendEvent {
   data: Record<string, unknown>;
 }
 
-/** Parse a Resend webhook body into a `{ type, data }` event, or null. */
 export function parseResendEvent(payload: unknown): ResendEvent | null {
   if (!isRecord(payload)) return null;
   const type = payload.type;
@@ -99,7 +83,6 @@ export function parseResendEvent(payload: unknown): ResendEvent | null {
   return { type, data: isRecord(payload.data) ? payload.data : {} };
 }
 
-/** Recipient addresses from a Resend event `data.to` (string or array). */
 export function resendEventRecipients(data: Record<string, unknown>): string[] {
   const to = data.to;
   if (typeof to === "string") return [to];
@@ -109,11 +92,6 @@ export function resendEventRecipients(data: Record<string, unknown>): string[] {
   return [];
 }
 
-/**
- * A HARD bounce is a permanent delivery failure. Resend mirrors SES bounce
- * classification — `data.bounce.type === "Permanent"`. Transient/Undetermined
- * bounces are soft and must NOT suppress the address.
- */
 export function resendBounceIsHard(data: Record<string, unknown>): boolean {
   const bounce = isRecord(data.bounce) ? data.bounce : undefined;
   const type = bounce?.type;

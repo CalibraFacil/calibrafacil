@@ -15,27 +15,10 @@ import {
 } from "./report-format";
 import type { ShotSpec } from "./shot";
 
-/*
- * The page's pictures, all of one calibration, CAL-2026-0093 (see
- * calibration-example.ts): the record in the lab app, the client's portal,
- * the public verification page and the certificate. Each is one region of
- * the real screen, captured at the CSS width it is shown at, once per pixel
- * density, with its own crop for a phone and for a tablet, and cut between
- * blocks, never through a line (scripts/capture-shots.mjs). The app and the
- * portal are captured once per page language (public/shots for pt-BR,
- * public/shots/en, /fr and /es for English, French and Spanish); the
- * certificate is issued in pt-BR only, so its crops are shared. The text alternatives say what each shows, with the
- * numbers as it prints them: the product's own report rules
- * (packages/shared measurement-report.ts), the same ones the page uses, in
- * the page's language. They are built at render, after the locale is active.
- */
-
-/** Shown at the page column's full width: 1136px from 1200px up. */
 const WIDE_SIZES = "(min-width: 1200px) 1136px, calc(100vw - 64px)";
 const TABLET_SIZES = "calc(100vw - 48px)";
 const PHONE_SIZES = "calc(100vw - 32px)";
 
-/** The record's results as the lab app prints them, in grams. */
 function recordResults(): string {
   return POINTS.map((point) => {
     const nominal = point.nominal;
@@ -46,7 +29,6 @@ function recordResults(): string {
   }).join("; ");
 }
 
-/** A calendar date as the app prints it in the page's language. */
 function day(isoDate: string, style: "date" | "date-long" = "date"): string {
   return formatCalendarDate(`${isoDate}T00:00:00Z`, style);
 }
@@ -125,7 +107,6 @@ const PORTAL_VARIANTS = {
   },
 } satisfies Omit<ShotSpec, "alt">;
 
-/** The day CAL-2026-0093 was calibrated, and the day it was issued. */
 const CALIBRATED_ON = "2026-12-03";
 const ISSUED_ON = "2026-12-04";
 
@@ -164,7 +145,6 @@ const VERIFICATION_VARIANTS = {
   },
 } satisfies Omit<ShotSpec, "alt">;
 
-/** The portal's own line for this certificate, on the instrument's page. */
 export function portalCertificateShot(): ShotSpec {
   const date = day(ISSUED_ON, "date-long");
   return {
@@ -180,13 +160,6 @@ export function portalCertificateShot(): ShotSpec {
   };
 }
 
-/**
- * Section 7 of the certificate as the product prints it: the point as its
- * reference mass, E on U's last decimal place, U at two significant digits,
- * k to two decimals and ν_eff truncated (∞ past the product's cut-off).
- * app.test.tsx checks each against the engine's values. In the page's
- * number format: the sheet itself is pt-BR.
- */
 export function certificateResults(): readonly {
   point: string;
   error: string;
@@ -203,18 +176,10 @@ export function certificateResults(): readonly {
   }));
 }
 
-/** A reference mass as the certificate's PONTO column writes it. */
 function formatReferenceMass(grams: number): string {
   return String(grams).replace(".", decimalSeparator());
 }
 
-// The certificate is CAL-2026-0093 rendered by the product's own pipeline
-// (jobs-core's buildCertificateLayoutData, the documents template, Gotenberg)
-// from the record, after the product's report-formatting fix: identical to
-// a re-issue except its verification URL, which is the portal's public
-// address instead of the dev server's. The sheet shows the first page from
-// the title to the results at 600px, so its 10 pt text renders at about
-// 11px; a phone shows the title and the results.
 const SHEET_SIZES = "600px";
 const PHONE_SHEET_SIZES = "calc(100vw - 64px)";
 

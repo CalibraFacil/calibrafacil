@@ -1,68 +1,3 @@
-// The calibration job state machine (calibration_job.status) as data.
-//
-// This is the single owner of "which command may run from which status and
-// where it lands". Routes, the worker, the queue backstop and the desktop
-// local store ask this table instead of keeping their own status sets. It is
-// pure: no database, no HTTP framework, so every runtime can import it.
-//
-//   DRAFT ──execute──▶ IN_PROGRESS ──submit──▶ REVIEW ──approve──▶ GENERATING_PDF
-//     │ └──────────────submit──────────────────▶ │  ▲ reject          │ │
-//     │                                  REJECTED ◀┘  └─ revert ───────┘ │ render ok
-//     │                                   │   ▲                  render  ▼ │ ▲ retry
-//     │                                   │   └───── reject ──── RENDER_FAILED
-//     │                                   └──submit──▶ REVIEW        APPROVED ──amend──▶ SUPERSEDED
-//     └─ cancel (DRAFT, IN_PROGRESS, REVIEW, REJECTED) ─▶ CANCELED
-//
-// Every row below was derived from the code path that performs it (the
-// pre-checks and the compare-and-set WHERE clauses of those paths now read
-// this table):
-//
-//   create           apps/api/src/domains/jobs/jobs.ts (new job, status DRAFT)
-//                    apps/api/src/domains/jobs/commands/amend-job.ts (the amendment clone, DRAFT)
-//   execute          apps/api/src/domains/jobs/commands/submit-job.ts (`executeJob`: save
-//                      worksheet / record results, for the cloud route, the
-//                      public API and the desktop sync apply alike:
-//                      DRAFT -> IN_PROGRESS, otherwise the status is kept)
-//                    packages/local-db/src/execution.ts (offline save)
-//   submit           apps/api/src/domains/jobs/commands/submit-job.ts (`submitJob`, for
-//                      the cloud route, the public API and the desktop sync)
-//                    packages/local-db/src/execution.ts
-//   reject           apps/api/src/domains/jobs/commands/reject-job.ts (`rejectJob`, for the
-//                      cloud route and the public API)
-//   approve          apps/api/src/domains/jobs/commands/approve-job.ts
-//                      (REVIEW only: a REJECTED job must be resubmitted first)
-//   complete_render  packages/jobs-core/src/certificate-issuance.ts and
-//                    packages/jobs-core/src/certificate-render.ts (the render
-//                      worker: GENERATING_PDF -> APPROVED; SUPERSEDED keeps its
-//                      status while the watermarked PDF is regenerated)
-//   fail_render      packages/jobs-core/src/job-events.ts (setJobError)
-//                    packages/db/src/queue-render-recovery.ts (backstop)
-//   retry_render     apps/api/src/domains/jobs/commands/retry-render.ts (`retryRender`: a
-//                      manager re-dispatches the certificate of a failed render;
-//                      the approval and its frozen input stand)
-//   revert_approval  apps/api/src/domains/jobs/commands/approve-job.ts (dispatch
-//                      failed after the approval: back to the status approved from)
-//   cancel           apps/api/src/domains/jobs/commands/cancel-job.ts (`cancelJob`, for the
-//                      cloud route, the public API DELETE and the visit's
-//                      remove-job)
-//                    apps/api/src/domains/jobs/commands/job-status-transitions.ts
-//   amend            apps/api/src/domains/jobs/commands/amend-job.ts (`amendJob`)
-//   edit             apps/api/src/domains/jobs/commands/edit-job.ts (`editJob`: technician /
-//                      due date, for the cloud PUT and the public PATCH)
-//   assign           apps/api/src/domains/jobs/commands/assign-job.ts (`assignJob`: technician,
-//                      with the competence gate)
-//
-// Rules that are decisions rather than copies of a code path, in one place with
-// the tests beside them:
-//
-//   assign   is allowed only for DRAFT, IN_PROGRESS, REVIEW and REJECTED;
-//            CANCELED, GENERATING_PDF, APPROVED and SUPERSEDED refuse it.
-//   render   a failed render lands in RENDER_FAILED, not REJECTED (which would
-//            be indistinguishable from a review rejection). From there a manager
-//            retries the render or rejects the job back to rework.
-//   execute  a save keeps a REJECTED job REJECTED, through every entry point
-//            (the public API results route included).
-
 import type { JobStatus } from "./job-status";
 
 export const JOB_COMMANDS = [
@@ -83,7 +18,6 @@ export const JOB_COMMANDS = [
 
 export type JobCommand = (typeof JOB_COMMANDS)[number];
 
-/** `from` is null only for `create`: there is no prior row to read a status from. */
 export type JobTransition = {
   readonly from: JobStatus | null;
   readonly command: JobCommand;
@@ -133,11 +67,6 @@ export const JOB_TRANSITIONS: readonly JobTransition[] = [
   { from: "REJECTED", command: "assign", to: "REJECTED" },
 ];
 
-/**
- * The statuses `command` may start from, in table order. This is what a
- * compare-and-set WHERE clause takes (`inArray(calibrationJob.status, ...)`).
- * Empty for `create`, which starts from no status.
- */
 export function allowedFrom(command: JobCommand): JobStatus[] {
   const statuses: JobStatus[] = [];
   for (const transition of JOB_TRANSITIONS) {
@@ -148,12 +77,6 @@ export function allowedFrom(command: JobCommand): JobStatus[] {
   return statuses;
 }
 
-/**
- * Where `command` lands a job that is in `from` (null for `create`), or null
- * when the command is not legal from that status. `from` is any string so a
- * caller holding a raw database value (the worker, the desktop store) needs no
- * cast; an unknown status is simply illegal.
- */
 export function targetOf(
   from: string | null,
   command: JobCommand,
@@ -170,7 +93,6 @@ export function canTransition(from: string | null, command: JobCommand) {
   return targetOf(from, command) !== null;
 }
 
-/** `targetOf` for a write that has already been checked: throws if it is illegal. */
 export function requireTargetOf(
   from: string | null,
   command: JobCommand,

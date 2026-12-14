@@ -1,17 +1,3 @@
-/**
- * portal-contract.int.spec.ts: P2-15 REQ-TC-3. The REAL responses (real
- * handlers, real portal middleware, real Postgres) of the portal endpoints the
- * client portal validates with `@calibra-facil/contracts` schemas
- * (`apps/portal/src/lib/api-fetch.ts`). Drift between a handler and its schema
- * fails here before a customer sees it.
- *
- * Covered: branding, organizations, units, units/summary, calendar, assets
- * (list, detail), interval insight + update, certificates (list, detail,
- * download), notification preferences (read, write), audit packs (request,
- * list), fleet analytics, drift series, OOT events + assessment.
- * (`portal-engagement-contract.int.spec.ts` covers the rest.)
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
@@ -72,7 +58,6 @@ const LOCAL_ORIGIN = { origin: "http://localhost" };
 const JSON_HEADERS = { ...LOCAL_ORIGIN, "content-type": "application/json" };
 const ENV = { R2_BUCKET_NAME: "test-bucket" };
 
-/** Parses with the contract schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -201,16 +186,11 @@ describe("portal endpoints: real responses honor the contract schemas (P2-15 REQ
   it("REQ-TC-3: branding, organizations, units and the unit summary parse", async () => {
     await seedFleet();
 
-    // Unauthenticated by design: the default host answers nulls.
     const branding = await parsedBody(
       await get("/branding"),
       portalBrandingResponseSchema,
     );
     expect(branding).toEqual({ name: null, logo: null });
-
-    // GET /organizations is checked at compile time only (`satisfies` at the
-    // handler): its by-user membership query is, by nature, not
-    // organization-scoped, which the tenant SQL guard of this tier refuses.
 
     const units = await parsedBody(
       await get("/units"),
@@ -281,7 +261,6 @@ describe("portal endpoints: real responses honor the contract schemas (P2-15 REQ
       await get("/certificates/CAL-PC-2"),
       portalCertificateDetailSchema,
     );
-    // The page reads the method name from `methodName`.
     expect(detail.methodSnapshot?.methodName).toBe("Erro de indicação");
     expect(detail.releaseStatus).toBe("RELEASED");
 

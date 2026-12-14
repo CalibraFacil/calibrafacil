@@ -37,7 +37,6 @@ async function typeAndSubmit(code: string) {
     target: { value: code },
   });
   fireEvent.click(screen.getByRole("button", { name: /acessar orçamento/i }));
-  // let the mutation settle
   await screen.findByRole("button", { name: /acessar orçamento/i });
 }
 
@@ -115,7 +114,6 @@ describe("CodeEntryPage (REQ-QPUB-040/041)", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("Código inválido ou expirado");
     expect(mockNavigate).not.toHaveBeenCalled();
-    // still visible until the customer edits the input
     expect(screen.getByRole("alert")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Código de aprovação"), {
       target: { value: "AAAA2223" },

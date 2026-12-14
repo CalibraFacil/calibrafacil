@@ -35,13 +35,10 @@ describe("classifyFleetDueStatus", () => {
   });
 
   it("REQ-CAL-003: counts laboratory days, so a day-only due date is not due today until its day begins", () => {
-    // 2026-10-15 stored as a calendar date (UTC midnight). 22:00 on the 14th in
-    // Sao Paulo is already 01:00Z on the 15th: one day to go, not "today".
     const due = new Date("2026-10-15T00:00:00.000Z");
     expect(
       classifyFleetDueStatus(due, new Date("2026-10-15T01:00:00.000Z")),
     ).toEqual({ status: "DUE_SOON", label: "Vence em 1 dia" });
-    // 23:30 on the 15th is 02:30Z on the 16th: still the due day, not overdue.
     expect(
       classifyFleetDueStatus(due, new Date("2026-10-16T02:30:00.000Z")),
     ).toEqual({ status: "DUE_SOON", label: "Vence hoje" });
@@ -98,7 +95,6 @@ describe("renderFleetStatusReportHtml", () => {
     expect(html).toContain("EQ-001");
     expect(html).toContain("Em dia");
     expect(html).toContain("Vencido há 9 dias");
-    // Single-unit fleet: no Unidade column.
     expect(html).not.toContain("<th>Unidade</th>");
   });
 

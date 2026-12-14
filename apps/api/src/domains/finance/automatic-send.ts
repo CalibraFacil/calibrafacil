@@ -44,7 +44,6 @@ function byPriorityThenId(
 
 export async function resolveAutomaticSendRule(
   input: AutomaticSendRuleResolutionInput,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
 ): Promise<ResolvedAutomaticSendRule> {
   return resolveRuleOn(executor, input);
@@ -158,13 +157,6 @@ export interface MilestoneEvaluationResult {
   outcome: AutomaticSendOutcome;
 }
 
-/**
- * Pure milestone match. The engine never sends when:
- * - The rule says manual_only.
- * - The SO has already been sent (de-duplication).
- * - The SO is blocked from billing-readiness.
- * - The fired event doesn't match the rule's milestone.
- */
 export function evaluateMilestone(
   input: MilestoneEvaluationInput,
 ): MilestoneEvaluationResult {
@@ -187,12 +179,7 @@ interface AutomaticSendEvent {
   event: AutomaticSendMilestone;
   serviceOrderId: number;
   organizationId: string;
-  /** The calibration whose certificate issuance raised the milestone. */
   calibrationJobId?: number;
-  /**
-   * Several calibrations of the order evaluated at once (the order's open
-   * pairs, evaluated once a run): one audit row each, with the one outcome.
-   */
   calibrationJobIds?: readonly number[];
 }
 
@@ -208,26 +195,12 @@ type AutomaticSendInvoker = (params: {
   actorUserId: string;
 }) => Promise<{
   ok: boolean;
-  /**
-   * The order already had a live document when the send locked it: nothing
-   * was written (`skipped_already_sent`).
-   */
   alreadySent?: boolean;
-  /**
-   * The audit outcome when the invoker knows it better than `ok` /
-   * `alreadySent` do: a document issued with no ERP integration or a failed
-   * export, or a send deferred until the order is ready (non-final).
-   */
   outcome?: AutomaticSendOutcome;
   summary?: Record<string, unknown> | null;
   reason?: string;
 }>;
 
-/**
- * More state of the evaluation, written on the transaction of its audit rows
- * with the outcome they record (the open-order row): neither commits without
- * the other.
- */
 type AutomaticSendRecord = (
   o: OrgDb,
   outcome: AutomaticSendOutcome,
@@ -246,13 +219,6 @@ export interface TriggerAutomaticSendResult {
   reason: string | null;
 }
 
-/**
- * Look up the active rule for the SO, evaluate the milestone match,
- * call the invoker if allowed, write a single audit row regardless.
- *
- * The invoker is injected so tests can stub the financial-send path
- * without needing the env/scope plumbing.
- */
 export async function triggerAutomaticSendForMilestone(
   input: TriggerAutomaticSendInput,
 ): Promise<TriggerAutomaticSendResult> {
@@ -309,9 +275,6 @@ export async function triggerAutomaticSendForMilestone(
     });
   }
 
-  // Only the send itself is caught: a failure writing the audit (below) must
-  // propagate, not be recorded as a final `failed` the moment the write
-  // works again — the evaluation is then retried as a whole.
   let invocation: Awaited<ReturnType<AutomaticSendInvoker>>;
   try {
     invocation = await input.invoker({
@@ -326,8 +289,6 @@ export async function triggerAutomaticSendForMilestone(
       ...auditJobsOf(input.event),
       ruleId: rule.id,
       milestone: input.event.event,
-      // A deadlock or a dropped connection says nothing about the order:
-      // evaluated again on the next run.
       outcome: isTransientDatabaseError(error) ? "deferred_retry" : "failed",
       actorUserId: input.actorUserId,
       reason: errorMessage(error),
@@ -391,32 +352,17 @@ async function loadServiceOrderForRuleMatch(
   return {
     customerId: row.customerId,
     commercialAgreementId: row.commercialAgreementId ?? null,
-    // A fast path only: the send judges it again under the order's row lock
-    // (`onlyIfUnbilled`). A voided document does not count: the order is
-    // billed afresh.
     alreadySent:
       row.billingDocumentStatus !== null &&
       row.billingDocumentStatus !== "VOID",
-    // Conservative: never auto-send a CANCELED SO. Other blocker checks
-    // (missing customer payer, fiscal info, etc.) are evaluated downstream
-    // by sendServiceOrdersToFinance; if it returns ok:false the engine
-    // records that as `failed` and the operator sees it in the audit.
     blocked: row.status === "canceled",
   };
 }
 
-/**
- * Writes one automatic-send audit row (one per calibration with
- * `calibrationJobIds`) and, on the same transaction, `record` (the order's
- * open-order row): a crash or a dropped connection between them can never
- * leave an audit row that nothing evaluates again. A non-final outcome is
- * written once, not again while the pair's latest row already says the same.
- */
 export async function persistAudit(params: {
   organizationId: string;
   serviceOrderId: number | null;
   calibrationJobId: number | null;
-  /** Several calibrations, one row each (instead of `calibrationJobId`). */
   calibrationJobIds?: readonly number[];
   ruleId: number | null;
   milestone: AutomaticSendMilestone;

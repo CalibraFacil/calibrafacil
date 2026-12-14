@@ -22,12 +22,6 @@ export type SeededOrg = {
   unitId: number;
 };
 
-/**
- * Seed the minimum for `requireOrganization` + unit-scope resolution to succeed:
- * one user + one LAB organization + its default unit ("Matriz") + one member.
- * Scoped-role unit assignments self-heal via `ensureDefaultUnitAssignment` in
- * the real middleware, so they are intentionally not seeded here.
- */
 export async function seedOrg(params?: {
   orgId?: string;
   userId?: string;
@@ -82,13 +76,7 @@ export async function seedOrg(params?: {
   return { orgId, userId, memberId, unitId: unit.id };
 }
 
-/**
- * Promote a seeded member to `unit_admin` of its unit (member_unit_assignment),
- * WITHOUT changing the org-level role. This is the "scoped manager" persona:
- * a technician/member who administers one unit but is not an org admin.
- */
 export async function grantUnitAdmin(org: SeededOrg): Promise<void> {
-  // An assignment to the unit may already exist (as a plain member): promote it.
   await db
     .insert(memberUnitAssignment)
     .values({
@@ -105,32 +93,13 @@ export async function grantUnitAdmin(org: SeededOrg): Promise<void> {
 }
 
 export type SeededPortalContext = {
-  /** The LAB org that owns the customers (asset.unitId / job.organizationId scope). */
   labOrgId: string;
-  /** The LAB org's default unit id (assets / requests are unit-scoped to the lab). */
   labUnitId: number;
-  /** The portal user authenticated by loginAsPortal. */
   portalUserId: string;
-  /** The CLIENT auth-org the portal session is active in (the customer's authOrg). */
   clientOrgId: string;
-  /** The in-scope customer the portal session resolves to. */
   customerId: number;
 };
 
-/**
- * Seed the minimum for `requirePortalProtected` + portal customer-scope
- * resolution to succeed for ONE customer:
- *   - a LAB org + its default unit (owns the customers / unit-scopes assets),
- *   - a CLIENT auth-org (the portal's active organization),
- *   - the `customer` row linking that CLIENT auth-org to the LAB (so
- *     resolvePortalCustomerScope maps activeOrgId -> exactly this customer id),
- *   - a portal user + member (role `client_user`, organizationType resolves to
- *     CLIENT) so requireOrganization -> requirePortalAccess pass for real.
- *
- * Mirrors how the fast portal specs construct a single-customer portal session,
- * but against the REAL db. Pass a distinct `labOrgId` to reuse one lab across
- * several customers (call seedPortalCustomer for the extra ones).
- */
 export async function seedPortalContext(params?: {
   labOrgId?: string;
   clientOrgId?: string;
@@ -143,7 +112,6 @@ export async function seedPortalContext(params?: {
   const customerName = params?.customerName ?? "Customer A";
   const now = new Date("2026-01-01T00:00:00.000Z");
 
-  // The LAB org + default unit that owns the customers' assets/requests.
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
       id: labOrgId,
@@ -185,10 +153,6 @@ export async function seedPortalContext(params?: {
   };
 }
 
-/**
- * Seed an ACTIVE instrument of a customer (any unit of its laboratory), creating the shared
- * fixture asset type on first use. `nextCalibrationDate` null leaves it unscheduled.
- */
 export async function seedPortalAsset(params: {
   labUnitId: number;
   customerId: number;
@@ -232,14 +196,6 @@ export type SeededPortalGroup = {
   branches: Array<{ customerId: number; clientOrgId: string }>;
 };
 
-/**
- * Seed a customer GROUP of an existing lab: the group's own CLIENT auth-org with a portal user
- * and member (the unified quality manager), the `customer_group` row, and one branch customer
- * per entry of `branches`, each with its own CLIENT org. A branch normally belongs to the group's
- * laboratory; `labOrgId` places it in another one (a mis-assigned branch, which the resolver
- * must not expose). The group user is NOT a member of any branch org: what it sees comes from
- * the group expansion alone.
- */
 export async function seedPortalGroup(params: {
   labOrgId: string;
   groupOrgId?: string;
@@ -285,7 +241,7 @@ export async function seedPortalGroup(params: {
   const branches: SeededPortalGroup["branches"] = [];
   for (const [index, branch] of params.branches.entries()) {
     const clientOrgId = `${groupOrgId}-branch-${index + 1}`;
-    // oxlint-disable-next-line eslint/no-await-in-loop -- a few sequential inserts.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await withStatusRepair((tx) =>
       tx.insert(organization).values({
         id: clientOrgId,
@@ -296,7 +252,7 @@ export async function seedPortalGroup(params: {
         status: "ACTIVE",
       }),
     );
-    // oxlint-disable-next-line eslint/no-await-in-loop -- a few sequential inserts.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     const [row] = await db
       .insert(customer)
       .values({
@@ -313,12 +269,6 @@ export async function seedPortalGroup(params: {
   return { groupId: group.id, groupOrgId, groupUserId, branches };
 }
 
-/**
- * Seed an additional portal customer for an EXISTING lab: a CLIENT auth-org, the
- * `customer` row linking it to the lab, and a portal user + member for it. Used
- * to seed "customer B" so its data would leak if the customerId scope regressed.
- * Returns the created customer id.
- */
 export async function seedPortalCustomer(params: {
   labOrgId: string;
   clientOrgId: string;
@@ -327,7 +277,6 @@ export async function seedPortalCustomer(params: {
 }): Promise<number> {
   const now = new Date("2026-01-01T00:00:00.000Z");
 
-  // The CLIENT auth-org = the portal's active organization for this customer.
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
       id: params.clientOrgId,
@@ -339,7 +288,6 @@ export async function seedPortalCustomer(params: {
     }),
   );
 
-  // The portal user + member (external portal role) for this CLIENT org.
   await db.insert(user).values({
     id: params.portalUserId,
     name: `Portal ${params.portalUserId}`,
@@ -353,8 +301,6 @@ export async function seedPortalCustomer(params: {
     createdAt: now,
   });
 
-  // The customer row: authOrganizationId is what resolvePortalCustomerScope maps
-  // the active CLIENT org to; labOrganizationId ties it to the host lab.
   const [row] = await db
     .insert(customer)
     .values({
@@ -367,7 +313,6 @@ export async function seedPortalCustomer(params: {
   return row.id;
 }
 
-/** Seed a service row scoped to an org + unit. Returns the created service id. */
 export async function seedService(params: {
   organizationId: string;
   unitId: number;
@@ -388,7 +333,6 @@ export async function seedService(params: {
   return row.id;
 }
 
-/** Seed a reference standard row scoped to an org + unit. Returns the created row id. */
 export async function seedStandard(params: {
   organizationId: string;
   unitId: number;
@@ -423,31 +367,12 @@ export async function seedStandard(params: {
   return row.id;
 }
 
-// =============================================================================
-// External integrator API (api-key auth) — seed helpers
-// =============================================================================
-// These cover the auth path used by the public integrator routers
-// (`requireApiKeyAuth` -> sha-256 hash lookup of `organization_api_key` ->
-// `requireApiScope`). No session
-// mock is involved: the request authenticates purely from a real seeded key, so
-// the org-id discriminator is exercised end to end against the seeded DB.
-
 export type SeededApiKey = {
-  /** The plaintext key to send as `Authorization: Bearer <rawKey>` (or `x-api-key`). */
   rawKey: string;
   keyId: string;
   keyPrefix: string;
 };
 
-/**
- * Seed a real `organization_api_key` row whose `keyHash` is computed with the
- * SAME hash function the production middleware uses (`createApiKeySecret` ->
- * `hashApiKey`). Returns the matching plaintext so a test can authenticate with
- * the real `requireApiKeyAuth` — no mock. `scopes` are stored verbatim so a key
- * can be seeded with or without a given `requireApiScope` gate. A non-null
- * `revokedAt` produces a key the middleware treats as invalid (it filters
- * `isNull(revokedAt)`).
- */
 export async function seedApiKey(params: {
   organizationId: string;
   createdBy: string;
@@ -471,13 +396,6 @@ export async function seedApiKey(params: {
   return { rawKey: key, keyId, keyPrefix };
 }
 
-/**
- * Seed a `customer` owned by a LAB org. The public integrator routes scope by
- * `eq(customer.labOrganizationId, apiKey.organizationId)`, so `labOrganizationId`
- * is the tenant boundary under test. A customer also needs an `authOrganizationId`
- * (its CLIENT org for portal access); a minimal CLIENT org is created for it.
- * Returns the created customer id.
- */
 export async function seedCustomer(params: {
   labOrganizationId: string;
   name: string;

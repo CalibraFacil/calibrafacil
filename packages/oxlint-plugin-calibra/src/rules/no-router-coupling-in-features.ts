@@ -7,14 +7,6 @@ import {
   type RuleModule,
 } from "../lib/rule-support.ts";
 
-// Feature-first frontend rule (docs/architecture/web-frontend-architecture.md):
-// apps/web/src/features/** holds the implementation; the thin adapters in
-// apps/web/src/routes/** own createFileRoute and read params/search, passing
-// them to features as props. A feature that reaches for createFileRoute /
-// useParams / useSearch couples product UI to the router and breaks that
-// contract. Link/useNavigate/etc. remain allowed. Test files are exempt —
-// route-adapter tests legitimately build a real router.
-
 const FEATURES_PATTERN = /(^|\/)apps\/web\/src\/features\//;
 const ROUTER_MODULE = "@tanstack/react-router";
 const BANNED_IMPORTS = new Set(["createFileRoute", "useParams", "useSearch"]);

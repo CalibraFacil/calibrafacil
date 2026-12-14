@@ -86,7 +86,6 @@ export function OmieCard({
 }: {
   integration: IntegrationSummary | null
   onRefresh: () => Promise<void>
-  /** The name of another active financial ERP (Omie is never active next to one). */
   otherActiveErpName?: string | null
 }) {
   const config = integration ? getOmieConfig(integration) : null
@@ -107,8 +106,6 @@ export function OmieCard({
     />
   )
 }
-
-// ── Credentials form ──────────────────────────────────────────────────────────
 
 function OmieCredentialsForm({
   onDone,
@@ -226,8 +223,6 @@ function OmieConnect({
     </section>
   )
 }
-
-// ── Connected panel ───────────────────────────────────────────────────────────
 
 function useOmieCatalog(
   integrationId: string,

@@ -1,13 +1,5 @@
 import { defineGroup, example, integer, text } from "../define";
 
-/**
- * The desktop sync protocol (apps/api `/api/sync/*`). See DEPLOYMENT.md.
- *
- * The value is validated at start-up by the API runtime (`MAJOR.MINOR.PATCH`,
- * optionally `-prerelease`), because a minimum that cannot be read would
- * silently leave the legacy exemption of the calibration record rule open. A value
- * below the built-in floor (`SYNC_DESKTOP_VERSION_FLOOR`) changes nothing: the floor wins.
- */
 export const syncGroup = defineGroup({
   name: "sync",
   title: "Desktop sync",
@@ -43,6 +35,5 @@ export const syncGroup = defineGroup({
   },
 });
 
-/** `MAJOR.MINOR.PATCH`, optional `-prerelease` and `+build` (a leading `v` is tolerated). */
 export const SYNC_MIN_DESKTOP_VERSION_PATTERN =
   /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;

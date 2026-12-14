@@ -27,7 +27,6 @@ import {
 
 const PASS = { status: "PASS", findings: [] };
 
-// REQ-ACCR-001: free-form inputs normalize to digits-only "0123"
 describe("normalizeAccreditationNumber", () => {
   it("REQ-ACCR-001: strips prefix and separators, returns digits only", () => {
     expect(normalizeAccreditationNumber("RBC 0123")).toBe("0123");
@@ -35,13 +34,11 @@ describe("normalizeAccreditationNumber", () => {
     expect(normalizeAccreditationNumber("0123")).toBe("0123");
   });
 
-  // REQ-ACCR-002: more than 6 digits → truncate to first 6
   it("REQ-ACCR-002: truncates to the first 6 digits when input has more", () => {
     expect(normalizeAccreditationNumber("1234567")).toBe("123456");
     expect(normalizeAccreditationNumber("CAL 9876543")).toBe("987654");
   });
 
-  // REQ-ACCR-003: no digits in input → empty string
   it("REQ-ACCR-003: returns empty string when input contains no digits", () => {
     expect(normalizeAccreditationNumber("")).toBe("");
     expect(normalizeAccreditationNumber("CAL")).toBe("");
@@ -49,16 +46,13 @@ describe("normalizeAccreditationNumber", () => {
   });
 });
 
-// REQ-ACCR-004 / REQ-ACCR-005
 describe("formatAccreditationNumber", () => {
-  // REQ-ACCR-004: digit-bearing input produces "CAL " + normalized digits
   it("REQ-ACCR-004: returns CAL-prefixed display string for digit-bearing input", () => {
     expect(formatAccreditationNumber("0123")).toBe("CAL 0123");
     expect(formatAccreditationNumber("CAL-0123")).toBe("CAL 0123");
     expect(formatAccreditationNumber("RBC 9999")).toBe("CAL 9999");
   });
 
-  // REQ-ACCR-005: null / undefined / digitless → null
   it("REQ-ACCR-005: returns null for null input", () => {
     expect(formatAccreditationNumber(null)).toBeNull();
   });
@@ -73,9 +67,7 @@ describe("formatAccreditationNumber", () => {
   });
 });
 
-// REQ-ACCR-006 / REQ-ACCR-007 / REQ-ACCR-008
 describe("getAccreditationStatus", () => {
-  // REQ-ACCR-006: accreditationActive falsy → "inactive"
   it("REQ-ACCR-006: returns inactive when accreditationActive is false", () => {
     expect(getAccreditationStatus({ accreditationActive: false })).toBe(
       "inactive",
@@ -92,7 +84,6 @@ describe("getAccreditationStatus", () => {
     expect(getAccreditationStatus({})).toBe("inactive");
   });
 
-  // REQ-ACCR-007: active + digit-bearing number → "active"
   it("REQ-ACCR-007: returns active when flag is true and number has digits", () => {
     expect(
       getAccreditationStatus({
@@ -109,7 +100,6 @@ describe("getAccreditationStatus", () => {
     ).toBe("active");
   });
 
-  // REQ-ACCR-008: active + missing/digitless number → "incomplete"
   it("REQ-ACCR-008: returns incomplete when flag is true but number is missing", () => {
     expect(getAccreditationStatus({ accreditationActive: true })).toBe(
       "incomplete",
@@ -135,8 +125,6 @@ describe("getAccreditationStatus", () => {
   });
 });
 
-// REQ-ACCR-009
-// REQ-ACCR-010 / REQ-ACCR-011
 describe("shouldRenderAccreditationSeal", () => {
   const activeLab = { accreditationActive: true, accreditationNumber: "9999" };
   const inactiveLab = {
@@ -144,7 +132,6 @@ describe("shouldRenderAccreditationSeal", () => {
     accreditationNumber: "9999",
   };
 
-  // REQ-ACCR-010: active lab + methodAccreditedScope true → true
   it("REQ-ACCR-010: returns true when lab is active and method is in accredited scope", () => {
     expect(
       shouldRenderAccreditationSeal({
@@ -155,7 +142,6 @@ describe("shouldRenderAccreditationSeal", () => {
     ).toBe(true);
   });
 
-  // REQ-ACCR-011: active lab but methodAccreditedScope is false/null/undefined → false
   it("REQ-ACCR-011: returns false when lab is active but methodAccreditedScope is false", () => {
     expect(
       shouldRenderAccreditationSeal({
@@ -197,10 +183,6 @@ describe("shouldRenderAccreditationSeal", () => {
   });
 });
 
-// REQ-ACCR-012: exported seal constants must equal the regulated strings verbatim.
-// Source: NIE-Cgcre-009 rev. 27 (Jul/2024) A.5/A.8 — the upper band of the symbol
-// carries the accreditation-SCHEME norm on two lines. Rev. 27 dropped the previous
-// "Calibração / NBR ISO/IEC / 17025"; the accreditation type is the CAL prefix below.
 describe("seal constants", () => {
   it("REQ-ACCR-012: ACCREDITATION_SEAL_SCHEME equals the exact regulated string", () => {
     expect(ACCREDITATION_SEAL_SCHEME).toBe("ABNT NBR ISO/IEC 17025");
@@ -217,15 +199,10 @@ describe("seal constants", () => {
   });
 
   it("REQ-ACCR-012: the pre-rev.27 wording is gone from the seal", () => {
-    // "Calibração" moved out of the symbol entirely in rev. 27 — if it comes
-    // back, the symbol is non-conforming as of Jul/2027.
     expect(ACCREDITATION_SEAL_SCHEME).not.toContain("Calibração");
     expect(ACCREDITATION_SEAL_SCHEME).toContain("ABNT");
   });
 
-  // REQ-ACCR-013: A.6.2 requires Arial. Carlito (a Calibri clone) ships with
-  // LibreOffice and is present in the Gotenberg Chromium container, so it must
-  // never precede Arial in the stack or the symbol silently stops being Arial.
   it("REQ-ACCR-013: the seal font stack names Arial first", () => {
     const families = ACCREDITATION_SEAL_FONT_FAMILY.split(",").map((family) =>
       family.trim().replaceAll('"', ""),
@@ -236,10 +213,6 @@ describe("seal constants", () => {
   });
 });
 
-// REQ-ACCR-014: NIE-Cgcre-009 §11.5.3/.4/.5 — external-provider results.
-// Fail-closed tripwire. Nothing passes this flag today (subcontracting is not
-// modelled); these tests exist so the guard cannot be silently dropped by the
-// change that DOES model it.
 describe("external-provider results suppress the seal", () => {
   const accreditedLab = {
     accreditationActive: true,
@@ -258,7 +231,6 @@ describe("external-provider results suppress the seal", () => {
   });
 
   it("REQ-ACCR-014: it overrides an otherwise fully accredited certificate", () => {
-    // Same inputs, only the flag differs — proves the flag is what decides.
     expect(
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
@@ -295,7 +267,6 @@ describe("external-provider results suppress the seal", () => {
   });
 });
 
-// Vigência da acreditação
 describe("accreditation vigência window", () => {
   const base = { accreditationActive: true, accreditationNumber: "9999" };
   const from = new Date("2024-03-01T00:00:00.000Z");
@@ -416,8 +387,6 @@ describe("accreditation vigência window", () => {
   });
 });
 
-// A documented scope-violation override downgrades the issuance
-// to NON-accredited — the seal must never render for an overridden approval.
 describe("shouldRenderAccreditationSeal — scope-override downgrade", () => {
   const activeLab = { accreditationActive: true, accreditationNumber: "9999" };
 
@@ -452,9 +421,6 @@ describe("shouldRenderAccreditationSeal — scope-override downgrade", () => {
   });
 });
 
-// The vigência window is a pair of calendar days of the laboratory (São Paulo),
-// not a pair of UTC instants: the server clock is UTC, so a certificate issued
-// at 23:30 -03:00 on the last day is already the next UTC day.
 describe("accreditation vigência window — laboratory calendar days", () => {
   const base = { accreditationActive: true, accreditationNumber: "9999" };
 
@@ -536,12 +502,9 @@ describe("accreditation vigência window — laboratory calendar days", () => {
     expect(accreditationDayToInstant("2027-03-05", "end")?.toISOString()).toBe(
       "2027-03-06T02:59:59.999Z",
     );
-    // 2018 was still on daylight saving (-02:00) in November.
     expect(
       accreditationDayToInstant("2018-11-20", "start")?.toISOString(),
     ).toBe("2018-11-20T02:00:00.000Z");
-    // DST ended 2019-02-17 at 00:00 (-02) -> 23:00 on the 16th (-03): the 16th
-    // runs one hour longer and its last millisecond is the one before 03:00Z.
     expect(accreditationDayToInstant("2019-02-16", "end")?.toISOString()).toBe(
       "2019-02-17T02:59:59.999Z",
     );
@@ -551,7 +514,6 @@ describe("accreditation vigência window — laboratory calendar days", () => {
   });
 });
 
-// The seal needs a positive frozen scope verdict.
 describe("decideAccreditationSeal — scope verdict (Q42)", () => {
   const lab = {
     accreditationActive: true,
@@ -708,7 +670,6 @@ describe("resolveIssuedAccreditationSeal", () => {
   });
 });
 
-// Discussion #416: the accrediting body, and the number stored as typed.
 describe("accrediting body", () => {
   it("lists Cgcre, the ILAC MRA bodies a laboratory is likely to hold, and other", () => {
     expect(ACCREDITATION_BODY_CODES).toEqual([
@@ -902,7 +863,6 @@ describe("getAccreditationStatus with a body", () => {
     expect(
       getAccreditationStatus({ ...active, accreditationNumber: "0123" }),
     ).toBe("active");
-    // Cgcre still needs digits.
     expect(
       getAccreditationStatus({
         ...active,

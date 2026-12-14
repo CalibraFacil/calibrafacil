@@ -15,9 +15,6 @@ const LOCATION = {
   recordedBy: "user-1",
 };
 
-// The one rule a submit applies to the calibration location and the phase
-// justifications. The cloud command, the desktop's local database and the local
-// server all call it (REQ-P112-1), so the messages are the cloud's.
 describe("validateCalibrationLocationForSubmit", () => {
   it("REQ-P112-1: refuses a missing location", () => {
     expect(validateCalibrationLocationForSubmit(null)).toBe(
@@ -102,14 +99,9 @@ describe("validateCalibrationRecordForSubmit", () => {
   });
 });
 
-// REQ-P112-3: how the cloud tells an event from a desktop build that predates
-// the rule (exempt, so it is not dead-lettered on upgrade) from one that
-// enforced it offline (checked again here).
 describe("desktopEventCarriesCalibrationRecordRule", () => {
   it("REQ-P112-3: an event without the payload version is a legacy event", () => {
     expect(desktopEventCarriesCalibrationRecordRule({})).toBe(false);
-    // The old builds always wrote the key, null when nothing was recorded: the
-    // key says nothing about whether the build enforced the rule.
     expect(
       desktopEventCarriesCalibrationRecordRule({
         calibrationLocationSnapshot: null,

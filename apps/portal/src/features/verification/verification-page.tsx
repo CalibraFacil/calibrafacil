@@ -44,7 +44,6 @@ import { describeHero, type HeroSignature } from "./hero-state";
 import { formatInstant } from "@calibra-facil/shared/format";
 import type { CertificateLifecycleStatus } from "@calibra-facil/schemas";
 
-/** Tonal notice for supersession / amendment / withdrawal. */
 function Notice({
   tone,
   icon: Icon,
@@ -74,9 +73,6 @@ const ALERT_VARIANT = {
 } as const satisfies Record<SignalTone, string>;
 
 function lifecycleOf(data: VerificationData): CertificateLifecycleStatus {
-  // The lifecycle comes from the certificate's status events (ISO/IEC 17025
-  // §7.8.8, §7.10): withdrawn outranks superseded, and an original whose
-  // amendment is still in progress is simply valid.
   return data.certificateStatus === "WITHDRAWN"
     ? "WITHDRAWN"
     : data.isSuperseded
@@ -93,7 +89,6 @@ function StatusHero({
   token: string;
   actions?: ReactNode;
 }) {
-  // Same key as `SignatureIntegrity`'s read: one request, two readers.
   const signatureQuery = useSignatureVerdict(
     token,
     data.digitalSignature.signed,
@@ -170,8 +165,6 @@ function DownloadButton({
   lifecycle: CertificateLifecycleStatus;
 }) {
   const [downloading, setDownloading] = useState(false);
-  // Same treatment as the signed-in certificate page: a withdrawn or
-  // superseded record steps down to a labelled outline button.
   const inForce = lifecycle === "ISSUED";
   const label =
     lifecycle === "WITHDRAWN"
@@ -208,8 +201,6 @@ function DownloadButton({
 const OVERALL_TONE: Record<SignatureVerdictOverall, SignalTone> = {
   VALID: "ok",
   ALTERED: "critical",
-  // A verdict exists only for a record that says it is signed, so UNSIGNED
-  // means the stored file lacks the registered signature: a warning.
   UNSIGNED: "warning",
   REVOKED: "critical",
   UNVERIFIABLE: "warning",
@@ -223,7 +214,6 @@ const OVERALL_LABEL: Record<SignatureVerdictOverall, MessageDescriptor> = {
   UNVERIFIABLE: msg`Não foi possível confirmar`,
 };
 
-/** A single boolean integrity check, one row of the verdict list. */
 function VerdictCheck({
   label,
   state,
@@ -266,7 +256,6 @@ function VerdictCheck({
   );
 }
 
-/** Lazily-fetched cryptographic verdict for a signed certificate. */
 function SignatureIntegrity({ token }: { token: string }) {
   const query = useSignatureVerdict(token, true);
 
@@ -319,14 +308,10 @@ function SignatureIntegrity({ token }: { token: string }) {
           state={verdict.certNotExpiredAtCheckDate}
           falseTone="warning"
         />
-        {/* #646 (PAdES-T): shown only when present — certificates issued before
-            the carimbo do tempo feature must not render a failing row. */}
         {verdict.timestampPresent ? (
           <VerdictCheck
             label={t`Carimbo do tempo`}
             state={true}
-            // The signer sends an ISO instant (genTime.toISOString()); show it
-            // the way every other date on the page reads.
             hint={
               verdict.timestamp?.time
                 ? formatInstant(verdict.timestamp.time, "date-time")
@@ -334,7 +319,6 @@ function SignatureIntegrity({ token }: { token: string }) {
             }
           />
         ) : null}
-        {/* #646 fase b: revocation row only when a verified LCR was consulted. */}
         {verdict.revocationChecked ? (
           <VerdictCheck
             label={t`Revogação (LCR)`}
@@ -351,7 +335,6 @@ function SignatureIntegrity({ token }: { token: string }) {
   );
 }
 
-/** Upload-to-verify: confirm a held PDF is byte-identical to the issued record. */
 function UploadMatch({ token }: { token: string }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const mutation = useMutation({
@@ -619,11 +602,6 @@ export function VerificationPage({ token }: { token: string }) {
   );
 }
 
-/**
- * The accreditation as the certificate printed it: the Cgcre seal and "CAL"
- * number, or another body's name and its number exactly as stored, as text
- * (no artwork outside Cgcre; discussion #416).
- */
 function AccreditedCard({
   accreditation,
 }: {

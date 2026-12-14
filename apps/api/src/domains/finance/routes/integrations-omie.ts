@@ -45,11 +45,6 @@ import {
 } from "../integrations/records";
 import type { IntegrationsBindings } from "../integrations/conta-azul-route";
 
-/**
- * The Omie routes of Settings → Integrations (`/api/integrations/omie/*` and
- * `/api/integrations/:id/omie/*`). Validation, sync, schedule, toggle, runs
- * and drift are the shared integration routes (`./integrations.ts`).
- */
 export const omieIntegrationsRouter = createRouter<{
   Variables: AuthVariables;
   Bindings: IntegrationsBindings;
@@ -61,7 +56,6 @@ const adminOnly = [
   requireRole(["admin", "owner"]),
 ];
 
-/** An Omie failure as the route's answer (422 for refused credentials). */
 function omieFailure(error: unknown): unknown {
   if (isDatabaseError(error)) return error;
   if (isOmieApiError(error)) {
@@ -132,7 +126,6 @@ mount(
       );
     }
 
-    // Omie answers the pair before anything is stored.
     let company: Awaited<ReturnType<typeof checkOmieCredentials>>;
     try {
       company = await checkOmieCredentials(body);
@@ -149,7 +142,6 @@ mount(
       organizationId,
       requestActor(c),
       async ({ o, tx }) => {
-        // Two first-time connects of the same lab must not both insert.
         await tx.execute(
           sql`SELECT pg_advisory_xact_lock(hashtextextended(${`integration:omie:${organizationId}`}, 0))`,
         );
@@ -184,8 +176,6 @@ mount(
         const id = existing?.integration.id ?? crypto.randomUUID();
 
         if (existing) {
-          // Credentials of another company: the old links and cursors name
-          // records of that company, so they go (re-sync after).
           const companyChanged =
             Boolean(previous?.connectedCompanyCnpj) &&
             previous?.connectedCompanyCnpj !== company.companyCnpj;
@@ -200,7 +190,6 @@ mount(
           await o
             .update(organizationIntegration)
             .set({
-              // `reconnect` of INTEGRATION_MACHINE: active from any status.
               status: INTEGRATION_MACHINE.requireTargetOf(
                 existing.integration.status,
                 "reconnect",
@@ -441,7 +430,6 @@ mount(
     await requireLabOmieIntegration(member.organizationId, id);
 
     await withOrg(member.organizationId, requestActor(c), async ({ o }) => {
-      // Links and cursors name records of the disconnected company.
       await o
         .delete(integrationObjectLink)
         .where(eq(integrationObjectLink.integrationId, id));

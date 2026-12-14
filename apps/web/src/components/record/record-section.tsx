@@ -5,15 +5,6 @@ import { Card } from '@calibra-facil/ui/card'
 import { Timeline, type TimelineEvent } from '@calibra-facil/ui/record-timeline'
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * A flat section of a record's evidence column (direction B, principle 8):
- * a 15 px title, an optional one-line description and an optional action on
- * the right, then the content. No card of its own: sections sit 32 px apart
- * and only tables and framed lists get a frame.
- *
- * Directly under a stage tab, leave `title` out when it would repeat the
- * tab's label (the tab is the heading): the description, if any, leads.
- */
 export function RecordSection({
   title,
   description,
@@ -60,16 +51,10 @@ export function RecordSection({
   )
 }
 
-/**
- * A framed list of linked facts (Rastreabilidade: the standards, the
- * environment, the specifications): one card, rows split by hairlines, each
- * row an icon, a title and a muted detail line.
- */
 export function RecordItemList({
   label,
   children,
 }: {
-  /** Accessible name of the list. */
   label: string
   children: ReactNode
 }) {
@@ -120,15 +105,10 @@ export function RecordItem({
   )
 }
 
-/**
- * The record's history as the LAST section of the evidence column, never a
- * tab: one compact line per event, newest first.
- */
 export function RecordActivity({
   label,
   events,
 }: {
-  /** Accessible name of the event list ("Atividade da calibração"). */
   label: string
   events: ReadonlyArray<TimelineEvent>
 }) {

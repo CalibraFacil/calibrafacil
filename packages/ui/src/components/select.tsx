@@ -75,7 +75,6 @@ export function SelectTrigger({
   ...props
 }: SelectPrimitive.Trigger.Props &
   VariantProps<typeof selectTriggerVariants>): React.ReactElement {
-  // Inside a labelled `Field`, the trigger takes the id the label points at.
   const fieldControlId = useFieldControlId();
   return (
     <SelectPrimitive.Trigger

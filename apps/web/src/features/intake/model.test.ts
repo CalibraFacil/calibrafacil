@@ -88,8 +88,6 @@ describe('Entrada rows', () => {
 
   it('reads the asked-for date by the lab day (São Paulo), not the UTC day', () => {
     const dueToday = request({ requestedDueDate: '2026-12-10' })
-    // 21:00, 23:30 and 23:59 on the 10th in São Paulo are already the 11th
-    // in UTC: the request is due today, not late.
     for (const instant of [
       '2026-12-11T00:00:00.000Z',
       '2026-12-11T02:30:00.000Z',
@@ -97,11 +95,9 @@ describe('Entrada rows', () => {
     ]) {
       expect(requestToRow(dueToday, new Date(instant)).lateBy).toBeNull()
     }
-    // From midnight in São Paulo (03:00 UTC) the 10th is over.
     expect(
       requestToRow(dueToday, new Date('2026-12-11T03:00:00.000Z')).lateBy,
     ).toBe('2026-12-10')
-    // A full ISO date-time keeps the day it names.
     expect(
       requestToRow(
         request({ requestedDueDate: '2026-12-10T00:00:00.000Z' }),

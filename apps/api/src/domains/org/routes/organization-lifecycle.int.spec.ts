@@ -1,13 +1,3 @@
-/**
- * organization-lifecycle.int.spec.ts — POST /api/organization/soft-delete
- * (records retention, REQ-RET-3): the owner soft-deletes the
- * laboratory from the settings page. Real Postgres, real RBAC; only the
- * better-auth session is mocked.
- *
- *   REQ-RET-3  a non-owner gets 403 and nothing changes
- *   REQ-RET-3  the owner soft-deletes: who / when / why, suspended, event log
- *   REQ-RET-3  a wrong confirmation or a missing reason is a 400 with a code
- */
 import { z } from "zod";
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
@@ -96,7 +86,6 @@ describe("POST /soft-delete — owner-only soft delete of the laboratory", () =>
       status: "SUSPENDED",
     });
 
-    // The deletion is on the organization's own audit trail, with the actor.
     const [event] = await db
       .select()
       .from(organizationEventLog)
@@ -108,7 +97,6 @@ describe("POST /soft-delete — owner-only soft delete of the laboratory", () =>
     });
     expect(event?.details).toMatchObject({ reason: REASON });
 
-    // Another laboratory is not affected.
     expect((await stateOf(other.orgId))?.deletedAt).toBeNull();
   });
 
@@ -125,7 +113,6 @@ describe("POST /soft-delete — owner-only soft delete of the laboratory", () =>
       reason: "Outro motivo qualquer",
     });
 
-    // requireOrganization turns a suspended laboratory away before the handler.
     expect(again.status).toBe(403);
     expect((await stateOf(org.orgId))?.deletionReason).toBe(REASON);
   });

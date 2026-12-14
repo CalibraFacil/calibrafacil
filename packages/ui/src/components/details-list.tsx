@@ -3,21 +3,6 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "../lib/utils";
 
-/**
- * A titled block for a detail page's right rail: a small muted heading (with
- * an optional action on the right, e.g. "Editar") above its content, usually a
- * `DetailsList`.
- *
- * ```tsx
- * <DetailsSection title="Detalhes" action={<Button variant="ghost" size="xs">Editar</Button>}>
- *   <DetailsList>
- *     <DetailsItem label="Cliente" icon={UserIcon}>Metalúrgica Horizonte</DetailsItem>
- *     <DetailsItem label="Prazo" icon={Calendar03Icon}>19/12/2026</DetailsItem>
- *     <DetailsItem label="Nº de série" mono>SN-0042</DetailsItem>
- *   </DetailsList>
- * </DetailsSection>
- * ```
- */
 export function DetailsSection({
   title,
   action,
@@ -43,10 +28,6 @@ export function DetailsSection({
   );
 }
 
-/**
- * Key/value card: label left (muted), value right, hairline separators inset
- * from the edges. Renders a `<dl>`.
- */
 export function DetailsList({ className, ...props }: ComponentProps<"dl">) {
   return (
     <dl
@@ -61,12 +42,6 @@ export function DetailsList({ className, ...props }: ComponentProps<"dl">) {
   );
 }
 
-/**
- * One row of a `DetailsList`. `icon` sits before the value; `mono` sets the
- * value in Geist Mono for identifiers, serials and numbers. An empty value
- * shows a muted "—". Other props (`id`, `data-tour`, `aria-*`) go to the
- * row's `<div>`.
- */
 export function DetailsItem({
   label,
   icon: Icon,

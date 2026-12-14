@@ -74,8 +74,6 @@ vi.mock("../../../service-orders/service-order.read-model", () => ({
   toClientVisibleServiceOrderDetail: vi.fn(),
 }));
 
-// The detail read runs in an org-bound transaction; the double hands its
-// callback a marker handle.
 vi.mock("../../../../lib/org-db", () => ({
   orgDb: (organizationId: string) => ({
     transaction: async (run: (tx: unknown) => unknown) =>
@@ -94,7 +92,6 @@ vi.mock("../../../../lib/storage", () => ({
 }));
 
 function createTestApp() {
-  // Behind the app's error handler, as in production: the route throws its 404.
   const app = new Hono<{ Bindings: Env }>();
   applyErrorHandling(app);
   return app.route("/api/portal/service-orders", portalServiceOrdersRouter);
@@ -309,8 +306,6 @@ describe("portal service-order financial summary route", () => {
     );
 
     const body = await response.text();
-    // This route returns the already-sanitized DTO. Provider stripping is
-    // covered directly in the portal-financial-summary lib tests.
     expect(body).not.toContain("Conta Azul");
     expect(body).not.toContain("ERP");
     expect(body).not.toContain("saleRemoteId");

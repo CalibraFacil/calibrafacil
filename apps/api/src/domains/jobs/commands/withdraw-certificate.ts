@@ -17,29 +17,11 @@ import {
   type UnitScope,
 } from "./job-actor";
 
-/**
- * Withdraw an issued certificate (ISO/IEC 17025:2017 §7.10 nonconforming work,
- * e.g. after a recall of a reference standard): the certificate must no longer
- * be relied on. The ONE implementation behind the cloud route.
- *
- * It appends a WITHDRAWN row to the certificate's append-only status stream
- * (`issued_certificate_status_event`) and audits the job. The JOB's status does
- * not change: an approved record stays an approved, immutable record (the
- * transition table has no withdraw move), and the verification page and the
- * portal derive "withdrawn" from the latest event. Only a certificate that was
- * issued (APPROVED, or SUPERSEDED by an amendment) can be withdrawn, once: a
- * second withdrawal is refused.
- *
- * Everything runs in one transaction serialised on the job's row (`FOR UPDATE`),
- * so two concurrent withdrawals cannot both pass the "not already withdrawn"
- * check. A refusal writes nothing.
- */
 export type WithdrawCertificateCommand = {
   actor: JobLifecycleActor;
   jobId: number;
   organizationId: string;
   unitScope: UnitScope | null;
-  /** The written reason (mandatory), kept on the event and the audit row. */
   reason: string;
 };
 
@@ -63,9 +45,6 @@ export function withdrawCertificate(
   );
 }
 
-/**
- * The command inside the caller's transaction (`ctx.o` of a `withOrg`).
- */
 export async function withdrawCertificateIn(
   o: OrgDb,
   command: WithdrawCertificateCommand,

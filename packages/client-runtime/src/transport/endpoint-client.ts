@@ -18,22 +18,6 @@ import {
 import { fetchOrNetworkError } from "./errors";
 import { readJsonResponse } from "./response";
 
-/**
- * The generic client of the endpoint definitions (`@calibra-facil/contracts`,
- * `endpoints/`). A definition becomes a typed method `(input) => Promise<response>`
- * where `input` is `{ params, query, body }` (each present only when the
- * endpoint has that part). What it adds to an HTTP call is exactly what the
- * hand-written modules did, once:
- *
- * - the request goes through an {@link EndpointTransport}: the cloud one adds
- *   the credentials and the active-unit header, the desktop one the local
- *   server's bearer token (the cloud-vs-desktop switch stays in the transport);
- * - a non-2xx answer is a `CalibraApiError` (`readJsonResponse`: the body's
- *   `error` text, else the definition's `failure`, status and payload kept);
- * - a 2xx body is parsed with the definition's response schema
- *   (`validateResponsePayload`: strict in development/tests, warn in production).
- */
-
 export type EndpointTransport = (request: EndpointRequest) => Promise<Response>;
 
 type EndpointArgs<TDef extends EndpointDef> =
@@ -61,7 +45,6 @@ export function endpointClient<const TGroup extends EndpointGroup>(
   return asEndpointClient<TGroup>(methods);
 }
 
-/** The clients of every group, keyed by namespace (`CalibraApi` before its client modules). */
 export type EndpointClients<TGroups extends Record<string, EndpointGroup>> = {
   [Namespace in keyof TGroups]: EndpointClient<TGroups[Namespace]>;
 };
@@ -87,7 +70,6 @@ async function callEndpoint(
   input: unknown,
 ) {
   const response = await transport(buildEndpointRequest(def, input));
-  // A 204 has no body: the definition's response is `noContent`.
   const payload =
     response.status === 204
       ? undefined
@@ -103,20 +85,16 @@ async function callEndpoint(
 function asEndpointClient<TGroup extends EndpointGroup>(
   methods: Record<string, (input?: unknown) => Promise<unknown>>,
 ): EndpointClient<TGroup> {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- the single trust point of the generic client: `methods` holds exactly one function per definition of the group, each returning the definition's schema-validated response, which is what `EndpointClient` computes from the group.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return methods as EndpointClient<TGroup>;
 }
 
 function asEndpointClients<TGroups extends Record<string, EndpointGroup>>(
   clients: Record<string, unknown>,
 ): EndpointClients<TGroups> {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- one entry per group, each built by `endpointClient` from that group; this is the single trust point tying the runtime map to `EndpointClients`.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return clients as EndpointClients<TGroups>;
 }
-
-// ---------------------------------------------------------------------------
-// Transports
-// ---------------------------------------------------------------------------
 
 function withQuery(url: string, query: URLSearchParams) {
   const queryString = query.toString();
@@ -129,7 +107,6 @@ function jsonBodyInit(body: unknown) {
     : { body: JSON.stringify(body), contentType: "application/json" };
 }
 
-/** The cloud API: credentials always, the active unit as a header. */
 export function createCloudEndpointTransport(
   options: CreateCloudApiClientOptions,
 ): EndpointTransport {
@@ -152,7 +129,6 @@ export function createCloudEndpointTransport(
   };
 }
 
-/** The desktop's local server: the bearer token of the session. */
 export function createDesktopEndpointTransport(
   options: CreateDesktopApiClientOptions,
 ): EndpointTransport {
@@ -174,7 +150,6 @@ export function createDesktopEndpointTransport(
   };
 }
 
-/** The URL without its trailing slashes; a loop, not a regex (linear on any input). */
 function trimTrailingSlashes(url: string): string {
   let end = url.length;
   while (end > 0 && url[end - 1] === "/") end -= 1;

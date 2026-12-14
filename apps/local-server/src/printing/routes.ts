@@ -51,10 +51,6 @@ async function printCommands(
   }
 }
 
-/**
- * Mount the desktop thermal-printing routes. They live under `/api/printer/*`
- * so they inherit the local-server token gate.
- */
 export function registerPrinterRoutes(
   app: Hono,
   database: LocalDatabase,
@@ -103,8 +99,6 @@ export function registerPrinterRoutes(
         400,
       );
     }
-    // The client renders/fetches the commands (cloud `label-commands`) and posts
-    // them; building from `jobId` locally arrives with offline label data later.
     if (!parsed.data.commands) {
       return c.json(
         {
@@ -142,7 +136,6 @@ export function registerPrinterRoutes(
       );
     }
 
-    // The profile carries its own language, so the test prints in that dialect.
     return c.json(await printCommands(profile, renderTestLabel(profile)));
   });
 }

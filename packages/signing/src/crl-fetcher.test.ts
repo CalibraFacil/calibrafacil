@@ -6,12 +6,6 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCrlFetcher } from "./crl-fetcher";
 
-// The CRL address comes from the certificate of the document being verified,
-// so it is untrusted input: a private or metadata host must never be called,
-// while the conventional plain-http CRL distribution point of a public CA must
-// keep working. The network is replaced by the outbound seam (the resolver and
-// the transport), so nothing here touches a socket.
-
 const PUBLIC_IP = "93.184.216.34";
 
 type Call = { url: string; address: string };
@@ -40,7 +34,6 @@ function install(
       };
     },
   });
-  // Installed first, then production: the seam itself refuses production.
   vi.stubEnv("NODE_ENV", "production");
   return calls;
 }
@@ -129,7 +122,6 @@ describe("createCrlFetcher", () => {
     if (address === null || typeof address === "string") {
       throw new Error("no TCP port");
     }
-    // The operator allow list is how the loopback test server is reachable.
     vi.stubEnv("OUTBOUND_ALLOW_PRIVATE_HOSTS", "127.0.0.1");
     try {
       const fetchCrl = createCrlFetcher({ maxBytes: 1024 });

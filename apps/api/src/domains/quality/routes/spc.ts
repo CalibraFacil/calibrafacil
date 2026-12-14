@@ -26,14 +26,6 @@ import { invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
-/**
- * SPC Router - ISO/IEC 17025 §7.7.1
- *
- * Check/working-standard readings + per-standard control charts. The pure
- * evaluation engine lives in @calibra-facil/interval-analysis (shared with
- * the interval-optimization drift work). Signals escalate to CAPA.
- */
-
 async function loadChartScoped(
   id: number,
   organizationId: string,
@@ -52,7 +44,6 @@ async function loadChartScoped(
   return chart;
 }
 
-/** The laboratory's chart, or a 404. */
 async function requireChart(
   id: number,
   organizationId: string,
@@ -68,7 +59,6 @@ async function requireChart(
   return chart;
 }
 
-/** A reference standard the caller can see (the unit scope applies), or a 404. */
 async function requireVisibleStandard(
   standardId: number,
   member: MemberData,
@@ -81,9 +71,6 @@ async function requireVisibleStandard(
       and(
         eq(referenceStandard.id, standardId),
         eq(referenceStandard.organizationId, member.organizationId),
-        // A standard outside the caller's units is not visible to them
-        // (the `spc:create` unit elevation relies on this, see
-        // UNIT_ELEVATED_ACTIONS in middleware/permission.ts).
         buildUnitScopeCondition(referenceStandard.unitId, member),
       ),
     )
@@ -93,11 +80,6 @@ async function requireVisibleStandard(
   }
 }
 
-/**
- * Re-evaluates one chart from its stored readings and persists the result.
- * Shared by the manual recalculate endpoint, reading ingestion and the
- * nightly cron sweep.
- */
 async function recomputeControlChart(
   chart: typeof controlChart.$inferSelect,
   executor: Pick<OrgExecutor, "select" | "update">,
@@ -268,8 +250,6 @@ mount(
       async (ctx) => {
         await requireVisibleStandard(input.standardId, member, ctx.o);
 
-        // A body-supplied unit must be one the caller can access (throws 403
-        // otherwise — identical for another tenant's unit and an unknown one).
         const chartUnitId =
           input.unitId == null
             ? null
@@ -327,9 +307,6 @@ mount(
   },
 );
 
-// =========================================================================
-// PUT /charts/:id - Update chart type / parameters (re-evaluates)
-// =========================================================================
 mount(
   spcRouter,
   PREFIX,
@@ -442,9 +419,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /charts/:id/escalate - Open a CAPA from an SPC signal (§7.7.3)
-// =========================================================================
 mount(
   spcRouter,
   PREFIX,
@@ -536,9 +510,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /readings - Chronological readings for a standard (+parameter)
-// =========================================================================
 mount(
   spcRouter,
   PREFIX,
@@ -582,9 +553,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /readings - Record a check-standard reading (re-evaluates the chart)
-// =========================================================================
 mount(
   spcRouter,
   PREFIX,
@@ -626,8 +594,6 @@ mount(
           })
           .returning();
 
-        // Keep the matching chart current so trends surface without waiting
-        // for the nightly sweep.
         const [chart] = await ctx.o
           .select()
           .from(controlChart)
@@ -651,9 +617,6 @@ mount(
   },
 );
 
-// =========================================================================
-// DELETE /readings/:id - Remove a mistyped reading (re-evaluates the chart)
-// =========================================================================
 mount(spcRouter, PREFIX, spcEndpoints.removeReading, async (c, { params }) => {
   const member = c.get("member");
   const id = params.id;

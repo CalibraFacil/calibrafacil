@@ -76,16 +76,10 @@ import {
   useCertificateDownload,
 } from "./certificate-actions";
 
-/**
- * Amendment chain info (ISO/IEC 17025 §7.8.8) attached by
- * GET /api/portal/certificates/:id. Neighbour links are only present once the
- * neighbour is itself an issued, portal-visible certificate.
- */
 export type CertificateAmendment = NonNullable<
   PortalCertificateDetail["amendment"]
 >;
 
-/** The certificate the API sends (contract type). */
 export type Certificate = PortalCertificateDetail;
 
 async function downloadFromUrl(url: string, filename: string) {
@@ -116,16 +110,10 @@ const OVERALL_STRIP_LABEL: Record<SignatureVerdictOverall, MessageDescriptor> =
     UNVERIFIABLE: msg`Não confirmada`,
   };
 
-/** A subtle vertical divider between inline strip items. */
 function StripSep() {
   return <span aria-hidden className="bg-foreground/15 h-3 w-px shrink-0" />;
 }
 
-/**
- * One inline integrity check: a tiny tone-colored glyph + short label. The check
- * names are cryptographic jargon for a customer, so each carries an optional
- * plain-language tooltip (hover/keyboard-focus, no extra space in the strip).
- */
 function CheckItem({
   label,
   state,
@@ -171,11 +159,6 @@ function CheckItem({
   );
 }
 
-/**
- * Authenticity status strip — a slim, Vercel-style status bar for the ICP-Brasil
- * signature verdict, fetched from the public verification endpoint by token.
- * One line, not a tile grid.
- */
 function SignatureStrip({ token }: { token: string }) {
   const query = useSignatureVerdict(token, true);
   const data = query.data;
@@ -271,11 +254,6 @@ function SignatureStrip({ token }: { token: string }) {
   );
 }
 
-/**
- * Amendment banner (ISO/IEC 17025 §7.8.8) — a superseded certificate must be
- * unmistakably flagged, and a retificação must reference the original it
- * replaces (with the reason for the change).
- */
 function AmendmentNotice({ amendment }: { amendment: CertificateAmendment }) {
   if (amendment.isSuperseded) {
     const replacement = amendment.supersededBy;
@@ -364,10 +342,6 @@ function AmendmentNotice({ amendment }: { amendment: CertificateAmendment }) {
   return null;
 }
 
-/**
- * Compact emission-chain timeline, shown when a certificate was re-amended
- * (chain longer than original + one retificação).
- */
 function AmendmentChainTimeline({
   chain,
   viewedId,
@@ -449,31 +423,13 @@ const CertificatePdfPreview = lazy(() =>
   })),
 );
 
-/**
- * Presentational certificate detail. The route adapter fetches the certificate
- * and passes it in.
- *
- * Reading order: a withdrawal or supersession notice first (§7.10, §7.8.8),
- * then a one-line header (the number, its lifecycle when it is not in force,
- * the instrument and the issue date). The evidence on the left: the result
- * (the verdict a customer opens it for), the authenticity check, the
- * traceability. The rail on the right: the document itself (a pdf.js preview,
- * loaded on demand) with the download and the verification link, then the
- * properties. Each fact has one home.
- */
 export function CertificateDetailView({
   certificate,
   nextCalibration = null,
   notice = null,
 }: {
   certificate: Certificate;
-  /**
-   * The instrument's next calibration (see `instrumentNextCalibration`); null
-   * hides it. Never derived from `certificate.dueDate`, which is the lab's
-   * job deadline.
-   */
   nextCalibration?: InstrumentNextCalibration | null;
-  /** Page-level notice right under the header (a failed refetch). */
   notice?: ReactNode;
 }) {
   const { download, isDownloading } = useCertificateDownload(certificate.jobId);
@@ -502,8 +458,6 @@ export function CertificateDetailView({
     }
   };
 
-  // Customer-facing: just the method name — the internal "vX.Y" revision is
-  // engineering detail that lives on the PDF, not the portal summary.
   const method = certificate.methodSnapshot?.methodName || null;
 
   const verdict = certificate.verdict ?? null;
@@ -522,11 +476,6 @@ export function CertificateDetailView({
       ? OutOfToleranceIcon
       : InToleranceIcon;
   const amendment = certificate.amendment ?? null;
-  // A withdrawn or superseded certificate is kept for the record, but nothing
-  // on the page may invite the customer to rely on it: the download steps
-  // down to a labelled secondary, and the next-calibration date and the
-  // scheduling shortcut (which read as "this is your valid calibration")
-  // disappear. A superseded one leads to the version in force instead.
   const isWithdrawn = certificate.certificateStatus === "WITHDRAWN";
   const isSuperseded = !isWithdrawn && Boolean(amendment?.isSuperseded);
   const replacement = isSuperseded ? (amendment?.supersededBy ?? null) : null;
@@ -554,7 +503,6 @@ export function CertificateDetailView({
 
   return (
     <PortalPage>
-      {/* §7.10 — a withdrawn certificate must not be relied on. */}
       {isWithdrawn ? (
         <Alert variant="error">
           <TriangleAlertIcon />
@@ -567,7 +515,6 @@ export function CertificateDetailView({
         </Alert>
       ) : null}
 
-      {/* §7.8.8 — supersession / retificação must be the first thing read. */}
       {amendment && (amendment.isSuperseded || amendment.isAmendment) ? (
         <AmendmentNotice amendment={amendment} />
       ) : null}
@@ -575,8 +522,6 @@ export function CertificateDetailView({
       <PageHeader
         back={{ label: t`Documentos`, render: <Link to="/certificates" /> }}
         media={
-          // The seal only for Cgcre: another body has no artwork, and its
-          // name and number are in the details below.
           accredited && accreditedByCgcre ? (
             <span title={t`Calibração acreditada ABNT NBR ISO/IEC 17025`}>
               <AccreditationSeal
@@ -610,8 +555,6 @@ export function CertificateDetailView({
 
       {notice}
 
-      {/* Phone: the document first, then the evidence, then the properties.
-          From lg: evidence left, document and properties in the rail. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
           <Card size="sm">
@@ -682,7 +625,6 @@ export function CertificateDetailView({
         </div>
 
         <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          {/* The result: the verdict a customer opens this page for. */}
           <section
             aria-labelledby="result-title"
             className="flex flex-col gap-3"
@@ -749,10 +691,8 @@ export function CertificateDetailView({
             ) : null}
           </section>
 
-          {/* Authenticity — one-line status strip */}
           <SignatureStrip token={certificate.verificationToken} />
 
-          {/* Re-amended chains get the full emission history. */}
           {amendment && amendment.chain.length > 2 ? (
             <AmendmentChainTimeline
               chain={amendment.chain}
@@ -760,7 +700,6 @@ export function CertificateDetailView({
             />
           ) : null}
 
-          {/* Reference standards (traceability) */}
           <Panel aria-labelledby="standards-title" className="overflow-hidden">
             <div className="px-5 pt-5 pb-4">
               <PanelHeader
@@ -804,8 +743,6 @@ export function CertificateDetailView({
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {t`Certificado`}
-                          {/* Its own line: it stays whole while it fits and
-                              breaks only when nothing else would show it. */}
                           <span className="block font-mono break-all">
                             {standard.certificateNumber}
                           </span>
@@ -928,7 +865,6 @@ export function CertificateDetailView({
             </DetailsList>
           </DetailsSection>
 
-          {/* Lab contact — a quiet path back to the issuing laboratory */}
           {certificate.labEmail || certificate.labPhone ? (
             <DetailsSection title={t`Dúvidas sobre este certificado?`}>
               <div className="flex flex-col gap-1 rounded-xl border bg-card p-1.5 text-sm shadow-xs/5">
@@ -967,11 +903,6 @@ export function CertificateDetailView({
   );
 }
 
-/**
- * The accreditation line as the certificate printed it: "RBC · 0123" for a
- * Cgcre certificate (as before), the body's name and its number exactly as
- * stored for any other ("A2LA · 7486.01").
- */
 function accreditationLabel(
   accreditation:
     | { number: string | null; bodyCode?: string; bodyName?: string | null }

@@ -84,9 +84,7 @@ export type StandardFormData = {
   model: string
   certificateNumber: string
   calibratedBy: string
-  /** C2: the provider's accreditation number (evidence for the SI-traceability sentence). */
   calibrationProviderAccreditationNumber: string
-  /** C2: the provider's accreditation body signed the ILAC MRA (Cgcre/RBC in Brazil). */
   calibrationProviderMraRecognized: boolean
   calibrationDate: string
   nextCalibrationDate: string
@@ -596,7 +594,6 @@ export function parseStandardRenewForm(
 }
 
 function dateInputValue(value?: string | Date | null) {
-  // A stored calendar date names its own day (read by the date-only rule).
   return dateOnlyToInputValue(value)
 }
 

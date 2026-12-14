@@ -78,9 +78,6 @@ import { ExecuteJobPage } from './execute-page'
 
 describe('ExecuteJobPage workflow', () => {
   beforeEach(() => {
-    // Fake timers (advancing with the real clock so async queries still resolve)
-    // so SaveButton's success→saved setTimeout can be flushed on teardown
-    // instead of firing after jsdom is gone (ReferenceError: window).
     vi.useFakeTimers({ shouldAdvanceTime: true })
     vi.clearAllMocks()
     apiMocks.saveExecution.mockResolvedValue({ id: 7 })
@@ -103,7 +100,6 @@ describe('ExecuteJobPage workflow', () => {
 
   afterEach(() => {
     cleanup()
-    // Flush SaveButton's pending timer while jsdom is still alive, then restore.
     vi.runOnlyPendingTimers()
     vi.useRealTimers()
   })
@@ -111,10 +107,6 @@ describe('ExecuteJobPage workflow', () => {
   it('submits normalized execution data and returns to the jobs list', async () => {
     renderExecutePage()
 
-    // The execution date starts empty and gates submission, so pick today first.
-    // Today in the page's own (local) zone: toISOString() is the UTC day, which
-    // is already tomorrow in the evening in the Americas, a date the field's
-    // max forbids.
     const now = new Date()
     const today = [
       now.getFullYear(),

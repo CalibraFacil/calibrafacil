@@ -21,7 +21,6 @@ const themeOptions = (): Array<ThemeOption> => [
   { value: 'system', label: t`Sistema`, icon: SettingsIcon },
 ]
 
-/** A miniature window that always renders its OWN theme, not the active one. */
 function ThemeSwatch({ variant }: { variant: ThemeValue }) {
   if (variant === 'system') {
     return (

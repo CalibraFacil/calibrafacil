@@ -4,13 +4,6 @@ import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import type { LocalDatabase } from "./database";
 import type { LocalDatabasePartition } from "./partitions";
 
-/**
- * Readers of the tenant snapshot: the cloud's bootstrap header, one row per
- * organization this database pulled. Every reader asks for the same row (the
- * latest pulled) through here, so a change to the table or to what "latest"
- * means is made once.
- */
-
 type LatestTenantSnapshotRow = {
   organization_id: string;
   active_unit_id: unknown;
@@ -35,15 +28,10 @@ LIMIT 1
   );
 }
 
-/** Whether this database was ever bootstrapped (it holds a tenant snapshot). */
 export function hasTenantSnapshot(database: LocalDatabase): boolean {
   return readLatestTenantSnapshotRow(database) !== null;
 }
 
-/**
- * The account and organization a database's own bootstrap snapshot says it
- * belongs to. `null` when it was never bootstrapped.
- */
 export function readLocalTenantIdentity(
   database: LocalDatabase,
 ): LocalDatabasePartition | null {
@@ -53,7 +41,6 @@ export function readLocalTenantIdentity(
   return { userId: row.user_id, organizationId: row.organization_id };
 }
 
-/** Who is acting and in which laboratory/unit, as the latest snapshot says. */
 export function readLocalTenantContext(database: LocalDatabase): {
   organizationId: string;
   unitId: number | null;
@@ -79,7 +66,6 @@ export function readLocalTenantContext(database: LocalDatabase): {
   };
 }
 
-/** The bootstrap response the latest snapshot holds, or null when there is none or it does not parse. */
 export function getLocalSessionSnapshot(database: LocalDatabase) {
   const row = readLatestTenantSnapshotRow(database);
   if (!row) return null;

@@ -8,12 +8,6 @@ import {
   upsertLocalJobProjection,
 } from "./index";
 
-// REQ-CAL-003, offline: a job's due date and a standard's validity are
-// CALENDAR DAYS. The desktop's job list judges them by the laboratory's
-// (Sao Paulo) day, also from 21:00 to 24:00 when the UTC day is already
-// tomorrow, so it agrees with the cloud. (The offline dashboard and its
-// standards watchlist are online-only.)
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -23,7 +17,6 @@ afterEach(() => {
   }
 });
 
-// 23:30 on 2026-10-15 in Sao Paulo is 02:30Z on the 16th.
 const LAST_EVENING = new Date("2026-10-16T02:30:00.000Z");
 
 function createDatabase() {
@@ -68,7 +61,6 @@ describe("offline calendar-day comparisons (REQ-CAL-003)", () => {
       Object.fromEntries(evening.map((job) => [job.jobId, job.isOverdue])),
     ).toEqual({ "J-TODAY": false, "J-YESTERDAY": true });
 
-    // 00:10 on the 16th in Sao Paulo.
     vi.setSystemTime(new Date("2026-10-16T03:10:00.000Z"));
     const morning = listLocalJobs(database, { page: 1, limit: 10 }).data;
     expect(

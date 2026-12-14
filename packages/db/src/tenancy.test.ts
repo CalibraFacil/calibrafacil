@@ -21,7 +21,6 @@ function read(path: string): string {
 
 const MIGRATION = read("../drizzle/0118_organization_id_everywhere.sql");
 
-/** The VALUES tuples of the migration's backfill step: (ord, table, column, parent, parent org column). */
 function migrationBackfill() {
   return [
     ...MIGRATION.matchAll(
@@ -36,7 +35,6 @@ function migrationBackfill() {
   }));
 }
 
-/** The composite-key tuples: (table, column, parent, parent org column, ACTION, name). */
 function migrationComposites() {
   return [
     ...MIGRATION.matchAll(
@@ -127,7 +125,6 @@ describe("REQ-ORG-2: organization_id is NOT NULL, RESTRICT, indexed", () => {
     expect(extras).toContain("_organization_id_required");
     for (const entry of audit) {
       expect(extras, entry.table).toContain(`'${entry.table}'`);
-      // The migration marks it as an audit log in its index list.
       expect(MIGRATION, entry.table).toContain(
         `('${entry.table}', 'organization_id, performed_at', '${entry.table}_org_performed_at_idx', true)`,
       );
@@ -135,7 +132,6 @@ describe("REQ-ORG-2: organization_id is NOT NULL, RESTRICT, indexed", () => {
         `${entry.table}_organization_id_required`.length,
       ).toBeLessThanOrEqual(63);
     }
-    // The hard children keep SET NOT NULL and the pre-check; none is flagged as an audit log.
     for (const entry of ORGANIZATION_BACKFILL.filter((other) => !other.soft)) {
       expect(MIGRATION, entry.table).toContain(
         `('${entry.table}', 'organization_id', '${entry.table}_org_idx', false)`,
@@ -207,7 +203,6 @@ describe("REQ-ORG-2: organization_id is NOT NULL, RESTRICT, indexed", () => {
       const pointer = child?.singleForeignKeys.find(
         (foreignKey) => foreignKey.column === entry.column,
       );
-      // A hard pointer must be a foreign key to the parent; a soft one is not.
       if (entry.soft) expect(pointer, entry.table).toBeUndefined();
       else expect(pointer?.parent, entry.table).toBe(entry.parent);
     }
@@ -224,11 +219,8 @@ describe("REQ-ORG-2: organization_id is NOT NULL, RESTRICT, indexed", () => {
     const notNull = MIGRATION.indexOf("SET NOT NULL");
     expect(raise).toBeGreaterThan(0);
     expect(notNull).toBeGreaterThan(raise);
-    // The composite keys are added NOT VALID (existing rows are checked by the pre-check) and a
-    // CONCURRENTLY pre-built unique index is adopted (DEPLOYMENT.md).
     expect(MIGRATION).toContain("ON UPDATE NO ACTION NOT VALID");
     expect(MIGRATION).toContain("UNIQUE USING INDEX");
-    // Orphan audit rows (entity hard-deleted) are attributed from their own data, counted, never raised.
     expect(MIGRATION).toContain(
       "RAISE NOTICE 'migration 0118: % has % audit row(s)",
     );
@@ -239,7 +231,6 @@ describe("REQ-ORG-2: organization_id is NOT NULL, RESTRICT, indexed", () => {
     );
     expect(raiseSection).not.toContain("'job_audit_log', 'job_id'");
     expect(raiseSection).toContain("'job_standard', 'job_id'");
-    // The append-only audit logs need the transaction-local escape hatch, and it is put back.
     expect(MIGRATION).toContain(
       "set_config('calibra.allow_audit_rewrite', 'on', true)",
     );
@@ -263,14 +254,10 @@ describe("REQ-ORG-2: organization_id is NOT NULL, RESTRICT, indexed", () => {
         ? { when: Number(entry.when), tag: String(entry.tag) }
         : { when: Number.NaN, tag: "" },
     );
-    // Later migrations (0119, 0120...) follow it: it stays journaled, and what matters
-    // is that no entry is older than the one before it.
     const index = rows.findIndex(
       (row) => row.tag === "0118_organization_id_everywhere",
     );
     expect(index).toBeGreaterThan(0);
-    // drizzle applies a migration only when its `when` is newer than the last
-    // applied one: the new entry must be larger than every earlier one.
     for (let position = index; position < rows.length; position += 1) {
       const earlier = rows.slice(0, position).map((row) => row.when);
       expect(rows[position]?.when).toBeGreaterThan(Math.max(...earlier));
@@ -331,8 +318,6 @@ describe("REQ-ORG-3: composite (organization_id, parent_id) keys", () => {
         ),
       ),
     ];
-    // Tables created by later migrations carry their own composite keys in
-    // their own migration (0120 certificate_input).
     const fromSchema = listTenancy()
       .filter((table) => !CREATED_AFTER_0118.includes(table.name))
       .flatMap((table) =>

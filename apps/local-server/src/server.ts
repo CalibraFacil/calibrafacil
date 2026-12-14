@@ -99,11 +99,6 @@ export type LocalServerInstance = {
   config: LocalServerConfig;
   database: LocalDatabase;
   syncRuntime: LocalSyncRuntime;
-  /**
-   * Continuous sync lifecycle. Started by `createLocalServerFromConfig` when
-   * the config actually has a cloud to talk to; the host is responsible for
-   * `stop()` on shutdown.
-   */
   syncScheduler: LocalSyncScheduler;
 };
 
@@ -111,12 +106,6 @@ export type LocalServerRuntime = {
   app: Hono;
   syncRuntime: LocalSyncRuntime;
   syncScheduler: LocalSyncScheduler;
-  /**
-   * Start continuous sync if this configuration permits it. The *only* way to
-   * start the loop from outside: re-deriving the condition at a call site is
-   * how `autoStartSync` came to be honoured on the explicit routes but not on
-   * process startup, the one place its whole purpose applies.
-   */
   startScheduler(): void;
 };
 
@@ -128,11 +117,6 @@ export function createLocalServer(
   return createLocalServerRuntime(config, database, syncOptions).app;
 }
 
-/**
- * Same server as `createLocalServer`, plus the sync handles the host needs to
- * drive and shut down. `createLocalServer` stays as the app-only entry point
- * because most callers (and every route test) only want the Hono app.
- */
 export function createLocalServerRuntime(
   config: LocalServerConfig,
   database: LocalDatabase,
@@ -149,12 +133,6 @@ export function createLocalServerRuntime(
   );
   const fetchImpl = syncOptions.fetch ?? fetch;
 
-  /**
-   * Route a sync request through the scheduler when it owns the loop, and fall
-   * back to a direct run when it does not (standalone dev, or before the first
-   * bootstrap started it). Either way the underlying runtime serializes, so
-   * this can never produce overlapping syncs.
-   */
   function requestSync(trigger: SyncTrigger) {
     const state = syncScheduler.getState();
 
@@ -169,13 +147,6 @@ export function createLocalServerRuntime(
     return syncRuntime.runPushSync();
   }
 
-  /**
-   * Start the loop, and clear an explicit pause.
-   *
-   * Only for deliberate acts: the user pressing sync, or a successful
-   * bootstrap. Host wake events must not come through here — see
-   * `nudgeScheduler`.
-   */
   function startOrResumeScheduler() {
     if (!schedulerMayRun()) return;
 
@@ -183,11 +154,6 @@ export function createLocalServerRuntime(
     syncScheduler.resume();
   }
 
-  /**
-   * Nudge a loop that is already running, without overriding an explicit
-   * pause. Returning to the window or regaining the network is not consent to
-   * upload work the user deliberately paused.
-   */
   function nudgeScheduler(trigger: SyncTrigger) {
     const state = syncScheduler.getState();
     if (!state.running || state.paused) return;
@@ -197,8 +163,6 @@ export function createLocalServerRuntime(
 
   function schedulerMayRun() {
     if (!config.syncEnabled || !config.cloudApiUrl) return false;
-    // A managed installation that turned automatic sync off must not begin
-    // uploading on launch; an explicit start still works.
     return config.autoStartSync !== false;
   }
 
@@ -245,38 +209,19 @@ export function createLocalServerRuntime(
 
   app.use("/api/*", requireLocalApiToken);
 
-  /**
-   * Post-write sync scheduling. Every durable local write lands in the outbox,
-   * so instead of asking fifteen route handlers to remember to nudge the
-   * scheduler, we notice the outbox is non-empty after a successful mutating
-   * request. New write routes inherit this for free.
-   *
-   * The scheduler debounces, so a burst of saves still produces one push.
-   */
   app.use("/api/*", async (c, next) => {
     await next();
 
     if (c.req.method === "GET" || c.req.method === "OPTIONS") return;
-    // The sync routes drive the scheduler themselves; re-entering here would
-    // schedule a run for every run.
     if (c.req.path.startsWith("/api/local/sync/")) return;
     if (c.res.status >= 400) return;
     if (countPendingOutbox(database) === 0) return;
 
-    // Deliberately the scheduler, not `requestSync`: when no continuous loop
-    // is running (standalone dev, tests, sync disabled) a write must not
-    // silently trigger a one-off cloud push. It rejects in that case.
     void syncScheduler.request("local-mutation").catch(() => undefined);
   });
 
   registerPrinterRoutes(app, database);
 
-  // The environment bootstrap reveals the signed-in user/org/unit, so any
-  // local process could otherwise enumerate who is logged in. It requires the
-  // same token as /api/* — the desktop main process, which spawns this server
-  // and generates the token, is its only consumer (readiness probe + IPC
-  // bootstrap). Standalone dev without a bootstrapToken skips the check,
-  // matching /api/*.
   app.get(
     "/.well-known/calibra/local-environment",
     requireLocalApiToken,
@@ -365,7 +310,6 @@ export function createLocalServerRuntime(
         c.req.param("id"),
         resolution.status,
         {
-          // Who decided: the signed-in user of this computer. Kept with the conflict.
           resolvedBy: getLocalRequestContext(config, database).userId,
           reason: resolution.reason,
         },
@@ -381,7 +325,6 @@ export function createLocalServerRuntime(
       return c.json({ error: "Conflito de sincronizacao nao encontrado" }, 404);
     }
 
-    // Keeping the local change makes the queue sendable again.
     if (conflict.status === "resolved") nudgeScheduler("local-mutation");
 
     const cloudResolution = await notifyCloudConflictResolution(
@@ -399,9 +342,6 @@ export function createLocalServerRuntime(
     });
   });
 
-  // Events the cloud refused for good. They are out of the push queue; the user
-  // decides here whether to discard one (the local data stays) or to send it
-  // again once whatever the cloud objected to has been fixed.
   app.get("/api/local/sync/dead-events", (c) => {
     return c.json(
       localDeadOutboxEventsResponseSchema.parse({
@@ -413,8 +353,6 @@ export function createLocalServerRuntime(
     );
   });
 
-  // Events held behind a refused or conflicting one: not sent until that one is
-  // resolved. The user may also give one up (the discard route below takes them).
   app.get("/api/local/sync/blocked-events", (c) => {
     return c.json(
       localBlockedOutboxEventsResponseSchema.parse({
@@ -450,7 +388,6 @@ export function createLocalServerRuntime(
       return c.json({ error: "Evento recusado nao encontrado" }, 404);
     }
 
-    // The queue has work again: let a running loop send it.
     nudgeScheduler("local-mutation");
 
     return c.json({
@@ -614,8 +551,6 @@ export function createLocalServerRuntime(
     const assetTypeId = parseNumber(c.req.param("assetTypeId"));
     const context = getLocalRequestContext(config, database);
 
-    // Same answer as the cloud: the limits plus which row won (`asset_type`
-    // override or `unit_default`), both null when nothing is configured.
     return c.json(
       assetTypeId
         ? resolveLocalEffectiveEnvironmentalLimits(database, {
@@ -655,11 +590,7 @@ export function createLocalServerRuntime(
       tag: input.tag,
       status: input.status,
       baseMeasurementUnit: input.baseMeasurementUnit,
-      // No `nextCalibrationDate`: the interval / next-cal date is customer-owned
-      // (portal, §7.8.4.3) — the lab never authors it, on desktop either.
       lastCalibrationDate: input.lastCalibrationDate,
-      // Legal-metrology regime (Track 2) + install anchor. The regulated
-      // next-verification date is derived on the cloud during sync push.
       metrologyRegime: input.metrologyRegime,
       regulatedInterval: input.regulatedInterval,
       installedAt: input.installedAt,
@@ -741,7 +672,6 @@ export function createLocalServerRuntime(
         201,
       );
     } catch (error) {
-      // No half-written file stays behind a refused or failed attachment.
       await rm(absolutePath, { force: true });
       throw error;
     }
@@ -778,8 +708,6 @@ export function createLocalServerRuntime(
   app.post("/api/local/sync/start", async (c) => {
     try {
       await syncRuntime.runInitialSync();
-      // A successful bootstrap is exactly when continuous sync becomes
-      // meaningful, so starting it here also doubles as "resume".
       startOrResumeScheduler();
       return c.json({ ok: true, message: "Initial sync completed." });
     } catch (error) {
@@ -821,13 +749,6 @@ export function createLocalServerRuntime(
     }
   });
 
-  /**
-   * Canonical reconciliation: push queued writes, pull canonical state, and
-   * only then answer. The client calls this after a cloud command whose entity
-   * is read back local-first, so that the next read is not the pre-command
-   * snapshot. Unlike `/retry` it skips the bootstrap leg — the cache already
-   * exists, this is a delta.
-   */
   app.post("/api/local/sync/push", async (c) => {
     try {
       const status = await requestSync("manual");
@@ -843,11 +764,6 @@ export function createLocalServerRuntime(
     }
   });
 
-  /**
-   * Coalesced wake-up from the host: OS reported the network back, the window
-   * regained focus, the user signed in. Returns immediately with the scheduler
-   * state — the caller is nudging the loop, not waiting on a round trip.
-   */
   app.post("/api/local/sync/wake", async (c) => {
     const body = await readJsonOrEmpty(c.req.raw);
     const trigger = syncTriggerSchema
@@ -888,9 +804,6 @@ export function createLocalServerFromConfig(
 
   const dbPath = resolveLocalServerDbPath(config);
 
-  // An upgrade from the single-database build leaves its file behind. Move it
-  // into this partition *only* if it says it belongs to this account —
-  // adopting it blindly would recreate the exposure partitioning closes.
   if (config.legacyDbPath && config.userId && config.organizationId) {
     const result = adoptLegacyLocalDatabase({
       legacyPath: config.legacyDbPath,
@@ -913,10 +826,6 @@ export function createLocalServerFromConfig(
 
   const database = openLocalDatabase({ filePath: dbPath });
 
-  // Ownership is verified before a single route is registered, so a
-  // misconfigured path fails at startup rather than quietly serving one
-  // account's calibration records to another. The path is not the boundary —
-  // this check is. Dev and test runs without an identity are unaffected.
   if (config.userId && config.organizationId) {
     assertLocalDatabaseOwner(database, {
       userId: config.userId,
@@ -926,10 +835,6 @@ export function createLocalServerFromConfig(
 
   const runtime = createLocalServerRuntime(config, database);
 
-  // Standalone dev (`CALIBRA_SYNC_ENABLED=false`, no cloud URL) and any
-  // installation with automatic sync turned off keep the routes working and
-  // the scheduler dormant. The runtime owns that condition — see
-  // `startScheduler`.
   runtime.startScheduler();
 
   return {
@@ -959,7 +864,6 @@ function parseNumber(value: string | undefined) {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-/** The JSON body, or null when there is none or it is not JSON (the schema then refuses it). */
 async function readJsonOrNull(request: Request): Promise<unknown> {
   try {
     return await request.json();
@@ -973,7 +877,6 @@ async function readJsonOrEmpty(request: Request) {
   return raw ? JSON.parse(raw) : {};
 }
 
-/** A multipart or url-encoded body; one that does not parse is the caller's (400), not ours. */
 async function readFormBody(c: Context) {
   try {
     return await c.req.parseBody();

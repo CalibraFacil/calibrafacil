@@ -92,8 +92,6 @@ describe('methods list page states', () => {
   afterEach(cleanup)
 
   it('shows the loading skeleton, not the empty state, while the query is disabled', () => {
-    // No organization resolved yet (or a context switch): the list query does
-    // not run, so there is no answer to call "nothing registered".
     renderPage()
 
     expect(screen.queryByText('Nenhum método ainda')).toBeNull()

@@ -31,8 +31,6 @@ describe('passkeyProviderLabel', () => {
   })
 
   it('falls back to the generic label for Apple all-zero AAGUID', () => {
-    // Apple reports an all-zero AAGUID under attestation:"none" — not
-    // distinguishable, so it must read as a generic passkey, not "Apple".
     expect(passkeyProviderLabel('00000000-0000-0000-0000-000000000000')).toBe(
       GENERIC_PASSKEY_LABEL,
     )

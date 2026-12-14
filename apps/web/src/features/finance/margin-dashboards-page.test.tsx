@@ -52,9 +52,7 @@ describe('MarginDashboardsContent', () => {
     })
     renderWithClient(<MarginDashboardsContent />)
     expect(await screen.findByText('Cliente A')).toBeTruthy()
-    // header row + one data row
     expect(screen.getAllByRole('row').length).toBeGreaterThanOrEqual(2)
-    // both cost columns render: outsourced and parts COGS
     expect(screen.getByText('Terceiros')).toBeTruthy()
     expect(screen.getByText('Peças')).toBeTruthy()
   })

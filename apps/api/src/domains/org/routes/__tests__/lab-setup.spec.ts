@@ -39,7 +39,6 @@ vi.mock("@calibra-facil/db", () => ({
   },
 }));
 
-/** The error hook `app.ts` installs, reduced to the domain failures a route throws. */
 function mapDomainErrors(error: Error, c: Context) {
   if (error instanceof DomainError) {
     return c.json(domainErrorBody(error), error.status);
@@ -122,8 +121,6 @@ describe("labSetupRouter", () => {
   it("sends magic links only after token validation and uses the trusted app URL", async () => {
     mocks.validateLabAccountSetupToken.mockResolvedValue(validToken());
 
-    // `applyRuntimeEnv` puts the bindings in the process environment, where
-    // the configuration is read.
     vi.stubEnv("APP_URL", "https://web.calibrafacil.test");
     const response = await createApp().request(
       "/raw.setup.token/request-magic-link",

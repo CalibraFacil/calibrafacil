@@ -2,19 +2,6 @@ import { formatLocale } from '@calibra-facil/shared/format'
 
 import { SEARCH_TYPES, type SearchHit, type SearchType } from './types'
 
-/**
- * Client-side ranking of what the registers return (decision D10: one ranked
- * cross-type endpoint is [API]). The tiers, best first:
- *
- * 0. the query is exactly an identifier of the record (CAL-2026-0125, OS-…, a
- *    certificate number);
- * 1. it is exactly another key (serial, tag, tax id) or the whole name;
- * 2. it starts an identifier or key;
- * 3. it starts the name or one of its words;
- * 4. it appears inside any of them;
- * 5. it is close to a word of the name (one or two typos);
- * 6. the register matched it on a field this module does not see.
- */
 export const MATCH_TIER = {
   exactCode: 0,
   exactKey: 1,
@@ -27,7 +14,6 @@ export const MATCH_TIER = {
 
 type MatchTier = (typeof MATCH_TIER)[keyof typeof MATCH_TIER]
 
-/** Lower case, no accents, single spaces: "Calibração " → "calibracao". */
 export function normalizeText(value: string): string {
   return value
     .normalize('NFD')
@@ -37,22 +23,16 @@ export function normalizeText(value: string): string {
     .trim()
 }
 
-/** Letters and digits only, so "CAL 2026/0125" and "cal-2026-0125" compare equal. */
 export function compactText(value: string): string {
   return normalizeText(value).replace(/[^\p{L}\p{N}]/gu, '')
 }
 
-/**
- * Whether the input looks like a pasted identifier (`CAL-2026-0125`, `OS-7`,
- * `NC-0003`, `#12`): letters, a separator and digits, or a bare number.
- */
 export function looksLikeCode(query: string): boolean {
   const trimmed = query.trim()
   if (trimmed.length < 2 || /\s/.test(trimmed)) return false
   return /^(?:[\p{L}]{1,10}[-_/ ]?)?#?\d[\d\-_/.]*$/u.test(trimmed)
 }
 
-/** Edit distance (insert, delete, replace, swap of neighbours), capped by the caller. */
 function editDistance(a: string, b: string): number {
   if (a === b) return 0
   const previous = Array.from({ length: b.length + 1 }, (_, index) => index)
@@ -78,7 +58,6 @@ function editDistance(a: string, b: string): number {
   return row[b.length] ?? 0
 }
 
-/** Typos tolerated for a token: none under 4 letters, one up to 7, two beyond. */
 function typoBudget(length: number): number {
   if (length < 4) return 0
   return length < 8 ? 1 : 2
@@ -100,20 +79,16 @@ function isFuzzyName(query: string, name: string): boolean {
   return tokens.every((token) => words.some((word) => isFuzzyWord(token, word)))
 }
 
-/** Added to `extra` when the query starts a later word, not the name itself. */
 const LATER_WORD = 1000
 
 export type HitScore = {
   tier: MatchTier
-  /** Characters the best field has beyond the query: shorter is more exact. */
   extra: number
 }
 
-/** How well a hit answers a query. */
 export function scoreHit(hit: SearchHit, query: string): HitScore {
   const text = normalizeText(query)
   const compact = compactText(query)
-  // "SOL-12" and "#12" name a request by its number.
   const bare = compact.replace(/^(?:sol|solicitacao)(?=\d)/, '')
   let best: HitScore = {
     tier: MATCH_TIER.other,
@@ -154,7 +129,6 @@ export function scoreHit(hit: SearchHit, query: string): HitScore {
       else if (value.startsWith(text)) {
         consider(MATCH_TIER.namePrefix, value.length - text.length)
       } else if (value.split(' ').some((word) => word.startsWith(text))) {
-        // A later word starts with it: below every name that starts with it.
         consider(MATCH_TIER.namePrefix, LATER_WORD + value.length - text.length)
       } else if (value.includes(text)) {
         consider(MATCH_TIER.contains, value.length - text.length)
@@ -167,14 +141,12 @@ export function scoreHit(hit: SearchHit, query: string): HitScore {
   return best
 }
 
-/** Position of a type in the fixed order (ties between types keep this order). */
 function typeOrder(type: SearchType): number {
   return SEARCH_TYPES.indexOf(type)
 }
 
 export type RankedHit = { hit: SearchHit; score: HitScore }
 
-/** Hits best first: tier, then the tighter field, then type order, then title. */
 export function rankHits(
   hits: readonly SearchHit[],
   query: string,

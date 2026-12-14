@@ -12,7 +12,6 @@ describe("resolvePeriodRange", () => {
   });
 
   it("still counts the last evening of a month at the laboratory as that month", () => {
-    // 01:30 UTC on 1 June is 22:30 on 31 May in Sao Paulo.
     const range = resolvePeriodRange(
       "month",
       new Date("2026-06-01T01:30:00.000Z"),

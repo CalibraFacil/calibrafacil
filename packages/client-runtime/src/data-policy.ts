@@ -35,12 +35,6 @@ export type CalibraApiPolicyEntry = {
   policy: DataPolicy;
 };
 
-/**
- * Method names of a namespace whose registry policy matches `TPolicy`.
- * Resolved from the literal policy strings in `calibraApiPolicyRegistry`, so a
- * policy reclassification changes this type — and everything derived from it —
- * in the same edit.
- */
 export type CalibraApiMethodsWithPolicy<
   TNamespace extends CalibraApiNamespace,
   TPolicy extends DataPolicy,
@@ -65,27 +59,9 @@ const desktopDataPolicyUnavailableMessages = uiTextRecord({
   ),
 } as const satisfies Record<DataPolicy, string>);
 
-/**
- * Where every client method runs on desktop. Offline scope is deliberately
- * narrow (audit decision Q13) and this registry is its single source of truth:
- *
- * - field capture: an assigned job's execution from a read-only pack of method
- *   and standards (`jobs.*` reads, `saveExecution`, `submitExecution`,
- *   attachments), saved as a draft; the cloud checks the submit on sync;
- * - intake: `serviceOrders.create` and a minimal `assets.create` stub;
- * - reference reads: customers, assets, asset types, standards, methods,
- *   environmental limits and the service orders already on the device.
- *
- * Everything else (approval, certificates, signing, finance, settings, method
- * authoring, customer edits and compliance, NC/CAPA, quality, reports, portal
- * management) is `cloud-only`. The web derives which routes work offline from
- * these entries (`apps/web/src/runtime/desktop-offline-routes.ts`).
- */
 export const calibraApiPolicyRegistry = {
-  // Every endpoint group: the `policy` of each of its definitions.
   ...endpointGroupPolicies(ENDPOINT_GROUPS),
   jobs: {
-    // `getLabelCommands` is not an endpoint of the jobs group (see `modules/jobs.ts`).
     ...endpointPolicies(ENDPOINT_GROUPS.jobs),
     getLabelCommands: "cloud-only",
   },
@@ -141,13 +117,6 @@ export function listCalibraApiNamespaces(): CalibraApiNamespace[] {
   return Object.keys(calibraApiPolicyRegistry).filter(isCalibraApiNamespace);
 }
 
-/**
- * Runtime companion of `CalibraApiMethodsWithPolicy`: the method names of a
- * namespace whose registry policy is one of `policies`, typed as keys of the
- * product API namespace so composers can index `CalibraApi` with them. The
- * registry is type-total over every `CalibraApi` method, which is what makes
- * the narrowing in the filter predicate sound.
- */
 export function listCalibraApiNamespaceMethodsWithPolicy<
   TNamespace extends CalibraApiNamespace,
 >(

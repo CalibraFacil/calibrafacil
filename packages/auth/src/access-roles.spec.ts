@@ -1,15 +1,3 @@
-/**
- * CUT-LINE / HIGH-RISK: Role Hierarchy and Access Partition
- *
- * Mini-spec: specs/coverage-risk/02-role-hierarchy-and-access-partition.md
- *
- * These tests assert the tenant/role partitioning oracle.  IF the production
- * code ever disagrees with a value here, a test will fail.  Do NOT relax or
- * remove an assertion to silence a failure — escalate to a human.
- *
- * The spec file is test-only.  `access.ts` MUST NOT be modified.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   type RoleName,
@@ -19,10 +7,6 @@ import {
   isPortalVisibleMemberRole,
 } from "./access.js";
 
-// ---------------------------------------------------------------------------
-// Oracle constants used throughout
-// ---------------------------------------------------------------------------
-
 const ORACLE_INTERNAL_ROLES: RoleName[] = [
   "member",
   "operator",
@@ -31,12 +15,6 @@ const ORACLE_INTERNAL_ROLES: RoleName[] = [
   "owner",
 ];
 
-// ---------------------------------------------------------------------------
-// REQ-ROLE-003: INTERNAL_ROLES excludes client_user; PORTAL_ACCESS_ROLES = [client_user]
-// ---------------------------------------------------------------------------
-
-// REQ-ROLE-003 [HIGH RISK]: client_user must be OUT of INTERNAL_ROLES and be
-// the ONLY member of PORTAL_ACCESS_ROLES.
 describe("REQ-ROLE-003: INTERNAL_ROLES and PORTAL_ACCESS_ROLES partition", () => {
   it("INTERNAL_ROLES matches oracle (no client_user)", () => {
     expect([...INTERNAL_ROLES]).toStrictEqual(ORACLE_INTERNAL_ROLES);
@@ -57,13 +35,6 @@ describe("REQ-ROLE-003: INTERNAL_ROLES and PORTAL_ACCESS_ROLES partition", () =>
   });
 });
 
-// ---------------------------------------------------------------------------
-// REQ-ROLE-004: portal predicate functions — true for client_user, false for all others
-// ---------------------------------------------------------------------------
-
-// REQ-ROLE-004 [HIGH RISK]: isPortalVisibleMemberRole /
-// isPortalManageableMemberRole SHALL return true for "client_user" and false for
-// every internal role and unknown strings.
 describe("REQ-ROLE-004: portal access role predicates", () => {
   const portalPredicates = [
     {

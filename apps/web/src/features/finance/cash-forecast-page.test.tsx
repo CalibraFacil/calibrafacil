@@ -10,7 +10,6 @@ vi.mock('@/utils/api', () => ({
   calibraApi: { finance: { getCashForecast: mocks.getCashForecast } },
 }))
 
-// The overdue tile links to the overdue installments; a plain anchor stands in.
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     children,
@@ -86,7 +85,6 @@ describe('CashForecastContent', () => {
     env.buckets.OVERDUE.confirmedCount = 2
     env.buckets.THIS_WEEK.confirmedCents = 10_000
     env.buckets.IN_30_DAYS.confirmedCents = 20_000
-    // The API's total adds the overdue bucket too: 80.000, not 30.000.
     env.totals = {
       confirmedCents: 80_000,
       projectedCents: 0,

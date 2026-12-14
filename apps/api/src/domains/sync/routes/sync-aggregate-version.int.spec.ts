@@ -1,21 +1,3 @@
-/**
- * sync-aggregate-version.int.spec.ts — real-Postgres proof of the server-side
- * expected version of desktop sync pushes.
- *
- *   REQ-E1-1  an event that names the aggregate's current version is applied and
- *             moves it forward by one (answered as `aggregateVersion`); one that
- *             names another version is a reviewable `stale_version` conflict and
- *             writes nothing; an event without an expectation (an older build) is
- *             applied as before; a replay of an applied event is acknowledged
- *             without moving the version.
- *   REQ-E1-2  inside one push, once an event of a record was not applied, the later
- *             events of the same record are not applied either
- *             (SYNC_PRECEDING_EVENT_NOT_APPLIED), while other records go through.
- *   REQ-E2-3  a push that says when it was sent is answered with the server time
- *             and the device clock's skew, and a skew beyond the tolerance is
- *             recorded in the audit row of the job change it carries.
- */
-
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
@@ -81,7 +63,6 @@ async function startedJob(org: {
   return jobId;
 }
 
-/** A second started job of the same laboratory: a copy of the first under its own number. */
 async function copyOfJob(jobId: number) {
   const [row] = await db
     .select()
@@ -94,7 +75,6 @@ async function copyOfJob(jobId: number) {
     .values({ ...rest, jobId: `${row.jobId}-2`, status: "DRAFT" })
     .returning({ id: calibrationJob.id });
   if (!copy) throw new Error("copyOfJob: insert failed");
-  // A job is created as a DRAFT (the status trigger); then started like the first.
   await db
     .update(calibrationJob)
     .set({ status: row.status })
@@ -275,7 +255,6 @@ describe("desktop sync expected version (roadmap 2 E1)", () => {
       "b-1",
     );
 
-    // A second device that pulled the record before e-1 still expects version 0.
     const stale = await push(
       world,
       [
@@ -368,21 +347,18 @@ describe("desktop sync expected version (roadmap 2 E1)", () => {
     const batch = await push(
       world,
       [
-        // stale: refused as a conflict
         saveEvent(world, {
           eventId: "e-stale",
           jobId: world.firstJob,
           entityId: "L1",
           expectedVersion: 0,
         }),
-        // made on top of e-stale: not applied either, although its version would match
         saveEvent(world, {
           eventId: "e-after",
           jobId: world.firstJob,
           entityId: "L1",
           expectedVersion: 1,
         }),
-        // another record: unaffected
         saveEvent(world, {
           eventId: "e-other",
           jobId: world.secondJob,

@@ -1,6 +1,3 @@
-// Rewrites the generated block of docs/architecture/tenancy.md from
-// src/schema.ts: `pnpm --dir packages/db tenancy:doc`.
-// `--check` only compares (exit 1 when the document is stale).
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as prettier from "prettier";

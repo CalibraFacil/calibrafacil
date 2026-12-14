@@ -63,15 +63,12 @@ describe('buildPipeline', () => {
       { status: 'GENERATING_PDF', count: 2 },
       { status: 'RENDER_FAILED', count: 1 },
     ]
-    // Every status's total, as the board's columns read them (one jobs.list
-    // total each); the aggregate's breakdown holds only the in-flight ones.
     const totals = new Map<string, number>([
       ...breakdown.map((item): [string, number] => [item.status, item.count]),
       ['REJECTED', 3],
       ['APPROVED', 40],
       ['CANCELED', 4],
     ])
-    // The board's header sums its open columns' totals.
     const boardOpen = OPEN_BOARD_COLUMN_IDS.flatMap(
       (id) => BOARD_COLUMNS.find((column) => column.id === id)?.statuses ?? [],
     ).reduce((sum, status) => sum + (totals.get(status) ?? 0), 0)
@@ -107,7 +104,6 @@ describe('buildPipeline', () => {
 
 describe('dueTodayCount', () => {
   it('does not count overdue jobs again: the API dueToday includes them', () => {
-    // 1 overdue + 2 due today: the API reports dueToday = 3.
     expect(dueTodayCount({ ...emptyStats, dueToday: 3, overdueJobs: 1 })).toBe(
       2,
     )
@@ -127,7 +123,7 @@ describe('dueTodayCount', () => {
 })
 
 describe('buildTrendSeries', () => {
-  const today = new Date(2026, 8, 6) // 2026-09-06 local
+  const today = new Date(2026, 8, 6)
 
   it('fills every day of the window so quiet days read as zero', () => {
     const series = buildTrendSeries(
@@ -186,7 +182,6 @@ describe('date labels', () => {
 })
 
 describe('laboratory calendar day (REQ-DATE-004)', () => {
-  // 23:30 in Sao Paulo on 2026-05-20 is 02:30Z on the 21st.
   const evening = new Date('2026-05-20T23:30:00-03:00')
 
   afterEach(() => {
@@ -210,7 +205,6 @@ describe('laboratory calendar day (REQ-DATE-004)', () => {
 
   it('counts days until a deadline from the Sao Paulo day', () => {
     process.env.TZ = 'UTC'
-    // Due at noon on the 21st in Sao Paulo: tomorrow, not today.
     expect(daysUntil('2026-05-21T12:00:00-03:00', evening)).toBe(1)
     expect(formatDueDate('2026-05-20T10:00:00-03:00', false, evening)).toBe(
       'Hoje',
@@ -219,8 +213,6 @@ describe('laboratory calendar day (REQ-DATE-004)', () => {
 })
 
 describe('standard expiry dates (REQ-DATE-007)', () => {
-  // Typed in a date field and stored at UTC midnight: 21:00 the evening before
-  // in Sao Paulo.
   const expiry = '2026-05-21T00:00:00.000Z'
 
   it('shows the expiry on the day that was typed', () => {
@@ -229,8 +221,6 @@ describe('standard expiry dates (REQ-DATE-007)', () => {
   })
 
   it('counts the days from the Sao Paulo day to the day that was typed', () => {
-    // The standard expires on the 21st: still a day away on the evening of
-    // the 20th, due today during the 21st, expired on the 22nd.
     expect(
       formatStandardDue(expiry, new Date('2026-05-20T23:30:00-03:00')),
     ).toBe('Vence amanhã')

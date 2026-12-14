@@ -128,7 +128,6 @@ function parseMaterialPayload<TInput>(
   return { success: true, data: parsed.data }
 }
 
-/** The issues of a schema in the active language (the schema's text is pt-BR). */
 function translatedIssues(
   issues: Array<{ path: Array<PropertyKey>; message: string }>,
 ) {

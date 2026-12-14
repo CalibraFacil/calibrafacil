@@ -11,13 +11,6 @@ import { withLabPermission } from "../middleware/permission";
 import { isPermissionCheck } from "./permission-check";
 import { shouldCheckResponses } from "./endpoint-response-check";
 
-/**
- * What a handler answers: the definition's response, as a value the server
- * holds before `c.json()` serialises it (`ServerShape`: a `Date` may stand where
- * the wire has an ISO string), or a ready `Response` for the rare status the
- * definition does not describe (the CNPJ registry's 502). A handler that drifts
- * from its response schema fails `pnpm check-types`.
- */
 type EndpointResult<TDef extends EndpointDef> =
   | ServerShape<EndpointResponse<TDef>>
   | Response;
@@ -27,22 +20,6 @@ type EndpointHandler<TEnv extends Env, TDef extends EndpointDef> = (
   input: EndpointHandlerInput<TDef>,
 ) => Promise<EndpointResult<TDef>>;
 
-/**
- * Registers `def` on `router` (mounted at `prefix`, so `def.path` must start
- * with it): the method and path come from the definition, the path params
- * (when the definition has a `params` schema), the query and the body are
- * validated with the definition's schemas (`zValidator`, so a failure
- * answers exactly as every other validated route and the app-wide shape hook
- * rewrites it), and the handler receives them typed. When the definition has a
- * `permission`, `withLabPermission(def.permission)` (lab session, organization,
- * LAB type, the permission check) runs first; then `middleware`, for what is not
- * a permission (a role, a fresh session, the portal's guards). A route without
- * either takes the 4-argument form.
- *
- * In development and tests (see `checkEndpointResponses` in `endpoint-response-check.ts`) the success body is also parsed with the response
- * schema (after a JSON round trip, so it is the wire value): drift fails the
- * request where it is introduced. Production does not re-parse.
- */
 export function mount<TEnv extends Env, TDef extends EndpointDef>(
   router: Hono<TEnv>,
   prefix: string,
@@ -91,7 +68,6 @@ export function mount<TEnv extends Env, TDef extends EndpointDef>(
     return c.json(result, def.status ?? 200);
   };
 
-  // The array form of `path` takes the handlers as a plain list.
   router.on(
     def.method.toUpperCase(),
     [path],
@@ -102,11 +78,6 @@ export function mount<TEnv extends Env, TDef extends EndpointDef>(
   );
 }
 
-/**
- * The definition's `permission` as the guard the lab routes use. An unknown
- * resource or action throws when the route is registered, not at the first
- * request.
- */
 function permissionGuards(def: EndpointDef): readonly MiddlewareHandler[] {
   if (def.permission === undefined) return [];
   if (!isPermissionCheck(def.permission)) {
@@ -144,7 +115,7 @@ function hasValidatedData(
 function typedInput<TDef extends EndpointDef>(
   input: Record<string, unknown>,
 ): EndpointHandlerInput<TDef> {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- the single trust point of the mount helper: `input` is built above from the definition's own parts (params always, parsed when the definition has a `params` schema; query/body exactly when the definition declares them; all validated by its schemas), which is what `EndpointHandlerInput` computes from the definition.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return input as EndpointHandlerInput<TDef>;
 }
 
@@ -154,7 +125,6 @@ function assertMatchesResponseSchema(
   body: unknown,
 ) {
   if (!shouldCheckResponses(c)) return;
-  // A 204 answers no body (`noContent`): there is nothing to round-trip.
   const wire =
     body === undefined ? undefined : JSON.parse(JSON.stringify(body));
   const result = def.response.safeParse(wire);

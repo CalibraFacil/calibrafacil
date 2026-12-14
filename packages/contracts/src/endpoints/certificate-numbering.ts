@@ -8,16 +8,6 @@ import {
 import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's certificate-numbering profile (number format, name
- * convention, sequence). Response schemas are wire schemas written from what
- * `apps/api/src/domains/jobs/routes/certificate-numbering.ts` returns.
- *
- * Not client-facing, so not defined here: `GET /audit-log` (no SDK method).
- * Cloud-only: the desktop shows a fixed default profile instead
- * (`desktop-client.ts`), it never reads or writes the real one.
- */
-
 const certificateNumberingConfigSchema = z.object({
   labCode: z.string(),
   projectCode: nullableString.optional(),
@@ -34,7 +24,6 @@ export type CertificateNumberingConfig = z.infer<
   typeof certificateNumberingConfigSchema
 >;
 
-/** GET /api/certificate-numbering: the stored profile, or the default one (`id` null) when none is saved. */
 export const certificateNumberingProfileResponseSchema = z.object({
   profile: z.object({
     id: z.number().nullable(),
@@ -54,7 +43,6 @@ export type CertificateNumberingProfileResponse = z.infer<
   typeof certificateNumberingProfileResponseSchema
 >;
 
-/** PUT /api/certificate-numbering */
 export const updateCertificateNumberingProfileResponseSchema = z.object({
   message: z.string(),
   profile: z.object({

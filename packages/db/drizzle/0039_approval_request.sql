@@ -1,9 +1,3 @@
--- Backoffice approval requests: maker-checker / dual-control over sensitive,
--- money-touching actions (refunds, credits, adjustments). One operator opens a
--- request; a *different* platform admin approves or rejects it. The decision
--- record is the governance artifact; downstream execution happens separately.
--- Additive only.
-
 CREATE TABLE "approval_request" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

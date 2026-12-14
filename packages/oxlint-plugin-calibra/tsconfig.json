@@ -3,8 +3,6 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "bundler",
-    // oxlint's plugin loader wants explicit .ts specifiers; noEmit makes that
-    // legal for the native tsc too.
     "allowImportingTsExtensions": true,
     "lib": ["ES2023"],
     "noEmit": true,

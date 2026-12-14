@@ -74,9 +74,6 @@ const MILESTONE_LABEL: Record<AutomaticSendMilestone, MessageDescriptor> = {
   manual_only: msg`Apenas manual`,
 }
 
-// `AUTOMATIC_SEND_MILESTONE_FIRES` (@calibra-facil/shared) is the pinned fact:
-// only the certificate approval raises a milestone today (the API spec checks
-// the call sites), so a rule on the other two behaves like "Apenas manual".
 const MILESTONE_DESCRIPTION: Record<AutomaticSendMilestone, MessageDescriptor> =
   {
     certificate_approved: msg`A ordem pronta para faturar segue ao financeiro assim que o certificado é aprovado.`,
@@ -85,23 +82,17 @@ const MILESTONE_DESCRIPTION: Record<AutomaticSendMilestone, MessageDescriptor> =
     manual_only: msg`Nada é enviado sozinho: alguém envia cada ordem ao financeiro.`,
   }
 
-/** A milestone nobody raises yet: shown, explained, and not offered for a new rule. */
 function neverFires(milestone: AutomaticSendMilestone): boolean {
   return (
     milestone !== 'manual_only' && !AUTOMATIC_SEND_MILESTONE_FIRES[milestone]
   )
 }
 
-/** The label with the caveat that belongs in a list of choices. */
 function milestoneChoiceLabel(milestone: AutomaticSendMilestone): string {
   const label = i18n._(MILESTONE_LABEL[milestone])
   return neverFires(milestone) ? t`${label} (ainda não dispara)` : label
 }
 
-/**
- * The milestone a new rule starts on: one that fires, and for an exception the
- * one that differs from the default (an exception equal to it changes nothing).
- */
 function suggestedMilestone(
   kind: 'exception' | 'default',
   defaultMilestone: AutomaticSendMilestone | undefined,
@@ -112,7 +103,6 @@ function suggestedMilestone(
   return 'manual_only'
 }
 
-/** What a change of milestone means, said before it is saved (no backfill happens). */
 export function milestoneChangeDescription(
   milestone: AutomaticSendMilestone,
   target: string | null,
@@ -122,7 +112,6 @@ export function milestoneChangeDescription(
       ? t`Vale para todas as OS sem exceção`
       : t`Vale para as OS de ${target}`
   const description = i18n._(MILESTONE_DESCRIPTION[milestone])
-  // "Apenas manual" has no trigger to wait for: it applies from now on.
   if (milestone === 'manual_only') {
     return t`${description} ${scope}, a partir de agora. O que já foi enviado ao financeiro não é desfeito.`
   }
@@ -172,16 +161,10 @@ function ruleTarget(rule: RuleDTO) {
 export function AutomaticSendSettingsPage({
   embedded = false,
 }: {
-  /**
-   * Rendered inside another page that owns the header (the finance
-   * automation hub): no `h1`, and the create button is a secondary action of
-   * the exceptions section instead of the page's primary one.
-   */
   embedded?: boolean
 }) {
   const queryClient = useQueryClient()
   const { data, isLoading, error, refetch } = useQuery(listRulesQueryOptions())
-  // The milestone change awaiting confirmation: the default rule or an exception.
   const [milestoneChange, setMilestoneChange] = useState<{
     rule: RuleDTO
     milestone: AutomaticSendMilestone
@@ -189,9 +172,6 @@ export function AutomaticSendSettingsPage({
   const [milestoneConfirmOpen, setMilestoneConfirmOpen] = useState(false)
   const [archiveTarget, setArchiveTarget] = useState<RuleDTO | null>(null)
   const [archiveOpen, setArchiveOpen] = useState(false)
-  // The create dialog serves two jobs: an exception for one scope, or the
-  // organization's default when there is none yet (a scope-less rule, which the
-  // API accepts once and answers 409 to afterwards).
   const [createKind, setCreateKind] = useState<'exception' | 'default'>(
     'exception',
   )
@@ -200,8 +180,6 @@ export function AutomaticSendSettingsPage({
     setCreateKind(kind)
     setCreateOpen(true)
   }
-  // One trigger per exception row: a confirmation opened from its select hands
-  // focus back here, not to <body> (the select's popup is gone by then).
   const milestoneTriggers = useRef(new Map<number, HTMLElement>())
 
   const updateMutation = useMutation({
@@ -315,8 +293,6 @@ export function AutomaticSendSettingsPage({
       embedded={embedded}
       title={i18n._(PAGE_TITLE)}
       description={i18n._(PAGE_DESCRIPTION)}
-      // Hosted by the finance hub (no header of its own) the count moves into
-      // the Exceções section, next to what it counts.
       meta={embedded ? undefined : [{ label: overridesCount }]}
       primaryAction={
         embedded ? undefined : (
@@ -342,7 +318,6 @@ export function AutomaticSendSettingsPage({
                 value: milestone,
                 label: i18n._(MILESTONE_LABEL[milestone]),
                 hint: i18n._(MILESTONE_DESCRIPTION[milestone]),
-                // Not offered for a new choice; an already-saved one stays shown.
                 disabled:
                   neverFires(milestone) && milestone !== orgDefault.milestone,
               }))}
@@ -420,7 +395,6 @@ export function AutomaticSendSettingsPage({
                       <Select
                         value={rule.milestone}
                         onValueChange={(value) => {
-                          // Saved only after the confirmation, like the default.
                           if (!isMilestone(value) || value === rule.milestone) {
                             return
                           }
@@ -588,9 +562,6 @@ function CreateOverrideDialog({
       }}
     >
       <DialogContent>
-        {/* The form lives inside the popup: every way of closing it (Cancel,
-            Escape, success) unmounts it, so scope, trigger and error start
-            fresh on the next open. */}
         <CreateOverrideForm
           kind={kind}
           defaultMilestone={defaultMilestone}
@@ -629,7 +600,6 @@ function CreateOverrideForm({
 
   function fail(message: string) {
     setError(message)
-    // The message sits under the field: put the keyboard there too.
     targetRef.current?.querySelector<HTMLElement>('button')?.focus()
   }
 

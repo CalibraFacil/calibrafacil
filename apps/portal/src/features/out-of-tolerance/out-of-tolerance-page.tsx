@@ -220,7 +220,6 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
                     description: t`Recomendamos avaliar o impacto nas medições feitas com o instrumento.`,
                   });
                 },
-                // Fixed copy: the API's own message is not for the customer.
                 onError: () => {
                   toast.error(t`Não foi possível confirmar o recebimento`, {
                     description: t`Tente novamente em instantes.`,

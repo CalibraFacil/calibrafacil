@@ -1,5 +1,3 @@
-// Public entry of the "jobs" domain: the only module other domains, cron and cli import.
-// Extend it by adding the name another module needs.
 export { reconcileApprovalEffects } from "./approval-effects-reconciler";
 export { runAuditChainVerification, verifyAuditChains } from "./audit-chain";
 export { runStaleJobBackstop } from "./stale-job-backstop";

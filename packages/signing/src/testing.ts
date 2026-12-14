@@ -1,18 +1,8 @@
-/**
- * Test fixtures for the signing credential tier (`@calibra-facil/signing/testing`).
- *
- * A fixture CA and the PKCS#12 files it issues, real ones, so the upload
- * validation (validity window, key usage, chain to a trust store) is exercised by
- * the production parser and validator instead of a stubbed certificate object.
- * NEVER imported by production code: the keys are generated on the fly and the
- * CA is trusted only where a test hands its PEM to `SIGNING_TRUST_STORE_FILE`.
- */
 import forge from "node-forge";
 
 export interface FixtureCa {
   cert: forge.pki.Certificate;
   key: forge.pki.rsa.PrivateKey;
-  /** PEM of the CA certificate: what a trust-store file contains. */
   pem: string;
 }
 
@@ -20,13 +10,11 @@ export interface FixtureSignerOptions {
   password: string;
   notBefore?: Date;
   notAfter?: Date;
-  /** Key usage extension; `null` omits it altogether. Default: digitalSignature + nonRepudiation. */
   keyUsage?: {
     digitalSignature?: boolean;
     nonRepudiation?: boolean;
     keyEncipherment?: boolean;
   } | null;
-  /** Embed the CA in the P12 (default true). */
   includeChain?: boolean;
   commonName?: string;
 }
@@ -72,7 +60,6 @@ export function makeFixtureCa(
   };
 }
 
-/** A PKCS#12 holding a leaf issued by `ca`, with the shape the options ask for. */
 export function makeFixtureSigner(
   ca: FixtureCa,
   options: FixtureSignerOptions,

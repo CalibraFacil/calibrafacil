@@ -19,18 +19,10 @@ import { seedTenant } from "../../test/integration/tenancy-fixture";
 import { sqlStateOf } from "../../test/integration/rls";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-// The proof that the application's role is NOT bound by row-level security while
-// DATABASE_RLS_MODE=shadow, the diagnosis mode (REQ-RLS-2), against a role that is a real table OWNER
-// but not a superuser (the test Postgres user is a superuser, which proves
-// nothing: it bypasses everything), plus the start-up check and the migration
-// guard in every case: owner, BYPASSRLS, a calibra_app member, enforced mode.
-
 const suffix = process.env.VITEST_POOL_ID ?? "0";
 const OWNER = `t_owner_${suffix}`;
 const BYPASS = `t_bypass_${suffix}`;
 const MEMBER = `t_member_${suffix}`;
-// Roles the application must NOT be able to hide behind: it owns one table, or it can
-// become the owner (membership with and without INHERIT, `SET ROLE`).
 const PARTIAL = `t_partial_${suffix}`;
 const INHERITS = `t_inherits_${suffix}`;
 const NOINHERIT = `t_noinherit_${suffix}`;
@@ -63,7 +55,7 @@ function rowsOf(result: unknown): Rows {
 
 async function dropRoles(): Promise<void> {
   for (const role of ROLES) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- DDL, one at a time.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await db.execute(
       sql.raw(`
         DO $$ BEGIN
@@ -99,8 +91,6 @@ describe("row-level security: who the policies bind", () => {
     await db.execute(
       sql.raw(`CREATE ROLE ${MEMBER} NOLOGIN IN ROLE calibra_app`),
     );
-    // OWNER owns every table of the schema: today's production connection,
-    // except that it is not a superuser.
     await db.execute(
       sql.raw(`
         DO $$ DECLARE t record; BEGIN
@@ -153,7 +143,6 @@ describe("row-level security: who the policies bind", () => {
     );
     expect(owners).toEqual([{ tableowner: OWNER }]);
 
-    // RLS is enabled on the table and the owner is still not bound by it.
     expect(await countCustomers(owner)).toBe(2);
     const labs = rowsOf(
       await owner.db.execute(
@@ -244,7 +233,6 @@ describe("row-level security: who the policies bind", () => {
         });
       });
       expect(await sqlStateOf(write)).toBe("42501");
-      // The owner is not bound: the same write passes.
       const owner = connectAs(OWNER);
       await owner.db.insert(assetType).values({
         name: "Tipo novo",
@@ -266,7 +254,7 @@ describe("row-level security: who the policies bind", () => {
         connectAs(BYPASS),
         connectAs(null),
       ]) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- one connection each.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         const facts = await assertRlsStartup({
           executor: who.db,
           mode: "shadow",
@@ -308,7 +296,7 @@ describe("row-level security: who the policies bind", () => {
         connectAs(BYPASS),
         connectAs(null),
       ]) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- one connection each.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         const refused = await assertRlsStartup({
           executor: who.db,
           systemExecutor: connectAs(OWNER).db,
@@ -344,9 +332,9 @@ describe("row-level security: who the policies bind", () => {
           },
         ];
         for (const { who, facts } of cases) {
-          // oxlint-disable-next-line eslint/no-await-in-loop -- one connection each.
+          // oxlint-disable-next-line eslint/no-await-in-loop
           const executor = connectAs(who).db;
-          // oxlint-disable-next-line eslint/no-await-in-loop -- one connection each.
+          // oxlint-disable-next-line eslint/no-await-in-loop
           const refused = await assertRlsStartup({
             executor,
             systemExecutor: connectAs(OWNER).db,
@@ -362,7 +350,7 @@ describe("row-level security: who the policies bind", () => {
             "DATABASE_URL",
           ]);
           expect(refused.message).toContain(who);
-          // oxlint-disable-next-line eslint/no-await-in-loop -- one connection each.
+          // oxlint-disable-next-line eslint/no-await-in-loop
           const read = await readRlsRoleFacts(executor);
           expect(read.ownsSomeRlsTable, who).toBe(facts.ownsSomeRlsTable);
         }
@@ -393,7 +381,7 @@ describe("row-level security: who the policies bind", () => {
           systemExecutor: connectAs(MEMBER).db,
         },
       ]) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- one connection each.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         const refused = await assertRlsStartup({
           executor: connectAs(MEMBER).db,
           mode: "enforced",
@@ -429,7 +417,7 @@ describe("row-level security: who the policies bind", () => {
     it("REQ-RLS-2: before migration 0123 (RLS not enabled on any table) a calibra_app member passes in shadow mode", async () => {
       const tables = rlsTables();
       for (const { table } of tables) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- DDL, one at a time.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         await db.execute(
           sql.raw(`alter table public."${table}" disable row level security`),
         );
@@ -442,7 +430,7 @@ describe("row-level security: who the policies bind", () => {
         expect(facts.rlsEnabled).toBe(false);
       } finally {
         for (const { table } of tables) {
-          // oxlint-disable-next-line eslint/no-await-in-loop -- DDL, one at a time.
+          // oxlint-disable-next-line eslint/no-await-in-loop
           await db.execute(
             sql.raw(`alter table public."${table}" enable row level security`),
           );
@@ -452,7 +440,6 @@ describe("row-level security: who the policies bind", () => {
   });
 
   describe("migration 0123 guards", () => {
-    /** Runs the migration file in a transaction as `role` (SET LOCAL ROLE), rolled back after. */
     async function runMigrationAs(
       role: string,
       before: string[] = [],
@@ -463,7 +450,7 @@ describe("row-level security: who the policies bind", () => {
       await admin.db.$client
         .begin(async (transaction) => {
           for (const statement of before) {
-            // oxlint-disable-next-line eslint/no-await-in-loop -- in order.
+            // oxlint-disable-next-line eslint/no-await-in-loop
             await transaction.unsafe(statement);
           }
           await transaction.unsafe(`set local role ${role}`);
@@ -498,7 +485,6 @@ describe("row-level security: who the policies bind", () => {
       );
       expect(String(failed)).toContain("CREATE ROLE calibra_app NOLOGIN; once");
       expect(String(failed)).toContain("CREATEROLE");
-      // The rename was rolled back with the transaction.
       const present = rowsOf(
         await db.execute(
           sql`select 1 as present from pg_roles where rolname = 'calibra_app'`,
@@ -526,7 +512,6 @@ describe("row-level security: who the policies bind", () => {
           if (!(error instanceof Done)) throw error;
         });
       try {
-        // Give the holder time to take the lock, then run the migration.
         await new Promise((resolve) => setTimeout(resolve, 500));
         const started = Date.now();
         const state = await sqlStateOf(runMigrationAs(OWNER));

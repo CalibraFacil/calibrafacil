@@ -1,9 +1,3 @@
-/**
- * REQ-ASSET-DEL-001: an asset with calibration work still in the laboratory's
- * pipeline (or an unfinished service order) cannot be deleted: 409
- * `asset_has_open_work`, the asset stays. Once the work is finished (or
- * canceled) the delete goes through and writes its audit row.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
 import { asset, assetAuditLog } from "@calibra-facil/db/schema";

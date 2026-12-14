@@ -3,19 +3,12 @@ import { z } from "zod";
 
 import { nullableNumber, nullableString, paginationSchema } from "./common";
 
-/**
- * Response contracts for the portal's certificate endpoints
- * (`/api/portal/certificates*`, `/api/portal/audit-packs*`). Wire schemas (see
- * `jobs.ts`): validate only, unknown keys allowed, timestamps are ISO strings.
- */
-
 const jsonRecordSchema = z.record(z.string(), z.unknown());
 const releaseStatusSchema = z.enum(["RELEASED", "PAYMENT_PENDING"]);
 const certificateLifecycleStatusSchema = z.enum(
   CERTIFICATE_LIFECYCLE_STATUS.states,
 );
 
-/** One row of GET /api/portal/certificates. */
 export const portalCertificateListItemSchema = z.object({
   id: z.number(),
   jobId: z.string(),
@@ -36,10 +29,8 @@ export const portalCertificateListItemSchema = z.object({
   serviceName: z.string(),
   labName: z.string(),
   releaseStatus: releaseStatusSchema,
-  /** Amendment chain (ISO/IEC 17025 §7.8.8). */
   isSuperseded: z.boolean(),
   isAmendment: z.boolean(),
-  /** Lifecycle of the issued certificate; WITHDRAWN (ISO/IEC 17025 §7.10) says "do not rely on it". */
   certificateStatus: certificateLifecycleStatusSchema,
   withdrawnAt: nullableString,
 });
@@ -47,7 +38,6 @@ export type PortalCertificateListItem = z.infer<
   typeof portalCertificateListItemSchema
 >;
 
-/** GET /api/portal/certificates */
 export const portalCertificatesResponseSchema = z.object({
   data: z.array(portalCertificateListItemSchema),
   pagination: paginationSchema,
@@ -104,10 +94,6 @@ const portalReferenceStandardSchema = z.object({
     .optional(),
 });
 
-/**
- * The slice of the frozen method snapshot the page renders: the method name
- * (`methodName`, not `name`) and the formulas that label the scalar results.
- */
 const portalCertificateMethodSnapshotSchema = z
   .object({
     methodName: z.string().optional(),
@@ -125,7 +111,6 @@ const portalCertificateMethodSnapshotSchema = z
   })
   .nullable();
 
-/** GET /api/portal/certificates/:id */
 export const portalCertificateDetailSchema = z.object({
   id: z.number(),
   jobId: z.string(),
@@ -160,10 +145,6 @@ export const portalCertificateDetailSchema = z.object({
   labLogo: nullableString,
   labEmail: nullableString,
   labPhone: nullableString,
-  // As the certificate printed it: `number` is a Cgcre number's digits (the
-  // page prints "CAL"), any other body's number exactly as stored; `bodyCode`
-  // "cgcre" is the seal, any other body is text. Optional on the wire for a
-  // client older than the body (Cgcre).
   accreditation: z.object({
     accredited: z.boolean(),
     number: nullableString,
@@ -181,10 +162,6 @@ export type PortalCertificateDetail = z.infer<
   typeof portalCertificateDetailSchema
 >;
 
-/**
- * GET /certificates/:id/download, /certificates/:id/reference-standards/:sid/
- * certificate/download and /audit-packs/:id/download: a short-lived signed URL.
- */
 export const portalDownloadLinkResponseSchema = z.object({
   url: z.string(),
   filename: z.string(),
@@ -200,7 +177,6 @@ const auditPackStatusSchema = z.enum([
   "FAILED",
 ]);
 
-/** One audit pack of GET /api/portal/audit-packs. */
 export const portalAuditPackSchema = z.object({
   id: z.number(),
   status: auditPackStatusSchema,
@@ -222,7 +198,6 @@ export const portalAuditPackSchema = z.object({
 });
 export type PortalAuditPack = z.infer<typeof portalAuditPackSchema>;
 
-/** GET /api/portal/audit-packs */
 export const portalAuditPacksResponseSchema = z.object({
   data: z.array(portalAuditPackSchema),
 });
@@ -230,7 +205,6 @@ export type PortalAuditPacksResponse = z.infer<
   typeof portalAuditPacksResponseSchema
 >;
 
-/** POST /api/portal/audit-packs (201): the queued export. */
 export const portalAuditPackRequestedResponseSchema = z.object({
   id: z.number(),
   status: z.literal("PENDING"),

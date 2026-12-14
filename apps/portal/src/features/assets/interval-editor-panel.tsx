@@ -16,14 +16,6 @@ import {
 import { useSetAssetInterval } from "./queries";
 import type { AssetDetail } from "./types";
 
-/**
- * Customer-owned calibration interval (periodicity) editor. The interval is the
- * equipment owner's decision, not the lab's (ISO/IEC 17025:2017 §7.8.4.3 +
- * ILAC-G24 / OIML D 10), for EVERY regime — there is no legal-metrology lock (a legal
- * instrument's regulation-fixed verification periodicity is shown by
- * LegalVerificationPanel). The customer sets months + a mandatory rationale (the §7.5
- * technical record); submission is blocked without it (REQ-INTERVAL-040/041).
- */
 export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
   const [months, setMonths] = useState(
     asset.calibrationIntervalMonths != null
@@ -40,9 +32,6 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
     onError: (error) => toast.error(error.message),
   });
 
-  // REQ-MLR-040: the customer owns the calibration interval for EVERY regime — there is
-  // no legal-metrology lock here. A legal instrument's regulation-fixed verification
-  // periodicity is shown separately by LegalVerificationPanel (read-only).
   const monthsValue = Number(months);
   const monthsValid =
     Number.isInteger(monthsValue) && monthsValue >= 1 && monthsValue <= 120;

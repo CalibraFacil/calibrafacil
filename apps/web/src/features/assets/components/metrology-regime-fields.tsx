@@ -43,13 +43,6 @@ function technologyOption(technology: string, months: number) {
   return t`${technology} — ${plural(months, { 0: '0 meses', one: '# mês', other: '# meses' })}`
 }
 
-/**
- * Lab-form fields for the legal-metrology regime + the regulation-fixed verification
- * periodicity (Track 2). Shared by the asset create + edit forms (REQ-MLR-062/063). The
- * customer-owned calibration interval is never authored here — it is the customer's
- * decision in the portal (§7.8.4.3 + ILAC-G24). `onChange` receives a typed patch the
- * parent merges into its form state.
- */
 export function MetrologyRegimeFields({
   values,
   onChange,
@@ -60,13 +53,7 @@ export function MetrologyRegimeFields({
   values: MetrologyRegimeFormValues
   onChange: (patch: Partial<MetrologyRegimeFormValues>) => void
   disabled?: boolean
-  // Slug of the selected asset type. When it maps to a regulation category
-  // (shared REGULATION_CATEGORY_BY_ASSET_TYPE_SLUG), the catalog picker is
-  // scoped to that category — a Balança Digital is never offered the
-  // Cronotacógrafos Portaria. Unmapped/custom types see the full catalog.
   assetTypeSlug?: string | null
-  // Field-keyed validation messages from the parse step (REQ-POLISH-001). Each
-  // regulated field surfaces its own inline error, next to the offending input.
   errors?: Partial<
     Record<
       | 'regulationReference'
@@ -85,14 +72,9 @@ export function MetrologyRegimeFields({
         ? (['last_verification', 'first_verification'] as const)
         : null
 
-  // The GLOBAL regulation catalog the lab can auto-fill from (suggestion-only). Only
-  // fetched while the LEGAL regime is active.
   const isLegal = values.metrologyRegime === 'LEGAL'
   const catalogQuery = useLegalMetrologyRegulationsData(isLegal)
   const fullCatalog = catalogQuery.data ?? []
-  // Scope the picker to the asset type's regulation category when one is
-  // mapped. Selection state is derived against the SCOPED list, so switching
-  // to a differently-mapped asset type drops an out-of-scope selection.
   const scopedCategory = regulationCategoryForAssetTypeSlug(assetTypeSlug)
   const catalog =
     scopedCategory !== null

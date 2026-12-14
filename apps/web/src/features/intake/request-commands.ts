@@ -11,7 +11,6 @@ import type {
   RequestConversionService,
 } from '@/features/requests/types'
 
-/** The request commands Entrada offers, each the machine command of that name. */
 export type IntakeRequestCommand =
   | 'review'
   | 'reject'
@@ -19,7 +18,6 @@ export type IntakeRequestCommand =
   | 'convert'
   | 'approveAndConvert'
 
-/** The permission each command needs (the endpoints' own, in contracts). */
 const REQUEST_COMMAND_PERMISSION: Record<
   IntakeRequestCommand,
   PermissionCheck
@@ -34,24 +32,15 @@ const REQUEST_COMMAND_PERMISSION: Record<
   },
 }
 
-/** One item's conversion: the service the calibration will use. */
 export type ConversionLine = {
   itemId: number
   serviceId: number
 }
 
-/**
- * What converting the request from Entrada would create, or why it cannot be
- * done here. Entrada converts only with the defaults the request page would
- * pre-fill (the one compatible published service of each instrument, no
- * technician, the asked-for date): any choice to make sends the user to the
- * request page, where each line is edited.
- */
 export type ConversionPlan =
   | { ready: true; lines: ConversionLine[]; dueDate: string | undefined }
   | { ready: false; reason: string }
 
-/** Services that can calibrate an item: published method, matching type. */
 function compatibleServices(
   services: readonly RequestConversionService[],
   item: Pick<CalibrationRequestItem, 'assetTypeId'>,
@@ -105,14 +94,8 @@ export function buildConversionPlan(
   return { ready: true, lines, dueDate: dueDay || undefined }
 }
 
-/**
- * The commands legal now for this request and role: the machine says what
- * the state allows, the role what this user may run. A command the state
- * allows but the role does not is kept with the reason, never hidden.
- */
 export type RequestCommandState = {
   command: IntakeRequestCommand
-  /** Present = shown disabled, with this reason. */
   disabledReason?: string
 }
 
@@ -155,18 +138,8 @@ export function requestCommands(
 
 export type ApproveAndConvertResult =
   | { outcome: 'converted'; jobCodes: string[] }
-  /**
-   * `approve` went through, `convert` did not: the request stays APPROVED (a
-   * legal state, in "Pronto para a bancada") and can be converted again.
-   */
   | { outcome: 'approvedOnly'; error: Error }
 
-/**
- * The composite "Aprovar e converter" (spec §3.1): `approve`, then `convert`,
- * each a separate server-confirmed command. A failed approve throws (nothing
- * changed); a failed convert is reported, not thrown, because the approval
- * already happened and the screen must say so.
- */
 export async function approveThenConvert({
   approve,
   convert,

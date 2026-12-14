@@ -19,13 +19,6 @@ import {
   type IntakeRow,
 } from './model'
 
-/**
- * Rows read per state of a lane (the lists' maximum page). The lists answer
- * newest first (requests by `submittedAt`, service orders by `openedAt`), so
- * when a state holds more, the lane has its newest rows and the OLDEST may be
- * missing; the lane says so at its top and links to that state's list.
- * Reading the oldest first needs an `order` parameter on both lists [API].
- */
 const INTAKE_ROWS_PER_STATE = 100
 
 type LaneInput = {
@@ -36,10 +29,6 @@ type LaneInput = {
   available: IntakeSourceAvailability
 }
 
-/**
- * Totals per lane under the page's filters (type, search, what can be read
- * here). A lane is missing while any of its reads loads.
- */
 export function useIntakeLaneCounts({
   activeOrganizationId,
   enabled,
@@ -75,32 +64,22 @@ export function useIntakeLaneCounts({
   return counts
 }
 
-/** A state of the lane that holds more rows than the lane read. */
 export type IntakeLaneOverflow = {
   read: IntakeLaneRead
-  /** Rows of this state in the lane (its newest). */
   shown: number
-  /** Rows of this state under the filters. */
   total: number
 }
 
 export type IntakeLaneRows = {
   rows: IntakeRow[]
-  /** States whose list holds more than the lane shows (see `INTAKE_ROWS_PER_STATE`). */
   overflow: IntakeLaneOverflow[]
-  /** Rows the lane holds under the filters (sum of the reads' totals). */
   total: number | undefined
   isLoading: boolean
   error: Error | null
   refetch: () => void
-  /** Newest read time of the lane's lists (the header's freshness stamp). */
   updatedAt: number | undefined
 }
 
-/**
- * The rows of one lane: one list read per state (the lists' own queries and
- * keys, so their invalidations refresh Entrada), merged and sorted by age.
- */
 export function useIntakeLaneRows({
   activeOrganizationId,
   enabled,
@@ -123,8 +102,6 @@ export function useIntakeLaneRows({
               search,
               statusFilter: read.status,
             }),
-            // The lists keep the last page while a new filter loads; a lane
-            // must never show another lane's rows.
             placeholderData: undefined,
             enabled: on,
           }

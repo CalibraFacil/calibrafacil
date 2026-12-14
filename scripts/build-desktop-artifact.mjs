@@ -15,12 +15,6 @@ const rendererManifestPath = path.join(
 );
 const localServerBundle = path.join(root, "apps/local-server/dist/server.cjs");
 const stagedLocalServerDir = path.join(desktopDir, "dist/local-server");
-// electron-builder looks for the repository only in apps/desktop (its
-// package.json or a .git directory there), so in this monorepo it finds none
-// and cannot write the update feed into the app. Name it here instead: the
-// GitHub repository CI builds in, else this checkout's origin, so a fork's
-// installers update from the fork's own releases. The release workflow uploads
-// the files itself, so electron-builder never publishes.
 const electronBuilderArgs = [
   ...process.argv.slice(2),
   ...updateFeedArgs(),
@@ -319,14 +313,6 @@ function readOsRelease() {
   }
 }
 
-// electron-builder's npmRebuild compiles native modules to Electron's ABI, but
-// the local-server runs as plain Node (ELECTRON_RUN_AS_NODE). better-sqlite3 is
-// a node-gyp single-binding module, so we must rebuild it back to the Node ABI.
-//
-// usb and serialport (@serialport/bindings-cpp) are intentionally NOT handled
-// here: they are N-API modules shipping napi prebuilds, and node-gyp-build
-// selects the napi prebuild at require time for either ABI — so they load
-// correctly under ELECTRON_RUN_AS_NODE without a rebuild.
 function restoreNodeBetterSqliteBuild() {
   const packageJsonPath = requireFromDesktop.resolve(
     "better-sqlite3/package.json",

@@ -1,15 +1,3 @@
-/**
- * REQ-TC-4. The routes the desktop local-server keeps
- * after the offline scope was narrowed to field capture, intake and reference
- * reads (jobs reads, execution save/submit, attachments, environmental limits,
- * service-order create/list/get, asset create/list/get, asset types, customers /
- * standards / methods reads, sync) answer with the SAME response schemas in
- * `@calibra-facil/contracts` that the cloud API is held to
- * (`apps/api/src/domains/<d>/routes/*-contract.int.spec.ts`). The local mirror is fed the
- * rows the cloud sync hands out (`applySyncBootstrap`), so a local read model
- * that drops or renames a field the clients rely on fails here.
- */
-
 import os from "node:os";
 import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -61,29 +49,20 @@ afterEach(() => {
 
 const NOW = "2026-01-15T10:00:00.000Z";
 
-/**
- * What the cloud's job detail carries and the offline mirror does not (REPORTED
- * for review, not loosened out of `jobDetailSchema`). Each group is a column the
- * SQLite cache does not keep because the workflow that owns it is online-only.
- */
 const JOB_DETAIL_GAPS = [
-  // Who created / reviewed the job: the review trail lives on the cloud.
   "createdBy",
   "approvedBy",
   "approverName",
   "rejectedBy",
   "rejectorName",
   "rejectionReason",
-  // The amendment chain: amending a certificate is an online-only flow.
   "amendmentNumber",
   "amendmentReason",
   "supersededAt",
   "supersededById",
   "supersedesId",
-  // Computed when the job is approved, which only happens online.
   "asFoundConformity",
   "asFoundMargins",
-  // Printed on the cloud-rendered certificate and label.
   "certificateNumberingSnapshot",
   "labelUrl",
   "labName",
@@ -95,7 +74,6 @@ const JOB_DETAIL_GAPS = [
   "labState",
   "labCep",
   "customerAddress",
-  // Commercial terms of the service (billing is online-only).
   "servicePrice",
   "serviceTat",
 ];
@@ -158,7 +136,6 @@ function compiledMassErrorMethod() {
   return result.method;
 }
 
-/** What the cloud hands a desktop at bootstrap: its own rows, camelCase. */
 function cloudBootstrap(): SyncBootstrapResponse {
   const compiled = compiledMassErrorMethod();
   const methodSnapshot = {
@@ -371,7 +348,6 @@ function recordFromJson(value: unknown): Record<string, unknown> {
     : {};
 }
 
-/** The part of a Zod schema these tests use (this package has no `zod` dependency). */
 type ContractSchema<TOutput> = {
   safeParse(
     value: unknown,
@@ -380,7 +356,6 @@ type ContractSchema<TOutput> = {
     | { success: false; error: { issues: Array<{ path: PropertyKey[] }> } };
 };
 
-/** Parses with the cloud's contract schema; the issues name the drifting path. */
 async function parsedBody<TOutput>(
   response: Response,
   schema: ContractSchema<TOutput>,
@@ -397,12 +372,6 @@ async function parsedBody<TOutput>(
   return result.data;
 }
 
-/**
- * The fields of a cloud response the offline mirror does not keep. They are
- * REPORTED, not loosened out of the schema: this asserts the exact set of
- * failing paths, so a NEW gap fails the test and a gap that gets fixed fails it
- * too (remove it from the list). Array indexes are normalised to `[]`.
- */
 async function parsedWithKnownGaps(
   response: Response,
   schema: ContractSchema<unknown>,
@@ -457,8 +426,6 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
       jobEndpoints.get.response,
       JOB_DETAIL_GAPS,
     );
-    // A job that is still open has no frozen asset snapshot: like the cloud, the
-    // detail derives one from the live asset (type slug included).
     const detail = recordFromJson(
       await (await app.request("/api/jobs/12345")).json(),
     );
@@ -547,7 +514,6 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
 
     const customers = await parsedBody(
       await app.request("/api/customers"),
-      // The offline customer reads answer the endpoint definitions' own response schemas.
       customerEndpoints.list.response,
     );
     expect(customers.data.map((customer) => customer.name)).toEqual([
@@ -559,10 +525,8 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     );
     const assetTypes = await parsedBody(
       await app.request("/api/asset-types"),
-      // The offline asset-type read answers the endpoint definition's own response schema.
       assetTypeEndpoints.list.response,
     );
-    // The mirror keeps the cloud's slug, not its own row id.
     expect(assetTypes.data.map((type) => type.slug)).toEqual(["balanca"]);
     const methods = await parsedBody(
       await app.request("/api/methods?status=PUBLISHED&limit=100"),
@@ -670,7 +634,6 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
               events: [],
             });
           }
-          // The cloud's bootstrap is a contract fixture too.
           return Response.json(
             asBootstrapPage(
               syncBootstrapResponseSchema.parse(cloudBootstrap()),
@@ -680,7 +643,6 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
       },
     });
 
-    // Field capture and intake queue outbox events...
     await post(app, "/api/jobs/12345/execute", {
       data: { indication: "10.03", reference: "10" },
       selectedStandardIds: [111],
@@ -702,7 +664,6 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
       status: "ACTIVE",
     });
 
-    // ...and a sync sends them: every batch is a valid push request.
     const sync = await app.request("/api/local/sync/start", { method: "POST" });
     expect(sync.status, await sync.clone().text()).toBe(200);
     expect(pushBodies.length).toBeGreaterThan(0);

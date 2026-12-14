@@ -3,11 +3,6 @@ import type { ReactNode } from 'react'
 import { Fieldset, FieldsetLegend } from '@calibra-facil/ui/fieldset'
 import { FormSection } from '@calibra-facil/ui/form-section'
 
-/**
- * The `FormSection` of a form that also renders inside a sheet or dialog: a
- * page uses the two-column layout (title left, fields right), a sheet has no
- * room for it, so the title sits above the stacked fields.
- */
 export function VariantSection({
   variant,
   ...props

@@ -17,12 +17,6 @@ import {
   type LocalDatabase,
 } from "./index";
 
-/**
- * The local store of the attachment upload leg (REQ-ATT-5): an attachment is
- * `synced` only after the cloud holds its file, a refusal leaves it dead (or
- * pending again), and an install that was told "synced" for a file that never
- * left the laptop gets that file queued again.
- */
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -112,7 +106,6 @@ describe("REQ-ATT-5: attachment upload state", () => {
     const database = openDatabase();
     const { attachment, event } = capture(database);
 
-    // An older cloud acknowledged the event without ever having the file.
     accept(database, event.eventId);
 
     expect(getLocalAttachment(database, attachment.id)).toMatchObject({
@@ -219,9 +212,6 @@ describe("REQ-ATT-5: attachment upload state", () => {
 describe("migration 24: files an older build called synced but never uploaded", () => {
   function databaseBefore24() {
     const database = openDatabase();
-    // Roll the schema back to what an install of the previous build has: no
-    // migration 24, nor the status guards of 26, which would refuse the old
-    // behaviour this test stages (both run again below, in order).
     database.exec("DELETE FROM local_schema_migrations WHERE id IN (24, 26)");
     const triggers = database
       .prepare<
@@ -236,8 +226,6 @@ describe("migration 24: files an older build called synced but never uploaded", 
   it("queues each such attachment again, with the original author and device", () => {
     const database = databaseBefore24();
     const { attachment, event } = capture(database);
-    // The old behaviour: the event was acknowledged and the attachment marked synced
-    // with no remote key.
     accept(database, event.eventId);
     database
       .prepare(

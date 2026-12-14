@@ -68,12 +68,10 @@ import {
 
 const PAGE_TITLE = msg`Escopo acreditado (CMC)`
 const PAGE_DESCRIPTION = msg`As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura.`
-// A laboratory accredited by another body (#416).
 const PAGE_DESCRIPTION_OTHER_BODY = msg`As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura.`
 
 type EnforcementMode = 'warn' | 'enforce'
 
-/** With Cgcre the certificate carries the seal; any other body, the accreditation as text. */
 const ENFORCEMENT_OPTIONS = (
   usesSeal: boolean,
 ): ReadonlyArray<{
@@ -103,7 +101,6 @@ export function AccreditedScopeSettingsPage() {
     ? PAGE_DESCRIPTION
     : PAGE_DESCRIPTION_OTHER_BODY
   const queryClient = useQueryClient()
-  // The issuance guard is organization-wide: unit admins edit scope lines only.
   const canSetEnforcement = useHasPermission({ settings: ['update'] })
   const [dialogOpen, setDialogOpen] = useState(false)
   const [form, setForm] = useState<ScopeLineFormState>(emptyScopeLineForm)
@@ -248,7 +245,6 @@ export function AccreditedScopeSettingsPage() {
     )
   }
 
-  // Never the "nenhuma linha" claim (or a guard mode) the page did not read.
   if (scopeError && !scopeData) {
     return (
       <SettingsPage
@@ -334,7 +330,6 @@ export function AccreditedScopeSettingsPage() {
               pending={enforcementMutation.isPending}
               options={ENFORCEMENT_OPTIONS(usesSeal)}
               onApply={(mode) => {
-                // Tightening the guard needs no second look; loosening it does.
                 if (mode === 'enforce') {
                   enforcementMutation.mutate(mode)
                   return

@@ -1,19 +1,3 @@
-/**
- * Tenant sending-domain state for the lab-owned email domain:
- * resolve the sender and credential from `organization_email_domain`, and
- * record a key failure with its audit event. The transport (email-sender)
- * never touches these tables; it receives {@link labEmailSenderResolver}.
- *
- * A lab sends from its own domain only while EVERY gate holds:
- *   row active + Resend-verified + key not known-dead. Anything else resolves to `undefined` and the caller
- *   uses the platform sender (`RESEND_FROM_EMAIL`) — an email is never blocked
- *   on a DNS or key lapse.
- *
- * `keyStatus === "rate_limited"` (free-tier quota) still resolves: the quota
- * resets daily, and a failed attempt falls back to the platform sender in the
- * same send (see send.ts), so the path self-heals without a cron reset.
- */
-
 import { readEmailConfig } from "@calibra-facil/config";
 import { db } from "@calibra-facil/db";
 import { forOrg } from "@calibra-facil/db/for-org";
@@ -33,7 +17,6 @@ import {
   type ResendFailureClass,
 } from "@calibra-facil/email-sender";
 
-/** Attached to EmailBrand so templates/layout know the mail is first-party. */
 export interface LabEmailSenderInfo {
   organizationId: string;
   fromAddress: string;
@@ -41,8 +24,6 @@ export interface LabEmailSenderInfo {
 }
 
 async function findUsableEmailDomainRow(organizationId: string) {
-  // Every statement of this module runs in an organization-bound transaction
-  // (row-level security: `calibra.organization_id` names the laboratory).
   const [row] = await forOrg(db, organizationId).transaction((o) =>
     o
       .select()
@@ -61,11 +42,6 @@ async function findUsableEmailDomainRow(organizationId: string) {
   return row;
 }
 
-/**
- * Resolve the lab's verified sender identity for brand building. Never
- * decrypts the API key — safe to attach to an EmailBrand that flows into
- * templates.
- */
 export async function resolveLabEmailSender(
   organizationId: string,
 ): Promise<LabEmailSenderInfo | undefined> {
@@ -91,11 +67,6 @@ export async function resolveLabEmailSender(
   }
 }
 
-/**
- * Resolve the decrypted sending credential at send time. Re-checks the row so
- * a deactivation between brand build and send is honored. Returns
- * `undefined` on any lapse (missing master key, decrypt failure) — the caller then uses the platform sender.
- */
 export async function getLabEmailCredential(
   organizationId: string,
 ): Promise<LabEmailCredential | undefined> {
@@ -103,9 +74,6 @@ export async function getLabEmailCredential(
     const row = await findUsableEmailDomainRow(organizationId);
     if (!row) return undefined;
 
-    // Managed: the domain lives in OUR Resend account, so the laboratory never
-    // held a key and there is nothing to decrypt. This is the path every new
-    // configuration takes.
     if (row.mode === "managed") {
       const platformKey = readEmailConfig().resendApiKey;
       if (!platformKey) return undefined;
@@ -116,9 +84,6 @@ export async function getLabEmailCredential(
       };
     }
 
-    // Legacy bring-your-own-key. No new rows are created this way; the ones
-    // that exist keep sending from the laboratory's own Resend account, which
-    // costs a dozen lines and avoids a migration nobody needs yet.
     if (!row.resendApiKeyEncrypted || !row.resendApiKeyIv) return undefined;
 
     const masterKey = getEmailDomainMasterKey();
@@ -160,12 +125,6 @@ function keyStatusForFailure(
   return undefined;
 }
 
-/**
- * Record a lab-key failure observed at send time: flip `keyStatus`, stash the
- * error for the settings UI, and write an org audit event — but only on a
- * transition, so a dead key doesn't spam one audit row per email. Best-effort:
- * never throws.
- */
 export async function markLabEmailKeyFailure(
   organizationId: string,
   failureClass: ResendFailureClass,
@@ -175,7 +134,6 @@ export async function markLabEmailKeyFailure(
   if (!nextStatus) return;
 
   try {
-    // The flip and its audit entry commit together.
     await forOrg(db, organizationId).transaction(async (o) => {
       const updated = await o
         .update(organizationEmailDomain)
@@ -212,7 +170,6 @@ export async function markLabEmailKeyFailure(
   }
 }
 
-/** What `sendEmailWithLabSender` (email-sender) is given to resolve a lab's own credential. */
 export const labEmailSenderResolver: LabSenderResolver = {
   getCredential: getLabEmailCredential,
   recordKeyFailure: markLabEmailKeyFailure,

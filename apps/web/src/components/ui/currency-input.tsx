@@ -14,34 +14,12 @@ type CurrencyInputProps = Omit<
   ComponentProps<typeof Input>,
   'value' | 'defaultValue' | 'onChange' | 'type' | 'inputMode'
 > & {
-  /** Current amount in cents — the single value the parent owns. */
   valueCents: number
-  /**
-   * Fired on every keystroke and on blur with the parsed integer cents, but
-   * only while the text reads as an amount (a blank field is 0). Text that does
-   * not parse never reaches the parent as a value: it stays on screen with an
-   * error and `valueCents` keeps its last valid amount.
-   */
   onValueChange: (cents: number) => void
-  /**
-   * Fired when the text turns into a readable amount (true) or an unreadable
-   * one (false), so the parent can hold its save button while the field shows
-   * an error.
-   */
   onValidityChange?: (valid: boolean) => void
   currency?: string
 }
 
-/**
- * Currency-aware money input. The parent owns an integer `valueCents`; the
- * field edits a plain "1234,56" string ("1234.56" in en: the separators follow
- * the UI's language, the currency does not) and parses it with the shared
- * strict `parseMoneyToCents` ("1.234,56", "12.50" and "R$ 1.234,56" all read as
- * the amount they say in pt-BR). An unreadable entry shows a field error and is never
- * silently turned into 0 or rewritten on blur. No effects — the editable string
- * is seeded once from props; remount (key bump) if the parent needs to force a
- * new external value into a mounted field.
- */
 export function CurrencyInput({
   valueCents,
   onValueChange,

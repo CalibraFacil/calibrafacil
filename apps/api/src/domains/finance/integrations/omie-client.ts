@@ -5,24 +5,6 @@ import {
 } from "@calibra-facil/shared/record";
 import { OMIE_API_BASE_URL } from "@calibra-facil/shared";
 
-/**
- * The transport to Omie's API (https://app.omie.com.br/api/v1/<resource>/).
- *
- * Every call is a POST of `{call, app_key, app_secret, param: [ {…} ]}`; the
- * credentials travel in the body. Omie answers a failure with a SOAP-style
- * fault (`faultstring`, `faultcode`), usually as HTTP 500, and limits each
- * IP + app key + method to 240 calls a minute and 4 at once, refuses a
- * repeated identical call inside 60 s ("consumo redundante") and blocks the
- * method for 30 minutes (HTTP 425) after ten failing calls. So the client:
- *  - runs one call at a time per app key in this process, `minIntervalMs`
- *    apart (`OmiePacer`);
- *  - retries only what Omie says will pass later (rate limit, instability),
- *    twice, with backoff;
- *  - classifies every failure (`OmieApiError.kind`) so the caller can stop a
- *    run on a block or a refused credential instead of feeding the block.
- * See docs/integrations/omie.md.
- */
-
 const OMIE_MIN_REQUEST_INTERVAL_MS = 350;
 const OMIE_REQUEST_TIMEOUT_MS = 30_000;
 const OMIE_RETRY_DELAYS_MS = [2_000, 5_000] as const;
@@ -58,7 +40,6 @@ export class OmieApiError extends Error {
     this.status = params.status;
     this.faultCode = params.faultCode ?? null;
     this.retryable = params.retryable ?? false;
-    // The sync item's `last_error_code` (sync-run.ts reads `code`).
     this.code = `OMIE_${params.kind.toUpperCase()}`;
   }
 }
@@ -67,7 +48,6 @@ export function isOmieApiError(error: unknown): error is OmieApiError {
   return error instanceof OmieApiError;
 }
 
-/** A failure that must stop the whole run (or poll), not just one record. */
 export function isOmieRunStoppingError(error: unknown) {
   return (
     isOmieApiError(error) &&
@@ -85,10 +65,6 @@ function normalizeForMatch(message: string) {
   return message.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-/**
- * What a failed Omie answer means. `status` is the HTTP status, `body` the
- * parsed body (a fault object, text or null).
- */
 export function classifyOmieFailure(params: {
   status: number;
   body: unknown;
@@ -176,9 +152,6 @@ export function classifyOmieFailure(params: {
   }
   if (message) {
     const byeBye = /proto_byebye/.test(match);
-    // A fault with a message is Omie's answer about the data; a 5xx without
-    // one is instability (retry). PROTO_BYEBYE may have been partially
-    // processed: never blindly resent.
     if (byeBye) {
       return new OmieApiError({
         kind: "unavailable",
@@ -203,11 +176,6 @@ export function classifyOmieFailure(params: {
   });
 }
 
-/**
- * One call at a time per key (an Omie app key), at least `minIntervalMs`
- * apart. Shared by every client of the process, so two runs of the same lab do
- * not double the rate.
- */
 export class OmiePacer {
   private readonly chains = new Map<string, Promise<void>>();
   private readonly lastCallAt = new Map<string, number>();
@@ -290,7 +258,6 @@ function readNumber(value: unknown): number | null {
   return null;
 }
 
-/** Omie's own id of a write answer, as text (`codigo_*_omie`, `nCod*`). */
 export function readOmieId(record: Record<string, unknown>, ...keys: string[]) {
   for (const key of keys) {
     const value = readNumber(record[key]);
@@ -299,7 +266,6 @@ export function readOmieId(record: Record<string, unknown>, ...keys: string[]) {
   return null;
 }
 
-/** A write answer's status: "0" is success; anything else carries the reason. */
 function assertWriteSucceeded(answer: Record<string, unknown>) {
   const status =
     answer.codigo_status ?? answer.cCodStatus ?? answer.status ?? null;
@@ -357,7 +323,6 @@ export class OmieClient {
     this.retryDelaysMs = options.retryDelaysMs ?? OMIE_RETRY_DELAYS_MS;
   }
 
-  /** One Omie method call; resolves to the answer object. */
   async call(
     resource: string,
     method: string,
@@ -430,8 +395,6 @@ export class OmieClient {
     return parsed;
   }
 
-  // -- geral/empresas ------------------------------------------------------
-
   async listCompanies() {
     const answer = await this.call("geral/empresas", "ListarEmpresas", {
       pagina: 1,
@@ -447,8 +410,6 @@ export class OmieClient {
     }));
   }
 
-  // -- geral/clientes ------------------------------------------------------
-
   async upsertCustomer(cliente: Record<string, unknown>) {
     const answer = await this.call("geral/clientes", "UpsertCliente", cliente);
     assertWriteSucceeded(answer);
@@ -461,8 +422,6 @@ export class OmieClient {
     };
   }
 
-  // -- servicos/servico ----------------------------------------------------
-
   async upsertService(servico: Record<string, unknown>) {
     const answer = await this.call(
       "servicos/servico",
@@ -472,8 +431,6 @@ export class OmieClient {
     assertWriteSucceeded(answer);
     return { id: readOmieId(answer, "nCodServ") };
   }
-
-  // -- servicos/os ---------------------------------------------------------
 
   async createServiceOrder(os: Record<string, unknown>) {
     const answer = await this.call("servicos/os", "IncluirOS", os);
@@ -494,8 +451,6 @@ export class OmieClient {
       number: typeof header.cNumOS === "string" ? header.cNumOS : null,
     };
   }
-
-  // -- financas/contareceber -----------------------------------------------
 
   async upsertReceivable(lancamento: Record<string, unknown>) {
     const answer = await this.call(
@@ -533,8 +488,6 @@ export class OmieClient {
     );
     return readPage(answer, "conta_receber_cadastro", (item) => item);
   }
-
-  // -- reference data ------------------------------------------------------
 
   async listRevenueCategories() {
     const answer = await this.call("geral/categorias", "ListarCategorias", {

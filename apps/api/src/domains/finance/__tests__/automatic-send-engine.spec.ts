@@ -24,8 +24,6 @@ const mocks = vi.hoisted(
 );
 
 vi.mock("@calibra-facil/db", () => {
-  // `orgDb(...).transaction(...)` runs its callback on this same double (the
-  // organization setting is a statement that needs no canned result).
   const database = {
     select: () => ({
       from: () => ({
@@ -238,11 +236,6 @@ describe("resolveAutomaticSendRule", () => {
   });
 });
 
-// The settings page tells the lab which milestones send on their own, from
-// AUTOMATIC_SEND_MILESTONE_FIRES. A milestone fires only if some code raises it
-// through triggerAutomaticSendForMilestone, so the map is checked against the
-// call sites themselves: adding a trigger (or removing one) without updating
-// the map, and with it the copy, fails here.
 describe("AUTOMATIC_SEND_MILESTONE_FIRES", () => {
   const repoRoot = resolve(__dirname, "../../../../../..");
 
@@ -259,7 +252,6 @@ describe("AUTOMATIC_SEND_MILESTONE_FIRES", () => {
 
   const TRIGGER = "triggerAutomaticSendForMilestone";
 
-  /** The source with comments, imports/re-exports and the definition removed. */
   function codeOnly(text: string): string {
     return text
       .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -271,13 +263,6 @@ describe("AUTOMATIC_SEND_MILESTONE_FIRES", () => {
       .replace(new RegExp(`function\\s+${TRIGGER}\\b`, "g"), "");
   }
 
-  /**
-   * The milestones raised by a literal `triggerAutomaticSendForMilestone({
-   * event: "...", serviceOrderId ... })`, plus how many times the function is
-   * referenced at all. A call the literal scan cannot read (an aliased or
-   * variable event, a spread, a wrapper, a reordered key) makes the two counts
-   * differ, so it fails the test instead of silently not being seen.
-   */
   function firedEvents(): {
     events: Set<string>;
     references: number;
@@ -334,17 +319,12 @@ describe("AUTOMATIC_SEND_MILESTONE_FIRES", () => {
   it("reads every call site: none is aliased, spread, wrapped or reordered", () => {
     const { references, parsed } = firedEvents();
     expect(parsed).toBeGreaterThan(0);
-    // Every non-import, non-definition mention must be a literal call the scan
-    // understood; a variable, alias or reordered key would leave a mention
-    // behind that no event was parsed from.
     expect(references).toBe(parsed);
   });
 
   it("never sends for a rule on a milestone that does not fire, as for manual_only", () => {
     for (const milestone of AUTOMATIC_SEND_MILESTONES) {
       if (AUTOMATIC_SEND_MILESTONE_FIRES[milestone]) continue;
-      // The only event raised today is certificate_approved: it matches
-      // neither a non-firing rule nor manual_only.
       const result = evaluateMilestone({
         event: "certificate_approved",
         ruleMilestone: milestone,

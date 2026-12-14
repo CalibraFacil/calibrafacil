@@ -20,11 +20,6 @@ import {
 } from "./certificate-drift";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB integration for the drift-detection cron: seed a full issued-snapshot
-// graph, then run the check with an
-// injected artifact fetcher — intact bytes pass, tampered bytes and missing
-// objects produce audit events. Regulated records are never mutated.
-
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 const PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]);
 const PDF_SHA = createHash("sha256").update(PDF_BYTES).digest("hex");
@@ -105,8 +100,6 @@ async function seedSnapshot(orgId: string, userId: string, unitId: number) {
       jobId: jobRow!.id,
       pdfR2Key: "certs/drift.pdf",
       pdfSha256: PDF_SHA,
-      // A snapshot describes a LAYOUT now, not a workbook. The
-      // template link and the filled-XLSX columns went with migration 0108.
       renderPipeline: "FIXED_LAYOUT",
       layoutKey: "calibration-certificate-fixed",
       layoutVersion: "1.0.0",
@@ -148,14 +141,12 @@ describe("runCertificateDriftCheck (real-DB integration)", () => {
     const org = await seedOrg({ orgId: "org-drift", userId: "user-drift" });
     const snapshot = await seedSnapshot(org.orgId, org.userId, org.unitId);
 
-    // 1) intact
     const ok = await runCertificateDriftCheck(async () => PDF_BYTES);
     expect(ok.checked).toBeGreaterThan(0);
     expect(ok.drifted).toBe(0);
     expect(ok.missing).toBe(0);
     expect(await auditRows(org.orgId)).toHaveLength(0);
 
-    // 2) tampered
     const tampered = await runCertificateDriftCheck(
       async () => new Uint8Array([9, 9, 9]),
     );
@@ -164,11 +155,9 @@ describe("runCertificateDriftCheck (real-DB integration)", () => {
     expect(afterTamper.length).toBeGreaterThan(0);
     expect(afterTamper[0]?.entityId).toBe(String(snapshot.id));
 
-    // 3) missing object
     const missing = await runCertificateDriftCheck(async () => null);
     expect(missing.missing).toBeGreaterThan(0);
 
-    // regulated record untouched
     const row = await db.query.issuedCertificateSnapshot.findFirst({
       where: eq(issuedCertificateSnapshot.id, snapshot.id),
     });
@@ -194,7 +183,6 @@ describe("runCertificateDriftCheck (real-DB integration)", () => {
 
     expect(result.checked).toBe(2);
     expect(result.drifted).toBe(2);
-    // One audit event per laboratory, about that laboratory's own snapshot.
     expect((await auditRows(labA.orgId)).map((row) => row.entityId)).toEqual([
       String(snapshotA.id),
     ]);
@@ -214,9 +202,6 @@ describe("runCertificateDriftCheck (real-DB integration)", () => {
     });
     const snapshotA = await seedSnapshot(labA.orgId, labA.userId, labA.unitId);
     const snapshotB = await seedSnapshot(labB.orgId, labB.userId, labB.unitId);
-    // The database refuses laboratory B's audit event (a trigger of this test). B
-    // holds the NEWEST snapshot, which the sweep meets first, so the refused write
-    // comes BEFORE the one that must still be recorded.
     await db.execute(sql`
       CREATE FUNCTION test_refuse_drift_audit() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN RAISE EXCEPTION 'test: audit refused'; END $$`);
@@ -234,7 +219,6 @@ describe("runCertificateDriftCheck (real-DB integration)", () => {
       expect(failure).toBeInstanceOf(DriftAuditWriteError);
       if (!(failure instanceof DriftAuditWriteError))
         throw new Error("no report");
-      // The sweep still found both, and names the one it could not record.
       expect(failure.result.drifted).toBe(2);
       expect(failure.failures.map((entry) => entry.snapshotId)).toEqual([
         snapshotB.id,
@@ -245,8 +229,6 @@ describe("runCertificateDriftCheck (real-DB integration)", () => {
       );
       await db.execute(sql`DROP FUNCTION test_refuse_drift_audit()`);
     }
-    // B's snapshot is the newest, so it was met FIRST and failed: A's finding after
-    // it is still recorded.
     expect((await auditRows(labA.orgId)).map((row) => row.entityId)).toEqual([
       String(snapshotA.id),
     ]);

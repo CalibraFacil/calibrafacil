@@ -20,11 +20,6 @@ type RoutePrewarmIntentHandlers = {
   onBlur: () => void
 }
 
-/**
- * Debounce box for hover/focus prewarm intent. The callback is supplied per
- * `schedule` call rather than captured at construction, so the box can stay
- * stable across renders without a render-time ref write.
- */
 export function createRoutePrewarmIntent(
   options: UseRoutePrewarmIntentOptions = {},
 ) {
@@ -42,9 +37,7 @@ export function createRoutePrewarmIntent(
 
     timer = setTimeout(() => {
       timer = undefined
-      Promise.resolve(prewarmFn()).catch(() => {
-        // Prewarming is opportunistic; navigation owns visible errors.
-      })
+      Promise.resolve(prewarmFn()).catch(() => {})
     }, debounceMs)
   }
 
@@ -64,8 +57,6 @@ function useRoutePrewarmIntent(
     }
   })
 
-  // Handlers are rebuilt each render and close over this render's `prewarmFn`,
-  // which is what keeps the controller itself stable and ref-free.
   const schedule = () => {
     controller.schedule(prewarmFn)
   }

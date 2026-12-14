@@ -17,7 +17,6 @@ type VerdictPresentation = {
   icon: LucideIcon
 }
 
-/** A presentation whose texts are read in the active language each time. */
 function presentation(
   label: MessageDescriptor,
   description: MessageDescriptor,
@@ -58,8 +57,6 @@ export const VERDICT_PRESENTATION: Record<
     'warning',
     TriangleAlertIcon,
   ),
-  // The normal state of a method without a tolerance (simple acceptance),
-  // not a warning: neutral, so the stage tabs and the rail stay the signals.
   nao_avaliado: presentation(
     msg`Conformidade não avaliada`,
     msg`Nenhum ponto com tolerância e nenhum critério de aceitação foram avaliados. Confira as leituras antes de aprovar.`,

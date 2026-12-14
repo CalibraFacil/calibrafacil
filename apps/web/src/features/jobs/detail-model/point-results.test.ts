@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-/** The no-break space that lines cells up (one mono digit wide). */
 const F = '\u00a0'
 const P = '\u00a0'
 
@@ -70,16 +69,11 @@ describe('results per point', () => {
       'k',
     ])
     expect(table?.columns.find((c) => c.key === 'uncertainty')?.unit).toBe('g')
-    // As the certificate prints the row (NIT-DICLA-021 A.6.3): U at two
-    // significant digits, the error and the reference on U's last digit.
     expect(table?.rows.map((row) => row.cells)).toEqual([
       {
         point: '5 g',
         reference: '5,00000',
-        // No resolution recorded: the reading keeps its own digits, lined up
-        // with "19,9998" by blanks, never zeros (T3).
         indication: `5${P}${F.repeat(4)}`,
-        // +0,0000006 on U's grid (0,00016) is zero, and a zero has no sign.
         error: '0,00000',
         uncertainty: '0,00016',
         k: '2,07',
@@ -95,8 +89,6 @@ describe('results per point', () => {
     ])
   })
 
-  // CAL-2026-0093 (Marte AUY220, d = 0,1 mg): the record a reviewer compared
-  // with its certificate. The table must print what the certificate prints.
   it('prints the AUY220 record as its certificate does: U with its zeros, readings at the resolution', () => {
     const table = buildPointResults({
       dataFields: [
@@ -151,7 +143,6 @@ describe('results per point', () => {
     })
     const cells = (key: string) =>
       table?.rows.map((row) => (row.cells[key] ?? '').replaceAll(F, ''))
-    // "0,00090", not "0,0009": the zero is U's second significant digit.
     expect(cells('uncertainty')).toEqual([
       '0,00022',
       '0,00040',
@@ -159,7 +150,6 @@ describe('results per point', () => {
       '0,0018',
       '0,0036',
     ])
-    // A 0,0001 g balance that read 10 showed "10,0000"; never a 5th decimal.
     expect(cells('indication')).toEqual([
       '10,0000',
       '19,9999',
@@ -167,7 +157,6 @@ describe('results per point', () => {
       '99,9999',
       '200,0000',
     ])
-    // The certificate's "Erro" column, digit for digit.
     expect(cells('error')).toEqual([
       '0,00000',
       '-0,00010',
@@ -291,8 +280,6 @@ describe('results per point', () => {
       'Incerteza U',
       'Veredito',
     ])
-    // U = 0,02 at two significant digits is "0,020"; each error sits on the
-    // grid of its own phase's U (A.6.3), as the certificate prints it.
     expect(table?.rows[0]?.cells).toMatchObject({
       point: '100',
       before: '+0,200',
@@ -365,7 +352,6 @@ describe('decimals down a column (table spec T3)', () => {
         uncertainty: '0,000160',
         k: '2,07',
       },
-      // A placeholder stays as it is; thousands separators are kept.
       {
         point: '5 g',
         error: '+0,000006',
@@ -406,8 +392,6 @@ describe('decimals down a column (table spec T3)', () => {
       adjustmentRows: [],
       pointDecisions: [],
     })
-    // Same width down each column (blanks count as digits), and no zero the
-    // formatter didn't print.
     const width = (cell: string) => cell.replace(/^[^,\u00a0]*/, '').length
     for (const key of ['reference', 'indication', 'error', 'uncertainty']) {
       const widths = new Set(
@@ -415,8 +399,6 @@ describe('decimals down a column (table spec T3)', () => {
       )
       expect(widths.size, key).toBe(1)
     }
-    // Each error on its U's grid (0,00016 → five places): the zeros are the
-    // rounding's own digits, not padding.
     expect(table?.rows.map((row) => row.cells.error)).toEqual([
       '0,00000',
       '-0,00010',

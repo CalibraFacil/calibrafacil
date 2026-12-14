@@ -20,9 +20,6 @@ import { createLocalCustomer } from "@calibra-facil/local-db/legacy-outbox-fixtu
 import type { LocalServerConfig } from "./bootstrap";
 import { createLocalSyncRuntime } from "./sync";
 
-// The desktop side of protocol 3: the paged bootstrap and its resumption (REQ-CS-3), the
-// pull that states its protocol (REQ-CS-1/4), and the typed "bootstrap again" (REQ-CS-5).
-
 const tempDirectories: string[] = [];
 
 function createTempDatabasePath() {
@@ -117,7 +114,6 @@ function pageBody(
 
 type Recorded = { method: string; url: URL; body: unknown };
 
-/** A cloud of protocol 3 that serves the bootstrap in `pages` and an empty pull. */
 function cloudOfProtocol3(options: {
   pages: Array<ReturnType<typeof pageBody>>;
   failOnPage?: number;
@@ -139,7 +135,6 @@ function cloudOfProtocol3(options: {
         typeof body === "object" && body !== null && "pageToken" in body
           ? body.pageToken
           : null;
-      // A page is addressed by its token: the first has none.
       const index =
         requestedToken === null
           ? 0
@@ -211,7 +206,6 @@ describe("the paged bootstrap on the desktop", () => {
       .get();
     expect(customers?.total).toBe(3);
     expect(hasIncompleteBootstrap(database)).toBe(false);
-    // The pull ran after the bootstrap, from the cursor the last page handed out.
     const pull = cloud.requests.find(
       (request) => request.url.pathname === "/api/sync/pull",
     );
@@ -245,7 +239,6 @@ describe("the paged bootstrap on the desktop", () => {
     const before = bootstrapRequests(cloud.requests).length;
     expect(before).toBe(3);
 
-    // The next run (the scheduler's push sync, not only the initial one) resumes.
     await runtime.runPushSync();
 
     const resumed = bootstrapRequests(cloud.requests).slice(before);
@@ -266,7 +259,6 @@ describe("the paged bootstrap on the desktop", () => {
     const cloud = cloudOfProtocol3({
       pages: [pageBody({ customers: [customer(1)] }, null)],
     });
-    // A bootstrap left behind by another build: its token means nothing to this cloud.
     database
       .prepare(
         "INSERT INTO sync_cursors (scope, cursor, updated_at) VALUES ('bootstrap-page', 'stale', '2026-01-01T00:00:00.000Z')",
@@ -424,7 +416,6 @@ describe("a protocol 3 desktop against a cloud that predates protocol 3", () => 
           if (url.pathname === "/api/sync/push") {
             const body = JSON.parse(String(init?.body));
             pushedVersions.push(body.protocolVersion);
-            // A cloud of protocol 3 refuses what it does not know.
             if (body.protocolVersion > 3) {
               return Response.json(
                 {
@@ -483,7 +474,6 @@ describe("a protocol 3 desktop against a cloud that predates protocol 3", () => 
     ).toBe(0);
     expect(pulled).toBe(1);
 
-    // The cloud's protocol is remembered: the next push does not ask twice.
     createLocalCustomer(database, {
       organizationId: "org-1",
       unitId: 1,

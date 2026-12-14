@@ -115,7 +115,6 @@ function Field({
   );
 }
 
-/** A numbered step heading of the form ("1 · Instrumentos"). */
 function StepTitle({
   step,
   title,
@@ -158,17 +157,12 @@ export function NewRequestPage({
   preselectOverdue = false,
 }: {
   assetIds?: Array<number>;
-  /** "Solicitar os N vencidos" (Início): start with every overdue instrument selected. */
   preselectOverdue?: boolean;
 }) {
   const navigate = useNavigate();
 
   const [selectedAssets, setSelectedAssets] = useState<Array<PortalAsset>>([]);
 
-  // One-click recall: resolve the deep-linked instruments and seed the
-  // selection once per assetIds value. Seeding happens during render (the
-  // sanctioned setState-during-render adjustment — no useEffect), so the user
-  // can still unselect them afterwards.
   const preselectKey = preselectKeyOf(assetIds);
   const preselectQuery = usePreselectedAssets(assetIds);
   const [seededKey, setSeededKey] = useState<string | null>(null);
@@ -180,9 +174,6 @@ export function NewRequestPage({
       return [...current, ...fetched.filter((item) => !have.has(item.id))];
     });
   }
-  // The same seeding for "Solicitar os N vencidos": every overdue instrument
-  // not already at the laboratory (what "Marcar vencidos" adds and the number
-  // Início stated), selected once, still removable.
   const overdueQuery = useOverdueAssets();
   const overdueToRequest = overdueQuery.data
     ? splitOverdue(overdueQuery.data.data).toRequest
@@ -215,13 +206,10 @@ export function NewRequestPage({
     setOnsiteAddress((current) => ({ ...current, [field]: value }));
   }
 
-  // ViaCEP autofill — best-effort; manual entry still works if it's offline.
   async function lookupCep(rawCep: string) {
     const cep = getCepDigits(rawCep);
     if (cep.length !== 8) return;
     const data = await fetchExternalJson(viaCepUrl(cep), ViaCepResponseSchema);
-    // Best-effort: a failed lookup (or an unknown CEP) leaves the address to be
-    // filled by hand.
     const resolved = data ? mapViaCepResponse(data) : null;
     if (!resolved) return;
     setOnsiteAddress((current) => mergeViaCepAddress(current, resolved));
@@ -229,8 +217,6 @@ export function NewRequestPage({
 
   const { data, isLoading, isPlaceholderData, error, refetch, isFetching } =
     useRequestableAssets(page, limit, search);
-  // How many "Marcar vencidos" adds: the overdue instruments still with the
-  // customer (the ones at the laboratory are never added), across every page.
   const overdueTotal = overdueToRequest?.length ?? 0;
 
   const selectedIds = useMemo(
@@ -242,8 +228,6 @@ export function NewRequestPage({
   const isOnsite = deliveryMethod === "onsite";
   const nfKeyInvalid =
     isCarrier && nfKeyDigits.length > 0 && nfKeyDigits.length !== 44;
-  // Trimmed, non-empty address fields only; blank → server uses the customer's
-  // registered address.
   const onsiteAddressPayload = Object.fromEntries(
     Object.entries(onsiteAddress)
       .map(([key, value]) => [key, value.trim()] as const)
@@ -253,8 +237,6 @@ export function NewRequestPage({
 
   const createMutation = useCreateRequests({
     onSuccess: (ids) => {
-      // A cross-unit selection becomes one request per unit. Land on the detail
-      // page for a single request; otherwise go to the list.
       if (ids.length === 1) {
         toast.success(t`Solicitação enviada com sucesso`);
         navigate({
@@ -308,8 +290,6 @@ export function NewRequestPage({
     (asset) => !selectedIds.has(asset.id),
   ).length;
 
-  // Every overdue instrument still with the customer, not just the ones on
-  // this page: the same list Início counted (the API filters by due status).
   function selectAllOverdue() {
     const overdue = overdueQuery.data;
     if (!overdue || !overdueToRequest) return;
@@ -343,7 +323,6 @@ export function NewRequestPage({
         className="flex flex-col"
       >
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.8fr)] lg:items-start">
-          {/* Step 1 — pick equipment */}
           <Panel className="flex flex-col gap-4 p-5">
             <StepTitle
               step={1}
@@ -365,8 +344,6 @@ export function NewRequestPage({
               }
             />
 
-            {/* The typed text lives in the box: a keystroke re-renders only it,
-                not the whole form. */}
             <ListSearchBox
               committed={search}
               onCommit={(value) => {
@@ -460,8 +437,6 @@ export function NewRequestPage({
                                 : ""}
                             </p>
                             {asset.inLab ? (
-                              // An open calibration or order: asking again
-                              // would duplicate it ("Marcar vencidos" skips it).
                               <p className="text-xs text-muted-foreground">{t`Já está no laboratório`}</p>
                             ) : null}
                           </div>
@@ -490,7 +465,6 @@ export function NewRequestPage({
             )}
           </Panel>
 
-          {/* Steps 2 and 3 — shipping and details, next to the selection */}
           <div className="flex flex-col gap-6 lg:sticky lg:top-20">
             <Panel aria-labelledby="selected-title" className="overflow-hidden">
               <div className="flex items-center justify-between gap-2 px-5 pt-4 pb-3">

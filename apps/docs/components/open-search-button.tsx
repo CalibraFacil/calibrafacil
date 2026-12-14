@@ -4,7 +4,6 @@ import { Search } from "lucide-react";
 import { useTranslations } from "fumadocs-ui/contexts/i18n";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 
-/** Opens the same search dialog as the header's search field. */
 export function OpenSearchButton() {
   const { setOpenSearch } = useSearchContext();
   const t = useTranslations();

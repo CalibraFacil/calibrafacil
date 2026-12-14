@@ -7,9 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { expectRecordSkeleton } from '@/components/record/record-skeleton-test-support'
 
-// The customer record as a whole page: the header, at most four tabs, the
-// overview under them, the rail (open work + Nova OS, then the properties).
-
 const routerLocation = vi.hoisted(() => ({
   pathname: '/dashboard/clients/coopersereno/overview',
 }))
@@ -108,7 +105,6 @@ describe('customer record page', () => {
   it('keeps the record skeleton on the overview: one primary in the rail, Atividade last', async () => {
     renderRecord()
     await screen.findByText('Atividade')
-    // The tab's content sits in its own wrapper: check its last section.
     expectRecordSkeleton({ primary: 'Nova OS', activity: false })
     const sections = document.querySelectorAll(
       '[data-slot="record-evidence"] section[data-slot="record-section"]',
@@ -134,7 +130,6 @@ describe('customer record page', () => {
       '[data-slot="record-rail"] a[href="/dashboard/clients/$id/compliance"]',
     )
     expect(compliance).not.toBeNull()
-    // They are views, not tabs: the tab strip stays at four.
     expect(
       screen.getByLabelText('Seções do cliente').querySelectorAll('a').length,
     ).toBe(4)

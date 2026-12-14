@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@calibra-facil/ui/utils";
 
-/** The page column: 16px gutters on a phone, 1200px wide at most. */
 export function Container({
   className,
   children,
@@ -22,11 +21,6 @@ export function Container({
   );
 }
 
-/**
- * A section's h2: one short line, 40 → 28 px. Only the hero's h1 runs in two
- * tones; a section heading says one thing and the paragraph under it says
- * the rest.
- */
 export function SectionTitle({
   id,
   className,
@@ -49,10 +43,6 @@ export function SectionTitle({
   );
 }
 
-/**
- * A subsection's h3: 20 → 24 px, one step under the h2, so a subsection
- * reads as one and not as a caption.
- */
 export function SubTitle({
   id,
   className,
@@ -75,20 +65,11 @@ export function SubTitle({
   );
 }
 
-/**
- * A link under a claim: the text colour, an underline and an arrow. The
- * accent is kept for data, so a link never outshouts its heading.
- */
 export const PROOF_LINK =
   "group inline-flex min-h-11 items-center gap-1 font-medium text-tx underline decoration-line-2 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-tx sm:min-h-0";
 
-/** Body text under a section heading. */
 export const LEDE = "text-base leading-[1.6] text-tx-2 sm:text-[1.0625rem]";
 
-/**
- * Marks a block for the entrance on scroll (src/lib/reveal.ts); `index`
- * staggers the blocks of one group by 55 ms each.
- */
 export function reveal(index = 0): {
   "data-reveal": string;
   style: CSSProperties;
@@ -97,7 +78,6 @@ export function reveal(index = 0): {
   return { "data-reveal": "", style };
 }
 
-/** Attributes for a link that leaves the site. */
 export const EXTERNAL = {
   target: "_blank",
   rel: "noopener noreferrer",

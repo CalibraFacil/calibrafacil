@@ -37,7 +37,6 @@ describe('quality overview figures', () => {
       expect(view, figure.id).toBeDefined()
       expect(navViewHref(figure)).toBe(navViewHref(view ?? figure))
       expect(figure.count).toEqual(view?.count)
-      // Every figure has a number source; none is a register.
       expect(figure.kind).toBe('queue')
       expect(figure.count).toBeDefined()
     }

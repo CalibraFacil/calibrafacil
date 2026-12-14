@@ -22,7 +22,6 @@ export const emptyLimitForm: LimitFormState = {
 
 export type LimitDialogMode = 'default' | 'override'
 
-/** An inline message when a pair of limits is inverted; nothing otherwise. */
 export function rangeError(min: string, max: string): string | undefined {
   if (min === '' || max === '') return undefined
   return Number(min) > Number(max)
@@ -30,17 +29,6 @@ export function rangeError(min: string, max: string): string | undefined {
     : undefined
 }
 
-/**
- * What the limits dialog may save.
- *
- * - A new exception needs its equipment type (the dialog used to default to
- *   "Padrão", which let it overwrite the unit's default).
- * - An exception with no limit says nothing: remove it to go back to the
- *   default.
- * - A default with no limit is meaningful, it is how a unit stops checking the
- *   environment, so it stays saveable (`clearsDefault`: the dialog spells the
- *   consequence out).
- */
 export function evaluateLimitForm(
   form: LimitFormState,
   mode: LimitDialogMode,

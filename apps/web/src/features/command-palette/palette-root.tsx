@@ -60,10 +60,8 @@ import {
 import { usePaletteCommands } from './use-palette-commands'
 import { usePaletteRecents, type PaletteRecent } from './use-palette-recents'
 
-/** Rows a group shows in "Tudo", and rows fetched to rank them. */
 const GROUP_CAP = 5
 const FETCH_LIMIT = 10
-/** Rows a scoped type shows. */
 const SCOPED_CAP = 10
 
 function valueOf(kind: string, id: string) {
@@ -76,18 +74,10 @@ function typeNames(types: readonly SearchType[]): string {
   return joinNames(types.map((type) => searchTypeLabel(type)))
 }
 
-/**
- * The palette's first page (spec §3.8): one box that searches every register
- * the user can read and lists commands in the same list. Nothing to pick first.
- */
 export function PaletteRoot({
   actionsHit,
   onActionsHitChange,
 }: {
-  /**
-   * The result whose actions page is showing, or null for the results page.
-   * Held by the dialog so its Escape handler can step back instead of closing.
-   */
   actionsHit: SearchHit | null
   onActionsHitChange: (hit: SearchHit | null) => void
 }) {
@@ -101,8 +91,6 @@ export function PaletteRoot({
   const pinnedRecords = recentRecords.filter((record) => record.pinned)
   const recents = recentRecords.filter((record) => !record.pinned)
 
-  // The registers are asked for `query`, which trails the input by the
-  // debounce; commands and the rest follow the input at once.
   const [query, setQuery] = useState('')
   const debounced = useDebouncedCallback(setQuery, SEARCH_DEBOUNCE_MS)
   const [scopeType, setScopeType] = useState<SearchType | null>(null)
@@ -119,8 +107,6 @@ export function PaletteRoot({
   const searching = query.length >= SEARCH_MIN_LENGTH
   const typedLongEnough = raw.length >= SEARCH_MIN_LENGTH
 
-  // Every register is asked, whatever the scope: the type chips need each
-  // type's count, and a scoped view is the same answer filtered.
   const search = useFederatedSearch({
     query,
     scope,
@@ -132,8 +118,6 @@ export function PaletteRoot({
     ? scope.types.filter((type) => (search.byType[type]?.total ?? 0) > 0)
     : []
   const scopeOrder: Array<SearchType | null> = [null, ...scopeTabs]
-  // A scope the new answer has nothing for falls back to "Tudo", but not
-  // while that answer is still on its way.
   const activeScope: SearchType | null =
     scopeType !== null &&
     (scopeTabs.includes(scopeType) || search.isFetching || search.isStale)
@@ -162,8 +146,6 @@ export function PaletteRoot({
   const showPinned = raw === '' && pinnedRecords.length > 0
   const showRecents = raw === '' && recents.length > 0
 
-  // Rows of an earlier query stay on screen while the new one loads, but they
-  // cannot be selected: Enter never opens a record the user has typed past.
   const stale = typedLongEnough && (raw !== query || search.isStale)
   const busy = typedLongEnough && (raw !== query || search.isFetching)
   const waiting =
@@ -175,10 +157,6 @@ export function PaletteRoot({
     hitCount === 0 &&
     commands.length === 0
 
-  // The rows in the order they are drawn. cmdk only reselects when the
-  // selected row goes away, so a new list would keep an old selection: the
-  // selection is set here, to the first row that can be chosen, each time the
-  // list changes.
   const commandValues = commandBlocks.flatMap((block) =>
     block.commands.map((command) => valueOf('cmd', command.id)),
   )
@@ -217,7 +195,6 @@ export function PaletteRoot({
     setSelected(orderedValues.find((value) => !disabledValues.has(value)) ?? '')
   }
 
-  // The hit under the cursor, for the action panel (cmdk keeps the value).
   const hits = [
     ...(results.topHit ? [results.topHit] : []),
     ...results.groups.flatMap((group) => group.hits),
@@ -254,17 +231,12 @@ export function PaletteRoot({
         .catch(() => toast.error(t`Não foi possível copiar`))
     }
   }
-  // "Ver todos" of a type goes to the register's own list when it has one
-  // (same query, same rows, paginated); the results page serves the types
-  // without a list and the mixed view.
   const seeAllOf = (group: SearchGroup) => go(seeAllHref(group, query))
   const seeAllResults = () => {
     const scoped = results.groups.find((group) => group.type === activeScope)
     go(scoped ? seeAllHref(scoped, query) : searchPageHref(query))
   }
 
-  // Enter before the registers answered (a code pasted and confirmed at once)
-  // opens the exact match as soon as it resolves.
   const exactMatch = useExactMatchOpener({
     scope,
     limit: FETCH_LIMIT,
@@ -273,8 +245,6 @@ export function PaletteRoot({
 
   const handleValueChange = (next: string) => {
     exactMatch.cancel()
-    // A paste (more than one character at once) is a finished query: search
-    // now instead of waiting out the typing pause.
     const pasted = next.length - searchValue.length > 1
     setSearchValue(next)
     const trimmed = next.trim()
@@ -288,10 +258,6 @@ export function PaletteRoot({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented) return
-    // Tab scopes the search to one type, but only from the input, only while
-    // there is a query with results in more than one type, and only until the
-    // first or last type: past either end Tab moves focus on as usual, so the
-    // chips, "Ações" and "Fechar" stay reachable and Tab never traps a user.
     if (
       event.key === 'Tab' &&
       !event.metaKey &&
@@ -315,9 +281,6 @@ export function PaletteRoot({
       return
     }
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-      // The platform's modifier (⌘ on a Mac, Ctrl elsewhere) with Enter opens
-      // the actions of the selected result. Any other modified Enter does
-      // nothing, so cmdk never runs the selected row for it.
       event.preventDefault()
       const platformModifier = mac ? event.metaKey : event.ctrlKey
       if (platformModifier && !event.shiftKey && !event.altKey) openActions()
@@ -630,9 +593,6 @@ export function PaletteRoot({
       <CommandFooter className="gap-3">
         <div className="ms-auto flex items-center gap-1.5">
           {selectedHit ? (
-            // The actions of the selected result, as a second page of this
-            // dialog. The keys (⌘/Ctrl + Enter, →) are not drawn; assistive
-            // technology is told through aria-keyshortcuts.
             <Button
               aria-keyshortcuts={mac ? 'Meta+Enter' : 'Control+Enter'}
               onClick={openActions}

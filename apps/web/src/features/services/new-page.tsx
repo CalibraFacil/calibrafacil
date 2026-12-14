@@ -186,10 +186,6 @@ export function NewServicePage() {
   )
 }
 
-/**
- * The service form body — shared field layout used by both new and edit pages so
- * the two stay visually and structurally identical.
- */
 export function ServiceFormFields({
   formData,
   errors,

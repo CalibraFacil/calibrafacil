@@ -61,8 +61,6 @@ test.describe('sync conflicts', () => {
     await page.goto('/#/dashboard/sync/conflicts')
 
     await expect(page.getByText('Cliente · customer:local-1')).toBeVisible()
-    // The raw JSON payloads below the diff repeat these values, so match the
-    // diff cells by their whole text.
     await expect(page.getByText('Nome', { exact: true })).toBeVisible()
     await expect(
       page.getByText('Laboratório Exemplo', { exact: true }),
@@ -71,8 +69,6 @@ test.describe('sync conflicts', () => {
       page.getByText('Laboratório Exemplo Ltda', { exact: true }),
     ).toBeVisible()
     await expect(page.getByText('Payload bruto · Local')).toBeVisible()
-    // The edit action is a router link rendered through the Button component,
-    // which exposes it with the `button` role.
     await expect(
       page.getByRole('button', { name: 'Editar antes de tentar' }),
     ).toHaveAttribute(
@@ -80,8 +76,6 @@ test.describe('sync conflicts', () => {
       /\/dashboard\/clients\/customer%3Alocal-1\/info.*syncConflictId=/,
     )
 
-    // Discarding the local change is a recorded decision: the
-    // user confirms it (with a reason, optional for a non-regulated record).
     await page
       .getByRole('button', { name: 'Descartar minha alteração' })
       .click()

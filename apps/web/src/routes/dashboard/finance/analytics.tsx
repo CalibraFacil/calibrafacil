@@ -10,7 +10,6 @@ import { routeHead } from '@/app/router/route-registry'
 export const Route = createFileRoute('/dashboard/finance/analytics')({
   validateSearch: validateAnalyticsSearch,
   beforeLoad: ({ search }) => {
-    // `?view=` was the tab key before it became `?tab=`.
     const canonical = canonicalAnalyticsSearch(search)
     if (canonical) {
       throw redirect({

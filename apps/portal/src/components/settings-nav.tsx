@@ -10,15 +10,7 @@ import { cn } from "@calibra-facil/ui/utils";
 import { PORTAL_ICONS } from "@/components/portal-icons";
 import { settingsNavRoutes } from "@/lib/route-registry";
 
-/**
- * Vertical settings navigation, the portal mirror of the lab dashboard's
- * settings nav (apps/web settings-nav.tsx) minus the collapsible groups:
- * three items don't need grouping. The items are the registry's
- * (`settingsNav`). Mobile collapses to a native select.
- */
-
 export function SettingsNav() {
-  // Titles resolve in the active language, so the list is read at render.
   const NAV_ITEMS = settingsNavRoutes();
   const isMobile = useIsMobile();
   const location = useLocation();
@@ -66,8 +58,6 @@ export function SettingsNav() {
                 to={item.to}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  // The lab app's one active-state language (settings-nav.tsx):
-                  // neutral fill, medium text, brand-blue icon.
                   "flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
                     ? "bg-accent font-medium text-foreground [&>svg]:text-primary"

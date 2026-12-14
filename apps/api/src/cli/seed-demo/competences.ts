@@ -61,13 +61,6 @@ const SPECS: readonly CompetenceSpec[] = [
   },
 ];
 
-/**
- * ISO/IEC 17025 §6.2: every person who runs or approves a calibration holds an
- * evaluated competence for that instrument type. They go through the real
- * workflow (request, training, evaluation); only the training dates are
- * backdated by the evaluation itself. The technician and the reviewer are
- * qualified on every type the lab calibrates, the owner on the first two.
- */
 export async function seedCompetences(
   ctx: SeedContext,
   refs: SeedRefs,
@@ -159,8 +152,6 @@ export async function seedCompetences(
         `/api/competences/${competenceId}/complete-training`,
         {},
       );
-      // Separation of duties: nobody evaluates their own competence, so the
-      // owner evaluates the reviewer's and the reviewer everyone else's.
       await ctx.api.call(
         person.actor === "reviewer" ? "owner" : "reviewer",
         "POST",

@@ -59,13 +59,6 @@ import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
 
 type ServiceOrderRowStatus = (typeof serviceOrder.$inferSelect)["status"];
 
-/**
- * The order's side of a quote decision. The order advances only while it waits
- * on the decision (`approve_quote` / `reject_quote` in SERVICE_ORDER_MACHINE);
- * anywhere else the decision is late or out of band (a mid-job re-quote, a
- * public link answered after delivery) and moving the status would rewind real
- * progress, so only the decision's own fields are written.
- */
 function orderStatusOnDecision(
   status: ServiceOrderRowStatus,
   command: Extract<ServiceOrderCommand, "approve_quote" | "reject_quote">,
@@ -75,7 +68,6 @@ function orderStatusOnDecision(
     : {};
 }
 
-/** The portal customer a decision is made for (the lab's customer row). */
 type PortalQuoteCustomer = NonNullable<
   Awaited<ReturnType<typeof getPortalCustomerForAuthOrganization>>
 >;
@@ -130,9 +122,6 @@ export async function createServiceOrderQuote(
     )
     .limit(1);
   if (!order) throw serviceOrderNotFound();
-  // Drafts mid-flow are harmless (a revision in progress), but a closed or
-  // canceled OS must not grow new quotes — sending one would rewind the whole
-  // order and email the customer about a job that is already finished.
   if (isServiceOrderFinalStatus(order.status)) {
     throw conflict(
       "status_transition_conflict",
@@ -284,12 +273,6 @@ export async function updateServiceOrderQuoteDraft(
   return updated;
 }
 
-/**
- * Sends a draft quote: the grant for the public link, the order's move to
- * "awaiting approval", the durable e-mail outbox row (REQ-SOEMAIL-071) and the
- * quote PDF job (it renders the rows this transaction writes) commit together.
- * Answers the updated quote and the raw public token (the only time it exists).
- */
 export async function sendServiceOrderQuote(
   ctx: OrgContext,
   scope: ServiceOrderScope,
@@ -297,9 +280,6 @@ export async function sendServiceOrderQuote(
   quoteId: number,
   values: SendQuoteInput,
 ) {
-  // Resolve the OS inside the caller's org/unit scope FIRST: a cross-tenant
-  // (OS, quote) pair then answers exactly like an unknown OS, instead of
-  // revealing through "quote not found" vs "OS not found" that the quote exists.
   const detail = await getServiceOrderDetail(
     ctx.o,
     serviceOrderId,
@@ -324,11 +304,6 @@ export async function sendServiceOrderQuote(
       "Apenas rascunhos podem ser enviados",
     );
   }
-  // `send_quote` in SERVICE_ORDER_MACHINE: any open order, never a closed or
-  // canceled one (it must not be rewound, nor the customer mailed a fresh
-  // approval link for finished work). Off the bench the order then waits on
-  // the customer; on the bench it keeps its stage (mid-job re-quote). The
-  // order row is locked so its status holds until the writes commit.
   const lockedStatus = await lockServiceOrderStatus(
     ctx.o,
     serviceOrderId,
@@ -341,9 +316,6 @@ export async function sendServiceOrderQuote(
 
   const sentAt = new Date();
 
-  // REQ-QPUB-004: a new quote version supersedes earlier quotes' live tokens.
-  // Revoke BEFORE minting so a crash between the two never leaves stale-live
-  // old-quote tokens alongside a new send.
   await revokeSupersededServiceOrderTokens(ctx.o, {
     organizationId: ctx.org,
     serviceOrderId,
@@ -354,10 +326,7 @@ export async function sendServiceOrderQuote(
     organizationId: ctx.org,
     serviceOrderId,
     quoteId,
-    // REQ-QPUB-010: the send-time grant also carries the emailed approval code.
     withApprovalCode: true,
-    // REQ-QPUB-001: links never live forever — default to validUntil + grace,
-    // else sentAt + 30 days, when the lab didn't set an explicit expiry.
     expiresAt:
       parseDate(values.expiresAt) ??
       computeDefaultPublicTokenExpiry({
@@ -408,10 +377,6 @@ export async function sendServiceOrderQuote(
     ctx.o,
   );
 
-  // REQ-SOEMAIL-071: enqueue a durable outbox row for the "novo orçamento" email.
-  // Load all template data now (all queries scoped to the service order's org).
-  // Email delivery happens in the worker drain (not in this request path).
-  // The raw token is captured here (not reminted later) — REQ-SOEMAIL-023.
   const [orderRow, quoteItemRows, snapshotRow, customerRow] = await Promise.all(
     [
       ctx.o
@@ -492,7 +457,6 @@ export async function sendServiceOrderQuote(
       assetInventoryCode: snapshotRow?.inventoryCode ?? null,
       openedAt: openedAtIso,
       assetSerialNumber: snapshotRow?.serialNumber ?? null,
-      // REQ-SOEMAIL-025: instrument-agnostic spec rows, no hardcoded fields
       displaySpecs: snapshotRow?.displaySpecs ?? null,
       claimedDefect: detail.claimedDefect,
       items: quoteItemRows.map((item) => ({
@@ -504,16 +468,13 @@ export async function sendServiceOrderQuote(
         unitPriceCents: item.unitPriceCents,
         totalPriceCents: item.totalPriceCents,
       })),
-      // REQ-SOEMAIL-022 [HIGH RISK]: persisted totals, not recomputed
       subtotalServicesCents: quote.subtotalServicesCents,
       subtotalPartsCents: quote.subtotalPartsCents,
       freightCents: quote.freightCents,
       discountCents: quote.discountCents,
       totalCents: quote.totalCents,
       currency: detail.currency,
-      // REQ-SOEMAIL-023 [HIGH RISK]: token captured above, not reminted
       publicAccessToken: token.token,
-      // REQ-QPUB-021 [HIGH RISK]: the emailed code is the one minted above.
       ...(token.code ? { approvalCode: token.code } : {}),
       portalAppUrl,
     } satisfies OrcamentoSentOutboxPayload;
@@ -548,8 +509,6 @@ export async function approveServiceOrderQuoteManually(
   quoteId: number,
   values: ApproveQuoteManuallyInput,
 ) {
-  // Resolve the OS within the caller's org+unit scope first, so a
-  // cross-tenant :id is rejected with 404.
   await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
 
   const quote = await getQuoteForAction(
@@ -565,10 +524,6 @@ export async function approveServiceOrderQuoteManually(
     throw quoteNotDecidable("Orcamento nao pode ser aprovado");
   }
 
-  // Scope the OS to the caller's organization so a cross-tenant :id
-  // cannot be mutated (mirrors getScopedServiceOrder / the .pdf route). The
-  // scoped read above already resolved it; this is the module-level
-  // defense-in-depth.
   const [order] = await ctx.o
     .select()
     .from(serviceOrder)
@@ -609,7 +564,6 @@ export async function approveServiceOrderQuoteManually(
         eq(serviceOrderQuote.organizationId, ctx.org),
       ),
     );
-  // REQ-QPUB-003 [HIGH RISK]: a decided quote's public links stop working.
   await revokeActiveTokensForQuote(ctx.o, {
     organizationId: order.organizationId,
     quoteId,
@@ -639,7 +593,6 @@ export async function approveServiceOrderQuoteManually(
     },
     ctx.o,
   );
-  // REQ-SOEMAIL-071/072: enqueue inside the transaction for atomicity
   const approvedPayload = {
     serviceOrderId,
     quoteId,
@@ -673,8 +626,6 @@ export async function rejectServiceOrderQuoteManually(
   quoteId: number,
   values: RejectQuoteManuallyInput,
 ) {
-  // Resolve the OS within the caller's org+unit scope first, so a
-  // cross-tenant :id is rejected with 404.
   await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
 
   const quote = await getQuoteForAction(
@@ -690,10 +641,6 @@ export async function rejectServiceOrderQuoteManually(
     throw quoteNotDecidable("Orcamento nao pode ser recusado");
   }
 
-  // Scope the OS to the caller's organization so a cross-tenant :id
-  // cannot be mutated (mirrors getScopedServiceOrder / the .pdf route). The
-  // scoped read above already resolved it; this is the module-level
-  // defense-in-depth.
   const [order] = await ctx.o
     .select()
     .from(serviceOrder)
@@ -731,7 +678,6 @@ export async function rejectServiceOrderQuoteManually(
         eq(serviceOrderQuote.organizationId, ctx.org),
       ),
     );
-  // REQ-QPUB-003 [HIGH RISK]: a decided quote's public links stop working.
   await revokeActiveTokensForQuote(ctx.o, {
     organizationId: order.organizationId,
     quoteId,
@@ -759,7 +705,6 @@ export async function rejectServiceOrderQuoteManually(
     },
     ctx.o,
   );
-  // REQ-SOEMAIL-071/072: enqueue inside the transaction for atomicity
   const rejectedPayload = {
     serviceOrderId,
     quoteId,
@@ -785,11 +730,6 @@ export async function rejectServiceOrderQuoteManually(
   );
 }
 
-/**
- * The quote and order a portal decision acts on, both locked (quote first, as
- * every quote decision does) so the checks hold until the writes commit. The
- * order must belong to the portal customer; anything else answers 404.
- */
 async function lockPortalDecision(
   ctx: OrgContext,
   customer: PortalQuoteCustomer,
@@ -851,7 +791,6 @@ export async function approveServiceOrderQuoteByPortalUser(
         eq(serviceOrderQuote.organizationId, ctx.org),
       ),
     );
-  // REQ-QPUB-003 [HIGH RISK]: a decided quote's public links stop working.
   await revokeActiveTokensForQuote(ctx.o, {
     organizationId: order.organizationId,
     quoteId,
@@ -884,8 +823,6 @@ export async function approveServiceOrderQuoteByPortalUser(
     },
     ctx.o,
   );
-  // REQ-SOEMAIL-071/072: enqueue inside the transaction for atomicity
-  // linkedCustomer is already tenant-scoped by the portal guard (REQ-075)
   const portalApprovedPayload = {
     serviceOrderId,
     quoteId,
@@ -925,10 +862,6 @@ export async function rejectServiceOrderQuoteByPortalUser(
     serviceOrderId,
     quoteId,
   );
-  // Mirrors rejectServiceOrderQuoteManually: only a quote still awaiting a
-  // decision may be rejected. Without this, a portal user could reject a quote
-  // that was already approved, throwing an OS in repair_in_progress back to
-  // quote_rejected.
   if (
     !canApproveServiceOrderQuote(quote.status) ||
     !SERVICE_ORDER_QUOTE_MACHINE.canTransition(quote.status, "reject")
@@ -949,7 +882,6 @@ export async function rejectServiceOrderQuoteByPortalUser(
         eq(serviceOrderQuote.organizationId, ctx.org),
       ),
     );
-  // REQ-QPUB-003 [HIGH RISK]: a decided quote's public links stop working.
   await revokeActiveTokensForQuote(ctx.o, {
     organizationId: order.organizationId,
     quoteId,
@@ -984,8 +916,6 @@ export async function rejectServiceOrderQuoteByPortalUser(
     },
     ctx.o,
   );
-  // REQ-SOEMAIL-071/072: enqueue inside the transaction for atomicity
-  // linkedCustomer is already tenant-scoped by the portal guard (REQ-075)
   const portalRejectedPayload = {
     serviceOrderId,
     quoteId,

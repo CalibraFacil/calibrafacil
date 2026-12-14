@@ -37,8 +37,6 @@ export function DashboardOrgSwitcher({
 
     activeOrganizationSwitches.add(organizationId)
     mark(DASHBOARD_CONTEXT_START_MARK)
-    // The session may still name another laboratory than the one this page
-    // chose, and anything fetched meanwhile came from it: reset with the switch.
     void switchActiveOrganization(queryClient, organizationId).finally(() => {
       activeOrganizationSwitches.delete(organizationId)
       setStoredDashboardOrganizationId(organizationId)
@@ -66,7 +64,6 @@ export function PersistDashboardOrgSelection({
   return null
 }
 
-/** Resets this tab's cache when another tab switches organization or unit. */
 export function CrossTabScopeSync() {
   const queryClient = useQueryClient()
 

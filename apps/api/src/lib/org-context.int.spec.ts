@@ -42,7 +42,6 @@ async function seedCustomer(): Promise<number> {
 
 describe("withOrg", () => {
   beforeEach(async () => {
-    // Jobs travel through app_queue_job, as in production.
     vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
     await truncateAll();
     await seedOrg({ orgId: LAB });

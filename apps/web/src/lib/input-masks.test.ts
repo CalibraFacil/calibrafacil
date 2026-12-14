@@ -27,7 +27,6 @@ describe('input masks', () => {
   it('accepts letters in CNPJ base positions but not the check digits', () => {
     const mask = resolveMask(cnpjMask.mask, '')
     if (!Array.isArray(mask)) throw new Error('expected array mask')
-    // position 0 (base) accepts a letter; position 16 (first DV) does not
     expect(maskAccepts(mask[0], 'A')).toBe(true)
     expect(maskAccepts(mask[16], 'A')).toBe(false)
     expect(maskAccepts(mask[16], '5')).toBe(true)

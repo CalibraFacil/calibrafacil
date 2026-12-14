@@ -137,8 +137,6 @@ const QuotePdfParamSchema = z.object({
 });
 const TokenParamSchema = z.object({ token: z.string().trim().min(16) });
 
-// The public (token) routes have no signed-in actor: the visitor's address and
-// browser go to the event log.
 function requestIp(c: ClientIpContext) {
   return clientIp(c);
 }
@@ -149,8 +147,6 @@ function requestUserAgent(c: {
   return c.req.header("user-agent") ?? null;
 }
 
-// Public token/code responses must never be cached or indexed (mirrors
-// withPublicCheckoutHeaders in public-commercial-checkout.ts).
 function withPublicNoStoreHeaders(c: {
   header(name: string, value: string): void;
 }) {
@@ -160,7 +156,6 @@ function withPublicNoStoreHeaders(c: {
 }
 
 const PREFIX = "/api/service-orders";
-// The portal routes service orders by the opaque publicId, not the serial id.
 const PORTAL_PREFIX = "/api/portal/service-orders";
 
 export const serviceOrdersRouter = createRouter<{
@@ -227,8 +222,6 @@ serviceOrdersRouter.get(
   },
 );
 
-// DOM-02 — REQ-DOM-REP-001: queue of repair OSs finalized with
-// "calibration required after repair" that don't have a calibration opened yet.
 serviceOrdersRouter.get(
   "/pending-calibration",
   ...withLabPermission({ service_order: ["read"] }),
@@ -281,9 +274,6 @@ mount(
   },
 );
 
-// Per-OS customer-communication log ("Comunicações"): merges the
-// email ledger + outbox into a timestamped audit trail. Read-only, same
-// permission as viewing the OS.
 mount(
   serviceOrdersRouter,
   PREFIX,
@@ -492,7 +482,6 @@ mount(
     const id = params.id;
     const evaluationId = params.evaluationId;
     const input = body;
-    // revisionReason is metadata about the edit, not a column on the row.
     const { revisionReason, ...values } = input;
     const data = await withOrg(member.organizationId, requestActor(c), (ctx) =>
       updateServiceOrderEvaluation(
@@ -821,10 +810,6 @@ mount(
     const summary = await buildPortalServiceOrderFinancialSummary({
       organizationId: linkedCustomer.labOrganizationId,
       serviceOrderId: id,
-      // The portal route has already scoped the order by org and linked
-      // customer. The shared financial read model still requires a unit
-      // scope, so keep it limited to the visible order's unit instead of
-      // inventing a broader client-side unit scope for portal users.
       scope: {
         activeUnitId: detail.unitId,
         accessibleUnitIds: [detail.unitId],
@@ -942,8 +927,6 @@ export const publicServiceOrderAccessRouter = createRouter<{
     zValidator("json", RedeemServiceOrderAccessCodeSchema),
     async (c) => {
       withPublicNoStoreHeaders(c);
-      // REQ-QPUB-014: throttled callers get 429 until the window elapses.
-      // REQ-QPUB-013: one generic 404 for every miss — no existence oracle.
       const data = await redeemServiceOrderAccessCode(
         c.req.valid("json").code,
         {
@@ -956,9 +939,6 @@ export const publicServiceOrderAccessRouter = createRouter<{
   )
   .get("/:token", zValidator("param", TokenParamSchema), async (c) => {
     withPublicNoStoreHeaders(c);
-    // REQ-QPUB-006: decided grants answer 410 with a stable reason code and
-    // no order/quote data; every other dead link stays a generic 404
-    // (REQ-QPUB-005).
     const data = await viewPublicServiceOrderAccess(
       c.req.valid("param").token,
       {

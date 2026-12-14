@@ -85,7 +85,6 @@ import {
 import { JobsViewSwitch } from '@/features/jobs/board/jobs-view-switch'
 import type { JobsView } from '@/features/jobs/board/board-search'
 
-// The pipeline board (`?view=board`, spec §3.2) loads only when chosen.
 const JobsBoardPage = lazy(() =>
   import('@/features/jobs/board/jobs-board-page').then((module) => ({
     default: module.JobsBoardPage,
@@ -94,11 +93,6 @@ const JobsBoardPage = lazy(() =>
 
 const JOBS_PAGE_SIZE = 25
 
-/**
- * The statuses with their own segment, in lifecycle order. The rest
- * (rendering, render failure, cancelled) live in the "Mais status" menu and
- * join the segments while one of them is the active filter.
- */
 const PRIMARY_STATUSES = [
   'DRAFT',
   'IN_PROGRESS',
@@ -118,11 +112,6 @@ const DUE_LABEL: Record<JobsListDue, MessageDescriptor> = {
 
 type StatusFilterValue = JobsListStatus | 'all'
 
-/**
- * View labels name the rows ("Aprovadas"), the badge one calibração's state
- * ("Aprovada"): both feminine, agreeing with the noun. The views panel uses
- * the same words (REJECTED is "Devolvidas" there and here).
- */
 const FILTER_LABEL: Record<JobsListStatus, MessageDescriptor> = {
   DRAFT: msg`Rascunhos`,
   IN_PROGRESS: msg`Em execução`,
@@ -134,16 +123,9 @@ const FILTER_LABEL: Record<JobsListStatus, MessageDescriptor> = {
   CANCELED: msg`Canceladas`,
 }
 
-/**
- * The calibrations page: the list, or the pipeline board with `?view=board`
- * ("Lista · Quadro" in the toolbar). Switching drops what only the other
- * view reads (the list's status tab and page, the board's grouping) and the
- * open peek.
- */
 export function JobsListPage({
   technician,
 }: {
-  /** `me`: only the jobs assigned to the signed-in user (the route's validated `?technician=`). */
   technician?: TechnicianScope
 } = {}) {
   const [view, setView] = useQueryState('view', parseAsStringLiteral(['board']))
@@ -209,10 +191,7 @@ function JobsList({
     'due',
     parseAsStringLiteral([...JOBS_LIST_DUE_FILTERS, '']).withDefault(''),
   )
-  // Written only to drop the scope; the value itself comes from the route.
   const [, setTechnicianParam] = useQueryState('technician')
-  // The box follows the keys; the list and its counts follow the committed
-  // (URL) value, which trails the last key by the debounce.
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -221,16 +200,11 @@ function JobsList({
     },
   })
   const committedSearch = search.trim()
-  // The desktop reads the list from its local store, which has no due
-  // filter (and searches other columns): the control is a cloud feature.
   const desktop = isDesktopRuntime()
   const dueFilterAvailable = !desktop
   const due = dueFilterAvailable ? dueFilter : ''
-  // The rarer statuses are counted only once someone opens the menu that
-  // lists them.
   const [filtersMenuOpened, setFiltersMenuOpened] = useState(false)
 
-  // A scoped list waits for the session rather than flash everyone's jobs.
   const enabled = !isContextSwitching && scope.ready
   const { data, isPlaceholderData, error, refetch, dataUpdatedAt } =
     useJobsListData({
@@ -252,8 +226,6 @@ function JobsList({
     rowCount: rows.length,
     onPageChange: (next) => void setPage(next),
   })
-  // Only a real answer to the current request: a placeholder carries another
-  // query's total.
   const settled = data !== undefined && !isPlaceholderData
   const { attention, pending: attentionPending } = useJobsAttention({
     enabled,
@@ -293,8 +265,6 @@ function JobsList({
     void setTechnicianParam(null)
     void setPage(1)
   }
-  // A header fact shows exactly what it counts: its own filter, nothing the
-  // list was narrowed by before.
   const showOnly = (filter: { status?: JobsListStatus; due?: JobsListDue }) => {
     searchBox.reset()
     void setSearch('')
@@ -333,7 +303,6 @@ function JobsList({
     (status) => view(status, i18n._(FILTER_LABEL[status])),
   )
 
-  // The applied filters beyond the view and the search, each removable.
   const chips: FilterChip[] = []
   if (technician) {
     chips.push({
@@ -352,10 +321,7 @@ function JobsList({
     })
   }
 
-  // The header names what needs someone; each fact shows only its rows.
   const facts: ListFact[] = []
-  // The facts count the whole lab: a list scoped to one technician leaves
-  // them out rather than mix two scopes in one header.
   if (attention && !technician) {
     if (attention.overdue > 0 && dueFilterAvailable) {
       facts.push({
@@ -437,8 +403,6 @@ function JobsList({
   )
 
   const filtered = Boolean(committedSearch || statusFilter || due || technician)
-  // A switch of laboratory shows the table's own skeleton, not the last
-  // laboratory's rows.
   const loading = isLoading || isContextSwitching
   const empty = !loading && rows.length === 0
 
@@ -447,9 +411,6 @@ function JobsList({
       {urlSync}
       {header}
       <ListFrame>
-        {/* One row at 1440 with the views panel open: a narrower search, the
-            filter as an icon (in the chips row once filters apply), "Salvar
-            visão" as an icon and only once the list is narrowed. */}
         <ListToolbar className="gap-1.5">
           <ListSearch
             value={searchBox.value}
@@ -476,8 +437,6 @@ function JobsList({
             personal={personalViews}
           />
           <JobsViewSwitch value="list" onValueChange={onViewChange} />
-          {/* With filters applied, "+ Filtro" in the chips row opens the
-              same menu, so the toolbar keeps its row. */}
           {dueFilterAvailable && chips.length === 0 ? (
             <ListToolbarEnd>
               <ListFilterMenu activeCount={due ? 1 : 0} compact>
@@ -583,7 +542,6 @@ function dueDateText(dueDate: string) {
   return t`Prazo ${date}`
 }
 
-/** One job on a phone: number and status, instrument, customer, due date. */
 function JobStackedRow({ job }: { job: Job }) {
   const signal = jobDueSignal(job)
   return (
@@ -603,7 +561,6 @@ function JobStackedRow({ job }: { job: Job }) {
       badge={<JobStatusBadge status={job.status} />}
       subtitle={job.assetName || t`Instrumento sem nome`}
       facts={[
-        // The tag is an identifier: its own fact, never cut with the name.
         job.assetTag ? (
           <span key="tag" className="font-mono">
             {job.assetTag}

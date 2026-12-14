@@ -43,7 +43,6 @@ function monthsLabel(months: number): string {
   return plural(months, { 0: "0 meses", one: "# mês", other: "# meses" });
 }
 
-/** "Estender para 24 meses": the action and the proposed interval, one sentence. */
 function suggestionLabel(
   action: NonNullable<IntervalInsight["recommendation"]>["action"],
   months: number,
@@ -70,12 +69,6 @@ function suggestionLabel(
   }
 }
 
-/**
- * Read-only reliability-based interval analysis (ILAC-G24 / NCSL RP-1). It only
- * SUGGESTS — the customer applies via the editor panel (§7.8.4.3). Regime-agnostic: a
- * legal-metrology asset is analyzed like any other; its regulation-fixed verification
- * periodicity is a separate, read-only track (see the legal-verification panel).
- */
 export function IntervalInsightPanel({
   assetId,
   currentIntervalMonths,
@@ -87,9 +80,6 @@ export function IntervalInsightPanel({
   const insight = query.data;
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  // REQ-ENGINE-APPLY: apply the suggestion (writes engine_applied + an auditable
-  // rationale citing the method). The customer confirming in the dialog IS their
-  // agreement — the dialog exists so the current → proposed change is explicit.
   const applyMutation = useSetAssetInterval(assetId, {
     onSuccess: () => {
       setConfirmOpen(false);
@@ -102,8 +92,6 @@ export function IntervalInsightPanel({
     if (!recommendation) return;
     applyMutation.mutate({
       intervalMonths: recommendation.proposedIntervalMonths,
-      // The rationale is the audit record of the change: the norms stay there.
-      // Stored as the change's audit record: written in the laboratory's language.
       // oxlint-disable-next-line calibra/no-unlocalized-strings
       rationale: t`Sugestão do motor de confiabilidade (ILAC-G24 / NCSL RP-1) aplicada — ${{ classification: insight?.classification }}, método ${{ method: recommendation.method }}.`,
       source: "engine",

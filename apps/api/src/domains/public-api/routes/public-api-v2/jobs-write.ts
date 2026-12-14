@@ -79,9 +79,6 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
             ctx.o,
           );
 
-          // The job, its audit entry and the caller's external id commit
-          // together (and with the idempotency record). A refusal of the
-          // creation throws and is answered by `mapError`, after the rollback.
           const created = await createCalibrationJob({
             organizationId: apiKey.organizationId,
             unitId,
@@ -143,8 +140,6 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
         },
         {
           mapError: (error) => {
-            // A refusal of createCalibrationJob is a typed DomainError: it
-            // answers its own status and code.
             if (error instanceof DomainError && error.status < 500) {
               return {
                 status: error.status,
@@ -154,9 +149,6 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
                 }),
               };
             }
-            // Anything else is an unexpected fault (a failed query's message carries the
-            // SQL and the bound row values): the key holder gets a fixed message, the
-            // cause goes to the redacted reporter.
             reportServerError(error, {
               surface: "public-api-v2",
               tags: {
@@ -204,8 +196,6 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
         );
       }
 
-      // Transport only: the policy is `editJob` (the same command the cloud
-      // PUT runs).
       const result = await editJob({
         actor: publicApiJobActor(apiKey, c),
         jobId: resolvedId,
@@ -326,9 +316,6 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
       }
 
       return withIdempotentCommand(c, input, async (afterCommit) => {
-        // Transport only: the policy is `executeJob` (the same command the
-        // cloud route and the desktop sync run). The results the client sent
-        // are not stored; they are recomputed from the data.
         const result = await executeJob({
           actor: publicApiJobActor(apiKey, c),
           jobId: resolvedId,
@@ -351,8 +338,6 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
         }
 
         const updated = result.job;
-        // `warnings`: standards of the saved snapshot that went stale; the
-        // results are saved, the submit will refuse until they are replaced.
         const body = { data: updated, warnings: result.warnings };
 
         afterCommit(() =>
@@ -401,9 +386,6 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
       }
 
       return withIdempotentCommand(c, input, async () => {
-        // Transport only: the policy is `submitJob`, the very command the
-        // cloud route and the desktop sync run (official calculation, scope,
-        // competence, environment, backdate and standards rules).
         const result = await submitJob({
           actor: publicApiJobActor(apiKey, c),
           jobId: resolvedId,

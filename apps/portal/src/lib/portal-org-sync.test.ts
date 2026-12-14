@@ -6,7 +6,6 @@ import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
 import { portalQueryKey } from "./portal-query-keys";
 import { watchOtherTabOrganization } from "./portal-org-sync";
 
-/** What the browser does in a tab that did NOT write the key. */
 function otherTabWrites(key: string, newValue: string | null) {
   window.dispatchEvent(new StorageEvent("storage", { key, newValue }));
 }

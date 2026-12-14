@@ -61,7 +61,6 @@ describe('initial graph measurement', () => {
       'assets/vendor-react-BBB.js': 'react'.repeat(100),
       'assets/vendor-charts-CCC.js': charts,
       'assets/index-DDD.css': 'a{}',
-      // Not referenced by index.html: a lazy route chunk.
       'assets/route-lazy.js': 'lazy'.repeat(5000),
     })
 

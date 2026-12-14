@@ -5,20 +5,8 @@ import type {
   RuntimeHealthSnapshot,
 } from '@calibra-facil/client-runtime'
 
-/**
- * Stitches the renderer's independent signals into the health snapshot the
- * shared availability evaluator consumes.
- *
- * The signals are deliberately kept apart until this point. "The last sync
- * failed" is not "the cloud is down", "the browser says offline" is not "the
- * local process died", and a 403 from the cloud is not a connectivity problem
- * at all. Collapsing them early is exactly what produced a desktop client that
- * disabled working buttons.
- */
-
 export type RuntimeHealthInputs = {
   isDesktop: boolean
-  /** `navigator.onLine`, only meaningful on desktop. */
   browserOnline: boolean
   sync: Pick<SyncStatusSnapshot, 'state' | 'lastSyncedAt'> &
     Partial<
@@ -27,18 +15,10 @@ export type RuntimeHealthInputs = {
         'lastError' | 'scheduler' | 'pendingOutboxCount' | 'conflictCount'
       >
     >
-  /** The Electron preload bridge is present. */
   hasBridge: boolean
-  /** The renderer failed to read local sync status at all. */
   localStatusUnreadable?: boolean
 }
 
-/**
- * Errors that mean "we could not reach the cloud", as opposed to "the cloud
- * answered and said no". A 401/403/409/422 is an authorization or domain
- * answer: the connection worked, so cloud actions must stay enabled and fail
- * with the server's own message.
- */
 const TRANSPORT_FAILURE =
   /fetch|network|timeout|dns|socket|econn|enotfound|tls|certificate|HTTP 5\d\d/i
 
@@ -51,18 +31,9 @@ export function isTransportFailureMessage(message: string | null | undefined) {
 export function classifyCloudReachability(
   inputs: RuntimeHealthInputs,
 ): CloudReachability {
-  // The browser talks to the cloud directly; it has no local fallback and no
-  // sync signal, so there is nothing to observe and nothing to gate.
   if (!inputs.isDesktop) return 'unknown'
 
   if (!inputs.browserOnline) return 'unreachable'
-
-  // Deliberately *not* treated as a cloud outage: `state: 'offline'` is the
-  // local sync runtime's own status. It is also what you get with
-  // `CALIBRA_SYNC_ENABLED=false`, and what the host reports before the local
-  // server can be read at all — while the cloud-auth proxy may be perfectly
-  // reachable. Equating the two would disable every cloud action in those
-  // configurations for requests that would have succeeded.
 
   const scheduler = inputs.sync.scheduler
   if (
@@ -84,16 +55,12 @@ export function classifyCloudReachability(
     return 'reachable'
   }
 
-  // Online, bridge present, nothing synced yet: no evidence either way. The
-  // evaluator treats this as available, which is the right default — a real
-  // request produces a better error than a pre-emptive denial.
   return 'unknown'
 }
 
 export function classifyLocalRuntimeHealth(
   inputs: RuntimeHealthInputs,
 ): LocalRuntimeHealth {
-  // Accurate rather than flattering: the browser has no local runtime at all.
   if (!inputs.isDesktop) return 'unavailable'
   if (!inputs.hasBridge) return 'unavailable'
   if (inputs.localStatusUnreadable) return 'unavailable'
@@ -110,8 +77,6 @@ export function buildRuntimeHealthSnapshot(
     isDesktop: inputs.isDesktop,
     cloud: classifyCloudReachability(inputs),
     localRuntime: classifyLocalRuntimeHealth(inputs),
-    // A sync cursor is what makes local-first reads answerable, and
-    // `lastSyncedAt` is the renderer-visible proxy for it.
     localCacheBootstrapped: inputs.isDesktop && status.lastSyncedAt !== null,
     pendingOutboxCount: status.pendingOutboxCount ?? 0,
     conflictCount: status.conflictCount ?? 0,

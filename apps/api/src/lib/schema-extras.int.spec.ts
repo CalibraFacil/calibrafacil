@@ -2,14 +2,6 @@ import { describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 
-/**
- * Harness guard. The integration template must carry every object of
- * packages/db/sql/schema-extras.sql, the same file `db:bootstrap` applies in
- * production. Before this guard the harness applied only a slice of it, so the
- * one-default-per-organization unique indexes were missing in tests and a second
- * default that production rejects (500) passed here. If a harness edit drops the
- * file again, these assertions fail.
- */
 describe("integration template carries schema-extras.sql (harness guard)", () => {
   it("REQ-HARNESS-001: the org-default partial unique indexes exist as UNIQUE partial indexes", async () => {
     const rows = await db.execute<{ indexname: string; indexdef: string }>(sql`

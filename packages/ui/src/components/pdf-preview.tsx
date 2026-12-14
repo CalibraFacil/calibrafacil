@@ -13,43 +13,18 @@ export { PdfViewer, type PdfViewerProps } from "./pdf-viewer";
 export { PdfLoadError };
 export type { PdfLoadErrorKind } from "./pdf-document";
 
-/**
- * The sheet of paper every preview sits on: white in both themes (it is the
- * document), rounded corners that clip the canvas, the coss soft shadow and a
- * hairline ring that keeps the edge visible on a white card.
- */
 export const PDF_PAPER_CLASS =
   "relative overflow-hidden rounded-lg bg-white shadow-md/5 ring-1 ring-black/8 dark:ring-white/12";
 
 export type PdfThumbnailProps = {
-  /**
-   * The PDF to show. `null` while the link is still being resolved (a
-   * presigned URL in flight): the skeleton shows and nothing is fetched.
-   */
   url: string | null;
-  /**
-   * Names the document when `url` changes without the file changing (a
-   * presigned link re-signed on refetch): same key, no reload.
-   */
   documentKey?: string;
-  /** What the document is, for the accessible name ("Certificado CAL-…"). */
   title: string;
-  /** Opens the full viewer. Without it the thumbnail is a plain image. */
   onOpen?: () => void;
-  /**
-   * Shown instead of the thumbnail when the PDF cannot be fetched or parsed
-   * (a storage without CORS, a CSP without the storage in `connect-src`, a
-   * broken file). Defaults to a card with an "Abrir PDF" link.
-   */
   renderFallback?: (error: PdfLoadError) => ReactNode;
   className?: string;
 };
 
-/**
- * Page 1 of a PDF as a sharp, fit-to-width image on white paper, with the
- * page count. pdf.js loads on first mount (its own chunk); the skeleton keeps
- * the page's shape meanwhile.
- */
 export function PdfThumbnail(props: PdfThumbnailProps) {
   if (!props.url) {
     return <PdfThumbnailSkeleton className={props.className} />;
@@ -131,8 +106,6 @@ function PdfThumbnailBody({
     </div>
   );
 
-  // The page count sits under the paper, never on it: any corner of a
-  // certificate page carries text (lab name, number, page footer).
   const pages =
     pageCount > 1 ? (
       <span className="mt-1.5 block text-center text-muted-foreground text-xs tabular-nums">

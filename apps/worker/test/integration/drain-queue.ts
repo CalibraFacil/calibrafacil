@@ -4,8 +4,6 @@ import {
   type WorkerEnv,
 } from "../../src/queue-runtime";
 
-// "Run to empty": what the poller does one batch per tick, repeated until a tick
-// finds nothing. `maxBatches` is a runaway guard. Returns the jobs processed.
 export async function drainQueue(
   env: WorkerEnv,
   config: QueueRuntimeConfig,

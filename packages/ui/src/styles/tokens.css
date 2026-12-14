@@ -1,41 +1,10 @@
-/*
- * Shared theme tokens and Tailwind source registration for @calibra-facil/ui.
- *
- * Import once from each app's stylesheet, after `@import "tailwindcss"`:
- *
- *   @import "@calibra-facil/ui/tokens.css";
- *
- * Everything here is a CSS variable, so an app re-themes the package by
- * overriding the variables in its own :root / .dark blocks — nothing in the
- * components hard-codes a colour.
- *
- * The palette is stock coss/ui (https://coss.com/ui): white surfaces, alpha
- * hairline borders, neutral text, 10px radius, four status tokens with a
- * `-foreground` text step each, the coss dark neutrals. Two changes from stock
- * coss (decisions D1 and D2 of the restructure): the primary action is ink
- * (near-black; near-white in dark) and the text face is Geist Sans (the apps
- * load the font). The Calibra blue is kept for the focus ring, selection,
- * links and the logo. `<html data-primary="brand">` switches the primary back
- * to the blue. --ink, --ink-2, --hairline, --hairline-2 and --hover are short
- * names for the coss neutrals that the record and queue primitives read.
- */
-
-/* shadcn's Tailwind layer: data-* variants, accordion keyframes, no-scrollbar. */
 @import "./shadcn.css";
 @import "./accreditation-seal.css";
-/* The table system: density tokens, the embedded recipe, the filter fade. */
 @import "./tables.css";
 
-/* Tailwind v4 scans the app's own sources only; the package's classes live in
-   a workspace dependency, so register it (path is relative to this file). */
 @source "../";
 @source not "../**/*.test.{ts,tsx}";
 
-/* ------------------------------------------------------------------ *
- * Palette (light): the coss/ui neutrals (white surfaces, alpha hairlines,
- * neutral-800 text). --ink, --ink-2, --hairline, --hairline-2 and --hover are
- * short names for those values, not a second palette.
- * ------------------------------------------------------------------ */
 :root {
   color-scheme: light;
 
@@ -51,14 +20,10 @@
   --hairline-2: --alpha(var(--color-black) / 10%);
   --hover: --alpha(var(--color-black) / 4%);
 
-  /* The Calibra blue: focus ring, selection, links, the logo. */
   --brand: oklch(0.488 0.243 264.376);
   --brand-soft: oklch(0.488 0.243 264.376 / 0.08);
   --brand-foreground: var(--color-white);
 
-  /* coss status tokens: the solid colour (dots, icons, borders, tints) and a
-     darker `-foreground` step that reads as text on a tinted surface.
-     red-600, not coss's red-500: white on it and it on white both reach 4.5:1. */
   --success: var(--color-emerald-500);
   --success-foreground: var(--color-emerald-700);
   --warning: var(--color-amber-500);
@@ -68,16 +33,11 @@
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
 
-  /* Primary action (decision D1): an ink fill with a white label. */
   --primary-foreground: var(--color-white);
 
-  /* coss radius: controls rounded-lg (10px), cards rounded-xl/2xl. */
   --radius: 0.625rem;
 }
 
-/* ------------------------------------------------------------------ *
- * Palette (dark): the coss dark neutrals.
- * ------------------------------------------------------------------ */
 .dark {
   color-scheme: dark;
 
@@ -95,7 +55,6 @@
   );
 
   --ink: var(--color-neutral-100);
-  /* 84% (coss uses 90%) so small muted hints reach 4.5:1 on dark cards. */
   --ink-2: color-mix(in srgb, var(--color-neutral-500) 84%, var(--color-white));
 
   --hairline: --alpha(var(--color-white) / 6%);
@@ -108,8 +67,6 @@
 
   --success-foreground: var(--color-emerald-400);
   --warning-foreground: var(--color-amber-400);
-  /* Bright enough to read as text on the dark page; the solid Button and Badge
-     `destructive` variants switch to red-700 for a white label. */
   --destructive: color-mix(
     in srgb,
     var(--color-red-500) 90%,
@@ -118,24 +75,15 @@
   --destructive-foreground: var(--color-red-400);
   --info-foreground: var(--color-blue-400);
 
-  /* Primary action in dark: a near-white fill with a near-black label. */
   --primary-foreground: var(--color-neutral-950);
 }
 
-/* ------------------------------------------------------------------ *
- * Aliases: the coss/ui names the components read, and the selection and
- * status shorthands. (--background, --card, --popover and --sidebar are
- * palette values, set per scheme above.) Declared for :root and .dark both, so a nested `.dark`
- * subtree re-resolves them against its own palette.
- * ------------------------------------------------------------------ */
 :root,
 .dark {
   --link: var(--brand);
   --focus: var(--brand);
 
-  /* Primary action: ink fill (variant A). */
   --primary: var(--ink);
-  /* Selection: the selected row bar, active tab underline, active rail marker. */
   --select: var(--brand);
   --select-bg: var(--brand-soft);
 
@@ -150,8 +98,6 @@
   --accent-foreground: var(--ink);
   --border: var(--hairline);
   --input: var(--hairline-2);
-  /* The focus ring is the brand blue: 3:1 is the non-text minimum on the
-     surface (WCAG 1.4.11); both schemes measure above it. */
   --ring: var(--brand);
   --sidebar-foreground: var(--ink-2);
   --sidebar-primary: var(--primary);
@@ -161,10 +107,6 @@
   --sidebar-border: var(--hairline);
   --sidebar-ring: var(--brand);
 
-  /* Signal tokens, kept as aliases of the status tokens for code that still
-     names them. `STATUS_TONE` (status-tone.ts) reads the status tokens
-     directly: ok = success, warning = warning, info = info,
-     critical = destructive, neutral = muted. */
   --signal-ok: var(--success);
   --signal-ok-text: var(--success-foreground);
   --signal-ok-icon: var(--success);
@@ -175,11 +117,6 @@
   --signal-warning-dot: var(--warning);
 }
 
-/* ------------------------------------------------------------------ *
- * Primary-action variant B: a brand-blue primary (the decision of PR #423).
- * Opt in with `<html data-primary="brand">`. Selection then moves to a
- * neutral fill and an ink bar, so it does not collide with the buttons.
- * ------------------------------------------------------------------ */
 :root[data-primary="brand"] {
   --primary: var(--brand);
   --primary-foreground: var(--brand-foreground);
@@ -188,14 +125,12 @@
 }
 
 .dark[data-primary="brand"] {
-  /* The light blue-400 fill with dark text, as before. */
   --primary: var(--color-blue-400);
   --primary-foreground: var(--color-neutral-950);
   --select-bg: oklch(1 0 0 / 0.07);
 }
 
 @theme inline {
-  /* The short names as utilities (text-ink-2, border-hairline, bg-hover, ...). */
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-hairline: var(--hairline);
@@ -226,22 +161,12 @@
   --color-signal-warning-dot: var(--signal-warning-dot);
 }
 
-/* ------------------------------------------------------------------ *
- * Type: Geist Sans for text, Geist Mono for codes and readings (the apps load
- * both fonts). Body text uses Tailwind's own sizes (`text-sm`, `text-base`); the
- * two utilities below are the only presets, because a record screen needs a
- * field label and one hero number.
- * ------------------------------------------------------------------ */
-
-/* A field label (sentence case, sans): the key over a value in record
-   headers, column heads and small section titles. */
 @utility text-label {
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 500;
 }
 
-/* The one hero number per screen: Geist Sans with tabular figures. */
 @utility text-readout {
   font-size: 2.25rem;
   line-height: 2.5rem;
@@ -258,25 +183,19 @@
     font-family: var(--font-mono);
   }
 
-  /* Numbers line up in tables, readouts and plates. */
   table {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Selection is brand blue. */
   ::selection {
     background: color-mix(in oklab, var(--brand) 22%, transparent);
   }
 
-  /* A page with a sticky FormActions save bar: focus scrolling (Tab,
-     scrollIntoView) keeps the focused field above the bar instead of under it. */
   html:has([data-slot="form-actions"][data-sticky]) {
     scroll-padding-bottom: 5rem;
   }
 }
 
-/* coss Skeleton shimmer: a highlight band sweeping across the muted fill.
-   Static under reduced motion. */
 @keyframes skeleton {
   to {
     background-position: -200% 0;
@@ -291,7 +210,6 @@
   }
 }
 
-/* coss toast: success pulse / error shake replayed on repeated toasts. */
 @theme {
   --animate-toast-success-odd: toast-success-odd 0.32s
     cubic-bezier(0.5, 1, 0.89, 1);

@@ -15,8 +15,6 @@ import type { Env } from "./server/env";
 export function createApiApp() {
   const app = new Hono<{ Bindings: Env }>();
 
-  // First, so the request id, the access log and the counters see every answer
-  // (including a CORS preflight, a 403 of the origin guard or a 429).
   applyRequestObservability(app);
   applyCors(app);
   applySecurityHeaders(app);

@@ -85,7 +85,6 @@ describe('ServiceOrderFinancialProperty (the rail\'s "Faturamento")', () => {
     renderProperty({ status: blocked, matters: false })
     const detail = screen.getByText('Serviço sem preço ou mapeamento')
     expect(detail.className).toContain('text-muted-foreground')
-    // No provider freshness note ("Status local") in the rail.
     expect(screen.queryByText('Sincronizado')).toBeNull()
     cleanup()
     renderProperty({ status: blocked, matters: true })

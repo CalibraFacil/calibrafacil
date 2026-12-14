@@ -6,8 +6,6 @@ import {
 } from '@/features/finance/analytics-search'
 import { getDashboardRedirectTarget } from '@/app/router/route-registry'
 
-// Folded into the Análises page; the old URL keeps working, and so does its
-// `?class=` filter.
 export const Route = createFileRoute('/dashboard/finance/revenue-leakage')({
   validateSearch: validateAnalyticsSearch,
   beforeLoad: ({ search }) => {

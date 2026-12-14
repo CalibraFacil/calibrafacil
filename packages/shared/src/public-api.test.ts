@@ -17,7 +17,6 @@ describe("truncateUtf8Bytes", () => {
     for (const unit of ["é", "€", "😀", "日本語", "aé€😀"]) {
       const out = truncateUtf8Bytes(unit.repeat(1000), 512);
       expect(bytes(out)).toBeLessThanOrEqual(512);
-      // Whole characters only: the cut text is a prefix made of whole units' characters.
       expect(unit.repeat(1000).startsWith(out)).toBe(true);
       expect(bytes(out)).toBeGreaterThan(512 - 4);
       expect(out).not.toContain("�");

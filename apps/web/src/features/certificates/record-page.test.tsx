@@ -69,7 +69,6 @@ import { expectRecordSkeleton } from '@/components/record/record-skeleton-test-s
 
 import { CertificateRecordPage } from './record-page'
 
-// cmdk (the "⋯" action panel) measures items and scrolls the active one.
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
@@ -117,13 +116,11 @@ describe('CertificateRecordPage', () => {
   it('an issued certificate: one title line, the revision once in the properties, "Baixar certificado" as the rail primary (as on the calibration), lifecycle commands in the panel', () => {
     renderRecord({ status: 'APPROVED' })
 
-    // The numbering's title; the number is the calibration code.
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
       'Certificado CAL-0007',
     )
     const header = screen.getByRole('region', { name: 'Dados do certificado' })
     expect(within(header).getByText('Vigente')).toBeTruthy()
-    // The title carries the code: it is not repeated beside it.
     expect(within(header).getAllByText(/CAL-0007/)).toHaveLength(1)
     const properties = screen.getByRole('region', { name: 'Propriedades' })
     expect(within(properties).getByText('Rev. 0')).toBeTruthy()
@@ -137,7 +134,6 @@ describe('CertificateRecordPage', () => {
     ).toHaveLength(1)
     expect(screen.queryByText(/Baixar PDF/)).toBeNull()
     expectRecordSkeleton({ primary: 'Baixar certificado' })
-    // Immutable: there is no edit, only the lifecycle commands.
     expect(screen.queryByRole('button', { name: /editar/i })).toBeNull()
     const options = panelOptions()
     expect(
@@ -235,7 +231,6 @@ describe('CertificateRecordPage', () => {
     const ask = screen.queryByRole('button', {
       name: 'Consultar a liberação',
     })
-    // A role that may read the release asks for it; nobody else sees it.
     if (ask) {
       fireEvent.click(ask)
       await vi.waitFor(() =>

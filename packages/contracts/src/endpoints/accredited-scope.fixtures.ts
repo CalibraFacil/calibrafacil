@@ -3,12 +3,6 @@ import type {
   AccreditedScopeResponse,
 } from "./accredited-scope";
 
-/**
- * Contract-valid example payloads for the accredited-scope endpoints, for tests
- * in any package. `accredited-scope.test.ts` parses every builder against its
- * response schema.
- */
-
 export function buildAccreditedScopeLine(
   overrides: Partial<AccreditedScopeLine> = {},
 ): AccreditedScopeLine {

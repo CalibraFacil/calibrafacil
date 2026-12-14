@@ -8,17 +8,10 @@ import { notFound } from "../../lib/domain-errors";
 import { orgDb } from "../../lib/org-db";
 import { buildUnitScopeCondition } from "../../lib/units";
 
-/** The 404 of every job route: no job of this laboratory and unit scope matches. */
 export function jobNotFound() {
   return notFound("job_not_found", "Job nao encontrado");
 }
 
-/**
- * The job a route identifier names (a numeric id or the certificate number), in
- * the caller's organization and unit scope; `null` when none matches. Reads
- * through the caller's org-bound handle when it passes one, else in a short
- * transaction of its own that names the laboratory (row-level security).
- */
 export async function resolveJobRouteId(
   identifier: string,
   memberData: MemberData,
@@ -46,7 +39,6 @@ export async function resolveJobRouteId(
   return job?.id ?? null;
 }
 
-/** The id of the job a route parameter names; throws 404 when none matches. */
 export async function requireJobRouteId(
   identifier: string,
   memberData: MemberData,

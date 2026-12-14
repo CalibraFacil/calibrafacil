@@ -24,14 +24,7 @@ export interface OotNotificationEmailProps {
   ackUrl: string;
   logoSrc?: string;
   brand?: EmailBrand;
-  /**
-   * "as_found" (default when absent): the customer's instrument was found
-   * out of tolerance during its calibration. "standard_recall": the lab's
-   * reference standard used in the calibration was later found out of
-   * tolerance, so the issued certificate may be affected.
-   */
   kind?: "as_found" | "standard_recall";
-  /** Reference standard name (standard_recall variant). */
   standardName?: string;
 }
 

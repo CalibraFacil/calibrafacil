@@ -53,19 +53,6 @@ export function buildCertifiedValueOptions({
   return options
 }
 
-/**
- * Discipline-agnostic per-row certified-value options. This is the core of
- * buildMassCompositionOptions WITHOUT the mass-only bits: no composition
- * profiles, no buoyancy, no `isMassMeasurementUnit`/mass-unit gating. Each
- * non-profile certifiedValue of each standard becomes one option carrying
- * { value, uncertainty, coverageFactor (falling back to standard.coverageFactor),
- * drift, unit }, converted to the asset display unit via the same generic
- * helpers. Used to fill `role:"standard_value"` columns for any quantity
- * (force/voltage/frequency/etc.).
- *
- * Kept fully separate from the mass path: buildMassCompositionOptions is left
- * byte-identical.
- */
 export function buildStandardCertifiedValueOptions({
   standardsData,
   convertValueToDisplayUnit,
@@ -84,8 +71,6 @@ export function buildStandardCertifiedValueOptions({
     if (!standard.certifiedValues?.length) continue
 
     standard.certifiedValues.forEach((certifiedValue, certifiedValueIndex) => {
-      // Composition profiles are a mass-only concept; skip them in the generic
-      // path (one option fills one row).
       if (certifiedValue.compositionProfile === true) return
 
       const coverageFactor =
@@ -253,7 +238,6 @@ export function buildMassCompositionOptions({
 
 const MASS_PROFILE_CLASS_RE = /\b([EFM][12])\b/i
 
-/** Derive the mass class (M1/M2/F1/…) from a standard's model label. */
 export function classOfStandard(standard: {
   model?: string | null
 }): string | null {
@@ -261,13 +245,6 @@ export function classOfStandard(standard: {
   return match ? match[1].toUpperCase() : null
 }
 
-/**
- * Reconstitute the composition-profile buildup entries onto each standard's
- * certifiedValues from the normalized mass_composition_profile catalog (profiles
- * are not stored in certified_values). Each standard receives the catalog
- * profiles of its own class, in the CertifiedValue shape
- * buildMassCompositionOptions and its standardIds aggregation read.
- */
 export function attachCompositionProfiles(
   standards: ReferenceStandard[],
   profiles: MassCompositionProfileDto[],

@@ -5,26 +5,18 @@ import { describe, expect, it } from "vitest";
 
 import { SPEC_CATALOG } from "./spec-catalog";
 
-// The catalog is a copy of the lab's asset-type seed
-// (`packages/db/src/seed-asset-types.ts`): the portal cannot import it (the
-// seed pulls in the database client), so this guard reads the seed's source
-// and checks every field it defines has a catalog entry. A new field on a type
-// fails here instead of showing up in the rail as an unlabelled, unit-less row.
-
 const seedPath = join(
   dirname(fileURLToPath(import.meta.url)),
   "../../../../..",
   "packages/db/src/seed-asset-types.ts",
 );
 
-/** slug → field keys, read from the seed's `slug: "…"` and field `key: "…"` lines. */
 function seedFieldKeys(): Map<string, Array<string>> {
   return new Map(
     [...seedFields()].map(([slug, fields]) => [slug, [...fields.keys()]]),
   );
 }
 
-/** slug → key → field type, read from the same lines plus each field's `type: "…"`. */
 function seedFields(): Map<string, Map<string, string>> {
   const source = readFileSync(seedPath, "utf8");
   const types = new Map<string, Map<string, string>>();

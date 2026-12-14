@@ -1,16 +1,3 @@
-/**
- * public-api-v2-status-cas.int.spec.ts — real-Postgres proof that every
- * calibration_job write of the public API v2 job routes (PATCH /jobs/:id,
- * POST /jobs/:id/results, /submit, /reject) is a compare-and-set that carries
- * the caller's organization and commits together with its audit row.
- *
- *   REQ-CAS-1  the UPDATE matches on the validated status AND organization_id;
- *              zero rows → 409 job_status_conflict, never a silent success
- *   REQ-CAS-2  the UPDATE and its job_audit_log insert share one transaction
- *   REQ-CAS-3  non-status writes (PATCH data) carry the same guards
- *   REQ-CAS-4  the happy path is unchanged (same status, same body shape)
- */
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { publicApiV2Router } from "./public-api-v2";
 import { db } from "@calibra-facil/db";
@@ -50,13 +37,9 @@ async function seedApiKey(params: {
 
 type Site = {
   name: string;
-  /** Audit action the route writes with its status/data change. */
   action: string;
-  /** Status the job is in when the route legitimately runs. */
   from: JobStatus;
-  /** Status another actor moves the job to between the route's read and write. */
   rival: JobStatus;
-  /** Status after the happy path. */
   to: JobStatus;
   send: (rawKey: string, jobId: number, key: string) => Promise<Response>;
 };
@@ -139,8 +122,6 @@ async function seedWorld(from: JobStatus) {
   });
   await db
     .update(calibrationJob)
-    // The results and submit routes run the official execution of the job's
-    // compiled method (the one submit/execute command), so the job carries one.
     .set({ status: from, methodSnapshot: executableMethodSnapshot() })
     .where(eq(calibrationJob.id, jobId));
   return { orgA, orgB, keyA, keyB, jobId };

@@ -16,7 +16,6 @@ import { formatCertifiedNumber } from '@/features/standards/uncertainty'
 import { standardNextStep } from '@/features/standards/peek-model'
 import { describeStandardValidity } from '@/features/standards/validity'
 
-/** The standard's next step, with its link to the standard's page. */
 function standardPeekNext(
   standard: ReferenceStandard,
   routeId: string,
@@ -38,7 +37,6 @@ function standardPeekNext(
   }
 }
 
-/** The peek of a reference standard: its certificate, validity and uncertainty. */
 export function StandardPeek({
   peek,
   id,

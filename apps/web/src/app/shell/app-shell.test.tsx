@@ -12,7 +12,6 @@ import {
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// — The world the shell reads: route, role, connectivity —
 type World = {
   routeId: string
   pathname: string
@@ -170,7 +169,6 @@ describe('AppShell', () => {
     world.isLabManager = false
     at('/dashboard/jobs', { status: 'REJECTED', technician: 'me' })
     renderShell()
-    // By path the jobs list belongs to Operação.
     expect(panel()?.getAttribute('aria-label')).toBe('Visões: Operação')
 
     fireEvent.click(screen.getByRole('link', { name: /^Meu trabalho/ }))
@@ -210,7 +208,6 @@ describe('AppShell', () => {
       name: 'Config. (Configurações)',
     })
     expect(settings.getAttribute('aria-current')).toBe('page')
-    // Search and create move to the rail meanwhile.
     expect(screen.getByRole('button', { name: 'Buscar' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Novo' })).toBeTruthy()
   })
@@ -234,11 +231,8 @@ describe('AppShell', () => {
     world.offline = true
     renderShell()
     const row = (name: RegExp) => screen.getByRole('link', { name })
-    // A status filter is answered by the local list...
     expect(row(/^Em revisão/).getAttribute('aria-disabled')).toBeNull()
-    // ...a due filter is not (the local list would show every job)...
     expect(row(/^Atrasadas/).getAttribute('aria-disabled')).toBe('true')
-    // ...and requests are a cloud-only list.
     expect(row(/^Entrada · triagem/).getAttribute('aria-disabled')).toBe('true')
   })
 

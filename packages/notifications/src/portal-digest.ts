@@ -1,5 +1,3 @@
-// Opt-in due-calibration digest for client-portal users (see the section below).
-
 import {
   getEmailLogoSrc,
   getLabEmailBrand,
@@ -47,24 +45,12 @@ import {
 } from "@calibra-facil/email";
 import { log } from "./log";
 
-// =============================================================================
-// PORTAL DUE-CALIBRATION DIGEST
-// =============================================================================
-// Opt-in summary email for client-portal users: their instruments that are
-// overdue or due within the next 30 days, branded as the lab. Fired by the
-// daily portal-digest cron via the PORTAL_DIGEST background job; which users
-// receive it on a given run is decided by `portalDigestFrequenciesFor` (DAILY
-// every run, WEEKLY on Mondays UTC) against `notification_preference.
-// digest_frequency` — this is that dormant column's first consumer.
-
-/** Instruments listed in the email body; the rest become "e mais N". */
 const PORTAL_DIGEST_MAX_ITEMS = 15;
 
 export type PortalDigestRunResult = {
   recipients: number;
   sent: number;
   skippedEmpty: number;
-  /** Recipients skipped because their address is on the suppression ledger. */
   suppressed: number;
   errors: number;
 };
@@ -84,11 +70,6 @@ function describePortalDigestDue(
   return `Vence em ${days} ${days === 1 ? "dia" : "dias"} (${dateLabel})`;
 }
 
-/**
- * Portal base URL for a lab: its verified custom portal domain when active,
- * otherwise the default portal host. (Plan entitlement is not re-checked here
- * — a stale-but-still-bound domain only changes which host serves the link.)
- */
 async function getPortalDigestBaseUrl(
   labOrganizationId: string,
 ): Promise<string> {
@@ -130,11 +111,6 @@ export async function sendPortalDueDigests(
 
   const frequencies = portalDigestFrequenciesFor(now);
 
-  // A digest recipient is a (user, scope) pair where the scope is the set of
-  // branch customers to aggregate. Branch-org members scope to their one
-  // customer; group-org members scope to all of the group's branches (one
-  // consolidated digest). The "client_user" literal mirrors PORTAL_ACCESS_ROLES
-  // (packages/auth/src/access.ts), which this package doesn't depend on.
   type DigestRecipient = {
     userId: string;
     email: string | null;
@@ -204,7 +180,7 @@ export async function sendPortalDueDigests(
         lte(asset.nextCalibrationDate, soon),
       );
 
-      // oxlint-disable-next-line eslint/no-await-in-loop -- digests are sent sequentially per recipient on purpose (cron job, small volume).
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const [counts] = await inOrg(recipient.labOrganizationId, (o) =>
         o
           .select({
@@ -223,7 +199,7 @@ export async function sendPortalDueDigests(
       const overdueCount = counts?.overdue ?? 0;
       const dueSoonCount = total - overdueCount;
 
-      // oxlint-disable-next-line eslint/no-await-in-loop -- sequential per recipient (see above).
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const dueAssets = await inOrg(recipient.labOrganizationId, (o) =>
         o
           .select({
@@ -259,25 +235,21 @@ export async function sendPortalDueDigests(
 
       let emailBrand = brandByLab.get(recipient.labOrganizationId);
       if (!brandByLab.has(recipient.labOrganizationId)) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- cached per lab across the run.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         emailBrand = await getLabEmailBrand(recipient.labOrganizationId);
         brandByLab.set(recipient.labOrganizationId, emailBrand);
       }
 
       let portalBaseUrl = portalUrlByLab.get(recipient.labOrganizationId);
       if (!portalBaseUrl) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- cached per lab across the run.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         portalBaseUrl = await getPortalDigestBaseUrl(
           recipient.labOrganizationId,
         );
         portalUrlByLab.set(recipient.labOrganizationId, portalBaseUrl);
       }
 
-      // The digest is marketing-class mail: never send it to an address on the
-      // suppression ledger (a Resend complaint / hard bounce, fed by the webhook).
-      // isEmailSuppressed normalizes the address and also honours
-      // the broader 'all' scope. Per-recipient lookup is fine at cron volume.
-      // oxlint-disable-next-line eslint/no-await-in-loop -- sequential per recipient (see above).
+      // oxlint-disable-next-line eslint/no-await-in-loop
       if (await isEmailSuppressed(recipient.email, "all")) {
         result.suppressed += 1;
         continue;
@@ -289,9 +261,6 @@ export async function sendPortalDueDigests(
         overdueCount > 0
           ? `${portalBaseUrl}/assets?dueStatus=overdue`
           : `${portalBaseUrl}/calendar`;
-      // The digest is a marketing-class email: expose a native unsubscribe via
-      // the portal notification-settings page (one-click List-Unsubscribe-Post
-      // is out of scope here).
       const unsubscribeUrl = `${portalBaseUrl}/settings/notifications`;
 
       const emailElement = PortalDueDigestEmail({
@@ -306,7 +275,7 @@ export async function sendPortalDueDigests(
         brand: emailBrand,
       });
 
-      // oxlint-disable-next-line eslint/no-await-in-loop -- sequential per recipient (see above).
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const html = await render(emailElement);
 
       const overdueLabel = `${overdueCount} ${overdueCount === 1 ? "vencida" : "vencidas"}`;
@@ -316,7 +285,7 @@ export async function sendPortalDueDigests(
         dueSoonCount > 0 ? dueSoonLabel : null,
       ].filter(Boolean);
 
-      // oxlint-disable-next-line eslint/no-await-in-loop -- sequential per recipient (see above).
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const delivery = await sendPlatformEmail({
         from: formatFromEmail(fromEmail, emailBrand),
         to: recipient.email,

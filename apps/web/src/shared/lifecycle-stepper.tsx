@@ -8,14 +8,6 @@ export type LifecycleStage<TValue extends string> = {
   label: string
 }
 
-/**
- * The stages of a controlled record's lifecycle, in order: the ones behind it
- * are done (tick), the current one is marked (clock, "etapa atual" for screen
- * readers), the rest are still ahead. `complete` marks every stage done (a
- * closed CAPA, an active competence). State is never colour alone: each stage
- * carries an icon or a spoken status. On a phone only the current label is
- * shown.
- */
 export function LifecycleStepper<TValue extends string>({
   stages,
   current,
@@ -41,7 +33,6 @@ export function LifecycleStepper<TValue extends string>({
       {stages.map((stage, index) => {
         const done = complete || index < currentIndex
         const active = !complete && index === currentIndex
-        // A phone shows one label: the current stage, or the last once complete.
         const labelOnPhone = active || (complete && index === stages.length - 1)
         return (
           <li

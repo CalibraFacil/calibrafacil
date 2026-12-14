@@ -1,27 +1,8 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-/**
- * FALLBACK for the specification fields of each instrument type. The portal's
- * asset response carries the live blueprint (`assetTypeDefinition`: label,
- * field type, fixed unit, read through `lib.ts`), and that wins. This copy of
- * the lab's seed (`packages/db/src/seed-asset-types.ts`, the only writer of
- * `asset_type`) answers when the response has no definition (an older cached
- * payload, a type the API sent without one), and it alone knows the
- * `unitFrom` rule below, which the blueprint cannot express.
- */
-
 type SpecFieldType = "text" | "number" | "select" | "weighing_ranges";
 
-/**
- * `type` decides how a value reads: only a `number` field gets pt-BR number
- * formatting (a `text` registration "00123" stays "00123"). `unit` is fixed by
- * the type. `unitFrom` names a sibling field that stores the unit the lab
- * chose for this instrument (a manometer's `pressureUnit`, a dynamometer's
- * `forceUnit`): the value is shown in that unit, and without one stored it
- * shows no unit rather than a wrong one (the blueprint's own `unit` for those
- * fields is only a default and is ignored).
- */
 export type SpecField = {
   type: SpecFieldType;
   label: MessageDescriptor;

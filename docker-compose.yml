@@ -1,23 +1,3 @@
-# Local development infrastructure for Calibra Fácil.
-#
-#   pnpm setup:dev   # first run: env files, `docker compose up`, migrations, seed
-#   pnpm dev         # web :5173, portal :5174, api :3000
-#
-# Every service stands in for a cloud dependency of the production deployment,
-# so no external account is needed to develop:
-#
-#   postgres       PostgreSQL 17 (production: any managed Postgres). `calibra` is the
-#                  table OWNER (migrations, seeds, DATABASE_OWNER_URL); the app connects
-#                  as `calibra_app`, whose login `pnpm setup:dev` (db:bootstrap) creates
-#                  once the schema exists, so row-level security binds it like in production
-#   s3             S3-compatible object storage (production: the Versity gateway of deploy/compose.yaml, or any S3 store)
-#   mailpit        SMTP server + inbox for every email the app sends —
-#                  http://localhost:8025
-#   gotenberg      HTML → PDF rendering for certificates and documents
-#
-# Host ports are deliberately uncommon to avoid clashing with services you may
-# already run; override any of them with the variables below (e.g. in a
-# root-level .env file read by docker compose).
 name: calibra-facil
 
 services:
@@ -32,15 +12,12 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      # TCP (not the Unix socket): during first-time initialisation the image runs
-      # a temporary socket-only server, which must not count as ready.
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U calibra -d calibra"]
       interval: 2s
       timeout: 3s
       retries: 30
 
   s3:
-    # Versity S3 Gateway (Apache-2.0) serving a plain directory over the S3 API.
     image: versity/versitygw:v1.11.0
     environment:
       ROOT_ACCESS_KEY: calibra

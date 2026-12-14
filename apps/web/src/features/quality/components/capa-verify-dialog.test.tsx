@@ -33,7 +33,6 @@ const NOTES = 'Revisão de 20 calibrações sem recorrência.'
 describe('VerifyDialog (REQ-CAPA effectiveness check)', () => {
   it('has no preset outcome: two explicit buttons, neither enabled before the notes are written', () => {
     renderDialog()
-    // The old ineffective-by-default switch is gone.
     expect(screen.queryByRole('switch')).toBeNull()
     const confirm = screen.getByRole('button', { name: 'Confirmar eficácia' })
     const ineffective = screen.getByRole('button', {
@@ -120,7 +119,6 @@ describe('VerifyDialog (REQ-CAPA effectiveness check)', () => {
     const confirm = screen.getByRole('button', { name: /Confirmar eficácia/ })
     expect(ineffective.hasAttribute('data-loading')).toBe(true)
     expect(confirm.hasAttribute('data-loading')).toBe(false)
-    // Both stay inert (and focusable) while the request runs.
     fireEvent.click(confirm)
     fireEvent.click(ineffective)
     expect(onSubmit).toHaveBeenCalledTimes(1)

@@ -1,8 +1,3 @@
-/**
- * PDF Signing with PAdES standard for ICP-Brasil certificates
- * ISO 17025 Clause 7.8.2.1(q) compliance
- */
-
 import { SignPdf } from "@signpdf/signpdf";
 import { P12Signer } from "@signpdf/signer-p12";
 import { pdflibAddPlaceholder } from "@signpdf/placeholder-pdf-lib";
@@ -18,19 +13,14 @@ import type {
 } from "./types.js";
 import { SigningError } from "./types.js";
 
-/**
- * Parse a PKCS#12 file and extract certificate information
- */
 export function parsePkcs12(
   p12Buffer: Buffer,
   password: string,
 ): CertificateInfo {
   try {
-    // Decode PKCS#12
     const p12Asn1 = forge.asn1.fromDer(p12Buffer.toString("binary"));
     const p12 = forge.pkcs12.pkcs12FromAsn1(p12Asn1, password);
 
-    // Extract certificate bags
     const certBagOid = forge.pki.oids.certBag;
     if (typeof certBagOid !== "string") {
       throw new SigningError("Certificate bag OID not found", "INVALID_P12");
@@ -44,7 +34,6 @@ export function parsePkcs12(
       );
     }
 
-    // Extract key bags
     const keyBagOid = forge.pki.oids.pkcs8ShroudedKeyBag;
     if (typeof keyBagOid !== "string") {
       throw new SigningError("Private key bag OID not found", "INVALID_P12");
@@ -58,7 +47,6 @@ export function parsePkcs12(
       );
     }
 
-    // Get the end-entity certificate (the one with the private key)
     const firstCertBag = certBagList[0];
     const firstKeyBag = keyBagList[0];
     if (!firstCertBag?.cert || !firstKeyBag?.key) {
@@ -70,13 +58,11 @@ export function parsePkcs12(
     const cert = firstCertBag.cert;
     const privateKey = firstKeyBag.key;
 
-    // Build certificate chain (excluding the end-entity)
     const chain = certBagList
       .slice(1)
       .map((bag: { cert?: forge.pki.Certificate }) => bag.cert!)
       .filter(Boolean);
 
-    // Extract subject information - access the attributes array
     const subjectCn = extractCn(cert.subject.attributes);
     const issuerCn = extractCn(cert.issuer.attributes);
     const subjectCpfCnpj = extractCpfCnpj(cert.subject.attributes);
@@ -95,7 +81,6 @@ export function parsePkcs12(
   } catch (error) {
     if (error instanceof SigningError) throw error;
 
-    // Check for wrong password error
     const errorMsg = error instanceof Error ? error.message : String(error);
     if (
       errorMsg.includes("Invalid password") ||
@@ -112,30 +97,20 @@ export function parsePkcs12(
   }
 }
 
-/**
- * Extract Common Name (CN) from certificate subject/issuer
- */
 function extractCn(attributes: forge.pki.CertificateField[]): string {
   const cn = attributes.find((attr) => attr.shortName === "CN");
   return cn ? String(cn.value) : "Unknown";
 }
 
-/**
- * Extract CPF or CNPJ from certificate subject
- * ICP-Brasil certificates include CPF/CNPJ in specific OIDs
- */
 function extractCpfCnpj(
   attributes: forge.pki.CertificateField[],
 ): string | null {
-  // ICP-Brasil OIDs for CPF and CNPJ
-  const OID_CPF = "2.16.76.1.3.1"; // OID for CPF in ICP-Brasil
-  const OID_CNPJ = "2.16.76.1.3.3"; // OID for CNPJ in ICP-Brasil
+  const OID_CPF = "2.16.76.1.3.1";
+  const OID_CNPJ = "2.16.76.1.3.3";
 
   for (const attr of attributes) {
     if (attr.type === OID_CPF || attr.type === OID_CNPJ) {
       const value = String(attr.value);
-      // CPF is typically in format: DDMMYYYYCPF (11 digits at end)
-      // CNPJ is typically in format: DDMMYYYYCNPJ (14 digits at end)
       const match = value.match(/(\d{11}|\d{14})$/);
       if (match && match[1]) {
         return formatCpfCnpj(match[1]);
@@ -143,7 +118,6 @@ function extractCpfCnpj(
     }
   }
 
-  // Fallback: try to extract from CN
   const cn = extractCn(attributes);
   const cpfMatch = cn.match(/CPF[:\s]*(\d{11})/i);
   if (cpfMatch && cpfMatch[1]) return formatCpfCnpj(cpfMatch[1]);
@@ -154,15 +128,10 @@ function extractCpfCnpj(
   return null;
 }
 
-/**
- * Format CPF or CNPJ with punctuation
- */
 function formatCpfCnpj(value: string): string {
   if (value.length === 11) {
-    // CPF: 000.000.000-00
     return value.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
   } else if (value.length === 14) {
-    // CNPJ: 00.000.000/0000-00
     return value.replace(
       /(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,
       "$1.$2.$3/$4-$5",
@@ -171,9 +140,6 @@ function formatCpfCnpj(value: string): string {
   return value;
 }
 
-/**
- * Validate certificate is within validity period
- */
 export function validateCertificateValidity(certInfo: CertificateInfo): void {
   const now = new Date();
 
@@ -192,31 +158,10 @@ export function validateCertificateValidity(certInfo: CertificateInfo): void {
   }
 }
 
-/**
- * Calculate SHA-256 hash of a buffer
- */
 function calculateSha256(buffer: Uint8Array | Buffer): string {
   return createHash("sha256").update(buffer).digest("hex");
 }
 
-/**
- * Sign a PDF document with an ICP-Brasil certificate
- *
- * @param pdfBuffer - The unsigned PDF as Uint8Array or Buffer
- * @param options - Signing options including certificate and password
- * @returns Signed PDF and signature metadata
- *
- * @example
- * ```typescript
- * const p12Buffer = decryptBinary(encryptedP12, signingMasterKey);
- *
- * const { signedPdf, metadata } = await signPdf(unsignedPdf, {
- *   p12Buffer,
- *   password: 'certificate-password',
- *   reason: 'Certificado de Calibracao',
- * });
- * ```
- */
 export async function signPdf(
   pdfBuffer: Uint8Array | Buffer,
   options: SigningOptions,
@@ -226,14 +171,12 @@ export async function signPdf(
 
   const pdfDoc = await PDFDocument.load(pdfBuffer);
 
-  // Add signature placeholder with PAdES settings
   pdflibAddPlaceholder({
     pdfDoc,
     reason: options.reason || "Certificado de Calibracao",
     location: options.location || "Brasil",
     contactInfo: options.contactInfo || "",
     name: certInfo.subjectCn,
-    // Placeholder size - needs to be large enough for the signature
     signatureLength: 8192,
   });
 
@@ -266,10 +209,6 @@ export async function signPdf(
   };
 }
 
-/**
- * Get certificate information without signing
- * Useful for displaying certificate details in UI
- */
 export function getCertificateInfo(
   p12Buffer: Buffer,
   password: string,

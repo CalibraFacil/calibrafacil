@@ -45,7 +45,6 @@ function certificateReleaseQueryOptions(calibrationJobId: number) {
           params: { calibrationJobId },
         })
       } catch (error) {
-        // 404 = release row not yet evaluated. Treat as "no badge".
         if (
           error instanceof Error &&
           /Liberação ainda não calculada|Certificado não encontrado/.test(
@@ -191,11 +190,6 @@ interface CertificateReleaseControlProps {
   jobStatus: string
 }
 
-/**
- * Compact controller that renders the release badge for approved/superseded
- * jobs and, when held, exposes the manual-release action. Renders nothing
- * for jobs that haven't reached approval.
- */
 export function CertificateReleaseControl({
   calibrationJobId,
   jobStatus,

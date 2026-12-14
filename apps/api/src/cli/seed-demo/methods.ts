@@ -9,13 +9,6 @@ import { and, eq } from "drizzle-orm";
 import { LAB_ID, numberField, recordOf, stringField } from "./api";
 import type { SeedContext, SeedRefs } from "./context";
 
-/**
- * Which catalog templates the demo lab adopts, and the asset type each adopted
- * method is bound to. Only methods whose certificate the worker can issue are
- * adopted: the `humidity-magnus` and `volume-glassware` templates are built on
- * GUM measurement models and cannot produce a certificate in this version, so a
- * demo job on them could never leave "issuing".
- */
 const DEMO_METHODS = [
   { templateKey: "weighing-instrument", assetTypeSlug: "balanca-digital" },
   { templateKey: "electrical-indication", assetTypeSlug: "multimetro-digital" },
@@ -45,7 +38,6 @@ function findTemplate(key: string): TemplateModule {
   return template;
 }
 
-/** The laboratory's own procedure codes, printed under "Procedimento" on certificates. */
 const PROCEDURE_CODES: Readonly<Record<DemoTemplateKey, string>> = {
   "weighing-instrument": "PO-CAL-001 rev. 03 (EURAMET cg-18 v4.0)",
   "electrical-indication": "PO-CAL-004 rev. 02 (EA-4/02 M:2022)",
@@ -53,18 +45,12 @@ const PROCEDURE_CODES: Readonly<Record<DemoTemplateKey, string>> = {
   "frequency-indication": "PO-CAL-007 rev. 01 (EA-4/02 M:2022)",
 };
 
-/**
- * A catalog template ships a placeholder where the laboratory's own procedure
- * code goes; adopting a method includes filling it in before review.
- */
 async function setProcedureCode(
   ctx: SeedContext,
   methodId: number,
   key: DemoTemplateKey,
   template: TemplateModule,
 ): Promise<void> {
-  // The update schema re-applies defaults to absent fields, so a partial body
-  // would blank the formulas: send the whole draft back, as the editor does.
   const [row] = await ownerDb
     .select()
     .from(calibrationMethod)
@@ -87,15 +73,8 @@ async function setProcedureCode(
   });
 }
 
-/** methodId by template key, after the method is PUBLISHED. */
 export type MethodIds = Map<DemoTemplateKey, number>;
 
-/**
- * Adopts each catalog template and walks it through the real publication
- * gates: draft -> request approval (owner) -> technical review (an admin who is
- * not the owner) -> quality approval (owner, a different person than the
- * reviewer). Re-running reuses methods that are already PUBLISHED.
- */
 export async function seedMethods(
   ctx: SeedContext,
   refs: SeedRefs,

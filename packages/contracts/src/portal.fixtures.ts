@@ -45,14 +45,6 @@ import type {
   PortalOotEventsResponse,
 } from "./portal-reliability";
 
-/**
- * Contract-valid example payloads for the client-portal endpoints, for the
- * portal's unit tests (which run the response check strictly). Same rules as
- * `jobs.fixtures.ts`: values mirror what the handlers return, a test needing a
- * variation passes overrides, and `portal.fixtures.test.ts` parses every
- * builder against its schema so a fixture cannot drift from its contract.
- */
-
 const NOW = "2026-06-15T12:00:00.000Z";
 
 export function buildPortalBranding(

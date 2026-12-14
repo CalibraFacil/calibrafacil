@@ -3,17 +3,6 @@ import { SERVICE_ORDER_MACHINE } from "@calibra-facil/schemas/machines";
 import type { LocalDatabase } from "./database";
 import { stableLocalNumericId } from "./ids";
 
-/**
- * What an upgraded desktop's database looks like: a row with a queued local change that an
- * older build wrote (customer create/edit, instrument edit, repair-notes save). No current
- * build writes them and the cloud refuses them (`UNSUPPORTED_SYNC_OPERATION`), so nothing in
- * the product calls these. The sync suites use them to put a pending change on a mirror row:
- * a pull must not overwrite it, a bootstrap must not drop it, and the push still drains it.
- *
- * Test-only: not exported from the package index.
- */
-
-/** The row an identifier names: its id, its cloud id, or the numeric id the local API hands out. */
 function resolveRow(
   database: LocalDatabase,
   table: "customers" | "assets",
@@ -83,7 +72,6 @@ VALUES (@id, @eventId, @operation, @payloadJson, @idempotencyKey, 'pending', @cr
     });
 }
 
-/** A customer created offline by an older build, with its queued `create_local_customer`. */
 export function createLocalCustomer(
   database: LocalDatabase,
   input: {
@@ -138,7 +126,6 @@ VALUES (@id, @organizationId, @unitId, @name, @taxId, @email, @phone, @addressJs
   return { id: stableLocalNumericId(id), rowId: id, syncState: "local" };
 }
 
-/** A queued local edit of a customer row (`update_local_customer`). */
 export function updateLocalCustomer(
   database: LocalDatabase,
   input: {
@@ -172,7 +159,6 @@ export function updateLocalCustomer(
   })();
 }
 
-/** A queued local edit of an instrument row (`update_local_asset`). */
 export function updateLocalAsset(
   database: LocalDatabase,
   input: {
@@ -206,7 +192,6 @@ export function updateLocalAsset(
   })();
 }
 
-/** A queued save of the repair notes of a service order (`save_local_service_order_execution_notes`). */
 export function saveLocalServiceOrderExecutionNotes(
   database: LocalDatabase,
   input: {
@@ -270,8 +255,6 @@ INSERT INTO service_order_executions (
           now,
         });
     }
-    // As the writer did: notes on an order with an approved quote start the repair, a
-    // local change of the header; at another stage the order keeps its stage.
     if (SERVICE_ORDER_MACHINE.canTransition(order.status, "start_repair")) {
       database
         .prepare(

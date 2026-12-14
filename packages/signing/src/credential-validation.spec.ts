@@ -19,12 +19,6 @@ import {
   type FixtureSignerOptions,
 } from "./testing.js";
 
-/**
- * REQ-B4A-3: a P12 is validated when it is uploaded. Real fixtures (a fixture CA
- * and leaves it issued, packed into genuine PKCS#12 files and parsed back with
- * the production `parsePkcs12`), never a stubbed certificate object.
- */
-
 type LeafOptions = Omit<FixtureSignerOptions, "password">;
 
 function makeLeafP12(ca: FixtureCa, options: LeafOptions = {}): Buffer {
@@ -148,7 +142,6 @@ describe("REQ-B4A-3: validateSigningCredential", () => {
 
   it("rejects a leaf issued by an IMPOSTOR CA with the same name as the trusted root but another key (the chain is verified by signature, not by name)", async () => {
     const impostor = makeFixtureCa("Fixture ICP Root");
-    // Same subject as the trusted root, different key pair.
     expect(impostor.cert.subject.hash).toBe(ca.cert.subject.hash);
     expect(impostor.pem).not.toBe(ca.pem);
 
@@ -160,7 +153,6 @@ describe("REQ-B4A-3: validateSigningCredential", () => {
     if (result.ok) return;
     expect(result.code).toBe("INVALID_CHAIN");
 
-    // Control: the genuine root with the same name still validates.
     expect(
       await validateSigningCredential(parse(makeLeafP12(ca)), {
         trustAnchors: anchors,

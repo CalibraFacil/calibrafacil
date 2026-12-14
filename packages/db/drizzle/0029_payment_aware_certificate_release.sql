@@ -1,14 +1,3 @@
--- Phase 2 slice 1: payment-aware certificate release.
---
--- Three new tables that separate technical certificate approval
--- (calibration_job.status = 'APPROVED') from commercial release
--- to the customer portal. Driven by a per-org / per-customer /
--- per-contract / per-service-category policy that consumes the
--- Phase 1 read model.
---
--- ERP payment status must never mutate calibration_job.status or
--- issued_certificate_snapshot.status. This migration is additive only.
-
 CREATE TABLE "certificate_release_policy" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,
@@ -39,11 +28,6 @@ CREATE INDEX "certificate_release_policy_agreement_idx" ON "certificate_release_
 --> statement-breakpoint
 CREATE INDEX "certificate_release_policy_category_idx" ON "certificate_release_policy" USING btree ("organization_id","service_category");
 --> statement-breakpoint
--- One active org-default policy per organization. The "org default" is the
--- row where customer_id, commercial_agreement_id, and service_category are
--- all NULL. NULLS NOT DISTINCT ensures the uniqueness applies across NULL
--- combinations for non-archived rows. archived_at IS NULL is enforced at
--- the application layer in resolveCertificateReleasePolicy.
 CREATE UNIQUE INDEX "certificate_release_policy_org_default_uidx"
   ON "certificate_release_policy" ("organization_id")
   WHERE "customer_id" IS NULL
@@ -112,18 +96,11 @@ CREATE INDEX "certificate_release_audit_release_idx" ON "certificate_release_aud
 CREATE INDEX "certificate_release_audit_created_idx" ON "certificate_release_audit_log" USING btree ("created_at");
 --> statement-breakpoint
 
--- Backfill: every existing organization gets an org-default policy with
--- mode = 'manual_only' so new approved certificates default to RELEASED
--- (preserves Phase 1 behavior, opt-in payment-aware mode).
 INSERT INTO "certificate_release_policy" ("organization_id", "mode", "priority")
 SELECT "id", 'manual_only', 0 FROM "organization"
 ON CONFLICT DO NOTHING;
 --> statement-breakpoint
 
--- Backfill: every existing approved or superseded calibration job gets a
--- certificate_release row with status = RELEASED. Preserves existing portal
--- and internal behavior (no held certificates on launch). Cross-table insert
--- selects organization_id from the job to keep tenant scoping consistent.
 INSERT INTO "certificate_release" (
   "organization_id",
   "calibration_job_id",
@@ -144,7 +121,6 @@ WHERE "calibration_job"."status" IN ('APPROVED', 'SUPERSEDED')
 ON CONFLICT DO NOTHING;
 --> statement-breakpoint
 
--- Backfill audit row marking the source of every new release row.
 INSERT INTO "certificate_release_audit_log" (
   "organization_id",
   "certificate_release_id",

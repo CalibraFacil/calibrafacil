@@ -11,7 +11,6 @@ describe("job cancellation allow-list", () => {
     ["IN_PROGRESS", true],
     ["REVIEW", true],
     ["REJECTED", true],
-    // Approval in progress: the worker owns the job until it is APPROVED.
     ["GENERATING_PDF", false],
     ["APPROVED", false],
     ["SUPERSEDED", false],

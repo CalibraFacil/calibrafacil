@@ -11,10 +11,6 @@ import {
   saveLocalJobExecution,
 } from "./index";
 
-// REQ-CAL-004, offline: a reference standard is valid THROUGH the day its
-// certificate names, judged on the Sao Paulo day the calibration was performed.
-// The desktop must accept and refuse exactly what the cloud does.
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -27,7 +23,6 @@ type Database = ReturnType<typeof openLocalDatabase>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The standard's last valid day: three days ago, as a stored calendar date. */
 const VALID_THROUGH = new Date(Date.now() - 3 * DAY_MS)
   .toISOString()
   .slice(0, 10);
@@ -112,8 +107,6 @@ const baseInput = {
   deviceId: "device-1",
   data: { reading: 1 },
   selectedStandardIds: [999],
-  // A submit needs the calibration location (REQ-P112-1); these cases are about
-  // the standards, so the location is just there.
   calibrationLocationSnapshot: {
     type: "lab",
     addressText: "Laboratório",
@@ -125,10 +118,8 @@ const baseInput = {
 describe("offline standard validity at the performed date (REQ-CAL-004)", () => {
   it("REQ-CAL-004: accepts a standard on its last valid day, performed at 23:30 in Sao Paulo", () => {
     const database = createDatabase();
-    // 23:30 on VALID_THROUGH in Sao Paulo (UTC-3) is 02:30Z the next day.
     const performedAt = atUtc(VALID_THROUGH, 1, "02:30:00.000");
 
-    // A draft save is advisory: no reason is asked until the submit.
     const job = saveLocalJobExecution(database, {
       ...baseInput,
       performedAt,
@@ -142,14 +133,11 @@ describe("offline standard validity at the performed date (REQ-CAL-004)", () => 
 
   it("REQ-CAL-004 A4: a submit refuses, offline, the bypass the cloud refuses (back-dated draft, then submit with no standards and no date)", () => {
     const database = createDatabase();
-    // The draft is saved with a date inside the standard's validity ...
     saveLocalJobExecution(database, {
       ...baseInput,
       performedAt: atUtc(VALID_THROUGH, 0, "15:00:00.000"),
     });
 
-    // ... then submitted naming no standards and no date: recorded as
-    // performed now, with a standard that expired three days ago.
     expect(() =>
       saveLocalJobExecution(database, {
         routeId: "789",
@@ -231,8 +219,6 @@ describe("offline standard validity at the performed date (REQ-CAL-004)", () => 
       performedAt: atUtc(VALID_THROUGH, 0, "15:00:00.000"),
     });
 
-    // A later draft save without a date (an auto-save) must not re-judge the
-    // standard against today: the job's date is the day the work was done.
     const job = saveLocalJobExecution(database, baseInput);
 
     expect(job?.standardsSnapshot).toEqual([
@@ -266,9 +252,6 @@ describe("offline standard validity at the performed date (REQ-CAL-004)", () => 
   });
 });
 
-// REQ-SJ-2: the submit re-judges EVERY standard of the final snapshot with the
-// one judgement, so a standard that was deactivated, or deleted by a pull, after
-// the draft named it is refused offline exactly as the cloud refuses it.
 describe("offline submit re-judges the saved snapshot with the one judgement (REQ-SJ-2)", () => {
   const FAR = new Date(Date.now() + 365 * DAY_MS).toISOString().slice(0, 10);
 

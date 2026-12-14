@@ -17,7 +17,6 @@ vi.mock('@/contexts/dashboard-context', () => ({
   }),
 }))
 
-/** The hook's views as a list, with buttons to save and remove. */
 function Harness() {
   const personal = usePersonalViews({
     listKey: 'jobs',
@@ -75,7 +74,6 @@ describe('usePersonalViews with storage blocked', () => {
       'true',
     )
 
-    // A later read (the list mounted again in the same tab) still finds it.
     first.unmount()
     mount()
     expect(names()).toEqual(['Revisões atrasadas'])

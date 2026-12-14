@@ -10,16 +10,6 @@ import {
 import { db, truncateAll } from "../test/integration/db";
 import { makeTestEnv } from "../test/integration/env";
 
-// Real-DB integration tier for the queue idempotency ledger.
-//
-// The claim is a single INSERT ... ON CONFLICT DO UPDATE ... WHERE upsert whose
-// correctness (exactly one winner per (job_type, key), lease takeover only
-// after expiry, COMPLETED is terminal) is pure SQL semantics — exactly what the
-// mocked unit tier CANNOT prove. This tier runs it against a real Postgres,
-// including the end-to-end enforce-mode drain: a duplicate delivery of an
-// already-completed app_queue_job row settles the row WITHOUT re-running the
-// worker.
-
 const { workerQueue } = vi.hoisted(() => ({ workerQueue: vi.fn() }));
 
 vi.mock("@calibra-facil/jobs-core", () => ({
@@ -65,13 +55,11 @@ describe("claimQueueReceipt (real ON CONFLICT semantics)", () => {
       outcome: "claimed",
       attempts: 1,
     });
-    // Second claim while the first lease is live: someone else owns it.
     expect(await claimQueueReceipt(params)).toEqual({
       outcome: "duplicate-running",
     });
 
     await completeQueueReceipt(params);
-    // COMPLETED is terminal — no lease expiry can ever resurrect it.
     expect(await claimQueueReceipt(params)).toEqual({
       outcome: "duplicate-completed",
     });
@@ -140,7 +128,6 @@ describe("pruneQueueReceipts", () => {
     expect(await claimQueueReceipt(fresh)).toEqual({
       outcome: "duplicate-completed",
     });
-    // The aged receipt is gone, so its key claims fresh again.
     expect(await claimQueueReceipt(aged)).toEqual({
       outcome: "claimed",
       attempts: 1,
@@ -163,10 +150,6 @@ describe("drainQueue under enforce mode (end-to-end duplicate delivery)", () => 
     expect(await drainQueue(env, CONFIG)).toBe(1);
     expect(workerQueue).toHaveBeenCalledTimes(1);
 
-    // Simulate an at-least-once re-delivery: the SAME row reappears as PENDING
-    // (crash-after-work-before-complete / stale reclaim of a slow worker).
-    // COMPLETED -> PENDING is not a move of APP_QUEUE_JOB_MACHINE: staging it
-    // is an audited repair (the status guard refuses it otherwise).
     await withStatusRepair((tx) =>
       tx.execute(sql`
         update app_queue_job
@@ -176,7 +159,6 @@ describe("drainQueue under enforce mode (end-to-end duplicate delivery)", () => 
     );
 
     expect(await drainQueue(env, CONFIG)).toBe(1);
-    // The duplicate settled the row via its COMPLETED receipt — no second run.
     expect(workerQueue).toHaveBeenCalledTimes(1);
 
     const result = await db.execute(

@@ -28,12 +28,6 @@ import { getExistingLink, upsertLink } from "./sync-state";
 import { assertErpCurrency } from "../lab-currency";
 import type { GenericConnectionRecord, IntegrationSyncPayload } from "./types";
 
-/**
- * The Omie adapter of an integration record, wired to our side: links in
- * `integration_object_link`, the document's installments and the services
- * already synced. Every statement is a short org-bound transaction; no
- * transaction is held across an Omie call.
- */
 export function createOmieAdapterForRecord(params: {
   record: GenericConnectionRecord;
   env: IntegrationsEnv;
@@ -113,7 +107,6 @@ export function createOmieAdapterForRecord(params: {
   });
 }
 
-/** Only services go to Omie; materials stay out of a catalog run. */
 export function filterOmieCatalogPayloads(
   payloads: readonly IntegrationCatalogItemPayload[],
 ) {
@@ -232,11 +225,6 @@ function assertOmieCurrency(payload: IntegrationSyncPayload) {
   );
 }
 
-/**
- * Pushes one record to Omie the way a sync run, the document's "send to ERP"
- * and the automatic send after approval do. Omie refusing the credentials
- * moves the integration to ACTION_REQUIRED before the error goes up.
- */
 export async function pushOmieTargetRecord(params: {
   record: GenericConnectionRecord;
   target: IntegrationSyncTarget;

@@ -12,11 +12,6 @@ import {
   saveLocalJobExecution,
 } from "./index";
 
-// A submit on the desktop carries the calibration location and a written
-// reason for every phase block not performed, exactly as the cloud submit does
-// (REQ-P112-1). The location and the reasons are collected and stored offline,
-// and travel in the outbox events (REQ-P112-2).
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -281,12 +276,6 @@ describe("desktop execution events carry the record (REQ-P112-2)", () => {
   });
 });
 
-// REQ-P112-4: this change adds no column. The record already had its columns
-// (migrations 0006 and 0007) and the version rides in the event payload, so the
-// upgrade is a build change, not a schema one. What an upgrade must NOT do is
-// touch what an older build left in the outbox: a submit it queued without the
-// record stays exactly as written (no version), which is how the cloud knows to
-// apply it as before.
 describe("upgrading a local database with a legacy submit queued (REQ-P112-4)", () => {
   it("REQ-P112-4: a legacy submit event is still pending after reopening, unchanged and unstamped", () => {
     const directory = mkdtempSync(path.join(os.tmpdir(), "calibra-legacy-"));

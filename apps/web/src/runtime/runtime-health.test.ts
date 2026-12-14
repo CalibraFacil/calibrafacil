@@ -42,8 +42,6 @@ describe('isTransportFailureMessage', () => {
   })
 
   it('does not treat an authorization or validation answer as a connectivity failure', () => {
-    // The cloud answered. Gating actions on these would hide the server's own
-    // message behind a bogus "sem conexão".
     for (const message of [
       'Cloud push failed with HTTP 401',
       'Cloud push failed with HTTP 403',
@@ -76,9 +74,6 @@ describe('classifyCloudReachability', () => {
   })
 
   it('does not treat a stopped local sync runtime as a cloud outage', () => {
-    // `state: 'offline'` also means CALIBRA_SYNC_ENABLED=false, or the host
-    // could not read the local server yet — neither says anything about the
-    // cloud, which reaches the app through a separate proxy.
     expect(
       classifyCloudReachability(
         inputs({
@@ -114,8 +109,6 @@ describe('classifyCloudReachability', () => {
   })
 
   it('stays reachable after a sync failure the cloud actually answered', () => {
-    // A rejected push is a domain answer. Cloud actions must remain enabled so
-    // the user sees the real reason.
     expect(
       classifyCloudReachability(
         inputs({

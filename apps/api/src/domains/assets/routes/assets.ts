@@ -137,7 +137,6 @@ async function resolveAssetRouteId(
   });
 }
 
-/** A route parameter's asset id; throws 400 (with the route's own message) when no asset matches. */
 async function requireAssetId(
   identifier: string,
   member: MemberData,
@@ -148,11 +147,6 @@ async function requireAssetId(
   return id;
 }
 
-/**
- * A client-organization caller may only touch the asset of the customer linked
- * to its organization (403 otherwise). Returns that customer's id, or null for
- * a laboratory caller.
- */
 async function requireClientCustomerLink(
   o: Pick<OrgDb, "select">,
   member: MemberData,
@@ -209,10 +203,6 @@ mount(
 
       return created;
     } catch (error) {
-      // The org-scoped tag check ran first; this catch backstops
-      // a SAME-org race that slips past it and hits the per-org unique
-      // (asset_lab_org_tag_uidx → 23505). Map 23505 to the SAME response
-      // the app check returns (never a 500).
       if (isUniqueViolation(error)) {
         throw invalid("asset_tag_conflict", "Tag já está em uso");
       }
@@ -221,7 +211,6 @@ mount(
   },
 );
 
-// Command palette search: not part of the SDK, so a plain route.
 assetsRouter.get(
   "/search",
   ...withLabPermission({ equipment: ["read"] }),
@@ -380,7 +369,6 @@ mount(
   },
 );
 
-// Not client-facing (nothing in the frontends calls it), so a plain route.
 assetsRouter.get(
   "/:id/label",
   ...withLabPermission({ equipment: ["read"] }),
@@ -536,8 +524,6 @@ mount(
             existingAsset.customerId,
           );
 
-          // Check if tag is being changed and if it's unique (the residual
-          // 23505 is caught by the outer catch below).
           if (input.tag && input.tag !== existingAsset.tag) {
             await assertAssetTagFree(
               ctx.o,
@@ -553,8 +539,6 @@ mount(
                 memberTimeZone(member),
               ) ?? undefined)
             : undefined;
-          // Installation date (Track-2 install anchor). undefined → not provided in this
-          // PATCH; only persisted when the client sends it. (REQ-INSTALL-002/004)
           const installedAt = input.installedAt
             ? (calendarDateFromInput(
                 input.installedAt,
@@ -577,8 +561,6 @@ mount(
           if (input.status !== undefined) updateData.status = input.status;
           if (lastCalibrationDate !== undefined) {
             updateData.lastCalibrationDate = lastCalibrationDate;
-            // Keep the derived next-cal date in sync with the customer-owned interval
-            // (REQ-INTERVAL-003): next = last + interval. Null when no interval is set.
             updateData.nextCalibrationDate =
               existingAsset.calibrationIntervalMonths === null
                 ? null
@@ -592,9 +574,6 @@ mount(
           }
           if (input.comments !== undefined)
             updateData.comments = input.comments || null;
-          // Legal-metrology regime (Track 2): recomputed when the client touches
-          // the regime, the regulated interval, the install anchor or the
-          // last-calibration date (planAssetRegimeUpdate).
           const regimeUpdate = planAssetRegimeUpdate(existingAsset, {
             metrologyRegime: input.metrologyRegime,
             regulatedInterval: input.regulatedInterval,
@@ -669,10 +648,6 @@ mount(
 
       return updated;
     } catch (error) {
-      // The org-scoped tag check above ran first; this catch backstops
-      // a SAME-org race that hits the per-org unique (asset_lab_org_tag_uidx →
-      // 23505). Map 23505 to the SAME response the app check
-      // returns (never a 500).
       if (isUniqueViolation(error)) {
         throw invalid("asset_tag_conflict", "Tag ja esta em uso");
       }
@@ -681,7 +656,6 @@ mount(
   },
 );
 
-// Not client-facing (the SDK does not delete assets), so a plain route.
 assetsRouter.delete(
   "/:id",
   ...withLabPermission({ equipment: ["delete"] }),
@@ -733,7 +707,6 @@ mount(assetsRouter, PREFIX, assetEndpoints.auditLog, async (c, { params }) => {
   const id = await requireAssetId(params.id, member, "ID inválido");
 
   return await orgDb(member.organizationId).transaction(async (o) => {
-    // Verify asset exists (include soft-deleted for audit trail access)
     const [existingAsset] = await o
       .select({ id: asset.id, customerId: asset.customerId })
       .from(asset)

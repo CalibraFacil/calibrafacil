@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decidePoint, isDecisionRuleKind } from "./decision-rule";
 
-// Golden cases: tolerance T = 1.0, U = 0.2.
-// margin m = T - |E|: E = 0.5 -> 0.5; E = 0.9 -> 0.1; E = 1.1 -> -0.1; E = 1.5 -> -0.5.
 describe("decision rules (ILAC-G8)", () => {
   it("simple acceptance judges the measured value alone", () => {
     expect(decidePoint("simple_acceptance", 0.5, 0.2)).toBe("pass");

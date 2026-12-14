@@ -19,18 +19,12 @@ import {
 import type { buildAssetSpecSummaryItems } from '../execute-page-helpers'
 import { BENCH_ELEMENT } from './bench-model'
 
-/**
- * The bench's meta row after the calibration code (codes in mono only):
- * instrument and tag · method and version · the point in work · the
- * conditions recorded. The customer heads the Preparação step.
- */
 export function BenchMetaStrip({
   job,
   point,
   environmentSummary,
 }: {
   job: JobData
-  /** "Ponto 3/11" when a readings row is active. */
   point: { index: number; total: number } | null
   environmentSummary: string | null
 }) {
@@ -98,7 +92,6 @@ export function BenchMetaStrip({
   )
 }
 
-/** Where a save lands: the cloud, or this computer's local store (desktop). */
 export type BenchSaveTarget = 'cloud' | 'device' | 'device-offline'
 
 export function useBenchSaveTarget(): BenchSaveTarget {
@@ -111,7 +104,6 @@ export function useBenchSaveTarget(): BenchSaveTarget {
     : 'device'
 }
 
-/** "14:02:11" today, "09/12/2026, 14:02:11" another day (lab time zone). */
 function formatSavedAt(savedAt: Date, now: Date): string {
   const full = formatInstant(savedAt, 'date-time-seconds')
   return labCalendarDayKey(savedAt) === labCalendarDayKey(now)
@@ -119,16 +111,8 @@ function formatSavedAt(savedAt: Date, now: Date): string {
     : full
 }
 
-/** A save this session made: when, and where it landed. */
 export type BenchLastSave = { at: Date; target: BenchSaveTarget }
 
-/**
- * The top bar's save state: whether the readings on screen are safe, and
- * where. It only claims a save this session made: on open it says "Ainda não
- * salvo nesta sessão" (the job's last update is not a readings save). A save
- * made offline on the desktop is kept on this computer and goes to the cloud
- * when the connection returns.
- */
 export function BenchSaveState({
   isDirty,
   isSaving,
@@ -137,9 +121,7 @@ export function BenchSaveState({
 }: {
   isDirty: boolean
   isSaving: boolean
-  /** The last save this session made, null before the first. */
   lastSave: BenchLastSave | null
-  /** Unsaved readings are also kept in this browser's local draft. */
   draftKept: boolean
 }) {
   if (isSaving) {
@@ -187,7 +169,6 @@ export function BenchSaveState({
       </span>
     )
   }
-  // Deliberate live-clock read: "today" is the moment of render.
   // oxlint-disable-next-line react/purity
   const savedAt = formatSavedAt(lastSave.at, new Date())
   return (
@@ -208,11 +189,6 @@ export function BenchSaveState({
   )
 }
 
-/**
- * The instrument's characteristics the readings are checked against (label
- * in sans, value in mono), and the specifications the method needs that the
- * instrument's record lacks: those block the save and the submit.
- */
 export function BenchInstrumentSummary({
   job,
   assetSpecSummaryItems,

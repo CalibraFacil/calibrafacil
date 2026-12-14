@@ -28,7 +28,6 @@ import { requestActor } from "../../../middleware/request-actor";
 
 type ScopeLineRow = typeof accreditedScopeLine.$inferSelect;
 
-/** Field-level diff for the §8.4 audit trail (only changed fields). */
 function diffScopeLine(
   before: ScopeLineRow,
   after: ScopeLineRow,
@@ -62,13 +61,6 @@ function diffScopeLine(
   return changes;
 }
 
-/**
- * Accredited-scope (CMC) lines — ISO/IEC 17025 §7.6/§7.8.3, ILAC P14.
- * Unit-scoped like environmental limits: Cgcre accredits each laboratory site
- * with its own scope. Writes are restricted to unit operational-settings
- * managers and leave an append-only audit trail. The org-level enforcement mode
- * is the exception: it needs the organization `settings:update` permission.
- */
 const PREFIX = "/api/accredited-scope";
 
 export const accreditedScopeRouter = createRouter<{
@@ -115,7 +107,6 @@ mount(
       return {
         lines,
         unit,
-        // The EFFECTIVE mode; a lab that never chose gets the default.
         enforcementMode: resolveScopeEnforcementMode({
           stored: org?.scopeEnforcementMode,
           accreditationActive: org?.accreditationActive,
@@ -130,13 +121,7 @@ mount(
   accreditedScopeRouter,
   PREFIX,
   accreditedScopeEndpoints.setEnforcementMode,
-  [
-    ...labMiddleware,
-    // organization.scopeEnforcementMode governs EVERY unit's accredited
-    // approvals, so it is an organization-level settings write (owner/admin).
-    // A single-unit unit_admin must not be able to relax it org-wide.
-    requirePermission({ settings: ["update"] }),
-  ],
+  [...labMiddleware, requirePermission({ settings: ["update"] })],
   async (c, { body: input }) => {
     const memberData = c.get("member");
 
@@ -150,9 +135,6 @@ mount(
         .where(eq(organization.id, memberData.organizationId))
         .limit(1);
 
-      // What was in force (for a lab that never chose, the default),
-      // so the trail reads "enforce -> warn" even when the stored value was
-      // still unset.
       const effectiveBefore = before
         ? resolveScopeEnforcementMode({
             stored: before.scopeEnforcementMode,
@@ -160,22 +142,15 @@ mount(
           })
         : null;
 
-      // The mode change and its audit row commit (or fail) together. Choosing
-      // a mode makes it explicit, even one equal to the default: from then on
-      // the lab's choice is never overridden by the default.
       await ctx.o
         .update(organization)
         .set({ scopeEnforcementMode: input.mode })
         .where(eq(organization.id, memberData.organizationId));
 
-      // Audited whenever the effective mode changes, or a default becomes an
-      // explicit choice (the record that the lab chose, and by whom).
       if (
         before &&
         (effectiveBefore !== input.mode || !before.scopeEnforcementMode)
       ) {
-        // Not a line's audit entry (`scopeLineId` is null: the change is
-        // the organization's), so it stays off `ctx.audit`.
         await ctx.o.insert(accreditedScopeLineAuditLog).values({
           scopeLineId: null,
           organizationId: memberData.organizationId,
@@ -190,7 +165,6 @@ mount(
           performedBy: ctx.actor.userId,
           ipAddress: ctx.actor.ipAddress,
         });
-        // Also on the compliance trail the accreditation profile uses.
         await writeComplianceAuditEvent(
           {
             organizationId: memberData.organizationId,
@@ -222,9 +196,6 @@ mount(
   },
 );
 
-// ===========================================================================
-// PUT / - Create or update a scope line (id present = update)
-// ===========================================================================
 mount(
   accreditedScopeRouter,
   PREFIX,
@@ -236,8 +207,6 @@ mount(
     requireUnitOperationalSettingsManager(memberData);
     const unit = resolveAccessibleUnitContext(memberData);
 
-    // The Zod schema cannot see the unit registry; enforce grandeza/unit
-    // coherence here so a mass line can never carry a temperature unit.
     if (
       unitKind(input.rangeUnit) !== input.quantityKind ||
       unitKind(input.cmcUnit) !== input.quantityKind
@@ -299,13 +268,11 @@ mount(
             .update(accreditedScopeLine)
             .set({
               ...values,
-              // Omitted on the wire = preserve; the web dialog has no k field.
               coverageFactor: input.coverageFactor ?? existing.coverageFactor,
             })
             .where(eq(accreditedScopeLine.id, existing.id))
             .returning();
 
-          // `existing` was read in this transaction, so the update returns it.
           if (!updated) {
             throw notFound(
               "scope_line_not_found",
@@ -350,9 +317,6 @@ mount(
   },
 );
 
-// ===========================================================================
-// DELETE /:id - Remove a scope line (audit row survives, soft reference)
-// ===========================================================================
 mount(
   accreditedScopeRouter,
   PREFIX,

@@ -2,22 +2,14 @@ import { plural, t } from '@lingui/core/macro'
 
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
-/** A standard is "vencendo" this many calendar days before its due date. */
 export const STANDARD_EXPIRING_DAYS = 30
 
 export type StandardValidity = {
   tone: SignalTone
-  /** Short pill text: "Vencido há 3 dias", "Vence em 12 dias", "Vence hoje". */
   label: string
-  /** True when the pill deserves attention (expired or inside the window). */
   needsAttention: boolean
 }
 
-/**
- * The calibration-validity verdict of a standard, from the API's calendar-day
- * arithmetic (`daysUntilExpiry` is 0 on the certificate's last valid day, and
- * negative once it is expired).
- */
 export function describeStandardValidity(
   daysUntilExpiry: number,
   isExpired: boolean,

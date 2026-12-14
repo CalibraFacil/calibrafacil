@@ -1,22 +1,3 @@
-/**
- * competences-workflow.int.spec.ts [HIGH RISK].
- *
- * Success paths (and a cross-laboratory negative for each) of the competence
- * workflow handlers that competences.int.spec.ts does not reach: label,
- * assign-training, start-training, complete-training, cancel, suspend, renew
- * (ISO/IEC 17025 §6.2.3). Run as the owner here and, through
- * `pnpm --filter @calibra-facil/api rls:shadow-report`, as `calibra_app` under
- * the `tenant_isolation` policies.
- *
- *   REQ-18D-COMP-1  Each transition moves the status exactly as the state machine
- *                   says and writes its audit row (DB-verified).
- *   REQ-D4-1        a refused record rolls the whole assign-training back
- *   REQ-18D-COMP-2  assign-training links only training records of the same lab AND
- *                   the same technician; lab B's training record id from lab A is a
- *                   400 and nothing is linked.
- *   REQ-18D-COMP-3  Lab B's competence id in lab A's session is a 404 on every
- *                   handler and lab B's row is untouched.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -39,7 +20,6 @@ type Status = (typeof personnelCompetence.$inferInsert)["status"];
 
 let assetTypeSequence = 0;
 
-/** One competence per (lab, technician, asset type): each seed takes its own asset type. */
 async function seedCompetence(params: {
   organizationId: string;
   userId: string;
@@ -183,7 +163,6 @@ describe("competences router: workflow handlers (P2-18d)", () => {
     expect(linked?.competenceId).toBe(compId);
     expect(await auditActions(compId)).toContain("assign_training");
 
-    // Lab B's training record never links, and the competence stays put.
     const secondComp = await seedCompetence({
       organizationId: a.orgId,
       userId: a.userId,
@@ -217,7 +196,6 @@ describe("competences router: workflow handlers (P2-18d)", () => {
       userId: b.userId,
     });
 
-    // The first id links, the second is refused: the first must not stay linked.
     const refused = await post(`/${compId}/assign-training`, {
       trainingRecordIds: [ownTrainingId, foreignTrainingId],
     });
@@ -270,7 +248,6 @@ describe("competences router: workflow handlers (P2-18d)", () => {
     expect(cancelledRow.status).toBe("CANCELLED");
     expect(cancelledRow.notes).toBe("Desistência do técnico");
 
-    // Separation of duties: the person being re-qualified is someone else.
     const subject = await seedExtraMember({
       orgId: a.orgId,
       userId: "user-renewed",

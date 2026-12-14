@@ -15,9 +15,6 @@ import {
   type SearchIndex,
 } from "./search-rank.ts";
 
-// lib/search-rank.fixture.ts is the built index with the paragraphs cut
-// (pnpm search:fixture); out/search-index.json is the real thing, there once
-// the docs are built (out/en/search-index.json is the English one).
 const index = buildIndex(fixtureBlocks);
 const builtIndexFile = new URL("../out/search-index.json", import.meta.url);
 const builtIndex = existsSync(builtIndexFile)
@@ -33,7 +30,6 @@ const englishIndex = existsSync(englishIndexFile)
     )
   : null;
 
-/** The titles of the first `count` pages for a query, as the search dialog lists them. */
 function titlesOf(on: SearchIndex, query: string, count = 3): string[] {
   return dropDuplicateCards(rankPages(on, query))
     .slice(0, count)
@@ -44,28 +40,16 @@ function top(query: string, count = 3): string[] {
   return titlesOf(index, query, count);
 }
 
-// What a reader types and the page they mean. The same claims run on the
-// fixture and on the built index, so the fixture cannot drift from the docs.
 type Claim = {
   query: string;
-  /** The page first in the results. */
   first?: string;
-  /** The page first in the results is named so. */
   firstMatches?: RegExp;
-  /** Pages that all show up among the first `within`. */
   among?: { within: number; titles: string[] };
-  /** Every one of the first `within` pages is named so. */
   everyMatches?: { within: number; pattern: RegExp };
-  /** The docs do not answer it: no page at all. */
   empty?: true;
-  /**
-   * The claim is right and the ranking is not (yet): it runs as a node `todo`,
-   * reported but never failing the run. The text says what the search does.
-   */
   todo?: string;
 };
 
-/** The test's name: a known ranking gap is marked so in the report. */
 function claimName({ query, todo }: Claim): string {
   return todo ? `${query} (ranking gap: ${todo})` : query;
 }
@@ -86,7 +70,6 @@ const SINGLE_WORDS: [string, string][] = [
 
 const CLAIMS: Claim[] = [
   ...SINGLE_WORDS.map(([query, first]): Claim => ({ query, first })),
-  // A verb is the page named for the thing.
   { query: "emitir certificado", first: "Emissão do certificado" },
   { query: "como emitir um certificado", first: "Emissão do certificado" },
   { query: "verificar certificado", first: "Verificação pública" },
@@ -96,8 +79,6 @@ const CLAIMS: Claim[] = [
     among: { within: 4, titles: ["Calibrações"] },
     everyMatches: { within: 3, pattern: /calibra|instrumento/i },
   },
-  // The approval flow is "Revisão e aprovação". A heading of the API page is
-  // named for the same two words and ranks first: the ranking gap below.
   {
     query: "aprovar calibração",
     among: { within: 3, titles: ["Revisão e aprovação"] },
@@ -115,44 +96,32 @@ const CLAIMS: Claim[] = [
     },
   },
   { query: "login", first: "Entrar no sistema" },
-  // The name of a section is searchable.
   {
     query: "primeiros passos",
     among: { within: 3, titles: ["Entrar no sistema", "Meu trabalho"] },
   },
-  // An acronym is what it stands for.
   { query: "OS", first: "Ordens de serviço" },
   { query: "NC", first: "Não conformidades" },
-  // The coverage factor, written as a certificate writes it.
   { query: "k=2", first: "Cálculos de incerteza" },
   { query: "k = 2", first: "Cálculos de incerteza" },
   { query: "k=2,58", first: "Cálculos de incerteza" },
   { query: "fator k", first: "Cálculos de incerteza" },
-  // A role named alone asks for the permissions.
   { query: "admin", among: { within: 3, titles: ["Papéis e permissões"] } },
   { query: "owner", among: { within: 3, titles: ["Papéis e permissões"] } },
-  // A word the index does not have is its nearest word.
   { query: "incertesa", first: "Cálculos de incerteza" },
   { query: "certifcado", firstMatches: /certificado/i },
   { query: "certficado", firstMatches: /certificado/i },
   { query: "calibrcao", firstMatches: /calibra/i },
-  // A related concept: the section on the effective degrees of freedom.
   { query: "welch satterthwaite", first: "Cálculos de incerteza" },
-  // The decision rule is a section of the acceptance criteria page.
   { query: "regra de decisão", first: "Critérios de aceitação e incerteza" },
   { query: "regra de decisao", first: "Critérios de aceitação e incerteza" },
   { query: "banda de guarda", first: "Critérios de aceitação e incerteza" },
   { query: "aceitação simples", first: "Critérios de aceitação e incerteza" },
   { query: "ILAC-G8", first: "Critérios de aceitação e incerteza" },
   { query: "ilac g8", first: "Critérios de aceitação e incerteza" },
-  // The desktop app and what works without the internet.
   { query: "desktop offline", first: "Aplicativo desktop e modo offline" },
   { query: "modo offline", first: "Aplicativo desktop e modo offline" },
   { query: "aplicativo desktop", first: "Aplicativo desktop e modo offline" },
-  // What the docs do not answer finds nothing, not the page that has the words
-  // in different sections. The product has no two-factor sign-in and no import
-  // of certificates; the search lists the page that has one of the words in
-  // another section.
   {
     query: "2fa",
     empty: true,
@@ -168,8 +137,6 @@ const CLAIMS: Claim[] = [
     empty: true,
     todo: "the built index lists 'Critérios de aceitação e incerteza' for the word 'certificado' alone",
   },
-  // Hosting: the landing card ("Hospedar o seu próprio") leads to the quick
-  // start and is listed only when the page itself is not.
   {
     query: "docker",
     among: {
@@ -220,8 +187,6 @@ const CLAIMS: Claim[] = [
   { query: "logs", first: "Logs, saúde e métricas" },
   { query: "métricas", first: "Logs, saúde e métricas" },
   { query: "segurança", first: "Modelo de segurança" },
-  // The code's design: the landing card "Entender a arquitetura" leads to the
-  // architecture page.
   { query: "arquitetura", first: "Arquitetura" },
   { query: "rls", first: "Isolamento por laboratório (RLS)" },
   { query: "isolamento", first: "Isolamento por laboratório (RLS)" },
@@ -236,7 +201,6 @@ const CLAIMS: Claim[] = [
   { query: "tradução", first: "Tradução" },
   { query: "integrar por api", first: "Integrar por API" },
   { query: "usar no laboratório", first: "Usar no laboratório" },
-  // Where a reader starts: the pages of "Primeiros passos".
   { query: "meu trabalho", first: "Meu trabalho" },
   { query: "paleta de comandos", first: "Paleta de comandos e atalhos" },
   { query: "atalhos", first: "Paleta de comandos e atalhos" },
@@ -247,11 +211,9 @@ const CLAIMS: Claim[] = [
   { query: "passkey", first: "Entrar no sistema" },
   { query: "glossário", first: "Glossário" },
   { query: "snapshot", first: "Snapshots e imutabilidade" },
-  // The visits page: the trip to the customer's site.
   { query: "visita", first: "Visitas" },
   { query: "visita no local", first: "Visitas" },
   { query: "reagendar visita", first: "Visitas" },
-  // The records and the lab's own pages.
   { query: "triagem", first: "Entrada e triagem" },
   { query: "cmc", first: "Escopo acreditado (CMC)" },
   { query: "escopo acreditado", first: "Escopo acreditado (CMC)" },
@@ -262,15 +224,11 @@ const CLAIMS: Claim[] = [
   { query: "retificar certificado", first: "Retificação" },
   { query: "assinar certificado", first: "Assinatura digital" },
   { query: "liberar certificado", first: "Liberação e envio ao cliente" },
-  // "enviar" is not "envio": the page about sending is not found by the verb.
   {
     query: "enviar certificado",
     among: { within: 3, titles: ["Liberação e envio ao cliente"] },
     todo: "'enviar' is not the same word as 'envio' (the page is 'Liberação e envio ao cliente')",
   },
-  // A verb of data in and out is the noun the docs use. The docs export the
-  // billing documents to the ERP and let the roles export reports and the
-  // audit trail; they have no general export.
   {
     query: "exportar",
     among: { within: 4, titles: ["Conta Azul", "Papéis e permissões"] },
@@ -279,7 +237,6 @@ const CLAIMS: Claim[] = [
     query: "exportação",
     among: { within: 4, titles: ["Conta Azul", "Papéis e permissões"] },
   },
-  // Deleting the organization is the owner's (no account of one's own to delete).
   {
     query: "excluir conta",
     among: {
@@ -294,15 +251,12 @@ const CLAIMS: Claim[] = [
       titles: ["Papéis e permissões", "Organização e membros"],
     },
   },
-  // What the docs call a test, the reader may call an "ensaio" and the other
-  // way round: the page is "Ensaios de proficiência".
   { query: "ensaio de proficiência", first: "Ensaios de proficiência" },
   {
     query: "teste de proficiência",
     first: "Ensaios de proficiência",
     todo: "'teste' does not stand for 'ensaio' (only the other way round): it lists 'Pessoal e competências'",
   },
-  // A hyphen after a lone "e" joins the word.
   {
     query: "e-mail",
     among: { within: 4, titles: ["Notificações", "Organização e membros"] },
@@ -311,21 +265,16 @@ const CLAIMS: Claim[] = [
     query: "email",
     among: { within: 4, titles: ["Notificações", "Organização e membros"] },
   },
-  // What the reader calls the certificate.
   { query: "laudo", first: "Certificados de calibração" },
   { query: "laudos", first: "Certificados de calibração" },
-  // The product's name is the landing page, not the ISO pages that mention it.
   { query: "calibra fácil", first: "Bem-vindo ao CalibraFácil" },
   { query: "calibrafacil", first: "Bem-vindo ao CalibraFácil" },
   { query: "calibra-facil", first: "Bem-vindo ao CalibraFácil" },
-  // A word being typed is still the start of "calibração".
   { query: "calibra", everyMatches: { within: 3, pattern: /calibra/i } },
-  // The API key is the "chave de API".
   { query: "chave", first: "Autenticação da API" },
   { query: "key", first: "Autenticação da API" },
   { query: "api key", first: "Autenticação da API" },
   { query: "chave de api", first: "Autenticação da API" },
-  // What a role can do asks for the permissions.
   { query: "técnico pode cancelar", first: "Papéis e permissões" },
   { query: "técnicos podem cancelar", first: "Papéis e permissões" },
   { query: "operador pode converter", first: "Papéis e permissões" },
@@ -335,9 +284,6 @@ const CLAIMS: Claim[] = [
   { query: "proprietário pode", first: "Papéis e permissões" },
 ];
 
-// The English docs are searched by the same ranking (its words are pt-BR: the
-// stems and the verbs of the readers' concepts do not reach English, so these
-// are the queries that work on the English index).
 const ENGLISH_CLAIMS: Claim[] = [
   { query: "certificate", first: "Issuing a certificate" },
   { query: "uncertainty", first: "Uncertainty calculations" },
@@ -362,7 +308,6 @@ const ENGLISH_CLAIMS: Claim[] = [
   { query: "api key", first: "API authentication" },
   { query: "proficiency test", first: "Proficiency tests" },
   { query: "offline", first: "Desktop app and offline mode" },
-  // The readers' words of the pt-BR ranking: not in English yet.
   {
     query: "login",
     first: "Signing in",
@@ -401,7 +346,6 @@ function checkClaim(on: SearchIndex, claim: Claim) {
   }
 }
 
-/** The words that stand in for those of a query. */
 function alternatives(query: string): string[] {
   return parseQuery(query).tokens.flatMap(
     (token) => token.alternatives?.words ?? [],
@@ -458,7 +402,6 @@ describe("words", () => {
       assert.equal(parseQuery(query).tokens.length, 0, query);
       assert.deepEqual(rankPages(index, query), [], query);
     }
-    // They still count when a word comes with them.
     assert.ok(parseQuery("ordem de serviço").tokens.length > 0);
     assert.ok(rankPages(index, "quem pode").length > 0);
   });
@@ -474,7 +417,6 @@ describe("words", () => {
     for (const [verb, noun] of pairs) {
       assert.equal(stem(verb ?? ""), stem(noun ?? ""), `${verb}/${noun}`);
     }
-    // "importante" and "exclusivo" are other words.
     assert.notEqual(stem("importante"), stem("importar"));
     assert.notEqual(stem("exclusivo"), stem("excluir"));
   });
@@ -487,7 +429,6 @@ describe("words", () => {
         query,
       );
     }
-    // "k" in a sentence is not the factor.
     assert.ok(!parseQuery("fator k").words.includes("abrangencia"));
   });
 
@@ -495,7 +436,6 @@ describe("words", () => {
     for (const query of ["admin", "Administrador", "owner", "proprietário"]) {
       assert.ok(parseQuery(query).words.includes("permissao"), query);
     }
-    // "Técnico" is also the people of the competence records.
     assert.ok(!parseQuery("técnico").words.includes("permissao"));
     assert.deepEqual(parseQuery("admin aprovar").words, ["admin", "aprovar"]);
   });
@@ -651,10 +591,7 @@ describe("what is listed", () => {
     const merged = dropDuplicateCards(ranked);
     assert.ok(!merged.includes(card));
     assert.equal(merged.length, ranked.length - 1);
-    // Alone, the card is the only way to its page: it stays.
     assert.deepEqual(dropDuplicateCards([card]), [card]);
-    // A card that leaves the docs has no page behind it: it stays even when
-    // a page of the docs has the same address.
     const external: RankedPage = {
       page: {
         id: "card:https://example.org/guide",
@@ -703,9 +640,7 @@ describe("what is listed", () => {
       },
     ]);
     assert.deepEqual(rankPages(scattered, "regra decisão"), []);
-    // Each word alone is in the page.
     assert.equal(rankPages(scattered, "regra").length, 1);
-    // The docs do not answer a made-up topic.
     assert.deepEqual(rankPages(index, "teletransporte quântico"), []);
   });
 
@@ -795,7 +730,6 @@ describe("highlighting", () => {
   });
 });
 
-// The words are folded before they are stemmed.
 const same = (a: string, b: string) =>
   assert.equal(stem(fold(a)), stem(fold(b)), `${a}/${b}`);
 
@@ -807,7 +741,6 @@ describe("what the reader means", () => {
     same("calibrar", "calibrações");
     same("cadastrar", "cadastro");
     same("login", "acesso");
-    // "pública" and "íntegra" keep their own meaning.
     assert.notEqual(stem("publica"), stem("publicacao"));
   });
 
@@ -844,9 +777,7 @@ describe("what the reader means", () => {
       "permissao",
       "converter",
     ]);
-    // A customer is not a role of the team: the portal page answers.
     assert.deepEqual(parseQuery("cliente pode").words, ["cliente", "pode"]);
-    // "pode" without a role before it is a word.
     assert.deepEqual(parseQuery("o que pode").words, ["o", "que", "pode"]);
   });
 
@@ -857,7 +788,6 @@ describe("what the reader means", () => {
       "pre",
       "visualizacao",
     ]);
-    // "e" as a conjunction before a word stays one.
     assert.deepEqual(parseQuery("ordem e serviço").words, [
       "ordem",
       "e",
@@ -895,27 +825,20 @@ describe("what the reader means", () => {
       "laudo",
       "certificado",
     ]);
-    // The pages that have the word itself still match it. (The changelog
-    // entry named for the header ranks above the concept page: a ranking gap,
-    // the heading holds the phrase.)
     const titles = top("idempotency key", 3);
     assert.ok(titles.includes("Conceitos da API"), titles.join(", "));
     assert.ok(titles.includes("Mudanças da API"), titles.join(", "));
   });
 
   test("a typo is never mended to a stopword or to a short word", () => {
-    // "sobree" is one edit from "sobre" (a stopword): it stays what it was typed.
     assert.deepEqual(parseQuery("sobree", index).words, ["sobree"]);
-    // "laudo" is one edit from "lado": left as the word it is.
     assert.deepEqual(parseQuery("laudo", index).words, ["laudo"]);
-    // Nor to a word of three letters: "nsao" stays what it was typed.
     assert.deepEqual(parseQuery("nsao", index).words, ["nsao"]);
   });
 
   test("a word the index lacks is mended to the commonest word one edit away", () => {
     assert.deepEqual(parseQuery("incertesa", index).words, ["incerteza"]);
     assert.deepEqual(parseQuery("certifcado", index).words, ["certificado"]);
-    // Two letters swapped.
     assert.deepEqual(parseQuery("certificdao", index).words, ["certificado"]);
     assert.deepEqual(parseQuery("incertesa tipo a", index).words, [
       "incerteza",
@@ -926,9 +849,7 @@ describe("what the reader means", () => {
 
   test("a word the index has, a word being typed and a far word are left alone", () => {
     assert.deepEqual(parseQuery("certificado", index).words, ["certificado"]);
-    // The start of "rastreabilidade", not a typo of anything.
     assert.deepEqual(parseQuery("rastreabil", index).words, ["rastreabil"]);
-    // Finished with a space, it is a word: no word of the index is one edit away.
     assert.deepEqual(parseQuery("zzzqqq ", index).words, ["zzzqqq"]);
     assert.deepEqual(parseQuery("abc", index).words, ["abc"]);
   });
@@ -952,7 +873,6 @@ describe("what the reader means", () => {
     const [first] = rankPages(index, "primeiros passos");
     assert.ok(first);
     assert.equal(first.page.breadcrumbs?.includes("Primeiros passos"), true);
-    // Not as strong as a page named for the section.
     assert.ok(first.score < 5);
   });
 

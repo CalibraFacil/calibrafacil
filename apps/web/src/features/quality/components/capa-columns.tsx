@@ -30,7 +30,6 @@ export function CapaSeverityBadge({ severity }: { severity: string }) {
   )
 }
 
-/** The target date of a CAPA; a late one carries an icon and the word, not only the colour. */
 function CapaDueDate({
   dueDate,
   isOverdue,
@@ -63,8 +62,6 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
       <Link
         to="/dashboard/capa/$id"
         params={{ id: String(row.original.id) }}
-        // The row is the tab stop (Enter opens it); the link stays for
-        // Cmd/Ctrl-click and a new tab.
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >

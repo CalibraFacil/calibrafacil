@@ -18,11 +18,6 @@ import {
   LOCAL_SERVER_DEFAULT_PORT,
 } from "../local-server-defaults";
 
-/**
- * The offline desktop server (apps/local-server). The Electron host normally
- * hands it a typed bootstrap envelope; these variables are the development
- * fallback (and the envelope's transport: CALIBRA_LOCAL_SERVER_BOOTSTRAP).
- */
 export const localServerGroup = defineGroup({
   name: "localServer",
   title: "Local server (desktop / offline)",
@@ -154,10 +149,6 @@ const readLocalServerSettings = defineReader(localServerGroup);
 
 const localServerVars = groupMetaOf(localServerGroup)?.vars ?? {};
 
-/**
- * Every environment variable the local server reads, derived from the group:
- * the desktop host uses it to keep its own copies out of the child process.
- */
 export const localServerEnvNames: readonly string[] = Object.values(
   localServerVars,
 ).flatMap((schema) => {
@@ -173,13 +164,6 @@ function copySetting<K extends keyof LocalServerSettings>(
   target[key] = source[key];
 }
 
-/**
- * The local-server settings of an environment, plus the subset the
- * environment actually sets. The settings carry the group's defaults; the
- * subset is for a caller that has a better fallback than the default (the
- * desktop host derives a device id and the data directories itself, and only
- * an operator's explicit variable overrides them).
- */
 export function readLocalServerEnvironment(env: EnvSource = currentEnv()): {
   readonly settings: LocalServerSettings;
   readonly explicit: Partial<LocalServerSettings>;

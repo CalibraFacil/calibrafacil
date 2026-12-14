@@ -545,7 +545,6 @@ describe("ContaAzulClient", () => {
         method: init?.method,
         body: init?.body ? JSON.parse(String(init.body)) : null,
       });
-      // The baixa DELETE returns a 2xx with an empty, non-JSON body.
       if (init?.method === "DELETE") {
         return new Response("", { status: 200 });
       }
@@ -767,8 +766,6 @@ describe("ContaAzulClient", () => {
   });
 
   it("paces concurrent requests that share a rate limit key", async () => {
-    // A fake clock: on a busy machine the first request can reach fetch late,
-    // which made the real-time gaps look shorter than the limiter's interval.
     vi.useFakeTimers();
     try {
       const startedAt: number[] = [];

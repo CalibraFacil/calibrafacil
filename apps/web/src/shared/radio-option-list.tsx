@@ -7,16 +7,9 @@ export type RadioOption<TValue extends string> = {
   value: TValue
   label: string
   hint?: string
-  /** Not selectable (the hint says why); stays visible, and checked if it is the saved value. */
   disabled?: boolean
 }
 
-/**
- * A single choice among a few named options, each with a one-line explanation:
- * a plain list of radios (the whole row is the target), not a grid of
- * selectable cards. For classifications the form cannot guess (an NC's type, a
- * CAPA's severity), where the hint is what lets someone choose.
- */
 export function RadioOptionList<TValue extends string>({
   value,
   onValueChange,
@@ -35,11 +28,6 @@ export function RadioOptionList<TValue extends string>({
   const groupId = useId()
   return (
     <RadioGroup
-      // Inside a `Fieldset` (FormSection) Base UI points the group's
-      // `aria-labelledby` at the section legend, which outranks `aria-label`:
-      // the group would be named after the section ("Política padrão") instead
-      // of what the caller passed. An empty reference is ignored by the name
-      // computation, so the caller's `aria-label` is the name.
       aria-labelledby=""
       value={value}
       onValueChange={(next) => {
@@ -61,8 +49,6 @@ export function RadioOptionList<TValue extends string>({
             key={option.value}
             className={cn(
               'flex items-start gap-3 px-3.5 py-3 transition-colors has-data-checked:bg-accent/60 has-focus-visible:bg-accent/48',
-              // Only the control and its label dim: the hint explains why the
-              // option is off and must stay legible (4.5:1).
               option.disabled
                 ? 'cursor-not-allowed *:data-[slot=radio]:opacity-64 [&_[data-option-label]]:opacity-64'
                 : 'cursor-pointer hover:bg-accent/48',

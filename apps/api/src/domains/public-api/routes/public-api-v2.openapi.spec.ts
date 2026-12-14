@@ -29,8 +29,6 @@ describe("buildPublicApiV2OpenApiDocument", () => {
     const doc = buildPublicApiV2OpenApiDocument(ORIGIN);
     const paths = Object.keys(doc.paths);
 
-    // Non-tautological guards: deleting any of these paths from the spec
-    // builder makes this assertion go RED.
     for (const expected of [
       "/customers",
       "/customers/{id}",
@@ -53,16 +51,13 @@ describe("buildPublicApiV2OpenApiDocument", () => {
   it("declares the expected HTTP operations on representative paths", () => {
     const doc = buildPublicApiV2OpenApiDocument(ORIGIN);
 
-    // /customers exposes list (get) + create (post)
     expect(doc.paths["/customers"]).toHaveProperty("get");
     expect(doc.paths["/customers"]).toHaveProperty("post");
 
-    // /jobs/{id} exposes get + patch + delete
     expect(doc.paths["/jobs/{id}"]).toHaveProperty("get");
     expect(doc.paths["/jobs/{id}"]).toHaveProperty("patch");
     expect(doc.paths["/jobs/{id}"]).toHaveProperty("delete");
 
-    // certificate download is a GET that returns a binary PDF
     expect(doc.paths["/certificates/{jobId}/download"]).toHaveProperty("get");
   });
 

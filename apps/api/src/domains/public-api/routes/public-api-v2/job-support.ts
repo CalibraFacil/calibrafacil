@@ -4,11 +4,6 @@ import { buildPublicApiError, getPublicApiRequestIp } from "../../public-api";
 import { type ApiKeyAuthVariables } from "../../../../middleware/api-key-auth";
 import { type JobExecutionActor, type JobExecutionResult } from "../../../jobs";
 
-/**
- * Body of the 409 returned when a job write's compare-and-set matched no row:
- * the job changed status (or left the key's organization) between the route's
- * read and its write. Same code and message as the cancel route.
- */
 export function jobStatusConflictBody() {
   return buildPublicApiError({
     code: "job_status_conflict",
@@ -17,7 +12,6 @@ export function jobStatusConflictBody() {
   });
 }
 
-/** The key's creator is the accountable person; the key itself is recorded. */
 export function publicApiJobActor(
   apiKey: ApiKeyAuthVariables["apiKey"],
   c: ClientIpContext,
@@ -30,12 +24,6 @@ export function publicApiJobActor(
   } satisfies JobExecutionActor;
 }
 
-/**
- * The public API's answer to a submit/results command that did not write: the
- * command's own refusal code and message in the v2 error envelope, with the
- * status the v2 contract has always used for it (409 for a job that cannot
- * take the operation, 422 for a rejected standard).
- */
 export function publicApiJobExecutionRefusal(
   result: Exclude<JobExecutionResult, { status: "ok" }>,
   illegalTransitionMessage: string,

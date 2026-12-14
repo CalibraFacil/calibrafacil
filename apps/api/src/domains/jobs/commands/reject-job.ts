@@ -16,27 +16,10 @@ import {
   type UnitScope,
 } from "./job-actor";
 
-/**
- * Reject a job under review (REVIEW -> REJECTED), or one whose certificate render
- * failed (RENDER_FAILED -> REJECTED): the ONE implementation behind
- * the cloud route and the public API. A reject sends the job back to the
- * technician with a written reason, so the reason is part of the command.
- *
- *   1. load the job (organization + unit scope)
- *   2. the transition table (`reject`)
- *   3. the compare-and-set write and its audit row, in one transaction: the
- *      write carries `WHERE id AND organization_id AND status = <status read>`,
- *      so a job that moved (approved, canceled, left the organization) between
- *      the read and the write matches no row and yields `concurrent_update`.
- *
- * A refusal writes nothing. Who may reject (`calibration:reject`) is decided by
- * the route's guard, never here.
- */
 export type RejectJobCommand = {
   actor: JobLifecycleActor;
   jobId: number;
   organizationId: string;
-  /** The units the caller may act in; `null` is organization-wide (an API key). */
   unitScope: UnitScope | null;
   reason: string;
 };
@@ -49,21 +32,14 @@ export type RejectJobResult =
       currentStatus: JobStatus;
       error: DomainError;
     }
-  /** The job left the status (or organization) it was judged in; nothing written. */
   | { status: "concurrent_update" };
 
 export function rejectJob(command: RejectJobCommand): Promise<RejectJobResult> {
-  // One transaction that names the laboratory (row-level security): the read,
-  // the compare-and-set write and its audit row. See `editJob`.
   return orgDb(command.organizationId).transaction((o) =>
     rejectJobIn(o, command),
   );
 }
 
-/**
- * The command inside the caller's transaction (`ctx.o` of a `withOrg`): the
- * route runs it there so the notification waits for the commit.
- */
 export async function rejectJobIn(
   o: OrgDb,
   command: RejectJobCommand,

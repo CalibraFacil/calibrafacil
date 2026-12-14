@@ -23,12 +23,6 @@ function assetTypeRequiresMassBaseUnit(
   return isMassAssetTypeDefinition(assetType.definition, assetType);
 }
 
-/**
- * Resolve the asset's base measurement unit from request input. The API only
- * validates registry membership (kind-matching is a UI concern): any valid
- * registry token is accepted and stored. Mass asset types keep their hard
- * requirement of a mass unit for back-compat.
- */
 export function resolveAssetBaseMeasurementUnit(
   assetType: AssetTypeDescriptor,
   requestedBaseMeasurementUnit: unknown,

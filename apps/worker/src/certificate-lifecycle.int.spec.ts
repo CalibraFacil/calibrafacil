@@ -8,27 +8,6 @@ import { insertJobs } from "../test/integration/job-fixtures";
 import { seedOrg } from "../test/integration/seed";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 
-/**
- * Real-DB integration tier for the certificate lifecycle written by the worker
- * (ISO/IEC 17025 §7.8.8 amendments): the issuance writes the
- * certificate's ISSUED event, and the issuance of an AMENDMENT is what supersedes
- * its original, atomically, in the same transaction.
- *
- *   REQ-B3-W1  an issuance appends the ISSUED event with the snapshot
- *   REQ-B3-W2  issuing the replacement supersedes the original in the same
- *              transaction: status, link, audit row and SUPERSEDED event
- *   REQ-B3-W3  a failed render leaves the original APPROVED and unchanged
- *   REQ-B3-W4  an original that cannot be superseded fails the whole issuance:
- *              the replacement is not issued and nothing is half written
- *   REQ-B3-W5  an original withdrawn in the meantime stays WITHDRAWN
- *   REQ-B3-W6  an original an earlier release already superseded at creation
- *              time is completed with its event, not re-superseded
- *   REQ-B3-W7  the customer is told about the amendment after the issuance, once
- *
- * Stubbed: Gotenberg (the HTML-to-PDF hop only), R2 (in memory), signing (no
- * master key) and the notification senders. The DB is real.
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));
@@ -36,13 +15,12 @@ vi.mock("@calibra-facil/notifications", () => ({
 import { notify } from "@calibra-facil/notifications";
 import { processBackgroundJob } from "@calibra-facil/jobs-core";
 
-/** The `notify` calls of one notification type. */
 function sent(type: string) {
   return vi.mocked(notify).mock.calls.filter(([sentType]) => sentType === type);
 }
 
 const GOTENBERG_URL = "http://gotenberg.test";
-const FAKE_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]); // "%PDF-"
+const FAKE_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]);
 const USER_ID = "user-org-1";
 const AMENDMENT_REASON = "Erro de digitacao na incerteza";
 
@@ -89,7 +67,6 @@ async function jobState(jobId: number) {
   };
 }
 
-/** The lifecycle events of a job's certificate, oldest first. */
 async function events(jobId: number) {
   return toRows(
     await db.execute(
@@ -122,7 +99,6 @@ async function snapshotCount(jobId: number) {
   ).length;
 }
 
-/** An issued, APPROVED original (rendered by the worker itself, so it has its snapshot and ISSUED event). */
 async function seedIssuedOriginal() {
   const org = await seedOrg({ orgId: "org-1", userId: USER_ID });
   const original = await seedIssuableJob({
@@ -140,7 +116,6 @@ async function seedIssuedOriginal() {
   return { org, original };
 }
 
-/** The amendment clone of `original`, as the approval left it: waiting for its certificate. */
 async function seedAmendmentAwaitingRender(
   org: { orgId: string; unitId: number; userId: string },
   original: Awaited<ReturnType<typeof seedIssuedOriginal>>["original"],
@@ -214,7 +189,6 @@ describe("certificate lifecycle written by the worker (real DB)", () => {
   it("REQ-B3-W2 [HIGH RISK]: issuing the replacement supersedes the original atomically (status, link, audit row, SUPERSEDED event)", async () => {
     const { org, original } = await seedIssuedOriginal();
     const amendment = await seedAmendmentAwaitingRender(org, original);
-    // Until the replacement is issued the original is the valid certificate.
     expect(await jobState(original.jobId)).toMatchObject({
       status: "APPROVED",
       supersededById: null,
@@ -305,7 +279,6 @@ describe("certificate lifecycle written by the worker (real DB)", () => {
   it("REQ-B3-W4: an original that cannot be superseded fails the whole issuance; nothing of the replacement is written", async () => {
     const { org, original } = await seedIssuedOriginal();
     const amendment = await seedAmendmentAwaitingRender(org, original);
-    // An original no writer leaves behind: audited repair, for this transaction only.
     await db.transaction(async (tx) => {
       await tx.execute(sql`set local calibra.allow_status_repair = 'on'`);
       await tx.execute(sql`set local calibra.allow_audit_rewrite = 'on'`);
@@ -366,7 +339,6 @@ describe("certificate lifecycle written by the worker (real DB)", () => {
   it("REQ-B3-W6: an original superseded at creation time by an earlier release (in-flight amendment) gets its event, not a second supersession", async () => {
     const { org, original } = await seedIssuedOriginal();
     const amendment = await seedAmendmentAwaitingRender(org, original);
-    // What the previous release did when the amendment was opened.
     await db.execute(
       sql`UPDATE calibration_job
              SET status = 'SUPERSEDED', superseded_by_id = ${amendment.id},
@@ -386,7 +358,6 @@ describe("certificate lifecycle written by the worker (real DB)", () => {
       "ISSUED",
       "SUPERSEDED",
     ]);
-    // No second `supersede` audit row: the earlier release wrote none either.
     expect(
       (await auditActions(original.jobId)).filter((a) => a === "supersede"),
     ).toEqual([]);

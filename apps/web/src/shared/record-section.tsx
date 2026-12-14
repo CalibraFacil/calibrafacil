@@ -3,13 +3,6 @@ import { useId } from 'react'
 
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * A titled block of a record's main column: a card surface with a small
- * heading (and an optional action on the right) over its content. The
- * controlled-record pages (non-conformance, CAPA, competence, proficiency
- * round) stack these instead of nesting cards, so each clause of the record
- * reads as one section.
- */
 export function RecordSection({
   title,
   description,
@@ -51,7 +44,6 @@ export function RecordSection({
   )
 }
 
-/** A labelled free-text value inside a section ("Justificativa", "Causa raiz"). */
 export function RecordText({
   label,
   children,

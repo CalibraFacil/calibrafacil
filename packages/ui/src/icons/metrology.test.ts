@@ -9,7 +9,6 @@ type Element = IconNode[number];
 
 const { metrologyIconNodes, ...iconExports } = metrologyIcons;
 
-/** Every exported icon with its drawing, under its export name. */
 const ICONS: ReadonlyArray<readonly [string, IconNode]> = Object.keys(
   iconExports,
 ).map((name) => [
@@ -17,12 +16,10 @@ const ICONS: ReadonlyArray<readonly [string, IconNode]> = Object.keys(
   metrologyIconNodes.get(name.replace(/Icon$/, "")) ?? [],
 ]);
 
-/** Centre lines stay inside the 2px safe padding of the 24x24 grid. */
 const SAFE_MIN = 2;
 const SAFE_MAX = 22;
 const EPSILON = 0.01;
 
-/** The icons drawn with a dial: a needle on a pivot dot. */
 const DIAL_ICONS = [
   "CalibrationIcon",
   "DialIndicatorIcon",
@@ -30,9 +27,7 @@ const DIAL_ICONS = [
   "PressureGaugeIcon",
   "TachometerIcon",
 ];
-/** Centre-line distance a needle tip keeps from every other stroke. */
 const NEEDLE_CLEARANCE = 3;
-/** Centre-line distance parallel strokes keep from each other. */
 const STROKE_SPACING = 2.5;
 
 const ARITY: Record<string, number> = {
@@ -47,7 +42,6 @@ const ARITY: Record<string, number> = {
 };
 const STEPS = 64;
 
-/** Points along a Bézier curve of any degree, a straight line included. */
 function bezier(controls: readonly Point[]): Point[] {
   return Array.from({ length: STEPS + 1 }, (_, step): Point => {
     const t = step / STEPS;
@@ -65,11 +59,6 @@ function bezier(controls: readonly Point[]): Point[] {
   });
 }
 
-/**
- * Points along an elliptical arc (SVG endpoint parameterisation). Only an
- * unrotated ellipse: the set draws no other, and a rotated one traced as if it
- * were upright would pass the checks on the wrong outline.
- */
 function arc(
   from: Point,
   rx: number,
@@ -84,7 +73,6 @@ function arc(
   }
   const dx = (from[0] - to[0]) / 2;
   const dy = (from[1] - to[1]) / 2;
-  // Radii too small for the chord are scaled up, as the SVG spec says.
   const scale = Math.max(
     1,
     Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry)),
@@ -111,10 +99,6 @@ function arc(
   });
 }
 
-/**
- * The centre line of a path: sampled points, and its straight segments apart.
- * Throws on anything but the commands the set is drawn with.
- */
 function tracePath(d: string): { points: Point[]; lines: Line[] } {
   const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)/g) ?? [];
   if (tokens.join("") !== d.replaceAll(/[\s,]/g, "")) {
@@ -124,7 +108,6 @@ function tracePath(d: string): { points: Point[]; lines: Line[] } {
   const lines: Line[] = [];
   let current: Point = [0, 0];
   let start: Point = [0, 0];
-  // The last cubic control point, which a smooth curve (S) reflects.
   let lastControl: Point | undefined;
   let index = 0;
   let command = "";
@@ -161,7 +144,6 @@ function tracePath(d: string): { points: Point[]; lines: Line[] } {
       next = at(0);
       start = next;
       points.push(next);
-      // Further pairs after a moveto are implicit linetos.
       command = command === upper ? "L" : "l";
     } else if (upper === "A") {
       next = at(5);
@@ -212,7 +194,6 @@ function outline([tag, attrs]: Element): Point[] {
   });
 }
 
-/** The centre of a dot, as `dot()` in metrology.ts writes one. */
 function dotCentre([, attrs]: Element): Point | undefined {
   const match = /^M[\d.]+ ([\d.]+)h\.5M([\d.]+) [\d.]+v\.5$/.exec(
     String(attrs.d),
@@ -220,10 +201,6 @@ function dotCentre([, attrs]: Element): Point | undefined {
   return match ? [Number(match[2]), Number(match[1])] : undefined;
 }
 
-/**
- * The needles of an icon: each straight stroke that starts on a dot, with the
- * elements it has to stay clear of (all but itself and its pivot).
- */
 function needles(icon: IconNode) {
   return icon.flatMap((element) => {
     const [tag, attrs] = element;
@@ -240,16 +217,9 @@ function needles(icon: IconNode) {
   });
 }
 
-/**
- * The horizontal and vertical straight strokes of an icon that sit closer than
- * the spacing rule allows. Two parallel strokes crowd each other when they run
- * side by side, or, across two elements, when one ends beside the other (the
- * steps of a single outline are drawn joints, so they are left alone).
- */
 function crowdedStrokes(icon: IconNode): string[] {
   const strokes = icon.flatMap((element, index) => {
     const [tag, attrs] = element;
-    // A dot is a disc, not a line.
     if (tag !== "path" || dotCentre(element)) return [];
     return tracePath(String(attrs.d)).lines.flatMap(([from, to]) => {
       const horizontal = Math.abs(from[1] - to[1]) < EPSILON;
@@ -266,9 +236,7 @@ function crowdedStrokes(icon: IconNode): string[] {
     strokes.slice(position + 1).flatMap((other) => {
       if (stroke.horizontal !== other.horizontal) return [];
       const apart = Math.abs(stroke.level - other.level);
-      // On one line, or far enough apart.
       if (apart < EPSILON || apart > STROKE_SPACING - EPSILON) return [];
-      // Below zero the two overlap along their direction: side by side.
       const gap =
         Math.max(stroke.start, other.start) - Math.min(stroke.end, other.end);
       const reach = stroke.index === other.index ? 0 : STROKE_SPACING;
@@ -279,7 +247,6 @@ function crowdedStrokes(icon: IconNode): string[] {
   );
 }
 
-/** The icons a rule fails on, each with what it found: empty when all pass. */
 function offenders(
   check: (icon: IconNode) => readonly string[],
   icons: typeof ICONS = ICONS,
@@ -313,7 +280,6 @@ describe("metrology icons", () => {
           ...(Object.keys(attrs).some((name) => name.startsWith("stroke"))
             ? ["sets its own stroke"]
             : []),
-          // A circle smaller than its stroke comes out hollow in Chromium.
           ...(tag === "circle" && Number(attrs.r) < 1.5
             ? [`circle of radius ${String(attrs.r)}`]
             : []),
@@ -334,8 +300,6 @@ describe("metrology icons", () => {
         const inside =
           Math.min(minX, minY) >= SAFE_MIN - EPSILON &&
           Math.max(maxX, maxY) <= SAFE_MAX + EPSILON;
-        // Optical size: the long side spans most of the grid, the drawing is
-        // centred on it.
         const large = Math.max(maxX - minX, maxY - minY) >= 16;
         const centred =
           Math.abs((minX + maxX) / 2 - 12) <= 1 &&
@@ -349,8 +313,6 @@ describe("metrology icons", () => {
     ).toEqual([]);
   });
 
-  // Finds a dial by its needle, so one drawn without a needle on a pivot dot
-  // is not caught here.
   it("draws a dial only on the icons listed", () => {
     const withNeedle = ICONS.filter(([, icon]) => needles(icon).length > 0);
     expect(withNeedle.map(([name]) => name).toSorted()).toEqual(DIAL_ICONS);

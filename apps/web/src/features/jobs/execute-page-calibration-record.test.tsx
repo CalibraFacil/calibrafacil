@@ -71,10 +71,6 @@ vi.mock('@calibra-facil/ui/toast-facade', () => ({
 
 import { ExecuteJobPage } from './execute-page'
 
-// The execute page is the same one the desktop shows, fed by the local server.
-// A local job carries no customer or lab address and, until the technician
-// fills the form, no calibration location or phase reason: the form must
-// collect them offline and the submit must carry them (REQ-P112-2).
 describe('ExecuteJobPage on a desktop-shaped job: the calibration record', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -239,7 +235,6 @@ function renderExecutePage() {
   )
 }
 
-/** A job as the local server returns it: no addresses, nothing recorded yet. */
 function localJob(overrides: Partial<JobData> = {}): JobData {
   return {
     id: 7,

@@ -24,7 +24,6 @@ function columnLabel(meta: unknown, fallback: string): string {
   return fallback;
 }
 
-/** Column visibility toggle for a TanStack table (columns with enableHiding). */
 export function DataTableViewOptions<TData>({
   table,
 }: {

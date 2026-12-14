@@ -21,7 +21,6 @@ export type CompetenceRequestPayload = {
   scopeDescription: string
 }
 
-/** The issues of a schema in the active language (the schema's text is pt-BR). */
 function translatedIssues(
   issues: Array<{ path: Array<PropertyKey>; message: string }>,
 ) {
@@ -51,7 +50,6 @@ export function parseCompetenceRequestForm(
       'scopeDescription',
     ])
     if (!schemaErrors.success) {
-      // ONE wording: the message is the first field's own line.
       const fieldErrors = schemaErrors.fieldErrors.map((error) =>
         mapCompetenceSchemaError(error),
       )

@@ -36,11 +36,6 @@ import type { useExecutionFieldModel } from './use-execution-field-model'
 
 type UnitConversion = ReturnType<typeof useAssetUnitConversion>
 
-/**
- * Everything the form derives from what the technician typed: normalized data,
- * the formula context, the live formula and validation results, and the option
- * lists the table inputs choose from.
- */
 export function useExecutionCalculation({
   job,
   engine,
@@ -74,10 +69,8 @@ export function useExecutionCalculation({
   >['displayAssetSpecifications']
   convertValueToDisplayUnit: UnitConversion['convertValueToDisplayUnit']
   displayUnitFor: UnitConversion['displayUnitFor']
-  /** The readings on screen differ from the saved ones (the form is dirty). */
   unsavedEdits: boolean
 }) {
-  // Normalize form data before building formula context or sending payloads.
   const normalizeFormData = useCallback(
     (data: Record<string, unknown>) =>
       normalizeExecutionFormData({
@@ -128,7 +121,6 @@ export function useExecutionCalculation({
       })
   }, [selectedStandardIds, standardsData])
 
-  // Build scalar context for the hardened math engine.
   const context = useMemo(
     () =>
       buildExecutionFormulaContext({

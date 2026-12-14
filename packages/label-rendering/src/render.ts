@@ -9,12 +9,10 @@ const RENDERERS: Record<PrinterLanguage, LabelRenderer> = {
   tspl: tsplRenderer,
 };
 
-/** The renderer for a printer command language. */
 export function getRenderer(language: PrinterLanguage): LabelRenderer {
   return RENDERERS[language];
 }
 
-/** Render a calibration label in the language named by `options.language`. */
 export function renderLabel(
   input: LabelInput,
   options: LabelRenderOptions,
@@ -22,7 +20,6 @@ export function renderLabel(
   return getRenderer(options.language).renderLabel(input, options);
 }
 
-/** Render a diagnostic test label in the language named by `options.language`. */
 export function renderTestLabel(options: LabelRenderOptions): string {
   return getRenderer(options.language).renderTestLabel(options);
 }

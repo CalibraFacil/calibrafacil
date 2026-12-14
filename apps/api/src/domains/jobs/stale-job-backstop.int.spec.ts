@@ -23,16 +23,6 @@ import { seedOrg, type SeededOrg } from "../../../test/integration/seed";
 import { runStaleJobBackstop } from "./stale-job-backstop";
 import { withStatusRepair } from "../../../test/integration/state-fixtures";
 
-// Real-Postgres tier for the crash/dead-letter backstop. The tenant SQL guard
-// runs in enforce mode here (test/integration/setup.ts), so every statement the
-// backstop issues against calibration_job must carry an organization predicate
-// or sit on the "cron-queue" allowlist.
-//
-//   REQ-QDL-001  an expired lease on the FINAL attempt dead-letters the row
-//   REQ-QDL-002  a dead-lettered certificate render rejects its GENERATING_PDF job
-//   REQ-QDL-003  a render stuck GENERATING_PDF with no live queue row is rejected
-//   REQ-QDL-004  APPROVED / SUPERSEDED jobs are never touched
-
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 const HOUR_MS = 60 * 60_000;
 const STUCK_AFTER_MS = HOUR_MS;
@@ -185,7 +175,6 @@ async function auditRows(jobId: number) {
   return db.select().from(jobAuditLog).where(eq(jobAuditLog.jobId, jobId));
 }
 
-/** Issued snapshot for a job (a GENERATING_PDF job should have none: it must stay put). */
 async function seedSnapshot(org: SeededOrg, jobId: number) {
   const [row] = await db
     .insert(issuedCertificateSnapshot)
@@ -237,7 +226,6 @@ async function seedNumbering(org: SeededOrg) {
   });
 }
 
-/** What REQ-QDL-004 says must never move: issued snapshots and numbering state. */
 async function evidenceState() {
   return {
     snapshots: await db.select().from(issuedCertificateSnapshot),
@@ -246,10 +234,6 @@ async function evidenceState() {
   };
 }
 
-/**
- * Makes every job_audit_log insert fail, to prove the status change and its
- * audit row commit or roll back together. Returns the function that removes it.
- */
 async function refuseAuditInserts() {
   await db.execute(sql`
     create function qdl_refuse_audit() returns trigger language plpgsql as $$
@@ -265,11 +249,6 @@ async function refuseAuditInserts() {
   };
 }
 
-/**
- * Makes the COMMIT of any calibration_job -> RENDER_FAILED update fail (a deferred
- * constraint trigger fires at commit). The audit row is written before that, so
- * it is only rolled back if it shares the status change's transaction.
- */
 async function refuseRejectionCommit() {
   await db.execute(sql`
     create function qdl_refuse_commit() returns trigger language plpgsql as $$
@@ -383,7 +362,6 @@ describe("runStaleJobBackstop reclaim and count (real Postgres)", () => {
     });
     expect((await queueRow(expired.id)).status).toBe("PENDING");
     expect((await queueRow(stranded.id)).status).toBe("PENDING");
-    // The backstop re-drives the same rows: it never enqueues a duplicate.
     expect(
       (await db.select({ id: appQueueJob.id }).from(appQueueJob)).length,
     ).toBe(rowsBefore);
@@ -408,7 +386,6 @@ describe("runStaleJobBackstop dead-letter handling (real Postgres)", () => {
 
     expect(result.deadLettered).toBe(1);
     expect(result.rejectedRenders).toBe(1);
-    // REQ-QDL-004: the issued snapshot and the numbering state do not move.
     expect(await evidenceState()).toEqual(evidenceBefore);
 
     const rejected = await jobRow(job.id);
@@ -422,7 +399,6 @@ describe("runStaleJobBackstop dead-letter handling (real Postgres)", () => {
     expect(audit[0]).toMatchObject({
       action: "certificate_error",
       performedBy: org.userId,
-      // The marker tells an automatic rejection from the approver's own action.
       changes: {
         status: { old: "GENERATING_PDF", new: "RENDER_FAILED" },
         source: "queue-backstop",
@@ -511,7 +487,6 @@ describe("runStaleJobBackstop stuck-render sweep (real Postgres)", () => {
     await seedSnapshot(org, job.id);
     await seedNumbering(org);
     const evidenceBefore = await evidenceState();
-    // A finished/failed queue row is not "live".
     await seedQueueRow({
       jobId: job.id,
       userId: org.userId,
@@ -661,9 +636,6 @@ describe("runStaleJobBackstop stuck-render sweep (real Postgres)", () => {
   });
 });
 
-// REQ-QDL-002 / REQ-QDL-004: the rejection is a compare-and-set on the job's
-// status. REVIEW / CANCELED / REJECTED jobs are NOT protected by the 0115
-// immutability trigger, so only the status predicate keeps them out of reach.
 const NOT_GENERATING = [
   "REVIEW",
   "CANCELED",
@@ -827,7 +799,6 @@ describe("the rejection and its audit row are one transaction (real Postgres)", 
       await restore();
     }
 
-    // Neither half survived: the job is still GENERATING_PDF, untouched.
     expect(await jobRow(job.id)).toEqual(jobBefore);
     expect(await auditRows(job.id)).toEqual([]);
   });

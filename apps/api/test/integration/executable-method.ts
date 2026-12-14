@@ -4,7 +4,6 @@ import {
   methodEngineMetadata,
 } from "@calibra-facil/method-definition";
 
-/** The minimal NOT NULL method snapshot a calibration_job row needs. */
 export function minimalMethodSnapshot() {
   return {
     methodId: 1,
@@ -19,12 +18,6 @@ export function minimalMethodSnapshot() {
   } satisfies Record<string, unknown>;
 }
 
-/**
- * A real, executable compiled method (one scalar error formula) so that submit,
- * execute and the desktop sync apply get past the official-execution gate and
- * reach their status write. Compiled with the same engine the routes execute
- * with.
- */
 export function executableMethodSnapshot() {
   const engineMetadata = methodEngineMetadata();
   const compiled = compileMethodDraft(

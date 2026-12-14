@@ -4,7 +4,6 @@ import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
 import { STATUS_HELP } from '@/lib/status-help'
 
-/** A method version's status pill (rows from the wire carry the status as a string). */
 export function MethodStatusBadge({
   status,
   className,

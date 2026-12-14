@@ -130,11 +130,6 @@ export function useMaterialDetailData(id: string) {
   return useQuery(materialDetailQueryOptions(id))
 }
 
-/**
- * Row counts for the status filter tabs ("Todos 42 · Ativos 38 · Inativos 4"):
- * one `limit=1` request per status, reading only `pagination.total`. They
- * follow the search, so a tab never promises rows the list will not show.
- */
 export function useMaterialsStatusCounts({
   activeOrganizationId,
   enabled,
@@ -145,13 +140,7 @@ export function useMaterialsStatusCounts({
   activeOrganizationId: string | null
   enabled: boolean
   search: string
-  /** The status the list itself is filtered by ('' = all). */
   listStatus: MaterialsListStatus | ''
-  /**
-   * The list's own total for `search` + `listStatus`, once the list has really
-   * answered (not a placeholder). That tab reads it instead of firing a second
-   * request for the same number.
-   */
   listTotal: number | undefined
 }) {
   const organizationId = activeOrganizationId ?? 'no-org'

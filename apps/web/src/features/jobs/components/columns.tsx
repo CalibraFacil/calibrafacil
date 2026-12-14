@@ -33,7 +33,6 @@ function jobExecutePath(job: Job) {
   return `${jobDetailPath(job)}/execute`
 }
 
-/** The execution entry a row offers, by status (none once it left the bench). */
 export function jobExecutionEntry(status: Job['status']) {
   if (status === 'DRAFT') return t`Iniciar execução`
   if (status === 'IN_PROGRESS' || status === 'REJECTED') {
@@ -51,8 +50,6 @@ function JobDetailLink({ job }: { job: Job }) {
       to="/dashboard/jobs/$id"
       params={{ id: routeId }}
       className="font-mono font-medium hover:underline"
-      // The row is the list's tab stop (peek); the link stays for
-      // Cmd/Ctrl-click and a new tab.
       tabIndex={-1}
       preload="intent"
       {...prewarmIntentHandlers}
@@ -94,7 +91,6 @@ function JobDropdownLink({
   )
 }
 
-/** The due date and, while the job is open, how close it is. */
 export function JobDueCell({ job }: { job: Job }) {
   const signal = jobDueSignal(job)
   if (!job.dueDate) return <EmptyValue />
@@ -117,10 +113,6 @@ export function JobDueCell({ job }: { job: Job }) {
   )
 }
 
-/**
- * Billing under the job status: quiet text (it is secondary to the
- * lifecycle), toned only when billing needs someone.
- */
 function JobBillingLine({ job }: { job: Job }) {
   const status = job.financialStatus ?? 'UNBILLED'
   const tone = FINANCIAL_STATUS.tone(status)
@@ -139,7 +131,6 @@ function JobBillingLine({ job }: { job: Job }) {
   )
 }
 
-/** The row menu: open the record, or go straight to the bench. */
 export function JobRowActions({ job }: { job: Job }) {
   const executionEntry = jobExecutionEntry(job.status)
   const code = job.jobId
@@ -198,8 +189,6 @@ export const jobsColumns: ColumnDef<Job>[] = [
     cell: ({ row }) => <JobDetailLink job={row.original} />,
   },
   {
-    // The flexible column: it takes the width the others leave, so the name
-    // (with its model) shows in full when there is room and truncates first.
     accessorKey: 'assetName',
     header: () => t`Instrumento e cliente`,
     meta: columnFit({ flex: 'full' }),
@@ -255,9 +244,6 @@ export const jobsColumns: ColumnDef<Job>[] = [
     cell: ({ row }) => <JobDueCell job={row.original} />,
   },
   {
-    // Lifecycle and billing in one column. Below 1440 px the service, and
-    // below 1536 px the technician, stay in the peek: the table fits 1024 and
-    // 1280 px with the views panel open, no sideways scroll.
     accessorKey: 'status',
     header: () => t`Status`,
     cell: ({ row }) => (

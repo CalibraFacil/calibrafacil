@@ -5,9 +5,6 @@ import { buildPortalCertificateDetail } from "@calibra-facil/contracts/fixtures"
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// The detail view is presentational; stub the router <Link> to a plain anchor
-// so it renders without a RouterProvider (same approach as
-// verification-page.test.tsx).
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
@@ -29,14 +26,12 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 
-// The PDF preview is lazy and fetches a signed link; a stub names it here.
 vi.mock("./certificate-pdf-preview", () => ({
   CertificatePdfPreview: ({ jobId }: { jobId: string }) => (
     <div data-testid="pdf-preview">{jobId}</div>
   ),
 }));
 
-// The signature strip fetches the public verdict; keep it inert here.
 vi.mock("@/features/verification/queries", () => ({
   useSignatureVerdict: () => ({
     isPending: true,
@@ -138,7 +133,6 @@ describe("CertificateDetailView — withdrawn certificate (§7.10)", () => {
     const download = screen.getByRole("button", {
       name: "Baixar PDF (retirado)",
     });
-    // Not the filled primary.
     expect(download.className).not.toContain("bg-primary");
     expect(screen.queryByRole("button", { name: "Baixar PDF" })).toBeNull();
     expect(screen.queryByText("Próxima calibração")).toBeNull();
@@ -200,7 +194,6 @@ describe("CertificateDetailView — conformity statement", () => {
 
     expect(screen.queryByText(/Aprovado/)).toBeNull();
     expect(screen.getByText("Sem declaração de conformidade")).toBeDefined();
-    // The result section states it once; no pill reads like a verdict.
     expect(screen.getAllByText("Sem declaração de conformidade")).toHaveLength(
       1,
     );
@@ -249,8 +242,6 @@ describe("CertificateDetailView — amendment chain (§7.8.8)", () => {
     expect(
       screen.getByText(/Erro de digitação no valor de incerteza/),
     ).toBeDefined();
-    // The version in force is the primary action; the download steps down
-    // and says what it is, and nothing invites scheduling from this one.
     expect(
       screen
         .getByRole("link", { name: /Ver versão vigente/ })
@@ -261,7 +252,6 @@ describe("CertificateDetailView — amendment chain (§7.8.8)", () => {
     ).toBeDefined();
     expect(screen.queryByText("Agendar próxima calibração")).toBeNull();
     expect(screen.queryByText("Próxima calibração")).toBeNull();
-    // Header chip.
     expect(screen.getByText("Substituído")).toBeDefined();
   });
 
@@ -301,7 +291,6 @@ describe("CertificateDetailView — amendment chain (§7.8.8)", () => {
       />,
     );
 
-    // Banner title + header chip both carry the amendment number.
     expect(screen.getAllByText("Retificação nº 1").length).toBeGreaterThan(0);
     expect(screen.getByText("CAL-2026-0123")).toBeDefined();
     expect(
@@ -366,7 +355,6 @@ describe("CertificateDetailView — amendment chain (§7.8.8)", () => {
 
 describe("CertificateDetailView: method name (REQ-TC-3)", () => {
   it("shows the method the API names in methodSnapshot.methodName", () => {
-    // The frozen snapshot carries `methodName`, not `name`.
     render(
       <CertificateDetailView
         certificate={buildPortalCertificateDetail({

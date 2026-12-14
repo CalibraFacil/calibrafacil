@@ -37,11 +37,6 @@ export async function insertEvent(
   );
 }
 
-/**
- * Moves a run by a command of INTEGRATION_SYNC_RUN_MACHINE, as a compare-and-set
- * on the states the command leaves: a redelivered message never revives a run
- * that already finished. Returns whether the run moved.
- */
 export async function updateRun(
   client: Client,
   params: {

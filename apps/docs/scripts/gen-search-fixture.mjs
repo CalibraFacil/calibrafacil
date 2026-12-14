@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-// Regenerates lib/search-rank.fixture.ts from the built search index
-// (out/search-index.json, written by `pnpm build`): the ranking tests run on
-// the same blocks the browser searches, so a change to the pages or to the
-// ranking shows up in them.
-//
-//   pnpm --dir apps/docs build && pnpm --dir apps/docs search:fixture
-//
-// Every page is kept (title, trail, description, headings and every text
-// block) with the text cut at TEXT_LIMIT characters: the ranking only needs
-// the words, and a fixture with whole paragraphs would be the size of the index.
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -35,7 +25,6 @@ if (!Array.isArray(blocks) || blocks.length === 0) {
   process.exit(1);
 }
 
-/** The text cut at a word boundary. */
 function cut(text) {
   if (text.length <= TEXT_LIMIT) return text;
   const head = text.slice(0, TEXT_LIMIT);
@@ -43,22 +32,17 @@ function cut(text) {
   return (space > TEXT_LIMIT / 2 ? head.slice(0, space) : head).trimEnd();
 }
 
-// A page as the index lists it: the title, the description (the first text
-// block, when the page has one), the headings, then the text blocks, each
-// pointing at the heading it sits under.
 const pages = [];
 const byId = new Map();
 for (const block of blocks) {
   if (block.type === "page") {
     const page = {
       url: block.url,
-      // A landing card's id is not its url (`card:<href>`); a page's is.
       ...(block.page_id !== block.url && { id: block.page_id }),
       ...(block.external && { external: true }),
       title: block.content,
       breadcrumbs: block.breadcrumbs ?? [],
       description: null,
-      // A landing card's keywords: the words it is searched by, never listed.
       keywords: null,
       headings: [],
       texts: [],
@@ -179,7 +163,6 @@ export const fixtureBlocks: Block[] = pages.flatMap(
 
 mkdirSync(dirname(target), { recursive: true });
 writeFileSync(target, output);
-// The generated code in the repo's style; the data lines are left as they are.
 const prettier = createRequire(import.meta.url).resolve(
   "prettier/bin/prettier.cjs",
 );

@@ -14,10 +14,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildJobDetail } from '@calibra-facil/contracts/fixtures'
 import type { JobStatus } from '@calibra-facil/schemas'
 
-// The calibration record in direction B ("evidência + trilho de decisão"):
-// one header line, stage tabs that are only stages, the evidence, the
-// activity last, and a rail with the next action and the properties.
-
 const queryMocks = vi.hoisted(() => ({
   getJobCertificateDownloadUrl: vi.fn(),
   getJobLabelDownloadUrl: vi.fn(),
@@ -45,7 +41,6 @@ vi.mock('@calibra-facil/ui/toast-facade', () => ({
 vi.mock('@/runtime/use-operation-availability', () => ({
   useOperationAvailability: () => ({ status: 'available', available: true }),
 }))
-// A member who may execute and approve (the server still decides per job).
 vi.mock('@/components/list/peek-access', () => ({
   usePeekCan: () => () => true,
 }))
@@ -109,7 +104,6 @@ describe('the calibration record (direction B)', () => {
     ).toBeTruthy()
     expect(card.textContent).toMatch(/verificaç(ão|ões)/)
     expect(card.textContent).toContain('Devolver exige motivo.')
-    // Approving only opens the confirmation: nothing runs on a click.
     fireEvent.click(
       within(card).getByRole('button', { name: 'Aprovar e assinar' }),
     )
@@ -157,7 +151,6 @@ describe('the calibration record (direction B)', () => {
     ])
     expect(screen.queryByRole('tab', { name: /Linha do tempo/ })).toBeNull()
     expect(screen.getByRole('heading', { name: 'Atividade' })).toBeTruthy()
-    // No "Próximo:" line, no "Detalhes" grid, no relations card.
     expect(screen.queryByText(/^Próximo:/)).toBeNull()
     expect(screen.queryByText('Detalhes')).toBeNull()
     expect(screen.queryByText('Relações')).toBeNull()
@@ -201,8 +194,6 @@ describe('the calibration record (direction B)', () => {
     renderJob('REVIEW')
     expectRecordSkeleton({ primary: 'Aprovar e assinar' })
     cleanup()
-    // Separation of duties: the approve stays, blocked, its reason visible
-    // without a hover or a tap.
     renderJob('REVIEW', {
       allowedActions: {
         approve: { allowed: false, reason: 'self_approval' },
@@ -226,7 +217,6 @@ describe('the calibration record (direction B)', () => {
     const description = within(decisionCard()).getByText(
       /Aprovar congela a evidência/,
     )
-    // Beside the rail from xl; below the card in one column.
     expect(within(description).getByText('ao lado').className).toContain(
       'max-xl:hidden',
     )

@@ -64,22 +64,6 @@ import { buildUnitScopeCondition } from "../../../lib/units";
 type JobRow = typeof calibrationJob.$inferSelect;
 type ApproveJobInput = z.infer<typeof ApproveJobSchema>;
 
-/**
- * WHO is approving. Every entry point that can release a calibration builds
- * one of these explicitly, so the policy never infers an approver from a
- * transport (session cookie, API key). The policy always runs
- * against a PERSON (`member`): the role gate, separation of duties and the
- * signatory roster are properties of people, never of a credential.
- *
- * - `user`: an authenticated lab member. Cloud routes pass the session's
- *   member — never an actor id claimed in a request payload.
- * - `api_key`: an organization API key acting for its creator, who is the
- *   accountable approver (`member` = the creator's CURRENT membership, null if
- *   they left the organization, which refuses the approval). The key identity
- *   is recorded in the job audit row so the trail reads "creator X approved
- *   through key Y", not "in a session". Revoked keys never reach this point
- *   (API-key auth rejects them).
- */
 type ApprovalActor =
   | { kind: "user"; member: MemberData }
   | {
@@ -88,57 +72,24 @@ type ApprovalActor =
       member: MemberData | null;
     };
 
-/**
- * What a successful approval does to the job. There is exactly one completion:
- * approval and certificates are online-only, so the worker renders (and
- * signs) the certificate. No caller can hand `approveJob` PDF bytes or a
- * `certificateUrl`.
- */
 type ApprovalCompletion = {
-  /** REVIEW → GENERATING_PDF, the worker renders the certificate. */
   kind: "generate_certificate_pdf";
-  /**
-   * The route's environment, for the automatic send's ERP export once an
-   * in-process render issued the certificate (the cron uses its own).
-   */
   integrationsEnv: IntegrationsEnv;
 };
 
 export type ApproveJobResult =
   | { status: "not_found" }
   | { status: "invalid_status"; currentStatus: JobRow["status"] }
-  /** An API key whose creator is no longer a member: nobody is accountable. */
   | { status: "approval_requires_signatory" }
-  /** The actor's role may not approve (`canPerformCalibrationAction`). */
   | { status: "role_not_permitted" }
   | { status: "self_approval_blocked" }
   | { status: "not_authorized_signatory" }
-  /**
-   * An accredited laboratory keeps no active authorized-signatory
-   * roster: nobody is authorized to release a certificate, so the approval
-   * fails closed instead of letting every approver through.
-   */
   | { status: "signatory_roster_empty" }
-  /**
-   * A reference standard of the job is no longer fit (deleted, recalled or in
-   * quarantine, or it was out of its calibration validity on the day the work
-   * was performed): re-judged at approval with the one standards judgement.
-   */
   | { status: "standards_refused"; refusal: StandardsRefusal }
   | {
-      /**
-       * The certificate job could not be dispatched after the approval
-       * committed; the approval was reverted to REVIEW (with an audit row) so
-       * the job is not stranded in GENERATING_PDF. Retry the approval.
-       */
       status: "dispatch_failed";
     }
   | {
-      /**
-       * Compare-and-set lost: the job left the status this approval was
-       * evaluated against between the read and the write (a concurrent
-       * approval/rejection). Nothing was written.
-       */
       status: "concurrent_approval";
     }
   | {
@@ -146,17 +97,12 @@ export type ApproveJobResult =
       environmentalSnapshot: JobRow["environmentalSnapshot"];
     }
   | {
-      /**
-       * Adverse CMC classification under enforce mode and no
-       * documented override — accredited issuance is blocked.
-       */
       status: "scope_violation";
       scopeCompliance: ScopeComplianceResult;
     }
   | {
       status: "approved";
       job: JobRow;
-      /** Accredited-scope (CMC) classification frozen at approval. */
       scopeCompliance: JobRow["scopeComplianceStatus"];
     };
 
@@ -168,7 +114,6 @@ export type ApproveJobCommand = {
   completion: ApprovalCompletion;
 };
 
-/** What the read phase of an approval hands to its write phase, or why it stopped. */
 type PreparedApproval =
   | { kind: "refused"; result: ApproveJobResult }
   | {
@@ -189,7 +134,6 @@ type ReleaseEvaluation =
         findings: JobRow["scopeComplianceFindings"];
       };
       appliedScopeOverride: string | null;
-      /** Snapshot with the approver's justification, when one applies. */
       environmentalSnapshot: JobRow["environmentalSnapshot"] | undefined;
     };
 
@@ -204,9 +148,6 @@ async function evaluateRelease(
 ): Promise<ReleaseEvaluation> {
   const { existing, values } = params;
 
-  // The environmental justification is persisted by the same compare-and-set
-  // write as the transition, so a refused/raced approval never leaves a
-  // justification behind on a job that was not released.
   const environmentalSnapshot =
     values.environmentalJustification &&
     existing.environmentalSnapshot &&
@@ -217,22 +158,11 @@ async function evaluateRelease(
         }
       : undefined;
 
-  // Derive the AS-FOUND (pre-adjustment) reliability verdict from the frozen
-  // results, for ILAC-G24 / NCSL RP-1 interval analysis and the out-of-tolerance
-  // event. Read-only over `results`; it does not block the approval.
-  // The method's declared decision rule decides which as-found
-  // points do not conform, and so whether the out-of-tolerance alert goes out.
   const asFound = buildAsFoundReliabilityVerdict({
     results: existing.results,
     decisionRule: existing.methodSnapshot?.certificateContent?.decisionRuleKind,
   });
 
-  // Accredited-scope (CMC) guard — ISO/IEC 17025 §7.6/§7.8.3, ILAC P14.
-  // Re-classified here at the emission date so the frozen record is
-  // authoritative even if scope lines changed since submit. In 'warn' mode
-  // the classification never blocks; in 'enforce' mode an adverse result
-  // blocks accredited issuance unless a documented override downgrades the
-  // certificate to non-accredited (seal suppressed at every render site).
   const { compliance, enforcementMode } = await classifyJobScopeCompliance(
     {
       organizationId: params.organizationId,
@@ -261,59 +191,22 @@ async function evaluateRelease(
       status: compliance?.status ?? null,
       findings: compliance?.findings ?? null,
     },
-    // The override is only meaningful when it is actually unblocking an
-    // enforced violation — never let a stray justification downgrade a
-    // passing (or warn-mode) certificate.
     appliedScopeOverride: scopeBlocked ? scopeOverrideJustification : null,
     environmentalSnapshot,
   };
 }
 
-/**
- * Approve a calibration job — the ONE implementation behind every entry point
- * (cloud route, public API). It owns the ISO/IEC 17025 release
- * gates, the compare-and-set status transition, the audit trail and the
- * post-approval side effects, callable without the HTTP pipeline. Route
- * adapters only build the actor and map each result status to a response.
- *
- * Concurrency: the job row is written with
- * `WHERE id AND organization_id AND status = <status evaluated>` inside a
- * transaction together with its audit row, so a concurrent or repeated
- * approval matches zero rows and yields `concurrent_approval` instead of
- * double-releasing.
- *
- * What the approval implies is split by its nature (ISO/IEC
- * 17025 7.10):
- * - the pure database effects (the asset out-of-tolerance event and the asset
- *   calibration-date advance, each with its audit row) are written in the SAME
- *   transaction as the approval: an approval cannot commit without them and
- *   they cannot exist without it;
- * - the effects that leave the database (the technician notification, the
- *   customer out-of-tolerance alert) are staged as queue jobs in that same
- *   transaction (outbox) and delivered after the commit with the queue's
- *   retries; a rolled-back approval stages nothing;
- * - the financial automatic-send ("Certificado aprovado") is not the
- *   approval's: it fires once the certificate is ISSUED (the render made the
- *   job APPROVED), from the ISSUED event (`fireCertificateIssuedMilestone`,
- *   run after an in-process render and by the `automatic-send` cron).
- */
 export async function approveJob(
   input: ApproveJobCommand,
 ): Promise<ApproveJobResult> {
   const { jobId, actor, values, completion } = input;
 
-  // The accountable person. A key whose creator left the organization has
-  // nobody to hold the approval, so it is refused before anything is read.
   const memberData = actor.member;
   if (!memberData) {
     return { status: "approval_requires_signatory" };
   }
   const approverId = memberData.userId;
 
-  // Role gate: the role must hold the approve permission for a job in REVIEW
-  // (`canPerformCalibrationAction`). Same effective-role mapping as the
-  // `requireCalibrationAction` guard, so a caller that bypassed (or never had)
-  // the route guard — a future entry point — is still held to it.
   if (
     !canPerformCalibrationAction(
       getCalibrationAuthorizationRole(memberData),
@@ -324,11 +217,6 @@ export async function approveJob(
     return { status: "role_not_permitted" };
   }
 
-  // The read phase: every gate and the release evaluation read in ONE short
-  // transaction that names the laboratory (row-level security). It ends before
-  // the certificate images are read from object storage and before the write
-  // transaction opens, so nothing is held across I/O. The compare-and-set of
-  // the write below is what protects the status between the two.
   const prepared = await orgDb(memberData.organizationId).transaction(
     async (o): Promise<PreparedApproval> => {
       const [existing] = await o
@@ -354,21 +242,11 @@ export async function approveJob(
         };
       }
 
-      // The gates below are mandatory for an accredited laboratory and
-      // auto-detected for one that is not.
       const accredited = await laboratoryIsAccredited(
         memberData.organizationId,
         o,
       );
 
-      // Separation of duties (ISO/IEC 17025 §6.2.4 / §7.1): whoever did the work
-      // must not approve it: the assigned technician, the creator, and the member
-      // who ACTUALLY submitted the job for review (`submitted_by`, recorded by the
-      // submit command: the assignee and the submitter can be different people).
-      // An accredited laboratory has no exemption. Otherwise the gate is enforced
-      // only when the organization has an *eligible alternate approver*, so a
-      // genuine solo lab (or one whose only other members cannot approve) is not
-      // left with a REVIEW job nobody can release.
       if (
         await selfApprovalBlocked(
           {
@@ -386,13 +264,6 @@ export async function approveJob(
         };
       }
 
-      // Authorized-signatory scope (ISO/IEC 17025 §6.2.6): when the organization
-      // maintains a signatory roster, the approver must be authorized to sign for
-      // this instrument's asset type (or be an org-wide signatory). Auto-detected
-      // for a laboratory that is not accredited (skipped when it has no signatory
-      // records); MANDATORY for an accredited one, where an empty roster refuses
-      // (nobody is authorized). Distinct from execution competence (which gates the
-      // technician at assignment) and from the self-approval gate above.
       const signatoryGate = await checkApproverIsAuthorizedSignatory(
         {
           organizationId: memberData.organizationId,
@@ -412,10 +283,6 @@ export async function approveJob(
         };
       }
 
-      // Reference standards, re-judged now (ISO/IEC 17025 §6.4, §7.10): between
-      // the submit and the release a standard can be recalled, quarantined or
-      // deleted, and the one judgement also holds that each was valid on the day
-      // the work was performed.
       const standardsRefusal = await standardsRefusalAtApproval(
         {
           job: existing,
@@ -446,8 +313,6 @@ export async function approveJob(
         };
       }
 
-      // The release evaluation (as-found verdict, accredited-scope classification
-      // and its documented override) is frozen at the moment of release.
       const approvedAt = new Date();
       const evaluation = await evaluateRelease(
         {
@@ -462,8 +327,6 @@ export async function approveJob(
         return { kind: "refused", result: evaluation };
       }
 
-      // The keys of the logo and the signature the certificate embeds; the
-      // objects themselves are read after this transaction ends.
       const imageKeys = await findCertificateImageKeys(o, {
         organizationId: memberData.organizationId,
         approverId,
@@ -486,12 +349,6 @@ export async function approveJob(
       : {};
   const appliedScopeOverride = evaluation.appliedScopeOverride;
 
-  // Status transition + audit row in ONE transaction, compare-and-set on the
-  // status that was evaluated: a concurrent or repeated approval matches zero
-  // rows and writes nothing (no double release, no orphan audit row), and an
-  // audit failure rolls the approval back instead of releasing unaudited.
-  // Approval through an API key: record the credential next to the person it
-  // acted for (`performedBy`), so the trail shows creator X approved via key Y.
   const approvedVia: Pick<JobApprovedChanges, "approvedVia"> =
     actor.kind === "api_key"
       ? {
@@ -506,21 +363,11 @@ export async function approveJob(
 
   const approvedStatus = requireTargetOf(existing.status, "approve");
 
-  // The logo and the signature the certificate embeds are read from object
-  // storage BEFORE the transaction: network I/O does not run while the job row
-  // is locked. A storage failure throws here, before anything is written, and
-  // the approval is retried. The transaction checks the keys it reads are the
-  // ones that were fetched.
   const images = await readCertificateImages(imageKeys, readCertificateImage);
 
-  // `orgTransactionWithExecutor`, not `withOrg`: this is the approval's own
-  // write transaction, bracketed by the storage read above and the dispatch
-  // (and its compensation) below, which both need to see its commit.
   const outcome = await orgTransactionWithExecutor(
     memberData.organizationId,
     async (o, tx) => {
-      // Serialise on the job and clear what an earlier, unfinished approval of it
-      // left behind (its frozen certificate input) while it is still in REVIEW.
       const locked = await lockJobForApproval(tx, {
         jobId,
         organizationId: memberData.organizationId,
@@ -533,7 +380,6 @@ export async function approveJob(
       const [updated] = await tx
         .update(calibrationJob)
         .set({
-          // We set approved_by now so the PDF worker can fetch it.
           status: approvedStatus,
           approvedBy: approverId,
           approvedAt,
@@ -545,8 +391,6 @@ export async function approveJob(
           scopeComplianceStatus: evaluation.scopeCompliance.status,
           scopeComplianceFindings: evaluation.scopeCompliance.findings,
           scopeOverrideJustification: evaluation.appliedScopeOverride,
-          // A resubmitted (previously rejected) job is released clean:
-          // the stale rejection must not read as the current state.
           rejectedBy: null,
           rejectedAt: null,
           rejectionReason: null,
@@ -564,11 +408,6 @@ export async function approveJob(
         return null;
       }
 
-      // ISO/IEC 17025 §7.8: the certificate reflects the approved record. What the
-      // renderer reads (lab, signatory, seal decision, customer, asset, results,
-      // standards, method, layout) is frozen HERE, in the approval's own
-      // transaction: it commits or rolls back with the status change and its audit
-      // row, and the worker never reads that data live again.
       const frozen = await freezeCertificateInput(tx, updated, images);
 
       await appendJobEvent(tx, {
@@ -580,11 +419,6 @@ export async function approveJob(
           status: { old: existing.status, new: approvedStatus },
           ...approvedVia,
           certificateInputSha256: frozen.sha256,
-          // Recorded on ANY transition — including adverse → null when the
-          // guard stopped applying (scope lines deleted, vigência lapsed).
-          // Erasing a previously frozen verdict without an audit entry
-          // would leave a §8.4 gap and make bypass-by-deleting-scope-lines
-          // invisible.
           ...scopeChanges,
           ...(appliedScopeOverride
             ? {
@@ -596,9 +430,6 @@ export async function approveJob(
             : {}),
         },
         ipAddress: input.metadata.ipAddress ?? null,
-        // Keep the approver's own notes alongside the override record —
-        // the downgrade must not erase the supplied approval reason from
-        // the trail.
         reason: appliedScopeOverride
           ? [
               `Aprovado SEM selo de acreditação (violação de escopo/CMC documentada): ${appliedScopeOverride}`,
@@ -609,13 +440,6 @@ export async function approveJob(
           : values.reason || "Aprovado - Gerando PDF",
       });
 
-      // The pure database effects of the approval, in this transaction (same
-      // executor, after the job row is locked and written): the customer-facing
-      // out-of-tolerance event of a NON_CONFORMING as-found verdict (idempotent
-      // per job: a re-approval writes nothing and re-notifies nobody) and the
-      // forward-only advance of the asset's calibration dates, each with its
-      // audit row. A failure throws and rolls the whole approval back (the
-      // status, the frozen input, the job audit row and the queue rows too).
       const ootEvent =
         evaluation.asFound.conformity === "NON_CONFORMING"
           ? await recordAssetOotEvent(o, {
@@ -635,11 +459,6 @@ export async function approveJob(
         source: "job_approval",
       });
 
-      // Outbox: when jobs are dispatched through `app_queue_job` (same Postgres)
-      // the queue rows commit atomically with the approval, so a dispatch failure
-      // can never strand the job in GENERATING_PDF (the stale-lease backstop owns
-      // every row that exists) and a notification exists only for an approval
-      // that committed.
       const staged = await stageBackgroundJob(tx, {
         jobId,
         userId: approverId,
@@ -677,8 +496,6 @@ export async function approveJob(
       };
     },
   ).catch((error: unknown) => {
-    // The lab changed its logo (or the approver their signature) between the
-    // read and the lock: nothing was written, the approval is retried.
     if (error instanceof CertificateImagesChangedError) return null;
     throw error;
   });
@@ -688,17 +505,11 @@ export async function approveJob(
   }
   const { updated, staged, effects, ootEventId, dateAdvance } = outcome;
 
-  // The certificate job and the notification jobs of a `queue` approval are
-  // rows committed with it (`staged`): the polling worker claims them.
   if (!staged) {
     try {
       await enqueueBackgroundJob(
         { jobId, userId: approverId },
         {
-          // In-process render (no database queue): once it settled, the
-          // automatic send on "Certificado aprovado" evaluates the orders of
-          // the issued calibration (nothing when the render failed). Rendered
-          // by the worker instead, the `automatic-send` cron reads the issuance.
           afterLocalRun: async () => {
             await fireCertificateIssuedMilestone({
               organizationId: memberData.organizationId,
@@ -710,9 +521,6 @@ export async function approveJob(
         },
       );
     } catch (error) {
-      // Not durable in our database (in-process): nothing
-      // would ever pick the job up. Compensate instead of leaving it in
-      // GENERATING_PDF forever.
       await revertApprovalAfterDispatchFailure({
         existing,
         approverId,
@@ -725,10 +533,6 @@ export async function approveJob(
     }
   }
 
-  // In-process dispatch (no database queue: development) has no outbox row to
-  // drain, so the notification jobs are dispatched here, after the commit and
-  // after the certificate job went out; a failure is logged, never fails the
-  // approval. In `queue` mode `staged` is set for every one and nothing is left.
   await dispatchUnstagedEffects(effects);
 
   return {
@@ -738,21 +542,12 @@ export async function approveJob(
   };
 }
 
-/**
- * Compensation for a dispatch that failed after the approval committed:
- * compare-and-set the job back to the status it was approved from (only if it
- * is still the approval this call made), restore what the approval wrote, and
- * leave an audit row saying why. Never throws — a failed revert is logged
- * loudly, the caller still reports the dispatch failure.
- */
 async function revertApprovalAfterDispatchFailure(params: {
   existing: JobRow;
   approverId: string;
   error: unknown;
   ipAddress: string | null;
-  /** The out-of-tolerance event this approval wrote, if any. */
   ootEventId: number | null;
-  /** The asset date advance this approval made, if any. */
   dateAdvance: AssetCalibrationAdvanceApplied | null;
 }) {
   const { existing, approverId } = params;
@@ -760,8 +555,6 @@ async function revertApprovalAfterDispatchFailure(params: {
   try {
     const approvedStatus = requireTargetOf(existing.status, "approve");
     const revertedStatus = requireTargetOf(approvedStatus, "revert_approval");
-    // `orgTransactionWithExecutor`, not `withOrg`: the compensation is its own
-    // transaction after a failed dispatch, and runs from the failure handler.
     await orgTransactionWithExecutor(existing.organizationId, async (o, tx) => {
       const [reverted] = await tx
         .update(calibrationJob)
@@ -791,7 +584,6 @@ async function revertApprovalAfterDispatchFailure(params: {
 
       if (!reverted) return;
 
-      // The approval did not complete: what it froze documents nothing released.
       await discardUnreleasedCertificateInput(tx, {
         jobId: existing.id,
         organizationId: existing.organizationId,
@@ -809,10 +601,6 @@ async function revertApprovalAfterDispatchFailure(params: {
         reason: `Aprovação revertida: falha ao enfileirar a geração do certificado (${message})`,
       });
 
-      // The records the approval wrote in its own transaction go with it: the job
-      // is back in REVIEW, so no customer-facing out-of-tolerance event and no
-      // advanced calibration date may outlive an approval that was not released.
-      // Their audit rows are append-only and stay; entries say what was undone.
       const undone = `Aprovação do job ${existing.id} revertida antes da emissão`;
       if (params.ootEventId !== null) {
         await withdrawAssetOotEvent(o, {
@@ -831,7 +619,6 @@ async function revertApprovalAfterDispatchFailure(params: {
       }
     });
   } catch (revertError) {
-    // The dispatch failed AND the revert failed: the job may be stuck in GENERATING_PDF.
     reportServerError(revertError, {
       surface: "approve-job",
       tags: {
@@ -842,16 +629,11 @@ async function revertApprovalAfterDispatchFailure(params: {
   }
 }
 
-/** A notification job the approval transaction staged (null: no database queue). */
 type StagedEffect = {
   message: QueueMessage;
   staged: Awaited<ReturnType<typeof stageBackgroundJob>>;
 };
 
-/**
- * Dispatch, after the commit, the notification jobs that were NOT written to
- * the database queue (in-process dispatch). Never throws: the approval stands.
- */
 async function dispatchUnstagedEffects(
   effects: readonly StagedEffect[],
 ): Promise<void> {

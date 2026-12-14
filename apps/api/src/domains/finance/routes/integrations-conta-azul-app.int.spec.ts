@@ -17,22 +17,6 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB + real-RBAC tests for the bring-your-own Conta Azul application:
-// a laboratory saves its own Client ID/Secret, and the OAuth flow, the token
-// exchange and the token endpoint all use it. Only better-auth's getSession and
-// the calls to Conta Azul's token endpoint (global fetch) are stubbed.
-//
-//   REQ-CAZAPP-001  GET without an application: nothing configured, callback URL derived from API_URL
-//   REQ-CAZAPP-002  member role -> 403 on read and write (admin/owner only)
-//   REQ-CAZAPP-003  PUT with a pair Conta Azul rejects -> 422, nothing stored
-//   REQ-CAZAPP-004  PUT accepted -> stored encrypted, summary shows only the last 4, audit event, no secret in the response
-//   REQ-CAZAPP-005  tenant isolation: another laboratory does not see or use the application
-//   REQ-CAZAPP-006  OAuth start without any application -> 409 conta_azul_app_missing
-//   REQ-CAZAPP-007  server env app is the fallback; a laboratory's own takes precedence
-//   REQ-CAZAPP-008  start + callback: the code is redeemed with the laboratory's own credentials
-//   REQ-CAZAPP-009  DELETE removes it; connecting asks for an application again
-//   REQ-CAZAPP-010  a new Client ID while connected requires reconnecting; a rotated secret does not
-
 const JSON_HEADERS = { "content-type": "application/json" };
 const MASTER_KEY = Buffer.alloc(32, 7).toString("base64");
 const ENV = {
@@ -49,7 +33,6 @@ const CREDENTIALS = {
 
 type TokenRequest = { authorization: string | null; body: URLSearchParams };
 
-/** Stub Conta Azul's token endpoint with one answer; record what it receives. */
 function stubTokenEndpoint(status: number, body: unknown) {
   const requests: TokenRequest[] = [];
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
@@ -86,7 +69,6 @@ async function saveApp(credentials = CREDENTIALS) {
   return res;
 }
 
-/** A Conta Azul connection made earlier, with dummy encrypted tokens. */
 async function seedContaAzulConnection(params: {
   organizationId: string;
   userId: string;
@@ -133,7 +115,6 @@ async function readApp(env: Record<string, string> = ENV) {
     { headers: JSON_HEADERS },
     env,
   );
-  // Refusals from the RBAC middleware are plain text.
   const text = await res.text();
   return { status: res.status, body: res.ok ? JSON.parse(text) : text };
 }

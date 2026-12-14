@@ -52,15 +52,10 @@ import {
 import { MERGED_ROW_CAP, type PedidoKind, type PedidoRow } from "./pedidos";
 import { RequestsRefusedError, usePedidos } from "./queries";
 
-/** The URL state of the list (route search params). */
 export type RequestsSearch = {
-  /** Absent = both kinds. */
   tipo?: PedidoKind;
-  /** A status of the chosen kind (set by links: "Ver todos os orçamentos"). */
   status?: CalibrationRequestStatus | ServiceOrderStatus;
-  /** Committed search text. */
   q?: string;
-  /** 1-based page; absent = 1. */
   page?: number;
 };
 
@@ -73,7 +68,6 @@ const KIND_LABEL: Record<PedidoKind, MessageDescriptor> = {
   os: msg`OS`,
 };
 
-/** The row as the customer reads it: code, subject, stages and who acts. */
 type PedidoView = {
   code: ReactNode;
   subject: string;
@@ -112,7 +106,6 @@ function view(row: PedidoRow): PedidoView {
   };
 }
 
-/** The list's compact track names the current stage by the customer's words for it. */
 function rowStages(item: PedidoView): Array<Stage> {
   return item.stages.map((stage) =>
     stage.state === "current" || stage.state === "blocked"
@@ -160,8 +153,6 @@ function OwnerCell({ summary }: { summary: OrderStatusSummary }) {
   return <span className="text-muted-foreground">—</span>;
 }
 
-// Module-level so the renderers are stable component types. A `rich` table:
-// the code over the subject, then the date, the stages and who acts.
 const columns: Array<ColumnDef<PedidoRow>> = [
   {
     id: "pedido",
@@ -250,13 +241,9 @@ export function RequestsPage({
   const committedSearch = search.q?.trim() ?? "";
   const urlPage = search.page ?? 1;
 
-  // Bumped by "Limpar filtros" to drop a draft the box has not committed.
   const [searchBoxKey, setSearchBoxKey] = useState(0);
-  // One layout at a time: the table and the phone rows never both render.
   const isMobile = useIsMobile();
 
-  // The tab counts are the overview's (the dashboard and the sidebar read the
-  // same numbers): every request and order, so only while nothing narrows.
   const overview = useOverview().data;
 
   const pedidos = usePedidos({
@@ -426,7 +413,6 @@ export function RequestsPage({
                     params: { id: row.order.publicId },
                   }))
             }
-            // One tab stop per row: the pedido's link; the row click is for the mouse.
             getRowProps={() => ({ tabIndex: -1 })}
             itemName={t`pedidos`}
             empty={emptyState}

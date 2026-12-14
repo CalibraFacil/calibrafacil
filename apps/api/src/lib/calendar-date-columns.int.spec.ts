@@ -1,17 +1,3 @@
-/**
- * calendar-date-columns.int.spec.ts: real-Postgres proof that the columns which
- * name a calendar day are Postgres `date` columns (migration 0116) and that the
- * conversion keeps the day each value named.
- *
- *   REQ-CAL-001  the columns are `date`; any Date written is stored as the day
- *                it names and read back as UTC midnight of that day
- *   REQ-CAL-002  migration 0116 converts timestamp values by the display rule
- *                (exact UTC midnight = its UTC day, else the Sao Paulo day), is
- *                idempotent, and leaves the calibration_job immutability guard
- *                comparing an unchanged due_date as equal
- *   REQ-CAL-003  a Drizzle operator on such a column compares DAYS
- */
-
 import { insertJobs } from "../../test/integration/job-fixtures";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -59,7 +45,6 @@ function statementsOf(migration: string): string[] {
     .filter((part) => part.length > 0);
 }
 
-/** `ALTER TABLE "t" ALTER COLUMN "c" TYPE date USING (...)` of the migration. */
 function alterStatements() {
   return Array.from(
     MIGRATION.matchAll(
@@ -115,16 +100,15 @@ describe("calendar-date columns (migration 0116)", () => {
   });
 
   describe("REQ-CAL-002: the USING expression of the migration", () => {
-    // Day D = 2026-10-15. Sao Paulo is UTC-3 (no DST).
     const CASES: Array<[string, string]> = [
-      ["2026-10-15 00:00:00", "2026-10-15"], // typed day: exact UTC midnight
-      ["2026-10-15 15:00:00", "2026-10-15"], // web local noon
-      ["2026-10-15 03:00:00", "2026-10-15"], // 00:00 in Sao Paulo
-      ["2026-10-15 01:30:00", "2026-10-14"], // 22:30 in Sao Paulo the day before
-      ["2026-10-15 02:59:59.999", "2026-10-14"], // 23:59:59.999 the day before
+      ["2026-10-15 00:00:00", "2026-10-15"],
+      ["2026-10-15 15:00:00", "2026-10-15"],
+      ["2026-10-15 03:00:00", "2026-10-15"],
+      ["2026-10-15 01:30:00", "2026-10-14"],
+      ["2026-10-15 02:59:59.999", "2026-10-14"],
       ["2026-10-15 23:59:59", "2026-10-15"],
-      ["2026-10-15 00:00:00.001", "2026-10-14"], // not midnight: Sao Paulo evening
-      ["2018-01-10 01:59:00", "2018-01-09"], // pre-2019 DST (UTC-2)
+      ["2026-10-15 00:00:00.001", "2026-10-14"],
+      ["2018-01-10 01:59:00", "2018-01-09"],
       ["2018-01-10 02:30:00", "2018-01-10"],
     ];
 
@@ -150,8 +134,6 @@ describe("calendar-date columns (migration 0116)", () => {
           await db.execute(
             sql.raw(`INSERT INTO calendar_probe ("${column}") VALUES (NULL)`),
           );
-          // The migration's own statement, pointed at the probe table. It sits
-          // inside the idempotency guard of the migration, so run the bare ALTER.
           await db.execute(
             sql.raw(
               statement.replace(
@@ -177,7 +159,6 @@ describe("calendar-date columns (migration 0116)", () => {
   });
 
   it("REQ-CAL-002: running the migration file converts timestamp columns, and running it again is a no-op", async () => {
-    // Put the columns back to what production had before the migration.
     for (const [table, column] of CALENDAR_COLUMNS) {
       await db.execute(
         sql.raw(
@@ -280,8 +261,6 @@ describe("calendar-date columns (migration 0116)", () => {
             .where(and(eq(referenceStandard.organizationId, orgId), condition))
         ).map((row) => row.id);
 
-      // Any instant of 2026-10-15 in Sao Paulo (03:00Z .. 02:59:59Z next day)
-      // names the same day as the stored value: neither "before" it ...
       for (const instant of [
         "2026-10-15T03:00:00.000Z",
         "2026-10-15T15:00:00.000Z",
@@ -300,7 +279,6 @@ describe("calendar-date columns (migration 0116)", () => {
           `gte ${instant}`,
         ).toEqual([id]);
       }
-      // ... and one instant later (00:00 of the 16th in Sao Paulo) it is past.
       expect(
         await idsWhere(
           lt(

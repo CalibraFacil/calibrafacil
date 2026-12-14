@@ -26,46 +26,8 @@ import { seedOrg } from "../../../../test/integration/seed";
 import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB + real-RBAC integration tests for the visits router.
-// Only the better-auth session is mocked (see test/integration/setup.ts);
-// withLabPermission -> requireLabAuth -> requireOrganization -> requireOrgType ->
-// requirePermission and the unit-scope resolver run for real against the seeded
-// Postgres. This proves what the vi.mock(db) tier cannot: tenant isolation
-// enforced by the handler's WHERE clause.
-//
-// RBAC surface:
-//   - GET / and GET /:id → withLabPermission({ request: ["read"] })
-//     All lab roles (member, operator, technician, admin) have request:read.
-//   - POST /:id/confirm, POST /:id/cancel, PATCH /:id, POST /:id/complete,
-//     POST /:id/assign → withLabPermission({ request: ["update"] })
-//     "member" role lacks request:update → 403.
-//     "operator" and above have request:update → 2xx.
-//
-// Proven properties:
-//   REQ-VISIT-001  GET / returns ONLY the authed org's visits — two orgs, exact count
-//   REQ-VISIT-002  Cross-tenant GET /:id leaks no data
-//   REQ-VISIT-003  POST /:id/cancel as member → 403 (RBAC gate)
-//   REQ-VISIT-004  POST /:id/cancel as operator → 200, persists CANCELLED state
-//   REQ-VISIT-005  POST /:id/confirm as member → 403 (RBAC gate)
-//   REQ-VISIT-006  POST /:id/confirm as admin → 200, persists CONFIRMED state, org-scoped
-//   REQ-VISIT-007  Unit-scope: visit in another org's unit is hidden from this org's member
-//   REQ-VISIT-008  Unauthenticated → 401
-//
-// visitJobsRouter (remove instrument from a PROPOSED visit):
-//   REQ-VISITJOB-006  DELETE soft-cancels: row survives with status CANCELED
-//   REQ-VISITJOB-013  DELETE writes a job_audit_log row (action "cancel",
-//                     status old/new, performedBy) — audit parity with the
-//                     main job-cancel route (append-only ISO 17025 trail)
-//   REQ-VISITJOB-007  Non-DRAFT job → 409, status unchanged, NO audit row
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline so this file stays self-contained; parallel
-// makers cannot conflict with the shared seed.ts.
-// ---------------------------------------------------------------------------
-
-/** Insert a minimal CLIENT org (required for customer.authOrganizationId FK). */
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -79,10 +41,6 @@ async function seedClientOrg(clientOrgId: string): Promise<void> {
   );
 }
 
-/**
- * Seed a customer row owned by a LAB org.
- * Returns the customer.id (needed as calibration_visit.customer_id FK).
- */
 async function seedCustomer(params: {
   labOrgId: string;
   clientOrgId: string;
@@ -103,10 +61,6 @@ async function seedCustomer(params: {
   return row.id;
 }
 
-/**
- * Seed a calibration_visit row scoped to an org + unit + customer.
- * status defaults to PROPOSED.  scheduledAt is required for confirm tests.
- */
 async function seedVisit(params: {
   organizationId: string;
   unitId: number;
@@ -135,16 +89,11 @@ async function seedVisit(params: {
   return row.id;
 }
 
-// ---------------------------------------------------------------------------
-
 describe("visitsRouter — real DB + real RBAC middleware", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // =========================================================================
-  // REQ-VISIT-001: GET / returns ONLY the authed org's visits (tenant isolation)
-  // =========================================================================
   it("REQ-VISIT-001: GET / returns only the authenticated org's visits — exact count, no cross-tenant leak", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -160,7 +109,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
       name: "Customer Beta",
     });
 
-    // Seed 2 visits for org A and 1 for org B
     await seedVisit({
       organizationId: orgA.orgId,
       unitId: orgA.unitId,
@@ -185,10 +133,8 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    // Exactly 2 visits (org A's), not 3
     expect(body.pagination.total).toBe(2);
     expect(body.data).toHaveLength(2);
-    // All returned records belong to org A's customer
     const customerNames = body.data.map(
       (v: { customerName: string }) => v.customerName,
     );
@@ -197,9 +143,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     );
   });
 
-  // =========================================================================
-  // REQ-VISIT-002: Cross-tenant GET /:id — no data leak
-  // =========================================================================
   it("REQ-VISIT-002: GET /:id of another org's visit → 404, no data returned", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -216,24 +159,18 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
       createdBy: orgB.userId,
     });
 
-    // Org A tries to read org B's visit by id
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
     const res = await visitsRouter.request(`/${visitBId}`, {
       headers: JSON_HEADERS,
     });
 
-    // getScopedVisit scopes by org+unit → null → 404; org B's data never leaks
     expect(res.status).toBe(404);
     const body = await res.json();
     expect(body).not.toHaveProperty("customerId");
     expect(body).not.toHaveProperty("customerName");
   });
 
-  // =========================================================================
-  // REQ-VISIT-003: POST /:id/cancel as member → 403 (insufficient role)
-  // =========================================================================
   it("REQ-VISIT-003: POST /:id/cancel as member → 403 (request:update absent for member role)", async () => {
-    // "member" role has request:["read"] only — no "update"
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const cust = await seedCustomer({
       labOrgId: org.orgId,
@@ -255,7 +192,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
 
     expect(res.status).toBe(403);
 
-    // Verify the visit was NOT cancelled in the DB
     const [row] = await db
       .select({ status: calibrationVisit.status })
       .from(calibrationVisit)
@@ -263,9 +199,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     expect(row?.status).toBe("PROPOSED");
   });
 
-  // =========================================================================
-  // REQ-VISIT-004: POST /:id/cancel as operator → 200, persists CANCELLED
-  // =========================================================================
   it("REQ-VISIT-004: POST /:id/cancel as operator → 200, visit persists as CANCELLED, org-scoped", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     const cust = await seedCustomer({
@@ -291,7 +224,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     const body = await res.json();
     expect(body.status).toBe("CANCELLED");
     expect(body.cancelReason).toBe("Client request");
-    // Verify org scope: the returned record belongs to the calling org
     expect(body.organizationId).toBe(org.orgId);
 
     const [row] = await db
@@ -305,9 +237,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     expect(row?.cancelReason).toBe("Client request");
   });
 
-  // =========================================================================
-  // REQ-VISIT-005: POST /:id/confirm as member → 403
-  // =========================================================================
   it("REQ-VISIT-005: POST /:id/confirm as member → 403 (request:update absent)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const cust = await seedCustomer({
@@ -334,9 +263,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     expect(res.status).toBe(403);
   });
 
-  // =========================================================================
-  // REQ-VISIT-006: POST /:id/confirm as admin → 200, persists CONFIRMED, org-scoped
-  // =========================================================================
   it("REQ-VISIT-006: POST /:id/confirm as admin → 200, visit persists as CONFIRMED with org scope", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const cust = await seedCustomer({
@@ -381,12 +307,7 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     expect(row?.organizationId).toBe(org.orgId);
   });
 
-  // =========================================================================
-  // REQ-VISIT-007: Unit-scope filtering — visit in another org's unit is hidden
-  // =========================================================================
   it("REQ-VISIT-007: GET / with unit scope — visits belonging to another org's unit are excluded", async () => {
-    // Two separate orgs each with their own default unit. An admin scoped to
-    // org A should see only its unit's visits, not org B's.
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
 
@@ -401,7 +322,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
       name: "Customer Beta",
     });
 
-    // One visit per org, each in their own unit
     await seedVisit({
       organizationId: orgA.orgId,
       unitId: orgA.unitId,
@@ -415,7 +335,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
       createdBy: orgB.userId,
     });
 
-    // Authenticate as org A, scoped to org A's unit
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
     const res = await visitsRouter.request("/", {
       headers: {
@@ -426,7 +345,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    // Only 1 visit (orgA's), org B's visit is excluded
     expect(body.pagination.total).toBe(1);
     expect(body.data).toHaveLength(1);
     const customerNames = body.data.map(
@@ -436,9 +354,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     expect(customerNames).not.toContain("Customer Beta");
   });
 
-  // =========================================================================
-  // REQ-VISIT-008: Unauthenticated → 401
-  // =========================================================================
   it("REQ-VISIT-008: unauthenticated request → 401", async () => {
     logout();
     const res = await visitsRouter.request("/", { headers: JSON_HEADERS });
@@ -446,11 +361,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// visitJobsRouter — remove instrument (soft-cancel) audit trail
-// ---------------------------------------------------------------------------
-
-/** Seed an assetType. Returns assetType.id. */
 async function seedAssetType(slug: string): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -464,7 +374,6 @@ async function seedAssetType(slug: string): Promise<number> {
   return row.id;
 }
 
-/** Seed an asset. Returns asset.id. */
 async function seedAsset(params: {
   unitId: number;
   customerId: number;
@@ -477,7 +386,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.unitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: "Test Instrument",
@@ -490,7 +398,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/** Seed a service. Returns service.id. */
 async function seedService(params: {
   organizationId: string;
   unitId: number;
@@ -508,10 +415,6 @@ async function seedService(params: {
   return row.id;
 }
 
-/**
- * Minimal valid MethodSnapshot (matches the MethodSnapshot type defined in
- * @calibra-facil/db/schema — required NOT-NULL JSONB on calibration_job).
- */
 function minimalMethodSnapshot() {
   return {
     methodId: 1,
@@ -526,7 +429,6 @@ function minimalMethodSnapshot() {
   } satisfies Record<string, unknown>;
 }
 
-/** Seed a calibration_job row linked to a visit. Returns the numeric id. */
 async function seedVisitJob(params: {
   jobId: string;
   organizationId: string;
@@ -555,7 +457,6 @@ async function seedVisitJob(params: {
   return row.id;
 }
 
-/** Full fixture: org + customer + asset + service + PROPOSED visit. */
 async function seedVisitJobFixture(params: { orgId: string; userId: string }) {
   const org = await seedOrg({
     orgId: params.orgId,
@@ -593,7 +494,6 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
   });
 
   afterEach(() => {
-    // The lost compare-and-set tests spy on the transaction opener.
     vi.restoreAllMocks();
   });
 
@@ -620,14 +520,12 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
     );
     expect(res.status).toBe(200);
 
-    // Soft-cancel: the row survives with status CANCELED (never a SQL DELETE).
     const [job] = await db
       .select({ status: calibrationJob.status })
       .from(calibrationJob)
       .where(eq(calibrationJob.id, jobDbId));
     expect(job?.status).toBe("CANCELED");
 
-    // Audit parity with the main job-cancel route.
     const auditRows = await db
       .select()
       .from(jobAuditLog)
@@ -716,10 +614,6 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
       visitId: fx.visitId,
     });
 
-    // Forces the lost compare-and-set deterministically: the handler has read
-    // the job as DRAFT; right before it opens the transaction carrying its
-    // write, another actor starts the calibration. (`db` is a Proxy over the
-    // cached instance, so spy on the instance.)
     changeJobBeforeNextTransaction(jobDbId, { status: "IN_PROGRESS" });
 
     loginAs({ userId: fx.userId, organizationId: fx.orgId });
@@ -761,10 +655,6 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
       visitId: fx.visitId,
     });
 
-    // Forces the lost compare-and-set deterministically: the handler has read
-    // the job as DRAFT; right before it opens the transaction carrying its
-    // write, another actor starts the calibration. (`db` is a Proxy over the
-    // cached instance, so spy on the instance.)
     changeJobBeforeNextTransaction(jobDbId, { status: "IN_PROGRESS" });
 
     loginAs({ userId: fx.userId, organizationId: fx.orgId });
@@ -794,13 +684,6 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
   });
 });
 
-// ---------------------------------------------------------------------------
-// Customer reschedule requests, lab side: accept / decline endpoints,
-// the SUPERSEDED-on-lab-reschedule invariant, and the re-confirm reset when
-// the visit date moves. Same real-DB + real-RBAC tier as above.
-// ---------------------------------------------------------------------------
-
-/** Seed a customer reschedule request (defaults to PENDING). */
 async function seedRescheduleRequest(params: {
   visitId: number;
   organizationId: string;
@@ -890,7 +773,6 @@ describe("visitRescheduleRequestsRouter (#739) — real DB + real RBAC middlewar
       .from(calibrationVisit)
       .where(eq(calibrationVisit.id, fx.visitId));
     expect(visit?.scheduledAt?.toISOString()).toBe("2026-08-10T12:00:00.000Z");
-    // The customer confirmed the OLD date — a moved visit needs re-confirming.
     expect(visit?.customerConfirmedAt).toBeNull();
     expect(visit?.customerConfirmedBy).toBeNull();
 
@@ -990,7 +872,6 @@ describe("visitRescheduleRequestsRouter (#739) — real DB + real RBAC middlewar
   });
 
   it("REQ-VRR-005: RBAC — member (no request:update) cannot accept → 403", async () => {
-    // "member" role has request:["read"] only — no "update".
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const custId = await seedCustomer({
       labOrgId: org.orgId,
@@ -1076,7 +957,6 @@ describe("visitRescheduleRequestsRouter (#739) — real DB + real RBAC middlewar
 
   it("REQ-VRR-012: GET / flags rescheduleRequested and filters by it", async () => {
     const fx = await seedVisitWithRequest();
-    // A second visit without any request.
     const plainVisitId = await seedVisit({
       organizationId: fx.org.orgId,
       unitId: fx.org.unitId,
@@ -1111,11 +991,6 @@ describe("visitRescheduleRequestsRouter (#739) — real DB + real RBAC middlewar
   });
 });
 
-// ---------------------------------------------------------------------------
-// Foreign-id (tenant-refs) guard: the technician named in the body must be a
-// member of the caller's organization (and assignable in the visit's unit),
-// never another tenant's user.
-// ---------------------------------------------------------------------------
 describe("visitsRouter — request-supplied technicianId is tenant-scoped", () => {
   beforeEach(async () => {
     await truncateAll();

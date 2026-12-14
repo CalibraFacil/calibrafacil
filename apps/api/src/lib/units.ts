@@ -44,7 +44,6 @@ export type UnitGovernanceAccess = {
   managedUnitIds: number[];
 };
 
-/** The organization roles that reach every unit without an assignment. */
 export const GLOBAL_UNIT_ROLES = [
   "owner",
   "admin",

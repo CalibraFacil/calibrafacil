@@ -15,10 +15,6 @@ export const Route = createFileRoute('/dashboard/methods/')({
   component: MethodsListPageRoute,
 })
 
-/**
- * Thin adapter: the feature module never reads router state itself, so the
- * activation-checklist step arrives as a prop.
- */
 function MethodsListPageRoute() {
   const { onboarding } = Route.useSearch()
 

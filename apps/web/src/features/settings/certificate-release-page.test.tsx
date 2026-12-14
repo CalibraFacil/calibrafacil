@@ -27,9 +27,6 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
-// Base UI's select opens and picks on pointer events jsdom does not produce:
-// a minimal stand-in that keeps what these tests look at (the trigger takes the
-// page's `ref`, the options call `onValueChange`).
 vi.mock('@calibra-facil/ui/select', async () => {
   const React = await import('react')
   type Ctx = {
@@ -97,7 +94,6 @@ vi.mock('@calibra-facil/ui/select', async () => {
           role="option"
           aria-selected={false}
           onClick={(event) => {
-            // As the real popup: the option holds focus, then leaves with it.
             event.currentTarget.focus()
             ctx.onValueChange?.(value)
             ctx.setOpen(false)
@@ -162,7 +158,6 @@ function renderPage(props: { embedded?: boolean } = {}) {
   )
 }
 
-// The dialog flows mount popovers and finance queries: slow under a loaded CI run.
 vi.setConfig({ testTimeout: 15_000 })
 
 afterEach(() => {
@@ -203,7 +198,6 @@ describe('CertificateReleasePolicyPage', () => {
       name: 'Cliente de confiança (sempre liberar)',
     })
     fireEvent.click(trusted)
-    // Choosing is not changing: nothing asked, nothing saved yet.
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(mocks.update).not.toHaveBeenCalled()
 
@@ -227,8 +221,6 @@ describe('CertificateReleasePolicyPage', () => {
     mocks.list.mockResolvedValue(POLICIES)
     renderPage()
 
-    // `manual_only` releases on approval, like having no policy: it is not a
-    // "hold until someone releases by hand".
     expect(
       await screen.findByRole('radio', {
         name: 'Sem retenção por pagamento',
@@ -238,8 +230,6 @@ describe('CertificateReleasePolicyPage', () => {
   })
 
   it('previews a payment gate only for the modes the evaluator holds', () => {
-    // MODE_HOLDS_FOR_PAYMENT lives in @calibra-facil/shared; the API's
-    // certificate-release-engine spec asserts `evaluateReleaseStatus` agrees.
     for (const mode of CERTIFICATE_RELEASE_POLICY_MODES) {
       const text = modeChangeDescription(mode, null)
       expect(text.includes('passa a esperar fatura ou pagamento')).toBe(
@@ -290,7 +280,6 @@ describe('CertificateReleasePolicyPage', () => {
     expect(
       screen.getByText(/mesmo efeito que “Sem retenção por pagamento”/),
     ).toBeTruthy()
-    // The default policy's option explains the no-policy case; an exception does not.
     expect(
       screen.getAllByText(/É também o que vale quando não há política/),
     ).toHaveLength(1)
@@ -325,7 +314,6 @@ describe('CertificateReleasePolicyPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Definir política padrão' }),
     )
-    // A default has no scope to pick; it starts on what already applies.
     const dialog = await screen.findByRole('dialog')
     expect(dialog.textContent).not.toContain('Escopo')
     fireEvent.click(screen.getByRole('button', { name: 'Definir política' }))
@@ -372,17 +360,14 @@ describe('CertificateReleasePolicyPage', () => {
     renderPage()
     await screen.findByText('Cliente A')
 
-    // Pick the most permissive mode, then cancel.
     fireEvent.click(screen.getAllByRole('button', { name: 'Nova exceção' })[0])
     let dialog = await screen.findByRole('dialog')
-    // The scope select comes first, the mode select second.
     fireEvent.click(within(dialog).getAllByRole('combobox')[1])
     fireEvent.click(
       within(dialog).getByRole('option', {
         name: 'Cliente de confiança (sempre liberar)',
       }),
     )
-    // Submitting with no target fails and says where.
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Criar exceção' }),
     )
@@ -392,7 +377,6 @@ describe('CertificateReleasePolicyPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
-    // Reopened: back on the payment-gated mode, no leftover error.
     fireEvent.click(screen.getAllByRole('button', { name: 'Nova exceção' })[0])
     dialog = await screen.findByRole('dialog')
     expect(dialog.textContent).toContain('Após emissão da fatura')

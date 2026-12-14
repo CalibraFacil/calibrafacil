@@ -10,18 +10,6 @@ import { notFound } from "../../lib/domain-errors";
 import type { OrgContext } from "../../lib/org-context";
 import { insertWithSequentialNumber } from "./sequential-number";
 
-/**
- * Shared non-conformance creator (ISO 17025 §8.7 / §7.10). Single code path
- * for the cloud route (POST /api/nc), the out-of-tolerance flag flow and the
- * desktop sync ingest, so every entry point produces the same NC number
- * sequence, audit-log entry and admin/owner notification.
- */
-
-/**
- * What the creator needs of a write context: the org-bound handle, the actor
- * the audit row is recorded against, and where the notification waits for the
- * commit. A full `OrgContext` fits.
- */
 export type NonConformanceWriteContext = Pick<
   OrgContext,
   "org" | "actor" | "o" | "audit" | "afterCommit"
@@ -33,16 +21,9 @@ export type CreateNonConformanceRecordParams = {
   detectedAt: Date;
   jobId?: number | null;
   triggerSource?: NonConformanceTriggerSource | null;
-  /** Payload recorded in the audit-log "create" entry. */
   auditChanges?: Record<string, unknown>;
 };
 
-/**
- * Creates the NC (with the retry loop over the sequential-number unique
- * constraint), writes the audit-log entry and registers the admin/owner
- * notification to run once the context's transaction has committed. Throws
- * when the insert cannot be completed.
- */
 export async function createNonConformanceRecord(
   params: CreateNonConformanceRecordParams,
   ctx: NonConformanceWriteContext,
@@ -81,8 +62,6 @@ export async function createNonConformanceRecord(
     },
   });
 
-  // The notification reads the NC back: it waits for the commit and never
-  // runs on a rolled-back record.
   ctx.afterCommit(() =>
     notify("NC_CREATED", {
       ncId: newNc.id,
@@ -97,10 +76,6 @@ export async function createNonConformanceRecord(
   return newNc;
 }
 
-/**
- * The laboratory's non-conformance with this id. Throws 404 when no NC of this
- * laboratory matches.
- */
 export async function requireLabNonConformance(
   o: OrgDb,
   id: number,

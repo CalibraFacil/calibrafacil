@@ -9,7 +9,6 @@ import {
 } from "./pt-scores";
 
 describe("zScore", () => {
-  // ISO 13528 §9.4: z = (x − x_pt) / σ_pt
   it("computes the standardized deviation", () => {
     expect(zScore(10.4, 10.0, 0.2)).toBeCloseTo(2.0, 10);
     expect(zScore(9.7, 10.0, 0.2)).toBeCloseTo(-1.5, 10);
@@ -21,7 +20,6 @@ describe("zScore", () => {
 });
 
 describe("zPrimeScore", () => {
-  // §9.5: denominator inflated by the assigned-value uncertainty
   it("shrinks |z| relative to plain z when u(x_pt) > 0", () => {
     const z = zScore(10.4, 10.0, 0.2);
     const zPrime = zPrimeScore(10.4, 10.0, 0.2, 0.1);
@@ -37,7 +35,6 @@ describe("zPrimeScore", () => {
 });
 
 describe("zetaScore", () => {
-  // §9.6: standard uncertainties of lab and assigned value
   it("combines both standard uncertainties", () => {
     expect(zetaScore(10.3, 10.0, 0.1, 0.05)).toBeCloseTo(
       0.3 / Math.sqrt(0.01 + 0.0025),
@@ -50,9 +47,7 @@ describe("zetaScore", () => {
 });
 
 describe("enScore", () => {
-  // §9.7: En with EXPANDED (k=2) uncertainties; |En| ≤ 1 is the criterion
   it("computes En from expanded uncertainties", () => {
-    // Eurachem-style worked example: x=100.05, x_ref=100.00, U_lab=0.04, U_ref=0.03
     expect(enScore(100.05, 100.0, 0.04, 0.03)).toBeCloseTo(
       0.05 / Math.sqrt(0.0016 + 0.0009),
       10,

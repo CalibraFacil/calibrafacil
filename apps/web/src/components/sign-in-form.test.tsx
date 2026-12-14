@@ -95,13 +95,9 @@ describe('startDesktopInitialSync', () => {
 
 describe('SignInForm workflow', () => {
   beforeEach(() => {
-    // Fake timers (advancing with the real clock so async queries still resolve)
-    // so input-otp's password-manager-badge setTimeout can be flushed on
-    // teardown instead of firing after jsdom is gone (ReferenceError: window).
     vi.useFakeTimers({ shouldAdvanceTime: true })
     vi.clearAllMocks()
     installResizeObserver()
-    // Sign-in flows that leave the app navigate with location.assign.
     Object.defineProperty(window, 'location', {
       configurable: true,
       value: { ...window.location, assign: authMocks.locationAssign },
@@ -110,7 +106,6 @@ describe('SignInForm workflow', () => {
 
   afterEach(() => {
     cleanup()
-    // Flush input-otp's pending timer while jsdom is still alive, then restore.
     vi.runOnlyPendingTimers()
     vi.useRealTimers()
     vi.clearAllMocks()
@@ -242,7 +237,6 @@ describe('SignInForm workflow', () => {
     )
     expect(authMocks.signInMagicLink).not.toHaveBeenCalled()
 
-    // The code path (Enter in the field) gives the same message.
     fireEvent.submit(input)
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Informe um email válido, como voce@laboratorio.com.br.',
@@ -268,7 +262,6 @@ describe('SignInForm workflow', () => {
       })
     })
 
-    // No explicit submit click: filling the sixth slot verifies on its own.
     fireEvent.change(await screen.findByLabelText('Código recebido'), {
       target: { value: '123456' },
     })
@@ -328,7 +321,6 @@ describe('SignInForm workflow', () => {
       expect(authMocks.signInEmailOtp).toHaveBeenCalled()
     })
 
-    // The wrong digits are dropped rather than left for the user to hunt through.
     await waitFor(() => {
       expect(screen.getByLabelText('Código recebido')).toHaveProperty(
         'value',
@@ -340,7 +332,6 @@ describe('SignInForm workflow', () => {
     ).toBeTruthy()
     expect(authMocks.navigate).not.toHaveBeenCalled()
 
-    // A fresh six digits re-arms auto-submit.
     authMocks.signInEmailOtp.mockResolvedValue({ error: null })
     fireEvent.change(screen.getByLabelText('Código recebido'), {
       target: { value: '654321' },
@@ -371,7 +362,6 @@ describe('SignInForm workflow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Usar outro email' }))
 
-    // Back on the method list with the typed email still in place.
     const emailInput = await screen.findByLabelText('Email')
     expect(emailInput).toHaveProperty('value', 'tecnico@lab.test')
     expect(screen.queryByLabelText('Código recebido')).toBeNull()

@@ -50,7 +50,6 @@ describe("jobs module response contracts", () => {
     const got = await clientReplying({ body: detail }).client.jobs.get({
       params: { id: 7 },
     });
-    // Typed by the schema: no generic needed to read a detail field.
     expect(got.methodSnapshot.methodName).toBe("Método de massa");
     expect(got).toEqual(detail);
 

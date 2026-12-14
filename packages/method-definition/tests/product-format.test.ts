@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { productFormatToMethodDraft } from "../src";
 
-/**
- * The product format (what the method editor saves) -> the draft the compiler
- * reads. Before this was one function, the API and the template catalogue each
- * had a copy and each lost something the other kept.
- */
 const stored = {
   id: 12,
   name: "Balança",

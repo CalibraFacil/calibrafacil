@@ -16,25 +16,6 @@ import {
 import { Label } from "@calibra-facil/ui/label";
 import { Textarea } from "@calibra-facil/ui/textarea";
 
-/**
- * The confirmation of a quote refusal, shared by the signed-in service-order
- * page and the public quote link. It names what is lost, cannot be dismissed
- * while the request runs, and keeps the typed reason when the request fails:
- * the caller closes it on success only.
- *
- * What is lost depends on where the order stands. An order waiting on this
- * decision does not go ahead with the quoted service; a re-quote sent while
- * the instrument is already on the bench (`midJob`, the order is not in a
- * deciding status) only drops what that quote adds, and the work in progress
- * continues: the copy must not say the service will not be done.
- *
- * Focus never falls to the page: while the request runs the reason field is
- * read-only (not disabled) and the confirm button stays focusable, so a
- * failure leaves focus where the user was, next to the error.
- *
- * The text latches the quote number it opened with, so it does not flicker
- * to a generic noun while the dialog animates out.
- */
 const REASON_REQUIRED = msg`Informe o motivo da recusa para o laboratório.`;
 
 export function QuoteRejectDialog({
@@ -56,22 +37,13 @@ export function QuoteRejectDialog({
   reason: string;
   onReasonChange: (reason: string) => void;
   pending: boolean;
-  /** The failure of the last attempt, shown inside the dialog. */
   error?: string | null;
   onConfirm: () => void;
-  /** The public link stops working once the quote is answered. */
   closesLink?: boolean;
-  /** A re-quote answered while the order is already in progress. */
   midJob?: boolean;
-  /**
-   * Both approval paths (the signed-in quote page and the public e-mail link)
-   * ask why: a refusal without a reason is not sent (§7.2).
-   */
   reasonRequired?: boolean;
 }) {
   const [shownNumber, setShownNumber] = useState(quoteNumber);
-  // "Informe o motivo" shows after a confirm with an empty field, and clears
-  // as soon as something is typed.
   const [missingReason, setMissingReason] = useState(false);
   const reasonMissing = reasonRequired && reason.trim() === "";
   const shownError =
@@ -84,7 +56,6 @@ export function QuoteRejectDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        // A regulated answer in flight: the dialog stays until it settles.
         if (!next && pending) return;
         onOpenChange(next);
       }}

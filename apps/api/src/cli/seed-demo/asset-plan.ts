@@ -26,9 +26,7 @@ export type PlannedAsset = {
   serialNumber: string;
   tag: string;
   specifications: Record<string, string | number>;
-  /** Unit the instrument indicates in (drives unit normalisation of results). */
   baseMeasurementUnit: "g" | null;
-  /** Customer-owned recalibration interval. */
   intervalMonths: number;
   status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
 };
@@ -43,7 +41,6 @@ type Built = Pick<
   | "serialNumber"
 >;
 
-/** How many instruments of each type the demo park holds. */
 export const ASSET_COUNTS: Readonly<Record<AssetTypeSlug, number>> = {
   "balanca-digital": 104,
   "multimetro-digital": 18,
@@ -78,7 +75,6 @@ const TYPE_CODE: Readonly<Record<AssetTypeSlug, string>> = {
   torquimetro: "TRQ",
 };
 
-/** Customer weights per type, in DEMO_CUSTOMERS order (LCB MHA LES FIR CPS UPT). */
 const AFFINITY: Readonly<Record<AssetTypeSlug, readonly number[]>> = {
   "balanca-digital": [24, 16, 18, 22, 14, 6],
   "multimetro-digital": [5, 30, 10, 15, 5, 35],
@@ -549,12 +545,6 @@ const BUILDERS: Readonly<Record<AssetTypeSlug, (rng: Rng) => Built>> = {
   torquimetro: buildTorqueWrench,
 };
 
-/**
- * The whole instrument park, deterministic for a given generator state: every
- * tag is unique, and each instrument type is concentrated on the customers that
- * plausibly own it (a clinical laboratory has balances and glassware, a
- * machine shop has calipers and micrometers).
- */
 export function buildAssetPlan(rng: Rng): PlannedAsset[] {
   const counters = new Map<string, number>();
   const plan: PlannedAsset[] = [];
@@ -584,7 +574,6 @@ export function buildAssetPlan(rng: Rng): PlannedAsset[] {
     }
   }
 
-  // A few instruments out of service, for the status filters to have something to show.
   const idle = plan.filter(
     (asset) =>
       asset.typeSlug === "paquimetro" ||

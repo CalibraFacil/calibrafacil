@@ -66,11 +66,6 @@ export function calibrationRequestsListQueryOptions(
   })
 }
 
-/**
- * The row total of one status filter (or of none), read off the list endpoint
- * with a page of one: the status tabs show their counts without an endpoint of
- * their own. Follows the search, so a tab never promises more rows than it opens.
- */
 export function calibrationRequestCountQueryOptions(
   organizationId: string,
   search: string,
@@ -90,15 +85,12 @@ export function calibrationRequestCountQueryOptions(
       return result.pagination.total
     },
     staleTime: 30_000,
-    // A new search keeps the last number on screen until the fresh one lands,
-    // so the tabs do not blink.
     placeholderData: keepPreviousDataInScope(
       requestKeys.listScope(organizationId),
     ),
   })
 }
 
-/** Totals per status plus `all`, for the filter tabs. `undefined` while loading. */
 export function useCalibrationRequestStatusCounts({
   activeOrganizationId,
   enabled,

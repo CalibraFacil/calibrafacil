@@ -22,8 +22,6 @@ function notification(
 
 describe('toPublishedEntries', () => {
   it('publishes only what the host needs', () => {
-    // Type, priority and createdAt are in-app presentation concerns; sending
-    // them over IPC would widen the payload for nothing.
     expect(toPublishedEntries([notification(1)])).toEqual([
       {
         id: 1,
@@ -36,9 +34,6 @@ describe('toPublishedEntries', () => {
   })
 
   it('normalizes a missing action URL to null', () => {
-    // `undefined` would be dropped by JSON serialization across IPC and the
-    // host's schema expects the key to be absent or null, not missing-then-
-    // present depending on the row.
     expect(
       toPublishedEntries([notification(2, { actionUrl: undefined })])[0]
         ?.actionUrl,
@@ -54,7 +49,6 @@ describe('toPublishedEntries', () => {
   })
 
   it('keeps the newest entries when capping', () => {
-    // The feed is newest-first, so the cap must take from the front.
     const many = Array.from({ length: 50 }, (_, index) =>
       notification(index + 1),
     )

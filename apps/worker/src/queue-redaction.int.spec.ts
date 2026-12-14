@@ -5,11 +5,6 @@ import { appQueueJob } from "@calibra-facil/db/schema";
 import { db, truncateAll } from "../test/integration/db";
 import { makeTestEnv } from "../test/integration/env";
 
-// Real-DB tier: a job whose statement fails carries Drizzle's message
-// `Failed query: <sql>\nparams: <bound values>`, and the bound values are row
-// data (names, e-mails, document numbers). Neither the worker's stderr nor the
-// row's `last_error` may keep them.
-
 const { processBackgroundJob } = vi.hoisted(() => ({
   processBackgroundJob: vi.fn(),
 }));
@@ -39,7 +34,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** A real failed statement, so the message has the shape the driver produces. */
 async function realFailedStatement(): Promise<Error> {
   try {
     await db.execute(sql`select ${BOUND_VALUE}::int`);
@@ -52,7 +46,6 @@ async function realFailedStatement(): Promise<Error> {
 describe("a failing queue job (real Postgres)", () => {
   it("the failed statement's bound values reach neither stderr nor last_error", async () => {
     const failure = await realFailedStatement();
-    // The fixture is only meaningful if the raw message does carry the value.
     expect(failure.message).toContain(BOUND_VALUE);
     processBackgroundJob.mockRejectedValue(failure);
 

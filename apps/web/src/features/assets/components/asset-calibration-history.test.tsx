@@ -76,7 +76,6 @@ describe('AssetCalibrationHistory', () => {
       </QueryClientProvider>,
     )
 
-    // Both cells (verdict and U) share the one failed read.
     await waitFor(() =>
       expect(screen.getAllByText('não carregou')).toHaveLength(2),
     )

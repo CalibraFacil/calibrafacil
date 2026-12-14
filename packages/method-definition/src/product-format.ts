@@ -6,18 +6,6 @@ import { toRecord } from "@calibra-facil/shared/record";
 import { parseMethodDraft } from "./normalize";
 import type { MethodDraft } from "./types";
 
-/**
- * A method as the product stores and edits it (data fields, variable bindings,
- * formulas, validations: what `calibration_method` rows and the method catalogue
- * hold) converted into the method-definition draft the compiler reads.
- *
- * The ONE conversion: the API (create, publish, review, from-template) and the
- * template catalogue (`buildDraftFromProduct`) both call it, so a field the
- * editor saves reaches the compiled method the same way whoever compiles it.
- * Every function takes `unknown` (a stored jsonb column) and the result goes
- * through `parseMethodDraft`, the schema the draft is proved with.
- */
-
 type DefinitionTableColumn = Extract<
   MethodDraft["inputs"][number],
   { kind: "table" }
@@ -376,13 +364,6 @@ function isMassCompositionQuantityMode(
   return value === "linear_per_item_then_rss" || value === "profile_linear";
 }
 
-// Each optional field is conditionally spread: `parseMethodDraft` →
-// `assertSafeUnknown` rejects any object key whose value is literally
-// `undefined` (as opposed to the key being absent), so an explicit `undefined`
-// would make `methodRecordToDraft` (request-approval, quality-approve and
-// publish) 500 for any stored method with a formula missing
-// unit/reporting/scope/metadata. Mirrors `methodInputToDefinitionInput`'s
-// existing `...(metadata ? { metadata } : {})` convention above.
 export function methodFormulaToDefinitionFormula(formula: unknown) {
   const record = toRecord(formula);
   const key =

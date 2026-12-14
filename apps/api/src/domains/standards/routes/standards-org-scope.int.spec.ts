@@ -1,27 +1,3 @@
-/**
- * standards-org-scope.int.spec.ts [HIGH RISK].
- *
- * The reference-standard handlers the other standards specs do not reach (ISO/IEC
- * 17025 §6.4, §7.10): GET /search, the mass composition-profile catalog
- * (POST/PUT/DELETE), GET /:id/label, POST /:id/renew, GET /:id/audit-log, and the
- * out-of-tolerance recall workflow (PUT status change, GET /:id/impacted-certificates,
- * GET /:id/recall, POST /:id/recall/send). Real recall library (standards-contract
- * stubs it). Success paths and cross-laboratory negatives, run as the owner here and
- * as `calibra_app` by `pnpm --filter @calibra-facil/api rls:shadow-report`.
- *
- *   REQ-18D-STD-1  search / label / audit-log answer for the lab's own standard and
- *                  nothing of lab B's.
- *   REQ-18D-STD-2  composition profiles: create, duplicate 409, update, soft delete;
- *                  lab B's profile id is a 404.
- *   REQ-18D-STD-3  renew writes the new certificate data and the audited reason, and
- *                  returns an OUT_OF_TOLERANCE standard to ACTIVE.
- *   REQ-18D-STD-4  Flagging OUT_OF_TOLERANCE opens ONE typed NC and a DRAFT recall;
- *                  impacted-certificates finds the approved certificate that used the
- *                  standard; recall/send stamps the approval, writes ONE notification
- *                  per certificate and enqueues its PDF job only after the commit.
- *   REQ-18D-STD-5  Lab B's standard / certificate ids never cross: 404 on every handler
- *                  and recall/send refuses another lab's job.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { db, systemDb } from "@calibra-facil/db";
@@ -120,7 +96,6 @@ async function auditActions(standardId: number) {
   return rows.map((row) => row.action);
 }
 
-/** An APPROVED certificate of `orgId` that used `standardId`. */
 async function seedApprovedCertificate(params: {
   orgId: string;
   unitId: number;
@@ -240,7 +215,6 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
     expect(row?.deletedAt).not.toBeNull();
     expect(row?.status).toBe("INACTIVE");
 
-    // Lab B's profile: neither updated nor deleted from lab A's session.
     expect(
       (
         await request(`/composition-profiles/${foreign.id}`, "PUT", {
@@ -400,14 +374,9 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
     expect(beforeBody.data.notifications).toEqual([]);
 
     expect(enqueueBackgroundJob).not.toHaveBeenCalled();
-    // The PDF job is enqueued after the commit: at call time the notification
-    // row is already visible to another connection (the owner `db`), which it
-    // would not be if the job were enqueued inside the transaction.
     const visibleAtEnqueue: number[] = [];
     vi.mocked(enqueueBackgroundJob).mockImplementation(async (message) => {
       if (message.type === "OOT_NOTIFICATION") {
-        // The owner connection: a request's own `db` is the application role
-        // under the shadow report and would see nothing here.
         const rows = await systemDb
           .select({ id: ootNotification.id })
           .from(ootNotification)
@@ -444,7 +413,6 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
       expect.arrayContaining(["status_change", "recall_send"]),
     );
 
-    // The recall's own certificate notification is unique per (recall, job).
     expect(
       await db
         .select({ id: ootNotification.id })
@@ -481,7 +449,6 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
       expect((await request(path, method, body)).status, path).toBe(404);
     }
 
-    // Lab A's own standard refuses lab B's certificate: it is not linked to it.
     const refused = await request(`/${standardA}/recall/send`, "POST", {
       jobIds: [foreignCertificate],
     });
@@ -523,8 +490,6 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
         .from(referenceStandardCertificateDocument)
         .where(eq(referenceStandardCertificateDocument.standardId, standardId));
 
-    // The storage fails: the pending row (committed before the upload) stays,
-    // never current, and nothing is audited as an upload.
     vi.mocked(uploadToR2).mockRejectedValueOnce(new Error("storage down"));
     const failed = await upload(standardA);
     expect(failed.status).toBe(500);
@@ -536,7 +501,6 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
       "certificate_document_upload",
     );
 
-    // The storage works: the document becomes current and the upload is audited.
     const ok = await upload(standardA);
     expect(ok.status).toBe(200);
     const current = (await documentsOf(standardA)).filter(
@@ -555,7 +519,6 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
     expect(link.status).toBe(200);
     expect((await link.json()).filename).toBe("certificado.pdf");
 
-    // Lab B's standard: no upload, no download, nothing written for it.
     const crossUpload = await upload(standardB);
     expect(crossUpload.status).toBe(404);
     expect(await documentsOf(standardB)).toEqual([]);

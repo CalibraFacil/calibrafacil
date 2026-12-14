@@ -69,8 +69,6 @@ describe("registry membership", () => {
     expect(unitKind("V")).toBe("voltage");
     expect(unitKind("A")).toBe("current");
     expect(unitKind("Ω")).toBe("resistance");
-    // Cross-dimension conversions must fail — a single "electrical" kind would
-    // have let these silently succeed by factor ratio.
     expect(convertUnitValue(1, "V", "A")).toBeNull();
     expect(convertUnitValue(1, "A", "Ω")).toBeNull();
     expect(convertUnitValue(1, "Ω", "V")).toBeNull();
@@ -120,13 +118,11 @@ describe("affine temperature", () => {
   });
 
   it("converts deltas factor-only (no offset)", () => {
-    // 0.1 °C resolution is 0.18 °F, never 32.18 °F.
     expect(convertUnitDelta(0.1, "°C", "°F")).toBeCloseTo(0.18, 9);
     expect(convertUnitDelta(1, "K", "°C")).toBeCloseTo(1, 9);
   });
 
   it("caps display decimals from a delta-converted resolution", () => {
-    // 0.1 °C shown in °F -> 0.18 -> 2 decimals.
     expect(decimalsForResolution(0.1, "°C", "°F")).toBe(2);
     expect(decimalsForResolution(0.1, "°C", "°C")).toBe(1);
     expect(decimalsForResolution(0.5)).toBe(1);
@@ -142,12 +138,12 @@ describe("normalizeUnitToken pitfalls", () => {
     ["um", "µm"],
     ["uL", "µL"],
     ["ml", "mL"],
-    ["m³", "m³"], // U+00B3 superscript three
+    ["m³", "m³"],
     ["m3", "m³"],
     ["M3", "m³"],
     ["m^3", "m³"],
-    ["ºC", "°C"], // U+00BA masculine ordinal
-    ["°C", "°C"], // U+00B0 degree sign
+    ["ºC", "°C"],
+    ["°C", "°C"],
     ["C", "°C"],
     ["celsius", "°C"],
     ["F", "°F"],
@@ -174,8 +170,8 @@ describe("normalizeUnitToken pitfalls", () => {
     ["megohm", "MΩ"],
     ["hz", "Hz"],
     ["RPM", "rpm"],
-    ["%", null], // bare percent must stay kind-less
-    ["µm/(m·K)", null], // composite bloco-padrão token
+    ["%", null],
+    ["µm/(m·K)", null],
     ["", null],
     ["nonsense", null],
   ];
@@ -190,8 +186,6 @@ describe("normalizeUnitToken pitfalls", () => {
   });
 
   it("accepts every token used by the asset-type seeds verbatim", () => {
-    // Codepoints matter: N·m uses U+00B7, °C uses U+00B0, µ uses U+00B5,
-    // kgf/cm² uses U+00B2. µm/(m·K) is deliberately kind-less.
     const seedTokens: Array<[string, string | null]> = [
       ["mm", "mm"],
       ["bar", "bar"],
@@ -203,17 +197,17 @@ describe("normalizeUnitToken pitfalls", () => {
       ["%RH", "%RH"],
       ["kgf/cm²", "kgf/cm²"],
       ["µm/(m·K)", null],
-      ["N", "N"], // dinamômetro (U+0020 plain N)
-      ["V", "V"], // multímetro tensão
-      ["A", "A"], // multímetro corrente
-      ["MΩ", "MΩ"], // multímetro resistência (M = U+004D, Ω = U+03A9)
-      ["rpm", "rpm"], // tacômetro
-      ["mmHg", "mmHg"], // esfigmomanômetro
-      ["m³", "m³"], // hidrômetro / medidor de gás (³ = U+00B3)
-      ["L", "L"], // hidrômetro resolução
-      ["mL", "mL"], // vidraria volumétrica
-      ["m", "m"], // trena
-      ["kN", "kN"], // prensa hidráulica
+      ["N", "N"],
+      ["V", "V"],
+      ["A", "A"],
+      ["MΩ", "MΩ"],
+      ["rpm", "rpm"],
+      ["mmHg", "mmHg"],
+      ["m³", "m³"],
+      ["L", "L"],
+      ["mL", "mL"],
+      ["m", "m"],
+      ["kN", "kN"],
     ];
     for (const [token, expected] of seedTokens) {
       expect(normalizeUnitToken(token)).toBe(expected);

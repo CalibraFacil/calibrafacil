@@ -49,11 +49,6 @@ import {
   parseContaAzulAppDraft,
 } from './conta-azul-app-form'
 
-// A self-hosted server has no shared Conta Azul application: the laboratory
-// creates its own on Conta Azul's developer portal (minutes, no review) and
-// pastes the two credentials here. Connecting then works as usual.
-
-/** Shown instead of the Connect button until the laboratory has an application. */
 export function ContaAzulAppSetup({
   app,
   onChanged,
@@ -113,7 +108,6 @@ export function ContaAzulAppSetup({
   )
 }
 
-/** Which application connects, under the Connect button. */
 export function ContaAzulAppStatus({
   app,
   onChanged,
@@ -170,7 +164,6 @@ export function ContaAzulAppStatus({
   )
 }
 
-/** Review or replace the application; also reachable once connected. */
 export function ContaAzulAppDialog({
   app,
   connected,
@@ -265,8 +258,6 @@ function SetupStep({
 function CopyField({ label, value }: { label: string; value: string }) {
   const valueRef = useRef<HTMLElement>(null)
 
-  // The whole address stays visible (it wraps): it must be registered
-  // character for character.
   return (
     <div className="flex max-w-2xl items-start gap-2 rounded-md border bg-muted/40 py-1.5 pr-1.5 pl-3">
       <code
@@ -286,11 +277,6 @@ function CopyField({ label, value }: { label: string; value: string }) {
   )
 }
 
-/**
- * A break opportunity after each slash, so a long address wraps at a path
- * boundary instead of mid-word. <wbr> adds no characters: selecting and
- * copying the text still yields the exact address.
- */
 function withSlashBreaks(value: string) {
   const nodes: ReactNode[] = []
   let start = 0

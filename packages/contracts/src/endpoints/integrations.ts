@@ -24,27 +24,6 @@ import {
 import { nullableNumber, nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's ERP integrations (`/api/integrations/*`): the endpoint
- * definitions, the request schemas the server validates with and the response
- * contracts. Response schemas are wire schemas written from what
- * `apps/api/src/domains/finance/routes/integrations.ts` returns (see `jobs.ts` for the rules).
- * Integration ids and run ids are text (UUIDs), so no definition needs a
- * `params` schema.
- *
- * Not in the group (plain Hono routes, nothing in the frontends calls them
- * through the SDK):
- * - `GET /api/integrations/conta-azul/oauth/callback`: the browser lands here
- *   from Conta Azul's authorization page (the redirect URI), answers with a
- *   redirect, never JSON;
- * - `GET /api/integrations/:id/overview`, `/:id/runs`, `/:id/events`: the list
- *   already carries the overview, the last runs and the last events.
- */
-
-// ---------------------------------------------------------------------------
-// Vocabularies
-// ---------------------------------------------------------------------------
-
 const SYNC_TARGETS = INTEGRATION_SYNC_TARGETS;
 const syncTargetSchema = z.enum(SYNC_TARGETS);
 
@@ -95,10 +74,6 @@ const contaAzulCatalogKeySchema = z.enum([
   "transfers",
 ]);
 export type ContaAzulCatalogKey = z.infer<typeof contaAzulCatalogKeySchema>;
-
-// ---------------------------------------------------------------------------
-// Request schemas
-// ---------------------------------------------------------------------------
 
 const BaseUrlSchema = z
   .string()
@@ -151,7 +126,6 @@ const TargetMappingSchema = z.object({
   fields: z.array(MappingRuleSchema),
 });
 
-/** The field mappings a request may carry, per sync target. */
 const MappingsInputSchema = z.object({
   catalog_item: TargetMappingSchema.optional(),
   contract: TargetMappingSchema.optional(),
@@ -318,8 +292,6 @@ const ContaAzulConfigBodySchema = z.object({
     .optional(),
 });
 
-// Omie: app key and app secret of the lab's Omie application (developer
-// portal, "Meus aplicativos"). Both travel in the body of every Omie call.
 const OmieCredentialsBodySchema = z.object({
   appKey: z.string().trim().min(6).max(64),
   appSecret: z.string().trim().min(6).max(128),
@@ -360,7 +332,6 @@ const omieCatalogKeySchema = z.enum(["categories", "accounts"]);
 export type OmieCatalogKey = z.infer<typeof omieCatalogKeySchema>;
 
 const DriftQuerySchema = z.object({
-  /** Only drift of this link target; a value that is not one is ignored. */
   target: z.string().optional(),
 });
 
@@ -372,10 +343,6 @@ const AcknowledgeDriftBodySchema = z.object({
     .transform((value) => value.trim())
     .refine((value) => value.length > 0, uiText("Motivo é obrigatório")),
 });
-
-// ---------------------------------------------------------------------------
-// Response schemas
-// ---------------------------------------------------------------------------
 
 const dependencyWarningSchema = z.object({
   code: z.enum([
@@ -578,7 +545,6 @@ const omieConnectionConfigSchema = z.object({
   mappings: mappingsConfigSchema,
 });
 
-/** The connection settings of an integration: a generic HTTP ERP, Conta Azul or Omie. */
 const connectionConfigSchema = z.union([
   contaAzulConnectionConfigSchema,
   omieConnectionConfigSchema,
@@ -641,13 +607,11 @@ const integrationSummarySchema = z.object({
 });
 export type IntegrationSummary = z.infer<typeof integrationSummarySchema>;
 
-/** The integrations of the laboratory: the answer of `list` and of every write that changes one. */
 const integrationsResponseSchema = z.object({
   data: z.array(integrationSummarySchema),
 });
 export type IntegrationsResponse = z.infer<typeof integrationsResponseSchema>;
 
-/** The Conta Azul application a laboratory connects through. */
 const contaAzulAppSummarySchema = z.object({
   source: z.enum(["organization", "server"]).nullable(),
   clientId: nullableString,
@@ -675,7 +639,6 @@ export type ContaAzulOAuthStartResponse = z.infer<
 
 const successResponseSchema = z.object({ success: z.boolean() });
 
-/** Omie answered the credentials: the integration they connected. */
 const omieConnectResponseSchema = z.object({
   integrationId: z.string(),
   companyName: nullableString,
@@ -691,7 +654,6 @@ const catalogItemSchema = z.object({
   name: z.string(),
   code: nullableString,
   active: z.boolean().nullable(),
-  /** `type`, `status`, `bankCode`, `amount`, ... as Conta Azul reports them. */
   metadata: z.record(z.string(), z.unknown()).nullable(),
 });
 export type ContaAzulCatalogItem = z.infer<typeof catalogItemSchema>;
@@ -845,10 +807,6 @@ const acknowledgeDriftResponseSchema = z.object({
   data: z.object({ ok: z.boolean() }),
 });
 
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
-
 const cloudOnly = {
   policy: "cloud-only",
   desktopLabel: "Integrações",
@@ -950,7 +908,6 @@ export const integrationEndpoints = {
     ...cloudOnly,
   }),
 
-  // Conta Azul
   startContaAzulOAuth: endpoint({
     method: "post",
     path: "/api/integrations/conta-azul/oauth/start",
@@ -1067,7 +1024,6 @@ export const integrationEndpoints = {
     ...cloudOnly,
   }),
 
-  // Omie
   connectOmie: endpoint({
     method: "post",
     path: "/api/integrations/omie/connect",

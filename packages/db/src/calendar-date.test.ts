@@ -10,19 +10,13 @@ describe("calendarDate column type (REQ-CAL-001)", () => {
 
   describe("toDriver: the day the value names", () => {
     it.each([
-      // exact UTC midnight names its UTC day
       ["2026-10-15T00:00:00.000Z", "2026-10-15"],
-      // 01:30Z and 02:59:59.999Z are the evening of the previous Sao Paulo day
       ["2026-10-15T01:30:00.000Z", "2026-10-14"],
       ["2026-10-15T02:59:59.999Z", "2026-10-14"],
-      // 03:00Z is 00:00 in Sao Paulo (an accreditation window start)
       ["2026-10-15T03:00:00.000Z", "2026-10-15"],
-      // local noon, as the web date field stores it
       ["2026-10-15T15:00:00.000Z", "2026-10-15"],
       ["2026-10-15T23:59:59.000Z", "2026-10-15"],
-      // a hair after UTC midnight is NOT midnight: Sao Paulo evening before
       ["2026-10-15T00:00:00.001Z", "2026-10-14"],
-      // pre-2019 DST (UTC-2): 02:30Z is already 00:30 the same day
       ["2018-01-10T02:30:00.000Z", "2018-01-10"],
       ["2018-01-10T01:59:00.000Z", "2018-01-09"],
     ])("%s names %s", (iso, day) => {
@@ -115,7 +109,6 @@ describe("schema.ts and migrations 0116 and 0149 name the same calendar-date col
     ].sort();
   }
 
-  /** Columns created as `date` by a later migration (nothing to convert). */
   const CREATED_AS_DATE_AFTER_0116 = [
     "reference_standard_calibration.calibration_date",
     "reference_standard_calibration.next_calibration_date",
@@ -138,7 +131,6 @@ describe("schema.ts and migrations 0116 and 0149 name the same calendar-date col
           "utf8",
         ),
       );
-    // Later migrations are appended after it, so find it by tag, not by position.
     const index = journal.entries.findIndex(
       (entry) => entry.tag === "0116_calendar_date_columns",
     );

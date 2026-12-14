@@ -6,16 +6,6 @@ import {
 } from "../oot/oot-acknowledgement";
 import { reportServerError } from "../../../lib/observability";
 
-/**
- * Public §7.10 acknowledgement router - NO AUTH REQUIRED.
- *
- * The out-of-tolerance notification e-mail carries an unguessable ack-token
- * link. GET renders a small pt-BR confirmation page (a plain link must never
- * mutate state — mail scanners prefetch URLs); the page's button POSTs back to
- * the same path, which stamps the acknowledgement. Confirmation is evidence of
- * RECEIPT only, never agreement with the notification's content.
- */
-
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -63,7 +53,6 @@ function notificationContext(notification: AckNotification): string {
   }, emitida por <strong>${esc(notification.labName)}</strong>.</p>`;
 }
 
-/** The page of a notification whose receipt is already on record (first click wins). */
 function alreadyConfirmedPage(notification: AckNotification): string {
   return page(
     "Recebimento já confirmado",
@@ -72,9 +61,6 @@ function alreadyConfirmedPage(notification: AckNotification): string {
 }
 
 export const ootAckRouter = createRouter()
-  // =========================================================================
-  // GET /:token - Confirmation page (no state change)
-  // =========================================================================
   .get("/:token", async (c) => {
     const token = c.req.param("token");
     if (!UUID_REGEX.test(token)) {
@@ -115,9 +101,6 @@ export const ootAckRouter = createRouter()
     );
   })
 
-  // =========================================================================
-  // POST /:token - Stamp the acknowledgement (idempotent)
-  // =========================================================================
   .post("/:token", async (c) => {
     const token = c.req.param("token");
     if (!UUID_REGEX.test(token)) {
@@ -145,9 +128,6 @@ export const ootAckRouter = createRouter()
       return c.html(alreadyConfirmedPage(notification));
     }
 
-    // First click wins: the stamp is conditional on `acknowledged_at IS NULL`, so
-    // of two concurrent clicks only one gets a row back. The other renders the
-    // "already confirmed" page, notifies nobody and leaves the first timestamp.
     const stamped = await stampOotAcknowledgementByLink({
       id: notification.id,
       organizationId: notification.organizationId,

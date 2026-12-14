@@ -1,5 +1,3 @@
-// The portal's certificates: list, detail, download and the reference standards' certificate documents.
-
 import { labDayOfInstantInRowZone } from "../../../lib/lab-time-zone";
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
@@ -48,13 +46,6 @@ import { orgSetDb } from "../../../lib/org-db";
 import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 
-/**
- * Resolve a `/certificates/:id` URL param to a Drizzle predicate. Customers see
- * the human-readable certificate number (`jobId`, e.g. `CAL-2026-9001`) in the
- * URL rather than the sequential database id, but older links carrying the
- * numeric id keep resolving. `jobId` is unique within a lab and every portal
- * query is already scoped to the customer's lab, so there is no cross-lab clash.
- */
 function matchPortalCertificateParam(rawParam: string) {
   const numericId = Number(rawParam);
   return Number.isInteger(numericId) && numericId > 0
@@ -259,11 +250,6 @@ function sanitizeCertificateFilename(value: string) {
   return sanitized || "certificado";
 }
 
-/**
- * Portal routes - endpoints specific to the client portal.
- * These routes handle client-facing functionality.
- * Uses Portal auth (portal_session cookie) for authentication.
- */
 const PREFIX = "/api/portal";
 
 export const portalCertificatesRouter = createRouter<{
@@ -271,12 +257,6 @@ export const portalCertificatesRouter = createRouter<{
   Bindings: R2Env;
 }>();
 
-// =========================================================================
-// GET /certificates - List certificates for portal user
-// =========================================================================
-// Returns approved calibration jobs (certificates) for the authenticated
-// portal user's organizations.
-// =========================================================================
 mount(
   portalCertificatesRouter,
   PREFIX,
@@ -286,19 +266,14 @@ mount(
     const session = c.get("session");
     const portalLabScope = await requirePortalLabScope(c);
 
-    // Pagination: the contract coerces the numbers, the bounds are the route's.
     const page = Math.max(1, Math.trunc(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Math.trunc(query.limit || 20)));
     const offset = (page - 1) * limit;
     const search = query.query?.trim();
     const { dateFrom, dateTo } = query;
 
-    // Per-instrument archive: scope the certificate list to one asset.
-    // Tenant safety is unchanged — the customerIds condition below still
-    // applies, so a foreign assetId just yields an empty page.
     const assetId = query.assetId || undefined;
 
-    // All customers this user can access (direct branch orgs + group orgs).
     const { customerIds, labOrganizationIds } =
       await resolvePortalAccessibleCustomers({
         userId: session.user.id,
@@ -319,8 +294,6 @@ mount(
       calibrationJob.organizationId,
     );
 
-    // Superseded originals stay listed (ISO 17025 §7.8.8 — the customer
-    // must be able to tell them apart, not lose them), flagged below.
     const whereCondition = and(
       inArray(calibrationJob.customerId, customerIds),
       inArray(calibrationJob.status, CERTIFICATE_ISSUED_JOB_STATUSES),
@@ -384,18 +357,11 @@ mount(
       .limit(limit)
       .offset(offset);
 
-    // Hide certificateUrl for held releases.
     const gatedCertificates = await applyPortalCertificateReleaseGate(
       certificatesRaw,
       labOrganizationIds,
     );
 
-    // Amendment chips (§7.8.8) — derived from the row's own links, same
-    // semantics as the public verification page: superseded reads as
-    // superseded even while its replacement is still in DRAFT.
-    // The lifecycle (ISSUED / SUPERSEDED / WITHDRAWN) is the latest row of
-    // the certificate's append-only status stream: an original whose
-    // amendment is still in progress is ISSUED and stays valid.
     const lifecycles = await loadCertificateLifecycles(
       o,
       gatedCertificates.map((row) => ({
@@ -483,7 +449,6 @@ mount(
         labLogo: organization.logo,
         labEmail: organization.email,
         labPhone: organization.phone,
-        // Accreditation seal - frozen method flag with current-method fallback
         scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
         serviceMethodAccreditedScope: calibrationMethod.accreditedScope,
         labAccreditationActive: organization.accreditationActive,
@@ -503,7 +468,6 @@ mount(
         and(
           matchPortalCertificateParam(certificateParam),
           inArray(calibrationJob.customerId, customerIds),
-          // Superseded originals stay reachable (§7.8.8) — flagged below.
           inArray(calibrationJob.status, CERTIFICATE_ISSUED_JOB_STATUSES),
         ),
       )
@@ -518,7 +482,6 @@ mount(
       normalizePortalReferenceStandards(certificate.standardsSnapshot),
     );
 
-    // Hide certificateUrl when the release is held.
     const [gated] = await applyPortalCertificateReleaseGate(
       [certificate],
       labOrganizationIds,
@@ -530,9 +493,6 @@ mount(
       ])
     ).get(certificate.id);
 
-    // The seal is the decision frozen at approval; only a record
-    // approved before it was frozen falls back to the rule it was issued
-    // under (vigência at EMISSION).
     const frozen = await loadFrozenSeal(o, {
       id: certificate.id,
       organizationId: certificate.organizationId,
@@ -562,10 +522,6 @@ mount(
       formulas: certificate.methodSnapshot?.formulas,
     });
 
-    // Amendment chain (§7.8.8): links only surface once the neighbour is
-    // itself terminal — same gate as the public verification page. The
-    // chain carries ids/jobIds only, so a held replacement leaks no
-    // download URL through the banner.
     const amendment = await resolvePortalAmendmentInfo(
       {
         id: certificate.id,
@@ -584,15 +540,12 @@ mount(
       }),
     );
 
-    // Surface where the calibration was performed (frozen at execution).
     const locationSnapshot = certificate.calibrationLocationSnapshot;
     const onSite = {
       executedOnSite: locationSnapshot?.type === "customer_site",
       addressText: locationSnapshot?.addressText?.trim() || null,
     };
 
-    // Held back from the client (and dropped by JSON): the keys set to
-    // `undefined` below, so the contract is checked on the object as a whole.
     const body = {
       ...certificate,
       certificateUrl:
@@ -619,7 +572,6 @@ mount(
       labAccreditationValidUntil: undefined,
       frozenSeal: undefined,
       frozenAccreditationNumber: undefined,
-      // Internal release-gate detail; the customer only sees `accredited`.
       scopeOverrideJustification: undefined,
     };
     return body;
@@ -648,8 +600,6 @@ mount(
 
     const o = orgSetDb(labOrganizationIds);
 
-    // Get certificate. Superseded originals stay downloadable — auditors
-    // need the historical document (§7.8.8 keeps it identified, not gone).
     const [certificate] = await o
       .select({
         id: calibrationJob.id,
@@ -671,8 +621,6 @@ mount(
       throw notFound("certificate_not_found", "Certificado nao encontrado");
     }
 
-    // Deny download when the release is held for billing
-    // or for payment. Customer-facing copy is provider-neutral.
     const releaseStatuses = await loadPortalReleaseStatuses({
       organizationId: labOrganizationIds,
       calibrationJobIds: [certificate.id],

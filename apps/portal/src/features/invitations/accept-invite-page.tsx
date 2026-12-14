@@ -101,9 +101,6 @@ function InviteMemberRedirectOnMount() {
   );
 }
 
-// React StrictMode mounts components twice in development. Share one accept
-// request per invitation so the two mounts do not race each other into a
-// duplicate membership insert. A failed request is dropped so a retry can run.
 const acceptRequests = new Map<
   string,
   ReturnType<typeof portalAuthClient.organization.acceptInvitation>
@@ -195,12 +192,10 @@ function InviteAutoAcceptOnMount({
   );
 }
 
-/** The API says there is no such invitation. */
 function isInviteNotFound(failure: unknown): boolean {
   return failure instanceof PortalApiError && failure.status === 404;
 }
 
-/** The API answered and refused (a 4xx other than 404): the link is bad or spent. */
 function isInviteRejected(failure: unknown): boolean {
   return (
     failure instanceof PortalApiError &&
@@ -216,11 +211,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
   const [linkSent, setLinkSent] = useState(false);
   const invitationQuery = useQuery({
     queryKey: portalPublicKeys.invitation(token),
-    // No token, nothing to ask: the page says so at once instead of
-    // retrying a request that was never made.
     enabled: Boolean(token),
-    // A 4xx answer will not change; a server failure gets one more try, not
-    // seven seconds of spinner.
     retry: (failureCount, failure) =>
       retryUnlessClientError(failureCount, failure) && failureCount < 1,
     queryFn: async (): Promise<InvitationData> => {
@@ -326,8 +317,6 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     );
   }
 
-  // A server or network failure says nothing about the invitation: it is a
-  // retry, never "inválido ou expirado".
   if (lookupFailure && !isInviteRejected(lookupFailure)) {
     return (
       <PublicShell>
@@ -404,7 +393,6 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     );
   }
 
-  // If user is logged in with matching email, show accepting state
   if (session) {
     if (
       session.user.email.trim().toLowerCase() !==
@@ -425,7 +413,6 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     return <LoggedInInviteAcceptance invitation={invitation} />;
   }
 
-  // New users receive a magic link, then return here authenticated.
   const organizationName = invitation.organizationName;
   return (
     <PublicShell>

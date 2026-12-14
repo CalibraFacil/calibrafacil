@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { frozenSealOf } from "./frozen-seal";
 
-// #416: the job page names the seal only for a certificate frozen under Cgcre;
-// it reads the body the certificate was frozen with, not the lab's current one.
 describe("frozenSealOf", () => {
   const seal = { accredited: true, evaluatedAt: "2026-05-20T10:00:00.000Z" };
 

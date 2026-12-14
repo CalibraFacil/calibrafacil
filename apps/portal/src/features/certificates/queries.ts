@@ -16,7 +16,6 @@ export type CertificatesFilters = {
   assetId: number | undefined;
 };
 
-/** One page of released certificates; the previous page stays while the next loads. */
 export function useCertificates(filters: CertificatesFilters) {
   const keys = usePortalKeys();
   return useQuery({
@@ -37,7 +36,6 @@ export function useCertificates(filters: CertificatesFilters) {
   });
 }
 
-/** `id` is the certificate's job code (`jobId`). */
 export function useCertificateDetail(id: string) {
   const keys = usePortalKeys();
   return useQuery({
@@ -48,10 +46,6 @@ export function useCertificateDetail(id: string) {
   });
 }
 
-/**
- * The customer's audit packs. A pack is generated asynchronously, so the list
- * polls while one is in flight and the row flips to "Pronto" without a refresh.
- */
 export function useAuditPacks() {
   const keys = usePortalKeys();
   return useQuery({

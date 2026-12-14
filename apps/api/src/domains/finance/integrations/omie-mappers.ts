@@ -8,23 +8,12 @@ import type {
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
 import { toRecord } from "@calibra-facil/shared/record";
 
-/**
- * Pure mappings between our integration payloads and Omie's structures (no
- * I/O). Field names are Omie's (geral/clientes, servicos/servico, servicos/os,
- * financas/contareceber); see docs/integrations/omie.md.
- */
-
-// ---------------------------------------------------------------------------
-// Integration codes: our ids as Omie's `codigo_*_integracao` (max 60 chars)
-// ---------------------------------------------------------------------------
-
 const INTEGRATION_CODE_PREFIX = "cf";
 
 function slugExternalId(externalId: string) {
   return externalId.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
-/** `customer:12` → `cf-customer-12`; `service:4` → `cf-service-4`. */
 export function omieIntegrationCode(externalId: string) {
   const code = `${INTEGRATION_CODE_PREFIX}-${slugExternalId(externalId)}`;
   if (code.length > 60) {
@@ -42,17 +31,14 @@ function billingDocumentId(externalId: string) {
   return id;
 }
 
-/** The receivable of installment `n` of a billing document: `cf-bd-<id>-<n>`. */
 export function omieReceivableCode(documentId: number, installment: number) {
   return `${INTEGRATION_CODE_PREFIX}-bd-${documentId}-${installment}`;
 }
 
-/** The service order of a billing document: `cf-bd-<id>`. */
 export function omieServiceOrderCode(documentId: number) {
   return `${INTEGRATION_CODE_PREFIX}-bd-${documentId}`;
 }
 
-/** The billing document and installment a receivable code names, or null. */
 export function parseOmieReceivableCode(code: unknown) {
   if (typeof code !== "string") return null;
   const match = /^cf-bd-(\d+)-(\d+)$/.exec(code.trim());
@@ -70,11 +56,6 @@ export function parseOmieReceivableCode(code: unknown) {
   return { documentId, installmentNumber };
 }
 
-// ---------------------------------------------------------------------------
-// Values
-// ---------------------------------------------------------------------------
-
-/** A day as Omie writes it: `dd/mm/aaaa` (the lab's calendar day). */
 export function toOmieDate(value: Date | string) {
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) {
@@ -84,7 +65,6 @@ export function toOmieDate(value: Date | string) {
   return `${day}/${month}/${year}`;
 }
 
-/** `dd/mm/aaaa` (optionally with `hh:mm:ss`) → that day at UTC midnight. */
 export function parseOmieDate(value: unknown): Date | null {
   if (typeof value !== "string") return null;
   const match = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(value.trim());
@@ -118,7 +98,6 @@ function text(value: string | null | undefined, max: number) {
   return trimmed ? trimmed.slice(0, max) : null;
 }
 
-/** A Brazilian phone as Omie's DDD + number (country code dropped). */
 export function splitBrazilianPhone(phone: string | null | undefined) {
   let value = digits(phone);
   if ((value.length === 12 || value.length === 13) && value.startsWith("55")) {
@@ -129,10 +108,6 @@ export function splitBrazilianPhone(phone: string | null | undefined) {
   }
   return value ? { ddd: null, number: value.slice(0, 15) } : null;
 }
-
-// ---------------------------------------------------------------------------
-// geral/clientes
-// ---------------------------------------------------------------------------
 
 export function mapCustomerToOmieCliente(
   payload: IntegrationCustomerPayload,
@@ -183,10 +158,6 @@ export function mapCustomerToOmieCliente(
   return cliente;
 }
 
-// ---------------------------------------------------------------------------
-// servicos/servico
-// ---------------------------------------------------------------------------
-
 export function mapCatalogServiceToOmieServico(
   payload: IntegrationCatalogItemPayload,
   config: Pick<
@@ -228,20 +199,12 @@ export function mapCatalogServiceToOmieServico(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Billing documents: installments
-// ---------------------------------------------------------------------------
-
 export type OmieInstallmentInput = {
   installmentNumber: number;
   dueDate: Date;
   amountCents: number;
 };
 
-/**
- * The installments a billing document is pushed as: the ones it has, or one
- * for the whole amount due on the document's due date (today without one).
- */
 function resolveOmieInstallments(
   payload: IntegrationBillingDocumentPayload,
   installments: readonly OmieInstallmentInput[],
@@ -287,10 +250,6 @@ function documentNote(payload: IntegrationBillingDocumentPayload) {
     .join("\n");
 }
 
-// ---------------------------------------------------------------------------
-// financas/contareceber
-// ---------------------------------------------------------------------------
-
 export function mapBillingDocumentToOmieReceivables(params: {
   payload: IntegrationBillingDocumentPayload;
   installments: readonly OmieInstallmentInput[];
@@ -324,7 +283,6 @@ export function mapBillingDocumentToOmieReceivables(params: {
         installment.installmentNumber,
       ),
       codigo_cliente_fornecedor_integracao: omieIntegrationCode(
-        // assertBillable: present.
         payload.customerExternalId ?? "",
       ),
       data_vencimento: dueDate,
@@ -344,10 +302,6 @@ export function mapBillingDocumentToOmieReceivables(params: {
   });
 }
 
-// ---------------------------------------------------------------------------
-// servicos/os
-// ---------------------------------------------------------------------------
-
 export function mapBillingDocumentToOmieServiceOrder(params: {
   payload: IntegrationBillingDocumentPayload;
   installments: readonly OmieInstallmentInput[];
@@ -359,7 +313,6 @@ export function mapBillingDocumentToOmieServiceOrder(params: {
     | "defaultMunicipalServiceCode"
     | "defaultLc116Code"
   >;
-  /** Catalog items (`service:<id>`) already synced to Omie. */
   syncedServiceExternalIds: ReadonlySet<string>;
   today?: Date;
 }): Record<string, unknown> {
@@ -434,16 +387,11 @@ export function mapBillingDocumentToOmieServiceOrder(params: {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Receivable status (poll)
-// ---------------------------------------------------------------------------
-
 export type OmieMappedReceivableStatus = {
   installmentStatus: "OPEN" | "PAID" | "OVERDUE" | "VOID";
   requiresReview: boolean;
 };
 
-/** Omie's `status_titulo` as our installment status. */
 export function mapOmieReceivableStatus(
   statusTitulo: unknown,
 ): OmieMappedReceivableStatus {
@@ -468,7 +416,6 @@ export function mapOmieReceivableStatus(
   }
 }
 
-/** A payment method from the receivable's document type (best effort). */
 export function mapOmieDocumentTypeToPaymentMethod(
   code: unknown,
 ): FinancialPaymentMethod {
@@ -506,7 +453,6 @@ export type OmieReceivableMatch =
       installmentNumber: number;
     };
 
-/** `numero_parcela` "002/003" → 2; anything else → 1. */
 export function parseOmieInstallmentNumber(value: unknown) {
   if (typeof value !== "string") return 1;
   const match = /^0*(\d+)\s*\//.exec(value.trim());
@@ -514,10 +460,6 @@ export function parseOmieInstallmentNumber(value: unknown) {
   return Number.isInteger(number) && number > 0 ? number : 1;
 }
 
-/**
- * How a listed receivable points back to us: our own integration code (mode
- * receivable) or the Omie service order that generated it (mode OS).
- */
 export function matchOmieReceivable(
   receivable: Record<string, unknown>,
 ): OmieReceivableMatch | null {

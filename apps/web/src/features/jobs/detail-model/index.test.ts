@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import * as detailModel from './index'
 
-// REQ-SPLIT-2: detail-model.ts became this folder. Every runtime name its
-// callers imported before the split must still come out of the index, and
-// nothing else leaks. The type half is held by `check-types` on the importers.
 const SURFACE = [
   'PHASE_DISPLAY_LABELS',
   'PRIORITY_REVIEW_FIELD_KEYS',

@@ -1,11 +1,3 @@
-/**
- * portal-engagement-contract.int.spec.ts: P2-15 REQ-TC-3, second half. The REAL
- * responses (real handlers, real portal middleware, real Postgres) of the
- * portal's notification, out-of-tolerance notice, visit, calibration-request and
- * service-order endpoints must parse with the `@calibra-facil/contracts` schemas
- * the portal validates its fetches with.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
@@ -65,7 +57,6 @@ type Requester = {
   ) => Response | Promise<Response>;
 };
 
-/** Parses with the contract schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -228,9 +219,6 @@ describe("portal engagement endpoints: real responses honor the contract schemas
       portalRequestsResponseSchema,
     );
     expect(list.data[0]?.itemCount).toBe(1);
-    // The detail, the batch create and the service-order endpoints are checked
-    // at compile time (`satisfies` at the handlers): their success paths run
-    // customer-scoped statements the tenant SQL guard of this tier refuses.
   });
 
   it("REQ-TC-3: the out-of-tolerance notices list parses", async () => {

@@ -1,9 +1,3 @@
--- #427 Accredited-scope (CMC) guard — ISO/IEC 17025 §7.6/§7.8.3, ILAC P14.
--- Phase 0 (model + warn): one scope line per grandeza × faixa × CMC per lab
--- unit, an append-only audit trail for scope edits (§8.4), and two frozen
--- classification columns on calibration_job stamped at submit/approval.
--- CMC(x) = cmc_a + cmc_b·|x| with x in range_unit and the result in cmc_unit;
--- 'fixed' ignores cmc_b. Additive — no existing query is affected.
 CREATE TABLE IF NOT EXISTS "accredited_scope_line" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"organization_id" text NOT NULL,

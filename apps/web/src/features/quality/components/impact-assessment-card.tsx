@@ -88,7 +88,6 @@ function toDateInputValue(dateString: string | null | undefined): string {
   return dateString.slice(0, 10)
 }
 
-/** A stored number as the lab types it: pt-BR comma, no grouping. */
 function toNumberInputValue(value: number | null | undefined): string {
   if (value == null) return ''
   return formatNumber(value, { grouping: false, maxDecimals: 12, empty: '' })
@@ -142,19 +141,12 @@ export function ImpactAssessmentCard({
   )
 }
 
-// ============================================================================
-// Editable form (unsigned / absent assessment)
-// ============================================================================
-
-// Editable rows carry a locally generated stable key so React keeps DOM and
-// input focus stable across row insertions/removals (no index keys).
 type ImpactAssessmentFormState = Omit<ImpactAssessmentFormData, 'items'> & {
   items: Array<ImpactAssessmentFormData['items'][number] & { key: string }>
 }
 
 type FormErrors = {
   fields: Partial<Record<ImpactAssessmentFormField, string>>
-  /** By the row's stable key. */
   items: Record<string, string>
 }
 
@@ -169,7 +161,6 @@ function newItemKey(): string {
 const fieldInputId = (field: ImpactAssessmentFormField) => `impact-${field}`
 const itemInputId = (key: string) => `impact-${key}-description`
 
-/** The fields the form shows, top to bottom, for moving focus to the first refusal. */
 const FOCUS_ORDER: ReadonlyArray<ImpactAssessmentFormField> = [
   'deviationSummary',
   'deviationMagnitude',
@@ -203,7 +194,6 @@ function ImpactAssessmentForm({
     conclusion: assessment?.conclusion ?? '',
     correctiveActionNote: assessment?.correctiveActionNote ?? '',
   }))
-  // What the last save refused, on the field itself (a toast is gone unread).
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS)
 
   const setField = <
@@ -270,7 +260,6 @@ function ImpactAssessmentForm({
       })
       toast.success(t`Avaliação de impacto salva`)
     },
-    // A failure shows under the button (`saveMutation.error`), not as a toast.
   })
 
   const handleSave = () => {
@@ -300,7 +289,6 @@ function ImpactAssessmentForm({
     saveMutation.mutate(result.data)
   }
 
-  // The ~10%-of-tolerance triage hint, read with the same rule as the save.
   const magnitude = readNumberInput(form.deviationMagnitude, { grouping: true })
   const tolerance = readNumberInput(form.customerTolerance, { grouping: true })
   const showTriageHint =
@@ -556,10 +544,6 @@ function ImpactAssessmentForm({
   )
 }
 
-// ============================================================================
-// Sign action (admin/owner)
-// ============================================================================
-
 function SignAssessmentSection({
   ncId,
   assessment,
@@ -583,7 +567,6 @@ function SignAssessmentSection({
       toast.success(t`Avaliação de impacto assinada`)
       setSignDialogOpen(false)
     },
-    // A failure shows inside the dialog (`error`), not as a second toast.
   })
 
   return (
@@ -619,10 +602,6 @@ function SignAssessmentSection({
   )
 }
 
-// ============================================================================
-// Signed read-only view
-// ============================================================================
-
 function Fact({
   label,
   className,
@@ -640,16 +619,11 @@ function Fact({
   )
 }
 
-/** A measurement with its unit on the same line ("0,02 mm" in pt-BR). */
 function withUnit(value: number, unit: string): string {
   const number = formatNumber(value, { maxDecimals: 6 })
   return unit ? `${number}${NBSP}${unit}` : number
 }
 
-/**
- * A signed record has no item ids: a row's key is its text plus how many rows
- * before it say the same, which never changes while the record is frozen.
- */
 function itemKeys(items: ReadonlyArray<{ description: string }>): string[] {
   const seen = new Map<string, number>()
   return items.map((item) => {

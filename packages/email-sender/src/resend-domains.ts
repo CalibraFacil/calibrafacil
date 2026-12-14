@@ -1,27 +1,5 @@
-/**
- * Typed wrapper over the Resend Domains API, parameterized by API key so the
- * same code serves `byok` mode (lab key) today and `managed` mode (platform
- * key) later.
- *
- * The Resend SDK resolves with `{ data, error }` instead of throwing on API
- * rejections; network failures DO throw. Both are normalized into the
- * discriminated `ResendDomainsResult` with a `failureClass` the send layer
- * and routes share for fallback decisions.
- */
-
 import { Resend, type DomainStatus } from "resend";
 
-/**
- * How a Resend API failure should be treated by callers:
- *  - invalid_key      → credential is dead (revoked/typo/insufficient scope);
- *                       flip keyStatus and fall back to the platform sender NOW.
- *  - quota_exhausted  → free-tier daily/monthly cap; fall back NOW and flag the
- *                       key as rate_limited so the settings UI can warn the lab.
- *  - rate_limited     → per-second API throttle; fall back NOW, no status flip.
- *  - sender_config    → from-address/domain rejected; fall back NOW, no flip.
- *  - transient        → network/5xx; retry later (the platform send would ride
- *                       the same failing path, so no immediate fallback).
- */
 export type ResendFailureClass =
   | "invalid_key"
   | "quota_exhausted"
@@ -96,19 +74,6 @@ function toRecordArray(records: object[]): Record<string, unknown>[] {
   return records.map((record) => Object.fromEntries(Object.entries(record)));
 }
 
-/**
- * Create a sending domain in the account that owns `apiKey`.
- *
- * In managed mode that account is ours, so the laboratory never signs up for
- * anything: we create the domain here and hand back the DNS records for it to
- * publish. The returned `records` are Resend's own and we display them
- * verbatim, because inventing or reformatting them is how a lab ends up
- * publishing something that never verifies.
- *
- * `region` is deliberately São Paulo. The mail is Brazilian laboratory to
- * Brazilian customer, and the return path lives under the domain the lab
- * publishes, so keeping the sending region close is free.
- */
 export async function createResendDomain(
   apiKey: string,
   hostname: string,
@@ -142,7 +107,6 @@ export async function createResendDomain(
   }
 }
 
-/** Fetch one domain (status + generated DNS records) by Resend domain id. */
 export async function getResendDomain(
   apiKey: string,
   domainId: string,
@@ -173,7 +137,6 @@ export async function getResendDomain(
   }
 }
 
-/** Ask Resend to (re-)verify a domain's DNS records. */
 export async function verifyResendDomain(
   apiKey: string,
   domainId: string,
@@ -196,7 +159,6 @@ export async function verifyResendDomain(
   }
 }
 
-/** Delete only a domain whose provider ID belongs to the caller's organization. */
 export async function deleteResendDomain(
   apiKey: string,
   domainId: string,
@@ -204,7 +166,6 @@ export async function deleteResendDomain(
   try {
     const resend = new Resend(apiKey);
     const { data, error } = await resend.domains.remove(domainId);
-    // A prior attempt may have removed the provider domain before a DB failure.
     if (error?.name === "not_found")
       return { ok: true, data: { id: domainId } };
     if (error) return failure(error);

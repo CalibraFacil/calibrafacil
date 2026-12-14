@@ -9,10 +9,6 @@ import {
 import { formatInstant } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
-/**
- * One fact of the line under a list title ("3 atrasadas"). With `onSelect` it
- * is a button that narrows the list to exactly the rows it counts.
- */
 export type ListFact = {
   id: string
   label: ReactNode
@@ -22,26 +18,14 @@ export type ListFact = {
 
 export type ListHeaderProps = {
   title: ReactNode
-  /** Leading icon tile (the register's record icon). */
   media?: ReactNode
-  /** The facts line: counts with tone, in order of urgency. */
   facts?: ReadonlyArray<ListFact>
-  /** When the list was last read (`dataUpdatedAt`): ends the facts line. */
   updatedAt?: number
-  /** One sentence, shown only while there are no facts to state. */
   description?: ReactNode
-  /** The page's one primary action (an ink `Button`, usually "Novo …"). */
   primaryAction?: ReactNode
-  /** Every other page action, kept in the "Mais ações" menu. */
   secondaryActions?: ReadonlyArray<PageAction>
 }
 
-/**
- * The page-header grammar of every list (spec §2.1): title · one line of
- * facts with a freshness stamp · the primary action at the right, the
- * secondary actions in a menu beside it. The view controls (saved-view tabs,
- * search, filters, chips) follow in the list frame.
- */
 export function ListHeader({
   title,
   media,
@@ -84,7 +68,6 @@ export function ListHeader({
   )
 }
 
-/** A header fact that narrows the list to what it counts. */
 function FactButton({
   onClick,
   children,

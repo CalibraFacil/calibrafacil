@@ -9,13 +9,6 @@ import {
   renderOnDesktop,
 } from '@/runtime/desktop-connectivity-test-support'
 
-// The method review workflow (technical review, quality approval, return to
-// draft) is online-only, but the method detail page stays readable
-// offline. On a disconnected desktop those buttons must be disabled instead of
-// failing with a network error. Only availability is under test: who may press
-// them stays with the role and the API, so each scenario signs in as the role
-// that owns the step (the administrator reviews, the owner approves).
-
 const methodMock = vi.hoisted((): { current: unknown } => ({ current: null }))
 const roleMock = vi.hoisted((): { current: string } => ({ current: 'owner' }))
 
@@ -69,8 +62,6 @@ vi.mock('@/features/methods/queries', () => ({
 import { expectRecordSkeleton } from '@/components/record/record-skeleton-test-support'
 import { MethodDetailPage } from './detail-page'
 
-// cmdk (the `⋯` panel's list) measures items with ResizeObserver and scrolls
-// the active one into view.
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
@@ -114,7 +105,6 @@ function renderPage(
   return renderOnDesktop(<MethodDetailPage id="7" />, connectivity)
 }
 
-/** The `⋯` panel keeps every secondary command; an unavailable one is dimmed. */
 async function returnToDraftOption() {
   fireEvent.click(
     await screen.findByRole('button', { name: 'Ações do método' }),
@@ -196,7 +186,6 @@ describe('method detail page on a disconnected desktop (Q13)', () => {
     })
     const evidence = await screen.findByText(/^Publicação: Compilado em/)
     expect(evidence.textContent).toContain('1 prévia · 0 diagnósticos')
-    // No heading of its own: it is a line, not a section.
     expect(
       screen.queryByRole('heading', { name: 'Evidência de publicação' }),
     ).toBeNull()
@@ -212,11 +201,6 @@ describe('method detail page on a disconnected desktop (Q13)', () => {
   })
 })
 
-/**
- * A command held back with a reason stays focusable (`aria-disabled`, so its
- * reason is reachable by tap and keyboard); one merely unavailable may be
- * natively disabled.
- */
 function isBlocked(button: HTMLElement): boolean {
   return (
     button.hasAttribute('disabled') ||

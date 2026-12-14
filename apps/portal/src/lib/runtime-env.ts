@@ -1,9 +1,5 @@
 import { runtimeEnv } from "@calibra-facil/shared/runtime-env";
 
-/**
- * The lab app's URL, for links from the portal back to it: VITE_WEB_URL, or
- * by convention the portal's own domain without the "portal." prefix.
- */
 export function getWebAppUrl(): string {
   const configured = runtimeEnv("VITE_WEB_URL", import.meta.env.VITE_WEB_URL);
   if (configured) return configured;

@@ -1,10 +1,8 @@
-# Retired pages of the old product site.
 /recursos / 301
 /solucoes / 301
 /calibracao / 301
 /ferramentas / 301
 
-# Old documentation URLs (apps/docs is published at /docs by the build).
 /docs/definicoes /docs/conceitos/glossario 301
 /docs/portal /docs/portal-do-cliente/visao-geral 301
 /docs/motor-matematico /docs/incerteza/motor-matematico 301
@@ -38,8 +36,6 @@
 /docs/calibracao/ordens/aprovacao /docs/calibracoes/revisao-e-aprovacao 301
 /docs/plataforma/certificados-assinatura /docs/certificados/assinatura-digital 301
 
-# Pages moved or merged by the 2026-12 rewrite of the documentation (the
-# bilingual docs: pt-BR here, English under /docs/en with the same slugs).
 /docs/visao-geral /docs/primeiros-passos/visao-geral 301
 /docs/primeiros-passos/acesso-e-sso /docs/primeiros-passos/acesso 301
 /docs/primeiros-passos/painel /docs/primeiros-passos/meu-trabalho 301
@@ -63,7 +59,6 @@
 /docs/incerteza/referencias-normativas /docs/incerteza/validacao 301
 /docs/integracoes/visao-geral /docs/integracoes/api/conceitos 301
 
-# Rules with splats come last: Cloudflare matches the exact ones faster.
 /recursos/* / 301
 /solucoes/* / 301
 /calibracao/* / 301

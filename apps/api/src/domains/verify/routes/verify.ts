@@ -33,12 +33,7 @@ import { publicTaxId, withPublicSigner } from "../public-tax-id";
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Per-instance, best-effort cache of live signature rechecks. The verdict is
-// deterministic per signed-PDF hash, so caching by pdfHash keeps the public
-// endpoint cheap and bounds the R2-download + crypto cost under repeated scans.
 const LIVE_VERDICT_TTL_MS = 10 * 60 * 1000;
-// Shared CRL fetcher (TTL-cached) for revocation checking on the
-// public verification paths. Failures degrade the verdict, never error it.
 const crlFetcher = createCrlFetcher();
 
 const liveVerdictCache = new Map<
@@ -46,16 +41,8 @@ const liveVerdictCache = new Map<
   { verdict: VerifyPdfResult; expiresAt: number }
 >();
 
-const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
-/**
- * Public Verification Router - NO AUTH REQUIRED
- *
- * Allows auditors and clients to verify certificate authenticity
- * using an unguessable UUID token.
- *
- * Human page: {VERIFY_URL}/v/{verificationToken} (portal route /v/$token).
- */
 export const verifyRouter = createRouter<{ Bindings: R2Env }>()
   .get("/:token", async (c) => {
     const token = c.req.param("token");
@@ -74,11 +61,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       });
     }
 
-    // The certificate's lifecycle is the latest row of its append-only status
-    // stream (ISSUED / SUPERSEDED / WITHDRAWN, migration 0130). An original
-    // whose amendment is still being worked on is ISSUED: it stays the valid
-    // certificate until the replacement is issued, and only then reads as
-    // superseded (the worker writes both in one transaction).
     const lifecycle = (
       await orgDb(job.organizationId).transaction((o) =>
         loadCertificateLifecycles(o, [
@@ -89,9 +71,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     const certificateStatus = lifecycle?.status ?? "ISSUED";
     const withdrawal = withdrawalOf(lifecycle);
 
-    // If superseded, get the replacement job info — but only once the
-    // replacement is itself publicly verifiable (an issued, approved job), so a
-    // valid certificate never links to a draft.
     let supersededByInfo = null;
     if (job.supersededById) {
       const replacement = await findPublicAmendmentLink(
@@ -108,10 +87,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       }
     }
 
-    // If this is an amendment, get the original job info — same terminal-status
-    // gate as supersededByInfo above, so a non-terminal original (e.g.
-    // reopened for rework) never leaks its jobId/verificationToken through an
-    // already-approved amendment's public verify page.
     let supersedesInfo = null;
     if (job.supersedesId) {
       const original = await findPublicAmendmentLink(
@@ -128,11 +103,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       }
     }
 
-    // The seal is the decision frozen at approval: vigência at emission,
-    // the method's scope and the frozen scope (CMC) verdict were all judged
-    // then. The lab's CURRENT accreditation fields never re-decide an issued
-    // certificate; only a record approved before the decision was frozen falls
-    // back to the rule it was issued under.
     const seal = issuedSealOf({
       frozenSeal: job.frozenSeal,
       frozenAccreditationNumber: job.frozenAccreditationNumber,
@@ -154,7 +124,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     });
 
     return c.json({
-      // A withdrawn certificate is authentic but must not be relied on.
       valid: certificateStatus !== "WITHDRAWN",
       certificateStatus,
       withdrawnAt: withdrawal ? withdrawal.withdrawnAt.toISOString() : null,
@@ -162,7 +131,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       status: job.status,
       hasDocument: !!job.certificateUrl,
       lab: job.labName,
-      // The body and the number as the certificate printed them.
       accreditation: publicAccreditationOf(seal),
       customer: job.customerName,
       asset: {
@@ -172,7 +140,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       service: job.serviceName,
       performedAt: job.performedAt,
       approvedAt: job.approvedAt,
-      // Digital signature - ISO 17025 Clause 7.8.2.1(q)
       digitalSignature: job.signatureMetadata
         ? {
             signed: true,
@@ -184,7 +151,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
             ltvEnabled: job.signatureMetadata.ltvEnabled,
           }
         : { signed: false },
-      // Amendment information - ISO 17025 Clause 7.8.4.1
       isSuperseded: !!job.supersededById || certificateStatus === "SUPERSEDED",
       isAmendment: !!job.supersedesId,
       amendmentNumber: job.amendmentNumber,
@@ -195,14 +161,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     });
   })
 
-  // =========================================================================
-  // GET /:token/signature - Signature-integrity verdict (public)
-  //
-  // Fast path: serve the at-issue verdict precomputed by the worker
-  // (calibration_job.signature_verdict). Live path (no stored verdict, or
-  // ?recheck=1): download the signed PDF and re-verify "now" — bounded by a
-  // per-instance TTL cache. Degrades gracefully; never 500s.
-  // =========================================================================
   .get("/:token/signature", async (c) => {
     const token = c.req.param("token");
     if (!UUID_REGEX.test(token)) {
@@ -215,7 +173,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       throw notFound("certificate_not_found", "Certificado nao encontrado");
     }
 
-    // Unsigned certificate — nothing to verify cryptographically.
     if (!job.signatureMetadata) {
       return c.json({
         signed: false,
@@ -227,7 +184,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
 
     const recheck = c.req.query("recheck") === "1";
 
-    // Fast path: the at-issue verdict, with no R2 round-trip.
     if (job.signatureVerdict && !recheck) {
       const { computedAt, ...verdict } = job.signatureVerdict;
       return c.json({
@@ -238,7 +194,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       });
     }
 
-    // Live recheck (legacy certs without a stored verdict, or ?recheck=1).
     const pdfHash = job.signatureMetadata.pdfHash;
     const nowMs = Date.now();
     const cached = liveVerdictCache.get(pdfHash);
@@ -281,8 +236,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
         verdict: withPublicSigner(verdict),
       });
     } catch {
-      // Fall back to a stored verdict if present, else a minimal "couldn't
-      // verify right now" result built from the signature metadata.
       if (job.signatureVerdict) {
         const { computedAt, ...verdict } = job.signatureVerdict;
         return c.json({
@@ -299,8 +252,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
         signerChainsToIcpRoot: false,
         certNotExpiredAtCheckDate: false,
         signaturePresent: true,
-        // Best-effort from the metadata recorded at issue (PAdES-T) —
-        // the PDF itself couldn't be re-verified in this fallback path.
         timestampPresent: job.signatureMetadata.timestamped === true,
         timestamp: null,
         revocationChecked: false,
@@ -323,13 +274,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     }
   })
 
-  // =========================================================================
-  // POST /:token/match - Upload-to-verify (public)
-  //
-  // Hash an uploaded PDF and compare it to the SHA-256 recorded for this
-  // certificate (tamper detection), and report whether the uploaded file is
-  // itself a valid ICP-Brasil signature. Token-scoped — no enumeration.
-  // =========================================================================
   .post("/:token/match", async (c) => {
     const token = c.req.param("token");
     if (!UUID_REGEX.test(token)) {
@@ -371,8 +315,6 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     const uploadedSha256 = createHash("sha256").update(bytes).digest("hex");
     const match = uploadedSha256.toLowerCase() === expectedSha256.toLowerCase();
 
-    // Also report whether the uploaded file is itself a valid ICP-Brasil
-    // signature (catches "different but doctored" copies). verifyPdf never throws.
     const uploadedVerdict = await verifyPdf(bytes, {
       expectedSha256,
       trustAnchors: getIcpBrasilTrustAnchors(),

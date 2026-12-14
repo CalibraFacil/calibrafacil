@@ -1,21 +1,3 @@
-/**
- * Proves the object storage of a running API is wired up, end to end:
- *
- *   docker compose exec -T api bun src/cli/check-storage.ts
- *
- * Run inside the API container (it needs the container's environment and the
- * API on localhost). It fails, with a non-zero exit, unless:
- *
- *   1. GET /api/health reports the storage probe as ok and NOT skipped;
- *   2. the storage configuration resolves for code outside any request (what
- *      the drift cron, the e-mail drains and certificate approval use), and a
- *      probe object can be written, read back and deleted in both buckets;
- *   3. the certificate-drift cron answers 200 (in production it fails when
- *      storage is unconfigured) and does not report being skipped.
- *
- * The self-hosted CI job runs it after the stack is up; operators can run it
- * after changing the storage settings.
- */
 import { readJobsConfig, readRuntimeConfig } from "@calibra-facil/config";
 
 import {
@@ -71,7 +53,7 @@ async function checkRoundTrip() {
   const key = `check-storage/${crypto.randomUUID()}.txt`;
   for (const bucket of ["documents", "media"] as const) {
     const name = resolveBucketName(env, bucket);
-    // oxlint-disable-next-line eslint/no-await-in-loop -- two buckets, in order, for readable output.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await uploadToR2(
       client,
       name,
@@ -79,12 +61,12 @@ async function checkRoundTrip() {
       new TextEncoder().encode(PROBE_BODY),
       "text/plain",
     );
-    // oxlint-disable-next-line eslint/no-await-in-loop -- see above.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     const bytes = await downloadFromR2(client, name, key);
     if (new TextDecoder().decode(bytes) !== PROBE_BODY) {
       fail(`${bucket} bucket returned different bytes than were written`);
     }
-    // oxlint-disable-next-line eslint/no-await-in-loop -- see above.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await deleteFromR2(client, name, key);
     console.log(`storage: ${bucket} bucket (${name}) write/read/delete ok`);
   }

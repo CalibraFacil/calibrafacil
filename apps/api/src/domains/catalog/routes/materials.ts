@@ -20,22 +20,6 @@ import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
-/**
- * Materials Router - Parts/Materials Catalog (Peças e materiais)
- *
- * Materials are the provider-neutral registry of parts the lab consumes on
- * service orders (load cells, sensors, displays, ...). Part line items can
- * reference a material for unit/cost/price prefills; the ERP binding
- * (Conta Azul product + stock) hangs off this table via object links.
- *
- * Reuses the `service` permission domain — the commercial catalog registry:
- * - GET /: service:read (all roles)
- * - GET /:id: service:read (all roles)
- * - POST /: service:create (admin, owner - LAB only)
- * - PUT /:id: service:update (admin, owner - LAB only)
- * - DELETE /:id: service:delete (admin, owner - LAB only) - soft delete
- */
-/** A material the caller's units can see, or a 404. */
 async function requireLabMaterial(
   id: number,
   member: MemberData,
@@ -254,8 +238,6 @@ mount(
         },
       );
 
-      // `requireLabMaterial` found the row a moment ago, so the update
-      // returns it; the fallback is a concurrent delete.
       if (!updated)
         throw notFound("material_not_found", "Material não encontrado");
       return updated;
@@ -268,9 +250,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/stock - Manual entrada/ajuste via the linked ERP product
-// =========================================================================
 mount(
   materialsRouter,
   PREFIX,
@@ -283,10 +262,6 @@ mount(
       requireLabMaterial(id, member, o),
     );
 
-    // Lab-actionable preconditions (no integration, unlinked material, products
-    // sync disabled, a refusal by the ERP) are typed 409s with a fixed pt-BR
-    // message, thrown by `adjustMaterialErpStock`; anything else (a failed
-    // query included) bubbles to the error handler: reported, opaque 500.
     const result = await adjustMaterialErpStock({
       organizationId: member.organizationId,
       materialId: id,
@@ -314,7 +289,6 @@ mount(
       async (ctx) => {
         await requireLabMaterial(id, member, ctx.o);
 
-        // Soft delete - never hard delete commercial data
         const [row] = await ctx.o
           .update(material)
           .set({ isActive: false })

@@ -1,11 +1,7 @@
 import type { Lang } from "./i18n.ts";
 
-// Path the docs are served under (next.config.ts basePath): the project site
-// publishes them at calibrafacil.com/docs.
 export const docsBasePath = "/docs";
 
-// Public URLs of the documentation and the project site. Forks that host their
-// own copy override them at build time.
 export const site = {
   name: "CalibraFácil",
   productUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://calibrafacil.com",
@@ -13,7 +9,6 @@ export const site = {
   repositoryUrl: "https://github.com/CalibraFacil/calibrafacil",
 };
 
-/** What the documentation is called and says about itself, per language. */
 export const siteText: Record<
   Lang,
   { docsName: string; description: string; ogLocale: string }
@@ -32,7 +27,5 @@ export const siteText: Record<
   },
 };
 
-// The two sections of the docs for people who run and change the code: the
-// search dialog points at them when nothing matches.
 export const selfHostingPath = "/auto-hospedagem/inicio-rapido";
 export const developmentPath = "/desenvolvimento/arquitetura";

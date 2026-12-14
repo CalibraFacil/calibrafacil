@@ -19,7 +19,6 @@ vi.mock("@calibra-facil/db", () => {
         where: vi.fn(async () => mocks.remoteDocumentLinks),
       })),
     })),
-    // `orgDb(...).transaction(...)` runs its callback on this same double.
     transaction: async (run: (tx: unknown) => unknown) => run(database),
     execute: async () => [],
   };

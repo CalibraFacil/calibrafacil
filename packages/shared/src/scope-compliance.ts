@@ -1,25 +1,3 @@
-/**
- * Accredited-scope (CMC) compliance gate — ISO/IEC 17025 §7.6 / §7.8.3, ILAC
- * P14.
- *
- * An accredited certificate must never report an expanded uncertainty smaller
- * than the laboratory's published CMC ("not less than" — ILAC P14 §6), nor
- * calibrate a point outside the accredited scope while carrying the
- * accreditation symbol. This module is the pure, side-effect-free core shared
- * by cloud (`apps/api`) and desktop so both modes classify identically:
- *
- *  - {@link extractScopeEvaluationPoints} — pulls (point, U, k) tuples out of
- *    a job's frozen `data`/`results` using the method snapshot's formula
- *    metadata (`reporting.role`), with well-known-key fallbacks for legacy
- *    snapshots.
- *  - {@link evaluateScopeCompliance} — compares each point against the
- *    scope lines and classifies PASS / OUT_OF_SCOPE / U_BELOW_CMC, or
- *    PARTIALLY_EVALUATED / NOT_EVALUATED when points could not be compared.
- *
- * Callers gate on `shouldRenderAccreditationSeal(...)` first — the guard
- * applies only to *accredited* issuance (see accreditation.ts).
- */
-
 import { uiText, uiTextOptions } from "./ui-text.js";
 import { isLabDayWithinBounds } from "./accreditation";
 import {
@@ -35,11 +13,6 @@ import {
 
 export type CmcExpressionType = "fixed" | "linear";
 
-/**
- * pt-BR display names for the registry's quantity kinds — the single source
- * for the scope settings UI and the expiry notifications, so the same line
- * never reads "Massa" in one surface and a raw token in another.
- */
 export const QUANTITY_KIND_OPTIONS_PT: ReadonlyArray<{
   value: QuantityKind;
   label: string;
@@ -66,26 +39,8 @@ export function quantityKindLabelPt(kind: string): string {
   );
 }
 
-/**
- * Org-level guard behavior. `enforce` blocks accredited approval
- * on OUT_OF_SCOPE/U_BELOW_CMC unless a documented override downgrades the
- * issuance to non-accredited; `warn` only classifies. Which one a lab gets when
- * it never chose is {@link resolveScopeEnforcementMode}.
- */
 export type ScopeEnforcementMode = "warn" | "enforce";
 
-/**
- * The guard mode in force for a lab. `stored` is
- * `organization.scope_enforcement_mode`, which is NULL until the lab chooses:
- *
- *  - an explicit `warn` or `enforce` is returned as is, never overridden;
- *  - never chosen: `enforce` while the accreditation toggle is on (an accredited
- *    lab is blocked from issuing an adverse accredited result by default), else
- *    `warn` (nothing to guard).
- *
- * `warn` stays selectable but never seals an adverse or unevaluated result,
- * whichever way the mode was arrived at.
- */
 export function resolveScopeEnforcementMode(params: {
   stored: ScopeEnforcementMode | null | undefined;
   accreditationActive: boolean | null | undefined;
@@ -96,14 +51,6 @@ export function resolveScopeEnforcementMode(params: {
   return params.accreditationActive === true ? "enforce" : "warn";
 }
 
-/**
- * One line of the lab's accredited scope (grandeza × faixa × CMC), as
- * published by Cgcre. A CMC "table" over sub-ranges is just multiple lines.
- *
- * CMC(x) = cmcA + cmcB·|x|, with x expressed in `rangeUnit` and the result in
- * `cmcUnit` (so cmcB carries cmcUnit-per-rangeUnit; a percent-of-reading CMC
- * maps onto cmcB with cmcA = 0). `cmcType: "fixed"` ignores cmcB.
- */
 export type AccreditedScopeLineLike = {
   id?: number | null;
   quantityKind: string;
@@ -114,37 +61,19 @@ export type AccreditedScopeLineLike = {
   cmcA: number;
   cmcB?: number | null;
   cmcUnit: string;
-  /** Coverage factor the CMC is stated at (ILAC P14: k=2 / ~95 %). */
   coverageFactor?: number | null;
-  /** Vigência window; null bounds impose no constraint (mirrors the organization-level accreditation window). */
   validFrom?: Date | string | null;
   validUntil?: Date | string | null;
 };
 
-/** One calibrated point with its reported expanded uncertainty. */
 export type ScopeEvaluationPoint = {
-  /** Calibrated point (nominal/reference value), in `unit`. */
   value: number;
   unit: string;
-  /**
-   * Reported expanded uncertainty, in `uncertaintyUnit`, at `coverageFactor`.
-   * Null: the row has a measurement point but no uncertainty; it cannot
-   * be compared and is surfaced as a `not_evaluated` finding ("sem incerteza"),
-   * never dropped.
-   */
   expandedUncertainty: number | null;
   uncertaintyUnit: string;
-  /** Coverage factor of the reported U; defaults to 2 when absent. */
   coverageFactor?: number | null;
 };
 
-/**
- * Only `PASS` is positive, and `PASS` means EVERY point was compared and
- * none is adverse. `PARTIALLY_EVALUATED` (some points compared and clean, others
- * `not_evaluated`), `NOT_EVALUATED` (nothing could be compared) and
- * `NO_SCOPE_LINES` (the unit has no accredited scope lines at all) are
- * never positive: the certificate issues without the accreditation seal.
- */
 export type ScopeComplianceStatus =
   | "PASS"
   | "OUT_OF_SCOPE"
@@ -154,11 +83,9 @@ export type ScopeComplianceStatus =
   | "NO_SCOPE_LINES";
 
 export type ScopeComplianceFinding = {
-  /** `not_evaluated` = the point matched a line but its U could not be compared (unit mismatch); never adverse, always surfaced. */
   kind: "out_of_scope" | "u_below_cmc" | "not_evaluated";
   pointValue: number;
   pointUnit: string;
-  /** Reported U normalized to k=2 and rounded to 2 significant digits, in `cmcUnit` (u_below_cmc only). */
   reportedU: number | null;
   cmcValue: number | null;
   cmcUnit: string | null;
@@ -169,7 +96,6 @@ export type ScopeComplianceFinding = {
 export type ScopeComplianceResult = {
   status: ScopeComplianceStatus;
   findings: ScopeComplianceFinding[];
-  /** Points that were actually compared against a scope line. */
   pointsEvaluated: number;
   pointsTotal: number;
 };
@@ -179,8 +105,6 @@ function isScopeLineActive(
   atDate: Date,
   timeZone: string | undefined,
 ) {
-  // By the laboratory's calendar day, like the org-level vigência window: a
-  // line valid "until 15/07" still covers an issue at 23:30 -03:00 that day.
   return isLabDayWithinBounds(
     line.validFrom,
     line.validUntil,
@@ -189,11 +113,6 @@ function isScopeLineActive(
   );
 }
 
-/**
- * Round half-up to `digits` significant digits — the ILAC P14 reporting form
- * for expanded uncertainty (at most 2 significant digits). The comparison runs
- * on this value so a U that rounds to the CMC is not flagged over float dust.
- */
 export function roundToSignificantDigits(
   value: number,
   digits: number,
@@ -204,7 +123,6 @@ export function roundToSignificantDigits(
   return Math.round(value * factor) / factor;
 }
 
-/** CMC at a point, with the point already expressed in the line's rangeUnit. */
 function cmcAtPoint(
   line: AccreditedScopeLineLike,
   valueInRangeUnit: number,
@@ -215,7 +133,6 @@ function cmcAtPoint(
   return line.cmcA;
 }
 
-/** Relative epsilon so unit-conversion float noise never flips a verdict. */
 const REL_EPSILON = 1e-9;
 
 function withinRange(value: number, min: number, max: number): boolean {
@@ -224,20 +141,6 @@ function withinRange(value: number, min: number, max: number): boolean {
   return value >= min - eps && value <= max + eps;
 }
 
-/**
- * Classify a job's calibrated points against the accredited scope.
- *
- * Semantics (ILAC P14 / Cgcre):
- *  - Range bounds are inclusive; U == CMC passes ("not less than").
- *  - Reported U is normalized to k=2 (CMCs are stated at k=2) and rounded to
- *    2 significant digits before comparing.
- *  - A point passes when ANY matching, in-vigência line has CMC ≤ U.
- *  - A point whose unit kind or value matches no line is out of scope.
- *  - Points whose U cannot be resolved against a matching line's unit are
- *    not evaluated (counted in pointsTotal, not pointsEvaluated, and surfaced
- *    as `not_evaluated` findings): the verdict is then PARTIALLY_EVALUATED, or
- *    NOT_EVALUATED when no point could be compared — never PASS.
- */
 export function evaluateScopeCompliance(input: {
   scopeLines: readonly AccreditedScopeLineLike[];
   points: readonly ScopeEvaluationPoint[];
@@ -283,9 +186,6 @@ export function evaluateScopeCompliance(input: {
       continue;
     }
 
-    // A point inside the scope whose row reports no uncertainty cannot be
-    // compared with the CMC. Counted and surfaced (the job is at most
-    // PARTIALLY_EVALUATED, so the seal is withheld), never silently dropped.
     if (point.expandedUncertainty === null) {
       findings.push({
         kind: "not_evaluated",
@@ -301,8 +201,6 @@ export function evaluateScopeCompliance(input: {
     }
     const reportedExpandedUncertainty = point.expandedUncertainty;
 
-    // Compare against every matching line; keep the most favorable (smallest
-    // CMC) for the finding when none passes.
     let best: {
       line: AccreditedScopeLineLike;
       cmc: number;
@@ -311,9 +209,6 @@ export function evaluateScopeCompliance(input: {
     let passed = false;
 
     for (const { line, valueInRangeUnit } of matching) {
-      // The line's CMC is stated at line.coverageFactor (ILAC P14 publishes
-      // k=2, but the field is an API input); normalize to k=2 so the
-      // comparison and the reported values share one coverage.
       const lineK =
         line.coverageFactor != null &&
         Number.isFinite(line.coverageFactor) &&
@@ -343,9 +238,6 @@ export function evaluateScopeCompliance(input: {
     }
 
     if (best === null) {
-      // Matched a range but no line's CMC unit was resolvable against the
-      // reported U — cannot classify this point. Never a silent skip: the
-      // signer must know part of the job went unchecked.
       findings.push({
         kind: "not_evaluated",
         pointValue: point.value,
@@ -396,11 +288,6 @@ export function evaluateScopeCompliance(input: {
   };
 }
 
-// =============================================================================
-// Extraction — frozen job data/results → ScopeEvaluationPoint[]
-// =============================================================================
-
-/** Structural view of MethodSnapshot.formulas (packages/db). */
 export type ScopeFormulaLike = {
   outputKey: string;
   unit?: string | null;
@@ -408,7 +295,6 @@ export type ScopeFormulaLike = {
   reporting?: { role?: string | null; group?: string | null } | null;
 };
 
-/** Structural view of MethodSnapshot.dataFields (packages/db). */
 export type ScopeDataFieldLike = {
   key: string;
   type?: string;
@@ -422,7 +308,6 @@ export type ScopeDataFieldLike = {
   } | null;
 };
 
-/** Flatten nested result arrays into finite numbers (matches the dashboard). */
 function numericValues(value: unknown): number[] {
   if (Array.isArray(value)) {
     return value.flatMap((item) => numericValues(item));
@@ -431,12 +316,6 @@ function numericValues(value: unknown): number[] {
   return parsed === null ? [] : [parsed];
 }
 
-/**
- * Per-index numeric parse that PRESERVES positions (null = unresolvable).
- * Pairing rows[i] with series[i] must never compact away null entries —
- * a filtered flatten would shift every later uncertainty onto the wrong
- * point. Nested single-element cells keep their slot; anything else is null.
- */
 function numericSeries(value: unknown): (number | null)[] {
   if (!Array.isArray(value)) {
     const single = parseNumericValue(value);
@@ -451,13 +330,6 @@ function numericSeries(value: unknown): (number | null)[] {
   });
 }
 
-/**
- * The unit stored job values are actually in. `normalizeMethodDataForStorage`
- * (and the engine pipeline behind `results`) persist every value whose
- * declared unit shares the ASSET base unit's kind in that kind's CANONICAL
- * unit — the declared token is display metadata only. Values of other kinds
- * (or when no base unit exists, i.e. nothing was normalized) stay literal.
- */
 function storedUnitFor(
   declaredUnit: string | null | undefined,
   assetBaseUnit: string | null | undefined,
@@ -472,11 +344,6 @@ function storedUnitFor(
   return declared;
 }
 
-/**
- * Point-column preference for table-scoped methods when the method does not
- * declare a weighing-range resolver: the conventional/nominal value columns
- * used by the built-in templates.
- */
 const PREFERRED_POINT_COLUMNS = [
   "valor_padrao",
   "carga_nominal",
@@ -496,32 +363,22 @@ function tableKeyOf(formula: ScopeFormulaLike): string | null {
 function isReportedExpandedUncertainty(formula: ScopeFormulaLike): boolean {
   const reporting = formula.reporting;
   if (reporting?.role === "expanded_uncertainty") {
-    // `uncertainty_budget` rows carry intermediate combined/expanded terms;
-    // only the calibration_result group is what the certificate reports.
     return reporting.group == null || reporting.group === "calibration_result";
   }
   return false;
 }
 
 function suffixRank(outputKey: string): number {
-  // The certificate reports the as-left value when present.
   if (outputKey.endsWith("_apos")) return 0;
   if (outputKey.endsWith("_antes")) return 1;
   return 2;
 }
 
-/**
- * Extract (point, U, k) tuples from a job's frozen `data`/`results` using the
- * method snapshot metadata. Role-driven (`reporting.role`), with well-known
- * key fallbacks (`incerteza_expandida_*`, `fator_k_*`) for legacy snapshots.
- * Returns [] when the method emits no per-point expanded uncertainty.
- */
 export function extractScopeEvaluationPoints(input: {
   data: Record<string, unknown> | null | undefined;
   results: Record<string, unknown> | null | undefined;
   formulas: readonly ScopeFormulaLike[];
   dataFields: readonly ScopeDataFieldLike[];
-  /** Asset base unit, used when neither column nor formula declares one. */
   fallbackUnit?: string | null;
 }): ScopeEvaluationPoint[] {
   const results = input.results ?? {};
@@ -534,10 +391,6 @@ export function extractScopeEvaluationPoints(input: {
     );
   }
 
-  // ONE reported series per table, but EVERY uncertainty-bearing table is
-  // evaluated — a violation in a second table (e.g. a separate range or
-  // eccentricity table with its own U) must not hide behind the first.
-  // Within a table the as-left (_apos) series wins over as-found (_antes).
   const seriesByTable = new Map<
     string,
     { formula: ScopeFormulaLike; values: (number | null)[] }
@@ -551,9 +404,6 @@ export function extractScopeEvaluationPoints(input: {
       (a, b) =>
         suffixRank(a.formula.outputKey) - suffixRank(b.formula.outputKey),
     );
-  // A series that carries values wins; a table whose declared uncertainty
-  // formula produced NO value at all is still evaluated, so its points
-  // surface as "sem incerteza" instead of the table vanishing from the verdict.
   for (const withValues of [true, false]) {
     for (const entry of ranked) {
       const hasValues = entry.values.some((value) => value !== null);
@@ -613,10 +463,6 @@ function extractPointsForTable(params: {
     dataField?.weighingRangeResolver?.pointUnit ??
     params.fallbackUnit ??
     null;
-  // Stored values are canonical whenever the declared unit shares the asset
-  // base kind (see storedUnitFor) — labeling them with the declared token
-  // would misclassify by the conversion factor (e.g. 200 kg stored as
-  // 200000 g must not be read as "200000 kg").
   const pointUnit = storedUnitFor(declaredPointUnit, params.fallbackUnit);
   if (!pointUnit) return [];
 
@@ -626,8 +472,6 @@ function extractPointsForTable(params: {
       params.fallbackUnit,
     ) ?? pointUnit;
 
-  // Coverage-factor series for the same table, matching the antes/apos phase
-  // of the chosen U formula when both phases exist.
   const wantedRank = suffixRank(chosen.formula.outputKey);
   let kFormulas = formulas.filter(
     (f) =>
@@ -646,10 +490,6 @@ function extractPointsForTable(params: {
   const kValues = kFormula ? numericSeries(results[kFormula.outputKey]) : [];
 
   const points: ScopeEvaluationPoint[] = [];
-  // Every row with a measurement point is a point to evaluate: one whose
-  // uncertainty is missing (shorter or empty series, unparseable cell) is kept
-  // with `expandedUncertainty: null` and reported as not evaluated, not dropped.
-  // A row without a point value is not a measurement point and is skipped.
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i];
     if (typeof row !== "object" || row === null) continue;

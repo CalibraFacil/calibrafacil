@@ -24,7 +24,6 @@ const PT_ACTIVITY_TYPE_LABELS: Record<PtActivityType, MessageDescriptor> = {
   interlab_comparison: msg`Comparação interlaboratorial`,
 }
 
-/** The activity type's name in the active language. */
 export function ptActivityTypeLabel(type: PtActivityType): string {
   return i18n._(PT_ACTIVITY_TYPE_LABELS[type])
 }
@@ -36,8 +35,6 @@ export const SCORE_TYPE_LABELS: Record<PtScoreType, string> = {
   zeta: 'ζ',
 }
 
-// The proficiency-test DTOs are the contract's (`@calibra-facil/contracts`,
-// `endpoints/proficiency-tests.ts`); the names below are the views the pages use.
 export type PtRound = ContractPtRound
 export type PtResultPoint = ContractPtResultPoint
 export type PtPlanItem = ContractPtPlanItem
@@ -50,7 +47,6 @@ export type PtListQueryInput = {
   activityTypeFilter: PtActivityType | ''
 }
 
-/** Minimal reference-standard option list for the create-round form. */
 type PtStandardOption = {
   id: number
   name: string

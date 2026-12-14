@@ -113,9 +113,7 @@ export type OrganizationIdentityDraft = {
 export type OrganizationIsoDraft = {
   cnpj: string
   accreditationNumber: string
-  /** '' = not chosen yet. */
   accreditationBodyCode: AccreditationBodyCode | ''
-  /** The body's name; used when the body is 'other'. */
   accreditationBody: string
   accreditationActive: boolean
   accreditationValidFrom: string
@@ -159,11 +157,6 @@ export function getOrganizationRoleLabel(role: string) {
   return labels[role] || role
 }
 
-/**
- * A change to or from the administrator role moves who can change the
- * laboratory's settings, units and members, so it is confirmed before it is
- * saved; the other roles are a routine reassignment and apply on select.
- */
 export function roleChangeNeedsConfirmation(
   from: string,
   to: GlobalMemberRole,
@@ -171,7 +164,6 @@ export function roleChangeNeedsConfirmation(
   return from !== to && (from === 'admin' || to === 'admin')
 }
 
-/** What a confirmed role change means for the person, for the dialog. */
 export function describeRoleChange(
   name: string,
   from: string,
@@ -200,7 +192,6 @@ function optionalTrimmed(value: string) {
   return trimmed || undefined
 }
 
-/** Closing the laboratory down is the owner's call alone (the API enforces it). */
 export function canDeleteOrganization(role: string) {
   return role === 'owner'
 }
@@ -223,10 +214,6 @@ export function buildOrganizationIdentityPayload(
   }
 }
 
-/**
- * Hydrate a stored window bound into the <input type="date"> value: the
- * laboratory calendar day it names (legacy UTC-anchored values included).
- */
 function toDateInputValue(value: Date | string | null | undefined): string {
   return accreditationBoundDay(value) ?? ''
 }
@@ -238,10 +225,6 @@ export function dateInputToIso(value: string, bound: 'start' | 'end'): string {
   return date ? date.toISOString() : ''
 }
 
-/**
- * The settings seal preview's status for the form as typed: the draft window
- * days anchored exactly as they will be saved (laboratory days).
- */
 export function getAccreditationPreviewStatus(
   draft: Pick<
     OrganizationIsoDraft,
@@ -269,11 +252,6 @@ export function getAccreditationPreviewStatus(
   )
 }
 
-/**
- * What the accreditation still lacks before the seal (or the text block) can
- * print, for the status badge: the body, the body's name ('other'), the number,
- * or nothing.
- */
 export function accreditationMissing(
   draft: Pick<
     OrganizationIsoDraft,
@@ -293,11 +271,6 @@ export function accreditationMissing(
   return number ? null : 'number'
 }
 
-/**
- * Choosing the body. A Cgcre number is its digits (the seal prints "CAL"
- * before them), so moving to Cgcre keeps only the digits typed; any other body
- * keeps the number exactly as typed.
- */
 export function withAccreditationBody(
   draft: OrganizationIsoDraft,
   code: string,
@@ -313,10 +286,6 @@ export function withAccreditationBody(
   }
 }
 
-/**
- * Why another body's number cannot be saved (length and characters only; the
- * number is never rewritten), or null. A Cgcre number is digits by construction.
- */
 export function accreditationNumberError(
   draft: Pick<
     OrganizationIsoDraft,
@@ -342,9 +311,6 @@ export function createOrganizationIsoDraft(
     : ''
   return {
     cnpj: organization.cnpj ?? '',
-    // A Cgcre number is its digits (stored values may predate digits-only
-    // normalization, "RBC 0123"); any other body's number is exactly as stored
-    // ("7486.01" must not become "748601").
     accreditationNumber:
       bodyCode === 'cgcre'
         ? normalizeAccreditationNumber(organization.accreditationNumber ?? '')
@@ -386,7 +352,6 @@ export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
         ? normalizeAccreditationNumber(draft.accreditationNumber) || undefined
         : optionalTrimmed(draft.accreditationNumber),
     accreditationBodyCode: draft.accreditationBodyCode || undefined,
-    // The free-text name belongs to 'other'; a listed body prints its own name.
     accreditationBody:
       draft.accreditationBodyCode === 'other'
         ? optionalTrimmed(draft.accreditationBody)
@@ -646,10 +611,6 @@ export function hasAssignmentChanges(
   return draft !== persisted
 }
 
-/**
- * "2 convites pendentes", "1 pendente de 3 convites enviados", "Nenhum convite
- * pendente (1 enviado)": real singular and plural for both numbers.
- */
 export function describeInvitationCounts(pending: number, total: number) {
   const sent = plural(total, {
     0: '# convites enviados',
@@ -712,12 +673,6 @@ export function getInviterName(
   return member?.user.name
 }
 
-/**
- * The status badge. With Cgcre it speaks of the seal; any other body prints
- * no seal (the accreditation as text), so its badge speaks of the
- * accreditation. "Em vigor", not "ativa": the switch beside it already reads
- * "Acreditação ativa".
- */
 export const accreditationStatusBadge = (
   usesSeal: boolean,
 ): Record<

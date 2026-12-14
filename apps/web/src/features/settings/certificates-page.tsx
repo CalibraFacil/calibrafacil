@@ -99,7 +99,6 @@ const STATUS = (): Record<
   revoked: { label: t`Revogado`, tone: 'neutral' },
 })
 
-/** Whole days from now until `date` (a live read: the countdown stays true). */
 function daysUntil(date: Date) {
   // oxlint-disable-next-line react/purity
   return Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
@@ -112,22 +111,16 @@ function pluralDays(days: number) {
 export function CertificatesSettingsPage({
   onboardingStep,
 }: {
-  /** Set when the laboratory arrived here from the activation checklist. */
   onboardingStep?: ActivationStepId
 } = {}) {
   const queryClient = useQueryClient()
   const [isUploadOpen, setIsUploadOpen] = useState(false)
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null)
-  // The revoke dialog is open exactly when a certificate is chosen for it: one
-  // state, so "open with nothing to revoke" cannot happen.
   const [certToRevoke, setCertToRevoke] = useState<Certificate | null>(null)
-  // The justification being typed to issue unsigned on purpose (null = form closed)
   const [unsignedReasonDraft, setUnsignedReasonDraft] = useState<string | null>(
     null,
   )
   const [confirmOptionalOpen, setConfirmOptionalOpen] = useState(false)
-  // The upload runs inside the dialog's form; the page needs to know to keep
-  // the dialog open meanwhile.
   const [uploadPending, setUploadPending] = useState(false)
 
   const { isCheckingAccess, isConsolidated, selectedUnit } = useDashboardUnits()
@@ -148,7 +141,6 @@ export function CertificatesSettingsPage({
         queryKey: settingsKeys.signingCertificates(selectedUnit?.id),
       })
       toast.success(t`Certificado definido como padrão`)
-      // The star that was pressed is not shown on the default row.
       focusSettingsHeadingAfterRender()
     },
     onError: (error) => {
@@ -289,8 +281,6 @@ export function CertificatesSettingsPage({
   const isUsable = (cert: Certificate) =>
     cert.status === 'valid' && daysUntil(new Date(cert.validUntil)) >= 0
   const hasUsableDefault = defaultCert !== undefined && isUsable(defaultCert)
-  // Valid certificates that are not the (usable) default: issuance is blocked
-  // by the missing DEFAULT, so these are the way out, not another upload.
   const defaultCandidates = hasUsableDefault
     ? []
     : certificates.filter((cert) => isUsable(cert) && cert !== defaultCert)
@@ -299,9 +289,6 @@ export function CertificatesSettingsPage({
   const otherValidCount = (excluded: Certificate | null) =>
     certificates.filter((cert) => isUsable(cert) && cert.id !== excluded?.id)
       .length
-  // What issuance does in this unit (the policy's own rules, see
-  // signing-policy-summary.ts): the list holds every certificate the unit ever
-  // had, revoked and expired ones included.
   const signing = describeSigning({
     requireSignature,
     unsignedOn,
@@ -351,7 +338,6 @@ export function CertificatesSettingsPage({
           value={
             defaultCert && defaultDays !== null ? (
               defaultDays < 0 ? (
-                // A word, not a number: the sans face, like its neighbours.
                 <span className="font-sans">{t`Expirado`}</span>
               ) : (
                 pluralDays(defaultDays)
@@ -474,10 +460,7 @@ export function CertificatesSettingsPage({
                   else setConfirmOptionalOpen(true)
                 }}
                 disabled={isLoading}
-                // Not `disabled` while saving: that drops focus from the switch.
                 readOnly={policyMutation.isPending}
-                // The name is the short title; the regulated explanation is
-                // the description, not part of the name.
                 aria-labelledby="require-signature-name"
                 aria-describedby="require-signature-help"
               />
@@ -539,8 +522,6 @@ export function CertificatesSettingsPage({
       <Dialog
         open={isUploadOpen}
         onOpenChange={(open) => {
-          // Mid-upload the form is the only place the failure can show: closing
-          // would unmount it and lose both the error and the typed password.
           if (!open && uploadPending) return
           setIsUploadOpen(open)
         }}
@@ -752,7 +733,6 @@ function CertificateRow({
               <StarIcon />
             </Button>
           ) : (
-            // Keeps the slot: the revoke icon stays in one column across rows.
             <span aria-hidden className="size-8 sm:size-7" />
           )}
           {certificate.status === 'valid' && (
@@ -771,11 +751,6 @@ function CertificateRow({
   )
 }
 
-/**
- * The dialog's content only: the form (and with it the .p12 password, the
- * name and the file) is mounted while the popup is, so Cancel or success
- * leaves nothing typed behind.
- */
 function UploadCertificateDialog({
   onSuccess,
   onPendingChange,
@@ -840,7 +815,6 @@ function UploadCertificateForm({
     onError: (err) => {
       setError(err.message)
     },
-    // Last: the dialog may close again only once the outcome is on screen.
     onSettled: () => onPendingChange(false),
   })
 
@@ -1006,18 +980,14 @@ function RevokeDialog({
   isLoading,
 }: {
   certificate: Certificate | null
-  /** What revoking does to issuance when this is the default ('' otherwise). */
   defaultConsequence: string
   open: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: (reason: string) => void
   isLoading: boolean
 }) {
-  // The last certificate shown, so the title does not flicker while closing.
   const [shown, setShown] = useState(certificate)
   if (certificate && certificate !== shown) setShown(certificate)
-  // The reason belongs to the certificate it was typed for: another one
-  // (a later revoke after this one succeeded) starts empty.
   const [draft, setDraft] = useState<{ id: number | null; text: string }>({
     id: null,
     text: '',
@@ -1025,8 +995,6 @@ function RevokeDialog({
   const reason = draft.id === (shown?.id ?? null) ? draft.text : ''
   const shownName = shown?.name ?? ''
   const setReason = (text: string) => setDraft({ id: shown?.id ?? null, text })
-  // True from the confirm click until the dialog is dismissed instead: the
-  // revoked row's button is gone, so focus has to be handed on.
   const confirmed = useRef(false)
 
   return (

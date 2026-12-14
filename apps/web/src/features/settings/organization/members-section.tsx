@@ -148,8 +148,6 @@ export function OrganizationMembersSection({
   const removeEmail = memberToRemove?.user.email
   const [isRemoving, setIsRemoving] = useState(false)
   const [updatingRoleFor, setUpdatingRoleFor] = useState<string | null>(null)
-  // A change to or from the administrator role waits for a confirmation. Its
-  // select is where focus returns to (the popup it was picked from is gone).
   const [roleChange, setRoleChange] = useState<{
     member: OrganizationMember
     role: GlobalMemberRole
@@ -169,7 +167,6 @@ export function OrganizationMembersSection({
   const membersLoading = membersQuery.isPending
   const invitations = invitationsQuery.data ?? []
   const invitationsLoading = invitationsQuery.isPending
-  // A failed read is not an empty list: no "nenhum membro" it never saw.
   const membersError = membersQuery.data ? null : membersQuery.error
   const invitationsError = invitationsQuery.data ? null : invitationsQuery.error
 
@@ -228,8 +225,6 @@ export function OrganizationMembersSection({
         queryKey: organizationInvitationsQueryKey(activeOrg.id),
       })
     } catch (err) {
-      // One place for the failure: next to the field it is about, inside the
-      // dialog that is still open (a toast on top of it would say it twice).
       setInviteError(authClientErrorMessage(err, t`Falha ao enviar convite`))
     } finally {
       setIsInviting(false)
@@ -262,7 +257,6 @@ export function OrganizationMembersSection({
     }
   }
 
-  /** Applies a role; `true` once it was saved (the mutation toasts a failure). */
   const applyMemberRole = async (
     memberId: string,
     role: GlobalMemberRole,
@@ -273,7 +267,6 @@ export function OrganizationMembersSection({
       await updateGlobalRoleMutation.mutateAsync({ memberId, role })
       return true
     } catch {
-      // Mutation handles user-facing errors.
       return false
     } finally {
       setUpdatingRoleFor(null)
@@ -312,7 +305,6 @@ export function OrganizationMembersSection({
       await queryClient.invalidateQueries({
         queryKey: organizationInvitationsQueryKey(activeOrg.id),
       })
-      // The button that was pressed left with its row's actions.
       focusSettingsHeadingAfterRender()
     } catch (err) {
       toast.error(authClientErrorMessage(err, t`Falha ao cancelar convite`))
@@ -421,8 +413,6 @@ export function OrganizationMembersSection({
                             value && handleSelectMemberRole(member, value)
                           }
                           disabled={!canManageGlobalRoles}
-                          // Not `disabled` while saving: that would drop focus
-                          // from the control the user just used.
                           readOnly={updatingRoleFor === member.id}
                         >
                           <SelectTrigger

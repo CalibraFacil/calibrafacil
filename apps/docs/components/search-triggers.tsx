@@ -4,17 +4,10 @@ import { Search } from "lucide-react";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { useTranslations } from "fumadocs-ui/contexts/i18n";
 
-// The two search buttons of the layout (the icon in the mobile header, the
-// field in the sidebar), replacing fumadocs' own so that they carry what
-// theirs lacks: `aria-keyshortcuts` (the hotkey is Ctrl+K or Cmd+K,
-// fumadocs' SearchProvider), and a name that is just "Buscar": the keys drawn
-// inside the field are a hint for the eye and hidden from the name
-// ("Buscar Ctrl K" is not what the button is called).
 const SHORTCUTS = "Control+K Meta+K";
 
 type TriggerProps = { hideIfDisabled?: boolean; className?: string };
 
-/** The icon button of the mobile header. */
 export function SearchIconTrigger({ hideIfDisabled, className }: TriggerProps) {
   const { setOpenSearch, enabled } = useSearchContext();
   const t = useTranslations();
@@ -33,7 +26,6 @@ export function SearchIconTrigger({ hideIfDisabled, className }: TriggerProps) {
   );
 }
 
-/** The field-shaped button of the sidebar. */
 export function SearchFieldTrigger({
   hideIfDisabled,
   className,

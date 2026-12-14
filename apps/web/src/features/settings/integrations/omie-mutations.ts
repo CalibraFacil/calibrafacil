@@ -10,7 +10,6 @@ function errorText(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
 }
 
-/** Connect (or replace the credentials of) the lab's Omie. */
 export function useOmieConnectMutation({
   onConnected,
 }: {
@@ -33,7 +32,6 @@ export function useOmieConnectMutation({
   })
 }
 
-/** Omie operations of a connected integration: defaults, poll, disconnect. */
 export function useOmieMutations({
   integrationId,
   onRefresh,

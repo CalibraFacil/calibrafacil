@@ -17,30 +17,18 @@ export interface SuppressEmailInput {
   note?: string | null;
 }
 
-/** Normalize an address for storage/lookup: trimmed + lowercased. */
 export function normalizeSuppressionEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-/**
- * Scopes that must be consulted when asking "is this address suppressed at
- * `scope`?". A suppression at 'all' suppresses every class of mail, so checking
- * 'marketing' also has to consider 'all'.
- */
 export function suppressionScopesToCheck(
   scope: EmailSuppressionScope,
 ): EmailSuppressionScope[] {
   return scope === "all" ? ["all"] : [scope, "all"];
 }
 
-/**
- * Idempotently suppress an address at a scope. Re-running with the same
- * (email, scope) updates the reason/source/note rather than inserting a
- * duplicate (UNIQUE (email, scope)).
- */
 export async function suppressEmail(
   input: SuppressEmailInput,
-  /** A transaction of the caller, so the suppression commits (or rolls back) with it. */
   executor: Pick<typeof db, "insert"> = db,
 ): Promise<void> {
   const email = normalizeSuppressionEmail(input.email);
@@ -68,9 +56,6 @@ export async function suppressEmail(
     });
 }
 
-/**
- * True when `email` is suppressed at `scope` OR at the broader 'all' scope.
- */
 export async function isEmailSuppressed(
   email: string,
   scope: EmailSuppressionScope,

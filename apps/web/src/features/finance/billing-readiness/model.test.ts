@@ -65,7 +65,6 @@ describe('one customer per consolidated document', () => {
     const anchor = selectionAnchor(jobs, { '1': true })
     expect(canSelectJob(marte2, anchor)).toBe(true)
     expect(canSelectJob(venus, anchor)).toBe(false)
-    // Same customer, another unit: the API refuses it too.
     expect(canSelectJob(marteOtherUnit, anchor)).toBe(false)
     expect(canSelectJob(job(5, { currency: 'USD' }), anchor)).toBe(false)
   })
@@ -129,7 +128,6 @@ describe('jobsReadout', () => {
       { currency: 'BRL', cents: 50_000 },
       { currency: 'USD', cents: 1_000 },
     ])
-    // Below the API limit the list is all the standalone work there is.
     expect(readout.partial).toBe(false)
   })
 

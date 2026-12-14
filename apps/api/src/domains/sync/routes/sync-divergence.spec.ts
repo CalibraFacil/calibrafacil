@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { detectStaleDesktopBase } from "./";
 
-// Docker-free boundary coverage of the optimistic-concurrency
-// comparator that guards the three blind desktop applies. The end-to-end apply +
-// DB proof lives in sync-divergence.int.spec.ts; this pins the millisecond ISO
-// comparison rules the acceptance criteria hinge on.
-//
-//   REQ-REL-SYNC-201  server updatedAt STRICTLY after base  → diverged
-//   REQ-REL-SYNC-202  base == server updatedAt              → apply (no conflict)
-//   REQ-REL-SYNC-203  null / absent base                    → apply (legacy)
-
 describe("detectStaleDesktopBase — millisecond ISO comparison", () => {
   it("REQ-REL-SYNC-201: server updatedAt strictly after base → diverged", () => {
     const result = detectStaleDesktopBase({
@@ -25,7 +16,6 @@ describe("detectStaleDesktopBase — millisecond ISO comparison", () => {
   });
 
   it("REQ-REL-SYNC-202: base equal to server updatedAt (to the ms) → NOT diverged", () => {
-    // Equal = unchanged since pull; a `>=` comparator would (wrongly) flag this.
     expect(
       detectStaleDesktopBase({
         baseUpdatedAt: "2026-06-01T12:30:00.000Z",

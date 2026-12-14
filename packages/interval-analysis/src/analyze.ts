@@ -1,11 +1,3 @@
-/**
- * Top-level interval analysis (Phase C classification + Phase D recommendation).
- * Spec: REQ-ENGINE-001/009/010/011 + REQ-ENGINE-REC-001..006. Pure + deterministic
- * (no wall-clock: the caller supplies each cycle's elapsed `tMonths`).
- *
- * The lab never attributes periodicity; this only PROPOSES — the customer applies.
- */
-
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 
@@ -22,21 +14,19 @@ const ENGINE_VERSION = "0.1.0";
 
 export type IntervalCycle = {
   verdict: CycleVerdict;
-  /** As-found signed margins per measurement point (empty for UNKNOWN cycles). */
   margins: readonly number[];
-  /** Elapsed months from the first cycle (caller-computed; keeps the engine pure). */
   tMonths: number;
 };
 
 export type IntervalConfig = {
-  targetReliability: number; // R*
+  targetReliability: number;
   confidence: number;
   minKnownCycles: number;
   minCoverage: number;
-  k: number; // drift guard-band sigmas
+  k: number;
   minMonths: number;
   maxMonths: number;
-  minFamilyN: number; // min KNOWN family cycles for M5_family borrow-strength
+  minFamilyN: number;
 };
 
 export const DEFAULT_INTERVAL_CONFIG: IntervalConfig = {
@@ -56,16 +46,10 @@ export type Recommendation = {
   action: "extend" | "keep" | "shorten";
   method: "M2_drift" | "M5_reliability" | "M5_family";
   proposedIntervalMonths: number;
-  /** The reliability bound that drove the decision (null for a drift-driven one). */
   reliabilityBound: number | null;
-  /**
-   * Delta-method confidence band on the M5 interval (months) — honest uncertainty for
-   * a regulated suggestion (REQ-ENGINE-004b). Null for drift-driven (M2) recommendations.
-   */
   intervalConfidence: { lower: number; upper: number } | null;
 };
 
-/** Aggregated family stats for M5 borrow-strength (REQ-ENGINE-FAMILY-001/004). */
 export type FamilyStats = {
   populationN: number;
   conformingS: number;
@@ -80,7 +64,6 @@ export type IntervalAnalysis = {
   provenance: {
     engineVersion: string;
     config: IntervalConfig;
-    /** SHA-256 over the engine version + config + cycle inputs (audit evidence). */
     fingerprint: string;
   };
 };
@@ -89,11 +72,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/**
- * Floor to an integer month within bounds (REQ-ENGINE-009). The 1e-9 nudge absorbs
- * last-bit float noise so an exact 6.0 projection does not floor to 5 — "rounded down"
- * still holds for genuinely fractional values (4.694 → 4).
- */
 function clampedMonths(raw: number, config: IntervalConfig): number {
   return clamp(Math.floor(raw + 1e-9), config.minMonths, config.maxMonths);
 }
@@ -107,18 +85,11 @@ function fingerprint(
     v: ENGINE_VERSION,
     config,
     cycles: cycles.map((c) => ({ v: c.verdict, m: c.margins, t: c.tMonths })),
-    // The family inputs drive the M5_family interval — include them so that path's
-    // audit trail can reproduce the proposed number (§7.5).
     family: family ?? null,
   });
   return `sha256:${bytesToHex(sha256(utf8ToBytes(canonical)))}`;
 }
 
-/**
- * REQ-ENGINE-REC-001/002/003 + FAMILY-002/004: the reliability-based recommendation —
- * Clopper–Pearson CI vs R* drives extend/shorten/keep; the M5 interval is the proposal.
- * Shared by the single-unit (M5_reliability) and family (M5_family) paths.
- */
 function reliabilityRecommendation(input: {
   conforming: number;
   known: number;
@@ -145,7 +116,6 @@ function reliabilityRecommendation(input: {
     intervalMonths: m5.intervalMonths,
     confidence: input.config.confidence,
   });
-  // Clamp the band to policy bounds so it never implies an out-of-policy interval.
   const intervalConfidence = {
     lower: clampedMonths(rawCi.lower, input.config),
     upper: clampedMonths(rawCi.upper, input.config),
@@ -180,7 +150,6 @@ function reliabilityRecommendation(input: {
 export function analyzeInterval(input: {
   cycles: readonly IntervalCycle[];
   currentIntervalMonths: number | null;
-  /** Aggregated family stats for borrow-strength when single-unit history is thin. */
   family?: FamilyStats;
   config?: Partial<IntervalConfig>;
 }): IntervalAnalysis {
@@ -201,18 +170,10 @@ export function analyzeInterval(input: {
     provenance,
   };
 
-  // REQ-MLR-050/051: the engine is regime-agnostic — it analyzes the customer-owned
-  // calibration interval (Track 1) for EVERY instrument and never special-cases
-  // legal-metrology. A legal instrument's regulation-fixed verification periodicity is a
-  // separate track the engine does not see. (A purely-legal, never-calibrated instrument
-  // simply has no KNOWN cycles → INSUFFICIENT_DATA below.)
-
-  // REQ-ENGINE-001: too few KNOWN cycles OR too little coverage for the single unit.
   if (
     summary.known < config.minKnownCycles ||
     summary.coverage < config.minCoverage
   ) {
-    // REQ-ENGINE-FAMILY-001: borrow strength from the family when it has enough history.
     if (input.family && input.family.populationN >= config.minFamilyN) {
       return {
         classification: "STABLE",
@@ -234,14 +195,12 @@ export function analyzeInterval(input: {
     };
   }
 
-  // REQ-ENGINE-006/007: Method-2 drift on the margin series.
   const drift = analyzeMarginDrift(input.cycles, {
     confidence: config.confidence,
     k: config.k,
   });
 
   if (drift.drifting && drift.projectedMonths !== null) {
-    // REQ-ENGINE-REC-004: a detected drift overrides any reliability-based extend.
     const proposed = clampedMonths(drift.projectedMonths, config);
     const action =
       input.currentIntervalMonths === null ||
@@ -261,7 +220,6 @@ export function analyzeInterval(input: {
     };
   }
 
-  // STABLE: REQ-ENGINE-REC-001/002/003 — reliability CI vs the target.
   const knownTimes = input.cycles
     .filter((c) => c.verdict !== "UNKNOWN")
     .map((c) => c.tMonths);

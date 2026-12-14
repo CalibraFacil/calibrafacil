@@ -7,12 +7,10 @@ function scaleFor(options: LabelRenderOptions): (dots: number) => number {
   return (dots: number) => Math.round(dots * scale);
 }
 
-/** Media size in whole mm, derived from the dot dimensions + resolution. */
 function toMm(dots: number, dpi: number): number {
   return Math.round((dots * 25.4) / dpi);
 }
 
-/** `TEXT x,y,"font",rotation,xMul,yMul,"content"` using bitmap font 3. */
 function tsplText(x: number, y: number, height: number, text: string): string {
   const multiplier = Math.min(4, Math.max(1, Math.round(height / 24)));
   return `TEXT ${Math.round(x)},${Math.round(y)},"3",0,${multiplier},${multiplier},"${escapeTsplText(
@@ -21,7 +19,6 @@ function tsplText(x: number, y: number, height: number, text: string): string {
 }
 
 function tsplHeader(options: LabelRenderOptions): string[] {
-  // DENSITY is 0–15 (vs ZPL darkness 0–30); SPEED is ips.
   const density = Math.min(15, Math.max(0, Math.round(options.darkness / 2)));
   const speed = Math.min(12, Math.max(1, Math.round(options.speed)));
   return [

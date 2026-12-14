@@ -197,7 +197,7 @@ export function FormulaEditor({
               }
             >
               <SelectTrigger>
-                {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- method-definition enum value, shown as written */}
+                {/* oxlint-disable-next-line calibra/no-unlocalized-strings */}
                 <span>{formula.reporting.group ?? 'calibration_result'}</span>
               </SelectTrigger>
               <SelectContent>
@@ -223,7 +223,7 @@ export function FormulaEditor({
               }
             >
               <SelectTrigger>
-                {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- method-definition enum value, shown as written */}
+                {/* oxlint-disable-next-line calibra/no-unlocalized-strings */}
                 <span>{formula.reporting.role ?? 'auxiliary'}</span>
               </SelectTrigger>
               <SelectContent>

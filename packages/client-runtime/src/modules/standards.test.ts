@@ -38,7 +38,6 @@ function clientReplying(
   return { client, requests };
 }
 
-/** The smallest body the standards create endpoint accepts. */
 const standardInput = {
   name: "Massa padrão",
   serialNumber: "SN-1",
@@ -62,12 +61,10 @@ describe("standards module response contracts", () => {
     const got = await clientReplying({ body: detail }).client.standards.get({
       params: { id: 1 },
     });
-    // Typed by the schema: no generic needed to read a field.
     expect(got.daysUntilExpiry).toBe(-3);
     expect(got).toEqual(detail);
 
     const record = buildStandardRecord();
-    // Create and update answer with the stored row (no validity verdict).
     expect(
       (
         await clientReplying({ body: record }).client.standards.create({

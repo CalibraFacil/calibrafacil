@@ -5,9 +5,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// The verification page is public; the only router dependency is <Link> for the
-// "current version" jump on a superseded certificate. Stub it to a plain anchor
-// so the component renders without a RouterProvider.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
@@ -96,7 +93,6 @@ function matchPayload(match = true) {
   };
 }
 
-/** Route the mocked fetch by URL suffix: `/signature`, `/match`, else verification. */
 function stubFetch(
   verification: unknown,
   signature: unknown = signaturePayload(),
@@ -230,7 +226,6 @@ describe("VerificationPage", () => {
 
     renderPage();
 
-    // The hero follows the verdict: never "autêntico" over an altered file.
     expect(
       await screen.findByRole("heading", { name: "Documento alterado" }),
     ).toBeTruthy();
@@ -295,7 +290,6 @@ describe("VerificationPage", () => {
     expect(
       await screen.findByText(/não possui assinatura digital/),
     ).toBeTruthy();
-    // Nothing was verified cryptographically, so nothing is called authentic.
     expect(
       screen.getByRole("heading", { name: "Registro encontrado" }),
     ).toBeTruthy();
@@ -325,7 +319,6 @@ describe("VerificationPage", () => {
   });
 
   it("REQ-B3-V1: an original whose amendment is still in progress reads as a valid, authentic certificate", async () => {
-    // The API says nothing about an open amendment: the original is ISSUED.
     stubFetch(
       validPayload({ certificateStatus: "ISSUED", isSuperseded: false }),
     );
@@ -367,7 +360,6 @@ describe("VerificationPage", () => {
     const inForce = await screen.findByRole("button", {
       name: "Baixar PDF original",
     });
-    // Primary: the filled variant; a withdrawn record wears the outline one.
     expect(inForce.className).toContain("bg-primary");
     cleanup();
 
@@ -451,7 +443,6 @@ describe("VerificationPage", () => {
       }),
     ).toBeTruthy();
     expect(screen.getByText(/não traz a assinatura registrada/)).toBeTruthy();
-    // The verdict pill agrees with the hero instead of saying "Sem assinatura".
     expect(
       screen.getByText("Arquivo sem a assinatura registrada"),
     ).toBeTruthy();

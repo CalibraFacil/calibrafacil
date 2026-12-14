@@ -65,7 +65,6 @@ describe('router boundaries (web)', () => {
   beforeEach(() => {
     shouldCrash = true
     vi.clearAllMocks()
-    // React logs caught render errors; keep the test output readable.
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
@@ -75,7 +74,6 @@ describe('router boundaries (web)', () => {
   })
 
   it('REQ-FE-BOUNDARY-010: a route render crash shows pt-BR copy and is reported through reportClientError', async () => {
-    // The router uses a memory history here; defaultOnCatch reads the real URL.
     window.history.replaceState({}, '', '/quebrada')
     renderApp('/quebrada')
 

@@ -42,7 +42,6 @@ describe('CloudOnlyOfflineState (REQ-OFF-4)', () => {
     expect(screen.getByRole('heading').textContent).toBe(
       'Disponível apenas online',
     )
-    // The badge repeats the status next to the title.
     expect(screen.getAllByText('Disponível apenas online')).toHaveLength(2)
     expect(
       screen.getByText(/Esta área precisa da conexão com a nuvem/),
@@ -62,7 +61,6 @@ describe('CloudOnlyOfflineState (REQ-OFF-4)', () => {
       ['Instrumentos', '/dashboard/assets'],
       ['Clientes', '/dashboard/clients'],
     ])
-    // Never point a user at an area that is not available offline either.
     for (const link of offlineAreas) {
       expect(isDesktopOfflineRoute(link.getAttribute('href') ?? '')).toBe(true)
     }

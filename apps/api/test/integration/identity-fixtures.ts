@@ -12,11 +12,6 @@ import { createLabAuth, createPortalAuth } from "@calibra-facil/auth";
 import { asApplicationRole } from "./application-role";
 import { withStatusRepair } from "./state-fixtures";
 
-// Fixtures of the identity specs that run the REAL Better Auth lab instance as
-// `calibra_app` (identity-lab-scope, identity-org-plugin-deny). The spec that
-// imports this file must `vi.mock("@calibra-facil/auth", (original) => original())`
-// so `createLabAuth` is the real one, not the harness's fake.
-
 const WEB = "http://localhost:5173";
 const PORTAL = "http://localhost:5174";
 const API = "http://localhost:3000";
@@ -67,12 +62,10 @@ export async function seedMember(
   });
 }
 
-/** A magic-link verification row for `email` (Better Auth stores the token hashed). */
 async function seedMagicLinkToken(email: string) {
   const token = randomBytes(24).toString("base64url");
   await db.insert(verification).values({
     id: randomBytes(8).toString("hex"),
-    // Better Auth >= 1.7: `magic-link:` + the hashed token; a strict record.
     identifier: `magic-link:${createHash("sha256").update(token).digest("base64url")}`,
     value: JSON.stringify({ type: "magic-link", email, name: "" }),
     expiresAt: FUTURE,
@@ -80,7 +73,6 @@ async function seedMagicLinkToken(email: string) {
   return token;
 }
 
-/** The `Cookie` header of a Set-Cookie list. */
 function cookieHeaderOf(response: Response): string {
   return response.headers
     .getSetCookie()
@@ -88,10 +80,6 @@ function cookieHeaderOf(response: Response): string {
     .join("; ");
 }
 
-/**
- * The real sign-in: the real magic-link verify endpoint of the real lab auth
- * (creates the session, runs the session hooks), as the application role.
- */
 export async function signInWithMagicLink(email: string): Promise<{
   cookie: string;
   status: number;
@@ -107,7 +95,6 @@ export async function signInWithMagicLink(email: string): Promise<{
   });
 }
 
-/** The same real sign-in on the PORTAL instance (portal_session cookie). */
 export async function signInWithPortalMagicLink(email: string): Promise<{
   cookie: string;
   status: number;

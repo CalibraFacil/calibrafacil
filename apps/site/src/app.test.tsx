@@ -42,9 +42,6 @@ import {
 import { render } from "./entry-server";
 import { CODESPACES_URL, DEPLOYMENT_URL, LICENSE_URL } from "./lib/site";
 
-// The pt-BR pages, rendered as scripts/prerender.mjs renders them. The
-// English page has its own suite (app-en.test.tsx), so this file's
-// formatters stay in pt-BR.
 const HOME = await render("home", "pt-BR");
 const NOT_FOUND = await render("not-found", "pt-BR");
 const CERTIFICATE_RESULTS = certificateResults();
@@ -55,42 +52,35 @@ function ids(html: string): Set<string> {
   );
 }
 
-/** The href of every <a>, in document order. */
 function linkTargets(html: string): string[] {
   return [...html.matchAll(/<a\s[^>]*?href="([^"]*)"/g)].map(
     (match) => match[1] ?? "",
   );
 }
 
-/** Every opening <a> tag, whole. */
 function anchorTags(html: string): string[] {
   return [...html.matchAll(/<a\s[^>]*>/g)].map((match) => match[0]);
 }
 
-/** |actual − expected| / |expected|, or |actual| where 0 is expected. */
 function relative(actual: number, expected: number): number {
   if (expected === 0) return Math.abs(actual);
   return Math.abs(actual - expected) / Math.abs(expected);
 }
 
-/** The alt text of every <img> in a fragment, in order. */
 function alts(markup: string): string[] {
   return [...markup.matchAll(/<img\s[^>]*>/g)].map(
     (match) => match[0].match(/\salt="([^"]*)"/)?.[1] ?? "",
   );
 }
 
-/** A number as the certificate prints it, decimal comma: "0,00022". */
 function printedValue(printed: string): number {
   return Number(printed.replace(",", "."));
 }
 
-/** Half a unit of a printed number's last decimal: "0,00022" → 0.000005. */
 function halfUnit(printed: string): number {
   return 0.5 * 10 ** -(printed.split(",")[1]?.length ?? 0);
 }
 
-/** Every file a fragment's <picture>s point at: src and srcset entries. */
 function imageFiles(markup: string): string[] {
   const files = new Set<string>();
   for (const match of markup.matchAll(/\s(?:src|srcSet|srcset)="([^"]*)"/g)) {
@@ -106,11 +96,6 @@ function count(html: string, pattern: RegExp): number {
   return [...html.matchAll(pattern)].length;
 }
 
-/**
- * The visible text of a markup fragment: everything from a "<" to the next ">"
- * (tags and React's <!-- --> markers alike) is skipped by a character scan, not
- * a regex. React escapes a visible "<" or ">" as an entity, so neither is text.
- */
 function text(markup: string): string {
   let visible = "";
   let insideTag = false;
@@ -122,14 +107,12 @@ function text(markup: string): string {
   return visible.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 }
 
-/** The markup of the <section> whose id is `id`. */
 function section(html: string, id: string): string {
   const start = html.indexOf(`<section id="${id}"`);
   if (start < 0) throw new Error(`no section "${id}"`);
   return html.slice(start, html.indexOf("</section>", start));
 }
 
-/** Each <tr> of a fragment, as the text of its <td> cells. */
 function bodyRows(markup: string): string[][] {
   return [...markup.matchAll(/<tr[\s>][\s\S]*?<\/tr>/g)]
     .map((row) =>
@@ -140,24 +123,20 @@ function bodyRows(markup: string): string[][] {
     .filter((cells) => cells.length > 0);
 }
 
-/** The calibration numbers a fragment names. */
 function calibrations(markup: string): Set<string> {
   return new Set(
     [...markup.matchAll(/CAL-\d{4}-\d{4}/g)].map((match) => match[0]),
   );
 }
 
-/** ν as the page prints it. */
 function dofLabel(dof: number): string {
   return Number.isFinite(dof) ? String(dof) : "∞";
 }
 
-/** A file the site publishes, by its path on the site. */
 function publicFile(path: string): string {
   return fileURLToPath(new URL(`../public${path}`, import.meta.url));
 }
 
-/** A file at the repository root. */
 function rootFile(name: string): string {
   return readFileSync(
     fileURLToPath(new URL(`../../../${name}`, import.meta.url)),
@@ -165,7 +144,6 @@ function rootFile(name: string): string {
   );
 }
 
-/** The command lines of the first ```bash block under a README heading. */
 function readmeCommands(readme: string, heading: string): string[] {
   const start = readme.indexOf(`\n## ${heading}\n`);
   if (start < 0) throw new Error(`README has no "## ${heading}"`);
@@ -177,7 +155,6 @@ function readmeCommands(readme: string, heading: string): string[] {
     .filter(Boolean);
 }
 
-/** The Quick start's commands, one per line, continuations (`\\`) joined. */
 function quickStartCommands(): string[] {
   return QUICK_START.replace(/ \\\n\s*/g, " ")
     .split("\n")
@@ -203,11 +180,9 @@ describe("home page", () => {
         href.startsWith("/") &&
         !href.startsWith("/#") &&
         href !== "/" &&
-        // The same page in English, French and Spanish (language-link.tsx).
         href !== "/en/" &&
         href !== "/fr/" &&
         href !== "/es/" &&
-        // apps/docs, published at /docs by scripts/build-docs.mjs.
         href !== "/docs/",
     );
 
@@ -257,8 +232,6 @@ describe("home page", () => {
       (match) => match[0].match(/aria-label="([^"]*)"/)?.[1] ?? "",
     );
 
-    // In page order. The product itself is screenshots (<img> with alt);
-    // the budget and the k table are real tables, not drawings.
     expect(labels.map((label) => label.split(/[:,]/)[0])).toEqual([
       "Gráfico do fator de abrangência k contra os graus de liberdade ν",
       "O aplicativo desktop sem conexão",
@@ -277,10 +250,8 @@ describe("home page", () => {
       expect(img).toMatch(/\swidth="\d+"/);
       expect(img).toMatch(/\sheight="\d+"/);
       expect(img).toContain('loading="lazy"');
-      // Two widths per format.
       expect(img.match(/srcSet="([^"]*)"/i)?.[1]?.split(",")).toHaveLength(2);
     }
-    // A themed screenshot has its other theme next to it.
     const files = imageFiles(html);
     for (const file of files.filter((path) => path.includes("-light-"))) {
       expect(files).toContain(file.replace("-light-", "-dark-"));
@@ -288,7 +259,6 @@ describe("home page", () => {
     for (const file of files) {
       expect(() => readFileSync(publicFile(file)), file).not.toThrow();
     }
-    // Every themed shot comes in both themes.
     expect(count(html, /<picture data-theme="light"/g)).toBe(
       count(html, /<picture data-theme="dark"/g),
     );
@@ -298,9 +268,6 @@ describe("home page", () => {
   it("gives every content image a text alternative and marks the decorative ones", () => {
     const images = [...html.matchAll(/<img\s[^>]*>/g)].map((match) => match[0]);
 
-    // The certificate is a real page; any capture must say what it shows: a
-    // real description, or alt="" together with aria-hidden="true" for a
-    // decorative one.
     const unlabelled = images.filter((tag) => {
       const alt = tag.match(/\salt="([^"]*)"/)?.[1];
       if (alt === undefined) return true;
@@ -326,13 +293,7 @@ describe("home page", () => {
     const results = descriptions.find((alt) =>
       alt.includes("resultados da calibração em gramas"),
     );
-    // The QR code is shown, and it points at the public portal, never at a
-    // development address.
     expect(results).toContain("portal.laboratorio-modelo.example/v/");
-    // Each printed row is the engine's value at the certificate's rounding:
-    // within half a unit of its last decimal, k to two decimals, ν_eff
-    // truncated as the GUM enters the t table (G.4.1), ∞ past the
-    // product's cut-off.
     expect(CERTIFICATE_RESULTS).toHaveLength(POINTS.length);
     CERTIFICATE_RESULTS.forEach((row, index) => {
       const point = POINTS[index];
@@ -352,10 +313,6 @@ describe("home page", () => {
       );
     });
 
-    // The demo has no A1 certificate, so its PDF is unsigned, and the
-    // verification page shown says so: the page claims an issued,
-    // verifiable certificate and states signing once, as a capability,
-    // with what the public page shows without it.
     expect(text(html)).not.toMatch(/certificado assinado/i);
     expect(count(text(html), /PAdES/g)).toBe(1);
     expect(text(certificate)).toContain(
@@ -376,7 +333,6 @@ describe("home page", () => {
       expect(calibrations(section(html, id)), id).toEqual(
         new Set(["CAL-2026-0093"]),
       );
-      // The same customer and instrument in every picture.
       expect(section(html, id), id).toContain("Laticínios Coxilha Branca");
       expect(section(html, id), id).toContain("LCB-BAL-009");
     }
@@ -387,7 +343,6 @@ describe("home page", () => {
     const rest = html.replace(install, "");
     expect(install).toContain("http://localhost:5173");
     expect(install).toContain("admin@laboratorio.test");
-    // Pictures included: their descriptions name no dev address either.
     expect(rest).not.toMatch(/localhost|\.test\b/);
   });
 
@@ -411,8 +366,6 @@ describe("home page", () => {
   });
 
   it("describes the record's results as the lab app prints them", () => {
-    // Copied from the screenshot, not built from POINTS: the description
-    // must say what the picture shows.
     const record = alts(section(html, "produto"))[0];
     for (const row of [
       "10 g: erro 0,00000 g, U 0,00022 g, k 2,02",
@@ -427,9 +380,6 @@ describe("home page", () => {
   });
 
   it("shows each component's type, distribution, ν, u and share in the budget's cells", () => {
-    // Written out by hand from the 10 g point (u_c = 0,109 mg), not from
-    // BUDGET, so a wrong component or a broken share() fails here. The
-    // budget is the section's first table.
     const budget = section(html, "incerteza");
     expect(bodyRows(budget.slice(0, budget.indexOf("</table>")))).toEqual([
       ["Repetibilidade u(δIrep)", "A", "Normal", "4", "0,045", "17,0 %"],
@@ -472,8 +422,6 @@ describe("home page", () => {
     ].map((match) => [text(match[1] ?? ""), text(match[2] ?? "")]);
 
     expect(results).toEqual([
-      // The product's report rules: u_c one digit beyond U, so k·u_c
-      // reproduces it (2,02 × 0,109 = 0,220 → 0,22); ν_eff truncated.
       ["uc", "0,109 mg"],
       ["νeff", "138"],
       ["k (p ≈ 95,45 %)", fixed(BUDGET_POINT.k, 2)],
@@ -514,7 +462,6 @@ describe("the engine against GUM Table G.2", () => {
   const dossier = rootFile(
     `validation/math-engine/v${ENGINE_VERSION}/dossier.tex`,
   );
-  /** The dossier's p = 95,45 % columns (table, engine) by ν. */
   const dossierRows = new Map(
     [
       ...dossier.matchAll(
@@ -600,7 +547,6 @@ describe("the example calibration", () => {
     expect(result.engineVersion).toBe(ENGINE_VERSION);
     expect(MATH_ENGINE_VERSION).toBe(ENGINE_VERSION);
 
-    /** One output per point, in mg (the template works in g). */
     const perPoint = (key: string, scale = 1000): number[] => {
       const value = result.outputs[key];
       if (!Array.isArray(value)) throw new Error(`${key} is not per point`);
@@ -639,8 +585,6 @@ describe("the example calibration", () => {
       POINTS.map((point) => point.expanded),
     );
 
-    // The budget's components: the template's formula outputs, and the two
-    // it takes as entered (buoyancy and drift).
     const budgetIndex = POINTS.indexOf(BUDGET_POINT);
     const entered: Record<string, number> = {
       u_empuxo: BUDGET_POINT.buoyancy * 1000,
@@ -690,8 +634,6 @@ describe("the example calibration", () => {
         ),
       ).toBeLessThan(1e-9);
 
-      // Welch–Satterthwaite: only the Type A term has finite degrees of
-      // freedom (ν = n − 1 = 4), so it alone enters the denominator.
       const veff = welchSatterthwaiteDegreesOfFreedom(
         point.uc ** 2,
         [point.uRepeatability ** 2],
@@ -699,8 +641,6 @@ describe("the example calibration", () => {
       );
       expect(relative(veff, point.veff)).toBeLessThan(1e-9);
 
-      // The template's student_t_inverse_2t truncates ν_eff to an integer
-      // first (GUM G.4.1), so k is the t quantile at ⌊ν_eff⌋.
       const k = coverageFactorForProbability(
         COVERAGE_PROBABILITY,
         Math.floor(veff),
@@ -720,13 +660,11 @@ describe("the example calibration", () => {
   });
 });
 
-/** Width and height from a JPEG's start-of-frame segment. */
 function jpegSize(bytes: Buffer): { width: number; height: number } {
   let offset = 2;
   while (offset < bytes.length) {
     const marker = bytes.readUInt16BE(offset);
     const length = bytes.readUInt16BE(offset + 2);
-    // SOF0..SOF15, except DHT (C4), JPG (C8) and DAC (CC).
     if (
       marker >= 0xffc0 &&
       marker <= 0xffcf &&

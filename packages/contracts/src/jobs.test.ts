@@ -45,7 +45,6 @@ describe("jobs response schemas", () => {
 
   it("REQ-TC-1: the detail schema validates only; it never adds, drops or rewrites a key", () => {
     const detail = buildJobDetail({ status: "APPROVED" });
-    // Evidence is frozen: parsing must be the identity on a valid payload.
     expect(jobDetailSchema.parse(detail)).toEqual(detail);
 
     const withFutureField = { ...detail, somethingTheServerAddsLater: 1 };
@@ -98,7 +97,6 @@ describe("jobs response schemas", () => {
         standardNames: ["Massa A", "Massa B"],
       },
     ]);
-    // Other mutations (approve, reject, ...) carry none.
     expect(
       jobMutationResponseSchema.safeParse(buildJobMutationResponse()).success,
     ).toBe(true);
@@ -195,7 +193,7 @@ describe("jobs response schemas", () => {
     } satisfies ServerShape<JobDetail>;
     expect(held.createdAt).toBeInstanceOf(Date);
 
-    // @ts-expect-error daysUntilDue is number | null in the contract, not a string
+    // @ts-expect-error
     holdAs({ ...serialized, daysUntilDue: "12" });
   });
 });

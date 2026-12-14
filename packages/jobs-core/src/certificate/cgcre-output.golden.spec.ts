@@ -17,16 +17,6 @@ import { describe, expect, it } from "vitest";
 
 import { buildCertificateLayoutData } from "./layout-data";
 
-/**
- * End-to-end byte pins of a Cgcre/RBC certificate: the frozen input → the
- * layout → the HTML the worker sends to Gotenberg, plus its running header.
- *
- * The hashes were taken from the tree BEFORE the accrediting body was modelled
- * (discussion #416). An input frozen then has no body field; it must keep
- * hashing and printing exactly as it did. If one of these fails, an issued
- * Cgcre certificate would re-render differently: fix the code, never the hash.
- */
-
 const VERIFICATION_URL = "https://verify.example.com/v/tok-golden";
 const QR = "data:image/png;base64,R09MREVO";
 
@@ -135,7 +125,6 @@ function goldenJob(
   };
 }
 
-/** Freezes the way approval does, with a fixed URL, and reads it back as the worker does. */
 function freeze(job: CertificateJobData): CertificateInput {
   const built = buildCertificateInput(job, { status: "PASS", findings: [] });
   const reread: unknown = JSON.parse(
@@ -145,7 +134,6 @@ function freeze(job: CertificateJobData): CertificateInput {
   return reread;
 }
 
-/** What the worker renders from a frozen input (certificate-render.ts). */
 function render(
   input: CertificateInput,
   options: { firstIssuance: boolean },

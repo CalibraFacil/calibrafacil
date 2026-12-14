@@ -36,10 +36,6 @@ describe('getSyncConflictEditTarget', () => {
     ).toBeNull()
   })
 
-  // REQ-REL-RES-003: an execution conflict edits the OWNING
-  // service order (the desktop edits execution notes from the OS detail page),
-  // so the target routes to the service order the execution belongs to. The
-  // owning service order id is read from the conflict payload.
   it('maps service_order_execution conflicts to the owning service order', () => {
     expect(
       getSyncConflictEditTarget({
@@ -195,9 +191,6 @@ describe('buildSyncConflictFieldDiffs', () => {
     ])
   })
 
-  // REQ-REL-RES-003: a service_order_execution conflict
-  // renders an entity-specific diff over the execution fields the desktop edits,
-  // instead of the generic top-level fallback.
   it('builds service_order_execution field diffs over the execution fields', () => {
     expect(
       buildSyncConflictFieldDiffs({

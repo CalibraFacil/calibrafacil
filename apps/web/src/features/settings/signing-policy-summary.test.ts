@@ -18,8 +18,6 @@ const base: SigningPolicyInput = {
   hasUsableCertificate: false,
 }
 
-// The shared scenario table: `resolveSigningPolicy` (jobs-core) is run over the
-// same one, so the page and the issuing job cannot disagree.
 const POLICY_CASES = SIGNING_OUTCOME_CASES
 
 describe('signingOutcome', () => {
@@ -36,8 +34,6 @@ describe('describeSigning', () => {
       if (outcome === 'blocked_lapsed' || outcome === 'blocked_required') {
         expect(summary.hint).toMatch(/bloquead/)
         expect(summary.hint).not.toMatch(/sai sem assinatura/)
-        // Critical when the unit required the signature; an optional setting
-        // that blocks anyway is a warning (and its value says "bloqueada").
         expect(summary.tone).toBe(
           input.requireSignature ? 'critical' : 'warning',
         )

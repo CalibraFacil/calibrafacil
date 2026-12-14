@@ -55,16 +55,11 @@ import { useFleetAssets, usePortalUnits } from "./queries";
 import { isFleetSortBy, type InstrumentView } from "./types";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 
-/** The URL state of Instrumentos (route search params). */
 export type FleetSearch = {
-  /** The view; absent = the list. */
   view?: InstrumentView;
-  /** Calendário: the visible month, "YYYY-MM"; absent = this month. */
   month?: string;
   dueStatus?: CalibrationFilter;
-  /** Committed search text. */
   q?: string;
-  /** 1-based page; absent = 1. */
   page?: number;
 };
 
@@ -83,12 +78,6 @@ const FILTERS: ReadonlyArray<{ value: FilterValue; label: MessageDescriptor }> =
 const PAGE_SIZE = 20;
 const DEFAULT_SORT: SortingState = [{ id: "tag", desc: false }];
 
-/**
- * Instrumentos: one header over three views of the same fleet (spec §2.7):
- * the list, the due-date calendar (was /calendar) and the as-found
- * reliability analytics (was /reliability). The view is a URL (`view`), so
- * the old routes redirect here.
- */
 export function FleetPage({
   search,
   onSearchChange,
@@ -97,8 +86,6 @@ export function FleetPage({
   onSearchChange: (next: Partial<FleetSearch>) => void;
 }) {
   const view = search.view;
-  // The counts describe the whole fleet; the sidebar and the home read the
-  // same numbers.
   const overviewQuery = useOverview();
   const equipment = overviewQuery.data?.equipment;
 
@@ -215,7 +202,6 @@ function FleetListView({
 }: {
   search: FleetSearch;
   onSearchChange: (next: Partial<FleetSearch>) => void;
-  /** The overview's fleet counts (the filter tabs), once loaded. */
   counts: PortalOverviewResponse["equipment"] | undefined;
 }) {
   const navigate = useNavigate();
@@ -225,20 +211,14 @@ function FleetListView({
   const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORT);
   const [unitId, setUnitId] = useState<number | null>(null);
 
-  // Bumped by "Limpar filtros" to drop a draft the box has not committed.
   const [searchBoxKey, setSearchBoxKey] = useState(0);
-  // One layout at a time: the table and the phone rows never both render.
   const isMobile = useIsMobile();
   const isWide = useIsWideScreen();
 
   const unitsQuery = usePortalUnits();
   const units = unitsQuery.data?.units ?? [];
-  // The unit filter only makes sense for a consolidated (group) view.
   const showUnitFilter = units.length > 1;
 
-  // The tab counts are the overview's (the sidebar badge and the dashboard
-  // tiles read the same numbers). They describe the whole fleet, so they show
-  // only while the list is not narrowed by a search or a unit.
   const countsApply = !committedSearch && unitId === null;
   const counts: Record<FilterValue, number | undefined> = {
     all: equipment?.total,
@@ -287,9 +267,6 @@ function FleetListView({
     onSearchChange({ q: undefined, dueStatus: undefined, page: undefined });
   }
 
-  // A failed request with nothing to show replaces the rows (the toolbar stays,
-  // so the user can loosen the filter that failed). A failed background
-  // refetch keeps the rows and says so above the list.
   const failed = Boolean(error) && !data;
   const errorState = failed ? (
     <ListLoadError
@@ -319,7 +296,6 @@ function FleetListView({
       description={t`Os instrumentos que o laboratório cadastrar para a sua empresa aparecem aqui.`}
     />
   );
-  // The pager shows with a list that answered, on one page too (the summary).
   const showFooter =
     !failed && !isEmpty && data !== undefined && data.pagination.total > 0;
 
@@ -393,8 +369,6 @@ function FleetListView({
                 params: { id: asset.publicId },
               });
             }}
-            // One tab stop per row: the name's link (Enter opens it); the row
-            // click is for the mouse.
             getRowProps={() => ({ tabIndex: -1 })}
             itemName={t`instrumentos`}
             empty={emptyState}

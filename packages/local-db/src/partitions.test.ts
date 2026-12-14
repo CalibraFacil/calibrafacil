@@ -41,9 +41,6 @@ describe("localDatabasePartitionKey", () => {
   });
 
   it("separates two accounts in the SAME organization", () => {
-    // The reason the partition is not organization-only: two accounts in one
-    // org have different permissions, and an org-wide file would let the
-    // second read everything the first downloaded.
     expect(localDatabasePartitionKey(ana)).not.toBe(
       localDatabasePartitionKey(bruno),
     );
@@ -56,7 +53,6 @@ describe("localDatabasePartitionKey", () => {
   });
 
   it("puts no account identifier in the path", () => {
-    // Paths end up in backups, crash reports and support bundles.
     const key = localDatabasePartitionKey(ana);
 
     expect(key).not.toContain("user-ana");
@@ -65,17 +61,12 @@ describe("localDatabasePartitionKey", () => {
   });
 
   it("is pinned: changing it relocates every existing partition directory", () => {
-    // The key names a directory that already holds a user's offline work. A
-    // refactor of the separator or the digest silently orphans every one of
-    // them, so the value is asserted literally rather than recomputed.
     expect(localDatabasePartitionKey(ana)).toBe(
       "e323b801250fca4a9ad803f24bb13982",
     );
   });
 
   it("does not collide when the ids run together", () => {
-    // A naive `userId + organizationId` concatenation maps ("ab","c") and
-    // ("a","bc") to the same key.
     expect(
       localDatabasePartitionKey({ userId: "ab", organizationId: "c" }),
     ).not.toBe(
@@ -135,7 +126,6 @@ describe("assertLocalDatabaseOwner", () => {
   });
 
   it("refuses another account in the same organization", () => {
-    // The exposure this whole change exists to close.
     const database = createDatabase();
     claimLocalDatabase(database, ana);
 
@@ -154,8 +144,6 @@ describe("assertLocalDatabaseOwner", () => {
   });
 
   it("adopts an empty unclaimed database", () => {
-    // A brand new file, and a file created before ownership tracking existed
-    // but never synced, are both safe to take.
     const database = createDatabase();
 
     expect(assertLocalDatabaseOwner(database, ana)).toMatchObject(ana);
@@ -163,8 +151,6 @@ describe("assertLocalDatabaseOwner", () => {
   });
 
   it("refuses an unclaimed database that already holds someone's data", () => {
-    // The upgrade case: a database populated before this table existed must
-    // not be handed to whoever opens it next.
     const database = createDatabase();
     database
       .prepare(
@@ -202,8 +188,6 @@ describe("localDatabaseHasDomainRows", () => {
   });
 
   it("notices queued offline work", () => {
-    // Pending outbox events are the outgoing account's unfinished field work.
-    // They are exactly what must never be adopted by another account.
     const database = createDatabase();
     database
       .prepare(

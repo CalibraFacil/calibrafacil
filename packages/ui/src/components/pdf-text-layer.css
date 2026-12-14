@@ -1,10 +1,3 @@
-/*
- * pdf.js's text layer: transparent text laid over the canvas so the page's
- * text can be selected and read by assistive technology. Trimmed from
- * pdfjs-dist 6.5.438 web/pdf_viewer.css (Apache-2.0, Mozilla); keep it in
- * step when pdfjs-dist is bumped. Loaded with the pdf.js chunk, never in the
- * entry CSS. The page wrapper sets --total-scale-factor and --scale-round-*.
- */
 .textLayer {
   color-scheme: only light;
   position: absolute;

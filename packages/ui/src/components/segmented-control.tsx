@@ -1,9 +1,5 @@
 import { cn } from "../lib/utils";
 
-/**
- * coss/ui segmented-control styling, shared with `Tabs` (whose default list is
- * a segmented control with a sliding indicator).
- */
 export type SegmentedControlSize = "default" | "lg" | "sm";
 
 export const segmentedControlItemSizeClassNames: Record<
@@ -26,13 +22,6 @@ type SegmentedControlOption<TValue extends string> = {
   label: string;
 };
 
-/**
- * A binary/few-option mode selector ("pick one of N", not on/off). Built on
- * native radio inputs so keyboard navigation (arrow keys), focus, and
- * single-select semantics come for free and accessibly — no effects, no JS state.
- * Styled as the coss/ui segmented control: a muted track and a raised,
- * shadow-xs segment for the checked option.
- */
 function SegmentedControl<TValue extends string>({
   name,
   value,
@@ -59,7 +48,6 @@ function SegmentedControl<TValue extends string>({
       data-slot="segmented-control"
       data-size={size}
       className={cn(
-        // w-fit so it hugs its segments even inside a stretching flex column.
         "relative z-0 inline-flex w-fit items-center justify-center gap-0.5 rounded-lg bg-muted p-0.5",
         disabled && "cursor-not-allowed opacity-64",
         className,

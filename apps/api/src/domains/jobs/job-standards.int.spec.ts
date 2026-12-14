@@ -1,17 +1,3 @@
-/**
- * job-standards.int.spec.ts: the reverse traceability of reference standards against a real
- * Postgres.
- *
- *   REQ-JS-1  `syncJobStandardLinks` keeps the `job_standard` projection equal to the job's
- *             snapshot: untouched when the snapshot was not written (undefined), cleared for
- *             null, rewritten without duplicates, and a standard the laboratory does not have
- *             rolls the whole rewrite back
- *   REQ-JS-2  `findImpactedCertificates` lists the issued certificates that relied on a
- *             standard inside the approval window, collapses an amendment chain to its current
- *             certificate, keeps a superseded original whose replacement did not use the
- *             standard (annotated with it), flags what a recall already notified, and never
- *             reaches another laboratory
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -137,11 +123,9 @@ describe("syncJobStandardLinks", () => {
       [first, second].toSorted((a, b) => a - b),
     );
 
-    // `undefined`: this write did not touch the snapshot, so the links stay.
     await syncJobStandardLinks(jobId, undefined, null, lab.orgId, handle);
     expect(await linksOf(jobId)).toHaveLength(2);
 
-    // A rewrite replaces the set.
     await syncJobStandardLinks(
       jobId,
       [snapshotOf(second)],
@@ -226,10 +210,9 @@ describe("findImpactedCertificates", () => {
       approvedAt: null,
     });
     for (const id of [inWindowOld, inWindowNew, outside, draft]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- a few sequential writes.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await link(lab, id, standard);
     }
-    // Another laboratory's certificate on its own standard: never reachable.
     const foreign = await newJob(other, "CAL-FOREIGN");
     await link(other, foreign, otherStandard);
 
@@ -251,20 +234,18 @@ describe("findImpactedCertificates", () => {
   it("REQ-JS-2: an amendment chain is collapsed to its current certificate; a superseded original whose replacement did not use the standard stays, annotated", async () => {
     const lab = await seedBillingLab("lab-js");
     const standard = await newStandard(lab, "SN-1");
-    // Chain 1: original and replacement both used the standard.
     const replacement = await newJob(lab, "CAL-R1");
     const original = await newJob(lab, "CAL-O1", {
       status: "SUPERSEDED",
       supersededById: replacement,
     });
-    // Chain 2: the replacement did NOT use the standard.
     const replacementWithout = await newJob(lab, "CAL-R2");
     const originalKept = await newJob(lab, "CAL-O2", {
       status: "SUPERSEDED",
       supersededById: replacementWithout,
     });
     for (const id of [replacement, original, originalKept]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- a few sequential writes.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await link(lab, id, standard);
     }
 
@@ -329,7 +310,6 @@ describe("findImpactedCertificates", () => {
       );
     }
     await notifyUnder(standard, notified);
-    // A recall of ANOTHER standard that notified the pending certificate does not count.
     await notifyUnder(otherStandard, pending);
 
     const rows = await impacted(lab, standard);

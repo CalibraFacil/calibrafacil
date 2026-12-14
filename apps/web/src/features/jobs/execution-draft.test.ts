@@ -171,7 +171,7 @@ describe('execution draft model', () => {
       })
       const raw = window.localStorage.getItem(executionDraftKey(scope))
       expect(raw).not.toBeNull()
-      // oxlint-disable-next-line unicorn/no-array-sort -- fresh array; no toSorted in the lib target
+      // oxlint-disable-next-line unicorn/no-array-sort
       expect(Object.keys(JSON.parse(raw ?? '{}')).sort()).toEqual([
         'baseUpdatedAt',
         'jobId',
@@ -220,7 +220,6 @@ describe('execution draft model', () => {
       )
       expect(readExecutionDraft(scope)).toBeNull()
 
-      // Same key, but the payload claims another version.
       window.localStorage.setItem(
         executionDraftKey(scope),
         JSON.stringify({

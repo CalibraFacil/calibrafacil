@@ -27,22 +27,14 @@ interface DateInputProps {
   onChange?: (date: Date | undefined) => void
   disabled?: boolean
   className?: string
-  /** Latest selectable date for the native input, as `yyyy-MM-dd`. */
   max?: string
-  /** Quick-select shortcuts rendered in a sidebar beside the calendar. */
   presets?: readonly DatePickerPreset[]
-  /** Calendar props to pass through (e.g. a `disabled` matcher). */
   calendarProps?: Omit<
     ComponentProps<typeof Calendar>,
     'mode' | 'selected' | 'onSelect'
   >
 }
 
-/**
- * A date field that pairs a typeable native date input with a calendar icon
- * (on the left) that opens a popover calendar with an optional preset sidebar.
- * Controlled by a `Date | undefined`; comes empty when `value` is undefined.
- */
 function DateInput({
   id,
   name,
@@ -55,12 +47,9 @@ function DateInput({
   calendarProps,
 }: DateInputProps) {
   const [open, setOpen] = useState(false)
-  // Controlled so presets/typing can move the visible month onto the chosen date.
   const [month, setMonth] = useState<Date>(() => value ?? new Date())
   const hasPresets = Boolean(presets && presets.length > 0)
 
-  // `type="date"` only ever emits '' or a valid yyyy-MM-dd, so the displayed
-  // text mirrors `value` directly — no separate input-text state needed.
   const inputValue = value && isValid(value) ? format(value, 'yyyy-MM-dd') : ''
 
   function handleOpenChange(next: boolean) {

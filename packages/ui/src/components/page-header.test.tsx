@@ -5,8 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PageHeader, PageTabs } from "./page-header";
 
-// jsdom applies no Tailwind breakpoints, so these tests check behaviour only:
-// what is reachable, what it calls and how it is exposed to assistive tech.
 describe("PageHeader", () => {
   it("runs a secondary action from its button and offers it again in the overflow menu", async () => {
     const onExport = vi.fn();
@@ -65,7 +63,6 @@ describe("PageHeader", () => {
       "·3 atrasadas",
       "·12 em aberto",
     ]);
-    // A block container, so a label may hold any phrasing or flow content.
     expect(container.querySelector('[data-slot="page-meta"]')?.tagName).toBe(
       "DIV",
     );

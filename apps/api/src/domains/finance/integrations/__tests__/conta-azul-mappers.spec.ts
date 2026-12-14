@@ -159,8 +159,6 @@ const contractPayload: IntegrationContractPayload = {
 };
 
 describe("Conta Azul mappers", () => {
-  // Pin "today" so contract due-date roll-forward is deterministic. Only the
-  // contract mapper reads the current date; other mappers use provided dates.
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-05-28T12:00:00Z"));
@@ -379,9 +377,6 @@ describe("Conta Azul mappers", () => {
   });
 
   it("never emits stock quantity — catalog sync sets price only (stock moves via sales)", () => {
-    // The estoque/inventory rule: catalog upserts must not write quantities.
-    // Saída happens via the exported Venda; entrada/ajuste is an explicit
-    // action. And services must never fake stock fields at all.
     const product = mapCatalogItemToContaAzulProduct(
       { ...catalogProductPayload, externalId: "material:7" },
       normalizeContaAzulConnectionConfig(),
@@ -558,8 +553,6 @@ describe("Conta Azul mappers", () => {
       "remote-customer-1",
       4512645,
     );
-    // /v1/venda uses COBRANCA_PIX (commercial enum), NOT the financial-side
-    // PIX_COBRANCA — verified against the live API.
     expect(pix.condicao_pagamento.tipo_pagamento).toBe("COBRANCA_PIX");
 
     const link = mapSaleToContaAzulSale(
@@ -644,7 +637,6 @@ describe("Conta Azul mappers", () => {
       "remote-customer-1",
       4512645,
     );
-    // Contracts use COBRANCA_PIX, NOT the sales value PIX_COBRANCA.
     expect(pix.condicao_pagamento.tipo_pagamento).toBe("COBRANCA_PIX");
 
     const link = mapContractToContaAzulContract(
@@ -703,8 +695,6 @@ describe("Conta Azul mappers", () => {
       defaultCategoryId: "category-1",
     });
 
-    // firstDueDate well in the past (day-of-month 10). "Today" is pinned to
-    // 2026-05-28, so the next 10th on/after today is 2026-06-10.
     const result = mapContractToContaAzulContract(
       {
         ...contractPayload,
@@ -723,7 +713,6 @@ describe("Conta Azul mappers", () => {
     expect(result.condicao_pagamento.primeira_data_vencimento).toBe(
       "2026-06-10",
     );
-    // dia_vencimento stays consistent with the rolled date's day.
     expect(result.condicao_pagamento.dia_vencimento).toBe(10);
   });
 

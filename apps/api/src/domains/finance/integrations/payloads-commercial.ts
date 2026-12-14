@@ -244,13 +244,6 @@ export async function loadCatalogItemPayloads(
   return entries.slice(0, limit).map((entry) => entry.payload);
 }
 
-/**
- * Restrict catalog payloads to the kinds the Conta Azul connection actually
- * enabled: `enabledTargets.services` gates service items (/v1/servicos) and
- * `enabledTargets.products` gates product items (/v1/produtos, i.e. the
- * materials catalog). Applied before run/preview so a service-only setup
- * never creates surprise products (or noisy failed sync items) in the ERP.
- */
 export function filterContaAzulCatalogPayloadsByEnabledKinds(
   config: ReturnType<typeof normalizeContaAzulConnectionConfig>,
   payloads: IntegrationCatalogItemPayload[],

@@ -1,20 +1,3 @@
-/**
- * Characterization / coverage tests for `runMethodPreview`.
- *
- * These tests assert the EXISTING, OBSERVED behaviour of the public
- * `runMethodPreview` entrypoint.  Production code is NOT modified.
- *
- * REQ-PREV-001  Top-level result shape
- * REQ-PREV-002  Draft / non-released method — "preview/watermark" signal
- * REQ-PREV-003  Acceptance-criterion outcome reflected in result
- * REQ-PREV-004  Invalid / incomplete method — guarded error / empty state
- * REQ-PREV-005  Determinism: identical inputs → deep-equal output
- *
- * Fixture: the same `validDraft` helper used in compile.test.ts, reproduced
- * here so this file is self-contained (avoids coupling to the compile test
- * module's private helpers).
- */
-
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
@@ -24,10 +7,6 @@ import {
   type NumericInput,
   type CompiledMethod,
 } from "../src";
-
-// ---------------------------------------------------------------------------
-// Shared fake engine (mirrors the one in compile.test.ts)
-// ---------------------------------------------------------------------------
 
 function evaluateTestExpression(
   expression: string,
@@ -113,10 +92,6 @@ const fakeEngine: CalculationEngineLike = {
   },
 };
 
-// ---------------------------------------------------------------------------
-// Shared draft + compile helper
-// ---------------------------------------------------------------------------
-
 function validDraft(overrides: Partial<MethodDraft> = {}): MethodDraft {
   return {
     id: "mass_error",
@@ -172,7 +147,6 @@ function validDraft(overrides: Partial<MethodDraft> = {}): MethodDraft {
   };
 }
 
-/** Compile a draft and return the CompiledMethod, or throw on failure. */
 function compileOrThrow(draft: MethodDraft): CompiledMethod {
   const result = compileMethodDraft(draft, { engine: fakeEngine });
   if (!result.ok) {
@@ -183,15 +157,9 @@ function compileOrThrow(draft: MethodDraft): CompiledMethod {
   return result.method;
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("runMethodPreview", () => {
-  // REQ-PREV-001 -----------------------------------------------------------------
   describe("REQ-PREV-001: top-level result shape", () => {
     it("returns all documented top-level keys for a valid scenario", () => {
-      // REQ-PREV-001: MethodPreviewResult must have the expected shape.
       const method = compileOrThrow(validDraft());
 
       const result = runMethodPreview(
@@ -204,7 +172,6 @@ describe("runMethodPreview", () => {
         { engine: fakeEngine },
       );
 
-      // All documented keys present (no extra hidden shape)
       expect(result).toSatisfy(
         (r: unknown) => r !== null && typeof r === "object",
       );
@@ -222,7 +189,6 @@ describe("runMethodPreview", () => {
     });
 
     it("scenarioKey in result matches the scenario key passed in", () => {
-      // REQ-PREV-001: scenarioKey must echo the scenario.key value.
       const method = compileOrThrow(validDraft());
 
       const result = runMethodPreview(
@@ -239,7 +205,6 @@ describe("runMethodPreview", () => {
     });
 
     it("formulaResults carries key, value, normalizedFormula and formulaFingerprint", () => {
-      // REQ-PREV-001: each FormulaPreviewResult has all documented sub-fields.
       const method = compileOrThrow(validDraft());
 
       const result = runMethodPreview(
@@ -254,40 +219,20 @@ describe("runMethodPreview", () => {
 
       expect(result.formulaResults).toHaveLength(1);
       const formulaResult = result.formulaResults[0];
-      // Type-narrowing guard — no `as` assertions
       if (!formulaResult) throw new Error("Expected a formula result");
 
       expect(typeof formulaResult.key).toBe("string");
       expect(formulaResult.key).toBe("error");
-      // value must be finite
       expect(typeof formulaResult.value).toBe("number");
       expect(typeof formulaResult.normalizedFormula).toBe("string");
       expect(typeof formulaResult.formulaFingerprint).toBe("string");
     });
   });
 
-  // REQ-PREV-002 -----------------------------------------------------------------
   describe("REQ-PREV-002: draft / non-released method preview signal", () => {
-    /**
-     * FINDING: `MethodPreviewResult` has no explicit `isPreview`, `watermark`,
-     * or similar field.  The "not a real certificate" signal is conveyed by
-     * `passed: false` combined with a non-empty `diagnostics` array when the
-     * scenario contains errors.  When the scenario is healthy the result
-     * expresses `passed: true` but there is still no watermark flag — the
-     * caller must consult the source `CompiledMethod.status` (always
-     * `"compiled"`) and the draft's workflow status (obtained separately)
-     * to decide whether to watermark a rendered output.
-     *
-     * These tests assert the OBSERVED behaviour; the spec author's intent
-     * ("flag/field that signals 'not a real certificate'") maps to
-     * `passed: false` + populated `diagnostics`.
-     */
-
     it("passed is false and diagnostics non-empty when a blocking criterion fails", () => {
-      // REQ-PREV-002: a failed preview signals "not usable as a real certificate".
       const method = compileOrThrow(validDraft());
 
-      // indication - reference = 0.5, which violates abs(error) <= 0.1
       const result = runMethodPreview(
         method,
         {
@@ -303,8 +248,6 @@ describe("runMethodPreview", () => {
     });
 
     it("passed is true and diagnostics empty when scenario has no errors", () => {
-      // REQ-PREV-002 (complementary): a fully-passing scenario has no error
-      // diagnostics, but there is still no explicit watermark field.
       const method = compileOrThrow(validDraft());
 
       const result = runMethodPreview(
@@ -325,10 +268,6 @@ describe("runMethodPreview", () => {
     });
 
     it("expectFailure scenario: passed is true when errors exist (expected failure)", () => {
-      // REQ-PREV-002: expectFailure inverts the pass/fail polarity.
-      // When a scenario is expected to fail and it does, passed === true,
-      // but diagnostics are still populated — this is the mechanism for
-      // testing invalid-input scenarios during method authoring.
       const method = compileOrThrow(validDraft());
 
       const result = runMethodPreview(
@@ -336,27 +275,21 @@ describe("runMethodPreview", () => {
         {
           key: "expected_failure",
           label: "Expected failure",
-          // Missing 'reference' input → causes an error
           inputs: { indication: "10.5" },
           expectFailure: true,
         },
         { engine: fakeEngine },
       );
 
-      // Should have accumulated error diagnostics
       expect(result.diagnostics.some((d) => d.severity === "error")).toBe(true);
-      // With expectFailure, passed flips to true when errors exist
       expect(result.passed).toBe(true);
     });
   });
 
-  // REQ-PREV-003 -----------------------------------------------------------------
   describe("REQ-PREV-003: acceptance-criterion outcome reflected in result", () => {
     it("acceptanceCriteriaResults reflects pass for inputs within tolerance", () => {
-      // REQ-PREV-003: criterion result included and correct for a passing case.
       const method = compileOrThrow(validDraft());
 
-      // error = 10.02 - 10 = 0.02, abs(0.02) <= 0.1 → PASS
       const result = runMethodPreview(
         method,
         {
@@ -374,16 +307,13 @@ describe("runMethodPreview", () => {
       expect(cr.key).toBe("max_error");
       expect(cr.passed).toBe(true);
       expect(cr.severity).toBe("blocking");
-      // message preserved from the method definition
       expect(typeof cr.message).toBe("string");
       expect(cr.message.length).toBeGreaterThan(0);
     });
 
     it("acceptanceCriteriaResults reflects fail for inputs outside tolerance", () => {
-      // REQ-PREV-003: criterion result included and correct for a failing case.
       const method = compileOrThrow(validDraft());
 
-      // error = 10.5 - 10 = 0.5, abs(0.5) <= 0.1 → FAIL
       const result = runMethodPreview(
         method,
         {
@@ -402,7 +332,6 @@ describe("runMethodPreview", () => {
     });
 
     it("a failed blocking criterion produces a BLOCKING_ACCEPTANCE_CRITERION_FAILED diagnostic", () => {
-      // REQ-PREV-003: the diagnostic code for a failing blocking criterion.
       const method = compileOrThrow(validDraft());
 
       const result = runMethodPreview(
@@ -423,7 +352,6 @@ describe("runMethodPreview", () => {
     });
 
     it("a warning criterion failure does not block the overall pass", () => {
-      // REQ-PREV-003: warning-severity criteria do not set overall passed to false.
       const warningDraft = validDraft({
         acceptanceCriteria: [
           {
@@ -437,7 +365,6 @@ describe("runMethodPreview", () => {
       });
       const method = compileOrThrow(warningDraft);
 
-      // error = 0.05, exceeds the 0.01 warning limit but is not blocking
       const result = runMethodPreview(
         method,
         {
@@ -453,18 +380,14 @@ describe("runMethodPreview", () => {
 
       expect(cr.passed).toBe(false);
       expect(cr.severity).toBe("warning");
-      // No blocking error in diagnostics → overall passes
       expect(result.passed).toBe(true);
     });
   });
 
-  // REQ-PREV-004 -----------------------------------------------------------------
   describe("REQ-PREV-004: invalid / incomplete method — guarded error state", () => {
     it("returns a non-throwing result with error diagnostic when a required scalar input is missing", () => {
-      // REQ-PREV-004: missing required input → error diagnostic, no throw.
       const method = compileOrThrow(validDraft());
 
-      // 'reference' is required but omitted
       const result = runMethodPreview(
         method,
         {
@@ -481,7 +404,6 @@ describe("runMethodPreview", () => {
     });
 
     it("formulaResults is empty (or partial) when required inputs are missing", () => {
-      // REQ-PREV-004: formula evaluation is skipped / fails when inputs absent.
       const method = compileOrThrow(validDraft());
 
       const result = runMethodPreview(
@@ -494,17 +416,12 @@ describe("runMethodPreview", () => {
         { engine: fakeEngine },
       );
 
-      // The formula depends on missing inputs → must not produce a value
-      // and must not throw.  The result is a failed preview with diagnostics.
       expect(result.passed).toBe(false);
       const errorCodes = result.diagnostics.map((d) => d.code);
-      // At minimum a formula error is recorded
       expect(errorCodes.length).toBeGreaterThan(0);
     });
 
     it("returns an empty acceptanceCriteriaResults when the method has no criteria", () => {
-      // REQ-PREV-004 (guard on empty state): a no-criteria method produces
-      // an empty acceptanceCriteriaResults and passes cleanly.
       const noCriteriaDraft = validDraft({ acceptanceCriteria: [] });
       const method = compileOrThrow(noCriteriaDraft);
 
@@ -523,8 +440,6 @@ describe("runMethodPreview", () => {
     });
 
     it("returns empty arrays for formula and criteria results when the method has no formulas or criteria", () => {
-      // REQ-PREV-004: a minimal method with no formulas or criteria still
-      // returns the full result shape with empty arrays.
       const minimalDraft = validDraft({
         formulas: [],
         acceptanceCriteria: [],
@@ -549,10 +464,8 @@ describe("runMethodPreview", () => {
     });
   });
 
-  // REQ-PREV-005 -----------------------------------------------------------------
   describe("REQ-PREV-005: determinism — identical inputs yield deep-equal output", () => {
     it("two calls with the same method and scenario produce deep-equal results", () => {
-      // REQ-PREV-005: no hidden Date.now() or Math.random() in the render path.
       const method = compileOrThrow(validDraft());
       const scenario = {
         key: "determinism_check",
@@ -570,7 +483,6 @@ describe("runMethodPreview", () => {
     });
 
     it("two calls with different input values produce different formula results", () => {
-      // REQ-PREV-005 (complementary guard): confirms test is not trivially tautological.
       const method = compileOrThrow(validDraft());
       const opts = { engine: fakeEngine } satisfies Parameters<
         typeof runMethodPreview
@@ -595,14 +507,12 @@ describe("runMethodPreview", () => {
         opts,
       );
 
-      // The formula values must differ (0.02 vs 0.05)
       const v1 = result1.formulaResults[0]?.value;
       const v2 = result2.formulaResults[0]?.value;
       expect(v1).not.toEqual(v2);
     });
 
     it("determinism holds for a table-row formula method", () => {
-      // REQ-PREV-005: extended to row-scoped formulas (array outputs).
       const tableRowDraft = validDraft({
         inputs: [
           {
@@ -661,11 +571,8 @@ describe("runMethodPreview", () => {
     });
   });
 
-  // Additional cross-cutting characterization -----------------------------------
   describe("additional characterization: calibrationPhases option", () => {
     it("options.calibrationPhases overrides scenario.calibrationPhases when both are provided", () => {
-      // Characterization of the precedence rule:
-      // options.calibrationPhases ?? scenario.calibrationPhases
       const phaseDraft = validDraft({
         inputs: [
           {
@@ -716,7 +623,6 @@ describe("runMethodPreview", () => {
       });
       const method = compileOrThrow(phaseDraft);
 
-      // Scenario says "before_and_after" but options overrides to "after_only"
       const result = runMethodPreview(
         method,
         {
@@ -737,7 +643,6 @@ describe("runMethodPreview", () => {
         },
       );
 
-      // With "after_only" the before_error formula must be skipped
       const keys = result.formulaResults.map((r) => r.key);
       expect(keys).not.toContain("before_error");
       expect(keys).toContain("after_error");

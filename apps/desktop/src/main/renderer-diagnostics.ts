@@ -4,7 +4,6 @@ export function formatErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Forward what the renderer reports about itself to the desktop log. */
 export function installRendererDiagnostics(window: BrowserWindow) {
   window.webContents.on("did-fail-load", (_event, ...details) => {
     const [errorCode, errorDescription, validatedURL, isMainFrame] = details;

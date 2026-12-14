@@ -1,8 +1,3 @@
--- Backoffice account tasks: first-class, assignable, due-dated operator tasks
--- per account, superseding the single free-text customer-success `nextAction`.
--- The substrate for onboarding / migration / dunning / go-live playbook motions
--- and the operator "my day" worklist. Additive only.
-
 CREATE TABLE "account_task" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

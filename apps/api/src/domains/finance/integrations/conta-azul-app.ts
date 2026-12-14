@@ -17,12 +17,6 @@ import {
   resolveContaAzulRedirectUri,
 } from "./conta-azul-oauth";
 
-// A self-hosted server has no shared Conta Azul application, so a laboratory
-// registers its own on Conta Azul's developer portal (instant, no review) and
-// saves the Client ID and Secret here. A server that sets CONTA_AZUL_CLIENT_ID
-// and CONTA_AZUL_CLIENT_SECRET supplies one for every laboratory instead; a
-// laboratory's own application takes precedence over it.
-
 type ContaAzulAppSource = "organization" | "server";
 
 export interface ContaAzulAppSummary {
@@ -71,7 +65,6 @@ async function resolveContaAzulAppCredentials(
   return server ? { source: "server", ...server } : null;
 }
 
-/** The OAuth configuration for a laboratory, or null when it has no application. */
 export async function resolveContaAzulOAuthConfig(params: {
   organizationId: string;
   env: ContaAzulOAuthEnv;
@@ -95,7 +88,6 @@ export async function requireContaAzulOAuthConfig(params: {
   return config;
 }
 
-/** What settings shows: never the secret, only its last four characters. */
 export async function getContaAzulAppSummary(params: {
   organizationId: string;
   env: ContaAzulOAuthEnv;
@@ -169,7 +161,6 @@ export async function saveContaAzulAppCredentials(
     });
 }
 
-/** Returns whether the laboratory had an application of its own to remove. */
 export async function deleteContaAzulAppCredentials(
   params: {
     organizationId: string;

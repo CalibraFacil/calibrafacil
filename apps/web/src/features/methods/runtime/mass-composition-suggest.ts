@@ -7,10 +7,6 @@ import {
   type MassUnit,
 } from './mass-composition-utils'
 
-/**
- * Builds a composition item from a selectable option, dropping the
- * display-only `optionLabel`. Mirrors the manual add flow in the cell.
- */
 export function massCompositionItemFromOption(
   option: MassCompositionOption,
   quantity: number,
@@ -19,7 +15,6 @@ export function massCompositionItemFromOption(
   return { ...item, quantity }
 }
 
-/** Converts an option's certified value into `targetUnit` (null if unsupported). */
 export function optionValueIn(
   option: MassCompositionOption,
   targetUnit: MassUnit,
@@ -39,11 +34,6 @@ function optionUncertaintyIn(
   return converted == null ? Number.POSITIVE_INFINITY : Math.abs(converted)
 }
 
-/**
- * Sorts options descending by converted value. Options with an unsupported
- * unit (null value) sink to the end but stay in the list. Stable tie-break:
- * lower converted uncertainty first, then original order.
- */
 export function sortMassOptionsDesc(
   options: MassCompositionOption[],
   targetUnit: MassUnit,
@@ -70,11 +60,8 @@ export function sortMassOptionsDesc(
 
 export interface MassCompositionSuggestion {
   items: MassCompositionItem[]
-  /** Total composed value, expressed in the target unit. */
   total: number
-  /** total - target, in the target unit. */
   delta: number
-  /** Whether the total matches the target within floating-point tolerance. */
   exact: boolean
 }
 
@@ -87,21 +74,11 @@ interface SuggestionCandidate {
   profileClass: string | null
 }
 
-/**
- * Selects which reference-weight accuracy class is appropriate for a point.
- * `preferredClass` (from method/asset config) wins when its weights exist;
- * otherwise weights are kept only when their maximum permissible error is small
- * relative to the instrument resolution (EURAMET cg-18 style ⅓ rule), and the
- * coarsest acceptable class is preferred so fine weights aren't wasted.
- */
 export interface MassClassCriteria {
-  /** Instrument resolution at the point, in the target unit. */
   resolution?: number | null
-  /** Explicit accuracy class to restrict to (e.g. "M1"). */
   preferredClass?: string | null
 }
 
-/** Reference weight MPE should be ≤ this fraction of the instrument's at load. */
 const REFERENCE_WEIGHT_MPE_FRACTION = 1 / 3
 
 function normalizeClass(value: string | null | undefined): string | null {
@@ -121,7 +98,6 @@ function optionMaxErrorIn(
   return converted == null ? null : converted
 }
 
-/** Coarser (larger maxError) first, so fine classes aren't burned needlessly. */
 function byCoarsestClass(
   a: SuggestionCandidate,
   b: SuggestionCandidate,
@@ -151,7 +127,6 @@ function selectEligibleCandidates(
     resolution > 0
   ) {
     const limit = resolution * REFERENCE_WEIGHT_MPE_FRACTION
-    // Drop weights too coarse for this resolution; keep unknown-error weights.
     const appropriate = candidates.filter(
       (candidate) => candidate.maxError == null || candidate.maxError <= limit,
     )
@@ -176,17 +151,6 @@ function candidateAvailability(option: MassCompositionOption): number {
   return Number.POSITIVE_INFINITY
 }
 
-/**
- * Suggests a weight composition that reaches `target` (in `targetUnit`) using
- * the available options.
- *
- * Strategy: restrict to the accuracy class appropriate for the point (see
- * {@link selectEligibleCandidates}), then prefer a single exact-match option;
- * otherwise a largest-first greedy decomposition with one closest-over
- * refinement step. This is NOT an optimal knapsack solver — it is tuned for the
- * canonical 1-2-5 weight series where greedy is optimal, and the technician can
- * always edit the result.
- */
 export function suggestMassComposition(
   target: number,
   targetUnit: MassUnit,
@@ -230,8 +194,6 @@ export function suggestMassComposition(
     return { items, total, delta, exact: Math.abs(delta) <= tol }
   }
 
-  // Exact single-option preference (a single 2 kg beats 2× 1 kg); among equals,
-  // the coarsest appropriate class.
   const exactSingles = candidates
     .filter((candidate) => Math.abs(candidate.value - target) <= tol)
     .sort(byCoarsestClass)
@@ -258,8 +220,6 @@ export function suggestMassComposition(
     }
   }
 
-  // Closest-over refinement: if still short, adding one unit of the smallest
-  // available weight may land closer to the target than staying under it.
   if (remaining > tol) {
     let best: SuggestionCandidate | null = null
     for (const candidate of sorted) {
@@ -292,11 +252,6 @@ export interface QuickAddQuery {
   query: string
 }
 
-/**
- * Parses a quick-add search string. An explicit `Nx` / `N*` / `N×` prefix sets
- * the quantity; plain text (including bare digits like "10") is treated purely
- * as a filter query.
- */
 export function parseQuickAdd(input: string): QuickAddQuery {
   const match = input.trim().match(/^(\d{1,3})\s*[x*×]\s*(.*)$/i)
   if (match) {
@@ -320,7 +275,6 @@ function formatDeltaNumber(value: number): string {
   return String(Number(value.toPrecision(10)))
 }
 
-/** Describes how a composed total compares to the target, in the UI language. */
 export function describeMassDelta(
   total: number,
   target: number | null,

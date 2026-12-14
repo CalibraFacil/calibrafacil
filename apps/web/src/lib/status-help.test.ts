@@ -1,16 +1,3 @@
-/**
- * Ties every status-help sentence to its state machine, so a sentence that tells the reader the
- * wrong next step fails here (as the first CAPA "Verificação" sentence would have: it said the
- * effectiveness check was still pending, but `verify` only runs from IMPLEMENTATION).
- *
- * For each lifecycle, `STEPS` lists the phrases a sentence uses to name a next step and the move
- * each phrase claims (a command, a target state, or both). Three rules follow:
- *   1. every step a sentence names is a legal move from that state in the machine;
- *   2. every state with a way forward names at least one of its moves, except the moves listed in
- *      `UNSTATED` (exception paths such as cancel, edits that keep the state, system retries);
- *   3. a state no command leaves never says something is still pending.
- * The people a job sentence names are checked against the role definitions (`@calibra-facil/auth`).
- */
 import {
   rolesAllowedTo,
   type CalibrationAction,
@@ -46,7 +33,6 @@ type Lifecycle = {
   sentences: Readonly<Record<string, string>>
   transitions: readonly Transition<string, string>[]
   steps: readonly Step[]
-  /** Commands a sentence may leave out (named with the reason in the table below). */
   unstated: readonly string[]
 }
 
@@ -67,10 +53,6 @@ const JOB_MACHINE = defineStateMachine({
   transitions: JOB_TRANSITIONS,
 })
 
-/**
- * The certificate lifecycle is derived from events, not a machine table; this is the table its
- * module comment draws (amendment, withdraw, reinstate), checked against the derivation below.
- */
 const CERTIFICATE_TRANSITIONS: Transition<string, string>[] = [
   { from: null, command: 'issue', to: 'ISSUED' },
   { from: 'ISSUED', command: 'amend', to: 'SUPERSEDED' },
@@ -93,8 +75,6 @@ const LIFECYCLES: Record<keyof typeof STATUS_HELP, Lifecycle> = {
       [/emite de novo/, { command: 'retry_render' }],
       [/por retificação/, { command: 'amend' }],
     ],
-    // cancel: the exception path; edit/assign keep the status; a failed render and a reverted
-    // approval are the system's own recoveries, not someone's next step.
     unstated: ['cancel', 'edit', 'assign', 'fail_render', 'revert_approval'],
   },
   serviceOrder: {
@@ -115,8 +95,6 @@ const LIFECYCLES: Record<keyof typeof STATUS_HELP, Lifecycle> = {
       [/encerrar a OS/, { command: 'close' }],
       [/reaberta/, { command: 'reopen' }],
     ],
-    // set_status is the manual one-step change from almost every stage; send_quote and cancel are
-    // possible from every open stage. The sentences name the main path.
     unstated: ['set_status', 'send_quote', 'cancel', 'finish_repair'],
   },
   serviceOrderQuote: {
@@ -136,8 +114,6 @@ const LIFECYCLES: Record<keyof typeof STATUS_HELP, Lifecycle> = {
       [/volta(r)? a ativo/i, { to: 'ACTIVE' }],
       [/pode ser revertida/, { command: 'set_status' }],
     ],
-    // A free classification (every status to every other): no state has a next step it must name;
-    // rule 1 still checks the moves a sentence does name.
     unstated: ['set_status'],
   },
   referenceStandard: {
@@ -154,7 +130,6 @@ const LIFECYCLES: Record<keyof typeof STATUS_HELP, Lifecycle> = {
       [/aguardando a revisão técnica/, { command: 'technical_review' }],
       [/aprovação da qualidade para publicar/, { command: 'publish' }],
     ],
-    // return_to_draft is the exception path; archive/supersede end a published version.
     unstated: ['edit', 'return_to_draft', 'archive', 'supersede'],
   },
   calibrationRequest: {
@@ -193,7 +168,6 @@ const LIFECYCLES: Record<keyof typeof STATUS_HELP, Lifecycle> = {
     sentences: STATUS_HELP.certificate,
     transitions: CERTIFICATE_TRANSITIONS,
     steps: [[/restabelecido/, { command: 'reinstate' }]],
-    // A certificate in force or superseded stays so unless someone withdraws or amends it.
     unstated: ['amend', 'withdraw'],
   },
   visit: {
@@ -203,7 +177,6 @@ const LIFECYCLES: Record<keyof typeof STATUS_HELP, Lifecycle> = {
       [/confirma a data/, { command: 'confirm' }],
       [/conclui a visita/, { command: 'complete' }],
     ],
-    // start and settle follow the visit's jobs; edit keeps the status; cancel is the exception.
     unstated: ['start', 'settle', 'edit', 'cancel'],
   },
 }
@@ -221,7 +194,6 @@ function stepsIn(lifecycle: Lifecycle, sentence: string) {
   return lifecycle.steps.filter(([phrase]) => phrase.test(sentence))
 }
 
-/** Moves out of `from` to another state that a sentence is expected to name. */
 function forwardMoves(lifecycle: Lifecycle, from: string) {
   return lifecycle.transitions.filter(
     (transition) =>
@@ -330,7 +302,6 @@ describe('the facts behind the regulated sentences', () => {
 })
 
 describe('the people the job sentences name hold the permission', () => {
-  /** A word a job sentence uses for a person, and the actions that person is said to take. */
   const PEOPLE: ReadonlyArray<
     readonly [RegExp, readonly CalibrationAction[], 'technician' | 'approver']
   > = [

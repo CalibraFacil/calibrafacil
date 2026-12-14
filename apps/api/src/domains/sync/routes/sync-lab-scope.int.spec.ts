@@ -1,32 +1,3 @@
-/**
- * sync-lab-scope.int.spec.ts: desktop sync under row-level security.
- *
- * The push, the pull and both bootstraps resolve ONE laboratory from the device's
- * session and run every statement in a transaction that names it (the event's own
- * transaction for a push, `orgDb(lab).transaction` for the reads). Real Postgres,
- * real sync middleware (only the better-auth session, the queue and the
- * notifications are faked). Like the other sync specs this file runs as the owner
- * in the integration tier and is replayed as `calibra_app` by
- * `pnpm --filter @calibra-facil/api rls:shadow-report --files ...`; the change-log
- * triggers are also exercised here directly on a `calibra_app` connection.
- *
- *   REQ-18I-PUSH-1  a device of laboratory A cannot write into, execute on or read from
- *                   laboratory B by the ids a payload names; nothing is written anywhere
- *   REQ-18I-PUSH-2  an event naming another laboratory or another laboratory's unit is
- *                   refused before it is looked at
- *   REQ-18I-PUSH-3  the applied-events ledger and the local-to-cloud id mapping are per
- *                   laboratory
- *   REQ-18I-PUSH-4  an event that fails mid-apply leaves nothing: no claim, no write, no
- *                   audit row and no change-log entry
- *   REQ-18I-PULL-1  a pull (protocol 3, even with another laboratory's cursor)
- *                   and every bootstrap carry only the laboratory's rows
- *   REQ-18I-LOG-1   the change-log triggers append entries of the writing laboratory when
- *                   the writer is `calibra_app`; a write of another laboratory's row is
- *                   refused and logs nothing; the global asset-type catalog is not
- *                   writable by a laboratory session
- *   REQ-18I-ATT-1   an attachment of another laboratory's partition is neither signed
- *                   nor completed
- */
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
@@ -77,7 +48,6 @@ const JSON_HEADERS = { "content-type": "application/json" };
 
 type Lab = Awaited<ReturnType<typeof seedLab>>;
 
-/** A laboratory with an admin, a customer, an instrument, a service and one IN_PROGRESS job. */
 async function seedLab(orgId: string) {
   const org = await seedOrg({ orgId, userId: `tech-${orgId}`, role: "admin" });
   const seeded = await seedJobForOrg({
@@ -199,7 +169,6 @@ async function countRows(
   return rows[0]?.n ?? 0;
 }
 
-/** What a foreign device could have touched in laboratory `lab`: every count and the rows themselves. */
 async function snapshotOf(lab: Lab) {
   const [instrument] = await db
     .select()
@@ -249,9 +218,7 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
     const aBefore = await snapshotOf(a);
 
     const events = [
-      // B's customer in a new instrument.
       createAssetEventFor(a, b, "evt-ls-create-asset", "LS-FOREIGN"),
-      // B's job executed and submitted.
       wireEvent(a, {
         eventId: "evt-ls-exec",
         entityType: "calibration_job",
@@ -278,7 +245,6 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
           ...EXECUTION_STAMP,
         },
       }),
-      // A service-order intake over B's instrument and customer.
       wireEvent(a, {
         eventId: "evt-ls-intake",
         entityType: "service_order",
@@ -305,7 +271,6 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
     expect(codeOf("evt-ls-create-asset")).toBe("DOMAIN_VALIDATION_FAILED");
     expect(codeOf("evt-ls-intake")).toBe("DOMAIN_VALIDATION_FAILED");
 
-    // Nothing of laboratory B moved, and laboratory A gained no row either.
     expect(await snapshotOf(b)).toEqual(bBefore);
     expect(await snapshotOf(a)).toEqual(aBefore);
   });
@@ -361,7 +326,6 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
     ]);
     for (const claim of claims) expect(claim.appliedAt).not.toBeNull();
 
-    // A's replay applies nothing again; B's instrument is not A's and vice versa.
     const replay = await push(a, [
       createAssetEvent(a, "evt-ls-shared", "LS-SHARED-A"),
     ]);
@@ -378,7 +342,6 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
 
   it("REQ-18I-PUSH-3: a local id mapped by laboratory B means nothing to laboratory A's device: A's event with the same local id creates A's own instrument", async () => {
     const { a, b } = await seedWorld();
-    // B's device creates the instrument under its local id...
     const created = await push(b, [
       createAssetEvent(b, "evt-ls-map-b", "LS-MAP", "local-asset-shared"),
     ]);
@@ -389,8 +352,6 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
       .from(asset)
       .where(eq(asset.tag, "LS-MAP"));
 
-    // ...and A's device creates "the same" local id: A has no mapping for it, so it is a
-    // new instrument of A, not B's answered back.
     const body = await push(a, [
       createAssetEvent(a, "evt-ls-map-a", "LS-MAP-A", "local-asset-shared"),
     ]);
@@ -432,7 +393,6 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
       }),
     ]);
 
-    // The failed event: nothing.
     expect(
       await db.select().from(asset).where(eq(asset.tag, "LS-FAIL")),
     ).toEqual([]);
@@ -448,7 +408,6 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
         .from(assetAuditLog)
         .where(sql`${assetAuditLog.changes}::text like '%LS-FAIL%'`),
     ).toEqual([]);
-    // Its trigger-written change-log entry rolled back with it; the neighbour's is there.
     const logAfter = await changeLogEntries(A, "asset");
     const [ok] = await db
       .select({ id: asset.id })
@@ -533,10 +492,6 @@ async function changeLogEntries(
   );
   return rows;
 }
-
-// ---------------------------------------------------------------------------
-// Pull and bootstrap
-// ---------------------------------------------------------------------------
 
 type Pull = z.infer<typeof syncPullResponseSchema>;
 
@@ -642,16 +597,12 @@ describe("REQ-18I-PULL: a device reads only its own laboratory", () => {
       ),
     ).toBe(false);
 
-    // B's cursor now names B's scope, so A pulling with it is
-    // told to bootstrap again...
     loginAs({ userId: a.userId, organizationId: a.orgId });
     const refused = await syncRouter.request(
       `/pull?protocolVersion=3&cursor=${encodeURIComponent(bStart)}`,
       { headers: { "x-active-unit-id": String(a.unitId) } },
     );
     expect(refused.status).toBe(409);
-    // ...and without the scope part (an older cursor) it is a position in the
-    // shared transaction order, not a key to B's rows.
     const bPosition = bStart.split("|").slice(0, 3).join("|");
     const withForeignCursor = await pullAll(a, bPosition);
     const foreign = withForeignCursor.events.filter(
@@ -682,15 +633,9 @@ describe("REQ-18I-PULL: a device reads only its own laboratory", () => {
     expect(customers).not.toContain(b.customerId);
     expect(customers).not.toContain(extra);
     expect(JSON.stringify(pages)).not.toContain("Cliente B");
-    // Every row names its laboratory; the global asset-type catalog (a slug) is the
-    // only place laboratory B's seed may show.
     expect(JSON.stringify(pages)).not.toContain(`"organizationId":"${B}"`);
   });
 });
-
-// ---------------------------------------------------------------------------
-// Change-log triggers as calibra_app
-// ---------------------------------------------------------------------------
 
 describe("REQ-18I-LOG: the change-log triggers under calibra_app", () => {
   it("REQ-18I-LOG-1 [HIGH RISK]: writes of laboratory A's session append entries of laboratory A (upsert, tombstone), and nothing lands in laboratory B's log", async () => {
@@ -736,7 +681,6 @@ describe("REQ-18I-LOG: the change-log triggers under calibra_app", () => {
     for (const entry of entries) expect(entry.organization_id).toBe(A);
     expect(await changeLogEntries(B)).toEqual(bBefore);
 
-    // And the rows are what the trigger said: B's instrument is untouched.
     const [bAsset] = await db
       .select()
       .from(asset)
@@ -750,7 +694,6 @@ describe("REQ-18I-LOG: the change-log triggers under calibra_app", () => {
     const aBefore = await changeLogEntries(A);
     const bBefore = await changeLogEntries(B);
 
-    // The row is invisible: the update touches nothing.
     const touched = await app.db.transaction(async (tx) => {
       await setTransactionOrganization(tx, A);
       return tx
@@ -761,7 +704,6 @@ describe("REQ-18I-LOG: the change-log triggers under calibra_app", () => {
     });
     expect(touched).toEqual([]);
 
-    // A new row of B written in A's session is refused by WITH CHECK.
     const intruder = app.db.transaction(async (tx) => {
       await setTransactionOrganization(tx, A);
       await tx.insert(customer).values({
@@ -798,7 +740,6 @@ describe("REQ-18I-LOG: the change-log triggers under calibra_app", () => {
 
 let clientCounter = 0;
 
-/** A CLIENT organization the owner seeds for a customer the app-role session inserts. */
 async function clientOrganizationFor(): Promise<string> {
   clientCounter += 1;
   const id = `client-ls-${clientCounter}-${Math.random().toString(36).slice(2, 7)}`;
@@ -808,10 +749,6 @@ async function clientOrganizationFor(): Promise<string> {
   );
   return id;
 }
-
-// ---------------------------------------------------------------------------
-// Attachments
-// ---------------------------------------------------------------------------
 
 describe("REQ-18I-ATT: attachments stay in the laboratory's partition", () => {
   const R2_ENV = {

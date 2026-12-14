@@ -46,17 +46,9 @@ type CreateCalibrationJobParams = {
   ipAddress?: string | null;
   sourceRequestId?: number;
   sourceRequestItemId?: number;
-  // The repair service order this calibration is being opened
-  // from (flagged calibrationRequiredAfterRepair). Persisted as the back-link on
-  // the job. Re-validated to be in the caller's organization before persisting;
-  // a cross-tenant id is dropped to null rather than linked.
   sourceServiceOrderId?: number | null;
   executor: JobDbExecutor;
-  // On-site (calibração in loco): pre-freeze the calibration location to the
-  // customer's site so the technician doesn't re-enter it during execution.
   onsiteLocation?: { addressText: string; notes?: string | null } | null;
-  // The scheduled on-site visit this job belongs to, when converted from an
-  // on-site request.
   visitId?: number | null;
 };
 
@@ -136,11 +128,6 @@ function validatePublishedMethodCompiledArtifact(methodData: {
   }
 }
 
-/**
- * Creates the calibration job on `params.executor`, the raw transaction of the
- * caller's `withOrg` (`ctx.tx`): the advisory lock and the certificate
- * numbering run raw SQL the org-bound handle cannot express.
- */
 export async function createCalibrationJob(params: CreateCalibrationJobParams) {
   const { executor } = params;
   const [assetData] = await executor
@@ -181,8 +168,6 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     throw invalid("invalid_request", "Ativo foi removido");
   }
 
-  // Another tenant's asset answers exactly like a missing one: the sequential
-  // asset id must not be an existence oracle across organizations.
   if (assetData.labOrganizationId !== params.organizationId) {
     throw notFound("asset_not_found", "Ativo nao encontrado");
   }
@@ -261,7 +246,6 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
   }
 
   if (params.technicianId) {
-    // The same two questions as `POST /jobs/:id/assign` (commands/technician-assignment.ts).
     if (
       !(await isAssignableTechnician(
         {
@@ -371,9 +355,6 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     dueDate = addLabBusinessDays(new Date(), serviceData.tat, labZone);
   }
 
-  // Record the source repair OS, but only if it belongs to the caller's
-  // organization. A cross-tenant id is silently dropped to null so the link can
-  // never point across the tenant boundary.
   let sourceServiceOrderId: number | null = null;
   if (params.sourceServiceOrderId) {
     const [sourceOrder] = await executor
@@ -390,12 +371,7 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
         ),
       )
       .limit(1)
-      // Serialised with the order's billing on its row lock: opened while the
-      // order is being billed, the calibration either waits and is refused
-      // (the document is written) or commits first and the billing charges it.
       .for("update");
-    // The order bills its calibrations (spec §3.6): once its document is
-    // written, a calibration opened from it would never be charged.
     if (sourceOrder) {
       await assertServiceOrderTakesCalibrations(
         executor,

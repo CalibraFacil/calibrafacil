@@ -3,11 +3,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// styles.css tells Tailwind to skip the @calibra-facil/ui components the portal
-// never renders (`@source not ...`), which keeps their utilities out of the
-// render-blocking CSS. The failure mode is silent: import one of them later and
-// it renders unstyled. This guard turns that into a failing test.
-
 const srcDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 function sourceFiles(dir: string): string[] {
@@ -30,7 +25,6 @@ function excludedUiComponents(): string[] {
       names.push(...group[1].split(",").map((name) => name.trim()));
       continue;
     }
-    // A single helper such as `record-styles.ts`.
     const single = /^([a-z-]+)\.tsx?$/.exec(target);
     if (single?.[1]) names.push(single[1]);
   }
@@ -63,14 +57,12 @@ const componentsDir = join(
   "components",
 );
 
-/** The component plus every sibling file it imports, transitively. */
 function withDependencies(name: string, seen = new Set<string>()): Set<string> {
   if (seen.has(name)) return seen;
   seen.add(name);
   const file = [`${name}.tsx`, `${name}.ts`]
     .map((candidate) => join(componentsDir, candidate))
     .find((candidate) => existsSync(candidate));
-  // `utils`, `status-tone`, `panel-styles`, ... live outside components/.
   if (!file) return seen;
   const text = readFileSync(file, "utf8");
   for (const match of text.matchAll(/from ["']\.\/([a-z-]+)["']/g)) {

@@ -1,15 +1,9 @@
 export type ClientErrorContext = {
-  /** Which frontend raised it. */
   app: "web" | "portal";
   route: string;
   componentStack?: string | null;
 };
 
-/**
- * Self-hosted error reporting: one structured line on the browser console
- * (collectable by whatever the operator runs), no third-party SDK and no
- * network call. Never throws, so a failing report cannot mask the crash.
- */
 export function reportClientError(
   error: unknown,
   { app, route, componentStack }: ClientErrorContext,
@@ -27,7 +21,5 @@ export function reportClientError(
         timestamp: new Date().toISOString(),
       }),
     );
-  } catch {
-    // Reporting must never throw out of the router's error handler.
-  }
+  } catch {}
 }

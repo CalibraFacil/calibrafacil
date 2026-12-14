@@ -1,8 +1,3 @@
-/**
- * REQ-B4A-2: `reencrypt-signing-credentials` rewraps every signing credential
- * under the current KEK and migrates the legacy rows; it is idempotent and has a
- * dry run. Real database; the sweep runs on the owner path (systemDb).
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -30,9 +25,7 @@ const NEW_KEY = generateMasterKey();
 const P12 = Buffer.from("fixture-p12-bytes-\u0000\u0001\u0002ÿ", "binary");
 const PASSWORD = "senha-do-certificado";
 
-// Before the rotation: only the old key, id k1.
 const oldRing = createSigningKeyring({ currentKey: OLD_KEY, currentId: "k1" });
-// After: the new key is current (k2) and the old one is still configured.
 const rotatedRing = createSigningKeyring({
   currentKey: NEW_KEY,
   currentId: "k2",
@@ -156,7 +149,6 @@ describe("reencrypt-signing-credentials", () => {
       ["S-K1", "rewrapped", "k1"],
       ["S-K2", "unchanged", "k2"],
     ]);
-    // Nothing written: rows are byte-identical, no audit rows.
     expect(await rows()).toEqual(before);
     expect(await db.select().from(organizationComplianceAuditLog)).toHaveLength(
       0,
@@ -169,8 +161,6 @@ describe("reencrypt-signing-credentials", () => {
     const underK1 = await seedCredential(org, "S-K1", "under-k1");
     const underK2 = await seedCredential(org, "S-K2", "under-k2");
 
-    // Before the sweep every row still decrypts (legacy included) with the
-    // rotated ring: no lockout while the previous key is configured.
     for (const row of [legacy, underK1, underK2]) {
       const opened = opens(row, rotatedRing);
       expect(opened.password).toBe(PASSWORD);
@@ -195,19 +185,15 @@ describe("reencrypt-signing-credentials", () => {
       expect(row.kekId, row.serialNumber).toBe("k2");
       expect(row.custodyFormatVersion).toBe(CREDENTIAL_FORMAT_ENVELOPE);
       expect(row.encryptedP12.startsWith("enc:v2:k2:")).toBe(true);
-      // The previous key can be dropped: every row opens with the new one alone.
       const opened = opens(row, onlyNew);
       expect(opened.password).toBe(PASSWORD);
       expect(opened.p12.equals(P12)).toBe(true);
     }
-    // The row that was already under k2 was not rewritten.
     expect(after.find((row) => row.serialNumber === "S-K2")).toEqual(underK2);
-    // The others got fresh ciphertext (new data keys).
     expect(
       after.find((row) => row.serialNumber === "S-K1")?.encryptedP12,
     ).not.toBe(underK1.encryptedP12);
 
-    // Audit: one platform-actor row per re-encrypted credential, no secrets.
     const audit = await db
       .select()
       .from(organizationComplianceAuditLog)
@@ -249,8 +235,6 @@ describe("reencrypt-signing-credentials", () => {
     const org = await seedOrg({ orgId: "org-fail", role: "admin" });
     const other = await seedOrg({ orgId: "org-fail-other", role: "admin" });
     await seedCredential(org, "S-GOOD", "legacy");
-    // Sealed for ANOTHER organization's binding, stored under this one: the AAD
-    // does not match, so it must never be "repaired" silently.
     const broken = await seedCredential(org, "S-BROKEN", "under-k1", {
       organizationId: other.orgId,
       unitId: other.unitId,

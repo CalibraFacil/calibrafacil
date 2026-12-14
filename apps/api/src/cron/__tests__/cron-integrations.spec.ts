@@ -1,12 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "../dispatch";
 
-// The integrations job runs four independent sweeps (generic HTTP, Conta Azul syncs,
-// Conta Azul polls, Omie). A failing provider must not stop the
-// others, and the run still answers each sweep's own result. The sweeps read every laboratory's
-// connections (the system path), so the integration tier's tenant guard cannot attribute them
-// to a request; the isolation is the dispatcher's own logic and is tested here with the three
-// sweeps standing in.
 const mocks = vi.hoisted(() => ({
   processScheduledIntegrationSyncs: vi.fn(),
   processScheduledContaAzulIntegrationSyncs: vi.fn(),
@@ -30,7 +24,6 @@ vi.mock("../../domains/finance/integrations", () => ({
 vi.mock("@calibra-facil/jobs-core/integrations", () => ({
   processScheduledIntegrationSyncs: mocks.processScheduledIntegrationSyncs,
 }));
-// runCron's lease: a row from the UPDATE means "lease acquired".
 vi.mock("@calibra-facil/db", () => ({
   db: { execute: vi.fn(async () => ({ rows: [{ job: "test" }] })) },
 }));

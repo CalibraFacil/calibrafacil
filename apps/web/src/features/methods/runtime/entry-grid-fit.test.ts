@@ -99,8 +99,6 @@ describe('entryValueColumnWidth: a reading is never cut', () => {
       hasPicker: true,
     })
     expect(width).toBeGreaterThanOrEqual(ENTRY_PICKER_COLUMN_MIN)
-    // Its input: the column less the cell padding and the picker, then the
-    // input's own padding and borders; 10 mono characters at 8,4 px fit.
     expect(width - 8 - 36 - 24).toBeGreaterThanOrEqual(10 * 8.4)
   })
 

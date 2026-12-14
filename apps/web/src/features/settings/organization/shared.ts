@@ -1,9 +1,5 @@
 import type { useActiveOrganization } from '@calibra-facil/auth/client'
 
-/**
- * The active organization as the settings sections read it: the Better Auth
- * organization plus the ISO 17025 / RBC columns the API persists on it.
- */
 export type ActiveOrganization = NonNullable<
   ReturnType<typeof useActiveOrganization>['data']
 > & {

@@ -13,7 +13,6 @@ import { portalApi } from "@/lib/portal-api";
 export type FleetAnalyticsParams = {
   periodMonths: number;
   bucket: FleetAnalyticsBucket;
-  /** Group cockpit: narrow the consolidated view to one unit (branch customer). */
   unitId?: number;
 };
 
@@ -29,7 +28,6 @@ async function fetchFleetAnalytics(
   });
 }
 
-/** Fleet as-found reliability analytics (EOPR) — lab verdicts, never recomputed. */
 export function useFleetAnalytics(params: FleetAnalyticsParams) {
   const keys = usePortalKeys();
   return useQuery({
@@ -39,7 +37,6 @@ export function useFleetAnalytics(params: FleetAnalyticsParams) {
   });
 }
 
-/** Matched-point as-found margin series + OLS drift regression for one asset. */
 export function useDriftSeries(assetId: number) {
   const keys = usePortalKeys();
   return useQuery({
@@ -50,10 +47,6 @@ export function useDriftSeries(assetId: number) {
   });
 }
 
-/**
- * Out-of-tolerance events in the active scope, newest first. Omit `status` to
- * fetch OPEN and ASSESSED together (the asset panel filters client-side).
- */
 export function useOotEvents(status?: OotEventStatus) {
   const keys = usePortalKeys();
   return useQuery({
@@ -72,10 +65,6 @@ type OotAssessmentInput = Parameters<
   typeof portalApi.reliability.assessOotEvent
 >[0]["body"];
 
-/**
- * Records the customer's impact assessment of an out-of-tolerance event
- * (ISO 9001:2015 §7.1.5.2): the event leaves OPEN, so the events refetch.
- */
 export function useAssessOotEvent(
   eventId: number,
   callbacks: { onSuccess: () => void; onError: (error: Error) => void },

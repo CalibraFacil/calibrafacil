@@ -6,16 +6,6 @@ import {
   type RuleModule,
 } from "../lib/rule-support.ts";
 
-// Layering rule (docs/architecture/web-frontend-architecture.md and
-// portal-frontend.md): everything depends on what changes less.
-// `apps/{web,portal}/src/{components,lib,utils,hooks}` are
-// the low layers: shared UI, helpers and hooks that every feature builds on.
-// They must not import `apps/<app>/src/features/**`, or a feature edit ripples
-// into the code every other feature depends on and the layers form a cycle.
-// A piece of a feature that a low layer needs belongs in the low layer; a
-// low-layer file that needs a feature belongs in that feature (or in the app
-// shell, `features/dashboard`). The baseline is empty: there is no allowance.
-
 const LOW_LAYER_PATTERN =
   /(^|\/)apps\/(web|portal)\/src\/(components|lib|utils|hooks)\//;
 const FEATURES_ALIAS = /^@\/features(\/|$)/;

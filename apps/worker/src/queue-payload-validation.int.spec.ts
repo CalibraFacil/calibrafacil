@@ -4,11 +4,6 @@ import { appQueueJob } from "@calibra-facil/db/schema";
 import { db, truncateAll } from "../test/integration/db";
 import { makeTestEnv } from "../test/integration/env";
 
-// Real-DB tier for typed queue payloads (REQ-Q-3). A row whose payload does not
-// parse against its job schema (or whose type is unknown) can never succeed, so
-// retrying it only burns attempts. The drain must dead-letter it at claim time
-// (FAILED, with the reason in last_error) and keep draining the rows behind it.
-
 const { workerQueue } = vi.hoisted(() => ({ workerQueue: vi.fn() }));
 
 vi.mock("@calibra-facil/jobs-core", () => ({
@@ -31,8 +26,6 @@ beforeEach(async () => {
   workerQueue.mockImplementation(async () => {});
 });
 
-// Bypasses the typed enqueue on purpose: it refuses exactly the payloads these
-// tests need (rows written by an older producer, a manual fix, a bad deploy).
 async function seedRawRow(payload: unknown): Promise<number> {
   const [row] = await withStatusRepair((tx) =>
     tx
@@ -82,7 +75,6 @@ describe("drainQueue dead-letters unparseable payloads", () => {
     expect(badRow.lastError).toContain("jobId");
     expect(log).toHaveBeenCalled();
 
-    // The handler only ever saw the valid row, with its parsed payload.
     expect(workerQueue).toHaveBeenCalledTimes(1);
     const [, message] = workerQueue.mock.calls[0] ?? [];
     expect(message).toEqual({

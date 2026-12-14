@@ -13,14 +13,6 @@ interface DataTableColumnHeaderProps<
   title: string;
 }
 
-/**
- * A sortable column title. The trigger takes the header's own type (size,
- * weight, colour), so a sortable and a plain header in one row match; a
- * negative margin keeps its text aligned with the column (on the end side for
- * a `numeric`/`align: "end"` column, with the glyph before the title). Only the sorted column shows an arrow;
- * the others show the sort glyph on hover or focus. `DataTable` sets
- * `aria-sort` on the header cell.
- */
 export function DataTableColumnHeader<TData, TValue>({
   column,
   title,
@@ -40,8 +32,6 @@ export function DataTableColumnHeader<TData, TValue>({
       size="sm"
       className={cn(
         "group/sort h-7 gap-1 px-1.5 font-[inherit] text-[length:inherit] text-inherit leading-none hover:text-foreground sm:h-7 sm:text-[length:inherit] data-[state=open]:bg-accent",
-        // On an end-aligned column the glyph sits before the title, so the
-        // title lines up with the numbers whether or not the glyph shows.
         alignEnd ? "-me-1.5 flex-row-reverse" : "-ms-1.5",
         className,
       )}

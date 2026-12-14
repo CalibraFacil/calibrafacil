@@ -1,10 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Smoke tests against a running stack (`pnpm setup:dev`, then `pnpm dev`): the
-// real API, database, storage, PDF renderer and inbox, signed in through the
-// e-mailed link. CI runs them on dependency and infrastructure changes (the
-// Safety net workflow); locally, start the stack and run
-// `pnpm --dir apps/web test:stack`.
 const webURL = process.env.STACK_WEB_URL ?? 'http://localhost:5173'
 
 export default defineConfig({

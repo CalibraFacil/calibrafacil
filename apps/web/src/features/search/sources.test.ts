@@ -83,7 +83,6 @@ describe('jobs register', () => {
       href: '/dashboard/jobs/CAL-2026-0200',
       codes: ['Certificado 2026-0142'],
     })
-    // The calibration is not repeated when only the certificate matched.
     expect(result.job?.hits).toEqual([])
   })
 
@@ -100,8 +99,6 @@ describe('jobs register', () => {
     const result = await fetcher('jobs').run('CAL-2026-0125', 10)
     expect(result.job?.hits).toHaveLength(1)
     expect(result.certificate?.hits).toEqual([])
-    // The whole certificate number, which the code does not contain, finds
-    // the certificate.
     const byCertificate = await fetcher('jobs').run(
       'Certificado CAL-2026-0125',
       10,

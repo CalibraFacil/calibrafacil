@@ -87,13 +87,6 @@ function serviceNameForType(typeSlug: string): string {
   return spec.name;
 }
 
-/**
- * Customer requests, as they arrive from the portal: a portal user of the
- * customer files them (so their name shows up in the lab's queue), and the lab
- * triages them. Two stay pending/under review (the dashboard's intake tile), two
- * on-site requests are approved and converted into scheduled visits, one is
- * declined.
- */
 export async function seedRequests(
   ctx: SeedContext,
   assets: readonly SeededAsset[],
@@ -133,7 +126,6 @@ export async function seedRequests(
   }
 
   for (const spec of REQUESTS) {
-    // The customer with the most instruments still to place.
     const [code, pool] =
       [...spareByCustomer.entries()].sort(
         (a, b) => b[1].length - a[1].length,

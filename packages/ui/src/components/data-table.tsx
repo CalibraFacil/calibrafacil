@@ -65,13 +65,6 @@ interface PaginationInfo {
   limit: number;
 }
 
-/**
- * Extra props for one body row (`getRowProps`): selection state, a roving tab
- * stop and the list keys of `useListNavigation`, a hover prefetch. A returned
- * `onKeyDown` replaces the built-in Enter/Space → `onRowClick`, a returned
- * `tabIndex` the default tab stop, and `className` joins the row's own. A
- * returned `onClick` runs before `onRowClick`, on the row's own clicks only.
- */
 export type DataTableRowProps = Omit<ComponentProps<"tr">, "children">;
 
 interface DataTableProps<TData, TValue> {
@@ -82,35 +75,14 @@ interface DataTableProps<TData, TValue> {
   isLoading?: boolean;
   onRowClick?: (row: TData) => void;
   meta?: TableMeta<TData>;
-  /** Noun used by the pagination summary (e.g. "ordens de serviço"). */
   itemName?: string;
-  /**
-   * Controlled sorting: when provided, the table stops sorting rows itself
-   * (`manualSorting`) and reports header clicks via `onSortingChange` — for
-   * server-side sorting alongside server-side pagination.
-   */
   sorting?: SortingState;
   onSortingChange?: OnChangeFn<SortingState>;
-  /** Per-row props; see {@link DataTableRowProps}. */
   getRowProps?: (row: TData) => DataTableRowProps;
-  /**
-   * Row height token (`compact` 32, `default` 40, `rich` 56 for two-line
-   * rows); omit to inherit the enclosing `ListFrame`'s.
-   */
   density?: TableDensity;
-  /**
-   * The table's accessible name. Defaults to `itemName` ("Ordens de
-   * serviço"); give one when there is no `itemName`.
-   */
   label?: string;
-  /** Skeleton rows while `isLoading` (default 5). */
   loadingRows?: number;
-  /**
-   * Replaces the table when there are no rows (an `EmptyState` with the
-   * page's copy and action). Rendered in the same card the rows would be.
-   */
   empty?: ReactNode;
-  /** Replaces the table when the list failed to load (message + retry). */
   error?: ReactNode;
 }
 
@@ -158,10 +130,6 @@ export function DataTable<TData, TValue>({
   const tableLabel = label ?? (itemName ? capitalize(itemName) : undefined);
   const scrollLabel = itemName ? t`Tabela de ${itemName}` : undefined;
 
-  // Inside a ListFrame (at any depth: a `hidden md:block` wrapper does not
-  // matter) the table draws no frame of its own (tables.css): the list
-  // frame's tray is the only one, and the toolbar, the rows and the pager
-  // read as one object.
   const frameClassName = "w-full min-w-0";
 
   const headerRow = table.getHeaderGroups().map((headerGroup) => (
@@ -182,7 +150,6 @@ export function DataTable<TData, TValue>({
             {header.isPlaceholder ? null : header.column.columnDef.header ? (
               flexRender(header.column.columnDef.header, header.getContext())
             ) : header.column.id === "actions" ? (
-              // A row-actions column still needs a header name.
               <span className="sr-only">{t`Ações`}</span>
             ) : null}
           </TableHead>
@@ -212,9 +179,6 @@ export function DataTable<TData, TValue>({
                   <TableCell
                     key={column.id}
                     numeric={column.columnDef.meta?.numeric}
-                    // The real cells' classes too: a column hidden below a
-                    // breakpoint (`hidden xl:table-cell`) is hidden here as
-                    // well, so the skeleton has the header's column count.
                     className={cn(
                       alignClassName(column.columnDef.meta),
                       column.columnDef.meta?.cellClassName,
@@ -285,9 +249,6 @@ export function DataTable<TData, TValue>({
                 data-state={row.getIsSelected() && "selected"}
                 {...extraProps}
                 className={cn(
-                  // The focused row's ring (inset shadows on its cells: a <tr>
-                  // takes no ring in a separated-border table) is in
-                  // tables.css.
                   clickable && "cursor-pointer outline-none",
                   extraClassName,
                 )}
@@ -368,13 +329,6 @@ function isInteractiveEventTarget(target: EventTarget | null) {
   );
 }
 
-/**
- * Whether a click or key event on a row should open it. React bubbles events
- * through portals along the component tree, so a menu, popover or dialog opened
- * from a cell (rendered elsewhere in the DOM) would otherwise reach the row:
- * only events whose target is inside the row's own DOM, and not on an
- * interactive element in it, count.
- */
 function isRowOwnEvent(event: {
   currentTarget: EventTarget & Element;
   target: EventTarget | null;

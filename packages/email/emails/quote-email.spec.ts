@@ -1,26 +1,7 @@
-/**
- * REQ-SOEMAIL-021, REQ-SOEMAIL-022, REQ-SOEMAIL-023, REQ-SOEMAIL-024
- * (template rendering) — "Novo Orçamento".
- *
- * Renders the REAL QuoteEmail template to HTML and asserts the required
- * fields actually appear in the output.
- *
- * Tautology guard: asserting props passed to a mocked template cannot prove the
- * fields reach the customer (a dropped field still passes that test). This test
- * renders to real HTML and asserts the values appear in the output.
- *
- * Mutation check: drop a total from the template → the corresponding assertion
- * must go RED.
- */
-
 import { describe, it, expect } from "vitest";
 import { render } from "@react-email/components";
 import { QuoteEmail } from "./quote-email";
 import type { QuoteEmailProps } from "./quote-email";
-
-// ---------------------------------------------------------------------------
-// Test fixtures
-// ---------------------------------------------------------------------------
 
 const SAMPLE_ITEMS: QuoteEmailProps["items"] = [
   {
@@ -80,9 +61,6 @@ const SAMPLE_PROPS: QuoteEmailProps = {
   assetInventoryCode: "INV-001",
   intakeDate: "19/06/2026",
   assetSerialNumber: "SN-MT-12345",
-  // REQ-SOEMAIL-025: instrument-agnostic spec rows. For a balance these happen
-  // to be capacity/division/portaria — but they come from displaySpecs, not
-  // hardcoded fields.
   displaySpecs: [
     { label: "Capacidade", value: "220g" },
     { label: "Divisão", value: "0,1mg" },
@@ -103,10 +81,6 @@ async function renderEmail(
 ): Promise<string> {
   return render(QuoteEmail(props));
 }
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-021: header fields
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-021: header fields appear in rendered HTML", () => {
   it("includes OS number", async () => {
@@ -151,7 +125,6 @@ describe("REQ-SOEMAIL-021: header fields appear in rendered HTML", () => {
 
   it("renders displaySpecs rows generically (label + value)", async () => {
     const html = await renderEmail();
-    // A balance's specs flow through displaySpecs, not hardcoded fields.
     expect(html).toContain("Capacidade");
     expect(html).toContain("220g");
     expect(html).toContain("Divisão");
@@ -167,8 +140,6 @@ describe("REQ-SOEMAIL-021: header fields appear in rendered HTML", () => {
   });
 
   it("is NOT scale-centric: a non-balance instrument shows only its own displaySpecs", async () => {
-    // A caliper (paquímetro): the email must render the lab's spec rows and
-    // must NOT inject weighing-only labels (Capacidade/Divisão/Portaria).
     const html = await renderEmail({
       ...SAMPLE_PROPS,
       displaySpecs: [
@@ -189,10 +160,6 @@ describe("REQ-SOEMAIL-021: header fields appear in rendered HTML", () => {
     expect(html).toContain("Balança não calibra corretamente");
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-022: line items and persisted totals [HIGH RISK]
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-022: line items grouped by type, persisted totals rendered [HIGH RISK]", () => {
   it("renders a service item description", async () => {
@@ -222,37 +189,30 @@ describe("REQ-SOEMAIL-022: line items grouped by type, persisted totals rendered
 
   it("renders unit price of service item in BRL", async () => {
     const html = await renderEmail();
-    // 50000 cents = R$ 500,00
     expect(html).toContain("500,00");
   });
 
   it("renders line total of part item in BRL", async () => {
     const html = await renderEmail();
-    // 30000 cents = R$ 300,00
     expect(html).toContain("300,00");
   });
 
   it("renders subtotalServicesCents as persisted (not recomputed)", async () => {
-    // 80000 cents = R$ 800,00
     const html = await renderEmail();
     expect(html).toContain("800,00");
   });
 
   it("renders subtotalPartsCents as persisted (not recomputed)", async () => {
-    // 30000 cents = R$ 300,00
     const html = await renderEmail();
-    // The value appears in the totals section
     expect(html).toContain("300,00");
   });
 
   it("renders totalCents as persisted (not recomputed) [HIGH RISK]", async () => {
-    // 115000 cents = R$ 1.150,00
     const html = await renderEmail();
     expect(html).toContain("1.150,00");
   });
 
   it("mutation check: dropping totalCents prop causes assertion failure", async () => {
-    // Verify our test is real: pass 0 as totalCents, assert 1.150,00 is NOT there
     const html = await renderEmail({
       ...SAMPLE_PROPS,
       totalCents: 0,
@@ -269,27 +229,20 @@ describe("REQ-SOEMAIL-022: line items grouped by type, persisted totals rendered
   });
 
   it("renders freightCents in BRL", async () => {
-    // 8000 cents = R$ 80,00
     const html = await renderEmail();
     expect(html).toContain("80,00");
   });
 
   it("renders discountCents in BRL", async () => {
-    // 3000 cents = R$ 30,00
     const html = await renderEmail();
     expect(html).toContain("30,00");
   });
 
   it("renders item quantity", async () => {
     const html = await renderEmail();
-    // The part item has quantity 2
     expect(html).toContain("2");
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-023: approval URL, no internalNotes [HIGH RISK]
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-023: approval URL present, internalNotes absent [HIGH RISK]", () => {
   it("renders the approval URL", async () => {
@@ -307,12 +260,9 @@ describe("REQ-SOEMAIL-023: approval URL present, internalNotes absent [HIGH RISK
   });
 
   it("does NOT expose any internalNotes field or value", async () => {
-    // Render with a distinctive internalNotes string and verify it does NOT appear
     const html = await renderEmail({
       ...SAMPLE_PROPS,
-      // The template should never accept or render internalNotes even if passed
     });
-    // Ensure the word "internalNotes" or typical internal-note content is absent
     expect(html).not.toContain("internalNotes");
     expect(html).not.toContain("Nota interna");
     expect(html).not.toContain("nota_interna");
@@ -323,18 +273,12 @@ describe("REQ-SOEMAIL-023: approval URL present, internalNotes absent [HIGH RISK
       ...SAMPLE_PROPS,
       approvalUrl: "https://other.example.com/different",
     });
-    // The original URL must not be there if we pass a different URL
     expect(html).not.toContain(
       "https://portal.example.com/service-order-access/tok-abc123",
     );
-    // The new URL must appear
     expect(html).toContain("https://other.example.com/different");
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-024: BRL formatting from integer cents, no float drift
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-024: monetary values rendered in BRL from integer cents", () => {
   it("formats 146000 cents as R$ 1.460,00", async () => {
@@ -355,12 +299,10 @@ describe("REQ-SOEMAIL-024: monetary values rendered in BRL from integer cents", 
       freightCents: 0,
       discountCents: 0,
     });
-    // R$ 0,00 must appear somewhere (the zero total)
     expect(html).toContain("0,00");
   });
 
   it("correctly formats large amounts without float drift", async () => {
-    // 1_234_567 cents = R$ 12.345,67
     const html = await renderEmail({
       ...SAMPLE_PROPS,
       totalCents: 1_234_567,
@@ -368,10 +310,6 @@ describe("REQ-SOEMAIL-024: monetary values rendered in BRL from integer cents", 
     expect(html).toContain("12.345,67");
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-QPUB-020: typeable approval code section
-// ---------------------------------------------------------------------------
 
 describe("REQ-QPUB-020: approval code section", () => {
   it("renders the code, the /access-code entry URL and the pt-BR instruction when present", async () => {

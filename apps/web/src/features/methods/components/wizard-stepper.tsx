@@ -4,11 +4,6 @@ import { Fragment } from 'react'
 
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * A small numbered-circle stepper for the from-template wizard. Net-new — NOT the
- * status-bound LifecycleStepper (which tracks DRAFT→PUBLISHED), this tracks the
- * 1-Modelo / 2-Contexto / 3-Confirmação wizard step index.
- */
 const FROM_TEMPLATE_STEPS = [
   {
     key: 'catalog',
@@ -29,11 +24,6 @@ export function WizardStepper({
   onStepSelect,
 }: {
   current: FromTemplateStepKey
-  /**
-   * When provided, already-completed steps become clickable so the user can step
-   * back (e.g. from Contexto/Confirmação back to Modelo to pick another template)
-   * without leaving the wizard. Forward steps stay locked behind their gates.
-   */
   onStepSelect?: (step: FromTemplateStepKey) => void
 }) {
   const currentIndex = FROM_TEMPLATE_STEPS.findIndex(

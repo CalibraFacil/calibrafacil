@@ -2,7 +2,6 @@ import type { DemoTemplateKey } from "./methods";
 import type { StandardKey } from "./standards";
 import type { Rng } from "./prng";
 
-/** What the technician types into the worksheet, plus the standards they used. */
 export type ExecutionData = {
   data: Record<string, unknown>;
   standardKeys: StandardKey[];
@@ -15,7 +14,6 @@ function num(specs: Specs, key: string, fallback: number): number {
   return typeof value === "number" ? value : fallback;
 }
 
-/** Decimal places needed to print a resolution such as 0.0001 or 0.5. */
 export function decimalsOf(resolution: number): number {
   if (!Number.isFinite(resolution) || resolution <= 0) return 0;
   let places = 0;
@@ -27,7 +25,6 @@ export function decimalsOf(resolution: number): number {
   return places;
 }
 
-/** Rounds to the instrument's resolution, the way a display would show it. */
 export function roundTo(value: number, resolution: number): number {
   const step = resolution > 0 ? resolution : 1e-9;
   const rounded = Math.round(value / step) * step;
@@ -49,7 +46,6 @@ function isPerfectSquare(value: bigint): boolean {
   return false;
 }
 
-/** True when the sample standard deviation of the readings is an exact decimal (or zero). */
 export function hasExactStandardDeviation(
   readings: number[],
   resolution: number,
@@ -64,14 +60,6 @@ export function hasExactStandardDeviation(
   return isPerfectSquare(scaled);
 }
 
-/**
- * Repeatability readings must not give a degenerate standard deviation. All
- * readings identical means zero Type A uncertainty (undefined effective degrees
- * of freedom); one that is an exact decimal makes the exact-arithmetic engine
- * divide a long irrational expansion by a short number and overflow its digit
- * limit. Real readings jitter by a count now and then: nudge the last reading by
- * one resolution step until neither happens.
- */
 export function withSpread(readings: number[], resolution: number): number[] {
   if (readings.length < 2) return readings;
   const copy = [...readings];
@@ -89,13 +77,10 @@ export function withSpread(readings: number[], resolution: number): number[] {
   return copy;
 }
 
-// --- weighing instruments -----------------------------------------------------
-
 const LOAD_LADDER_G = [
   1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000,
 ];
 
-// OIML R 111-1 E2 maximum permissible error in mg, indexed by nominal in g.
 const E2_MPE_MG: ReadonlyArray<readonly [number, number]> = [
   [1, 0.04],
   [2, 0.05],
@@ -113,7 +98,6 @@ const E2_MPE_MG: ReadonlyArray<readonly [number, number]> = [
   [20000, 32],
 ];
 
-/** Log-log interpolation of the E2 mpe table (mg) at a nominal load in grams. */
 export function e2MpeMg(nominalG: number): number {
   const first = E2_MPE_MG[0];
   const last = E2_MPE_MG[E2_MPE_MG.length - 1];
@@ -134,7 +118,6 @@ export function e2MpeMg(nominalG: number): number {
   return last[1];
 }
 
-/** Test loads: the five largest ladder steps that fit the balance capacity. */
 export function weighingLoads(capacityG: number): number[] {
   return LOAD_LADDER_G.filter((load) => load <= capacityG).slice(-5);
 }
@@ -156,7 +139,6 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
   const { standardKey, uncertaintyFactor } = weighingStandard(capacity);
   const eccentricityLoad =
     LOAD_LADDER_G.filter((load) => load <= capacity / 3).pop() ?? 1;
-  // Systematic offset of this particular instrument, in resolution steps.
   const bias = rng.normal(0, 0.8) * resolution;
 
   const rows = weighingLoads(capacity).map((nominal, index) => {
@@ -197,8 +179,6 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
 
   return { data: { pontos_pesagem: rows }, standardKeys: [standardKey] };
 }
-
-// --- electrical (DC voltage) --------------------------------------------------
 
 const DC_POINTS: ReadonlyArray<readonly [number, number]> = [
   [0.1, 2.2e-6],
@@ -242,8 +222,6 @@ function buildElectrical(specs: Specs, rng: Rng): ExecutionData {
   return { data: { pontos_tensao: rows }, standardKeys: ["calibrador"] };
 }
 
-// --- force ---------------------------------------------------------------------
-
 function buildForce(specs: Specs, rng: Rng): ExecutionData {
   const capacity = num(specs, "capacity", 5000);
   const resolution = num(specs, "resolution", 1);
@@ -274,8 +252,6 @@ function buildForce(specs: Specs, rng: Rng): ExecutionData {
   });
   return { data: { pontos_forca: rows }, standardKeys: ["celula-carga"] };
 }
-
-// --- frequency (tachometer) ----------------------------------------------------
 
 function buildFrequency(specs: Specs, rng: Rng): ExecutionData {
   const rangeMax = num(specs, "rangeMax", 99999);
@@ -311,7 +287,6 @@ function buildFrequency(specs: Specs, rng: Rng): ExecutionData {
   return { data: { pontos_rotacao: rows }, standardKeys: ["tacometro"] };
 }
 
-/** Worksheet data for a calibration of the given method on an instrument with these specifications. */
 export function buildExecutionData(
   templateKey: DemoTemplateKey,
   specs: Specs,

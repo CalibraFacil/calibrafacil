@@ -87,11 +87,6 @@ function isPlaceholderSerialIdentifier(value: string | null | undefined) {
   return normalized === "n-a" || normalized === "na";
 }
 
-/**
- * The id of the laboratory's reference standard a route parameter names
- * (numeric id, serial number, name, certificate number or slug), within the
- * member's unit scope. Throws 404 when none matches.
- */
 export async function requireLabStandardId(
   identifier: string,
   member: MemberData,
@@ -103,10 +98,6 @@ export async function requireLabStandardId(
   return id;
 }
 
-/**
- * The laboratory's live reference standard a route parameter names, within the
- * member's unit scope. Throws 404 when none matches.
- */
 export async function requireLabStandard(
   identifier: string,
   member: MemberData,

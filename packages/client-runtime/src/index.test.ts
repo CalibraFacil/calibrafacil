@@ -37,12 +37,12 @@ import {
 import type { CreateServiceOrderInput, JobExecutionPayload } from "./index";
 
 function testWindow(value: unknown): Window {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- tests construct the browser surface needed by desktop runtime detection.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return value as Window;
 }
 
 function testPayload<T>(value: unknown): T {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- tests intentionally exercise partial command payload transport.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return value as T;
 }
 
@@ -750,7 +750,6 @@ describe("api keys runtime adapter", () => {
   });
 });
 
-/** A stored method row, as the workflow endpoints answer it. */
 function storedMethod(overrides: Record<string, unknown> = {}) {
   return {
     id: 12,
@@ -1164,7 +1163,6 @@ describe("desktop hybrid runtime adapter", () => {
     const fetchMock: typeof fetch = async (input, init) => {
       fetchCalls.push([input, init]);
       const path = new URL(String(input)).pathname;
-      // The local server answers the jobs endpoint contract.
       return Response.json(
         path.endsWith("/execute") || path.endsWith("/submit")
           ? buildJobMutationResponse()
@@ -1215,11 +1213,9 @@ describe("desktop hybrid runtime adapter", () => {
       if (url.pathname === "/api/assets") {
         return Response.json(buildAssetRecord(), { status: 201 });
       }
-      // The service-order intake answers the endpoint contract.
       if (url.pathname === "/api/service-orders") {
         return Response.json(buildServiceOrderCreateResponse());
       }
-      // The field-capture saves answer the jobs endpoint contract.
       if (url.pathname.startsWith("/api/jobs/")) {
         return Response.json(buildJobMutationResponse());
       }
@@ -1296,7 +1292,6 @@ describe("desktop hybrid runtime adapter", () => {
         throw new Error(`Unexpected local request: ${url.toString()}`);
       }
 
-      // The customers client parses its answers with the endpoint contract.
       if (url.pathname === "/api/customers") {
         return init?.method === "POST"
           ? Response.json({ ...buildCustomerRecord(), invitationId: null })

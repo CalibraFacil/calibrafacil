@@ -17,14 +17,6 @@ import {
 import { getIntegrationRecord, writeIntegrationEvent } from "./records";
 import type { GenericConnectionRecord } from "./types";
 
-/**
- * The connection-level pieces of the Omie integration: the sealed credentials,
- * the laboratory's Omie record, the client built from it, the connection test,
- * the reference lists the defaults are picked from and the move to
- * ACTION_REQUIRED when Omie refuses the credentials.
- */
-
-/** The app key and secret, sealed together in `integration_connection.encrypted_secret`. */
 export function serializeOmieCredentials(credentials: OmieCredentials) {
   return JSON.stringify({
     appKey: credentials.appKey.trim(),
@@ -56,11 +48,6 @@ export function lastFour(value: string) {
   return trimmed.length > 4 ? trimmed.slice(-4) : trimmed;
 }
 
-/**
- * The laboratory's Omie integration with its connection; 404
- * `integration_not_found` when the id names none of theirs or another
- * provider's. `executor`: the caller's org-bound handle, when it has one.
- */
 export async function requireLabOmieIntegration(
   organizationId: string,
   integrationId: string,
@@ -94,10 +81,6 @@ export function createOmieClientForRecord(
   return new OmieClient({ ...options, ...credentials });
 }
 
-/**
- * Checks a pair of credentials against Omie (`ListarEmpresas`, read-only) and
- * returns the company they open. Throws the classified `OmieApiError`.
- */
 export async function checkOmieCredentials(
   credentials: OmieCredentials,
   options: Partial<Omit<OmieClientOptions, "appKey" | "appSecret">> = {},
@@ -111,10 +94,6 @@ export async function checkOmieCredentials(
   };
 }
 
-/**
- * Omie refused the stored credentials: the integration needs the lab
- * (`require_action` of INTEGRATION_MACHINE) and says why.
- */
 export async function markOmieActionRequired(
   params: {
     integrationId: string;
@@ -157,7 +136,6 @@ function textOf(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-/** The revenue categories or bank accounts of the lab's Omie, for the defaults. */
 export async function listOmieCatalog(params: {
   client: OmieClient;
   catalog: "categories" | "accounts";

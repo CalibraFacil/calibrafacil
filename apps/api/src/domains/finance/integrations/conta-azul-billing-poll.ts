@@ -145,8 +145,6 @@ export async function pollContaAzulBillingStatus(params: {
       continue;
     }
 
-    // The installment, its receipt and the document status are one unit of
-    // work (no remote call inside): one transaction per item.
     const reconciled = await orgDb(params.organizationId).transaction(
       async (o) => {
         const [localInstallment] = await o
@@ -194,7 +192,6 @@ export async function pollContaAzulBillingStatus(params: {
         await o
           .update(receivableInstallment)
           .set({
-            // `sync_remote` of RECEIVABLE_INSTALLMENT_MACHINE: the ERP's status.
             status:
               mapped.installmentStatus === localInstallment.status
                 ? localInstallment.status
@@ -234,8 +231,6 @@ export async function pollContaAzulBillingStatus(params: {
           localInstallment.documentId,
         );
 
-        // `sync_remote` of BILLING_DOCUMENT_MACHINE: never for a document the
-        // lab voided.
         if (
           BILLING_DOCUMENT_MACHINE.canTransition(
             localInstallment.documentStatus,
@@ -268,11 +263,6 @@ export async function pollContaAzulBillingStatus(params: {
     }
     const { localInstallment, mapped, receiptSummary } = reconciled;
 
-    // Recompute certificate release state for any
-    // calibration jobs linked (via service_order_certificate_link) to a
-    // service order pointing at this billing document. Read-only with
-    // respect to calibration_job.status / issued_certificate_snapshot.status.
-    // It runs after the reconciliation above has committed (it reads it back).
     await recomputeCertificateReleasesForBillingDocument({
       organizationId: params.organizationId,
       billingDocumentId: localInstallment.documentId,
@@ -376,7 +366,6 @@ export async function pollContaAzulBillingStatus(params: {
     },
   };
 
-  // The poll's bookkeeping (config watermark, cursor, event) commits together.
   await orgDb(params.organizationId).transaction(async (o) => {
     await o
       .update(integrationConnection)

@@ -1,14 +1,3 @@
-/**
- * portal-customer-scope.int.spec.ts: `resolvePortalCustomerScope` against a real Postgres. The
- * portal's active (CLIENT) organization maps to one branch customer or to a customer group that
- * fans out to its branches; a customer or group of another laboratory than the portal host is
- * never exposed.
- *
- *   REQ-PCS-1  a branch customer resolves to single mode, with or without a host laboratory
- *   REQ-PCS-2  a group resolves to its branches (and only those of its own laboratory)
- *   REQ-PCS-3  another laboratory's customer or group, and an organization that maps to
- *              neither, resolve to null
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { truncateAll } from "../../../test/integration/db";
 import {
@@ -56,7 +45,6 @@ describe("resolvePortalCustomerScope", () => {
       branches: [
         { name: "Unidade Norte" },
         { name: "Unidade Sul" },
-        // Assigned to the group, but a customer of another laboratory.
         { name: "Unidade Alheia", labOrgId: elsewhere.labOrgId },
       ],
     });

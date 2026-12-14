@@ -30,7 +30,6 @@ import type { FinanceBillingMode } from '@/features/finance/types'
 import { financeKeys } from '@/features/finance/keys'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 
-/** The most the eligible-jobs endpoint returns for one request. */
 const ELIGIBLE_JOBS_LIMIT = 100
 
 function asBillingMode(value: string): FinanceBillingMode {
@@ -50,15 +49,12 @@ export function NewFinanceDocumentPage() {
     null,
   )
   const [eligibleQuery, setEligibleQuery] = useState('')
-  // The selected jobs themselves, not their ids: a search changes the list on
-  // screen, and the total must keep counting what was picked before it.
   const [selectedJobs, setSelectedJobs] = useState<EligibleJob[]>([])
   const [dueDate, setDueDate] = useState('')
   const [discountCents, setDiscountCents] = useState(0)
   const [discountValid, setDiscountValid] = useState(true)
   const [notes, setNotes] = useState('')
 
-  // The box follows the keys; the eligible-jobs request follows the committed value.
   const searchBox = useDebouncedSearch({
     committed: eligibleQuery,
     onCommit: setEligibleQuery,
@@ -153,8 +149,6 @@ export function NewFinanceDocumentPage() {
       <form
         noValidate
         className="flex flex-col"
-        // A financial document is only created by the button, never by Enter
-        // in the search or a date field.
         onKeyDown={(event) => {
           if (
             event.key === 'Enter' &&

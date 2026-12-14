@@ -2,9 +2,6 @@ import { t } from "@lingui/core/macro";
 import { MeshGradient } from "@paper-design/shaders-react";
 import { useReducedMotion } from "motion/react";
 
-// Logo gradient blues (#1447E6 → #4F46E5) plus the light-blue accent and the
-// logo highlight, so the mesh reads as the brand in motion. Mirrors the web
-// app's sign-in panel.
 const BRAND_MESH_COLORS = [
   "#1447E6",
   "#4F46E5",

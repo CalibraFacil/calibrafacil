@@ -1,9 +1,3 @@
-/**
- * session-timezone.int.spec.ts — every connection the application
- * opens runs in UTC, even when the database (or the role) has another default,
- * because the clients send TimeZone=UTC as a startup parameter, which takes
- * precedence over those defaults.
- */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -33,7 +27,6 @@ describe("session TimeZone (roadmap 2 C5)", () => {
 
   beforeAll(async () => {
     name = await currentDatabase();
-    // A database default other than UTC: a new session would start in it.
     await db.execute(
       sql.raw(`alter database "${name}" set timezone = 'America/Sao_Paulo'`),
     );

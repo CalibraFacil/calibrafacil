@@ -18,10 +18,6 @@ import {
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB integration test for GET /api/portal/assets/:id/interval-insight (Phase C2):
-// the engine runs on the asset's approved as-found history, tenant-scoped, with the
-// legal-metrology guard. Only the portal getSession is mocked.
-
 const LOCAL_ORIGIN = { origin: "http://localhost" };
 
 async function ensureAssetType(): Promise<number> {
@@ -47,7 +43,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.labUnitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: `Ativo ${params.tag}`,
@@ -193,7 +188,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
       unitId: ctx.labUnitId,
       name: "Calibração",
     });
-    // Target: same model, but only 1 approved job (thin → would be INSUFFICIENT alone).
     const targetId = await seedAsset({
       labUnitId: ctx.labUnitId,
       customerId: ctx.customerId,
@@ -212,7 +206,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
       conformity: "CONFORMING",
       margins: [0.5],
     });
-    // 3 siblings (same assetType + model), each 3 approved CONFORMING jobs → family ≥ 8.
     for (let s = 0; s < 3; s += 1) {
       const sibId = await seedAsset({
         labUnitId: ctx.labUnitId,
@@ -245,7 +238,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     expect(body.recommendation.method).toBe("M5_family");
   });
 
-  // REQ-ENGINE-DATA-003 [HIGH RISK]: the family pool must NOT leak across tenants.
   it("excludes another tenant's siblings from the family pool", async () => {
     const assetTypeId = await ensureAssetType();
     const ctxA = await seedPortalContext({
@@ -283,8 +275,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
       conformity: "CONFORMING",
       margins: [0.5],
     });
-    // 3 siblings owned by Customer B (same type+model, 9 jobs) — would make the family
-    // ≥ 8 if the customerId scope on the pool regressed. They must be excluded.
     for (let s = 0; s < 3; s += 1) {
       const sibId = await seedAsset({
         labUnitId: ctxA.labUnitId,
@@ -313,11 +303,9 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
       organizationId: ctxA.clientOrgId,
     });
     const body = await (await get(targetId)).json();
-    // No cross-tenant borrow → the thin target stays INSUFFICIENT_DATA.
     expect(body.classification).toBe("INSUFFICIENT_DATA");
   });
 
-  // REQ-ENGINE-DATA-003 [HIGH RISK]: legal-metrology siblings must NOT enter the pool.
   it("excludes legal-metrology siblings from the family pool", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -349,7 +337,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
       conformity: "CONFORMING",
       margins: [0.5],
     });
-    // 3 legal-metrology siblings (same tenant, type, model, 9 jobs) — excluded from the pool.
     for (let s = 0; s < 3; s += 1) {
       const sibId = await seedAsset({
         labUnitId: ctx.labUnitId,
@@ -405,8 +392,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     expect((await res.json()).classification).toBe("INSUFFICIENT_DATA");
   });
 
-  // REQ-MLR-050: the engine is regime-agnostic — a legal-metrology asset is analyzed like
-  // any other (no LEGAL_FIXED). With no calibration history it is simply INSUFFICIENT_DATA.
   it("REQ-MLR-050: analyzes a legal-metrology asset like any other (no LEGAL_FIXED)", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -463,7 +448,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     expect((await get(1)).status).toBe(401);
   });
 
-  // REQ-ENGINE-REPORT-001/002: a printable HTML report that is NOT a certificate.
   it("renders a printable HTML report with the §7.8.4.3 disclaimer (not a certificate)", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -506,10 +490,10 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     expect(res.headers.get("content-type")).toContain("text/html");
     const html = await res.text();
     expect(html).toContain("Relatório de análise de periodicidade");
-    expect(html).toContain("Derivando"); // classification rendered
-    expect(html).toContain("EQ-RPT"); // asset tag
-    expect(html).toContain("não é um certificado"); // §7.8.4.3 disclaimer
-    expect(html).not.toContain("Certificado de Calibração"); // REQ-ENGINE-REPORT-002
+    expect(html).toContain("Derivando");
+    expect(html).toContain("EQ-RPT");
+    expect(html).toContain("não é um certificado");
+    expect(html).not.toContain("Certificado de Calibração");
   });
 
   it("does not expose another tenant's report (404)", async () => {

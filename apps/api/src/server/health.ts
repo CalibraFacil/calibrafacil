@@ -8,29 +8,12 @@ import {
 import { isProductionEnv } from "@calibra-facil/config";
 import { createR2Client, r2EnvFromSettings, type R2Env } from "../lib/storage";
 
-// dependency-checking readiness probe behind GET /api/health.
-//
-// The root `GET /api` liveness response stays a static `{status:"ok"}` (it must
-// never depend on anything); this probe answers the different question "can
-// this deployment actually serve requests": is Postgres reachable, is R2
-// reachable, and what does the job-queue backlog look like. Any dependency
-// failure turns the response into HTTP 503 so uptime monitors and deploy
-// gates see a real signal instead of a hardcoded ok.
-//
-// Deliberate limits (the endpoint is unauthenticated):
-//   - errors are redacted to the error NAME only (structural tag, never the
-//     message — a Postgres/S3 error message can embed hosts or bucket names);
-//   - every check runs under a short timeout so health can't hang;
-//   - queue depth is informational; a deep backlog does not flip readiness.
-
 const DEFAULT_CHECK_TIMEOUT_MS = 3_000;
 
 type HealthCheck = {
   ok: boolean;
   latencyMs: number;
-  /** Structural error tag (error name or "timeout") — never a raw message. */
   error?: string;
-  /** True when the dependency is not configured in this environment. */
   skipped?: boolean;
 };
 
@@ -45,12 +28,7 @@ export type HealthReport = {
 
 export type HealthCheckDeps = {
   pingDatabase: () => Promise<void>;
-  /**
-   * Null when storage is not configured. In development that is reported as
-   * skipped; where storage is required (production) it fails the check.
-   */
   probeStorage: (() => Promise<void>) | null;
-  /** True in production: an unconfigured store is an outage, not a skip. */
   storageRequired: boolean;
   readQueueDepth: () => Promise<QueueDepth>;
   timeoutMs: number;
@@ -81,8 +59,6 @@ function createStorageProbe(
   }
 
   return async () => {
-    // HEAD the documents bucket: proves endpoint reachability + credentials
-    // without transferring object data.
     const client: S3Client = createR2Client(storageEnv);
     await client.send(
       new HeadBucketCommand({ Bucket: storageEnv.R2_BUCKET_NAME }),

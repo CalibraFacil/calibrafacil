@@ -14,7 +14,6 @@ export type FleetAssetsParams = {
   dueStatus?: CalibrationFilter;
   sortBy: FleetSortBy;
   sortDir: "asc" | "desc";
-  /** Group cockpit: narrow the consolidated view to one unit (branch customer). */
   unitId?: number;
 };
 
@@ -44,7 +43,6 @@ export function useFleetAssets(params: FleetAssetsParams) {
   });
 }
 
-/** Units (branch customers) in the active scope; more than one only in group mode. */
 export function usePortalUnits() {
   const keys = usePortalKeys();
   return useQuery({

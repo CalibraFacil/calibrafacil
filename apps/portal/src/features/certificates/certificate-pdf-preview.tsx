@@ -8,26 +8,13 @@ import { PdfThumbnail, PdfViewer } from "@calibra-facil/ui/pdf-preview";
 import { usePortalKeys } from "@/lib/portal-keys";
 import { portalApi } from "@/lib/portal-api";
 
-/** A signed link lives a few minutes; read it again well before it expires. */
 const SIGNED_URL_STALE_MS = 4 * 60_000;
 
-/**
- * Page 1 of the issued certificate, drawn with pdf.js (`@calibra-facil/ui/
- * pdf-preview`); a click opens every page in the viewer. This module is
- * loaded on demand by the certificate page (`React.lazy`), and pdf.js itself
- * loads on the thumbnail's first mount, so neither reaches the portal's
- * initial graph.
- *
- * When the browser cannot fetch the file for pdf.js (a storage without CORS
- * for this origin), it says so and offers the download instead.
- */
 export function CertificatePdfPreview({
   jobId,
   onDownload,
 }: {
-  /** The certificate's job code (the route's id). */
   jobId: string;
-  /** The page's own download (same signed link, opened in a new tab). */
   onDownload: () => void;
 }) {
   const keys = usePortalKeys();

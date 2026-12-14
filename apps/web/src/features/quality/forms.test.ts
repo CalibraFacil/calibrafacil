@@ -20,7 +20,6 @@ describe('quality feature forms', () => {
         description: 'Resultado fora do critério de aceitação',
         jobId: '42',
       },
-      // A date picker hands back the chosen day at local midnight.
       new Date(2026, 4, 20),
       '14:35',
     )
@@ -33,7 +32,6 @@ describe('quality feature forms', () => {
         jobId: 42,
       },
     })
-    // 14:35 on the day picked, in the user's own time zone.
     expect(result.success && result.data.detectedAt).toBe(
       new Date(2026, 4, 20, 14, 35).toISOString(),
     )
@@ -301,7 +299,6 @@ describe('quality feature forms', () => {
     expect(date?.getMonth()).toBe(0)
     expect(date?.getDate()).toBe(5)
     expect(dateToDayString(date)).toBe('2026-01-05')
-    // An ISO timestamp from the API keeps its calendar day.
     expect(dateToDayString(dayStringToDate('2026-06-01T00:00:00.000Z'))).toBe(
       '2026-06-01',
     )

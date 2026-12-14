@@ -19,13 +19,6 @@ import type {
   OotNotificationData,
 } from '@/features/quality/types'
 
-/**
- * The NC record (spec §4): stage tabs drawn from NON_CONFORMANCE_MACHINE
- * (open → under_review → resolved), the one legal primary command for this
- * role, the `⋯` panel's other commands and the timeline. Pure, so the page
- * renders what this returns and the rules are tested here.
- */
-
 export type NcStage = 'record' | 'disposition' | 'resolution'
 
 type NcStageInput = {
@@ -33,14 +26,6 @@ type NcStageInput = {
   disposition: NonConformanceDisposition
 }
 
-/**
- * The three stages: the record itself (always done), the disposition (the
- * work waits on it while the NC is open) and the resolution (locked until a
- * disposition exists, as the server checks). Captions: done → what happened
- * ("Registrada", "Definida", "Concluída"); current → who acts ("Aguardando
- * decisão", "Aguardando correção"); not reached → when it opens ("Após a
- * disposição"), the reason saying what unlocks it.
- */
 export function buildNcStageTabs(nc: NcStageInput): StageTab<NcStage>[] {
   const resolved = nc.status === 'resolved'
   const hasDisposition = Boolean(nc.disposition)
@@ -107,16 +92,11 @@ export function buildNcStageTabs(nc: NcStageInput): StageTab<NcStage>[] {
   ]
 }
 
-/** The stage the record opens on: where the NC stands now. */
 export function defaultNcStage(nc: NcStageInput): NcStage {
   if (nc.status === 'resolved') return 'resolution'
   return nc.disposition ? 'resolution' : 'disposition'
 }
 
-/**
- * The rail's next-action card: a title and one sentence on where the NC
- * stands and what the next command does (the primary sits under it).
- */
 export function ncNextAction(nc: NcStageInput & { capaId: number | null }): {
   title: string
   description: string
@@ -141,10 +121,6 @@ export function ncNextAction(nc: NcStageInput & { capaId: number | null }): {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Commands
-// ---------------------------------------------------------------------------
-
 export type NcCommand =
   | 'disposition'
   | 'resolve'
@@ -165,10 +141,6 @@ function updateRefused() {
   return t`Seu papel não permite tratar não conformidades.`
 }
 
-/**
- * The legal next command (machine first, then this role's permission),
- * labelled verb + object when the NC's number is known (spec X4).
- */
 export function buildNcPrimary(
   nc: NcStageInput & { capaId: number | null; ncNumber?: string | null },
   can: PeekCan,
@@ -203,10 +175,6 @@ export type NcPanelAction = {
   disabledReason?: string
 }
 
-/**
- * The `⋯` panel: every command legal now for this NC besides the primary.
- * A command this role cannot run stays listed with the reason (spec §1.3).
- */
 export function buildNcPanelActions(
   nc: NcStageInput & {
     capaId: number | null
@@ -252,10 +220,6 @@ export function buildNcPanelActions(
   return panel
 }
 
-// ---------------------------------------------------------------------------
-// Timeline
-// ---------------------------------------------------------------------------
-
 function ncAuditVocabulary(): AuditEventVocabulary {
   return {
     actions: {
@@ -291,11 +255,6 @@ function ncAuditVocabulary(): AuditEventVocabulary {
   }
 }
 
-/**
- * The NC's audit log as timeline events, newest first, through the shared
- * record builder (status and disposition diffs, the reason). The NC log
- * carries only a user id, no name, so events name no actor (the page says so).
- */
 export function buildNcTimelineEvents(
   entries: ReadonlyArray<
     Pick<
@@ -317,23 +276,14 @@ export function buildNcTimelineEvents(
   )
 }
 
-/** Longest title before it is cut at a word, with "…" (two lines at 1440 px, the header clamps to two on a phone too). */
 const NC_TITLE_MAX = 160
 
-/**
- * The NC record's title (R1): its description's first line, cut to the first
- * sentence, and to a word under ~160 characters (two lines of the header)
- * with "…" when that sentence runs on. An NC has no subject field, so the
- * description stands in for one; the full text stays in the Registro tab and
- * in the title's tooltip.
- */
 export function ncTitle(description: string): string {
   const firstLine =
     description
       .split(/\r?\n/)
       .map((line) => line.trim())
       .find((line) => line.length > 0) ?? ''
-  // A sentence ends at ".", "!" or "?" before a space or the end (not the dot in "3,2.1").
   const sentenceEnd = firstLine.search(/[.!?](\s|$)/)
   const sentence = sentenceEnd > 0 ? firstLine.slice(0, sentenceEnd) : firstLine
   if (sentence.length <= NC_TITLE_MAX) return sentence
@@ -342,10 +292,6 @@ export function ncTitle(description: string): string {
   return `${(lastSpace > NC_TITLE_MAX / 2 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s]+$/, '')}…`
 }
 
-/**
- * The description when it says more than the title (`ncTitle`), else null:
- * a one-sentence description is the title and is not repeated in Registro.
- */
 export function ncDescriptionBeyondTitle(description: string): string | null {
   const text = description.trim()
   const title = ncTitle(description)

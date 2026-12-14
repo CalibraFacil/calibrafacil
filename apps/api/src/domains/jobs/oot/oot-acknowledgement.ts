@@ -8,17 +8,6 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { OOT_NOTIFICATION_MACHINE } from "@calibra-facil/schemas/machines";
 import { orgDb } from "../../../lib/org-db";
 
-/**
- * Lookups of the PUBLIC out-of-tolerance acknowledgement route
- * (domains/jobs/routes/oot-ack.ts, no session; ISO/IEC 17025 §7.10). The unguessable
- * ack-token in the e-mailed link IS the credential, and it yields the
- * laboratory that sent the notification, so the lookup by token cannot be
- * bound to an organization yet: it runs on the SYSTEM path (`systemDb`, the
- * owner connection; tenant-sql-allowlist.ts "public-token"). The
- * acknowledgement stamp that follows runs in `orgDb(laboratory).transaction`.
- */
-
-/** The notification, its NC and its laboratory, by the e-mailed ack token. */
 export async function findOotNotificationByAckToken(token: string) {
   const [row] = await systemDb
     .select({
@@ -41,13 +30,6 @@ export async function findOotNotificationByAckToken(token: string) {
   return row ?? null;
 }
 
-/**
- * Stamps the acknowledgement of the notification the token resolved to, in the
- * laboratory that sent it. First click wins: the update is
- * conditional on `acknowledged_at IS NULL`, so the first acknowledgement is never
- * overwritten and, of two concurrent clicks, exactly one gets a row back. Returns
- * whether THIS call stamped it; the caller notifies only then.
- */
 export async function stampOotAcknowledgementByLink(notification: {
   id: number;
   organizationId: string;

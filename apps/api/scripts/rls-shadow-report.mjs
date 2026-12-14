@@ -1,57 +1,3 @@
-// RLS shadow report (roadmap P2-3, P2-18b, kept after the P2-18k cutover as a diagnosis
-// tool): which application statements reach a tenant table without an organization.
-//
-//   pnpm --filter @calibra-facil/api rls:shadow-report \
-//     [--files src/domains/jobs/routes/a.int.spec.ts,src/domains/jobs/routes/b.int.spec.ts] \
-//     [--group src/domains/jobs,domains/sync] [--json out.json] [--markdown]
-//
-// It runs every API integration spec (`apps/api/**/*.int.spec.ts`; the include of
-// apps/api/vitest.integration.config.ts is `src/**`, nothing lives elsewhere) three
-// times against the ephemeral Postgres of the integration tier:
-//   1. with the requests as the owner (CALIBRA_API_DB_ROLE=owner): the baseline,
-//      what passes without row-level security;
-//   2. with CALIBRA_RLS_REPORT=1 ("strict"): every HTTP request's database
-//      access runs as `calibra_app` under the `tenant_isolation` policies (the
-//      default of the integration tier since P2-18k, test/integration/
-//      app-role-mode.ts, plus the probing policies of report mode), the specs'
-//      seeding and assertions stay on the owner;
-//   3. the same with CALIBRA_RLS_REPORT_MODE=audit: a statement with no
-//      organization set is let through and recorded, so the run reaches every
-//      such statement instead of stopping at the first one of each request.
-// and prints, by spec file: tests that pass as the owner but fail as calibra_app
-// (a read that matched nothing, a write refused by WITH CHECK), and every distinct
-// statement that reached a tenant table with no organization set in its
-// transaction (the raw-`db` and non-transaction paths the cutover has to move to
-// `orgDb(...).transaction`). The statements are also grouped by the application
-// module that issued them (the innermost source file that obtained the database
-// handle, outside drizzle, packages/db, lib/org-db.ts and the harness) and by layer
-// (`lib`, `middleware`, `domains/jobs`). The request path is recorded too
-// (`--json-full`), but specs mount a router at `/`, so it is no usable group. It
-// changes nothing: it only reads test output.
-//
-// Narrowing: `--files` lists exact spec paths (relative to apps/api); `--group` keeps
-// the specs whose path starts with one of the comma-separated prefixes (`src/` is
-// optional: `domains/jobs`, `domains`, `lib/org-db`). Both given: `--files` wins.
-//
-// `--json <file>` writes the summary a later slice diffs against
-// docs/architecture/rls-shadow-baseline.json: counts per spec / module / layer
-// (distinct statements, runs, tests broken), no statement text. `--json-full <file>`
-// adds the per-spec rows and the full statement list; `--from-full <file>` re-slices
-// such a file (with --files/--group) without running vitest. `--markdown` also prints
-// the module and layer tables as markdown. The default set leaves out the self-tests
-// of the tenant SQL guard (they need the guard the shadow passes switch off).
-//
-// Runtime: three vitest runs with --maxWorkers=2 over ~140 specs, about 35 minutes
-// per pass on a 16-core machine (the figure of the last full run is in
-// docs/architecture/org-bound-db.md, "Final report"); a spec group takes the time
-// of its slowest specs plus about 40 seconds of container and schema start-up per
-// pass. Use --group for a slice.
-//
-// apps/worker integration tier: not included. Its handlers are invoked directly
-// rather than through `app.request(...)`, so the request-scoped routing of the
-// harness does not apply; the tier instead builds every handler's env as
-// `calibra_app` (apps/worker/test/integration/env.ts), so a statement without an
-// organization fails its spec in the normal run.
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -93,11 +39,6 @@ function listSpecs(dir) {
   return found;
 }
 
-// Self-tests of the harness: the tenant SQL guard's (they need the guard on, which
-// the shadow passes switch off: it would fail every request first) and the
-// application-role routing's (it issues a deliberately unscoped statement to prove
-// that one sees nothing). They only produce noise here. `--files` can still name
-// them.
 const HARNESS_SELF_TESTS = [
   "src/lib/__tests__/tenant-sql-guard.int.spec.ts",
   "src/lib/app-role-harness.int.spec.ts",
@@ -142,7 +83,7 @@ function runVitest(label, extraEnv, outputFile) {
     ],
     {
       cwd: apiDir,
-      // oxlint-disable-next-line calibra/no-process-env -- a dev script that hands its own environment to the vitest it spawns
+      // oxlint-disable-next-line calibra/no-process-env
       env: { ...process.env, TZ: "UTC", ...extraEnv },
       stdio: ["ignore", "ignore", "inherit"],
     },
@@ -156,7 +97,6 @@ function runVitest(label, extraEnv, outputFile) {
   return JSON.parse(readFileSync(outputFile, "utf8"));
 }
 
-/** `file -> test -> { status, messages }` of a vitest JSON report. */
 function indexResults(report) {
   const byFile = new Map();
   for (const result of report.testResults ?? []) {
@@ -191,8 +131,6 @@ function runPasses() {
       path.join(work, "strict.json"),
     ),
   );
-  // The strict run stops every request at its first unscoped statement; the audit
-  // run lets such statements through (still warned about), so it sees all of them.
   const violationsFile = path.join(work, "violations.jsonl");
   writeFileSync(violationsFile, "");
   runVitest(
@@ -211,7 +149,6 @@ function runPasses() {
   return { rows: buildSpecRows(files, baseline, shadow, parsed), parsed };
 }
 
-/** Re-slice a previous `--json-full` (to the selected specs) without running vitest. */
 function reuseResults(file) {
   const previous = JSON.parse(readFileSync(file, "utf8"));
   const wanted = new Set(files);
@@ -321,7 +258,6 @@ if (fullPath) {
     `${JSON.stringify({ ...summary(), rows, statements }, null, 2)}\n`,
   );
 }
-// Markdown tables for docs/architecture/org-bound-db.md.
 if (process.argv.includes("--markdown")) {
   console.log(`\n${groupTable(byModule, "application module")}`);
   console.log(`\n${groupTable(byLayer, "layer")}`);

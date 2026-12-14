@@ -59,7 +59,6 @@ const TONE_RANK: Record<SignalTone, number> = {
   neutral: 0,
 };
 
-/** The most urgent signal among a day's dues colors that day's marker. */
 function worstTone(dues: Array<CalendarDueAsset>): SignalTone {
   let tone: SignalTone = "ok";
   for (const due of dues) {
@@ -69,11 +68,6 @@ function worstTone(dues: Array<CalendarDueAsset>): SignalTone {
   return tone;
 }
 
-/**
- * The Calendário view of Instrumentos: the month grid of calibration due
- * dates (same data as the list), the selected day's instruments with a
- * one-click request for all of them, and the scheduled on-site visits.
- */
 export function CalendarView({
   month,
   onMonthChange,
@@ -93,8 +87,6 @@ export function CalendarView({
   const gridEnd = endOfWeek(endOfMonth(monthStart), { weekStartsOn: 0 });
   const days = eachDayOfInterval({ start: gridStart, end: gridEnd });
 
-  // Fetch the visible grid padded by a day on each side so timezone shifts
-  // between the stored timestamp and the local bucket never drop an entry.
   const from = format(addDays(gridStart, -1), "yyyy-MM-dd");
   const to = format(addDays(gridEnd, 1), "yyyy-MM-dd");
   const { data, error, refetch, isFetching } = useCalendarDues(
@@ -107,7 +99,6 @@ export function CalendarView({
   const monthKey = format(monthStart, "yyyy-MM");
   const monthDues = (data?.data ?? []).filter((due) => {
     const dueDate = new Date(due.nextCalibrationDate);
-    // The day the date names (UTC midnight would read as the evening before).
     return (
       !Number.isNaN(dueDate.getTime()) &&
       calendarDateKey(dueDate).startsWith(monthKey)
@@ -118,8 +109,6 @@ export function CalendarView({
   ).length;
   const monthInLab = monthDues.filter((due) => due.inLab).length;
 
-  // Default the selection to today when looking at the current month; month
-  // navigation clears any explicit selection.
   const effectiveSelected =
     selectedDay ??
     (isSameMonth(monthStart, new Date()) ? dayKey(new Date()) : null);
@@ -139,9 +128,6 @@ export function CalendarView({
 
   const monthTitle = formatLocalDay(monthStart, "month-year");
 
-  // The month's summary, only once the data is here: while it loads or
-  // after a failed load, "Nenhum vencimento" would be a claim about data we
-  // do not have.
   const monthSummary = !data
     ? null
     : [
@@ -279,9 +265,6 @@ export function CalendarView({
                       }
                       className={cn(
                         "flex min-h-14 flex-col items-start gap-1 rounded-lg border border-transparent p-1.5 text-left outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring sm:min-h-18",
-                        // Out-of-month days read quieter by their number,
-                        // not by fading the cell: their dues stay at full
-                        // strength and the number keeps a readable contrast.
                         !inMonth && !selected && "bg-muted/32",
                         selected && "border-border bg-accent",
                       )}
@@ -372,7 +355,6 @@ export function CalendarView({
               );
             })}
           </div>
-          {/* One-click recall for everything due on the selected day */}
           {selectedDues.length > 0 ? (
             <div className="border-t p-3">
               <Button

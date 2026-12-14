@@ -19,7 +19,6 @@ import { findValidationFor } from '@/features/jobs/detail-model/validation-targe
 
 export type JobReviewModel = ReturnType<typeof buildJobReviewModel>
 
-/** The pieces of the review model a field or result row is rendered from. */
 type ReviewValueContext = Pick<
   JobReviewModel,
   'displayReviewData' | 'displayUnitForReview'
@@ -85,7 +84,6 @@ export function renderReviewResult(
   const hasValue = value !== undefined && value !== null
 
   return (
-    // One hairline row of the results list (the list is the only frame).
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="text-sm font-medium text-balance">

@@ -7,11 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LegalMetrologyRegulationCatalogEntry } from '@/features/assets/forms'
 import type { MetrologyRegimeFormValues } from '@/features/assets/forms'
 
-// The GLOBAL legal-metrology regulation catalog the regime form auto-fills from.
-// We stub the network hook + the Radix Select shell (the repo's
-// established pattern — see nc-new-route.test.tsx), then render the REAL component so the
-// auto-fill patch + the secondary DOU caveat are exercised against real rendered output.
-
 const CATALOG: LegalMetrologyRegulationCatalogEntry[] = [
   {
     id: 1,
@@ -104,7 +99,6 @@ const INITIAL: MetrologyRegimeFormValues = {
   regulatedNote: '',
 }
 
-/** Stateful harness so an onChange patch is actually merged back into the rendered form. */
 function Harness({
   onPatch,
 }: {
@@ -152,13 +146,11 @@ describe('MetrologyRegimeFields — regulation catalog auto-fill', () => {
       }),
     )
 
-    // The patched reference is reflected in the (still-editable) input.
     const reference = screen.getByLabelText('Referência do regulamento')
     if (!(reference instanceof HTMLInputElement)) throw new Error('no input')
     expect(reference.value).toBe(
       'Portaria Inmetro nº 124, de 24 de março de 2022',
     )
-    // A PRIMARY entry shows no DOU caveat.
     expect(screen.queryByText('(verificar artigo no DOU)')).toBeNull()
   })
 
@@ -171,11 +163,8 @@ describe('MetrologyRegimeFields — regulation catalog auto-fill', () => {
       target: { value: '7' },
     })
 
-    // REQ-CATALOG-005: the secondary caveat is rendered next to the reference.
     expect(screen.getByText('(verificar artigo no DOU)')).toBeTruthy()
 
-    // REQ-CATALOG-004 (per_technology): the byTechnology picker lets the lab choose a
-    // technology, which fills technology + its regulated months.
     fireEvent.change(selectContaining('diafragma — 120 meses'), {
       target: { value: 'diafragma' },
     })
@@ -254,10 +243,6 @@ describe('MetrologyRegimeFields — catalog scoped by asset type', () => {
 })
 
 describe('MetrologyRegimeFields — inline regulated-field errors', () => {
-  // The flat lab-form fields are validated against RegulatedIntervalSchema in parseAssetForm;
-  // each issue is mapped to a regulated field key (regulationReference / regulatedValueMonths /
-  // regulatedTechnology / regulatedAnchor). REQ-POLISH-001: those field-keyed messages must be
-  // surfaced inline, next to the offending field, not only as a form-level banner.
   const REGULATED_ERRORS = {
     regulationReference: 'A referência do regulamento (Portaria) é obrigatória',
     regulatedValueMonths: 'A periodicidade deve ser de no máximo 600 meses',
@@ -275,7 +260,6 @@ describe('MetrologyRegimeFields — inline regulated-field errors', () => {
       />,
     )
 
-    // Each field's message is rendered (per_technology renders all four fields).
     expect(screen.getByText(REGULATED_ERRORS.regulationReference)).toBeTruthy()
     expect(screen.getByText(REGULATED_ERRORS.regulatedValueMonths)).toBeTruthy()
     expect(screen.getByText(REGULATED_ERRORS.regulatedAnchor)).toBeTruthy()

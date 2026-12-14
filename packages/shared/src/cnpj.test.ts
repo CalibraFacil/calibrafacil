@@ -16,7 +16,6 @@ describe("computeCnpjCheckDigits", () => {
   });
 
   it("emits 0 when the módulo-11 remainder is below 2", () => {
-    // base whose first DV remainder is < 2 → DV 0
     expect(computeCnpjCheckDigits("000000000006")).toBe("04");
   });
 

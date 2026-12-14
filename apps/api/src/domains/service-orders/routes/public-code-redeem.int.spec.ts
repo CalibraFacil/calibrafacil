@@ -28,25 +28,12 @@ import { orgDb } from "../../../lib/org-db";
 import { createPublicServiceOrderAccessToken } from "../service-order-workflow";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
-// The requests below arrive as from behind one trusted reverse proxy (the Caddy of
-// deploy/compose.yaml), which writes X-Forwarded-For: lib/client-ip.ts.
 beforeAll(() => {
   vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
 });
 afterAll(() => {
   vi.unstubAllEnvs();
 });
-
-// Public approval-code redemption — spec quote-approval-public-access.
-// Real DB; no session (the code IS the credential).
-//
-// REQ-QPUB-012  valid live code → 200 with a tokenized access URL that works
-// REQ-QPUB-013  every miss → the SAME generic 404 (no existence oracle)
-// REQ-QPUB-014  >10 failures per IP per window → 429, durable counter [HIGH RISK]
-// REQ-QPUB-015  successful redemption → service_order.public_code_redeemed event
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -57,10 +44,6 @@ function redeemRequest(code: string, ip = "203.0.113.7") {
     body: JSON.stringify({ code }),
   });
 }
-
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline for self-containment; never touch shared files.
-// ---------------------------------------------------------------------------
 
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
@@ -161,7 +144,6 @@ async function seedWorld(tag: string) {
   return { org, customerId, serviceOrderId, quoteId: quote?.id ?? 0 };
 }
 
-/** Mint the send-time grant WITH a code (the real mint path). */
 async function mintCodedGrant(world: {
   org: { orgId: string };
   serviceOrderId: number;
@@ -196,7 +178,6 @@ describe("public approval-code redemption (real DB)", () => {
     expect(body.data.accessUrl).toContain(
       `/service-order-access/${body.data.token}`,
     );
-    // The minted sibling is a fresh credential, not the emailed link token.
     expect(body.data.token).not.toBe(grant.token);
 
     const view = await publicServiceOrderAccessRouter.request(
@@ -253,11 +234,9 @@ describe("public approval-code redemption (real DB)", () => {
       code: "public_code_throttled",
     });
 
-    // A different IP is not throttled and the valid code still redeems.
     const otherIp = await redeemRequest(grant.code, "198.51.100.10");
     expect(otherIp.status).toBe(200);
 
-    // The counter is durable (a Postgres row, not process memory).
     const rows = await db.select().from(publicCodeRedeemThrottle);
     const total = rows.reduce((sum, row) => sum + row.failedAttempts, 0);
     expect(total).toBeGreaterThanOrEqual(10);
@@ -319,7 +298,6 @@ describe("public approval-code redemption (real DB)", () => {
       expect(row.revokedReason).toBe("decided");
     }
 
-    // And the original emailed code is now a generic miss (REQ-QPUB-013).
     const reuse = await redeemRequest(grant.code, "203.0.113.99");
     expect(reuse.status).toBe(404);
   });

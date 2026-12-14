@@ -6,11 +6,6 @@ import {
   mockNotifications,
 } from './helpers'
 
-// Entrada (spec §3.1) against a mocked API: lanes with counts, J/K selection
-// in the URL, and the composite "Aprovar e converter" when the conversion
-// fails (the request stays approved and the pane says so). No request reaches
-// a real server: every write is answered here, anything else is aborted.
-
 const pageOf = (rows: unknown[]) => ({
   data: rows,
   pagination: { page: 1, limit: 100, total: rows.length, totalPages: 1 },
@@ -121,8 +116,6 @@ async function mockIntakeApi(
         : []),
     ]
     const body = pageOf(rows)
-    // A state with more rows than the lane reads (the lists answer newest
-    // first): the total says how many exist.
     if (status === 'PENDING' && options.pendingTotal !== undefined) {
       body.pagination.total = options.pendingTotal
     }
@@ -179,12 +172,8 @@ async function mockIntakeApi(
 test('Entrada: lanes, keyboard selection and approve-then-convert with a failed conversion', async ({
   page,
 }, testInfo) => {
-  // Registered first, so it runs last (Playwright runs the newest match
-  // first): anything not answered below is aborted, so no write ever leaves
-  // the browser and an unmocked read gets an honest network error.
   await page.route('**/api/**', (route) => route.abort())
   await mockLabSession(page)
-  // An admin: the session user's own member entry carries the role.
   const lab = labOrganization({
     members: [{ role: 'admin', userId: 'user-1' }],
   })
@@ -198,7 +187,6 @@ test('Entrada: lanes, keyboard selection and approve-then-convert with a failed 
   await page.goto('/dashboard/intake')
   await expect(page.getByRole('heading', { name: 'Entrada' })).toBeVisible()
   const list = page.getByRole('listbox', { name: /Entrada · Triagem/ })
-  // Triagem: two pending requests and one opened SO, oldest first.
   await expect(list.getByRole('option')).toHaveCount(3)
   await expect(list.getByRole('option').first()).toContainText('OS-2026-0187')
   await expect(
@@ -206,7 +194,6 @@ test('Entrada: lanes, keyboard selection and approve-then-convert with a failed 
   ).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('intake-triage.png') })
 
-  // J moves the selection; the URL holds it.
   await list.getByRole('option').first().focus()
   await page.keyboard.press('j')
   await expect(page).toHaveURL(/item=sol-31/)
@@ -220,7 +207,6 @@ test('Entrada: lanes, keyboard selection and approve-then-convert with a failed 
   await dialog.getByRole('button', { name: 'Aprovar e converter' }).click()
 
   await expect(page.getByText('Aprovada, mas a conversão falhou')).toBeVisible()
-  // The server-confirmed state: approved, now in "Pronto para a bancada".
   await expect(page.getByText('Agora em “Pronto para a bancada”')).toBeVisible()
   expect(writes.map((write) => write.path)).toEqual(['approve', 'convert'])
   expect(writes[0]?.body).toMatchObject({ internalNotes: 'confirmar faixa' })
@@ -267,7 +253,6 @@ test('Entrada: a state that holds more than the lane read says so at the top of 
     'href',
     /\/dashboard\/requests\?status=PENDING/,
   )
-  // Above the rows.
   const noteBox = await note.boundingBox()
   const firstRow = await list.getByRole('option').first().boundingBox()
   expect(noteBox && firstRow && noteBox.y < firstRow.y).toBe(true)
@@ -283,9 +268,7 @@ test('Entrada at 390: the selected request opens full width with the notes acros
   await expect(page.getByText('Precisamos até o fim do mês.')).toBeVisible()
   const notes = page.getByText('Precisamos até o fim do mês.')
   const box = await notes.boundingBox()
-  // Not squeezed into one of the plate's two phone columns.
   expect(box && box.width > 200).toBe(true)
-  // No horizontal page scroll.
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   )

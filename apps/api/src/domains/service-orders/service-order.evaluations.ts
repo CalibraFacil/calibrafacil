@@ -61,9 +61,6 @@ export async function createServiceOrderEvaluation(
       "Avaliacao ja registrada. Edite a avaliacao existente.",
     );
   }
-  // `evaluate` in SERVICE_ORDER_MACHINE: an evaluation is recorded while the
-  // order is still at intake (opened, awaiting or under evaluation, warranty
-  // return). Recording one later would rewind a delivered or closed order.
   if (!SERVICE_ORDER_MACHINE.canTransition(order.status, "evaluate")) {
     throw conflict(
       "status_transition_conflict",
@@ -71,8 +68,6 @@ export async function createServiceOrderEvaluation(
     );
   }
 
-  // The evaluating technician may be named in the body: it must be a member of
-  // this organization (the caller themself is, by construction).
   if (
     values.technicianId &&
     values.technicianId !== ctx.actor.userId &&
@@ -88,8 +83,6 @@ export async function createServiceOrderEvaluation(
       ? "awaiting_calibration"
       : "ready_for_pickup";
 
-  // The status moves first, as a compare-and-set, so a lost race records no
-  // evaluation.
   const [moved] = await ctx.o
     .update(serviceOrder)
     .set({
@@ -150,12 +143,6 @@ export async function createServiceOrderEvaluation(
   return created;
 }
 
-/**
- * True once any quote for this OS has left the lab (anything past `draft`).
- * That is the moment the diagnosis stops being a working note: the customer has
- * been shown a price derived from it. Mirrors the client-side rule in
- * apps/web detail-model `buildServiceOrderStageAffordances`.
- */
 async function hasQuoteLeftTheLab(o: OrgDb, serviceOrderId: number) {
   const [sentQuote] = await o
     .select({ id: serviceOrderQuote.id })
@@ -171,17 +158,6 @@ async function hasQuoteLeftTheLab(o: OrgDb, serviceOrderId: number) {
   return Boolean(sentQuote);
 }
 
-/**
- * Edits an existing evaluation in place (evaluations do not version — one row
- * per OS). Free while the evaluation is still a working note; once a quote has
- * been sent, the diagnosis is the recorded basis for that price and a change
- * requires an explicit reason, which is written to the event log alongside the
- * old and new values.
- *
- * The RBAC action stays `evaluate` — who may revise a locked evaluation (same
- * roles, or a stricter one) is an open decision for the lab, and inventing a
- * new permission here would pre-empt it.
- */
 export async function updateServiceOrderEvaluation(
   ctx: OrgContext,
   scope: ServiceOrderScope,
@@ -235,9 +211,6 @@ export async function updateServiceOrderEvaluation(
     );
   }
 
-  // The row change and its audit event commit together, like the creation path.
-  // Split, a failed event write would leave a communicated diagnosis silently
-  // altered with no reason and no recoverable prior value.
   const [row] = await ctx.o
     .update(serviceOrderEvaluation)
     .set({ ...values, updatedAt: new Date() })
@@ -262,9 +235,6 @@ export async function updateServiceOrderEvaluation(
         diagnosis: row.diagnosis,
         recommendedAction: row.recommendedAction,
       },
-      // `locked` records whether this was a revision of a communicated
-      // diagnosis or an ordinary edit — the two read very differently in an
-      // audit.
       metadata: {
         orderStatus: existingEvaluation.orderStatus,
         locked,

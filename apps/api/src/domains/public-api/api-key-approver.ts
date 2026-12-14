@@ -11,17 +11,6 @@ import type { MemberData } from "../../middleware/permission";
 import { isGlobalUnitManager, type ResolvedUnit } from "../../lib/units";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 
-/**
- * The accountable person behind an API-key approval: the key's creator, with
- * their CURRENT membership, role and unit scope in the key's organization —
- * the same shape `requireOrganization` builds for a session, so the approval
- * policy evaluates a key exactly like the person's own session. Returns null
- * when the creator is no longer a member of an active LAB organization (a key
- * outlives a departed employee; nobody is then accountable for an approval).
- *
- * `unitId` is the job's unit: a unit-scoped creator can approve only inside
- * the units they are assigned to, which `resolveMemberUnitScope` encodes.
- */
 export async function resolveApiKeyApprover(
   params: {
     organizationId: string;

@@ -30,7 +30,6 @@ describe("clientIp (roadmap 2 D1)", () => {
 
   it("behind one trusted proxy, believes only the entry that proxy appended (the rightmost)", () => {
     vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
-    // The client forged 198.51.100.1; Caddy appended the address it saw.
     expect(
       clientIp(
         context(

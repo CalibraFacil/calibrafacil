@@ -7,33 +7,8 @@ import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 
-// Real-DB + real-RBAC integration test for the materials catalog CRUD.
-// Only the better-auth session is mocked (see test/integration/setup.ts);
-// withLabPermission({ service: [...] }) and the unit-scope resolver run for
-// real against the seeded Postgres. This proves what the vi.mock(db) tier
-// cannot: tenant isolation enforced by the handler's WHERE clause.
-//
-// RBAC surface (reuses the `service` domain — commercial catalog registry):
-//   - GET / and GET /:id  → service:read  (all roles)
-//   - POST /              → service:create (admin/owner only)
-//   - PUT /:id, DELETE /:id → service:update / service:delete (admin/owner)
-//
-// Proven properties:
-//   REQ-MAT-001  GET / returns ONLY the authed org's materials — two orgs, exact count
-//   REQ-MAT-002  Cross-tenant GET /:id → 404, no data leak
-//   REQ-MAT-003  POST / as member → 403 (service:create absent for member role)
-//   REQ-MAT-004  POST / as admin → 201, persists org/unit-scoped material
-//   REQ-MAT-005  Duplicate SKU within the same org → 409; same SKU in ANOTHER
-//                org is allowed (uniqueness is per-organization)
-//   REQ-MAT-006  DELETE /:id soft-deletes (is_active=false), row survives
-//   REQ-MAT-007  Unauthenticated → 401
-//   REQ-MAT-009  POST /:id/stock without an ERP integration → 409, fixed pt-BR message
-//   REQ-MAT-011  POST /:id/stock when the database fails → opaque 500: no SQL
-//                text reaches the body, the cause reaches the redacted reporter
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Seed a material directly via Drizzle. Returns the material id. */
 async function seedMaterial(params: {
   organizationId: string;
   unitId: number;
@@ -243,7 +218,6 @@ describe("materialsRouter — real DB + real RBAC middleware", () => {
     });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // The ERP lookup of the adjustment reads `organization_integration`: take it away.
     await db.execute(
       sql`ALTER TABLE organization_integration RENAME TO organization_integration_away`,
     );

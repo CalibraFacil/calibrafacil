@@ -35,8 +35,6 @@ describe('matchHistoryShortcut on Windows and Linux', () => {
   })
 
   it('ignores extra modifiers, which are a different shortcut', () => {
-    // Ctrl+Alt+Left switches workspace on several Linux desktops; matching it
-    // loosely would fight the window manager.
     expect(
       matchHistoryShortcut(event({ altKey: true, ctrlKey: true }), 'other'),
     ).toBeNull()
@@ -66,7 +64,6 @@ describe('matchHistoryShortcut on macOS', () => {
   })
 
   it('does not use the Windows binding', () => {
-    // Alt+Left is "previous word" on macOS too.
     expect(matchHistoryShortcut(event({ altKey: true }), 'mac')).toBeNull()
   })
 
@@ -84,8 +81,6 @@ describe('text editing always wins', () => {
   it.each(['mac', 'other'] as const)(
     'is inert while typing on %s',
     (platform) => {
-      // Alt+Left is "previous word" in a text field; stealing it would make the
-      // app feel broken in every form.
       const binding =
         platform === 'mac'
           ? event({ key: '[', metaKey: true, editableTarget: true })
@@ -111,8 +106,6 @@ describe('isEditableTarget', () => {
   })
 
   it('recognizes a node inside a contenteditable region', () => {
-    // The real case: a keystroke mid-paragraph reports the inner span, not
-    // the editable container.
     const region = document.createElement('div')
     region.setAttribute('contenteditable', 'true')
     const inner = document.createElement('span')
@@ -129,9 +122,6 @@ describe('isEditableTarget', () => {
 
 describe('shortcutPlatformFor', () => {
   it('maps the host platform, not a sniffed user agent', () => {
-    // The renderer's user agent is overridden by `buildDesktopUserAgent` and
-    // carries no OS token at all, so sniffing it reported "other" on every
-    // macOS build and installed the wrong bindings.
     expect(shortcutPlatformFor('darwin')).toBe('mac')
     expect(shortcutPlatformFor('win32')).toBe('other')
     expect(shortcutPlatformFor('linux')).toBe('other')
@@ -199,7 +189,6 @@ describe('installHistoryShortcuts', () => {
     emit?.('forward')
     expect(navigation.forward).toHaveBeenCalledOnce()
 
-    // An unknown command must not be guessed at.
     emit?.('sideways')
     expect(navigation.back).not.toHaveBeenCalled()
 

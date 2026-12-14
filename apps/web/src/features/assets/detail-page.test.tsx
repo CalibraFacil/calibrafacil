@@ -9,10 +9,6 @@ import { expectRecordSkeleton } from '@/components/record/record-skeleton-test-s
 import { buildJobsList } from '@calibra-facil/contracts/fixtures'
 import type { AssetDetail } from '@/features/assets/types'
 
-// The instrument record as a whole page (direction B): one primary in the
-// rail that matches its card's sentence, the specifications in pt-BR, the
-// activity last.
-
 const assetMock = vi.hoisted((): { current: unknown } => ({ current: null }))
 const jobsMock = vi.hoisted((): { current: unknown[] } => ({ current: [] }))
 
@@ -154,7 +150,6 @@ describe('instrument record page', () => {
       '[data-slot="next-action-commands"] a',
     )
     expect(commands?.[0]?.textContent).toContain('Nova calibração')
-    // The counter's way in stays visible, as the secondary.
     expect(commands?.[1]?.textContent).toContain('Nova OS')
   })
 
@@ -163,14 +158,12 @@ describe('instrument record page', () => {
     const header = document.querySelector('[data-slot="record-header"]')
     expect(header?.textContent).toContain('Calibração vencida')
     expect(header?.textContent).not.toContain('Ativo')
-    // A calibration due in the next days is a warning, not "Ativo" either.
     cleanup()
     const soon = new Date(Date.now() + 5 * 86_400_000)
     renderPage(asset({ nextCalibrationDate: soon.toISOString().slice(0, 10) }))
     expect(
       document.querySelector('[data-slot="record-header"]')?.textContent,
     ).toContain('Vence em breve')
-    // In date: the quiet lifecycle badge; a retired one keeps its own status.
     cleanup()
     const later = new Date(Date.now() + 200 * 86_400_000)
     renderPage(asset({ nextCalibrationDate: later.toISOString().slice(0, 10) }))

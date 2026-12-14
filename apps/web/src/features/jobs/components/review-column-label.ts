@@ -6,12 +6,6 @@ import {
   type ReviewMethodColumn,
 } from '@/features/jobs/detail-model'
 
-/**
- * The symbol a method label ends with, in parentheses: "Massa convencional
- * dos padrões (m_ref)" → "m_ref", "Incerteza de empuxo do ar (u(δm_B))" →
- * "u(δm_B)". Null when the label has no trailing group (or it is the whole
- * label).
- */
 export function trailingSymbol(label: string): string | null {
   const text = label.trimEnd()
   if (!text.endsWith(')')) return null
@@ -31,13 +25,6 @@ export function trailingSymbol(label: string): string | null {
   return null
 }
 
-/**
- * A readings-table column header in one short line: the label's symbol
- * ("m_ref"), the replicate of a "Grandeza — leitura 1" label ("Leitura 1"),
- * or the label itself in sentence case (the header wraps it). The phase prefix stays
- * ("Antes do ajuste · Leitura 1"). The full name goes in the header's tooltip
- * and its accessible name ({@link reviewColumnDisplayLabel}).
- */
 export function reviewColumnShortLabel(column: ReviewMethodColumn): string {
   const symbol = trailingSymbol(column.label)
   const dash = column.label.split(' — ')
@@ -55,10 +42,6 @@ export function reviewColumnShortLabel(column: ReviewMethodColumn): string {
   return label
 }
 
-/**
- * A worded label starts upper case ("valor convencional" → "Valor
- * convencional"); a symbol ("u_drift", "m_ref", "U") is left as written.
- */
 function sentenceCase(label: string): string {
   if (!label.includes(' ')) return label
   return label.charAt(0).toLocaleUpperCase(formatLocale()) + label.slice(1)

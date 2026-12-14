@@ -53,31 +53,19 @@ export function PortalOrgSwitcher() {
   }, [allOrganizations]);
 
   const handleSetActiveOrganization = async (orgId: string) => {
-    // Stop requests still in flight for the organization being left, so their
-    // answers cannot land in the cache once the session points elsewhere.
     await cancelPortalQueries(queryClient);
     const result = await portalOrganization.setActive({
       organizationId: orgId,
     });
     if (result?.error) {
-      // The session still names the old organization: keep its cache and its
-      // stored preference, or the screen would say one org while the API
-      // answers for another.
       toast.error(t`Não foi possível trocar de organização.`);
       return;
     }
-    // The API answers for the organization the session names, not the one in a
-    // key, so what guarantees isolation is this switch: nothing fetched for the
-    // previous organization survives it. The keys carry the org id as well, so
-    // the new org's entries (its queries may already be in flight) are kept.
     removePortalQueries(queryClient, orgId);
-    // Store preference for portal to avoid conflicts with dashboard
     localStorage.setItem(PORTAL_ORG_KEY, orgId);
   };
 
   const handleGoToLab = (orgId: string) => {
-    // The lab keeps its active organization in its own origin's storage, out
-    // of the portal's reach: the choice goes in the URL and the lab stores it.
     portalOrganization.setActive({ organizationId: orgId }).then(() => {
       window.location.href = labHandoffUrl(getWebAppUrl(), orgId);
     });
@@ -132,7 +120,6 @@ export function PortalOrgSwitcher() {
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
           >
-            {/* Client Organizations Section */}
             {clientOrgs.length > 0 && (
               <MenuGroup>
                 <MenuGroupLabel className="text-muted-foreground text-xs">
@@ -158,10 +145,8 @@ export function PortalOrgSwitcher() {
               </MenuGroup>
             )}
 
-            {/* Separator between sections */}
             {clientOrgs.length > 0 && labOrgs.length > 0 && <MenuSeparator />}
 
-            {/* Lab Organizations Section */}
             {labOrgs.length > 0 && (
               <MenuGroup>
                 <MenuGroupLabel className="text-muted-foreground text-xs">
@@ -185,7 +170,6 @@ export function PortalOrgSwitcher() {
               </MenuGroup>
             )}
 
-            {/* Empty state */}
             {clientOrgs.length === 0 && labOrgs.length === 0 && (
               <div className="px-2 py-1.5 text-sm text-muted-foreground">
                 {t`Nenhuma organização encontrada`}

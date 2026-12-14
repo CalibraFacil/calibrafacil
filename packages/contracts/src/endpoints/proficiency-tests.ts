@@ -13,17 +13,6 @@ import { PT_OVERALL_STATUSES } from "@calibra-facil/schemas/machines";
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * Proficiency testing (ISO/IEC 17025 7.7.2): the PT register (rounds scored per
- * ISO 13528) and the risk-based participation plan (NIT-DICLA-026 9.4).
- * Response schemas are wire schemas written from what
- * `apps/api/src/domains/quality/routes/proficiency-tests.ts` returns.
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
 const ptActivityTypeSchema = z.enum([
   "proficiency_test",
   "interlab_comparison",
@@ -39,7 +28,6 @@ const ptVerdictSchema = z.enum([
   "unsatisfactory",
 ]);
 
-/** One scored measured point of a round (the server computes `score` and `verdict`). */
 const ptResultPointSchema = z.object({
   label: z.string(),
   unit: nullableString.optional(),
@@ -54,7 +42,6 @@ const ptResultPointSchema = z.object({
 });
 export type PtResultPoint = z.infer<typeof ptResultPointSchema>;
 
-/** One row of GET /api/proficiency-tests (the detail adds the results, notes and creator). */
 const ptRoundSchema = z.object({
   id: z.number(),
   activityType: ptActivityTypeSchema,
@@ -81,7 +68,6 @@ export const ptListResponseSchema = z.object({
 });
 export type PtListResponse = z.infer<typeof ptListResponseSchema>;
 
-/** GET /api/proficiency-tests/:id */
 export const ptDetailSchema = ptRoundSchema.extend({
   results: z.array(ptResultPointSchema).nullable(),
   notes: nullableString,
@@ -90,7 +76,6 @@ export const ptDetailSchema = ptRoundSchema.extend({
 });
 export type PtDetail = z.infer<typeof ptDetailSchema>;
 
-/** The stored `proficiency_test` row (what create, update and record-results answer). */
 const ptRowSchema = z.object({
   id: z.number(),
   organizationId: z.string(),
@@ -114,7 +99,6 @@ const ptRowSchema = z.object({
   updatedAt: z.string(),
 });
 
-/** GET /api/proficiency-tests/summary */
 export const ptSummarySchema = z.object({
   total: z.number(),
   pending: z.number(),
@@ -138,7 +122,6 @@ const ptAuditEntrySchema = z.object({
 });
 export type PtAuditLogEntry = z.infer<typeof ptAuditEntrySchema>;
 
-/** One item of the participation plan (the stored row also carries the organization, unit and creator). */
 const ptPlanItemSchema = z.object({
   id: z.number(),
   scopePart: z.string(),
@@ -152,10 +135,6 @@ const ptPlanItemSchema = z.object({
 export type PtPlanItem = z.infer<typeof ptPlanItemSchema>;
 
 const messageSchema = z.object({ message: z.string() });
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "Ensaios de proficiência";
 

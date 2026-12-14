@@ -7,14 +7,9 @@ import {
   systemDb,
 } from "./db";
 
-// The SYSTEM path: the owner connection that the statements which are
-// cross-organization by design run on. postgres.js connects lazily, so these
-// tests never open a socket: they read the options the pool was built with.
-
 function connectedUser(database: unknown): unknown {
   if (typeof database !== "object" || database === null) return undefined;
   const client: unknown = Reflect.get(database, "$client");
-  // postgres.js hands out its client as a function that also carries `options`.
   if (typeof client !== "function") return undefined;
   const options: unknown = Reflect.get(client, "options");
   if (typeof options !== "object" || options === null) return undefined;
@@ -48,8 +43,6 @@ describe("systemDb (P2-18: the named owner/system path)", () => {
     expect(system).not.toBe(application);
     expect(connectedUser(application)).toBe("calibra_app_login");
     expect(connectedUser(system)).toBe("table_owner");
-    // Stable: asking again does not open a second pool, and does not evict the
-    // application pool.
     expect(getSystemDb()).toBe(system);
     expect(getDb()).toBe(application);
   });
@@ -103,7 +96,6 @@ describe("closeDatabases (graceful shutdown)", () => {
     await closeDatabases();
     await closeDatabases();
 
-    // A later access opens a fresh pool rather than reusing a closed one.
     expect(getDb()).not.toBe(application);
     expect(getSystemDb()).not.toBe(system);
     await closeDatabases();

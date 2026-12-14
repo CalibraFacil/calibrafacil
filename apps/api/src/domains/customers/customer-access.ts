@@ -9,12 +9,6 @@ import {
 import { invalid, notFound } from "../../lib/domain-errors";
 import { resolveCustomerRouteId } from "../../lib/customer-route-id";
 
-/**
- * The laboratory's customer with its financial summary, active agreement and
- * group. `executor` is the caller's org-bound transaction when it has one
- * (row-level security); without it the reads run in a transaction of their own
- * that names `labOrganizationId`.
- */
 export async function getLabCustomerById(
   customerId: number,
   labOrganizationId: string,
@@ -60,11 +54,6 @@ export async function getLabCustomerById(
   };
 }
 
-/**
- * The id of the laboratory's customer a route parameter names (numeric id, tax
- * id or slug). Throws 400 for an unreadable identifier; a customer that is not
- * there is the caller's 404.
- */
 export async function requireLabCustomerId(
   routeIdentifier: string,
   labOrganizationId: string,
@@ -76,11 +65,6 @@ export async function requireLabCustomerId(
   return id;
 }
 
-/**
- * The laboratory's customer a route parameter names (numeric id, tax id or
- * slug). Throws 400 for an unreadable identifier and 404 when no customer of
- * this laboratory matches.
- */
 export async function requireLabCustomer(
   routeIdentifier: string,
   labOrganizationId: string,

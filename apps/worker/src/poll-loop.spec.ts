@@ -34,7 +34,6 @@ describe("createPollLoop", () => {
       ticks += 1;
       running += 1;
       maxRunning = Math.max(maxRunning, running);
-      // Slower than the interval: a setInterval would start two of these at once.
       await new Promise((resolve) => setTimeout(resolve, 5_000));
       running -= 1;
     };
@@ -48,7 +47,6 @@ describe("createPollLoop", () => {
 
     expect(maxRunning).toBe(1);
     expect(ticks).toBeGreaterThan(3);
-    // 5 s of work + 1 s pause per tick, not one tick per second.
     expect(ticks).toBeLessThanOrEqual(6);
   });
 

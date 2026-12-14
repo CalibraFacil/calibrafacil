@@ -1,9 +1,5 @@
 import { slugify } from "./text";
 
-/**
- * Readable URL identifiers. The cloud API, the desktop's local store and the web app resolve the
- * same URL, so they all build and parse identifiers here.
- */
 export function slugifyRouteIdentifier(value: string): string {
   return slugify(value) || "item";
 }
@@ -37,7 +33,6 @@ export function serviceRouteId(service: { name: string }): string {
   return slugifyRouteIdentifier(service.name);
 }
 
-/** A positive integer identifier (the numeric id older links carry), or null. */
 export function parseNumericRouteIdentifier(identifier: string): number | null {
   if (!/^\d+$/.test(identifier)) return null;
   const value = Number(identifier);

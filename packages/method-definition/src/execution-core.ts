@@ -25,36 +25,12 @@ import {
   type EngineMetadata,
 } from "./types";
 
-/**
- * The execution core both the cloud (`apps/api`, `packages/jobs-core`) and the
- * desktop (`apps/local-server`) call: how a calibration's frozen records are
- * built from what a caller sends, how the official execution of a frozen
- * compiled method is assembled and run, and the envelope its result is stored
- * in. One copy, so an execution on the desktop produces the same record the
- * cloud would.
- */
-
-// ---------------------------------------------------------------------------
-// The engine
-// ---------------------------------------------------------------------------
-
-/**
- * The engine every runtime builds to execute (or compile) methods: the numeric
- * contract that defines certificate values (`METHOD_ENGINE_OPTIONS`) unless a
- * caller passes its own.
- */
 export function createMethodExecutionEngine(
   options: CalculationEngineOptions = METHOD_ENGINE_OPTIONS,
 ): CalculationEngineLike {
   return createCalculationEngine(options);
 }
 
-/**
- * The engine metadata (version + options fingerprint) a method is compiled with.
- * The fingerprint is folded into every published method's hash, so the compile
- * and the execution must read it from here: one assembler, never two that can
- * disagree.
- */
 export function methodEngineMetadata(
   options: CalculationEngineOptions = METHOD_ENGINE_OPTIONS,
 ): EngineMetadata {
@@ -65,10 +41,6 @@ export function methodEngineMetadata(
     optionsFingerprint: fingerprintJson(normalized, "engine-options"),
   };
 }
-
-// ---------------------------------------------------------------------------
-// The frozen location and phases of a calibration
-// ---------------------------------------------------------------------------
 
 export function buildCalibrationLocationSnapshot(
   input: CalibrationLocationInput | undefined,
@@ -110,7 +82,6 @@ export function buildCalibrationPhaseSnapshot(
   };
 }
 
-/** A stored location snapshot (jsonb / SQLite text), told apart from anything else. */
 export function isCalibrationLocationSnapshot(
   value: unknown,
 ): value is CalibrationLocationSnapshot {
@@ -125,7 +96,6 @@ export function isCalibrationLocationSnapshot(
   );
 }
 
-/** A stored phase snapshot (jsonb / SQLite text), told apart from anything else. */
 export function isCalibrationPhaseSnapshot(
   value: unknown,
 ): value is FrozenCalibrationPhaseSnapshot {
@@ -140,14 +110,8 @@ export function isCalibrationPhaseSnapshot(
   );
 }
 
-// ---------------------------------------------------------------------------
-// The official execution of a frozen compiled method
-// ---------------------------------------------------------------------------
-
-/** The key of `results` that holds the engine's provenance of the calculation. */
 export const COMPILED_EXECUTION_KEY = "__compiledExecution";
 
-/** What an official execution stores next to the method's outputs. */
 export type CompiledExecutionEnvelope = Pick<
   CompiledMethodExecutionResult,
   | "methodFingerprint"
@@ -163,7 +127,6 @@ export type CompiledExecutionEnvelope = Pick<
   | "diagnostics"
 >;
 
-/** The `results` stored for an execution: the method's outputs plus the envelope. */
 export function buildOfficialExecutionResults(
   execution: CompiledMethodExecutionResult,
 ): Record<string, unknown> {
@@ -183,23 +146,11 @@ export function buildOfficialExecutionResults(
   return { ...execution.outputs, [COMPILED_EXECUTION_KEY]: envelope };
 }
 
-/**
- * What the official execution reads besides the worksheet `data`. The method
- * and asset snapshots are stored JSON, so those parts are read defensively.
- */
 export type OfficialExecutionSources = {
-  /** What the technician entered. */
   data: Record<string, unknown>;
-  /** `methodSnapshot.dataFields`: the fields bound to an asset specification. */
   dataFields?: unknown;
-  /** `assetSnapshot.specifications`. */
   assetSpecifications?: unknown;
-  /** The frozen environment; when present it feeds `environment`. */
   environmental?: unknown;
-  /**
-   * The frozen reference standards, normalised to grams like every
-   * authoritative path. `undefined` leaves `standards` out; `null` is none.
-   */
   standards?: readonly NormalizableStandardSnapshot[] | null;
 };
 
@@ -242,11 +193,6 @@ export function buildOfficialExecutionInputs(
   return inputs;
 }
 
-/**
- * Run a job's frozen compiled method over its data and wrap the outcome in
- * the stored `results` shape. The caller decides what a failed execution
- * means (a draft keeps the outputs it got; a submit refuses).
- */
 export function runOfficialExecution(
   compiledMethod: CompiledMethod,
   sources: OfficialExecutionSources & {

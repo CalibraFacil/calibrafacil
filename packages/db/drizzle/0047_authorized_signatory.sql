@@ -1,8 +1,3 @@
--- Authorized signatory (ISO/IEC 17025:2017 Clause 6.2.6) — who may APPROVE / sign
--- off calibration certificates, optionally scoped per asset type. Distinct from
--- personnel_competence (who may EXECUTE a calibration). Enforcement on approval is
--- auto-detected: skipped when the org has zero signatory records, enforced once
--- populated. assetTypeId NULL = org-wide signatory (all scopes). Additive.
 CREATE TABLE IF NOT EXISTS "authorized_signatory" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"organization_id" text NOT NULL,

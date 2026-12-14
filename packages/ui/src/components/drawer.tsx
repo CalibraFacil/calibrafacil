@@ -357,7 +357,6 @@ export function DrawerPanel({
   });
 
   if (scrollable) {
-    // The popup reserves keyboard space; extra viewport padding would overflow the panel.
     return (
       <ScrollArea
         className="touch-auto *:data-[slot=scroll-area-viewport]:pb-0!"

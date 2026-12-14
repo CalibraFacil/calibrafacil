@@ -21,12 +21,7 @@ import { ExecuteJobForm } from './components/execute-job-form'
 type ExecuteJobPageProps = {
   id: string
   conflictReturn: SyncConflictReturnSearch
-  /** Null/omitted disables the local draft (the navigation guard still works). */
   draftScope?: ExecutionDraftOwner | null
-  /**
-   * Navigation gate supplied by the route adapter, keeping this feature free of
-   * router coupling. Omitted (tests, embedded renders) means "never block".
-   */
   UnsavedChangesGate?: UnsavedChangesGate
 }
 
@@ -50,9 +45,6 @@ export function ExecuteJobPage({
 
   const { data: standardsData } = useActiveReferenceStandardsData()
 
-  // Composition-profile buildup options now come from the normalized catalog and
-  // are reconstituted (by class) onto each standard, so buildMassCompositionOptions
-  // behaves exactly as before normalization.
   const { data: compositionProfilesData } = useCompositionProfilesData()
   const standardsWithProfiles = useMemo(
     () =>
@@ -94,8 +86,6 @@ export function ExecuteJobPage({
 
   return (
     <ExecuteJobForm
-      // The draft offer is resolved when the form mounts, so a change of
-      // organization/user must remount it rather than reuse another scope's.
       key={`${job.id}:${draftScope?.organizationId ?? ''}:${draftScope?.userId ?? ''}`}
       job={job}
       standardsData={standardsWithProfiles}

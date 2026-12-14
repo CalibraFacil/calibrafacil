@@ -1,20 +1,3 @@
-/**
- * Quantity-kind-aware normalization of asset specifications, method input data
- * and method results between an asset's display (base) unit and the canonical
- * storage unit for each kind.
- *
- * Generalizes the mass-only helpers in `mass-units.ts` (which now delegate
- * here with mass pinned). The rule is uniform across every kind:
- *
- *  - A field/column/formula is converted only when its unit's kind matches the
- *    asset's base-unit kind. Unit-less fields and other-kind fields are left
- *    untouched (this is exactly today's mass behaviour, and gives a
- *    termohigrômetro "%RH untouched, °C converted" for free).
- *  - Absolute values (measured/indicated/nominal, range bounds) use
- *    {@link convertUnitValue}; range *widths* (resolution) use
- *    {@link convertUnitDelta} so affine kinds stay correct.
- */
-
 import {
   type MeasurementUnit,
   type QuantityKind,
@@ -38,7 +21,6 @@ type MethodTableColumnLike = {
   key: string;
   type: "text" | "number";
   unit?: string | null;
-  /** Semantic role; delta-valued roles convert factor-only. See {@link DELTA_QUANTITY_KINDS}. */
   quantityKind?: string | null;
 };
 
@@ -47,7 +29,6 @@ export type MethodInputFieldLike = {
   type: "text" | "number" | "select" | "table";
   unit?: string | null;
   source?: string | null;
-  /** Semantic role; delta-valued roles convert factor-only. See {@link DELTA_QUANTITY_KINDS}. */
   quantityKind?: string | null;
   columns?: MethodTableColumnLike[] | null;
 };
@@ -66,11 +47,6 @@ export type UnitConversionTrace = {
   reason: string;
 };
 
-/**
- * The display unit a literal column/field value should be presented in: the
- * asset's base unit when both share a kind, otherwise the literal unit. Mirrors
- * the former `resolveMassDisplayUnit`.
- */
 export function resolveDisplayUnit(
   baseUnit: string | null | undefined,
   literalUnit: string | null | undefined,
@@ -83,11 +59,6 @@ export function resolveDisplayUnit(
   return literalUnit ?? undefined;
 }
 
-/**
- * The dominant quantity kind across an asset type's field definition, used to
- * pre-filter the unit picker in the asset form. `weighing_ranges` fields count
- * as mass. Returns `null` when no field carries a recognizable unit.
- */
 export function dominantKindForAssetType(
   fields: SpecificationFieldLike[] | null | undefined,
 ): QuantityKind | null {
@@ -113,15 +84,6 @@ export function dominantKindForAssetType(
 
 type ConvertMode = "absolute" | "delta";
 
-/**
- * Quantity roles whose magnitude is a *delta* — a difference, half-width or
- * dispersion — rather than an absolute point on the scale. For affine kinds
- * (temperature) these MUST convert factor-only: applying the offset would inject
- * the scale's zero-point (e.g. the +32 °F or −273.15 K origin) into an
- * uncertainty / resolution / correction, silently corrupting the GUM budget
- * while passing every value test. For every factor-only kind (everything except
- * temperature) absolute and delta coincide, so this is a no-op for mass et al.
- */
 const DELTA_QUANTITY_KINDS: ReadonlySet<string> = new Set([
   "correction",
   "error",
@@ -133,12 +95,6 @@ const DELTA_QUANTITY_KINDS: ReadonlySet<string> = new Set([
   "span",
 ]);
 
-/**
- * Conversion mode for a method input field / table column, derived from its
- * semantic `quantityKind`. Delta-valued roles (see {@link DELTA_QUANTITY_KINDS})
- * convert factor-only; measured/indicated/reference/nominal values, and any
- * unmarked field, convert as an absolute value (today's behaviour, mass-safe).
- */
 function conversionModeForQuantityKind(
   quantityKind: string | null | undefined,
 ): ConvertMode {

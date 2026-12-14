@@ -1,16 +1,5 @@
 name: Docker images
 
-# Publishes the four images deploy/compose.yaml runs to GHCR, for amd64 and
-# arm64, tagged X.Y.Z, X.Y and latest. release.yml calls this for every
-# release; run it by hand to rebuild an existing version.
-#
-# Supply chain: every image carries a buildx SBOM and SLSA
-# provenance attestation; the multi-arch digest is signed keyless with cosign
-# (GitHub OIDC, no key to keep) and scanned with Trivy, which fails the release
-# on a CRITICAL vulnerability that has a fix. Verify an image with:
-#   cosign verify ghcr.io/calibrafacil/calibrafacil-api:<version> \
-#     --certificate-identity-regexp 'https://github.com/CalibraFacil/calibrafacil/' \
-#     --certificate-oidc-issuer https://token.actions.githubusercontent.com
 on:
   workflow_call:
     inputs:
@@ -28,7 +17,6 @@ on:
 permissions:
   contents: read
   packages: write
-  # cosign keyless signing (merge job).
   id-token: write
 
 env:
@@ -38,8 +26,6 @@ env:
 jobs:
   build:
     name: ${{ matrix.image }} (${{ matrix.arch }})
-    # Native runners for each architecture: emulating arm64 would take far
-    # longer for the pnpm install and the Vite builds.
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     strategy:
@@ -138,7 +124,6 @@ jobs:
         working-directory: ${{ runner.temp }}/digests
         env:
           IMAGE: ${{ env.REGISTRY_IMAGE_PREFIX }}-${{ matrix.image }}
-        # Word splitting is intended: one -t per tag, one argument per digest.
         run: |
           # shellcheck disable=SC2046
           docker buildx imagetools create \
@@ -163,11 +148,9 @@ jobs:
           IMAGE: ${{ env.REGISTRY_IMAGE_PREFIX }}-${{ matrix.image }}@${{ steps.inspect.outputs.digest }}
         run: cosign sign --yes "$IMAGE"
 
-      # Trivy from its own image, pinned by digest (not a third-party action).
       - name: Scan the image (CRITICAL with a fix fails the release)
         env:
           IMAGE: ${{ env.REGISTRY_IMAGE_PREFIX }}-${{ matrix.image }}@${{ steps.inspect.outputs.digest }}
-          # The packages are private until the owner publishes them.
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -1,22 +1,3 @@
-/**
- * integrations-dispatch.int.spec.ts: how the ERP integration routes decide what to run and what
- * to refuse, against a real Postgres and the real RBAC (only the session, the background queue
- * and the Conta Azul remote run are faked).
- *
- *   REQ-INTD-1  the list answers each integration with its provider's capabilities
- *   REQ-INTD-2  a sync run is dispatched by provider: Conta Azul starts its own run, a generic
- *               HTTP integration is queued as an INTEGRATION_SYNC row, and a Conta Azul run
- *               that cannot be dispatched is marked failed with the reason
- *               (REQ-INTD-2 also: a queue insert that fails answers a fixed 500, no SQL)
- *   REQ-INTD-3  the items of a run come with their status counts
- *   REQ-INTD-4  targets only Conta Azul has (preview, schedule, retry of a legacy run) are
- *               refused for a generic HTTP integration
- *   REQ-INTD-5  the Conta Azul reads and polls need an ACTIVE connection (409), and the
- *               schedule state is Conta Azul's alone (404 otherwise)
- *   REQ-INTD-6  the Conta Azul config refuses modes the API does not support
- *   REQ-INTD-7  connecting fails as an actionable 503 when the stored application cannot be
- *               read (the laboratory's own "no application" answer is REQ-CAZAPP-006)
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -41,7 +22,6 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const remote = vi.hoisted(() => ({ runIntegrationSync: vi.fn() }));
 
-// The Conta Azul run talks to the remote API: it is the boundary of the sync.
 vi.mock("../integrations/sync-run", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../integrations/sync-run")>()),
   runIntegrationSync: remote.runIntegrationSync,
@@ -187,7 +167,6 @@ describe("REQ-INTD-2: dispatching a run", () => {
   it.each(["billing_document", "catalog_item", "contract"] as const)(
     "starts the Conta Azul run for %s on its own path and queues nothing",
     async (target) => {
-      // The in-process run is built on the worker's runtime configuration.
       const key = Buffer.alloc(32, 7).toString("base64");
       vi.stubEnv("R2_ACCESS_KEY_ID", "key");
       vi.stubEnv("R2_SECRET_ACCESS_KEY", "secret");
@@ -202,7 +181,6 @@ describe("REQ-INTD-2: dispatching a run", () => {
         dispatchSyncRun(params(integrationId, target, "run-1")),
       ).resolves.toEqual({ queued: true, status: "PENDING" });
 
-      // The run starts in process, after the answer.
       await vi.waitFor(() =>
         expect(remote.runIntegrationSync).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -254,7 +232,6 @@ describe("REQ-INTD-2: dispatching a run", () => {
     const integrationId = await seedIntegration(org, "conta_azul");
     await seedRun(org, integrationId, "run-1", "payable", "PENDING");
 
-    // A limit the sync message refuses (not a number): the dispatch itself throws.
     await expect(
       dispatchSyncRun({
         ...params(integrationId, "payable", "run-1"),
@@ -285,12 +262,10 @@ describe("REQ-INTD-2: a run that cannot be queued", () => {
   it("answers 500 integration_sync_dispatch_failed with a fixed message when the queue insert fails, the cause going to the reporter", async () => {
     vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
     const integrationId = await seedIntegration(org, "generic_http");
-    // A validated connection is a ready one: the preview does not block the run.
     await db
       .update(organizationIntegration)
       .set({ lastValidatedAt: new Date() })
       .where(eq(organizationIntegration.id, integrationId));
-    // The queue insert is the dispatch: take its table away.
     await db.execute(
       sql`ALTER TABLE app_queue_job RENAME TO app_queue_job_away`,
     );
@@ -328,7 +303,7 @@ describe("REQ-INTD-3: the items of a run", () => {
       ["item-2", "FAILED", "Cliente sem CPF/CNPJ válido"],
       ["item-3", "SUCCEEDED", null],
     ] as const) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- a few sequential inserts.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await withStatusRepair((tx) =>
         tx.insert(integrationSyncItem).values({
           id,
@@ -398,7 +373,6 @@ describe("REQ-INTD-4: targets only Conta Azul has", () => {
         "suportado apenas pelo provider Conta Azul",
       );
     }
-    // Nothing was scheduled or started.
     expect(
       await db
         .select({ id: integrationSyncRun.id })
@@ -497,7 +471,6 @@ describe("REQ-INTD-7: connecting without a readable application", () => {
       clientSecretLast4: "cret",
     });
 
-    // The server has no INTEGRATIONS_MASTER_KEY: the stored secret cannot be opened.
     const res = await integrationsRouter.request(
       "/conta-azul/oauth/start",
       {

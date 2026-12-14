@@ -51,7 +51,6 @@ export interface RevenueLeakageInput {
   lastStatusChangedAt: Date | null;
 }
 
-/** Whole laboratory days since the day a calendar date (a due/issue date) names. */
 function daysSinceCalendarDate(
   day: Date,
   now: Date,
@@ -60,11 +59,6 @@ function daysSinceCalendarDate(
   return -labDaysUntil(day, now, timeZone);
 }
 
-/**
- * Pure leakage evaluator. Returns every alert class that applies — an
- * SO can have multiple (e.g. LONG_OVERDUE + BLOCKED_TOO_LONG). `now`
- * is injected so tests are deterministic across CI clocks.
- */
 export function evaluateRevenueLeakage(
   input: RevenueLeakageInput,
   now: Date,
@@ -123,7 +117,6 @@ export function evaluateRevenueLeakage(
 
 export interface RevenueLeakageAlertItem {
   serviceOrderId: number;
-  /** Opaque id the dashboard links with; the serial never reaches a URL. */
   serviceOrderPublicId: string;
   serviceOrderNumber: string;
   customer: { id: number; name: string };
@@ -182,7 +175,6 @@ const MAX_ROWS = 500;
 
 export async function buildRevenueLeakage(
   input: BuildRevenueLeakageInput,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
 ): Promise<RevenueLeakageEnvelope> {
   return readRevenueLeakage(executor, input);
@@ -239,8 +231,6 @@ async function readRevenueLeakage(
 
   const orderIds = billable.map((row) => row.id);
 
-  // The calibrations of each order, opened from it or linked to it (spec
-  // §3.6): the order's document charges them, so they gate and price it.
   const calibrationsByOrder = await loadServiceOrderCalibrations(
     o,
     input.organizationId,
@@ -255,8 +245,6 @@ async function readRevenueLeakage(
     input.organizationId,
     o,
   );
-  // A calibration billed alone (or by another order) keeps the order from
-  // billing until that document is voided: the order reads BLOCKED naming it.
   const billedElsewhereByOrder = await loadCalibrationsBilledElsewhere(
     o,
     input.organizationId,
@@ -387,10 +375,6 @@ async function readRevenueLeakage(
 
     if (classes.length === 0) continue;
 
-    // Age signal: pick the most relevant timestamp for the displayed
-    // "há N dias" badge — overdue rules > completed > generic update.
-    // The due and issue dates are calendar dates (aged by the day they name);
-    // the other anchors are instants (aged by the laboratory day they fell on).
     const ageInDays = classes.includes("LONG_OVERDUE")
       ? firstOverdue
         ? daysSinceCalendarDate(firstOverdue.dueDate, now, timeZone)

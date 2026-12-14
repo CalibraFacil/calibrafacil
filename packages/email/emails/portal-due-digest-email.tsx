@@ -18,18 +18,15 @@ import {
 export interface PortalDueDigestItem {
   tag: string;
   name: string;
-  /** Human status sentence, e.g. "Vencida há 3 dias" / "Vence em 12 dias". */
   statusLabel: string;
   overdue: boolean;
 }
 
 export interface PortalDueDigestEmailProps {
   recipientName: string;
-  /** "diário" | "semanal" — matches the user's chosen digest frequency. */
   frequencyLabel: string;
   overdueCount: number;
   dueSoonCount: number;
-  /** Soonest-due instruments, capped; `moreCount` covers the remainder. */
   items: PortalDueDigestItem[];
   moreCount: number;
   portalUrl: string;

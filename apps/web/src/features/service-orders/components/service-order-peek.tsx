@@ -28,11 +28,6 @@ import type {
 
 type StageInput = Parameters<typeof buildServiceOrderWorkflowStages>[0]
 
-/**
- * The order's stages for the peek tracker: intake (always done once the order
- * exists), then the detail page's workflow stages (evaluation, quote,
- * execution, delivery). A stage the order never needed reads as passed.
- */
 function serviceOrderPeekStages(order: StageInput): Stage[] {
   if (order.status === 'canceled') return []
   const stages: Stage[] = [{ id: 'intake', label: t`Entrada`, state: 'done' }]
@@ -75,11 +70,6 @@ function serviceOrderPeekEvents(
     }))
 }
 
-/**
- * The peek of a service order: status, stage tracker, the next step as a link
- * to the order (where the stage's form is), the instrument's intake fields,
- * the customer and the last events.
- */
 export function ServiceOrderPeek({
   peek,
   publicId,

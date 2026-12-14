@@ -4,11 +4,6 @@ import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
 
-/**
- * The one column max-width scale for truncating cells (instead of a different
- * `max-w-*` per column): `xs` 8rem, `sm` 12rem, `md` 16rem (default), `lg`
- * 24rem.
- */
 export type TruncateSize = "xs" | "sm" | "md" | "lg";
 
 export const truncateMaxWidthClassName: Record<TruncateSize, string> = {
@@ -18,13 +13,8 @@ export const truncateMaxWidthClassName: Record<TruncateSize, string> = {
   lg: "max-w-96",
 };
 
-/** The one placeholder for an empty table value. */
 export const EMPTY_TABLE_VALUE = "—";
 
-/**
- * "—" for a missing value, with a hidden "sem valor" so a screen reader does
- * not read out a dash.
- */
 export function EmptyValue(): ReactElement {
   return (
     <span data-slot="empty-value" className="text-muted-foreground">
@@ -34,11 +24,6 @@ export function EmptyValue(): ReactElement {
   );
 }
 
-/**
- * One line of free text that truncates at the column's max width; the full
- * text shows in a tooltip, only when it is actually cut. Identifiers, numbers,
- * dates and status never truncate (size their column instead).
- */
 export function TruncatedText({
   children,
   text,
@@ -46,7 +31,6 @@ export function TruncatedText({
   className,
 }: {
   children: ReactNode;
-  /** Full text for the tooltip; defaults to `children` when it is a string. */
   text?: string;
   size?: TruncateSize;
   className?: string;
@@ -71,7 +55,6 @@ export function TruncatedText({
       open={open}
       onOpenChange={(next) => {
         const node = ref.current;
-        // Only a cut text needs its tooltip.
         setOpen(next && node !== null && node.scrollWidth > node.clientWidth);
       }}
     >
@@ -87,11 +70,6 @@ export function TruncatedText({
   );
 }
 
-/**
- * The cell of a `rich` row: a 14/20 primary line over a 12/16 muted line,
- * each on one line. Pass `truncate` to cut both at a scale width (the primary
- * keeps its tooltip); identifiers should not truncate.
- */
 export function TwoLineCell({
   primary,
   secondary,

@@ -100,8 +100,6 @@ describe("REQ-RET-1: the retention inventory is derived from schema.ts", () => {
       const table = tables.get(entry.table);
       expect(table?.columns, entry.table).toContain(entry.column);
       expect(tables.has(entry.entity), entry.entity).toBe(true);
-      // A soft reference is a column WITHOUT a foreign key: if it gains one it
-      // belongs to the FK paths, not here.
       expect(
         listForeignKeys().some(
           (edge) =>
@@ -202,9 +200,6 @@ describe("REQ-RET-3 / REQ-RET-4: organization columns and SQL objects", () => {
     const start = migration.indexOf(
       "ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_retention_years_min",
     );
-    // calibra_org_purge_allowed is redefined by migration 0130 (gated on the
-    // table owner, covered by immutability-sql-sync.test.ts): the extras carry
-    // that newer version, so everything but that one function is compared here.
     const purgeFunction = migration.indexOf(
       "CREATE OR REPLACE FUNCTION calibra_org_purge_allowed",
     );
@@ -234,8 +229,6 @@ describe("REQ-RET-3 / REQ-RET-4: organization columns and SQL objects", () => {
         : Number.NaN,
     );
     expect(whens.length).toBeGreaterThan(117);
-    // drizzle applies a migration only when its `when` is newer than the last
-    // applied one, so what matters is that the newest entry is the largest.
     const latest = whens.at(-1) ?? 0;
     expect(latest).toBe(Math.max(...whens));
     expect(latest).toBeGreaterThan(whens.at(-2) ?? 0);
@@ -252,7 +245,6 @@ describe("REQ-RET-5: organization footprint used by the purge job", () => {
     const order = organizationErasureOrder();
     expect(new Set(order).size).toBe(order.length);
     expect(new Set(order)).toEqual(footprint);
-    // Children are deleted before the rows they reference.
     expect(order.indexOf("calibration_job")).toBeLessThan(
       order.indexOf("customer"),
     );

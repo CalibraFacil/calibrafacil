@@ -3,17 +3,11 @@ import { msg } from '@lingui/core/macro'
 
 import { startTour, type TourStep } from './tour'
 
-/** A tour step as declared: its words are translated when the tour starts. */
 type TourStepDefinition = Omit<TourStep, 'title' | 'description'> & {
   title: MessageDescriptor
   description: MessageDescriptor
 }
 
-/**
- * A walk through the main areas, offered from the activation checklist and
- * the user menu. Short on purpose: it names where things live and why, and
- * leaves the doing to the checklist.
- */
 export const INTERFACE_TOUR: TourStepDefinition[] = [
   {
     title: msg`Conheça o CalibraFácil`,

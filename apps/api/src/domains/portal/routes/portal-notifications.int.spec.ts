@@ -24,13 +24,6 @@ import {
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB integration tests for the portal notification center. Only
-// the portal better-auth getSession is mocked; requirePortalProtected and
-// resolvePortalNotificationOrgIds run for real. The properties under test are
-// the tenant boundaries: own rows only, CLIENT orgs only (a dual-role user's
-// lab rows must not surface), whitelisted types only, and the preference
-// merge-write that must not clobber lab-side keys.
-
 const LOCAL_ORIGIN = { origin: "http://localhost" };
 const JSON_HEADERS = { ...LOCAL_ORIGIN, "content-type": "application/json" };
 
@@ -71,12 +64,6 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
     await truncateAll();
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-001 [HIGH RISK]: the list is scoped to the caller's own
-  // rows inside their CLIENT orgs and to whitelisted types. Leak candidates
-  // seeded: another user's row, the same user's LAB-org row (dual-role), a
-  // lab-internal type addressed to the CLIENT org, and an out-of-window row.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-001: lists only own, in-scope, whitelisted, in-window rows", async () => {
     const ctx = await seedPortalContext({});
     await seedPortalCustomer({
@@ -92,28 +79,24 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
       type: "CERTIFICATE_READY",
       title: "Certificado disponível",
     });
-    // Other user's row in another CLIENT org.
     await seedNotification({
       recipientUserId: "portal-user-b",
       organizationId: "portal-client-b",
       type: "CERTIFICATE_READY",
       title: "LEAK other-user",
     });
-    // Dual-role: same user, LAB org — must never surface in the portal.
     await seedNotification({
       recipientUserId: ctx.portalUserId,
       organizationId: ctx.labOrgId,
       type: "CERTIFICATE_READY",
       title: "LEAK lab-org",
     });
-    // Lab-internal type addressed (oddly) to the CLIENT org.
     await seedNotification({
       recipientUserId: ctx.portalUserId,
       organizationId: ctx.clientOrgId,
       type: "JOB_APPROVED",
       title: "LEAK lab-type",
     });
-    // Outside the 90-day window.
     await seedNotification({
       recipientUserId: ctx.portalUserId,
       organizationId: ctx.clientOrgId,
@@ -142,15 +125,10 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
     expect(await countRes.json()).toEqual({ count: 1 });
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-002: a group portal user sees rows addressed to them under
-  // any branch unit's CLIENT org (group cockpit org-expansion).
-  // ===========================================================================
   it("REQ-PORTALNOTIF-002: group user sees rows across member-unit orgs", async () => {
     const ctx = await seedPortalContext({});
     const now = new Date("2026-01-01T00:00:00.000Z");
 
-    // The group's own CLIENT org + portal user.
     await withStatusRepair((tx) =>
       tx.insert(organization).values({
         id: "portal-group-org",
@@ -183,9 +161,6 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
       .returning({ id: customerGroup.id });
     if (!group) throw new Error("group insert failed");
 
-    // A branch customer with its own CLIENT org, member of the group. The
-    // group user is NOT a member of the branch org — visibility must come
-    // from the group expansion alone.
     await withStatusRepair((tx) =>
       tx.insert(organization).values({
         id: "portal-branch-org",
@@ -222,9 +197,6 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
     ]);
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-003: mark-read only touches rows the caller owns.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-003: mark-read rejects ids owned by another user", async () => {
     const ctx = await seedPortalContext({});
     await seedPortalCustomer({
@@ -266,10 +238,6 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
     expect(foreignRow?.status).toBe("UNREAD");
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-004: mark-all-read clears the pre-window backlog too, so
-  // the badge (windowed) can never come back non-zero afterwards.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-004: mark-all-read clears backlog beyond the window", async () => {
     const ctx = await seedPortalContext({});
     await seedNotification({
@@ -303,9 +271,6 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
     expect(oldRow?.status).toBe("READ");
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-005: no portal session -> 401 on every endpoint.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-005: unauthenticated requests get 401", async () => {
     logoutPortal();
     for (const [path, init] of [
@@ -332,10 +297,6 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     await truncateAll();
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-006: GET with no stored row returns defaults for exactly
-  // the whitelisted types.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-006: GET returns whitelisted defaults when unset", async () => {
     const ctx = await seedPortalContext({});
     loginAsPortal({
@@ -354,14 +315,9 @@ describe("portalRouter /notification-preferences — per-type map", () => {
       inApp: true,
       email: true,
     });
-    // Lab-internal types are never exposed to the portal.
     expect(body.preferences.JOB_APPROVED).toBeUndefined();
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-007 [HIGH RISK]: PUT rejects non-whitelisted type keys —
-  // a portal session cannot toggle lab-internal preferences.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-007: PUT rejects non-whitelisted types", async () => {
     const ctx = await seedPortalContext({});
     loginAsPortal({
@@ -379,10 +335,6 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     expect(res.status).toBe(400);
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-008 [HIGH RISK]: PUT merge-writes — lab-side keys and the
-  // digest of a dual-role user survive a portal edit.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-008: PUT merges without clobbering lab-side keys", async () => {
     const ctx = await seedPortalContext({});
     await db.insert(notificationPreference).values({
@@ -413,9 +365,7 @@ describe("portalRouter /notification-preferences — per-type map", () => {
       inApp: false,
       email: true,
     });
-    // Response never exposes lab keys...
     expect(body.preferences.JOB_APPROVED).toBeUndefined();
-    // ...but the stored row keeps them, and the digest opt-in is untouched.
     const [row] = await db
       .select()
       .from(notificationPreference)
@@ -427,9 +377,6 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     expect(row?.digestFrequency).toBe("DAILY");
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-009: the preferences are served only on a recognized host.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-009: GET from an unrecognized host is refused with 403", async () => {
     const ctx = await seedPortalContext({});
     loginAsPortal({
@@ -441,9 +388,6 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     expect(res.status).toBe(403);
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-010: stored values come back, projected to the whitelist.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-010: GET returns the stored digest and e-mail switch, projecting only whitelisted types", async () => {
     const ctx = await seedPortalContext({});
     await db.insert(notificationPreference).values({
@@ -471,7 +415,6 @@ describe("portalRouter /notification-preferences — per-type map", () => {
       inApp: false,
       email: true,
     });
-    // A type the user never set defaults to both channels on.
     expect(body.preferences.VISIT_CONFIRMED).toEqual({
       inApp: true,
       email: true,
@@ -479,9 +422,6 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     expect(body.preferences.JOB_APPROVED).toBeUndefined();
   });
 
-  // ===========================================================================
-  // REQ-PORTALNOTIF-011: PUT validates the digest frequency and persists it.
-  // ===========================================================================
   it("REQ-PORTALNOTIF-011: PUT rejects an unknown frequency and stores a valid one, echoing the saved payload", async () => {
     const ctx = await seedPortalContext({});
     loginAsPortal({

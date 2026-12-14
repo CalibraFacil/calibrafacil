@@ -22,12 +22,12 @@ describe("bucketByDueDate", () => {
   it("bins by rolling-from-today boundaries", () => {
     const result = bucketByDueDate(
       [
-        { amountCents: 10, dueDate: daysFromNow(3) }, // THIS_WEEK
-        { amountCents: 20, dueDate: daysFromNow(10) }, // NEXT_WEEK
-        { amountCents: 30, dueDate: daysFromNow(20) }, // IN_30_DAYS
-        { amountCents: 40, dueDate: daysFromNow(45) }, // IN_60_DAYS
-        { amountCents: 50, dueDate: daysFromNow(75) }, // IN_90_DAYS
-        { amountCents: 60, dueDate: daysFromNow(120) }, // out of window
+        { amountCents: 10, dueDate: daysFromNow(3) },
+        { amountCents: 20, dueDate: daysFromNow(10) },
+        { amountCents: 30, dueDate: daysFromNow(20) },
+        { amountCents: 40, dueDate: daysFromNow(45) },
+        { amountCents: 50, dueDate: daysFromNow(75) },
+        { amountCents: 60, dueDate: daysFromNow(120) },
       ],
       NOW,
     );

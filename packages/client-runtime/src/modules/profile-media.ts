@@ -16,11 +16,6 @@ import { appendNamedBlob } from "../transport/form-data";
 import { networkSafeFetch } from "../transport/errors";
 import { readJsonResponse } from "../transport/response";
 
-/**
- * The profile-media client is its endpoint group (`profileMediaEndpoints` in
- * `@calibra-facil/contracts`) plus the one thing that is client-side logic: the
- * upload is a multipart form, which the JSON endpoint client does not send.
- */
 export type ProfileMediaApi = Omit<
   EndpointClient<typeof profileMediaEndpoints>,
   "uploadAvatar"

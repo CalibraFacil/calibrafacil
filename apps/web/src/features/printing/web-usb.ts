@@ -1,14 +1,4 @@
 import { t } from '@lingui/core/macro'
-/**
- * WebUSB no-install fallback (cloud runtime). Lets a Chromium browser talk to a
- * USB-attached Zebra printer with no Browser Print agent. Requires a secure
- * context (HTTPS) and a user gesture for the device-permission prompt; grants
- * persist per origin, so once connected the print path reuses the device via
- * navigator.usb.getDevices() without prompting again.
- *
- * Not supported in Firefox/Safari (feature-detected). On Windows the device may
- * need a WinUSB driver; if the OS print queue owns it, WebUSB can't claim it.
- */
 
 const ZEBRA_VENDOR_ID = 0x0a5f
 
@@ -16,7 +6,6 @@ export function isWebUsbSupported(): boolean {
   return typeof navigator !== 'undefined' && 'usb' in navigator
 }
 
-/** Prompt the user to pick a Zebra USB device (must run inside a user gesture). */
 export async function requestWebUsbPrinter(): Promise<USBDevice | null> {
   if (!isWebUsbSupported()) {
     return null
@@ -26,12 +15,10 @@ export async function requestWebUsbPrinter(): Promise<USBDevice | null> {
       filters: [{ vendorId: ZEBRA_VENDOR_ID }],
     })
   } catch {
-    // User cancelled the picker or no device available.
     return null
   }
 }
 
-/** A previously-granted device, if any — no prompt. */
 export async function getGrantedWebUsbPrinter(): Promise<USBDevice | null> {
   if (!isWebUsbSupported()) {
     return null
@@ -83,7 +70,6 @@ export async function sendViaWebUsb(
     }
     await device.claimInterface(target.interfaceNumber)
     try {
-      // ZPL is ASCII (hex-escaped), so UTF-8 encoding is byte-identical.
       await device.transferOut(
         target.endpointNumber,
         new TextEncoder().encode(commands),

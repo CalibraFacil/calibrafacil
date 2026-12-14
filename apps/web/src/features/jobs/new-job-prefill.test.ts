@@ -3,15 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { parseNewJobSearch } from './new-job-search'
 import { buildInitialJobFormData, parseJobForm } from './forms'
 
-// DOM-02 — REQ-DOM-REP-002: opening the new calibration from a repair OS
-// pre-fills customer + asset inherited from the OS. The wiring under test is the
-// pure chain the route adapter runs: raw search params -> parseNewJobSearch ->
-// buildInitialJobFormData -> the form's initial state. REQ-DOM-REP-003's client
-// half: parseJobForm carries sourceServiceOrderId into the create payload.
-
 describe('new calibration prefill from a repair service order', () => {
   it('REQ-DOM-REP-002: coerces string search params into numeric ids', () => {
-    // TanStack passes raw search as strings on a hard navigation.
     const search = parseNewJobSearch({
       customerId: '42',
       assetId: '77',

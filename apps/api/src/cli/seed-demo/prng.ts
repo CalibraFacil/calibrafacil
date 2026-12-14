@@ -1,33 +1,15 @@
-/**
- * Seeded PRNG for the demo seed: every fresh run draws the same sequence, so the
- * demo laboratory always has the same customers, instruments and readings.
- * mulberry32 is tiny and good enough for fixture data (not for anything secret).
- */
 export type Rng = {
-  /** Uniform float in [0, 1). */
   next(): number;
-  /** Uniform integer in [min, max] (inclusive). */
   int(min: number, max: number): number;
-  /** Uniform float in [min, max). */
   float(min: number, max: number): number;
-  /** Approximately N(mean, sd), via Box-Muller. */
   normal(mean: number, sd: number): number;
-  /** True with the given probability. */
   chance(probability: number): boolean;
   pick<T>(items: readonly T[]): T;
-  /** Weighted pick: `weights[i]` is the relative weight of `items[i]`. */
   weighted<T>(items: readonly T[], weights: readonly number[]): T;
-  /** New array, Fisher-Yates shuffled. */
   shuffle<T>(items: readonly T[]): T[];
-  /**
-   * Independent generator derived from this one's seed and a label. Each seed
-   * step forks its own, so skipping work on a re-run (idempotence) never shifts
-   * the draws of the steps after it.
-   */
   fork(label: string): Rng;
 };
 
-/** Hash a string seed to a 32-bit integer (FNV-1a). */
 export function hashSeed(seed: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < seed.length; i += 1) {

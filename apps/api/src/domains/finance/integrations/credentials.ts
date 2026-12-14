@@ -17,7 +17,6 @@ export function createIntegrationPayloadFingerprint(
 
 type MasterKeyEnv = Pick<IntegrationsEnv, "INTEGRATIONS_MASTER_KEY">;
 
-/** The key every integration secret (connection tokens, OAuth app secrets) is sealed with. */
 function getMasterKey(env: MasterKeyEnv) {
   const key = env.INTEGRATIONS_MASTER_KEY;
   if (!key?.trim()) {

@@ -1,19 +1,3 @@
-/**
- * sync-change-seq.int.spec.ts: the commit-ordered desktop pull (protocol 3),
- * against real Postgres and the real sync middleware (only the Better Auth session
- * is faked). docs/architecture/sync-change-seq.md is the design.
- *
- *   REQ-CS-1  [HIGH RISK] the pull reads a server-side change log by position and only
- *             up to the oldest transaction still in flight: a row whose transaction
- *             commits after a later-written row was pulled is still pulled
- *   REQ-CS-2  deletes, soft deletes and moves out of the desktop's unit scope are
- *             tombstones (`op = 'delete'`)
- *   REQ-CS-3  the bootstrap is paged: bounded pages, one cursor, nothing lost or repeated
- *   REQ-CS-4  protocol 1 and 2 desktops are told to update; a protocol 3 pull with
- *             a cursor of another protocol is told to bootstrap again
- *   REQ-CS-5  tenant-scoped log, retention purge, a cursor older than the purge horizon is
- *             told to bootstrap again
- */
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
@@ -89,12 +73,6 @@ async function pullOk(
   return syncPullResponseSchema.parse(await response.json());
 }
 
-/**
- * Waits until every log entry of the laboratory is below the in-flight horizon, i.e.
- * until the pull may serve it. The horizon is cluster-wide (the oldest transaction in
- * flight in ANY database): under the parallel integration workers an unrelated writer
- * can hold it back for a moment. That is the documented lag, never a loss.
- */
 async function waitUntilServable(organizationId: string) {
   for (let attempt = 0; attempt < 600; attempt += 1) {
     const rows = executeRows(
@@ -121,7 +99,6 @@ async function pullSettled(
   return pullOk(org, params);
 }
 
-/** Every page until `hasMore` is false; the events of all pages and the last cursor. */
 async function pullAll(
   org: Org,
   params: { cursor: string; limit?: number; unitId?: number },
@@ -160,7 +137,6 @@ function labels(
   );
 }
 
-/** The cursor a desktop holds right after a bootstrap of an (almost) empty lab. */
 async function bootstrapCursor(org: Org): Promise<string> {
   loginAs({ userId: org.userId, organizationId: org.orgId });
   const response = await syncRouter.request("/bootstrap", {
@@ -173,10 +149,6 @@ async function bootstrapCursor(org: Org): Promise<string> {
   return page.syncCursor;
 }
 
-/**
- * A transaction the test keeps open: `work` runs inside it, then it waits until
- * `commit()` (or `rollback()`) is called. Holds one pooled connection meanwhile.
- */
 function holdTransaction(
   work: (
     tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
@@ -216,7 +188,6 @@ function holdTransaction(
   return hold;
 }
 
-/** Transactions a failing test left open: rolled back after each test so they cannot block the next. */
 const openHolds: Array<{ rollback(): Promise<void> }> = [];
 
 async function newClientOrg(id: string) {
@@ -262,15 +233,10 @@ describe("sync change sequence (protocol 3)", () => {
     await truncateAll();
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-CS-1
-  // -------------------------------------------------------------------------
-
   it("REQ-CS-1: a row whose transaction commits AFTER a later-written row was pulled is still pulled", async () => {
     const org = await seedOrg({ orgId: ORG, role: "admin" });
     const start = await bootstrapCursor(org);
 
-    // Transaction A writes first (the lower sequence number) and stays open ...
     const clientA = await newClientOrg("client-late-a");
     const clientB = await newClientOrg("client-late-b");
     const slow = holdTransaction(async (tx) => {
@@ -282,7 +248,6 @@ describe("sync change sequence (protocol 3)", () => {
     });
     await slow.ready;
 
-    // ... transaction B writes later and commits first.
     const [fast] = await db
       .insert(customer)
       .values({
@@ -293,8 +258,6 @@ describe("sync change sequence (protocol 3)", () => {
       .returning({ id: customer.id });
     if (!fast) throw new Error("seed failed");
 
-    // The desktop pulls while A is in flight. It must not be handed B either:
-    // handing out B would move the cursor past A's (lower) sequence number.
     const during = await pullOk(org, { cursor: start });
     expect(labels(during.events)).toEqual([]);
 
@@ -310,7 +273,6 @@ describe("sync change sequence (protocol 3)", () => {
       "Escrito depois, confirmado antes",
     ]);
 
-    // Nothing is repeated once the log is drained.
     const drained = await pullSettled(org, { cursor: after.cursor });
     expect(drained.events).toEqual([]);
   });
@@ -405,10 +367,6 @@ describe("sync change sequence (protocol 3)", () => {
     ).toBe("Nome final");
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-CS-2
-  // -------------------------------------------------------------------------
-
   it("REQ-CS-2: a hard-deleted row (a service) is a delete tombstone", async () => {
     const org = await seedOrg({ orgId: ORG, role: "admin" });
     const serviceId = await seedService({
@@ -438,8 +396,6 @@ describe("sync change sequence (protocol 3)", () => {
     await db.update(asset).set({ deletedAt }).where(eq(asset.id, assetId));
 
     const body = await pullSettled(org, { cursor: start });
-    // A cursor can sit a little below the rows seeded before it (it is conservative while
-    // another transaction is in flight): look at the asset's own events.
     expect(labels(only(body.events, "asset"))).toEqual([
       `asset:${assetId}:delete`,
     ]);
@@ -539,10 +495,6 @@ describe("sync change sequence (protocol 3)", () => {
     expect(body.events).toEqual([]);
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-CS-3
-  // -------------------------------------------------------------------------
-
   async function bootstrapPage(org: Org, token: string | null, limit: number) {
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const response = await syncRouter.request("/bootstrap", {
@@ -627,7 +579,6 @@ describe("sync change sequence (protocol 3)", () => {
     );
     expect(first.page.nextToken).not.toBeNull();
 
-    // A row of an entity the bootstrap has already walked past.
     const [type] = await db
       .insert(assetType)
       .values({ name: "Novo tipo", slug: "novo-tipo-cs", definition: [] })
@@ -673,10 +624,6 @@ describe("sync change sequence (protocol 3)", () => {
     expect(response.status).toBe(400);
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-CS-4
-  // -------------------------------------------------------------------------
-
   it("REQ-CS-4 (Q69): a pull that states no protocol, or protocol 2, is told to update (426, typed); nothing is served", async () => {
     const org = await seedOrg({ orgId: ORG, role: "admin" });
     await seedCustomer({ labOrganizationId: org.orgId, name: "Legado" });
@@ -713,10 +660,6 @@ describe("sync change sequence (protocol 3)", () => {
       syncResyncRequiredResponseSchema.parse(await none.json()).reason,
     ).toBe("no_cursor");
   });
-
-  // -------------------------------------------------------------------------
-  // REQ-CS-5
-  // -------------------------------------------------------------------------
 
   it("REQ-CS-4 (Q69): a bootstrap without a protocol (a body-less request, or protocol 2) is told to update (426, typed); nothing is served", async () => {
     const org = await seedOrg({ orgId: ORG, role: "admin" });
@@ -818,7 +761,6 @@ describe("sync change sequence (protocol 3)", () => {
       syncResyncRequiredResponseSchema.parse(await stale.json()).reason,
     ).toBe("cursor_purged");
 
-    // A desktop that bootstraps now holds a cursor after the horizon.
     await waitUntilServable(org.orgId);
     const fresh = await bootstrapCursor(org);
     const body = await pullSettled(org, { cursor: fresh });
@@ -844,19 +786,15 @@ describe("sync change sequence (protocol 3)", () => {
     const cursor = await bootstrapCursor(org);
     expect(cursor.split("|")).toHaveLength(4);
 
-    // Same scope: served.
     await waitUntilServable(org.orgId);
     expect((await pull(org, { cursor })).status).toBe(200);
 
-    // Another active unit: the rows of that unit before the cursor were never
-    // sent, so the desktop must bootstrap again.
     const other = await pull(org, { cursor, unitId: second.id });
     expect(other.status).toBe(409);
     expect(
       syncResyncRequiredResponseSchema.parse(await other.json()).reason,
     ).toBe("scope_changed");
 
-    // A cursor of an older server (no scope part) keeps working.
     const legacy = cursor.split("|").slice(0, 3).join("|");
     expect(
       (await pull(org, { cursor: legacy, unitId: second.id })).status,

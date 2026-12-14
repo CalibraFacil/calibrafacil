@@ -17,9 +17,7 @@ import {
 
 import type { BenchActivePoint } from '@/features/jobs/bench/active-point'
 
-/** A grid cell: `data-entry-row` / `data-entry-col` give its position. */
 const CELL_SELECTOR = '[data-entry-cell]'
-/** What takes focus in a cell: its value input, else its button. */
 const CONTROL_SELECTOR = 'input:not(:disabled), button:not(:disabled)'
 
 function readPosition(cell: Element): EntryGridPosition | null {
@@ -44,7 +42,6 @@ function collectCells(table: HTMLElement): EntryGridCell[] {
 function focusCell(
   table: HTMLElement,
   position: EntryGridPosition,
-  /** Shift+Tab lands on a cell's last control (a picker), as the browser does. */
   which: 'first' | 'last' = 'first',
 ): boolean {
   const cell = table.querySelector(
@@ -67,30 +64,18 @@ function isVerticalMove(move: EntryGridMove) {
   )
 }
 
-/**
- * The worksheet grid's point window: the keyboard reveals a point that is off
- * screen before moving onto it.
- */
 type EntryGridPointWindow = {
   start: number
   visibleCount: number
   total: number
-  /** Moves the window just enough that point `index` is visible. */
   reveal: (index: number) => void
 }
 
-/**
- * Quantity rows a view hides (the as-found or as-left readings while the
- * other is shown alone): a vertical move off the edge of what is shown that
- * would land in them shows them again (`reveal`) and goes on there.
- */
 type EntryGridHiddenRows = {
-  /** Their `data-entry-row` positions (the grid numbers hidden rows too). */
   rows: ReadonlyArray<number>
   reveal: () => void
 }
 
-/** The point a move that found nothing on screen should reveal next. */
 function pointToReveal(
   window: EntryGridPointWindow,
   probe: number,
@@ -115,11 +100,6 @@ function pointToReveal(
   }
 }
 
-/**
- * Measures the width a grid has (a `ResizeObserver` on a callback ref), so it
- * can fit without scrolling sideways. `null` until measured, and always where
- * there is no `ResizeObserver` (jsdom), which keeps the unmeasured layout.
- */
 export function useMeasuredWidth(): [
   number | null,
   (node: HTMLElement | null) => void | (() => void),
@@ -137,36 +117,6 @@ export function useMeasuredWidth(): [
   return [width, ref]
 }
 
-/**
- * The keyboard model of a readings entry grid (tables research §16), layered
- * on a native `<table>` of inputs: every input stays its own tab stop and the
- * table keeps table semantics (no `role="grid"`), so Tab and Shift+Tab move
- * right and left in reading order, screen readers keep row/column headers,
- * and no value path changes (cells commit exactly as before: per keystroke
- * and on blur).
- *
- * - A cell reached by the keyboard is in *navigation* mode: its text is
- *   selected, so typing replaces it, and every arrow moves to the next cell.
- * - Typing, F2 or a click puts it in *edit* mode: left/right (and Home/End)
- *   move the caret; up/down still move between cells.
- * - Enter commits and moves down (Shift+Enter up); from the last row it goes
- *   to the top of the next column. Esc restores the value the cell had when it
- *   took focus (`onEscape`, or a cell that handles it and calls
- *   `preventDefault`) and stops there, so an Esc meant for the edit never
- *   leaves the page.
- * - Calculated and not-applicable cells are disabled, so moves skip them.
- *
- * - Up/down and Enter keep a goal column (as a text editor keeps the goal x):
- *   going down "Leitura 1" stays in "Leitura 1" past a sub-row shaped
- *   differently (`findEntryGridTarget`).
- * - In a windowed worksheet grid, the keyboard reveals off-screen points:
- *   arrows, Home/End, Enter, and Tab/Shift+Tab at the window's edge.
- * - A view that hides rows (`hiddenRows`): a vertical move off the edge of
- *   what is shown, into them, shows them again.
- *
- * The active point (row) is reported through `onActivePoint` whenever the
- * focus lands in another point (the bench's active-point contract).
- */
 export function useEntryGrid({
   fieldKey,
   onActivePoint,
@@ -176,7 +126,6 @@ export function useEntryGrid({
 }: {
   fieldKey: string
   onActivePoint: (point: BenchActivePoint) => void
-  /** Restores a plain input's value from focus time; `true` when it did. */
   onEscape?: (input: HTMLInputElement) => boolean
   pointWindow?: EntryGridPointWindow | null
   hiddenRows?: EntryGridHiddenRows | null
@@ -184,15 +133,11 @@ export function useEntryGrid({
   const editingRef = useRef<HTMLElement | null>(null)
   const pointerRef = useRef(false)
   const activePointRef = useRef<number | null>(null)
-  // The column vertical moves aim for; set by every focus except a vertical
-  // move's own, so a detour (the nearest cell of a shorter row) keeps it.
   const goalColRef = useRef<number | null>(null)
   const verticalMoveRef = useRef(false)
 
   const onRootFocus = (event: FocusEvent<HTMLElement>) => {
     const target = event.target
-    // Dialogs and popovers opened from a cell render in a portal; React still
-    // bubbles their focus here.
     if (!event.currentTarget.contains(target)) return
     const host = target.closest('[data-entry-point]')
     const rowIndex = Number(host?.getAttribute('data-entry-point'))
@@ -203,8 +148,6 @@ export function useEntryGrid({
   }
 
   const onRootBlur = (event: FocusEvent<HTMLElement>) => {
-    // Leaving the table: coming back to the same point reports it again
-    // (another table may have been the active one in between).
     const next = event.relatedTarget
     if (next instanceof Node && event.currentTarget.contains(next)) return
     activePointRef.current = null
@@ -239,7 +182,6 @@ export function useEntryGrid({
     target.select()
   }
 
-  /** Where `move` goes, revealing off-screen points or hidden rows on the way. */
   const findTarget = (
     table: HTMLElement,
     from: EntryGridPosition,
@@ -248,7 +190,6 @@ export function useEntryGrid({
   ): EntryGridPosition | null => {
     let target = findEntryGridTarget(collectCells(table), from, move, goal)
     if (!target && pointWindow) {
-      // The next point may be off screen: reveal it and look again.
       let probe = from.col
       let guard = pointWindow.total
       while (!target && guard > 0) {
@@ -262,7 +203,6 @@ export function useEntryGrid({
     }
     if (!target && hiddenRows && hiddenRows.rows.length > 0) {
       if (!isVerticalMove(move)) return null
-      // Off the edge of what is shown: would the move land in hidden rows?
       const cells = collectCells(table)
       const cols = [...new Set(cells.map((cell) => cell.col))]
       const withHidden = [
@@ -296,27 +236,17 @@ export function useEntryGrid({
       } finally {
         verticalMoveRef.current = false
       }
-      // Enter from the last row went on to the next column: a new goal.
       if (vertical && target.row < from.row && move === 'enterDown') {
         goalColRef.current = target.col
       }
       return
     }
     if ((move === 'enterDown' || move === 'enterUp') && origin.isConnected) {
-      // The last cell: Enter still commits (the cell commits on blur) and
-      // stays, back in navigation mode.
       origin.blur()
       origin.focus()
     }
   }
 
-  /**
-   * Tab / Shift+Tab at the window's edge: the next (previous) point is off
-   * screen, so reveal it, as the arrows do, instead of letting the browser
-   * skip to the next quantity's first visible point. From a row's last point
-   * Tab goes on to the next row's first point (reading order). `true` when
-   * it moved the focus.
-   */
   const tabAcrossWindow = (
     table: HTMLElement,
     cell: Element,
@@ -326,7 +256,6 @@ export function useEntryGrid({
     if (!pointWindow) return false
     const from = readPosition(cell)
     if (!from) return false
-    // Tab between an input and its picker stays inside the cell.
     const controls = cell.querySelectorAll<HTMLElement>(CONTROL_SELECTOR)
     const edge = back ? controls[0] : controls[controls.length - 1]
     if (edge !== target) return false
@@ -383,7 +312,6 @@ export function useEntryGrid({
         event.stopPropagation()
         editingRef.current = null
         if (target instanceof HTMLInputElement) {
-          // After React has written the restored value back.
           queueMicrotask(() => {
             if (document.activeElement === target) target.select()
           })
@@ -408,9 +336,7 @@ export function useEntryGrid({
         const end = target.value.length
         try {
           target.setSelectionRange(end, end)
-        } catch {
-          // Inputs without a text selection (date) just enter edit mode.
-        }
+        } catch {}
         return
       }
       const typing =
@@ -428,8 +354,6 @@ export function useEntryGrid({
       event.key === ' ' ||
       target.getAttribute('aria-expanded') === 'true'
     ) {
-      // A button in a cell (the weights composition, a picker) keeps its own
-      // Enter and Space.
       return
     }
 
@@ -442,9 +366,7 @@ export function useEntryGrid({
   }
 
   return {
-    /** On the element around the grid or the cards: reports the active point. */
     rootProps: { onFocus: onRootFocus, onBlur: onRootBlur },
-    /** On the `<table>`: the keyboard model. */
     tableProps: {
       onKeyDown: onTableKeyDown,
       onFocus: onTableFocus,

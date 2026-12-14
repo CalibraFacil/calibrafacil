@@ -23,14 +23,6 @@ import { calibraApi } from '@/utils/api'
 
 const NOTICES_SHOWN = 5
 
-/**
- * Avisos: the latest notifications, inside the home (spec §2.1: the
- * notifications are the inbox). Each notice leads with what it is about (the
- * message: "Laticínios … enviou a solicitação #5"), so five notices of one
- * event type stay apart in the narrow column; the event type and the time sit
- * under it. A click shows the link and marks it read, as the bell does. The bell keeps the full history: the same reads and cache keys
- * as its popover, so opening one refreshes the other.
- */
 export function HomeNotices({
   organizationKey,
   enabled,
@@ -128,10 +120,6 @@ type HomeNotice = {
   createdAt: string
 }
 
-/**
- * One notice: the message first (two lines at most), then the event type
- * and the time, muted. Opening it marks it read and offers the link.
- */
 function HomeNoticeRow({
   notification,
   onOpen,

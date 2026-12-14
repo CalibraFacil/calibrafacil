@@ -196,7 +196,6 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
         confirmLabel={t`Desvincular unidade`}
         destructive
         pending={removeMutation.isPending}
-        // The row (and its button) is gone once the unit is unlinked.
         finalFocus={() => document.getElementById('branch')}
         onConfirm={() => {
           if (branchToRemove) remove(branchToRemove.id)

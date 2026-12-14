@@ -17,14 +17,6 @@ import {
   seedPortalCustomer,
 } from "../../../../test/integration/seed";
 
-// Real-DB + real-RBAC integration tier for the portal AUDIT PACK endpoints
-// — a customer-facing bulk export, so the two properties that matter
-// most are (1) tenant scope: a portal session can only export ITS customers'
-// certificates, and (2) the certificate release gate: payment-held
-// certificates block/never enter a pack. Only the portal getSession and the
-// queue side-effect are mocked; scope resolution, the gate lookup and the
-// portal_export_job writes all run against a seeded Postgres.
-
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
 }));
@@ -39,8 +31,6 @@ const JSON_HEADERS = {
   "Content-Type": "application/json",
 };
 
-// Fake-but-shaped R2 env: presigned-URL generation is pure local signing, so
-// the download happy path works without any real bucket.
 const R2_TEST_ENV = {
   R2_ACCOUNT_ID: "test-account",
   R2_ACCESS_KEY_ID: "test-key",
@@ -59,8 +49,6 @@ const VALID_BODY = {
   },
 };
 
-/** Minimal MethodSnapshot: the audit-pack routes never read it, but the
- * column is NOT NULL (deep-freeze invariant). */
 function minimalMethodSnapshot(): MethodSnapshot {
   return {
     methodId: 0,
@@ -76,7 +64,6 @@ function minimalMethodSnapshot(): MethodSnapshot {
   };
 }
 
-/** Seed an APPROVED calibration job with a certificate for a customer. */
 async function seedApprovedCertificate(params: {
   labOrgId: string;
   labUnitId: number;
@@ -202,7 +189,6 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     const row = rows[0];
     if (!row) throw new Error("export row missing");
     expect(row.authOrganizationId).toBe(ctx.clientOrgId);
-    // The frozen scope carries exactly the session customer — nothing else.
     expect(row.params.customerIds).toEqual([ctx.customerId]);
 
     expect(vi.mocked(enqueueBackgroundJob)).toHaveBeenCalledWith({
@@ -428,8 +414,6 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     );
     expect(expired.status).toBe(410);
 
-    // The pack was generated while released; the certificate is then HELD —
-    // the download re-check must refuse to hand out the ZIP.
     await withStatusRepair((tx) =>
       tx
         .update(certificateRelease)
@@ -443,7 +427,6 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     );
     expect(held.status).toBe(409);
 
-    // Released again -> presigned URL issued.
     await withStatusRepair((tx) =>
       tx
         .update(certificateRelease)

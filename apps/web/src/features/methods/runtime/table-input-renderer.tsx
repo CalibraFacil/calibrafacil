@@ -80,9 +80,9 @@ import {
 } from '@/features/jobs/bench/active-point'
 
 export interface CertifiedValueOption {
-  label: string // e.g., "100g"
-  value: number // e.g., 100.00015
-  uncertainty: number // e.g., 0.0001
+  label: string
+  value: number
+  uncertainty: number
   unit: string
   standardName: string
 }
@@ -96,26 +96,17 @@ interface TableInputRendererProps {
   massCompositionOptions?: MassCompositionOption[]
   standardCertifiedValueOptions?: StandardCertifiedValueOption[]
   assetSpecifications?: Record<string, unknown> | null
-  /** Asset's base measurement unit; drives display/entry conversion of cells. */
   assetBaseMeasurementUnit?: string | null
   phaseMode?: CalibrationPhaseMode
 }
 
-/**
- * The active cell: the focused input draws a crisp 2 px ring in the focus
- * colour (brand blue in both themes) instead of the soft input halo, so the
- * cell the keyboard is on reads at a glance.
- */
 const ENTRY_CELL_CLASS =
   '[&_input:focus-visible]:border-ring [&_input:focus-visible]:ring-2 [&_input:focus-visible]:ring-ring'
 
 type PhaseView = 'both' | 'before' | 'after'
 
-/** What the last paste did, so the grid can say it and offer the other way. */
 type PasteNotice = {
-  /** The rows before the paste (Desfazer). */
   before: Array<Record<string, unknown>>
-  /** The rows the paste produced: the notice shows while they are current. */
   after: Array<Record<string, unknown>>
   reading: GridPasteReading
   alternative: GridPasteReading | null
@@ -134,14 +125,12 @@ function columnRangeText(columns: ReadonlyArray<{ label: string }>) {
   return columns.length <= 1 ? first : t`${first} a ${last}`
 }
 
-/** A point by its load point, or by its position (from 1). */
 function pointName(loadPoint: string, rowIndex: number): string {
   if (loadPoint) return t`Ponto ${loadPoint}`
   const position = rowIndex + 1
   return t`Ponto ${position}`
 }
 
-/** What the paste read, for the notice after it. */
 function pasteNoticeText(notice: PasteNotice): string {
   const range = pointRangeText(notice.startRowIndex, notice.reading.pointCount)
   const columnsText = columnRangeText(notice.reading.columns)
@@ -206,10 +195,6 @@ function layoutOptions() {
   }>
 }
 
-/**
- * Check if a column should show the certified values picker based on naming convention.
- * Matches common patterns for columns that hold reference standard values.
- */
 const STANDARD_REF_PATTERNS = [
   'padrao',
   'padrão',
@@ -369,8 +354,6 @@ function setRangeTargetValue(
   targetName: keyof WeighingRangeResolverTargetColumns,
   value: unknown,
   valueUnit?: string,
-  // Resolutions are widths (deltas); bounds/labels are absolute. Matters for
-  // affine kinds (temperature); a no-op for the factor-only mass path.
   mode: 'absolute' | 'delta' = 'absolute',
 ) {
   const targetKey = targetColumns[targetName]
@@ -503,10 +486,6 @@ function resolveMassCompositionTarget(
   return { value: numeric, unit }
 }
 
-/**
- * The instrument resolution applicable to a row, falling back to the asset-level
- * resolution when no weighing range is configured/matched.
- */
 function resolveRowResolution(
   field: MethodInputField,
   row: Record<string, unknown>,
@@ -528,7 +507,6 @@ function resolveRowResolution(
   return null
 }
 
-/** Max decimals an operator may type for an indication, in the display unit. */
 function resolveRowResolutionDecimals(
   field: MethodInputField,
   row: Record<string, unknown>,
@@ -538,8 +516,6 @@ function resolveRowResolutionDecimals(
   const resolution = resolveRowResolution(field, row, assetSpecifications)
   if (!resolution) return null
 
-  // Delta-convert the resolution into the display unit (no-op / same-kind
-  // fallback handled inside decimalsForResolution).
   return decimalsForResolution(
     resolution.resolution,
     resolution.resolutionUnit,
@@ -547,11 +523,6 @@ function resolveRowResolutionDecimals(
   )
 }
 
-/**
- * Columns whose entry is a physical instrument indication or applied load, so
- * their typed precision should be bounded by the resolution. Excludes derived
- * columns (uncertainty components, computed totals).
- */
 function isResolutionConstrainedColumn(
   field: MethodInputField,
   col: TableColumn,
@@ -701,9 +672,6 @@ export function TableInputRenderer({
   const shouldUsePanelRows =
     columns.length > 5 ||
     columns.some((col) => col.role === 'mass_standard_composition')
-  // A wide method table can be filled as a worksheet grid (one row per
-  // quantity, one column per point, like the paper sheet) or as one card per
-  // point. The grid is the default on a wide screen; a phone keeps the cards.
   const [panelLayout, setPanelLayout] = useState<'grid' | 'cards'>(() =>
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -712,12 +680,8 @@ export function TableInputRenderer({
       : 'cards',
   )
   const usesWorksheetGrid = shouldUsePanelRows && panelLayout === 'grid'
-  // The width the grid has, so it fits instead of scrolling sideways
-  // (`entry-grid-fit.ts`). Unmeasured (jsdom), the layout is the natural one.
   const [measuredWidth, measureRef] = useMeasuredWidth()
-  // The table's own room: the measured width less the frame's 1 px borders.
   const availableWidth = measuredWidth == null ? null : measuredWidth - 2
-  // A narrow table (≤ 5 columns) on a phone: one card per point.
   const usesPointCards =
     !shouldUsePanelRows &&
     availableWidth != null &&
@@ -725,11 +689,8 @@ export function TableInputRenderer({
   const usesCards = shouldUsePanelRows ? !usesWorksheetGrid : usesPointCards
   const [phaseView, setPhaseView] = useState<PhaseView>('both')
   const [pointWindowStart, setPointWindowStart] = useState(0)
-  // The point that has the focus, so a window that narrows (a longer value
-  // widens the columns) keeps it on screen.
   const [focusedPoint, setFocusedPoint] = useState<number | null>(null)
   const [pasteNotice, setPasteNotice] = useState<PasteNotice | null>(null)
-  // Esc on a plain (text, date) cell puts back the value it had at focus.
   const plainFocusValue = useRef<{
     rowIndex: number
     colKey: string
@@ -771,16 +732,11 @@ export function TableInputRenderer({
     !panelHiddenColumnKeys.has(column.key)
   const hasCertifiedValues = certifiedValueOptions.length > 0
 
-  // The worksheet grid's sections. As found / as left: with both phases
-  // performed, one of them can be shown alone. A view only: every value stays
-  // in the row, and nothing is written, pasted or jumped to out of sight.
   const showPhaseView = shouldGroupReadings && phaseMode === 'before_and_after'
   const activePhaseView: PhaseView = showPhaseView ? phaseView : 'both'
   const gridSections: Array<{
     title: string | null
-    /** The quantities (rows) it shows: panel-visible columns. */
     columns: TableColumn[]
-    /** Out of the current view. */
     hidden: boolean
   }> = (
     shouldGroupReadings
@@ -826,7 +782,6 @@ export function TableInputRenderer({
       newRow[col.key] = col.type === 'number' ? null : ''
     }
     onChange([...rows, newRow])
-    // A windowed worksheet grid scrolls to the new point.
     setPointWindowStart(rows.length)
   }
 
@@ -851,17 +806,6 @@ export function TableInputRenderer({
       assetSpecifications,
     )
 
-  // Bulk paste (REQ-DOM-INP-001/002): parse a tab / pt-BR-CSV matrix from the
-  // clipboard against the method's column schema and fill rows/columns from the
-  // pasted cell. Rejected pastes are flagged (toast) and leave readings intact.
-  // All parsing lives in the pure `paste.ts` helpers (REQ-DOM-INP-003): this
-  // handler only wires clipboard I/O.
-  //
-  // A paste writes only into columns on screen: one the layout hides (a phase
-  // out of the view, a value filled automatically) refuses it. In the
-  // worksheet grid (points across) a shape that reads both ways is applied
-  // one spreadsheet row per point and the grid says so, with the other way
-  // one click away (`PasteNotice`): never a silent transposition.
   const handleCellPaste = (
     event: ClipboardEvent<HTMLElement>,
     rowIndex: number,
@@ -871,8 +815,6 @@ export function TableInputRenderer({
     if (disabled) return
 
     const text = event.clipboardData.getData('text')
-    // Only intercept a genuine matrix paste; a single-cell value keeps the
-    // native input paste (with its own numeric parsing/validation).
     if (!/[\t\n\r]/.test(text)) return
 
     if (!columns.some((column) => column.key === colKey)) return
@@ -1034,9 +976,6 @@ export function TableInputRenderer({
     onChange(newRows)
   }
 
-  // Fill the `standard_value` column's configured target columns (value / U / k
-  // / drift) from a chosen certified-value option. The cells stay editable so
-  // the operator can override (manual fallback).
   const fillStandardValue = (
     rowIndex: number,
     colKey: string,
@@ -1104,14 +1043,11 @@ export function TableInputRenderer({
     return targets
   }
 
-  // Whether a cell has the certified-value picker beside its input.
   const columnHasPicker = (col: TableColumn) =>
     col.role === 'standard_value' ||
     (col.type === 'number' &&
       hasCertifiedValues &&
       isStandardRefColumn(col.key, col.label))
-  // The text a number cell shows for each point, to size the columns to the
-  // longest value (a reading is never cut).
   const columnValueWidth = (col: TableColumn) => {
     if (col.type !== 'number' || col.role === 'mass_standard_composition') {
       return 0
@@ -1137,9 +1073,6 @@ export function TableInputRenderer({
     return entryValueColumnWidth({ texts, hasPicker: columnHasPicker(col) })
   }
 
-  // The worksheet grid's point window (null: every point fits, or unmeasured).
-  // Every point column is as wide as the widest quantity needs, whichever
-  // phase is in view, so the view does not move the layout.
   const pointPlan = usesWorksheetGrid
     ? planPointWindow({
         availableWidth,
@@ -1153,8 +1086,6 @@ export function TableInputRenderer({
       })
     : null
   const visiblePointCount = pointPlan?.visibleCount ?? rows.length
-  // A longer value can narrow the window: keep the focused point on screen
-  // (state from the previous render, the React "adjust state" pattern).
   const [windowCount, setWindowCount] = useState(visiblePointCount)
   if (windowCount !== visiblePointCount) {
     setWindowCount(visiblePointCount)
@@ -1178,8 +1109,6 @@ export function TableInputRenderer({
       clampPointWindowStart(start, visiblePointCount, rows.length, index),
     )
 
-  // Grid rows are numbered over every section, shown or not, so a row keeps
-  // its position when the view changes (the keyboard reads positions).
   const sectionRowStart: number[] = []
   let quantityRowCount = 0
   for (const section of gridSections) {
@@ -1194,7 +1123,6 @@ export function TableInputRenderer({
       : [],
   )
 
-  // The bench follows the point the technician is on (a no-op elsewhere).
   const reportActivePoint = useReportBenchActivePoint()
   const grid = useEntryGrid({
     fieldKey: field.key,
@@ -1301,8 +1229,6 @@ export function TableInputRenderer({
         row,
         assetSpecifications,
       )
-      // Mass composition's accuracy-class suggestion is mass-only; narrow the
-      // (now kind-generic) resolution unit to a mass unit, skipping otherwise.
       const rowResolutionMassUnit = rowResolution
         ? normalizeMassUnit(rowResolution.resolutionUnit)
         : null
@@ -1506,8 +1432,6 @@ export function TableInputRenderer({
       return pointName(loadPoint, rowIndex)
     }
     const calculatedTargetsByRow = rows.map((row) => getCalculatedTargets(row))
-    // Empty readings in the phase out of view, per point: the view never hides
-    // where data is missing (a hint, and bench jumps show them again).
     const hiddenSection = gridSections.find((section) => section.hidden) ?? null
     const hiddenGapsByPoint = rows.map((row, rowIndex) =>
       hiddenSection
@@ -1610,8 +1534,6 @@ export function TableInputRenderer({
         className="min-w-0 space-y-2"
         {...rootProps}
       >
-        {/* One row: the as-found/as-left view (or the pager) and the layout.
-            With both, the pager gets its own row above the points. */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {phaseViewControl ?? pager ?? <span />}
           {layoutToggle}
@@ -1689,7 +1611,6 @@ export function TableInputRenderer({
                             colSpan={visiblePoints.length + 1}
                             className="bg-muted/40 font-medium text-muted-foreground text-xs"
                           >
-                            {/* Stays in view while the points scroll. */}
                             <span className="sticky start-2.5">
                               {section.title}
                             </span>
@@ -1708,9 +1629,6 @@ export function TableInputRenderer({
                                 !pointPlan && 'min-w-44',
                               )}
                             >
-                              {/* One line, so every row keeps the entry
-                                  height: the name truncates (full name in
-                                  the tooltip), the unit always shows. */}
                               <span className="flex items-baseline gap-1">
                                 <TruncatedText className="max-w-48">
                                   {col.label}
@@ -1763,15 +1681,6 @@ export function TableInputRenderer({
             </TableBody>
           </TableFrame>
         )}
-        {/* The bench jumps to a point by focusing its inputs
-            (`focusBenchPoint`: its first empty input, else its first). A
-            point the grid cannot show that way gets a stand-in that shows it
-            and passes the focus on:
-            - a point outside the window: the stand-in brings it into view;
-            - a point whose only empty readings are in the phase out of view:
-              the stand-in (empty, after the point's shown cells) shows both
-              phases again, so a jump never lands on a filled cell while the
-              gap stays hidden. */}
         <div className="sr-only">
           {rows.map((_, rowIndex) => {
             const offWindow =
@@ -1782,9 +1691,6 @@ export function TableInputRenderer({
             if (!offWindow && !hiddenGap) return null
             return (
               <input
-                // Its own key per kind: once the window shows the point, the
-                // phase stand-in is a new (unfocused) input, so focusing it
-                // runs the second step.
                 key={`${offWindow ? 'window' : 'phase'}-${rowIndex}`}
                 type="text"
                 tabIndex={-1}
@@ -1935,10 +1841,6 @@ export function TableInputRenderer({
     )
   }
 
-  // The point table: one row per point. Measured, it fits its width: the
-  // leading columns stay in the row and the rest collapse into a sub-row under
-  // each point (usually the last readings: "Leitura 4…n").
-  // Each column as wide as its control and its longest value need.
   const columnWidths = columns.map((col) =>
     Math.max(
       entryColumnWidth({
@@ -1960,7 +1862,6 @@ export function TableInputRenderer({
   )
     ? t`mais leituras`
     : t`mais campos`
-  // Measured: a fixed layout whose columns share the width by their need.
   const fittedWidths = (() => {
     if (availableWidth == null) return null
     const needed = columnWidths.slice(0, fittedCount)
@@ -2003,8 +1904,6 @@ export function TableInputRenderer({
                 className={fittedWidths ? undefined : 'min-w-32'}
               >
                 {fittedWidths ? (
-                  // Fitted: the name truncates (full name in the tooltip) so
-                  // the header keeps one line; the unit always shows.
                   <span
                     className={cn(
                       'flex items-baseline gap-1',
@@ -2136,7 +2035,6 @@ export function TableInputRenderer({
                           </span>
                           <span
                             className="shrink-0"
-                            // The cell's need less its own `px-1`.
                             style={{
                               width:
                                 (columnWidths[fittedCount + index] ?? 136) - 8,

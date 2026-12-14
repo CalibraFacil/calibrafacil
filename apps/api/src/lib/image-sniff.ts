@@ -1,8 +1,3 @@
-/**
- * The image type of an upload, read from its first bytes, never from the type the
- * client declared. Only raster formats: an SVG can
- * carry script and markup, and a laboratory logo ends up embedded in certificates.
- */
 export type RasterImageType = "image/png" | "image/jpeg" | "image/webp";
 
 export function sniffRasterImage(bytes: ArrayBuffer): RasterImageType | null {
@@ -11,7 +6,6 @@ export function sniffRasterImage(bytes: ArrayBuffer): RasterImageType | null {
     return "image/png";
   }
   if (startsWith(head, [0xff, 0xd8, 0xff])) return "image/jpeg";
-  // RIFF....WEBP
   if (
     startsWith(head, [0x52, 0x49, 0x46, 0x46]) &&
     head[8] === 0x57 &&

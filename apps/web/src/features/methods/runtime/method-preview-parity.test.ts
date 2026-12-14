@@ -1,18 +1,3 @@
-/**
- * Cross-implementation parity contract: the browser's incremental formula
- * runtime (math-runtime.ts, driven by jobs/execution.ts while the technician
- * types) and the server's authoritative method runtime
- * (@calibra-facil/method-definition, run at submit/approve) must produce the
- * same numbers for the same method and readings.
- *
- * The two implementations are deliberately separate — the execution UI
- * evaluates formula-by-formula against a partial context; the server runs the
- * whole compiled method — but their statistics (mean/std/min/max over table
- * bindings), chained-output resolution and row-scope semantics must agree.
- * This spec pins that agreement with the REAL calculation engine on both
- * sides; a change to either implementation that skews certificate-relevant
- * numbers fails here instead of shipping.
- */
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -89,8 +74,6 @@ function runWebExecution(): Record<string, FormulaScalar | FormulaScalar[]> {
     },
   })
 
-  // Mirrors the incremental loop in features/jobs/execution.ts: outputs feed
-  // the running context; row-scoped formulas evaluate per row.
   const runningContext: FormulaContext = { ...context }
   const outputs: Record<string, FormulaScalar | FormulaScalar[]> = {}
   const arraySourceTables = new Map<string, string>()

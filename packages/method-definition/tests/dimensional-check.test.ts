@@ -23,7 +23,6 @@ describe("REQ-DIM-101 incompatible +/- combination", () => {
     expect(diags[0].code).toBe("DIMENSIONAL_MISMATCH");
     expect(diags[0].formulaId).toBe("f1");
     const dims = [diags[0].detail.left, diags[0].detail.right];
-    // mass dimension M and voltage dimension M·L^2·T^-3·I^-1 both named.
     expect(dims).toContain("M");
     expect(dims).toContain("M·L^2·T^-3·I^-1");
   });
@@ -111,7 +110,6 @@ describe("REQ-DIM-103 sqrt / pow", () => {
       formulas: [{ id: "p", expression: "x ^ 2" }],
     });
     expect(noUnit).toEqual([]);
-    // Declaring the coherent squared unit also passes.
     const squared = checkMethodDimensions({
       fields: [{ symbol: "x", unit: "g" }],
       formulas: [{ id: "p", expression: "x ^ 2", resultUnit: "g^2" }],
@@ -224,9 +222,6 @@ describe("formula chaining", () => {
   });
 
   test("a later formula mixing an earlier formula's dimension incompatibly is diagnosed", () => {
-    // Negative chaining direction (verifier-suggested): f1 is declared in grams;
-    // f2 adds it to a voltage — the mismatch must surface ON f2 via the chained
-    // dimension, proving formula results really flow forward as fixed dimensions.
     const diags = checkMethodDimensions({
       fields: [
         { symbol: "massa", unit: "g" },

@@ -42,14 +42,12 @@ import { isMassAssetTypeDefinition } from '@calibra-facil/shared'
 import type { UpdateAssetInput } from '@calibra-facil/schemas'
 import { assetKeys } from '@/features/assets/keys'
 
-/** The asset record returned by `assets.update` (used to refresh selection). */
 export type UpdatedAsset = AssetDetail
 
 function parseDate(date: string | Date | null | undefined): Date | undefined {
   return dateOnlyToLocalDate(date)
 }
 
-/** Read-only field for values that are fixed after registration. */
 function LockedField({
   label,
   value,
@@ -73,12 +71,6 @@ function LockedField({
   )
 }
 
-/**
- * Reusable asset-edit form. Owns its state, validation and update mutation, but
- * never navigates or reads route/search params. Page-only chrome (title, sync
- * notice) lives in the host. Render it on a dedicated page (`variant "page"`) or
- * inside a sheet/dialog (`variant "sheet"`).
- */
 export function AssetEditForm({
   asset,
   assetId,
@@ -101,7 +93,6 @@ export function AssetEditForm({
     serialNumber: asset.serialNumber,
     tag: asset.tag,
     status: asset.status,
-    // A stored calendar date: the picker shows the day it names.
     lastCalibrationDate: dateOnlyToLocalDate(asset.lastCalibrationDate),
     installedAt: parseDate(asset.installedAt),
     comments: asset.comments || '',
@@ -148,8 +139,6 @@ export function AssetEditForm({
       queryClient.invalidateQueries({ queryKey: assetKeys.all })
       queryClient.invalidateQueries({ queryKey: assetKeys.detail(assetId) })
       toast.success(t`Instrumento atualizado com sucesso!`)
-      // The API answers with the bare stored row: keep the joined names the
-      // form already has so callers can show the asset right away.
       onSaved({
         ...asset,
         ...updated,
@@ -385,9 +374,6 @@ export function AssetEditForm({
               placeholder={t`Selecione a data`}
             />
           </Field>
-          {/* Próxima calibração (periodicidade) é definida pelo cliente no
-              portal, não pelo laboratório (§7.8.4.3 + ILAC-G24). A data de
-              instalação ancora a verificação legal (max_months_from_install). */}
         </FormRow>
 
         <Field>

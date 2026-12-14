@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { MetrologyRegimeSchema, RegulatedIntervalSchema } from "./index";
 
 describe("RegulatedIntervalSchema", () => {
-  // REQ-MLR-010: a valid fixed_months period parses (taxímetro: 24m, last_verification).
   it("accepts a fixed_months period", () => {
     expect(
       RegulatedIntervalSchema.safeParse({
@@ -16,7 +15,6 @@ describe("RegulatedIntervalSchema", () => {
     ).toBe(true);
   });
 
-  // REQ-MLR-010: balanças — annual cadence anchored to the calendar year, Ipem-operationalized.
   it("accepts a fixed_months/calendar_year period operationalized by the delegate", () => {
     expect(
       RegulatedIntervalSchema.safeParse({
@@ -29,7 +27,6 @@ describe("RegulatedIntervalSchema", () => {
     ).toBe(true);
   });
 
-  // REQ-MLR-011: max_months_from_install REQUIRES anchor=install_year.
   it("accepts max_months_from_install with install_year and rejects another anchor", () => {
     expect(
       RegulatedIntervalSchema.safeParse({
@@ -51,7 +48,6 @@ describe("RegulatedIntervalSchema", () => {
     ).toBe(false);
   });
 
-  // REQ-MLR-011: per_technology REQUIRES a non-empty technology.
   it("accepts per_technology with a technology and rejects it without one", () => {
     expect(
       RegulatedIntervalSchema.safeParse({
@@ -75,7 +71,6 @@ describe("RegulatedIntervalSchema", () => {
     ).toBe(false);
   });
 
-  // REQ-MLR-010: not_nationally_fixed needs no months (energia elétrica → cite ANEEL).
   it("accepts not_nationally_fixed without a period", () => {
     expect(
       RegulatedIntervalSchema.safeParse({
@@ -87,7 +82,6 @@ describe("RegulatedIntervalSchema", () => {
     ).toBe(true);
   });
 
-  // REQ-MLR-011: valueMonths must be an integer within [1, 600].
   it("rejects out-of-range or non-integer valueMonths", () => {
     for (const valueMonths of [0, 601, 12.5]) {
       expect(
@@ -102,7 +96,6 @@ describe("RegulatedIntervalSchema", () => {
     }
   });
 
-  // REQ-MLR-010: regulationReference + operationalizedByDelegate are required on every member.
   it("rejects a missing regulationReference or operationalizedByDelegate", () => {
     expect(
       RegulatedIntervalSchema.safeParse({
@@ -122,7 +115,6 @@ describe("RegulatedIntervalSchema", () => {
     ).toBe(false);
   });
 
-  // REQ-MLR-010: an unknown discriminator is rejected.
   it("rejects an unknown kind", () => {
     expect(
       RegulatedIntervalSchema.safeParse({

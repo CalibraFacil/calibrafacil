@@ -2,11 +2,6 @@ import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { PT_OVERALL_STATUSES, SPC_STATUSES } from "./machines/derived";
 
-/**
- * Proficiency testing & SPC schemas — ISO/IEC 17025 §7.7.
- * Regulated workflow → schema-first; web forms parse through these schemas.
- */
-
 const PtActivityTypeSchema = z.enum([
   "proficiency_test",
   "interlab_comparison",
@@ -70,10 +65,6 @@ export const UpdateProficiencyTestSchema = z.object({
   notes: z.string().trim().max(4000).optional().nullable(),
 });
 
-/**
- * One measured point of the provider's final report. The API computes the
- * score + verdict from these inputs (ISO 13528) — clients never send verdicts.
- */
 const PtResultPointInputSchema = z
   .object({
     label: z
@@ -151,8 +142,6 @@ export const ListProficiencyTestsQuerySchema = z.object({
   scopePart: z.string().trim().max(300).optional(),
 });
 
-// --- PT participation plan (NIT-DICLA-026 §9.4; default 4-year cycle) ---
-
 export const CreatePtPlanItemSchema = z.object({
   scopePart: z
     .string()
@@ -179,8 +168,6 @@ export const UpdatePtPlanItemSchema = z.object({
     .optional()
     .nullable(),
 });
-
-// --- SPC: check-standard readings + control charts (17025 §7.7.1) ---
 
 export const CreateCheckStandardReadingSchema = z.object({
   standardId: z.coerce.number().int().positive(),

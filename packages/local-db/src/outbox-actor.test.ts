@@ -10,10 +10,6 @@ import {
 } from "./index";
 import { createLocalCustomer } from "./legacy-outbox-fixtures";
 
-// On a shared desktop the outbox can hold events recorded by more than one
-// account. The cloud attributes a pushed event to the session that pushes it,
-// so an event must only leave the device while its author is signed in.
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {

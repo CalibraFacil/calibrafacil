@@ -35,24 +35,6 @@ import {
 import type { QuoteDecision } from "./queries";
 import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
 
-/**
- * Public tokenized quote page (spec quote-approval-public-access, mini-spec E):
- * `/service-order-access/$token`, no sign-in — the token is the credential.
- *
- * - REQ-QPUB-042: the portal's design system (panels, details lists, tabular
- *   totals), not plain cards.
- * - REQ-QPUB-043: after approve/reject the page renders a terminal
- *   confirmation from local state + the already-fetched snapshot. It must NOT
- *   refetch: the decision revoked the token, a refetch would 410.
- * - REQ-QPUB-044: a 410 from the API renders the "orçamento já respondido"
- *   state, without pricing.
- *
- * Reading order for a customer who arrives from an e-mail: what this is (the
- * order and the instrument), the price and what it covers, then one clear
- * decision (approve / refuse) — the diagnosis sits beside it as the reason.
- * The decision asks what the in-portal quote page asks (§7.2): approving
- * needs the same acknowledgement checkbox, refusing needs a reason.
- */
 export function PublicQuotePage({ token }: { token: string }) {
   const orderQuery = usePublicServiceOrder(token);
   const [decision, setDecision] = useState<QuoteDecision | null>(null);
@@ -60,13 +42,11 @@ export function PublicQuotePage({ token }: { token: string }) {
   const [rejectionReason, setRejectionReason] = useState("");
   const [acknowledged, setAcknowledged] = useState(false);
   const [decisionError, setDecisionError] = useState<string | null>(null);
-  // A 410 from approve/refuse: someone (the lab, another tab) answered first.
   const [answeredElsewhere, setAnsweredElsewhere] = useState(false);
 
   const decisionMutation = useMutation({
     mutationFn: submitQuoteDecision,
     onSuccess: (made) => {
-      // REQ-QPUB-043: terminal state from local data — no query invalidation.
       setDecision(made);
       setRejectOpen(false);
       setDecisionError(null);
@@ -155,7 +135,6 @@ export function PublicQuotePage({ token }: { token: string }) {
   const quoteTone: SignalTone = quoteState
     ? SERVICE_ORDER_QUOTE_STATUS.tone(quoteState)
     : "neutral";
-  // The customer's question is "is it my turn?", so a sent quote reads as waiting for them.
   const quoteStatusLabel = quoteState
     ? quoteState === "sent"
       ? t`Aguardando sua resposta`
@@ -164,7 +143,6 @@ export function PublicQuotePage({ token }: { token: string }) {
 
   return (
     <PublicShell align="top" width="lg">
-      {/* Header */}
       <header className="flex w-full flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
@@ -190,7 +168,6 @@ export function PublicQuotePage({ token }: { token: string }) {
         </p>
       </header>
 
-      {/* Terminal confirmation (REQ-QPUB-043) — rendered from local state */}
       {decision ? (
         <Panel className="flex w-full items-start gap-4 p-5">
           <span
@@ -229,7 +206,6 @@ export function PublicQuotePage({ token }: { token: string }) {
         </Panel>
       ) : null}
 
-      {/* Quote */}
       <Panel aria-labelledby="quote-title" className="w-full overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4">
           <div className="min-w-0">
@@ -345,8 +321,6 @@ export function PublicQuotePage({ token }: { token: string }) {
                     className="sm:min-w-44"
                   >{t`Aprovar orçamento`}</Button>
                 </div>
-                {/* Only an approval failure shows here: a refusal's error
-                    belongs to its dialog and is cleared when that closes. */}
                 {decisionError &&
                 !rejectOpen &&
                 decisionMutation.variables?.decision === "approved" ? (
@@ -387,7 +361,6 @@ export function PublicQuotePage({ token }: { token: string }) {
       </Panel>
 
       <div className="grid w-full gap-6 md:grid-cols-2 md:items-start">
-        {/* Instrument identification */}
         <section
           aria-labelledby="instrument-title"
           className="flex flex-col gap-2"
@@ -419,7 +392,6 @@ export function PublicQuotePage({ token }: { token: string }) {
           </DetailsList>
         </section>
 
-        {/* Technical evaluation */}
         {evaluation ? (
           <section
             aria-labelledby="evaluation-title"

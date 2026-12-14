@@ -5,27 +5,15 @@ import { useSession } from '@calibra-facil/auth/client'
 
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 
-/**
- * A view the user saved on a list (spec L1): a name and the URL filters it
- * restores. Personal: kept in this browser for this user and laboratory, not
- * shared with the team (that needs the API).
- */
 type PersonalView = {
   id: string
   name: string
-  /** The list's view-defining URL params, only the ones with a value. */
   search: Readonly<Record<string, string>>
 }
 
-/** What `SavedViewTabs` needs to show and manage the personal views. */
 export type PersonalViewsControl = {
   views: ReadonlyArray<PersonalView>
-  /** The saved view the URL matches exactly, if any. */
   activeId: string | null
-  /**
-   * The URL narrows the list beyond its status tab (search, filters) and no
-   * saved view matches it: "Salvar visão" is offered.
-   */
   dirty: boolean
   apply: (id: string) => void
   save: (name: string) => void
@@ -34,7 +22,6 @@ export type PersonalViewsControl = {
 }
 
 const STORAGE_PREFIX = 'calibra-facil:saved-views:v1'
-/** Longest view name kept (a tab label, not a sentence). */
 export const PERSONAL_VIEW_NAME_MAX = 40
 
 const listeners = new Set<() => void>()
@@ -43,12 +30,6 @@ const snapshots = new Map<
   { raw: string | null; views: PersonalView[] }
 >()
 const EMPTY: PersonalView[] = []
-/**
- * Views written while the browser refused storage (private mode, blocked or
- * full): held in memory for this tab's session and read before storage, so a
- * saved view keeps working until the tab closes instead of vanishing on the
- * next read.
- */
 const memory = new Map<string, string>()
 
 function readRaw(key: string): string | null {
@@ -108,7 +89,6 @@ function writeViews(key: string, views: PersonalView[]) {
     window.localStorage.setItem(key, raw)
     memory.delete(key)
   } catch {
-    // Storage blocked or full: keep the views for this session only.
     memory.set(key, raw)
   }
   snapshots.set(key, { raw, views })
@@ -146,19 +126,11 @@ function newId(): string {
   }
 }
 
-/**
- * The personal saved views of one list, read from and written to the URL
- * params in `keys` (the ones that define a view: status tab, search,
- * filters). `tabKey` is the param the status tabs already save, so a URL
- * that only picks a tab is not "dirty". Applying a view also drops the page
- * and the open peek.
- */
 export function usePersonalViews({
   listKey,
   keys,
   tabKey,
 }: {
-  /** Stable list name ("jobs"): part of the storage key. */
   listKey: string
   keys: readonly string[]
   tabKey?: string

@@ -4,7 +4,6 @@ import type { LocalServerClient } from "./local-server-client";
 
 type Windows = Parameters<typeof broadcastBridgeEvent>[0];
 
-/** Pushes the local sync status to every open window. */
 export class SyncStatusBroadcaster {
   constructor(
     private readonly client: Pick<LocalServerClient, "syncStatus">,
@@ -19,7 +18,6 @@ export class SyncStatusBroadcaster {
     );
   }
 
-  /** The status as it is, but showing "syncing" while an action is in flight. */
   async publishSyncing() {
     const current = await this.client.syncStatus();
     broadcastBridgeEvent(

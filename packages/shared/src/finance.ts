@@ -6,8 +6,6 @@ import {
 } from "./calendar-date";
 import { defineStatusVocabulary, type SignalTone } from "./status-vocabulary";
 
-// The lifecycles of these statuses (which command moves a row where) are the
-// billing machines of @calibra-facil/schemas/machines.
 export const COMMERCIAL_AGREEMENT_STATUSES = [
   "DRAFT",
   "ACTIVE",
@@ -41,7 +39,6 @@ export const BILLING_DOCUMENT_STATUSES = [
 ] as const;
 export type BillingDocumentStatus = (typeof BILLING_DOCUMENT_STATUSES)[number];
 
-/** Every document the laboratory still has (all but a void one). */
 export const LIVE_BILLING_DOCUMENT_STATUSES = [
   "DRAFT",
   "ISSUED",
@@ -49,14 +46,12 @@ export const LIVE_BILLING_DOCUMENT_STATUSES = [
   "OVERDUE",
 ] as const satisfies readonly BillingDocumentStatus[];
 
-/** A document that was issued to the customer (not a draft, not void). */
 export const ISSUED_BILLING_DOCUMENT_STATUSES = [
   "ISSUED",
   "PAID",
   "OVERDUE",
 ] as const satisfies readonly BillingDocumentStatus[];
 
-/** What a billing document's status reads like; the job's financial status shares it. */
 const BILLING_DOCUMENT_PRESENTATION = {
   DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
   ISSUED: { label: uiText("Emitido"), tone: "info" },
@@ -73,8 +68,6 @@ export const BILLING_DOCUMENT_STATUS = defineStatusVocabulary(
   BILLING_DOCUMENT_PRESENTATION,
 );
 
-// `PENDING` was declared once and never written: an export is attempted inline
-// and lands in EXPORTED or FAILED.
 export const BILLING_DOCUMENT_EXPORT_STATUSES = [
   "NOT_EXPORTED",
   "EXPORTED",
@@ -111,25 +104,6 @@ export const RECEIVABLE_INSTALLMENT_STATUS = defineStatusVocabulary(
   },
 );
 
-// =============================================================================
-// CERTIFICATE RELEASE. Separates technical certificate
-// approval (calibrationJob.status === "APPROVED") from commercial release
-// to the customer portal. Provider-neutral.
-// =============================================================================
-
-/**
- * Commercial release state for a calibration job's certificate.
- *
- * - HELD_FOR_BILLING:   policy mode is satisfied by an invoice but the
- *                       billing document has not been issued yet.
- * - HELD_FOR_PAYMENT:   billing document exists; policy waits on payment
- *                       evidence that has not arrived.
- * - RELEASED:           policy is satisfied (or `manual_only` /
- *                       `trusted_customer`); customer portal can download.
- * - RELEASED_BY_EXCEPTION: human override; recorded actor + reason.
- */
-// Which status follows which is CERTIFICATE_RELEASE_MACHINE in
-// @calibra-facil/schemas/machines.
 export const CERTIFICATE_RELEASE_STATUSES = [
   "HELD_FOR_BILLING",
   "HELD_FOR_PAYMENT",
@@ -158,10 +132,6 @@ export const CERTIFICATE_RELEASE_STATUS = defineStatusVocabulary(
   },
 );
 
-/**
- * Release policy modes. The strategy's
- * "Partial Payments Or Installments" section enumerates these.
- */
 export const CERTIFICATE_RELEASE_POLICY_MODES = [
   "release_after_invoice",
   "release_after_first_installment",
@@ -172,13 +142,6 @@ export const CERTIFICATE_RELEASE_POLICY_MODES = [
 export type CertificateReleasePolicyMode =
   (typeof CERTIFICATE_RELEASE_POLICY_MODES)[number];
 
-/**
- * Whether a certificate under `mode` waits for billing or payment before the
- * customer sees it. The settings copy reads this map; the API's
- * `evaluateReleaseStatus` spec asserts the evaluator agrees (`manual_only` and
- * `trusted_customer` return RELEASED unconditionally, every other mode can
- * return a HELD_* status), so the two cannot drift apart silently.
- */
 export const MODE_HOLDS_FOR_PAYMENT: Record<
   CertificateReleasePolicyMode,
   boolean
@@ -190,20 +153,12 @@ export const MODE_HOLDS_FOR_PAYMENT: Record<
   manual_only: false,
 };
 
-/**
- * Reason the release-state recompute / mutation happened. Audit-only.
- */
 export type CertificateReleaseAuditSource =
   | "system_reconciliation"
   | "manual_release"
   | "exception_release"
   | "policy_change"
   | "backfill";
-
-// Automatic send rules by milestone.
-// Provider-neutral. Rules say: "when MILESTONE fires for a service
-// order whose policy points at me, send it to the configured financial
-// provider." Triggered automatically by the engine; audited.
 
 export const AUTOMATIC_SEND_MILESTONES = [
   "certificate_approved",
@@ -213,17 +168,6 @@ export const AUTOMATIC_SEND_MILESTONES = [
 ] as const;
 export type AutomaticSendMilestone = (typeof AUTOMATIC_SEND_MILESTONES)[number];
 
-/**
- * Which milestones the engine actually raises today. Only the certificate
- * issuance calls `triggerAutomaticSendForMilestone` (apps/api finance
- * `certificate-issued-send.ts`: the in-process hook after a render and the
- * `automatic-send` cron); nothing fires `service_order_delivered` or
- * `contract_anniversary`, so a rule on either never sends on its own, exactly
- * like `manual_only`. The settings UI marks the non-firing ones and does not
- * offer them as a default; the API's automatic-send spec asserts that
- * `evaluateMilestone` agrees and that `certificate_approved` is the only
- * milestone raised. Flip an entry here only when a real call site is added.
- */
 export const AUTOMATIC_SEND_MILESTONE_FIRES: Record<
   AutomaticSendMilestone,
   boolean
@@ -236,46 +180,19 @@ export const AUTOMATIC_SEND_MILESTONE_FIRES: Record<
 
 export type AutomaticSendOutcome =
   | "sent"
-  /** The document was issued; the laboratory has no active ERP integration. */
   | "sent_without_integration"
-  /** The document was issued; its ERP export failed (the ERP queue retries it). */
   | "sent_export_failed"
   | "skipped_already_sent"
   | "skipped_blocked"
   | "skipped_manual_only"
   | "skipped_milestone_not_matched"
-  /**
-   * Not final: the quote may already charge a calibration of the order, so a
-   * person reviews it and sends it ("Enviar").
-   */
   | "skipped_review_needed"
-  /** Not final: the order is not ready for billing yet. */
   | "deferred_order_not_ready"
-  /** Not final: another calibration of the order is still pending. */
   | "deferred_calibrations_pending"
-  /**
-   * Not final: the send was refused for something a person fixes (the
-   * customer's tax id, e-mail or address, a calibration with no price, mixed
-   * currencies, a calibration billed by another document); evaluated again
-   * once what the send reads changes.
-   */
   | "deferred_blocked"
-  /**
-   * Not final: the send hit a transient database error (a deadlock, a
-   * serialization failure, a lock timeout, a dropped connection); evaluated
-   * again on the next run, whatever its inputs.
-   */
   | "deferred_retry"
   | "failed";
 
-/**
- * Outcomes that do not settle an (order, calibration) pair: the order stays
- * open (`automatic_send_open_order`) and the `automatic-send` cron evaluates
- * it again once it is billable with its calibrations settled AND what the
- * send reads changed since the last evaluation; a pair left for review is
- * sent then if the quote no longer repeats the calibration, or found already
- * sent.
- */
 export const AUTOMATIC_SEND_NON_FINAL_OUTCOMES = [
   "skipped_review_needed",
   "deferred_order_not_ready",
@@ -284,20 +201,10 @@ export const AUTOMATIC_SEND_NON_FINAL_OUTCOMES = [
   "deferred_retry",
 ] as const satisfies readonly AutomaticSendOutcome[];
 
-// Supplier and transporter records, normalized from the free-text supplier
-// name of an outsourced cost.
-
 export type SupplierKind = "outsourced_lab" | "transporter" | "both" | "other";
-
-// Batch / consolidated billing groups.
 
 export type BillingGroupStatus = "OPEN" | "CLOSED" | "VOID";
 
-/**
- * Snapshot of the financial state at the moment the certificate release was
- * last evaluated. Frozen so audit history reads do not need to re-query.
- * Provider-neutral by construction (`continuityStatus` is the shared enum).
- */
 export interface CertificateReleasePaymentStateSnapshot {
   continuityStatus: FinancialContinuityStatus | null;
   openCents: number;
@@ -331,24 +238,11 @@ export const FINANCIAL_STATUSES = [
 ] as const;
 export type FinancialStatus = (typeof FINANCIAL_STATUSES)[number];
 
-/** A job's financial status: "not billed yet", then its billing document's status. */
 export const FINANCIAL_STATUS = defineStatusVocabulary(FINANCIAL_STATUSES, {
   UNBILLED: { label: uiText("Não faturado"), tone: "neutral" },
   ...BILLING_DOCUMENT_PRESENTATION,
 });
 
-// =============================================================================
-// BILLING READINESS — provider-neutral "ready for billing" / revenue-leakage
-// queue. Lab-facing concepts only; provider mechanics stay in the adapter.
-// =============================================================================
-
-/**
- * Where a completed unit of work sits on its way to becoming billed revenue.
- * - READY:   billable, no blockers, no billing document yet.
- * - BLOCKED: billable milestone reached but something prevents billing.
- * - BILLED:  a billing document exists but has not been sent to finance yet.
- * - SENT:    the billing document was sent to the financial provider.
- */
 export const BILLING_READINESS_STATUSES = [
   "READY",
   "BLOCKED",
@@ -358,7 +252,6 @@ export const BILLING_READINESS_STATUSES = [
 export type BillingReadinessStatus =
   (typeof BILLING_READINESS_STATUSES)[number];
 
-/** Who is responsible for resolving a billing blocker. */
 export const BILLING_BLOCKER_OWNERS = [
   "lab_ops",
   "finance",
@@ -368,7 +261,6 @@ export const BILLING_BLOCKER_OWNERS = [
 ] as const;
 export type BillingBlockerOwner = (typeof BILLING_BLOCKER_OWNERS)[number];
 
-/** How far a blocker reaches: one order, one customer, or all future work. */
 export const BILLING_BLOCKER_SCOPES = [
   "order",
   "customer",
@@ -376,10 +268,6 @@ export const BILLING_BLOCKER_SCOPES = [
 ] as const;
 type BillingBlockerScope = (typeof BILLING_BLOCKER_SCOPES)[number];
 
-/**
- * Provider-neutral blocker codes from the strategy's failure/blocking model.
- * These describe lab-side problems, never raw provider error enums.
- */
 export const BILLING_BLOCKER_CODES = [
   "BLOCKED_BY_CUSTOMER_DATA",
   "BLOCKED_BY_UNMAPPED_SERVICE",
@@ -393,10 +281,8 @@ export type BillingBlockerCode = (typeof BILLING_BLOCKER_CODES)[number];
 
 export interface BillingBlocker {
   code: BillingBlockerCode;
-  /** Human-readable, lab-facing explanation of the blocker. */
   label: string;
   owner: BillingBlockerOwner;
-  /** Suggested next step to clear the blocker. */
   fixAction: string;
   scope: BillingBlockerScope;
 }
@@ -429,7 +315,6 @@ export function getBillingBlockerOwnerLabel(owner: BillingBlockerOwner) {
   }
 }
 
-/** Whether the org has a usable financial provider connection. */
 export const BILLING_INTEGRATION_STATES = [
   "connected",
   "disconnected",
@@ -438,11 +323,6 @@ export const BILLING_INTEGRATION_STATES = [
 export type BillingIntegrationState =
   (typeof BILLING_INTEGRATION_STATES)[number];
 
-/**
- * Operations-to-cash dashboard stages, in pipeline order. Provider-neutral,
- * lab-facing. `OVERDUE` and `BLOCKED` are surface flags layered over a stage,
- * not stages themselves.
- */
 export const OPERATIONS_TO_CASH_STAGES = [
   "READY_TO_BILL",
   "SENT_TO_FINANCE",
@@ -452,7 +332,6 @@ export const OPERATIONS_TO_CASH_STAGES = [
 ] as const;
 export type OperationsToCashStage = (typeof OPERATIONS_TO_CASH_STAGES)[number];
 
-/** Why an order's revenue is at risk of leaking (one order can carry several). */
 export const REVENUE_LEAKAGE_CLASSES = [
   "STUCK_READY_TO_BILL",
   "STUCK_SENT_TO_FINANCE",
@@ -464,21 +343,13 @@ export type RevenueLeakageClass = (typeof REVENUE_LEAKAGE_CLASSES)[number];
 
 interface BillingReadinessCertificateRef {
   jobId: number;
-  /** Human-readable certificate/job number. */
   displayId: string;
   status: string;
 }
 
-/**
- * One line the order's document will charge, before it is written: the
- * order's own work (the approved quote's items, or its total, or the
- * evaluation fee) and one line per calibration of the order at its price. A
- * calibration with no price yet has null amounts (the order reads BLOCKED).
- */
 export interface BillingPreviewLine {
   kind: "own" | "calibration";
   description: string;
-  /** The calibration's number (`calibration` lines only). */
   jobNumber: string | null;
   quantity: number;
   unitPriceCents: number | null;
@@ -486,10 +357,6 @@ export interface BillingPreviewLine {
   currency: string | null;
 }
 
-/**
- * Something a person should look at before the order is sent, that does not
- * stop it (the order stays READY; the automatic send leaves it to a person).
- */
 export const BILLING_REVIEW_WARNING_CODES = [
   "QUOTE_MAY_INCLUDE_CALIBRATION",
 ] as const;
@@ -501,7 +368,6 @@ export interface BillingReviewWarning {
   label: string;
 }
 
-/** One completed service order on its way to billed revenue. */
 export interface BillingReadinessItem {
   serviceOrderId: number;
   serviceOrderNumber: string;
@@ -509,14 +375,11 @@ export interface BillingReadinessItem {
   unit: { id: number; name: string };
   amountCents: number;
   currency: string;
-  /** ISO timestamp of operational completion, when known. */
   completedAt: string | null;
   certificateRefs: BillingReadinessCertificateRef[];
   readinessStatus: BillingReadinessStatus;
   blockers: BillingBlocker[];
-  /** What the order's document will charge (empty once it is billed). */
   lines: BillingPreviewLine[];
-  /** Non-blocking checks before "Enviar" (empty once it is billed). */
   warnings: BillingReviewWarning[];
   existingBillingDocumentId: number | null;
 }
@@ -527,10 +390,6 @@ export interface BillingReadinessSummary {
   billed: number;
   sent: number;
 }
-
-// =============================================================================
-// FINANCIAL CONTINUITY READ MODEL — provider-neutral operational status.
-// =============================================================================
 
 export type FinancialContinuityStatus =
   | "NOT_CONFIGURED"
@@ -572,7 +431,6 @@ export interface FinancialFiscalDocument {
   number: string | null;
   issuedAt: string | null;
   accessKey: string | null;
-  // Durable read-model fields for future NF-e XML download and consult-only UI.
   xmlAvailable: boolean;
   consultationOnly: boolean;
   lastSyncedAt: string | null;
@@ -589,11 +447,6 @@ export interface FinancialInstallmentStatus {
   paidAt: string | null;
   paymentMethod: FinancialPaymentMethod | null;
 }
-
-// Installments + partial-payment lab surface.
-// Provider-neutral summary that the lab UI consumes to render
-// "N de M pagas · R$ X em aberto · R$ Y em atraso" chips without
-// recomputing on every render.
 
 export interface FinancialInstallmentsSummary {
   total: number;
@@ -619,12 +472,6 @@ const EMPTY_INSTALLMENTS_SUMMARY: FinancialInstallmentsSummary = {
   voidCount: 0,
 };
 
-/**
- * Aggregate installment counts + amounts for the lab surface. VOID
- * installments are kept in the per-row list (so operators can reconcile
- * against ERP cancellations) but excluded from totals + counts —
- * matching how the rest of the read model treats VOID rows.
- */
 export function summarizeInstallments(
   installments: ReadonlyArray<
     Pick<FinancialInstallmentStatus, "status" | "amountCents">
@@ -676,9 +523,7 @@ export interface ServiceOrderFinancialStatus {
   description: string;
   readinessStatus: BillingReadinessStatus | null;
   blockers: BillingBlocker[];
-  /** What the order's document will charge (empty once it is billed). */
   lines: BillingPreviewLine[];
-  /** Non-blocking checks before "Enviar" (empty once it is billed). */
   warnings: BillingReviewWarning[];
   amountCents: number;
   currency: string;
@@ -935,7 +780,6 @@ export function getFiscalDocumentAvailabilityLabel(
   }
 }
 
-/** Default lab-facing label for each blocker code. */
 export function getBillingBlockerCodeLabel(code: BillingBlockerCode) {
   switch (code) {
     case "BLOCKED_BY_CUSTOMER_DATA":
@@ -959,8 +803,6 @@ export function getBillingBlockerCodeLabel(code: BillingBlockerCode) {
 
 export const DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS = 28;
 
-// Integer cents as currency text lives in the one formatting layer (./format);
-// re-exported here because finance callers have always imported it from here.
 export { formatMoney } from "./format";
 
 export function calculateFinancialDueDate(

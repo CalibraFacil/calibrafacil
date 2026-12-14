@@ -23,14 +23,6 @@ export interface ServiceOrderMargin {
   marginPercent: number | null;
 }
 
-/**
- * Pure margin computation. `outsourcedCostCents` is the best-known
- * outsourced cost (actual when available, otherwise expected), so the
- * margin pill stays meaningful even before Conta Azul reconciles the
- * payable. `partsCosts` are the parts consumed during execution
- * (`serviceOrderExecutionItem` rows with `type = "part"`); each row is
- * rounded per item since `quantity` can be fractional.
- */
 export function summarizeServiceOrderMargin(
   input: ServiceOrderMarginInput,
 ): ServiceOrderMargin {

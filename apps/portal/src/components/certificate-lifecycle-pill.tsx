@@ -5,7 +5,6 @@ import {
 
 import { StatusPill } from "@/components/status-pill";
 
-/** A certificate's lifecycle (valid, superseded, withdrawn) as the portal's pill. */
 export function CertificateLifecyclePill({
   status,
   ...props

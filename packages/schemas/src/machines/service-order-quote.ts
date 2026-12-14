@@ -1,16 +1,3 @@
-// service_order_quote.status as data.
-//
-//   create   service-order.quotes.ts `createServiceOrderQuote`: a draft
-//   edit     service-order.quotes.ts update / items: only a draft is editable
-//   send     service-order.quotes.ts `sendServiceOrderQuote`
-//   approve  manual approval (service-order.quotes.ts), the public link
-//              (service-order.tokens.ts) and the portal
-//   reject   the same three paths
-//
-// A revised quote is a new row; the earlier quote's public links are revoked
-// (`revokedReason: "superseded"` on the token), its status stays the decision
-// it received. `expired`, `canceled` and `superseded` were declared once but no
-// code ever wrote them, so they are not states of this machine.
 import { SERVICE_ORDER_QUOTE_STATUSES } from "@calibra-facil/shared";
 import { defineStateMachine } from "../state-machine";
 

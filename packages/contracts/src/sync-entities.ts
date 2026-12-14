@@ -1,28 +1,3 @@
-/**
- * The one table of the entities the desktop mirrors (docs/architecture/sync-change-seq.md):
- * wire name, cloud table, local mirror table, id prefix, pull and bootstrap order, delete
- * mode, bootstrap array, skipped-row kind and partition domain table. `packages/db`,
- * `packages/contracts`, `apps/api` and `packages/local-db` derive from it; a side that
- * needs data only it knows (the API's row sources, the local mirror's column predicates)
- * keeps a `satisfies Record<SyncEntity, ...>` map, so a new entity fails to compile there
- * until that side says what it does with it.
- *
- * What stays outside, because it is not a TypeScript list: the SQL triggers that fill
- * `sync_change_log` (migration 0122 and `packages/db/sql/schema-extras.sql`). The drift
- * test `packages/db/src/sync-change-log-sql.test.ts` fails when a trigger and this
- * table differ, and `packages/local-db/src/sync-entities.test.ts` fails when a mirror
- * table or its id column is not what the table says.
- *
- * This file imports nothing (no Hono, no zod): it is on its own subpath
- * (`@calibra-facil/contracts/sync-entities`) so the db package and the desktop's local
- * database can read it without pulling the API's types.
- */
-
-/**
- * The wire names, in the order the bootstrap walks the entities and the desktop applies
- * them (parents before the rows that point at them). It is also the pull's tie-break
- * rank and the page-token rank of the paged bootstrap: reordering it changes both.
- */
 export const SYNC_ENTITY_ORDER = [
   "asset_type",
   "customer",
@@ -38,46 +13,16 @@ export const SYNC_ENTITY_ORDER = [
 
 export type SyncEntity = (typeof SYNC_ENTITY_ORDER)[number];
 
-/**
- * How the desktop removes a mirrored row the cloud deleted, soft-deleted or moved out
- * of scope:
- * - `deleted_at`: the local table keeps the row with `deleted_at` set (every local
- *   query filters it, local history keeps pointing at it);
- * - `sync_state`: the row stays with `sync_state = 'deleted'` (reference standards,
- *   which have no `deleted_at`);
- * - `hard`: the row is deleted.
- */
 export type SyncDeleteMode = "deleted_at" | "sync_state" | "hard";
 
 export type SyncEntityDefinition = {
-  /** The cloud table the entity is read from (and whose changes the triggers log). */
   readonly cloudTable: string;
-  /**
-   * Other cloud tables whose changes are changes of this entity (a standard's current
-   * certificate document is a change of the standard the desktop shows).
-   */
   readonly extraChangeLogTables?: readonly string[];
-  /** The local SQLite table that mirrors it. */
   readonly mirrorTable: string;
-  /**
-   * The prefix of a mirrored row's local id: `<prefix>:<remote id>`. A row created on the
-   * desktop keeps its own local id and only gains a `remote_id`.
-   */
   readonly idPrefix: string;
-  /** How a deleted row leaves the local mirror. */
   readonly deleteMode: SyncDeleteMode;
-  /** The array of the bootstrap response (`syncBootstrapResponseSchema`) that carries its rows. */
   readonly bootstrapKey: string;
-  /**
-   * An aggregate that desktop users edit offline: a pulled row with queued local
-   * changes is skipped and remembered (`sync_skipped_rows`), and its kind is the
-   * `aggregate_kind` of its outbox events.
-   */
   readonly skippedRowKind: boolean;
-  /**
-   * The local table holds customer or calibration data: a database that has rows in it
-   * is never adopted by another account (`localDatabaseHasDomainRows`).
-   */
   readonly partitionDomain: boolean;
 };
 
@@ -175,7 +120,6 @@ export const SYNC_ENTITIES = {
   },
 } as const satisfies Record<SyncEntity, SyncEntityDefinition>;
 
-/** The array of the bootstrap response that carries an entity's rows. */
 export type SyncBootstrapKey =
   (typeof SYNC_ENTITIES)[SyncEntity]["bootstrapKey"];
 
@@ -185,10 +129,8 @@ type EntitiesWhere<Flag extends "skippedRowKind" | "partitionDomain"> = {
     : never;
 }[SyncEntity];
 
-/** The entities whose pulled rows are skipped while local changes are queued. */
 export type SyncSkippedRowKind = EntitiesWhere<"skippedRowKind">;
 
-/** The entities whose local table is a partition domain table. */
 export type SyncPartitionDomainEntity = EntitiesWhere<"partitionDomain">;
 
 export function isSyncEntity(value: string): value is SyncEntity {
@@ -201,7 +143,6 @@ export function isSyncSkippedRowKind(
   return isSyncEntity(value) && SYNC_ENTITIES[value].skippedRowKind;
 }
 
-/** The entity types in sync order that satisfy `keep`, typed as the narrowed union. */
 function entitiesWhere<Entity extends SyncEntity>(
   keep: (entity: SyncEntity) => entity is Entity,
 ): readonly Entity[] {
@@ -215,7 +156,6 @@ export const SYNC_PARTITION_DOMAIN_ENTITIES = entitiesWhere(
     SYNC_ENTITIES[entity].partitionDomain,
 );
 
-/** Every cloud table whose changes the triggers log, with the entity type each one logs as. */
 export function syncChangeLogTables(): ReadonlyArray<{
   table: string;
   entityType: SyncEntity;
@@ -232,7 +172,6 @@ export function syncChangeLogTables(): ReadonlyArray<{
   });
 }
 
-/** The SQL predicate (on the local mirror table) for a row that is still live, which its delete mode decides. */
 export function syncMirrorLiveCondition(entity: SyncEntity): string {
   switch (SYNC_ENTITIES[entity].deleteMode) {
     case "deleted_at":
@@ -244,7 +183,6 @@ export function syncMirrorLiveCondition(entity: SyncEntity): string {
   }
 }
 
-/** The local id of the mirror of a cloud row: `<prefix>:<remote id>`. */
 export function syncMirrorLocalId(
   entity: SyncEntity,
   remoteId: number,

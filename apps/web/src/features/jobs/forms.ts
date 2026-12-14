@@ -20,10 +20,6 @@ export type JobFormData = {
   serviceId: number | null
   technicianId: string | null
   dueDate: Date | null
-  // DOM-02: the repair OS this calibration was opened from, when any.
-  // Seeded from the route search and threaded into the create payload so the
-  // job records the back-link. Optional + not a user-editable field, so a
-  // standalone calibration form omits it entirely.
   sourceServiceOrderId?: number | null
 }
 
@@ -38,11 +34,6 @@ const emptyJobFormData: JobFormData = {
   sourceServiceOrderId: null,
 }
 
-/**
- * REQ-DOM-REP-002: seed the new-calibration form from the source repair OS.
- * Customer + asset are inherited so the technician does not re-enter them; the
- * source OS id is carried (hidden) so the created job records the link.
- */
 export function buildInitialJobFormData(search: NewJobSearch): JobFormData {
   return {
     ...emptyJobFormData,
@@ -66,8 +57,6 @@ export function parseJobForm(
     serviceId: data.serviceId ?? 0,
     technicianId: data.technicianId || undefined,
     dueDate: pickedDayToCalendarDayKey(data.dueDate),
-    // Only carried when present so a standalone calibration's payload is
-    // unchanged (keeps the existing forms.test.ts contract exact).
     sourceServiceOrderId: data.sourceServiceOrderId ?? undefined,
   })
 
@@ -118,36 +107,20 @@ function mapJobSchemaError(error: { field: JobFormField; message: string }) {
 }
 
 export type ExecutionPerformedAtForm = {
-  /** Calendar day from the date input, `YYYY-MM-DD`, or '' when empty. */
   date: string
   backdateReason: string
 }
 
 export type ExecutionPerformedAtState = {
-  /** Can be sent with the submit. */
   valid: boolean
   payload: { performedAt: string; backdateReason?: string } | null
-  /**
-   * The chosen day as an instant whenever the day itself is acceptable, even
-   * if a reason is still missing: what a draft save remembers.
-   */
   instant: string | null
-  /** More than the threshold back: the reason field must be shown and filled. */
   requiresBackdateReason: boolean
   backdateDays: number
   field: 'performedAt' | 'backdateReason' | null
   message: string | null
 }
 
-/**
- * The execution date of a calibration, checked with the same rules as the
- * cloud's submit (and the desktop's, which mirrors it): not in the future, and
- * a reason once it is more than 7 days back.
- *
- * The date input is a calendar day; it is sent as noon of that day, except that
- * today (before noon) is sent as the current instant, which would otherwise be
- * read as the future and refused.
- */
 export function parseExecutionPerformedAt(
   form: ExecutionPerformedAtForm,
   now: Date,

@@ -65,7 +65,6 @@ export const databaseGroup = defineGroup({
     nodeEnv: nodeEnvVar,
   },
   derive: (values) => ({
-    /** The pool size: the setting, else the default. */
     poolMax: values.configuredPoolMax ?? DEFAULT_POOL_MAX,
   }),
 });

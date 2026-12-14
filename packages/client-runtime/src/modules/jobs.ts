@@ -13,13 +13,7 @@ import {
 import { readApiError } from "../transport/response";
 import { apiRouteParam } from "../transport/url";
 
-/**
- * The jobs client is its endpoint group (`jobEndpoints` in
- * `@calibra-facil/contracts`) plus one method that is client-side logic: the
- * label commands (plain text, not JSON).
- */
 export type JobsApi = EndpointClient<typeof jobEndpoints> & {
-  /** Native printer commands (ZPL/TSPL) for direct thermal printing (text). */
   getLabelCommands(
     jobId: string | number,
     options?: { language?: "zpl" | "tspl"; dpi?: 203 | 300 },
@@ -27,7 +21,6 @@ export type JobsApi = EndpointClient<typeof jobEndpoints> & {
 };
 
 const JOB_ID_SEGMENT = /^(\/api\/jobs\/)([^/]+)/;
-/** Static segments of `/api/jobs/...` that are not a job identifier. */
 const STATIC_JOB_SEGMENTS = new Set(["technicians"]);
 
 function safeDecode(value: string) {
@@ -38,13 +31,6 @@ function safeDecode(value: string) {
   }
 }
 
-/**
- * A job is addressed by its numeric id or its job code ("R-0001/2026"), which
- * the API reads from a doubly encoded segment. The endpoint client encodes a
- * path parameter once, so the job identifier is normalised here, the way
- * `apiRouteParam` always did (whether the caller holds the code decoded or
- * already encoded).
- */
 function withNormalizedJobIds(transport: EndpointTransport): EndpointTransport {
   return (request) =>
     transport({

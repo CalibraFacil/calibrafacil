@@ -21,16 +21,6 @@ import {
 } from "./desktop-sync-support";
 import { buildSyncAttachmentObjectKey } from "./helpers";
 
-/**
- * `create_local_attachment`: recorded only when the blob it names was uploaded
- * and verified through the attachment endpoints
- * (domains/sync/attachment-uploads.ts), never on the event alone, so the desktop
- * does not mark synced an attachment whose bytes never arrived. The
- * acknowledgement carries the object key, which the desktop stores as the
- * attachment's `remote_key`.
- */
-
-/** The fields the cloud needs; the protocol schema keeps them optional for old outboxes. */
 const attachmentEventPayloadSchema = z.object({
   entityType: z.string().min(1),
   entityId: z.string().min(1),
@@ -56,11 +46,6 @@ function objectKeyOf(
   });
 }
 
-/**
- * Before the event's transaction: refuses the event (with a stable code) unless its
- * blob is present, completed and unchanged since it was verified. Runs outside the
- * transaction because it talks to the object store.
- */
 export async function prepareCreateLocalAttachment(
   command: SyncCommand,
   memberData: MemberData,
@@ -68,7 +53,6 @@ export async function prepareCreateLocalAttachment(
 ): Promise<PreparedDesktopEventSideEffects> {
   if (command.operation !== "create_local_attachment") return {};
 
-  // Already applied (a retried push): the transaction answers from its record.
   if (
     await orgDb(memberData.organizationId).transaction((o) =>
       findAppliedDesktopSyncEvent(memberData.organizationId, command, o),
@@ -77,8 +61,6 @@ export async function prepareCreateLocalAttachment(
     return {};
   }
 
-  // A build that predates the upload leg has no bytes to send: the event can
-  // only ever name a blob that does not exist.
   if (context.protocolVersion < SYNC_ATTACHMENT_UPLOAD_PROTOCOL_VERSION) {
     return {
       refusal: {
@@ -135,8 +117,6 @@ export async function prepareCreateLocalAttachment(
     };
   }
 
-  // The object is not the one that was verified: it was overwritten through the
-  // presigned URL after the check, or the declaration changed.
   if (
     completed.contentHash !== payload.contentHash ||
     completed.sizeBytes !== payload.sizeBytes ||

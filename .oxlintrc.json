@@ -44,8 +44,6 @@
         ]
       }
     ],
-    // The same ban through the default import: `import React from "react"` then
-    // `React.useEffect(...)` never names `useEffect` in an import specifier.
     "no-restricted-properties": [
       "error",
       {
@@ -54,17 +52,7 @@
         "message": "Direct useEffect is banned. Use derived state, event handlers, data-fetching hooks, keyed remounts, or useMountEffect (@calibra-facil/ui/use-mount-effect)."
       }
     ],
-    // React Compiler diagnostic, not a defect: it fires on third-party APIs
-    // whose return values the compiler cannot memoize (TanStack Table's
-    // `useReactTable`, react-hook-form's `watch`). There is no call-site fix,
-    // and this repo does not run React Compiler, so keep it advisory instead
-    // of failing the build on a library's design.
     "react/incompatible-library": "warn",
-    // Promoted from the advisory `suspicious` tier: these read as real defects,
-    // not style.
-    // `allowAsProps` keeps render props (DataTable `bulkActions`, Recharts
-    // `formatter`) out of scope — the receiver calls them as functions, so they
-    // are not unstable element types.
     "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
     "react/jsx-no-constructed-context-values": "error",
     "react/memo-dependencies": "error",
@@ -91,7 +79,6 @@
   },
   "overrides": [
     {
-      // Test code may use the db test seams; the useEffect ban stays.
       "files": [
         "**/*.spec.ts",
         "**/*.spec.tsx",
@@ -116,10 +103,6 @@
       }
     },
     {
-      // The portal's initial graph loads its contracts on every page: the barrel
-      // would build the lab's schemas into the browser bundle (~90 KiB raw).
-      // Everything else of this config's `no-restricted-imports` is repeated
-      // here because an override replaces the rule's options.
       "files": ["apps/portal/src/**"],
       "rules": {
         "no-restricted-imports": [

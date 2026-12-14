@@ -39,7 +39,6 @@ import {
 } from './review-model'
 import { type ReviewTab } from './review-search'
 
-/** The URL a source's list page opens, read back with that list's reader. */
 export function sourceUrl(link: ReviewSourceLink): URL {
   return new URL(navViewHref(link), 'https://calibra.invalid')
 }
@@ -59,7 +58,6 @@ export type ReviewSourceState = {
   group: string
   link: ReviewSourceLink
   items: ReviewItem[]
-  /** The list's total under the filter (more than `items` past one page). */
   total: number | undefined
   isLoading: boolean
   error: Error | null
@@ -69,7 +67,6 @@ export type ReviewSourceState = {
 export type ReviewQueue = {
   tab: ReviewTab
   sources: ReviewSourceState[]
-  /** The tab's count: the sum of its lists' totals; unknown while one loads. */
   count: number | undefined
   items: ReviewItem[]
   isLoading: boolean
@@ -113,12 +110,6 @@ function queue(tab: ReviewTab, sources: ReviewSourceState[]): ReviewQueue {
   }
 }
 
-/**
- * Every visible tab's lists, with the list pages' own query options and URL
- * readers (same keys: the queue and the list pages share their cache, and a
- * decision's invalidation refreshes both). Each list is its first page; the
- * total says how many more the list page holds.
- */
 export function useReviewQueues(
   organizationId: string | null,
   visible: readonly ReviewTab[],
@@ -198,12 +189,6 @@ export function useReviewQueues(
 
 const LAST_APPROVED_LOOKBACK = 20
 
-/**
- * "Última calibração deste instrumento": the instrument's approved jobs
- * (`jobs.list assetId=…, status=APPROVED`), the latest other than this one,
- * and its detail for the point-by-point comparison. Under the jobs key scope,
- * so an approval refreshes it.
- */
 export function useLastApprovedCalibration({
   organizationId,
   assetId,

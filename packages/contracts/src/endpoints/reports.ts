@@ -3,18 +3,9 @@ import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The consolidated (multi-unit) reports of the laboratory. Response schemas are
- * the wire bodies written from what `apps/api/src/domains/reports/routes/reports.ts` returns.
- *
- * Not client-facing, so not defined here: `GET /consolidated/summary` (no SDK
- * method). Cloud-only: consolidated reporting has no offline counterpart.
- */
-
 export const REPORT_PERIODS = ["7d", "30d", "90d", "month"] as const;
 export type ReportPeriod = (typeof REPORT_PERIODS)[number];
 
-/** The query of every consolidated report; `unitIds` is a comma-separated list of unit ids. */
 export const ReportQuerySchema = z.object({
   period: z.enum(REPORT_PERIODS).optional().default("30d"),
   unitIds: z.string().optional(),
@@ -31,7 +22,6 @@ export type ReportUnitOption = z.infer<typeof reportUnitSchema>;
 
 const healthStatusSchema = z.enum(["healthy", "attention", "critical"]);
 
-/** The period, its label and the units the report covers: the head of every report body. */
 const reportScopeShape = {
   period: reportPeriodSchema,
   label: z.string(),
@@ -39,7 +29,6 @@ const reportScopeShape = {
   selectedUnits: z.array(reportUnitSchema),
 };
 
-/** GET /api/reports/consolidated/executive-overview */
 export const executiveOverviewSchema = z.object({
   ...reportScopeShape,
   range: z.object({ startDate: z.string(), endDate: z.string() }),
@@ -90,7 +79,6 @@ export const executiveOverviewSchema = z.object({
 });
 export type ExecutiveOverviewResponse = z.infer<typeof executiveOverviewSchema>;
 
-/** GET /api/reports/consolidated/comparison */
 export const comparisonSchema = z.object({
   ...reportScopeShape,
   rows: z.array(
@@ -112,7 +100,6 @@ export const comparisonSchema = z.object({
 });
 export type ComparisonResponse = z.infer<typeof comparisonSchema>;
 
-/** GET /api/reports/consolidated/trend */
 export const trendSchema = z.object({
   ...reportScopeShape,
   data: z.array(

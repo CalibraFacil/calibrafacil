@@ -4,13 +4,6 @@ import { z } from "zod";
 import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's custom portal domain (admin and owner only). Response
- * schemas are wire schemas written from what
- * `apps/api/src/domains/org/routes/portal-domains.ts` returns. Cloud-only: the desktop
- * shows a fixed "not configured" answer (`desktop-client.ts`).
- */
-
 export const CreatePortalDomainSchema = z.object({
   hostname: z.string().trim().min(3).max(255),
 });
@@ -29,7 +22,6 @@ const portalDomainSchema = z.object({
   }),
 });
 
-/** GET /api/portal-domains: the domain (or none), the portal's base URL and what to do next. */
 export const portalDomainResponseSchema = z.object({
   portalBaseUrl: z.string(),
   domain: portalDomainSchema.nullable(),
@@ -54,7 +46,6 @@ export const portalDomainResponseSchema = z.object({
 });
 export type PortalDomainResponse = z.infer<typeof portalDomainResponseSchema>;
 
-/** What the writes answer: the domain as it is now (create answers 201 for a new one). */
 const portalDomainActionResponseSchema = z.object({
   domain: portalDomainSchema.nullable(),
 });
@@ -70,8 +61,6 @@ export const portalDomainEndpoints = {
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
-  // 201 when the domain is new, 200 when an existing one is changed (the
-  // handler answers the 201 itself: a status the definition does not describe).
   create: endpoint({
     method: "post",
     path: "/api/portal-domains",

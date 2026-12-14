@@ -16,9 +16,6 @@ import {
   referencedIdentifiers,
 } from './awaiting-input'
 
-// The real engine (execution.test.ts mocks it): what matters here is the
-// error code and identifier it reports for a missing value.
-
 function inputField(overrides: Partial<MethodInputField>): MethodInputField {
   return { key: 'field', label: 'Campo', type: 'number', ...overrides }
 }
@@ -132,8 +129,6 @@ it('classifies only missing-identifier failures, by code and name', () => {
       mutedOutputs: new Map(),
     }),
   ).toEqual({ error: 'boom', errorCode: 'ERR_DIVISION_BY_ZERO' })
-  // An English "missing a required variable" message without the code is
-  // not muted any more.
   expect(
     classifyMissingIdentifier({
       result: { error: 'Formula input is missing a required variable.' },
@@ -144,7 +139,6 @@ it('classifies only missing-identifier failures, by code and name', () => {
       mutedOutputs: new Map(),
     }).errorCode,
   ).toBeUndefined()
-  // A table column with an empty row is still waiting for that row.
   expect(
     classifyMissingIdentifier({
       result: { error: 'missing', errorCode: 'ERR_MISSING_INPUT' },
@@ -189,7 +183,6 @@ it('a filled table cell the preview cannot read is a preview limitation, an empt
     classifyMissingIdentifier({ ...base, expression: 'resolucao / 2' })
       .errorCode,
   ).toBe('AWAITING_INPUT')
-  // A name outside the table is still a fault.
   expect(
     classifyMissingIdentifier({ ...base, expression: 'rep_1 + typo' })
       .errorCode,

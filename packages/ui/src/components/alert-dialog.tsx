@@ -162,7 +162,6 @@ export function AlertDialogClose(
 
 type ButtonProps = React.ComponentProps<typeof Button>;
 
-/** The confirming action: a plain `Button` (it does not close by itself). */
 export function AlertDialogAction({
   className,
   ...props
@@ -172,7 +171,6 @@ export function AlertDialogAction({
   );
 }
 
-/** Closes the dialog; an outline `Button` by default. */
 export function AlertDialogCancel({
   className,
   variant = "outline",
@@ -189,12 +187,6 @@ export function AlertDialogCancel({
   );
 }
 
-/**
- * The shadcn-era name. Children other than the header and footer (a reason
- * field, a short form) sit between them, so they get the popup's side and
- * bottom inset that `AlertDialogHeader` / `AlertDialogFooter` carry
- * themselves. New code can compose `AlertDialogPopup` directly.
- */
 export function AlertDialogContent({
   className,
   ...props

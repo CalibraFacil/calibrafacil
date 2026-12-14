@@ -129,7 +129,6 @@ describe("evaluateScopeCompliance", () => {
   it("matches ranges across units of the same kind without float noise", () => {
     const result = evaluateScopeCompliance({
       scopeLines: [massLine],
-      // 0.5 kg == 500 g — must land inside the inclusive upper bound.
       points: [point({ value: 0.5, unit: "kg", expandedUncertainty: 0.02 })],
       atDate: AT_DATE,
     });
@@ -137,7 +136,6 @@ describe("evaluateScopeCompliance", () => {
   });
 
   it("normalizes the reported U from its coverage factor to k=2", () => {
-    // U = 0.013 at k=2.6 → 0.01 at k=2 → equals the CMC → pass.
     const pass = evaluateScopeCompliance({
       scopeLines: [massLine],
       points: [point({ expandedUncertainty: 0.013, coverageFactor: 2.6 })],
@@ -145,8 +143,6 @@ describe("evaluateScopeCompliance", () => {
     });
     expect(pass.status).toBe("PASS");
 
-    // Same numeric U at k=2 stays 0.013 → also pass; but at k=3 it shrinks
-    // to ~0.0087 → below the CMC.
     const fail = evaluateScopeCompliance({
       scopeLines: [massLine],
       points: [point({ expandedUncertainty: 0.013, coverageFactor: 3 })],
@@ -170,9 +166,8 @@ describe("evaluateScopeCompliance", () => {
       id: 2,
       cmcType: "linear",
       cmcA: 0.005,
-      cmcB: 0.0001, // g per g of reading
+      cmcB: 0.0001,
     };
-    // At 100 g: CMC = 0.005 + 0.01 = 0.015.
     const below = evaluateScopeCompliance({
       scopeLines: [linearLine],
       points: [point({ value: 100, expandedUncertainty: 0.012 })],
@@ -190,7 +185,6 @@ describe("evaluateScopeCompliance", () => {
   });
 
   it("supports percent-of-reading CMC expressed through the linear coefficient", () => {
-    // 0.02 % of reading with no floor: a=0, b=0.0002 g/g.
     const relativeLine: AccreditedScopeLineLike = {
       ...massLine,
       id: 3,
@@ -209,7 +203,6 @@ describe("evaluateScopeCompliance", () => {
   it("converts the reported U into the CMC unit before comparing", () => {
     const result = evaluateScopeCompliance({
       scopeLines: [massLine],
-      // 0.00002 kg = 0.02 g ≥ CMC 0.01 g.
       points: [point({ expandedUncertainty: 0.00002, uncertaintyUnit: "kg" })],
       atDate: AT_DATE,
     });
@@ -217,7 +210,6 @@ describe("evaluateScopeCompliance", () => {
   });
 
   it("compares the U as it would be reported (2 significant digits)", () => {
-    // Raw U 0.009996 rounds to 0.010 — the printed value equals the CMC.
     const result = evaluateScopeCompliance({
       scopeLines: [massLine],
       points: [point({ expandedUncertainty: 0.009996 })],
@@ -314,7 +306,6 @@ describe("evaluateScopeCompliance", () => {
       cmcA: 0.1,
       cmcUnit: "°C",
     };
-    // U of 0.1 K is a 0.1 °C delta (not 273.25 °C).
     const result = evaluateScopeCompliance({
       scopeLines: [temperatureLine],
       points: [
@@ -532,11 +523,8 @@ describe("extractScopeEvaluationPoints", () => {
   });
 });
 
-// ── Regressions ──────────────────────────────────────────────────────────────
-
 describe("evaluateScopeCompliance — CMC coverage-factor normalization", () => {
   it("scales a CMC stated at k≠2 before comparing", () => {
-    // CMC 0.3 g at k=3 is 0.2 g at k=2 → U=0.25 g (k=2) must PASS.
     const k3Line: AccreditedScopeLineLike = {
       ...massLine,
       cmcA: 0.3,
@@ -549,8 +537,6 @@ describe("evaluateScopeCompliance — CMC coverage-factor normalization", () => 
     });
     expect(result.status).toBe("PASS");
 
-    // And a CMC stated at k=1 doubles at k=2 → U=0.015 g fails against
-    // cmcA=0.01 @ k=1 (0.02 at k=2).
     const k1Line: AccreditedScopeLineLike = {
       ...massLine,
       cmcA: 0.01,
@@ -587,10 +573,9 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
   ];
 
   it("labels values with the canonical unit when the declared unit shares the asset base kind", () => {
-    // Technician entered 200 (kg); storage normalized it to 200000 g.
     const points = extractScopeEvaluationPoints({
       data: { pontos_indicacao: [{ carga_nominal: 200000 }] },
-      results: { incerteza_expandida_apos: [2] }, // 2 g stored canonical
+      results: { incerteza_expandida_apos: [2] },
       formulas: kgFormulas,
       dataFields: kgDataFields,
       fallbackUnit: "kg",
@@ -604,7 +589,6 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
         coverageFactor: null,
       },
     ]);
-    // End to end: a 0–300 kg scope line must match this point.
     const verdict = evaluateScopeCompliance({
       scopeLines: [
         {
@@ -665,8 +649,6 @@ describe("extractScopeEvaluationPoints — sparse result series stay row-aligned
         },
       ],
     });
-    // Point 100 (null U) is KEPT with no uncertainty (reported as "sem
-    // incerteza", never dropped); 200↔0.02 and 500↔0.03 stay paired.
     expect(points).toHaveLength(3);
     expect(points[0]).toMatchObject({ value: 100, expandedUncertainty: null });
     expect(points[1]).toMatchObject({ value: 200, expandedUncertainty: 0.02 });
@@ -859,9 +841,6 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
 
 describe("evaluateScopeCompliance — unresolvable points surface as not_evaluated findings", () => {
   it("emits a not_evaluated finding instead of a silent skip", () => {
-    // Line matches the point's range but its cmcUnit kind cannot receive the
-    // point's uncertainty unit (temperature U vs a mass CMC is impossible via
-    // the registry, so force it with a broken uncertaintyUnit token).
     const result = evaluateScopeCompliance({
       scopeLines: [massLine],
       points: [

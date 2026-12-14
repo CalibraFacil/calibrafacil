@@ -33,7 +33,6 @@ import { ServiceOrdersTab } from './service-orders-tab'
 const EMPTY_ITEMS: never[] = []
 const EMPTY_JOBS: never[] = []
 
-/** Sums by currency; an empty list reads as zero, not as nothing. */
 function Totals({ totals }: { totals: ReadonlyArray<MoneyTotal> }) {
   if (totals.length === 0) return <Money cents={0} />
   return (
@@ -52,12 +51,6 @@ function Totals({ totals }: { totals: ReadonlyArray<MoneyTotal> }) {
   )
 }
 
-/**
- * "Pronto para faturar" (spec §3.6): what is waiting to be billed, in two
- * tabs. Service orders come from the readiness queue; standalone
- * calibrations from the eligible-jobs list, which the API keeps to approved
- * work of no service order and with no billing document (spec §3.6).
- */
 export function FinanceBillingReadinessPage({
   tab = 'ordens',
   statusFilter,
@@ -73,11 +66,6 @@ export function FinanceBillingReadinessPage({
   const queueQuery = useFinanceBillingReadinessData()
   const jobsQuery = useQuery({
     ...financeEligibleJobsQueryOptions({ mode: 'single', search: '' }),
-    // This GET also writes the listed jobs' pricing snapshots on the server
-    // (their price is frozen then), so it runs only when someone opens the
-    // calibrations tab, never on a visit to the orders; its tab count shows
-    // once it has been loaded. A minute of freshness spares a write pass on
-    // every tab switch.
     enabled: canCreateDocument && tab === 'calibracoes',
     staleTime: 60_000,
   })

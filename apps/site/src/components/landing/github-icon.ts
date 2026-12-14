@@ -1,9 +1,5 @@
 import { createLucideIcon } from "lucide-react";
 
-/**
- * GitHub's mark in Lucide's outline style. Lucide 1.x dropped its brand
- * icons, so the site draws this one from the last Lucide `github` glyph.
- */
 export const GithubIcon = createLucideIcon("Github", [
   [
     "path",

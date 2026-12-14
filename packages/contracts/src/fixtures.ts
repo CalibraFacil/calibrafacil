@@ -1,7 +1,3 @@
-/**
- * Contract-valid example payloads for tests in any package (`@calibra-facil/contracts/fixtures`).
- * Each builder is parsed against its schema in a contract test, so a fixture cannot drift.
- */
 export * from "./jobs.fixtures";
 export * from "./standards.fixtures";
 export * from "./portal.fixtures";

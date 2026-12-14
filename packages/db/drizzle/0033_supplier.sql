@@ -1,9 +1,3 @@
--- Phase 2 slice 7: normalized supplier records (outsourced labs +
--- transporters). Lets slice 6's outsourced-cost row reference a
--- supplier by id instead of free text, and lets Conta Azul person
--- links match against suppliers via the existing object-link flow.
--- Additive only.
-
 CREATE TABLE "supplier" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

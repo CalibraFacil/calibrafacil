@@ -42,7 +42,6 @@ type ConvertedRequestJob = {
   technicianId: string | null;
 };
 
-/** The conditional write matched no row: another user moved the request first. */
 function requestChangedByAnother() {
   return conflict(
     "status_transition_conflict",
@@ -53,7 +52,6 @@ function requestChangedByAnother() {
 async function getRequestItems(
   requestIds: number[],
   organizationId: string,
-  // The caller's org-bound transaction (row-level security).
   o: Pick<OrgDb, "select">,
 ) {
   if (requestIds.length === 0) return [];
@@ -456,7 +454,6 @@ mount(
           "Solicitacoes convertidas nao podem ser rejeitadas",
         );
       }
-      // Every other status rejects (CALIBRATION_REQUEST_MACHINE `reject`).
       CALIBRATION_REQUEST_MACHINE.requireTargetOf(existing.status, "reject");
 
       const now = new Date();
@@ -578,8 +575,6 @@ mount(
         );
         const createdJobs: ConvertedRequestJob[] = [];
 
-        // On-site requests pre-freeze each job's calibration location to the
-        // customer's site so the technician doesn't re-enter it on execution.
         const onsiteLocation =
           request.deliveryMethod === "onsite"
             ? {
@@ -587,9 +582,6 @@ mount(
               }
             : null;
 
-        // On-site: create one visit for the whole conversion (the trip). The
-        // lab can schedule it now (date + technician → CONFIRMED) or leave it
-        // PROPOSED to schedule from the visits view later. Jobs link via visit_id.
         let visitId: number | null = null;
         let visitConfirmed = false;
         if (request.deliveryMethod === "onsite") {
@@ -597,8 +589,6 @@ mount(
             ? new Date(input.visit.scheduledAt)
             : null;
           const visitTechnicianId = input.visit?.technicianId ?? null;
-          // The visit technician is a body-supplied user id: it must be a
-          // member of this organization, assignable in the request's unit.
           if (
             visitTechnicianId &&
             !(await isAssignableTechnician(
@@ -643,9 +633,6 @@ mount(
             throw invalid("invalid_request", "Item de solicitacao invalido");
           }
 
-          // A refusal is a typed DomainError (asset_not_found, service_not_found,
-          // unit_asset_mismatch, ...): it keeps its status and code and rolls the
-          // conversion back.
           const newJob = await createCalibrationJob({
             organizationId: member.organizationId,
             unitId: request.unitId,
@@ -694,8 +681,6 @@ mount(
             convertedBy: ctx.actor.userId,
             convertedAt: new Date(),
           })
-          // The row is locked (FOR UPDATE above); the status predicate
-          // repeats the check the lock made safe.
           .where(
             and(
               eq(calibrationRequest.id, request.id),

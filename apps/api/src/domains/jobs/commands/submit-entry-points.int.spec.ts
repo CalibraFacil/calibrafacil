@@ -1,27 +1,3 @@
-/**
- * submit-entry-points.int.spec.ts: submit and execute are ONE policy.
- *
- * Saving the worksheet and submitting a job for review have three entry points:
- * the cloud routes (`POST /jobs/:id/execute|submit`), the public API
- * (`POST /v2/jobs/:id/results|submit`) and the desktop sync apply
- * (`save_local_execution` / `submit_local_execution`). All of them call
- * `executeJob` / `submitJob`. Each rule below runs against EVERY entry point it
- * applies to, against a real Postgres and the real RBAC / API-key / sync
- * middleware (only the better-auth session, the queue and the notifications are
- * faked; the CMC classification is the switch of the scope case).
- *
- *   REQ-SUB-5a  results the client sends are never stored: they are recomputed
- *   REQ-SUB-5b  accredited-scope (CMC) classification flagged identically
- *   REQ-SUB-5c  the assigned technician must hold an active competence
- *   REQ-SUB-5d  a performed date beyond 7 days needs a written reason
- *   REQ-SUB-5e  an expired reference standard is refused
- *   REQ-SUB-5f  saving a REJECTED job keeps it REJECTED
- *   REQ-SUB-5g  an illegal transition is refused, nothing written
- *   REQ-SUB-5h  the desktop's payload status is checked, not trusted
- *   REQ-SUB-5i  the public API now runs the whole submit policy
- *   REQ-SUB-5j  a sync event for a job outside the session's unit scope is out of reach
- */
-
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { setJobStatus } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -70,8 +46,6 @@ vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn().mockResolvedValue(undefined),
 }));
 
-// The CMC classification itself is covered by its own specs; here it is the
-// switch that makes every entry point see the same adverse verdict.
 vi.mock("../../quality/scope-compliance", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../../quality/scope-compliance")>();
@@ -145,19 +119,13 @@ async function addStandard(world: World, validThrough: Date) {
   return { id: standard.id, validThrough };
 }
 
-// ---------------------------------------------------------------------------
-// One call, normalised to one outcome, through each entry point.
-// ---------------------------------------------------------------------------
-
 type Call = {
   command: "submit" | "execute";
   data?: Record<string, unknown>;
-  /** What the client says the results are. */
   results?: Record<string, unknown>;
   performedAt?: string;
   backdateReason?: string;
   standard?: { id: number; validThrough: Date };
-  /** Sync only: the status the desktop's payload claims. */
   claimedStatus?: JobStatus;
 };
 
@@ -231,7 +199,6 @@ const publicApi: EntryPoint = {
   },
 };
 
-/** The refusal vocabulary the sync apply answers in, as the cloud's codes. */
 function syncRefusalCode(rejected: { code: string; reason: string }) {
   if (
     rejected.code === "INVALID_DESKTOP_EVENT_PAYLOAD" &&
@@ -271,8 +238,6 @@ const sync: EntryPoint = {
           },
         ]
       : undefined;
-    // The desktop reports the status its own store moved the job to: the
-    // transition table's target for the job it believes it is working on.
     const target: JobStatus =
       call.claimedStatus ??
       (submit
@@ -332,7 +297,6 @@ const sync: EntryPoint = {
     if (body.accepted.length === 1) return { ok: true };
     const rejected = body.rejected[0];
     if (rejected) return { ok: false, code: syncRefusalCode(rejected) };
-    // An illegal transition is reported as a reviewable status conflict.
     if (body.conflicts[0]?.conflictType === "status_transition") {
       return {
         ok: false,
@@ -359,7 +323,6 @@ async function auditRows(jobId: number) {
     );
 }
 
-/** The job as a refusal must leave it: untouched, no audit row. */
 async function expectUntouched(
   world: World,
   before: Awaited<ReturnType<typeof jobRow>>,
@@ -437,8 +400,6 @@ describe.each(ENTRY_POINTS)("submit and execute policy [$name]", (entry) => {
 
   describe("technician competence (REQ-SUB-5c)", () => {
     async function otherTechnicianCompetence(world: World) {
-      // The organization keeps competence records (so the gate is on), for a
-      // different technician; the job's own technician has none.
       await db.insert(user).values({
         id: "user-sub-other",
         name: "Other",
@@ -694,8 +655,6 @@ describe("desktop sync: the payload status is not trusted (REQ-SUB-5h, Q20)", ()
   });
 
   it("REQ-SUB-5h [HIGH RISK]: a save of a job the cloud has since REJECTED cannot move it back to IN_PROGRESS", async () => {
-    // The desktop still believes the job is IN_PROGRESS and reports that;
-    // the cloud job is REJECTED, where a save keeps it.
     const world = await seedWorld({ status: "REJECTED" });
     const before = await jobRow(world.jobId);
 
@@ -754,8 +713,6 @@ describe("desktop sync: a job outside the session's unit scope is out of reach (
         .returning({ id: organizationUnit.id }),
     );
     if (!other) throw new Error("unit insert failed");
-    // The job lives in the OTHER unit; the pushing technician is assigned only
-    // to the default one.
     const { jobId } = await seedJobForOrg({
       orgId: ORG,
       unitId: other.id,

@@ -1,13 +1,3 @@
-/**
- * jobs-tenant-refs.int.spec.ts — Real-DB + real-RBAC integration test for the
- * foreign-id answer of POST /jobs: referencing another tenant's asset must be
- * indistinguishable from referencing an asset that does not exist (no
- * cross-tenant existence oracle on sequential ids). Only the better-auth
- * session is mocked (see test/integration/setup.ts).
- *
- * REQ-TENANT-JOB-001  POST /: org B's assetId answers exactly like a missing id
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { jobsRouter } from "./jobs";
 import { db } from "@calibra-facil/db";

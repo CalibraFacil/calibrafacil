@@ -36,12 +36,6 @@ export interface MarginEntityRow {
   serviceOrderCount: number;
 }
 
-/**
- * Pure aggregator: per-entity margin breakdown. The caller groups
- * service orders by the entity dimension (customer id, service id,
- * etc.) and passes one input per entity. Sorted by margin cents
- * descending so the top contributors surface first.
- */
 export function summarizeMarginByEntity(
   rows: ReadonlyArray<MarginEntityInput & { serviceOrderCount: number }>,
 ): MarginEntityRow[] {
@@ -71,20 +65,11 @@ export interface MarginDashboardEnvelope {
   byService: MarginEntityRow[];
 }
 
-/**
- * Group billable service orders by customer and by service id, sum
- * revenue (approved > quoted fallback), and attach matching
- * outsourced-cost rows from `serviceOrderOutsourcedCost` plus parts
- * consumed during execution (`serviceOrderExecutionItem` with
- * `type = "part"`). Returns the per-entity margin breakdown for the
- * dashboard.
- */
 export async function buildMarginDashboards(
   input: {
     organizationId: string;
     scope: Parameters<typeof buildUnitScopeCondition>[1];
   },
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
 ): Promise<MarginDashboardEnvelope> {
   return readMarginDashboards(executor, input);
@@ -216,11 +201,6 @@ async function readMarginDashboards(
       });
     }
   }
-
-  // By service is intentionally lighter: we group by `serviceOrderNumber`
-  // bucketed by leading prefix (e.g. "OS-2026-..." → "OS"). Per-service
-  // breakdown by `calibrationJob.serviceId` requires a heavier join, so this
-  // list is returned empty; the byCustomer view is the load-bearing surface.
 
   return {
     byCustomer: summarizeMarginByEntity([...byCustomerMap.values()]),

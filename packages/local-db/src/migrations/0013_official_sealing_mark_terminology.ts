@@ -1,6 +1,3 @@
-// Official Inmetro terminology (marca de selagem / marca de reparo).
-// Mirrors cloud migration 0076: rename the seal columns to the normative
-// vocabulary and drop the orphaned repaired_seal_number column.
 export const migration0013OfficialSealingMarkTerminology = {
   id: 13,
   name: "official_sealing_mark_terminology",

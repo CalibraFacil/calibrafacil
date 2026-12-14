@@ -298,7 +298,6 @@ describe('organization-model', () => {
 
 describe('accreditation window as laboratory calendar days', () => {
   it('hydrates the date fields from new and legacy stored bounds', () => {
-    // Written by the lab-day anchor (00:00 / 23:59:59.999 -03:00).
     expect(
       createOrganizationIsoDraft({
         accreditationValidFrom: '2027-03-01T03:00:00.000Z',
@@ -308,7 +307,6 @@ describe('accreditation window as laboratory calendar days', () => {
       accreditationValidFrom: '2027-03-01',
       accreditationValidUntil: '2027-03-05',
     })
-    // Legacy UTC anchor: exact UTC midnight start, UTC 23:59:59.999 end.
     expect(
       createOrganizationIsoDraft({
         accreditationValidFrom: new Date('2027-03-01T00:00:00.000Z'),
@@ -405,7 +403,6 @@ describe('role changes', () => {
   })
 })
 
-// Discussion #416: the accrediting body, and the number exactly as typed.
 describe('accrediting body in the settings form', () => {
   const a2la = createOrganizationIsoDraft({
     accreditationActive: true,
@@ -495,7 +492,6 @@ describe('accrediting body in the settings form', () => {
   })
 })
 
-// #416: the badge speaks of the seal only for Cgcre, which has one.
 describe('accreditation status badge per body', () => {
   it('Cgcre (and a lab that has not chosen) keeps the seal', () => {
     const badge = accreditationStatusBadge(true)

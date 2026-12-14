@@ -8,12 +8,6 @@ import { weighingInstrumentTemplate } from "./templates/weighing-instrument";
 import * as massBalance from "./templates/mass-balance";
 import { TEMPLATE_REGISTRY } from "./registry";
 
-/**
- * REQ-DIM-102 (the false-positive guard): the REAL platform templates are
- * imported (never copy-pasted) and their compiled drafts must produce ZERO
- * dimensional diagnostics. A false positive here would block publishing a
- * correct method.
- */
 describe("REQ-DIM-102 real templates are dimensionally coherent", () => {
   test("the humidity Magnus template produces zero diagnostics", () => {
     const draft = humidityMagnusTemplate.buildDraft();

@@ -1,29 +1,3 @@
-/**
- * job-billing-ownership.int.spec.ts — a calibration is billed through its
- * service order or on its own, never both (spec §3.6).
- *
- * Real DB + real RBAC (only the better-auth session is mocked, see
- * test/integration/setup.ts); every request runs as `calibra_app`.
- *
- *   REQ-JBO-001  eligible-jobs lists a standalone job, not a job of an order
- *                (a canceled order does not claim its calibration)
- *   REQ-JBO-002  POST /documents refuses a job of an order and writes nothing;
- *                a standalone job still bills
- *   REQ-JBO-003  billing an order (close with billing, readiness send) refuses
- *                while one of its calibrations is billed alone; voiding the
- *                standalone document lifts it
- *   REQ-JBO-004  a calibration billed alone cannot be linked to an order; a
- *                billed order's calibration cannot be unlinked
- *   REQ-JBO-005  a calibration linked to two orders is billed by the first
- *                one only: the second cannot be billed, and a calibration
- *                billed through an order cannot be linked to another
- *   REQ-JBO-006  reopening a canceled order is refused while one of its
- *                calibrations was linked to another order, or billed alone,
- *                while it was canceled (naming the calibration and the other
- *                order or document); the order stays canceled
- *   REQ-JBO-007  two links of one calibration to two orders at once, or a
- *                link and a standalone document at once: exactly one wins
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -83,7 +57,6 @@ async function lab(): Promise<BillingLab> {
   return a;
 }
 
-/** Bills one job on its own through the API (a draft document); its id. */
 async function billAlone(jobId: number): Promise<number> {
   const res = await call({
     path: "/documents",
@@ -96,7 +69,6 @@ async function billAlone(jobId: number): Promise<number> {
   return id;
 }
 
-/** A link written directly: the data a link made before the guard leaves. */
 async function linkDirectly(a: BillingLab, orderId: number, jobId: number) {
   await db.insert(serviceOrderCertificateLink).values({
     organizationId: organizationOf("service_order", orderId),
@@ -148,7 +120,6 @@ function linkJob(serviceOrderId: number, jobId: number) {
   );
 }
 
-/** Links to `jobId` in the database, any order. */
 async function linksOf(jobId: number) {
   return db
     .select({ serviceOrderId: serviceOrderCertificateLink.serviceOrderId })
@@ -156,11 +127,6 @@ async function linksOf(jobId: number) {
     .where(eq(serviceOrderCertificateLink.certificateJobId, jobId));
 }
 
-/**
- * Runs `work` with every insert into `tables` slowed down (0.3 s, a test
- * trigger), so two requests started together both pass their checks before
- * either commits — unless a lock serialises them.
- */
 async function withSlowInserts<T>(
   tables: readonly ("service_order_certificate_link" | "billing_document")[],
   work: () => Promise<T>,
@@ -173,7 +139,7 @@ async function withSlowInserts<T>(
     END;
     $$ LANGUAGE plpgsql`);
   for (const table of tables) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- test setup, one DDL after another.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await db.execute(
       sql.raw(
         `CREATE TRIGGER jbo_test_slow_insert BEFORE INSERT ON ${table} FOR EACH ROW EXECUTE FUNCTION jbo_test_slow_insert()`,
@@ -184,7 +150,7 @@ async function withSlowInserts<T>(
     return await work();
   } finally {
     for (const table of tables) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- test teardown, one DDL after another.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await db.execute(
         sql.raw(`DROP TRIGGER IF EXISTS jbo_test_slow_insert ON ${table}`),
       );
@@ -303,8 +269,6 @@ describe("job billing ownership: through the order or alone, never both", () => 
   it("REQ-JBO-003 [HIGH RISK]: an order whose calibration is billed alone cannot be billed (close with billing, readiness send); voiding the standalone document lets it bill once", async () => {
     const a = await lab();
     const job = await seedApprovedJob(a, "JOB-1");
-    // Billed alone first, linked afterwards: the state data from before the
-    // guards can hold (the link route now refuses it, REQ-JBO-004).
     const standaloneId = await billAlone(job);
     const order = await seedBillableOrder(a, { number: "OS-9" });
     await linkDirectly(a, order, job);
@@ -326,7 +290,6 @@ describe("job billing ownership: through the order or alone, never both", () => 
     });
     expect(sent.body.data[0].error).toContain("JOB-1");
 
-    // Only the standalone document exists; the order points at none.
     expect((await documentsOf(a.orgId)).map((doc) => doc.id)).toEqual([
       standaloneId,
     ]);
@@ -368,7 +331,6 @@ describe("job billing ownership: through the order or alone, never both", () => 
     expect(link.body.code).toBe("service_order_certificate_already_billed");
     expect(await db.select().from(serviceOrderCertificateLink)).toHaveLength(0);
 
-    // A billed order keeps its calibrations.
     const ofOrder = await seedApprovedJob(a, "JOB-OF-OS");
     const billedOrder = await seedBillableOrder(a, {
       number: "OS-2",
@@ -400,7 +362,6 @@ describe("job billing ownership: through the order or alone, never both", () => 
       linkedJobId: job,
     });
     const second = await seedBillableOrder(a, { number: "OS-2" });
-    // Linked to both before the guards (or through a reopened order).
     await linkDirectly(a, second, job);
 
     const firstDocumentId = await billOrder(a, first);
@@ -448,7 +409,6 @@ describe("job billing ownership: through the order or alone, never both", () => 
       number: "OS-OUTRA",
       status: "repair_in_progress",
     });
-    // A canceled order claims nothing: the calibration may join another.
     expect((await linkJob(other, job)).status).toBe(200);
 
     const refused = await reopen(canceled);

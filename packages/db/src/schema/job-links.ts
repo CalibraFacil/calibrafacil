@@ -1,4 +1,3 @@
-// Tables of the "job-links" area. Part of the schema entry packages/db/src/schema.ts.
 import { sql } from "drizzle-orm";
 import {
   pgTable,
@@ -94,9 +93,6 @@ export const billingDocumentItem = pgTable(
       { onDelete: "set null" },
     ),
     serviceOrderId: integer("service_order_id"),
-    // Optional material-catalog reference copied from the SO part line item.
-    // When set (and the material is bound to an ERP product), the exported
-    // sale carries the product line so ERP stock decrements on billing.
     materialId: integer("material_id").references(() => material.id, {
       onDelete: "set null",
     }),
@@ -169,9 +165,6 @@ export const certificateReleaseAuditLog = pgTable(
   "certificate_release_audit_log",
   {
     id: serial("id").primaryKey(),
-    // Soft references on purpose — NO FK. Append-only audit trail
-    // (ISO/IEC 17025): a row must survive deletion of the certificate release OR
-    // organization it documents, so the ids stay as plain values.
     organizationId: text("organization_id").notNull(),
     certificateReleaseId: integer("certificate_release_id").notNull(),
     actorUserId: text("actor_user_id").references(() => user.id, {
@@ -283,18 +276,6 @@ export const calibrationRequestItem = pgTable(
   ],
 );
 
-// =============================================================================
-// JOB ↔ REFERENCE STANDARD LINK - reverse traceability
-// =============================================================================
-
-/**
- * First-class, indexed projection of `calibration_job.standards_snapshot`
- * (which stays the frozen source of truth). Enables the reverse-traceability
- * query "which certificates relied on standard X between dates" without an
- * unindexed JSONB containment scan. Rows are derived data: rewritten whenever
- * the snapshot is persisted and backfilled from existing snapshots by
- * migration 0090 — hence plain cascades (always rebuildable).
- */
 export const jobStandard = pgTable(
   "job_standard",
   {
@@ -308,8 +289,6 @@ export const jobStandard = pgTable(
     standardId: integer("standard_id")
       .notNull()
       .references(() => referenceStandard.id, { onDelete: "restrict" }),
-    // When the standard was used (execution time; falls back to job creation
-    // for backfilled rows without performed_at).
     usedAt: timestamp("used_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

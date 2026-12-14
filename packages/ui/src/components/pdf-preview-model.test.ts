@@ -14,7 +14,6 @@ import {
   zoomToScale,
 } from "./pdf-preview-model";
 
-// A4 in PDF points.
 const A4_WIDTH = 595.28;
 
 describe("fitWidthScale", () => {
@@ -86,7 +85,6 @@ describe("stepZoom", () => {
 });
 
 describe("pageAtScroll", () => {
-  // Three A4 pages at fit, 16 px apart.
   const height = A4_WIDTH * 1.414;
   const tops = [16, 16 + height + 16, 16 + (height + 16) * 2];
 

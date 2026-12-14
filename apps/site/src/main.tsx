@@ -15,8 +15,6 @@ function start() {
       {container.dataset.page === "not-found" ? <NotFoundPage /> : <HomePage />}
     </StrictMode>
   );
-  // The build prerenders every page (scripts/prerender.mjs), so production
-  // hydrates existing markup; the dev server serves an empty root.
   if (container.firstElementChild) {
     hydrateRoot(container, page);
   } else {
@@ -24,7 +22,4 @@ function start() {
   }
 }
 
-// The page's language is the one it was published in (<html lang>), never
-// the browser's. A promise, not a top-level await, keeps the entry chunk in
-// one piece.
 void activateSiteLocale(documentLocale()).then(start);

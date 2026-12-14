@@ -114,8 +114,6 @@ describe('PasskeysSettingsPage failures', () => {
   })
 
   it('a browser-side passkey failure is not blamed on the server', async () => {
-    // The passkey client wraps an unclassified browser exception (SecurityError)
-    // as UNKNOWN_ERROR with status 500; it never came from the server.
     mocks.addPasskey.mockResolvedValue({
       data: null,
       error: {

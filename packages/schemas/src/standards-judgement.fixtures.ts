@@ -1,12 +1,3 @@
-/**
- * One table of cases for the standards judgement (REQ-SJ-4). The pure function
- * (`standards-judgement.spec.ts`), the API adapter (Postgres) and the offline
- * adapter (SQLite) are all run over these same rows and must give the same
- * verdict and refusal code, so no runtime can drift from the others.
- *
- * Dates are fixed: `today` is 2026-10-21 12:00 in Sao Paulo, and the standards
- * are valid through D = 2026-10-18 (expired as of today) unless a case says so.
- */
 import type {
   StandardsJudgement,
   StandardsJudgementMode,
@@ -15,22 +6,15 @@ import type {
 
 export const JUDGEMENT_TODAY = new Date("2026-10-21T15:00:00.000Z");
 
-/** The last valid day of the "expired" standard, a stored calendar date. */
 const JUDGEMENT_VALID_THROUGH = "2026-10-18";
 
-/** A certificate that is still valid today. */
 const FUTURE = "2027-03-01";
 
 type JudgementFixtureStandard = {
-  /** Stands for the standard's id and is its name. */
   key: string;
   status?: "ACTIVE" | "INACTIVE";
   deleted?: boolean;
   nextCalibrationDate: string | null;
-  /**
-   * Where the standard lives: the caller's organization (default), another
-   * organization, or nowhere (the id is simply unknown).
-   */
   world?: "same_org" | "other_org" | "absent";
 };
 
@@ -45,19 +29,16 @@ export type StandardsJudgementFixture = {
     | {
         ok: true;
         reasonRequired: boolean;
-        /** The instant judged at: the performed date or "today". */
         judgedAt: "performed" | "today";
       }
     | {
         ok: false;
         code: StandardsJudgementRefusalCode;
-        /** The keys of the offending standards. */
         offending: string[];
       };
 };
 
 const D = JUDGEMENT_VALID_THROUGH;
-// 23:30 on D in Sao Paulo (UTC-3) is 02:30Z the next day; 00:10 on D+1 is 03:10Z.
 const D_2330 = "2026-10-19T02:30:00.000Z";
 const D_PLUS_1_0010 = "2026-10-19T03:10:00.000Z";
 const D_2359 = "2026-10-19T02:59:59.000Z";
@@ -278,7 +259,6 @@ export const STANDARDS_JUDGEMENT_FIXTURES: StandardsJudgementFixture[] = [
   },
 ];
 
-/** The id each fixture standard is stored under in every runtime. */
 export function fixtureStandardIds(
   fixture: StandardsJudgementFixture,
 ): Map<string, number> {
@@ -287,7 +267,6 @@ export function fixtureStandardIds(
   );
 }
 
-/** The fixture's input for `judgeExecutionStandards` (and its adapters). */
 export function fixtureJudgementInput(fixture: StandardsJudgementFixture) {
   const ids = fixtureStandardIds(fixture);
   return {
@@ -302,10 +281,6 @@ export function fixtureJudgementInput(fixture: StandardsJudgementFixture) {
   };
 }
 
-/**
- * A judgement reduced to what the table asserts, so every runtime's result is
- * compared with `fixture.expected` the same way.
- */
 export function summarizeJudgement(
   fixture: StandardsJudgementFixture,
   result: StandardsJudgement,

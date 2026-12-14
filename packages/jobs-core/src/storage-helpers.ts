@@ -8,18 +8,10 @@ import {
 import { type Env, type ObjectBucket } from "./runtime-types.js";
 import { log } from "./log";
 
-/** Pick the object-store bucket for a logical storage bucket. */
 export function bucketBinding(env: Env, bucket: StorageBucket): ObjectBucket {
   return bucket === "media" ? env.MEDIA_BUCKET : env.CERTIFICATES_BUCKET;
 }
 
-/**
- * Read an object whose key is stored in the DB. The stored key tells us the key
- * but not which bucket the object physically lives in: during/after the bucket
- * split, newly written objects live in `preferred` while not-yet-backfilled
- * ones may still be in the other bucket. Try the preferred binding, then fall
- * back to the other so reads keep working across the migration window.
- */
 export async function getStoredObject(
   env: Env,
   preferred: StorageBucket,
@@ -31,7 +23,6 @@ export async function getStoredObject(
   return bucketBinding(env, fallback).get(key);
 }
 
-/** Look up the stable org id + readable slug for org-scoped key building. */
 export async function fetchOrgRefById(
   client: Client,
   organizationId: string,
@@ -112,9 +103,6 @@ function inferImageContentType(buffer: ArrayBuffer) {
   return "application/octet-stream";
 }
 
-/**
- * Convert ArrayBuffer to base64 string
- */
 export function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   let binary = "";

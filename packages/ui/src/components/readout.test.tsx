@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { STATUS_TONE } from "../lib/status-tone";
 import { Quantity, Readout } from "./readout";
 
-/** The visible statement: parts joined by " · " (the dots are decorative). */
 function statement(root: Element | null | undefined): string {
   return [...(root?.querySelectorAll("[data-slot=readout-part]") ?? [])]
     .map((part) => part.textContent?.replace(/^·/, "") ?? "")
@@ -28,8 +27,6 @@ describe("Readout", () => {
       name: "Ponto 3 · 2,000 bar · prévia",
     });
     const valueEl = group.querySelector("[data-slot=readout-value]");
-    // The text keeps the SI space ("+0,005 bar"); the unit is muted and, on
-    // this display figure only, drawn at 0.75× (X2).
     expect(valueEl?.textContent).toBe("+0,005 bar");
     const unitEl = valueEl?.querySelector("[data-slot=quantity-unit]");
     expect(unitEl?.className).toContain("text-muted-foreground");
@@ -111,7 +108,6 @@ describe("Readout", () => {
       expect(part.className).toContain("whitespace-nowrap");
       expect(part.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
     }
-    // The row is shifted under a clip by one dot slot.
     expect(parts[0]?.parentElement?.className).toContain("-ms-[2ch]");
     expect(parts[0]?.parentElement?.parentElement?.className).toContain(
       "overflow-hidden",
@@ -147,7 +143,6 @@ describe("Readout", () => {
     expect(quantity?.className).toContain("tabular-nums");
     const unit = quantity?.querySelector("[data-slot=quantity-unit]");
     expect(unit?.className).toContain("text-muted-foreground");
-    // Body-size text: a 0.75× unit would fall under 10 px (°C, %UR, hPa).
     expect(unit?.className).not.toContain("text-[0.75em]");
   });
 

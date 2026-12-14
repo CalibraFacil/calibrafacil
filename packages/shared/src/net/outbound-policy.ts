@@ -8,28 +8,18 @@ import {
   type ParsedCidr,
 } from "./ip-range";
 
-/**
- * What the server may call when a laboratory configures a URL (webhooks, ERP
- * integrations). See `safeOutboundFetch`.
- */
 export interface OutboundPolicy {
-  /** `http:` targets allowed. Always on outside production. */
   readonly allowInsecureHttp: boolean;
-  /** Exact host names the operator deliberately allows to resolve privately. */
   readonly allowedHosts: readonly string[];
-  /** `*.suffix` wildcards, stored as `.suffix`. */
   readonly allowedHostSuffixes: readonly string[];
-  /** IP literals and CIDR ranges the operator deliberately allows. */
   readonly allowedRanges: readonly ParsedCidr[];
 }
 
 export interface OutboundPolicyInput {
   readonly allowInsecureHttp?: boolean;
-  /** The `OUTBOUND_ALLOW_PRIVATE_HOSTS` entries. */
   readonly allowPrivateHosts?: readonly string[];
 }
 
-/** Lower-cases a host and drops the trailing dot and the IPv6 brackets. */
 export function normalizeHostname(hostname: string): string {
   const lower = hostname.trim().toLowerCase();
   const unbracketed =
@@ -37,11 +27,6 @@ export function normalizeHostname(hostname: string): string {
   return unbracketed.endsWith(".") ? unbracketed.slice(0, -1) : unbracketed;
 }
 
-/**
- * Builds a policy from the operator's allow list. An entry that is neither a
- * host name, a `*.suffix` wildcard, an IP address nor a CIDR range is ignored
- * (the policy only ever gets stricter) and reported through `onInvalidEntry`.
- */
 export function buildOutboundPolicy(
   input: OutboundPolicyInput = {},
   onInvalidEntry: (entry: string) => void = () => {},
@@ -85,7 +70,6 @@ export function buildOutboundPolicy(
   };
 }
 
-/** The policy of this deployment, from `OUTBOUND_*` and `NODE_ENV`. */
 export function readOutboundPolicy(): OutboundPolicy {
   const config = readOutboundConfig();
   return buildOutboundPolicy(
@@ -102,7 +86,6 @@ export function readOutboundPolicy(): OutboundPolicy {
   );
 }
 
-/** Whether the operator allowed this host name (or IP literal) outright. */
 function isHostAllowed(policy: OutboundPolicy, hostname: string): boolean {
   const host = normalizeHostname(hostname);
   if (policy.allowedHosts.includes(host)) return true;
@@ -128,11 +111,6 @@ export type OutboundAddressVerdict =
   | { readonly allowed: true }
   | { readonly allowed: false; readonly reason: string };
 
-/**
- * Whether a resolved address of `hostname` may be connected to: public
- * addresses always, a private one only when the operator allowed the host or a
- * range that contains it.
- */
 export function judgeOutboundAddress(
   policy: OutboundPolicy,
   hostname: string,
@@ -152,20 +130,11 @@ export type OutboundUrlCheck =
   | { readonly ok: true; readonly url: URL }
   | {
       readonly ok: false;
-      /** `blocked_address`: the host is a refused address; else the URL is unusable. */
       readonly code: "invalid_url" | "blocked_address";
-      /** Safe to show the caller. */
       readonly reason: string;
-      /** For the server log only: the class of address refused. */
       readonly detail?: string;
     };
 
-/**
- * The checks that need no network: scheme, credentials, and a host that is an
- * IP literal in a refused range (or `localhost`). A host NAME is only judged
- * once it resolves, at call time. Used at save time (so a laboratory gets the
- * error when it configures the URL) and again at the start of every call.
- */
 export function checkOutboundUrl(
   value: string | URL,
   policy: OutboundPolicy,

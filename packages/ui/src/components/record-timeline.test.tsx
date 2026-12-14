@@ -52,7 +52,6 @@ describe("Timeline", () => {
     expect(items[0]?.querySelector("time")?.getAttribute("dateTime")).toBe(
       "2026-12-10T17:02:00.000Z",
     );
-    // Lab time zone (America/Sao_Paulo), whatever the process zone.
     expect(items[0]?.querySelector("time")?.textContent).toBe(
       "10/12/2026, 14:02",
     );
@@ -106,7 +105,6 @@ describe("Timeline", () => {
     render(
       <Timeline
         events={[
-          // Newest first. 01:30 UTC on the 11th is still the 10th in São Paulo.
           {
             id: "late",
             type: "comment",
@@ -130,7 +128,6 @@ describe("Timeline", () => {
     });
     const items = within(firstDay).getAllByRole("listitem");
     expect(items).toHaveLength(3);
-    // Grouped events show the time of day only, in the lab's zone.
     expect(items[0]?.querySelector("time")?.textContent).toBe("22:30");
     expect(items[1]?.querySelector("time")?.textContent).toBe("14:02");
   });
@@ -194,7 +191,6 @@ describe("Timeline", () => {
     expect(rows).toHaveLength(3);
     const first = rows[0];
     if (!first) throw new Error("no first row");
-    // A status change hands over: the actor leads, in medium weight.
     const handoff = first?.querySelector("[data-slot=timeline-handoff]");
     expect(handoff?.textContent).toBe("Tina Técnica");
     expect(handoff?.className).toContain("font-medium");
@@ -202,7 +198,6 @@ describe("Timeline", () => {
     expect(
       first?.querySelector("[data-slot=timeline-dot]")?.className,
     ).toContain("size-1.5");
-    // The meta waits behind the row's toggle.
     const toggle = within(first).getByRole("button", {
       name: "Mostrar detalhes",
     });
@@ -214,7 +209,6 @@ describe("Timeline", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(detail?.hidden).toBe(false);
     expect(detail?.textContent).toContain("ponto 3/11");
-    // A click on the line itself closes it again.
     fireEvent.click(
       first?.querySelector("[data-slot=timeline-line]") ?? document.body,
     );
@@ -269,7 +263,6 @@ describe("Timeline", () => {
   });
 
   it("has no switch when at most one event has detail (nothing to switch)", () => {
-    // EVENTS[0] has meta and EVENTS[1] changes; EVENTS[2] has neither.
     render(
       <Timeline
         events={[STATUS_EVENT, EVENTS[2] ?? STATUS_EVENT]}

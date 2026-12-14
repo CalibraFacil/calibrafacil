@@ -1,16 +1,3 @@
-/**
- * certificate-lifecycle-surfaces.int.spec.ts: the certificate lifecycle as the
- * customer portal and the public API v2 report it over HTTP (ISO/IEC 17025
- * §7.8.8, §7.10). Real Postgres; only the portal session is mocked.
- *
- *   REQ-B3-S1  portal list and detail: ISSUED (with an amendment in progress),
- *              WITHDRAWN (with its date) and SUPERSEDED
- *   REQ-B3-S2  public API v2 list and detail: the same three states
- *   REQ-B3-S3  withdrawing another laboratory's certificate over HTTP is a 404
- *              and writes nothing
- *   REQ-B3-S4  row-level security hides one laboratory's status events from another
- */
-
 import { and, eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
@@ -54,10 +41,6 @@ const JSON_HEADERS = { "content-type": "application/json" };
 
 type Seeded = Awaited<ReturnType<typeof seedWorld>>;
 
-/**
- * One lab, one portal customer and three issued certificates, one per
- * lifecycle state, each with the events the worker / withdraw command write.
- */
 async function seedWorld() {
   const ctx = await seedPortalContext();
   const [type] = await db
@@ -123,7 +106,6 @@ async function seedWorld() {
     return snapshot.id;
   };
 
-  // ISSUED, with an amendment in progress (a DRAFT clone).
   const [issued] = await insertJobs({
     ...base,
     jobId: "CAL-ISSUED",
@@ -141,7 +123,6 @@ async function seedWorld() {
     amendmentReason: "Correcao em andamento",
   });
 
-  // WITHDRAWN.
   const [withdrawn] = await insertJobs({
     ...base,
     jobId: "CAL-WITHDRAWN",
@@ -159,7 +140,6 @@ async function seedWorld() {
     occurredAt: WITHDRAWN_AT,
   });
 
-  // SUPERSEDED by an issued amendment.
   const [replacement] = await insertJobs({
     ...base,
     jobId: "CAL-SUPERSEDED-R1",
@@ -203,7 +183,6 @@ function rowsOf(body: unknown): Record<string, unknown>[] {
   return body.data.filter(isRecord);
 }
 
-/** The lifecycle fields of every row of a list, by certificate number. */
 function lifecycleByNumber(rows: Record<string, unknown>[]) {
   return Object.fromEntries(
     rows.map((row) => [
@@ -215,8 +194,6 @@ function lifecycleByNumber(rows: Record<string, unknown>[]) {
 
 async function seedApiKey(world: Seeded) {
   const { key, keyPrefix, keyHash } = createApiKeySecret();
-  // A key acts with its creator's live role in the laboratory:
-  // the creator is a lab admin, not the portal user.
   const { userId: labAdminId } = await seedExtraMember({
     orgId: world.ctx.labOrgId,
     userId: "user-b3-lab-admin",
@@ -390,7 +367,6 @@ describe("certificate lifecycle over HTTP", () => {
 
     expect((await read(ctx.labOrgId)).length).toBeGreaterThan(0);
     expect(await read("org-b3-other")).toEqual([]);
-    // Even by naming the other laboratory's rows explicitly.
     const [foreignRow] = await db
       .select({ id: issuedCertificateStatusEvent.id })
       .from(issuedCertificateStatusEvent)

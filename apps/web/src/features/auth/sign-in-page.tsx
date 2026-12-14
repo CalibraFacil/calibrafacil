@@ -15,24 +15,16 @@ import { calibraApi } from '@/utils/api'
 
 type SignInScene = 'credentials' | 'sso'
 
-// One spring for the panel slide and the form reveals so the whole scene
-// change reads as a single gesture. Springs retarget mid-flight, keeping
-// rapid toggling interruptible.
 const sceneSpring = { type: 'spring', duration: 0.7, bounce: 0 } as const
 
 interface SignInPageProps {
   redirect?: string
-  /** Better Auth's error code when an SSO sign-in came back failed. */
   ssoError?: string
 }
 
 export function SignInPage({ redirect, ssoError }: SignInPageProps) {
   const [scene, setScene] = useState<SignInScene>('credentials')
   const isSso = scene === 'sso'
-  // An instance that serves one laboratory offers its identity provider as one
-  // button; elsewhere the SSO form asks for the laboratory. Neither shows until
-  // the answer is in, so the wrong one never flashes; a failed request falls
-  // back to the form.
   const instanceSsoQuery = useQuery({
     queryKey: authKeys.instanceSsoProvider(),
     queryFn: () => calibraApi.sso.instanceProvider(),
@@ -44,11 +36,7 @@ export function SignInPage({ redirect, ssoError }: SignInPageProps) {
 
   return (
     <div className="relative grid min-h-svh overflow-hidden lg:grid-cols-2">
-      <SceneCell
-        isActive={!isSso}
-        // Revealed by the panel sliding right → content follows from the left.
-        revealFromX={16}
-      >
+      <SceneCell isActive={!isSso} revealFromX={16}>
         <div className="flex justify-center gap-2 md:justify-start">
           <Link
             to="/"
@@ -75,11 +63,7 @@ export function SignInPage({ redirect, ssoError }: SignInPageProps) {
         </div>
       </SceneCell>
 
-      <SceneCell
-        isActive={isSso}
-        // Revealed by the panel sliding left → content follows from the right.
-        revealFromX={-16}
-      >
+      <SceneCell isActive={isSso} revealFromX={-16}>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-sm">
             <SsoSignInForm

@@ -1,14 +1,3 @@
-/**
- * sync-organization-id.int.spec.ts: REQ-ORG-5 for the desktop sync apply path.
- *
- * Every desktop sync operation that inserts a tenant child or audit row writes the
- * laboratory of the device's organization on it (migration 0118,
- * docs/architecture/tenancy.md). Each test pushes ONE operation through POST /push
- * (real RBAC, real database; only the Better Auth session is mocked), then re-queries
- * the rows the operation created and asserts they carry the pushing lab's
- * organization, with a second laboratory seeded alongside so a mis-attribution would
- * show.
- */
 import { z } from "zod";
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
@@ -47,7 +36,6 @@ const OTHER = "org-sync-b";
 
 type World = Awaited<ReturnType<typeof seedWorld>>;
 
-/** A PUBLISHED method whose compiled artifact satisfies createCalibrationJob. */
 async function seedPublishedMethod(params: {
   organizationId: string;
   assetTypeId: number;
@@ -136,7 +124,6 @@ async function seedLab(orgId: string, userId: string, tag: string) {
 
 async function seedWorld() {
   const lab = await seedLab(LAB, "user-sync-a", "A");
-  // A second laboratory with rows of its own: nothing the device pushes may land there.
   await seedLab(OTHER, "user-sync-b", "B");
 
   const [job] = await insertJobs({
@@ -191,7 +178,6 @@ async function seedWorld() {
 
 let counter = 0;
 
-/** Pushes one event and returns whether it was accepted (with the reason when not). */
 async function push(
   world: World,
   event: {
@@ -247,7 +233,6 @@ async function pushOk(
   expect(result.accepted).toBe(true);
 }
 
-/** The organizations of every row of `table` (optionally filtered), as a sorted unique list. */
 async function organizationsOf(
   table: string,
   where = sql`true`,
@@ -277,7 +262,6 @@ const SERVICE_ORDER_PAYLOAD = (world: World) => ({
   intakeCondition: "Riscos na carcaca",
 });
 
-/** Creates a service order through sync and returns its local id (the mapping key). */
 async function createServiceOrder(world: World, localId: string) {
   await pushOk(world, {
     entityType: "service_order",

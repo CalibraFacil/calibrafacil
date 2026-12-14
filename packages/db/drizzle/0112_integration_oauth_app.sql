@@ -1,11 +1,3 @@
--- Bring-your-own Conta Azul application: a self-hosted server has no shared
--- OAuth app, so each laboratory registers its own on Conta Azul's developer
--- portal and pastes the credentials in Settings → Integrations. One row per
--- laboratory and provider; the secret is encrypted with INTEGRATIONS_MASTER_KEY.
--- Servers that set CONTA_AZUL_CLIENT_ID/SECRET keep using those as a fallback.
---
--- Idempotent, because this project applies migration DDL by hand and the
--- drizzle bookkeeping table lags behind it.
 CREATE TABLE IF NOT EXISTS "integration_oauth_app" (
   "id" text PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

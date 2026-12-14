@@ -16,10 +16,6 @@ export type ListSyncConflictsInput = {
   limit?: number;
 };
 
-/**
- * Discarding a regulated change (calibration readings) needs a written reason: the readings
- * were taken at the bench and the cloud will never receive them.
- */
 export class SyncConflictReasonRequiredError extends Error {
   constructor() {
     super("Informe o motivo para descartar leituras de calibração.");
@@ -28,9 +24,7 @@ export class SyncConflictReasonRequiredError extends Error {
 }
 
 export type ResolveSyncConflictOptions = {
-  /** The signed-in user who decided: recorded with the decision. */
   resolvedBy?: string | null;
-  /** Why the change was discarded. Required when it carries calibration readings. */
   reason?: string | null;
 };
 
@@ -84,18 +78,6 @@ WHERE status = @status
   };
 }
 
-/**
- * Decides a conflict.
- *
- * - `resolved`: keep the local change. It goes back to `pending` and is sent again (a job
- *   execution against the cloud version the user reviewed; any record against the version the
- *   cloud named, so the same write is not refused again for the very change they overrode).
- * - `discarded_by_user` (`ignored` is the old name of it): give the local change up. The queued
- *   event becomes `discarded`: kept for audit with who, when and why, and never sent. Older
- *   builds marked it `synced`, which hid a change the cloud never received. A change that
- *   carries calibration readings needs a reason (`SyncConflictReasonRequiredError`); the old
- *   name is exempt so an older web build keeps working.
- */
 export function resolveSyncConflict(
   database: LocalDatabase,
   id: string,
@@ -136,14 +118,10 @@ WHERE id = @id
       moveConflictedEvents(database, existing.eventId, existing.entityId, {
         kind: "requeue",
       });
-      // Keeping the local job execution: it is pushed again against the cloud
-      // version the technician just reviewed (the conflict carries it), or the
-      // cloud would refuse it again for the very change they decided to override.
       const reviewedAt = reviewedJobUpdatedAt(existing);
       if (reviewedAt !== null) {
         rebaseQueuedJobEvents(database, existing.entityId, reviewedAt);
       }
-      // The same for the record's version: adopt the one the cloud named.
       const reviewedVersion = reviewedAggregateVersion(existing);
       if (reviewedVersion !== null) {
         recordAggregateVersion(
@@ -162,11 +140,7 @@ WHERE id = @id
       });
     }
 
-    // Discarding keeps the cloud's version: if a pull skipped that row while
-    // the local change was queued, it must be fetched again now.
     releaseSettledSkippedRows(database);
-    // What waited for the conflicting event is released (or, once it is discarded, decided
-    // one by one when the event was the creation of a record).
     recomputeBlockedOutbox(database);
   })();
 

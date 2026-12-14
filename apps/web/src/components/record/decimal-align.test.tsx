@@ -81,7 +81,6 @@ describe('minus sign', () => {
     expect(filler?.getAttribute('aria-hidden')).toBe('true')
     expect(filler?.getAttribute('style')).toContain('width: 1ch')
     expect(filler?.textContent).toBe('')
-    // No invented digit anywhere in the DOM: the text is the formatter's.
     expect(container.textContent).toBe('−0,000202')
   })
 })

@@ -16,20 +16,15 @@ import type { StorageBucket } from "@calibra-facil/shared/storage-keys";
 import { toRecord } from "@calibra-facil/shared/record";
 
 export interface R2Env {
-  /** Cloudflare R2 account; not needed when R2_ENDPOINT names the store. */
   R2_ACCOUNT_ID?: string;
-  /** S3-compatible endpoint override (non-R2 stores, local dev). */
   R2_ENDPOINT?: string;
   R2_REGION?: string;
   R2_ACCESS_KEY_ID: string;
   R2_SECRET_ACCESS_KEY: string;
-  /** Documents bucket: regulated lab records (certs, SO docs, standards, sync). */
   R2_BUCKET_NAME: string;
-  /** Media bucket: branding/media (logos, signatures, avatars, template sources). */
   R2_MEDIA_BUCKET_NAME: string;
 }
 
-/** The raw settings the object store is configured from (env var names aside). */
 export type StorageSettingsInput = {
   accountId?: string | null;
   endpoint?: string | null;
@@ -45,12 +40,6 @@ function present(value: string | null | undefined): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
-/**
- * The one definition of "storage is configured": credentials and both buckets,
- * plus a way to reach the store, which is EITHER a Cloudflare R2 account id OR an
- * S3-compatible endpoint (the self-hosted stack sets only R2_ENDPOINT).
- * Null when any of it is missing.
- */
 export function r2EnvFromSettings(
   settings: StorageSettingsInput,
 ): R2Env | null {
@@ -82,10 +71,6 @@ export function r2EnvFromSettings(
   };
 }
 
-/**
- * R2 credentials from the storage configuration (for code that runs outside any Hono
- * context: cron handlers, the approval command). Null when unconfigured.
- */
 export function r2EnvFromStorageConfig(): R2Env | null {
   return r2EnvFromSettings(readStorageConfig());
 }
@@ -97,12 +82,6 @@ export class StorageNotConfiguredError extends Error {
   }
 }
 
-/**
- * Like {@link r2EnvFromStorageConfig}, for work that needs the store: null when
- * unconfigured in development and test (the caller degrades), but a production
- * deployment without storage is broken, so it throws instead of doing the work
- * half-way and reporting success.
- */
 export function r2EnvForStorageDependentWork(purpose: string): R2Env | null {
   const env = r2EnvFromStorageConfig();
   if (!env && readRuntimeConfig().isProduction) {
@@ -111,15 +90,10 @@ export function r2EnvForStorageDependentWork(purpose: string): R2Env | null {
   return env;
 }
 
-/** Resolve a logical bucket to its concrete (env-configured) bucket name. */
 export function resolveBucketName(env: R2Env, bucket: StorageBucket): string {
   return bucket === "media" ? env.R2_MEDIA_BUCKET_NAME : env.R2_BUCKET_NAME;
 }
 
-/**
- * Build a Content-Disposition header value that forces a descriptive download
- * filename. Includes both an ASCII fallback and an RFC 5987 UTF-8 form.
- */
 export function attachmentDisposition(filename: string): string {
   const ascii = filename.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "");
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(
@@ -133,7 +107,6 @@ type R2S3Client = S3Client & {
   send(command: HeadObjectCommand): Promise<unknown>;
 };
 
-/** True if the object exists in the given bucket (HEAD returns 200). */
 async function objectExists(
   client: R2S3Client,
   bucket: string,
@@ -147,13 +120,6 @@ async function objectExists(
   }
 }
 
-/**
- * Resolve which concrete bucket actually holds an object. During the bucket
- * split an object may live in `preferred` (new writes / after backfill), the
- * other bucket (legacy, pre-backfill), or both (post-copy, pre delete-old).
- * HEAD the preferred bucket first, then the other; default to preferred so a
- * genuinely-missing object 404s consistently.
- */
 export async function resolveReadBucketName(
   client: R2S3Client,
   env: R2Env,
@@ -171,13 +137,9 @@ export async function resolveReadBucketName(
 }
 
 export function createR2Client(env: R2Env): R2S3Client {
-  // The R2 S3 endpoint is derived from the account id unless R2_ENDPOINT points
-  // at another S3-compatible store; credentials are the S3 key pair (access key
-  // id + secret). Rotating it requires updating R2_ACCESS_KEY_ID /
-  // R2_SECRET_ACCESS_KEY and redeploying.
   const { endpoint, region, forcePathStyle } =
     resolveS3EndpointConfigFromProcess(env);
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- AWS S3Client exposes command-specific send overloads through the concrete client.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return new S3Client({
     region,
     endpoint,
@@ -191,13 +153,6 @@ export function createR2Client(env: R2Env): R2S3Client {
 
 let publicPresignClient: { endpoint: string; client: R2S3Client } | undefined;
 
-/**
- * The client presigned URLs are signed with. Browsers open those URLs
- * directly, so when the API reaches the store at an internal address
- * (R2_ENDPOINT=http://s3:7070 in deploy/compose.yaml), R2_PUBLIC_ENDPOINT
- * names the address browsers use instead. Signing is local: nothing is sent
- * to that address from here.
- */
 function presignClientFor(client: R2S3Client): R2S3Client {
   const storage = readStorageConfig();
   const endpoint = storage.publicEndpoint?.replace(/\/+$/, "");
@@ -210,7 +165,7 @@ function presignClientFor(client: R2S3Client): R2S3Client {
       R2_ENDPOINT: endpoint,
       R2_REGION: storage.region,
     });
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- AWS S3Client exposes command-specific send overloads through the concrete client.
+    // oxlint-disable-next-line typescript/consistent-type-assertions
     const presigner = new S3Client({
       ...config,
       credentials: { accessKeyId, secretAccessKey },
@@ -221,8 +176,7 @@ function presignClientFor(client: R2S3Client): R2S3Client {
 }
 
 export interface PresignedUrlOptions {
-  expiresIn?: number; // seconds; default 900 (15 minutes)
-  /** Sets Content-Disposition on the response (e.g. a descriptive filename). */
+  expiresIn?: number;
   responseContentDisposition?: string;
 }
 
@@ -259,14 +213,6 @@ export async function generatePresignedUploadUrl(
   return getSignedUrl(presignClientFor(client), command, { expiresIn });
 }
 
-/**
- * A presigned PUT that is only valid for an upload of exactly `contentLength`
- * bytes of `contentType`: both headers are part of the signature, so the store
- * refuses a body of another size or type (a plain presign signs neither, and
- * would let the holder of the URL upload anything of any size under the key).
- * The caller sends the same `Content-Type`; the runtime derives the
- * `Content-Length` from the body.
- */
 export async function generateBoundPresignedUploadUrl(
   client: R2S3Client,
   bucket: string,
@@ -289,11 +235,9 @@ export async function generateBoundPresignedUploadUrl(
 export interface StoredObjectHead {
   sizeBytes: number;
   contentType: string | null;
-  /** The store's entity tag, quotes stripped: changes when the object is overwritten. */
   etag: string | null;
 }
 
-/** HEAD an object: its stored size, type and ETag, or null when it does not exist. */
 export async function headObject(
   client: R2S3Client,
   bucket: string,
@@ -330,10 +274,6 @@ function isObjectNotFoundError(error: unknown): boolean {
   return status === 404 || name === "NotFound" || name === "NoSuchKey";
 }
 
-/**
- * Extract R2 key from stored certificateUrl
- * Format: https://storage.invalid/job-123.pdf -> job-123.pdf (see storedObjectUrl)
- */
 export function extractKeyFromUrl(certificateUrl: string): string {
   const url = new URL(certificateUrl);
   return url.pathname.slice(1);
@@ -357,15 +297,8 @@ export async function uploadToR2(
 
 export type StreamedObjectHash =
   | { ok: true; sha256: string; sizeBytes: number }
-  /** Not there any more, or no longer the object the ETag named (overwritten since the HEAD). */
   | { ok: false; reason: "missing" | "changed" | "too_large" };
 
-/**
- * The SHA-256 of an object, streamed chunk by chunk (never held whole in memory).
- * The GET is conditional on `etag` (`If-Match`): an object overwritten between the
- * HEAD that read the ETag and this read answers 412 and is reported as `changed`.
- * Reading stops past `maxBytes`.
- */
 export async function hashObjectSha256(
   client: R2S3Client,
   bucket: string,

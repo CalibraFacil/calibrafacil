@@ -1,19 +1,3 @@
-/**
- * sync-status-cas.int.spec.ts — real-Postgres proof that the desktop sync apply
- * of an offline execution (save_local_execution / submit_local_execution) writes
- * calibration_job as a compare-and-set that carries the caller's organization
- * and commits together with its audit row.
- *
- *   REQ-CAS-1  the UPDATE matches on the validated status AND organization_id;
- *              zero rows → the same precise outcome the pre-check gives
- *              (the status_transition conflict for INVALID_STATUS_TRANSITION,
- *              or a REMOTE_ENTITY_NOT_FOUND rejection once the job left the
- *              organization),
- *              never a silent success
- *   REQ-CAS-2  the UPDATE and its job_audit_log insert share one transaction
- *   REQ-CAS-4  the happy path is unchanged
- */
-
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
@@ -60,7 +44,6 @@ async function seedWorld() {
     .set({
       status: "IN_PROGRESS",
       methodSnapshot: executableMethodSnapshot(),
-      // The desktop apply needs the frozen asset snapshot a started job carries.
       assetSnapshot: {
         assetId,
         assetTypeId: instrument?.assetTypeId ?? 0,
@@ -173,9 +156,6 @@ describe("syncRouter — desktop execution apply is a compare-and-set, org-scope
 
       const body = await pushAs(world, "evt-cas-race");
 
-      // A conflicting event is neither accepted nor rejected: it is reported
-      // as an open status_transition conflict (the same shape the pre-check
-      // gives), so the desktop keeps it and shows it.
       expect(body.accepted).toEqual([]);
       expect(body.rejected).toEqual([]);
       expect(body.conflicts).toEqual([

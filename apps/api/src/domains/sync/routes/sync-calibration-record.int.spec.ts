@@ -1,17 +1,3 @@
-/**
- * sync-calibration-record.int.spec.ts: the desktop sync apply holds a submit to
- * the same calibration record rule as every other submit (REQ-P112-3).
- *
- * A job is submitted for review only with a calibration location and, for every
- * phase block not performed, a written reason. Builds that enforce the rule
- * offline stamp `executionPayloadVersion` on each event, so the cloud checks
- * those; an event with no stamp comes from a build that predates the rule and
- * is applied as before, so the outbox a user upgrades with is not dead-lettered.
- *
- * Real Postgres and the real sync middleware (only the better-auth session, the
- * queue and the notifications are faked).
- */
-
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
@@ -73,10 +59,6 @@ async function seedWorld() {
 
 type World = Awaited<ReturnType<typeof seedWorld>>;
 
-/**
- * What the submit's audit row says about the calibration record check: the
- * marker an auditor filters on to list jobs whose location was never validated.
- */
 async function recordCheckOfSubmit(world: World) {
   const rows = await db
     .select({ action: jobAuditLog.action, changes: jobAuditLog.changes })
@@ -87,7 +69,6 @@ async function recordCheckOfSubmit(world: World) {
   return submit.changes?.calibrationRecordCheck;
 }
 
-/** What the push answered for the one event it carried. */
 async function pushSubmit(world: World, payload: Record<string, unknown>) {
   sequence += 1;
   const eventId = `evt-p112-${sequence}`;
@@ -265,13 +246,10 @@ describe("desktop sync submit: the calibration record rule (REQ-P112-3)", () => 
     expect(body.rejected).toEqual([]);
     expect(body.accepted).toHaveLength(1);
     expect((await jobRow(world.jobId)).status).toBe("REVIEW");
-    // Applied without the check, and the audit row says so.
     expect(await recordCheckOfSubmit(world)).toBe("legacy_exempt");
   });
 
   it("REQ-P112-3 [HIGH RISK]: a legacy event that carries an explicit null location is still applied too", async () => {
-    // The builds before this one always wrote the key, null when the technician
-    // had recorded nothing, so a null key is no sign of a build that enforced.
     const world = await seedWorld();
 
     const body = await pushSubmit(world, {

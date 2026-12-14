@@ -47,17 +47,9 @@ import { type ReviewSearch, type ReviewTab } from './review-search'
 import { useMinuteClock } from './use-minute-clock'
 
 export type ReviewPageProps = ReviewSearch & {
-  /** Write `?tab=&item=`; `replace` for a selection the user did not step to. */
   onChange: (next: ReviewSearch, options?: { replace?: boolean }) => void
 }
 
-/**
- * Decisões (spec §3.4): the approver's queue as a split view: the list
- * (330 px), the evidence in the centre and the decision panel (316 px). The
- * views panel starts collapsed here (the queue carries its own list); `[`
- * brings it back. J/K move, the URL holds the tab and the item, and after a
- * server-confirmed decision the next item opens.
- */
 export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
   const role = useCurrentRole()
   const visible = visibleReviewTabs(role)
@@ -66,11 +58,7 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
   const keyboard = useSingleKeyShortcuts()
   const isMobile = useIsMobile()
   const [decision, setDecision] = useState<ReviewDecision | null>(null)
-  // What a screen reader hears after a decision (a region that is always in
-  // the page, so the change is announced).
   const [announcement, setAnnouncement] = useState('')
-  // Below `xl` the decision panel sits under the evidence: its outcomes are
-  // also portalled into a bar pinned to the bottom of the evidence.
   const [phoneBar, setPhoneBar] = useState<HTMLElement | null>(null)
   const now = useMinuteClock()
 
@@ -243,7 +231,6 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
           key={`${decision.code}-${decision.outcome}`}
           decision={decision}
           onDismiss={() => {
-            // Focus goes to the item that is open now, not to the page body.
             focusQueueItem(selectedId)
             setDecision(null)
           }}
@@ -293,7 +280,6 @@ function openFailedText(code: string, message: string) {
   return t`Não foi possível abrir ${code}: ${message}`
 }
 
-/** Focus the queue row of `id` (or the queue itself when it has none). */
 function focusQueueItem(id: string | null) {
   const row = Array.from(
     document.querySelectorAll<HTMLElement>('[data-review-item]'),
@@ -312,10 +298,6 @@ function EvidenceSkeleton() {
   )
 }
 
-/**
- * The views panel starts collapsed on this page (the queue is its own list).
- * Leaving restores it, unless the user opened it here with `[`.
- */
 function useCollapsedViewsPanel() {
   useMountEffect(() => {
     const before = panelCollapsedStore.get(PANEL_COLLAPSED_KEY)

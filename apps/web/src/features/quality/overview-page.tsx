@@ -80,18 +80,10 @@ import {
 } from '@/shared/stacked-rows'
 import { calibraApi } from '@/utils/api'
 
-/** CAPAs read to name the CAPA of each open chain (the API's page maximum). */
 const CAPA_MAP_LIMIT = 100
 
 type ChainRow = NonConformanceListItem & { capa: CapaListItem | null }
 
-/**
- * Qualidade (`/dashboard/quality`): the module home. The queues of the views
- * panel with their counts (the same reads and numbers as the panel), a line
- * with the SPC signals, then "Cadeias abertas": every NC not resolved yet as one row of
- * its chain (origem → NC → disposição → CAPA → eficácia). Read-only: every
- * command runs on the record.
- */
 export function QualityOverviewPage() {
   const navigate = useNavigate()
   const { activeOrganizationId, isContextSwitching } =
@@ -108,7 +100,6 @@ export function QualityOverviewPage() {
 
   const access: NavAccess = {
     audience: navAudienceFor(role, isLabManagerRole(role)),
-    // The overview reads no finance view.
     canAccessFinance: false,
   }
   const figures = qualityOverviewFigures([
@@ -211,8 +202,6 @@ export function QualityOverviewPage() {
     const value = countOf(figure)
     const tone = figureTone(figure.urgency, value)
     return (
-      // Spec §7.1 #9: no coloured tiles. The tile stays neutral; only the
-      // number takes the tone when the queue calls for attention.
       <SignalTile
         key={figure.id}
         label={figure.figureLabel}
@@ -235,9 +224,6 @@ export function QualityOverviewPage() {
       />
     )
   })
-  // The SPC signals are not queues of the views panel: one quiet line under
-  // the queues, each count linking to the charts list under that status (the
-  // list's own total, so the number is the rows it opens).
   const spcSignals = canReadSpc ? (
     <p className="text-muted-foreground text-sm">
       {t`Cartas de controle:`}{' '}
@@ -286,10 +272,6 @@ export function QualityOverviewPage() {
         }
       />
 
-      {/* Separate coss tiles with a gap (never one bordered strip with inner
-          dividers). The tiles wrap, each growing to fill its row, so no row
-          ends in an empty cell: one row on a wide screen, two per row on a
-          phone. */}
       <div className="flex flex-col gap-3">
         <QualityTiles label={t`Filas da qualidade`}>{queueTiles}</QualityTiles>
         {spcSignals}
@@ -384,7 +366,6 @@ export function QualityOverviewPage() {
   )
 }
 
-/** A group of tiles that wrap, each growing to fill its row. */
 function QualityTiles({
   label,
   children,

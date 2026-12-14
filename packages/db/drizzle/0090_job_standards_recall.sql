@@ -38,10 +38,6 @@ CREATE INDEX "standard_recall_organization_id_idx" ON "standard_recall" USING bt
 CREATE INDEX "standard_recall_standard_id_idx" ON "standard_recall" USING btree ("standard_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "standard_recall_nc_uidx" ON "standard_recall" USING btree ("nc_id");--> statement-breakpoint
 CREATE INDEX "oot_notification_recall_id_idx" ON "oot_notification" USING btree ("recall_id");--> statement-breakpoint
--- Backfill job_standard from the frozen standards_snapshot JSONB (#426 Phase 1).
--- The snapshot stays the source of truth; entries without a numeric id or
--- pointing at a since-deleted standard are counted and reported via NOTICE so
--- the "backfill if needed" mitigation from the issue has an audit trail.
 DO $$
 DECLARE
   inserted_count bigint;

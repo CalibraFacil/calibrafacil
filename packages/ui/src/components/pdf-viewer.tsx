@@ -48,34 +48,16 @@ import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
 
 export type PdfViewerProps = {
-  /** The PDF; `null` while its link is still resolving. */
   url: string | null;
-  /** Stable name of the document when `url` is re-signed; see `PdfThumbnail`. */
   documentKey?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Heading and accessible name of the dialog ("Certificado CAL-…"). */
   title: string;
-  /** File name for "Baixar" (defaults to `documento.pdf`). */
   fileName?: string;
-  /**
-   * Replaces the default "Baixar", which saves the bytes already fetched for
-   * the preview (no second request, no expired link).
-   */
   onDownload?: () => void;
-  /**
-   * Replaces the default "Abrir em nova aba" link to `url`. Pass it when the
-   * link is short-lived (a presigned URL) so a fresh one is fetched.
-   */
   onOpenExternal?: () => void;
 };
 
-/**
- * The whole PDF in a near-full-screen dialog: every page, rendered as it
- * scrolls into view, with selectable text, zoom (fit to width, 100%, steps),
- * page navigation and the file's own actions. Keys: Esc closes, Ctrl/⌘ + / −
- * / 0 zoom, PageUp/PageDown and Home/End move between pages.
- */
 export function PdfViewer({
   url,
   documentKey,
@@ -94,9 +76,6 @@ export function PdfViewer({
         className="overflow-hidden"
         initialFocus={scrollRef}
         showCloseButton={false}
-        // One-off sizes as inline styles, not utilities: they would only add
-        // to every page's render-blocking CSS. The height leaves the mobile
-        // sheet's 3rem top gap; on wider screens the dialog sits 1rem lower.
         style={{ height: "calc(100dvh - 3rem)", maxWidth: "64rem" }}
       >
         {url ? (
@@ -191,7 +170,6 @@ function PdfViewerBody({
       setZoom(next);
       return;
     }
-    // Keep the point at the centre of the view where it is.
     const centreY =
       (element.scrollTop + element.clientHeight / 2) /
       Math.max(element.scrollHeight, 1);
@@ -314,7 +292,6 @@ function PdfViewerBody({
   );
 }
 
-/** Fetches every page's handle once (sizes only; drawing is lazy). */
 function PageLoader({
   opened,
   onLoaded,
@@ -333,10 +310,7 @@ function PageLoader({
       (pages) => {
         if (active) onLoaded(pages);
       },
-      () => {
-        // A page that will not load shows as the skeleton; the thumbnail and
-        // "Abrir em nova aba" still work.
-      },
+      () => {},
     );
     return () => {
       active = false;
@@ -363,7 +337,7 @@ function ViewerFrame({
   onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
 }) {
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- key handling for the whole viewer; the controls inside are buttons
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5">
         <DialogTitle className="min-w-0 flex-1 truncate font-medium text-base">
@@ -388,8 +362,6 @@ function ViewerFrame({
       >
         <div
           className="flex min-w-full flex-col items-center gap-4"
-          // max-content: a zoomed page widens the column, so the scroll area
-          // reaches both of its edges.
           style={{ padding: VIEWER_PAGE_GUTTER, width: "max-content" }}
         >
           {children}
@@ -449,8 +421,6 @@ function ExternalButton({
   const label = t`Abrir em nova aba`;
   const icon = <ExternalLinkIcon />;
   if (!onOpenExternal) {
-    // A real link (not a button-styled anchor with role="button"): it opens a
-    // document, and the browser's own link affordances should apply.
     return (
       <a
         aria-label={iconOnly ? label : undefined}
@@ -571,7 +541,7 @@ function ViewerToolbar({
       >
         <ToolbarIconButton
           disabled={!ready || currentPage <= 1}
-          // oxlint-disable-next-line calibra/no-unlocalized-strings -- the key's name, printed on the keyboard
+          // oxlint-disable-next-line calibra/no-unlocalized-strings
           hint="Page Up"
           icon={ChevronUpIcon}
           label={t`Página anterior`}
@@ -585,7 +555,7 @@ function ViewerToolbar({
         </span>
         <ToolbarIconButton
           disabled={!ready || currentPage >= pageCount}
-          // oxlint-disable-next-line calibra/no-unlocalized-strings -- the key's name, printed on the keyboard
+          // oxlint-disable-next-line calibra/no-unlocalized-strings
           hint="Page Down"
           icon={ChevronDownIcon}
           label={t`Próxima página`}
@@ -664,10 +634,6 @@ function ViewerToolbar({
   );
 }
 
-/**
- * One page: a white sheet of the page's size at `scale`, drawn (canvas and
- * text layer) only while it is within about a screen of the view.
- */
 function ViewerPage({
   page,
   pageCount,
@@ -706,12 +672,10 @@ function ViewerPage({
         registerElement(null);
       };
     },
-    // registerElement is a fresh closure each render but only writes a Map.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     [root],
   );
 
-  // pdf.js sizes the text layer from these custom properties.
   const pageStyle: CSSProperties & Record<`--${string}`, string> = {
     width: page.size.width * scale,
     height: page.size.height * scale,

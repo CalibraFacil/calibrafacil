@@ -1,10 +1,3 @@
-/**
- * Search of the "Nova OS" route: `?customerId=..&assetId=..` opens the intake
- * with the customer (and instrument) already chosen, as the instrument and
- * customer records' "Nova OS" does. Tolerant: an invalid value is dropped
- * (a hand-edited URL never breaks the route), and an instrument without its
- * customer is ignored (the instrument list is the customer's).
- */
 export type NewServiceOrderSearch = {
   customerId?: number
   assetId?: number

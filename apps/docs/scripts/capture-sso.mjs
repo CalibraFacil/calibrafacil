@@ -1,39 +1,4 @@
-// Captures the screenshots of the SSO part of the access guide
-// (content/docs/primeiros-passos/acesso-sso-<shot>.webp for pt-BR,
-// acesso-sso-<shot>.en.webp for English) from the real lab app.
-//
-// What it captures, in each language, light theme, 1440 px wide, 2x, cropped
-// to the sign-in card:
-//
-//   one-button   the sign-in page of a one-laboratory instance: "Entrar com
-//                Microsoft" (SSO_DEFAULT_ORGANIZATION)
-//   form         the "SSO corporativo" form opened from the sign-in page, with
-//                an organization slug and an e-mail typed (not sent)
-//   refused      the sign-in page after the identity provider refused the
-//                sign-in (/sign-in?source=sso&error=access_denied)
-//   expired      the same after a sign-in whose state expired (state_mismatch)
-//
-// No identity provider and no sign-in are involved: the pages are the
-// anonymous sign-in page. The one GET that depends on the instance's
-// configuration, `GET /api/sso/instance-provider`, is answered with a fixture
-// parsed with the endpoint's response schema (packages/contracts) before the
-// browser starts, so the page shows what the real API sends for that setting.
-// Everything else (the session check, the app shell) is the real dev stack.
-//
-// Requirements: the dev stack (`pnpm services:up`, then `pnpm dev:isolated`,
-// which prints the web port), Chromium (CHROMIUM, default /usr/bin/chromium).
-// Playwright is loaded from apps/web, sharp from apps/docs' Next.js, tsx (for
-// the contract schemas) from the workspace root.
-//
-//   node apps/docs/scripts/capture-sso.mjs --web http://localhost:5433
-//
-//   --locale pt-BR|en|all   which page's shots (default all)
-//   --only one-button,form  a subset of the shots
-//   --out <dir>             where to write (default content/docs/primeiros-passos)
-//
-// It only reads: every request that is not a GET (or HEAD) is aborted, so
-// nothing reaches the database, and the SSO form is filled but never sent.
-/* oxlint-disable no-await-in-loop -- one shot at a time, in a fixed order. */
+/* oxlint-disable no-await-in-loop */
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -76,10 +41,6 @@ const WIDTH = 1440;
 const HEIGHT = 1000;
 const SCALE = 2;
 
-// ---------------------------------------------------------------------------
-// Fixtures, parsed with the endpoint's response schema.
-// ---------------------------------------------------------------------------
-
 const { ssoEndpoints } = await tsImport(
   "../../../packages/contracts/src/endpoints/sso.ts",
   import.meta.url,
@@ -87,12 +48,9 @@ const { ssoEndpoints } = await tsImport(
 const instanceProvider = (body) =>
   ssoEndpoints.instanceProvider.response.parse(body);
 
-/** An instance that names its laboratory, whose provider is Microsoft Entra ID. */
 const ONE_LABORATORY = instanceProvider({ provider: { name: "Microsoft" } });
-/** An instance with several laboratories (or none named): the slug form. */
 const SEVERAL_LABORATORIES = instanceProvider({ provider: null });
 
-// The texts the shots click or wait for, per language (apps/web/src/locales).
 const TEXT = {
   "pt-BR": {
     oneButton: "Entrar com Microsoft",
@@ -134,9 +92,7 @@ const SHOTS = [
       const card = ssoCard(page);
       await card.locator("#organizationSlug").fill(text.slug);
       await card.locator("#ssoEmail").fill(text.email);
-      // No focus ring in the picture.
       await card.locator("#ssoEmail").blur();
-      // The scene slides in; let it settle.
       await page.waitForTimeout(1000);
       return card;
     },
@@ -163,11 +119,6 @@ const SHOTS = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// Browser
-// ---------------------------------------------------------------------------
-
-/** Only GETs reach the dev stack; the instance's SSO provider is the fixture. */
 async function guard(context, fixture) {
   await context.route("**/*", (route) => {
     const request = route.request();
@@ -210,7 +161,6 @@ async function capture(browser, locale, shot) {
   const page = await context.newPage();
   await page.goto(`${args.web}${shot.url}`, { waitUntil: "networkidle" });
   const region = await shot.region(page, TEXT[locale]).catch(async (error) => {
-    // What the page showed when the region did not appear.
     const path = join(tmpdir(), `capture-sso-${shot.name}.png`);
     await page.screenshot({ path });
     console.error(`  ${shot.name} failed; the page is in ${path}`);

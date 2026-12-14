@@ -8,11 +8,6 @@ import {
   SheetTitle,
 } from '@calibra-facil/ui/sheet'
 
-/**
- * Wide right-side sheet that hosts an entity form inside the Service Order
- * workflow, so supporting records can be created/edited without leaving the OS.
- * The body scrolls; forms render their own sticky action bars at the bottom.
- */
 export function EntityFormSheet({
   open,
   onOpenChange,

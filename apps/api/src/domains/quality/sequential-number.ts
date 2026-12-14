@@ -8,24 +8,13 @@ import { isUniqueViolation } from "../../lib/db-errors";
 const MAX_SEQ_RETRIES = 3;
 
 export type SequentialNumbering<Row> = {
-  /** Table-and-column of the numbered record (`nonConformance.ncNumber`...). */
   table: PgTable;
   organizationColumn: PgColumn;
   numberColumn: PgColumn;
-  /** Number prefix: `NC` gives `NC-2026-0001`. */
   prefix: string;
-  /** Inserts the record with the given number and returns its row. */
   insert: (tx: OrgDb, number: string) => Promise<Row[]>;
 };
 
-/**
- * Inserts a record with the next number of its laboratory's yearly sequence
- * (`PREFIX-YYYY-NNNN`): reads the last number, adds one and inserts, retrying
- * on the unique violation a concurrent creator causes. Each attempt is a
- * savepoint of the caller's transaction, because a unique violation aborts a
- * Postgres transaction and the retry would fail with it unless only that
- * attempt is rolled back. The one numbering of non-conformances and CAPAs.
- */
 export async function insertWithSequentialNumber<Row>(
   o: OrgDb,
   numbering: SequentialNumbering<Row>,
@@ -48,7 +37,6 @@ async function nextSequentialNumber(
   o: OrgDb,
   numbering: SequentialNumbering<unknown>,
 ): Promise<string> {
-  // The laboratory's year, not the server's: a number is named after the lab's day.
   const { year } = getLabCalendarDay(
     new Date(),
     await readLabTimeZone(o, o.organizationId),

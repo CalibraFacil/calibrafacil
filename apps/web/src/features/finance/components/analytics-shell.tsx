@@ -36,7 +36,6 @@ export function AnalyticsError({
   )
 }
 
-/** Placeholder for a strip of tiles followed by a panel. */
 export function AnalyticsSkeleton({ tiles = 3 }: { tiles?: 3 | 5 }) {
   return (
     <div

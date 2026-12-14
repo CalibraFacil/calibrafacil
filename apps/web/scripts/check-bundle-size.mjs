@@ -12,35 +12,18 @@ const appDir = path.resolve(scriptDir, '..')
 const distDir = path.join(appDir, 'dist')
 
 const jsBudget = Number(process.env.WEB_BUNDLE_BUDGET_JS ?? 650_000)
-// The marketing page has its own Tailwind utility vocabulary (blueprint grids,
-// spreadsheet/agenda mocks, image-hero), and @calibra-facil/ui ships the status
-// vocabulary as theme tokens (--signal-* plus the tone classes built on them).
-// The coss/ui primitives style every state through data-attribute variants
-// (data-[open], data-[highlighted], data-[disabled], in/out transitions), so
-// the stylesheet grew from ~221 to ~292 KiB raw (~32 -> ~41 KiB gzip) after
-// excluding the components the app never renders (styles.css). The same move
-// cut the initial JS by ~94 KiB gzip. Keep the budget ~2.5% above the measure.
 const cssBudget = Number(process.env.WEB_BUNDLE_BUDGET_CSS ?? 307_000)
 const jsChunkBudget = Number(process.env.WEB_BUNDLE_BUDGET_JS_CHUNK ?? 850_000)
 const appChunkBudget = Number(
   process.env.WEB_BUNDLE_BUDGET_APP_CHUNK ?? 180_000,
 )
 const failAppChunkBudget = process.env.WEB_BUNDLE_FAIL_APP_CHUNKS === 'true'
-// The initial graph is everything index.html loads before any route code runs:
-// the entry module plus its modulepreload closure. Measured after splitting
-// recharts/d3 out of it (2256 -> 1908 KiB raw, 662 -> 562 KiB gzip), then after
-// the coss/ui move (no single Base UI vendor chunk, lazy toast provider, and
-// route files that no longer re-export their page, which had kept three pages
-// out of route code splitting): 1590 KiB raw, 471.5 KiB gzip. The budgets sit
-// ~2% above that so a shared helper leaking a heavy chunk into the closure
-// again fails the build.
 const initialJsBudget = Number(
   process.env.WEB_BUNDLE_BUDGET_INITIAL_JS ?? 1_662_000,
 )
 const initialJsGzipBudget = Number(
   process.env.WEB_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 493_000,
 )
-// Chunks that must only be fetched by the routes that use them.
 const forbiddenInitialChunks = ['vendor-charts']
 
 function fail(message) {

@@ -27,67 +27,30 @@ import {
   ncStatusTone,
 } from '@/features/quality/labels'
 
-/**
- * The quality chain of one event as one linked view (spec §3.7):
- * Origem → NC → Impacto → CAPA → Eficácia. Each node says where that step
- * stands and links to its record; the records link back to the chain. Built
- * only from existing reads: the NC's `job`, `capa` and `triggerSource`, the
- * standard named by its creation audit entry, the 7.10 customer notification
- * and the standard's recall.
- */
-
 type ChainNodeId = 'source' | 'nc' | 'impact' | 'capa' | 'effectiveness'
 
-/** Where a step of the chain stands. */
-export type ChainNodeState =
-  /** Done: the step happened and needs nothing more. */
-  | 'done'
-  /** The step the event waits on now. */
-  | 'current'
-  /** Not reached yet. */
-  | 'pending'
-  /** This event never needs the step. */
-  | 'none'
+export type ChainNodeState = 'done' | 'current' | 'pending' | 'none'
 
 export type ChainLink =
   | { kind: 'job'; id: string }
   | { kind: 'standard'; id: string }
   | { kind: 'nc'; id: string }
   | { kind: 'capa'; id: string }
-  /** A tab of the record page the chain sits on. */
   | { kind: 'tab'; tab: string }
 
 export type ChainNode = {
   id: ChainNodeId
-  /** The step's name ("Origem", "Impacto"). */
   step: string
-  /** What fills the step: a code, a name, "Sem CAPA". */
   title: string
-  /** Codes and numbers are mono (spec §5). */
   mono: boolean
-  /** One muted line under the title. */
   detail?: string
-  /** A status badge (tone + text) when the step has a state machine. */
   status?: { label: string; tone: SignalTone }
   state: ChainNodeState
-  /** The record the node opens; none for a step with no record. */
   link?: ChainLink
-  /** This page's own record: marked, not linked. */
   self?: boolean
-  /**
-   * A step with nothing to open ("Sem CAPA", "Não se aplica"): not a row of
-   * its own. The phrase ("sem CAPA vinculada") joins the one muted line of
-   * absent steps; an empty phrase leaves the step out entirely (implied by
-   * another one, e.g. no effectiveness check without a CAPA).
-   */
   absent?: string
 }
 
-/**
- * The chain as a page shows it: the rows worth a line (a record to open, a
- * state to read), and one phrase per absent step for a single muted line.
- * This page's own step is neither: its facts are the page.
- */
 export function splitChain(nodes: ReadonlyArray<ChainNode>): {
   rows: ChainNode[]
   absent: string[]
@@ -108,11 +71,6 @@ const STEP = {
   effectiveness: msg`Eficácia`,
 } as const satisfies Record<ChainNodeId, MessageDescriptor>
 
-/**
- * The reference standard an NC was opened for. The NC row has no standard
- * column; the API records it in the creation audit entry of a standard recall
- * (`changes.initial.standardId`), so it is read from there.
- */
 export function standardIdFromAuditLog(
   entries: ReadonlyArray<
     Pick<NonConformanceAuditLogEntry, 'action' | 'changes'>
@@ -136,7 +94,6 @@ export function standardIdFromAuditLog(
   return null
 }
 
-/** The standard a recall NC came from, as the chain shows it. */
 type ChainStandard = {
   id: number
   name: string
@@ -155,15 +112,10 @@ export type NcChainInput = {
     | 'job'
     | 'capa'
   >
-  /** The NC's standard (recall NCs only), when known. */
   standard?: ChainStandard | null
-  /** The standard's id from the audit log, when the standard is not loaded. */
   standardId?: number | null
-  /** The 7.10 notification of an out-of-tolerance NC on a calibration. */
   ootNotification?: Pick<OotNotification, 'status'> | null
-  /** The recall campaign of the NC's standard. */
   recall?: Pick<StandardRecall, 'ncId' | 'status' | 'counts'> | null
-  /** "Now", for whether the CAPA is late. */
   now?: Date
 }
 
@@ -205,7 +157,6 @@ function sourceNode(input: NcChainInput): ChainNode {
     step: i18n._(STEP.source),
     title: t`Registro manual`,
     mono: false,
-    // The NC's type is a property of the record page, not repeated here.
     state: 'done',
   }
 }
@@ -219,7 +170,6 @@ function ncNode(input: NcChainInput, self: boolean): ChainNode {
     step: i18n._(STEP.nc),
     title: nc.ncNumber,
     mono: true,
-    // Without one, the status badge already says "Sem disposição".
     ...(disposition
       ? {
           detail: t`Disposição: ${dispositionLower}`,
@@ -278,7 +228,6 @@ function impactNode(input: NcChainInput): ChainNode {
     return {
       ...base,
       title: t`Recall do padrão`,
-      // The notifications exist only once the recall is sent.
       detail:
         recall.status === 'SENT'
           ? t`${acknowledged} de ${total} clientes confirmaram`
@@ -387,7 +336,6 @@ function effectivenessNode(capa: ChainCapa | null): ChainNode {
       title: t`Não se aplica`,
       detail: t`Sem CAPA, sem verificação.`,
       state: 'none',
-      // Implied by the absent CAPA.
       absent: '',
     }
   }
@@ -405,7 +353,6 @@ function effectivenessNode(capa: ChainCapa | null): ChainNode {
     capa.status === 'IMPLEMENTATION' &&
     capa.effectivenessConfirmed === false
   ) {
-    // A failed check sends the CAPA back to implementation (§8.7.1 e).
     return {
       ...base,
       title: t`Não eficaz`,
@@ -419,7 +366,6 @@ function effectivenessNode(capa: ChainCapa | null): ChainNode {
     title: t`Aguardando verificação`,
     detail: t`Verificada depois da implementação.`,
     state: 'pending',
-    // The CAPA's own status says it; nothing to open yet.
     absent: '',
   }
 }
@@ -435,7 +381,6 @@ function isOverdue(capa: ChainCapa | null, now: Date): boolean {
   )
 }
 
-/** The chain of an NC record (the NC is this page: marked, not linked). */
 export function buildNcChain(input: NcChainInput): ChainNode[] {
   const capa = input.nc.capa
   const overdue = isOverdue(capa, input.now ?? new Date())
@@ -448,10 +393,6 @@ export function buildNcChain(input: NcChainInput): ChainNode[] {
   ]
 }
 
-/**
- * The chain of a CAPA record. A CAPA links its NCs (`linkedNCs`); its origin
- * is its own `source` (audit, complaint, NC detection) and reference.
- */
 export function buildCapaChain(
   capa: Pick<
     CapaDetail,
@@ -468,7 +409,6 @@ export function buildCapaChain(
   >,
 ): ChainNode[] {
   const [first, ...rest] = capa.linkedNCs
-  // A reference that names a linked NC is that NC's row: said once.
   const referenceIsLinkedNc = capa.linkedNCs.some(
     (nc) => nc.ncNumber === capa.sourceReference?.trim(),
   )
@@ -481,7 +421,6 @@ export function buildCapaChain(
       ? { detail: capa.sourceReference }
       : {}),
     state: 'done',
-    // Opened from an NC that is linked: the NC row is the origin.
     ...(capa.source === 'nc_detection' && first ? { absent: '' } : {}),
   }
   const ncStatus = first ? NON_CONFORMANCE_STATUS.parse(first.status) : null
@@ -493,8 +432,6 @@ export function buildCapaChain(
         step: rest.length > 0 ? t`NCs (${linkedCount})` : i18n._(STEP.nc),
         title: first.ncNumber,
         mono: true,
-        // The NC's description is its own page's (and the CAPA's own
-        // description says the problem): not repeated in the chain.
         ...(rest.length > 0 ? { detail: t`e ${restNumbers}` } : {}),
         ...(ncStatus
           ? {

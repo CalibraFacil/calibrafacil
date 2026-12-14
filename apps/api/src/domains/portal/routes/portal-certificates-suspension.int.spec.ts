@@ -13,28 +13,8 @@ import {
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB + real-RBAC integration test for SEC-05: the four portal
-// certificate routes (list + single + download + reference-standard download)
-// used only `requirePortalAuth`, skipping the `organization.status = SUSPENDED`
-// gate that `requirePortalProtected` (requirePortalAuth + requireOrganization +
-// requirePortalAccess) applies to the rest of the portal. A client of a
-// SUSPENDED org could still list/download certificates.
-//
-// Only the portal better-auth getSession is mocked (see test/integration/
-// setup.ts); requireOrganization's suspension check + resolvePortalAccessible-
-// CustomerIds tenant scoping run for real against a seeded ephemeral Postgres.
-//
-// The suspension gate lives in requireOrganization (middleware/permission.ts):
-// when the active org's status is "SUSPENDED" it throws HTTPException(403,
-// "Conta suspensa. Fale com o administrador do laboratório."). The gate
-// runs BEFORE the handler, so it fires regardless of the URL cert id.
-
-// The portal resolves the host lab from the request Origin (resolvePortalLabScope).
-// A default/local host yields labScope=null with blocked=false — the clean path:
-// scope is resolved purely from customer.authOrganizationId.
 const LOCAL_ORIGIN = { origin: "http://localhost" };
 
-/** A global asset type (asset rows need one). */
 async function seedAssetType(): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -48,7 +28,6 @@ async function seedAssetType(): Promise<number> {
   return row.id;
 }
 
-/** Seed an asset owned by a customer, unit-scoped to the lab. */
 async function seedAsset(params: {
   labUnitId: number;
   customerId: number;
@@ -59,7 +38,6 @@ async function seedAsset(params: {
     tx
       .insert(asset)
       .values({
-        // #638b made lab_organization_id NOT NULL — derive it from the owning customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         unitId: params.labUnitId,
         customerId: params.customerId,
@@ -75,14 +53,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/**
- * Seed one APPROVED calibration job (= a portal-visible certificate) for a
- * customer. certificateUrl and standardsSnapshot are intentionally left null so
- * the two download routes reach their handler and return a deterministic
- * non-403 result (400 "no document" / 404 "padrão não encontrado") without any
- * R2 dependency — which is exactly what proves the suspension gate (403) is the
- * NEW behavior, not incidental.
- */
 async function seedApprovedCertificate(params: {
   labOrgId: string;
   labUnitId: number;
@@ -115,15 +85,6 @@ describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () =
     await truncateAll();
   });
 
-  // =========================================================================
-  // REQ-SEC-PORT-001 [HIGH RISK]: WHILE the client org is SUSPENDED, all four
-  // certificate routes SHALL reject with 403 — the same status the rest of the
-  // portal (requirePortalProtected → requireOrganization) returns for a
-  // suspended org. Today (requirePortalAuth only) a suspended org still reaches
-  // the handler: list/detail → 200, download → 400, standard → 404. The
-  // "suspensa" body text pins the rejection to requireOrganization's gate
-  // rather than any other 403 (resolvePortalLabScope / requirePortalAccess).
-  // =========================================================================
   it("REQ-SEC-PORT-001: SUSPENDED client org is rejected (403) on all 4 certificate routes", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
@@ -153,7 +114,6 @@ describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () =
       jobId: "CAL-SUSP-1",
     });
 
-    // Suspend the portal session's active (CLIENT) organization.
     await withStatusRepair((tx) =>
       tx
         .update(organization)
@@ -184,12 +144,6 @@ describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () =
     }
   });
 
-  // =========================================================================
-  // REQ-SEC-PORT-002: WHILE the org is ACTIVE, all four routes SHALL continue
-  // to serve (no regression) with tenant scoping intact. Customer B (same lab)
-  // is seeded so a scope regression would surface B's cert in A's list or make
-  // B's cert resolvable to A — the suite asserts it does NOT.
-  // =========================================================================
   it("REQ-SEC-PORT-002: ACTIVE client org still served on all 4 routes, tenant scope intact", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
@@ -247,7 +201,6 @@ describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () =
       organizationId: ctx.clientOrgId,
     });
 
-    // GET /certificates → 200; only A's cert is listed (B's is scoped out).
     const listRes = await portalRouter.request("/certificates", {
       headers: LOCAL_ORIGIN,
     });
@@ -259,21 +212,17 @@ describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () =
     expect(listedJobIds).toContain("CAL-A-1");
     expect(listedJobIds).not.toContain("CAL-B-1");
 
-    // GET /certificates/:id → 200 for A's own cert.
     const detailRes = await portalRouter.request(`/certificates/${certAId}`, {
       headers: LOCAL_ORIGIN,
     });
     expect(detailRes.status).toBe(200);
 
-    // GET /certificates/:id → 404 for B's cert (tenant scope intact, NOT 403).
     const detailBRes = await portalRouter.request(`/certificates/${certBId}`, {
       headers: LOCAL_ORIGIN,
     });
     expect(detailBRes.status).not.toBe(403);
     expect(detailBRes.status).toBe(404);
 
-    // GET /certificates/:id/download → handler reached (cert found, no
-    // document yet → 400), NOT blocked by the suspension gate.
     const downloadRes = await portalRouter.request(
       `/certificates/${certAId}/download`,
       { headers: LOCAL_ORIGIN },
@@ -281,8 +230,6 @@ describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () =
     expect(downloadRes.status).not.toBe(403);
     expect(downloadRes.status).toBe(400);
 
-    // GET .../reference-standards/:standardId/certificate/download →
-    // handler reached (cert found, no standards snapshot → 404), NOT 403.
     const standardRes = await portalRouter.request(
       `/certificates/${certAId}/reference-standards/1/certificate/download`,
       { headers: LOCAL_ORIGIN },

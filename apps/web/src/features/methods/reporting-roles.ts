@@ -1,11 +1,6 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 
-/**
- * What a formula's output is for on the certificate (the `reporting.role` enum
- * of the method definition), in the words a reviewer reads. Unknown keys from a
- * newer engine fall back to the raw key rather than disappearing.
- */
 const REPORTING_ROLE_LABELS: Readonly<Record<string, MessageDescriptor>> = {
   primary_result: msg`Resultado principal`,
   mean_indication: msg`Indicação média`,

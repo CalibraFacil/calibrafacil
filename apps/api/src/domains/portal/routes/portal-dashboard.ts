@@ -1,5 +1,3 @@
-// The portal dashboard: overview, upcoming-dues calendar, branch units and their summary.
-
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
 import { requirePortalLabScope } from "../portal-lab-scope";
@@ -44,9 +42,6 @@ import {
 import { orgDb } from "../../../lib/org-db";
 import { invalid } from "../../../lib/domain-errors";
 
-// Upcoming-dues calendar: a bounded date window of instruments coming due.
-// The frontend asks for the visible month grid padded by a day on each side,
-// so the cap just guards against unbounded scans.
 const CALENDAR_MAX_RANGE_DAYS = 100;
 
 function emptyOverview(): ServerShape<PortalOverviewResponse> {
@@ -73,11 +68,6 @@ function emptyOverview(): ServerShape<PortalOverviewResponse> {
   };
 }
 
-/**
- * Portal routes - endpoints specific to the client portal.
- * These routes handle client-facing functionality.
- * Uses Portal auth (portal_session cookie) for authentication.
- */
 const PREFIX = "/api/portal";
 
 export const portalDashboardRouter = createRouter<{
@@ -85,13 +75,6 @@ export const portalDashboardRouter = createRouter<{
   Bindings: R2Env;
 }>();
 
-// =========================================================================
-// GET /overview - Command-center aggregation for the active portal org
-// =========================================================================
-// One round-trip that powers the dashboard with accurate, fleet-wide numbers
-// (not guessed from the first page of a list). Scoped to the active org's
-// linked customer, exactly like /assets.
-// =========================================================================
 mount(
   portalDashboardRouter,
   PREFIX,
@@ -101,8 +84,6 @@ mount(
     const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
-    // Resolve the active org to a single branch customer or, for a group org,
-    // the whole set of branch customers (consolidated cockpit).
     const scope = await resolvePortalCustomerScope({
       activeOrgId: member.organizationId,
       labScope: portalLabScope,
@@ -118,10 +99,6 @@ mount(
         eq(asset.status, "ACTIVE"),
         isNull(asset.deletedAt),
       );
-      // Group mode aggregates requests across branches whose authOrg differs
-      // from the active (group) org, so scope by customerId alone.
-      // The counts and the recent list share one predicate: the portal customer's
-      // requests, inside the laboratory the scope resolved to.
       const requestWhere = inArray(calibrationRequest.customerId, customerIds);
       const certificateWhere = and(
         inArray(calibrationJob.customerId, customerIds),
@@ -252,7 +229,6 @@ mount(
         ready: cert.certificateUrl !== null,
       }));
 
-      // The network's totals: the counts of every branch added up.
       const equipment = [...equipmentCountsByCustomer.values()].reduce(
         (sum, counts) => ({
           total: sum.total + counts.total,
@@ -296,13 +272,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /calendar - Instruments coming due inside a date window
-// =========================================================================
-// Powers the portal's upcoming-dues calendar. Same customer scoping as
-// /assets; the window is inclusive of both bounds and capped so a client
-// can't request an unbounded scan.
-// =========================================================================
 mount(
   portalDashboardRouter,
   PREFIX,
@@ -367,7 +336,6 @@ mount(
         )
         .orderBy(asc(asset.nextCalibrationDate), asc(asset.tag));
 
-      // The window filter above keeps only dated assets; narrow the type with it.
       const data = dues.flatMap((due) =>
         due.nextCalibrationDate
           ? [{ ...due, nextCalibrationDate: due.nextCalibrationDate }]
@@ -378,13 +346,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /units - Units (branch customers) in the active scope
-// =========================================================================
-// Powers the group cockpit's unit filter. Single mode returns the one
-// customer; group mode returns every branch. The portal shows the filter
-// only when more than one unit is present.
-// =========================================================================
 mount(
   portalDashboardRouter,
   PREFIX,
@@ -414,13 +375,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /units/summary - Per-unit calibration status breakdown (group KPIs)
-// =========================================================================
-// For the network manager: each unit (branch) with its overdue / due-soon /
-// total active-instrument counts, worst-first. Single mode returns one row;
-// the portal shows the breakdown only in group mode.
-// =========================================================================
 mount(
   portalDashboardRouter,
   PREFIX,

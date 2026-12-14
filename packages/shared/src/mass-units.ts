@@ -1,13 +1,3 @@
-/**
- * Mass-unit back-compat layer.
- *
- * Every export here keeps its original name and signature but now delegates to
- * the kind-aware unit registry in `./units` with mass pinned. This keeps mass
- * behaviour byte-identical (factor-only conversions, canonical = grams) while
- * the rest of the codebase migrates onto the generic API. For non-mass kinds,
- * import directly from `@calibra-facil/shared/units`.
- */
-
 import { foldText } from "./text";
 import {
   type SpecificationFieldLike,
@@ -91,7 +81,6 @@ export function isMassAssetTypeDefinition(
 
 const WEIGHING_SCALE_KEYWORDS = ["balanca", "balance", "scale"];
 
-/** An asset type that names a weighing instrument (balança / balance / scale). */
 export function isWeighingScaleAssetType(assetType?: {
   slug?: string | null;
   name?: string | null;
@@ -149,14 +138,6 @@ function normalizeStandardNumberToGrams(
     : { value: normalized, normalized: true };
 }
 
-/**
- * Convert a standards snapshot's certified values, uncertainty and drift to the
- * canonical mass unit (grams) before official execution. This MUST run on every
- * authoritative execution path — cloud (jobs/sync) and offline desktop — so that
- * a non-gram lab gets identical results, acceptance verdicts and certificates
- * online and offline. Generic so each caller keeps its own snapshot
- * type; Object.assign preserves all non-mass fields.
- */
 export function normalizeStandardsForOfficialExecution<
   T extends NormalizableStandardSnapshot,
 >(standards: readonly T[] | null | undefined): T[] | null | undefined {

@@ -112,9 +112,6 @@ export function StandardFormSections({
     })
   }
 
-  // Caught here rather than when a job refuses the standard or a laudo comes
-  // out with the wrong budget. Never blocking: the standard's own certificate
-  // is the authority, and a lab can have a legitimate reason for any of these.
   const warnings = describeStandardWarnings(formData)
 
   const updateMassValue = (
@@ -130,13 +127,6 @@ export function StandardFormSections({
     )
   }
 
-  /**
-   * Transcribing a 20-piece weight set cell by cell is the largest single cost
-   * in setting a laboratory up, and the figures are already in a spreadsheet.
-   * Pasting a block spreads it across rows and columns from the cell it was
-   * dropped on. Values are stored exactly as pasted: these digits state the
-   * resolution of the calibration.
-   */
   const pasteMassValues = (
     rowIndex: number,
     columnIndex: number,
@@ -353,8 +343,6 @@ export function StandardFormSections({
             label={t`Calibrado por`}
             value={formData.calibratedBy}
             onChange={(value) =>
-              // The accreditation below describes THIS provider: naming another
-              // one drops it until it is confirmed again.
               onChange({
                 ...formData,
                 calibratedBy: value,
@@ -435,7 +423,6 @@ export function StandardFormSections({
         title={t`Dados metrológicos`}
         description={t`Campos mudam conforme a grandeza escolhida.`}
         disabled={disabled}
-        // Value and channel tables need the full width, not the 2xl form column.
         className="*:last:max-w-none"
       >
         {definition.mode === 'scalar' && (
@@ -943,7 +930,6 @@ function EditableCell({
 }: {
   value: string
   onChange: (value: string) => void
-  /** Given the clipboard text, spread a multi-cell paste across the table. */
   onPasteBlock?: (text: string) => boolean
   type?: 'text' | 'number'
   disabled?: boolean
@@ -960,8 +946,6 @@ function EditableCell({
           onPasteBlock
             ? (event) => {
                 const text = event.clipboardData.getData('text/plain')
-                // A single cell keeps the browser's own paste. Only a block
-                // that spans rows or columns is worth taking over.
                 if (!/[\t;\n]/.test(text)) return
                 if (onPasteBlock(text)) {
                   event.preventDefault()

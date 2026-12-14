@@ -9,8 +9,6 @@ import {
   unitKind,
 } from '@calibra-facil/shared/units'
 
-// Re-exported so existing importers keep their import site stable. These now
-// come from the kind-aware registry (mass stays byte-identical).
 export { decimalsForResolution, parseNumericValue }
 
 export type WeighingRangeSpec = {
@@ -40,7 +38,6 @@ export type WeighingRangeResolverTargetColumns = {
   resolutionUnit?: string
 }
 
-/** Whether two unit tokens belong to the same (recognized) quantity kind. */
 function sameKind(a: unknown, b: unknown): boolean {
   const kindA = unitKind(a)
   return kindA != null && kindA === unitKind(b)
@@ -120,12 +117,6 @@ export function resolveWeighingRange(
   return null
 }
 
-/**
- * The label of a range the method gave none. It is DATA, not UI text:
- * `resolveWeighingRange` writes it into the execution row (`rangeLabel`), which
- * the record and the pt-BR certificate show. So it stays pt-BR in every UI
- * language, like the certificate; never wrap it in `t`.
- */
 function buildFallbackRangeLabel(range: WeighingRangeSpec): string {
   const unit = unitKind(range.rangeUnit) != null ? range.rangeUnit : ''
   const min = range.min == null ? '0' : String(range.min)
@@ -134,7 +125,6 @@ function buildFallbackRangeLabel(range: WeighingRangeSpec): string {
   return unit ? `${bounds} ${unit}` : bounds
 }
 
-/** A range bound or resolution as shown: every digit, the UI's decimal separator. */
 function rangeNumber(value: number): string {
   return formatNumber(value, { maxDecimals: 20, grouping: false })
 }

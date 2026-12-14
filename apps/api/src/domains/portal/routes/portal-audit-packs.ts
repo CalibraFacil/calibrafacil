@@ -1,5 +1,3 @@
-// The portal's audit packs: request, list, download.
-
 import { labDayOfInstantInRowZone } from "../../../lib/lab-time-zone";
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
@@ -35,16 +33,6 @@ import { conflict, gone, invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
-// Audit pack: bulk export of released certificates + fleet status for
-// customer audits. Hard cap so a single request can never fan out into an
-// unbounded ZIP; the worker re-checks the same cap (one constant, shared) at
-// generation time.
-
-/**
- * Portal routes - endpoints specific to the client portal.
- * These routes handle client-facing functionality.
- * Uses Portal auth (portal_session cookie) for authentication.
- */
 const PREFIX = "/api/portal";
 
 export const portalAuditPacksRouter = createRouter<{
@@ -52,15 +40,6 @@ export const portalAuditPacksRouter = createRouter<{
   Bindings: R2Env;
 }>();
 
-// =========================================================================
-// POST /audit-packs - Request an audit pack (async bulk export)
-// =========================================================================
-// Enqueues an AUDIT_PACK background job that builds a ZIP with every
-// RELEASED certificate in the period + a fleet-status report + a
-// verification-links index. The certificate release gate is applied here
-// (fail fast on an empty/oversized selection) AND again inside the worker
-// at generation time, since release statuses can change in between.
-// =========================================================================
 mount(
   portalAuditPacksRouter,
   PREFIX,
@@ -144,15 +123,12 @@ mount(
             },
             status: "PENDING",
           })
-          // typed `.returning({...})` collapses to the 0-arg overload (TS2554).
           .returning();
 
         if (!created) {
           throw new Error("Erro ao solicitar o pacote");
         }
 
-        // The job reads the row it is queued for: it dispatches once the
-        // row has committed.
         await ctx.emit({
           type: "AUDIT_PACK",
           exportId: created.id,
@@ -285,8 +261,6 @@ mount(
       );
     }
 
-    // Re-check the release gate at download time: a certificate released
-    // when the pack was generated may have been held since.
     const includedJobIds = row.includedJobIds ?? [];
     if (includedJobIds.length > 0) {
       const releaseStatuses = await loadPortalReleaseStatuses({

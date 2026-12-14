@@ -9,8 +9,6 @@ import {
 } from "./lib";
 
 describe("normalizeActionUrl", () => {
-  // Mirrors resolveEmailActionUrl in packages/notifications: rows store
-  // portal deep links as /portal/... paths.
   it("strips the /portal prefix for internal navigation", () => {
     expect(normalizeActionUrl("/portal/certificates")).toEqual({
       kind: "internal",

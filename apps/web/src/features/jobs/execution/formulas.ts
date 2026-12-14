@@ -45,12 +45,6 @@ import {
 } from './awaiting-input'
 import { isPhaseActive } from './phases'
 
-/**
- * The weighing-range resolver's `pointUnit` is a mass unit in practice (the
- * contract types it as any measurement unit, as the API stores it). Resolve it
- * to the asset's base unit when both are mass; otherwise keep the original
- * literal (a non-mass base unit never retargets a mass weighing-range point).
- */
 export function resolvePointDisplayUnit(
   baseMeasurementUnit: MeasurementUnit | null | undefined,
   pointUnit: MeasurementUnit | undefined,
@@ -90,10 +84,6 @@ export function buildExecutionFormulaContext({
     }
   }
 
-  // Standards are reported in the asset's quantity kind; convert their certified
-  // values/uncertainties into that kind's canonical unit so the formula context
-  // stays unit-consistent. Absolute readings use convertUnitValue; uncertainty
-  // and drift are deltas and use convertUnitDelta (identical to value for mass).
   const assetBaseMeasurementUnit =
     job.assetSnapshot?.baseMeasurementUnit ?? null
   const assetKind = unitKind(assetBaseMeasurementUnit)
@@ -226,8 +216,6 @@ export function evaluateExecutionFormulaResults({
   const runningContext: FormulaContext = { ...context }
   const rawResultValues: Record<string, FormulaScalar | FormulaScalar[]> = {}
   const arraySourceTables = new Map<string, string>()
-  // Every name a bench input binds (readings, table columns and statistics,
-  // environment, standards): missing one of these is waiting, not a fault.
   const benchInputKeys = new Set<string>()
   const mutedOutputs = new Map<string, MutedPreviewKind>()
   const tableColumns = new Map<string, Set<string>>()
@@ -314,12 +302,6 @@ export function evaluateExecutionFormulaResults({
   return results
 }
 
-/**
- * Where the results the execute screen shows come from: the server's official computation of the SAVED readings, or the local
- * recompute of what is on screen. With unsaved edits the official numbers no
- * longer belong to the readings shown, so the local preview is shown instead
- * (and labelled as unsaved), never the stale server values under "Oficial".
- */
 export type ExecutionResultsSource = 'official' | 'unsaved_preview' | 'preview'
 
 export function executionResultsSource({
@@ -344,7 +326,6 @@ export function getDisplayedFormulaResults({
   assetBaseMeasurementUnit: MeasurementUnit | null | undefined
   formulaResults: Record<string, FormulaResult>
   jobResults: Record<string, unknown> | null
-  /** The readings on screen differ from the saved ones. */
   unsavedEdits?: boolean
 }) {
   if (

@@ -27,9 +27,6 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-// Icons for <Card icon="...">. The first group are the semantic names the
-// landing page uses; the second keeps the Starlight icon names the legacy MDX
-// was written with, so those pages get an icon too.
 const ICONS = {
   "clipboard-list": ClipboardList,
   calculator: Calculator,
@@ -43,7 +40,6 @@ const ICONS = {
   server: Server,
   braces: Braces,
   blocks: Blocks,
-  // Starlight names.
   document: FileText,
   "add-document": FilePlus,
   "approve-check": BadgeCheck,
@@ -73,10 +69,6 @@ export function Card({
   title?: string;
   icon?: string;
   href?: string;
-  /**
-   * Words a reader may search the card by (lib/landing-cards.ts): they go to
-   * the search index and are not drawn.
-   */
   keywords?: string;
   children?: ReactNode;
 }) {

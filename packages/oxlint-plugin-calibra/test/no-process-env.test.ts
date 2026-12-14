@@ -5,8 +5,6 @@ import { ratchetSuite } from "./ratchet.ts";
 
 const RULE = "no-process-env";
 
-// Each case spawns the real oxlint binary; under a parallel `turbo test` the
-// default 5s is not enough.
 vi.setConfig({ testTimeout: 30_000 });
 
 describe("calibra/no-process-env (real oxlint)", () => {

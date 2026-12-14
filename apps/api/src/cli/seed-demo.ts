@@ -1,32 +1,3 @@
-/**
- * Demo data for the demo laboratory (`demo-lab`), so a fresh install opens on a
- * lived-in lab instead of an empty one:
- *
- *   pnpm --dir apps/api seed:demo [--quick] [--all-certificates] [--allow-remote]   (run by `pnpm setup:dev`)
- *
- * It drives the real API routes in-process (see ./seed-demo/api.ts), so
- * customers, instruments, methods, calibrations and certificates carry the same
- * validation, numbering, snapshots and audit trail as the app produces; the
- * worker's own code renders the certificates. Dates are relative to "now" and
- * every random draw comes from a seeded PRNG, so a fresh run always builds the
- * same laboratory.
- *
- * Run it after `init` and `packages/db/scripts/seed-dev-lab.ts`, which create the
- * lab, its unit and the three demo users. A finished seed is recorded on the
- * organization and skipped next time; one that stopped half-way resumes (every
- * step recognises what it already created). `--quick` builds a smaller history
- * (about 30 approved calibrations instead of 112). Certificates are rendered
- * for the 40 newest approvals (each is a Chromium render); `--all-certificates`
- * renders them all. Refuses to run against anything but a local database (pass
- * --allow-remote to override).
- *
- * Row-level security: every CLI command is an operator tool and runs as
- * the table OWNER by design, on the system connection (`systemDb`: the owner
- * URL `DATABASE_OWNER_URL`, or `DATABASE_URL` when the roles are not split). The
- * seed writes across the whole demo laboratory (and back-dates audit rows the
- * application may not rewrite), so it is imported as `ownerDb` everywhere in
- * `src/cli`: the owner is named, never inherited from the application pool.
- */
 import { systemDb as ownerDb } from "@calibra-facil/db";
 import { assetType, organization } from "@calibra-facil/db/schema";
 import { seedAssetTypes } from "@calibra-facil/db/seed-asset-types";
@@ -65,12 +36,6 @@ function assertLocalDatabase() {
   }
 }
 
-/**
- * Two warnings are expected while seeding and would only alarm someone reading
- * the setup output: e-mail is switched off on purpose (see `main`), and the demo
- * laboratory has no signing certificate, so every certificate is issued
- * unsigned. They are counted instead of printed; anything else goes through.
- */
 function muteExpectedWarnings(): { unsignedCertificates: () => number } {
   let unsigned = 0;
   const { warn, error } = console;
@@ -130,12 +95,6 @@ async function main() {
     return;
   }
 
-  // Approvals must only enqueue the certificate render: the seed backdates the
-  // job first and then runs the worker's own code, so the PDF carries the
-  // planned dates. (The app re-reads this on every request, so set it before the
-  // app is created.) No e-mail goes out either: the demo users have no
-  // mailboxes, and a configured Mailpit would fill up with notices about a
-  // made-up history.
   process.env.BACKGROUND_JOBS_MODE = "queue";
   for (const key of ["SMTP_HOST", "RESEND_API_KEY"]) delete process.env[key];
   const warnings = muteExpectedWarnings();
@@ -197,10 +156,6 @@ async function main() {
     await seedAssetCalibrationDates(ctx, assets);
     await ageFoundations(ctx);
 
-    // The seed back-dates audit rows (timeline.ts, inside the owner's history-rewrite
-    // transaction), which changes what the audit-trail hash chain (migration 0131) hashed
-    // when each row was written. Seal the demo laboratory's chain again, on the owner path:
-    // a rebuild rewrites history on purpose, which is only right for made-up data.
     await ownerDb.execute(
       sql`select calibra_audit_chain_backfill('job_audit_log', ${LAB_ID}, true)`,
     );

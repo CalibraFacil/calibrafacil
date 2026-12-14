@@ -60,7 +60,6 @@ export function IntegrationTargetList({
 }: {
   className?: string
   integration: IntegrationSummary
-  /** Optional per-target slot (mapping editor + preview for the generic ERP). */
   renderExtra?: (target: SyncTarget) => ReactNode
   schedule: ConnectorMutations['schedule']
   sync: ConnectorMutations['sync']
@@ -79,8 +78,6 @@ export function IntegrationTargetList({
         const scheduleStatusProblem =
           summary.schedule.status === 'blocked' ||
           summary.schedule.status === 'failing'
-        // Scope pending state to the actual target being mutated so triggering
-        // sync/schedule on one row doesn't disable every other row's button.
         const thisTargetSyncing =
           sync.isPending && sync.variables?.target === target
         const thisTargetRescheduling =

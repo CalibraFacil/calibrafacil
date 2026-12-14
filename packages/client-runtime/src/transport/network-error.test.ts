@@ -35,11 +35,11 @@ const group = {
 
 describe("network failures", () => {
   it.each([
-    "Failed to fetch", // Chromium
-    "Load failed", // Safari
-    "NetworkError when attempting to fetch resource.", // Firefox
+    "Failed to fetch",
+    "Load failed",
+    "NetworkError when attempting to fetch resource.",
     "Network request failed",
-    "fetch failed", // undici
+    "fetch failed",
   ])("recognises the browser text %j", (message) => {
     expect(isNetworkFailure(new TypeError(message))).toBe(true);
   });

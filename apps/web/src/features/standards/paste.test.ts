@@ -38,13 +38,7 @@ describe('parsePastedCertifiedValues', () => {
     ])
   })
 
-  // Only through the paste and into the form. Saving converts these to numbers
-  // and the reload stringifies them, so "10,00000" persists as 10. Pre-existing
-  // to this paste; see the note in paste.ts.
   it('keeps every significant figure, swapping only the decimal separator', () => {
-    // The trailing zeros state the resolution of the calibration. Parsing to a
-    // number would drop them and understate what the certificate says; the
-    // separator changes only because a number input cannot render a comma.
     const result = parsePastedCertifiedValues({ text: '2 kg\tE2\t2000,000000' })
 
     expect(result.ok).toBe(true)
@@ -53,8 +47,6 @@ describe('parsePastedCertifiedValues', () => {
   })
 
   it('refuses a numeric cell it cannot parse rather than hide it', () => {
-    // A thousands separator is ambiguous and a number input would render the
-    // result blank, so the value would sit in state invisibly.
     const result = parsePastedCertifiedValues({ text: '1 kg\tE2\t1.000,50' })
 
     expect(result.ok).toBe(false)

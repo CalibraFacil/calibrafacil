@@ -1,23 +1,3 @@
-/**
- * spc-recompute-scope.int.spec.ts [HIGH RISK].
- *
- * The SPC nightly sweep (ISO/IEC 17025 §7.7.1, jobs-core `processSpcRecompute`)
- * runs outside a request: nobody names a laboratory. Proves, against the real
- * database and with the sweep's application connection as `calibra_app` (bound by
- * the `tenant_isolation` policies):
- *
- *   REQ-18D-SPC-1  Every laboratory's charts are re-evaluated from THAT laboratory's
- *                  readings, each in its own organization-naming transaction (the
- *                  sweep still reaches both laboratories without a request).
- *   REQ-18D-SPC-2  A laboratory's reading never feeds another laboratory's chart: an
- *                  out-of-control series in lab B leaves lab A's stable chart in
- *                  control (and the other way round).
- *   REQ-18D-SPC-3  The sweep is not an edit of the chart: `updated_at` (the order of
- *                  the chart list) is untouched, the evaluation is stamped.
- *   REQ-18D-SPC-4  Sanity (negative): the same session, with no organization named,
- *                  sees no chart at all, so the passes above are not an artefact of a
- *                  bypassing connection.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -28,7 +8,6 @@ import { openAppRoleDb } from "../../test/integration/rls";
 import { seedOrg, seedStandard } from "../../test/integration/seed";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-/** Stable in-control series (same fixture as the SPC engine spec). */
 const STABLE = [
   10.01, 9.99, 10.02, 9.98, 10.0, 10.01, 9.99, 10.02, 9.98, 10.0, 10.01, 9.99,
 ];
@@ -86,7 +65,6 @@ describe("processSpcRecompute: per-laboratory sweep as calibra_app (P2-18d)", ()
 
   it("REQ-18D-SPC-1/2/3: each lab's chart is evaluated from its own readings, untouched updated_at", async () => {
     const labA = await seedLabWithChart("a", STABLE);
-    // Lab B breaches 3 sigma on the last reading.
     const labB = await seedLabWithChart("b", [...STABLE, 14.5]);
 
     const app = openAppRoleDb();
@@ -106,7 +84,6 @@ describe("processSpcRecompute: per-laboratory sweep as calibra_app (P2-18d)", ()
     expect(b.status).toBe("out_of_control");
     expect(b.lastEvaluation?.sampleSize).toBe(STABLE.length + 1);
 
-    // The sweep is not an edit: the list order (updated_at) is untouched.
     expect(a.updatedAt.toISOString()).toBe(STALE_UPDATED_AT.toISOString());
     expect(b.updatedAt.toISOString()).toBe(STALE_UPDATED_AT.toISOString());
   });
@@ -126,7 +103,6 @@ describe("processSpcRecompute: per-laboratory sweep as calibra_app (P2-18d)", ()
     const labB = await seedLabWithChart("b", [...STABLE, 14.5]);
     const app = openAppRoleDb();
 
-    // The first transaction the sweep opens (lab A's chart list) fails.
     let armed = true;
     const flaky = new Proxy(app.db, {
       get(target, property, receiver) {
@@ -155,8 +131,6 @@ describe("processSpcRecompute: per-laboratory sweep as calibra_app (P2-18d)", ()
     const later = new Date("2026-03-03T09:00:00.000Z");
     const app = openAppRoleDb();
 
-    // A user edit lands after the batch read and before the sweep's write: the
-    // chart-list read is the first transaction, the chart's own is the second.
     let opened = 0;
     const racing = new Proxy(app.db, {
       get(target, property, receiver) {

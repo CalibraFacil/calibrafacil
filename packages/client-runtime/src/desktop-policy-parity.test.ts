@@ -4,13 +4,6 @@ import { createDesktopApiClient, listCalibraApiPolicyEntries } from "./index";
 import type { CalibraApi } from "./index";
 import { composeDesktopHybridApi } from "./transport/desktop-client";
 
-/**
- * These specs pin the guarantee the registry-driven composition exists to
- * provide: `calibraApiPolicyRegistry` is the single source of truth for
- * "where does this method run on desktop", and both the pure desktop adapter
- * and the hybrid client agree with it for every method.
- */
-
 function invokeApiMethod(
   api: CalibraApi,
   namespace: string,
@@ -64,7 +57,7 @@ function buildFakeCalibraApi(tag: string, options: FakeApiOptions = {}) {
   }
 
   const fake: unknown = api;
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- the fake is built from the policy registry, which is type-total over every CalibraApi method the composition can touch.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return fake as CalibraApi;
 }
 
@@ -125,7 +118,6 @@ describe("desktop policy parity", () => {
 
     for (const entry of listCalibraApiPolicyEntries()) {
       if (entry.namespace === "sync" && entry.method === "getSession") {
-        // Replaced by the bootstrap fixture above; covered by policy anyway.
         continue;
       }
 
@@ -140,8 +132,6 @@ describe("desktop policy parity", () => {
         case "local-command-sync":
         case "local-only":
         case "local-first-read-through-sync":
-          // Read-through methods hit the local adapter once the local cache
-          // has bootstrapped (the fixture above bootstraps it).
           expect(result, qualified).toBe(`local:${qualified}`);
           break;
         case "cloud-only":

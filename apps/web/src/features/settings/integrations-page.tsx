@@ -31,7 +31,6 @@ const PAGE_DESCRIPTION = msg`Conecte o CalibraFácil ao ERP financeiro (Conta Az
 export function IntegrationsSettingsPage({
   contaAzulOAuthError = null,
 }: {
-  /** Set when the Conta Azul OAuth callback sent the browser back with an error. */
   contaAzulOAuthError?: { reason: string | null } | null
 } = {}) {
   const queryClient = useQueryClient()
@@ -42,12 +41,6 @@ export function IntegrationsSettingsPage({
   const integrationsQuery = useIntegrationsData({ enabled: canManage })
 
   const refreshIntegrations = async () => {
-    // Refresh integration status/overview after a mutation, but NOT the
-    // Conta Azul reference catalogs: those are provider-side data a sync or
-    // status change can't affect, and they live under the same ['integrations']
-    // prefix. They're refreshed explicitly via refreshCatalogs() on
-    // connect/token-refresh/manual, so exclude them here to avoid firing all
-    // ~15 catalog requests on every sync.
     await queryClient.invalidateQueries({
       queryKey: integrationKeys.all,
       predicate: (query) => !integrationKeys.isCatalog(query.queryKey),
@@ -101,8 +94,6 @@ export function IntegrationsSettingsPage({
   const genericIntegrations = payload.data.filter(
     (item) => item.provider === 'generic_http',
   )
-  // Omie is never active next to another financial ERP: its connect form
-  // names the other one when there is one.
   const otherActiveErp =
     payload.data.find(
       (item) => item.provider !== 'omie' && item.status === 'ACTIVE',

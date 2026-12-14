@@ -5,24 +5,15 @@ import { ChevronDownIcon, ListFilterIcon, PlusIcon, XIcon } from 'lucide-react'
 import { Button } from '@calibra-facil/ui/button'
 import { Menu, MenuPopup, MenuTrigger } from '@calibra-facil/ui/menu'
 
-/**
- * The "Filtros" button of a list toolbar: a menu of the list's other filters
- * (due date, type, customer…). Each applied filter also shows as a removable
- * chip under the toolbar (`FilterChips`), so the button only says how many.
- * `compact` keeps the icon and the count (the name stays the accessible
- * label) for a toolbar whose view tabs need the row.
- */
 export function ListFilterMenu({
   activeCount = 0,
   onOpenChange,
   compact = false,
   children,
 }: {
-  /** Filters applied from this menu (shown after the label). */
   activeCount?: number
   onOpenChange?: (open: boolean) => void
   compact?: boolean
-  /** `MenuGroup`s of radio items. */
   children: ReactNode
 }) {
   return (
@@ -68,22 +59,13 @@ export function ListFilterMenu({
   )
 }
 
-/** One applied filter, shown as a removable chip. */
 export type FilterChip = {
   id: string
-  /** What the filter keeps ("Atribuídas a mim", "Cliente: Usinagem Tupã"). */
   label: ReactNode
-  /** Plain-text label for the remove button's accessible name. */
   text: string
   onRemove: () => void
 }
 
-/**
- * The row of applied filters under a list toolbar (spec L4). Each chip removes
- * its own filter; a ghost "+ Filtro" chip opens the same menu as the
- * toolbar's "Filtros" button; with two or more, "Limpar filtros" removes them
- * all. Renders nothing when no filter is applied, so the toolbar keeps one row.
- */
 export function FilterChips({
   chips,
   onClearAll,
@@ -91,7 +73,6 @@ export function FilterChips({
 }: {
   chips: ReadonlyArray<FilterChip>
   onClearAll?: () => void
-  /** The `ListFilterMenu` content (its `MenuGroup`s), offered from "+ Filtro". */
   filterMenu?: ReactNode
 }) {
   if (chips.length === 0) return null

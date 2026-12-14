@@ -16,10 +16,6 @@ function isMessage(value: unknown): value is MailpitMessage {
   return typeof value === 'object' && value !== null
 }
 
-/**
- * The sign-in link e-mailed to `address` after `since`, read from the local
- * Mailpit inbox the stack sends every message to.
- */
 export async function signInLinkFor(
   address: string,
   since: Date,

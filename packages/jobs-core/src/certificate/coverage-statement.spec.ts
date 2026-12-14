@@ -7,12 +7,6 @@ import {
   type FrozenCoverageProbability,
 } from "./coverage-statement";
 
-/**
- * REQ-C1-1 golden tests. The sentences are pinned verbatim: they give the
- * numbers in the results table their meaning (NIT-DICLA-021 A.6.1.1 / A.6.2), so
- * a changed word is a change an assessor would see.
- */
-
 const BASE =
   "A incerteza de medição relatada é a incerteza expandida, obtida " +
   "multiplicando-se a incerteza padrão combinada pelo fator de abrangência k";
@@ -205,7 +199,6 @@ describe("REQ-C1-1: the probability is the frozen one, in pt-BR", () => {
         __compiledExecution: { measurementModelResults: [model(0.99)] },
       }),
     ).toEqual({ kind: "recorded", value: 0.99 });
-    // A row-scoped model carries an array of results.
     expect(
       frozenCoverageProbability({
         __compiledExecution: {

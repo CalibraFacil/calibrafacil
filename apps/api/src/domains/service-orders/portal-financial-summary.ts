@@ -171,9 +171,6 @@ export async function resolvePortalFinancialDocumentHrefs(params: {
 
   if (candidateLocalEntityIds.length === 0) return {};
 
-  // Candidate IDs are derived from the already-authorized service order's
-  // billing document, fiscal access key, and receipts; the org-bound handle
-  // keeps the signed artifact lookup inside the lab tenant.
   const links = await orgDb(params.organizationId).transaction((o) =>
     o
       .select({
@@ -463,9 +460,6 @@ export async function buildPortalServiceOrderFinancialSummary(params: {
   scope: PortalFinancialScope;
   documentHrefSigner?: PortalFinancialDocumentHrefSigner;
 }): Promise<PortalServiceOrderFinancialSummary | null> {
-  // One organization-bound transaction for every read of the status (the order,
-  // its certificate links, the billing document, installments, receipts and
-  // the integration evidence); the document signing below runs after it.
   const financialStatus = await orgDb(params.organizationId).transaction((o) =>
     buildServiceOrderFinancialStatus({
       executor: o,

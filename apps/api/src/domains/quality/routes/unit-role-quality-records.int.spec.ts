@@ -1,17 +1,3 @@
-/**
- * A unit role elevates exactly one thing on the organization-wide quality
- * records: `create`. On the REAL routes, an organization-role `member` who is a
- * `technician` of their unit creates an NC, a CAPA, a proficiency-test round, an
- * SPC chart and an SPC reading, and cannot update, record results, recalculate or
- * disposition anything.
- *
- *   REQ-Q49-3  creates succeed for the unit technician (201).
- *   REQ-Q49-4  update / disposition / record-results / recalculate are 403 and
- *              the rows are unchanged.
- *   REQ-Q49-5  the SPC create is bound to the caller's units: a standard of
- *              another unit of the same laboratory is a 404 for the chart and the
- *              reading, while an organization admin still reaches it.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -175,7 +161,6 @@ describe("a unit technician (org member) on the organization-wide quality record
     );
     expect(reading.status).toBe(201);
 
-    // The same member cannot touch what exists.
     const refused = [
       await send(nonConformancesRouter, "PUT", `/${ncId}/disposition`, {
         disposition: "rework",

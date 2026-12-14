@@ -15,12 +15,10 @@ import { cn } from '@calibra-facil/ui/utils'
 import { NoBreakCodes } from './code-text'
 import { BlockedCommandNoteSlot } from './primary-command-button'
 
-/** One check the next action rests on ("Padrão rastreável", its detail). */
 export type NextActionCheck = {
   id: string
   label: string
   detail?: ReactNode
-  /** ok = passed; warning / critical = needs attention; neutral = not recorded. */
   tone: SignalTone
 }
 
@@ -42,10 +40,6 @@ function CheckIcon({ tone }: { tone: SignalTone }) {
   )
 }
 
-/**
- * The checks summarized in ONE line ("✓ 4 verificações ok · Ver"), the list
- * expanding inline under it. Open from the start when one needs attention.
- */
 function ChecksSummary({ checks }: { checks: ReadonlyArray<NextActionCheck> }) {
   const attention = checks.filter(
     (check) => check.tone === 'warning' || check.tone === 'critical',
@@ -120,26 +114,6 @@ function ChecksSummary({ checks }: { checks: ReadonlyArray<NextActionCheck> }) {
   )
 }
 
-/**
- * The rail's first card (direction B, principles 6–7): the record's next
- * action, next to the evidence it decides. A title ("Sua decisão", "Próximo
- * passo", "Certificado emitido"), one sentence on the consequence, the checks
- * summarized in one line, then the ONE primary and an optional VISIBLE
- * secondary (outline), and a small note. No other prose.
- *
- * - The commands are passed rendered (`PrimaryCommandButton`, `Button`): the
- *   card only lays them out, full width, primary first.
- * - A blocked `PrimaryCommandButton` shows its reason as visible text under
- *   the commands from the start (the card provides the note slot); so does
- *   one waiting for an input (`missingInput`).
- * - Below `xl` (one column) the card comes first, right after the header, so
- *   the consequence and the checks are read before the evidence; the
- *   properties follow the evidence (`RecordLayout`).
- * - On a phone (`phoneBar`, below `md`) the commands leave the card and sit in
- *   a bar fixed to the bottom of the screen, secondary on the left, primary on
- *   the right, the reason of a blocked one beside them; the page reserves
- *   room for it (`RecordLayout phoneBar`).
- */
 export function NextActionCard({
   title,
   description,
@@ -151,14 +125,11 @@ export function NextActionCard({
   phoneBar = true,
 }: {
   title: string
-  /** One sentence: what the action does, or where the record stands. */
   description?: ReactNode
   checks?: ReadonlyArray<NextActionCheck>
   primary?: ReactNode
   secondary?: ReactNode
-  /** A small muted line under the commands ("Devolver exige motivo."). */
   note?: ReactNode
-  /** False for a note that only a wider screen needs (static boilerplate). */
   noteOnPhone?: boolean
   phoneBar?: boolean
 }) {
@@ -171,9 +142,6 @@ export function NextActionCard({
   )
   const hasCommands = Boolean(primary || secondary)
   const hasChecks = Boolean(checks && checks.length > 0)
-  // On a phone a card with no checks (and nothing but a sentence to say; its
-  // commands, if any, sit in the fixed bar) goes flat: title and sentence as
-  // one line, no frame, so the evidence starts higher.
   const slim =
     !hasChecks && (!note || !noteOnPhone) && (!hasCommands || phoneBar)
 
@@ -183,7 +151,6 @@ export function NextActionCard({
       render={<section aria-labelledby={titleId} />}
       className={cn(
         'max-xl:order-first',
-        // Slim on a phone: no frame, no padding, title and sentence as one line.
         slim &&
           'max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:before:hidden',
       )}

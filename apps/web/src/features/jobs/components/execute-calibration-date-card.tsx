@@ -83,13 +83,6 @@ export function ExecuteCalibrationDateCard({
           />
         </Field>
       )}
-      {/*
-                ISO/IEC 17025 §7.8.2.1(n). Deliberately NOT a generic
-                "observações" box: it answers one question, and whatever is
-                typed here is printed on the certificate under that heading.
-                Left blank on a calibration run exactly per method, which is
-                the normal case.
-              */}
       <Field>
         <FieldLabel>
           <Trans>Desvios em relação ao método</Trans>

@@ -11,7 +11,6 @@ import {
 } from '@calibra-facil/shared/format'
 
 export function formatTimelineDate(value?: string | null) {
-  // A due date is a calendar date (a Postgres date): the day it names.
   return formatCalendarDate(value, 'date', { empty: t`Não informado` })
 }
 

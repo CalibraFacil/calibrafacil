@@ -8,13 +8,6 @@ import {
   type MethodDraft,
 } from "../src";
 
-/**
- * A measurement model stores its Type B distribution snake_case (`u_shaped`),
- * the engine knows `u-shaped`; `buildMeasurementModelInput` is the one place
- * that maps. Every stored value (GUM_TYPE_B_DISTRIBUTIONS, the list the schema
- * and the web builder share) must reach the real engine as a distribution it
- * accepts, so a value added to the list cannot be selectable but unexecutable.
- */
 function draftWith(
   distribution: (typeof GUM_TYPE_B_DISTRIBUTIONS)[number],
 ): MethodDraft {
@@ -40,8 +33,6 @@ function draftWith(
             uncertainty: {
               kind: "type_b",
               distribution,
-              // A normal source is given as a standard uncertainty; the others
-              // as a half width (custom with its documented divisor).
               ...(distribution === "normal"
                 ? { standardUncertainty: "0.3" }
                 : { halfWidth: "0.3" }),

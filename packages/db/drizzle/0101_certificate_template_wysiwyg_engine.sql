@@ -1,5 +1,3 @@
--- wysiwyg certificate template engine (epic: wysiwyg, spec 02 §1).
--- Additive/NULL-relaxing only; existing rows keep engine='xlsx' via DEFAULT.
 ALTER TABLE "certificate_template_version" ALTER COLUMN "xlsx_r2_key" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "certificate_template_version" ALTER COLUMN "xlsx_sha256" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "certificate_template_version" ALTER COLUMN "binding_manifest" DROP NOT NULL;--> statement-breakpoint

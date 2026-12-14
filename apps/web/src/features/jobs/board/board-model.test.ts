@@ -211,8 +211,6 @@ describe('legal-edge matrix (drops and menu moves)', () => {
       message:
         'Esta mudança é feita pelo sistema quando o certificado termina de ser gerado.',
     })
-    // Back to "Em revisão" is the system's revert of a failed dispatch, not
-    // the end of a render.
     expect(move('admin', 'GENERATING_PDF', 'review')).toEqual({
       kind: 'refused',
       message:
@@ -299,7 +297,6 @@ describe('card command', () => {
     expect(
       cardCommand(job({ status: 'RENDER_FAILED' }), ctx('admin', offline)),
     ).toBeNull()
-    // The bench is local-first: still offered offline.
     expect(
       cardCommand(job({ status: 'IN_PROGRESS' }), ctx('technician', offline))
         ?.label,

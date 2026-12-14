@@ -30,12 +30,6 @@ import type {
 import { toRecord } from "@calibra-facil/shared/record";
 import { parseNumericValue } from "@calibra-facil/shared/units";
 
-/**
- * The job snapshot a certificate is rendered from — every value that can land
- * in a certificate cell flows through this shape. It is deliberately a plain
- * data type (no DB row types) so `buildCertificateData` stays unit-testable
- * from a fixture.
- */
 export type CertificateJobData = {
   jobId: string;
   verificationToken: string;
@@ -43,10 +37,6 @@ export type CertificateJobData = {
   organizationId?: string | null;
   organizationSlug?: string | null;
   unitId?: number | null;
-  /**
-   * Instants are `Date` when read from a live row and ISO strings when read
-   * back from the frozen `certificate_input` document (JSON has no dates).
-   */
   performedAt: Date | string | null;
   approvedAt: Date | string | null;
   environmentalSnapshot?: EnvironmentalSnapshot | null;
@@ -56,12 +46,6 @@ export type CertificateJobData = {
     name: string;
     cnpj?: string | null;
     accreditationNumber?: string | null;
-    /**
-     * The accrediting body (`organization.accreditation_body_code`). Absent on
-     * an input frozen before the body was modelled, and on the legacy live
-     * read: every certificate issued then was a Cgcre/RBC one, and still reads
-     * as one (`resolveAccreditationScheme`).
-     */
     accreditationBodyCode?: string | null;
     accreditationBody?: string | null;
     accreditationActive?: boolean | null;
@@ -98,30 +82,11 @@ export type CertificateJobData = {
   };
   methodSnapshot: MethodSnapshot;
   assetSnapshot?: AssetSnapshot | null;
-  /**
-   * Frozen scope-violation override. Non-null means the
-   * approval was downgraded to non-accredited issuance (seal suppressed).
-   */
   scopeOverrideJustification?: string | null;
   standardsSnapshot: StandardSnapshot[] | null;
-  /**
-   * ISO/IEC 17025 §7.8.2.1(n): additions to, deviations from, or exclusions
-   * from the method, as actually executed. Distinct from
-   * `scopeOverrideJustification` (an accreditation-scope override that
-   * suppresses the seal) and from
-   * `environmentalSnapshot.outOfLimitsJustification` (environmental limits
-   * only) — those answer different questions and must not be conflated.
-   */
   methodDeviations?: string | null;
   serviceOrder?: {
     inmetroRepairMarkNumber?: string | null;
-    /**
-     * §7.8.2.1(h) date of receipt of the item and (g) its condition on
-     * receipt. Both live on the originating service order; a job with no
-     * service order (item calibrated in loco, or delivered straight to the
-     * bench) legitimately has neither — §7.8.2.1 allows omission "unless the
-     * laboratory has valid reasons for not doing so".
-     */
     receivedAt?: Date | string | null;
     intakeCondition?: string | null;
     accessories?: string | null;
@@ -129,22 +94,8 @@ export type CertificateJobData = {
   data: Record<string, unknown> | null;
   results: Record<string, unknown> | null;
   approverName: string | null;
-  /**
-   * C1 (frozen at approval; absent on inputs frozen before it): the approver's
-   * authorized-signatory record. The certificate prints ITS title under the
-   * signature, never the lab profile's technical-manager title.
-   */
   signatory?: FrozenSignatory | null;
-  /**
-   * C2 (frozen at approval; absent before it): the legal entity and place that
-   * performed the calibration — the unit's own when it is a distinct
-   * establishment, else the organization's.
-   */
   calibratingBody?: FrozenCalibratingBody | null;
-  /**
-   * C2 (frozen at approval; absent before it): whether SI traceability was
-   * VERIFIED from the standards data. The sentence prints only when true.
-   */
   traceability?: FrozenTraceability | null;
   certificateTemplateSnapshot?: Record<string, unknown> | null;
   approverSignatureUrl?: string | null;
@@ -175,11 +126,6 @@ type MethodInputField = {
   options?: string[];
   defaultValue?: string | number;
   source?: "manual" | "asset_spec";
-  /**
-   * What the field MEASURES, as declared by the method. The certificate layout
-   * uses "reference" to find which column of a points table holds the applied
-   * reference value, so it can label each row without knowing the method.
-   */
   quantityKind?:
     | "indication"
     | "reference"
@@ -216,11 +162,6 @@ type MethodInputField = {
     label: string;
     type: "text" | "number";
     unit?: string;
-    /**
-     * What the column measures. The certificate reads `"reference"` here to
-     * find which column of a points table carries the applied value, so each
-     * results row can be labelled with its load rather than a row index.
-     */
     quantityKind?:
       | "indication"
       | "reference"
@@ -260,22 +201,9 @@ type MethodFormulaReporting = {
     | "uncertainty_component"
     | "auxiliary";
   group?: "calibration_result" | "uncertainty_budget" | "raw_calculation";
-  /**
-   * as-found ("before") vs as-left ("after"), §7.8.4.1(d). A method that
-   * measures once leaves this undefined; one that measures either side of an
-   * adjustment declares it per formula, and the layout renders one results
-   * table per declared phase.
-   */
   phase?: "before" | "after";
 };
 
-/**
- * Which table a formula evaluates over. "table_row" means it produces one
- * value per row of `tableKey`, i.e. an ARRAY in `results`. This is how the
- * layout separates the main results table from the eccentricity and
- * repeatability blocks: they are different tables, declared as such, not
- * guessed from the output key.
- */
 type MethodFormulaScope =
   | { kind: "scalar" }
   | { kind: "table_row"; tableKey: string };
@@ -295,9 +223,7 @@ type MethodCertificateContent = {
   certifiedValuesDisplay?: "full" | "hidden";
   massCompositionDisplay?: "full" | "hidden";
   uncertaintyBudgetDisplay?: "full" | "hidden";
-  /** Free-text decision rule (ISO/IEC 17025 §7.8.6) printed verbatim. */
   decisionRuleStatement?: string;
-  /** Calibration curve charts (deterministic SVG in the html engine). */
 };
 
 export type MethodSnapshot = {
@@ -308,11 +234,6 @@ export type MethodSnapshot = {
   formulas?: MethodFormula[];
   certificateContent?: MethodCertificateContent | null;
   accreditedScope?: boolean;
-  /**
-   * Engine provenance, frozen with the method. Printed small at the foot of the
-   * certificate so an auditor can reproduce the calculation: which engine ran,
-   * and against which compiled method.
-   */
   engineVersion?: string | null;
   methodFingerprint?: string | null;
 };
@@ -338,7 +259,6 @@ export type StandardSnapshot = {
   type?: string | null;
   certificateNumber: string;
   calibratedBy?: string | null;
-  /** What the lab recorded about the accreditation of that provider (C2). */
   calibrationProvider?: CalibrationProviderFacts | null;
   calibrationDate: Date | string;
   nextCalibrationDate?: Date | string | null;
@@ -395,11 +315,6 @@ export type AssetSnapshot = {
 };
 
 export type BuildCertificateDataOptions = {
-  /**
-   * Renders the accreditation seal as an image data URL when the certificate
-   * is emitted inside the accreditation window. Injected so this package does
-   * not depend on the React/documents renderer that produces the SVG.
-   */
   renderAccreditationSeal?: (
     accreditationNumber: string | null | undefined,
   ) => string;
@@ -407,12 +322,10 @@ export type BuildCertificateDataOptions = {
 
 type Dateish = Date | string | null | undefined;
 
-/** A moment (approval, performance, receipt), as the laboratory's day. */
 function formatCertificateInstant(value: Dateish, timeZone: string): string {
   return formatInstant(value, "date", { empty: "", timeZone });
 }
 
-/** A calendar date (a standard's calibration or validity day), as named. */
 function formatCertificateCalendarDate(
   value: Dateish,
   timeZone: string,
@@ -481,8 +394,6 @@ function formatEffectiveDegreesOfFreedom(value: unknown): unknown {
 
   const numeric = parseNumericValue(value);
   if (numeric === null) return value;
-  // Truncated, not rounded: the integer the t table was entered with (GUM
-  // G.4.1; rule 5 of @calibra-facil/shared/measurement-report).
   return numeric >= 1_000_000_000
     ? "infinito"
     : formatDecimalPtBr(Math.trunc(numeric), 0);
@@ -600,17 +511,6 @@ function normalizeMethodResultsDisplay(job: CertificateJobData) {
   );
 }
 
-/**
- * ISO/IEC 17025 §7.8.4.1(c) — "a statement identifying how the measurements
- * are metrologically traceable".
- *
- * Composed from what the standards snapshot actually carries, never invented.
- * The per-standard calibrating body (`calibratedBy`) is the same fact a real
- * RBC certificate prints in its "Rastreabilidade" column — see
- * docs/referencias/certificados-internacionais/README.md. When no standard
- * names its calibrating body we return null rather than assert traceability we
- * cannot evidence; the layout then falls back to the standards table alone.
- */
 function buildTraceabilityStatement(job: CertificateJobData): {
   bodies: string[];
   text: string;
@@ -621,9 +521,6 @@ function buildTraceabilityStatement(job: CertificateJobData): {
         .map((standard) => standard.calibratedBy?.trim())
         .filter((body): body is string => Boolean(body)),
     ),
-    // sort (not toSorted, which is outside this package's lib target) is safe
-    // here: the array was just spread from the Set above, so there is no
-    // caller-visible original to mutate.
   ].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
   if (bodies.length === 0) return null;
@@ -650,13 +547,6 @@ function normalizeStandards(job: CertificateJobData) {
     name: standard.name,
     type: standard.type,
     certificateNumber: standard.certificateNumber,
-    /**
-     * The calibrating body, verbatim. Never derived from the certificate
-     * number (e.g. `certificateNumber.split("-")[0]`): that would guess a
-     * laboratory's identity on a field that carries metrological traceability
-     * (§7.8.4.1 c). A guess is worse than a blank: null lets the layout omit
-     * the entry honestly.
-     */
     issuer: standard.calibratedBy?.trim() || null,
     calibratedBy: standard.calibratedBy,
     calibrationDate: toIsoDateish(standard.calibrationDate),
@@ -791,12 +681,6 @@ function formatLabAddress(job: CertificateJobData): string {
     .join(" - ");
 }
 
-/**
- * Shape a calibration job snapshot into the data record certificate templates
- * bind against. Every "why did this cell get this value" question is answered
- * here — keep this function pure so certificates stay reproducible and the
- * shaping stays unit-testable without a database or LibreOffice.
- */
 export function buildCertificateData(
   job: CertificateJobData,
   options: BuildCertificateDataOptions = {},
@@ -817,16 +701,12 @@ export function buildCertificateData(
   const calibrationResults = resultRows.filter(
     (row) => row.group === "calibration_result",
   );
-  // Vigência is evaluated at the EMISSION instant — outside the window
-  // the certificate is generated without the Cgcre seal (decided 2026-07-05).
   const certificateAccredited = isAccreditationSealEligible({
     lab: job.lab,
     methodAccreditedScope: job.methodSnapshot?.accreditedScope,
     scopeOverrideJustification: job.scopeOverrideJustification,
     atDate: new Date(),
   });
-  // "CAL 0123" for Cgcre, the stored text for any other body. Only Cgcre has
-  // seal artwork; another body's certificate carries no seal image.
   const accreditationScheme = resolveAccreditationScheme(job.lab);
   const accreditationNumberFormatted = accreditationNumberText(job.lab);
   const lab = {
@@ -838,8 +718,6 @@ export function buildCertificateData(
     accreditationBodyName: accreditationBodyName(job.lab),
     accreditationBody: job.lab.accreditationBody,
     accreditationActive: job.lab.accreditationActive ?? false,
-    // Existing template manifests bind the seal image to
-    // `organization.accreditationSealPng`; absent (null) means no seal cell.
     accreditationSealPng:
       certificateAccredited &&
       accreditationScheme.kind === "cgcre" &&
@@ -914,16 +792,11 @@ export function buildCertificateData(
         assetSpecifications.resolutionUnit ??
           firstWeighingRange?.resolutionUnit,
       ),
-      // Inmetro model approval / registration (Etiqueta de Reparo context).
-      // Sourced from the asset-type blueprint spec (like "Portaria"); backs the
-      // `{{asset.inmetroRegistration}}` certificate token.
       inmetroRegistration: assetSpecifications.inmetroRegistration,
     },
     certificate: {
       number: job.jobId,
       name: job.certificateName,
-      // Public verification URL — drives the QR code binding on the certificate
-      // PDF (same target as the thermal-label QR). See verifyRouter / verify page.
       verificationUrl: certificateVerificationUrl(job.verificationToken),
       issuedAt: toIsoDateish(job.approvedAt),
       issuedAtText: formatCertificateInstant(job.approvedAt, timeZone),
@@ -970,12 +843,7 @@ export function buildCertificateData(
       intakeCondition: job.serviceOrder?.intakeCondition ?? null,
       accessories: job.serviceOrder?.accessories ?? null,
     },
-    /** §7.8.2.1(n) — printed only when the technician recorded something. */
     methodDeviations: job.methodDeviations?.trim() || null,
-    /**
-     * §7.8.4.1(c) — see buildTraceabilityStatement. NOT `traceability`: that
-     * key is already an alias for the normalized standards array further down.
-     */
     traceabilityStatement: buildTraceabilityStatement(job),
     graphics: {
       eccentricityIndicator: null,

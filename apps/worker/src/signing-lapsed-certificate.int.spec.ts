@@ -11,26 +11,10 @@ import { seedOrg, type SeededOrg } from "../test/integration/seed";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 import { setJobStatus } from "../test/integration/job-fixtures";
 
-/**
- * An expired signing certificate FAILS CLOSED.
- *
- * An expired A1 must not look like "no certificate" (which issues UNSIGNED): a
- * unit that has ever had a signing certificate (any row,
- * expired and revoked included) and has none valid gets a failed render
- * (existing render-failure path: the job is RENDER_FAILED with the reason, nothing
- * is stored) and its admins are notified. A unit that never had one keeps
- * issuing unsigned.
- *
- * Real: Postgres, the issuance path (processBackgroundJob), the unit's
- * encrypted certificates, the signer. Stubbed: Gotenberg (HTML -> PDF), R2
- * (in-memory) and the notification service (asserted on).
- */
-
 const mocks = vi.hoisted(() => {
   const notify = vi.fn(async (_type: string, _payload: unknown) => undefined);
   return {
     notify,
-    /** The calls `notify` received for the lapsed-signing-certificate alert. */
     lapsed: () =>
       notify.mock.calls.filter(
         ([type]) => type === "SIGNING_CERTIFICATE_LAPSED",
@@ -49,7 +33,6 @@ const MASTER_KEY = Buffer.alloc(32, 11).toString("base64");
 const P12_PASSWORD = "senha-do-certificado";
 const USER_ID = "user-org-1";
 const CERT_PDF = makeMinimalPdf();
-// Noon UTC: the same calendar day in the laboratory's zone.
 const LONG_AGO = new Date("2024-01-01T12:00:00.000Z");
 
 function stubGotenberg() {
@@ -96,7 +79,6 @@ async function snapshotCount(jobId: number): Promise<number> {
   return toRows(result).length;
 }
 
-/** A signing certificate row of the unit, valid or not. */
 async function insertCertificate(
   org: SeededOrg,
   options: {
@@ -141,8 +123,6 @@ function makeEnv(options: { masterKey: boolean }): {
   const base = makeTestEnv();
   const stored = new Map<string, Uint8Array>();
   const certificates = base.CERTIFICATES_BUCKET;
-  // The validated worker configuration requires the platform key, so a
-  // deployment without one is the test environment as it is (no signing key).
   const signing = options.masterKey
     ? workerSigningEnv(
         loadWorkerConfig({
@@ -271,7 +251,6 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     expect((await jobRow(job.jobId)).status).toBe("RENDER_FAILED");
   });
 
-  // The unit's explicit "emitir sem assinatura digital" lifts the failure.
   async function enableUnsignedIssuance(org: SeededOrg, reason: string) {
     await db.execute(
       sql`UPDATE organization_unit
@@ -440,8 +419,6 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     expect(mocks.lapsed()).toHaveLength(0);
   });
 
-  // An already-issued certificate is never touched again: a certificate that
-  // lapsed later must not break the re-drive of its job, nor replace its PDF.
   async function issueThenLapse() {
     stubGotenberg();
     const { env, stored } = makeEnv({ masterKey: true });
@@ -454,7 +431,6 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     const snapshotBefore = await db.execute(
       sql`SELECT pdf_r2_key, pdf_sha256 FROM issued_certificate_snapshot WHERE job_id = ${job.jobId}`,
     );
-    // The A1 expires after the certificate was issued.
     await db.execute(
       sql`UPDATE organization_signing_certificate SET valid_until = ${LONG_AGO.toISOString()}::timestamp WHERE organization_id = ${org.orgId}`,
     );

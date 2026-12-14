@@ -19,7 +19,6 @@ describe("linearRegression", () => {
     expect(reg?.residualStdErr).toBeCloseTo(0, 10);
     expect(reg?.fittedAtLatest).toBeCloseTo(7, 10);
   });
-  // REQ-ENGINE-005: residual dispersion s = √(Σresidual²/(n−2)) is non-trivial under scatter.
   it("computes non-zero residual dispersion for a scattered trend", () => {
     const reg = linearRegression([
       { t: 0, y: 0.5 },
@@ -73,8 +72,6 @@ describe("slopeIsSignificant (REQ-ENGINE-006 no-drift guard)", () => {
 });
 
 describe("analyzeMarginDrift (REQ-ENGINE-007/008)", () => {
-  // Margin falling linearly 1.0→0.2 over 24 months (slope −1/30); fitted m̄=0.2 at t=24;
-  // with k=2 and ~0 dispersion, T_drift = 0.2 / (1/30) = 6 months.
   it("DRIFTING: projects months-to-limit for a falling margin", () => {
     const cycles = [0, 6, 12, 18, 24].map((tMonths, i) => ({
       tMonths,
@@ -84,8 +81,6 @@ describe("analyzeMarginDrift (REQ-ENGINE-007/008)", () => {
     expect(d.drifting).toBe(true);
     expect(d.projectedMonths).toBeCloseTo(6, 6);
   });
-  // REQ-ENGINE-008: when the latest fitted margin is already inside the k·s guard band
-  // (m̄ − k·s ≤ 0), the instrument is overdue per drift → T_drift floors to 0.
   it("projects T_drift=0 when already inside the guard band", () => {
     const cycles = [
       { tMonths: 0, margins: [0.5] },

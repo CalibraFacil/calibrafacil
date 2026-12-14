@@ -1,10 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 
-// Harness: forced failures for the desktop sync specs. Statements issued here
-// are skipped by the tenant SQL guard (test/integration/ is classified as harness).
-
-/** A temporary trigger that makes the audit row of ONE event fail to insert. */
 export async function failEventAuditInsert(eventId: string) {
   await db.execute(sql`
     CREATE OR REPLACE FUNCTION sp_test_fail_event_audit() RETURNS trigger AS $$
@@ -29,10 +25,6 @@ export async function failEventAuditInsert(eventId: string) {
   };
 }
 
-/**
- * A temporary trigger that makes the "applied" record of ONE event fail to write: the
- * change and its audit rows succeed, the transaction then fails at the claim's completion.
- */
 export async function failAppliedEventCompletion(eventId: string) {
   await db.execute(sql`
     CREATE OR REPLACE FUNCTION sp_test_fail_event_claim() RETURNS trigger AS $$

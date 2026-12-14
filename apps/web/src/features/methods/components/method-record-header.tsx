@@ -10,20 +10,12 @@ import { RecordHeader } from '@/components/record/record-header'
 import { MethodStatusBadge } from '@/features/methods/components/method-status-badge'
 import type { MethodDetail } from '@/features/methods/types'
 
-/**
- * The header of a calibration method (direction B): the name as the title,
- * the revision muted beside it, the one status badge, `⋯` with every legal
- * command (the approval step first), and one identity line: the instrument
- * type and the accreditation scope. Who signed each step is in
- * `MethodProperties`; the step itself in the rail's card.
- */
 export function MethodRecordHeader({
   method,
   primaryId,
   actions,
 }: {
   method: MethodDetail
-  /** The action in `actions` the rail's primary stands for (Enter runs it). */
   primaryId?: string
   actions: ReadonlyArray<ActionPanelAction>
 }) {
@@ -64,11 +56,6 @@ function when(value: string | null | undefined): string | null {
   return value ? formatInstant(value, 'date-time') : null
 }
 
-/**
- * The method's properties, each fact once: who created it, who signed the
- * technical review and the quality approval (and when), when it was
- * archived, and the calculation engine it was compiled with.
- */
 export function MethodProperties({ method }: { method: MethodDetail }) {
   const engineVersion =
     method.methodEngine?.version || method.publicationEvidence?.engineVersion

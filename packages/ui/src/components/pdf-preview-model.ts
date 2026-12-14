@@ -1,15 +1,7 @@
-/**
- * Pure logic behind `@calibra-facil/ui/pdf-preview`: zoom steps, the
- * fit-to-width scale, which page the scroll position shows and the viewer's
- * keyboard map. No pdf.js and no DOM here, so it is tested in plain node.
- */
-
 import { plural } from "@lingui/core/macro";
 
-/** CSS pixels per PDF point: pdf.js renders 1 pt as 1 px at scale 1. */
 export const PDF_TO_CSS_UNITS = 96 / 72;
 
-/** Zoom presets, in percent of the page's real size (100% = 1 pt at 96 dpi). */
 const ZOOM_STEPS = [
   25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400,
 ] as const;
@@ -17,14 +9,12 @@ const ZOOM_STEPS = [
 const MIN_ZOOM = ZOOM_STEPS[0];
 const MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? 400;
 
-/** A4 portrait, the shape shown before the document says otherwise. */
 export const DEFAULT_PAGE_ASPECT = 210 / 297;
 
 export type PdfZoom = { mode: "fit" } | { mode: "percent"; value: number };
 
 export type PdfPageSize = { width: number; height: number };
 
-/** Gap kept between the page and the scroll area's sides at fit-to-width. */
 export const VIEWER_PAGE_GUTTER = 16;
 
 export function clampZoomPercent(value: number): number {
@@ -32,10 +22,6 @@ export function clampZoomPercent(value: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
 }
 
-/**
- * The pdf.js scale that fits a page of `pageWidth` points into a container of
- * `containerWidth` CSS pixels, leaving `gutter` on each side.
- */
 export function fitWidthScale(
   containerWidth: number,
   pageWidth: number,
@@ -46,26 +32,17 @@ export function fitWidthScale(
   return available / pageWidth;
 }
 
-/** The pdf.js scale for a zoom, given the fit-to-width scale. */
 export function zoomToScale(zoom: PdfZoom, fitScale: number): number {
   if (zoom.mode === "fit") return fitScale;
   return (clampZoomPercent(zoom.value) / 100) * PDF_TO_CSS_UNITS;
 }
 
-/** The zoom as a whole percentage, for the toolbar readout. */
 export function scaleToPercent(scale: number): number {
   return Math.round((scale / PDF_TO_CSS_UNITS) * 100);
 }
 
-/**
- * The next preset above (`direction` 1) or below (-1) the current scale.
- * From fit-to-width the step starts at whatever percentage fit means now, so
- * "+" always grows the page and "−" always shrinks it.
- */
 export function stepZoom(currentScale: number, direction: 1 | -1): PdfZoom {
   const current = (currentScale / PDF_TO_CSS_UNITS) * 100;
-  // A small tolerance so 99.6% (a fit that is nearly 100%) steps to 110%,
-  // not to 100%, which would look like nothing happened.
   const tolerance = 1;
   if (direction === 1) {
     const next = ZOOM_STEPS.find((step) => step > current + tolerance);
@@ -78,11 +55,6 @@ export function stepZoom(currentScale: number, direction: 1 | -1): PdfZoom {
   return { mode: "percent", value: previous };
 }
 
-/**
- * The page the reader is on: the last page whose top edge has passed a line
- * 40% down the visible area (a page counts once it fills most of the view).
- * `pageTops` are offsets from the top of the scroll content, in order.
- */
 export function pageAtScroll(
   pageTops: ReadonlyArray<number>,
   scrollTop: number,
@@ -118,11 +90,6 @@ export type ViewerKeyInput = {
   altKey: boolean;
 };
 
-/**
- * The viewer's keyboard map. Zoom needs Ctrl (⌘ on macOS) like the browser's
- * own zoom, which it replaces while the viewer has focus; page keys work bare.
- * Esc is the dialog's own.
- */
 export function viewerKeyAction(input: ViewerKeyInput): ViewerKeyAction | null {
   if (input.altKey) return null;
   const modifier = input.ctrlKey || input.metaKey;
@@ -139,13 +106,11 @@ export function viewerKeyAction(input: ViewerKeyInput): ViewerKeyAction | null {
   return null;
 }
 
-/** Device pixels per CSS pixel for canvases, capped to bound memory. */
 export function canvasPixelRatio(devicePixelRatio: number | undefined): number {
   if (!devicePixelRatio || !Number.isFinite(devicePixelRatio)) return 1;
   return Math.min(Math.max(devicePixelRatio, 1), 3);
 }
 
-/** "1 página" / "3 páginas". */
 export function pageCountLabel(pageCount: number): string {
   return plural(pageCount, {
     0: "0 páginas",

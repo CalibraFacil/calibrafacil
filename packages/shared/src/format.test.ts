@@ -12,12 +12,8 @@ import {
   pluralize,
 } from "./format";
 
-// Intl puts a non-breaking space between the currency symbol and the amount.
 const NBSP = " ";
 
-// The functions must give the same text whatever zone the process runs in: a
-// Brazilian browser, a server on UTC, a traveller's laptop. Node re-reads
-// process.env.TZ on assignment, so one suite covers all of them.
 const ZONES = [
   "UTC",
   "America/Sao_Paulo",
@@ -47,7 +43,7 @@ describe.each(ZONES)("formatting layer under TZ=%s", (zone) => {
   });
 
   describe("formatInstant (REQ-FMT-1)", () => {
-    const afternoon = new Date("2026-10-02T17:30:00Z"); // 14:30 in Sao Paulo
+    const afternoon = new Date("2026-10-02T17:30:00Z");
 
     it("REQ-FMT-1: date, date-time and time read in America/Sao_Paulo", () => {
       expect(formatInstant(afternoon, "date")).toBe("02/10/2026");
@@ -83,7 +79,6 @@ describe.each(ZONES)("formatting layer under TZ=%s", (zone) => {
     });
 
     it("REQ-FMT-4: 21:00-24:00 in Sao Paulo is still that day, not the UTC day", () => {
-      // 21:00 on the 2nd in Sao Paulo is already 00:00Z on the 3rd.
       expect(formatInstant("2026-10-03T00:00:00.000Z", "date")).toBe(
         "02/10/2026",
       );
@@ -91,15 +86,12 @@ describe.each(ZONES)("formatting layer under TZ=%s", (zone) => {
         "02/10/2026, 21:00",
       );
       expect(formatInstant("2026-10-03T01:30:00.000Z", "time")).toBe("22:30");
-      // The last millisecond of the lab day.
       expect(formatInstant("2026-10-03T02:59:59.999Z", "date-time")).toBe(
         "02/10/2026, 23:59",
       );
-      // The next lab day begins at 03:00Z.
       expect(formatInstant("2026-10-03T03:00:00.000Z", "date-time")).toBe(
         "03/10/2026, 00:00",
       );
-      // Just before 21:00 the UTC and lab days agree.
       expect(formatInstant("2026-10-02T23:59:59.999Z", "date")).toBe(
         "02/10/2026",
       );
@@ -125,8 +117,6 @@ describe.each(ZONES)("formatting layer under TZ=%s", (zone) => {
 
   describe("formatCalendarDate (REQ-FMT-1)", () => {
     it("REQ-FMT-1: an exact-UTC-midnight value names its UTC day", () => {
-      // What a Postgres `date` column arrives as; read in Sao Paulo it would be
-      // the evening of the 14th.
       expect(formatCalendarDate("2026-10-15T00:00:00.000Z")).toBe("15/10/2026");
       expect(formatCalendarDate(new Date("2026-10-15T00:00:00.000Z"))).toBe(
         "15/10/2026",
@@ -135,15 +125,10 @@ describe.each(ZONES)("formatting layer under TZ=%s", (zone) => {
     });
 
     it("REQ-FMT-4: any other instant names its Sao Paulo day", () => {
-      // Local noon (15:00Z) names the 15th.
       expect(formatCalendarDate("2026-10-15T15:00:00.000Z")).toBe("15/10/2026");
-      // 22:30 on the 15th in Sao Paulo is 01:30Z on the 16th: still the 15th.
       expect(formatCalendarDate("2026-10-16T01:30:00.000Z")).toBe("15/10/2026");
       expect(formatCalendarDate("2026-10-16T02:59:59.999Z")).toBe("15/10/2026");
-      // 00:00 on the 16th in Sao Paulo.
       expect(formatCalendarDate("2026-10-16T03:00:00.000Z")).toBe("16/10/2026");
-      // One millisecond past UTC midnight is an instant, not a calendar date:
-      // 21:00 on the 14th in Sao Paulo.
       expect(formatCalendarDate("2026-10-15T00:00:00.001Z")).toBe("14/10/2026");
     });
 

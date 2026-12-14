@@ -5,33 +5,11 @@ import {
   formatNumber,
 } from "@calibra-facil/shared/format";
 
-/**
- * Out-of-tolerance customer notification (ABNT NBR ISO/IEC 17025:2017 §7.10 —
- * Trabalho não conforme). Formal pt-BR compliance letter sent to the customer
- * when a calibration finds the as-found condition outside the acceptance
- * tolerance, so the customer can evaluate the impact on measurements performed
- * since the last valid calibration. The "standard_recall" variant instead
- * notifies that a lab reference standard used in the customer's calibration
- * was later found out of tolerance, so the issued certificate may be affected.
- * Rendered to PDF via Gotenberg.
- *
- * It is DELIBERATELY NOT a calibration certificate: it references the
- * certificate and NC record, and carries a §7.10.1 disclaimer instead.
- */
-
 export type OotNotificationDocumentData = {
   timeZone?: string;
   ncNumber: string;
   issuedAt: Date;
-  /**
-   * Notification variant. "as_found": the customer's instrument was found
-   * out of tolerance during its calibration (the default when
-   * absent). "standard_recall": the lab's reference standard used in the
-   * customer's calibration was later found out of tolerance, so the issued
-   * certificate may be affected.
-   */
   kind?: "as_found" | "standard_recall";
-  /** Reference standard details (standard_recall variant). */
   standard?: {
     name: string;
     serialNumber?: string | null;
@@ -53,19 +31,14 @@ export type OotNotificationDocumentData = {
     serialNumber?: string | null;
   };
   certificateNumber?: string | null;
-  /** As-found calibration (the one that found the OOT). */
   calibrationDate?: Date | null;
-  /** Last good calibration — start of the potentially affected period. */
   previousCalibrationDate?: Date | null;
   asFound: {
     pointsTotal: number;
     pointsWithin: number;
-    /** Most negative conformity margin, in the certificate's unit terms. */
     worstMargin?: number | null;
   };
-  /** Free-text affected-scope entered by the lab. */
   affectedScope?: string | null;
-  /** The NC description / deviation context. */
   description: string;
 };
 

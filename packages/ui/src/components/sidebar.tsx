@@ -35,14 +35,6 @@ import {
 import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
 
-/*
- * coss/ui sidebar, adapted: `useIsMobile` instead of coss's media-query hook,
- * the `sidebar_state` cookie written through `document.cookie`, the keyboard
- * shortcut on `useMountEffect`, the iOS scroll-tap guard on the mobile sheet,
- * a `<nav>` landmark around the desktop sidebar and a plain `<div>` inset (the
- * app puts its single `<main>` inside it).
- */
-
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = "16rem";
@@ -115,7 +107,6 @@ export function SidebarProvider({
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = useState(false);
 
-  // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = useState(defaultOpen);
   const open = openProp ?? _open;
   const setOpen = useCallback(
@@ -127,7 +118,6 @@ export function SidebarProvider({
         _setOpen(openState);
       }
 
-      // Keeps the sidebar state across reloads.
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
     },
     [setOpenProp, open],
@@ -138,8 +128,6 @@ export function SidebarProvider({
       ? setOpenMobile((state) => !state)
       : setOpen((state) => !state);
   }, [isMobile, setOpen]);
-  // Effect Event: the listener is registered once on mount but always
-  // calls the latest toggleSidebar, without a render-time ref write.
   const onToggleShortcut = useEffectEvent(() => {
     toggleSidebar();
   });
@@ -159,8 +147,6 @@ export function SidebarProvider({
     return () => window.removeEventListener("keydown", handleKeyDown);
   });
 
-  // We add a state so that we can do data-state="expanded" or "collapsed".
-  // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed";
 
   const contextValue = useMemo<SidebarContextProps>(
@@ -251,9 +237,6 @@ export function Sidebar({
           </SheetHeader>
           <div
             className="flex h-full w-full flex-col"
-            // iOS synthesizes a click on the link under the finger when a
-            // touch stops a still-moving scroll; swallow clicks that arrive
-            // while scroll events are still fresh (see the guard's docs).
             onClickCapture={(event) => {
               if (scrollTapGuard.shouldSuppressTap()) {
                 event.preventDefault();
@@ -278,7 +261,6 @@ export function Sidebar({
       data-state={state}
       data-variant={variant}
     >
-      {/* This is what handles the sidebar gap on desktop */}
       <div
         className={cn(
           "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear motion-reduce:transition-none",
@@ -296,7 +278,6 @@ export function Sidebar({
           side === "left"
             ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
-          // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
@@ -305,8 +286,6 @@ export function Sidebar({
         data-slot="sidebar-container"
         {...props}
       >
-        {/* The navigation landmark: everything in the sidebar is reachable
-            from the screen reader's landmark list. */}
         <nav
           aria-label={t`Navegação principal`}
           className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm/5"
@@ -378,8 +357,6 @@ export function SidebarRail({
   );
 }
 
-// A plain container: the app puts the page's single <main> inside it, after its
-// header, so the inset itself is not a second main landmark.
 export function SidebarInset({
   className,
   ...props
@@ -516,7 +493,6 @@ export function SidebarGroupAction({
   const defaultProps = {
     className: cn(
       "absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-lg p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0",
-      // Increases the hit area of the button on mobile.
       "after:absolute after:-inset-2 md:after:hidden",
       "group-data-[collapsible=icon]:hidden",
       className,
@@ -601,9 +577,6 @@ export function SidebarMenuButton({
   const buttonElement = useRender({
     defaultTagName: "button",
     props: mergeProps<"button">(defaultProps, props),
-    // With a tooltip the trigger must still render the caller's element (a
-    // router <Link>, a CollapsibleTrigger's props), otherwise navigation is
-    // lost: compose it INTO the TooltipTrigger instead of replacing it.
     render: !tooltip
       ? render
       : render
@@ -643,7 +616,6 @@ export function SidebarMenuAction({
   const defaultProps = {
     className: cn(
       "absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-lg p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 peer-hover/menu-button:text-sidebar-accent-foreground [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0",
-      // Increases the hit area of the button on mobile.
       "after:absolute after:-inset-2 md:after:hidden",
       "peer-data-[size=sm]/menu-button:top-1",
       "peer-data-[size=default]/menu-button:top-1.5",
@@ -693,7 +665,6 @@ export function SidebarMenuSkeleton({
 }: ComponentProps<"div"> & {
   showIcon?: boolean;
 }): ReactElement {
-  // Random width between 50 to 90%, fixed for the skeleton's lifetime.
   const [width] = useState(() => `${Math.floor(Math.random() * 40) + 50}%`);
   const textStyle: SidebarStyle = { "--skeleton-width": width };
 

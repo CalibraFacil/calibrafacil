@@ -24,7 +24,7 @@ import { sessionKeys } from '@/lib/query-keys'
 export type { ContaAzulCatalogKey }
 
 function trustedApiValue<T>(value: unknown): T {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- Better Auth client responses are validated by the auth package contract.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return value as T
 }
 

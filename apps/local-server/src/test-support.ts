@@ -1,10 +1,6 @@
 import type { SyncBootstrapResponse } from "@calibra-facil/contracts";
 import type { LocalDatabase } from "@calibra-facil/local-db";
 
-/**
- * A cloud's answer to `POST /api/sync/bootstrap` that serves the whole snapshot in one page
- * (the paged bootstrap of protocol 3 is the only one a desktop reads).
- */
 export function asBootstrapPage(snapshot: SyncBootstrapResponse) {
   return {
     ...snapshot,
@@ -13,11 +9,6 @@ export function asBootstrapPage(snapshot: SyncBootstrapResponse) {
   };
 }
 
-/**
- * Reference data a technician already has on the device after the initial sync:
- * one customer (cloud id 123) and one asset type (cloud id 456). Offline intake
- * (`POST /api/assets`, `POST /api/service-orders`) is written against these.
- */
 export function seedSyncedReferenceData(
   database: LocalDatabase,
   input: { organizationId: string; unitId: number; now?: string },
@@ -55,7 +46,6 @@ INSERT INTO asset_types (
     .run({ organizationId: input.organizationId, now });
 }
 
-/** The intake write offline mode keeps: a minimal asset stub for a customer. */
 export async function createAssetStub(
   app: {
     request: (path: string, init?: RequestInit) => Response | Promise<Response>;
@@ -76,11 +66,6 @@ export async function createAssetStub(
   });
 }
 
-/**
- * A cloud's answer to the attachment upload leg (init-upload, the PUT to the
- * object store, complete-upload), for a test that syncs a device holding
- * attachments through a fake `fetch`. Null for any other request.
- */
 export function answerAttachmentUpload(
   url: string,
   init?: RequestInit,

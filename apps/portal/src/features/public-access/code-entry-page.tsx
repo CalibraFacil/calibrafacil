@@ -18,13 +18,6 @@ const ERROR_COPY: Record<Exclude<EntryError, null>, MessageDescriptor> = {
   unavailable: msg`Não foi possível verificar o código agora. Tente novamente em instantes.`,
 };
 
-/**
- * Public `/access-code` page (spec quote-approval-public-access,
- * REQ-QPUB-040/041): the customer types the 8-char approval code printed in
- * the quote email and lands on the tokenized quote page. Error states are
- * persistent — they only clear when the customer edits the code or submits
- * again, never silently.
- */
 export function CodeEntryPage() {
   const navigate = useNavigate();
   const [code, setCode] = useState("");

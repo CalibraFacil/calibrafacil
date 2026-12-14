@@ -129,7 +129,6 @@ describe('SettingsNav search', () => {
       '/dashboard/settings/organization#dados-fiscais',
     )
     expect(link.textContent).toContain('Laboratório › Geral')
-    // Results replace the group list.
     expect(screen.queryByRole('button', { name: 'Conta' })).toBeNull()
   })
 

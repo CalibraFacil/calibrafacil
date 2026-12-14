@@ -8,11 +8,6 @@ import {
   type CancelJobCommand,
 } from "../../src/domains/jobs/commands/cancel-job";
 
-/**
- * The job lifecycle commands take the context of the caller's `withOrg`. These
- * open it as the command's own actor, for the specs that exercise one command
- * on its own.
- */
 function actorOf(command: AmendJobCommand | CancelJobCommand) {
   return {
     userId: command.actor.userId,

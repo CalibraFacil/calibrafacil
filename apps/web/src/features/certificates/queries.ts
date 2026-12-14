@@ -15,12 +15,6 @@ type CertificatesListInput = {
   search: string
 }
 
-/**
- * One page of the register: the jobs list filtered to the status of the view
- * (`query` matches the calibration code and the certificate number). Keyed
- * under the jobs list scope, so whatever refreshes the calibrations (an
- * approval, an amendment, a withdrawal) refreshes the register too.
- */
 export function certificatesListQueryOptions(input: CertificatesListInput) {
   const status = CERTIFICATE_TAB_STATUS[input.tab]
   return queryOptions({
@@ -45,7 +39,6 @@ export function certificatesListQueryOptions(input: CertificatesListInput) {
   })
 }
 
-/** How many certificates a view holds (for its tab), under the same search. */
 export function certificatesCountQueryOptions(input: {
   organizationId: string
   tab: CertificateTab

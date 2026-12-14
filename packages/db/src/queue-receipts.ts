@@ -3,28 +3,6 @@ import { sql } from "drizzle-orm";
 import { db } from "./db.js";
 import { toRecord } from "@calibra-facil/shared/record";
 
-// Idempotency ledger for queue consumers. Delivery is at-least-once:
-//   - the app_queue_job stale-lease reclaim re-queues a PROCESSING row whose
-//     worker died (or is merely slower than the lease).
-// A consumer therefore claims a receipt for its DELIVERY UNIT before running.
-// If the unit already ran to COMPLETED, enforce mode skips the re-run; a live
-// RUNNING lease means another worker owns it right now.
-//
-// The key is the delivery unit — `app-queue-<rowId>` —
-// never a business id: re-requesting the same certificate enqueues a NEW unit
-// and must run. What this ledger cannot give is transactional exactly-once for
-// non-DB side effects (R2 uploads, email): a crash between finishing the work
-// and completing the receipt still re-runs on the next delivery. The regulated
-// write paths stay protected by their own write-once guards (e.g. the
-// certificate issued-snapshot `on conflict (job_id) do nothing`).
-//
-// Rollout is gated by QUEUE_RECEIPTS_MODE:
-//   - "off"      — no receipts at all.
-//   - "shadow"   — record receipts and LOG would-be duplicates, always run
-//                  (explicit opt-out: observe without trusting enforcement).
-//   - "enforce"  — skip COMPLETED duplicates; defer while a lease is held
-//                  (the default, also for an unset or unrecognised value).
-
 export type QueueReceiptsMode = "off" | "shadow" | "enforce";
 
 export function readQueueReceiptsMode(): QueueReceiptsMode {
@@ -35,7 +13,6 @@ function readLeaseMs(): number {
   return readJobsConfig().queueReceiptLeaseMs;
 }
 
-/** Receipt key for an app_queue_job row — stable across reclaims/retries. */
 export function appQueueJobReceiptKey(queueJobId: number): string {
   return `app-queue-${queueJobId}`;
 }
@@ -51,15 +28,6 @@ function getExecuteRows(result: unknown): unknown[] {
   return Array.isArray(rows) ? rows : [];
 }
 
-/**
- * Claim the receipt for one delivery unit. Exactly one caller wins a
- * (job_type, idempotency_key) pair at a time:
- *   - first delivery inserts the receipt and runs;
- *   - a RUNNING receipt whose lease expired is taken over (crashed worker);
- *   - a RUNNING receipt with a live lease belongs to another worker;
- *   - a COMPLETED receipt means the work already succeeded.
- * Only the claim owner may later complete/release the receipt.
- */
 export async function claimQueueReceipt(params: {
   jobType: string;
   idempotencyKey: string;
@@ -89,7 +57,6 @@ export async function claimQueueReceipt(params: {
     };
   }
 
-  // Lost the claim: distinguish "already done" from "someone is running it".
   const existing = await db.execute(sql`
     select status
     from queue_job_receipt
@@ -102,7 +69,6 @@ export async function claimQueueReceipt(params: {
     : { outcome: "duplicate-running" };
 }
 
-/** Mark a claimed receipt as successfully finished (claim owner only). */
 export async function completeQueueReceipt(params: {
   jobType: string;
   idempotencyKey: string;
@@ -117,11 +83,6 @@ export async function completeQueueReceipt(params: {
   `);
 }
 
-/**
- * Release a claimed receipt after a FAILED run (claim owner only): expire the
- * lease immediately so the queue's own retry backoff (5s·2^n) is not blocked
- * until the full lease elapses.
- */
 export async function releaseQueueReceipt(params: {
   jobType: string;
   idempotencyKey: string;
@@ -136,11 +97,6 @@ export async function releaseQueueReceipt(params: {
   `);
 }
 
-/**
- * Drop receipts old enough that their delivery unit can no longer reappear
- * (app_queue_job rows go terminal). Called from
- * the queue-backstop cron so the ledger stays bounded.
- */
 export async function pruneQueueReceipts(
   olderThanMs = 30 * 24 * 60 * 60_000,
 ): Promise<number> {

@@ -12,39 +12,8 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB + real-RBAC integration tests for the environmental-limits router.
-// Only the better-auth session is mocked (see test/integration/setup.ts);
-// requireLabAuth -> requireOrganization -> requireOrgType("LAB") +
-// requireUnitOperationalSettingsManager and resolveMemberUnitScope /
-// resolveAccessibleUnitContext all run for real against the seeded Postgres.
-//
-// Access model (quoted from environmental-limits.ts):
-//   .get("/", ...requireLabProtected, requireOrgType("LAB"), ...)
-//     -> requireUnitOperationalSettingsManager(memberData)
-//   .put("/", ...requireLabProtected, requireOrgType("LAB"), ...)
-//     -> requireUnitOperationalSettingsManager(memberData)
-// requireUnitOperationalSettingsManager -> isUnitScopedManagementRole, which is
-// true ONLY for role owner/admin OR unitRole "unit_admin". A seeded `member`
-// (default unit assignment role "member") therefore gets 403 on read AND write.
-//
-// The table is org + unit scoped: every WHERE filters on BOTH
-// environmentalLimits.organizationId == member.organizationId AND
-// environmentalLimits.unitId == unit.unitId.
-//
-// Proven properties:
-//  REQ-EL-001  GET / returns ONLY the authed org's limits (tenant isolation)
-//  REQ-EL-002  PUT as member -> 403; PUT as admin -> 200 + persists (re-queried)
-//  REQ-EL-003  Unauthenticated -> 401
-//  REQ-EL-004  GET scoped to unit-A excludes unit-B limits (unit isolation)
-//  Core happy-path  PUT create -> GET read round-trip persists
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline so parallel makers cannot conflict with seed.ts.
-// ---------------------------------------------------------------------------
-
-/** Seed an asset type with no required spec fields. Returns the type id. */
 async function seedAssetType(slug: string): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -59,10 +28,6 @@ async function seedAssetType(slug: string): Promise<number> {
   return row.id;
 }
 
-/**
- * Seed an environmental-limits row scoped to an org + unit (+ optional asset
- * type). Returns the created row id.
- */
 async function seedEnvLimit(params: {
   organizationId: string;
   unitId: number;
@@ -91,7 +56,6 @@ async function seedEnvLimit(params: {
   return row.id;
 }
 
-/** Seed a second ACTIVE unit within an existing org. Returns the unit id. */
 async function seedExtraUnit(params: {
   organizationId: string;
   name: string;
@@ -116,16 +80,11 @@ async function seedExtraUnit(params: {
   return row.id;
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("environmentalLimitsRouter — real DB + real middleware", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // REQ-EL-001 ---------------------------------------------------------------
   it("REQ-EL-001: GET / returns only the authenticated org's limits (tenant isolation)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -133,7 +92,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
     const typeA = await seedAssetType("env-type-a-001");
     const typeB = await seedAssetType("env-type-b-001");
 
-    // Org-A's limit: distinctive temperatureMax we can assert by value.
     await seedEnvLimit({
       organizationId: orgA.orgId,
       unitId: orgA.unitId,
@@ -141,13 +99,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
       temperatureMax: 22.5,
       updatedBy: orgA.userId,
     });
-    // Org-B's leak row is deliberately placed on ORG-A's unit id (a
-    // cross-org row, allowed: env_limits has separate single-column FKs, no
-    // composite org+unit FK). This makes `organizationId` the SOLE
-    // discriminator for org-A's read: the unit filter alone can NOT hide it,
-    // so if the handler's org filter regressed, this row would leak — driving
-    // the assertion below RED. (Without this, distinct serial unit ids let
-    // the unit filter mask a dead org filter, making the test tautological.)
     await seedEnvLimit({
       organizationId: orgB.orgId,
       unitId: orgA.unitId,
@@ -174,11 +125,9 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
       (l: { temperatureMax: number | null }) => l.temperatureMax,
     );
     expect(maxes).toContain(22.5);
-    // Org-B's data must never cross the tenant boundary.
     expect(maxes).not.toContain(99.9);
   });
 
-  // REQ-EL-002 ---------------------------------------------------------------
   it("REQ-EL-002: PUT / as role=member -> 403 (requireUnitOperationalSettingsManager denies non-managers)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const typeId = await seedAssetType("env-type-rbac-002");
@@ -200,7 +149,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(403);
 
-    // Nothing was persisted by the denied member.
     const rows = await db
       .select()
       .from(environmentalLimits)
@@ -233,7 +181,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
     expect(created.data.unitId).toBe(org.unitId);
     expect(created.data.assetTypeId).toBe(typeId);
 
-    // Re-query the DB to prove persistence with the correct org/unit scope.
     const rows = await db
       .select()
       .from(environmentalLimits)
@@ -250,7 +197,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
     expect(rows[0]?.updatedBy).toBe(org.userId);
   });
 
-  // REQ-EL-003 ---------------------------------------------------------------
   it("REQ-EL-003: GET / unauthenticated -> 401", async () => {
     logout();
     const res = await environmentalLimitsRouter.request("/", {
@@ -277,7 +223,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
     expect(res.status).toBe(401);
   });
 
-  // REQ-EL-004 ---------------------------------------------------------------
   it("REQ-EL-004: GET scoped to unit-A excludes unit-B limits (unit isolation)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const unitB = await seedExtraUnit({
@@ -290,7 +235,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
     const typeA = await seedAssetType("env-type-unit-a-004");
     const typeB = await seedAssetType("env-type-unit-b-004");
 
-    // Limit in the default unit (org.unitId).
     await seedEnvLimit({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -298,7 +242,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
       temperatureMax: 21.1,
       updatedBy: org.userId,
     });
-    // Limit in unit B (same org) — must be hidden when scoped to unit A.
     await seedEnvLimit({
       organizationId: org.orgId,
       unitId: unitB,
@@ -327,7 +270,6 @@ describe("environmentalLimitsRouter — real DB + real middleware", () => {
     expect(maxes).not.toContain(88.8);
   });
 
-  // Core happy-path ----------------------------------------------------------
   it("core: PUT create -> GET read round-trips for the same org+unit", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const typeId = await seedAssetType("env-type-roundtrip");

@@ -15,7 +15,6 @@ function parseTipo(value: unknown): RequestsSearch["tipo"] {
   return value === "solicitacao" || value === "os" ? value : undefined;
 }
 
-/** A status only means something with its kind: each kind has its own machine. */
 function parseStatus(
   tipo: RequestsSearch["tipo"],
   value: unknown,

@@ -46,7 +46,6 @@ function parseScoreType(value: unknown): PtScoreType | null {
   return scoreTypes().find((type) => type.value === value)?.value ?? null
 }
 
-/** The number inputs of a point; which of them show is `ptResultFieldApplies`. */
 function numberFields(): ReadonlyArray<{
   key: PtResultNumberKey
   label: string
@@ -81,15 +80,12 @@ function numberFields(): ReadonlyArray<{
   ]
 }
 
-/** The input a refusal points at, found by id to move focus to it. */
 function inputId(rowKey: string, field: string) {
   return `${rowKey}-${field}`
 }
 
-/** What the last submit refused: the whole sentence, and the input to mark. */
 type SubmitError = {
   message: string
-  /** The id of the input to mark, with the line for its own error. */
   target?: { id: string; message: string }
 }
 
@@ -104,27 +100,18 @@ function newRow(): FormRow {
   return { ...emptyPtResultPointForm(), key: `ponto-${nextRowKey}` }
 }
 
-/**
- * The provider's final report, point by point. The scores (En, z, z′, ζ) and
- * the verdict are computed from what is typed; recording is confirmed first,
- * because it stamps the report date, replaces the round's result and, for an
- * unsatisfactory verdict, opens a CAPA.
- */
 export function RecordResultsSection({
   id,
   existingCapaId,
 }: {
   id: string
-  /** The CAPA the round already has, so a toast announces only a new one. */
   existingCapaId: number | null
 }) {
   const [resultReportedAt, setResultReportedAt] = useState<Date | undefined>(
     undefined,
   )
   const [rows, setRows] = useState<FormRow[]>(() => [newRow()])
-  // The payload that passed validation, waiting for the confirmation.
   const [pending, setPending] = useState<RecordPtResultsInput | null>(null)
-  // The refusal stays on the form (a toast would be gone before it is read).
   const [error, setError] = useState<SubmitError | null>(null)
   const recordMutation = useRecordPtResults(id)
 
@@ -150,7 +137,6 @@ export function RecordResultsSection({
             ? { id: REPORT_DATE_ID, message: t`Informe a data do relatório` }
             : undefined
       setError({ message: parsed.message, target })
-      // The input is already on screen: no need to wait for the re-render.
       if (target) document.getElementById(target.id)?.focus()
       return
     }
@@ -177,7 +163,6 @@ export function RecordResultsSection({
           toast.success(t`Resultados registrados`)
         }
       },
-      // A failure shows inside the dialog (`error`), not as a toast.
     })
   }
 
@@ -209,8 +194,6 @@ export function RecordResultsSection({
             return (
               <li
                 key={row.key}
-                // A container: next to the rail at 1024px the card is ~330px wide,
-                // so the grids below step by its width, not the viewport's.
                 className="@container flex flex-col gap-4 rounded-xl border p-4"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -223,9 +206,6 @@ export function RecordResultsSection({
                       aria-label={t`Remover ponto ${position}`}
                       onClick={() => {
                         setError(null)
-                        // The button goes with its point: focus moves to the next
-                        // point's first field, or to "Adicionar ponto" after the
-                        // last one (never to <body>).
                         const next = rows[index + 1]
                         const target = next
                           ? document.getElementById(inputId(next.key, 'label'))

@@ -123,10 +123,8 @@ describe('ExecuteJobPage standard warning (REQ-P111-4)', () => {
     fireEvent.click(screen.getByRole('button', { name: /salvar rascunho/i }))
 
     expect(await screen.findByText(WARNING_COPY)).toBeTruthy()
-    // The save itself succeeded: the warning does not turn it into an error.
     expect(toastMocks.success).toHaveBeenCalledWith('Dados salvos com sucesso!')
     expect(toastMocks.error).not.toHaveBeenCalled()
-    // And it blocks nothing: the worksheet stays editable and savable.
     const saveButton = screen.getByRole('button', { name: /salvar rascunho/i })
     await waitFor(() => {
       expect(saveButton.hasAttribute('disabled')).toBe(false)
@@ -204,7 +202,6 @@ function executableJob(): JobData {
     },
     data: { load: 10 },
     results: null,
-    // Saved earlier, valid then; the active-standards list no longer has it.
     standardsSnapshot: [
       {
         id: 11,

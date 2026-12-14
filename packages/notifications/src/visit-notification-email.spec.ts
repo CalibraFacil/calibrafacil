@@ -1,20 +1,4 @@
-/**
- * REQ-VISITEMAIL-004: notifications service renders VisitNotificationEmail
- *   (not the generic fallback) for visit notification types carrying
- *   a type:"visit" emailContext.
- * REQ-VISITEMAIL-005: the four customer-facing notify functions pass a
- *   type:"visit" emailContext.
- *
- * Strategy: mock the DB and Resend so no real infrastructure is needed.
- * Spy on VisitNotificationEmail to confirm it is invoked (not the generic
- * NotificationEmail fallback) when emailContext.type === "visit".
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
-
-// ---------------------------------------------------------------------------
-// Hoist shared mocks
-// ---------------------------------------------------------------------------
 
 const { visitEmailSpy, renderMock } = vi.hoisted(() => ({
   visitEmailSpy: vi.fn().mockReturnValue({ type: "visit-stub" }),
@@ -38,9 +22,6 @@ vi.mock("resend", () => {
   return { Resend: vi.fn(MockResend) };
 });
 
-// ---------------------------------------------------------------------------
-// Schema stubs — only the field names the service uses via destructuring
-// ---------------------------------------------------------------------------
 vi.mock("@calibra-facil/db/schema", () => ({
   notification: { id: "id" },
   notificationPreference: { userId: "userId" },
@@ -98,9 +79,6 @@ const { dbMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@calibra-facil/db", () => ({ db: dbMock, systemDb: dbMock }));
-// Entity reads and notification rows run in `inOrg(lab, ...)` and the laboratory
-// of a visit id is learned on the system path (lab-scope.ts): the double runs
-// the transaction on the db mock and names a fixed laboratory.
 vi.mock("./lab-scope", () => ({
   inOrg: (_organizationId: string, run: (tx: unknown) => unknown) =>
     run(dbMock),
@@ -110,31 +88,19 @@ vi.mock("./lab-scope", () => ({
   findAuditPackLaboratory: async () => "org-1",
   listPortalDigestRecipients: vi.fn(),
 }));
-// These specs exercise the PLATFORM sender path (the lab sender is stubbed to none).
-// Lab-sender resolution has its own coverage in service-order-customer-email-lab-sender.spec.ts.
 vi.mock("@calibra-facil/lab-email-domain", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@calibra-facil/lab-email-domain")>()),
   resolveLabEmailSender: vi.fn().mockResolvedValue(undefined),
 }));
 
-// The email path consults the suppression list before every send; stub it so
-// these template tests never touch the (mocked-away) emailSuppression table.
 vi.mock("./suppression", () => ({
   isEmailSuppressed: vi.fn().mockResolvedValue(false),
 }));
 
-// ---------------------------------------------------------------------------
-// Import after mocks
-// ---------------------------------------------------------------------------
 import { sendNotification } from "./service";
-
-// ---------------------------------------------------------------------------
-// Database double
-// ---------------------------------------------------------------------------
 
 type Row = Record<string, unknown>;
 
-/** Whether a drizzle `where(...)` condition carries `value` (as a bound value). */
 function conditionMentions(condition: unknown, value: string): boolean {
   if (condition === value) return true;
   if (Array.isArray(condition)) {
@@ -146,10 +112,6 @@ function conditionMentions(condition: unknown, value: string): boolean {
   return false;
 }
 
-/**
- * A query builder that answers when awaited (or at `.limit()`), with `rowsFor`
- * given the `where(...)` condition it was built with.
- */
 function makeChain(rowsFor: (condition: unknown) => unknown[] = () => []) {
   let condition: unknown;
   const chain = {
@@ -164,7 +126,7 @@ function makeChain(rowsFor: (condition: unknown) => unknown[] = () => []) {
     values: () => chain,
     set: () => chain,
     returning: async () => rowsFor(condition),
-    // oxlint-disable-next-line unicorn/no-thenable -- stands in for a drizzle query, which is awaited
+    // oxlint-disable-next-line unicorn/no-thenable
     then: (
       resolve: (rows: unknown[]) => unknown,
       reject: (reason: unknown) => unknown,
@@ -214,22 +176,15 @@ const ORG_ROW = {
 
 const TECHNICIAN_ROW = { email: "tech@lab.com", name: "João Técnico" };
 
-/**
- * The rows the database holds, answered by what a query selects and, for the
- * user table, by whose id it asks for: the order of the queries does not
- * matter. A notification preference row is never present (the registry's
- * defaults apply).
- */
 function givenDatabase(world: { visit?: Row; users?: Record<string, Row> }) {
   const users: Record<string, Row> = world.users ?? {};
   dbMock.select.mockImplementation((fields?: Row) => {
     const columns = Object.keys(fields ?? {});
-    if (columns.length === 0) return makeChain(); // notification_preference
+    if (columns.length === 0) return makeChain();
     if (columns.includes("scheduledAt")) {
       return makeChain(() => (world.visit ? [world.visit] : []));
     }
     if (columns.includes("cnpj")) return makeChain(() => [ORG_ROW]);
-    // user lookups: the e-mail of a recipient, or the name of an actor
     return makeChain((condition) => {
       const entry = Object.entries(users).find(([id]) =>
         conditionMentions(condition, id),
@@ -245,12 +200,10 @@ function givenDatabase(world: { visit?: Row; users?: Record<string, Row> }) {
   dbMock.update.mockImplementation(() => makeChain());
 }
 
-/** A direct `sendNotification` to a recipient with an address on file. */
 function setupDirectSend() {
   givenDatabase({ users: { "user-123": USER_ROW } });
 }
 
-/** A visit whose customer is the request's submitter and whose technician has an address. */
 function setupVisit(visit: Row = VISIT_ROW) {
   givenDatabase({
     visit,
@@ -261,10 +214,6 @@ function setupVisit(visit: Row = VISIT_ROW) {
     },
   });
 }
-
-// ---------------------------------------------------------------------------
-// REQ-VISITEMAIL-004: renderEmailTemplate dispatches to VisitNotificationEmail
-// ---------------------------------------------------------------------------
 
 describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailContext", () => {
   beforeEach(() => {
@@ -391,15 +340,10 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
       type: "VISIT_CONFIRMED",
       title: "Visita confirmada",
       message: "Sua visita foi confirmada.",
-      // no emailContext → falls through to generic NotificationEmail
     });
     expect(visitEmailSpy).not.toHaveBeenCalled();
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-VISITEMAIL-005: customer-facing notify functions pass type:"visit" emailContext
-// ---------------------------------------------------------------------------
 
 describe("REQ-VISITEMAIL-005: customer-facing notify functions pass type:visit emailContext", () => {
   beforeEach(() => {

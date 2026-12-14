@@ -5,19 +5,9 @@ import { UnsignedIssuanceSettingSchema } from "@calibra-facil/schemas";
 import { nullableString, unitContextSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * The unit's ICP-Brasil signing certificates and its signing policy. Response
- * schemas are wire schemas written from what `apps/api/src/domains/org/routes/signing.ts`
- * returns. Cloud-only: the desktop never reads or writes them
- * (`desktop-client.ts`).
- *
- * Not client-facing, so not defined here: `GET /certificates/:id` (no SDK
- * method).
- */
-
 export const UploadSigningCertificateSchema = z.object({
   name: z.string().min(1).max(100),
-  p12Base64: z.string().min(1), // Base64-encoded PKCS#12 file
+  p12Base64: z.string().min(1),
   password: z.string().min(1),
   setAsDefault: z.boolean().optional().default(false),
 });
@@ -49,7 +39,6 @@ const signingCertificateSchema = z.object({
   status: z.enum(["valid", "expired", "not_yet_valid", "revoked"]),
 });
 
-/** The unit's explicit "emitir sem assinatura digital" setting; `reason` is mandatory while enabled. */
 const unsignedIssuanceSchema = z.object({
   enabled: z.boolean(),
   reason: nullableString,
@@ -58,11 +47,9 @@ const unsignedIssuanceSchema = z.object({
 });
 export type UnsignedIssuanceSetting = z.infer<typeof unsignedIssuanceSchema>;
 
-/** GET /api/signing/certificates: the unit's certificates, with its signing policy riding along. */
 export const signingCertificatesListResponseSchema = z.object({
   certificates: z.array(signingCertificateSchema),
   unit: unitContextSchema,
-  /** The unit's "assinatura obrigatória" policy flag. */
   requireSignature: z.boolean(),
   unsignedIssuance: unsignedIssuanceSchema,
 });
@@ -82,7 +69,6 @@ export const signingCertificateEndpoints = {
     path: "/api/signing/certificates",
     response: signingCertificatesListResponseSchema,
     failure: uiText("Falha ao carregar os certificados"),
-    // The desktop answers no certificates locally (`desktop-client.ts`).
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
@@ -131,7 +117,6 @@ export const signingCertificateEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
   }),
-  /** The unit's "assinatura obrigatória" policy. */
   setPolicy: endpoint({
     method: "patch",
     path: "/api/signing/policy",
@@ -142,7 +127,6 @@ export const signingCertificateEndpoints = {
     desktopLabel: "Política de assinatura",
     desktopFlavor: "cloud-sync",
   }),
-  /** Admin and owner only; enabling needs a reason. */
   setUnsignedIssuance: endpoint({
     method: "patch",
     path: "/api/signing/unsigned-issuance",

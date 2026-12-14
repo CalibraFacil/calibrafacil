@@ -17,8 +17,6 @@ vi.mock("../../financial-timeline", () => ({
   buildServiceOrderFinancialStatus: mocks.buildServiceOrderFinancialStatus,
 }));
 
-// The builders run in an org-bound transaction; the double hands its callback a
-// marker handle so the tests can see what the route passed down.
 vi.mock("../../../../lib/org-db", () => ({
   orgDb: (organizationId: string) => ({
     transaction: async (run: (tx: unknown) => unknown) =>
@@ -69,7 +67,6 @@ describe("finance timeline routes", () => {
   });
 
   it("returns service-order financial status with integration evidence when entitled", async () => {
-    // A contract-valid status: the route checks the body against the endpoint's schema.
     const status = {
       serviceOrderId: 42,
       serviceOrderNumber: "OS-42",

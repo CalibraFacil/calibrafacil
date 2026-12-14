@@ -5,13 +5,6 @@ import { formatLocale } from '@calibra-facil/shared/format'
 
 import { searchTypeSingular, type SearchHit } from './types'
 
-/**
- * What the ⌘↵ action panel of a search result offers. Every effect is a
- * navigation or a copy: the palette never runs a regulated command (approve,
- * release, sign, return). The "next step" only takes the user to the record
- * where that step lives, with its own confirmation, and is listed disabled,
- * with the reason, when this role cannot take it.
- */
 export type ResultEffect =
   | { kind: 'navigate'; href: string }
   | { kind: 'new-tab'; href: string }
@@ -26,14 +19,11 @@ export type ResultActionSpec = {
 
 type NextStep = {
   label: string
-  /** Where it lives, when not the record's own page. */
   href?: string
   needs?: PermissionCheck
-  /** Said when the role lacks `needs`. */
   unless?: string
 }
 
-/** The legal next move of a record, by type and raw status: where to go. */
 function nextStep(hit: SearchHit): NextStep | null {
   const status = hit.status
   if (status === null) return null

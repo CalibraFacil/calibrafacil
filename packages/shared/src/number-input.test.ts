@@ -38,7 +38,6 @@ describe("usesDecimalComma", () => {
 });
 
 describe("readNumberInput in pt-BR, no grouping: what it always accepted", () => {
-  // Every input reads exactly as parseMeasurementInput did, the point included.
   it.each([
     ["1,5", 1.5],
     ["1.5", 1.5],

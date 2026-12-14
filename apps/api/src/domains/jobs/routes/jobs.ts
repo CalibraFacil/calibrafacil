@@ -131,23 +131,13 @@ import {
 import { allowedJobActions } from "../commands/allowed-actions";
 import { requireFreshSession } from "../../../middleware/fresh-session";
 import { reportServerError } from "../../../lib/observability";
-// Aliases for multiple user joins
 const approverUser = alias(user, "approverUser");
 const rejectorUser = alias(user, "rejectorUser");
 
-/**
- * The 409 body of a lost compare-and-set: the status the job holds now, read in
- * a short transaction that names the laboratory.
- */
 function statusConflictFor(jobId: number, organizationId: string) {
   return orgDb(organizationId).transaction((o) => jobStatusConflict(jobId, o));
 }
 
-/**
- * The refusal of a submit/execute command that did not write, as the
- * `DomainError` the route throws: the command's own refusal (code, status,
- * pt-BR message), unchanged. Transport mapping only.
- */
 async function jobExecutionRefusal(
   jobId: number,
   organizationId: string,
@@ -159,7 +149,6 @@ async function jobExecutionRefusal(
     case "concurrent_update":
       return statusConflictFor(jobId, organizationId);
     case "official_execution_failed":
-      // The 422 carries the method diagnostics next to the stable code.
       return new DomainError({
         code: result.error.code,
         status: result.error.status,
@@ -183,29 +172,6 @@ async function jobExecutionRefusal(
   }
 }
 
-/**
- * Calibration Jobs Router - Work Orders (ISO 17025 Operational Layer)
- *
- * The Job is the most critical entity in the system. It connects:
- * Customer + Asset + Service + Method into a single record of work.
- *
- * Key Design Decision: Method Snapshotting
- * - When a job is created, the Method configuration is FROZEN into the job
- * - This ensures future changes to the Method do not affect historical jobs
- * - Critical for ISO 17025 compliance: reproduce calculations exactly as performed
- *
- * Permissions:
- * - GET /: calibration:read (all roles)
- * - GET /:id: calibration:read (all roles)
- * - POST /: calibration:create (LAB only - operator, technician, admin, owner)
- * - DELETE /:id: calibration:delete (LAB only) - sets status to CANCELED
- * - POST /:id/assign: calibration:assign_technician (LAB only)
- * - POST /:id/execute: calibration:execute (LAB only)
- * - POST /:id/submit: calibration:submit (LAB only)
- * - POST /:id/approve: calibration:approve (admin, owner only)
- * - POST /:id/reject: calibration:reject (admin, owner only)
- * - POST /:id/retry-render: calibration:approve (admin, owner only)
- */
 const PREFIX = "/api/jobs";
 
 export const jobsRouter = createRouter<{
@@ -264,10 +230,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
     conditions.push(eq(calibrationJob.technicianId, technicianId));
   }
 
-  // Filter open jobs due within 7 days. due_date is a calendar day: compare
-  // it with the laboratory's days (today .. today + 7), both inclusive. Like
-  // `overdue` (and the dashboard's `dueNextSevenDays`), a job that left the
-  // bench (approved, cancelled...) has no deadline left to meet.
   if (dueSoon) {
     const today = labToday(new Date(), timeZone);
     conditions.push(gte(calibrationJob.dueDate, today));
@@ -275,8 +237,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
     conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
   }
 
-  // Filter overdue jobs: due before today in the laboratory (a job due
-  // today is not overdue until the day is over).
   if (overdue) {
     conditions.push(lt(calibrationJob.dueDate, labToday(new Date(), timeZone)));
     conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
@@ -284,8 +244,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
 
   const whereCondition = and(...conditions);
 
-  // The count, the page and the financial contexts read ONE consistent
-  // view, in a transaction that names the laboratory (row-level security).
   const { countResult, jobs, financialContexts } = await orgDb(
     memberData.organizationId,
   ).transaction(async (o) => {
@@ -393,12 +351,9 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           scopeComplianceStatus: calibrationJob.scopeComplianceStatus,
           scopeComplianceFindings: calibrationJob.scopeComplianceFindings,
           scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
-          // §7.8.2.1(n) — the worksheet prefills from this, so it must be in the
-          // detail projection or a saved deviation looks like it never persisted.
           methodDeviations: calibrationJob.methodDeviations,
           assetSnapshot: calibrationJob.assetSnapshot,
           certificateUrl: calibrationJob.certificateUrl,
-          // Set only once the PDF is signed (null when issued unsigned).
           certificateSigned: sql<boolean>`${calibrationJob.signatureMetadata} is not null`,
           labelUrl: calibrationJob.labelUrl,
           methodSnapshot: calibrationJob.methodSnapshot,
@@ -411,7 +366,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           rejectedBy: calibrationJob.rejectedBy,
           rejectedAt: calibrationJob.rejectedAt,
           rejectionReason: calibrationJob.rejectionReason,
-          // Amendment fields - ISO 17025 Clause 7.8.4.1
           supersedesId: calibrationJob.supersedesId,
           supersededById: calibrationJob.supersededById,
           amendmentNumber: calibrationJob.amendmentNumber,
@@ -449,8 +403,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           technicianName: user.name,
           approverName: approverUser.name,
           rejectorName: rejectorUser.name,
-          // The seal decision frozen at approval (null before approval
-          // and for records approved before migration 0120).
           frozenSeal: frozenSealColumn,
           frozenAccreditationBodyCode: frozenAccreditationBodyCodeColumn,
         })
@@ -485,9 +437,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
         [job.id],
         o,
       );
-      // The lifecycle of the issued certificate (ISSUED / SUPERSEDED /
-      // WITHDRAWN, from its status events) and the open amendment, if any:
-      // an original with an amendment in progress is still the valid one.
       const certificateLifecycle =
         (await loadCertificateLifecycles(o, [job])).get(job.id) ?? null;
       const [amendmentInProgress] =
@@ -507,8 +456,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
               )
               .limit(1)
           : [];
-      // Separation of duties, for the allowed actions: would this
-      // member's approval be refused as approving their own work?
       const approvalBlockedForMember =
         job.status === "REVIEW"
           ? await selfApprovalBlocked(
@@ -603,9 +550,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
   return result;
 });
 
-// =========================================================================
-// POST / - Create new job (THE CRITICAL SNAPSHOT LOGIC)
-// =========================================================================
 mount(jobsRouter, PREFIX, jobEndpoints.create, async (c, { body }) => {
   const memberData = c.get("member");
   const input = body;
@@ -618,9 +562,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.create, async (c, { body }) => {
     );
   }
 
-  // One transaction that names the laboratory (row-level security); the
-  // raw executor goes to the creator, whose advisory lock and certificate
-  // numbering run raw SQL.
   const newJob = await withOrg(
     memberData.organizationId,
     requestActor(c),
@@ -633,17 +574,11 @@ mount(jobsRouter, PREFIX, jobEndpoints.create, async (c, { body }) => {
         serviceId: input.serviceId,
         technicianId: input.technicianId,
         dueDate: input.dueDate,
-        // Back-link to the repair OS this calibration came
-        // from, when opened from the pending-after-repair flow. Org-scoped
-        // in createCalibrationJob.
         sourceServiceOrderId: input.sourceServiceOrderId ?? null,
         ipAddress: ctx.actor.ipAddress,
         executor: ctx.tx,
       });
 
-      // The assignment notification waits for the commit: sending it from
-      // inside an open transaction that might still roll back would notify
-      // a technician about a job that never existed.
       const { technicianId } = job;
       if (technicianId) {
         ctx.afterCommit(() =>
@@ -698,10 +633,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.assign, async (c, { params, body }) => {
   };
 });
 
-// =========================================================================
-// POST /:id/submit - Submit job for review (transition from DRAFT/IN_PROGRESS to REVIEW)
-// Transport only: the policy is `submitJob` (domains/jobs/commands/submit-job.ts).
-// =========================================================================
 mount(
   jobsRouter,
   PREFIX,
@@ -752,10 +683,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/execute - Save execution data (worksheet auto-save / manual save)
-// Transport only: the policy is `executeJob` (domains/jobs/commands/submit-job.ts).
-// =========================================================================
 mount(
   jobsRouter,
   PREFIX,
@@ -792,21 +719,11 @@ mount(
     return {
       message: "Dados salvos com sucesso",
       data: result.job,
-      // Standards of the saved snapshot that went stale: the save is kept,
-      // the submit will refuse until they are replaced.
       warnings: result.warnings,
     };
   },
 );
 
-// =========================================================================
-// POST /:id/approve - Approve job (manager only)
-// Enqueues certificate generation instead of directly approving. The
-// approval runs its own read / write transactions (`approveJob`): the
-// certificate images are read from object storage between them and a
-// failed dispatch is compensated after the commit, neither of which a
-// single `withOrg` transaction can express.
-// =========================================================================
 mount(
   jobsRouter,
   PREFIX,
@@ -870,10 +787,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.reject, async (c, { params, body }) => {
   };
 });
 
-// =========================================================================
-// POST /:id/retry-render - Render again the certificate of an approved job
-// whose render failed (RENDER_FAILED -> GENERATING_PDF)
-// =========================================================================
 mount(jobsRouter, PREFIX, jobEndpoints.retryRender, async (c, { params }) => {
   const memberData = c.get("member");
   const id = await requireJobRouteId(params.id, memberData);
@@ -900,11 +813,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.retryRender, async (c, { params }) => {
   };
 });
 
-// =========================================================================
-// POST /:id/flag-oot - Flag an approved job as out-of-tolerance (as found):
-// opens a typed NC and generates the §7.10 customer notification.
-// Never gates certificate issuance — it opens a quality workflow only.
-// =========================================================================
 mount(
   jobsRouter,
   PREFIX,
@@ -914,16 +822,10 @@ mount(
     const id = await requireJobRouteId(params.id, memberData);
     const input = body;
 
-    // The unit-scope check, the NC and the customer notification are written
-    // in ONE transaction that names the laboratory (row-level security); the
-    // notification PDF job and the NC notification read what it wrote, so
-    // they run once it has committed.
     const flagged = await withOrg(
       memberData.organizationId,
       requestActor(c),
       async (ctx) => {
-        // Unit scope check here — the shared creator (also used by the
-        // desktop sync ingest) only scopes by organization.
         const [scoped] = await ctx.o
           .select({
             id: calibrationJob.id,
@@ -956,7 +858,6 @@ mount(
           },
           ctx,
         );
-        // A refusal comes back before anything is written.
         if (!result.ok) {
           throw new DomainError({
             code: result.code,
@@ -975,9 +876,6 @@ mount(
   },
 );
 
-// =========================================================================
-// DELETE /:id - Cancel job (soft delete - sets status to CANCELED)
-// =========================================================================
 mount(jobsRouter, PREFIX, jobEndpoints.cancel, async (c, { params, body }) => {
   const memberData = c.get("member");
   const id = await requireJobRouteId(params.id, memberData);
@@ -990,8 +888,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.cancel, async (c, { params, body }) => {
       requireJobCommandOk(
         ctx.o,
         id,
-        // The read and the compare-and-set write run on the context's one
-        // transaction; the write still matches on the status it read.
         await cancelJob(ctx, {
           actor: userJobActor(ctx.actor),
           jobId: id,
@@ -1008,10 +904,6 @@ mount(jobsRouter, PREFIX, jobEndpoints.cancel, async (c, { params, body }) => {
   };
 });
 
-// =========================================================================
-// POST /:id/amend - Create an amended version of an approved certificate
-// ISO 17025:2017 Clause 7.8.4.1 - Amendments to reports and certificates
-// =========================================================================
 mount(
   jobsRouter,
   PREFIX,
@@ -1038,10 +930,6 @@ mount(
           }),
         );
 
-        // Reverse traceability: the amendment clones the
-        // frozen standards snapshot verbatim, so mirror the links for the new
-        // job too. A derived index of that snapshot, written in the same
-        // transaction: a failure rolls the amendment back.
         await syncJobStandardLinks(
           amended.amendedJob.id,
           amended.originalJob.standardsSnapshot,
@@ -1052,11 +940,6 @@ mount(
         return amended;
       },
     );
-
-    // The original stays APPROVED (the valid certificate) until the
-    // replacement is issued: the worker supersedes it in the issuance
-    // transaction and tells the customer then. Nothing is enqueued or sent
-    // for the original here.
 
     return {
       message: "Retificacao criada com sucesso",
@@ -1075,11 +958,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/certificate/withdraw - Withdraw an issued certificate
-// ISO 17025:2017 Clause 7.10 - Nonconforming work (e.g. after a recall)
-// The job keeps its status; the certificate lifecycle gets a WITHDRAWN event.
-// =========================================================================
 mount(
   jobsRouter,
   PREFIX,
@@ -1282,15 +1160,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /:id/label-commands - Native printer commands for direct thermal printing
-// =========================================================================
-// Rendered server-side (the verification token isn't exposed in the general
-// job DTO) in the requested language (?lang=zpl|tspl). The browser fetches
-// this, then hands the commands to a transport (desktop local-server, Zebra
-// Browser Print, WebUSB, or Web Serial). It answers plain text (ZPL/TSPL), which the JSON
-// endpoint client does not read: no endpoint definition, the SDK method is hand-written
-// (`createJobsApi.getLabelCommands`).
 jobsRouter.get(
   "/:id/label-commands",
   ...withLabPermission({ calibration: ["read"] }),
@@ -1335,7 +1204,6 @@ jobsRouter.get(
         labName: job.labName ?? "Laboratório",
         assetTag: job.assetTag ?? "-",
         calibrationDate: job.performedAt,
-        // Same public verification URL the worker encodes into the PDF QR.
         verifyUrl: certificateVerificationUrl(job.verificationToken),
       },
       defaultRenderOptions(language, dpi),

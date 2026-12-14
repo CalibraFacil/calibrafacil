@@ -96,8 +96,6 @@ export const INTEGRATION_PROVIDER_CAPABILITIES = {
     supportsCategories: true,
     supportsSellers: true,
   },
-  // Omie: customers, services and billing (receivables or a service order
-  // Omie invoices) go out; receivable status comes back by polling.
   omie: {
     ...noProviderCapabilities,
     canCreateCustomers: true,
@@ -119,7 +117,6 @@ export function getProviderCapabilities(
   return { ...INTEGRATION_PROVIDER_CAPABILITIES[provider] };
 }
 
-// Lifecycles: the integration machines of @calibra-facil/schemas/machines.
 export const INTEGRATION_STATUSES = [
   "ACTIVE",
   "DISABLED",
@@ -245,8 +242,6 @@ export type IntegrationSyncItemOperation =
   | "validate"
   | "delete";
 
-// An item is recorded when its push starts (RUNNING); `PENDING` was declared
-// once and never written.
 export const INTEGRATION_SYNC_ITEM_STATUSES = [
   "RUNNING",
   "SUCCEEDED",
@@ -492,11 +487,9 @@ export interface ContaAzulConnectionConfig {
 
 export const OMIE_API_BASE_URL = "https://app.omie.com.br/api/v1" as const;
 
-/** How a billing document reaches Omie. */
 export const OMIE_BILLING_MODES = ["receivable", "service_order"] as const;
 export type OmieBillingMode = (typeof OMIE_BILLING_MODES)[number];
 
-/** The stages (`cEtapa`) an Omie service order is created in; 50 = "Faturar". */
 export const OMIE_SERVICE_ORDER_STAGES = [
   "10",
   "20",
@@ -514,7 +507,6 @@ export const OMIE_SYNC_DOMAINS = [
 ] as const;
 export type OmieSyncDomain = (typeof OMIE_SYNC_DOMAINS)[number];
 
-/** The targets an Omie connection syncs (the rest are Conta Azul's). */
 export const OMIE_SYNC_TARGETS = [
   "customer",
   "catalog_item",
@@ -524,23 +516,17 @@ export const OMIE_SYNC_TARGETS = [
 export interface OmieConnectionConfig {
   provider: "omie";
   baseUrl: typeof OMIE_API_BASE_URL;
-  /** The last four characters of the app key, to tell which one is stored. */
   appKeyLast4: string | null;
   connectedCompanyName: string | null;
   connectedCompanyCnpj: string | null;
-  /** Revenue category (`codigo_categoria`, e.g. "1.01.02"), required by receivables. */
   defaultCategoryCode: string | null;
-  /** Bank account (`nCodCC`) receivables and service orders land in. */
   defaultAccountId: string | null;
   billingMode: OmieBillingMode;
   serviceOrderStage: OmieServiceOrderStage;
-  /** Municipal service code for OS lines whose service is not synced. */
   defaultMunicipalServiceCode: string | null;
-  /** LC 116 item (e.g. "14.01") for OS lines whose service is not synced. */
   defaultLc116Code: string | null;
   enabledTargets: Record<OmieSyncDomain, boolean>;
   polling: {
-    /** The day (ISO date) the last complete receivables poll started. */
     receivablesLastPolledOn: string | null;
   };
   schedules: Record<IntegrationSyncTarget, IntegrationTargetScheduleConfig>;
@@ -569,8 +555,6 @@ export type ContaAzulConnectionConfigInput = Partial<
     | "schedules"
   >
 > & {
-  // Any stored config may be normalized (the union of providers), so the
-  // discriminator and the polling bag are read loosely.
   provider?: unknown;
   baseUrl?: string | null;
   budgetMode?: unknown;
@@ -961,15 +945,9 @@ export interface FinancialErpAdapter {
   pollRemoteDrift?(
     cursor: IntegrationSyncCursor,
   ): Promise<RemoteStatusPollResult>;
-  /** Read the ERP on-hand stock for a linked product (materials mirror). */
   fetchProductStock?(
     remoteEntityId: string,
   ): Promise<{ quantity: number | null }>;
-  /**
-   * Set the ERP product's absolute on-hand quantity (entrada/ajuste — the
-   * ERP records a movement equal to the difference). Never called by
-   * catalog upserts; only by the explicit stock-adjust action.
-   */
   setProductStock?(remoteEntityId: string, quantity: number): Promise<void>;
 }
 
@@ -1131,9 +1109,6 @@ export function normalizeIntegrationBaseUrl(baseUrl: string): string {
     throw new Error("Base URL não pode apontar para loopback ou localhost");
   }
 
-  // An IP literal in a refused range (private, loopback, link-local, CGNAT,
-  // multicast, an IPv6 form wrapping one of those). A host NAME is judged when
-  // it resolves, at call time, by `safeOutboundFetch`.
   const literal = parseIp(hostname);
   if (literal && classifyParsedIp(literal).kind === "blocked") {
     throw new Error("Base URL não pode apontar para endereços privados");
@@ -1793,10 +1768,6 @@ export function applyIntegrationMappings(
   return { mappedPayload, issues };
 }
 
-// ---------------------------------------------------------------------------
-// Omie
-// ---------------------------------------------------------------------------
-
 function isOmieBillingMode(value: unknown): value is OmieBillingMode {
   return OMIE_BILLING_MODES.some((mode) => mode === value);
 }
@@ -1830,10 +1801,6 @@ function normalizeOmieIdText(value: unknown): string | null {
   return normalizeNullableText(value);
 }
 
-/**
- * The Omie connection settings from whatever is stored (jsonb) or sent: every
- * field is read defensively, unknown values fall back to the defaults.
- */
 export function normalizeOmieConnectionConfig(
   input: unknown = {},
 ): OmieConnectionConfig {

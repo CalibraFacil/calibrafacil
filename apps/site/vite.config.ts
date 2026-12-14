@@ -7,9 +7,6 @@ import { defineConfig, type Plugin } from "vite";
 
 import { SITE_URL } from "./scripts/site-url.mjs";
 
-// The home page in each language, and the language each one is offered to
-// (src/i18n.ts, HREFLANGS). The sitemap lists every one, each with its
-// alternates (hreflang), as Google reads them from a sitemap.
 const PAGES = [
   { path: "/", hreflang: "pt-BR", locale: "pt-BR" },
   { path: "/en/", hreflang: "en", locale: "en" },
@@ -32,8 +29,6 @@ function sitemap(): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }
 
-// Absolute URLs only exist at build time, so they are written into
-// index.html and into the two crawler files here instead of in the app.
 function siteUrl(): Plugin {
   return {
     name: "calibra-site-url",
@@ -55,12 +50,6 @@ function siteUrl(): Plugin {
   };
 }
 
-/**
- * The dev server's stand-in for scripts/prerender.mjs: writes the localized
- * <head> tags (src/head.ts) and the page's language into index.html (English
- * under /en/, French under /fr/, Spanish under /es/), so the dev page reads as
- * the built one. The body still renders in the browser.
- */
 function devHead(): Plugin {
   return {
     name: "calibra-site-dev-head",
@@ -87,7 +76,6 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     react(),
-    // @calibra-facil/ui components use Lingui macros (see src/i18n.ts).
     lingui({
       macroTransform: true,
       configPath: fileURLToPath(
@@ -101,8 +89,6 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   server: {
-    // Extra hostnames the dev server answers to (tunnels, LAN devices),
-    // comma-separated. Localhost always works.
     allowedHosts: (process.env.VITE_DEV_ALLOWED_HOSTS ?? "")
       .split(",")
       .map((host) => host.trim())

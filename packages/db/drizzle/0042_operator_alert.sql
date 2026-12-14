@@ -1,9 +1,3 @@
--- Operator-addressed alerts (operations-console gap #5). The `operator-alerts`
--- cron recomputes proactive risk signals and upserts them here so the team is
--- notified (until now only labs were). `dedupe_key` makes recompute idempotent;
--- alerts whose condition clears are swept; acknowledgement persists. New table —
--- no impact on existing queries.
-
 CREATE TABLE "operator_alert" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text,

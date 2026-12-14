@@ -10,11 +10,6 @@ import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
 import type { PeekCan } from '@/components/list/peek-access'
 import type { CalibrationRequestDetail } from '@/features/requests/types'
 
-/**
- * The request machine's main line (`CALIBRATION_REQUEST_MACHINE`): PENDING →
- * UNDER_REVIEW → APPROVED → CONVERTED. A rejection ends it at the decision,
- * drawn as a blocked "Aprovada" stage with the reason.
- */
 const REQUEST_STAGE_ORDER = [
   'PENDING',
   'UNDER_REVIEW',
@@ -37,7 +32,6 @@ export function requestStages(
     }
     if (index > current) return { id: status, label, state: 'todo' }
     if (rejected) {
-      // The decision went the other way: the stage reads as the outcome.
       return {
         id: status,
         label: CALIBRATION_REQUEST_STATUS.label('REJECTED'),
@@ -52,16 +46,9 @@ export function requestStages(
 export type RequestNextStep = {
   sentence: string
   actionLabel?: string
-  /** Why this role gets no button (it cannot run the command). */
   blockedReason?: string
 }
 
-/**
- * The legal next command of a request for this user, as a sentence and the
- * label of the link to the request page that runs it (approve, reject and
- * convert ask for their details and reasons there, never in the peek). Triage
- * needs `request.update`, conversion `request.convert`: a member only reads.
- */
 export function requestNextStep(
   request: Pick<CalibrationRequestDetail, 'status' | 'items'>,
   can: PeekCan,
@@ -111,7 +98,6 @@ export function requestNextStep(
   }
 }
 
-/** The request's events, newest first, from the timestamps the detail returns. */
 export function requestPeekEvents(
   request: CalibrationRequestDetail,
 ): TimelineEvent[] {

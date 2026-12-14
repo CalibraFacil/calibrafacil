@@ -29,22 +29,13 @@ import {
 } from '@/features/jobs/execution'
 import type { BenchActivePoint } from './active-point'
 
-// ---------------------------------------------------------------------------
-// Points: the rows of each readings table
-// ---------------------------------------------------------------------------
-
-/** One readings table of the worksheet: a step of the rail. */
 export type BenchPointGroup = {
   fieldKey: string
   label: string
-  /** Rows (points) in the table. */
   total: number
-  /** Rows whose every typed reading of an active phase holds a value. */
   complete: number
-  /** Index of the first row still missing a reading, or null. */
   firstIncompleteRow: number | null
   mode: CalibrationPhaseMode
-  /** "Não executado" and no reason yet: the submit refuses it. */
   missingReason: boolean
   required: boolean
 }
@@ -53,11 +44,6 @@ function hasValue(value: unknown) {
   return value !== undefined && value !== null && value !== ''
 }
 
-/**
- * The columns a technician fills on a row in the given phase mode: numeric
- * readings and standard selections, of an active phase. Text columns are
- * notes and never make a point incomplete.
- */
 function rowInputColumns(field: MethodInputField, mode: CalibrationPhaseMode) {
   return (field.columns ?? []).filter((column) => {
     if (column.type !== 'number') return false
@@ -111,10 +97,6 @@ export function benchPointGroups({
     })
 }
 
-// ---------------------------------------------------------------------------
-// The step rail
-// ---------------------------------------------------------------------------
-
 export const BENCH_STEP = {
   preparation: 'preparacao',
   environment: 'ambiente',
@@ -134,22 +116,18 @@ export function fieldKeyOfStep(stepId: string): string | null {
 
 export type BenchStepInput = {
   isEditable: boolean
-  /** The date field the parsed date rejects, null when it is fine. */
   performedAt: string
   performedAtField: 'performedAt' | 'backdateReason' | null
   locationDone: boolean
   selectedStandardCount: number
-  /** Selected standards the submit would refuse (expired, no longer valid). */
   standardProblemCount: number
   missingAssetSpecCount: number
   environment: {
     done: boolean
     warnings: readonly string[]
-    /** "20,1 °C · 48 %UR" when something is recorded. */
     summary: string | null
   }
   pointGroups: readonly BenchPointGroup[]
-  /** Required non-table readings: done/total, null when there are none. */
   scalarReadings: { done: number; total: number } | null
   result: {
     formulaCount: number
@@ -157,9 +135,7 @@ export type BenchStepInput = {
     alertCount: number
   }
   canSubmit: boolean
-  /** `executionSubmitGate().blockedReason`, lower-case sentence. */
   blockedReason: string | null
-  /** Status after submission (REVIEW, APPROVED...): the bench is read-only. */
   submitted: boolean
 }
 
@@ -241,7 +217,6 @@ function environmentStep(input: BenchStepInput): StepDraft {
   const base = { id: BENCH_STEP.environment, label: t`Condições ambientais` }
   const { environment } = input
   if (environment.warnings.length > 0) {
-    // Out of limits is an alert, not a blocker: the submit still runs.
     const summary = environment.summary
     return {
       ...base,
@@ -365,12 +340,6 @@ function submitStep(input: BenchStepInput): StepDraft {
   }
 }
 
-/**
- * The bench steps from the worksheet's state: Preparação · Condições
- * ambientais · one Leituras step per readings table · Resultado · Envio.
- * `currentId` (the step in view) is shown as current unless it is done or
- * blocked, which say more. Without one, the first step not done is current.
- */
 export function buildBenchSteps(
   input: BenchStepInput,
   currentId: string | null,
@@ -393,14 +362,9 @@ export function buildBenchSteps(
   )
 }
 
-// ---------------------------------------------------------------------------
-// Gating: the bottom bar and the submit checklist
-// ---------------------------------------------------------------------------
-
 export type BenchCheck = 'ok' | 'warning' | 'missing'
 
 export type BenchGateSummary = {
-  /** "Pontos 9/11"; for a worksheet without tables, its required readings. */
   progress: { label: 'Pontos' | 'Leituras'; done: number; total: number }
   environment: BenchCheck
   standards: BenchCheck
@@ -454,7 +418,6 @@ export function benchGateSummary({
   }
 }
 
-/** Where a checklist item takes the technician. */
 type BenchTarget =
   | { kind: 'step'; stepId: string; elementId: string }
   | { kind: 'point'; fieldKey: string; rowIndex: number | null }
@@ -475,12 +438,6 @@ export const BENCH_ELEMENT = {
   result: 'bench-result',
 } as const
 
-/**
- * What still blocks "Enviar para revisão", one line per gap, each pointing at
- * the cell or step that fills it. The same items `executionSubmitGate`
- * judges (date, instrument specifications, location, phase reasons, required
- * readings), itemised.
- */
 export function benchSubmitChecklist({
   performedAt,
   performedAtField,
@@ -610,11 +567,6 @@ export function benchSubmitChecklist({
   return items
 }
 
-/**
- * Points still missing readings: not a submit blocker on their own (the
- * method decides which tables are required), listed under the blockers so
- * the technician can jump to them.
- */
 export function benchIncompletePoints(
   pointGroups: readonly BenchPointGroup[],
 ): BenchChecklistItem[] {
@@ -648,10 +600,6 @@ export function benchIncompletePoints(
     })
 }
 
-// ---------------------------------------------------------------------------
-// The live result of the active point
-// ---------------------------------------------------------------------------
-
 type FormulaRole =
   | 'primary_result'
   | 'expanded_uncertainty'
@@ -664,7 +612,6 @@ function roleOf(formula: MethodFormula): string | undefined {
 }
 
 function phaseOf(formula: MethodFormula): 'before' | 'after' | null {
-  // Templates declare `reporting.phase`; the runtime type predates it.
   const reporting = formula.reporting
   const phase =
     reporting && 'phase' in reporting
@@ -683,9 +630,6 @@ function isRowFormulaOf(formula: MethodFormula, fieldKey: string) {
   )
 }
 
-/**
- * "[200,002; 500,014]" as its per-point parts, the engine's own digits.
- */
 function splitPerPoint(displayValue: string): string[] | null {
   const trimmed = displayValue.trim()
   if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return null
@@ -695,7 +639,6 @@ function splitPerPoint(displayValue: string): string[] | null {
     .map((part) => part.trim())
 }
 
-/** The formatted value a per-point result holds at `rowIndex`, or null. */
 export function pointValueText(
   result: FormulaResult | undefined,
   rowIndex: number,
@@ -725,18 +668,6 @@ function withSign(text: string) {
     : text
 }
 
-// ---------------------------------------------------------------------------
-// Preview formatting: the certificate's reporting rule, read-only
-// ---------------------------------------------------------------------------
-
-/**
- * The decimal grid the certificate prints a point on (NIT-DICLA-021 A.6.3,
- * ILAC-P14): U at two significant figures, the value at U's last place. The
- * same arithmetic as `roundMeasurementForReport` in
- * `@calibra-facil/certificate-data` (not a web dependency), on the shared
- * `roundToSignificantDigits`. Null without a usable U: the engine's own
- * digits are kept.
- */
 type ReportGrid = { exponent: number; decimals: number; uncertainty: number }
 
 function reportGrid(uncertainty: number | null): ReportGrid | null {
@@ -753,14 +684,12 @@ function onGrid(value: number, grid: ReportGrid): string {
     grid.exponent > 0
       ? Math.round(value / step) * step
       : Math.round(value * 10 ** grid.decimals) / 10 ** grid.decimals
-  // A value that rounds to zero prints "0,00", never "-0,00".
   return formatNumber(rounded === 0 ? 0 : rounded, {
     decimals: grid.decimals,
     grouping: false,
   })
 }
 
-/** A value on the grid, or the engine's text when either is not a number. */
 function textOnGrid(text: string, grid: ReportGrid | null): string {
   const value = parseNumericValue(text)
   return grid && value !== null ? onGrid(value, grid) : text
@@ -770,24 +699,16 @@ function withUnit(text: string, unit: string | undefined) {
   return `${text}${unit ? ` ${unit}` : ''}`
 }
 
-/** k as the record and the certificate print it: two decimals ("2,00"). */
 function coverageFactorText(text: string): string {
   const value = parseNumericValue(text)
   return value === null ? text : formatNumber(value, { decimals: 2 })
 }
 
-// ---------------------------------------------------------------------------
-// The conformity preview: fails toward "Indeterminado"
-// ---------------------------------------------------------------------------
-
 export type BenchDecision = {
   tone: SignalTone
   label: string
-  /** The comparison behind it, numbers only ("margem +0,004 g · U 0,012 g"). */
   detail?: string
-  /** Why the preview is not definite, in words. */
   note?: string
-  /** From the conformity margin (the record's rule) or the method's verdict. */
   source: 'margin' | 'verdict'
 }
 
@@ -798,12 +719,6 @@ type VerdictWord =
   | 'conforme_condicional'
   | 'nao_conforme_condicional'
 
-/**
- * The verdict texts a method's conformity-verdict formula is known to
- * produce, normalized (accents, case, hyphens and repeated spaces folded).
- * Anything else, a qualified text like "Conforme (fora da zona de guarda)"
- * included, is not guessed at: it reads as Indeterminado.
- */
 const VERDICT_WORDS: Readonly<Record<string, VerdictWord>> = {
   conforme: 'conforme',
   aprovado: 'conforme',
@@ -837,10 +752,6 @@ export function normalizeVerdictText(text: string): string {
     .trim()
 }
 
-/**
- * The method's own verdict text for a point, mapped explicitly. A text the
- * table does not know is shown as the method wrote it, under Indeterminado.
- */
 export function verdictFromText(text: string): Omit<BenchDecision, 'source'> {
   const word = VERDICT_WORDS[normalizeVerdictText(text)]
   switch (word) {
@@ -873,13 +784,6 @@ export function verdictFromText(text: string): Omit<BenchDecision, 'source'> {
   }
 }
 
-/**
- * The verdict a conformity margin m (tolerance minus |error|, ≥ 0 inside)
- * supports under the method's decision rule: exactly `decidePoint` from
- * `@calibra-facil/shared/decision-rule`, the function approval applies, so the
- * preview never disagrees with the official result. A method that declares no
- * rule is judged by simple acceptance, as approval does, and says so in a note.
- */
 export function decisionFromMargin({
   margin,
   expandedUncertainty,
@@ -940,35 +844,22 @@ export function decisionFromMargin({
 }
 
 export type BenchPointReadout = {
-  /** "Ponto 3 de 11 · 2,000 g": names the point. */
   title: string
-  /** The point has no computed value yet. */
   waiting: boolean
   value?: { label: string; text: string; unit?: string }
   uncertainty?: { value: string; unit?: string; k?: string }
   decision?: BenchDecision
-  /** Uncertainty budget components for this point (formula label · value). */
   budget: Array<{ key: string; label: string; text: string; unit?: string }>
 }
 
 type UnitFor = (unit?: string | null) => string | undefined
 
-/** The output keys the record and the portal read the margin from. */
 const MARGIN_OUTPUT_KEYS = new Set([
   'margem_conformidade',
   'margem_conformidade_apos',
   'margem_conformidade_antes',
 ])
 
-/**
- * The active point's result, read from the engine output the bench already
- * computes (`use-execution-calculation`): the point's error (primary result),
- * its expanded uncertainty and coverage factor, and a conformity preview from
- * the method's conformity-verdict formula (mapped explicitly) or its
- * conformity margin under the method's decision rule. Nothing is
- * recalculated; U, k and the error are only rounded as the certificate prints
- * them. The "after adjustment" phase wins over "before", as on the record.
- */
 export function benchPointReadout({
   point,
   field,
@@ -980,12 +871,10 @@ export function benchPointReadout({
 }: {
   point: BenchActivePoint
   field: MethodInputField | undefined
-  /** The table's rows as typed (the nominal comes from them). */
   rows: ReadonlyArray<Record<string, unknown>>
   formulas: readonly MethodFormula[]
   results: Readonly<Record<string, FormulaResult>>
   displayUnitFor: UnitFor
-  /** The method's declared rule (`decisionRuleKindOf`), null when absent. */
   decisionRule?: DecisionRuleKind | null
 }): BenchPointReadout {
   const rowFormulas = formulas.filter((formula) =>
@@ -998,8 +887,6 @@ export function benchPointReadout({
     const phase = phaseOf(formula)
     return phase === 'after' ? 0 : phase === 'before' ? 1 : 2
   }
-  // After adjustment before "before", then an uncertainty reported with the
-  // result before one of the budget.
   const rank = (formula: MethodFormula) =>
     phaseRank(formula) * 2 + Number(groupOf(formula) === 'uncertainty_budget')
   const best = (candidates: MethodFormula[]) =>
@@ -1053,7 +940,6 @@ export function benchPointReadout({
     const margin = marginText === null ? null : parseNumericValue(marginText)
     if (margin !== null && marginText !== null) {
       const marginUnit = displayUnitFor(marginFormula.unit)
-      // U only guards the margin when both are in the same unit.
       const sameUnit = expanded !== undefined && expandedUnit === marginUnit
       decision = {
         ...decisionFromMargin({
@@ -1096,7 +982,6 @@ export function benchPointReadout({
 
   const primaryText = primary ? valueOf(primary) : null
   const primaryUnit = primary ? displayUnitFor(primary.unit) : undefined
-  // The value shares U's grid only when it is in U's unit.
   const valueGrid = primaryUnit === expandedUnit ? grid : null
   const coverageText = coverage ? valueOf(coverage) : null
   return {
@@ -1130,11 +1015,6 @@ function marginDetail(margin: string) {
   return t`margem ${margin}`
 }
 
-/**
- * The point's nominal: the standard value the row holds ("2,000 bar"), when
- * the table names one (a standard-value column or the conventional
- * `valor_padrao`/`nominal` keys).
- */
 function nominalOf(
   field: MethodInputField | undefined,
   row: Record<string, unknown> | undefined,
@@ -1152,10 +1032,6 @@ function nominalOf(
   return `${formatCalibrationValue(value)}${unit ? ` ${unit}` : ''}`
 }
 
-/**
- * The method's decision-rule statement ("Aceitação simples…"), the text the
- * certificate prints, when the snapshot carries one.
- */
 export function decisionRuleStatementOf(methodSnapshot: object): string | null {
   const content =
     'certificateContent' in methodSnapshot
@@ -1172,10 +1048,6 @@ export function decisionRuleStatementOf(methodSnapshot: object): string | null {
   return null
 }
 
-/**
- * The method's declared decision rule (`certificateContent.decisionRuleKind`,
- * the one the approval applies), or null when it declares none.
- */
 export function decisionRuleKindOf(
   methodSnapshot: object,
 ): DecisionRuleKind | null {

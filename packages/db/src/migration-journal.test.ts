@@ -1,13 +1,3 @@
-/**
- * Migration journal hygiene (`drizzle/meta/_journal.json`).
- *
- * drizzle's migrator applies a migration only when its `when` is greater than the `created_at`
- * of the last one applied, so an entry whose `when` is not strictly larger than every entry
- * before it is silently skipped on a database that already has a later one. The journal is
- * hand-written (CLAUDE.md), so nothing else keeps it honest. History is not rewritten: the
- * violations that already exist are listed explicitly below, and everything after them must
- * follow the rule.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -44,12 +34,6 @@ function readJournal(): JournalEntry[] {
   });
 }
 
-/**
- * Entries whose `when` is not above the largest `when` before them. Historical: migrations
- * 0058-0067 were authored on a branch while 0057 carried a later timestamp, and 0072-0076 while
- * 0071 did. The last historical entry is `LAST_HISTORICAL_WHEN_TAG`; every entry after it is held
- * to the strict rule.
- */
 const HISTORICAL_NON_MONOTONIC_WHEN: readonly string[] = [
   "0058_dusty_paibok",
   "0059_youthful_unicorn",
@@ -69,10 +53,6 @@ const HISTORICAL_NON_MONOTONIC_WHEN: readonly string[] = [
 ];
 const LAST_HISTORICAL_WHEN_TAG = "0076_official_sealing_mark_terminology";
 
-/**
- * Migration 0121 was never committed, so from 0122 on `idx` runs one ahead of the array
- * position. This is a fixed historical offset: no further gap may be introduced.
- */
 const FIRST_TAG_AFTER_IDX_GAP = "0122_sync_change_log";
 const IDX_GAP_OFFSET = 1;
 

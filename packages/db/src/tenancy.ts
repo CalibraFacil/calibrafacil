@@ -1,38 +1,11 @@
-/**
- * Tenancy of the data model (row-level security needs an
- * organization on every tenant row).
- *
- * Every table of `schema.ts` is exactly one of:
- *
- *   - TENANT: it carries `organization_id` / `lab_organization_id`, NOT NULL.
- *     Most tenant tables had one from the start; `ORGANIZATION_BACKFILL` lists
- *     the children that gained it in migration 0118 together with the parent the
- *     value was backfilled from (the "parent path" to the organization);
- *   - GLOBAL: it has no organization column on purpose, with the reason in
- *     `GLOBAL_TABLES` (identity, platform plumbing, global catalogs).
- *
- * A new table that is neither fails `tenancy.test.ts`, so the classification
- * cannot silently rot. docs/architecture/tenancy.md is generated from this module
- * and the schema (`pnpm --dir packages/db tenancy:doc`).
- *
- * It only reads drizzle metadata: it never touches a database.
- */
 import { is } from "drizzle-orm";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
 
-/** Column names that scope a row to a laboratory tenant. */
 export const TENANT_COLUMNS = ["organization_id", "lab_organization_id"];
 
-/**
- * Suffix of the composite (parent_id, organization_id) foreign keys that pair a
- * child with its parent's tenant. They repeat the action of the single-column
- * foreign key next to them, so they are an integrity check, not a delete edge:
- * records-retention.ts leaves them out of the delete graph.
- */
 export const TENANT_FK_SUFFIX = "_tenant_fk";
 
-/** Tables without an organization column, and why that is correct. */
 export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
   organization:
     "The tenant root itself: its id is the organization (a CLIENT organization belongs to a portal customer).",
@@ -66,13 +39,6 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
     "Platform-level evidence (sign-ups, impersonation, sign-in events): never purged with an organization.",
 };
 
-/**
- * Tenant tables created by migrations AFTER 0118. They are born with
- * `organization_id` (NOT NULL, RESTRICT) and, where they point at a tenant
- * parent, with the same composite (parent_id, organization_id) key, but they are
- * not part of 0118's backfill: its specs and its emulation of the database as it
- * was before the migration leave them out.
- */
 export const CREATED_AFTER_0118: readonly string[] = [
   "automatic_send_open_order",
   "certificate_input",
@@ -80,16 +46,6 @@ export const CREATED_AFTER_0118: readonly string[] = [
   "reference_standard_calibration",
 ];
 
-/**
- * Tenant children that gained `organization_id` in migration 0118. `column` is
- * the child column that points at `parent` (its `id`); `parentOrgColumn` is the
- * parent's own organization column the value was backfilled from. A `soft`
- * child points at its entity without a foreign key (append-only audit logs: the
- * row survives the deletion of the entity it documents).
- *
- * Order matters: a parent is listed before its children (the migration
- * backfills in this order).
- */
 export type OrganizationBackfill = {
   table: string;
   column: string;
@@ -99,7 +55,6 @@ export type OrganizationBackfill = {
 };
 
 export const ORGANIZATION_BACKFILL: readonly OrganizationBackfill[] = [
-  // finance
   {
     table: "receivable_installment",
     column: "document_id",
@@ -136,7 +91,6 @@ export const ORGANIZATION_BACKFILL: readonly OrganizationBackfill[] = [
     parent: "commercial_agreement",
     parentOrgColumn: "organization_id",
   },
-  // technical records
   {
     table: "job_standard",
     column: "job_id",
@@ -155,7 +109,6 @@ export const ORGANIZATION_BACKFILL: readonly OrganizationBackfill[] = [
     parent: "calibration_request",
     parentOrgColumn: "organization_id",
   },
-  // service orders
   {
     table: "service_order_asset_snapshot",
     column: "service_order_id",
@@ -228,7 +181,6 @@ export const ORGANIZATION_BACKFILL: readonly OrganizationBackfill[] = [
     parent: "service_order",
     parentOrgColumn: "organization_id",
   },
-  // audit logs: soft reference to the entity they document
   {
     table: "asset_audit_log",
     column: "asset_id",
@@ -353,16 +305,13 @@ export type ReferentialAction =
 type TenantColumn = {
   name: string;
   notNull: boolean;
-  /** Foreign key of this column to `organization`, when it has one. */
   organizationFk: ReferentialAction | null;
-  /** A non-partial index led by this column exists. */
   indexed: boolean;
 };
 
 type CompositeTenantKey = {
   name: string;
   table: string;
-  /** The child's pointer column (the second column of the pair). */
   column: string;
   parent: string;
   parentOrgColumn: string;
@@ -373,7 +322,6 @@ export type TableTenancy = {
   name: string;
   columns: readonly string[];
   tenantColumns: readonly TenantColumn[];
-  /** Foreign keys that are not tenant pairs, single column only. */
   singleForeignKeys: readonly {
     column: string;
     parent: string;
@@ -381,7 +329,6 @@ export type TableTenancy = {
     nullable: boolean;
   }[];
   compositeKeys: readonly CompositeTenantKey[];
-  /** `UNIQUE (id, <org column>)` constraints: targets of composite keys. */
   orgIdUniques: readonly { name: string; orgColumn: string }[];
 };
 
@@ -496,8 +443,6 @@ function readTenancy(): readonly TableTenancy[] {
       orgIdUniques,
     });
   }
-  // A (id, organization) unique that no tenant key points at (the integration_*
-  // composite keys have their own) is not part of this design.
   const pairingParents = new Set(
     tables.flatMap((table) => table.compositeKeys.map((key) => key.parent)),
   );
@@ -520,15 +465,10 @@ export function tenancyOf(table: string): TableTenancy | undefined {
 }
 
 export type Classification = {
-  /** Tables carrying an organization column. */
   tenant: readonly TableTenancy[];
-  /** Tables without one, classified GLOBAL with a reason. */
   global: readonly { table: TableTenancy; reason: string }[];
-  /** Without an organization column and not classified: must be empty. */
   unclassified: readonly string[];
-  /** Classified GLOBAL although they carry an organization column: must be empty. */
   staleGlobal: readonly string[];
-  /** Classified GLOBAL but absent from the schema: must be empty. */
   unknownGlobal: readonly string[];
 };
 
@@ -555,10 +495,6 @@ export function classifyTables(): Classification {
   return { tenant, global, unclassified, staleGlobal, unknownGlobal };
 }
 
-/**
- * Chain from a backfilled table to a table with a native organization column:
- * `payment_receipt -> receivable_installment -> billing_document`.
- */
 export function parentPathOf(table: string): readonly string[] {
   const path = [table];
   let current = ORGANIZATION_BACKFILL.find((entry) => entry.table === table);
@@ -570,12 +506,6 @@ export function parentPathOf(table: string): readonly string[] {
   return path;
 }
 
-/**
- * Foreign keys of a backfilled table that point at another tenant table through
- * a column that is set NULL when the target is deleted: no composite key can pair
- * them (a composite SET NULL would also null `organization_id`), so they stay a
- * single-column reference.
- */
 export function unpairedPointers(): readonly {
   table: string;
   column: string;

@@ -18,8 +18,6 @@ import { revealAnchor } from '@/lib/reveal-anchor'
 
 const dangerRoute: SettingsNavRouteId = '/dashboard/settings/danger'
 
-// The app's one active-state language (see NAV_ITEM_ACTIVE_CLASS in the
-// sidebar): a quiet neutral fill and full-strength text at medium weight.
 function navItemClass(isActive: boolean) {
   return cn(
     'flex min-h-8 items-center gap-2.5 rounded-lg px-2.5 py-1 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
@@ -29,18 +27,6 @@ function navItemClass(isActive: boolean) {
   )
 }
 
-/**
- * The settings navigation (spec §2.6): groups, each with its pages, and a
- * search that finds pages and individual settings.
- *
- * Only the group of the page on screen is open, the others fold to their
- * title and open on click, so ~20 pages stay a short list. "Zona de perigo"
- * is pinned under the list. Whoever does not manage the laboratory sees only
- * the personal group (spec §2.5; the pages stay guarded on the server).
- *
- * `onNavigate` lets a host that shows the nav in a disclosure (a phone) close
- * it once a page is chosen.
- */
 export function SettingsNav({
   onNavigate,
   className,
@@ -67,8 +53,6 @@ export function SettingsNav({
   const activeGroupId = groups.find((group) =>
     group.items.some((item) => pathname.startsWith(item.to)),
   )?.id
-  // What the person opened or closed by hand; a group nobody touched is open
-  // exactly while it holds the page on screen.
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({})
   const isOpen = (id: string) => toggled[id] ?? id === activeGroupId
 
@@ -82,11 +66,7 @@ export function SettingsNav({
     onNavigate?.()
   }
   const openResult = (result: SettingsSearchResult) => {
-    // Already at that address (the same result picked again after scrolling
-    // away): the URL won't change, so nothing would remount the scroller.
     if (result.anchor && pathname === result.to && hash === result.anchor) {
-      // Commit the close first: below `xl` the nav is a disclosure above the
-      // page, and measuring before it folds lands the section off screen.
       flushSync(visit)
       revealAnchor(result.anchor)
       return
@@ -140,8 +120,6 @@ export function SettingsNav({
                   to={result.to}
                   hash={result.anchor}
                   onClick={(event) => {
-                    // The same address again: the link would not navigate,
-                    // so reveal it the way Enter does.
                     if (
                       result.anchor &&
                       pathname === result.to &&

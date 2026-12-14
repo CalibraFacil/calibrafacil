@@ -3,9 +3,6 @@ import { publicApiResourceRef } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 import { resolvePublicApiUnitScope } from "../../public-api";
 
-// Each resolver reads in the caller's org-bound transaction (`executor`) or in
-// one of its own. A handler already inside a transaction passes its handle, so
-// it never holds a second connection while it waits for another.
 export async function resolveUnitIdForWrite(
   params: {
     organizationId: string;

@@ -1,46 +1,3 @@
-/**
- * capa.int.spec.ts — Real-DB + real-RBAC integration tests for the ISO 17025
- * §8.2 / §10.2 Corrective Action (CAPA) workflow.
- *
- * Only the better-auth session is mocked (see test/integration/setup.ts).
- * requireLabAuth → requireOrganization → withLabPermission all run for real
- * against the seeded Postgres. No notifications or background jobs to mock:
- * capa.ts dispatches neither.
- *
- * Oracle-gated: tests assert the INTENDED ISO behaviour. Any deviation is
- * escalated rather than worked around.
- *
- * REQ-CAPA-001  Tenant isolation: org A cannot act on or read org B's CAPAs
- * REQ-CAPA-002  Strict state machine: happy lifecycle + out-of-order → 400
- * REQ-CAPA-003  RBAC: verify/close as technician → 403; implement → 200
- * REQ-CAPA-004  Immutable once CLOSED: PUT/verify/close → 400
- * REQ-CAPA-005  OPEN→INVESTIGATION auto-transition via rootCauseAnalysis
- * REQ-CAPA-006  Unauthenticated verify/close → 401
- *
- * REQ-CAPA-007  Separation of duties: the CAPA's owner (responsibleId) and the
- *               person who implemented it cannot verify its effectiveness
- *               (403 self_approval_blocked); an independent admin can.
- *
- * REQ-CAPA-010  One definition of overdue: the list's ?overdue filter, its
- *               summary count, each row's isOverdue and the dashboard aggregate
- *               agree (VERIFICATION and CLOSED are never overdue).
- *
- * REQ-CAPA-008  Q50: anyone who was EVER the responsible person (audit history of
- *               responsibleId, not only the current owner) is not independent;
- *               reassign-then-verify is blocked.
- * REQ-CAPA-009  Q50: a lab with a single eligible verifier lets that person
- *               verify only with a written justification (min length), recorded
- *               in the row, the audit entry and the DTO as
- *               verification_independence: waived_single_verifier; a lab with
- *               another eligible verifier never waives; an independent verifier
- *               is flagged "independent".
- *
- * IDENTITY-SEPARATION NOTE:
- *   Verification is identity-checked (REQ-CAPA-007). Closing a CAPA is still
- *   role-based only: the person who verified may close. ISO §8.2.3 independence
- *   of the closure remains flagged for human review.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { capaRouter } from "./capa";
 import { db } from "@calibra-facil/db";
@@ -59,13 +16,8 @@ import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { inSequence } from "../../../../test/integration/in-sequence";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
 const JSON_HEADERS = { "content-type": "application/json" } as const;
 
-// Valid payload for POST / (satisfies CreateCapaSchema)
 function makeCreatePayload(params: {
   responsibleId: string;
   title?: string;
@@ -90,12 +42,6 @@ function makeCreatePayload(params: {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Inline domain seed helper — NOT added to the shared seed.ts
-// ---------------------------------------------------------------------------
-
-/** Insert a correctiveAction row directly so tests can preset any status,
- *  including CLOSED, bypassing route validation. */
 async function seedCapa(params: {
   capaNumber: string;
   organizationId: string;
@@ -122,8 +68,6 @@ async function seedCapa(params: {
         category: "procedure",
         status: params.status ?? "OPEN",
         dueDate: params.dueDate ?? null,
-        // Past OPEN/INVESTIGATION a CAPA has an implementation on record, as
-        // the implement route leaves it.
         ...(params.status === "IMPLEMENTATION" ||
         params.status === "VERIFICATION" ||
         params.status === "CLOSED"
@@ -140,18 +84,11 @@ async function seedCapa(params: {
   return row.id;
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // =========================================================================
-  // REQ-CAPA-001  Tenant isolation
-  // =========================================================================
   it("REQ-CAPA-001: org A cannot GET, verify, or close org B's CAPA; GET / returns only org A's CAPAs with definite count", async () => {
     const orgA = await seedOrg({
       orgId: "org-a",
@@ -164,7 +101,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
       role: "admin",
     });
 
-    // Seed 2 CAPAs for org A, 1 for org B
     await seedCapa({
       capaNumber: "CAPA-A-0001",
       organizationId: orgA.orgId,
@@ -186,7 +122,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
 
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
 
-    // --- list: expect exactly 2 (org A's) ---
     const listRes = await capaRouter.request("/", { headers: JSON_HEADERS });
     expect(listRes.status).toBe(200);
     const listBody = await listRes.json();
@@ -198,13 +133,11 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(capaNumbers).toContain("CAPA-A-0002");
     expect(capaNumbers).not.toContain("CAPA-B-0001");
 
-    // --- GET org B's CAPA → 404 (no cross-tenant read) ---
     const getRes = await capaRouter.request(`/${bCapaId}`, {
       headers: JSON_HEADERS,
     });
     expect(getRes.status).toBe(404);
 
-    // --- verify org B's CAPA → 404 (org scope blocks it before state check) ---
     const verifyRes = await capaRouter.request(`/${bCapaId}/verify`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -215,7 +148,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(verifyRes.status).toBe(404);
 
-    // --- close org B's CAPA → 404 ---
     const closeRes = await capaRouter.request(`/${bCapaId}/close`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -223,7 +155,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(closeRes.status).toBe(404);
 
-    // --- DB: org B's CAPA is untouched (still IMPLEMENTATION) ---
     const [bRow] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
@@ -231,9 +162,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(bRow?.status).toBe("IMPLEMENTATION");
   });
 
-  // =========================================================================
-  // REQ-CAPA-002  Strict state machine
-  // =========================================================================
   it("REQ-CAPA-002: strict state machine — out-of-order transitions → 400; full happy lifecycle DB-verified", async () => {
     const org = await seedOrg({
       orgId: "org-sm",
@@ -242,7 +170,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // --- 2a: verify on OPEN → 400 (must be IMPLEMENTATION) ---
     const openId = await seedCapa({
       capaNumber: "CAPA-SM-OPEN",
       organizationId: org.orgId,
@@ -262,14 +189,12 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     const verifyOpenBody = await verifyOpenRes.json();
     expect(verifyOpenBody.error).toMatch(/IMPLEMENTATION/i);
 
-    // DB unchanged
     const [openRow] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
       .where(eq(correctiveAction.id, openId));
     expect(openRow?.status).toBe("OPEN");
 
-    // --- 2b: close on IMPLEMENTATION → 400 (must be VERIFICATION) ---
     const implId = await seedCapa({
       capaNumber: "CAPA-SM-IMPL",
       organizationId: org.orgId,
@@ -286,14 +211,12 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     const closeImplBody = await closeImplRes.json();
     expect(closeImplBody.error).toMatch(/VERIFICATION/i);
 
-    // DB unchanged
     const [implRow] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
       .where(eq(correctiveAction.id, implId));
     expect(implRow?.status).toBe("IMPLEMENTATION");
 
-    // --- 2c: OPEN → close directly → 400 (must be VERIFICATION) ---
     const open2Id = await seedCapa({
       capaNumber: "CAPA-SM-JUMP",
       organizationId: org.orgId,
@@ -308,14 +231,12 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(jumpCloseRes.status).toBe(400);
 
-    // DB unchanged
     const [jumpRow] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
       .where(eq(correctiveAction.id, open2Id));
     expect(jumpRow?.status).toBe("OPEN");
 
-    // --- 2d: full happy lifecycle: OPEN → implement → verify → close ---
     const lifecycleId = await seedCapa({
       capaNumber: "CAPA-SM-HAPPY",
       organizationId: org.orgId,
@@ -323,7 +244,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
       status: "OPEN",
     });
 
-    // implement (OPEN → IMPLEMENTATION)
     const implRes = await capaRouter.request(`/${lifecycleId}/implement`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -336,16 +256,12 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     const implBody = await implRes.json();
     expect(implBody.data.status).toBe("IMPLEMENTATION");
 
-    // DB check
     const [afterImpl] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
       .where(eq(correctiveAction.id, lifecycleId));
     expect(afterImpl?.status).toBe("IMPLEMENTATION");
 
-    // verify (IMPLEMENTATION → VERIFICATION, verifiedBy set). Separation of
-    // duties: the person who implemented the CAPA does not verify it, so a
-    // second admin takes over for verification and closure.
     const verifier = await seedExtraMember({
       orgId: org.orgId,
       userId: "user-capa-verifier",
@@ -366,7 +282,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(verifyBody2.data.status).toBe("VERIFICATION");
     expect(verifyBody2.data.verifiedBy).toBe(verifier.userId);
 
-    // DB check
     const [afterVerify] = await db
       .select({
         status: correctiveAction.status,
@@ -377,7 +292,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(afterVerify?.status).toBe("VERIFICATION");
     expect(afterVerify?.verifiedBy).toBe(verifier.userId);
 
-    // close (VERIFICATION → CLOSED, closedBy set)
     const closeRes2 = await capaRouter.request(`/${lifecycleId}/close`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -390,7 +304,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(closeBody2.data.status).toBe("CLOSED");
     expect(closeBody2.data.closedBy).toBe(verifier.userId);
 
-    // DB check
     const [afterClose] = await db
       .select({
         status: correctiveAction.status,
@@ -402,9 +315,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(afterClose?.closedBy).toBe(verifier.userId);
   });
 
-  // =========================================================================
-  // REQ-CAPA-003  RBAC
-  // =========================================================================
   it("REQ-CAPA-003: technician → 403 on verify/close, 200 on implement; member → 403 create/update; operator → 403 create/update", async () => {
     const adminOrg = await seedOrg({
       orgId: "org-rbac",
@@ -412,7 +322,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
       role: "admin",
     });
 
-    // Add technician, member, and operator to the same org
     const techId = "user-rbac-tech";
     const membId = "user-rbac-memb";
     const opId = "user-rbac-op";
@@ -436,7 +345,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
       });
     }
 
-    // Seed a CAPA in IMPLEMENTATION for verify/close attempts
     const implCapaId = await seedCapa({
       capaNumber: "CAPA-RBAC-IMPL",
       organizationId: adminOrg.orgId,
@@ -444,7 +352,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
       status: "IMPLEMENTATION",
     });
 
-    // Seed a CAPA in OPEN for implement attempt
     const openCapaId = await seedCapa({
       capaNumber: "CAPA-RBAC-OPEN",
       organizationId: adminOrg.orgId,
@@ -452,7 +359,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
       status: "OPEN",
     });
 
-    // --- technician cannot verify → 403 ---
     loginAs({ userId: techId, organizationId: adminOrg.orgId });
     const techVerifyRes = await capaRouter.request(`/${implCapaId}/verify`, {
       method: "POST",
@@ -465,7 +371,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(techVerifyRes.status, "technician verify must be 403").toBe(403);
 
-    // --- technician cannot close → 403 (seed VERIFICATION state for this test) ---
     const verifCapaId = await seedCapa({
       capaNumber: "CAPA-RBAC-VERIF",
       organizationId: adminOrg.orgId,
@@ -482,7 +387,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(techCloseRes.status, "technician close must be 403").toBe(403);
 
-    // --- technician CAN implement → 200 ---
     const techImplRes = await capaRouter.request(`/${openCapaId}/implement`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -495,14 +399,12 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     const techImplBody = await techImplRes.json();
     expect(techImplBody.data.status).toBe("IMPLEMENTATION");
 
-    // DB: status transitioned
     const [techImplRow] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
       .where(eq(correctiveAction.id, openCapaId));
     expect(techImplRow?.status).toBe("IMPLEMENTATION");
 
-    // --- member cannot create → 403 ---
     loginAs({ userId: membId, organizationId: adminOrg.orgId });
     const membCreateRes = await capaRouter.request("/", {
       method: "POST",
@@ -511,7 +413,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(membCreateRes.status, "member create must be 403").toBe(403);
 
-    // --- member cannot update → 403 ---
     const membUpdateRes = await capaRouter.request(`/${implCapaId}`, {
       method: "PUT",
       headers: JSON_HEADERS,
@@ -519,7 +420,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(membUpdateRes.status, "member update must be 403").toBe(403);
 
-    // --- operator cannot create → 403 ---
     loginAs({ userId: opId, organizationId: adminOrg.orgId });
     const opCreateRes = await capaRouter.request("/", {
       method: "POST",
@@ -528,7 +428,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(opCreateRes.status, "operator create must be 403").toBe(403);
 
-    // --- operator cannot update → 403 ---
     const opUpdateRes = await capaRouter.request(`/${implCapaId}`, {
       method: "PUT",
       headers: JSON_HEADERS,
@@ -537,9 +436,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(opUpdateRes.status, "operator update must be 403").toBe(403);
   });
 
-  // =========================================================================
-  // REQ-CAPA-004  Immutable once CLOSED
-  // =========================================================================
   it("REQ-CAPA-004: PUT a CLOSED CAPA → 400 + DB still CLOSED; verify/close on CLOSED → 400 (state guard)", async () => {
     const org = await seedOrg({
       orgId: "org-imm",
@@ -555,7 +451,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
       status: "CLOSED",
     });
 
-    // --- PUT a CLOSED CAPA → 400 ---
     const putRes = await capaRouter.request(`/${closedId}`, {
       method: "PUT",
       headers: JSON_HEADERS,
@@ -567,14 +462,12 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     const putBody = await putRes.json();
     expect(putBody.error).toMatch(/fechada|CLOSED/i);
 
-    // DB still CLOSED
     const [afterPut] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
       .where(eq(correctiveAction.id, closedId));
     expect(afterPut?.status).toBe("CLOSED");
 
-    // --- verify on CLOSED → 400 (status !== IMPLEMENTATION) ---
     const verifyClosedRes = await capaRouter.request(`/${closedId}/verify`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -586,14 +479,12 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(verifyClosedRes.status).toBe(400);
 
-    // DB still CLOSED
     const [afterVerify] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
       .where(eq(correctiveAction.id, closedId));
     expect(afterVerify?.status).toBe("CLOSED");
 
-    // --- close on CLOSED → 400 (status !== VERIFICATION) ---
     const closeClosedRes = await capaRouter.request(`/${closedId}/close`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -603,7 +494,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     });
     expect(closeClosedRes.status).toBe(400);
 
-    // DB still CLOSED
     const [afterClose] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
@@ -611,9 +501,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(afterClose?.status).toBe("CLOSED");
   });
 
-  // =========================================================================
-  // REQ-CAPA-005  OPEN→INVESTIGATION auto-transition
-  // =========================================================================
   it("REQ-CAPA-005: PUT with rootCauseAnalysis on an OPEN CAPA (technician) → 200 + status INVESTIGATION (DB-verified)", async () => {
     const adminOrg = await seedOrg({
       orgId: "org-inv",
@@ -621,7 +508,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
       role: "admin",
     });
 
-    // Add a technician
     const techId = "user-inv-tech";
     await db.insert(user).values({
       id: techId,
@@ -657,7 +543,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     const putBody = await putRes.json();
     expect(putBody.status).toBe("INVESTIGATION");
 
-    // DB verification
     const [row] = await db
       .select({ status: correctiveAction.status })
       .from(correctiveAction)
@@ -665,9 +550,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
     expect(row?.status).toBe("INVESTIGATION");
   });
 
-  // =========================================================================
-  // REQ-CAPA-006  Unauthenticated verify/close → 401
-  // =========================================================================
   it("REQ-CAPA-006: unauthenticated verify and close requests → 401", async () => {
     logout();
 
@@ -690,11 +572,6 @@ describe("capaRouter — ISO 17025 §8.2 CAPA workflow (real DB + real RBAC)", (
   });
 });
 
-// ---------------------------------------------------------------------------
-// Foreign-id (tenant-refs) guard: the CAPA responsible must be a member of the
-// caller's organization — otherwise GET /:id would resolve (and return) another
-// tenant's user name through `responsibleName`.
-// ---------------------------------------------------------------------------
 describe("capaRouter — responsibleId is tenant-scoped", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -766,9 +643,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
     expect(row?.responsibleId).toBeNull();
   });
 
-  // =========================================================================
-  // REQ-CAPA-007  Separation of duties on effectiveness verification
-  // =========================================================================
   it("REQ-CAPA-007: the owner and the implementer cannot verify; an independent admin can", async () => {
     const org = await seedOrg({
       orgId: "org-sod",
@@ -807,7 +681,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
     if (!row) throw new Error("seed failed");
     const id = row.id;
 
-    // The implementer records the implementation...
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const implementRes = await capaRouter.request(`/${id}/implement`, {
       method: "POST",
@@ -834,7 +707,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
       expect(after).toEqual({ status: "IMPLEMENTATION", verifiedBy: null });
     };
 
-    // ...and cannot verify it.
     const implementerVerify = await capaRouter.request(`/${id}/verify`, {
       method: "POST",
       headers: JSON_HEADERS,
@@ -844,7 +716,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
     expect((await implementerVerify.json()).code).toBe("self_approval_blocked");
     await stillImplemented();
 
-    // The owner (responsibleId) cannot verify it either.
     loginAs({ userId: owner.userId, organizationId: org.orgId });
     const ownerVerify = await capaRouter.request(`/${id}/verify`, {
       method: "POST",
@@ -855,7 +726,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
     expect((await ownerVerify.json()).code).toBe("self_approval_blocked");
     await stillImplemented();
 
-    // An independent admin can.
     loginAs({ userId: independent.userId, organizationId: org.orgId });
     const independentVerify = await capaRouter.request(`/${id}/verify`, {
       method: "POST",
@@ -876,9 +746,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
     });
   });
 
-  // =========================================================================
-  // REQ-CAPA-008  Anyone who was ever responsible is not independent
-  // =========================================================================
   it("REQ-CAPA-008: reassigning the CAPA does not make the former owner independent; an admin who never touched it can verify", async () => {
     const creator = await seedOrg({
       orgId: "org-hist",
@@ -905,7 +772,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
     expect(created.status).toBe(201);
     const id: number = (await created.json()).id;
 
-    // Ownership moves to the second admin, who also implements it.
     const reassigned = await capaRouter.request(`/${id}`, {
       method: "PUT",
       headers: JSON_HEADERS,
@@ -930,8 +796,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
       effectivenessConfirmed: true,
       verificationNotes: "Eficácia confirmada em auditoria interna posterior.",
     });
-    // The FIRST owner is no longer `responsibleId`, but the audit history names
-    // them: blocked. So is the current owner/implementer.
     const refusals = await inSequence(
       [first.userId, second.userId],
       async (blocked) => {
@@ -947,13 +811,11 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
     for (const refusal of refusals) {
       expect(refusal.status).toBe(403);
       expect(refusal.body.code).toBe("self_approval_blocked");
-      // Another eligible verifier exists, so no waiver is on offer.
       expect(refusal.body.details).toEqual({
         independence_waiver_available: false,
       });
     }
 
-    // The creator (never responsible, never implemented) is independent.
     loginAs({ userId: creator.userId, organizationId: creator.orgId });
     const verified = await capaRouter.request(`/${id}/verify`, {
       method: "POST",
@@ -976,16 +838,12 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
     });
   });
 
-  // =========================================================================
-  // REQ-CAPA-009  The sole eligible verifier may verify with a justification
-  // =========================================================================
   it("REQ-CAPA-009: a lab with one eligible verifier needs a written justification; a normal lab never waives", async () => {
     const sole = await seedOrg({
       orgId: "org-sole",
       userId: "user-sole-admin",
       role: "admin",
     });
-    // Neither a technician (cannot verify) nor a banned admin is an alternative.
     await seedExtraMember({
       orgId: sole.orgId,
       userId: "user-sole-technician",
@@ -1038,14 +896,12 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
         }),
       });
 
-    // No justification: refused, and the response says a waiver is available.
     const noJustification = await verify({});
     expect(noJustification.status).toBe(403);
     const refusal = await noJustification.json();
     expect(refusal.code).toBe("self_approval_blocked");
     expect(refusal.details).toEqual({ independence_waiver_available: true });
 
-    // A justification below the minimum length is a validation error.
     expect((await verify({ independenceJustification: "só eu" })).status).toBe(
       400,
     );
@@ -1068,7 +924,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
       verificationIndependenceJustification: justification,
     });
 
-    // The CAPA DTO carries it.
     const detail = await capaRouter.request(`/${capaId}`, {
       headers: JSON_HEADERS,
     });
@@ -1077,7 +932,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
       verificationIndependenceJustification: justification,
     });
 
-    // The audit entry records the flag and the justification.
     const audit = await db
       .select({ changes: correctiveActionAuditLog.changes })
       .from(correctiveActionAuditLog)
@@ -1089,9 +943,6 @@ describe("capaRouter — responsibleId is tenant-scoped", () => {
       }),
     );
 
-    // A normal lab: with another eligible admin the owner is refused even WITH a
-    // justification, and an independent verifier is flagged "independent" (the
-    // justification, if sent, is not kept).
     const normal = await seedOrg({
       orgId: "org-normal",
       userId: "user-normal-owner",
@@ -1240,11 +1091,6 @@ describe("capaRouter — one create schema (strict payload)", () => {
   });
 });
 
-/**
- * A calendar day as the date picker stores it: local midnight in Sao Paulo
- * (03:00Z). A UTC browser stores the day's UTC midnight instead; both name the
- * same calendar day.
- */
 function localMidnight(day: Date): Date {
   return new Date(day.getTime() + 3 * 60 * 60 * 1000);
 }
@@ -1272,7 +1118,6 @@ describe("capaRouter — one definition of overdue", () => {
       });
     await seed("CAPA-LATE-OPEN", "OPEN", yesterday);
     await seed("CAPA-LATE-IMPL", "IMPLEMENTATION", yesterday);
-    // The effectiveness is already confirmed: only the close is pending.
     await seed("CAPA-LATE-VERIF", "VERIFICATION", yesterday);
     await seed("CAPA-LATE-CLOSED", "CLOSED", yesterday);
     await seed("CAPA-ON-TIME", "OPEN", nextWeek);

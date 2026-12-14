@@ -70,8 +70,6 @@ describe("local server database ownership", () => {
   });
 
   it("refuses to start against another account's database", () => {
-    // The exposure: on a shared workstation, account B must not be served
-    // account A's calibration records because the file happened to be there.
     const dbPath = createTempDatabasePath();
     const seeded = openLocalDatabase({ filePath: dbPath });
     claimLocalDatabase(seeded, {
@@ -111,8 +109,6 @@ describe("local server database ownership", () => {
   });
 
   it("leaves dev and test runs without an identity alone", () => {
-    // `pnpm dev` has no signed-in account; requiring one would make the
-    // local server unstartable outside the packaged app.
     const dbPath = createTempDatabasePath();
 
     const instance = createLocalServerFromConfig(
@@ -131,7 +127,6 @@ describe("resolveLocalServerDbPath", () => {
   });
 
   it("uses the explicit path for a run with no identity", () => {
-    // `pnpm dev` and the test suites have no signed-in account.
     expect(
       resolveLocalServerDbPath({
         ...base,
@@ -143,8 +138,6 @@ describe("resolveLocalServerDbPath", () => {
   });
 
   it("derives a partitioned path, ignoring a stale explicit one", () => {
-    // The host passing a stale dbPath beside a fresh identity is exactly the
-    // mistake this removes: the two cannot disagree if only one is used.
     const derived = resolveLocalServerDbPath({
       ...base,
       dataRoot: "/tmp/root",
@@ -190,9 +183,6 @@ describe("resolveLocalServerDbPath", () => {
 
 describe("packaged builds require a partition", () => {
   it("refuses to open an unpartitioned database", () => {
-    // The dev-only convenience of a database belonging to nobody must not be
-    // reachable in a packaged build, where "nobody" means "whoever opens the
-    // app next".
     const dbPath = createTempDatabasePath();
 
     expect(() =>
@@ -240,8 +230,6 @@ describe("packaged builds require a partition", () => {
   });
 
   it("leaves dev and test runs alone", () => {
-    // Without the flag, an unpartitioned server is still allowed — that is
-    // what `pnpm dev` and these suites rely on.
     const dbPath = createTempDatabasePath();
 
     expect(() =>

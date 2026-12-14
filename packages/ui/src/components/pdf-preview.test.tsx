@@ -17,8 +17,6 @@ import type {
   PdfRenderTask,
 } from "./pdf-document";
 
-// pdf.js itself never loads here: the lazy runtime is replaced by a fake
-// document whose pages "render" synchronously.
 const runtime = vi.hoisted(() => ({
   openPdfDocument: vi.fn<(data: Uint8Array) => Promise<PdfDocumentHandle>>(),
 }));
@@ -72,7 +70,6 @@ beforeEach(() => {
     async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 }),
   );
   vi.stubGlobal("fetch", fetchMock);
-  // jsdom lays nothing out: give every element a width so fit-to-width works.
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(832);
   Element.prototype.scrollTo = vi.fn();
 });
@@ -109,7 +106,6 @@ describe("PdfThumbnail", () => {
     });
     await waitFor(() => expect(button).toHaveProperty("disabled", false));
     expect(screen.getByText("3 páginas")).toBeTruthy();
-    // Fit to width: 832 px across a 595 pt page.
     expect(pages[0]?.render).toHaveBeenCalledWith(
       expect.any(HTMLCanvasElement),
       832 / 595,
@@ -212,7 +208,6 @@ describe("PdfViewer", () => {
     expect(
       within(dialog).getAllByRole("region", { name: /Página \d de 3/ }),
     ).toHaveLength(3);
-    // 832 − 2 × 16 gutter, across 595 pt.
     const fit = 800 / 595;
     for (const page of pages) {
       expect(page.render).toHaveBeenCalledWith(

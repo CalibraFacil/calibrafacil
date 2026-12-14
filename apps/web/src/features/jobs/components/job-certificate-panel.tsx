@@ -13,17 +13,6 @@ import type { IssuedRecordActions } from '@/features/jobs/components/issued-reco
 import { jobRouteId } from '@/lib/route-identifiers'
 import type { ApprovedJobRecordData } from '@/features/jobs/detail-model'
 
-/**
- * The Certificado stage of an issued calibration (direction B): the
- * certificate as ONE compact row above the evidence it states, so the
- * results stay in the first screen: its name (a link to the certificate's
- * own record, where the document is drawn page by page and its release to
- * the customer lives), the one fact the PDF states that the page does not
- * (the accreditation seal), and ONE action, the label (a menu: thermal printer or the QR PDF). Read-only and
- * without repeats: the download is the record's primary (in the rail), what
- * may change it (retificação) is the rail's sentence and the `⋯` panel, when
- * and by whom it was issued is the Atividade.
- */
 export function JobCertificatePanel({
   job,
   seal,
@@ -33,7 +22,6 @@ export function JobCertificatePanel({
   seal: {
     accredited: boolean
     withheldReason: string | null
-    /** Cgcre (the seal) or another body (the accreditation as text). */
     usesSeal: boolean
   }
   actions: IssuedRecordActions
@@ -65,8 +53,6 @@ export function JobCertificatePanel({
               {job.certificateName ?? t`Certificado ${code}`}
             </Link>
           </h2>
-          {/* One line; why the seal is withheld is its tooltip (the
-              certificate record and the settings say it in full). */}
           <p
             className="truncate text-muted-foreground text-sm"
             title={
@@ -87,7 +73,6 @@ export function JobCertificatePanel({
                 : t`sem a acreditação`}
           </p>
         </div>
-        {/* On a phone the action wraps to its own row, full width. */}
         <div className="shrink-0 max-sm:basis-full">
           <LabelMenuButton
             jobId={job.id}
@@ -112,7 +97,6 @@ export function JobCertificatePanel({
   )
 }
 
-/** The Certificado stage while the PDF renders after the approval. */
 export function JobCertificateRendering() {
   return (
     <Card>
@@ -132,11 +116,6 @@ export function JobCertificateRendering() {
   )
 }
 
-/**
- * What the PDF is: "assinado" only when the server says it carries an
- * ICP-Brasil signature; a PDF issued without an A1 certificate says so, as
- * the public verification page does.
- */
 export function certificatePdfLabel(
   job: Pick<ApprovedJobRecordData, 'certificateUrl' | 'certificateSigned'>,
 ): string {

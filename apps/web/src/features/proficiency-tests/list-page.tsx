@@ -158,8 +158,6 @@ export function ProficiencyTestListPage() {
       summary.questionable +
       summary.unsatisfactory
     : 0
-  // The segment counts are the laboratory's totals: they stay out of the way
-  // once a search or the activity type narrows the rows they would describe.
   const narrowed = Boolean(committedSearch || activityTypeFilter)
   const tabCount = (status: PtOverallStatus | ''): number | undefined => {
     if (!summary || narrowed) return undefined

@@ -31,7 +31,6 @@ import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 import type { PaletteCommand } from './commands'
 import { useCommandPalette } from './command-context'
 
-/** The words of a keyword message ("criar nova nc"). */
 function words(text: string): string[] {
   return text.split(' ')
 }
@@ -43,7 +42,6 @@ function icon(Icon: LucideIcon) {
 type CreateCommand = {
   id: string
   label: MessageDescriptor
-  /** Space-separated words that find it, in the active language. */
   keywords: MessageDescriptor
   icon: LucideIcon
   to: DashboardRouteId
@@ -85,14 +83,6 @@ const CREATE_COMMANDS: readonly CreateCommand[] = [
   },
 ]
 
-/**
- * Every command the palette can list for this user on this page: the page's
- * own actions, what they may create, where they may go (the rail's modules and
- * views, filtered by the same access as the rail) and the account. On a
- * disconnected desktop, what needs the cloud is left out. Running one only
- * navigates, or opens another palette page: a regulated action is never run
- * from here.
- */
 export function usePaletteCommands(): PaletteCommand[] {
   const router = useRouter()
   const { contextActions, setPages, setSearchValue } = useCommandPalette()

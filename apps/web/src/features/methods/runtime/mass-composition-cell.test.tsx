@@ -79,7 +79,6 @@ afterEach(() => {
 })
 
 function openDialog() {
-  // Before opening, the trigger is the only button rendered.
   fireEvent.click(screen.getAllByRole('button')[0])
 }
 
@@ -271,7 +270,6 @@ describe('MassCompositionCell', () => {
       throw new Error('search is not an input')
     }
     expect(searchInput.value).toBe('')
-    // Dialog stays open: its title is still in the document.
     expect(screen.getByText('Composição dos pesos')).toBeTruthy()
   })
 

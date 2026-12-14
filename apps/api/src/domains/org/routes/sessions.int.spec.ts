@@ -10,22 +10,8 @@ import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 
-// Real-DB + real-RBAC integration test for the session-revoke boundary.
-// Only better-auth's getSession is mocked (see test/integration/setup.ts);
-// requireLabAuth runs for real, and the handler's userId scope check runs
-// against REAL session rows in Postgres. This proves the security property a
-// vi.mock(db) tier cannot: a user can revoke ONLY their own session rows.
-//
-// Contract (apps/api/src/domains/org/routes/sessions.ts): the router exposes a SINGLE route,
-//   POST /revoke (guard: requireLabAuth)
-// and scopes deletion by the authenticated user's id:
-//   if (!targetSession || targetSession.userId !== userId) -> 404 "Session not found"
-// There is NO list endpoint, so the "list returns only own sessions" half of
-// REQ-SESS-001 is N/A — the only observable surface is /revoke, asserted below.
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Seed a real Better-Auth session row for a seeded user. Returns its id. */
 async function seedSession(params: {
   id: string;
   userId: string;
@@ -60,7 +46,6 @@ describe("sessionsRouter — real DB + real middleware", () => {
     const orgA = await seedOrg({ orgId: "org-a", userId: "user-a" });
     const orgB = await seedOrg({ orgId: "org-b", userId: "user-b" });
 
-    // user-a's own session, plus user-b's session as the SOLE leak discriminator.
     await seedSession({ id: "sess-a", userId: orgA.userId });
     const victimSessionId = await seedSession({
       id: "sess-b",
@@ -74,8 +59,6 @@ describe("sessionsRouter — real DB + real middleware", () => {
       body: JSON.stringify({ sessionId: victimSessionId }),
     });
 
-    // The boundary: the row exists, but belongs to user-b, so user-a is told it
-    // does not exist and — crucially — it is NOT deleted.
     expect(res.status).toBe(404);
     const body: unknown = await res.json();
     expect(body).toEqual({
@@ -120,7 +103,6 @@ describe("sessionsRouter — real DB + real middleware", () => {
     });
 
     expect(res.status).toBe(401);
-    // requireLabAuth blocks before the handler — the row is untouched.
     expect(await sessionExists(ownSessionId)).toBe(true);
   });
 
@@ -128,8 +110,6 @@ describe("sessionsRouter — real DB + real middleware", () => {
     const orgA = await seedOrg({ orgId: "org-a", userId: "user-a" });
 
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
-    // The body is validated by the endpoint definition; the app-wide shape
-    // rewrites the validator's answer as in production.
     const app = new Hono<{ Bindings: Env }>();
     applyValidationErrorShape(app);
     app.route("/", sessionsRouter);

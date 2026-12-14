@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { formatReportedReviewValue, reportedResultKinds } from './display'
 import type { ReviewFormula } from './types'
 
-/** The budget formulas of CAL-2026-0093's method (NAWI, Welch–Satterthwaite). */
 const FORMULAS: ReviewFormula[] = [
   {
     outputKey: 'u_repetibilidade',
@@ -74,8 +73,6 @@ describe('the uncertainty budget as the record lists it', () => {
   })
 
   it('prints u_c one digit past U, so k·u_c reproduces U', () => {
-    // 2,02 × 0,000109 = 0,000220 → U 0,00022. Three significant digits, the
-    // zero kept: the engine-digit list printed "0,00045", one digit short.
     expect(
       formatReportedReviewValue(
         ['0.00010853040664563396', '0.00044990628653828195'],

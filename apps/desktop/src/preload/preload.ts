@@ -19,11 +19,6 @@ function isBridge(value: object): value is CalibraBridge {
   );
 }
 
-/**
- * The exposed bridge, built from the table in `@calibra-facil/contracts`: one
- * member per row, `invoke` rows forwarding to their channel and `event` rows
- * subscribing to theirs. The preload holds no list of its own.
- */
 function createBridge(): CalibraBridge {
   const members: Record<string, unknown> = {};
 

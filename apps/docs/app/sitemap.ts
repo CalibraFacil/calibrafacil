@@ -3,9 +3,6 @@ import { absoluteUrl, languageAlternates } from "@/components/docs-root";
 import { languages } from "@/lib/i18n";
 import { source } from "@/lib/source";
 
-// Written once at build time (output: "export"). The project site's
-// robots.txt points crawlers here. Every page in both languages, each with
-// its alternates (the same slug in the other language).
 export const dynamic = "force-static";
 
 const changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] =

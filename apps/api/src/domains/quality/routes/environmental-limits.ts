@@ -68,10 +68,6 @@ mount(
   },
 );
 
-// ===========================================================================
-// GET /effective/:assetTypeId - Get effective limits for an asset type
-// Resolves hierarchy: unit asset-type-specific > unit default
-// ===========================================================================
 mount(
   environmentalLimitsRouter,
   PREFIX,

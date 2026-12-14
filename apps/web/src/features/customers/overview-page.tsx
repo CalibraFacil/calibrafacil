@@ -40,16 +40,13 @@ import { cn } from '@calibra-facil/ui/utils'
 import { jobRouteId } from '@/lib/route-identifiers'
 import { STATUS_HELP } from '@/lib/status-help'
 
-/** Same hover and focus ring as the shared `StackedRow`. */
 const ROW_LINK_CLASS =
   'flex items-center gap-3 px-3.5 py-2.5 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
 
-/** The customer's asset rows carry the joined type as untyped extras. */
 function textOrNull(value: unknown): string | null {
   return typeof value === 'string' ? value : null
 }
 
-/** One open record: its code (a link), what it is about, and its status. */
 function WorkRow({
   code,
   detail,
@@ -76,11 +73,6 @@ function WorkRow({
   )
 }
 
-/**
- * The way from a cut list of open work into the tab that lists it all. The
- * counts are the rail card's ("Trabalho em aberto"); here only what the list
- * leaves out, and, when no exact total is known, that it may be partial.
- */
 function WorkLine({
   line,
   more,
@@ -90,9 +82,7 @@ function WorkLine({
   tab,
 }: {
   line: string | null
-  /** The list leaves records out (an exact total above what it shows). */
   more: boolean
-  /** Rows the list shows and the exact total, so the rail's number reconciles. */
   shown: number
   total: number | undefined
   customerRouteId: string
@@ -124,7 +114,6 @@ function WorkLine({
   return (
     <li className="py-2.5 text-muted-foreground text-xs">
       {more && total !== undefined ? (
-        // The rail card says "6 abertas": the list says how many it shows.
         <>
           {t`Mostrando ${shown} de ${total}`} · {link}
         </>
@@ -139,7 +128,6 @@ function WorkLine({
   )
 }
 
-/** The disclosure under a cut list of one source's open work. */
 function disclosure(
   count: OpenCount,
   shown: number,
@@ -157,17 +145,10 @@ function disclosure(
   )
 }
 
-/** The list leaves out records an exact total proves exist. */
 function exceeds(count: OpenCount, shown: number) {
   return count.exact !== undefined && count.exact > shown
 }
 
-/**
- * The customer's overview tab (direction B): the instruments that need
- * attention, the open work (the items; the counts are the rail card's), and
- * the activity last. The qualification, billing and portal access are the
- * record's properties, in the rail.
- */
 export function ClientOverviewTab({ id }: { id: string }) {
   const can = usePeekCan()
   const { data: customer, isLoading } = useCustomerDetailData(id)
@@ -180,7 +161,6 @@ export function ClientOverviewTab({ id }: { id: string }) {
     search: '',
   })
   const openWork = useCustomerOpenWork(customerId)
-  // The audit log is for who manages the customer's portal (access.ts).
   const canReadAudit = can({ client: ['manage_portal'] })
   const audit = useQuery({
     ...customerAuditLogQueryOptions(id),
@@ -219,9 +199,6 @@ export function ClientOverviewTab({ id }: { id: string }) {
     serviceOrders: recentOrders,
     requests: recentRequests,
   })
-  // Each source is its latest page (newest first by the date below). Older
-  // than the oldest date every cut source still covers, one of them has
-  // events the page did not bring: the activity stops there.
   const timelineCutoff = timelineCoverageCutoff([
     {
       dates: recentJobs.map((job) => job.createdAt),
@@ -247,8 +224,6 @@ export function ClientOverviewTab({ id }: { id: string }) {
   const shownJobs = work.jobs.slice(0, 3)
   const shownOrders = work.serviceOrders.slice(0, 3)
   const shownRequests = work.requests.slice(0, 3)
-  // One home per fact: a record listed under "Em andamento" is not repeated
-  // as an event in the activity below it.
   const listedIds = new Set([
     ...shownJobs.map((job) => `job-${job.id}`),
     ...shownOrders.map((order) => `so-${order.id}`),

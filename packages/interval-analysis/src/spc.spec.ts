@@ -12,7 +12,6 @@ import {
   xbarRLimits,
 } from "./spc";
 
-/** Stable in-control series: alternating small deviations around 10. */
 const STABLE = [
   10.01, 9.99, 10.02, 9.98, 10.0, 10.01, 9.99, 10.02, 9.98, 10.0, 10.01, 9.99,
 ];
@@ -20,14 +19,11 @@ const STABLE = [
 describe("iMrLimits", () => {
   it("computes x̄ ± 3σ with σ = MR̄/1.128 (NIST §6.3.2.2)", () => {
     const values = [10, 12, 11, 13, 12, 14];
-    // moving ranges: 2,1,2,1,2 → MR̄ = 1.6; centerline = 12
     const limits = iMrLimits(values);
     expect(limits?.centerline).toBeCloseTo(12, 10);
     expect(limits?.sigma).toBeCloseTo(1.6 / 1.128, 10);
-    // x̄ ± 2.66·MR̄ equivalence: 3·(MR̄/1.128) = 2.6596·MR̄
     expect(limits?.ucl).toBeCloseTo(12 + (3 * 1.6) / 1.128, 10);
     expect(limits?.lcl).toBeCloseTo(12 - (3 * 1.6) / 1.128, 10);
-    // MR chart: UCL = 3.267·MR̄, LCL = 0
     expect(limits?.secondaryUcl).toBeCloseTo(3.267 * 1.6, 10);
     expect(limits?.secondaryLcl).toBe(0);
   });
@@ -66,7 +62,7 @@ describe("detectRuleHits — Western Electric zone rules", () => {
   const enabled = ALL_SPC_RULES;
 
   it("rule 1: flags a point beyond 3σ as out_of_control", () => {
-    const values = [...STABLE, 10.5]; // centerline 10, sigma 0.1 → z = 5
+    const values = [...STABLE, 10.5];
     const hits = detectRuleHits(values, 10, 0.1, enabled);
     const rule1 = hits.find((h) => h.rule === "weco_1_beyond_3sigma");
     expect(rule1?.severity).toBe("out_of_control");
@@ -118,7 +114,7 @@ describe("detectRuleHits — Western Electric zone rules", () => {
   it("alternating rule: 14 consecutive alternating points", () => {
     const values: number[] = [];
     for (let i = 0; i < 14; i += 1) values.push(i % 2 === 0 ? 10.01 : 9.99);
-    values.push(9.98, 9.97); // same direction as the last increment — breaks the alternation
+    values.push(9.98, 9.97);
     const hits = detectRuleHits(values, 10, 0.5, enabled);
     const alt = hits.find((h) => h.rule === "trend_14_alternating");
     expect(alt?.severity).toBe("trending");
@@ -143,8 +139,6 @@ describe("cusumSignals", () => {
     expect(cusumSignals(STABLE, 10, 0.015)).toEqual([]);
   });
   it("accumulates and signals a small sustained shift (NIST §6.3.2.3)", () => {
-    // Shift of +1σ from point 5 on: individual points never cross 3σ,
-    // but the cumulative sum crosses h = 4σ.
     const shifted = [
       10, 10, 10, 10, 10, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1,
       10.1,
@@ -196,7 +190,6 @@ describe("evaluateChart", () => {
   });
 
   it("classifies a 3σ breach as out_of_control", () => {
-    // Freeze the baseline so the spike cannot inflate the limits.
     const result = evaluateChart([...STABLE, 10.6], "i_mr", {
       baselineWindow: STABLE.length,
     });
@@ -235,7 +228,6 @@ describe("evaluateChart", () => {
   });
 
   it("groups consecutive readings into subgroups for xbar_r", () => {
-    // 40 readings → 8 subgroups of 5
     const values: number[] = [];
     for (let i = 0; i < 40; i += 1) values.push(10 + (i % 5) * 0.01);
     const result = evaluateChart(values, "xbar_r", { subgroupSize: 5 });

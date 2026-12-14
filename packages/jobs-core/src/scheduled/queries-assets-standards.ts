@@ -9,13 +9,6 @@ import {
   type StandardExpiringRow,
 } from "./types.js";
 
-/**
- * Check for assets due for recalibration within 7 days.
- *
- * Duplicate prevention: Assets are notified once per 7-day window.
- * This is intentional - we alert once when entering the window, not daily spam.
- * The asset should be recalibrated or the alert will fire again next week.
- */
 export async function checkAssetsDueForRecalibration(
   lab: OrgSession,
   offset = 0,
@@ -57,19 +50,6 @@ export async function checkAssetsDueForRecalibration(
   return result.rows;
 }
 
-/**
- * Check for LEGAL-metrology instruments due for their regulation-fixed
- * VERIFICATION (Track 2 — Inmetro / RBMLQ-I) within the 30-day lead window.
- *
- * This is INDEPENDENT of the recalibration sweep above: it selects on the
- * separate `metrology_regime='LEGAL'` + `next_legal_verification_date` columns
- * and dedupes against its OWN distinct scheduled_notification type
- * (`ASSET_DUE_FOR_LEGAL_VERIFICATION`, lead_time_days=30), so a recalibration
- * reminder for the same asset is neither suppressed nor created here.
- *
- * Duplicate prevention: notified once per 7-day window (NOT EXISTS recency
- * guard). With a 30-day lead time, up to ~4 weekly reminders before the date.
- */
 export async function checkAssetsDueForLegalVerification(
   lab: OrgSession,
   offset = 0,
@@ -112,12 +92,6 @@ export async function checkAssetsDueForLegalVerification(
   return result.rows;
 }
 
-/**
- * Check for reference standards expiring within 30 days.
- *
- * Duplicate prevention: Standards are notified once per 7-day window.
- * With 30-day lead time, this means up to ~4 weekly reminders before expiry.
- */
 export async function checkStandardsExpiring(
   lab: OrgSession,
   offset = 0,
@@ -155,13 +129,6 @@ export async function checkStandardsExpiring(
   return result.rows;
 }
 
-/**
- * Check for proficiency-test participation-plan items due within 90 days or
- * already overdue (ISO/IEC 17025 §7.7.2).
- *
- * Duplicate prevention: plan items are notified once per 30-day window —
- * the cycle is measured in years, so a monthly reminder is enough.
- */
 export async function checkPtPlanDue(
   lab: OrgSession,
   offset = 0,
@@ -196,12 +163,6 @@ export async function checkPtPlanDue(
   return result.rows;
 }
 
-/**
- * Check for reference standards that have EXPIRED (ISO 17025 Clause 6.4.6).
- *
- * Expired standards block job execution - this notifies admins immediately.
- * Duplicate prevention: Expired standards are notified weekly until renewed.
- */
 export async function checkStandardsExpired(
   lab: OrgSession,
   offset = 0,
@@ -238,12 +199,6 @@ export async function checkStandardsExpired(
   return result.rows;
 }
 
-/**
- * Check for overdue calibration jobs.
- *
- * Duplicate prevention: Overdue jobs are notified daily until resolved.
- * This ensures visibility for time-sensitive compliance issues.
- */
 export async function checkOverdueJobs(
   lab: OrgSession,
   offset = 0,

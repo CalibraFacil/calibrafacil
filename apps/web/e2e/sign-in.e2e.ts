@@ -8,7 +8,6 @@ test.describe('sign-in', () => {
   }) => {
     const ssoRequests: Array<Record<string, unknown>> = []
 
-    // An instance with several laboratories names no provider of its own.
     await routeJson(page, '**/api/sso/instance-provider', {
       body: { provider: null },
     })
@@ -20,13 +19,10 @@ test.describe('sign-in', () => {
 
     await page.goto('/sign-in?redirect=/dashboard/jobs')
 
-    // The SSO form lives in its own scene, reached from the credentials form.
     await page
       .getByRole('button', { name: 'Entrar com SSO corporativo' })
       .click()
 
-    // `exact` tells the submit button apart from the scene toggle above, whose
-    // name also contains "Entrar com SSO".
     const submitButton = page.getByRole('button', {
       name: 'Entrar com SSO',
       exact: true,
@@ -64,7 +60,6 @@ test.describe('sign-in', () => {
 
     await page.goto('/sign-in?redirect=/dashboard/jobs')
 
-    // One button, no slug form behind it.
     const oneButton = page.getByRole('button', { name: 'Entrar com Microsoft' })
     await expect(oneButton).toBeVisible()
     await expect(
@@ -87,7 +82,6 @@ test.describe('sign-in', () => {
       body: { provider: null },
     })
 
-    // Where the API sends the browser when the IdP refuses the sign-in.
     await page.goto(
       '/sign-in?source=sso&redirect=%2Fdashboard%2Fjobs&error=access_denied',
     )
@@ -95,8 +89,6 @@ test.describe('sign-in', () => {
       page.getByText('O provedor de identidade recusou o acesso'),
     ).toBeVisible()
 
-    // A magic-link error lands on the same page without `source=sso`: no SSO
-    // reason is made up for it.
     await page.goto('/sign-in?error=INVALID_TOKEN')
     await expect(
       page.getByRole('button', { name: 'Entrar com SSO corporativo' }),

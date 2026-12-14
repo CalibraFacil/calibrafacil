@@ -1,4 +1,3 @@
-// Tables of the "finance" area. Part of the schema entry packages/db/src/schema.ts.
 import { sql } from "drizzle-orm";
 import {
   pgTable,
@@ -73,11 +72,6 @@ export const organizationIntegration = pgTable(
   (table) => [
     index("organization_integration_org_id_idx").on(table.organizationId),
     index("organization_integration_status_idx").on(table.status),
-    // Composite-unique TARGET of the integration_* composite foreign keys.
-    // Declared as a table UNIQUE CONSTRAINT (not uniqueIndex) so drizzle emits it
-    // before the ADD FOREIGN KEY statements. A uniqueIndex is emitted AFTER the
-    // FKs, so the referencing FK can't find its target on a cold build (fresh DB
-    // via drizzle-kit push/migrate) — see migration 0060.
     unique("organization_integration_id_org_uidx").on(
       table.id,
       table.organizationId,
@@ -85,10 +79,6 @@ export const organizationIntegration = pgTable(
   ],
 );
 
-// The OAuth application a laboratory registered with a provider (today only
-// Conta Azul), for servers that do not supply one in their environment. One
-// per laboratory and provider; the secret is encrypted with
-// INTEGRATIONS_MASTER_KEY, like the tokens in integration_connection.
 export const integrationOAuthApp = pgTable(
   "integration_oauth_app",
   {
@@ -100,7 +90,6 @@ export const integrationOAuthApp = pgTable(
     clientId: text("client_id").notNull(),
     encryptedClientSecret: text("encrypted_client_secret").notNull(),
     clientSecretIv: text("client_secret_iv").notNull(),
-    // Shown in settings so an admin can tell which secret is stored.
     clientSecretLast4: text("client_secret_last4").notNull(),
     updatedBy: text("updated_by").references(() => user.id, {
       onDelete: "set null",
@@ -183,11 +172,6 @@ export const integrationObjectLink = pgTable(
     remoteVersion: integer("remote_version"),
     metadata: jsonb("metadata").$type<Record<string, unknown>>(),
     lastSyncedAt: timestamp("last_synced_at"),
-    // Operator-acknowledged drift. When a drift state is
-    // surfaced via the drift queue and the operator decides the local state
-    // is correct (or that the remote will be reconciled separately), they
-    // can acknowledge the link to remove it from the queue without
-    // resolving the underlying drift.
     driftAcknowledgedAt: timestamp("drift_acknowledged_at"),
     driftAcknowledgedByUserId: text("drift_acknowledged_by_user_id"),
     driftAcknowledgedReason: text("drift_acknowledged_reason"),
@@ -390,10 +374,7 @@ export const integrationEventLog = pgTable(
   "integration_event_log",
   {
     id: serial("id").primaryKey(),
-    // Soft reference (no FK): the trail outlives the integration and its runs.
     integrationId: text("integration_id").notNull(),
-    // Evidence trail: a soft reference on purpose (no FK, like the other
-    // audit tables), so the row survives deletion of its organization.
     organizationId: text("organization_id").notNull(),
     runId: text("run_id"),
     level: text("level")
@@ -412,10 +393,6 @@ export const integrationEventLog = pgTable(
     index("integration_event_log_created_at_idx").on(table.createdAt),
   ],
 );
-
-// =============================================================================
-// OPERATIONAL FINANCE - Contracts, snapshots, receivables and receipts
-// =============================================================================
 
 export type FinancialAuditEntityType =
   | "agreement"
@@ -470,7 +447,6 @@ export const commercialAgreement = pgTable(
       table.organizationId,
       table.agreementCode,
     ),
-    // Target of the composite (id, organization) foreign keys of tenant children.
     unique("commercial_agreement_id_org_uidx").on(
       table.id,
       table.organizationId,
@@ -574,8 +550,6 @@ export const billingDocument = pgTable(
   "billing_document",
   {
     id: serial("id").primaryKey(),
-    // Non-sequential public identifier used in URLs so the global serial id
-    // (and cross-tenant document volume) is never exposed. gen_random_uuid().
     publicId: text("public_id")
       .notNull()
       .unique()
@@ -642,7 +616,6 @@ export const billingDocument = pgTable(
       table.organizationId,
       table.documentNumber,
     ),
-    // Target of the composite (id, organization) foreign keys of tenant children.
     unique("billing_document_id_org_uidx").on(table.id, table.organizationId),
   ],
 );
@@ -687,7 +660,6 @@ export const receivableInstallment = pgTable(
       foreignColumns: [billingDocument.id, billingDocument.organizationId],
       name: "receivable_installment_document_id_tenant_fk",
     }).onDelete("cascade"),
-    // Target of the composite (id, organization) foreign keys of tenant children.
     unique("receivable_installment_id_org_uidx").on(
       table.id,
       table.organizationId,
@@ -740,8 +712,6 @@ export const financialAuditLog = pgTable(
   "financial_audit_log",
   {
     id: serial("id").primaryKey(),
-    // Evidence trail: a soft reference on purpose (no FK, like the other
-    // audit tables), so the row survives deletion of its organization.
     organizationId: text("organization_id").notNull(),
     entityType: text("entity_type").$type<FinancialAuditEntityType>().notNull(),
     entityId: text("entity_id").notNull(),
@@ -762,15 +732,6 @@ export const financialAuditLog = pgTable(
     index("financial_audit_log_performed_at_idx").on(table.performedAt),
   ],
 );
-
-// =============================================================================
-// CERTIFICATE RELEASE. Separates technical approval
-// (calibrationJob.status === "APPROVED") from commercial release of the
-// certificate to the customer portal. Driven by a per-org / per-customer /
-// per-contract / per-service-category policy that evaluates the
-// payment continuity state. ERP payment status must never mutate
-// calibrationJob.status or issuedCertificateSnapshot.status.
-// =============================================================================
 
 export const certificateReleasePolicy = pgTable(
   "certificate_release_policy",
@@ -810,18 +771,8 @@ export const certificateReleasePolicy = pgTable(
       table.organizationId,
       table.serviceCategory,
     ),
-    // One active org-default per organization. Drizzle's uniqueIndex with a
-    // where-style partial cannot be expressed directly; enforce via the SQL
-    // unique on (org, customer=null, agreement=null, category=null) where
-    // archivedAt is null at the application layer in resolveCertificateReleasePolicy.
   ],
 );
-
-// Automatic send rules by milestone. Mirrors the
-// certificate-release-policy shape: org default + per-customer /
-// per-agreement / per-service-name override scopes, priority + id
-// tie-break. Triggered by certificate-approval / SO-delivery /
-// contract-anniversary events.
 
 export const automaticSendRule = pgTable(
   "automatic_send_rule",
@@ -864,10 +815,6 @@ export const automaticSendRule = pgTable(
   ],
 );
 
-// Batch / consolidated billing groups. Many service
-// orders can share one billing document via this group; compatibility
-// rules live in apps/api/src/domains/finance/billing-group.ts.
-
 export const billingGroup = pgTable(
   "billing_group",
   {
@@ -900,13 +847,9 @@ export const billingGroup = pgTable(
       table.customerId,
     ),
     index("billing_group_status_idx").on(table.organizationId, table.status),
-    // Target of the composite (id, organization) foreign keys of tenant children.
     unique("billing_group_id_org_uidx").on(table.id, table.organizationId),
   ],
 );
-
-// Normalized supplier / transporter records, referenced by
-// service_order_outsourced_cost instead of a free-text supplier name.
 
 export const supplier = pgTable(
   "supplier",

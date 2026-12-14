@@ -16,30 +16,18 @@ export type OrganizationSaveOutcome =
   | { status: 'saved'; saved: SavedBlock[] }
   | {
       status: 'failed'
-      /** The block that threw. */
       failed: SavedBlock
-      /** What reached the server before it did (the identity, at most). */
       saved: SavedBlock[]
       message: string
     }
 
-/**
- * Saves the organization form. Identity and the laboratory profile are written
- * by different routes, so only the blocks that changed are sent, identity
- * first; if the identity is refused the profile is not attempted (the user
- * fixes the name and saves again, nothing was half-applied). When the identity
- * went through and the profile did not, the outcome says so, so the caller can
- * tell the user what is saved and what is not.
- */
 export async function saveOrganizationChanges({
   identity,
   iso,
   updateIdentity,
   updateProfile,
 }: {
-  /** The identity draft when it changed, otherwise `null`. */
   identity: OrganizationIdentityDraft | null
-  /** The profile draft when it changed, otherwise `null`. */
   iso: OrganizationIsoDraft | null
   updateIdentity: (payload: IdentityPayload) => Promise<void>
   updateProfile: (payload: IsoPayload) => Promise<void>
@@ -78,11 +66,6 @@ function reason(error: unknown): string {
     : t`Falha ao atualizar organização`
 }
 
-/**
- * The failure toast, naming what was and was not saved. A partial save (the
- * name went through, the laboratory data did not) must not read as "nothing
- * happened": the baseline already moved to the saved name.
- */
 export function describeOrganizationSaveFailure(
   outcome: OrganizationSaveOutcome,
 ): string | null {

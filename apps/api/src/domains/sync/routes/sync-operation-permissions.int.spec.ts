@@ -1,14 +1,3 @@
-/**
- * sync-operation-permissions.int.spec.ts: per-operation RBAC on the desktop push,
- * against real Postgres and the real permission middleware (only the Better Auth
- * session, the queue and the notifications are faked).
- *
- *   REQ-SYNC-RBAC-3  an event the member's role may not send (the online route of the
- *                    same operation denies it) is refused with SYNC_PERMISSION_DENIED,
- *                    a permanent code, and nothing is written for it
- *   REQ-SYNC-RBAC-4  an event the role may send is not refused for permission (it
- *                    applies, or fails on its own merits), and a batch carries both
- */
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
@@ -55,7 +44,6 @@ const ROLES: readonly Role[] = [
 
 const FIELD: readonly Role[] = ["owner", "admin", "technician", "operator"];
 
-/** The roles the ONLINE route of each operation lets through (hand-written). */
 const ALLOWED: Record<string, readonly Role[]> = {
   create_local_asset: FIELD,
   save_local_execution: FIELD,
@@ -107,7 +95,6 @@ const ENTITY_TYPES: Record<string, string> = {
   create_local_attachment: "attachment",
 };
 
-/** Payloads that would apply for a permitted role where that is cheap to arrange. */
 function payloadFor(world: World, operation: string): Record<string, unknown> {
   switch (operation) {
     case "create_local_asset":
@@ -218,7 +205,6 @@ describe("REQ-SYNC-RBAC-3/4: each desktop operation needs the right of its onlin
         ).not.toBe("SYNC_PERMISSION_DENIED");
       }
 
-      // Nothing was claimed or written for a denied event.
       const deniedIds = denied.map((event) => event.eventId);
       if (deniedIds.length > 0) {
         const claimed = await db
@@ -226,8 +212,6 @@ describe("REQ-SYNC-RBAC-3/4: each desktop operation needs the right of its onlin
           .from(syncAppliedEvent)
           .where(inArray(syncAppliedEvent.eventId, deniedIds));
         expect(claimed).toEqual([]);
-        // ... and no audit row: a row naming a denied event would make its retry
-        // look applied.
         const audit = await db
           .select({ details: organizationEventLog.details })
           .from(organizationEventLog);
@@ -257,8 +241,8 @@ describe("REQ-SYNC-RBAC-3/4: each desktop operation needs the right of its onlin
     const world = await seedWorld("member");
 
     const pushed = await pushBatch(world, [
-      "create_local_asset", // member: denied
-      "create_local_service_order_intake", // member: allowed
+      "create_local_asset",
+      "create_local_service_order_intake",
     ]);
 
     const [newAsset, intake] = pushed.events;

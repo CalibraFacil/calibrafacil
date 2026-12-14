@@ -1,45 +1,3 @@
--- organization_id on every tenant table (decision Q15: prerequisite for row-level
--- security). docs/architecture/tenancy.md is the classification of every table.
---
--- 37 tenant tables had no organization column: the 16 *_audit_log tables
--- that point at their entity through a soft reference, the finance children
--- (installments, receipts, invoice lines, ...), the service_order_* children and
--- a few more. Each gets:
---
---   1. `organization_id text`, backfilled from its parent (set-based UPDATE ... FROM
---      parent, parents first), then NOT NULL (the audit logs: CHECK ... NOT VALID, see
---      below), with a foreign key to organization
---      ON DELETE RESTRICT (evidence must not cascade, records-retention.md) and an
---      index led by organization_id.
---   2. A composite foreign key (parent_id, organization_id) -> parent
---      (id, organization_id), backed by UNIQUE (id, organization_id) on the parent
---      (the column order of the integration_* composite keys), so a child cannot
---      point at another tenant's row. It repeats the action of the single-column
---      foreign key that stays in place. Nullable ON DELETE SET NULL pointers are
---      not paired: a composite SET NULL would also null organization_id. They are
---      added NOT VALID (the existing rows are verified by the pre-check); VALIDATE
---      CONSTRAINT runs afterwards without blocking writes (DEPLOYMENT.md).
---      A UNIQUE (id, organization_id) index pre-built CONCURRENTLY under the
---      constraint's name is adopted instead of being built under lock.
---
--- Safety: the whole migration is one transaction. An orphan child (no parent row) or
--- a row that already points across tenants makes it RAISE with the table names and
--- counts before any constraint is added; nothing is applied.
--- The 16 *_audit_log tables are different: they are soft references that outlive the
--- entity they document (migration 0115), so an audit row whose entity was hard-deleted
--- is expected. Those are attributed from what the row itself carries (the snapshot of
--- the deleted row in "changes", the attributed siblings of the same entity); the rest
--- stays NULL and is only counted (RAISE NOTICE). Their organization_id is nullable and
--- guarded by CHECK (organization_id IS NOT NULL) NOT VALID: every new row must carry it,
--- legacy orphans are tolerated, and VALIDATE CONSTRAINT works once they are attributed
--- or archived. The audit logs are append-only (migration 0115), so the backfill lifts
--- that guard with the documented transaction-local calibra.allow_audit_rewrite and
--- puts it back.
---
--- Idempotent, because this project applies migration DDL by hand and the drizzle
--- bookkeeping table lags behind it: ADD COLUMN IF NOT EXISTS, the backfill only
--- touches NULL, constraints and indexes are looked up by name first. Constraint
--- names follow drizzle's (Postgres truncates them at 63 characters).
 DO $$
 DECLARE
   child record;
@@ -49,7 +7,6 @@ DECLARE
 BEGIN
   PERFORM set_config('calibra.allow_audit_rewrite', 'on', true);
 
-  -- 1. Columns and backfill, parents before children.
   FOR child IN
     SELECT * FROM (VALUES
         (1, 'receivable_installment', 'document_id', 'billing_document', 'organization_id'),
@@ -98,12 +55,6 @@ BEGIN
       child.child_table, child.parent_org_column, child.parent_table, child.fk_column);
   END LOOP;
 
-  -- 1b. Audit logs whose entity row is gone (they outlive it by design, 0115):
-  -- attribute them from what the rows themselves carry, nothing heuristic.
-  --   * the log of a hard delete keeps the deleted row's snapshot in "changes"
-  --     (changes -> <entity> -> 'old'): its organization, when that organization exists;
-  --   * every other row of the same entity in the same log takes the organization
-  --     of its attributed siblings, when they all agree.
   FOR child IN
     SELECT * FROM (VALUES
         ('asset_audit_log', 'asset', 'labOrganizationId'),
@@ -141,9 +92,6 @@ BEGIN
   END LOOP;
   PERFORM set_config('calibra.allow_audit_rewrite', '', true);
 
-  -- 2. Pre-check: every row of a child table has an organization (an orphan there is
-  -- corruption: fix it first). The audit logs are the exception: they outlive their
-  -- entity, so a row nobody can attribute stays NULL and is only counted.
   FOR child IN
     SELECT * FROM (VALUES
         ('receivable_installment', 'document_id', 'billing_document'),
@@ -204,7 +152,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- 3. Pre-check: no composite foreign key would be violated by existing rows.
   FOR edge IN
     SELECT * FROM (VALUES
         ('receivable_installment', 'document_id', 'billing_document', 'organization_id', 'CASCADE', 'receivable_installment_document_id_tenant_fk'),
@@ -250,8 +197,6 @@ BEGIN
       USING HINT = 'Fix the rows above (they cross tenants), then re-run.';
   END IF;
 
-  -- 4. NOT NULL (the audit logs get a CHECK ... NOT VALID instead), foreign key to
-  -- organization (RESTRICT), index.
   FOR child IN
     SELECT * FROM (VALUES
         ('receivable_installment', 'organization_id', 'receivable_installment_org_idx', false),
@@ -294,8 +239,6 @@ BEGIN
     ) AS v(child_table, index_columns, index_name, is_audit_log)
   LOOP
     IF child.is_audit_log THEN
-      -- Every NEW row must carry its organization; legacy orphans are tolerated until
-      -- they are attributed or archived and the constraint is VALIDATEd.
       IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
          WHERE conrelid = to_regclass(format('public.%I', child.child_table))
@@ -320,7 +263,6 @@ BEGIN
     EXECUTE format('CREATE INDEX IF NOT EXISTS %I ON public.%I (%s)', child.index_name, child.child_table, child.index_columns);
   END LOOP;
 
-  -- 5. UNIQUE (organization, id) on every parent: the target of the composite keys.
   FOR edge IN
     SELECT * FROM (VALUES
         ('billing_document', 'organization_id', 'billing_document_id_org_uidx'),
@@ -344,8 +286,6 @@ BEGIN
        WHERE conrelid = to_regclass(format('public.%I', edge.parent_table))
          AND conname = edge.constraint_name
     ) THEN
-      -- An INVALID leftover under this name (an interrupted CREATE INDEX CONCURRENTLY) would
-      -- make the constraint's own index clash with it: drop it, the constraint builds a new one.
       IF EXISTS (
         SELECT 1 FROM pg_class c JOIN pg_index i ON i.indexrelid = c.oid
          WHERE c.relname = edge.constraint_name
@@ -361,7 +301,6 @@ BEGIN
            AND c.relkind = 'i' AND i.indrelid = to_regclass(format('public.%I', edge.parent_table))
            AND i.indisunique AND i.indisvalid AND i.indpred IS NULL
       ) THEN
-        -- Pre-built with CREATE UNIQUE INDEX CONCURRENTLY (DEPLOYMENT.md): adopt it, no index build under lock.
         EXECUTE format('ALTER TABLE public.%I ADD CONSTRAINT %I UNIQUE USING INDEX %I', edge.parent_table, edge.constraint_name, edge.constraint_name);
       ELSE
         EXECUTE format('ALTER TABLE public.%I ADD CONSTRAINT %I UNIQUE (id, %I)', edge.parent_table, edge.constraint_name, edge.org_column);
@@ -369,10 +308,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- 6. Composite (parent_id, organization_id) foreign keys, added NOT VALID: they are
-  -- enforced for every new row at once, and the existing rows were already checked by
-  -- pre-check 3 above, so no second scan runs under the lock. DEPLOYMENT.md has the
-  -- (non-blocking) VALIDATE CONSTRAINT step that marks them validated afterwards.
   FOR edge IN
     SELECT * FROM (VALUES
         ('receivable_installment', 'document_id', 'billing_document', 'organization_id', 'CASCADE', 'receivable_installment_document_id_tenant_fk'),

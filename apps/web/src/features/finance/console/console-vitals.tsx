@@ -26,10 +26,6 @@ function StripSkeleton({ columns }: { columns: 3 | 4 }) {
   )
 }
 
-/**
- * "O que precisa de dinheiro agora": the four numbers that mean money is
- * stuck, each a launchpad to the filtered list that resolves it.
- */
 export function ConsoleAttention({
   overview,
   attention,
@@ -44,15 +40,12 @@ export function ConsoleAttention({
   const { blocked, blockedCents, ready, readyCents, leakage, leakageCents } =
     attention
 
-  // Every tile leads with money; the count of orders is the hint.
   return (
     <StatStrip columns={4} aria-label={t`O que precisa de atenção`}>
       <SignalTile
         label={t`Vencido`}
         tone={overdueCents > 0 ? 'critical' : 'neutral'}
         value={formatFinanceMoney(overdueCents, labCurrency)}
-        // One definition: the sum of the installments past their due date, and
-        // the link opens exactly those installments.
         hint={overdueCents > 0 ? t`em parcelas vencidas` : t`nada em atraso`}
         render={
           <Link
@@ -137,7 +130,6 @@ export function ConsoleAttention({
   )
 }
 
-/** The money position of the cycle: issued, open, received and the export queue. */
 export function ConsolePosition({
   overview,
 }: {
@@ -146,8 +138,6 @@ export function ConsolePosition({
   const labCurrency = useLabCurrency()
   if (!overview) return <StripSkeleton columns={4} />
   const { totals, counts, pendingExports } = overview
-  // `issuedCents` sums issued, overdue and paid documents: the count and the
-  // list it opens cover the same three statuses.
   const emittedDocuments =
     counts.issuedDocuments + counts.overdueDocuments + counts.paidDocuments
   const draftCount = counts.draftDocuments
@@ -190,8 +180,6 @@ export function ConsolePosition({
         label={t`Recebido`}
         tone={totals.receivedCents > 0 ? 'ok' : 'neutral'}
         value={formatFinanceMoney(totals.receivedCents, labCurrency)}
-        // The value sums receipts per installment; a document count would miss a
-        // partly paid bill, so the hint names what the value and link cover.
         hint={t`Recebimentos registrados`}
         render={
           <Link

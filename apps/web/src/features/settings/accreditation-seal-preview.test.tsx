@@ -7,7 +7,6 @@ import { AccreditationSealPreview } from './accreditation-seal-preview'
 
 afterEach(cleanup)
 
-// Discussion #416: the settings preview shows what the certificate prints.
 describe('AccreditationSealPreview', () => {
   it('Cgcre: previews the seal with the CAL number', () => {
     const { container } = render(

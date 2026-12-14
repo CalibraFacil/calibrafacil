@@ -1,18 +1,3 @@
-/**
- * tenant-refs.int.spec.ts — Real-DB + real-RBAC integration tests proving that
- * ids named in a finance request BODY (units, services, commercial agreements)
- * must belong to the caller's organization. Only the better-auth session is
- * mocked (see test/integration/setup.ts).
- *
- * REQ-TENANT-FIN-001  contract POST: another org's unitId in unitIds → 400
- * REQ-TENANT-FIN-002  contract POST: another org's serviceId in a term → 400
- * REQ-TENANT-FIN-003  contract POST: another org's unitId on a term → 400
- * REQ-TENANT-FIN-004  contract PUT: foreign ids refused, existing scope untouched
- * REQ-TENANT-FIN-005  contract POST with own unit/service still → 201
- * REQ-TENANT-FIN-006  release-policy POST: another org's commercialAgreementId → 400
- * REQ-TENANT-FIN-007  automatic-send rule POST: another org's commercialAgreementId → 400
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { financeContractsRouter } from "./contracts";
 import { financeAutomaticSendRouter } from "./automatic-send";

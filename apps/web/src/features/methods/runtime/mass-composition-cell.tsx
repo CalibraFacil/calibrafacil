@@ -59,9 +59,7 @@ interface MassCompositionCellProps {
   presentation?: 'cell' | 'field'
   target?: { value: number; unit: MassUnit } | null
   previousComposition?: MassCompositionValue | null
-  /** Unit used to present totals/target to match the execution table cells. */
   displayUnit?: string | null
-  /** Instrument resolution at the point — drives accuracy-class suggestion. */
   resolution?: { value: number; unit: MassUnit } | null
 }
 
@@ -73,7 +71,6 @@ function itemKey(item: MassCompositionItem): string {
   return `${item.standardId}:${item.certifiedValueIndex}`
 }
 
-/** A mass with its unit, ten significant digits, the UI's decimal separator. */
 function formatMass(value: number | null, unit: string): string {
   if (value == null || !Number.isFinite(value)) return '-'
   const number = formatNumber(Number(value.toPrecision(10)), {
@@ -95,7 +92,6 @@ function formatCompositionItemLabel(item: MassCompositionItem): string {
     : t`Perfil ${profile}`
 }
 
-/** The tile's tooltip: value, uncertainty and, when known, the certificate. */
 function optionTitle(option: MassCompositionOption): string {
   const value = formatMass(option.value, option.unit)
   const uncertainty = formatMass(option.uncertainty, option.unit)
@@ -182,8 +178,6 @@ export function MassCompositionCell({
   const normalizedTargetUnit = normalizeMassUnit(targetUnit) ?? 'g'
   const optionSource = config?.optionSource ?? 'certified_values'
 
-  // Present totals/target in the asset's display unit (e.g. kg) to match the
-  // execution table cells, while all math stays in the canonical target unit.
   const formatUnit: MassUnit =
     displayUnit != null && isMassUnit(displayUnit)
       ? displayUnit
@@ -232,7 +226,6 @@ export function MassCompositionCell({
     )
   }, [sortedOptions, quickQuery])
 
-  // Typed now, in the UI's language (a comma is refused in en).
   const manualTargetValue = parseNumberInput(manualTarget)
   const manualTargetRefusal = numberFieldRefusal(manualTarget)
   const effectiveTarget =
@@ -298,8 +291,6 @@ export function MassCompositionCell({
     commitItems([...items, massCompositionItemFromOption(option, quantity)])
   }
 
-  // Drafts are keyed by item index, so any removal shifts the keys — clear them
-  // to avoid a stale draft briefly rendering against the wrong row.
   const removeItemAt = (index: number) => {
     setLastSuggestionNote(null)
     setQuantityDrafts({})

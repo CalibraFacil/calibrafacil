@@ -6,12 +6,6 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import { BrandLockup } from '@/components/brand'
 
-/**
- * The frame of every page a person reaches before (or outside) the app shell:
- * magic-link confirmation, invitation, account claim, laboratory onboarding.
- * Brand lockup on top, the content centred on a quiet muted surface, so these
- * one-off screens read as one family with the sign-in page.
- */
 export function AuthShell({
   children,
   className,
@@ -32,10 +26,6 @@ export function AuthShell({
   )
 }
 
-/**
- * A one-message card for those pages: a toned icon, the outcome as a title,
- * one or two sentences of what happens next, and the way forward.
- */
 export function AuthStatusCard({
   icon: Icon,
   tone = 'neutral',
@@ -48,7 +38,6 @@ export function AuthStatusCard({
   tone?: SignalTone
   title: ReactNode
   description?: ReactNode
-  /** The actions (full-width buttons) or extra content under the text. */
   children?: ReactNode
   className?: string
 }) {

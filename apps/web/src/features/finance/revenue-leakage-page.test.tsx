@@ -141,12 +141,10 @@ describe('RevenueLeakageContent', () => {
     mocks.getRevenueLeakage.mockResolvedValueOnce(envelope)
 
     renderWithClient(<RevenueLeakageContent />)
-    // The row renders once for the table and once for the phone list.
     expect(
       (await screen.findAllByText(/OS-42 · Cliente A/)).length,
     ).toBeGreaterThan(0)
     expect(screen.getAllByText(/Há 22 dias/).length).toBeGreaterThan(0)
-    // header row + one data row
     expect(screen.getAllByRole('row').length).toBeGreaterThanOrEqual(2)
   })
 

@@ -1,17 +1,3 @@
-/**
- * The participation-plan handlers and the audit log of proficiency-tests.int.spec.ts'
- * neighbours (ISO/IEC 17025 §7.7.2, NIT-DICLA-026 §9.4): GET /plan, PUT /plan/:id,
- * DELETE /plan/:id and GET /:id/audit-log. Success paths and cross-laboratory
- * negatives, run as the owner here and as `calibra_app` by
- * `pnpm --filter @calibra-facil/api rls:shadow-report`.
- *
- *   REQ-18D-PT-1  GET /plan lists only the lab's plan items.
- *   REQ-18D-PT-2  PUT /plan/:id recomputes next_due_at from last_satisfactory_at + the
- *                 frequency; DELETE /plan/:id removes the item.
- *   REQ-18D-PT-3  GET /:id/audit-log returns the round's trail, names the actor.
- *   REQ-18D-PT-4  Lab B's plan item / round ids in lab A's session are 404 and lab B's
- *                 rows are untouched.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";

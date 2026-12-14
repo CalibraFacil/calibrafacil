@@ -32,7 +32,6 @@ import { requestActor } from "../../../middleware/request-actor";
 import { mount } from "../../../lib/endpoint-mount";
 import { reportServerError } from "../../../lib/observability";
 const MAX_LOGO_FILE_SIZE = 2 * 1024 * 1024;
-// Raster only: an SVG can carry script, and the logo is embedded in certificates.
 const ALLOWED_LOGO_CONTENT_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const LOGO_URL_EXPIRY = 900;
 
@@ -94,7 +93,6 @@ mount(
       uniqueId: randomUUID(),
     });
     const buffer = await file.arrayBuffer();
-    // The stored type is what the bytes are, not what the client declared.
     const contentType = sniffRasterImage(buffer);
     if (!contentType) {
       throw invalid(
@@ -112,8 +110,6 @@ mount(
     );
 
     const logoUrl = buildOrganizationLogoUrl(key, new URL(c.req.url).origin);
-    // The new logo and its audit entry commit together; the previous object
-    // is removed from storage only once that has committed.
     await withOrg(member.organizationId, requestActor(c), async (ctx) => {
       await ctx.o
         .update(organization)
@@ -176,8 +172,6 @@ mount(
 
     const previousKey = getLogoKeyFromUrl(currentOrg.logo);
 
-    // The cleared logo and its audit entry commit together; the object is
-    // removed from storage only once that has committed.
     await withOrg(member.organizationId, requestActor(c), async (ctx) => {
       await ctx.o
         .update(organization)

@@ -11,12 +11,6 @@ import {
 } from "./pdf-document";
 import { canvasPixelRatio } from "./pdf-preview-model";
 
-/**
- * Building blocks shared by `PdfThumbnail` and `PdfViewer`: the document
- * lease, element measurement and the page canvas / text layer. Nothing here
- * imports pdf.js; it arrives through `./pdf-document`'s lazy runtime.
- */
-
 export type PdfLoadState =
   | { status: "loading" }
   | { status: "ready"; opened: OpenedPdf; firstPage: PdfPageHandle }
@@ -27,10 +21,6 @@ function toLoadError(error: unknown): PdfLoadError {
   return new PdfLoadError("parse", t`Não foi possível abrir o PDF.`, error);
 }
 
-/**
- * Opens (or shares) the PDF at `url` for as long as the calling component is
- * mounted. Read once: callers key the component by `documentKey ?? url`.
- */
 export function usePdfDocument(
   url: string,
   documentKey?: string,
@@ -57,10 +47,6 @@ export function usePdfDocument(
   return state;
 }
 
-/**
- * A callback ref that reports the element's content width, kept current with
- * a ResizeObserver (React 19 runs the returned cleanup on detach).
- */
 export function useElementWidth(): [
   number,
   (node: HTMLElement | null) => (() => void) | undefined,
@@ -85,11 +71,6 @@ function currentPixelRatio() {
   );
 }
 
-/**
- * One page drawn to a canvas at `scale` (pdf.js units: CSS px per point),
- * sharp at the screen's pixel ratio. Changing `page` or `scale` swaps the
- * callback ref, which cancels the running render and starts the next one.
- */
 export function PdfPageCanvas({
   page,
   scale,
@@ -137,7 +118,6 @@ export function PdfPageCanvas({
   );
 }
 
-/** pdf.js's selectable text over a page canvas of the same `scale`. */
 export function PdfTextLayer({
   page,
   scale,
@@ -149,7 +129,6 @@ export function PdfTextLayer({
     (container: HTMLDivElement | null) => {
       if (!container || scale <= 0) return undefined;
       const task = page.renderText(container, scale);
-      // A text layer that fails leaves the canvas readable; nothing to show.
       task.promise.catch(() => {});
       return () => task.cancel();
     },

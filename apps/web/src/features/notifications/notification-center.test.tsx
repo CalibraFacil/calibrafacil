@@ -162,7 +162,6 @@ it('home notice: one line, expands on click and reports the open once', () => {
     '/dashboard/jobs/1',
   )
   expect(onOpen).toHaveBeenCalledTimes(1)
-  // Collapsing does not count as opening again.
   fireEvent.click(row)
   expect(onOpen).toHaveBeenCalledTimes(1)
 })

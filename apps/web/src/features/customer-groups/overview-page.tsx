@@ -50,8 +50,6 @@ export function CustomerGroupOverviewTab({ groupId }: { groupId: number }) {
     { total: 0, overdue: 0, dueSoon: 0 },
   )
 
-  // Worst-first: the units that most need attention surface at the top.
-  // (Copy first — sort mutates; the lint warning about sort() is moot here.)
   const rankedBranches = [...branches].sort(
     (a, b) =>
       b.overdue - a.overdue || b.dueSoon - a.dueSoon || b.total - a.total,

@@ -38,7 +38,7 @@ function createMockContext(
     },
   };
 
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- Hono middleware tests only need this minimal Context surface.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return context as Context<{ Variables: AuthVariables }>;
 }
 

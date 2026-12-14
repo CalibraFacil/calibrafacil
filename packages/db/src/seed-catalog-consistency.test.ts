@@ -8,11 +8,6 @@ import { dominantKindForAssetType } from "@calibra-facil/shared/units";
 import { ASSET_TYPE_SEED } from "./seed-asset-types";
 import { LEGAL_METROLOGY_REGULATION_SEED } from "./seed-legal-metrology-regulations";
 
-/**
- * Consistency guards between the three catalogs that must agree verbatim:
- * the asset-type seed, the legal-metrology regulation seed, and the shared
- * slug → regulation-category map that scopes the Regulamento picker.
- */
 describe("asset-type seed ↔ legal-metrology catalog consistency", () => {
   const seedSlugs = new Set(ASSET_TYPE_SEED.map((type) => type.slug));
   const seedCategories = new Set(
@@ -61,9 +56,6 @@ describe("asset-type seed ↔ legal-metrology catalog consistency", () => {
 });
 
 describe("seeded asset types resolve their intended quantity kind", () => {
-  // The dominant kind drives the base-unit picker and every unit normalization
-  // in the GUM pipeline — a seed whose units don't resolve would silently skip
-  // normalization for the whole instrument family.
   const expectedKinds: Record<string, string> = {
     "balanca-digital": "mass",
     hidrometro: "volume",

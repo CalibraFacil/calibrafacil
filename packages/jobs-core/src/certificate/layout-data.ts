@@ -1,24 +1,3 @@
-/**
- * Maps a frozen calibration job onto the fixed certificate layout's prop.
- *
- * The single rule this module follows: **it reads only what the method
- * DECLARES.** Column meaning comes from `reporting.role`, as-found/as-left from
- * `reporting.phase`, and which block a formula belongs to from
- * `scope.tableKey`. Nothing is inferred from an output key's spelling.
- *
- * That constraint is the whole point. The WYSIWYG editor and the XLSX
- * importer both died from being modelled on one laboratory's method: a
- * heuristic like "keys ending in _antes are the as-found phase" reads a pilot lab's
- * naming convention as if it were a platform contract, and the next lab's
- * method silently renders wrong. If a method does not declare enough to build a
- * correct table, this module returns a diagnostic instead of guessing — a
- * blocked issuance is recoverable, a plausible-looking wrong certificate is not.
- *
- * It lives in the worker rather than in @calibra-facil/documents because that
- * package is NodeNext and cannot type-check through certificate-data into
- * shared (whose relative imports are extensionless, for `bundler` resolution).
- */
-
 import {
   calibratingBodyAddressText,
   formatDecimalPtBr,
@@ -58,7 +37,6 @@ import {
   frozenCoverageProbability,
 } from "./coverage-statement";
 
-/** Either the layout prop, or the reasons it could not be built. */
 export type LayoutDataResult =
   | { ok: true; data: CalibrationCertificateData }
   | { ok: false; reasons: string[] };
@@ -70,12 +48,7 @@ const PHASE_TITLES: Record<Phase, string> = {
   after: "Resultados após o ajuste",
 };
 
-/** Title when the method measures once and declares no phase at all. */
 const SINGLE_PHASE_TITLE = "Resultados da calibração";
-
-// ── reading the frozen results ──────────────────────────────────────────────
-// The math engine writes numbers as strings ("‑500", "290.56691857412756").
-// Everything downstream of here works in numbers.
 
 function toNumber(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
@@ -86,11 +59,6 @@ function toNumber(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-/**
- * A row-scoped formula's result is an array, one entry per point. A
- * scalar-scoped one is a single value. Reading `results[key]` uniformly as a
- * list keeps the row builder from having to care.
- */
 function valuesAt(results: Record<string, unknown>, key: string): unknown[] {
   const value = results[key];
   return Array.isArray(value) ? value : [value];
@@ -113,17 +81,6 @@ function isReported(formula: MethodFormula): boolean {
   return formula.reporting?.includeInCertificate !== false;
 }
 
-// ── choosing the results table ──────────────────────────────────────────────
-
-/**
- * The main results table is the one whose formulas report an expanded
- * uncertainty. A method's other row-scoped tables (eccentricity, repeatability)
- * report deviations without an uncertainty of their own, and belong in their
- * own sections rather than as extra rows in the results.
- *
- * Deriving it this way, rather than naming `pontos_indicacao`, is what keeps
- * this generic: any method that reports U over a table gets a results table.
- */
 function resolveResultsTableKey(formulas: MethodFormula[]): string | null {
   for (const formula of formulas) {
     if (
@@ -139,11 +96,6 @@ function resolveResultsTableKey(formulas: MethodFormula[]): string | null {
 }
 
 type ColumnSet = {
-  /**
-   * Output keys that claimed the same column for this (table, phase). More
-   * than one means the method is ambiguous and nothing may be rendered from it
-   * — see the note on collectColumns.
-   */
   ambiguous: string[];
   error: MethodFormula | null;
   indication: MethodFormula | null;
@@ -165,13 +117,6 @@ function emptyColumns(): ColumnSet {
   };
 }
 
-/**
- * Collects the declared columns for one phase.
- *
- * k and ν_eff are looked up across BOTH reporting groups: methods put the
- * coverage factor in `uncertainty_budget` (it is a budget output) even though
- * it is printed in the results table. Role, not group, says what it is.
- */
 function collectColumns(
   formulas: MethodFormula[],
   tableKey: string,
@@ -184,12 +129,6 @@ function collectColumns(
     if (tableKeyOf(formula) !== tableKey) continue;
     if (phaseOf(formula) !== phase) continue;
 
-    // Taking the first match and ignoring the rest would be a guess, and a
-    // silent one: two formulas claiming "primary_result" in the same phase is
-    // exactly that older shape (media_indicacao and erro_indicacao both did),
-    // and picking whichever comes first in the array prints the mean indication
-    // under the "Erro" heading. Frozen snapshots from before the re-seed still
-    // look like that, so this is reachable in production, not hypothetical.
     const claim = (
       key: keyof Omit<ColumnSet, "ambiguous">,
       candidate: MethodFormula,
@@ -215,8 +154,6 @@ function collectColumns(
         claim("referenceValue", formula);
         break;
       case "expanded_uncertainty":
-        // A method may report u_c in the budget group under the same role; the
-        // results-table one is the one in the calibration_result group.
         if (formula.reporting.group === "calibration_result") {
           claim("uncertainty", formula);
         }
@@ -232,12 +169,6 @@ function collectColumns(
   return columns;
 }
 
-/**
- * ν_eff has no role of its own in the vocabulary — it is declared "auxiliary".
- * It is identified as the auxiliary output that a coverage-factor formula
- * depends on, which is how Welch–Satterthwaite methods actually wire it.
- * Returns null for methods that fix k=2 and compute no degrees of freedom.
- */
 function resolveEffectiveDofKey(
   formulas: MethodFormula[],
   coverageFactor: MethodFormula | null,
@@ -248,7 +179,6 @@ function resolveEffectiveDofKey(
     if (formula.reporting?.role !== "auxiliary") continue;
     if (tableKeyOf(formula) !== tableKeyOf(coverageFactor)) continue;
     if (phaseOf(formula) !== phaseOf(coverageFactor)) continue;
-    // A word-boundary match, so `veff` does not also match `veff_total`.
     const pattern = new RegExp(`\\b${escapeRegExp(formula.outputKey)}\\b`);
     if (pattern.test(dependencies)) return formula.outputKey;
   }
@@ -259,31 +189,14 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/**
- * ν_eff as the t table was entered with: truncated, never rounded (GUM G.4.1;
- * the methods' `student_t_inverse_2t` truncates before the quantile, so the k
- * on the same line is the t at this ν). ν = ∞ is how a budget with no Type-A
- * term is reported: the engine writes 1e9, printed "∞" from 1e6 up. Rule 5 of
- * `@calibra-facil/shared/measurement-report`, which the lab app's record uses.
- */
 function formatEffectiveDof(value: unknown): string | null {
   return formatEffectiveDegreesOfFreedom(toNumber(value));
 }
 
-/** k at two decimals (rule 6 of shared/measurement-report). */
 function formatCoverageFactor(value: unknown): string | null {
   return formatCoverageFactorValue(toNumber(value));
 }
 
-// ── the points themselves ───────────────────────────────────────────────────
-
-/**
- * The nominal load / applied point comes from the input table, not from a
- * formula: it is what the technician set, not something computed. Which column
- * of that table holds it is declared by the method's data fields via
- * `quantityKind: "reference"`, falling back to the row index when a method
- * declares none (the row still needs a label).
- */
 function resolvePointLabels(
   job: CertificateJobData,
   tableKey: string,
@@ -311,15 +224,6 @@ function resolvePointLabels(
   });
 }
 
-/**
- * Which column of the points table holds the applied reference value, so each
- * row can be labelled with its actual load instead of "Ponto 1".
- *
- * The columns are NESTED under the table's own data field, not flattened
- * `<tableKey>_<column>` entries in the top-level field list (looking there
- * finds nothing and silently falls back to row indices). The platform templates
- * declare `quantityKind: "reference"` on the right column.
- */
 function resolveReferenceColumnKey(
   job: CertificateJobData,
   tableKey: string,
@@ -332,8 +236,6 @@ function resolveReferenceColumnKey(
   }
   return null;
 }
-
-// ── building the tables ─────────────────────────────────────────────────────
 
 function buildResultTable(
   job: CertificateJobData,
@@ -383,11 +285,6 @@ function buildResultTable(
 
   const rows: CertificateResultRow[] = [];
   for (let index = 0; index < rowCount; index += 1) {
-    // The rounding rule is driven by the uncertainty and then applied to every
-    // sibling column, so a row never shows an error with more decimals than the
-    // uncertainty that qualifies it (NIT-DICLA-021 A.6.3). Without a U the
-    // numbers keep their own digits; none is padded. The same rules as the lab
-    // app's "Resultados por ponto" (shared/measurement-report, rules 1 and 2).
     const uncertainty = toNumber(uncertaintyValues[index]);
     const grid = reportGrid(uncertainty);
     const rounded = roundMeasurementForReport(
@@ -419,10 +316,6 @@ function buildResultTable(
   };
 }
 
-/**
- * One table per phase the method declares, in as-found → as-left order
- * (§7.8.4.1 d). A method that declares no phase gets a single table.
- */
 function buildResultTables(
   job: CertificateJobData,
   formulas: MethodFormula[],
@@ -454,8 +347,6 @@ function buildResultTables(
   return { tables, ambiguous };
 }
 
-// ── standards, uncertainty statement, signatory ─────────────────────────────
-
 function certificateTimeZone(job: CertificateJobData): string {
   return resolveLabTimeZone(job.lab.timeZone);
 }
@@ -465,8 +356,6 @@ function buildStandards(job: CertificateJobData): CertificateStandard[] {
   return (job.standardsSnapshot ?? []).map((standard) => ({
     name: standard.name,
     certificateNumber: standard.certificateNumber,
-    // Verbatim, never guessed from the certificate number — see the note on
-    // normalizeStandards in @calibra-facil/certificate-data.
     issuer: standard.calibratedBy?.trim() || null,
     validUntilText:
       formatCalendarDate(standard.nextCalibrationDate, "date", {
@@ -499,13 +388,6 @@ function buildTraceabilityStatement(job: CertificateJobData): string | null {
   );
 }
 
-/**
- * ILAC P10, ISO/IEC 17025 §6.5.1: the SI-traceability sentence is printed
- * only when the approval FROZE a verified decision (`job.traceability`): every
- * standard with a valid certificate from a provider recorded as accredited by an
- * ILAC-MRA signatory. Never from free text, never re-decided at render time;
- * otherwise nothing is asserted and the sentence is omitted.
- */
 function buildVerifiedTraceabilityStatement(
   job: CertificateJobData,
 ): string | null {
@@ -528,11 +410,6 @@ function buildVerifiedTraceabilityStatement(
   );
 }
 
-/**
- * NIT-DICLA-021 A.6.1.1 / A.6.2 — the canonical sentence. Written once, here,
- * rather than left to each lab to phrase: it is the statement that gives the
- * numbers in the table their meaning, and a wrong one invalidates them.
- */
 function buildUncertaintyStatement(tables: CertificateResultTable[]): string {
   const factors = new Set(
     tables.flatMap((table) =>
@@ -588,46 +465,14 @@ function customerAddress(job: CertificateJobData): string | null {
   return full || null;
 }
 
-// ── entry point ─────────────────────────────────────────────────────────────
-
 export type BuildLayoutDataOptions = {
-  /** Data URI for the public verification QR. */
   qrCodeDataUrl?: string | null;
-  /**
-   * The accreditation-seal decision frozen at approval (`CertificateInput.seal`).
-   * Absent only on the legacy live path, which evaluates the vigência at render
-   * time; with it the layout reads no clock.
-   */
   accredited?: boolean;
-  /** The verification URL frozen at approval; derived from the token when absent (legacy). */
   verificationUrl?: string;
-  /**
-   * Which statement rules apply (`certificateContentRulesFor(layout.version)` of
-   * the frozen input). "legacy" (the default, and every input frozen before
-   * the content decisions were frozen) re-renders byte-identically to what was issued; "current"
-   * builds the coverage sentence from the frozen result, prints the signatory's
-   * authorized-signatory title and the calibrating body, and asserts SI
-   * traceability only when it was verified.
-   */
   contentRules?: CertificateContentRules;
-  /**
-   * True for the FIRST issuance of a certificate. Under the legacy rules it
-   * then takes the verified statements instead of reproducing the old ones: the
-   * coverage sentence from the frozen result, no SI-traceability sentence unless
-   * a verified decision was frozen (an input frozen before C2 has none), and no
-   * title borrowed from the lab profile. False (the default) is the RE-render of
-   * an already-issued certificate, which reproduces what was issued.
-   */
   firstIssuance?: boolean;
 };
 
-/**
- * Engine provenance lives in two places: the engine version and the compiled
- * method's fingerprint are frozen on the method snapshot, while the result
- * fingerprint is written by the engine into `results.__compiledExecution`.
- * Both are printed at the foot of the certificate so an auditor can reproduce
- * the calculation rather than take the numbers on trust.
- */
 function buildProvenance(
   job: CertificateJobData,
 ): CalibrationCertificateData["provenance"] {
@@ -705,9 +550,6 @@ export function buildCertificateLayoutData(
     };
   }
 
-  // Accreditation vigência is evaluated at the EMISSION instant. From a
-  // frozen certificate input the decision was taken at approval and is only
-  // read here; the legacy path (no frozen input) still evaluates it now.
   const accredited =
     options.accredited ??
     isAccreditationSealEligible({
@@ -718,8 +560,6 @@ export function buildCertificateLayoutData(
     });
 
   const current = options.contentRules === "current";
-  // The statements built from the frozen decisions: always under the current
-  // rules, and for the first issuance of an input frozen under the legacy ones.
   const verified = current || options.firstIssuance === true;
   const calibratingBody = current ? (job.calibratingBody ?? null) : null;
 
@@ -749,8 +589,6 @@ export function buildCertificateLayoutData(
 
     lab: {
       name: job.lab.name,
-      // The establishment that performed the calibration (a unit's own, when it
-      // is a distinct one) is what the header identifies.
       cnpj: calibratingBody
         ? calibratingBody.cnpj
           ? formatCnpj(calibratingBody.cnpj)
@@ -764,7 +602,6 @@ export function buildCertificateLayoutData(
       website: job.lab.website,
       logoDataUrl: job.lab.logo,
       accreditationNumber: job.lab.accreditationNumber,
-      // Absent on an input frozen before the body was modelled (Cgcre).
       ...(job.lab.accreditationBodyCode !== undefined
         ? {
             accreditationBodyCode: job.lab.accreditationBodyCode,
@@ -841,10 +678,6 @@ export function buildCertificateLayoutData(
       : buildTraceabilityStatement(job),
 
     methodDeviations: job.methodDeviations?.trim() || null,
-    // §7.8.6.2 needs all three of: what it applies to, the specification, and
-    // the decision rule. No method in the catalogue declares a decision rule
-    // yet, so no certificate carries a verdict — deliberately. Inventing one
-    // is a metrological claim the laboratory never made.
     conformity: null,
 
     supersedesText: job.originalJobId
@@ -853,25 +686,17 @@ export function buildCertificateLayoutData(
       : null,
 
     signatory: {
-      // C1: from the approver's authorized-signatory record, frozen at
-      // approval. The lab profile's technical-manager title belongs to the
-      // manager, not to whoever approved; the legacy rules still print it.
       name: (current ? job.signatory?.name : null) ?? job.approverName ?? "",
       role: verified
         ? (job.signatory?.title ?? null)
         : job.lab.technicalManagerTitle,
       placeAndDateText: buildPlaceAndDate(job),
-      // fetchCertificateJobData resolves this from member_visual_signature and
-      // has always carried it; the layout simply had nowhere to put it, so it
-      // was fetched and dropped on every certificate.
       signatureImageDataUrl: job.approverSignatureUrl ?? null,
     },
 
     provenance: buildProvenance(job),
   };
 
-  // Mass-only blocks. Other quantities declare neither table, so the sections
-  // simply do not render.
   const eccentricity = buildEccentricity(job, formulas, indicatorSvg);
   if (eccentricity) data.eccentricity = eccentricity;
   const repeatability = buildRepeatability(job, formulas);
@@ -880,7 +705,6 @@ export function buildCertificateLayoutData(
   return { ok: true, data };
 }
 
-/** Specifications are a free-form bag; only a real string reaches the page. */
 function asTrimmedString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
@@ -901,12 +725,6 @@ function buildPlaceAndDate(job: CertificateJobData): string | null {
   return place ? `${place}, ${date}` : date;
 }
 
-/**
- * The eccentricity block, when the method declares a table for it. Identified
- * as a row-scoped table that reports a primary result but no expanded
- * uncertainty of its own, carrying a position column — again declared, not
- * matched on the word "excentricidade".
- */
 function buildEccentricity(
   job: CertificateJobData,
   formulas: MethodFormula[],
@@ -932,10 +750,6 @@ function buildEccentricity(
   return { unit, rows, indicatorSvg, maxDeviationText: null };
 }
 
-/**
- * The repeatability block: one row per condition, with the individual readings
- * spelled out. cg-18 §6.1 wants the readings visible, not just the dispersion.
- */
 function buildRepeatability(
   job: CertificateJobData,
   formulas: MethodFormula[],
@@ -948,10 +762,6 @@ function buildRepeatability(
   if (inputRows.length === 0) return null;
 
   const unit = blockUnit(formulas, tableKey);
-  // The dispersion the method computes over this table — cg-18 §6.1's s, the
-  // figure the readings exist to produce. It was hardcoded to null, so the
-  // "Repetibilidade" column printed an em dash on every certificate while the
-  // engine had the number all along.
   const dispersion = formulas.find(
     (formula) =>
       isReported(formula) &&
@@ -980,11 +790,6 @@ function buildRepeatability(
   return { unit, rows, note: null };
 }
 
-/**
- * Finds a row-scoped table, other than the results table, whose input rows
- * carry `markerColumn`. The marker is a declared data-field key, so this stays
- * a lookup rather than a guess about naming.
- */
 function resolveBlockTableKey(
   job: CertificateJobData,
   formulas: MethodFormula[],
@@ -1023,16 +828,8 @@ function readString(record: object, key: string): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-/**
- * Same formatter the results table uses. It must be: toLocaleString's default
- * grouping renders 499500 g as "499.500", which in pt-BR is a thousands
- * separator but reads as a decimal point to half the world — and the very same
- * quantity appeared as "499500" two sections above. One document, one format.
- */
 function formatBlockValue(value: unknown): string | null {
   const parsed = toNumber(value);
   if (parsed === null) return null;
   return formatDecimalPtBr(parsed, Math.min(4, fractionDigitsOf(parsed)));
 }
-
-/** Re-exported so the worker does not need a second import for the QR. */

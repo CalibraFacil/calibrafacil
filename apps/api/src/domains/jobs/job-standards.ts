@@ -13,22 +13,6 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, desc, eq, gte, inArray, lte } from "drizzle-orm";
 
-/**
- * Reverse traceability: keeps the `job_standard` join table in
- * sync with `calibration_job.standards_snapshot`. The frozen JSONB snapshot
- * remains the source of truth — these rows are a derived, indexed projection
- * that makes "which certificates relied on standard X" a relational query.
- *
- * Called after every write that persists the snapshot (submit, execute/save,
- * amend), on the same org-bound transaction as that write: the links commit
- * with the snapshot they mirror, and a failure rolls the write back instead of
- * leaving the index missing. Idempotent full rewrite per job.
- *
- * `organizationId` is the job's laboratory; the composite (organization_id,
- * job_id) foreign key rejects a pair that is not the same tenant.
- *
- * `executor` is the org-bound handle of the caller (row-level security).
- */
 export async function syncJobStandardLinks(
   jobId: number,
   snapshot: StandardSnapshot[] | null | undefined,
@@ -36,7 +20,6 @@ export async function syncJobStandardLinks(
   organizationId: string,
   executor: OrgDb,
 ): Promise<void> {
-  // undefined = "snapshot untouched by this write" — keep existing links.
   if (snapshot === undefined) return;
 
   const rewrite = async (tx: Pick<OrgExecutor, "insert" | "delete">) => {
@@ -80,21 +63,11 @@ export type ImpactedCertificate = {
   approvedAt: Date | null;
   performedAt: Date | null;
   customer: { id: number; name: string; email: string | null };
-  /** Set when this certificate was amended — the replacement's identifiers. */
   supersededByJobId: number | null;
   supersededByCertificateNumber: string | null;
-  /** A recall notification for this certificate already exists. */
   alreadyNotified: boolean;
 };
 
-/**
- * Reverse-traceability query: approved certificates that
- * relied on a reference standard, date-bounded by approval time. Amendment
- * chains are collapsed — when both the superseded original and its
- * replacement relied on the standard, only the current certificate is
- * listed; a superseded original whose replacement did NOT use the standard
- * is kept, annotated with the replacement's identity.
- */
 export async function findImpactedCertificates(
   input: {
     standardId: number;
@@ -102,7 +75,6 @@ export async function findImpactedCertificates(
     from: Date;
     to: Date;
   },
-  /** The org-bound handle of the caller's transaction (row-level security). */
   executor: Pick<OrgExecutor, "select">,
 ): Promise<ImpactedCertificate[]> {
   const rows = await executor
@@ -135,13 +107,10 @@ export async function findImpactedCertificates(
 
   const jobIdsInSet = new Set(rows.map((row) => row.jobId));
 
-  // Collapse amendment chains: drop a superseded original when its
-  // replacement is itself in the impacted set.
   const collapsed = rows.filter(
     (row) => !(row.supersededById && jobIdsInSet.has(row.supersededById)),
   );
 
-  // Resolve replacement identity for kept superseded rows.
   const replacementIds = [
     ...new Set(
       collapsed
@@ -159,8 +128,6 @@ export async function findImpactedCertificates(
     replacements.map((row) => [row.id, row.jobId]),
   );
 
-  // Already-notified flag: an existing notification for this certificate in
-  // ANY recall of this standard.
   const collapsedJobIds = collapsed.map((row) => row.jobId);
   const notifiedRows = await executor
     .select({ jobId: ootNotification.jobId })
@@ -193,14 +160,6 @@ export async function findImpactedCertificates(
   }));
 }
 
-/**
- * The statuses of a job that is still on its way to a certificate: a recalled
- * standard on any of them reaches a NEW certificate unless somebody acts.
- * GENERATING_PDF is already approved (the worker is rendering it): it is
- * listed so the laboratory can stop or amend it, not because approval can still
- * refuse it; RENDER_FAILED likewise (its render is retried or the job rejected).
- */
-
 export type InFlightJob = {
   jobId: number;
   certificateNumber: string;
@@ -209,15 +168,8 @@ export type InFlightJob = {
   customer: { id: number; name: string };
 };
 
-/**
- * Recall impact beyond the issued certificates (ISO/IEC 17025
- * §6.4, §7.10): the jobs in flight (`IN_FLIGHT_JOB_STATUSES`) that carry the
- * standard in their saved snapshot (the `job_standard` projection). Not
- * date-bounded: none of them is issued yet. Tenant-scoped in SQL.
- */
 export async function findInFlightJobsUsingStandard(
   input: { standardId: number; organizationId: string },
-  /** The org-bound handle of the caller's transaction (row-level security). */
   executor: Pick<OrgExecutor, "select">,
 ): Promise<InFlightJob[]> {
   const rows = await executor

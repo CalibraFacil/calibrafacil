@@ -11,16 +11,6 @@ import {
 import { and, desc, eq, sql } from "drizzle-orm";
 import { withOrg, type OrgActor, type OrgContext } from "../../lib/org-context";
 
-/**
- * Webhook deliveries are queue jobs (`WEBHOOK_DELIVERY`), not calls made inside
- * the request. The delivery row and its queue row are written in the SAME
- * transaction as the change that raised the event, so a rolled-back mutation
- * sends nothing and a committed one cannot lose its event; the worker calls the
- * subscriber (`processWebhookDelivery` in jobs-core) with exponential backoff
- * and records every attempt on the delivery row.
- */
-
-/** The write an event is staged in: the `OrgContext` of a `withOrg`. */
 export type WebhookStagingScope = Pick<OrgContext, "o" | "emit">;
 
 type StageParams = {
@@ -29,12 +19,6 @@ type StageParams = {
   payload: Record<string, unknown>;
 };
 
-/**
- * Registers the delivery of one event to every active subscription of the
- * laboratory that listens for it, inside the caller's transaction. Always scoped
- * by `organizationId`, so a subscription of another laboratory never receives
- * the event. Nothing leaves the process until the transaction commits.
- */
 export async function stagePublicApiWebhookEvent(
   scope: WebhookStagingScope,
   params: StageParams,
@@ -78,10 +62,8 @@ export async function stagePublicApiWebhookEvent(
     )
     .returning({ id: publicApiWebhookDelivery.id });
 
-  // Each delivery is a queue row of this transaction (an in-process dispatch
-  // mode runs it after the commit instead).
   for (const delivery of deliveries) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- the queue rows are written on one transaction, one statement after the other.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await emit({
       type: "WEBHOOK_DELIVERY",
       deliveryId: delivery.id,
@@ -90,11 +72,6 @@ export async function stagePublicApiWebhookEvent(
   }
 }
 
-/**
- * Stages an event in a transaction of its own, for the few mutations that
- * commit before they know the payload. Prefer `stagePublicApiWebhookEvent` in
- * the mutation's own transaction.
- */
 export function emitPublicApiWebhookEvent(
   actor: OrgActor,
   params: StageParams,
@@ -104,11 +81,6 @@ export function emitPublicApiWebhookEvent(
   );
 }
 
-/**
- * Queues a new delivery of the same event of an earlier delivery of this
- * subscription (the original stays on record). Returns the new delivery, or
- * `null` when the subscription or the delivery is not the laboratory's.
- */
 export async function replayPublicApiWebhookDelivery(
   { o, emit }: Pick<OrgContext, "o" | "emit">,
   params: {
@@ -169,11 +141,6 @@ export async function replayPublicApiWebhookDelivery(
 
 type DeliveryRow = typeof publicApiWebhookDelivery.$inferSelect;
 
-/**
- * A delivery as the API returns it. The subscriber's answer is untrusted and
- * only ever a short snippet (the worker stores no more; this also cuts rows
- * written before that).
- */
 export function mapWebhookDelivery(row: DeliveryRow) {
   return {
     ...row,

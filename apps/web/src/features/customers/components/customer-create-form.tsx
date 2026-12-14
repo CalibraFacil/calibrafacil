@@ -36,15 +36,10 @@ import {
 } from '@/lib/cnpj-lookup'
 import { customerKeys } from '@/features/customers/keys'
 
-/** The customer record returned by `customers.create` (used to auto-select it). */
 export type CreatedCustomer = Awaited<
   ReturnType<typeof calibraApi.customers.create>
 >
 
-/**
- * The create response carries a portal `invitationId` at runtime (when an email
- * was provided) even though the typed DTO omits it — read it defensively.
- */
 export function getCustomerInvitationId(data: unknown): string | null {
   if (typeof data !== 'object' || data === null || !('invitationId' in data)) {
     return null
@@ -62,12 +57,6 @@ const initialFormData: CustomerFormData = {
   address: EMPTY_ADDRESS_FORM,
 }
 
-/**
- * Reusable customer-creation form. Owns its own state, validation and create
- * mutation, but never navigates or reads route/search params — the host decides
- * what "saved" means via `onSaved`. Render it on a dedicated page (`variant
- * "page"`) or inside a sheet/dialog (`variant "sheet"`).
- */
 export function CustomerCreateForm({
   onSaved,
   onCancel,
@@ -149,7 +138,6 @@ export function CustomerCreateForm({
   })
 
   const handleCnpjResolved = useCallback((result: CnpjLookupResult) => {
-    // Fill only blank fields so we never clobber what the user already typed.
     setFormData((prev) => ({
       ...prev,
       name: keepOrFill(prev.name, result.name),
@@ -181,7 +169,6 @@ export function CustomerCreateForm({
     onResolved: handleCnpjResolved,
   })
 
-  // Non-blocking: warn on a malformed 14-char CNPJ (CPFs are 11 chars and never trigger this).
   const invalidCnpjHint =
     normalizeCnpj(formData.taxId).length === 14 && !isValidCnpj(formData.taxId)
 

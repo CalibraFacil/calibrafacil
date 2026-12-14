@@ -10,8 +10,6 @@ describe("finalizeStem", () => {
   it.each(["CON", "con", "PRN", "AUX", "NUL", "COM1", "LPT9"])(
     "escapes the Windows device name %s",
     (reserved) => {
-      // `CON.pdf` is still `CON` to Windows and cannot be created at all.
-      // Suffixing beats replacing: the user still sees what the file is.
       expect(finalizeStem(reserved, "arquivo")).toBe(`${reserved}-arquivo`);
     },
   );
@@ -54,7 +52,6 @@ describe("truncateToBytes", () => {
   });
 
   it("counts bytes, not characters", () => {
-    // Each of these is 3 UTF-8 bytes.
     expect(truncateToBytes("\u6821\u6821\u6821", 6)).toBe("\u6821\u6821");
   });
 

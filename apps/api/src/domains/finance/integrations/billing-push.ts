@@ -7,13 +7,6 @@ import { pushContaAzulTargetRecord, pushTargetRecord } from "./sync-push";
 import type { GenericConnectionRecord } from "./types";
 import type { IntegrationBillingDocumentPayload } from "@calibra-facil/shared";
 
-/**
- * Pushes one billing document to the integration `record` with the push the
- * sync runs make (`pushTargetRecord` for a generic HTTP ERP,
- * `pushContaAzulTargetRecord` for Conta Azul, `pushOmieTargetRecord` for Omie): credentials, mappings, links,
- * retries and the Conta Azul customer recovery are the run's, not a copy.
- * Returns the remote id.
- */
 export async function pushBillingDocument(params: {
   record: GenericConnectionRecord;
   payload: IntegrationBillingDocumentPayload;

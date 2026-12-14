@@ -84,8 +84,6 @@ export async function pushContaAzulTargetRecord(params: {
     if (!isCatalogItemPayload(params.payload)) {
       throw new Error("Payload de catálogo inválido para Conta Azul");
     }
-    // Gate per kind: services and products (materials) are enabled
-    // independently on the connection.
     if (params.payload.kind === "service" && !config.enabledTargets.services) {
       throw new Error("Sincronização de serviços Conta Azul desativada");
     }
@@ -238,10 +236,6 @@ export async function pushContaAzulTargetRecord(params: {
       throw new Error("Sincronização de contas a pagar Conta Azul desativada");
     }
     if (!config.enabledTargets.suppliers) {
-      // Preview blocking already prevents new payables from being scheduled
-      // without a supplier sync, but scheduled runs created when the domain
-      // was still enabled can race with a toggle-off. Stop the export here so
-      // suppliers and payables stay in lockstep.
       throw new Error(
         "Habilite fornecedores da Conta Azul antes de exportar contas a pagar",
       );
@@ -270,8 +264,6 @@ export async function pushContaAzulTargetRecord(params: {
       throw error;
     }
 
-    // Respect the customers domain toggle: do not auto-create the customer in
-    // Conta Azul when that domain is disabled, even on the billing recovery path.
     if (!config.enabledTargets.customers) {
       throw error;
     }

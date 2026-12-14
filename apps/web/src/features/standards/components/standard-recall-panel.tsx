@@ -82,12 +82,6 @@ function dateInputToIsoEnd(value: string): string | undefined {
   return value || undefined
 }
 
-/**
- * §7.10 recall panel for the standard detail page. Rendered
- * when the standard is OUT_OF_TOLERANCE or a recall campaign already exists:
- * DRAFT shows the review-and-approve wizard; SENT shows the notification
- * dashboard with per-certificate acknowledgement status.
- */
 export function StandardRecallPanel({
   id,
   standardStatus,
@@ -97,13 +91,7 @@ export function StandardRecallPanel({
 }: {
   id: string
   standardStatus: StandardStatus
-  /** Lets the page scroll to the panel and focus it (the primary command). */
   panelRef?: Ref<HTMLElement>
-  /**
-   * The wizard (or the notification dashboard) is open. Collapsed, the panel
-   * is a summary with the recall step's button, so the record's tabs stay in view;
-   * the page's primary command opens it.
-   */
   expanded: boolean
   onExpandedChange: (expanded: boolean) => void
 }) {
@@ -170,12 +158,6 @@ export function StandardRecallPanel({
   )
 }
 
-/**
- * The collapsed recall: where it stands in one or two lines, and the way in.
- * The button is outline and carries the same step name as the header's
- * primary (`recallStepLabel`): the page's one ink command is that primary
- * (and, once open, the wizard's approval).
- */
 function RecallSummary({
   recall,
   isLoading,
@@ -227,7 +209,6 @@ function RecallSummary({
   )
 }
 
-/** "3 confirmadas": the number in mono, a finding in its tone's text colour. */
 function RecallCount({
   value,
   label,
@@ -270,10 +251,6 @@ function NcReference({ recall }: { recall: StandardRecall }) {
   )
 }
 
-// ---------------------------------------------------------------------------
-// DRAFT state: review window + impacted certificates + approval-gated send
-// ---------------------------------------------------------------------------
-
 function RecallDraftWizard({
   id,
   recall,
@@ -281,11 +258,8 @@ function RecallDraftWizard({
 }: {
   id: string
   recall: StandardRecall | null
-  /** SENT-state "Adicionar certificados": only rows not yet notified. */
   hideNotified?: boolean
 }) {
-  // The impact query and the notification send are cloud commands; a
-  // connected desktop runs both.
   const impactAvailability = useOperationAvailability(
     'standards',
     'getImpactedCertificates',
@@ -295,11 +269,6 @@ function RecallDraftWizard({
   const [fromInput, setFromInput] = useState('')
   const [toInput, setToInput] = useState('')
   const [excludedJobIds, setExcludedJobIds] = useState<number[]>([])
-  // What the confirmation names is frozen when it opens: once the send
-  // succeeds the rows refetch as notified, and the dialog must not flicker to
-  // "0 certificados" while it animates out.
-  // The jobs and window are frozen with it: the send goes out for exactly what
-  // the dialog names, even if the selection or the period changes behind it.
   const [confirm, setConfirm] = useState<{
     open: boolean
     jobIds: number[]
@@ -382,8 +351,6 @@ function RecallDraftWizard({
             current ? { ...current, open: false } : null,
           )
           setExcludedJobIds([])
-          // The recall turns SENT and this wizard (dialog and trigger with it)
-          // is replaced by the dashboard: hand focus to the page header.
           focusPageHeaderAfterRender()
           const created = result.data.created
           const skipped = result.data.skipped
@@ -516,7 +483,6 @@ function RecallDraftWizard({
       <Dialog
         open={confirm?.open === true}
         onOpenChange={(open) => {
-          // Esc / outside click must not close it while the send is in flight.
           if (!open && sendMutation.isPending) return
           if (!open) {
             setConfirm((current) =>
@@ -579,12 +545,6 @@ function RecallDraftWizard({
   )
 }
 
-/**
- * Jobs that still use the recalled standard and have no certificate yet
- * (ISO/IEC 17025 §6.4, §7.10). The API refuses their submission and approval
- * while the standard is not active; a job already generating its certificate
- * was approved before the recall and needs a decision from the laboratory.
- */
 function InFlightJobsTable({ rows }: { rows: InFlightRecallJob[] }) {
   return (
     <div className="space-y-2">
@@ -668,9 +628,6 @@ function ImpactedCertificatesTable({
     >
       <TableHeader>
         <TableRow>
-          {/* The checkbox shares the pinned first column with the certificate
-              number, so a row scrolled sideways still says which certificate
-              the tick sends a recall notice for. */}
           <TableHead>
             <span className="flex items-center gap-2.5">
               <Checkbox
@@ -699,7 +656,6 @@ function ImpactedCertificatesTable({
             <TableRow
               key={row.jobId}
               data-state={checked ? 'selected' : undefined}
-              // Already notified: quieter, but still fully legible.
               className={
                 row.alreadyNotified ? 'text-muted-foreground' : undefined
               }
@@ -754,10 +710,6 @@ function ImpactedCertificatesTable({
     </ValueTable>
   )
 }
-
-// ---------------------------------------------------------------------------
-// SENT state: approval metadata + counts + per-certificate notification table
-// ---------------------------------------------------------------------------
 
 function RecallSentDashboard({
   id,

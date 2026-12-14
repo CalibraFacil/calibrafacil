@@ -24,17 +24,9 @@ import { isMacPlatform, shortcutKeys } from "@/lib/platform";
 import { usePortalKeys } from "@/lib/portal-keys";
 import { routeCrumbs } from "@/lib/route-registry";
 
-// Breadcrumbs are built from the URL path (not route matches) so a crumb's
-// parent always appears even when a section has no layout route.tsx — e.g.
-// /certificates/$id still shows "Certificados" as its parent. Each crumb is
-// titled by the route registry (`routeCrumbs`).
-
 export function PortalHeader() {
   const { pathname } = useLocation();
   const [commandOpen, setCommandOpen] = useState(false);
-  // Where focus was when the palette opened (a field, a row, the search
-  // button): Escape or a dismiss puts it back there. The shortcut opens the
-  // dialog without a trigger, so Base UI has nothing to return to by itself.
   const returnFocusRef = useRef<HTMLElement | null>(null);
   function openCommand() {
     const active = document.activeElement;
@@ -43,10 +35,6 @@ export function PortalHeader() {
     setCommandOpen(true);
   }
 
-  // On an asset detail page the trailing crumb shows the instrument's name
-  // instead of a generic "Instrumento". The URL id is opaque (publicId), so the
-  // name comes from the page's own query cache: same key, skipToken — the
-  // header never fetches, it only mirrors what the page already loaded.
   const assetParam = /^\/assets\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const keys = usePortalKeys();
   const assetCrumbQuery = useQuery<{ name?: string }>({
@@ -59,7 +47,6 @@ export function PortalHeader() {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        // The open dialog handles its own Ctrl+K below; here it only opens.
         if (!document.querySelector("[data-command-menu]")) {
           openCommand();
         } else {
@@ -89,7 +76,6 @@ export function PortalHeader() {
         <BreadcrumbList className="flex-nowrap overflow-hidden">
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1;
-            // A phone keeps the current page and its parent only.
             const isFar = index < breadcrumbs.length - 2;
             return (
               <Fragment key={crumb.path}>

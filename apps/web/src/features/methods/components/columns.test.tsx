@@ -67,12 +67,6 @@ function renderRow(status: MethodStatus) {
 afterEach(cleanup)
 
 describe('methods list row actions', () => {
-  /**
-   * REGRESSION: the menu only ever held items for DRAFT and PUBLISHED, so a
-   * method "Em aprovação" (or "Revisão técnica", or "Arquivado") opened an
-   * EMPTY dropdown — a control leading nowhere, right where a reviewer looks
-   * for the approval step.
-   */
   const statuses: Array<MethodStatus> = [
     'DRAFT',
     'PENDING_APPROVAL',

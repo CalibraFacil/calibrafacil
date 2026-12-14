@@ -10,7 +10,6 @@ type Node = {
   children?: Node[];
 };
 
-/** A page with a heading, a table under it and a code block. */
 function page(): Node {
   return {
     type: "root",

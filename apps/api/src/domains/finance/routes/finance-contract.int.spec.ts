@@ -1,17 +1,3 @@
-/**
- * finance-contract.int.spec.ts: the cloud half of the finance endpoint
- * definitions (`packages/contracts/src/endpoints/finance.ts`). The contract
- * lifecycle, the dashboards, the queues and the two settings lists are called
- * for real (real handlers, real middleware, real Postgres) and every body is
- * parsed with the response schema of its definition. `mount` also checks each
- * body with that schema in the integration tier (`checkEndpointResponses`); the
- * explicit parse names the status and the drifting path.
- *
- * The documents, receipts, ERP, readiness and certificate-release flows have
- * their own specs (`finance-lab-scope`, `certificate-release`, `automatic-send`,
- * `overview`), which run through the same check.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { financeEndpoints } from "@calibra-facil/contracts";

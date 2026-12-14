@@ -14,10 +14,6 @@ import { cn } from '@calibra-facil/ui/utils'
 
 import { IconTile } from './icon-tile'
 
-/**
- * The stages of the intake flow, each with its metrology icon:
- * request → service order → on-site visit → calibration.
- */
 export type RecordKind = 'request' | 'service-order' | 'visit' | 'calibration'
 
 const RECORD_KIND: Record<
@@ -30,7 +26,6 @@ const RECORD_KIND: Record<
   calibration: { label: msg`Calibração`, icon: CalibrationIcon },
 }
 
-/** The stage's icon on a tile: the `media` of a page header, 40px. */
 export function RecordIconTile({ kind }: { kind: RecordKind }) {
   return <IconTile icon={RECORD_KIND[kind].icon} />
 }
@@ -38,23 +33,13 @@ export function RecordIconTile({ kind }: { kind: RecordKind }) {
 export type RelatedRecord = {
   key: string
   kind: RecordKind
-  /** The record's identifier or name: "CAL-2026-0132", "Solicitação #5". */
   title: string
-  /** One muted line under the title. */
   subtitle?: ReactNode
-  /** A status badge on the right. */
   status?: ReactNode
-  /** The router `<Link />` that opens the record. */
   render: ReactElement<{ className?: string; children?: ReactNode }>
-  /** Identifiers read better in Geist Mono. */
   mono?: boolean
 }
 
-/**
- * "Registros relacionados": the records this one came from or led to, as one
- * list of link rows with their stage icon. Keeps the request → order → visit →
- * calibration flow navigable from every page of it.
- */
 export function RelatedRecords({
   records,
   title,
@@ -121,8 +106,6 @@ function RecordLink({
   record: RelatedRecord
   children: ReactNode
 }) {
-  // `render` is the caller's router <Link />; cloning it keeps this component
-  // free of router types.
   return cloneElement(record.render, {
     className: cn(
       'flex items-center gap-3 px-3 py-2.5 outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',

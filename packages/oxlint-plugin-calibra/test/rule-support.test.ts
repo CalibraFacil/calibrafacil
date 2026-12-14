@@ -5,10 +5,6 @@ import {
   resolveRelativeImport,
 } from "../src/lib/rule-support.ts";
 
-// The grandfathering mechanics are proven here at the unit level, whatever the
-// live baselines hold: a listed file gets exactly its allowance and not one
-// more; unlisted files get zero.
-
 describe("baseline ratchet", () => {
   const baseline = new Map<string, number>([
     ["apps/web/src/features/legacy/page.tsx", 2],
@@ -19,9 +15,9 @@ describe("baseline ratchet", () => {
       baseline,
       "/repo/apps/web/src/features/legacy/page.tsx",
     );
-    expect(ratchet.exceeds()).toBe(false); // 1st occurrence — grandfathered
-    expect(ratchet.exceeds()).toBe(false); // 2nd — grandfathered
-    expect(ratchet.exceeds()).toBe(true); // 3rd — net-new, fails
+    expect(ratchet.exceeds()).toBe(false);
+    expect(ratchet.exceeds()).toBe(false);
+    expect(ratchet.exceeds()).toBe(true);
   });
 
   it("gives unlisted files zero allowance", () => {

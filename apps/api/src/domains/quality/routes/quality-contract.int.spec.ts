@@ -1,18 +1,3 @@
-/**
- * quality-contract.int.spec.ts: the cloud half of the non-conformances and CAPA
- * endpoint definitions
- * (`packages/contracts/src/endpoints/{non-conformances,capa}.ts`). The NC and
- * CAPA workflows are driven for real (real handlers, real middleware, real
- * Postgres) and every body is parsed with the response schema of its
- * definition. `mount` also checks each body with that schema in the integration
- * tier (`checkEndpointResponses`); the explicit parse names the status and the
- * drifting path.
- *
- * Not covered: `POST /:id/oot-ack` (it needs a sent 7.10 notification; the
- * acknowledgement flow has its own spec) and the e-mail side effects, which are
- * mocked.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
@@ -191,7 +176,6 @@ describe("non-conformances endpoints: real responses honor the definitions' resp
       capaEndpoints.implement.response,
     );
 
-    // The implementer cannot verify: a second admin does.
     loginAs({ userId: verifier.userId, organizationId: lab.orgId });
     await parsedBody(
       await send(capaRouter, "POST", `/${id}/verify`, {

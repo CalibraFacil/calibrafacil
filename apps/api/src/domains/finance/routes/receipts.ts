@@ -87,8 +87,6 @@ mount(
       ? new Date(input.receivedAt)
       : new Date();
 
-    // The checks and the receipt (installment, document and audit rows) are one
-    // transaction naming the laboratory.
     const receipt = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -114,8 +112,6 @@ mount(
             ),
           )
           .limit(1)
-          // Both rows locked: two receipts for one installment serialise, and
-          // the second sees it PAID.
           .for("update");
 
         if (!installment) {

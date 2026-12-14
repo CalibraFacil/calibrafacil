@@ -7,12 +7,6 @@ import { BUDGET_POINT } from "./components/landing/calibration-example";
 import { render, renderHead } from "./entry-server";
 import { LICENSE_URL } from "./lib/site";
 
-/*
- * The English page, /en/, as scripts/prerender.mjs renders it. Its own file:
- * rendering activates the page's language for the whole module (Lingui and
- * the shared number formatters), and app.test.tsx asserts pt-BR.
- */
-
 const SITE = "https://calibrafacil.com";
 const PT_HOME = await render("home", "pt-BR");
 const PT_HEAD = await renderHead("home", "pt-BR", SITE);
@@ -21,7 +15,6 @@ const NOT_FOUND_HEAD = await renderHead("not-found", "pt-BR", SITE);
 const HOME = await render("home", "en");
 const HEAD = await renderHead("home", "en", SITE);
 
-/** Visible text: every "<…>" skipped by a character scan, as app.test.tsx does. */
 function text(markup: string): string {
   let visible = "";
   let insideTag = false;
@@ -30,7 +23,6 @@ function text(markup: string): string {
     else if (character === ">") insideTag = false;
     else if (!insideTag) visible += character;
   }
-  // One pass, so a decoded "&" never starts another entity ("&amp;quot;").
   return visible
     .replace(/&(amp|#x27|quot);/g, (_, entity: string) =>
       entity === "amp" ? "&" : entity === "quot" ? '"' : "'",
@@ -39,7 +31,6 @@ function text(markup: string): string {
     .trim();
 }
 
-/** Every opening <a> tag, whole. */
 function anchorTags(html: string): string[] {
   return [...html.matchAll(/<a\s[^>]*>/g)].map((match) => match[0]);
 }
@@ -48,21 +39,18 @@ function attribute(tag: string, name: string): string | undefined {
   return tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 }
 
-/** The links to the other language's page (language-link.tsx). */
 function languageLinks(html: string): string[] {
   return anchorTags(html).filter(
     (tag) => attribute(tag, "hrefLang") && attribute(tag, "lang"),
   );
 }
 
-/** The alt text of every <img>, in order. */
 function alts(markup: string): string[] {
   return [...markup.matchAll(/<img\s[^>]*>/g)].map(
     (match) => attribute(match[0], "alt") ?? "",
   );
 }
 
-/** Every file the page's <picture>s point at. */
 function imageFiles(markup: string): string[] {
   const files = new Set<string>();
   for (const match of markup.matchAll(/\s(?:src|srcSet|srcset)="([^"]*)"/g)) {
@@ -88,7 +76,6 @@ describe("English home page", () => {
     expect(visible).toContain("Customers verify the certificate themselves");
     expect(visible).toContain("Your lab, on your own server");
     expect(visible).toContain("Open source under the MIT license.");
-    // No pt-BR copy left in the page's own words.
     for (const phrase of [
       "Do pedido ao",
       "O cálculo de incerteza",
@@ -122,7 +109,6 @@ describe("English home page", () => {
       const path = fileURLToPath(new URL(`../public${file}`, import.meta.url));
       expect(() => readFileSync(path), file).not.toThrow();
     }
-    // The certificate is issued in Portuguese, and the page says so.
     expect(text(section(HOME, "certificado"))).toContain(
       "Certificates are issued in Portuguese.",
     );

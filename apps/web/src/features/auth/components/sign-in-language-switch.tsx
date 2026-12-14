@@ -7,11 +7,6 @@ import { Button } from '@calibra-facil/ui/button'
 import { LanguageMenuGroup } from '@calibra-facil/ui/language-menu'
 import { Menu, MenuPopup, MenuTrigger } from '@calibra-facil/ui/menu'
 
-/**
- * The language switch for someone who has not signed in yet, so there is no
- * account menu to open. It names the current language in itself and offers the
- * same choices as the account menu; choosing one stores it and reloads the page.
- */
 export function SignInLanguageSwitch() {
   const name = isLocale(i18n.locale) ? LOCALE_NAMES[i18n.locale] : ''
 

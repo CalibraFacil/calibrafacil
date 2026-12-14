@@ -65,8 +65,6 @@ mount(
               sql<number>`count(*) filter (where ${billingDocument.status} = 'PAID')`.mapWith(
                 Number,
               ),
-            // The ERP page lists issued documents only (a draft defaults to
-            // NOT_EXPORTED and is not sendable), so the tile counts the same.
             pendingExports:
               sql<number>`count(*) filter (where ${billingDocument.exportStatus} = 'NOT_EXPORTED' and ${billingDocument.status} in (${sql.join(
                 ISSUED_BILLING_DOCUMENT_STATUSES.map(
@@ -172,7 +170,6 @@ mount(
     };
 
     for (const installment of openInstallments) {
-      // Whole laboratory days past the due day (due dates are calendar days).
       const daysOverdue = -labDaysUntil(installment.dueDate, now, timeZone);
 
       if (daysOverdue > 0) {

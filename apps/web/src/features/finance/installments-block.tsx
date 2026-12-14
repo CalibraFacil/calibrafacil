@@ -19,7 +19,6 @@ import { cn } from '@calibra-facil/ui/utils'
 interface InstallmentsBlockProps {
   installments: FinancialInstallmentStatus[]
   summary: FinancialInstallmentsSummary
-  /** Max rows to render inline. Defaults to 12. */
   maxRows?: number
 }
 
@@ -87,7 +86,6 @@ export function InstallmentsBlock({
         </div>
         <ul className="space-y-1">
           {visible.map((row) => {
-            // A due date is a calendar date (a Postgres date): show the day it names.
             const dueDate = formatCalendarDate(row.dueDate, 'date', {
               empty: '',
             })

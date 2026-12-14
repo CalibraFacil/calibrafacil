@@ -8,10 +8,7 @@ import {
   todayDateInputValue,
 } from "./calendar-date";
 
-// 23:30 in Sao Paulo on 2026-05-20 is already 02:30Z on 2026-05-21.
 const EVENING = new Date("2026-05-20T23:30:00-03:00");
-// Pin the lab's zone (a developer's laptop or CI can sit anywhere); tests that
-// simulate a browser elsewhere put it back.
 beforeAll(() => {
   process.env.TZ = "America/Sao_Paulo";
 });
@@ -23,7 +20,6 @@ describe("todayDateInputValue", () => {
   it("REQ-DATE-001: is the Sao Paulo day late in the evening, not the UTC day", () => {
     expect(EVENING.toISOString()).toBe("2026-05-21T02:30:00.000Z");
     expect(todayDateInputValue(EVENING)).toBe("2026-05-20");
-    // The old `toISOString().slice(0, 10)` answered 2026-05-21.
     expect(EVENING.toISOString().slice(0, 10)).not.toBe(
       todayDateInputValue(EVENING),
     );
@@ -42,7 +38,6 @@ describe("dateInputToNoonIso", () => {
     const iso = dateInputToNoonIso("2026-05-20");
     expect(iso).toBe("2026-05-20T15:00:00.000Z");
     expect(instantToDateInputValue(iso)).toBe("2026-05-20");
-    // `new Date("2026-05-20")` is UTC midnight: the 19th for a Brazilian user.
     expect(instantToDateInputValue(new Date("2026-05-20").toISOString())).toBe(
       "2026-05-19",
     );
@@ -56,14 +51,11 @@ describe("dateInputToNoonIso", () => {
 });
 
 describe("stored date-only values (REQ-DATE-007)", () => {
-  // A date typed into a date field and stored at UTC midnight: 15/10 there is
-  // the evening of 14/10 in Sao Paulo.
   const STORED = "2026-10-15T00:00:00.000Z";
 
   it("reads an exact-UTC-midnight value as the day it names", () => {
     expect(dateOnlyToInputValue(STORED)).toBe("2026-10-15");
     expect(dateOnlyToInputValue(new Date(STORED))).toBe("2026-10-15");
-    // The browser-day reading the visit screens used gives the day before.
     expect(instantToDateInputValue(STORED)).toBe("2026-10-14");
   });
 
@@ -79,7 +71,6 @@ describe("stored date-only values (REQ-DATE-007)", () => {
   });
 
   it("counts days to a stored date from the laboratory day, evening included", () => {
-    // 23:30 on 14/10 in Sao Paulo is already 15/10 in UTC.
     const evening = new Date("2026-10-14T23:30:00-03:00");
     expect(dateOnlyDaysBetween(evening, new Date(STORED))).toBe(1);
     expect(
@@ -99,7 +90,6 @@ describe("stored date-only values (REQ-DATE-007)", () => {
 
 describe("instants and typed days for date inputs (REQ-DATE-007)", () => {
   it("reads an instant as the day the user sees, late in the evening too", () => {
-    // 23:30 in Sao Paulo on 2026-05-20 is 02:30Z on the 21st.
     const evening = "2026-05-21T02:30:00.000Z";
     expect(evening.slice(0, 10)).toBe("2026-05-21");
     expect(instantToDateInputValue(evening)).toBe("2026-05-20");
@@ -123,7 +113,6 @@ describe("instants and typed days for date inputs (REQ-DATE-007)", () => {
 });
 
 describe("days to a stored date-only value (REQ-DATE-007)", () => {
-  // 10/06 stored at UTC midnight is 21:00 on 09/06 in Sao Paulo.
   const due = new Date("2026-06-10T00:00:00.000Z");
 
   it("counts from the Sao Paulo day to the day that was typed", () => {

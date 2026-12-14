@@ -21,7 +21,6 @@ import { STATUS_HELP } from '@/lib/status-help'
 
 export type Asset = AssetListItem
 
-// The next calibration is a calendar date (a Postgres date): show its day.
 export interface AssetsTableMeta {
   onCustomerClick?: (customerId: number) => void
 }
@@ -49,7 +48,6 @@ export function AssetStatusBadge({ status }: { status: string }) {
   )
 }
 
-/** "vencida há 3 dias" / "vence em 12 dias" for an overdue or due-soon asset; null otherwise. */
 export function assetDueLabel(asset: {
   status: string
   nextCalibrationDate?: string | Date | null
@@ -79,10 +77,6 @@ export function assetDueLabel(asset: {
   return null
 }
 
-/**
- * One signal per row: a status that is not "Ativo" wins the badge, otherwise
- * an overdue or due-soon calibration does, otherwise a quiet "Ativo".
- */
 export function AssetSituation({
   asset,
 }: {
@@ -95,13 +89,11 @@ export function AssetSituation({
   return <span className="text-muted-foreground text-sm">{t`Ativo`}</span>
 }
 
-/** The next calibration date with its due/overdue signal underneath. */
 export function NextCalibrationCell({
   asset,
   showDue = true,
 }: {
   asset: { status: string; nextCalibrationDate?: string | Date | null }
-  /** False where the due signal already has its own place (the list's status column). */
   showDue?: boolean
 }) {
   if (!asset.nextCalibrationDate) return <EmptyValue />
@@ -111,7 +103,6 @@ export function NextCalibrationCell({
       primary={formatDate(asset.nextCalibrationDate)}
       secondary={
         due ? (
-          // Inline (not inline-flex), so the line keeps the cell's 16 px.
           <span className={cn('font-medium', STATUS_TONE[due.tone].text)}>
             <span
               aria-hidden
@@ -188,8 +179,6 @@ export const assetsColumns: ColumnDef<Asset>[] = [
         <button
           type="button"
           title={t`Filtrar por este cliente`}
-          // The row is the list's tab stop; the toolbar's customer filter is
-          // the keyboard way to the same filter.
           tabIndex={-1}
           className={cn(
             FLEX_FILL,

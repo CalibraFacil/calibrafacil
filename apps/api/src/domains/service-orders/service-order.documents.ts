@@ -30,10 +30,6 @@ export function buildPortalBaseUrl(env: ServiceOrderDocumentEnv) {
   return env.PORTAL_APP_URL ?? portalBaseUrl();
 }
 
-/**
- * The scope's order with its documents, or a 404: the same answer for an order
- * of another laboratory or unit as for a missing one.
- */
 async function requireServiceOrderDetail(
   ctx: OrgContext,
   scope: ServiceOrderScope,
@@ -86,7 +82,6 @@ export async function issueIntakeDocument(
     ctx.o,
   );
 
-  // The job renders the row this transaction wrote: it is staged with it.
   await ctx.emit({
     type: "SERVICE_ORDER_INTAKE_DOCUMENT",
     serviceOrderId: input.serviceOrderId,

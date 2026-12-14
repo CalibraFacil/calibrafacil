@@ -33,7 +33,6 @@ function mockMaterials(data: MaterialsListData['data'], isLoading = false) {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  // base-ui Combobox popup relies on browser APIs jsdom lacks.
   if (!('ResizeObserver' in globalThis)) {
     globalThis.ResizeObserver = class {
       observe() {}
@@ -79,7 +78,6 @@ describe('QuoteItemMaterialPicker', () => {
 
     const input = screen.getByPlaceholderText('Buscar material...')
     fireEvent.change(input, { target: { value: 'correia' } })
-    // Open the base-ui popup so the catalog options render.
     fireEvent.click(input)
     fireEvent.keyDown(input, { key: 'ArrowDown' })
 
@@ -119,7 +117,6 @@ describe('QuoteItemMaterialPicker', () => {
 
     const input = screen.getByPlaceholderText('Buscar material...')
     expect(input).toBeInstanceOf(HTMLInputElement)
-    // Free-text typing still works and surfaces no error in the row.
     expect(() =>
       fireEvent.change(input, { target: { value: 'peça avulsa' } }),
     ).not.toThrow()

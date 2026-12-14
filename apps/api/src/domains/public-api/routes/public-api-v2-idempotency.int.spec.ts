@@ -1,31 +1,3 @@
-/**
- * public-api-v2-idempotency.int.spec.ts [HIGH RISK].
- *
- * The idempotency key of a public-API mutation is reserved first (in-progress,
- * committed at once); the mutation and the final record commit in ONE
- * transaction. So a failure between the two cannot let a retry run the mutation
- * again (or leave a record for a mutation that rolled back), and two concurrent
- * requests with the same key do not both run.
- *
- * (The v1 public API is read-only: it has no mutation and no idempotency
- * record. The mutations below are v2: webhook subscriptions and calibration
- * requests (one transaction), and a job rejection (a command that owns its
- * transactions, reserve-first only).)
- *
- *   REQ-Q38-1  A failure AFTER the mutation's writes (the final record's
- *              update is refused) leaves neither the mutation nor a record,
- *              and a retry with the same key succeeds, once.
- *   REQ-Q38-2  Two concurrent requests with the same key run the mutation
- *              once; the loser is refused 409 idempotency_in_progress and a
- *              later retry replays the winner's response.
- *   REQ-Q38-3  A replay after success answers the stored response (status and
- *              body, refusals included) without running the mutation again; the
- *              same key with another payload is 409 idempotency_conflict.
- *   REQ-Q38-4  A reservation left by a crashed request blocks the key until it
- *              expires, then the next request takes it over and runs once.
- *   REQ-Q38-5  A command (job rejection) is reserved before it runs: replayed
- *              without a second transition, and one transition under a race.
- */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { and, count, eq, sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -119,11 +91,8 @@ type Scenario = {
   method: string;
   path: string;
   body: (world: World) => unknown;
-  /** Rows the mutation writes: 1 after one run, 0 when it never ran. */
   mutations: () => Promise<number>;
-  /** What the route hashes: the payload as the schema parsed it. */
   hashed: (body: unknown) => unknown;
-  /** The table a slow trigger holds the mutation's first write on. */
   table: string;
 };
 
@@ -159,7 +128,6 @@ const SCENARIOS: Scenario[] = [
       const [audits] = await db
         .select({ n: count() })
         .from(calibrationRequestAuditLog);
-      // The request and its audit entry are one mutation: they agree.
       expect(audits?.n ?? 0).toBe(requests?.n ?? 0);
       return requests?.n ?? 0;
     },
@@ -195,7 +163,6 @@ async function dropFaults() {
   );
 }
 
-/** The final record's update is refused: the failure comes AFTER the writes. */
 async function failFinalRecord() {
   await db.execute(
     sql.raw(`
@@ -212,7 +179,6 @@ async function failFinalRecord() {
   );
 }
 
-/** Holds the first write of the mutation open long enough for a race. */
 async function slowWrites(table: string, onlyAction?: string) {
   await db.execute(
     sql.raw(`
@@ -251,7 +217,6 @@ describe("public API v2: idempotency record commits with the mutation (Q38)", ()
         "fail-1",
       );
       expect(failed.status).toBe(500);
-      // The writes rolled back with the record, and the reservation is gone.
       expect(await scenario.mutations()).toBe(0);
       expect(await recordsOf("fail-1")).toEqual([]);
 
@@ -268,7 +233,6 @@ describe("public API v2: idempotency record commits with the mutation (Q38)", ()
       const records = await recordsOf("fail-1");
       expect(records.map((record) => record.status)).toEqual([201]);
 
-      // A further retry replays: still one mutation.
       const replayed = await send(
         world.key,
         scenario.method,
@@ -285,8 +249,6 @@ describe("public API v2: idempotency record commits with the mutation (Q38)", ()
       const world = await seedWorld();
       const body = scenario.body(world);
 
-      // The winner's first write is held open, so the loser meets the
-      // reservation while the winner is still running.
       await slowWrites(scenario.table);
       const [first, second] = await Promise.all([
         send(world.key, scenario.method, scenario.path, body, "race-1"),
@@ -299,7 +261,6 @@ describe("public API v2: idempotency record commits with the mutation (Q38)", ()
       expect(errorCodeOf(await bodyOf(loser))).toBe("idempotency_in_progress");
       expect(await scenario.mutations()).toBe(1);
 
-      // After the winner finished, the key replays its response.
       const replay = await send(
         world.key,
         scenario.method,
@@ -338,7 +299,6 @@ describe("public API v2: idempotency record commits with the mutation (Q38)", ()
       expect(await replayed.json()).toEqual(createdBody);
       expect(await scenario.mutations()).toBe(1);
 
-      // The same key with another payload is refused, nothing runs.
       const different = await send(
         world.key,
         scenario.method,

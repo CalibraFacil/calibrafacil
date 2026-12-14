@@ -95,9 +95,6 @@ export async function applyCreateLocalServiceOrderIntake(
     };
   }
 
-  // The responsible technician and source OS are payload-supplied ids: they
-  // must belong to the pushing member's organization (same guard as the cloud
-  // `POST /service-orders`).
   if (
     values.responsibleTechnicianId &&
     !(await isAssignableTechnician(
@@ -137,8 +134,6 @@ export async function applyCreateLocalServiceOrderIntake(
       customerId: values.customerId,
       assetId: values.assetId,
       userId: actorUserId,
-      // Desktop payloads send an absent snapshot as explicit null; the intake
-      // creator expects undefined for "none".
       assetSnapshot: values.assetSnapshot ?? undefined,
       signatureData: values.signatureData ?? null,
       values: {

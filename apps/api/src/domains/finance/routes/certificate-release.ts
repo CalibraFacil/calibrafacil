@@ -32,7 +32,6 @@ import {
 } from "../certificate-release";
 import { loadServiceOrdersOfJob } from "../job-billing-ownership";
 
-/** Partial unique index: one organization-wide default policy (migration 0029). */
 const ORG_DEFAULT_POLICY_INDEX = "certificate_release_policy_org_default_uidx";
 
 type PolicyMode = CertificateReleasePolicy["mode"];
@@ -88,10 +87,6 @@ async function loadJobInOrgScope(
 
   if (!job) return null;
 
-  // The caller's unit scope is enforced against the job's service order: the
-  // one it was opened from or linked to (spec §3.6; the order it was opened
-  // from first). A job of no service order resolves to nothing:
-  // conservatively, release is reached through an order.
   const [order] = await loadServiceOrdersOfJob(
     o,
     params.organizationId,
@@ -170,8 +165,6 @@ mount(
     const member = c.get("member");
     const { calibrationJobId } = params;
 
-    // Not read-only for the record: the release is recomputed (and its audit
-    // row written) in this transaction, so it is a write on the one door.
     const dto = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -185,9 +178,6 @@ mount(
           throw notFound("certificate_not_found", "Certificado não encontrado");
         }
 
-        // Recompute defensively so callers see fresh state without waiting
-        // for the next reconciliation poll. Recompute is read-only with
-        // respect to calibration_job.status and issued_certificate_snapshot.
         await recomputeCertificateRelease(
           {
             organizationId: member.organizationId,
@@ -272,9 +262,6 @@ mount(
     return { data: dto };
   },
 );
-// ---------------------------------------------------------------------------
-// Settings router for org-level policy CRUD. Mounted under /api/settings.
-// ---------------------------------------------------------------------------
 
 const POLICIES_PREFIX = "/api/finance/certificate-release-policies";
 
@@ -336,16 +323,10 @@ mount(
   async (c, { body }) => {
     const member = c.get("member");
 
-    // The partial unique index is the authority: a second org-wide default
-    // (customer, agreement and category all null) violates it, also when two
-    // requests race. Map that one index to 409 instead of a 500. The violation
-    // aborts the transaction, so it is caught outside it.
     const created = await withOrg(
       member.organizationId,
       requestActor(c),
       async (ctx) => {
-        // Restrict customer / agreement override creation to entities inside
-        // the caller's organization (no cross-tenant leak via FK fishing).
         if (body.customerId != null) {
           const [matched] = await ctx.o
             .select({ id: customer.id })
@@ -362,7 +343,6 @@ mount(
           }
         }
 
-        // Same cross-tenant guard for the agreement the override is pinned to.
         if (
           body.commercialAgreementId != null &&
           !(await agreementBelongsToOrganization(

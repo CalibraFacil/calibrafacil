@@ -7,11 +7,6 @@ import { EmptyState } from '@calibra-facil/ui/empty'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 
-/**
- * Gate of the Financeiro module. Every page under it renders its own
- * `PageContainer` + `PageHeader`; this layout only decides whether the user
- * may see the module at all.
- */
 export function FinanceLayout() {
   const accessQuery = useFinanceAccess()
 

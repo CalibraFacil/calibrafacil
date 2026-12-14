@@ -11,27 +11,11 @@ import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 import { ACTIVATION_STEPS, type ActivationStep } from './steps'
 import { pointAt } from './tour'
 
-/**
- * The note a laboratory sees when it arrives on a screen from the activation
- * checklist.
- *
- * A full list screen looks the same whether you came here to browse or because
- * something told you to do one specific thing. This says which, in the
- * laboratory's own vocabulary, and then gets out of the way: it is a hint, not
- * a mode, and the screen behaves identically without it.
- *
- * When the step names the control that starts it, that control is pointed at
- * once on arrival, and "Mostrar onde" points at it again.
- *
- * Renders nothing when the param is absent or names a different screen's step,
- * so a stale link in someone's history opens the page rather than an error.
- */
 export function OnboardingStepHint({
   step,
   expected,
 }: {
   step?: ActivationStepId
-  /** The step this screen resolves. */
   expected: ActivationStepId
 }) {
   if (step !== expected) return null
@@ -55,8 +39,6 @@ function StepHint({ definition }: { definition: ActivationStep }) {
         })
     : undefined
 
-  // Arriving from the checklist means "take me to it": point once. The cleanup
-  // removes the pointer when the lab leaves the screen first.
   useMountEffect(() => show?.())
 
   return (

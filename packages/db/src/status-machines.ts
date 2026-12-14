@@ -1,12 +1,3 @@
-// Every status column whose lifecycle is a state machine in
-// @calibra-facil/schemas, with the Postgres guard generated from it
-// (status-guard-sql.ts). calibration_job.status keeps its own generator
-// (job-transitions-sql.ts, migrations 0119/0139).
-//
-// Adding a column here, or changing a machine listed here, needs a migration
-// carrying the output of `pnpm --filter @calibra-facil/db gen:status-guards-sql`
-// and the same text in sql/schema-extras.sql (status-guard-sql.test.ts checks
-// both).
 import {
   APP_QUEUE_JOB_MACHINE,
   ASSET_MACHINE,
@@ -206,12 +197,3 @@ export const STATUS_GUARDED_COLUMNS: readonly GuardedColumn[] = [
     nullable: true,
   },
 ];
-
-// Status columns deliberately NOT guarded here:
-//   calibration_job.status        its own generator (job-transitions-sql.ts)
-//   invitation.status             Better-Auth writes it (INVITATION_MACHINE
-//                                   documents the lifecycle)
-//   billing_group.status          no writer exists (the table is unused)
-//   issued_certificate_snapshot.status  append-only; the certificate's
-//                                   lifecycle is its status events
-//                                   (certificate-lifecycle.ts)

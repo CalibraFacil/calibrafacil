@@ -8,13 +8,6 @@ import { cn } from "@calibra-facil/ui/utils";
 import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
 import { getStoredTheme, setTheme, type Theme } from "./theme";
 
-/**
- * Theme picker in the instrument-panel language: each option is a miniature of
- * the portal itself (sidebar, console panel, mono readout) rendered with fixed
- * palettes, so the preview always depicts the theme it applies, not the theme
- * currently active. "Sistema" is a diagonal split of the two.
- */
-
 const THEME_OPTIONS: Array<{
   value: Theme;
   label: MessageDescriptor;
@@ -84,7 +77,6 @@ const PREVIEW_PALETTE: Record<
   },
 };
 
-/** A tiny portal mock: blueprint shell, sidebar rail, console panel + readout. */
 function ThemePreviewSurface({ mode }: { mode: PreviewMode }) {
   const c = PREVIEW_PALETTE[mode];
   return (
@@ -102,7 +94,6 @@ function ThemePreviewSurface({ mode }: { mode: PreviewMode }) {
             "radial-gradient(140% 140% at 0% 0%, black, transparent 75%)",
         }}
       />
-      {/* Sidebar rail */}
       <div
         className="absolute top-2.5 bottom-2.5 left-2.5 w-6 rounded-[5px] p-1.5"
         style={{ backgroundColor: c.sidebar }}
@@ -124,7 +115,6 @@ function ThemePreviewSurface({ mode }: { mode: PreviewMode }) {
           style={{ backgroundColor: c.bar }}
         />
       </div>
-      {/* Console panel */}
       <div
         className="absolute top-2.5 right-2.5 bottom-2.5 left-11 rounded-md p-2"
         style={{

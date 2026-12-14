@@ -76,7 +76,6 @@ import {
 
 type ComparisonRow = ComparisonResponse['rows'][number]
 
-/** A sortable comparison column (numeric unless it is the unit name). */
 const sortable = (
   id: ComparisonSortKey,
   title: string,
@@ -552,8 +551,6 @@ function ComparisonTable({
     )
   }
 
-  // Every unit is loaded: the sort orders the whole comparison (the page's
-  // own order, `sortComparisonRows`), never one server page.
   const count = (
     id: Exclude<ComparisonSortKey, 'unitName' | 'approvalRate'>,
     title: string,
@@ -561,8 +558,6 @@ function ComparisonTable({
     showFrom?: 'xl' | '1440',
   ): ColumnDef<ComparisonRow> => ({
     ...sortable(id, title),
-    // Below `showFrom` the column stays in the unit's drill-down panel: the
-    // comparison fits 1024-1440 px with the views panel open.
     meta: { numeric: true, ...columnFit({ showFrom }) },
     cell: ({ row }) => (
       <span className={cn(tone?.(row.original))}>
@@ -585,7 +580,6 @@ function ComparisonTable({
       ),
     },
     {
-      // The flexible column: the reason truncates first (tooltip).
       id: 'health',
       header: t`Saúde`,
       enableSorting: false,
@@ -674,7 +668,6 @@ function ComparisonTable({
           density="rich"
           label={t`Comparativo por unidade`}
           itemName={t`unidades`}
-          // Every unit on one page: the footer is the summary only.
           pagination={{
             page: 1,
             limit: Math.max(1, rows.length),

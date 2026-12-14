@@ -21,15 +21,9 @@ import {
 import { openAppRoleDb, sqlStateOf } from "../../test/integration/rls";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-// Real-database proof of the row-level-security policies (migration 0123).
-// The global `db` is the test superuser, which no policy binds
-// (it stands for the owner: the system path, migrations); `openAppRoleDb()`
-// connects as `calibra_app`, which is bound by the `tenant_isolation` policies.
-
 const A = "lab-a";
 const B = "lab-b";
 
-/** The tables the criteria name, with their organization column. */
 const REPRESENTATIVE = [
   { name: "calibration_job", column: "organization_id" },
   { name: "certificate_input", column: "organization_id" },
@@ -73,8 +67,6 @@ async function seedTwoTenants(): Promise<{ a: Tenant; b: Tenant }> {
       layoutVersion: "1",
     });
   }
-  // CLIENT organizations for the customers the tests insert as calibra_app
-  // (a customer points at its portal organization). `organization` is global.
   await withStatusRepair((tx) =>
     tx.insert(organization).values(
       SPARE_CLIENTS.map((id) => ({
@@ -90,7 +82,6 @@ async function seedTwoTenants(): Promise<{ a: Tenant; b: Tenant }> {
   return { a, b };
 }
 
-/** Rows of `table` as seen by the owner, per organization column value. */
 async function ownerCount(table: string, column: string, org: string) {
   const result = await db.execute(
     sql`select count(*)::int as count from ${sql.identifier(table)} where ${sql.identifier(column)} = ${org}`,
@@ -111,7 +102,6 @@ describe("row-level security policies", () => {
       expect(await ownerCount(name, column, A), name).toBeGreaterThan(0);
       expect(await ownerCount(name, column, B), name).toBeGreaterThan(0);
     }
-    // RLS is enabled on the table, but the owner is not bound: no FORCE.
     const flags = rowsOf(
       await db.execute(
         sql`select relrowsecurity, relforcerowsecurity from pg_class where relname = 'customer' and relnamespace = 'public'::regnamespace`,
@@ -120,7 +110,6 @@ describe("row-level security policies", () => {
     expect(flags).toEqual([
       { relrowsecurity: true, relforcerowsecurity: false },
     ]);
-    // A write across the organizations, unscoped, as the owner.
     const updated = await db
       .update(customer)
       .set({ name: "renamed by the owner" })
@@ -176,7 +165,6 @@ describe("row-level security policies", () => {
         );
         expect(foreign, `${name}: B's rows`).toBe(0);
       }
-      // Every tenant table, not just the named ones: nothing of B leaks.
       for (const { table, column } of rlsTables()) {
         const foreign = countOf(
           await tx.execute(
@@ -201,11 +189,8 @@ describe("row-level security policies", () => {
         taxId: "99",
       });
     });
-    // 42501: new row violates row-level security policy.
     expect(await sqlStateOf(insertForeign)).toBe("42501");
 
-    // Moving an own row to the other organization is refused too (WITH CHECK
-    // applies to the new row of an UPDATE).
     const moveOwn = app.db.transaction(async (tx) => {
       await setTransactionOrganization(tx, A);
       await tx
@@ -236,7 +221,6 @@ describe("row-level security policies", () => {
       expect(touchedOrders).toEqual([]);
     });
 
-    // Nothing of B changed, as the owner sees it.
     const [job] = await db
       .select({ id: calibrationJob.id })
       .from(calibrationJob)
@@ -295,8 +279,6 @@ describe("row-level security policies", () => {
       taxId: "77",
     });
     expect(await sqlStateOf(insert)).toBe("42501");
-    // The same with an empty setting (what a connection reads back after a
-    // transaction that once set it): '' matches no row either.
     await app.db.transaction(async (tx) => {
       await setTransactionOrganization(tx, "");
       const visible = countOf(
@@ -333,7 +315,6 @@ describe("row-level security policies", () => {
     expect(result.audits.length).toBeGreaterThan(0);
     expect(result.renamed).toHaveLength(1);
 
-    // The handle bound to B, on A's connection setting: B's own rows only.
     const seenAsB = await forOrg(app.db, B).transaction((o) =>
       o.select({ id: calibrationJob.id }).from(calibrationJob),
     );
@@ -346,7 +327,6 @@ describe("row-level security policies", () => {
       .select({ id: calibrationJob.id })
       .from(calibrationJob);
     expect(outside).toEqual([]);
-    // As the owner (the system path, the migrations) the very same handle read is unchanged.
     const asOwner = await forOrg(db, A)
       .select({ id: calibrationJob.id })
       .from(calibrationJob);
@@ -365,18 +345,15 @@ describe("row-level security policies", () => {
     await forOrg(app.db, A).transaction((o) =>
       o.select({ id: calibrationJob.id }).from(calibrationJob),
     );
-    // The one connection: whatever the first transaction set must be gone.
     const after = await read(app.db);
     expect(after === null || after === "").toBe(true);
 
-    // Inside the transaction the handle's own organization is the setting.
     const seen = await app.db.transaction(async (tx) => {
       const o = forOrg(tx, A);
       return o.transaction(async () => read(tx));
     });
     expect(seen).toBe(A);
 
-    // The next transaction (another laboratory, then none) starts clean.
     const next = await forOrg(app.db, B).transaction((o) =>
       o.select({ id: calibrationJob.id }).from(calibrationJob),
     );
@@ -444,8 +421,6 @@ describe("row-level security policies", () => {
     });
     expect(inScope.org).toBe(A);
     expect(inScope.ids).toEqual([tenants.a.jobId]);
-    // The scope has committed: the setting did not outlive it on any connection
-    // this process holds (the owner pool).
     const after = await read();
     expect(after === null || after === "").toBe(true);
   });

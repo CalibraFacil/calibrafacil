@@ -291,7 +291,7 @@ describe("the laboratory currency setting", () => {
     );
     await db.transaction(async (tx) => {
       for (const statement of migration.split("--> statement-breakpoint")) {
-        // oxlint-disable-next-line no-await-in-loop -- the migration's statements run in order, as the migrator runs them
+        // oxlint-disable-next-line no-await-in-loop
         if (statement.trim()) await tx.execute(sql.raw(statement));
       }
     });

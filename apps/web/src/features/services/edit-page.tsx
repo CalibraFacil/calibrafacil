@@ -145,8 +145,6 @@ function EditServiceForm({
         queryKey: serviceKeys.detail(serviceData.id),
       })
       toast.success(t`Serviço atualizado com sucesso!`)
-      // The route id is derived from the name, which may just have changed:
-      // go to the list rather than back to a possibly stale detail URL.
       navigate({ to: '/dashboard/services' })
     },
     onError: (error) => {

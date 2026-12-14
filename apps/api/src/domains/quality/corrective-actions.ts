@@ -14,13 +14,6 @@ import { readLabTimeZone } from "../../lib/lab-time-zone";
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { insertWithSequentialNumber } from "./sequential-number";
 
-/**
- * Shared CAPA creator (ISO 17025 §8.7). Single code path for the cloud route
- * (POST /api/capa), the NC escalate-to-capa flow and the §7.7 auto-escalations
- * (unsatisfactory proficiency test, out-of-control SPC chart), so
- * every entry point produces the same CAPA number sequence and audit-log entry.
- */
-
 export type CreateCorrectiveActionRecordParams = {
   organizationId: string;
   actorUserId: string;
@@ -39,20 +32,9 @@ export type CreateCorrectiveActionRecordParams = {
   responsibleId?: string | null;
   dueDate?: Date | string | null;
   ipAddress?: string | null;
-  /** Payload recorded in the audit-log "create" entry. */
   auditChanges?: Record<string, unknown>;
 };
 
-/**
- * Creates the CAPA (with the retry loop over the sequential-number unique
- * constraint) and writes the audit-log entry. Throws when the insert cannot
- * be completed. Notifications stay with the callers — the plain CAPA create
- * route intentionally dispatches none.
- *
- * `o` is the org-bound transaction the record is written in: the number, the
- * CAPA and its audit entry run under the organization the caller named for
- * row-level security and commit with the caller's other writes.
- */
 export async function createCorrectiveActionRecord(
   params: CreateCorrectiveActionRecordParams,
   o: OrgDb,
@@ -108,10 +90,6 @@ export async function createCorrectiveActionRecord(
   return newCapa;
 }
 
-/**
- * The laboratory's CAPA with this id. Throws 404 when no CAPA of this laboratory
- * matches.
- */
 export async function requireLabCapa(
   o: OrgDb,
   id: number,

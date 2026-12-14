@@ -14,9 +14,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { JobData } from '@/features/jobs/execution'
 
-// The whole bench, end to end in the DOM: the gated submit, the checklist and
-// its jumps, and the save state. The API is mocked; nothing is written.
-
 const apiMocks = vi.hoisted(() => ({
   saveExecution: vi.fn(),
   submitExecution: vi.fn(),
@@ -98,7 +95,6 @@ function renderBench(job: JobData) {
   )
 }
 
-/** Opens the checklist the way a technician does: pressing the gated submit. */
 async function openChecklistFromSubmit() {
   fireEvent.click(
     screen.getByRole('link', { name: 'Enviar para revisão: ver o que falta' }),
@@ -169,7 +165,6 @@ describe('the bench gate', () => {
         },
       }),
     )
-    // The bar's alert count: none (the reason is not an alert).
     expect(
       screen.getByRole('button', { name: /pendências do envio/i }).textContent,
     ).not.toMatch(/alerta/)
@@ -221,7 +216,6 @@ describe('the save state', () => {
   })
 })
 
-/** A draft with a three-point table, one point read, no date or place yet. */
 function benchJob(overrides: Partial<JobData> = {}): JobData {
   return {
     id: 7,

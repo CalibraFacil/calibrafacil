@@ -16,12 +16,6 @@ const INTERVAL_RATIONALES = [
   "Periodicidade reduzida por uso intensivo na linha de produção.",
 ];
 
-/**
- * Registers the instrument park through the real route, then records each
- * customer's chosen recalibration interval (the lab never authors it: the
- * route does not accept it, the portal sets it, so a plain column write
- * stands in for the customer here).
- */
 export async function seedAssets(
   ctx: SeedContext,
   refs: SeedRefs,

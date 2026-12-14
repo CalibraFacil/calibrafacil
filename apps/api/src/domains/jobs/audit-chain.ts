@@ -1,34 +1,3 @@
-/**
- * Verification of the audit-trail hash chain (ISO/IEC 17025 8.4
- * control of records, 7.5.2 amendment of records).
- *
- * `job_audit_log` carries a per-organization hash chain (migration 0131): every
- * row's `row_hash` is the sha256 of its predecessor's hash and its own immutable
- * content, assigned by a BEFORE INSERT trigger. Revoking UPDATE/DELETE from the
- * application role (migration 0130) stops the application from rewriting history;
- * the chain makes a rewrite by anyone else (the table owner, a restored backup)
- * DETECTABLE. This module recomputes the chain of every laboratory (the SQL
- * functions `calibra_audit_chain_verify` / `_head` / `_link_hash` do the work, so
- * there is one implementation of the canonical row text) and reports the first
- * break per laboratory.
- *
- * Three things it catches that the chain alone cannot show:
- *   - a TAIL deletion: each intact run records a checkpoint (the head it saw) in
- *     `platform_event_log`; the next run fails `checkpoint_missing` when that link
- *     is gone and `checkpoint_mismatch` when it changed. The checkpoint event is
- *     also the hook for the external timestamp of the head (an ACT
- *     timestamp over `headHash`), which would additionally defeat a rewrite of the
- *     whole chain by the owner.
- *   - a row that never got a link (`unchained_row`: the trigger was bypassed).
- *   - a break reported once is not announced again every day: the fingerprint of the
- *     break is stored on the platform event, and a run that finds the same break only
- *     lists it in its result (so the cron keeps failing until a human resolves it).
- *
- * Cross-laboratory by design (a platform integrity job, like certificate-drift): it
- * runs on the system path (`systemDb`), reads through the SQL functions, and writes
- * the finding to the laboratory's own event log in a transaction that names it.
- * It repairs nothing: evidence is preserved as found.
- */
 import { and, desc, eq, sql } from "drizzle-orm";
 import { systemDb } from "@calibra-facil/db";
 import { platformEventLog } from "@calibra-facil/db/schema";
@@ -41,7 +10,6 @@ import { isRecord } from "@calibra-facil/shared/record";
 import { z } from "zod";
 import { reportServerError } from "../../lib/observability";
 
-/** The tables that carry a chain (the SQL function `calibra_audit_chain_columns`). */
 const CHAINED_AUDIT_TABLES = ["job_audit_log"] as const;
 type ChainedAuditTable = (typeof CHAINED_AUDIT_TABLES)[number];
 
@@ -62,30 +30,22 @@ type AuditChainBreak = {
   table: ChainedAuditTable;
   organizationId: string;
   kind: AuditChainBreakKind;
-  /** Position in the organization's chain; null for an unchained row. */
   chainSeq: number | null;
-  /** The row to look at (for a gap: the first row after the hole). */
   rowId: number | null;
   expectedHash: string | null;
   actualHash: string | null;
 };
 
 export type AuditChainReport = {
-  /** Chains recomputed (one per organization and table). */
   chains: number;
   links: number;
   intact: number;
-  /** Every break found, including ones announced by an earlier run. */
   broken: AuditChainBreak[];
-  /** The breaks announced by THIS run (platform event, organization event, notification). */
   announced: AuditChainBreak[];
-  /** Checkpoints recorded by this run. */
   checkpoints: number;
-  /** Announcements that could not be written (the break is still in `broken`). */
   failures: Array<{ organizationId: string; error: unknown }>;
 };
 
-/** Thrown at the end of a run that found a break, carrying what it found. */
 export class AuditChainBrokenError extends Error {
   constructor(readonly report: AuditChainReport) {
     super(
@@ -125,7 +85,6 @@ function stringOrNull(value: unknown): string | null {
 
 type Executor = Pick<typeof systemDb, "execute">;
 
-/** The first break of one chain according to the SQL function, null when intact. */
 async function firstBreakOf(
   executor: Executor,
   table: ChainedAuditTable,
@@ -206,7 +165,6 @@ function entityIdOf(table: ChainedAuditTable, organizationId: string): string {
   return `${table}:${organizationId}`;
 }
 
-/** The newest checkpoint a previous intact run recorded for this chain. */
 async function lastCheckpoint(
   table: ChainedAuditTable,
   organizationId: string,
@@ -259,13 +217,6 @@ async function alreadyAnnounced(found: AuditChainBreak): Promise<boolean> {
   return event !== undefined;
 }
 
-/**
- * Records a break: the organization's own event log entry (written in a
- * transaction that names it), the notification to its admins and owners, and
- * last the platform event (survives the organization, carries the fingerprint
- * that keeps the next run quiet). Last on purpose: if an earlier step fails, the
- * break is not marked announced and the next run tries again.
- */
 async function announce(found: AuditChainBreak): Promise<void> {
   const details = {
     table: found.table,
@@ -306,7 +257,6 @@ async function announce(found: AuditChainBreak): Promise<void> {
   });
 }
 
-/** Laboratories to verify: the one asked for, else every organization that holds rows. */
 async function organizationsToVerify(
   table: ChainedAuditTable,
   organizationId: string | undefined,
@@ -332,18 +282,9 @@ async function organizationsToVerify(
 
 export type VerifyAuditChainsOptions = {
   organizationId?: string;
-  /**
-   * Record what the run finds: a checkpoint for an intact chain, the platform
-   * event + organization event + notification for a break. The cron records; the
-   * on-demand CLI does not unless asked.
-   */
   record: boolean;
 };
 
-/**
- * Recomputes the chains. Never throws for a break (it returns them): the caller
- * decides, so one laboratory's break never hides another's.
- */
 export async function verifyAuditChains(
   options: VerifyAuditChainsOptions,
 ): Promise<AuditChainReport> {
@@ -450,11 +391,6 @@ export async function verifyAuditChains(
   return report;
 }
 
-/**
- * The cron entry point: verifies and records every laboratory, then fails the run
- * (so the `cron_run` heartbeat shows it and the trigger sees a non-2xx) when any
- * chain is broken. The report travels on the error.
- */
 export async function runAuditChainVerification(): Promise<AuditChainReport> {
   const report = await verifyAuditChains({ record: true });
   if (report.broken.length > 0) throw new AuditChainBrokenError(report);

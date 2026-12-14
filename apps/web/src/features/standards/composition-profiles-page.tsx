@@ -50,7 +50,6 @@ import {
 } from '@calibra-facil/ui/dialog'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 
-/** Trim float artifacts (0.919999999998 → 0.92) without losing real precision. */
 function fmtNum(value: number | null | undefined): string {
   if (value == null) return '—'
   if (value === 0) return '0'
@@ -98,8 +97,6 @@ function profileCount(count: number) {
 export function StandardsCompositionProfilesPage() {
   const { data, isLoading, error, refetch } = useCompositionProfilesCatalog()
   const [dialog, setDialog] = useState<DialogState>(null)
-  // The open flag is separate from the subject, so the confirmation keeps
-  // naming the profile while it animates out.
   const [deleting, setDeleting] = useState<{
     profile: MassCompositionProfileDto
     open: boolean
@@ -274,7 +271,6 @@ function ProfileTable({
   onEdit: (profile: MassCompositionProfileDto) => void
   onDelete: (profile: MassCompositionProfileDto) => void
 }) {
-  // A unit (and k) every profile shares goes once in the header.
   const unit = sharedValue(rows.map((profile) => profile.unit))
   const k = sharedValue(rows.map((profile) => profile.coverageFactor))
   const kLabel = k === undefined ? undefined : fmtNum(k)

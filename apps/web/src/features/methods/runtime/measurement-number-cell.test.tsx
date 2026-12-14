@@ -84,7 +84,6 @@ describe('MeasurementNumberCell', () => {
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '500.5' } })
     expect(input.value).toBe('500.5')
-    // Extra decimals are rejected: the draft does not advance.
     fireEvent.change(input, { target: { value: '500.55' } })
     expect(input.value).toBe('500.5')
     expect(onCommit).toHaveBeenLastCalledWith(500500)
@@ -118,7 +117,6 @@ describe('MeasurementNumberCell', () => {
     )
     const input = getInput()
     fireEvent.focus(input)
-    // 1.3 mg -> 0.0013 g would otherwise store 0.0013000000000000002.
     fireEvent.change(input, { target: { value: '1.3' } })
     expect(onCommit).toHaveBeenLastCalledWith(0.0013)
   })
@@ -265,7 +263,6 @@ describe('MeasurementNumberCell', () => {
         displayUnit="°F"
       />,
     )
-    // 100 °C is an absolute reading, so the affine offset applies: 212 °F.
     expect(getInput().value).toBe('212')
   })
 
@@ -286,8 +283,6 @@ describe('MeasurementNumberCell', () => {
   })
 
   it('derives display decimals from a delta-converted resolution (0.1 °C in °F)', () => {
-    // 0.1 °C resolution expressed in °F is a delta (~0.18), which needs two
-    // fractional digits to represent — the cell honours the resulting maxDecimals.
     expect(decimalsForResolution(0.1, '°C', '°F')).toBe(2)
 
     const onCommit = vi.fn()
@@ -304,7 +299,6 @@ describe('MeasurementNumberCell', () => {
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '32.18' } })
     expect(input.value).toBe('32.18')
-    // A third decimal is rejected: the draft does not advance.
     fireEvent.change(input, { target: { value: '32.185' } })
     expect(input.value).toBe('32.18')
   })
@@ -335,7 +329,6 @@ describe('MeasurementNumberCell', () => {
   })
 })
 
-/** What the cell last stored (its commits and restores). */
 function store(initial: unknown) {
   const stored = {
     value: initial,
@@ -346,7 +339,6 @@ function store(initial: unknown) {
   return stored
 }
 
-/** A cell whose stored value follows its commits, as in the readings table. */
 function StoredCell({
   initial,
   onStore,

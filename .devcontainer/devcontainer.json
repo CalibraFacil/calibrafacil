@@ -1,7 +1,3 @@
-// Dev Container / GitHub Codespaces: Node 24, pnpm, Bun and Docker, with the
-// local services and the demo laboratory set up on first start. Then run
-// `pnpm dev` and open the forwarded port 5173 (sign in as
-// admin@laboratorio.test; the sign-in e-mail lands in Mailpit, port 8025).
 {
   "name": "Calibra Fácil",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:4-24-bookworm",
@@ -12,8 +8,6 @@
     "cpus": 4,
     "memory": "8gb"
   },
-  // Codespaces serves forwarded ports on *.app.github.dev: let the Vite dev
-  // servers and the dev auth accept those hostnames.
   "containerEnv": {
     "VITE_DEV_ALLOWED_HOSTS": ".app.github.dev",
     "AUTH_DEV_ALLOWED_HOSTS": "*.app.github.dev",

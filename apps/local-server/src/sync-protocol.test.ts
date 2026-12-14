@@ -20,11 +20,6 @@ import type { LocalServerConfig } from "./bootstrap";
 import { createLocalServerRuntime } from "./server";
 import { createAssetStub, seedSyncedReferenceData } from "./test-support";
 
-/**
- * The desktop side of the typed, versioned push protocol (REQ-SP-1, REQ-SP-6):
- * every push says which protocol and which app version it comes from, carries
- * only members of the protocol, and survives "update required" untouched.
- */
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -92,7 +87,6 @@ function isPushBody(value: unknown): value is PushBody {
   );
 }
 
-/** A cloud whose answer to the push is chosen per call, recording what it was sent. */
 function createCloud(answerPush: (body: PushBody) => Response) {
   const pushes: PushBody[] = [];
   const fetchImpl: typeof fetch = async (input, init) => {
@@ -190,8 +184,6 @@ describe("the push request (REQ-SP-1)", () => {
 });
 
 describe("the retired commands an older build may still hold (REQ-SP-1)", () => {
-  // The commands legacy-outbox-events.test.ts queues as an upgraded desktop's
-  // leftovers, plus the other operations only an older build wrote.
   it.each([
     "create_local_non_conformance",
     "create_local_service_order_quote_draft",

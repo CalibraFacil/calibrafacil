@@ -42,12 +42,6 @@ import {
 } from "../finance";
 import type { OrgContext } from "../../lib/org-context";
 
-/**
- * What the workflow helpers write through: an org-bound handle
- * (`orgDb(org).transaction((o) => ...)`), or the raw transaction of a caller that
- * already named the laboratory for row-level security (the portal quote
- * decisions). Every statement here carries the organization predicate by hand.
- */
 export type ServiceOrderDbExecutor = Pick<
   OrgExecutor,
   "insert" | "select" | "update" | "delete"
@@ -85,22 +79,9 @@ export function createServiceOrderPublicToken() {
   return toHex(bytes);
 }
 
-// ---------------------------------------------------------------------------
-// Approval code (spec quote-approval-public-access)
-// ---------------------------------------------------------------------------
-
-/**
- * REQ-QPUB-010: unambiguous uppercase alphabet — no 0/O, 1/I/L — so a code
- * read from a printed quote or over the phone can't be mistranscribed.
- */
 export const APPROVAL_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const APPROVAL_CODE_LENGTH = 8;
 
-/**
- * Generate an approval code with rejection sampling: only bytes below the
- * largest multiple of the alphabet size (248 = 8 × 31) are accepted, so every
- * character is uniformly likely (no modulo bias).
- */
 export function createServiceOrderApprovalCode(): string {
   const limit =
     Math.floor(256 / APPROVAL_CODE_ALPHABET.length) *
@@ -120,20 +101,10 @@ export function createServiceOrderApprovalCode(): string {
   return chars.join("");
 }
 
-/**
- * Uppercase and strip whitespace/hyphens so "k7wm 3p9a" and "K7WM-3P9A"
- * redeem the same code the email carried.
- */
 export function normalizeApprovalCode(input: string): string {
   return input.toUpperCase().replace(/[\s-]/g, "");
 }
 
-/**
- * REQ-QPUB-011 [HIGH RISK]: codes are low-entropy by design, so they are
- * stored as HMAC-SHA-256 keyed by a server-side pepper — a database dump
- * alone is not enough to brute-force them offline. Web Crypto keeps this
- * portable across Bun and workers (same style as hashServiceOrderToken).
- */
 export async function hashServiceOrderApprovalCode(
   code: string,
   pepper: string,
@@ -153,12 +124,6 @@ export async function hashServiceOrderApprovalCode(
   return toHex(new Uint8Array(signature));
 }
 
-/**
- * Pepper for approval-code HMACs. Enforced in production by
- * requiredProductionEnv (runtime-env.ts); the dev fallback keeps local
- * `pnpm dev` working without extra setup. Rotating the pepper orphans all
- * outstanding codes (acceptable — codes die with the decision/expiry anyway).
- */
 export function resolveApprovalCodePepper(): string {
   const configured = readAuthConfig().quoteApprovalCodePepper;
   if (configured) return configured;
@@ -169,15 +134,9 @@ export function resolveApprovalCodePepper(): string {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Grace window past the quote's validUntil before the access link dies. */
 export const PUBLIC_TOKEN_VALIDITY_GRACE_DAYS = 7;
-/** Fallback lifetime from send when the quote has no validUntil. */
 export const PUBLIC_TOKEN_DEFAULT_TTL_DAYS = 30;
 
-/**
- * REQ-QPUB-001: default expiry for a public quote-access token when the lab
- * supplied none — quote validUntil + 7 days, else sentAt + 30 days.
- */
 export function computeDefaultPublicTokenExpiry(params: {
   validUntil: Date | null;
   sentAt: Date;
@@ -192,12 +151,6 @@ export function computeDefaultPublicTokenExpiry(params: {
   );
 }
 
-/**
- * REQ-QPUB-003 [HIGH RISK]: once a quote is approved or rejected (by ANY
- * path), every public access token pointing at it stops granting access.
- * Runs inside the caller's decision transaction. The organizationId predicate
- * is defense-in-depth on top of the callers' org-scoped lookups.
- */
 export async function revokeActiveTokensForQuote(
   executor: ServiceOrderDbExecutor,
   params: {
@@ -218,11 +171,6 @@ export async function revokeActiveTokensForQuote(
     );
 }
 
-/**
- * REQ-QPUB-004: sending a new quote version kills the live tokens of the
- * service order's earlier quotes. Tokens with a NULL quoteId (pure
- * service_order scope) are not "of an earlier quote" and stay live.
- */
 export async function revokeSupersededServiceOrderTokens(
   executor: ServiceOrderDbExecutor,
   params: {
@@ -290,16 +238,6 @@ export function calculatePricedItems<
   };
 }
 
-/**
- * Appends the order's event-log row AND, when the event moves the order to a
- * status that mails the customer, that status's e-mail outbox row (the
- * transactional outbox: both commit or roll back with the caller's
- * transaction, so no e-mail is orphaned; the worker sends it).
- *
- * The outbox row is a consequence of the event, not a separate write the caller
- * asked for, so the return value says which one it staged: the event key of the
- * status e-mail, or `null` when the event queued none.
- */
 export async function recordServiceOrderEvent(
   event: ServiceOrderEventInput,
   executor: ServiceOrderDbExecutor,
@@ -336,7 +274,6 @@ export async function recordServiceOrderEvent(
       ? event.oldValue.status
       : null;
 
-  // Only enqueue when the status is actually changing and lands on a trigger status.
   if (newStatus === null || newStatus === oldStatus) {
     return { statusEmailEventKey: null };
   }
@@ -463,8 +400,6 @@ async function buildServiceOrderAssetSnapshot(
     observedIdentification: params.observedIdentification ?? null,
     photos: params.photos ?? [],
     specifications,
-    // Freeze the blueprint-driven, printable spec list at intake (ISO: the snapshot
-    // captures how the instrument was presented). The printed OS renders this verbatim.
     displaySpecs: formatSpecificationsForDisplay(
       row.assetTypeDefinition,
       specifications,
@@ -575,13 +510,7 @@ export async function createPublicServiceOrderAccessToken(params: {
   serviceOrderId: number;
   quoteId?: number | null;
   expiresAt?: Date | null;
-  /**
-   * REQ-QPUB-010: also mint a human-typeable approval code on this grant.
-   * Only the grant minted at quote send carries a code; redemption-minted
-   * sibling tokens and service_order-scoped grants leave codeHash NULL.
-   */
   withApprovalCode?: boolean;
-  /** The caller's org-bound executor: the grant commits with the caller's change. */
   executor: ServiceOrderDbExecutor;
 }) {
   const token = createServiceOrderPublicToken();
@@ -604,12 +533,6 @@ export async function createPublicServiceOrderAccessToken(params: {
   return { token, tokenHash, code };
 }
 
-/**
- * Tenant boundary for material-catalog references on line items: returns the
- * subset of `materialId`s that actually belong to `organizationId`. Ids that
- * don't (cross-tenant, deleted or garbage) are dropped by the callers so the
- * item degrades to a free-form line instead of storing a foreign reference.
- */
 async function resolveValidMaterialIds(
   organizationId: string,
   items: ReadonlyArray<{ materialId?: number | null }>,
@@ -755,11 +678,6 @@ export async function replaceExecutionItems(
   return calculated;
 }
 
-/**
- * The billing document of a closed order, written in the caller's transaction:
- * `ctx.o` for the rows, `ctx.tx` for the numbering helper, which takes an
- * advisory lock with raw SQL. The actor of the audit row is `ctx.actor`.
- */
 export async function createBillingDocumentFromServiceOrder(
   ctx: Pick<OrgContext, "org" | "actor" | "o" | "tx">,
   params: {
@@ -779,15 +697,9 @@ export async function createBillingDocumentFromServiceOrder(
       ),
     )
     .limit(1)
-    // The order's row lock serialises its billings (a concurrent readiness
-    // "Enviar") and the calibrations joining it: the second reads the
-    // pointer the first wrote and reuses that document.
     .for("update");
 
   if (!order) throw new Error("OS nao encontrada");
-  // The order's live document is reused; a voided one is billed afresh (the
-  // readiness "Enviar" does the same), so voiding the order's document to
-  // include a late calibration works without a financial integration too.
   if (order.billingDocumentId !== null) {
     const [live] = await tx
       .select({ id: billingDocument.id })
@@ -811,10 +723,6 @@ export async function createBillingDocumentFromServiceOrder(
     }
   }
 
-  // The order's one document: its own work (the approved quote's items, or
-  // the evaluation fee) plus its calibrations at their service price (spec
-  // §3.6). Refuses while a calibration is billed elsewhere, pending approval
-  // or unpriced; the refusal rolls the close back.
   const plan = await planServiceOrderBilling(tx, {
     organizationId: ctx.org,
     order: {
@@ -863,8 +771,6 @@ export async function createBillingDocumentFromServiceOrder(
     .set({ documentNumber })
     .where(eq(billingDocument.id, document.id));
 
-  // An order with nothing to charge keeps the one evaluation-fee line it
-  // always had, so its document is never empty.
   const billingItems =
     plan.lines.length > 0
       ? plan.lines.map((line) => ({
@@ -906,8 +812,6 @@ export async function createBillingDocumentFromServiceOrder(
     },
     performedBy: ctx.actor.userId,
   });
-  // Compare-and-set on the pointer read under the lock (null, or a voided
-  // document): never overwrite another live document's pointer.
   const pointed = await tx
     .update(serviceOrder)
     .set({ billingDocumentId: document.id })
@@ -926,7 +830,6 @@ export async function createBillingDocumentFromServiceOrder(
       "A OS foi faturada por outra operação ao mesmo tempo. Atualize a página.",
     );
   }
-  // Billed by a person (the close): its open automatic sends end here.
   await settleAutomaticSendsOnManualBilling(tx, {
     organizationId: ctx.org,
     serviceOrderId: order.id,

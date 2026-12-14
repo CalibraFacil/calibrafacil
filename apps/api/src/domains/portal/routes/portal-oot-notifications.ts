@@ -1,5 +1,3 @@
-// The out-of-tolerance notifications a portal user sees and acknowledges.
-
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
 import { requirePortalLabScope } from "../portal-lab-scope";
@@ -28,11 +26,6 @@ import { notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
-/**
- * Portal routes - endpoints specific to the client portal.
- * These routes handle client-facing functionality.
- * Uses Portal auth (portal_session cookie) for authentication.
- */
 const PREFIX = "/api/portal";
 
 export const portalOotNotificationsRouter = createRouter<{
@@ -40,13 +33,6 @@ export const portalOotNotificationsRouter = createRouter<{
   Bindings: R2Env;
 }>();
 
-// =========================================================================
-// GET /oot-notifications - §7.10 out-of-tolerance notifications addressed
-// to this portal customer. Opaque id = the notification's
-// ackToken (already the customer's ack credential in the e-mail link).
-// The general in-app notification center lives at /api/portal/notifications
-// (portal-notifications.ts) — this endpoint is OOT-specific.
-// =========================================================================
 mount(
   portalOotNotificationsRouter,
   PREFIX,
@@ -114,11 +100,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /oot-notifications/:token/acknowledge - Registers receipt from the
-// authenticated portal (acknowledgedVia portal_link). Idempotent; the WHERE
-// re-checks customer scope so a token from another org can never be stamped.
-// =========================================================================
 mount(
   portalOotNotificationsRouter,
   PREFIX,
@@ -196,7 +177,6 @@ mount(
             )
             .returning();
 
-          // Notified after the commit: the notification reads the row it is about.
           if (updated) {
             ctx.afterCommit(() =>
               notify("OOT_NOTIFICATION_ACKNOWLEDGED", {

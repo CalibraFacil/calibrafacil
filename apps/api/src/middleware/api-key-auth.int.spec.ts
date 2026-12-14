@@ -1,19 +1,3 @@
-/**
- * api-key-auth.int.spec.ts — real-Postgres proof of the API-key rules, through the real
- * `requireApiKeyAuth` middleware.
- *
- *   REQ-D3-1  an expired key is refused (401); a key without an expiry (made
- *             before expiry existed) still works
- *   REQ-D3-2  a key bound to addresses is refused from any other address (403)
- *             and accepted from one inside a listed range
- *   REQ-D3-3  a key acts for its creator's LIVE role: once the creator is no
- *             longer an owner/admin of the laboratory (demoted or gone) the key is
- *             refused (401)
- *   REQ-D3-4  `last_used_at` is written once per few minutes, not per request
- *   REQ-D3-5  creating a key sets a 365-day expiry by default and stores the
- *             allowlist; an invalid range is refused
- */
-
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
@@ -134,7 +118,6 @@ describe("requireApiKeyAuth (roadmap 2 D3)", () => {
     await probe(key.rawKey, "203.0.113.50");
     expect((await lastUse(key.id))?.at).toEqual(first?.at);
 
-    // A new address is recorded at once.
     await probe(key.rawKey, "203.0.113.51");
     expect((await lastUse(key.id))?.ip).toBe("203.0.113.51");
   });

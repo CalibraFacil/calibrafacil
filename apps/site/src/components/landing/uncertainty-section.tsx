@@ -43,20 +43,6 @@ import {
   reveal,
 } from "./section";
 
-/*
- * The uncertainty of one point, said as a statement: the expanded
- * uncertainty as the page's one oversized number, set in the same mono as
- * every other number on the page, then the seven components with their
- * shares at full width, then the engine against the GUM's own table. Real
- * text and real tables: a screen reader reads the budget as a metrologist
- * would.
- */
-
-// The result line, typeset as the GUM writes it, in the page's one face
-// with proportional figures (a tabular comma takes a digit's width, which
-// gaps a display number; tables keep tabular figures so columns align). U comes last in the markup
-// (u_c, ν_eff, k, then U = k·u_c) and is moved first by the layout. Built
-// at render, so the numbers follow the page's language.
 function resultItems(): {
   key: string;
   label: ReactNode;
@@ -109,12 +95,10 @@ function resultItems(): {
   ];
 }
 
-/** The coverage probability every k is for, as a percentage: "95,45 %". */
 function coverageProbability(): string {
   return percent(fixed(COVERAGE_PROBABILITY * 100, 2));
 }
 
-/** A display number with a little room on each side of its decimal mark. */
 function DisplayNumber({ value }: { value: string }) {
   const separator = decimalSeparator();
   const [whole, fraction] = value.split(separator);
@@ -152,12 +136,8 @@ function Result() {
                   : "font-sans text-xl font-medium whitespace-nowrap",
               )}
             >
-              {/* The display size needs air around ± and the comma that
-                  text sizes do not. */}
               {expanded ? <span className="mr-[0.06em]">±</span> : null}
               {expanded ? <DisplayNumber value={item.value} /> : item.value}
-              {/* The space sits inside the small unit, so the gap before
-                  "mg" stays a text space, not a display-size one. */}
               {item.unit ? (
                 <span
                   className={cn(
@@ -281,10 +261,6 @@ function BudgetTable() {
                   {fixed(component.u, 3)}
                 </td>
                 <td className="py-2.5 pr-4 pl-2 sm:pr-6">
-                  {/* A static bar: its width is the share, drawn by CSS
-                      alone, so it shows without JavaScript and in print. A
-                      component the test found to be zero says so instead
-                      of drawing an empty bar. */}
                   {component.u === 0 ? (
                     <span className="text-xs text-tx-2">
                       <Trans>zero neste ponto</Trans>
@@ -319,12 +295,6 @@ function BudgetTable() {
   );
 }
 
-/**
- * GUM Table G.2 (p = 95,45 %) beside the engine's own k, as the validation
- * dossier of this engine version prints them (validation/math-engine/
- * v0.6.0/dossier.tex, "Quantis da distribuição t-Student"). app.test.tsx
- * checks every row against the dossier and recomputes the engine column.
- */
 export const GUM_TABLE_G2: readonly {
   dof: number;
   table: string;
@@ -342,14 +312,8 @@ export const GUM_TABLE_G2: readonly {
 
 const DOSSIER_URL = `${VALIDATION_URL}/v${ENGINE_VERSION}`;
 
-// The spec that fails when a byte of the engine's sources changes.
 const ENGINE_PIN_URL = `${REPOSITORY_URL}/blob/main/packages/math-engine/src/audit/engine-source-pin.spec.ts`;
 
-// The chart: k against ν on a true log scale from ν = 3 to 500, and ∞ set
-// apart past a break in the axis. The GUM's Table G.2 and the engine give the
-// same k at every ν, so each ν is one dot; this page's point (ν_eff = 138)
-// is the accent dot. Gridlines every 0,5 from 2,0 to 3,5, so k = 3,307 sits
-// inside the scale.
 const parse = (value: string) => Number(value.replace(",", "."));
 const CHART = {
   width: 560,
@@ -363,7 +327,6 @@ const K_MIN = 1.85;
 const K_MAX = 3.55;
 const LOG_MIN = Math.log10(3);
 const LOG_MAX = Math.log10(500);
-// ∞ sits 44px right of ν = 500, past a break drawn on the axis.
 const PLOT_RIGHT = CHART.width - CHART.right - 44;
 function chartX(dof: number): number {
   if (!Number.isFinite(dof)) return CHART.width - CHART.right - 6;
@@ -385,7 +348,6 @@ function CoverageChart() {
   const exampleX = chartX(BUDGET_POINT.veff);
   const exampleY = chartY(BUDGET_POINT.k);
   const axisY = CHART.height - CHART.bottom;
-  // The label sits between the 2,0 and 2,5 gridlines, never on one.
   const labelY = chartY(2.28);
   const breakX = PLOT_RIGHT + 18;
   return (
@@ -416,7 +378,6 @@ function CoverageChart() {
             </text>
           </g>
         ))}
-        {/* The baseline stops either side of the break. */}
         <line
           x1={CHART.left}
           x2={breakX - 7}
@@ -431,7 +392,6 @@ function CoverageChart() {
           y2={axisY}
           stroke="var(--c-line-2)"
         />
-        {/* The break between ν = 500 and ∞. */}
         <g stroke="var(--c-tx-2)" strokeWidth="1">
           <line x1={breakX - 5} x2={breakX - 1} y1={axisY + 5} y2={axisY - 5} />
           <line x1={breakX + 1} x2={breakX + 5} y1={axisY + 5} y2={axisY - 5} />
@@ -567,8 +527,6 @@ function Validation() {
         </div>
       </div>
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-14">
-        {/* A phone reads the table instead: the chart's labels would fall
-            under 8px. */}
         <div {...reveal()} className="min-w-0 max-sm:hidden">
           <CoverageChart />
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-tx-2">
@@ -639,11 +597,6 @@ function Validation() {
   );
 }
 
-/**
- * The platform catalog in packages/method-templates, one entry per template
- * in TEMPLATE_REGISTRY (app.test.tsx keeps the two in step). Every template
- * there is a draft pending metrologist review.
- */
 export const FAMILIES: {
   template: string;
   icon: LucideIcon;
@@ -681,10 +634,6 @@ export const FAMILIES: {
   },
 ];
 
-/**
- * The catalog's method templates, as one plain line where the reader is
- * about to install: what the demo laboratory starts with.
- */
 export function Methods() {
   return (
     <div id="metodos" className="text-sm leading-[1.6] text-tx-2">
@@ -738,8 +687,6 @@ export function UncertaintySection() {
           </p>
         </div>
 
-        {/* The statement in two columns: the number and its three facts,
-            and beside it what they are, in plain words. */}
         <div
           {...reveal(1)}
           className="mt-10 grid gap-6 sm:mt-16 sm:gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16"

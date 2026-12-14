@@ -43,11 +43,6 @@ function statusFromUrl(url?: URL): StandardsListFilter {
   return optionFromUrl(STANDARDS_LIST_FILTERS, url?.searchParams.get('status'))
 }
 
-/**
- * The API's filter arguments for one list filter. "Vencem em 30 dias" means
- * active standards inside the window, the same definition as the sidebar and
- * dashboard counts (a standard already sent for calibration is not "expiring").
- */
 export function filterQuery(filter: StandardsListFilter): {
   status?: StandardStatus
   expiringWithinDays?: number
@@ -85,9 +80,6 @@ export function standardsListQueryOptions(input: StandardsListQueryInput) {
           },
         })
       const result = await fetchPage(input.page)
-      // A stale `?page=9` (a filter or a delete shrank the list) lands past the
-      // end: answer with the last page instead of an empty one. The pager
-      // clamps what it shows the same way.
       const pageCount = Math.max(
         1,
         Math.ceil(result.pagination.total / input.limit),
@@ -132,11 +124,6 @@ function standardsFilterCountQueryOptions(
   })
 }
 
-/**
- * How many standards each toolbar filter would show for the current search
- * ("Todos 24 · Vencem em 30 dias 3 · …"). One-row requests, so the totals
- * come from the pagination envelope; `undefined` until the first answer.
- */
 export function useStandardsFilterCounts({
   activeOrganizationId,
   enabled,
@@ -190,7 +177,6 @@ export function standardAuditLogQueryOptions(id: string) {
         data: log.data.map(
           (entry): StandardAuditLogRecord => ({
             ...entry,
-            // The column is untyped JSON; the timeline reads it as a record.
             changes: isRecord(entry.changes) ? entry.changes : null,
           }),
         ),
@@ -199,8 +185,6 @@ export function standardAuditLogQueryOptions(id: string) {
   })
 }
 
-// §7.10 recall workflow: current recall campaign (NC link,
-// per-certificate notification status) for a reference standard.
 export function standardRecallQueryOptions(id: string) {
   return queryOptions({
     queryKey: standardKeys.recall(id),
@@ -209,9 +193,6 @@ export function standardRecallQueryOptions(id: string) {
   })
 }
 
-// Reverse traceability: approved certificates that relied on this standard in
-// a date window. `from`/`to` are ISO strings; when omitted the API defaults to
-// the standard's calibrationDate → now (the response echoes the window used).
 export function impactedCertificatesQueryOptions(
   id: string,
   from?: string,
@@ -230,9 +211,6 @@ export function impactedCertificatesQueryOptions(
   })
 }
 
-// The org-shared mass composition profile catalog (normalized buildup weights,
-// keyed by class + nominal). Same query key as the execution-flow hook so the
-// React Query cache is shared. The API scopes by the session organization.
 function compositionProfilesCatalogQueryOptions() {
   return queryOptions({
     queryKey: standardKeys.compositionProfiles,

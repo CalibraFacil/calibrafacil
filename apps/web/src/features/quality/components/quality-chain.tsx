@@ -107,28 +107,11 @@ function NodeTitle({
   }
 }
 
-/**
- * The quality chain of one event as compact context in a record's evidence
- * column (spec §3.7, record direction B): one framed row per step that has
- * something to open or read (the origin, the NC, the 7.10 impact, the CAPA,
- * its effectiveness), each with its record and, for another record, its
- * status and one line of context; every record links to its page, and those
- * pages show this same chain, so it reads both ways.
- *
- * Only meaningful rows: this page's own step is the page (no "este
- * registro" row), and the steps with nothing behind them ("Sem CAPA",
- * "Não se aplica") collapse into one muted line under the rows. With
- * nothing at all to show, the section is not drawn. Below `lg` a list of
- * three rows or more starts collapsed to one line (the steps' records, in
- * order) that expands in place, so the decision stays near the top on a
- * phone.
- */
 export function QualityChain({
   nodes,
   onOpenTab,
 }: {
   nodes: ReadonlyArray<ChainNode>
-  /** Opens a section of the page the chain sits on (the 7.10 impact). */
   onOpenTab?: (tab: string) => void
 }) {
   const [expanded, setExpanded] = useState(false)
@@ -155,7 +138,6 @@ export function QualityChain({
         {t`Cadeia da qualidade`}
       </h2>
       {collapsible ? (
-        // Phone and tablet: one line that opens the steps.
         <button
           type="button"
           aria-expanded={expanded}

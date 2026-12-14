@@ -261,7 +261,6 @@ function ApiKeysSection() {
             disabled={createMutation.isPending}
           />
         </Field>
-        {/* Outline: the SSO form above owns the page's filled primary. */}
         <Button
           type="submit"
           variant="outline"

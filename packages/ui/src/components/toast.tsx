@@ -5,15 +5,6 @@ import { buttonVariants } from "../lib/button-variants";
 import { registerToastSink, type ToastType } from "../lib/toast-facade";
 import { cn } from "../lib/utils";
 
-/*
- * coss/ui toast (Base UI Toast), plus the small sonner-shaped `toast` facade the
- * app's call sites were written against.
- *
- * The default icons are inline SVG rather than an icon component: the portal
- * mounts the provider at its root, so an icon runtime imported here would land
- * in its initial bundle. The lab app passes its Lucide set through `icons`.
- */
-
 const TOAST_TYPES: readonly ToastType[] = [
   "error",
   "info",
@@ -209,10 +200,8 @@ function Toasts({
       <Toast.Viewport
         className={cn(
           "fixed z-60 mx-auto flex w-[calc(100%-var(--toast-inset)*2)] max-w-90 [--toast-inset:--spacing(4)] sm:[--toast-inset:--spacing(8)]",
-          // Vertical positioning
           "data-[position*=top]:top-(--toast-inset)",
           "data-[position*=bottom]:bottom-(--toast-inset)",
-          // Horizontal positioning
           "data-[position*=left]:left-(--toast-inset)",
           "data-[position*=right]:right-(--toast-inset)",
           "data-[position*=center]:left-1/2 data-[position*=center]:-translate-x-1/2",
@@ -224,43 +213,32 @@ function Toasts({
           <Toast.Root
             className={cn(
               "absolute z-[calc(9999-var(--toast-index))] h-(--toast-calc-height) w-full select-none rounded-lg border bg-[color-mix(in_srgb,var(--popover),var(--color-black)_calc(1%*max(0,var(--toast-index,0))))] not-dark:bg-clip-padding text-popover-foreground shadow-lg/5 [transition:transform_.5s_cubic-bezier(.22,1,.36,1),opacity_.5s,height_.15s,background-color_.5s] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] data-expanded:bg-popover dark:bg-[color-mix(in_srgb,var(--popover),var(--color-black)_calc(6%*max(0,var(--toast-index,0))))] dark:data-expanded:bg-popover dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
-              // Base positioning using data-position
               "data-[position*=right]:right-0 data-[position*=right]:left-auto",
               "data-[position*=left]:right-auto data-[position*=left]:left-0",
               "data-[position*=center]:right-0 data-[position*=center]:left-0",
               "data-[position*=top]:top-0 data-[position*=top]:bottom-auto data-[position*=top]:origin-[50%_calc(50%-50%*min(var(--toast-index,0),1))]",
               "data-[position*=bottom]:top-auto data-[position*=bottom]:bottom-0 data-[position*=bottom]:origin-[50%_calc(50%+50%*min(var(--toast-index,0),1))]",
-              // Gap fill for hover
               "after:absolute after:left-0 after:h-[calc(var(--toast-gap)+1px)] after:w-full",
               "data-[position*=top]:after:top-full",
               "data-[position*=bottom]:after:bottom-full",
-              // Define some variables
               "[--toast-calc-height:var(--toast-frontmost-height,var(--toast-height))] [--toast-gap:--spacing(3)] [--toast-peek:--spacing(3)] [--toast-scale:calc(max(0,1-(var(--toast-index)*.1)))] [--toast-shrink:calc(1-var(--toast-scale))]",
-              // Define offset-y variable
               "data-[position*=top]:[--toast-calc-offset-y:calc(var(--toast-offset-y)+var(--toast-index)*var(--toast-gap)+var(--toast-swipe-movement-y))]",
               "data-[position*=bottom]:[--toast-calc-offset-y:calc(var(--toast-offset-y)*-1+var(--toast-index)*var(--toast-gap)*-1+var(--toast-swipe-movement-y))]",
-              // Default state transform
               "data-[position*=top]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--toast-peek))+(var(--toast-shrink)*var(--toast-calc-height))))_scale(var(--toast-scale))]",
               "data-[position*=bottom]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--toast-peek))-(var(--toast-shrink)*var(--toast-calc-height))))_scale(var(--toast-scale))]",
-              // Limited state
               "data-limited:opacity-0",
-              // Expanded state
               "data-expanded:h-(--toast-height)",
               "data-position:data-expanded:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--toast-calc-offset-y))]",
-              // Starting and ending animations
               "motion-safe:data-[position*=top]:data-starting-style:transform-[translateY(calc(-100%-var(--toast-inset)))]",
               "motion-safe:data-[position*=bottom]:data-starting-style:transform-[translateY(calc(100%+var(--toast-inset)))]",
               "data-ending-style:opacity-0",
-              // Reduced motion: no travel, fade in and out in place
               "motion-reduce:data-starting-style:opacity-0 motion-reduce:[transition:opacity_.5s,height_.15s,background-color_.5s]",
-              // Ending animations (direction-aware)
               "motion-safe:data-[position*=top]:data-ending-style:not-data-limited:not-data-swipe-direction:transform-[translateY(calc(-100%-var(--toast-inset)))]",
               "motion-safe:data-[position*=bottom]:data-ending-style:not-data-limited:not-data-swipe-direction:transform-[translateY(calc(100%+var(--toast-inset)))]",
               "data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-100%-var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
               "data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+100%+var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
               "data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-100%-var(--toast-inset)))]",
               "data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+100%+var(--toast-inset)))]",
-              // Ending animations (expanded)
               "data-expanded:data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-100%-var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
               "data-expanded:data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+100%+var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
               "data-expanded:data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-100%-var(--toast-inset)))]",
@@ -363,15 +341,9 @@ export type ToastPosition =
 export interface ToastProviderProps extends Toast.Provider.Props {
   position?: ToastPosition;
   portalProps?: React.ComponentProps<typeof Toast.Portal>;
-  /** Per-type icons; inline SVG defaults when unset. */
   icons?: ToastIcons;
 }
 
-/**
- * Renders the toast stack for `toastManager` (and so for the `toast` facade).
- * It can wrap the app or sit beside it: the manager is module-level, so a call
- * anywhere reaches it.
- */
 export function ToastProvider({
   children,
   position = "bottom-right",
@@ -406,9 +378,6 @@ export function AnchoredToastProvider({
   );
 }
 
-// The sonner-shaped `toast` facade lives in `../lib/toast-facade` (no Base UI),
-// so an app can fire toasts without this module in its initial bundle. Loading
-// this module registers `toastManager` as the facade's sink.
 registerToastSink(toastManager);
 
 export { toast, type ToastOptions } from "../lib/toast-facade";

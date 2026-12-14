@@ -54,14 +54,6 @@ export function DashboardRestrictedState() {
   )
 }
 
-/**
- * Shown when the desktop host will not open a local database for the account
- * on screen — most often an offline attempt to switch accounts.
- *
- * States plainly that the other account's offline work is untouched. Someone
- * locked out of a laptop in the field needs to know their unsent calibrations
- * were not thrown away, and the only wrong thing to do here is stay vague.
- */
 export function DashboardLocalPartitionBlockedState({
   message,
 }: {

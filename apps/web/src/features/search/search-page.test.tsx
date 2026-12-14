@@ -101,7 +101,6 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.offline = false
   for (const list of ALL_LISTS) list.mockResolvedValue(mocks.emptyList)
-  // The action panel is a cmdk list.
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -155,7 +154,6 @@ it('shows a group per type with its count, and a tab per type found', async () =
   ).toBeTruthy()
   expect(screen.getByText('Clientes', { selector: 'h2' })).toBeTruthy()
   expect(screen.getAllByText(/^CAL-2026-020/)).toHaveLength(5)
-  // A tab appears only for a type with hits, with its exact count.
   const tabs = screen.getByRole('group', { name: 'Tipo de registro' })
   expect(
     within(tabs).getByRole('button', { name: /^Calibrações\s*18$/ }),
@@ -164,8 +162,6 @@ it('shows a group per type with its count, and a tab per type found', async () =
     within(tabs).getByRole('button', { name: /^Clientes\s*1$/ }),
   ).toBeTruthy()
   expect(within(tabs).queryByRole('button', { name: /^Padrões/ })).toBeNull()
-  // The jobs register holds more rows than were read, so certificates may be
-  // missing: the total is a lower bound, said so, and "Tudo" carries no chip.
   expect(within(tabs).getByRole('button', { name: /^Tudo$/ })).toBeTruthy()
   await waitFor(() =>
     expect(screen.getByRole('status').textContent).toBe('19+ resultados'),

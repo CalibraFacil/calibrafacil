@@ -22,23 +22,6 @@ import {
   seedTag,
 } from "../test/integration/seed-service-order";
 
-/**
- * The service-order document handlers and the out-of-tolerance letter as
- * `calibra_app`. A message names a service order (or a notification),
- * not its laboratory: the laboratory is learnt with one lookup on the owner
- * connection (`DATABASE_OWNER_URL`); the rows are read in a transaction that
- * names it, then the QR code, the logo, Gotenberg and storage run with no
- * transaction open, and the result is written in another one.
- *
- *   REQ-WRLS-SOD-1  intake, tag, quote and delivery receipt of laboratory A render only A's data and write
- *                   A's rows, as calibra_app
- *   REQ-WRLS-SOD-2  laboratory B's documents, tags and quotes are untouched
- *   REQ-WRLS-SOD-3  no transaction is open while Gotenberg is called
- *   REQ-WRLS-SOD-4  an unknown service order fails as before; without the owner connection under
- *                   enforced RLS the lookup fails loudly (retryable) instead of "not found"
- *   REQ-WRLS-SOD-5  an out-of-tolerance letter is generated for laboratory A's notification only
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));
@@ -48,7 +31,6 @@ import { withStatusRepair } from "../test/integration/state-fixtures";
 
 const FAKE_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]);
 
-/** Records the HTML sent to Gotenberg and the open transactions at that moment. */
 function installGotenbergRecorder(): {
   htmlBodies: string[];
   openTransactions: number[];
@@ -182,7 +164,6 @@ describe("service-order documents as calibra_app (P2-18j)", () => {
       userId: a.org.userId,
     });
 
-    // Laboratory A's four rows carry their PDF key, org-partitioned.
     for (const [table, id] of [
       ["service_order_intake_document", a.intake.documentId],
       ["service_order_tag", a.tag.tagId],
@@ -200,7 +181,6 @@ describe("service-order documents as calibra_app (P2-18j)", () => {
       expect(html).not.toContain("Cliente B001");
     }
 
-    // Laboratory B: nothing written.
     for (const [table, id] of [
       ["service_order_intake_document", b.intake.documentId],
       ["service_order_tag", b.tag.tagId],
@@ -210,7 +190,6 @@ describe("service-order documents as calibra_app (P2-18j)", () => {
       expect(await pdfKey(table, id)).toBeNull();
     }
 
-    // Gotenberg was called four times, each with no transaction open.
     expect(openTransactions).toEqual([0, 0, 0, 0]);
   });
 

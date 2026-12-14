@@ -5,11 +5,6 @@ import { PageHeader } from "@calibra-facil/ui/page-header";
 import { PortalPage } from "@/components/portal-page";
 import { SettingsNav } from "@/components/settings-nav";
 
-/**
- * Settings shell, mirroring the lab dashboard's settings layout: page header,
- * then a sticky vertical nav beside the active sub-page (native select on
- * mobile). Sub-pages are real routes under /settings/*.
- */
 export function SettingsLayout() {
   return (
     <PortalPage>

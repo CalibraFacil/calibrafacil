@@ -34,8 +34,6 @@ export type OrganizationInvitation = {
   inviterId: string
 }
 
-// The unit governance DTOs are the endpoint definitions' types
-// (`@calibra-facil/contracts`, `endpoints/units.ts`).
 export type {
   GovernanceActivityEntry,
   GovernanceMember,
@@ -46,7 +44,6 @@ export type {
 
 export type EditableUnitAssignmentRole = UnitAssignmentRole | 'none'
 
-// Integrations: the DTOs are the contract schemas' types (`endpoints/integrations.ts`).
 export type IntegrationRun = ContractIntegrationRun
 export type SyncTarget = IntegrationRun['target']
 export type IntegrationRunItemsResponse = ContractIntegrationRunItemsResponse

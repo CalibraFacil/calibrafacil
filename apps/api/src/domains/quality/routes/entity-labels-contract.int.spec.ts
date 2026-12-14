@@ -1,12 +1,3 @@
-/**
- * entity-labels-contract.int.spec.ts: the cloud half of the entity-label
- * endpoint definitions (`packages/contracts/src/endpoints/entity-labels.ts`).
- * The NC, CAPA and competence label routes are called for real (real handlers,
- * real middleware, real Postgres) and their bodies are parsed with the response
- * schemas of the definitions. `mount` also checks each body in the integration
- * tier (`checkEndpointResponses`).
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { entityLabelEndpoints } from "@calibra-facil/contracts";
@@ -23,7 +14,6 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,

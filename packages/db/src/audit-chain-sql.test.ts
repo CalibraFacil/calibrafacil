@@ -3,13 +3,6 @@ import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import { jobAuditLog } from "./schema";
 
-/**
- * Migration 0131 creates the audit hash-chain functions, the trigger and the unique
- * index; a database built from schema.ts gets the same objects from
- * sql/schema-extras.sql (the columns and the index are in schema.ts). The two files
- * repeat the same SQL on purpose (a migration is forward-only, the extras file is
- * rebuilt), so these guards fail when one is edited without the other.
- */
 function read(path: string): string {
   return readFileSync(new URL(path, import.meta.url), "utf8");
 }
@@ -17,7 +10,6 @@ function read(path: string): string {
 const BEGIN = "-- BEGIN verbatim: audit_hash_chain_functions";
 const END = "-- END verbatim: audit_hash_chain_functions";
 
-/** The block between the markers, minus the drizzle breakpoints, whitespace-normalized. */
 function chainBlock(text: string): string {
   const begin = text.indexOf(BEGIN);
   const end = text.indexOf(END, begin);
@@ -34,7 +26,6 @@ function chainBlock(text: string): string {
 
 const MIGRATION = "../drizzle/0131_audit_hash_chain.sql";
 
-/** Statements of a file with comment lines removed, whitespace-normalized. */
 function code(text: string): string {
   return text
     .split("\n")

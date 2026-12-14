@@ -290,7 +290,6 @@ describe("OmiePacer", () => {
       "start:c",
       "end:c",
     ]);
-    // Each later call waits the rest of the 350 ms after the previous start.
     expect(sleeps).toEqual([340, 340]);
   });
 

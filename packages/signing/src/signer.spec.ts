@@ -2,13 +2,6 @@ import { describe, it, expect } from "vitest";
 import forge from "node-forge";
 import { SigningError } from "./types";
 
-/**
- * Real-fixture helpers (same pattern as chain-validation.spec.ts): generate a
- * genuine self-signed certificate + PKCS#12 file via node-forge so the error
- * paths below are exercised by the actual `parsePkcs12` /
- * `validateCertificateValidity` production logic, not by constructing
- * `SigningError` directly.
- */
 function makeSelfSignedCert(validity?: { notBefore: Date; notAfter: Date }): {
   cert: forge.pki.Certificate;
   key: forge.pki.rsa.PrivateKey;
@@ -108,13 +101,6 @@ describe("PDF Signing", () => {
     });
   });
 
-  /**
-   * Real error-path coverage. These build genuine
-   * certificates + PKCS#12 files via node-forge (same fixture pattern as
-   * chain-validation.spec.ts) and drive the real `parsePkcs12` /
-   * `validateCertificateValidity` production logic down each error branch,
-   * instead of only asserting the `SigningError` constructor.
-   */
   describe("real error paths (REQ-TST-SIG)", () => {
     it("REQ-TST-SIG-001: parsePkcs12 throws WRONG_PASSWORD for a real P12 opened with the wrong password", async () => {
       const { parsePkcs12 } = await import("./signer");
@@ -138,7 +124,7 @@ describe("PDF Signing", () => {
         await import("./signer");
       const { cert, key } = makeSelfSignedCert({
         notBefore: new Date(Date.now() - 2 * 365 * 86_400_000),
-        notAfter: new Date(Date.now() - 86_400_000), // expired yesterday
+        notAfter: new Date(Date.now() - 86_400_000),
       });
       const p12Buffer = makeP12Buffer(key, cert, "password123");
       const certInfo = parsePkcs12(p12Buffer, "password123");
@@ -157,7 +143,7 @@ describe("PDF Signing", () => {
       const { parsePkcs12, validateCertificateValidity } =
         await import("./signer");
       const { cert, key } = makeSelfSignedCert({
-        notBefore: new Date(Date.now() + 86_400_000), // starts tomorrow
+        notBefore: new Date(Date.now() + 86_400_000),
         notAfter: new Date(Date.now() + 2 * 365 * 86_400_000),
       });
       const p12Buffer = makeP12Buffer(key, cert, "password123");
@@ -177,10 +163,6 @@ describe("PDF Signing", () => {
       const { parsePkcs12 } = await import("./signer");
       const { cert, key } = makeSelfSignedCert();
       const p12Buffer = makeP12Buffer(key, cert, "password123");
-      // Truncate a genuinely valid P12 so the outer ASN.1/DER structure is
-      // itself malformed (as opposed to an intact structure that merely
-      // fails MAC/decryption) -- this must map to INVALID_P12, not
-      // WRONG_PASSWORD.
       const corrupted = p12Buffer.subarray(0, p12Buffer.length - 20);
 
       expect(() => parsePkcs12(corrupted, "password123")).toThrow(SigningError);

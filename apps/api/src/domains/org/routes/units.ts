@@ -35,11 +35,6 @@ import {
   roleIsOneOf,
 } from "@calibra-facil/auth/access";
 
-/**
- * Whether a (possibly free-form) member role can approve calibrations: the
- * role definitions' own answer (`CALIBRATION_APPROVER_ROLES`), so it stays in
- * sync if the workflow authority ever changes.
- */
 function isCalibrationApprover(role: string): boolean {
   return roleIsOneOf(role, CALIBRATION_APPROVER_ROLES);
 }
@@ -56,7 +51,6 @@ const CALIBRATING_BODY_FIELDS = [
   "cep",
 ] as const;
 
-/** The laboratory's unit, or a 404. */
 async function requireLabUnit(
   id: number,
   organizationId: string,
@@ -76,7 +70,6 @@ async function requireLabUnit(
   return existing;
 }
 
-/** The laboratory's member, or a 404. */
 async function requireLabMember(
   memberId: string,
   organizationId: string,
@@ -96,7 +89,6 @@ async function requireLabMember(
 }
 
 async function allocateUnitSlug(
-  // The caller's org-bound transaction (row-level security).
   o: Pick<OrgDb, "select">,
   params: {
     organizationId: string;
@@ -197,7 +189,6 @@ const PREFIX = "/api/units";
 
 export const unitsRouter = createRouter<{ Variables: AuthVariables }>();
 
-/** The governance routes: a LAB organization member past the protected-route gate. */
 const labGovernance = [...requireLabProtected, requireOrgType("LAB")];
 
 mount(unitsRouter, PREFIX, unitEndpoints.getDashboardUnits, async (c) => {
@@ -282,8 +273,6 @@ mount(
       async (ctx) => {
         let unit: typeof organizationUnit.$inferSelect | undefined;
 
-        // One savepoint per attempt: a unique violation aborts it, and the
-        // retry allocates a fresh slug in a new one.
         for (let attempt = 0; attempt < 2; attempt += 1) {
           try {
             [unit] = await ctx.o.transaction(async (o) => {
@@ -381,7 +370,6 @@ mount(
     }
 
     if (input.status && input.status !== existing.status) {
-      // `archive` / `reactivate` of ORGANIZATION_UNIT_MACHINE.
       updateData.status = ORGANIZATION_UNIT_MACHINE.requireTransition(
         existing.status,
         input.status === "ARCHIVED" ? "archive" : "reactivate",
@@ -390,7 +378,6 @@ mount(
       updateData.archivedAt = input.status === "ARCHIVED" ? new Date() : null;
     }
 
-    // The calibrating-body fields that actually change.
     const bodyBefore: Record<string, string | null> = {};
     const bodyAfter: Record<string, string | null> = {};
     for (const field of CALIBRATING_BODY_FIELDS) {
@@ -411,8 +398,6 @@ mount(
       async (ctx) => {
         let result: typeof existing | undefined;
 
-        // One savepoint per attempt: a unique violation aborts it, and the
-        // retry allocates a fresh slug in a new one.
         for (let attempt = 0; attempt < 2; attempt += 1) {
           try {
             [result] = await ctx.o.transaction(async (o) => {
@@ -427,7 +412,6 @@ mount(
               const rows = await o
                 .update(organizationUnit)
                 .set(updateData)
-                // Compare-and-set on the status the checks above read.
                 .where(
                   and(
                     eq(organizationUnit.id, id),
@@ -475,8 +459,6 @@ mount(
       },
     );
 
-    // The compare-and-set matched no row: the unit changed status between the
-    // read above and this write.
     if (!updated) {
       throw conflict(
         "concurrent_update",
@@ -752,17 +734,12 @@ mount(
           ),
         );
 
-      // Global managers can remove assignments that already exist as well as any
-      // units included in the incoming payload. Scoped managers can only delete
-      // assignments for units they manage.
       const editableUnitIds = viewer.isGlobalManager
         ? existingAssignments
             .map((assignment) => assignment.unitId)
             .concat(unitIds)
         : viewer.managedUnitIds;
 
-      // Deduping here keeps the subsequent inArray delete filter scoped to the
-      // unique set of unit IDs this viewer is allowed to affect.
       const scopedEditableUnitIds = Array.from(new Set(editableUnitIds));
       const scopedUnitIds = Array.from(
         new Set(
@@ -853,10 +830,6 @@ mount(
         return;
       }
 
-      // Separation of duties (ISO/IEC 17025 6.2.4): the organization must always
-      // retain at least one member able to approve/reject calibrations. If this
-      // change would drop the target out of the approver set, ensure another
-      // approver remains — scoped to the organization.
       if (
         isCalibrationApprover(targetMember.role) &&
         !isCalibrationApprover(input.role)

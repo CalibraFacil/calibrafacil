@@ -1,16 +1,3 @@
-/**
- * One-shot setup for an install: `pnpm --dir apps/api init`, or the `init`
- * service of deploy/compose.yaml, which runs it before the API starts.
- *
- *  1. Database: create the schema on an empty database, or apply pending
- *     migrations (packages/db/scripts/bootstrap.mjs).
- *  2. Reference data: the asset-type catalog and the legal-metrology
- *     regulations.
- *  3. Object storage: the documents and media buckets, when missing.
- *  4. The client-portal service account (PORTAL_SERVICE_USER_ID).
- *
- * Every step is idempotent, so it is safe to run on every start.
- */
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
@@ -48,8 +35,6 @@ async function ensureBucket(client: S3Client, bucket: string) {
     return;
   } catch (error) {
     if (httpStatus(error) !== 404) {
-      // Hosted stores (R2, S3) often hand out keys that may use a bucket but
-      // not inspect or create one; the bucket is then the operator's job.
       console.warn(
         `  ${bucket}: could not check it (${error instanceof Error ? error.message : String(error)}); make sure it exists`,
       );
@@ -87,7 +72,7 @@ async function main() {
     requiredEnv("R2_BUCKET_NAME"),
     requiredEnv("R2_MEDIA_BUCKET_NAME"),
   ]) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- two buckets, in order, for readable output.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await ensureBucket(s3, bucket);
   }
 

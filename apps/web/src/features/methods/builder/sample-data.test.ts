@@ -71,19 +71,9 @@ describe('method builder sample data', () => {
       humidity: 50,
       pressure: 1013.25,
     })
-    // Distinct per row: identical rows gave a sample standard deviation of 0,
-    // which divides by zero in the Welch-Satterthwaite formula.
     expect(sample.readings).toEqual([{ value: 1 }, { value: 2 }])
   })
 
-  /**
-   * REGRESSION: every numeric slot used to be seeded with 0, so Preview failed
-   * with "Division by zero is not allowed" on any formula dividing by an input
-   * — the k of the standard's certificate, the eccentricity test load — and
-   * then cascaded "Formula input is missing a required variable" through every
-   * formula downstream. The publish-preview gate was unreachable for a real GUM
-   * method unless the lab hand-wrote the sample JSON.
-   */
   it('never seeds a zero, so formulas can divide by any input', () => {
     const sample = buildInitialSampleData({
       ...baseDraft(),

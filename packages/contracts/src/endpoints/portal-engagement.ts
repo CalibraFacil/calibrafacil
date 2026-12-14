@@ -32,18 +32,8 @@ import {
 } from "../portal-engagement";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * What the customer does in the portal: notifications, out-of-tolerance
- * notices, visits, calibration requests and service orders. Served by
- * `apps/api/src/domains/portal/routes/portal.ts`, `portal-notifications.ts`,
- * `portal-requests.ts`, `portal-visits.ts` and the `portalServiceOrdersRouter`
- * of `service-orders.ts`; see `./portal.ts` for why they are `cloud-only` and
- * outside `ENDPOINT_GROUPS`.
- */
-
 const PORTAL_DESKTOP_LABEL = "Portal do cliente";
 
-/** The service-order routes address an order by its opaque `publicId`. */
 const portalServiceOrderParamsSchema = z.object({
   id: z.string().trim().min(1),
 });
@@ -51,7 +41,6 @@ const portalQuoteParamsSchema = portalServiceOrderParamsSchema.extend({
   quoteId: z.coerce.number().int().positive(),
 });
 
-/** The in-app notification center (the badge polls `unreadCount`). */
 export const portalNotificationEndpoints = {
   list: endpoint({
     method: "get",
@@ -106,7 +95,6 @@ export const portalNotificationEndpoints = {
   }),
 } as const satisfies EndpointGroup;
 
-/** ISO/IEC 17025 §7.10 notices; `:token` is the opaque acknowledgment token. */
 export const portalOotNotificationEndpoints = {
   list: endpoint({
     method: "get",
@@ -154,10 +142,6 @@ export const portalVisitEndpoints = {
   }),
 } as const satisfies EndpointGroup;
 
-/**
- * Calibration requests. The single `POST /api/portal/requests` the API also
- * serves is not defined: the portal sends every request through `/batch`.
- */
 export const portalRequestEndpoints = {
   list: endpoint({
     method: "get",
@@ -188,7 +172,6 @@ export const portalRequestEndpoints = {
   }),
 } as const satisfies EndpointGroup;
 
-/** `:id` is the order's opaque `publicId`. */
 export const portalServiceOrderEndpoints = {
   list: endpoint({
     method: "get",

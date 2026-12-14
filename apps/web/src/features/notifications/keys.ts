@@ -1,7 +1,5 @@
-/** Query keys of the notifications feature. See `assets/keys.ts`. */
 export const notificationKeys = {
   all: ['notifications'] as const,
-  /** Everything cached for one organization's notifications. */
   organization: (organizationKey: string) =>
     ['notifications', organizationKey] as const,
   unreadCount: (organizationKey: string) =>

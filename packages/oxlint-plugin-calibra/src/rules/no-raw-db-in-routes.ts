@@ -8,45 +8,19 @@ import {
   type UnknownRecord,
 } from "../lib/rule-support.ts";
 
-// A route handler that queries through the global Drizzle `db` has to remember
-// the organization predicate on every statement (the tenant SQL guard only
-// catches a forgotten one in the integration tier). Routes query through
-// an org-bound handle instead - `orgDb(organizationId)` from
-// apps/api/src/lib/org-db.ts, i.e. `forOrg(db, organizationId)` from
-// @calibra-facil/db/for-org - which adds the predicate itself.
-//
-// So route files (apps/api/src/domains/*/routes) may not use the `db` exported by @calibra-facil/db. No
-// route is grandfathered.
-//
-// Statements that are cross-organization by design (sign-in memberships, the
-// portal scope resolver, public tokens) live in a lib module with a reason in
-// tenant-sql-allowlist.ts, not in a route.
-
 const ROUTES_PATTERN = /(^|\/)apps\/api\/src\/domains\/[^/]+\/routes\//;
 const DB_PACKAGE = "@calibra-facil/db";
 
-// Keys that are not part of the program structure (the token and comment lists
-// repeat identifiers as tokens; `parent` would loop).
 const SKIPPED_KEYS = new Set(["parent", "tokens", "comments", "loc", "range"]);
 const MAX_DEPTH = 400;
 
-// The raw handle is exported as `db` and, as a function, `getDb()`. The system
-// (owner) path is raw too: `systemDb` / `getSystemDb()`. A route reaches it only
-// through a named lib function that says why the statement is cross-organization.
 const RAW_EXPORTS = new Set(["db", "getDb", "systemDb", "getSystemDb"]);
 
 type Bindings = {
-  /** Local names bound to `db` / `getDb` (from the package or from any module). */
   names: Set<string>;
-  /** Local names of `import * as x from "@calibra-facil/db"`. */
   namespaces: Set<string>;
 };
 
-/**
- * What the file binds to the raw handle. `db` / `getDb` imported BY NAME from any
- * module counts, not only from @calibra-facil/db: a lib that re-exports the raw
- * handle for routes to import would otherwise be a way around the rule.
- */
 function dbBindings(program: UnknownRecord): Bindings {
   const names = new Set<string>();
   const namespaces = new Set<string>();
@@ -77,7 +51,6 @@ function dbBindings(program: UnknownRecord): Bindings {
   return { names, namespaces };
 }
 
-/** `import("@calibra-facil/db")`, in either AST spelling. */
 function isDynamicDbImport(record: UnknownRecord): boolean {
   if (record.type === "ImportExpression") {
     return importSourceOf(record) === DB_PACKAGE;
@@ -88,10 +61,6 @@ function isDynamicDbImport(record: UnknownRecord): boolean {
   return Array.isArray(args) && toRecord(args[0])?.value === DB_PACKAGE;
 }
 
-/**
- * `export { db } from "..."` / `export * from "@calibra-facil/db"` in a route:
- * the route would publish the raw handle for others to import.
- */
 function isRawReExport(record: UnknownRecord): boolean {
   if (record.type === "ExportAllDeclaration") {
     return importSourceOf(record) === DB_PACKAGE;
@@ -107,7 +76,6 @@ function isRawReExport(record: UnknownRecord): boolean {
   });
 }
 
-/** An Identifier that is a reference to the binding, not a name that merely matches. */
 function isReference(
   node: UnknownRecord,
   parent: UnknownRecord | null,
@@ -119,22 +87,16 @@ function isReference(
     case "ImportNamespaceSpecifier":
       return false;
     case "MemberExpression":
-      // `x.db` names a property; `db.x` references the binding.
       return !(key === "property" && parent.computed !== true);
     case "Property":
     case "PropertyDefinition":
     case "MethodDefinition":
-      // `{ db: 1 }` names a key; shorthand `{ db }` is counted through `value`.
       return !(key === "key" && parent.computed !== true);
     default:
       return node.type === "Identifier";
   }
 }
 
-/**
- * A namespace identifier is a use when it reaches `db` / `getDb` (`pkg.db`) or
- * is passed along whole; `pkg.setQueryObserver` is not.
- */
 function isNamespaceUse(
   parent: UnknownRecord | null,
   key: string | null,

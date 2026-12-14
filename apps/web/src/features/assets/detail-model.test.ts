@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { buildAssetCalibrationStatus, formatDate } from './detail-model'
 
-// Local noon "today". Exact day-count cases build their target dates from local
-// components too, so the diffs stay timezone-independent.
 const NOW = new Date(2026, 4, 25, 12, 0, 0)
 const localDate = (year: number, month1: number, day: number) =>
   new Date(year, month1 - 1, day)

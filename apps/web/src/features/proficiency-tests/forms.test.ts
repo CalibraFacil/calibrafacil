@@ -298,7 +298,6 @@ describe('proficiency-tests feature forms', () => {
     expect(!result.success && result.message).toMatch(
       /^Ponto 1 \(1 kg nominal\): valor do laboratório “1\.000” é ambíguo/,
     )
-    // Not ambiguous: a grouping cannot start with 0.
     expect(parseResultNumber('0.123')).toEqual({ ok: true, value: 0.123 })
     expect(parseResultNumber('1000.02')).toEqual({ ok: true, value: 1000.02 })
   })
@@ -369,7 +368,6 @@ describe('proficiency-tests feature forms', () => {
             labValue: '100,01',
             refValue: '100,00',
             sigmaPt: '0,10',
-            // Typed while the score type was En, then switched to z: stale.
             labUncertainty: 'abc',
             refUncertainty: '1.000',
           },
@@ -428,7 +426,6 @@ describe('proficiency-tests feature forms', () => {
       message: '“abc” não é um número',
     })
 
-    // A refusal of the schema (En needs the lab uncertainty) points at it too.
     const schema = parsePtResultsForm(
       { results: [{ ...validEnResultPoint(), labUncertainty: '' }] },
       new Date('2026-06-15T00:00:00.000Z'),

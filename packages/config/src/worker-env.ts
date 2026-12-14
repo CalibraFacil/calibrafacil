@@ -1,17 +1,3 @@
-/**
- * The signing part of the environment the worker runs with.
- *
- * Both ways of running the worker build its environment from the validated
- * worker configuration: the API's in-process runner (`createWorkerRuntimeEnv`:
- * the cron handlers and the development `local` mode) and the always-on Bun
- * worker (`createWorkerEnv` in apps/worker). They both take the signing
- * variables from here, so a variable added to the signing group reaches each
- * (RFC 3161 time-stamping could not switch on in the worker while two copies
- * of this list each missed `SIGNING_TSA_*`).
- *
- * The worker reads these as plain strings (`resolveTsaConfig` in apps/worker).
- * With `SIGNING_TSA_URL` unset no time-stamp is requested.
- */
 export type WorkerSigningEnv = {
   SIGNING_MASTER_KEY?: string;
   SIGNING_MASTER_KEY_ID?: string;

@@ -42,16 +42,12 @@ import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 type ErpRow = ErpExportsResponse['data'][number]
 
-/** The API lists the 50 most recently updated issued documents. */
 const ERP_LIST_LIMIT = 50
 
 type ExportRequest = {
   ids: number[]
-  /** The document the request names, when it is one row. */
   label?: string
-  /** Every document was already sent: the dialog says "Reenviar". */
   resend: boolean
-  /** Set for a request over the table selection: the refused stay selected. */
   selection?: BulkSelection
 }
 
@@ -60,7 +56,6 @@ function documentLabel(row: ErpRow) {
   return row.documentNumber ?? t`Documento #${id}`
 }
 
-/** One tap on a row opens the document (in Recebíveis); sending is its own button. */
 function ErpDocumentLink({
   row,
   className,
@@ -70,8 +65,6 @@ function ErpDocumentLink({
   className?: string
   children: ReactNode
 }) {
-  // Recebíveis finds the document by its number: without one the link would
-  // open the whole list, so the row names the document and goes nowhere.
   if (!row.documentNumber) return <span className={className}>{children}</span>
   return (
     <Link
@@ -104,7 +97,6 @@ function exportAriaLabel(row: ErpRow) {
   return t`${action} ${document}`
 }
 
-/** The confirmation's question: one named document, or how many. */
 function exportTitle(request: ExportRequest | null) {
   const count = request?.ids.length ?? 0
   const label = request?.label
@@ -277,8 +269,6 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
       },
       request.selection ? 'selected' : 'queue',
     )
-    // A total failure keeps the dialog for a retry. A partial one closes it and
-    // leaves only the refused documents selected (or in the queue).
     if (outcome.ok > 0) {
       request.selection?.keepOnly(outcome.failedIds.map(String))
       setRequest(null)
@@ -309,7 +299,6 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
         title={t`ERP financeiro`}
         description={t`Documentos emitidos e o envio de cada um à integração financeira.`}
         primaryAction={
-          // One filled button: the larger of the two queues the tiles count.
           waitingIds.length > 0 ? (
             <Button
               onClick={() => setRequest({ ids: waitingIds, resend: false })}

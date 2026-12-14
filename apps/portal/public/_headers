@@ -1,5 +1,3 @@
-# Static-hosting headers (Cloudflare Pages / Netlify format). When the API is
-# served from a different origin than the portal, add it to connect-src.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Content-Type-Options: nosniff

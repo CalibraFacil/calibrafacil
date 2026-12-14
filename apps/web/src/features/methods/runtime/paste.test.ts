@@ -12,7 +12,6 @@ function col(
   return { key, label: key, type: 'number', ...overrides }
 }
 
-/** The method's columns; the grid shows the same quantities in this order. */
 const COLUMNS = [col('carga'), col('l1'), col('l2'), col('l3')]
 const everyColumn = () => true
 
@@ -32,7 +31,6 @@ describe('planGridPaste: the worksheet grid shows points across', () => {
       { carga: 20, l1: 21 },
     ])
     expect(result.alternative?.orientation).toBe('pointColumns')
-    // Read as the grid shows it: spreadsheet columns are points.
     expect(result.alternative?.rows).toEqual([
       { carga: 10, l1: 20 },
       { carga: 11, l1: 21 },
@@ -40,7 +38,6 @@ describe('planGridPaste: the worksheet grid shows points across', () => {
   })
 
   it('a sheet only the grid layout fits is read that way, nothing to offer', () => {
-    // 4 quantities × 6 points: one row per point would need 6 columns.
     const text = [
       '100\t200\t300\t400\t500\t600',
       '1\t2\t3\t4\t5\t6',

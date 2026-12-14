@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import { LabelHtml } from "./LabelHtml.js";
 
-// 01:30 UTC on 3 October is still 22:30 on 2 October at the laboratory.
 const LATE_EVENING = "2026-10-03T01:30:00.000Z";
 
 describe("LabelHtml", () => {

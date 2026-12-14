@@ -23,12 +23,6 @@ import {
 import { seedOrg } from "../test/integration/seed";
 import { withStatusRepair } from "../test/integration/state-fixtures";
 
-// Real-DB integration tier for the WEBHOOK_DELIVERY handler: a real HTTP
-// listener on 127.0.0.1 plays the subscriber (the operator allow list names it,
-// as a self-hosted lab would name an ERP on its LAN), the delivery and
-// subscription rows are real, and the handler is driven the way the queue
-// drives it (attempt n of 5).
-
 const SECRET = "whsec_test_secret";
 const EVENT_BODY = {
   id: "evt-1",
@@ -223,7 +217,6 @@ describe("WEBHOOK_DELIVERY (worker real-DB integration)", () => {
     await expect(
       deliver(org.orgId, { attempt: 4, maxAttempts: 5 }),
     ).rejects.toThrow();
-    // The final delivery records the failure and does not throw.
     await deliver(org.orgId, { attempt: 5, maxAttempts: 5 });
     row = await deliveryRow();
     expect(row.status).toBe("FAILED");
@@ -259,7 +252,6 @@ describe("WEBHOOK_DELIVERY (worker real-DB integration)", () => {
     vi.stubEnv("OUTBOUND_ALLOW_PRIVATE_HOSTS", "");
     const org = await seedDelivery({ targetUrl: url });
 
-    // Not even a first attempt of five throws: a refused address cannot be fixed by retrying.
     await deliver(org.orgId, { attempt: 1, maxAttempts: 5 });
 
     expect(seen).toHaveLength(0);
@@ -331,9 +323,7 @@ describe("WEBHOOK_DELIVERY (worker real-DB integration)", () => {
   });
 
   it("times out a subscriber that never answers instead of hanging", async () => {
-    const url = await listen(() => {
-      // never answers
-    });
+    const url = await listen(() => {});
     vi.stubEnv("OUTBOUND_ALLOW_PRIVATE_HOSTS", "127.0.0.1");
     const org = await seedDelivery({ targetUrl: url });
     const started = Date.now();
@@ -344,8 +334,8 @@ describe("WEBHOOK_DELIVERY (worker real-DB integration)", () => {
 
   it("keeps at most 512 BYTES of the answer, whatever its encoding", async () => {
     const answers = [
-      Buffer.alloc(2000, 0xff), // invalid UTF-8: each byte decodes to a 3-byte U+FFFD
-      Buffer.from("€".repeat(1000)), // multibyte text cut between characters
+      Buffer.alloc(2000, 0xff),
+      Buffer.from("€".repeat(1000)),
       Buffer.from("😀".repeat(500)),
     ];
     let next = 0;
@@ -380,7 +370,6 @@ describe("WEBHOOK_DELIVERY (worker real-DB integration)", () => {
     const org = await seedDelivery({ targetUrl: url });
     vi.spyOn(console, "error").mockImplementation(() => {});
 
-    // The worker holds another master key than the one that encrypted the secret.
     await processBackgroundJob(
       makeTestEnv({
         PUBLIC_API_MASTER_KEY: Buffer.alloc(32, 9).toString("base64"),

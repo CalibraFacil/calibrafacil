@@ -84,7 +84,6 @@ export async function pollContaAzulPayableStatus(params: {
     },
   });
 
-  // The poll's bookkeeping (config watermark, cursor, event) commits together.
   await orgDb(params.organizationId).transaction(async (o) => {
     await o
       .update(integrationConnection)

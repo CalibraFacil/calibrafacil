@@ -92,14 +92,11 @@ import {
 
 const PREWARM_COOLDOWN_MS = 3_000
 
-// The route registry owns which routes exist and which pathname belongs to
-// which; this module only says what to warm for the ones that have a loader.
 type PrewarmRouteId = DashboardRouteId | '/accept-invitation/$id'
 
 type RoutePrewarmContext = {
   queryClient: QueryClient
   url: URL
-  /** Decoded `$param` values of the matched route. */
   params: Record<string, string>
 }
 
@@ -243,8 +240,6 @@ const routePrewarms: Partial<Record<PrewarmRouteId, RoutePrewarm>> = {
     prewarmInvitation(context.queryClient, param(context, 'id')),
 }
 
-// Matched against every route, not just the ones with a loader, so a static
-// page (`/dashboard/clients/new`) is not taken for a `$id` one.
 const routePatterns: readonly PrewarmRouteId[] = [
   ...listDashboardRouteIds(),
   '/accept-invitation/$id',
@@ -269,9 +264,7 @@ export function prewarmRouteDataForPath(url: URL, queryClient: QueryClient) {
   }
 
   const promise = prewarm({ queryClient, url, params: match.params }).catch(
-    () => {
-      // Prewarming is opportunistic; navigation should own user-facing errors.
-    },
+    () => {},
   )
 
   prewarmState.set(stateKey, {

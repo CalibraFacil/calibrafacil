@@ -1,14 +1,3 @@
-/**
- * portal-overview.int.spec.ts: GET /overview against a real Postgres and the real portal
- * middleware (only the portal session is mocked). The numbers are fleet-wide and exact, not
- * read off a page of a list.
- *
- *   REQ-POV-1  an unrecognized host is refused, and a customer without data gets a zeroed overview
- *   REQ-POV-2  equipment counts by due status (overdue / due soon / scheduled / unscheduled /
- *              in lab), certificates, requests and service orders are counted for the customer
- *              and for nobody else
- *   REQ-POV-3  a group's overview adds up its branches
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { addCalendarDays, labToday } from "@calibra-facil/shared";
 import { db } from "@calibra-facil/db";
@@ -175,8 +164,6 @@ describe("GET /overview", () => {
       customerId: ctx.customerId,
       tag: "EQ-NONE",
     });
-    // The overdue instrument is at the laboratory (open service order); a delivered order
-    // does not count as "in lab".
     await seedOrder(
       ctx,
       ctx.customerId,
@@ -206,7 +193,7 @@ describe("GET /overview", () => {
     );
 
     for (const status of ["PENDING", "REJECTED"] as const) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- two sequential inserts.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await withStatusRepair((tx) =>
         tx.insert(calibrationRequest).values({
           organizationId: ctx.labOrgId,
@@ -219,7 +206,6 @@ describe("GET /overview", () => {
       );
     }
 
-    // Another customer of the same laboratory: none of it may reach the numbers.
     const other = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
       clientOrgId: "portal-client-b",
@@ -252,7 +238,6 @@ describe("GET /overview", () => {
       unscheduled: 1,
       inLab: 1,
     });
-    // The instruments with a next date, soonest first.
     expect(
       body.equipment.attention.map((item: { tag: string }) => item.tag),
     ).toEqual(["EQ-OVERDUE", "EQ-SOON", "EQ-LATER"]);

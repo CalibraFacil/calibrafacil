@@ -8,16 +8,9 @@ const repoRoot = dirname(
   dirname(dirname(dirname(fileURLToPath(import.meta.url)))),
 );
 
-/**
- * The tests every LEGACY_BASELINE ratchet owes, written against the COMMITTED
- * baseline (never an injected one): each entry allows exactly its count (one more
- * fails, one fewer is a stale entry that fails), every entry names a file that
- * exists, and the real files match their entries (no entry stale, no file above it).
- */
 export function ratchetSuite(options: {
   rule: string;
   baseline: ReadonlyMap<string, number>;
-  /** A source with exactly `count` occurrences of what the rule bans. */
   source: (count: number) => string;
 }) {
   const { rule, baseline, source } = options;

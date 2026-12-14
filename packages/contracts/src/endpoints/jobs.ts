@@ -28,20 +28,6 @@ import {
 } from "../jobs";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory's calibration jobs. The response schemas are the wire schemas
- * of `../jobs.ts` (written from what `apps/api/src/domains/jobs/routes/jobs.ts` returns; the
- * desktop local-server answers the reads and the execution saves with them, see
- * `apps/local-server/src/contract.test.ts`).
- *
- * `:id` is a job's numeric id or its job code (the API resolves both); the SDK
- * normalizes the code before it reaches the URL (`modules/jobs.ts`).
- *
- * Not defined here, because the SDK does not call it as an endpoint:
- * `GET /:id/label-commands` answers plain text (ZPL/TSPL), which the JSON
- * endpoint client does not read: the SDK method is hand-written.
- */
-
 const DESKTOP_LABEL = "Jobs de calibração";
 
 export const jobEndpoints = {
@@ -65,7 +51,6 @@ export const jobEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     permission: { calibration: ["create"] },
   }),
-  // Static segment: registered before the `/:id` routes.
   listTechnicians: endpoint({
     method: "get",
     path: "/api/jobs/technicians/list",
@@ -132,8 +117,6 @@ export const jobEndpoints = {
     desktopLabel: "Atribuição de técnico",
     permission: { calibration: ["assign_technician"] },
   }),
-  // The cloud answers its whole job row; the local server the common core
-  // (`jobExecutionResponseSchema`), which both satisfy.
   saveExecution: endpoint({
     method: "post",
     path: "/api/jobs/:id/execute",

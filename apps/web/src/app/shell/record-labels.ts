@@ -24,7 +24,6 @@ import { standardKeys } from '@/features/standards/keys'
 
 import type { RecordKind, RecordRef } from './record-memory'
 
-/** Where a loaded record page keeps its name: its detail query and field. */
 const DETAIL_LABELS: Record<
   RecordKind,
   { key: (id: string) => readonly unknown[]; field: string }
@@ -70,7 +69,6 @@ function textOf(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value : null
 }
 
-/** The record's name as the page that shows it already loaded it, if it did. */
 export function cachedRecordLabel(
   queryClient: Pick<QueryClient, 'getQueryData'>,
   record: RecordRef,
@@ -88,18 +86,11 @@ export function cachedRecordLabel(
   )
 }
 
-/**
- * Names for remembered records that were stored without one: the same small
- * label reads the old breadcrumb used (cached five minutes). Off while the
- * desktop is offline or the scope is switching.
- */
 export function useRecordLabels(
   records: ReadonlyArray<RecordRef & { label: string | null }>,
   enabled: boolean,
 ): Map<string, string> {
   const missing = records.filter((record) => !record.label)
-  // A certificate and its calibration are two remembered paths for one label
-  // read: one query per distinct key (TanStack warns about duplicates).
   const reads = new Map<string, ReturnType<typeof labelQueryOptions>>()
   for (const record of missing) {
     const options = labelQueryOptions(record.kind, record.id)

@@ -1,17 +1,3 @@
-/**
- * Retention of regulated records (docs/architecture/records-retention.md).
- *
- * A LAB organization that holds evidence is never hard-deleted: it is
- * soft-deleted (`organization.deleted_at`) and, in the same statement,
- * SUSPENDED, so the tenant-lifecycle gate in `requireOrganization` locks every
- * member out. Postgres refuses `DELETE FROM organization` for a LAB
- * organization (trigger `organization_lab_delete_guard`, migration 0117); the
- * only two callers allowed to lift that guard, for the length of one
- * transaction, are the records purge job (records-purge.ts) and the cleanup of
- * an organization that was created a moment ago and holds no record at all.
- * Both run on the owner connection (`systemDb`): Postgres honours the setting
- * for the table owner only (migration 0130), never for `calibra_app`.
- */
 import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { systemDb } from "@calibra-facil/db";
 import {
@@ -36,17 +22,8 @@ type Executor = Pick<typeof systemDb, "execute">;
 
 const IDENTIFIER = /^[a-z][a-z0-9_]*$/;
 
-/**
- * Evidence tables that hold at least one row of the LAB organization. One
- * round-trip: an EXISTS per evidence table, scoped by the organization
- * (directly, through its parent rows, or through the entity an audit log
- * documents).
- */
 export async function evidenceTablesHoldingRecords(
   organizationId: string,
-  // Default: the system path. The probe is one EXISTS per evidence table, each
-  // already bound to the organization by `organizationScopeSql`; a caller that
-  // holds its own transaction (removeLabOrganization) passes it.
   executor: Executor = systemDb,
 ): Promise<string[]> {
   const probes = listEvidenceTables()
@@ -63,7 +40,7 @@ export async function evidenceTablesHoldingRecords(
     await executor.execute(sql.join(probes, sql` UNION ALL `)),
     z.object({ table_name: z.string() }),
   );
-  // oxlint-disable-next-line unicorn/no-array-sort -- fresh array; the api build targets ES2022 (no toSorted)
+  // oxlint-disable-next-line unicorn/no-array-sort
   return rows.map((row) => row.table_name).sort();
 }
 
@@ -73,21 +50,12 @@ export type SoftDeleteOutcome =
   | { status: "not_found" }
   | { status: "not_lab" };
 
-/**
- * Soft-deletes a LAB organization: stamps `deleted_at/_by/_reason`, suspends it
- * (the CHECK `organization_soft_delete_suspended` requires it) and records an
- * organization event, all in one transaction. Idempotent.
- */
 export async function softDeleteLabOrganization(input: {
   organizationId: string;
   deletedBy: string | null;
   reason: string;
-  /** The member who asked for it, when a person did (kept on the event log). */
   actorMemberId?: string | null;
 }): Promise<SoftDeleteOutcome> {
-  // ONE transaction that names the laboratory: the stamp, the key revocations
-  // and their audit rows commit together (row-level security binds the tenant
-  // tables, `organization` is global).
   return orgDb(input.organizationId).transaction(async (tx) => {
     const now = new Date();
     const [updated] = await tx
@@ -110,8 +78,6 @@ export async function softDeleteLabOrganization(input: {
       .returning();
 
     if (updated) {
-      // The laboratory's public-API keys die with it: the keys authenticate
-      // straight to the organization id, with no session in between.
       const revokedKeys = await tx
         .update(organizationApiKey)
         .set({ revokedAt: now, revokedBy: input.deletedBy })
@@ -169,24 +135,11 @@ export type RemoveLabOrganizationOutcome =
   | { status: "not_found" }
   | { status: "not_lab" };
 
-/**
- * Removes a LAB organization created a moment ago (a provisioning that failed
- * half way). When it provably holds no evidence the row is hard-deleted with
- * the purge-only setting; when it holds any, it is soft-deleted instead. The
- * proof and the delete share one transaction and the row lock taken by the
- * check, so a record cannot appear in between.
- */
 export async function removeLabOrganization(input: {
   organizationId: string;
   deletedBy: string | null;
   reason: string;
 }): Promise<RemoveLabOrganizationOutcome> {
-  // The system path (the table owner), on purpose: the hard delete lifts the
-  // guard of the `organization` row with `calibra.allow_org_purge`, which
-  // Postgres honours for the table owner only (migration 0130; a calibra_app
-  // session that sets it lifts nothing). The proof that the organization holds
-  // no evidence and the delete share this one transaction and the row lock
-  // taken by the check; every statement of it names the organization.
   const hardDeleted = await systemDb.transaction(async (tx) => {
     const [locked] = await tx
       .select({ type: organization.type })
@@ -217,7 +170,6 @@ export async function removeLabOrganization(input: {
 
   if (hardDeleted.status !== "has_records") return hardDeleted;
 
-  // Soft-deleting is always safe, so it can run after the check released its lock.
   const outcome = await softDeleteLabOrganization(input);
   return outcome.status === "soft_deleted"
     ? { status: "soft_deleted", recordTables: hardDeleted.recordTables }

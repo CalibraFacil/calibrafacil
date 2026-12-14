@@ -19,11 +19,6 @@ export function canonicalJson(value: unknown): string {
   return JSON.stringify(normalizeJsonValue(value));
 }
 
-// Uses the same SHA-256 digest as @calibra-facil/math-engine's audit fingerprints
-// so method-level and engine-level audit
-// fingerprints share one cryptographic hash. For finite JSON data the canonical
-// form above is byte-identical to the engine's canonicalJson (V8 number formatting
-// equals the shortest round-trip form), keeping the two families consistent.
 function fingerprintText(text: string, prefix = "cf-sha256"): string {
   return `${prefix}:${stableHash(text)}`;
 }

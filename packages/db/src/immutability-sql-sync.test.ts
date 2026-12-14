@@ -1,12 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-/**
- * Migration 0115 creates the immutability functions and triggers; a database
- * built from schema.ts gets the same objects from sql/schema-extras.sql. The two
- * files repeat the same SQL on purpose (a migration is forward-only, the extras
- * file is rebuilt), so this guard fails when one is edited without the other.
- */
 function normalized(path: string): string {
   return readFileSync(new URL(path, import.meta.url), "utf8")
     .split("\n")
@@ -16,14 +10,12 @@ function normalized(path: string): string {
     .trim();
 }
 
-/** The `calibra_append_only` definition in a normalized migration. */
 function appendOnlyFunction(sql: string): string {
   const start = sql.indexOf("CREATE OR REPLACE FUNCTION calibra_append_only");
   const body = sql.indexOf("AS $$", start);
   return sql.slice(start, sql.indexOf("$$;", body + 5) + 3);
 }
 
-/** The DROP + CREATE of the platform_event_log trigger in a normalized migration. */
 function platformTrigger(sql: string): string {
   const start = sql.indexOf(
     "DROP TRIGGER IF EXISTS platform_event_log_append_only",
@@ -39,11 +31,6 @@ describe("immutability SQL: migration 0115 and schema-extras.sql", () => {
     const migration = normalized("../drizzle/0115_db_immutability.sql");
     const extras = normalized("../sql/schema-extras.sql");
 
-    // Everything after the escape-hatch function is shared. The hatch function
-    // itself is redefined by migration 0130 (gated on the table owner), so the
-    // extras carry that newer version; it is checked below. Migration 0142
-    // redefines calibra_append_only and the platform_event_log trigger (the
-    // sign-up exception is gone): the extras carry those, so they are swapped in.
     const later = normalized(
       "../drizzle/0142_platform_event_log_append_only.sql",
     );

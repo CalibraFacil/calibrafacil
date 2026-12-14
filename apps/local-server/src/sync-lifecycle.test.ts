@@ -54,11 +54,6 @@ function createConfig(
   };
 }
 
-/**
- * A cloud that answers push and pull with empty deltas, and counts how many
- * times each leg was called. Enough to observe *when* the local server decides
- * to sync, which is what this suite is about.
- */
 function createCloudStub() {
   const calls: string[] = [];
 
@@ -97,12 +92,6 @@ function createCloudStub() {
   };
 }
 
-/**
- * A delta sync is only meaningful once the cache has been bootstrapped —
- * `runPushSync` now falls back to a full bootstrap when it has not been. These
- * tests are about *scheduling*, so they seed the snapshot directly and keep
- * the bootstrap leg out of the picture.
- */
 function seedBootstrapSnapshot(database: ReturnType<typeof openLocalDatabase>) {
   database
     .prepare(
@@ -202,17 +191,11 @@ describe("continuous sync lifecycle", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ ok: true });
-    // The pull leg is what makes the local cache canonical again; without it
-    // the caller would re-read its own pre-command snapshot.
     expect(cloud.countOf("/api/sync/pull")).toBe(1);
-    // No bootstrap: this is a delta, not a first download.
     expect(cloud.countOf("/api/sync/bootstrap")).toBe(0);
   });
 
   it("bootstraps instead of a delta when the cache was never populated", async () => {
-    // An authenticated desktop whose local data was reset, or newly created
-    // while the cloud session persisted. A delta here cannot succeed — the
-    // pull has no snapshot to apply against — so retries would loop forever.
     const dbPath = createTempDatabasePath();
     const database = openLocalDatabase({ filePath: dbPath });
     const cloud = createCloudStub();
@@ -266,8 +249,6 @@ describe("continuous sync lifecycle", () => {
   });
 
   it("does not let a wake override an explicit pause", async () => {
-    // Returning to the window, or the network coming back, is not consent to
-    // upload work the operator deliberately paused.
     const { app, syncScheduler, cloud } = createRuntime();
     syncScheduler.start();
     await vi.waitFor(() => {
@@ -290,7 +271,6 @@ describe("continuous sync lifecycle", () => {
   });
 
   it("does not start a scheduler that was never running", async () => {
-    // A wake nudges an active loop; it does not bring one to life.
     const { app, syncScheduler } = createRuntime();
 
     await app.request("/api/local/sync/wake", {
@@ -303,9 +283,6 @@ describe("continuous sync lifecycle", () => {
   });
 
   it("stays dormant on process startup when automatic sync is off", async () => {
-    // The case the preference exists for. `createLocalServerFromConfig` used
-    // to re-derive the start condition and omit `autoStartSync`, so the very
-    // launch it was meant to prevent still began polling.
     const dbPath = createTempDatabasePath();
     const instance = createLocalServerFromConfig(
       createConfig(dbPath, { autoStartSync: false }),
@@ -344,8 +321,6 @@ describe("continuous sync lifecycle", () => {
   });
 
   it("schedules a sync after a durable local write, without a screen read", async () => {
-    // The Phase 3 requirement: reconnecting and finishing work offline must
-    // drain the outbox even if the technician never opens a list screen.
     const { app, syncScheduler, cloud, database } = createRuntime();
     syncScheduler.start();
     await vi.waitFor(() => {

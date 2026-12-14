@@ -14,11 +14,6 @@ export type StandardsListData = Omit<ClientRuntimeStandardsListData, 'data'> & {
   data: StandardListItem[]
 }
 
-/**
- * The list's one filter: a lifecycle status, or `EXPIRING` for the standards
- * whose certificate runs out in the next 30 days (the API's
- * `expiringWithinDays`), or `''` for all.
- */
 export type StandardsListFilter = StandardStatus | 'EXPIRING' | ''
 
 export type StandardsListQueryInput = {
@@ -29,8 +24,6 @@ export type StandardsListQueryInput = {
   statusFilter: StandardsListFilter
 }
 
-// The recall and reverse-traceability DTOs are the endpoint definitions' types
-// (`@calibra-facil/contracts`, `endpoints/standards.ts`).
 export type {
   ImpactedCertificate,
   ImpactedCertificatesData,

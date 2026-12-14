@@ -30,15 +30,6 @@ import {
   standardCertificateDocumentSnapshot,
 } from "@calibra-facil/db/standard-certificate-documents";
 
-/**
- * The frozen records a calibration is recorded with (asset, reference
- * standards, environment) and how the submit/execute command builds each of
- * them from what a caller sends. The location and phase snapshots are built by
- * the execution core (`@calibra-facil/method-definition`), shared with the
- * desktop.
- */
-
-/** What these builders read through: the caller's org-bound handle or its own transaction. */
 type Reader = Pick<OrgExecutor, "select">;
 
 async function buildAssetSnapshot(
@@ -92,12 +83,6 @@ async function buildAssetSnapshot(
   };
 }
 
-/**
- * The asset snapshot a calibration is recorded with: the one frozen on the job,
- * else one built from the asset now. Nothing is written here: the command
- * persists a freshly built snapshot in its own compare-and-set write, so a
- * refusal later on leaves the job untouched.
- */
 export async function resolveAssetSnapshot(
   job: {
     organizationId: string;
@@ -137,12 +122,6 @@ export async function resolveAssetSnapshot(
   return { ok: true, snapshot: resolved.snapshot, built: frozen === null };
 }
 
-/**
- * The moment a calibration is recorded as performed, for judging whether its
- * reference standards were valid: the date sent with the request, else the one
- * already saved on the job, else now. An unreadable or future date falls back
- * the same way (the route rejects it with its own error right after).
- */
 export function standardsPerformedAt(
   requested: string | null | undefined,
   saved: Date | null | undefined,
@@ -159,11 +138,6 @@ export function standardsPerformedAt(
 
 type ReferenceStandardRow = typeof referenceStandard.$inferSelect;
 
-/**
- * The snapshot entry of each standard record, as the cloud freezes it (with the
- * current certificate document). The one builder behind every entry this module
- * writes, so a standard is frozen the same way whoever asked.
- */
 async function standardSnapshotEntries(
   standards: readonly ReferenceStandardRow[],
   reader: Reader,
@@ -225,13 +199,6 @@ async function standardSnapshotEntries(
   );
 }
 
-/**
- * What a desktop draft save stores for a standard of its own snapshot that is
- * no longer valid. The desktop's copy of that entry is never trusted:
- * the cloud's saved entry is kept verbatim when it has one, else the entry is
- * built from the cloud's own standards record. Entries of valid standards are
- * returned as the desktop froze them.
- */
 export async function replaceStaleFrozenStandards(
   input: {
     frozen: StandardSnapshot[];
@@ -268,15 +235,6 @@ export async function replaceStaleFrozenStandards(
   });
 }
 
-/**
- * The standards snapshot a save is recorded with, built from the standards the
- * caller names. `savedSnapshot` is what the job already has FROZEN and is the
- * one place a draft save is lenient: a standard of it that is named again and
- * has since gone stale (deleted, inactive, expired) is kept as frozen and
- * returned in `warnings`, instead of failing the save and losing the readings.
- * Every other standard is judged strictly. A submit passes no saved snapshot,
- * so for it nothing is lenient.
- */
 export async function buildStandardsSnapshot(
   selectedStandardIds: number[] | undefined,
   organizationId: string,
@@ -300,8 +258,6 @@ export async function buildStandardsSnapshot(
     return { ok: true, snapshot: null, warnings: [] };
   }
 
-  // A standard named twice is one standard: the snapshot lists it once, in the
-  // order it was first named.
   const standardIds = [...new Set(selectedStandardIds)];
 
   return buildStandardsSnapshotOn(executor, {
@@ -342,8 +298,6 @@ async function buildStandardsSnapshotOn(
       ),
     );
 
-  // The draft-time judgement is advisory (the submit re-judges the FINAL
-  // snapshot and asks for the back-date reason), but it is the same judgement.
   const judgement = judgeDraftExecutionStandards(
     {
       standardIds,
@@ -378,7 +332,6 @@ async function buildStandardsSnapshotOn(
 
   return {
     ok: true,
-    // A stale standard keeps the entry the technician picked, frozen as saved.
     snapshot: standardIds.flatMap((id) => {
       const entry = staleIds.has(id) ? savedById.get(id) : freshById.get(id);
       return entry ? [entry] : [];

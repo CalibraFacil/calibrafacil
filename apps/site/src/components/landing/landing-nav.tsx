@@ -18,10 +18,8 @@ import { GithubIcon } from "./github-icon";
 
 type NavLink = {
   label: MessageDescriptor;
-  /** An anchor on the home page, or a path of its own. */
   anchor?: string;
   href?: string;
-  /** The user docs, in the page's language. */
   docs?: true;
 };
 
@@ -35,7 +33,6 @@ const NAV_LINKS: NavLink[] = [
   },
 ];
 
-/** The nav's links in the page's language, anchors on its own home page. */
 function navLinks() {
   return NAV_LINKS.map((link) => ({
     label: i18n._(link.label),
@@ -54,10 +51,6 @@ export function LandingNav() {
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // The open menu covers the top of the page, so it closes whenever the
-  // reader turns to the page: a tap outside the header, Escape from anywhere.
-  // The listeners stay on the document for the page's life and read the open
-  // state from the button, so they never see a stale render.
   useMountEffect(() => {
     const isOpen = () =>
       toggleRef.current?.getAttribute("aria-expanded") === "true";
@@ -72,9 +65,6 @@ export function LandingNav() {
       if (event.key !== "Escape" || !isOpen()) return;
       const active = document.activeElement;
       setOpen(false);
-      // The menu turns inert as it closes, which would drop focus to <body>;
-      // hand it back to the button that opened it. Focus elsewhere on the
-      // page stays where it is.
       if (
         !active ||
         active === document.body ||
@@ -96,10 +86,6 @@ export function LandingNav() {
       ref={headerRef}
       className="sticky top-0 z-50 border-b border-line bg-[color-mix(in_srgb,var(--c-bg)_92%,transparent)] backdrop-blur-md"
       onBlur={(event) => {
-        // Tabbing past the menu's last link would leave the focused element
-        // under the open menu (WCAG 2.4.11): close it as focus leaves the
-        // header. A null relatedTarget (the window losing focus, a tap on
-        // nothing focusable) is left to the pointer listener.
         const next = event.relatedTarget;
         if (!open || !(next instanceof Node)) return;
         if (!event.currentTarget.contains(next)) setOpen(false);
@@ -129,7 +115,6 @@ export function LandingNav() {
           </ul>
         </nav>
 
-        {/* The bar's one action goes where the hero's does. */}
         <div className="flex items-center gap-1.5">
           <div className="max-lg:hidden">
             <LanguageMenu className="min-h-10 rounded-md px-2 text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx" />
@@ -165,9 +150,6 @@ export function LandingNav() {
         </div>
       </div>
 
-      {/* An overlay under the sticky header, out of the page flow: opening it
-          moves nothing, so a link followed from it lands its section where
-          scroll-padding-top puts it, not one menu-height too far. */}
       <div
         id="menu-movel"
         ref={menuRef}

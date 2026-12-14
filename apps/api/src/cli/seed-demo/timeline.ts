@@ -1,10 +1,3 @@
-/**
- * The real routes stamp "now" on every row they write. A calibration that was
- * approved six weeks ago must read as approved six weeks ago, so once a job has
- * gone through the real pipeline its timestamps are rewritten to the planned
- * timeline: the job, its audit trail, its certificate snapshot and the frozen
- * environment/location snapshots all move together.
- */
 import {
   assetAuditLog,
   calibrationJob,
@@ -34,7 +27,6 @@ function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * MINUTE_MS);
 }
 
-/** When an audit entry of this kind happened on the planned timeline. */
 function auditTime(action: string, index: number, moments: JobMoments): Date {
   const created = moments.createdAt;
   const performed = moments.performedAt ?? addMinutes(created, 90);
@@ -59,15 +51,12 @@ function auditTime(action: string, index: number, moments: JobMoments): Date {
   }
 }
 
-/** Rewrites every "now" the pipeline left on a job to the planned timeline. */
 export async function applyJobTimeline(
   jobId: number,
   assetId: number,
   moments: JobMoments,
   seedStartedAt: Date,
 ): Promise<void> {
-  // Approved jobs, their snapshot and the audit rows are append-only; the seed
-  // rewrites them under Postgres' transaction-local escape hatch.
   await withHistoryRewrite(async (tx) => {
     const decided = moments.decidedAt ?? null;
     const approved = moments.final === "APPROVED";
@@ -86,7 +75,6 @@ export async function applyJobTimeline(
       })
       .where(eq(calibrationJob.id, jobId));
 
-    // The frozen snapshots carry their own capture instants.
     const recordedAt = (moments.performedAt ?? moments.createdAt).toISOString();
     await tx.execute(sql`
       update calibration_job set
@@ -134,7 +122,6 @@ export async function applyJobTimeline(
           createdAt: addMinutes(decided, 1),
         })
         .where(eq(issuedCertificateSnapshot.jobId, jobId));
-      // "Last calibration date advanced" is logged when the job is approved.
       await tx
         .update(assetAuditLog)
         .set({ performedAt: decided })

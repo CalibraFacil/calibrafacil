@@ -1,6 +1,3 @@
-// Recipes of the calibration-request notifications (portal customer to lab and back).
-// One row per notification type: load the entity, resolve the recipients and
-// yield what each one receives. `notify()` sends the yielded rows one by one.
 import {
   customer,
   calibrationRequest,

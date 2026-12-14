@@ -1,8 +1,5 @@
 name: Dependabot auto-merge
 
-# Dependabot's patch, minor and security pull requests merge themselves once
-# every required check passes: CI, the dependency review and the Safety net.
-# Major versions wait for a maintainer.
 on: pull_request
 
 permissions:
@@ -22,8 +19,6 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Only patch and minor updates. A major, or an update whose kind is
-      # unknown (some image tags are not versions), waits for a maintainer.
       - name: Merge once the required checks pass
         if: contains(fromJSON('["version-update:semver-patch", "version-update:semver-minor"]'), steps.metadata.outputs.update-type)
         env:

@@ -49,7 +49,6 @@ describe("REQ-TSA-1 the shared worker signing environment", () => {
       { SIGNING_MASTER_KEY_ID: "bad:id" },
       { SIGNING_MASTER_KEY_PREVIOUS: "no-separator" },
       { SIGNING_MASTER_KEY_PREVIOUS: "k0:c2hvcnQ=" },
-      // the previous id must differ from the current one
       { SIGNING_MASTER_KEY_ID: "k0", SIGNING_MASTER_KEY_PREVIOUS: previous },
     ]) {
       expect(
@@ -57,7 +56,6 @@ describe("REQ-TSA-1 the shared worker signing environment", () => {
         JSON.stringify(bad),
       ).toThrow(/SIGNING_MASTER_KEY/);
     }
-    // The error never echoes key material.
     try {
       loadWorkerConfig({
         ...BASE,

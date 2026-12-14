@@ -6,13 +6,6 @@ import {
   mockNotifications,
 } from './helpers'
 
-// Pronto para faturar (spec §3.6) against a mocked API: two tabs with counts,
-// the one-customer selection of a consolidated document, the request it sends
-// and the document the server answers with. The calibrations tab lists what
-// eligible-jobs returns: the API already leaves out a service order's
-// calibrations, so the page neither filters nor warns about them. No request reaches a real server:
-// the one write is answered here, anything else unmocked is aborted.
-
 function order(
   id: number,
   readinessStatus: 'READY' | 'BLOCKED' | 'SENT',
@@ -135,8 +128,6 @@ async function mockBillingApi(page: Page) {
 }
 
 async function mockShell(page: Page) {
-  // Registered first, so it runs last (Playwright runs the newest match
-  // first): anything not answered below is aborted.
   await page.route('**/api/**', (route) => route.abort())
   await mockLabSession(page)
   const lab = labOrganization({
@@ -157,8 +148,6 @@ test.describe('billing readiness', () => {
   }, testInfo) => {
     await mockShell(page)
     const writes = await mockBillingApi(page)
-    // The eligible-jobs GET writes price snapshots on the server: it may run
-    // only once someone opens the calibrations tab.
     let eligibleRequests = 0
     page.on('request', (request) => {
       if (request.url().includes('/api/finance/documents/eligible-jobs')) {
@@ -167,11 +156,9 @@ test.describe('billing readiness', () => {
     })
 
     await page.goto('/dashboard/finance/billing-readiness')
-    // The first paint of a cold preview build can take a while under load.
     await expect(
       page.getByRole('heading', { name: 'Pronto para faturar' }),
     ).toBeVisible({ timeout: 15_000 })
-    // Orders: ready + blocked wait; the sent one does not count.
     await expect(
       page.getByRole('tab', { name: /Ordens de serviço\s*2/ }),
     ).toBeVisible()
@@ -190,12 +177,10 @@ test.describe('billing readiness', () => {
     const rowOf = (code: string) =>
       page.locator('main table tbody tr').filter({ hasText: code })
     await expect(rowOf('CAL-2026-0001')).toBeVisible()
-    // Three rows, below the API limit: the total is the whole standalone work.
     await expect(page.locator('[data-slot="page-meta"]')).toHaveText(
       /750,00\s+a faturar$/,
     )
 
-    // A select-all over two customers selects nothing and says why.
     await page.getByRole('checkbox', { name: 'Selecionar todos' }).click()
     await expect(
       page.getByRole('status').filter({ hasText: 'um só cliente' }),
@@ -227,7 +212,6 @@ test.describe('billing readiness', () => {
     await expect(
       page.getByRole('link', { name: 'Abrir documento' }),
     ).toHaveAttribute('href', '/dashboard/finance/documents/doc-pub-77')
-    // The billed jobs leave once the server lists the rest.
     await expect(rowOf('CAL-2026-0001')).toHaveCount(0)
     await expect(
       page.getByRole('tab', { name: /Calibrações avulsas\s*1/ }),
@@ -266,7 +250,6 @@ test.describe('billing readiness', () => {
       ],
       warnings: [{ code: 'QUOTE_MAY_INCLUDE_CALIBRATION', label: warning }],
     }
-    // Newer than mockBillingApi's route, so it answers first.
     await page.route('**/api/finance/billing-readiness*', (route) =>
       route.fulfill({
         json: {
@@ -287,7 +270,6 @@ test.describe('billing readiness', () => {
     const row = page.locator('main table tbody tr').filter({
       hasText: 'OS-2026-0011',
     })
-    // The warning reads on the row; the order stays ready to send.
     await expect(row).toContainText('Confira: o orçamento pode já incluir', {
       timeout: 15_000,
     })

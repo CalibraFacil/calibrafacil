@@ -1,9 +1,3 @@
-/**
- * Search schema for the Recebíveis workspace. Drives both the active tab and
- * the pre-applied table filters, so other surfaces can deep-link straight into
- * a filtered view (e.g. the console "Vencido" tile → ?tab=recebimentos&parcela=OVERDUE).
- * Parsing lives here so it is unit-testable and reused by the route adapter.
- */
 type ReceivablesTab = 'documentos' | 'recebimentos'
 
 export type ReceivablesSearch = {

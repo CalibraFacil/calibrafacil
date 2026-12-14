@@ -170,8 +170,6 @@ describe('CAPA record (record direction B)', () => {
       expect.stringContaining('Verificação'),
       expect.stringContaining('Encerramento'),
     ])
-    // Implemented: the work is the verification, so the page opens there,
-    // the tab of the rail's command.
     expect(tabs[2]?.textContent).toContain('Concluída')
     expect(tabs[3]?.textContent).toContain('Aguardando verificação')
     expect(tabs[3]?.getAttribute('aria-selected')).toBe('true')
@@ -213,12 +211,10 @@ describe('CAPA record (record direction B)', () => {
         investigationCompletedAt: null,
       }),
     )
-    // The filled analysis is on the page ...
     expect(
       screen.getByText('Procedimento sem frequência definida.'),
     ).toBeTruthy()
     expect(screen.getByText('Definir frequência semanal.')).toBeTruthy()
-    // ... so the rail asks to register it, and the panel calls it a draft.
     expect(card().textContent).not.toMatch(/Investigue a causa raiz/)
     expect(card().textContent).toMatch(/registre a investigação/)
     expect(
@@ -255,11 +251,9 @@ describe('CAPA record (record direction B)', () => {
     const chain = screen.getByRole('list', {
       name: 'Etapas da cadeia da qualidade',
     })
-    // The origin IS the NC: one row, its code once on the page.
     expect(within(chain).getAllByRole('listitem')).toHaveLength(1)
     expect(screen.getAllByText('NC-2026-012')).toHaveLength(1)
     expect(screen.queryByText('Massa F1 contaminada.')).toBeNull()
-    // The responsible person is the property; the opener is not repeated.
     expect(screen.queryByText(/aberta por/)).toBeNull()
   })
 
@@ -270,7 +264,6 @@ describe('CAPA record (record direction B)', () => {
       name: 'Verificar eficácia',
     })
     expect(primary.getAttribute('aria-disabled')).toBe('true')
-    // Visible before any tap (no hover needed); a tap repeats it.
     expect(
       card().querySelector('[data-slot="record-command-note"]')?.textContent,
     ).toBe('Só um gerente técnico verifica a eficácia.')
@@ -292,15 +285,12 @@ describe('CAPA record (record direction B)', () => {
     })
     expect(within(rail).getByText('atrasada')).toBeTruthy()
     expect(within(rail).getByText('Ana Souza')).toBeTruthy()
-    // The chain shows where it came from (origin, NC), not this CAPA's own
-    // status or its effectiveness check (those are the stages).
     const chain = screen.getByRole('list', {
       name: 'Etapas da cadeia da qualidade',
     })
     expect(within(chain).getByText('AUD-2026-03')).toBeTruthy()
     expect(within(chain).queryByText('Eficácia')).toBeNull()
     expect(screen.getAllByText('AUD-2026-03')).toHaveLength(1)
-    // The activity is the last section, not a tab.
     expect(screen.queryByRole('tab', { name: /Linha do tempo/ })).toBeNull()
     const evidence = document.querySelector('[data-slot="record-evidence"]')
     const sections = evidence?.querySelectorAll(':scope > section')
@@ -319,7 +309,6 @@ describe('CAPA record (record direction B)', () => {
     )
     expect(card().textContent).toContain('Registro fechado')
     expect(card().querySelector('button')).toBeNull()
-    // Five checks, one caption: only the last tab says when it was closed.
     const captions = screen
       .getAllByRole('tab')
       .map((tab) => tab.textContent ?? '')

@@ -10,13 +10,6 @@ import {
 } from '@calibra-facil/schemas/machines'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
-/**
- * pt-BR labels (and tones) of the quality records' classifications: NC type and
- * disposition, CAPA severity, category, source and root-cause method. The wire
- * carries most of them as plain strings, so every lookup falls back to the raw
- * value instead of hiding it.
- */
-
 export const NC_TYPE_LABELS: Record<string, MessageDescriptor> = {
   work: msg`Trabalho`,
   equipment: msg`Instrumento`,
@@ -81,16 +74,10 @@ export function labelOf(
   return descriptor ? i18n._(descriptor) : value
 }
 
-/** "1 dia" / "12 dias": the age of a record in days. */
 export function formatAgeDays(days: number) {
-  // CLDR puts 0 in pt-BR's "one" category; the screen always said "0 dias".
   return plural(days, { 0: '# dias', one: '# dia', other: '# dias' })
 }
 
-/**
- * How long a CAPA has been open, or when it was closed: a closed CAPA stops
- * ageing, so its age would keep growing for a record that no longer changes.
- */
 export function formatCapaAge(capa: {
   status: string
   closedAt: string | null
@@ -103,13 +90,8 @@ export function formatCapaAge(capa: {
   return formatAgeDays(capa.ageDays)
 }
 
-/** The least a justification or an evidence text may have (the API's rule). */
 export const MIN_RECORD_TEXT = 10
 
-/**
- * The description of a field whose submit waits for `min` characters: says what
- * is missing while the text is short, so a disabled button is never a mystery.
- */
 export function minTextDescription(
   text: string,
   base: string,
@@ -125,18 +107,8 @@ export function minTextDescription(
   })
 }
 
-/**
- * An NC still without a disposition for longer than this (days since it was
- * detected) reads as ageing (§8.7 follow-up). It is the API's own definition of
- * `ageBrackets.moreThan30Days`, so the header count and the flagged rows agree.
- */
 export const NC_AGEING_DAYS = 30
 
-/**
- * The tone of an NC's status. Red is kept for the late: an NC waiting for its
- * disposition is a warning, critical only once it is ageing (past
- * `NC_AGEING_DAYS`, when the age is known); one under analysis is information.
- */
 export function ncStatusTone(nc: {
   status: string
   ageDays?: number
@@ -151,10 +123,6 @@ export function ncStatusTone(nc: {
   return status ? NON_CONFORMANCE_STATUS.tone(status) : 'neutral'
 }
 
-/**
- * The tone of a CAPA's status. An open CAPA waits for its investigation: a
- * warning, not an alarm. Red is for the late (`overdue`).
- */
 export function capaStatusTone(status: string, overdue = false): SignalTone {
   if (overdue) return 'critical'
   const known = CORRECTIVE_ACTION_STATUS.parse(status)

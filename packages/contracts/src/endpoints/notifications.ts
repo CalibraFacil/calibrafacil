@@ -10,16 +10,6 @@ import {
 import { nullableString, paginationSchema } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The signed-in user's in-app notifications and their preferences. Response
- * schemas are wire schemas written from what
- * `apps/api/src/domains/notifications/routes/notifications.ts` returns. Cloud-only: the desktop shell
- * answers an empty inbox and the default preferences locally
- * (`client-runtime/src/transport/desktop-client.ts`).
- *
- * Not client-facing, so not defined here: `DELETE /:id` (archive).
- */
-
 const notificationSchema = z.object({
   id: z.number(),
   recipientUserId: z.string().optional(),
@@ -38,7 +28,6 @@ const notificationSchema = z.object({
 });
 export type NotificationSummary = z.infer<typeof notificationSchema>;
 
-/** GET /api/notifications */
 export const notificationsListResponseSchema = z.object({
   data: z.array(notificationSchema),
   pagination: paginationSchema.optional(),
@@ -47,7 +36,6 @@ export type NotificationsListResponse = z.infer<
   typeof notificationsListResponseSchema
 >;
 
-/** GET /api/notifications/unread-count */
 export const unreadNotificationsResponseSchema = z.object({
   count: z.number(),
 });
@@ -60,7 +48,6 @@ const notificationChannelsSchema = z.object({
   email: z.boolean(),
 });
 
-/** GET and PUT /api/notifications/preferences (the PUT adds a `message`). */
 export const notificationPreferencesResponseSchema = z.object({
   message: z.string().optional(),
   preferences: z.partialRecord(z.string(), notificationChannelsSchema),

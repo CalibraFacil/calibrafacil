@@ -1,13 +1,4 @@
 import { trimTrailingSlashes } from "./public-urls";
-/**
- * S3 connection settings for the object store.
- *
- * A Cloudflare R2 account id derives the R2 S3 endpoint. Any other
- * S3-compatible store (the Versity gateway of deploy/compose.yaml, the local dev
- * container from docker-compose.yml, MinIO, AWS S3, …) is selected by setting
- * R2_ENDPOINT; path-style addressing is then used, since most self-hosted stores do not
- * serve virtual-hosted buckets.
- */
 export type S3EndpointEnv = {
   R2_ACCOUNT_ID?: string | null;
   R2_ENDPOINT?: string | null;
@@ -47,7 +38,6 @@ export function resolveS3EndpointConfig(env: S3EndpointEnv): S3EndpointConfig {
   };
 }
 
-/** Same as {@link resolveS3EndpointConfig}, filling gaps from process.env. */
 export function resolveS3EndpointConfigFromProcess(
   env: S3EndpointEnv = {},
 ): S3EndpointConfig {

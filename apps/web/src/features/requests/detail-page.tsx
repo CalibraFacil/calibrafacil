@@ -119,8 +119,6 @@ function buildInitialConversionDrafts(
               ? String(compatibleServices[0].id)
               : '',
           technicianId: '',
-          // On-site requests carry a preferred visit date — seed the per-item
-          // due date from it so the technician/trip date defaults sensibly.
           dueDate:
             (request.preferredVisitDate ?? request.requestedDueDate)
               ? new Date(
@@ -142,7 +140,6 @@ function deliveryLabel(method: CalibrationRequestDetail['deliveryMethod']) {
   return t`Levar ao laboratório`
 }
 
-/** What happened to the request, newest first, from the stamps on the record. */
 function buildRequestTimeline(
   request: CalibrationRequestDetail,
 ): EventTimelineItem[] {
@@ -209,9 +206,6 @@ function RequestWorkbench({
   const [rejectionReason, setRejectionReason] = useState(
     request.rejectionReason || '',
   )
-  // What the user changed, on top of the defaults derived from the request and
-  // the published services. Services usually arrive after the page mounts; the
-  // defaults follow them without resetting anything typed.
   const [draftEdits, setDraftEdits] = useState<
     Record<number, Partial<ConversionDraft>>
   >({})
@@ -226,10 +220,7 @@ function RequestWorkbench({
   }, [draftEdits, request, services])
   const [rejectOpen, setRejectOpen] = useState(false)
   const [reasonTouched, setReasonTouched] = useState(false)
-  // Set once the rejection went through: the button that opened the dialog is
-  // gone by then, so focus goes to the page header instead.
   const rejected = useRef(false)
-  // On-site: schedule one visit (date + technician) for the whole trip.
   const isOnsiteRequest = request.deliveryMethod === 'onsite'
   const [visitScheduledAt, setVisitScheduledAt] = useState(
     request.preferredVisitDate
@@ -285,9 +276,6 @@ function RequestWorkbench({
       rejected.current = true
       setRejectOpen(false)
       await onInvalidate()
-      // The refetch moves the request to REJECTED, which remounts this keyed
-      // workbench together with the dialog (and its `finalFocus`): park focus on
-      // the page header explicitly so it never falls to <body>.
       focusPageHeaderAfterRender()
       toast.success(t`Solicitação recusada`)
     },
@@ -429,8 +417,6 @@ function RequestWorkbench({
       pending={rejectMutation.isPending}
       finalFocus={() => (rejected.current ? pageHeaderFocusTarget() : true)}
       onConfirm={() => {
-        // The button stays enabled so a too-short reason says what is wrong
-        // instead of leaving a dimmed button to guess from.
         if (!rejectReady) {
           setReasonTouched(true)
           return
@@ -835,8 +821,6 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
   }
 
   const onsiteAddressText = formatAddress(request.onsiteAddress)
-  // A new status is a different set of controls, so it starts a fresh
-  // workbench; a refetch of the same status must not reset notes or drafts.
   const triagePanelKey = [organizationQueryKey, id, request.status].join(':')
 
   const itemsTotal = request.items.length

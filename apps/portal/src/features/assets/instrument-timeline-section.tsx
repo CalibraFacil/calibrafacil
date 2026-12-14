@@ -67,7 +67,6 @@ function EventLink({
   }
 }
 
-/** One event: title + code, then "who · detail", the date on the right. */
 function toTimelineItem(event: InstrumentEvent): TimelineItem {
   const code = event.code ? (
     event.link ? (
@@ -122,11 +121,6 @@ function toTimelineItem(event: InstrumentEvent): TimelineItem {
   };
 }
 
-/**
- * The instrument's evidence: every event of every source the portal exposes,
- * newest first, each naming who acted. A source that is still loading adds a
- * skeleton row at the end; one that failed says the list may be incomplete.
- */
 export function InstrumentTimelineSection({
   asset,
   timeline,
@@ -139,8 +133,6 @@ export function InstrumentTimelineSection({
 
   return (
     <section aria-labelledby="instrument-timeline" className="flex flex-col">
-      {/* The tab above already says "Linha do tempo": the heading is for
-          assistive tech only, and the row keeps just its action. */}
       <h2 id="instrument-timeline" className="sr-only">{t`Linha do tempo`}</h2>
       {asset.certificateCount > 0 ? (
         <div className="-mt-2 flex justify-end pb-2">

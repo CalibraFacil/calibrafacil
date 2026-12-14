@@ -18,9 +18,6 @@ import {
 } from "./steps-people-certificates.js";
 import { log } from "../log";
 
-/**
- * Process all scheduled compliance notifications with pagination
- */
 export async function processScheduledNotifications(
   env: ScheduledEnv,
 ): Promise<{
@@ -52,14 +49,6 @@ export async function processScheduledNotifications(
     ptPlanItemsProcessed: 0,
   };
 
-  // The sweep is a cron job: no message names a laboratory. The laboratories are
-  // listed here, in ONE statement on the system path (the owner connection),
-  // because row-level security names one laboratory per transaction and this is
-  // the one statement that has to look across all of them (`organization` is a
-  // global table; deleted ones are not filtered, as before). Every step then
-  // runs per laboratory on the application connection, each statement in a
-  // short transaction that names it: a step e-mails between its statements, so
-  // no transaction is ever held across a notification.
   const laboratories = await withSystemDbClient(env, async (client) => {
     const result = await client.query<{ id: string }>(
       "select id from organization where coalesce(type, 'LAB') = 'LAB' order by id",
@@ -67,8 +56,6 @@ export async function processScheduledNotifications(
     return result.rows.map((row) => row.id);
   });
 
-  // One laboratory failing must not stop the sweep of the laboratories after it;
-  // the first failure is rethrown once every laboratory has had its turn.
   let firstFailure: { error: unknown } | null = null;
   for (const organizationId of laboratories) {
     try {

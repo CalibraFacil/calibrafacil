@@ -23,12 +23,6 @@ function dueWindow() {
   return { today, soon };
 }
 
-/**
- * An instrument is "in lab" while it has an open calibration job or an open
- * service order, i.e. it is physically at the laboratory right now. Open job
- * statuses are every non-terminal JobStatus; open service orders are anything
- * not yet returned to the client.
- */
 export function assetInLab(o: Pick<OrgDb, "select">) {
   const openJob = o
     .select({ one: sql`1` })
@@ -59,7 +53,6 @@ export type FleetDueStatus =
   | "unscheduled"
   | "in_lab";
 
-/** The `where` condition of the assets in one due status (undefined: no filter). */
 export function fleetDueStatusCondition(
   dueStatus: FleetDueStatus | undefined,
   o: Pick<OrgDb, "select">,
@@ -93,12 +86,6 @@ export type FleetDueCounts = {
   inLab: number;
 };
 
-/**
- * The active instruments of the given customers counted by due status, one row
- * per customer (a customer without instruments has no row). `inLab` is counted
- * only when asked for (it adds a correlated lookup per instrument) and is 0
- * otherwise.
- */
 export async function fleetDueCountsByCustomer(
   o: OrgDb,
   customerIds: readonly number[],

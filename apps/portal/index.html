@@ -10,8 +10,6 @@
     <link rel="alternate icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
-        // Apply theme before React hydrates (prevents flicker)
-        // Reads the theme key shared with the web app (THEME_STORAGE_KEY; theme.test.ts checks it)
         (function () {
             try {
                 var stored = localStorage.getItem('theme');
@@ -25,7 +23,6 @@
             }
         })();
     </script>
-    <!-- Settings a prebuilt Docker image receives at startup. -->
     <script src="/runtime-env.js"></script>
 </head>
 

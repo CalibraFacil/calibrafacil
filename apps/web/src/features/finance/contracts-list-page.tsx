@@ -74,8 +74,6 @@ function makeContractColumns({
             <Link
               to="/dashboard/finance/contracts/$id"
               params={{ id: String(row.original.id) }}
-              // The row is the tab stop (Enter opens it); the link stays
-              // for Cmd/Ctrl-click and a new tab.
               tabIndex={-1}
               className="font-medium hover:underline"
             >

@@ -91,7 +91,6 @@ describe('DecisionReceipt', () => {
     }
     queries.link = { data: undefined, isError: true }
     render(<DecisionReceipt decision={decision} onDismiss={() => {}} />)
-    // The record has its PDF (the copy says so); only the preview is left out.
     expect(
       screen.getByText('Certificado pronto: emitido e assinado.'),
     ).toBeTruthy()

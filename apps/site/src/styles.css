@@ -1,18 +1,8 @@
 @import "tailwindcss";
 @import "@calibra-facil/ui/tokens.css";
-/* tokens.css registers the whole ui package as a Tailwind source. The site
-   renders only accordion, badge, button and spinner (plus the libs and the
-   icons), so every other component stays out of the scan and its utilities
-   out of the stylesheet. */
 @source not "../../../packages/ui/src/components/{accreditation-seal,alert-dialog,alert,autocomplete,avatar,breadcrumb,calendar,card,chart,checkbox-group,checkbox,collapsible,combobox,command,context-menu,data-table-column-header,data-table-faceted-filter,data-table-pagination,data-table-view-options,data-table,date-picker,date-range-picker,details-list,dialog,drawer,empty,fieldset,field,form-actions,form-section,form,frame,group,input-group,input,instrument-panel,kbd,label,list-frame,menu,meter,native-select,number-field,page-container,page-header,pagination,popover,preview-card,progress,radio-group,scroll-area,segmented-control,select,separator,sheet,sidebar,skeleton,slider,stat-strip,status-badge,switch,table,table-cells,table-frame,tabs,textarea,toast,toggle-group,toggle,toolbar,tooltip}.tsx";
 @source not "../../../packages/ui/src/hooks";
 
-/* ------------------------------------------------------------------ *
- * Type: Schibsted Grotesk for display and text, IBM Plex Mono for numbers
- * and commands, both self-hosted (the page makes no third-party request).
- * Latin covers every pt-BR diacritic; Latin Extended is fetched only when a
- * name needs it (unicode-range).
- * ------------------------------------------------------------------ */
 @font-face {
   font-family: "Schibsted Grotesk Variable";
   font-style: normal;
@@ -91,10 +81,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Local fallbacks sized to the web fonts' metrics, so the swap moves no line
-   (no layout shift). Measured with fontTools from the woff2 files above and
-   the metric-compatible Liberation faces: average advance of a pt-BR sample
-   for size-adjust, hhea ascent/descent for the overrides. */
 @font-face {
   font-family: "Schibsted Grotesk Fallback";
   src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
@@ -115,23 +101,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ------------------------------------------------------------------ *
- * Palette "Turno" (DESIGN.md §2.3, C): flat graphite surfaces, 1px lines and
- * one accent, the product's own brand blue (packages/ui tokens.css), set at
- * the same perceived lightness in both themes. The accent is for data only:
- * the share bars, the chart's point. Links are the text colour with an
- * underline and an arrow; "ok" stays the product's green.
- *
- * Bands: one surface step, in both themes, on alternate sections (the
- * uncertainty statement and the portal band), so each change of
- * composition is also a change of surface. One step only: two greys read as
- * dirt, and a single white field read as unstyled.
- *
- * Depth: a frame is its 1px border plus a soft shadow that reads on light,
- * and a 1px top highlight on dark. Never a pattern, a wash or a glow.
- * Light is the default block and dark the .dark one, because index.html
- * sets .dark from the OS scheme (or the reader's choice in the footer).
- * ------------------------------------------------------------------ */
 :root {
   --c-bg: #ffffff;
   --c-band: #f3f4f6;
@@ -152,7 +121,6 @@
   --c-ok: oklch(0.596 0.145 163.225);
   --c-warn: #d99a06;
   --c-crit: #d1332b;
-  /* The one elevation: a soft shadow under the 1px ring, never more. */
   --c-frame-shadow:
     0 1px 2px rgb(16 18 22 / 6%), 0 8px 24px -12px rgb(16 18 22 / 16%);
   --c-frame-highlight: transparent;
@@ -184,8 +152,6 @@
   --c-frame-ring: #363b44;
 }
 
-/* The coss/ui tokens the shared components read, pointed at the palette, so
-   Button, Badge and Accordion take the page's colours. */
 :root,
 .dark {
   --background: var(--c-bg);
@@ -202,7 +168,6 @@
   --secondary-foreground: var(--c-tx);
   --border: var(--c-line);
   --input: var(--c-line-2);
-  /* Primary action: ink on the light page, near-white on the dark one. */
   --primary: var(--c-tx);
   --primary-foreground: var(--c-bg);
   --ring: var(--c-focus);
@@ -211,9 +176,6 @@
   --destructive: var(--c-crit);
 }
 
-/* Status text on a tinted pill, tuned per theme: deep green, amber-brown
-   and red on the light page (4.5:1 on their tints), the palette's own
-   colours on the dark one. */
 :root {
   --success-foreground: oklch(0.508 0.118 165.612);
   --warning-foreground: #7a5200;
@@ -282,10 +244,6 @@
 }
 
 @layer components {
-  /* The one frame for every product picture, the paper and the budget:
-     a 1px ring and the soft shadow, one corner radius, and on dark a 1px
-     highlight along the top edge. The ring is a box-shadow, so a picture
-     inside keeps the exact width it was captured at. */
   .c-frame,
   .c-sheet {
     position: relative;
@@ -304,8 +262,6 @@
     pointer-events: none;
   }
 
-  /* A share bar in the uncertainty budget: a track and a bar whose width is
-     the share, drawn by CSS alone. */
   .c-track {
     display: block;
     flex: 1 1 auto;
@@ -322,10 +278,6 @@
     background: var(--c-signal);
   }
 
-  /* The certificate: paper, in the frame's ring and shadow. On the dark
-     page the paper is off-white, so it is a sheet and not the brightest
-     light on the screen; the crops' white multiplies into it (nothing above
-     them may isolate the blend). */
   .c-sheet {
     background: #ffffff;
     color: #0b0c0e;
@@ -337,8 +289,6 @@
     mix-blend-mode: multiply;
   }
 
-  /* The terminal: a frame on the install band, in the page's own colours;
-     the copy button takes them too. */
   .c-term {
     background: var(--c-s1);
     border-color: var(--c-line);
@@ -351,12 +301,6 @@
   }
 }
 
-/* ------------------------------------------------------------------ *
- * Motion (DESIGN.md §2.7): an entrance once per block, and nothing at all
- * under prefers-reduced-motion. `html.reveal` is set by
- * src/lib/reveal.ts only when the observer runs, so without JavaScript every
- * block is simply there.
- * ------------------------------------------------------------------ */
 @keyframes c-in {
   from {
     opacity: 0;
@@ -400,7 +344,6 @@
   }
   html {
     @apply font-sans;
-    /* Anchor targets clear the 64px sticky header. */
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
   }
@@ -421,10 +364,6 @@
     background: color-mix(in srgb, var(--c-signal) 40%, transparent);
     color: var(--c-tx);
   }
-  /* One visible focus ring for every link and control the package does not
-     style itself. Its colour is set at rest too: links transition their
-     colours (outline-color among them), and a ring that started from the
-     resting grey would fade in from grey instead of appearing. */
   a,
   summary,
   pre[tabindex] {

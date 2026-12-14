@@ -24,13 +24,10 @@ type RecordRef = Exclude<ReviewItemRef, { kind: 'job' }>
 
 type RecordSummary = {
   kind: string
-  /** The heading, when the row's title is a long text shown as the body. */
   heading?: string
   facts: Array<{ label: string; value: ReactNode; mono?: boolean }>
   body?: string | null
-  /** What the record page decides, in one sentence. */
   decision: string
-  /** The button that opens the record page that runs the command. */
   link: ReactElement
   linkLabel: string
 }
@@ -170,11 +167,6 @@ function summaryOf(ref: RecordRef): RecordSummary {
   }
 }
 
-/**
- * Methods, NC, CAPA and competences: the evidence summary from the list row,
- * and the decision on the record page that already runs it (their regulated
- * flows, with their own confirmations and reasons, are never rebuilt here).
- */
 export function RecordEvidence({ item }: { item: ReviewItem }) {
   if (item.ref.kind === 'job') return null
   const summary = summaryOf(item.ref)
@@ -218,7 +210,6 @@ export function RecordEvidence({ item }: { item: ReviewItem }) {
   )
 }
 
-/** The decision panel of a non-calibration item: what is decided and where. */
 export function RecordDecision({ item }: { item: ReviewItem }) {
   if (item.ref.kind === 'job') return null
   const summary = summaryOf(item.ref)

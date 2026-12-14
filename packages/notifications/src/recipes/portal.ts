@@ -1,6 +1,3 @@
-// Recipes of the customer-facing portal notifications: certificate ready, as-found out of tolerance, audit pack, amendment.
-// One row per notification type: load the entity, resolve the recipients and
-// yield what each one receives. `notify()` sends the yielded rows one by one.
 import { organization, portalExportJob } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -22,9 +19,6 @@ import {
 import type { NotificationRecipes } from "./types";
 
 export const portalRecipes = {
-  /**
-   * Notify client portal users when a certificate is ready
-   */
   async *CERTIFICATE_READY({ jobId }) {
     const job = await getJobDetails(jobId);
     if (!job) return;
@@ -71,13 +65,6 @@ export const portalRecipes = {
     }
   },
 
-  /**
-   * Notify client portal users when their instrument was reproved in the
-   * as-found ("como recebido") condition at certificate approval.
-   * The impact assessment is the CUSTOMER'S obligation (ISO 9001:2015 §7.1.5.2);
-   * this only alerts and points at the portal workspace. Recipients mirror
-   * CERTIFICATE_READY: every member of the customer's CLIENT org.
-   */
   async *ASSET_FOUND_OUT_OF_TOLERANCE({ jobId }) {
     const job = await getJobDetails(jobId);
     if (!job) return;
@@ -124,12 +111,6 @@ export const portalRecipes = {
     }
   },
 
-  /**
-   * Notify client portal users when an audit pack finished generating.
-   * Recipients are every member of the requesting CLIENT org (branch customer
-   * or customer group) — the same audience that can see and download the pack
-   * on the portal certificates page.
-   */
   async *AUDIT_PACK_READY({ exportId }) {
     const laboratoryId = await findAuditPackLaboratory(exportId);
     if (!laboratoryId) return;
@@ -157,7 +138,6 @@ export const portalRecipes = {
       .where(eq(organization.id, exportRow.authOrganizationId))
       .limit(1);
 
-    // The members of the requesting CLIENT organization (its own tenant column).
     const portalUserIds = await listMemberIds(exportRow.authOrganizationId);
 
     const timeZone = await getLabTimeZone(exportRow.labOrganizationId);
@@ -196,9 +176,6 @@ export const portalRecipes = {
     }
   },
 
-  /**
-   * Notify client portal users when a certificate is amended
-   */
   async *CERTIFICATE_AMENDED({ originalJobId, amendedJobId, reason }) {
     const originalJob = await getJobDetails(originalJobId);
     const amendedJob = await getJobDetails(amendedJobId);
@@ -218,9 +195,6 @@ export const portalRecipes = {
 
     const portalUserIds = await listMemberIds(customerData.authOrganizationId);
 
-    // Deep-link to the superseded certificate's detail page: it renders
-    // the §7.8.8 supersession banner and links the retificação once issued —
-    // the amendment itself is still DRAFT at this point.
     const { actionUrl, portalUrl } = buildCertificateAmendedLinks({
       portalBaseUrl: getPortalBaseUrl(),
       supersededJobIdentifier: originalJob.jobIdentifier,
@@ -256,7 +230,6 @@ export const portalRecipes = {
       };
     }
 
-    // Also notify lab admins/owners
     const labAdmins = await adminsAndOwners(originalJob.organizationId);
 
     for (const adminId of labAdmins) {

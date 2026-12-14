@@ -1,8 +1,3 @@
--- Account interaction log (operations-console gap #14, omnichannel core). A
--- unified, manually-recorded timeline of operator↔tenant touchpoints (WhatsApp,
--- email, call, meeting, internal note) so context lives in one place. New table —
--- no impact on existing queries. Auto-capture from the channels is the follow-up.
-
 CREATE TABLE "account_interaction" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

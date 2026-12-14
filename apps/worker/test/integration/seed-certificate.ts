@@ -12,24 +12,8 @@ import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { withStatusRepair } from "./state-fixtures";
 
-/**
- * Seeds the graph the fixed-layout certificate issuance reads, for one org,
- * leaving a calibration_job in `status` (default GENERATING_PDF — the
- * pre-issuance state).
- *
- * The layout is chosen by the method's declared reporting metadata, not by a
- * row a laboratory configured.
- *
- * That metadata is the interesting part of this fixture. The adapter refuses to
- * build a results table unless the method declares one, so a snapshot with
- * empty `formulas` would be REJECTED rather than rendered. The snapshot below declares the minimum a real method
- * declares: an error, its expanded uncertainty, and the coverage factor, all
- * row-scoped over a points table.
- */
-
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 
-/** The points table the row-scoped formulas evaluate over. */
 const POINTS_TABLE_KEY = "pontos";
 
 function issuableMethodSnapshot(methodId: number): MethodSnapshot {
@@ -90,7 +74,6 @@ function issuableMethodSnapshot(methodId: number): MethodSnapshot {
   };
 }
 
-/** Two points, values as strings — the shape the math engine actually writes. */
 const ISSUABLE_DATA = {
   [POINTS_TABLE_KEY]: [{ carga_nominal: "500" }, { carga_nominal: "1000" }],
 };
@@ -114,15 +97,9 @@ export async function seedIssuableJob(params: {
   unitId: number;
   userId: string;
   jobNumber?: string;
-  /** Override the starting status (e.g. "SUPERSEDED" for the guard test). */
   status?: JobStatus;
-  /** Approver written to approved_by (defaults to params.userId). */
   approvedBy?: string;
   customerName?: string;
-  /**
-   * Seed a method that declares NO reported uncertainty. The adapter then has
-   * no results table to build and must refuse rather than guess.
-   */
   withoutReportedUncertainty?: boolean;
 }): Promise<SeededIssuableJob> {
   const jobNumber = params.jobNumber ?? "CAL-2026-0001";
@@ -157,7 +134,6 @@ export async function seedIssuableJob(params: {
       .values({
         unitId: params.unitId,
         customerId: customerRow.id,
-        // The asset carries its lab organization (the seeded customer's).
         labOrganizationId: params.organizationId,
         assetTypeId: assetTypeRow.id,
         name: "Balança Analítica",
@@ -201,8 +177,6 @@ export async function seedIssuableJob(params: {
   );
   if (!methodRow) throw new Error("seedIssuableJob: method insert failed");
 
-  // Point the service at the method too (mirrors production job creation).
-  // The issuance must NOT depend on it — it reads the job's frozen snapshot.
   await db
     .update(service)
     .set({ methodId: methodRow.id })

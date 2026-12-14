@@ -10,13 +10,6 @@ import {
 } from "../transport/endpoint-client";
 import { CalibraApiError } from "../transport/errors";
 
-/**
- * The environmental-limits client is its endpoint group
- * (`environmentalLimitEndpoints` in `@calibra-facil/contracts`), except that
- * the effective-limits lookup answers "no limits" when the API refuses it (a
- * member without access to the unit's settings still executes a job): a body
- * that breaks the contract still throws.
- */
 export type EnvironmentalLimitsApi = EndpointClient<
   typeof environmentalLimitEndpoints
 >;

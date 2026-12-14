@@ -8,10 +8,6 @@ import {
   type LegalMetrologyRegulationCatalogEntry,
 } from './forms'
 
-// Pure-logic coverage for the regime-form auto-fill from the legal-metrology regulation
-// catalog. REQ-CATALOG-004 (the patch populates the regime fields)
-// + REQ-CATALOG-005 (a secondary entry surfaces the DOU caveat).
-
 const TAXIMETRO: LegalMetrologyRegulationCatalogEntry = {
   id: 1,
   category: 'Taxímetros',

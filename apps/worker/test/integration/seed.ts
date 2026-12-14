@@ -22,11 +22,6 @@ export type SeededOrg = {
 
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 
-/**
- * Seed one LAB organization + its owner user + a default unit. The customer rows
- * the integration sync reads use this org as BOTH the auth-org and the lab-org
- * (customer.authOrganizationId / labOrganizationId both FK organization.id).
- */
 export async function seedOrg(params?: {
   orgId?: string;
   userId?: string;
@@ -69,13 +64,6 @@ export async function seedOrg(params?: {
   return { orgId, userId, unitId: unit.id };
 }
 
-/**
- * Seed an ACTIVE generic_http financial-ERP integration for an org: the
- * `organization_integration` row plus its `integration_connection` (a valid
- * encrypted bearer secret + normalized config). `last_validated_at` is set and
- * `last_validation_error` is null so the sync is NOT blocked by the
- * VALIDATION_REQUIRED dependency warning.
- */
 export async function seedIntegration(params: {
   integrationId: string;
   organizationId: string;
@@ -119,7 +107,6 @@ export async function seedIntegration(params: {
   return { integrationId: params.integrationId };
 }
 
-/** Seed a customer scoped to a lab org. Returns the serial id. */
 export async function seedCustomer(params: {
   labOrganizationId: string;
   name: string;
@@ -132,7 +119,6 @@ export async function seedCustomer(params: {
       name: params.name,
       taxId: params.taxId ?? null,
       email: params.email ?? null,
-      // Both FKs point at the lab org (no separate client org needed for sync).
       authOrganizationId: params.labOrganizationId,
       labOrganizationId: params.labOrganizationId,
       createdAt: EPOCH,
@@ -142,12 +128,6 @@ export async function seedCustomer(params: {
   return row.id;
 }
 
-/**
- * Pre-create the PENDING `integration_sync_run` row the worker handler updates
- * by id (`message.runId`). The API normally creates this before enqueueing; in
- * the test we create it directly so processIntegrationSync can move it to
- * RUNNING -> COMPLETED.
- */
 export async function seedSyncRun(params: {
   runId: string;
   integrationId: string;

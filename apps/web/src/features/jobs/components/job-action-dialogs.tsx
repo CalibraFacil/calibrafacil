@@ -32,18 +32,8 @@ import type { JobDetailData } from '../job-detail-types'
 
 type MutationHandle = { isPending: boolean; mutate: () => void }
 type StateSetter<T> = Dispatch<SetStateAction<T>>
-/** Where focus goes on close; `false` leaves it where the page put it. */
 type FinalFocus = () => HTMLElement | boolean
 
-/**
- * The frame of the job's command dialogs, with the guarantees of the shared
- * `ConfirmActionDialog` (which has no way to hold its action until a reason is
- * typed): while the command runs, Esc, an outside click, the X and "Cancelar"
- * do not close it; the caller closes it on success only, so a failed request
- * keeps what was typed; the content stays put while it animates out (the
- * dialog state keeps the last open subject, `useJobDialogs`); focus returns to
- * a control that still exists.
- */
 function JobCommandDialog({
   open,
   onOpenChange,
@@ -94,7 +84,6 @@ function JobCommandDialog({
 
 type EnvironmentValue = number | string | null | undefined
 
-/** The three readings as the alert writes them (an absent one reads empty). */
 function readings(
   value: EnvironmentValue,
   min: EnvironmentValue,
@@ -153,7 +142,6 @@ export function ApproveJobDialog({
   approveMutation: MutationHandle
   finalFocus: FinalFocus
 }) {
-  // The certificate is about to be issued under the lab's current body.
   const usesSeal = useLabAccreditationUsesSeal()
   const environmentOut =
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
@@ -162,8 +150,6 @@ export function ApproveJobDialog({
   return (
     <JobCommandDialog
       open={approveDialogOpen}
-      // Closing (the X, Esc, or "Cancelar") forgets the dialog's fields and any
-      // scope block: the next opening starts fresh (job-dialog-state.ts).
       onOpenChange={setApproveDialogOpen}
       pending={approveMutation.isPending}
       finalFocus={finalFocus}
@@ -190,7 +176,6 @@ export function ApproveJobDialog({
     >
       {environmentOut || scopeViolationBlocked ? (
         <>
-          {/* Environmental out-of-limits warning */}
           {environmentOut && job.environmentalSnapshot ? (
             <div className="flex flex-col gap-3">
               <Alert variant="warning">
@@ -244,9 +229,6 @@ export function ApproveJobDialog({
             </div>
           ) : null}
 
-          {/* #427 Phase 1: scope-violation override (only after the server
-              blocked with scope_violation). Approving here issues WITHOUT
-              the accreditation seal. */}
           {scopeViolationBlocked ? (
             <div className="flex flex-col gap-3">
               <Alert variant="error">
@@ -310,9 +292,7 @@ export function RejectJobDialog({
   setRejectReason: StateSetter<string>
   rejectMutation: MutationHandle
   finalFocus: FinalFocus
-  /** Fields above the written reason (the decision queue's reason codes). */
   children?: ReactNode
-  /** Holds the button while a caller's own required field is empty. */
   submitDisabled?: boolean
 }) {
   return (
@@ -364,10 +344,6 @@ export function CancelJobDialog({
   cancelReason: string
   setCancelReason: StateSetter<string>
   cancelMutation: MutationHandle
-  /**
-   * Whether cancelling can run right now (connectivity, outbox). The "…" menu
-   * item cannot carry a tooltip, so the dialog says why and offers the sync.
-   */
   availability: OperationAvailability
   finalFocus: FinalFocus
 }) {

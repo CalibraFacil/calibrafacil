@@ -82,14 +82,8 @@ import {
 import { settleOpenAutomaticSends } from "./automatic-send-open-order";
 import { getLabCalendarDay } from "@calibra-facil/shared/calendar-date";
 
-/**
- * What the finance helpers read and write through: an org-bound handle or the
- * raw transaction of a caller that named the laboratory already. Every statement
- * carries the organization predicate by hand.
- */
 type FinanceDbExecutor = Pick<OrgExecutor, "insert" | "select" | "update">;
 
-/** The raw transaction of a `withOrg` (`ctx.tx`): it can run raw SQL. */
 type FinanceRawExecutor = Pick<
   OrgExecutor,
   "execute" | "insert" | "select" | "update"
@@ -123,52 +117,26 @@ export type ActiveCommercialAgreementSummary = {
 
 const OPERATIONAL_FINANCE_SYSTEM_VERSION = "finance-v1";
 
-/**
- * Pure billing-blocker evaluation for a single completed service order.
- * Provider-neutral: it only describes lab-side problems, never raw provider
- * errors. Kept side-effect free so it is trivially unit-testable.
- */
 export function evaluateOrderBlockers(input: {
   customer: {
     taxId: string | null;
     email: string | null;
     address: CustomerAddress | null;
   };
-  /**
-   * The statuses of the order's calibrations (opened from it or linked to it).
-   * Every one must be approved or canceled before the order is billed.
-   */
   certificateJobStatuses: string[];
-  /** The order's own amount plus its approved calibrations' prices. */
   amountCents: number;
-  /** Approved calibrations of the order with no price to charge. */
   unpricedCalibrationCount?: number;
-  /**
-   * Calibrations of the order billed elsewhere — alone (a document from before
-   * "the order bills it"), or by another order that claims them. Billing the
-   * order refuses until that document is voided.
-   */
   calibrationsBilledElsewhere?: readonly {
     jobNumber: string;
     documentNumber: string | null;
     serviceOrderNumber: string | null;
   }[];
-  /**
-   * Part line items on the approved quote that have no material-catalog
-   * reference. Only relevant (and only passed) when the org's ERP export
-   * runs in sale mode: every sale line must resolve to a remote
-   * product/service, so an unlinked part would fail the whole export.
-   */
   unmappedCatalogPartCount?: number;
   currencyConflict?: string | null;
 }): BillingBlocker[] {
   const blockers: BillingBlocker[] = [];
   const { customer: c, certificateJobStatuses, amountCents } = input;
 
-  // Emit granular payer-readiness blockers so operators
-  // know exactly which field to fix, not just "Dados de cliente
-  // incompletos". The code stays BLOCKED_BY_CUSTOMER_DATA so existing
-  // queue consumers keep grouping these together.
   if (!c.taxId?.trim()) {
     blockers.push({
       code: "BLOCKED_BY_CUSTOMER_DATA",
@@ -199,8 +167,6 @@ export function evaluateOrderBlockers(input: {
     });
   }
 
-  // The order's document charges every calibration of the order (spec §3.6),
-  // so each one must be approved (charged) or canceled (not) first.
   const pendingCalibrations =
     certificateJobStatuses.filter(isCalibrationPending).length;
   if (pendingCalibrations > 0) {
@@ -297,17 +263,9 @@ export interface ResolvedBillingDocumentLink {
   exportStatus: string;
 }
 
-/**
- * The order's own live document: the one it points at, or one with an item
- * of the order. A document that bills one of its calibrations alone (or
- * through another order) is not the order's: the order is not billed by it,
- * and its billing refuses until that document is voided (spec §3.6,
- * `loadCalibrationsBilledElsewhere`).
- */
 export function resolveServiceOrderBillingDocumentLinks(
   inputs: ServiceOrderBillingDocumentLinkInput[],
   organizationId: string,
-  // An org-bound transaction handle when the caller has one (row-level security).
   executor: Pick<OrgExecutor, "select">,
 ): Promise<Map<number, ResolvedBillingDocumentLink>> {
   return resolveBillingDocumentLinksOn(executor, inputs, organizationId);
@@ -421,7 +379,6 @@ function toLowerBillingDocumentStatus(
 export async function loadCustomerActiveCommercialAgreement(
   organizationId: string,
   customerId: number,
-  // Reads only: any executor with `select` (an org-bound transaction handle).
   executor: Pick<OrgExecutor, "select">,
 ): Promise<ActiveCommercialAgreementSummary | null> {
   const now = labToday(
@@ -681,7 +638,6 @@ async function ensureSnapshotFromJobOn(
 export async function loadJobFinancialContexts(
   organizationId: string,
   jobIds: number[],
-  // An org-bound transaction handle when the caller has one (row-level security).
   executor: Pick<OrgExecutor, "select">,
 ) {
   if (jobIds.length === 0) {
@@ -760,7 +716,6 @@ export async function loadJobFinancialContexts(
 export async function loadCustomerFinancialSummary(
   organizationId: string,
   customerId: number,
-  // An org-bound transaction handle when the caller has one (row-level security).
   executor: Pick<OrgExecutor, "select">,
 ): Promise<CustomerFinancialSummary> {
   const rows = await executor
@@ -839,15 +794,10 @@ async function getNextBillingDocumentSequence(
   return (result?.sequence ?? 0) + 1;
 }
 
-/**
- * The advisory lock is raw SQL, so this takes the raw transaction of the
- * caller's `withOrg` (`ctx.tx`).
- */
 export async function generateBillingDocumentNumber(
   organizationId: string,
   executor: FinanceRawExecutor,
 ) {
-  // The laboratory's year, not the server's (the new-year boundary is the lab's midnight).
   const { year } = getLabCalendarDay(
     new Date(),
     await readLabTimeZone(executor, organizationId),
@@ -864,7 +814,6 @@ export async function generateBillingDocumentNumber(
 export function loadBillingDocumentExportPayload(
   organizationId: string,
   documentId: number,
-  // An org-bound transaction handle when the caller has one (row-level security).
   executor: Pick<OrgExecutor, "select">,
 ): Promise<IntegrationBillingDocumentPayload | null> {
   return readBillingDocumentExportPayload(executor, organizationId, documentId);
@@ -940,10 +889,6 @@ async function readBillingDocumentExportPayload(
     items: items.map((item) => ({
       lineId: `billing_document_item:${item.id}`,
       jobId: item.jobDisplayId ?? null,
-      // Calibration lines resolve via the job's service; SO part lines via
-      // the material catalog. The ERP adapter maps these external ids to the
-      // linked remote service/product — a product line on the exported sale
-      // is what makes Conta Azul decrement stock on billing.
       catalogItemExternalId: item.serviceId
         ? `service:${item.serviceId}`
         : item.materialId
@@ -960,7 +905,6 @@ async function readBillingDocumentExportPayload(
 export async function loadBillingDocumentPayloadsForIntegration(
   organizationId: string,
   limit: number,
-  // An org-bound transaction handle when the caller has one (row-level security).
   executor: Pick<OrgExecutor, "select">,
 ) {
   const documents = await executor
@@ -986,19 +930,6 @@ export async function loadBillingDocumentPayloadsForIntegration(
   );
 }
 
-/**
- * Sends one billing document to the laboratory's active ERP integration, now
- * (the document's "export" button): the same push the sync runs make
- * (`pushTargetRecord` for a generic HTTP ERP, `pushContaAzulTargetRecord` for
- * Conta Azul), so credentials, mappings, links, retries and the customer
- * recovery behave as in a run. The document's export status and an event of the
- * integration record the outcome.
- *
- * The remote calls can take seconds: no database transaction is held across
- * them; every statement is a short transaction of its own that names the
- * laboratory (row-level security).
- */
-/** The laboratory has no active ERP integration: nothing to export to. */
 class NoActiveErpIntegration extends Error {
   constructor() {
     super("Nenhuma integração ERP ativa encontrada");
@@ -1066,7 +997,7 @@ export async function exportBillingDocumentToPrimaryIntegration(params: {
       await o
         .update(billingDocument)
         .set({
-          exportStatus: "FAILED", // `fail` of BILLING_EXPORT_MACHINE (from any export status)
+          exportStatus: "FAILED",
           updatedAt: new Date(),
         })
         .where(eq(billingDocument.id, params.documentId));
@@ -1093,7 +1024,7 @@ export async function exportBillingDocumentToPrimaryIntegration(params: {
     await o
       .update(billingDocument)
       .set({
-        exportStatus: "EXPORTED", // `export` of BILLING_EXPORT_MACHINE (from any export status)
+        exportStatus: "EXPORTED",
         exportedAt: new Date(),
         updatedAt: new Date(),
       })
@@ -1120,13 +1051,6 @@ export function buildDefaultDueDate(
   return calculateFinancialDueDate(new Date(), paymentTermDays);
 }
 
-// =============================================================================
-// SEND TO FINANCE — turn a completed service order into an issued billing
-// document and export it through the configured financial provider. Reuses the
-// existing snapshot/number/installment/export primitives so the write path
-// stays consistent with the document-centric billing flow.
-// =============================================================================
-
 type FinanceUnitScope = Parameters<typeof buildUnitScopeCondition>[1];
 
 export interface SendServiceOrderResult {
@@ -1134,25 +1058,8 @@ export interface SendServiceOrderResult {
   ok: boolean;
   billingDocumentId: number | null;
   error: string | null;
-  /**
-   * `automatic` only: the order already had a live document when its row was
-   * locked, so nothing was written or exported.
-   */
   alreadyBilled?: boolean;
-  /**
-   * `automatic` only: nothing was written, and the order is evaluated again
-   * later — not ready for billing yet, a calibration of it still pending, a
-   * quote item that may repeat a calibration (a person reviews and sends it),
-   * refused for data a person fixes (`blocked`), or a transient database
-   * error (`retry`: a deadlock, a lock timeout, a dropped connection).
-   */
   deferred?: ServiceOrderSendDeferral;
-  /**
-   * With `ok` (the document was written and committed): what the ERP export
-   * after it did. `not_configured` when the laboratory has no active ERP
-   * integration, `failed` with `exportError` when the export failed (the
-   * document stays, its export FAILED in the ERP queue).
-   */
   exportStatus?: "exported" | "not_configured" | "failed";
   exportError?: string | null;
 }
@@ -1164,15 +1071,9 @@ type ServiceOrderSendDeferral =
   | "blocked"
   | "retry";
 
-/** pt-BR reason of the final audit row when a person bills the order. */
 const SENT_BY_PERSON_REASON =
   'Faturada por uma pessoa ("Enviar"): o envio automático foi encerrado.';
 
-/**
- * A person billed the order (it has a live document now): its open automatic
- * sends are settled in the same transaction (`skipped_already_sent`), so the
- * cron does not run the send once more to find it billed.
- */
 export function settleAutomaticSendsOnManualBilling(
   o: OrgDb,
   params: {
@@ -1192,18 +1093,12 @@ export function settleAutomaticSendsOnManualBilling(
   });
 }
 
-/**
- * Refusals of the order's billing that a person fixes (a price, a currency,
- * a document to void): the automatic send defers them (`deferred_blocked`)
- * and tries again once what it reads changed, instead of giving up.
- */
 const AUTOMATIC_SEND_FIXABLE_REFUSALS: ReadonlySet<string> = new Set([
   "service_order_calibration_unpriced",
   "service_order_currency_mixed",
   "service_order_jobs_already_billed",
 ]);
 
-/** An automatic send that writes nothing now and is evaluated again later. */
 class ServiceOrderSendDeferred extends Error {
   constructor(
     readonly reason: ServiceOrderSendDeferral,
@@ -1214,14 +1109,12 @@ class ServiceOrderSendDeferred extends Error {
   }
 }
 
-/** The order already has a live document (an `onlyIfUnbilled` send). */
 class ServiceOrderAlreadyBilled extends Error {
   constructor(readonly billingDocumentId: number) {
     super("Ordem de serviço já faturada");
   }
 }
 
-/** The order fields the billing plan reads. */
 export type ServiceOrderBillingSource = {
   id: number;
   serviceOrderNumber: string;
@@ -1231,7 +1124,6 @@ export type ServiceOrderBillingSource = {
   evaluationFeeCents: number;
 };
 
-/** One line of the order's document, before the document exists. */
 type ServiceOrderBillingLine = {
   jobId: number | null;
   serviceOrderId: number;
@@ -1246,13 +1138,7 @@ type ServiceOrderBillingLine = {
 
 export type ServiceOrderBillingPlan = {
   lines: ServiceOrderBillingLine[];
-  /** The order's own work: the approved quote, or the evaluation fee. */
   ownCents: number;
-  /**
-   * Quote items that may repeat a calibration the document also charges:
-   * the automatic send leaves such an order to a person
-   * (`skipped_review_needed`); "Enviar" and close with billing still bill it.
-   */
   reviewWarnings: BillingReviewWarning[];
   subtotalCents: number;
   calibrationJobIds: number[];
@@ -1261,13 +1147,6 @@ export type ServiceOrderBillingPlan = {
   agreementId: number | null;
 };
 
-/**
- * Prices a commercial snapshot that was captured with no price (the service had
- * none then) from the service's catalog price now, with a `snapshot.reprice`
- * audit row, so the billing line that names the snapshot is explained by it.
- * Runs in the billing transaction: a refusal later rolls it back. A service
- * still with no price leaves the snapshot as it is.
- */
 async function priceSnapshotFromService(
   o: FinanceDbExecutor,
   params: {
@@ -1324,23 +1203,6 @@ function jobList(jobNumbers: readonly string[]) {
     : `As calibrações ${jobNumbers.join(", ")}`;
 }
 
-/**
- * What the order's one billing document charges (spec §3.6), for both order
- * paths (close with billing and the readiness "Enviar"): the order's own work
- * — the approved quote's items (or its total as one line), else the
- * evaluation fee when it applies — plus one line per calibration of the order
- * (opened from it or linked to it) at the calibration's commercial-snapshot
- * price, naming the job and the order. A calibration the lab also typed into
- * the quote is charged twice (the user's rule): "Enviar" and the automatic send
- * issue the document with no draft, so readiness shows every line before
- * "Enviar" and warns when a quote item plausibly repeats a calibration
- * (`reviewWarnings`), and the automatic send leaves that order to a person.
- *
- * Refuses (pt-BR, typed codes) while a calibration of the order is billed
- * elsewhere (`service_order_jobs_already_billed`), is not yet approved or
- * canceled (`service_order_calibrations_pending`), or has no price to charge
- * (`service_order_calibration_unpriced`). Canceled calibrations are left out.
- */
 export async function planServiceOrderBilling(
   o: FinanceDbExecutor,
   params: {
@@ -1350,11 +1212,6 @@ export async function planServiceOrderBilling(
   },
 ): Promise<ServiceOrderBillingPlan> {
   const { organizationId, order, actorUserId } = params;
-  // The caller holds the order's row lock, so no calibration joins it now
-  // (opening or linking one locks the order too). The calibrations are locked
-  // before anything is judged, then read again: another order that claims
-  // one of them and bills at the same time is serialised on that lock, and
-  // its document is visible to the read below.
   const claimed =
     (await loadServiceOrderCalibrations(o, organizationId, [order.id])).get(
       order.id,
@@ -1412,17 +1269,14 @@ export async function planServiceOrderBilling(
   const pricedCurrencies: { jobNumber: string; currency: string }[] = [];
   let calibrationCents = 0;
   for (const job of billed) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- one transaction: its statements run one after another.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     const captured = await ensureJobCommercialSnapshotFromJob(
       { actorUserId, jobId: job.id, organizationId },
       o,
     );
-    // A snapshot captured before the service had a price takes the service's
-    // price now (so defining it unblocks the order), written onto the
-    // snapshot with its audit row: the line's snapshot explains its price.
     const snapshot =
       captured.priceCents === null
-        ? // oxlint-disable-next-line eslint/no-await-in-loop -- one transaction: its statements run one after another.
+        ? // oxlint-disable-next-line eslint/no-await-in-loop
           await priceSnapshotFromService(o, {
             organizationId,
             snapshot: captured,
@@ -1459,7 +1313,6 @@ export async function planServiceOrderBilling(
     );
   }
   const currency = resolveServiceOrderCurrency({
-    // As readiness reads it (`serviceOrderBillingFacts`): own lines that
     hasOwnAmount: ownCents > 0,
     ownCurrency: order.currency,
     calibrations: pricedCurrencies,
@@ -1492,22 +1345,10 @@ async function sendServiceOrderToFinance(params: {
   actorUserId: string;
   scope: FinanceUnitScope;
   env: IntegrationsEnv;
-  /**
-   * The automatic send ("Certificado aprovado"): an order that already has a
-   * live document (a draft included) is left as it is, judged under the
-   * order's row lock; an order not ready for billing, with a calibration still
-   * pending, or whose quote may repeat a calibration is deferred (nothing
-   * written, `deferred`) instead of refused.
-   */
   automatic?: boolean;
 }): Promise<SendServiceOrderResult> {
   const { organizationId, serviceOrderId, actorUserId, scope, env } = params;
   try {
-    // Everything up to and including the billing document is ONE transaction
-    // that names the laboratory; the ERP export below makes remote calls, so it
-    // runs after the commit (and opens short transactions of its own).
-    // `o` is the org-bound handle; `tx` is the raw transaction the numbering
-    // helper needs for its advisory lock.
     const documentId = await withOrg(
       organizationId,
       { userId: actorUserId, ipAddress: null },
@@ -1539,10 +1380,6 @@ async function sendServiceOrderToFinance(params: {
             ),
           )
           .limit(1)
-          // The order's row lock serialises every billing of it (another
-          // send, the close with billing) and every calibration joining it
-          // (opened from it or linked): the second waits, then reads the
-          // pointer this one wrote and reuses that document.
           .for("update", { of: serviceOrder });
 
         if (!order) {
@@ -1550,15 +1387,12 @@ async function sendServiceOrderToFinance(params: {
         }
         if (!isServiceOrderBillable(order.status, order.closingReason)) {
           const message = "Ordem de serviço não está pronta para faturamento";
-          // The certificate is usually issued before the order is ready: the
-          // automatic send waits for it (the cron evaluates it again).
           if (params.automatic) {
             throw new ServiceOrderSendDeferred("order_not_ready", message);
           }
           throw new Error(message);
         }
 
-        // Reuse an existing (non-void) billing document if the order already has one.
         let existingDoc: { id: number; status: BillingDocumentStatus } | null =
           null;
         if (order.billingDocumentId) {
@@ -1595,9 +1429,6 @@ async function sendServiceOrderToFinance(params: {
           return existingDoc.id;
         }
 
-        // The order's one document: its own work plus its calibrations
-        // (spec §3.6). Refuses while a calibration is billed elsewhere,
-        // pending approval or unpriced.
         const plan = await planServiceOrderBilling(o, {
           organizationId,
           order: {
@@ -1611,16 +1442,12 @@ async function sendServiceOrderToFinance(params: {
           actorUserId,
         }).catch((error: unknown) => {
           if (params.automatic && error instanceof DomainError) {
-            // Another calibration of the order is still pending: the
-            // automatic send waits for it to be issued or canceled.
             if (error.code === "service_order_calibrations_pending") {
               throw new ServiceOrderSendDeferred(
                 "calibrations_pending",
                 error.message,
               );
             }
-            // A price, a currency or another document a person fixes: the
-            // automatic send tries again once that changed.
             if (AUTOMATIC_SEND_FIXABLE_REFUSALS.has(error.code)) {
               throw new ServiceOrderSendDeferred("blocked", error.message);
             }
@@ -1628,10 +1455,6 @@ async function sendServiceOrderToFinance(params: {
           throw error;
         });
 
-        // "Enviar" and the automatic send issue the document with no draft:
-        // when the quote may already charge a calibration the document also
-        // charges, the automatic send leaves the order to a person (readiness
-        // shows the lines and the warning; "Enviar" still bills it).
         const [reviewWarning] = plan.reviewWarnings;
         if (params.automatic && reviewWarning) {
           throw new ServiceOrderSendDeferred(
@@ -1646,14 +1469,11 @@ async function sendServiceOrderToFinance(params: {
             email: order.email,
             address: order.address,
           },
-          // The plan refused any calibration still pending.
           certificateJobStatuses: [],
           amountCents: plan.subtotalCents,
         });
         if (blockers.length > 0) {
           const message = blockers[0]!.label;
-          // The customer's data (tax id, e-mail, address) is fixed by a
-          // person: the automatic send tries again once it changed.
           if (params.automatic) {
             throw new ServiceOrderSendDeferred("blocked", message);
           }
@@ -1715,8 +1535,6 @@ async function sendServiceOrderToFinance(params: {
           currency,
         });
 
-        // Compare-and-set on the pointer read under the lock (null, or a
-        // voided document): never overwrite another live document's pointer.
         const pointed = await o
           .update(serviceOrder)
           .set({ billingDocumentId: document.id, updatedAt: issueDate })
@@ -1749,8 +1567,6 @@ async function sendServiceOrderToFinance(params: {
           performedBy: actorUserId,
         });
 
-        // "Enviar" billed it: its open automatic sends end here. (The
-        // automatic send records its own outcome with its audit rows.)
         if (!params.automatic) {
           await settleAutomaticSendsOnManualBilling(o, {
             organizationId,
@@ -1764,9 +1580,6 @@ async function sendServiceOrderToFinance(params: {
       },
     );
 
-    // The document is committed: an export that fails (or has no ERP to go
-    // to) does not undo it, so the result is `ok` with the export's outcome.
-    // A failed export is FAILED in the ERP queue, which retries it.
     try {
       await exportBillingDocumentToPrimaryIntegration({
         organizationId,
@@ -1812,8 +1625,6 @@ async function sendServiceOrderToFinance(params: {
         alreadyBilled: true,
       };
     }
-    // A deadlock, a lock timeout or a dropped connection says nothing about
-    // the order: the automatic send tries again on the next run.
     if (params.automatic && isTransientDatabaseError(error)) {
       return {
         serviceOrderId,
@@ -1832,11 +1643,6 @@ async function sendServiceOrderToFinance(params: {
   }
 }
 
-/**
- * Issue an existing DRAFT billing document (number, status, installment), inside
- * the caller's transaction: `o` is its org-bound handle, `tx` the raw
- * transaction the numbering helper needs.
- */
 async function issueDraftBillingDocument(
   o: OrgDb,
   tx: FinanceRawExecutor,
@@ -1857,7 +1663,6 @@ async function issueDraftBillingDocument(
     .from(billingDocument)
     .where(eq(billingDocument.id, documentId))
     .limit(1)
-    // Locked: a number is allocated only for a document that stays a draft.
     .for("update");
   if (!existing) {
     throw new Error("Documento financeiro não encontrado");
@@ -1917,7 +1722,6 @@ export async function sendServiceOrdersToFinance(params: {
   actorUserId: string;
   scope: FinanceUnitScope;
   env: IntegrationsEnv;
-  /** The automatic send (see `sendServiceOrderToFinance`). */
   automatic?: boolean;
 }): Promise<SendServiceOrderResult[]> {
   const results: SendServiceOrderResult[] = [];

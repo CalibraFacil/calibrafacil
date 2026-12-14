@@ -9,7 +9,6 @@ function chartWithHits(
     pointIndices: number[]
   }>,
 ): SpcChartDetail {
-  // Only the evaluation matters to the signal map.
   const chart: Pick<SpcChartDetail, 'lastEvaluation'> = {
     lastEvaluation: {
       engineVersion: '0.1.0',

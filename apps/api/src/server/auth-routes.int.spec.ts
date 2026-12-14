@@ -1,28 +1,3 @@
-/**
- * auth-routes.int.spec.ts [HIGH RISK].
- *
- * Better Auth's organization plugin let any signed-in user, a portal customer
- * included, `POST /api/auth/{lab,portal}/organization/create` with `type: "LAB"`
- * and self-asserted accreditation fields, bypassing public sign-up. Three layers
- * now refuse it, each pinned here with the REAL Better Auth instances, REAL
- * sessions and the REAL mount (`mountAuthRoutes`), as `calibra_app`:
- *
- *   REQ-P01-1  The mount exposes an explicit allowlist per surface: organization
- *              create, delete and member-role endpoints, admin/*, SSO provider
- *              registration, account linking and user deletion are 404, for a
- *              lab member, a lab owner and a portal customer alike; nothing is
- *              created.
- *   REQ-P01-2  Behind the mount, the plugin itself refuses a signed-in user's
- *              creation (403), so a future mount change cannot reopen it.
- *   REQ-P01-3  The endpoints the apps use still work through the mount (session,
- *              organization list / full / set-active, update, passkey list,
- *              sessions, update-user, sign-out, magic-link verify).
- *   REQ-P01-4  `organization/update` still renames a laboratory but can no longer
- *              set type, CNPJ or the accreditation claim.
- *   REQ-P01-5  An organization is created only inside `provisionOrganization`:
- *              outside it the hook refuses; inside it the creation attributes
- *              are written; a CLIENT organization needs the portal service user.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";
@@ -47,7 +22,6 @@ import {
 import { mountAuthRoutes } from "./auth-routes";
 import type { Env } from "./env";
 
-// The REAL Better Auth instances (the harness's fakes only have `getSession`).
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
 
 const WEB = "http://localhost:5173";
@@ -241,7 +215,6 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
   it("REQ-P01-2: behind the mount the plugin refuses a signed-in user's creation (403) and creates nothing", async () => {
     const before = await organizationCount();
 
-    // The Better Auth handlers WITHOUT the allowlist in front of them.
     const attempts: Array<{
       surface: Surface;
       handler: (request: Request) => Promise<Response>;
@@ -389,8 +362,6 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
       cookie: ownerCookie,
     });
     expect(signOut.status).toBe(200);
-    // The session row is gone (the 5-minute cookie cache may still answer a
-    // stale cookie; the row is what sign-out destroys).
     expect(await sessionRowFor("lab-owner")).toBeUndefined();
   });
 

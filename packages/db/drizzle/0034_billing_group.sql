@@ -1,8 +1,3 @@
--- Phase 2 slice 9: batch / consolidated billing groups. Many service
--- orders can share one billing document via the join table.
--- Compatibility rules live in apps/api/src/lib/billing-group.ts.
--- Additive only.
-
 CREATE TABLE "billing_group" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

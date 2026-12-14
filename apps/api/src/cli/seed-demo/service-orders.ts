@@ -11,7 +11,6 @@ import type { CustomerIds } from "./customers";
 
 const DAY_MS = 86_400_000;
 
-/** Service-order routes wrap their payload as `{ data }`. */
 function payload(body: unknown): unknown {
   const record = recordOf(body, "response");
   return isRecord(record.data) ? record.data : record;
@@ -20,7 +19,6 @@ function payload(body: unknown): unknown {
 type OrderSpec = {
   typeSlug: string;
   customerCode?: string;
-  /** How far the order goes: each stage includes the previous ones. */
   stage: "opened" | "evaluating" | "quoted" | "repairing" | "delivered";
   openedDaysAgo: number;
   claimedDefect: string;
@@ -128,12 +126,6 @@ const ORDERS: readonly OrderSpec[] = [
   },
 ];
 
-/**
- * Service orders in the states a counter and a bench produce: just received,
- * under evaluation, waiting for the customer's approval, being repaired, and one
- * that was delivered weeks ago. Each goes through the real commands up to its
- * stage; the opening dates are then spread over the last month.
- */
 export async function seedServiceOrders(
   ctx: SeedContext,
   assets: readonly SeededAsset[],
@@ -157,7 +149,6 @@ export async function seedServiceOrders(
   );
 
   for (const spec of ORDERS) {
-    // An order is recognised by its claimed defect, so a re-run resumes it.
     const [existing] = await ownerDb
       .select({ id: serviceOrder.id })
       .from(serviceOrder)
@@ -223,7 +214,6 @@ export async function seedServiceOrders(
         technicianId: "demo-technician",
       });
       if (spec.stage === "evaluating") {
-        // The technician has the instrument on the bench and has not reported yet.
         await ctx.api.call("owner", "PATCH", base, {
           status: "under_evaluation",
         });
@@ -316,7 +306,6 @@ export async function seedServiceOrders(
       current = await status();
     }
 
-    // Spread the opening over the last month: the commands stamped "now".
     const opened = new Date(
       ctx.now.getTime() - spec.openedDaysAgo * DAY_MS - 3 * 3_600_000,
     );

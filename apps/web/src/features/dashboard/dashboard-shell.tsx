@@ -43,12 +43,9 @@ import { useDesktopLabTimeZone } from '@/runtime/desktop-lab-time-zone'
 
 export function DashboardLayout() {
   const location = useLocation()
-  // The route that actually rendered (the leaf match), not the URL: `/jobs/new`
-  // and `/jobs/$id` share a URL shape but not an offline story.
   const leafRouteId = useMatches({
     select: (matches) => matches.at(-1)?.routeId ?? '',
   })
-  // A focus surface (Bench mode) owns the screen: no app shell around it.
   const focusSurface = useMatches({
     select: (matches) => isFocusRoute(matches.at(-1)?.staticData),
   })
@@ -88,9 +85,6 @@ export function DashboardLayout() {
     cloudOnlyUnavailable &&
     !isDesktopOfflineRoute(leafRouteId)
 
-  // On desktop, nothing may render until the host has opened the local
-  // database belonging to *this* account and organization. Rendering first and
-  // asking later is the exposure this guards.
   const localPartition = useLocalPartition({
     userId: session?.user.id,
     organizationId: effectiveActiveOrganizationId,
@@ -143,7 +137,6 @@ export function DashboardLayout() {
       {!isContextSwitching ? <DashboardReadyMarker /> : null}
       <CommandPaletteProvider>
         {focusSurface ? (
-          // The same gates, without the chrome.
           shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
             <main aria-busy="true" className="grid h-dvh place-items-center">
               <Skeleton className="h-8 w-64" />

@@ -4,17 +4,6 @@ import { z } from 'zod'
 
 import type { MethodSpec } from './components/method-spec-preview'
 
-/**
- * Narrows the opaque catalog `spec` (`MethodTemplateCatalogEntry.spec`, served as
- * `unknown[]` from the API to keep `client-runtime` free of server-side method
- * types — see the DTO comment in `client-runtime/src/types.ts`) into the typed
- * `MethodSpec` the read-only spec preview renders. This is the "web layer narrows
- * them" step the DTO defers to: a zod parse, NOT an `as` cast.
- *
- * The shape mirrors only what `MethodSpecPreview` reads; field types are widened
- * (e.g. `type`/`operator`/`distribution` as `string`) and extra keys are stripped,
- * so it parses any compatible spec robustly.
- */
 const nullableString = z.string().nullish()
 
 const templateSpecSchema = z.object({
@@ -90,16 +79,11 @@ const EMPTY_SPEC: MethodSpec = {
   certificateContent: null,
 }
 
-/**
- * Parse a catalog entry's `spec` into a typed `MethodSpec`. Defensive: a malformed
- * spec degrades to empty blocks rather than crashing the adoption wizard.
- */
 export function parseTemplateSpec(spec: unknown): MethodSpec {
   const parsed = templateSpecSchema.safeParse(spec)
   return parsed.success ? parsed.data : EMPTY_SPEC
 }
 
-/** Labels for the catalog's discipline grouping headers. */
 const DISCIPLINE_LABELS: Record<string, MessageDescriptor> = {
   mass: msg`Massa`,
   force: msg`Força`,
@@ -121,11 +105,6 @@ export function disciplineLabel(discipline: string): string {
     : discipline.charAt(0).toUpperCase() + discipline.slice(1)
 }
 
-/**
- * Compact source sigla for chips/lines — e.g. "EURAMET cg-18" + "v4.0" → "cg-18
- * v4.0"; "UKAS LAB 14" → "LAB 14"; "EA-4/02" + "M:2022" → "EA-4/02". Derived from
- * the (already canonical) `title`, so no `as`.
- */
 export function shortSourceSigla(source: {
   title: string
   edition: string

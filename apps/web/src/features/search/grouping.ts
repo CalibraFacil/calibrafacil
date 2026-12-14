@@ -8,37 +8,24 @@ import {
 
 export type SearchGroup = {
   type: SearchType
-  /** The best hits of the type, capped. */
   hits: SearchHit[]
-  /** How many the register holds for the query. */
   total: number
-  /** Whether the register holds more than the group shows ("Ver todos"). */
   hasMore: boolean
-  /** `total` is a lower bound (see `SearchSourceResult.partial`). */
   partial: boolean
-  /** The register's own list page, when the type has one. */
   listPath: string | null
 }
 
 export type GroupedResults = {
-  /** An exact identifier match, shown first so Enter opens it. */
   topHit: SearchHit | null
   groups: SearchGroup[]
 }
 
 export type GroupingOptions = {
   query: string
-  /** Hits a group shows. */
   cap: number
-  /** Pull an exact match out into `topHit`. */
   promoteExact?: boolean
 }
 
-/**
- * Ranks every register's hits together and groups them by type. Groups are
- * ordered by their best hit (an exact code puts its type first), then by the
- * fixed type order. A type with no hits has no group.
- */
 export function groupResults(
   byType: Partial<Record<SearchType, SearchSourceResult>>,
   { query, cap, promoteExact = true }: GroupingOptions,

@@ -25,47 +25,10 @@ import {
 import { invalid } from "../../lib/domain-errors";
 import { resolveApplicableAgreement } from "./agreement-terms";
 
-/**
- * Who bills a calibration (spec §3.6): "the order bills it". A calibration
- * belongs to a service order when it was opened from the order
- * (`calibration_job.source_service_order_id`, "Abrir calibração") or is linked
- * to it (`service_order_certificate_link`), and the order is not canceled. The
- * order's one billing document charges the order's own work (the approved
- * quote's items, or its evaluation fee) plus each of its calibrations at the
- * calibration's service price, on both order paths (close with billing and the
- * readiness "Enviar"). A calibration of no order (or only of canceled orders)
- * is billed on its own, once. These guards keep the two paths from ever both
- * billing the same work:
- *
- * - eligible-jobs lists neither a job of an order nor a job already billed;
- * - `createDocument` refuses a job of an order;
- * - billing an order refuses while one of its calibrations is billed elsewhere
- *   (alone, or by another order that also claims it);
- * - linking a calibration billed elsewhere to an order is refused, and so is
- *   unlinking one from an order that is already billed;
- * - once an order has a live document, no calibration joins it (neither
- *   opened from it nor linked): it would never be charged;
- * - an amendment (retificação, `supersedes_id`) is never billed: the original
- *   calibration carries the charge, so the amendment is in no order's set,
- *   not in eligible-jobs, and `createDocument` refuses it.
- *
- * Both claims are read, nothing is back-filled: the source column is written
- * by the product on every "Abrir calibração", so reading it covers every
- * calibration created before this rule too, with no migration and no link rows
- * that would change what the order's certificate panel, release and portal
- * show.
- */
-
 type Reader = Pick<OrgExecutor, "select">;
 
-/** A canceled order bills nothing, so it does not claim its calibrations. */
 const ORDER_CLAIMS_JOB = ne(serviceOrder.status, "canceled");
 
-/**
- * SQL condition: the job belongs to no service order that is not canceled,
- * neither by a link nor as the order it was opened from. Correlated on
- * `calibration_job`, for the eligible-jobs listing.
- */
 export function jobIsOfNoServiceOrder(reader: Reader, organizationId: string) {
   return and(
     notExists(
@@ -100,10 +63,6 @@ export function jobIsOfNoServiceOrder(reader: Reader, organizationId: string) {
   );
 }
 
-/**
- * SQL condition: no live billing document has an item for the job.
- * Correlated on `calibration_job.id`, for the eligible-jobs listing.
- */
 export function jobHasNoLiveBillingItem(
   reader: Reader,
   organizationId: string,
@@ -127,19 +86,10 @@ export function jobHasNoLiveBillingItem(
   );
 }
 
-/**
- * SQL condition: the job is not an amendment (retificação). An amendment
- * re-issues the original's certificate for the same work, which the original
- * already carries to billing, so it is never charged.
- */
 export function jobIsNotAmendment() {
   return isNull(calibrationJob.supersedesId);
 }
 
-/**
- * Refuses a standalone document for an amendment (`billing_job_is_amendment`),
- * naming it and the calibration it corrects.
- */
 export async function assertJobsNotAmendments(
   reader: Reader,
   organizationId: string,
@@ -186,11 +136,6 @@ type OrderClaim = {
   serviceOrderNumber: string;
 };
 
-/**
- * Every non-canceled order that claims one of these jobs, by a link or as its
- * source order, ordered by job number (a job claimed both ways by one order
- * appears twice; callers only look for any or the first).
- */
 async function findOrderClaims(
   reader: Reader,
   organizationId: string,
@@ -243,7 +188,7 @@ async function findOrderClaims(
         ORDER_CLAIMS_JOB,
       ),
     );
-  // oxlint-disable-next-line unicorn/no-array-sort -- fresh array; the api build targets ES2022 (no toSorted)
+  // oxlint-disable-next-line unicorn/no-array-sort
   return [...linked, ...sourced].sort(
     (a, b) =>
       a.jobNumber.localeCompare(b.jobNumber) ||
@@ -251,19 +196,12 @@ async function findOrderClaims(
   );
 }
 
-/** A service order a calibration belongs to, with what release reads. */
 export type ServiceOrderOfJob = {
   serviceOrderId: number;
   unitId: number;
   billingDocumentId: number | null;
 };
 
-/**
- * The service orders a calibration belongs to (spec §3.6): opened from it or
- * linked to it, each once, the order it was opened from first. Canceled orders claim nothing and are left out,
- * unless `includeCanceled` (the release route's unit scope, which a canceled
- * order still decides).
- */
 export async function loadServiceOrdersOfJob(
   reader: Reader,
   organizationId: string,
@@ -306,9 +244,7 @@ export async function loadServiceOrdersOfJob(
         claims,
       ),
     );
-  // The order it was opened from first (the release route's unit scope reads
-  // the first one), then the linked orders by id.
-  // oxlint-disable-next-line unicorn/no-array-sort -- fresh array; the api build targets ES2022 (no toSorted)
+  // oxlint-disable-next-line unicorn/no-array-sort
   const linkedById = [...linked].sort(
     (a, b) => a.serviceOrderId - b.serviceOrderId,
   );
@@ -319,10 +255,6 @@ export async function loadServiceOrdersOfJob(
   return [...byId.values()];
 }
 
-/**
- * Refuses a standalone document for any job that belongs to a service order
- * (`billing_jobs_in_service_order`), naming the first job and its order.
- */
 export async function assertJobsNotOfServiceOrders(
   reader: Reader,
   organizationId: string,
@@ -337,36 +269,16 @@ export async function assertJobsNotOfServiceOrders(
   }
 }
 
-/** One calibration of a service order, with what billing it needs. */
 export type ServiceOrderCalibration = {
   id: number;
   jobNumber: string;
   status: string;
-  /**
-   * The price the order's document charges (`calibrationPrice`): the job's
-   * commercial snapshot (captured when the job was created); for a job with
-   * no snapshot, its agreement term, else the service's catalog price; for a
-   * snapshot with no price, the service's catalog price. Null when there is
-   * no price to charge.
-   */
   priceCents: number | null;
-  /** The currency of `priceCents` (null with it). */
   currency: string | null;
-  /** The service the calibration charges (the snapshot's name, else the catalog's). */
   serviceName: string | null;
-  /**
-   * The calibrated instrument as a quote item may name it: its asset's name
-   * and model (the quote-repeats-calibration heuristic).
-   */
   instrumentNames: string[];
 };
 
-/**
- * The calibrations of each order (spec §3.6): opened from it or linked to it,
- * each job once per order. Canceled jobs are included; `isCalibrationBilled`
- * and `isCalibrationPending` sort them. Amendments are not: the original stays
- * the calibration the order charges (and a SUPERSEDED original is billed).
- */
 export async function loadServiceOrderCalibrations(
   reader: Reader,
   organizationId: string,
@@ -458,16 +370,12 @@ export async function loadServiceOrderCalibrations(
       ),
     );
 
-  // A job with no snapshot yet is priced as the billing plan will capture its
-  // snapshot (`ensureJobCommercialSnapshot`): the customer's agreement term
-  // for the service, else the service's catalog price. One lookup per
-  // (customer, unit, service).
   const agreementPrices = new Map<string, AgreementPrice | null>();
   for (const row of [...sourced, ...linked]) {
     if (row.snapshotId !== null) continue;
     const key = `${row.customerId}:${row.unitId}:${row.serviceId}`;
     if (agreementPrices.has(key)) continue;
-    // oxlint-disable-next-line eslint/no-await-in-loop -- one transaction: its statements run one after another.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     const resolution = await resolveApplicableAgreement(
       {
         organizationId,
@@ -511,22 +419,14 @@ export async function loadServiceOrderCalibrations(
     byOrder.set(row.serviceOrderId, list);
   }
   for (const list of byOrder.values()) {
-    // oxlint-disable-next-line unicorn/no-array-sort -- this function's own arrays; ES2022 (no toSorted)
+    // oxlint-disable-next-line unicorn/no-array-sort
     list.sort((a, b) => a.jobNumber.localeCompare(b.jobNumber));
   }
   return byOrder;
 }
 
-/** An agreement term's price for a service. */
 type AgreementPrice = { priceCents: number; currency: string };
 
-/**
- * The price the order's document charges for one calibration, as
- * `planServiceOrderBilling` computes it: the snapshot's price; a snapshot with
- * no price takes the service's price now (`priceSnapshotFromService`); a job
- * with no snapshot takes its agreement term, else the service's price (the
- * snapshot the plan captures).
- */
 function calibrationPrice(
   row: {
     snapshotId: number | null;
@@ -551,33 +451,14 @@ function calibrationPrice(
 
 const BILLED_JOB_STATUSES: readonly string[] = CERTIFICATE_ISSUED_JOB_STATUSES;
 
-/**
- * A calibration the order's document charges: its certificate is issued
- * (APPROVED, or SUPERSEDED by an amendment, which keeps the same work). The
- * job machine (`packages/schemas/src/job-transitions.ts`) reaches these only
- * through `approve` and a successful render.
- */
 export function isCalibrationBilled(status: string) {
   return BILLED_JOB_STATUSES.includes(status);
 }
 
-/**
- * A calibration that holds the order's billing back: still DRAFT,
- * IN_PROGRESS, REVIEW, REJECTED, GENERATING_PDF or RENDER_FAILED, so it may
- * still be approved (and charged) or canceled (and not). Billing the order
- * without it would leave it with no way to be charged (it is never avulsa),
- * and billing it unapproved would charge work not delivered. CANCELED is
- * neither billed nor pending.
- */
 export function isCalibrationPending(status: string) {
   return status !== "CANCELED" && !isCalibrationBilled(status);
 }
 
-/**
- * The order's own amount, before its calibrations: the approved quote's
- * total, or the evaluation fee when it applies (a rejected quote). A quote
- * that was only sent is not charged.
- */
 export function serviceOrderOwnAmountCents(order: {
   amountApprovedCents: number;
   evaluationFeeApplied: boolean;
@@ -589,11 +470,6 @@ export function serviceOrderOwnAmountCents(order: {
 
 export const SERVICE_ORDER_OWN_CURRENCY = "BRL";
 
-/**
- * What the billing-readiness views read for one order: its total (own amount
- * plus the billed calibrations' prices) and the inputs of
- * `evaluateOrderBlockers`.
- */
 export function serviceOrderBillingFacts(
   order: Parameters<typeof serviceOrderOwnAmountCents>[0] & {
     currency?: string;
@@ -619,7 +495,6 @@ export function serviceOrderBillingFacts(
     unpricedCalibrationCount: billed.filter((job) => job.priceCents === null)
       .length,
     currency: currency.ok ? currency.currency : ownCurrency,
-    /** Why the order cannot be billed in one currency, or null. */
     currencyConflict: currency.ok ? null : currency.message,
   };
 }
@@ -641,25 +516,13 @@ export function resolveServiceOrderCurrency(input: {
   return { ok: false, message };
 }
 
-/** Where a calibration is billed already, outside the order that asks. */
 export type PriorBilling = {
   jobId: number;
   jobNumber: string;
   documentNumber: string | null;
-  /** The order whose document bills it; null when it is billed alone. */
   serviceOrderNumber: string | null;
 };
 
-/**
- * For each request, the live billings of its jobs outside `exceptOrderId`
- * (the order about to bill or claim them), one per job, by job number: a
- * standalone item (no order), an item of another order naming the job, or
- * another non-canceled order that claims the job and already has a live
- * document (a document written before the order's document named its
- * calibrations). Any of these means the work is billed, so billing or
- * claiming it again would charge it twice. Batched: one read for every
- * order of a readiness view.
- */
 async function findPriorBillings(
   reader: Reader,
   organizationId: string,
@@ -701,7 +564,6 @@ async function findPriorBillings(
     )
     .orderBy(calibrationJob.jobId, billingDocument.id);
 
-  // Other orders that claim a job and are billed as a whole.
   const claims = await findOrderClaims(reader, organizationId, allIds);
   const claimOrderIds = [
     ...new Set(claims.map((claim) => claim.serviceOrderId)),
@@ -760,7 +622,7 @@ async function findPriorBillings(
     }
     result.set(
       request.exceptOrderId,
-      // oxlint-disable-next-line unicorn/no-array-sort -- fresh array; the api build targets ES2022 (no toSorted)
+      // oxlint-disable-next-line unicorn/no-array-sort
       [...found.values()].sort((a, b) =>
         a.jobNumber.localeCompare(b.jobNumber),
       ),
@@ -781,14 +643,6 @@ async function findPriorBilling(
   return billings.get(exceptOrderId)?.[0] ?? null;
 }
 
-/**
- * For the readiness views (spec §3.6): the calibrations of each order that
- * are billed elsewhere — alone, or by another order that claims them. Billing
- * the order refuses while any is (`service_order_jobs_already_billed`), so
- * the order reads BLOCKED naming each one and its document, never BILLED
- * through a document that is not its own. Canceled calibrations are left out,
- * as the billing plan leaves them out.
- */
 export function loadCalibrationsBilledElsewhere(
   reader: Reader,
   organizationId: string,
@@ -820,12 +674,6 @@ function documentLabel(documentNumber: string | null) {
   return documentNumber ? `no documento ${documentNumber}` : "em um rascunho";
 }
 
-/**
- * Refuses to bill a service order while one of these calibrations of it is
- * already billed elsewhere — on its own, or through another order that also
- * claims it (`service_order_jobs_already_billed`): billing the order would
- * charge that work twice. Voiding the other document lifts it.
- */
 export async function assertServiceOrderJobsNotBilledElsewhere(
   reader: Reader,
   organizationId: string,
@@ -846,11 +694,6 @@ export async function assertServiceOrderJobsNotBilledElsewhere(
   }
 }
 
-/**
- * Refuses to link a calibration to a service order while it is already billed
- * — on its own or through another order
- * (`service_order_certificate_already_billed`).
- */
 export async function assertJobNotBilledAlone(
   reader: Reader,
   organizationId: string,
@@ -874,17 +717,8 @@ export async function assertJobNotBilledAlone(
   }
 }
 
-/**
- * How a calibration comes to be claimed by an order: linked to it, or the
- * order reopened (a canceled order claims nothing; reopened, it claims its
- * calibrations again).
- */
 type ClaimAction = "link" | "reopen";
 
-/**
- * The order's live billing document, if any: the one it points at, or one
- * with an item of the order.
- */
 async function findServiceOrderLiveDocument(
   reader: Reader,
   organizationId: string,
@@ -920,11 +754,6 @@ async function findServiceOrderLiveDocument(
   return live ?? null;
 }
 
-/**
- * Refuses to unlink a calibration from a service order that already has a
- * live billing document (`service_order_already_billed`): the order's
- * document covers it, and unlinked it would be offered for billing again.
- */
 export async function assertServiceOrderNotBilled(
   reader: Reader,
   organizationId: string,
@@ -938,14 +767,6 @@ export async function assertServiceOrderNotBilled(
   }
 }
 
-/**
- * Refuses a calibration joining a service order that already has a live
- * billing document (`service_order_billed_late_calibration`), opened from it
- * ("Abrir calibração") or linked to it: the order's document is written, so
- * the new calibration would belong to the order (never avulsa) and still
- * never be charged. Voiding the order's document (it is billed again with the
- * calibration) or opening a new order lifts it.
- */
 export async function assertServiceOrderTakesCalibrations(
   reader: Reader,
   organizationId: string,
@@ -973,14 +794,6 @@ export async function assertServiceOrderTakesCalibrations(
   );
 }
 
-/**
- * Locks the calibrations an order is about to charge (`FOR NO KEY UPDATE`, by
- * id so two billings never wait on each other in opposite orders). Two orders
- * that claim one calibration and bill at once are serialised here: the second
- * waits for the first to commit, then reads its document and refuses
- * (`service_order_jobs_already_billed`) instead of charging the work twice.
- * A no-key lock still lets rows that only reference the job be written.
- */
 export async function lockCalibrationsForBilling(
   locker: Pick<OrgExecutor, "select">,
   organizationId: string,
@@ -1000,14 +813,6 @@ export async function lockCalibrationsForBilling(
     .for("no key update");
 }
 
-/**
- * Refuses to link a calibration to an order while another non-canceled order
- * already claims it — opened from it or linked to it
- * (`service_order_certificate_already_claimed`). A calibration billed by two
- * orders is a dead end: whichever bills first charges it, and the other stays
- * blocked until that document is voided, which blocks the first again. An
- * amendment is never charged, so it may be linked anywhere.
- */
 export async function assertJobNotClaimedByAnotherOrder(
   reader: Reader,
   organizationId: string,
@@ -1028,21 +833,6 @@ export async function assertJobNotClaimedByAnotherOrder(
   }
 }
 
-/**
- * Reopening a canceled order (spec §3.6, rule 4): a canceled order claims
- * nothing, so while it was canceled another order may have taken one of its
- * calibrations (linked it) or the calibration may have been billed on its own.
- * Reopened as it is, two orders would claim one calibration — whichever bills
- * first charges it and the other stays blocked until that document is voided,
- * a dead end. So the reopen is refused while any of its calibrations (opened
- * from it or linked to it; amendments and canceled calibrations are never
- * charged) is claimed by another non-canceled order
- * (`service_order_certificate_already_claimed`) or billed elsewhere
- * (`service_order_certificate_already_billed`), naming the calibration and
- * the other order or document. The caller holds the order's row lock; the
- * calibrations are locked here (order → calibration, as billing and link lock
- * them), so a link or a standalone document racing the reopen is serialised.
- */
 export async function assertServiceOrderCalibrationsUnclaimed(
   locker: Pick<OrgExecutor, "select">,
   organizationId: string,
@@ -1062,16 +852,15 @@ export async function assertServiceOrderCalibrationsUnclaimed(
     calibrations.map((job) => job.id),
   );
   for (const job of calibrations) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- one transaction: its statements run one after another.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await assertJobNotClaimedByAnotherOrder(
       locker,
       organizationId,
-      // loadServiceOrderCalibrations leaves amendments out.
       { id: job.id, supersedesId: null },
       serviceOrderId,
       "reopen",
     );
-    // oxlint-disable-next-line eslint/no-await-in-loop -- one transaction: its statements run one after another.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await assertJobNotBilledAlone(
       locker,
       organizationId,

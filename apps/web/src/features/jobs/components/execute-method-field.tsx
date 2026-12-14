@@ -52,10 +52,6 @@ export type ExecuteMethodFieldContext = {
   selectedIndicatorPosition: ReturnType<typeof resolveSelectedIndicatorPosition>
 }
 
-/**
- * One method input field as the form renders it. A plain function rather than a
- * component, so the tree React sees is the one the form would have inlined.
- */
 export function renderExecuteMethodField(
   field: MethodInputField,
   {
@@ -275,7 +271,6 @@ export function renderExecuteMethodField(
   )
 }
 
-/** The required marker after a field label: the destructive token, and said. */
 function RequiredMark() {
   return (
     <>

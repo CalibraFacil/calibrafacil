@@ -10,12 +10,6 @@ import {
 import type { LocalServerConfig } from "./bootstrap";
 import { createLocalSyncRuntime } from "./sync";
 
-/**
- * These commands are no longer part of offline mode, but a desktop upgraded from an
- * earlier build can still hold their events in the outbox. The cloud refuses them;
- * they must leave the queue through the dead-event path without starving
- * the field-capture and intake events queued behind them.
- */
 const tempDirectories: string[] = [];
 
 function createTempDatabasePath() {
@@ -85,7 +79,6 @@ function seedTenant(database: LocalDatabase) {
 
 const NOW = "2026-02-01T10:00:00.000Z";
 
-/** The retired commands, with the aggregate each one wrote to. */
 const LEGACY_COMMANDS = [
   { kind: "non_conformance", operation: "create_local_non_conformance" },
   {
@@ -110,14 +103,12 @@ type QueuedEvent = {
 
 let sequence = 0;
 
-/** Writes a domain event and its outbox row exactly as the old writers did. */
 function queueEvent(
   database: LocalDatabase,
   input: { kind: string; aggregateId: string; operation: string },
 ): QueuedEvent {
   sequence += 1;
   const eventId = `event:legacy-${sequence}`;
-  // Strictly increasing so the push order is the queue order.
   const occurredAt = new Date(Date.parse(NOW) + sequence * 1000).toISOString();
   const payload = JSON.stringify({ legacy: true, n: sequence });
 
@@ -161,7 +152,6 @@ INSERT INTO outbox (
   };
 }
 
-/** The local rows the retired writers left behind, awaiting adoption. */
 function seedLegacyRows(database: LocalDatabase) {
   database
     .prepare(
@@ -275,7 +265,6 @@ type PushAnswer =
   | { accepted: true; remoteEntityId?: number; remoteEntity?: unknown }
   | { accepted: false; code: string };
 
-/** A cloud that answers each pushed event through `answer`, and records pushes. */
 function mockCloud(answer: (event: PushedEvent) => PushAnswer) {
   const pushes: PushedEvent[][] = [];
   const fetchImpl: typeof fetch = async (input, init) => {
@@ -343,8 +332,6 @@ describe("legacy outbox events from before Q13 still drain", () => {
     const database = openLocalDatabase({ filePath: dbPath });
     seedTenant(database);
     seedLegacyRows(database);
-    // More dead-on-arrival events than one push page (50), so a refusal that
-    // stayed eligible would crowd the newer event out of every page.
     const legacy = [
       ...queueLegacyCommands(database),
       ...Array.from({ length: 55 }, (_, index) =>
@@ -374,7 +361,6 @@ describe("legacy outbox events from before Q13 still drain", () => {
     });
 
     let status = await runtime.runPushSync();
-    // The queue drains in a bounded number of pages, never forever.
     for (let page = 0; page < 5 && status.pendingOutboxCount > 0; page += 1) {
       status = await runtime.runPushSync();
     }
@@ -392,7 +378,6 @@ describe("legacy outbox events from before Q13 still drain", () => {
       deadOutboxCount: legacy.length,
     });
 
-    // A dead event is never offered to the cloud again.
     const pushedAfterFirstRound = cloud.pushes.length;
     await runtime.runPushSync();
     expect(cloud.pushes).toHaveLength(pushedAfterFirstRound);
@@ -404,7 +389,6 @@ describe("legacy outbox events from before Q13 still drain", () => {
       ).toHaveLength(1);
     }
 
-    // The refused rows stay local, untouched, for a person to discard.
     const untouched = database
       .prepare<
         [],

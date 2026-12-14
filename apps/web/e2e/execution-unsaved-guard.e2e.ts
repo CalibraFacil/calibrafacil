@@ -13,7 +13,6 @@ import {
   routeJson,
 } from './helpers'
 
-// The session helper signs in user-1; the draft key is org + job + user.
 const DRAFT_KEY = 'calibra:execution-draft:v1:lab-1:7:user-1'
 
 async function openExecutionPage(page: Page) {
@@ -59,7 +58,6 @@ test.describe('execution unsaved-readings guard', () => {
     await openExecutionPage(page)
     const jobsLink = page.locator('a[href="/dashboard/jobs"]').first()
 
-    // Clean: navigating away is not intercepted.
     await jobsLink.click()
     await expect(page).toHaveURL(/\/dashboard\/jobs$/)
 
@@ -68,7 +66,6 @@ test.describe('execution unsaved-readings guard', () => {
       timeout: 15_000,
     })
 
-    // Dirty: in-app navigation is blocked behind the confirm dialog.
     await loadInput(page).fill('12.5')
     await jobsLink.click()
 
@@ -101,7 +98,6 @@ test.describe('execution unsaved-readings guard', () => {
       void dialog.accept()
     })
 
-    // Clean: no prompt on reload.
     await page.reload()
     await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible({
       timeout: 15_000,
@@ -110,7 +106,6 @@ test.describe('execution unsaved-readings guard', () => {
 
     await loadInput(page).fill('12.5')
     await page.reload()
-    // The reload is prompted, and the unsaved draft is then offered back.
     await expect(
       page.getByRole('alertdialog').getByText('Restaurar rascunho não salvo?'),
     ).toBeVisible({ timeout: 15_000 })
@@ -128,7 +123,6 @@ test.describe('execution unsaved-readings guard', () => {
       .poll(() => page.evaluate((key) => localStorage.getItem(key), DRAFT_KEY))
       .not.toBeNull()
 
-    // Reload: the draft is offered, never applied on its own.
     await page.reload()
     const restore = page.getByRole('alertdialog')
     await expect(
@@ -137,13 +131,11 @@ test.describe('execution unsaved-readings guard', () => {
     await restore.getByRole('button', { name: 'Restaurar' }).click()
     await expect(loadInput(page)).toHaveValue('12,5')
 
-    // Saving releases the guard and removes the draft.
     await page.getByRole('button', { name: 'Salvar Rascunho' }).click()
     await expect
       .poll(() => page.evaluate((key) => localStorage.getItem(key), DRAFT_KEY))
       .toBeNull()
 
-    // Discarding: type again, reload, discard.
     await loadInput(page).fill('13')
     await expect
       .poll(() => page.evaluate((key) => localStorage.getItem(key), DRAFT_KEY))

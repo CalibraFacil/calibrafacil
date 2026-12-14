@@ -49,18 +49,7 @@ export type SaveLocalExecutionInput = LocalJobCommandInput & {
   };
   calibrationLocationSnapshot?: JsonRecord | null;
   calibrationPhaseSnapshot?: JsonRecord | null;
-  /**
-   * ISO/IEC 17025 §7.8.2.1(n). Absent leaves the stored value untouched (the
-   * worksheet auto-saves and a partial payload must not wipe it); explicit
-   * null clears it. Mirrors the cloud POST /jobs/:id/execute contract.
-   */
   methodDeviations?: string | null;
-  /**
-   * When the calibration was actually performed (ISO). Same rules as the cloud
-   * `POST /jobs/:id/submit`: on a submit it defaults to now, may not be in the
-   * future, and needs `backdateReason` once it is more than 7 days back. On a
-   * draft save a valid value is just remembered (an invalid one is ignored).
-   */
   performedAt?: string;
   backdateReason?: string;
   requireResults?: boolean;
@@ -82,8 +71,6 @@ export function saveLocalJobExecution(
     throw new LocalNotFoundError("Job nao encontrado");
   }
 
-  // The same table the cloud uses: a submit goes to REVIEW, a plain save keeps
-  // the job open (DRAFT becomes IN_PROGRESS).
   const command = input.requireResults ? "submit" : "execute";
   if (!canTransition(existing.status, command)) {
     throw new LocalDomainError(
@@ -100,20 +87,15 @@ export function saveLocalJobExecution(
   const standardsSnapshot = resolveLocalDraftStandards(database, {
     selectedStandardIds: input.selectedStandardIds,
     data: input.data,
-    // The date the work is recorded at; a draft keeps the one already saved.
     performedAt: localStandardsPerformedAt(
       input.performedAt,
       nextStatus === "REVIEW" ? null : existing.performed_at,
     ),
-    // Only a draft is lenient about a standard it already carries; a submit
-    // judges every standard strictly.
     savedStandardsSnapshot:
       nextStatus === "REVIEW"
         ? undefined
         : parseJson(existing.standards_snapshot_json),
   }).snapshot;
-  // A submit re-judges EVERY standard of the final snapshot (also one saved
-  // earlier and not named again) at the final performed day, like the cloud.
   const standardsJudgement =
     nextStatus === "REVIEW"
       ? judgeSubmittedLocalStandards(database, {
@@ -141,9 +123,6 @@ export function saveLocalJobExecution(
       ? parseJson(existing.calibration_phase_snapshot_json)
       : input.calibrationPhaseSnapshot;
 
-  // The cloud's rule, the same function: a submit needs the calibration
-  // location and a reason for every phase block not performed. A draft save
-  // does not (the technician fills these in as the work goes).
   if (nextStatus === "REVIEW") {
     const incomplete = validateCalibrationRecordForSubmit({
       location: calibrationLocationSnapshot,
@@ -227,16 +206,11 @@ WHERE id = @id
           ? existing.method_deviations
           : input.methodDeviations?.trim() || null,
       status: nextStatus,
-      // Tells the cloud this build enforced the calibration record offline, so
-      // it checks it again; an event without it predates the rule.
       executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION,
     };
     if (existing.remote_id !== null) {
       payload.remoteId = existing.remote_id;
     }
-    // The cloud job version this execution was made against (REQ-SP-5). The
-    // outbox lifts it into the event's `baseUpdatedAt`, and moves it forward
-    // when the cloud accepts an earlier event of this job.
     const baseUpdatedAt = resolveExecutionBase(database, existing);
     if (baseUpdatedAt !== null) {
       payload.baseUpdatedAt = baseUpdatedAt;
@@ -244,8 +218,6 @@ WHERE id = @id
     if (executionTime.performedAt) {
       payload.performedAt = executionTime.performedAt;
     }
-    // The written reason travels with the event when the submission needed it:
-    // past 7 days, or because a standard is valid only on the performed day.
     const submittedReason =
       executionTime.backdateReason ??
       (standardsJudgement.validOnlyBecauseBackdated.length > 0
@@ -272,19 +244,6 @@ WHERE id = @id
   return getLocalJobDetail(database, input.routeId);
 }
 
-/**
- * The base version of a job execution: the cloud job's `updatedAt` as this
- * desktop last saw it.
- *
- * - An execution still queued for this job keeps the base of the earliest one:
- *   the cloud has not seen any of them, so they are all made against the same
- *   cloud version, and the local `updated_at` is the clock of the last local
- *   save, not a cloud value.
- * - With nothing queued, a job the cloud knows and the desktop holds as synced
- *   has the cloud value in `updated_at` (written by the pull, or by the accept
- *   of this desktop's last execution).
- * - A job the cloud has never seen has no base: there is nothing to compare.
- */
 function resolveExecutionBase(
   database: LocalDatabase,
   job: Pick<LocalJobRow, "id" | "remote_id" | "sync_state" | "updated_at">,
@@ -326,8 +285,6 @@ function resolveLocalExecutionTime(
     };
   }
 
-  // A draft save only remembers the date (the cloud's /execute does the same);
-  // the strict checks run on submit.
   const parsed = input.performedAt ? new Date(input.performedAt) : null;
   return {
     performedAt:
@@ -423,8 +380,6 @@ function toJobDetail(job: LocalJobRow, timeZone: string) {
   const assetSpecifications = parseJsonRecordOrNull(
     job.asset_specifications_json,
   );
-  // Like the cloud: the frozen asset snapshot once the job has one, otherwise
-  // (a job still open) one derived from the live asset.
   const assetSnapshot =
     Object.keys(storedAssetSnapshot).length > 0
       ? storedAssetSnapshot
@@ -479,16 +434,11 @@ function toJobDetail(job: LocalJobRow, timeZone: string) {
       job.calibration_location_snapshot_json,
     ),
     calibrationPhaseSnapshot: parseJson(job.calibration_phase_snapshot_json),
-    // Frozen accredited-scope verdict, mirrored from the cloud row so
-    // the desktop review warnings and the seal-suppression decision match
-    // the cloud exactly (an override-downgraded certificate must never show
-    // the seal here either).
     scopeComplianceStatus: job.scope_compliance_status,
     scopeComplianceFindings: parseJson(job.scope_compliance_findings_json),
     scopeOverrideJustification: job.scope_override_justification,
     methodDeviations: job.method_deviations,
     dueDate: job.due_date,
-    // The due date is a calendar day (laboratory time), as in the job list.
     isOverdue: job.due_date
       ? isCalendarDatePast(new Date(job.due_date), new Date(), timeZone)
       : false,
@@ -506,12 +456,6 @@ function toJobDetail(job: LocalJobRow, timeZone: string) {
   };
 }
 
-/**
- * The moment a calibration is recorded as performed, for judging whether its
- * reference standards were valid (REQ-CAL-004): the date entered with the
- * request, else the one already saved on the job, else now. An unreadable or
- * future date falls back the same way (the submit rules reject it separately).
- */
 export function localStandardsPerformedAt(
   requested: string | null | undefined,
   saved: string | null | undefined,
@@ -530,7 +474,6 @@ export function localStandardsPerformedAt(
   return now;
 }
 
-/** The ids of the standards a saved snapshot JSON refers to. */
 function parseSnapshotStandardIds(snapshotJson: string | null): number[] {
   if (!snapshotJson) return [];
   let parsed: unknown;
@@ -569,11 +512,6 @@ WHERE remote_id IN (${ids.map(() => "?").join(",")})
     .all(...ids);
 }
 
-/**
- * The cached standards as facts for the one judgement. The cache only holds
- * the laboratory's own standards, so a row is always in scope; the offline
- * table keeps no deletion instant, only the `deleted` sync state.
- */
 function localStandardFacts(
   rows: readonly LocalReferenceStandardRow[],
 ): JudgedStandardFacts[] {
@@ -594,13 +532,6 @@ function localStandardFacts(
   return facts;
 }
 
-/**
- * The offline runtime of the one standards judgement (REQ-SJ-3): load the
- * cached standards and call `judgeExecutionStandards`, which the cloud, the
- * public API and the desktop sync apply share. Exported for the parity test;
- * the offline paths use it through `judgeSubmittedLocalStandards` (a submit)
- * and `buildLocalStandardsSnapshot` (a draft save).
- */
 export function judgeLocalStandards(
   database: LocalDatabase,
   input: {
@@ -626,11 +557,6 @@ export function judgeLocalStandards(
   );
 }
 
-/**
- * The draft-save judgement offline: the cloud's rule on the cached
- * standards. A standard of the job's saved snapshot that went stale is
- * accepted with a warning; every other standard is judged strictly.
- */
 function judgeLocalDraftStandards(
   database: LocalDatabase,
   input: {
@@ -651,7 +577,6 @@ function judgeLocalDraftStandards(
   );
 }
 
-/** The pt-BR error the offline paths throw for a refused judgement. */
 function localStandardsRefusalError(
   refusal: Extract<StandardsJudgement, { ok: false }>,
 ): LocalUnprocessableError {
@@ -678,11 +603,6 @@ function localStandardsRefusalError(
   }
 }
 
-/**
- * Submit-time judgement of the standards a job is recorded with, offline:
- * every standard of the FINAL snapshot, judged on the laboratory day of the
- * final performed date by the same function the cloud uses.
- */
 function judgeSubmittedLocalStandards(
   database: LocalDatabase,
   input: {
@@ -700,11 +620,6 @@ function judgeSubmittedLocalStandards(
   };
 }
 
-/**
- * The standards snapshot a SUBMIT is recorded with, built from the cache. A
- * draft save uses `resolveLocalDraftStandards`, which also knows the saved
- * snapshot.
- */
 export function buildLocalStandardsSnapshot(
   database: LocalDatabase,
   selectedStandardIds: number[] | undefined,
@@ -718,7 +633,6 @@ export function buildLocalStandardsSnapshot(
   }).snapshot;
 }
 
-/** The ids of the standards a saved snapshot (parsed JSON) names. */
 function savedStandardEntries(snapshot: unknown): Map<number, JsonRecord> {
   const entries = new Map<number, JsonRecord>();
   if (!Array.isArray(snapshot)) return entries;
@@ -730,14 +644,6 @@ function savedStandardEntries(snapshot: unknown): Map<number, JsonRecord> {
   return entries;
 }
 
-/**
- * The standards snapshot of a save, and the warnings a DRAFT save carries (the
- * cloud's rule): `savedStandardsSnapshot` is what the job already has
- * frozen; a standard of it that is named again and has since gone stale
- * (deleted, inactive, expired) is kept as frozen and reported in `warnings`
- * instead of failing the save. Every other standard is judged strictly, as is
- * every standard when no saved snapshot is given (a submit).
- */
 export function resolveLocalDraftStandards(
   database: LocalDatabase,
   input: {
@@ -768,8 +674,6 @@ export function resolveLocalDraftStandards(
   const compositionStandardIdSet = new Set(compositionStandardIds);
   const savedEntries = savedStandardEntries(input.savedStandardsSnapshot);
 
-  // A draft save judges with the same function as a submit, at the day the work
-  // is recorded as performed; only the back-date reason waits for the submit.
   const judgement = judgeLocalDraftStandards(database, {
     standardIds,
     savedStandardIds: [...savedEntries.keys()],
@@ -789,7 +693,6 @@ export function resolveLocalDraftStandards(
       );
     }
 
-    // A stale standard keeps the entry the technician picked, frozen as saved.
     const source =
       (staleIds.has(standardId) ? savedEntries.get(standardId) : undefined) ??
       parseJsonRecord(row.snapshot_json);

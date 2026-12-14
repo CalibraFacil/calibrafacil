@@ -1,16 +1,13 @@
-# Dependencies
 /node_modules
 /dist
 /build
 .output/
 
-# Environment files
 .env
 .env*.local
 .env.development.local
 .env.production.local
 
-# IDE/Editor files
 .vscode/
 .idea/
 *.suo
@@ -18,12 +15,5 @@
 *.config.user
 *.cpc
 
-# OS-specific files
 .DS_Store
 Thumbs.db
-
-# TanStack Start/Router specific (note: routeTree.gen.ts should NOT be ignored)
-# The routeTree.gen.ts file is essential to your application and should be committed.
-
-# You might see other generated files based on your specific setup (e.g., if you use a specific build tool or ORM),
-# but the above covers the general boilerplate.

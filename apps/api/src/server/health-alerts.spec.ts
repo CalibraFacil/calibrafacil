@@ -22,14 +22,12 @@ describe("health alerts (roadmap 2 G2)", () => {
   it("flags a job whose last success is older than twice its interval plus ten minutes", () => {
     const { stale } = judgeCrons(
       [
-        // every 30 min: 70 min ago is the limit
         {
           job: "queue-backstop",
           lastSuccessAt: ago(71),
           lastRunAt: ago(1),
           consecutiveFailures: 0,
         },
-        // daily: 47 h ago is fine
         {
           job: "certificate-drift",
           lastSuccessAt: ago(47 * 60),

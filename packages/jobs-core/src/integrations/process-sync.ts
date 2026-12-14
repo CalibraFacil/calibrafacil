@@ -23,10 +23,6 @@ import {
 import { buildDependencyWarnings, buildRunSummary } from "./summary.js";
 import { pushRecord } from "./push.js";
 
-/**
- * What the read phase decided: the run was blocked by a dependency warning (and
- * its failure is already recorded), or it is ready to push.
- */
 type SyncPlan =
   | { kind: "blocked" }
   | {
@@ -40,9 +36,6 @@ export async function processIntegrationSync(
   env: IntegrationWorkerEnv,
   message: IntegrationSyncQueueMessage,
 ): Promise<void> {
-  // The message names its laboratory: every statement runs on one connection of
-  // that laboratory, each in a short transaction that names it (row-level
-  // security). The remote HTTP push below never runs inside a transaction.
   await withOrgSession(env, message.organizationId, async (lab) => {
     const started = await lab.transaction((client) =>
       updateRun(client, {
@@ -52,13 +45,9 @@ export async function processIntegrationSync(
         startedAt: new Date(),
       }),
     );
-    // A redelivered message for a run that already finished (or was never
-    // created): nothing to do, and the finished run is not revived.
     if (!started) return;
 
     try {
-      // Read phase: one transaction for the runtime, the coverage and the
-      // payloads. A blocked run records its failure in the same transaction.
       const plan = await lab.transaction(async (client): Promise<SyncPlan> => {
         const runtime = await fetchRuntime(
           client,
@@ -223,7 +212,6 @@ export async function processIntegrationSync(
             ? "FAILED"
             : "PARTIAL";
 
-      // The run's final state and its closing event commit together.
       await lab.transaction(async (client) => {
         await updateRun(client, {
           runId: message.runId,

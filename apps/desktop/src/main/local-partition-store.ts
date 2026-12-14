@@ -8,18 +8,6 @@ import {
 } from "@calibra-facil/contracts";
 import { z } from "zod";
 
-/**
- * The last identity this device authorized online.
- *
- * Exists for one reason: offline startup. A technician opening a laptop with
- * no signal has no way to prove who they are, so the host opens the partition
- * that was last authorized *here* and nothing else. Anything beyond that —
- * switching to a different account — waits for a connection.
- *
- * Remembering is not authenticating, and the activation policy treats it that
- * way: this record chooses which database may be opened offline, never whether
- * someone may open it.
- */
 const rememberedPartitionSchema = z.object({
   partition: localDatabasePartitionSchema,
   authorizedAt: z.string(),
@@ -51,8 +39,6 @@ export class LocalPartitionStore {
       );
       this.cached = parsed.success ? parsed.data : null;
     } catch {
-      // Missing or corrupt: fall back to "no offline access", which costs a
-      // sign-in rather than opening a database on a damaged claim.
       this.cached = null;
     }
 
@@ -71,11 +57,6 @@ export class LocalPartitionStore {
     return record;
   }
 
-  /**
-   * Forget the offline-access grant. Deliberately does **not** touch the
-   * database it points at: the account's queued field work stays where it is,
-   * to be resumed when they authenticate again.
-   */
   async forget(): Promise<void> {
     this.cached = null;
     this.loaded = true;

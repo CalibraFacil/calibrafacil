@@ -43,13 +43,9 @@ describe('tab counts are the totals of the lists they read', () => {
     (_id, _tab, source) => {
       const request = listCountRequest(source.link)
       if (request) {
-        // The queue reads the list with that list's own URL reader: a filter
-        // the reader dropped would count rows the tab does not show.
         expect(listCountFilter(request)).toEqual(source.link.search)
         return
       }
-      // The competences list is not counted by the panel's list reader; its
-      // own reader must keep the status.
       expect(source.link.to).toBe('/dashboard/personnel')
       const input = competencesListQueryInputFromUrl('', sourceUrl(source.link))
       expect(input.statusFilter).toBe(source.link.search.status)
@@ -62,8 +58,6 @@ describe('tab counts are the totals of the lists they read', () => {
         .filter((view) => view.module === 'work' && view.kind === 'queue')
         .map((view) => navViewHref(view)),
     )
-    // Every source but the second method status is a panel queue, so a tab
-    // count and the panel's number for it are the same list total.
     const sources = allSources
       .map(([, source]) => source)
       .filter((source) => source.id !== 'methods-reviewed')
@@ -359,7 +353,6 @@ describe('pointMapRows (where the point map takes its points from)', () => {
       'Ponto 2 · 10 g',
       'Ponto 3 · 20 g',
     ])
-    // No margin: neutral, never a verdict, but the recorded error and U.
     expect(map.points.every((point) => !point.judged)).toBe(true)
     expect(map.points[2]?.verdict).toBe('Sem tolerância declarada')
     expect(map.points[2]?.detail).toMatch(/^erro .+ g · U ±.+ g$/)

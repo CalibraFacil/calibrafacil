@@ -22,19 +22,11 @@ import {
 import { serviceOrderPeekNextStep } from '@/features/service-orders/peek-model'
 import type { ServiceOrderDetail } from '@/features/service-orders/types'
 
-// ---------------------------------------------------------------------------
-// Stage tabs: each workflow tab carries where its stage stands (a caption
-// under the label); the intake facts are the page's properties. A stage that
-// cannot be opened yet is blocked, captioned with when it opens and the
-// reason saying what unlocks it.
-// ---------------------------------------------------------------------------
-
 type StageInput = Pick<
   ServiceOrderDetail,
   'status' | 'evaluations' | 'quotes' | 'execution' | 'deliveredAt'
 >
 
-/** What unlocks a stage that is not reachable yet. */
 function stageUnlockReason(stage: WorkflowTabValue): string {
   switch (stage) {
     case 'evaluation':
@@ -48,7 +40,6 @@ function stageUnlockReason(stage: WorkflowTabValue): string {
   }
 }
 
-/** The caption of a stage not reachable yet: when it opens. */
 function stageLockedCaption(stage: WorkflowTabValue): string {
   switch (stage) {
     case 'evaluation':
@@ -65,7 +56,6 @@ function stageLockedCaption(stage: WorkflowTabValue): string {
   }
 }
 
-/** The caption of the stage the lab works on now: where it stands. */
 function currentCaption(stage: WorkflowTabValue, order: StageInput): string {
   switch (stage) {
     case 'evaluation':
@@ -82,17 +72,6 @@ function currentCaption(stage: WorkflowTabValue, order: StageInput): string {
   }
 }
 
-/**
- * The tabs of the four workflow stages with their state:
- * done → "Concluída"; the stage in work → where it stands ("Aguardando
- * diagnóstico", "Rascunho salvo", "Em andamento"), or "Aguardando cliente"
- * while the customer decides the quote; reachable but not started →
- * "Próxima"; not reachable → when it opens ("Após a avaliação"), with the
- * reason; never needed → "Não necessário". On a closed or canceled order a
- * stage that never happened is "Não realizada". `current` marks where the
- * order stands (also a finished stage when the order rests after it, e.g.
- * waiting for its calibration).
- */
 export function buildServiceOrderStageTabs(
   order: StageInput,
 ): StageTab<WorkflowTabValue>[] {
@@ -136,32 +115,17 @@ export function buildServiceOrderStageTabs(
   })
 }
 
-/**
- * The rail's next-action card: a title and one sentence. While the lab has
- * the ball it is "Próximo passo" and what the command under it does; while
- * someone else has it (the customer, the calibration) it says who and why;
- * a finished order says where it rests.
- */
 export function serviceOrderNextAction(order: StageInput): {
   title: string
   description: string
 } {
   const step = buildServiceOrderNextStep(order)
-  // A short label like every other record's card; who has the ball is the
-  // sentence under it (the status badge and the tab caption already name
-  // the state).
   if (step.tone === 'done') {
     return { title: step.title, description: step.description }
   }
   return { title: t`Próximo passo`, description: step.description }
 }
 
-// ---------------------------------------------------------------------------
-// The one primary command (spec §4: "the legal next command for this user"),
-// in the rail's next-action card.
-// ---------------------------------------------------------------------------
-
-/** The stage command the rail runs; its form (the input) is in the stage. */
 type ServiceOrderStageCommand =
   | 'evaluate'
   | 'send-quote'
@@ -170,35 +134,22 @@ type ServiceOrderStageCommand =
 
 export type ServiceOrderPrimaryAction =
   | {
-      /** Opens the calibration form pre-filled with this order. */
       kind: 'open-calibration'
       label: string
       disabledReason?: string
     }
   | {
-      /** Starts the repair: the one command that needs nothing typed. */
       kind: 'start-execution'
       label: string
       disabledReason?: string
     }
   | {
-      /**
-       * Commits the stage's form (the diagnosis, the quote draft, the
-       * execution record, the receiver), which sits in the stage panel.
-       */
       kind: 'stage-command'
       stage: WorkflowTabValue
       command: ServiceOrderStageCommand
       label: string
-      /** The draft quote to send (`send-quote`). */
       quoteId?: number
-      /** This role may not run it (the server decides too). */
       disabledReason?: string
-      /**
-       * What the stage's form still lacks before the command can run (no
-       * draft to send yet). Not a refusal: elsewhere (a peek) the order
-       * still opens on the stage to supply it.
-       */
       needs?: string
     }
   | { kind: 'none' }
@@ -207,22 +158,9 @@ type PrimaryInput = StageInput
 
 const calibrationBlocked = () => t`Seu papel não permite abrir calibrações.`
 
-/** Sending needs a saved draft: the stage's editor saves it. */
 const quoteNeedsDraft = () =>
   t`Monte os itens e salve o rascunho do orçamento antes de emitir.`
 
-/**
- * The command that is legal now for this role, or `none` when the order waits
- * on someone else (the customer's decision, the calibration, the final review)
- * or is closed. A command the role may not run stays in place, disabled, with
- * the reason (spec §1.3); the server still decides (RBAC is checked there too).
- *
- * - The calibration the order waits for opens the job form pre-filled.
- * - Starting the repair needs no input.
- * - Every other command commits the form of its stage (open beside it):
- *   register the evaluation, send the saved quote draft, finish the repair,
- *   register the delivery.
- */
 export function buildServiceOrderPrimaryAction(
   order: PrimaryInput,
   can: PeekCan,
@@ -298,10 +236,6 @@ export function buildServiceOrderPrimaryAction(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Timeline: the order's own events as typed records (spec §4).
-// ---------------------------------------------------------------------------
-
 const EDITED_EVENTS = new Set([
   'service_order.evaluation_updated',
   'service_order.repair_mark_updated',
@@ -351,7 +285,6 @@ function eventActor(event: ServiceOrderDetail['events'][number]) {
   }
 }
 
-/** The events as timeline records, newest first. */
 export function buildServiceOrderTimelineEvents(
   events: ServiceOrderDetail['events'],
 ): TimelineEvent[] {
@@ -374,8 +307,6 @@ export function buildServiceOrderTimelineEvents(
     })
 }
 
-/** Where a peek sends the user for a stage command: the order, on the stage. */
-// Getters: the text is read where a screen renders it, in the active language.
 export const SERVICE_ORDER_STAGE_OPEN_LABEL: Record<WorkflowTabValue, string> =
   {
     get evaluation() {
@@ -392,12 +323,6 @@ export const SERVICE_ORDER_STAGE_OPEN_LABEL: Record<WorkflowTabValue, string> =
     },
   }
 
-// ---------------------------------------------------------------------------
-// The e-mails sent to the customer: ONE home, the Atividade. Each e-mail is an
-// event there (not a second list beside it); what every e-mail shares (the
-// recipient, the delivery state) is said once, as a property.
-// ---------------------------------------------------------------------------
-
 export type ServiceOrderCommunicationEntry = {
   eventKey: string
   status: ServiceOrderCommunicationStatus
@@ -408,7 +333,6 @@ export type ServiceOrderCommunicationEntry = {
   attempts: number
 }
 
-/** The value every entry shares, or null when they differ. */
 function sharedOf<T>(values: ReadonlyArray<T>): T | null {
   const [first] = values
   if (first === undefined) return null
@@ -416,11 +340,8 @@ function sharedOf<T>(values: ReadonlyArray<T>): T | null {
 }
 
 export type ServiceOrderCommunications = {
-  /** One activity event per e-mail; its own state only when it differs. */
   events: TimelineEvent[]
-  /** The recipient every e-mail went to, said once. */
   recipient: string | null
-  /** "3 e-mails · na fila de envio": the count and the shared state. */
   summary: string | null
 }
 
@@ -482,11 +403,6 @@ export function buildServiceOrderCommunications(
   return { events, recipient, summary }
 }
 
-/**
- * The order's events and its e-mails in one list, newest first. Once the
- * e-mail log is read, the log's own entries replace the order's generic
- * "E-mail enviado ao cliente" events (the same e-mail twice otherwise).
- */
 export function mergeServiceOrderActivity(
   orderEvents: ReadonlyArray<TimelineEvent>,
   orderEventTypes: ReadonlyMap<string, string>,

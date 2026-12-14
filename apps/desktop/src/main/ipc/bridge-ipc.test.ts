@@ -13,7 +13,6 @@ import {
 
 type Listener = (event: IpcInvokeEvent, ...args: unknown[]) => unknown;
 
-/** A handler table where every method answers with the same value. */
 function handlersAnswering(
   answers: Partial<Record<keyof DesktopInvokeHandlers, unknown>>,
 ) {
@@ -73,7 +72,6 @@ describe("registerBridgeHandlers", () => {
     expect(assertTrusted).toHaveBeenCalledWith(trustedEvent);
     expect(handlers.startSync).toHaveBeenCalledWith();
 
-    // Arguments on a no-argument channel never reach the handler.
     await expect(listener?.(trustedEvent, "extra")).rejects.toThrow();
     expect(handlers.startSync).toHaveBeenCalledTimes(1);
   });

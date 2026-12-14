@@ -9,17 +9,10 @@ import { site, siteText } from "@/lib/site";
 import { source } from "@/lib/source";
 import { docsStrings } from "@/lib/translations";
 
-// The document of one language: <html lang>, the skip link, fumadocs'
-// provider and the docs layout (sidebar, search, language and theme
-// switches). Each language is a root layout of its own (app/(pt-BR)/layout.tsx,
-// app/(en)/en/layout.tsx) so that <html lang> is right in the exported HTML.
-
-/** The URL of a page of the docs (`/` = the language's start page) in full. */
 export function absoluteUrl(path: string): string {
   return path === "/" ? site.docsUrl : `${site.docsUrl}${path}`;
 }
 
-/** hreflang alternates of a page whose slug is shared by both languages. */
 export function languageAlternates(slugPath: string): Record<string, string> {
   const alternates: Record<string, string> = {};
   for (const lang of languages) {
@@ -49,7 +42,6 @@ export function rootMetadata(lang: Lang): Metadata {
   };
 }
 
-// The page background in each scheme (--background in app/global.css).
 export const rootViewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
@@ -67,8 +59,6 @@ export function DocsRoot({
   return (
     <html lang={lang} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
-        {/* First focusable element: jumps past the header and the sidebar to
-            the page's <main id="nd-page"> (components/page-slots.tsx). */}
         <a
           href="#nd-page"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-fd-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-fd-primary-foreground focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-fd-primary"

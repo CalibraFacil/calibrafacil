@@ -7,11 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { ServiceOrderDetail } from './types'
 
-// The stage tabs carry the order's progress: a caption under each label, a
-// blocked stage that stays reachable (aria-disabled + its reason) but never
-// opens, and aria-current on the stage the order stands on. There is no
-// separate tracker card.
-
 const orderMock = vi.hoisted((): { current: unknown } => ({ current: null }))
 const mailMock = vi.hoisted((): { current: unknown[] } => ({ current: [] }))
 
@@ -133,18 +128,14 @@ describe('service order page: stage tabs', () => {
 
     const quoteTab = tab(/^Orçamento/)
     expect(quoteTab.getAttribute('aria-disabled')).toBe('true')
-    // Captioned with when it opens, never a bare "Bloqueada".
     expect(quoteTab.textContent).toContain('Após a avaliação')
     expect(quoteTab.textContent).not.toContain('Bloqueada')
-    // The reason is read with the tab (and shown in a tooltip on hover/focus).
     expect(quoteTab.textContent).toContain(
       'Disponível após a avaliação técnica.',
     )
     expect(tab(/^Execução/).textContent).toContain(
       'Disponível após a aprovação do orçamento.',
     )
-    // Not natively disabled: arrow keys still land on it (a disabled tab is
-    // skipped), so its reason is reachable by keyboard.
     expect(quoteTab.hasAttribute('disabled')).toBe(false)
     expect(quoteTab.hasAttribute('data-disabled')).toBe(false)
   })
@@ -164,7 +155,6 @@ describe('service order page: stage tabs', () => {
   it('a tap on a blocked tab shows its reason on the page, under the tabs (touch has no tooltip)', () => {
     renderPage(order({}))
 
-    // Nothing is said before the tap; the live region is already there.
     expect(note()?.getAttribute('role')).toBe('status')
     expect(note()?.textContent).toBe('')
 
@@ -180,11 +170,9 @@ describe('service order page: stage tabs', () => {
       'Disponível após a avaliação técnica.',
     )
     expect(note()?.classList.contains('sr-only')).toBe(false)
-    // The tab keeps its semantics and still does not open.
     expect(quoteTab.getAttribute('aria-disabled')).toBe('true')
     expect(quoteTab.getAttribute('aria-selected')).toBe('false')
 
-    // Choosing another open stage clears the note.
     cleanup()
     renderPage(order({ status: 'under_evaluation', evaluations: [evaluation] }))
     const executionTab = tab(/^Execução/)
@@ -223,14 +211,11 @@ describe('service order page: stage tabs', () => {
     const card = document.querySelector<HTMLElement>(
       '[data-slot="next-action-card"]',
     )
-    // A short title like every record; who has the ball is the sentence.
     expect(card?.querySelector('h2')?.textContent).toBe('Próximo passo')
     expect(card?.textContent).toContain(
       'O orçamento v1 foi enviado; a OS segue quando o cliente aprovar ou recusar.',
     )
-    // Nobody here acts: the card has no command.
     expect(card?.querySelector('button')).toBeNull()
-    // The sent version is the evidence; a new version is a deliberate step.
     expect(screen.queryByRole('button', { name: 'Salvar rascunho' })).toBeNull()
     fireEvent.click(
       screen.getByRole('button', { name: 'Nova versão do orçamento' }),
@@ -268,9 +253,6 @@ describe('service order page: stage tabs', () => {
     expect(
       screen.getAllByRole('button', { name: /Registrar avaliação/ }),
     ).toHaveLength(1)
-    // A missing diagnosis is an input to give, not a refusal: the primary
-    // stays enabled, the note says what is missing, and a click focuses the
-    // field (far from the rail) and flags it.
     const primary = screen.getByRole('button', { name: /Registrar avaliação/ })
     expect(primary.getAttribute('aria-disabled')).toBeNull()
     expect(
@@ -286,7 +268,6 @@ describe('service order page: stage tabs', () => {
       document.querySelector('[data-slot="record-command-note"]')
         ?.textContent ?? '',
     ).not.toContain('Preencha o diagnóstico')
-    // The header has no primary: only the ⋯ panel, and "Registrar NC" is in it.
     const header = document.querySelector<HTMLElement>(
       '[data-slot="page-header"]',
     )
@@ -298,14 +279,12 @@ describe('service order page: stage tabs', () => {
     expect(screen.getAllByText('Acme Lab')).toHaveLength(1)
     expect(screen.getAllByText('BAL-01')).toHaveLength(1)
     expect(screen.getAllByText('SN-778')).toHaveLength(1)
-    // The intake facts are properties, once.
     expect(screen.getAllByText('Não liga')).toHaveLength(1)
   })
 
   it('keeps the record skeleton under evaluation: the tab is the heading, one primary', () => {
     renderPage(order({}))
     expectRecordSkeleton({ primary: /Registrar avaliação/ })
-    // The stage's state is said by the badge and the tab caption only.
     expect(
       screen.queryByRole('heading', { name: 'Avaliação técnica' }),
     ).toBeNull()
@@ -352,7 +331,6 @@ describe('service order page: stage tabs', () => {
       }),
     )
     expectRecordSkeleton({ primary: /Finalizar execução/ })
-    // An open execution has no result yet: no "Em andamento" beside the caption.
     expect(
       Array.from(document.querySelectorAll('[data-slot="record-evidence"] dd'))
         .map((node) => node.textContent)
@@ -406,9 +384,7 @@ describe('service order page: stage tabs', () => {
     expect(activity?.textContent).toContain(
       'E-mail ao cliente: OS registrada — confirmação',
     )
-    // The log replaces the order's generic "E-mail enviado" event.
     expect(activity?.textContent).not.toContain('E-mail enviado ao cliente')
-    // Said once, and wrapped only at "@" or a dot.
     expect(screen.getAllByTitle('qualidade@acme.example')).toHaveLength(1)
     expect(
       document.body.textContent?.split('qualidade@acme.example'),

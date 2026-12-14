@@ -1,4 +1,3 @@
-// Type declarations for Vite environment variables used by this package
 import type { CalibraBridge } from "@calibra-facil/contracts";
 
 declare global {

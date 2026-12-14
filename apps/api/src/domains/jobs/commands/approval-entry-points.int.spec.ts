@@ -1,29 +1,3 @@
-/**
- * approval-entry-points.int.spec.ts — the approval policy is ONE policy.
- *
- * Calibration approval has two entry points: the cloud route
- * (`POST /jobs/:id/approve`) and the public API (`POST /v2/jobs/:id/approve`,
- * `PATCH /v2/jobs/:id`). Both go through `approveJob`, whose only completion is
- * the cloud one (the worker renders and signs the PDF). The desktop certificate
- * publish (`POST /sync/certificate-pdfs`, client-rendered bytes) was removed:
- * approval and certificates are online-only. Each rule below is asserted
- * against EVERY entry point it applies to, against a real Postgres and the
- * real RBAC middleware (only the better-auth session, R2 and the
- * queue/notification side effects are faked).
- *
- *   REQ-APPROVAL-001  separation of duties (self-approval refused) — also the key creator
- *   REQ-APPROVAL-002  authorized-signatory roster
- *   REQ-APPROVAL-003  accredited scope (CMC) enforce mode
- *   REQ-APPROVAL-004  environmental justification
- *   REQ-APPROVAL-005  second approval refused, single audit row
- *   REQ-APPROVAL-006  concurrent approvals: exactly one wins; CAS loss writes nothing
- *   REQ-P01-1         POST /sync/certificate-pdfs no longer exists (404, nothing uploaded)
- *   REQ-P01-2         a desktop certificate-publish event is refused with a precise sync code
- *   REQ-P01-4         no client-supplied bytes can set calibration_job.certificate_url
- *   REQ-APPROVAL-008  public API: the key's CREATOR is the approver (role, roster, audit trail records the key)
- *   REQ-APPROVAL-009  public API PATCH cannot move a job into an approval-side status
- */
-
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -65,7 +39,6 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 const mocks = vi.hoisted(() => {
   const scope: {
     adverse: boolean;
-    /** Runs after the policy read and before the write: a concurrent actor. */
     hook: (() => Promise<void>) | null;
   } = { adverse: false, hook: null };
   return {
@@ -92,8 +65,6 @@ vi.mock("../../../lib/storage", async (importOriginal) => {
   };
 });
 
-// The CMC classification itself is covered by its own specs; here it is the
-// switch that makes every entry point see an enforced, adverse verdict.
 vi.mock("../../quality/scope-compliance", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../../quality/scope-compliance")>();
@@ -116,11 +87,6 @@ vi.mock("../../quality/scope-compliance", async (importOriginal) => {
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/**
- * The concurrent reviewer of a lost compare-and-set: another actor, on its own
- * connection and outside the application under test (under the RLS shadow
- * report a request runs as `calibra_app`; the other actor must not).
- */
 function concurrentReviewerRejects(jobId: number): Promise<void> {
   return outsideApplication(async () => {
     await db
@@ -138,11 +104,6 @@ const R2_ENV = {
 const PDF_BYTES = new Uint8Array([37, 80, 68, 70]);
 const PDF_HASH =
   "315d429b7714cedb6ad04ac31240145257692630457f3c88253c5beceac76027";
-
-// ---------------------------------------------------------------------------
-// Fixture: org-a with two admins. `maker` executed/created the job; `checker`
-// is the distinct approver. A `technician` member exists to prove role gating.
-// ---------------------------------------------------------------------------
 
 const ORG = "org-a";
 const MAKER = "user-maker";
@@ -291,16 +252,11 @@ async function releaseAuditRows(id: number) {
   return rows.filter((row) => row.action === "approve");
 }
 
-// ---------------------------------------------------------------------------
-// Entry points normalised to one outcome so every rule runs against each.
-// ---------------------------------------------------------------------------
-
 type Outcome = { approved: true } | { approved: false; code: string };
 
 type EntryPoint = {
   name: "cloud route" | "public API";
   approve: (jobId: number, userId: string) => Promise<Outcome>;
-  /** status a successful release leaves the job in */
   approvedStatus: "GENERATING_PDF";
 };
 
@@ -328,7 +284,6 @@ const cloud: EntryPoint = {
   },
 };
 
-/** Seed an API key CREATED BY `userId` and return its raw secret. */
 async function seedKeyFor(
   userId: string,
   overrides: Partial<typeof organizationApiKey.$inferInsert> = {},
@@ -365,8 +320,6 @@ function publicRequest(
   });
 }
 
-// The accountable person for a public-API approval is the key's creator, so
-// "userId" below is whoever created the key used for the call.
 const publicApi: EntryPoint = {
   name: "public API",
   approvedStatus: "GENERATING_PDF",
@@ -380,7 +333,6 @@ const publicApi: EntryPoint = {
     );
     if (res.status === 200) return { approved: true };
     const body: { error: { code: string } } = await res.json();
-    // The public API reports roster/role refusals under one code.
     const codes: Record<string, string> = {
       approval_requires_signatory: "APPROVER_NOT_AUTHORIZED_SIGNATORY",
       environmental_justification_required:
@@ -392,8 +344,6 @@ const publicApi: EntryPoint = {
     };
   },
 };
-
-// ---------------------------------------------------------------------------
 
 describe("approval policy — one policy across every entry point", () => {
   let fixture: Fixture;
@@ -410,8 +360,6 @@ describe("approval policy — one policy across every entry point", () => {
     entryPoints = [cloud, publicApi];
   });
 
-  // Not parametrized by `it.each` over a table built at import time: the
-  // fixture (unit id) exists only after the per-test seed.
   function eachEntryPoint(
     title: string,
     run: (entry: EntryPoint) => Promise<void>,
@@ -479,7 +427,6 @@ describe("approval policy — one policy across every entry point", () => {
   eachEntryPoint(
     "REQ-APPROVAL-002: an approver outside the signatory roster is refused",
     async (entry) => {
-      // The org keeps a roster, and only MAKER is on it.
       await withStatusRepair((tx) =>
         tx.insert(authorizedSignatory).values({
           organizationId: ORG,
@@ -562,8 +509,6 @@ describe("approval policy — one policy across every entry point", () => {
       const rival = "user-checker-2";
       await addMember(rival, "admin");
 
-      // Each request resolves its own session (x-test-user-id), so these are
-      // two different users genuinely in flight at once.
       const approvers = [CHECKER, rival];
       const outcomes = await Promise.all(
         approvers.map((userId) => entry.approve(jobId, userId)),
@@ -591,8 +536,6 @@ describe("approval policy — one policy across every entry point", () => {
       .where(and(eq(member.userId, CHECKER), eq(member.organizationId, ORG)));
     if (!checker) throw new Error("checker missing");
 
-    // The hook runs after the policy read and before the transition: it plays
-    // the part of a concurrent reviewer who rejects the job in that window.
     mocks.scope.hook = () => concurrentReviewerRejects(jobId);
 
     const result = await approveJob({
@@ -630,7 +573,6 @@ describe("approval policy — one policy across every entry point", () => {
 
   it("REQ-APPROVAL-006: the cloud route maps a lost compare-and-set to 409 approval_conflict", async () => {
     const jobId = await seedReviewJob(fixture);
-    // A concurrent reviewer rejects the job between the policy read and the write.
     mocks.scope.hook = () => concurrentReviewerRejects(jobId);
 
     loginPerRequestHeader(ORG);
@@ -669,10 +611,6 @@ describe("approval policy — one policy across every entry point", () => {
     expect(await releaseAuditRows(jobId)).toHaveLength(0);
   });
 
-  // -------------------------------------------------------------------------
-  // dispatch (outbox / compensation)
-  // -------------------------------------------------------------------------
-
   it.each(["cloud route", "public API"] as const)(
     "REQ-APPROVAL-011: when dispatching the certificate job fails the approval is reverted to REVIEW with an audit note [%s]",
     async (name) => {
@@ -700,7 +638,6 @@ describe("approval policy — one policy across every entry point", () => {
         expect.arrayContaining(["approve", "approve_reverted"]),
       );
 
-      // Nothing is stranded: the same approval can simply be retried.
       await expect(entry.approve(jobId, CHECKER)).resolves.toEqual({
         approved: true,
       });
@@ -724,8 +661,6 @@ describe("approval policy — one policy across every entry point", () => {
         approved: true,
       });
 
-      // The certificate job and the approval notification are rows of the queue,
-      // committed with the approval (B2: the notification is an outbox job too).
       const rows = await db.select().from(appQueueJob).orderBy(appQueueJob.id);
       expect(rows.map((row) => row.type)).toEqual([
         "CERTIFICATE",
@@ -754,7 +689,6 @@ describe("approval policy — one policy across every entry point", () => {
         cloud.approve(raced, CHECKER),
         cloud.approve(raced, "user-checker-2"),
       ]);
-      // Exactly one approval won: one certificate row and one notification row.
       const queued = await db.select().from(appQueueJob);
       expect(queued.filter((row) => row.type === "CERTIFICATE")).toHaveLength(
         1,
@@ -810,10 +744,6 @@ describe("approval policy — one policy across every entry point", () => {
       rejectionReason: null,
     });
   });
-
-  // -------------------------------------------------------------------------
-  // REQ-APR-008: non-approval sync events record the session user too
-  // -------------------------------------------------------------------------
 
   async function pushEvent(
     userId: string,
@@ -915,10 +845,6 @@ describe("approval policy — one policy across every entry point", () => {
     ).toHaveLength(1);
   });
 
-  // -------------------------------------------------------------------------
-  // REQ-P01: the desktop certificate publish path no longer exists
-  // -------------------------------------------------------------------------
-
   function legacyCertificateForm(jobId: number) {
     const form = new FormData();
     const fields: Record<string, string> = {
@@ -1016,10 +942,6 @@ describe("approval policy — one policy across every entry point", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
-
 describe("approval policy — public API (key creator is the approver)", () => {
   let fixture: Fixture;
 
@@ -1078,9 +1000,6 @@ describe("approval policy — public API (key creator is the approver)", () => {
       {},
     );
 
-    // Roadmap 2 D3: a key acts for its creator's LIVE role, and only an owner or
-    // admin may hold one, so the key is refused at authentication (401), before
-    // the approval rule (which would answer 403 approval_requires_signatory).
     expect(res.status).toBe(401);
     expect(await readJob(jobId)).toMatchObject({
       status: "REVIEW",
@@ -1102,7 +1021,6 @@ describe("approval policy — public API (key creator is the approver)", () => {
       {},
     );
 
-    // Refused at authentication (the creator's live role).
     expect(res.status).toBe(401);
     expect((await readJob(jobId)).status).toBe("REVIEW");
   });
@@ -1173,19 +1091,6 @@ describe("approval policy — public API (key creator is the approver)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// The pure database effects of an approval (the asset calibration-date advance,
-// the asset out-of-tolerance event, each with its audit row) are written in the
-// approval's OWN transaction, and the notifications are staged as queue jobs in
-// it. "Never lost, never without audit" is met by atomicity: an approval cannot
-// commit without them, and they cannot exist without the approval.
-// ---------------------------------------------------------------------------
-
-/**
- * Makes every insert into `table` fail for its first `failures` attempts (a
- * trigger on a SEQUENCE: nextval is not rolled back with the failed
- * transaction, so "fail once" really is once). Returns the cleanup.
- */
 async function failInsertsInto(
   table: string,
   failures: number,
@@ -1246,7 +1151,6 @@ async function ootRows(jobId: number) {
   return { events, audits: audits.map((entry) => entry.action) };
 }
 
-/** A REVIEW job whose as-found verdict derives to NON_CONFORMING. */
 function nonConformingJob(fixture: Fixture) {
   return seedReviewJob(fixture, {
     results: { margem_conformidade_antes: [0.2, -0.1] },
@@ -1293,7 +1197,6 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
     const dates = await assetDates(fixture.assetId);
     expect(dates.last).not.toBeNull();
     expect(dates.sources).toEqual(["job_approval"]);
-    // In-process dispatch: the certificate job, then the two notifications.
     const types = mocks.enqueue.mock.calls.map(([message]) => message.type);
     expect(types).toEqual([
       undefined,
@@ -1335,8 +1238,6 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
       vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
       const restore = await failInsertsInto(table, 1_000_000);
       try {
-        // The forced failure is a P0001 (RAISE EXCEPTION): the app's error
-        // handler answers it as a conflict; what counts is that nothing stays.
         expect((await approveRaw(jobId)).ok).toBe(false);
       } finally {
         await restore();
@@ -1354,7 +1255,6 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
       const dates = await assetDates(fixture.assetId);
       expect(dates.last).toBeNull();
       expect(dates.sources).toEqual([]);
-      // The outbox rows roll back too: not even the certificate job was queued.
       expect(await db.select().from(appQueueJob)).toEqual([]);
       expect(mocks.enqueue).not.toHaveBeenCalled();
     },
@@ -1365,8 +1265,6 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const restore = await failInsertsInto("asset_oot_audit_log", 1);
     try {
-      // The forced failure is a P0001 (RAISE EXCEPTION): the app's error
-      // handler answers it as a conflict; what counts is that nothing stays.
       expect((await approveRaw(jobId)).ok).toBe(false);
     } finally {
       await restore();
@@ -1394,15 +1292,12 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
     expect((await readJob(jobId)).status).toBe("REVIEW");
     const oot = await ootRows(jobId);
     expect(oot.events).toEqual([]);
-    // The audit trail is append-only: the create entry stays, the withdrawal is added.
     expect(oot.audits).toEqual(["create", "withdraw"]);
     const dates = await assetDates(fixture.assetId);
     expect(dates.last).toBeNull();
     expect(dates.sources).toEqual(["job_approval", "job_approval_reverted"]);
-    // Only the certificate dispatch was attempted: no notification for a reverted approval.
     expect(mocks.enqueue).toHaveBeenCalledTimes(1);
 
-    // The same approval retried leaves the effects in place, once.
     await expect(cloud.approve(jobId, CHECKER)).resolves.toEqual({
       approved: true,
     });
@@ -1447,7 +1342,6 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
       await expect(cloud.approve(jobId, CHECKER)).resolves.toEqual({
         approved: true,
       });
-      // The render failed and the job went through a rejection cycle back to review.
       await withStatusRepair((tx) =>
         tx
           .update(calibrationJob)
@@ -1479,12 +1373,6 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
     });
   });
 });
-
-// ---------------------------------------------------------------------------
-// What the approval does around the release itself, against a real Postgres:
-// the justification of an out-of-limits environment, the status it refuses from,
-// the submitter it never rewrites, and the automatic send to the finance module.
-// ---------------------------------------------------------------------------
 
 describe("approval completion (real Postgres)", () => {
   let fixture: Fixture;
@@ -1656,9 +1544,6 @@ describe("approval completion (real Postgres)", () => {
       expect((await readJob(jobId)).status).toBe("GENERATING_PDF");
       expect(await db.select().from(automaticSendAuditLog)).toEqual([]);
 
-      // The certificate dispatch (in-process) carries the hook; run as the
-      // render would after it settled, it finds no ISSUED event and writes
-      // nothing (spec §3.6: the send fires on the issuance).
       const [message, options] =
         mocks.enqueue.mock.calls.find(
           ([sent]) => Reflect.get(sent ?? {}, "jobId") === jobId,

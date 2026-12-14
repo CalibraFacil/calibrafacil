@@ -3,8 +3,6 @@ import { msg } from '@lingui/core/macro'
 
 import type { VisitReschedulePreferredWindow } from '@calibra-facil/contracts'
 
-// The visit DTOs are the contract's (`@calibra-facil/contracts`,
-// `endpoints/visits.ts`).
 export type {
   VisitDetail,
   VisitDetailJob,
@@ -22,7 +20,6 @@ const PREFERRED_PERIOD_LABELS: Record<
   ANY: msg`Qualquer horário`,
 }
 
-/** The period of a preferred reschedule window, in the active language. */
 export function preferredPeriodLabel(
   period: VisitReschedulePreferredWindow['period'],
 ): string {

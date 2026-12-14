@@ -44,7 +44,6 @@ describe("the commit-ordered pull cursor (protocol 3)", () => {
     if (before.kind !== "position") return;
     expect(before.position).toEqual({ xid: 7n, seq: 11n });
     expect(compareSyncChangePositions(before.position, entry)).toBe(-1);
-    // The very first entry of a transaction: "before" is the transaction's origin.
     expect(syncChangeCursorBefore({ xid: 7n, seq: 1n })).toBe("v3|7|0");
   });
 

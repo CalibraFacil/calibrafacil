@@ -1,26 +1,3 @@
-/**
- * FocusShell: the full-screen layout of a focus surface (Bench mode, spec
- * §3.3, principle 6): no app chrome; a top bar with the exit (Esc) and the
- * record's plate strip; a left step rail; the work in the middle; a right
- * rail (live result); a sticky bottom bar (gating + the primary command).
- *
- * Desktop: 52 px top bar, 232 px rail | work | 308 px rail, 60 px bottom bar.
- * Under `lg` the rails leave the grid: `railMobile` (a segmented step header)
- * replaces the left rail above the work, and the right rail follows the work.
- *
- * The work area is the page's `<main>` by default (a standalone focus page).
- * Mounted inside the app shell, whose own `<main>` is already the landmark,
- * pass `landmark="region"`: the work area then renders a labelled `<section>`
- * so the page never has two `<main>`s.
- *
- * Under `sm` the status (save / offline state) drops to its own row under the
- * top bar: it is the one line that says whether a reading is safe.
- *
- * Esc exits, unless the key belongs to something else: a text field (Esc
- * there cancels the edit), an open dialog or menu (it closes that), or a
- * handler that already called `preventDefault`.
- */
-
 import { t } from "@lingui/core/macro";
 import { CheckIcon, ChevronLeftIcon, TriangleAlertIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
@@ -35,41 +12,21 @@ export type FocusShellProps = Omit<
   ComponentProps<"div">,
   "children" | "title"
 > & {
-  /** Leave the focus surface (back to the record). Also bound to Esc. */
   onExit: () => void;
-  /** Exit button text. Default "Sair". */
   exitLabel?: string;
-  /** The plate strip (`DataPlateStrip`) or a title. */
   title: ReactNode;
-  /** Right of the top bar: save state ("Salvo 14:02:11"), sync state. */
   status?: ReactNode;
-  /** Far right of the top bar: the `⋯` action panel. */
   actions?: ReactNode;
-  /** Left rail (steps). */
   rail?: ReactNode;
-  /** Accessible name of the left rail. Default "Etapas". */
   railLabel?: string;
-  /** Replaces the rail under `lg` (a compact step header). */
   railMobile?: ReactNode;
-  /** Right rail (live result, standards, environment). */
   aside?: ReactNode;
-  /** Accessible name of the right rail. Default "Resultado". */
   asideLabel?: string;
-  /** Sticky bottom bar (gating summary + primary command). */
   bottomBar?: ReactNode;
-  /** Accessible name of the bottom bar. Default "Envio". */
   bottomBarLabel?: string;
-  /**
-   * The work area's landmark. `main` (default) for a standalone page;
-   * `region` (a `<section>` named by `workLabel`) when an enclosing `<main>`
-   * already exists, e.g. inside the app shell.
-   */
   landmark?: "main" | "region";
-  /** Accessible name of the work area when `landmark="region"`. Default "Trabalho". */
   workLabel?: string;
-  /** Turn off the Esc binding (e.g. while a cell editor owns Esc). */
   disableEscape?: boolean;
-  /** The work area. */
   children: ReactNode;
 };
 
@@ -161,7 +118,7 @@ export function FocusShell({
           <ChevronLeftIcon aria-hidden="true" />
           {exitLabel}
           <Kbd aria-hidden="true" className="max-sm:hidden">
-            {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- the key's name, printed on the keyboard */}
+            {/* oxlint-disable-next-line calibra/no-unlocalized-strings */}
             Esc
           </Kbd>
         </Button>
@@ -249,16 +206,10 @@ export type FocusStepState = "done" | "current" | "blocked" | "todo";
 export type FocusStep = {
   id: string;
   label: string;
-  /** Sub-line: progress ("2 de 11 pontos completos") or the blocker text. */
   hint?: string;
   state: FocusStepState;
 };
 
-/**
- * The bench step rail: numbered steps, ✓ when done, the blocker text when
- * blocked. Each step is a button (`onSelect`); the current one is
- * `aria-current="step"`.
- */
 export function FocusStepRail({
   steps,
   onSelect,

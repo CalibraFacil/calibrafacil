@@ -1,14 +1,3 @@
--- #739 Portal two-way on-site visit scheduling.
--- 1) Customer acknowledgement columns on calibration_visit: an annotation,
---    not a status transition — confirmedBy/At keep their lab-actor meaning.
---    Reset to NULL by the app whenever scheduled_at moves.
--- 2) visit_reschedule_request: first-class customer "this date doesn't work"
---    record (PENDING/ACCEPTED/DECLINED/SUPERSEDED) with preferred windows.
---    At most one PENDING request per visit (partial unique index).
--- 3) visit_audit_log: append-only trail for customer-facing visit actions —
---    soft visit_id reference on purpose (rows survive visit deletion),
---    mirroring calibration_request_audit_log.
--- Additive — no existing query is affected.
 ALTER TABLE "calibration_visit" ADD COLUMN IF NOT EXISTS "customer_confirmed_by" text;--> statement-breakpoint
 ALTER TABLE "calibration_visit" ADD COLUMN IF NOT EXISTS "customer_confirmed_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "calibration_visit" ADD CONSTRAINT "calibration_visit_customer_confirmed_by_user_id_fk" FOREIGN KEY ("customer_confirmed_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint

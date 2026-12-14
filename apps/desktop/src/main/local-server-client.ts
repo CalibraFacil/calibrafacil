@@ -7,18 +7,11 @@ import {
   type SyncTrigger,
 } from "@calibra-facil/contracts";
 
-/** What the client needs of the local-server manager. */
 export type LocalServerEndpoint = {
   readonly baseUrl: string;
   readonly bootstrap: LocalEnvironmentBootstrap | null;
 };
 
-/**
- * The host's view of the local server's HTTP API: sync status and actions,
- * diagnostics and the environment bootstrap. Stateless: the address and token
- * are read from the manager on every call, because both change when the
- * server restarts on another port.
- */
 export class LocalServerClient {
   constructor(private readonly server: LocalServerEndpoint) {}
 
@@ -87,12 +80,6 @@ export class LocalServerClient {
     }
   }
 
-  /**
-   * Tell the local server that the world outside changed. The scheduler
-   * coalesces, so this is fire-and-forget from the host's point of view: two
-   * wakes in the same second are one sync, and a wake while a sync is running
-   * queues exactly one follow-up.
-   */
   async wakeSync(trigger: SyncTrigger) {
     try {
       const response = await fetch(

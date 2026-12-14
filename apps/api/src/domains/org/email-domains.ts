@@ -1,10 +1,3 @@
-/**
- * Helpers for the lab-owned email sending domain routes.
- * Mirrors domains/org/portal-domains.ts, but verification is Resend's verdict (DKIM/
- * SPF records generated and checked by the lab's own Resend account) rather
- * than a self-issued TXT token.
- */
-
 import { db, systemDb } from "@calibra-facil/db";
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import {
@@ -20,7 +13,6 @@ export function sanitizeEmailHostname(input: string): string | null {
   return hostname;
 }
 
-/** RFC-ish local part, conservative: dot-atom without leading/trailing dot. */
 const FROM_LOCAL_PART_PATTERN = /^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?$/i;
 
 export function sanitizeFromLocalPart(input: string): string | null {
@@ -35,10 +27,6 @@ export function buildFromAddress(localPart: string, hostname: string): string {
   return `${localPart}@${hostname}`;
 }
 
-/**
- * The laboratory's sending-domain row (`organization_email_domain` is a tenant
- * table), read on the caller's organization-bound handle.
- */
 export async function getOrganizationEmailDomain(
   organizationId: string,
   executor: Pick<OrgExecutor, "select">,
@@ -51,16 +39,6 @@ export async function getOrganizationEmailDomain(
   return record;
 }
 
-/**
- * Whether a laboratory other than `organizationId` already holds a sending
- * hostname.
- *
- * System path: a hostname is unique across the platform
- * (`org_email_domain_hostname_uidx`), so "does ANOTHER laboratory hold it" is
- * cross-organization by design and cannot be asked under one laboratory's
- * `calibra.organization_id` (it would always answer "nobody"). One row, only its
- * existence is used.
- */
 export async function otherOrganizationHoldsHostname(
   hostname: string,
   organizationId: string,
@@ -78,13 +56,6 @@ export async function otherOrganizationHoldsHostname(
   return holder !== undefined;
 }
 
-/**
- * Where customer REPLIES land. Every send (lab domain or platform) sets
- * Reply-To to organization.email — the whole point of the lab sender is the
- * back-and-forth (customers answer with purchase orders / approvals), so the
- * settings UI must warn when this is unset: without it, replies would go to
- * the send-only subdomain and be lost.
- */
 export async function getOrganizationReplyToEmail(
   organizationId: string,
 ): Promise<string | null> {
@@ -115,7 +86,6 @@ export function serializeEmailDomain(record: EmailDomainRecord | null) {
     isActive: record.isActive,
     keyStatus: record.keyStatus,
     keyLastError: record.keyLastError,
-    /** The only key representation that ever leaves the server. */
     apiKeyMasked:
       record.mode === "byok" ? `••••${record.resendApiKeyLast4}` : "",
     dnsRecords: record.dnsRecords ?? [],

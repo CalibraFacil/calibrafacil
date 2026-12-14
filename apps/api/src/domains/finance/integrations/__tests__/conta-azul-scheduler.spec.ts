@@ -40,10 +40,7 @@ const mocks = vi.hoisted(() => {
     },
   ];
 
-  // A select() chain that resolves, once awaited, to the rows `rowsFor` yields
-  // for the queried table (the org-bound handle calls where() itself before the
-  // caller does, so every method just returns the chain).
-  // oxlint-disable-next-line unicorn/consistent-function-scoping -- helper must stay inside vi.hoisted with the mock state it builds.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping
   function createSelectQuery(
     rowsFor: (table: string | undefined) => unknown[],
   ) {
@@ -64,7 +61,7 @@ const mocks = vi.hoisted(() => {
     ]) {
       query[method] = vi.fn(() => query);
     }
-    // oxlint-disable-next-line unicorn/no-thenable -- mocks drizzle's awaitable query builder
+    // oxlint-disable-next-line unicorn/no-thenable
     query.then = (
       resolve: (value: unknown[]) => unknown,
       reject: (error: unknown) => unknown,
@@ -72,15 +69,13 @@ const mocks = vi.hoisted(() => {
     return query;
   }
 
-  // The write double records the values at set()/values() and resolves (or, for
-  // the first schedule update, rejects) once awaited.
-  // oxlint-disable-next-line unicorn/consistent-function-scoping -- helper must stay inside vi.hoisted with the mock state it builds.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping
   function thenable(failure?: Error) {
     const chain: Record<string, unknown> = {};
     for (const method of ["where", "returning", "onConflictDoNothing"]) {
       chain[method] = () => chain;
     }
-    // oxlint-disable-next-line unicorn/no-thenable -- mocks drizzle's awaitable query builder
+    // oxlint-disable-next-line unicorn/no-thenable
     chain.then = (
       resolve: (value: unknown[]) => unknown,
       reject: (error: unknown) => unknown,
@@ -154,12 +149,9 @@ const mocks = vi.hoisted(() => {
     setRows(nextRows: unknown[]) {
       rows = nextRows;
     },
-    // The sweeps list the active connections on the system path ...
     systemDb: {
       select: vi.fn(() => createSelectQuery(() => rows)),
     },
-    // ... and everything else runs in `orgDb(lab).transaction(...)` on this
-    // double (the organization setting is a statement that needs no result).
     db: (() => {
       const database = {
         execute: vi.fn(() => Promise.resolve([])),

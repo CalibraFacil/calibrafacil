@@ -1,11 +1,3 @@
-/**
- * The eccentricity-indicator diagram: a small SVG showing which platform
- * position the indicator sat on during the eccentricity test. Extracted from
- * the deleted XLSX renderer, SVG-only — Chromium renders SVG natively, so the
- * former PNG variant (and its `@resvg/resvg-js` rasterizer) is gone. It only
- * existed because a spreadsheet cell cannot hold an SVG.
- */
-
 import { toRecord } from "@calibra-facil/shared/record";
 import { foldText } from "@calibra-facil/shared/text";
 
@@ -47,25 +39,9 @@ const ROAD_SCALE_ECCENTRICITY_INDICATOR_POSITIONS = new Set([
   "4",
 ]);
 const CIRCULAR_ECCENTRICITY_LOAD_POINTS = ["A", "B", "C", "D", "E"];
-/*
- * The diagram is embedded in the certificate body, so it has to be set in the
- * same face as the surrounding text. A Carlito-first stack would render the
- * one graphic on the page in a Calibri clone while everything around it is
- * Arial. Same ordering rule as the accreditation symbol
- * (see ACCREDITATION_SEAL_FONT_FAMILY): Arial first, Liberation Sans as the
- * metric-compatible substitute actually present in the Gotenberg container.
- */
 const ECCENTRICITY_INDICATOR_FONT_FAMILY =
   'Arial, "Liberation Sans", Helvetica, sans-serif';
 
-/**
- * The eccentricity indicator as raw SVG markup, for HTML-rendered
- * certificates. Returns null when the method declares no eccentricity
- * indicator — the METHOD opts in, via a data field or an explicit
- * `graphics.eccentricityIndicatorVariant`. (The deleted XLSX path gated on the
- * template's image binding instead, which is exactly the kind of
- * layout-decides-content coupling the fixed layouts remove.)
- */
 export function renderEccentricityIndicatorSvgMarkup(
   context: CertificateImageContext | undefined,
   data: Record<string, unknown>,

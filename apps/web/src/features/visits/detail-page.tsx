@@ -216,13 +216,9 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
   const [cancelReason, setCancelReason] = useState('')
   const [cancelOpen, setCancelOpen] = useState(false)
   const [jobToRemove, setJobToRemove] = useState<VisitDetailJob | null>(null)
-  // Set once the action went through: the control that opened its dialog is
-  // gone by then (the visit is closed, the row removed), so focus goes to the
-  // page header instead of nowhere.
   const cancelled = useRef(false)
   const removed = useRef(false)
 
-  // Add-instrument state — only used when visit is PROPOSED
   const [addAssetId, setAddAssetId] = useState<string>('')
   const [addServiceId, setAddServiceId] = useState<string>('')
 
@@ -415,8 +411,6 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
 
   const dayLabel = formatVisitDay(visit.scheduledAt)
   const jobCount = visit.jobs.length
-  // The API notifies the technician (when there is one and it is not the person
-  // cancelling) and the customer (when a portal request stands behind the visit).
   const cancelRecipients = visitCancelRecipients(visit, actorUserId)
   const cancelNotice = visitCancelNotice(cancelRecipients)
   const cancelBase = t`${cancelNotice} A visita some da agenda e não pode ser reativada.`
@@ -427,7 +421,6 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
       ? t`A calibração já criada não é removida.`
       : t`As ${jobCount} calibrações já criadas não são removidas.`
 
-  // The one next step of the visit's life: confirm a proposal, then conclude it.
   const primaryAction = canConfirm ? (
     <Button
       disabled={busy || !scheduledAt || !technicianId}
@@ -823,11 +816,6 @@ function preferredWindowLabel(window: VisitReschedulePreferredWindow) {
   return note ? t`${when} (${period}) — ${note}` : t`${when} (${period})`
 }
 
-/**
- * Pending customer reschedule request. "Aceitar" moves the visit to the
- * chosen date (prefilled with the first preferred window) and closes the
- * request; "Recusar" keeps the date and sends the reason back to the customer.
- */
 export function VisitRescheduleRequestBanner({
   request,
   currentScheduledAt,
@@ -839,7 +827,6 @@ export function VisitRescheduleRequestBanner({
   currentScheduledAt: string | null
   busy: boolean
   onAccept: (scheduledAt: string) => void
-  /** Resolves when the decline went through; a rejection keeps the dialog open. */
   onDecline: (resolutionNote: string) => void | Promise<unknown>
 }) {
   const firstWindow = request.preferredWindows[0]
@@ -855,12 +842,9 @@ export function VisitRescheduleRequestBanner({
     try {
       await onDecline(declineNote)
       setDeclineOpen(false)
-      // The request is resolved, so this banner (and its button) is going
-      // away: park focus on the page header.
       const target = pageHeaderFocusTarget()
       if (target !== true) target.focus()
     } catch {
-      // The caller reports the error; the dialog stays open with the note.
     } finally {
       setDeclining(false)
     }

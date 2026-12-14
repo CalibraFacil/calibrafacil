@@ -6,32 +6,12 @@ import type {
   ActivationStepId,
 } from '@calibra-facil/client-runtime'
 
-/**
- * The six things a laboratory does before it can issue its first certificate.
- *
- * Presented as a checklist rather than a wizard: these steps have almost no
- * real dependencies on each other, and the one that most often stalls, the
- * ICP-Brasil A1 certificate, frequently belongs to someone other than whoever
- * is doing the setup. A wizard would block the whole sequence on a step waiting
- * for a colleague; a checklist lets the rest continue.
- *
- * Each step links into the screen that already exists for it, carrying an
- * `onboarding` search param so the destination can point at the right control
- * instead of leaving the lab to find it.
- */
-
 export type ActivationStep = {
   id: ActivationStepId
   label: MessageDescriptor
-  /** One line, in the laboratory's own vocabulary. No talking down. */
   help: MessageDescriptor
   to: string
-  /** Steps that must be done first. Empty for everything but the last. */
   requires: ActivationStepId[]
-  /**
-   * The control on the destination screen that starts the step (its
-   * `data-tour` value) and what to do with it, pointed at on arrival.
-   */
   pointer?: { target: string; description: MessageDescriptor }
 }
 
@@ -96,36 +76,24 @@ export const ACTIVATION_STEPS: ActivationStep[] = [
   },
 ]
 
-/** A step as the panel shows it: its words already in the active language. */
 export type ActivationStepView = Omit<ActivationStep, 'label' | 'help'> & {
   label: string
   help: string
   done: boolean
-  /** Prerequisites are still open, so the step cannot be started yet. */
   locked: boolean
-  /** Labels of the steps that must come first, for the locked explanation. */
   blockedBy: string[]
   href: string
 }
 
 export type ActivationChecklistView = {
   steps: ActivationStepView[]
-  /** What is still open, reachable steps first and blocked ones after. */
   remaining: ActivationStepView[]
-  /** What is already done, in the canonical order. */
   completed: ActivationStepView[]
   completedCount: number
   totalCount: number
-  /** Hidden entirely once the laboratory has issued a certificate. */
   complete: boolean
 }
 
-/**
- * Turn the server's derived booleans into what the panel renders.
- *
- * A locked step is not a failure state and never reads as one: it is simply not
- * yet reachable, and it says which step comes first.
- */
 export function buildActivationChecklistView(
   checklist: ActivationChecklistResponse,
 ): ActivationChecklistView {
@@ -152,10 +120,6 @@ export function buildActivationChecklistView(
     }
   })
 
-  // Split rather than one flat list: what is left is the only part anyone
-  // acts on, so it goes first and at full weight, and the steps that are
-  // already behind the laboratory become a quiet ledger underneath. Within
-  // each group the canonical order is preserved.
   const open = steps.filter((step) => !step.done)
   const completed = steps.filter((step) => step.done)
 

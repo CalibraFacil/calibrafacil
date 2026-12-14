@@ -116,7 +116,6 @@ export function OrganizationUnitsSection({
   canViewGovernance: boolean
   units: OrganizationUnit[]
   unitsLoading: boolean
-  /** Why the units could not be read (they are not `units` then, they are unknown). */
   unitsError: unknown
   onRetryUnits: () => void
   governanceMembers: GovernanceMember[]
@@ -249,7 +248,6 @@ export function OrganizationUnitsSection({
         memberId: member.id,
         assignments: getDraftAssignmentsForMember(member.id),
       })
-      // The saved draft is now the server state: drop this member's overrides.
       setAssignmentDraftOverrides((current) => {
         const { [member.id]: _saved, ...rest } = current
         return rest

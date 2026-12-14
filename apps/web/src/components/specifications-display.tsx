@@ -10,27 +10,15 @@ import { resolveMassDisplayUnit, type MassUnit } from '@calibra-facil/shared'
 import { decimalSeparator, formatNumber } from '@calibra-facil/shared/format'
 
 interface SpecificationsDisplayProps {
-  /** The field definitions from the asset type */
   definition: SpecFieldDefinition[]
-  /** Current specification values */
   specifications: Record<string, unknown> | null | undefined
   activeMassUnit?: MassUnit | null
 }
 
-/**
- * A number exactly as stored, in the UI's language ("0,01", "3.200" in pt-BR):
- * every digit kept, never rounded, so a resolution of 0,0001 g still reads
- * 0,0001.
- */
 function ptBrNumber(value: number): string {
   return formatNumber(value, { maxDecimals: 20 })
 }
 
-/**
- * The asset type's labels come as typed by whoever defined the type
- * ("Capacidade Máxima"); the record reads them in sentence case like every
- * other label ("Capacidade máxima"). Acronyms and units stay as they are.
- */
 function sentenceCase(label: string): string {
   return label
     .split(' ')
@@ -41,18 +29,12 @@ function sentenceCase(label: string): string {
 }
 
 function weighingRangeText(range: WeighingRangeSpec): string {
-  // The UI's decimal separator on the numbers of a range label typed or built
-  // with a point ("0.5 a 3 kg"); the bounds are already formatted.
   const separator = decimalSeparator()
   return formatWeighingRangeSpec(range).replace(/\d+\.\d+/g, (number) =>
     number.replace('.', separator),
   )
 }
 
-/**
- * Read-only display component for asset specifications.
- * Renders specification values with their labels and units based on the asset type definition.
- */
 export function SpecificationsDisplay({
   definition,
   specifications,

@@ -1,35 +1,3 @@
-/**
- * Timeline: the readable audit trail of a record (spec §4), drawn as a calm
- * activity feed: one list of typed events (`Criado`, `Status`, `Editado`,
- * `Assinado`, `Comentário`, `Documento`), each with a small icon dot, the
- * title, the actor in medium weight and a muted time. Edits show their diff in
- * a soft muted block when there is one change and collapse behind "ver
- * alterações" otherwise; events can be grouped by the laboratory's calendar
- * day.
- *
- * Published as `@calibra-facil/ui/record-timeline` (not `timeline`): the lab
- * app keeps its own generic `components/ui/timeline` primitive, and the
- * `calibra/no-app-ui-primitive-recreation` rule would flag it if the package
- * owned that name.
- *
- * Densities: `rows` (the default on a record) is one 32 px line per event
- * ("16:35 · Calibração CAL-2026-0123 enviada para revisão · Tina") with a
- * 6 px tone dot on a 1 px rail; a row with more to say (meta, the diff, a
- * reason) expands inline. `default` is the two-line detailed feed with icon
- * dots. A record timeline that does not fix its density offers a
- * "Compacto / Detalhado" switch, remembered per viewer. `compact` is the
- * one-line form of the peek and the decision panel (no switch, no expand).
- *
- * Weight (T2): events that move responsibility (`status`, `signed`; or any
- * event with `handoffTo`) set their actor in medium weight before the title,
- * "Tina → Rui · enviada para revisão"; routine events (edits, comments) keep
- * a muted title. The map is `TYPE_WEIGHT`, next to `TYPE_SPOKEN`.
- *
- * Semantics: an `ol` per group (a heading names each day), one `li` per event,
- * a `time` element with the machine-readable instant. The caller orders the
- * events (newest first is the record default) and filters them by type.
- */
-
 import { Trans } from "@lingui/react/macro";
 import { msg, t } from "@lingui/core/macro";
 import { i18n, type MessageDescriptor } from "@lingui/core";
@@ -68,66 +36,36 @@ export type TimelineEventType =
   | "other";
 
 export type TimelineChange = {
-  /** Field name as the user knows it ("Local"). */
   field: string;
-  /** Previous value; omit when the field was empty. */
   from?: ReactNode;
-  /** New value; omit when the field was cleared. */
   to?: ReactNode;
 };
 
 export type TimelineEvent = {
   id: string;
   type: TimelineEventType;
-  /** One line: what happened ("Certificado nº 0412/2025 emitido"). */
   title: ReactNode;
-  /** Who did it ("Ana Administradora", "Sistema"). */
   actor?: ReactNode;
-  /**
-   * Who (or which step) the record went to, when the event hands it over
-   * ("Rui Revisor", "revisão"): drawn as "actor → handoffTo" in medium weight.
-   * Only when the data says so.
-   */
   handoffTo?: ReactNode;
-  /** When: an instant (Date or ISO string). Drives grouping and `<time>`. */
   at: Date | string;
-  /** Replaces the formatted time ("hoje 14:02"). */
   timeLabel?: string;
-  /** Tone of the node: ok (conforme, assinado), critical (fora de tolerância), info (em execução). */
   tone?: SignalTone;
-  /** Replaces the type's glyph (e.g. a metrology icon). */
   icon?: ReactNode;
-  /** Rest of the secondary line, after the actor ("ponto 3/11 · PT-014 rev.3"). */
   meta?: ReactNode;
-  /** Field changes of an `edited` event. */
   changes?: ReadonlyArray<TimelineChange>;
-  /** Longer detail, collapsed behind a "ver detalhes" toggle. */
   detail?: ReactNode;
 };
 
 export type TimelineDensity = "rows" | "default" | "compact";
 
 export type TimelineProps = Omit<ComponentProps<"div">, "children"> & {
-  /** Accessible name of the list ("Linha do tempo"). */
   label: string;
   events: ReadonlyArray<TimelineEvent>;
-  /** Group events under a heading per laboratory calendar day. */
   groupByDay?: boolean;
-  /** Level of the day headings. Default 3 (under a record's h1 + tab h2). */
   headingLevel?: 2 | 3 | 4;
-  /** Day heading text. Default "10 de dezembro de 2026" (lab time zone). */
   formatDay?: (at: Date) => string;
-  /** Event time text. Default "14:02" when grouped, "10/12/2026, 14:02" otherwise. */
   formatTime?: (at: Date, grouped: boolean) => string;
-  /**
-   * `rows`: one line per event that expands for detail (the record default).
-   * `default`: the detailed two-line feed. `compact`: one plain line per
-   * event, time first (decision panel, peek "Últimos eventos").
-   * Leave it unset on a record: the timeline starts in `rows` and offers the
-   * "Compacto / Detalhado" switch (remembered per viewer).
-   */
   density?: TimelineDensity;
-  /** Rendered when there are no events. */
   empty?: ReactNode;
 };
 
@@ -159,11 +97,6 @@ const TYPE_SPOKEN: Record<TimelineEventType, MessageDescriptor> = {
   other: msg`Evento`,
 };
 
-/**
- * How an event type reads (T2): `handoff` moves responsibility (actor in
- * medium weight before the title), `routine` is housekeeping (muted title),
- * `plain` is everything else.
- */
 const TYPE_WEIGHT: Record<TimelineEventType, "handoff" | "routine" | "plain"> =
   {
     created: "plain",
@@ -176,7 +109,6 @@ const TYPE_WEIGHT: Record<TimelineEventType, "handoff" | "routine" | "plain"> =
     other: "routine",
   };
 
-/** The icon dot: a soft tint of the event's tone (neutral: the muted fill). */
 const NODE_TONE: Record<SignalTone, string> = {
   ok: `bg-success/10 dark:bg-success/16 ${STATUS_TONE.ok.icon}`,
   critical: `bg-destructive/8 dark:bg-destructive/16 ${STATUS_TONE.critical.icon}`,
@@ -193,8 +125,6 @@ function defaultFormatTime(at: Date, grouped: boolean): string {
   return formatInstant(at, grouped ? "time" : "date-time");
 }
 
-// pt-BR writes "2 de dezembro de 2026", not "02 de dezembro" (the shared
-// `date-long` style zero-pads the day, which suits a form, not a heading).
 function defaultFormatDay(at: Date): string {
   return formatInstant(at, "date-long").replace(/^0(?=\d)/, "");
 }
@@ -276,7 +206,6 @@ function Collapsible({
   );
 }
 
-/** "Tina → Rui": the handoff in medium weight, or the bare actor. */
 function Handoff({ event }: { event: TimelineEvent }) {
   return (
     <span className="font-medium text-foreground" data-slot="timeline-handoff">
@@ -292,7 +221,6 @@ function Handoff({ event }: { event: TimelineEvent }) {
   );
 }
 
-/** Whether an event says more than its line (meta, changes or detail). */
 function eventHasDetail(event: TimelineEvent): boolean {
   return (
     event.meta !== undefined ||
@@ -301,11 +229,6 @@ function eventHasDetail(event: TimelineEvent): boolean {
   );
 }
 
-/**
- * Whether "Compacto / Detalhado" would change anything: only when more than
- * one event has something past its line. One event (a peek's single entry)
- * or none with detail shows no switch.
- */
 export function timelineNeedsDensitySwitch(
   events: ReadonlyArray<TimelineEvent>,
 ): boolean {
@@ -317,7 +240,6 @@ export function timelineNeedsDensitySwitch(
   return false;
 }
 
-/** The `rows` density: one line, a tone dot on the rail, inline expand. */
 function RowItem({ event, time }: { event: TimelineEvent; time: ReactNode }) {
   const [open, setOpen] = useState(false);
   const detailId = useId();
@@ -335,8 +257,7 @@ function RowItem({ event, time }: { event: TimelineEvent; time: ReactNode }) {
       data-slot="timeline-row"
       data-type={event.type}
     >
-      {/* A click on the line opens it too; links and buttons keep theirs. */}
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the chevron button is the keyboard path */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
         className={cn(
           "flex min-h-8 items-start gap-3 py-1.5 text-sm leading-5",
@@ -363,7 +284,6 @@ function RowItem({ event, time }: { event: TimelineEvent; time: ReactNode }) {
           data-slot="timeline-dot"
         />
         <span
-          // One line from 28 rem up; a narrow rail (a side card) wraps.
           className={cn(
             "min-w-0 flex-1 break-words",
             !open && "@md/timeline:truncate",
@@ -530,9 +450,6 @@ function EventItem({
           {event.title}
         </div>
         {metaParts.length === 0 ? null : (
-          // Each part carries a leading "·" in a 1 rem slot, and the row is
-          // shifted left under a clip: the dot that would start a wrapped
-          // line is cut away, so no line starts or ends with "·" (PageMeta).
           <div className="mt-0.5 overflow-hidden text-muted-foreground text-xs leading-5">
             <div className="-ms-4 flex flex-wrap items-center">
               {metaParts.map((part) => (
@@ -570,7 +487,6 @@ function EventItem({
           <Collapsible summary={t`ver detalhes`}>{event.detail}</Collapsible>
         )}
       </div>
-      {/* Right of the event from 28 rem up; under it on a phone. */}
       <div className="col-start-2 @md/timeline:col-start-3 @md/timeline:row-start-1 @md/timeline:pt-1">
         {time}
       </div>
@@ -593,9 +509,7 @@ function readStoredDensity(): "rows" | "default" {
 function storeDensity(value: "rows" | "default") {
   try {
     globalThis.localStorage?.setItem(DENSITY_STORAGE_KEY, value);
-  } catch {
-    // Private mode or blocked storage: the choice lasts for this view.
-  }
+  } catch {}
 }
 
 const DENSITY_OPTIONS = [
@@ -603,11 +517,6 @@ const DENSITY_OPTIONS = [
   { value: "default", label: msg`Detalhado` },
 ] as const;
 
-/**
- * The viewer's remembered density, for a page that places the switch itself
- * (next to its own filter, so two controls share one row) and passes
- * `density` to the `Timeline`.
- */
 export function useTimelineDensity(): [
   "rows" | "default",
   (value: "rows" | "default") => void,
@@ -620,7 +529,6 @@ export function useTimelineDensity(): [
   return [chosen, choose];
 }
 
-/** "Compacto / Detalhado": how much each event says (T1). */
 export function TimelineDensitySwitch({
   value,
   onValueChange,
@@ -667,8 +575,6 @@ export function Timeline({
   const density = densityProp ?? chosen;
   const showSwitch =
     densityProp === undefined && timelineNeedsDensitySwitch(events);
-  // The time column of the `rows` density: "16:35" under a day heading,
-  // "10/12/2026, 14:02" otherwise. The rail runs through the dots.
   const timeWidth = groupByDay ? "2.75rem" : "7.5rem";
   const rowsStyle: CssVarStyle = { "--timeline-time": timeWidth };
   const listClass =
@@ -744,7 +650,6 @@ export function Timeline({
       style={rootStyle}
       {...props}
     >
-      {/* Top right, on the first day heading's line. */}
       {densitySwitch ? (
         <div className="flex justify-end @md/timeline:absolute @md/timeline:end-0 @md/timeline:top-0">
           {densitySwitch}
@@ -759,7 +664,6 @@ export function Timeline({
               className={cn(
                 SECTION_TITLE_CLASS,
                 density === "rows" ? "pb-1" : "pb-3",
-                // Room for the switch on the first heading's line.
                 showSwitch &&
                   index === 0 &&
                   "@md/timeline:flex @md/timeline:min-h-7 @md/timeline:items-center @md/timeline:pe-48",

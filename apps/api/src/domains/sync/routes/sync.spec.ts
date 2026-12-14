@@ -54,11 +54,8 @@ const mocks = vi.hoisted(() => {
     select: vi.fn(() => createQuery()),
     insert: vi.fn(() => createQuery()),
     update: vi.fn(() => createQuery()),
-    // `orgDb(...).transaction` names the laboratory first (set_config).
     execute: vi.fn(async () => []),
   };
-  // A transaction runs its callback against the same queue-backed mock, so a
-  // write inside it consumes the queue in the same order as one outside it.
   const db = {
     ...queryDb,
     transaction: vi.fn(
@@ -127,17 +124,11 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-// The reverse-traceability index is written on the submit's own transaction;
-// its rewrite (a delete and an insert) would consume the select queue here, and
-// is covered against a real database (jobs-contract.int.spec.ts).
 vi.mock("../../jobs/job-standards", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../jobs/job-standards")>()),
   syncJobStandardLinks: vi.fn(async () => undefined),
 }));
 
-// The per-event transaction scope (runInTransactionScope) is exercised against
-// a real database in sync-protocol.int.spec.ts. Here it is a pass-through, so
-// the mocked select queue is consumed exactly as before.
 vi.mock("@calibra-facil/db", () => ({
   db: mocks.db,
   runInTransactionScope: async (work: () => Promise<unknown>) => work(),
@@ -147,10 +138,6 @@ vi.mock("@calibra-facil/db", () => ({
   },
 }));
 
-// The claim table (sync_applied_event) is exercised against a real database in
-// sync.int.spec.ts. Here the claim is a pass-through that keeps the mocked
-// select queue exactly as it was: the audit-log lookup still answers
-// "already applied", anything else is claimed.
 vi.mock("../applied-events", () => ({
   claimDesktopSyncEvent: async (
     _o: unknown,
@@ -166,17 +153,11 @@ vi.mock("../applied-events", () => ({
   completeDesktopSyncClaim: async () => undefined,
 }));
 
-// The aggregate version is exercised against a real database in
-// sync-aggregate-version.int.spec.ts. Here no desktop event was applied before (version
-// 0) and the lock is a no-op, so the mocked select queue is consumed exactly as before.
 vi.mock("../aggregate-version", () => ({
   lockSyncAggregate: async () => undefined,
   readSyncAggregateVersion: async () => 0,
 }));
 
-// The real permission helpers (the per-operation push check reads them); only the
-// middleware that would authenticate a request is replaced by the one that sets
-// the session and the member.
 vi.mock("../../../middleware/permission", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../middleware/permission")>()),
   withLabPermission: mocks.withLabPermission,
@@ -203,8 +184,6 @@ vi.mock("@calibra-facil/math-engine", () => ({
     maxExponentMagnitude: 12,
     maxSignificantDigits: 24,
   },
-  // Deterministic, input-sensitive stub so method-definition's SHA-256-based
-  // fingerprints still work under the mocked engine.
   stableHash: (input: string) => {
     let hash = 0;
     for (let index = 0; index < input.length; index += 1) {
@@ -235,7 +214,6 @@ vi.mock("@calibra-facil/math-engine", () => ({
   },
 }));
 
-/** The error hook `app.ts` installs, reduced to the domain failures a route throws. */
 function mapDomainErrors(error: Error, c: Context) {
   if (error instanceof DomainError) {
     return c.json(domainErrorBody(error), error.status);
@@ -547,7 +525,6 @@ describe("syncRouter", () => {
           data: { readings: [] },
         },
         remotePayload: {
-          // The aggregate version the conflict names.
           aggregateVersion: 0,
           id: 42,
           jobId: "CAL-2026-0042",
@@ -949,8 +926,6 @@ describe("syncRouter", () => {
           performedAt: null,
         },
       ],
-      // The row the compare-and-set UPDATE ... RETURNING hands back: no row
-      // would mean the job changed under the apply, which is a conflict.
       [
         {
           id: 42,
@@ -1064,12 +1039,7 @@ describe("syncRouter", () => {
             performedAt: null,
           },
         ],
-        // A submit also reads the organization's accredited-scope setup (no
-        // row: the guard does not apply). The job has no technician, so there
-        // is no competence to look up.
         [],
-        // The row the compare-and-set UPDATE ... RETURNING hands back: no row
-        // would mean the job changed under the apply, which is a conflict.
         [
           {
             id: 42,
@@ -1215,7 +1185,6 @@ describe("syncRouter", () => {
     });
 
     it("REQ-SYNC-PERFORMED-AT-009: an entry made the same day is not backdated just because it synced days later", async () => {
-      // Offline for ten days: recorded and performed ten days ago, pushed today.
       const tenDaysAgo = new Date(Date.now() - 10 * DAY_MS);
       const response = await pushSubmit(tenDaysAgo.toISOString(), {
         performedAt: tenDaysAgo.toISOString(),
@@ -1344,7 +1313,6 @@ describe("syncRouter", () => {
       `https://uploads.example.test/${encodeURIComponent(body.objectKey)}`,
     );
     expect(body.headers).toEqual({ "content-type": "image/jpeg" });
-    // Bound to the declared size and type, not a plain presign.
     expect(mocks.generateBoundPresignedUploadUrl).toHaveBeenCalledWith(
       expect.anything(),
       "sync-attachments",
@@ -1355,7 +1323,6 @@ describe("syncRouter", () => {
   });
 
   it("confirms completed offline sync attachment uploads", async () => {
-    // The stored object is read back: size, type and SHA-256 must be the declared ones.
     const bytes = new Uint8Array(4096).fill(7);
     const declared = attachmentUploadRequest({
       contentHash: createHash("sha256").update(bytes).digest("hex"),
@@ -1486,7 +1453,6 @@ describe("syncRouter", () => {
 
   describe("desktop payload tolerance (null-vs-optional)", () => {
     it("accepts explicit nulls exactly where the local SQLite row produces them", () => {
-      // create_local_asset — full-row shape from packages/local-db createLocalAsset.
       expect(
         DesktopCreateAssetSchema.safeParse({
           customerId: 20,
@@ -1507,9 +1473,6 @@ describe("syncRouter", () => {
         }).success,
       ).toBe(true);
 
-      // Service-order intake — `CreateServiceOrderSchema` is refined (no
-      // extend), so explicit nulls for clientContactSnapshot/assetSnapshot are
-      // dropped BEFORE the parse (null ≡ absent on a create).
       const stripped = stripDesktopNullEntries(
         {
           clientContactSnapshot: null,

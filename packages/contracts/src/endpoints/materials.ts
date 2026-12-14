@@ -10,20 +10,6 @@ import {
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * The parts and materials catalog (pecas e materiais). Response schemas are wire
- * schemas written from what `apps/api/src/domains/catalog/routes/materials.ts` returns.
- *
- * The catalog is cloud-only in v1: the desktop service-order flow keeps the
- * free-form part-item fallback (materialId stays null), and the desktop client
- * answers `list` with an empty page.
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
-/** One material (the list columns; `get`, `create` and `update` answer the whole row, which adds the unit and organization ids). */
 const materialSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -34,7 +20,6 @@ const materialSchema = z.object({
   unitPriceCents: nullableNumber,
   currency: z.string().optional(),
   controlsStock: z.boolean(),
-  /** Read-mostly mirror of the ERP on-hand balance. */
   stockQuantity: nullableNumber,
   stockSyncedAt: nullableString,
   isActive: z.boolean(),
@@ -43,14 +28,12 @@ const materialSchema = z.object({
 });
 export type MaterialRecord = z.infer<typeof materialSchema>;
 
-/** GET /api/materials */
 export const materialsListResponseSchema = z.object({
   data: z.array(materialSchema),
   pagination: paginationSchema,
 });
 export type MaterialsListResponse = z.infer<typeof materialsListResponseSchema>;
 
-/** POST /api/materials/:id/stock: the balance after the ERP adjust. */
 const adjustMaterialStockResponseSchema = z.object({
   stockQuantity: z.number(),
   stockSyncedAt: z.string(),
@@ -58,10 +41,6 @@ const adjustMaterialStockResponseSchema = z.object({
 export type AdjustMaterialStockResponse = z.infer<
   typeof adjustMaterialStockResponseSchema
 >;
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "Catálogo de materiais";
 

@@ -2,9 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { NewRequestPage } from "@/features/requests/new-request-page";
 
 type NewRequestSearch = {
-  /** Self-service recall: instruments to preselect (e.g. from asset detail). */
   assetIds?: Array<number>;
-  /** "Solicitar os N vencidos" from Início: preselect every overdue instrument. */
   vencidos?: true;
 };
 

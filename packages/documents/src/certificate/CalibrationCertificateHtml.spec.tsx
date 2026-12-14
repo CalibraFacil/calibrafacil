@@ -10,27 +10,10 @@ import {
 import { massCertificateFixture } from "./fixtures.js";
 import type { CalibrationCertificateData } from "./types.js";
 
-/**
- * The certificate is a regulated document, so these tests pin the things that
- * are WRONG rather than merely ugly if they change: a forbidden sign in a
- * table, a seal on an unaccredited certificate, a missing mandatory statement.
- *
- * House pattern (see FleetStatusReportHtml.spec.ts and
- * apps/web/.../repair-mark-gating.test.tsx): render the real component and
- * assert on exact pt-BR strings. No snapshots — a snapshot would go green on
- * a re-record and tell us nothing about whether the norm is still satisfied.
- */
-
 function render(data: CalibrationCertificateData): string {
   return renderToStaticMarkup(<CalibrationCertificateHtml data={data} />);
 }
 
-/**
- * The markup for assertions about what is RENDERED. The component inlines its
- * stylesheet, so every class name appears in the document as a CSS selector
- * whether or not the element exists — asserting `toContain("masthead__seal")`
- * against the whole string matches the stylesheet and always passes.
- */
 function body(data: CalibrationCertificateData): string {
   const html = render(data);
   const start = html.indexOf("</style>");
@@ -38,7 +21,6 @@ function body(data: CalibrationCertificateData): string {
   return html.slice(start);
 }
 
-// Discussion #416: an A2LA laboratory and the masthead it prints.
 function a2la(): CalibrationCertificateData {
   const data = massCertificateFixture();
   data.lab.accreditationBodyCode = "a2la";
@@ -56,17 +38,12 @@ function masthead(html: string): string {
 describe("CalibrationCertificateHtml", () => {
   it("prints the identity page before any results (§7.8.2.1 + editorial survey)", () => {
     const html = render(massCertificateFixture());
-    // The reader meets the item and the dates before the numbers.
     expect(html.indexOf("Item calibrado")).toBeLessThan(
       html.indexOf("Resultados antes do ajuste"),
     );
-    // The standards table belongs with the identity block, before the
-    // results — that is what fills page one in the certificates surveyed.
     expect(html.indexOf("Padrões e rastreabilidade")).toBeLessThan(
       html.indexOf("Resultados antes do ajuste"),
     );
-    // Ordering is the requirement; pagination is left to content volume, so
-    // there is deliberately no forced page break to assert on.
   });
 
   it("§7.8.2.1(j): prints the issue date even when it equals the calibration date", () => {
@@ -76,13 +53,9 @@ describe("CalibrationCertificateHtml", () => {
     const html = render(data);
     expect(html).toContain("Calibração");
     expect(html).toContain("Emissão");
-    // Both labels present, i.e. the equal date is not collapsed into one row.
     expect(html.match(/25\/06\/2026/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
-  // NIT-DICLA-021 A.6.1 Nota 1: in a TABLE the ± sign is forbidden; U is
-  // reported alone. This is the single easiest way to make the document
-  // non-conforming while still looking right, so it gets its own test.
   it("never prints ± anywhere in the results tables", () => {
     const html = render(massCertificateFixture());
     const tablesOnly = html.slice(
@@ -95,8 +68,6 @@ describe("CalibrationCertificateHtml", () => {
   });
 
   it("does not uppercase the coverage factor or the Greek nu", () => {
-    // Uppercase K is kelvin, and text-transform turns ν into a capital Nu
-    // that reads as a Latin N. Both headers must opt out of the transform.
     const html = render(massCertificateFixture());
     expect(html).toContain('class="num no-caps">k<');
     expect(html).toContain("ν(eff)");
@@ -127,7 +98,6 @@ describe("CalibrationCertificateHtml", () => {
       data.accredited = false;
       const html = body(data);
       expect(html).not.toContain("masthead__seal");
-      // §11.5.7: a certificate without the symbol must not read as accredited.
       expect(html).toContain("não estão cobertos pela acreditação");
       expect(html).not.toContain(
         "A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.",
@@ -138,14 +108,10 @@ describe("CalibrationCertificateHtml", () => {
       const data = massCertificateFixture();
       data.lab.accreditationNumber = null;
       const html = body(data);
-      // The symbol carries the number; without one there is nothing to show.
       expect(html).not.toContain("masthead__seal");
     });
   });
 
-  // Discussion #416: a laboratory accredited by another body. Its symbol
-  // rules are not implemented, so it prints no artwork: the body's name and
-  // the number exactly as stored, as text.
   describe("accreditation by a body other than Cgcre", () => {
     it("prints the number as stored, not truncated to six digits under CAL", () => {
       const html = body(a2la());
@@ -241,7 +207,6 @@ describe("CalibrationCertificateHtml", () => {
         decisionRule: "Aceitação simples, banda de guarda g = 0 (ILAC-G8)",
       };
       const html = render(data);
-      // All three parts the clause requires must appear, not just the verdict.
       expect(html).toContain("Conforme");
       expect(html).toContain("Todos os pontos após o ajuste");
       expect(html).toContain("EMA OIML R 76-1, classe III");
@@ -253,12 +218,9 @@ describe("CalibrationCertificateHtml", () => {
       data.traceabilityStatementText = null;
       const html = render(data);
       expect(html).not.toContain("metrologicamente rastreáveis");
-      // The standards table still stands on its own.
       expect(html).toContain("Padrões e rastreabilidade");
     });
 
-    // Mass-only blocks. Every other quantity in the catalogue leaves these
-    // undefined, so the sections must vanish rather than render empty.
     it("prints repeatability and eccentricity only for methods that produce them", () => {
       const html = render(massCertificateFixture());
       expect(html).toContain("Repetibilidade");
@@ -282,8 +244,6 @@ describe("CalibrationCertificateHtml", () => {
         '<svg xmlns="http://www.w3.org/2000/svg"><text>Posição do indicador</text></svg>';
       const html = render(data);
       expect(html).toContain("<svg");
-      // The generated SVG draws its own caption; the layout must not add a
-      // second one underneath it.
       expect(html.match(/Posição do indicador/g)).toHaveLength(1);
     });
 
@@ -307,8 +267,6 @@ describe("CalibrationCertificateHtml", () => {
     });
   });
 
-  // The running header is a raw string, not JSX, so React's escaping does not
-  // reach it. The certificate number is the org-configurable value in there.
   it("escapes the certificate number in the Gotenberg running header", () => {
     const header = certificateHeaderHtml({
       certificateNumber: '<script>alert("x")</script>',
@@ -319,8 +277,6 @@ describe("CalibrationCertificateHtml", () => {
   });
 
   it("prints the signatory's handwritten signature when there is one", () => {
-    // The data pipeline has always fetched this from member_visual_signature;
-    // the layout had nowhere to put it, so every certificate dropped it.
     const data = massCertificateFixture();
     data.signatory.signatureImageDataUrl = "data:image/png;base64,AAAA";
     const html = body(data);
@@ -331,7 +287,6 @@ describe("CalibrationCertificateHtml", () => {
   it("still authorises by name when the signatory has no image", () => {
     const html = body(massCertificateFixture());
     expect(html).not.toContain("signature__image");
-    // The rule, the name and the role carry the authorisation on their own.
     expect(html).toContain("signature__rule");
     expect(html).toContain("signature__name");
   });

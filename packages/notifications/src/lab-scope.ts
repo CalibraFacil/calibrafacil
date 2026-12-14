@@ -15,20 +15,6 @@ import {
 import type { PortalDigestFrequency } from "@calibra-facil/shared";
 import { and, eq, inArray } from "drizzle-orm";
 
-/**
- * Where a notification statement runs (row-level security).
- *
- * A dispatcher starts from the id of an entity the caller just operated on
- * (already authorised and scoped there) or from an explicit laboratory. Every
- * statement after the laboratory is known runs in `inOrg(organization, ...)`:
- * a transaction that names that organization (`calibra.organization_id`), the
- * laboratory's for the entity reads, the RECIPIENT's for the notification rows
- * (a portal user's rows belong to the CLIENT organization of the customer, not
- * to the laboratory). A transaction is short and holds no e-mail send.
- *
- * Global tables (`user`, `organization`, `notification_preference`,
- * `email_suppression`) carry no policy and are read on the plain `db`.
- */
 export function inOrg<R>(
   organizationId: string,
   run: (o: OrgDb) => Promise<R>,
@@ -36,13 +22,6 @@ export function inOrg<R>(
   return forOrg(db, organizationId).transaction(run);
 }
 
-/**
- * System path (`systemDb`, the owner connection; tenant-sql-allowlist.ts):
- * the entity lookups below learn WHICH laboratory owns the id a caller passed
- * in (a job, a calibration request, a visit, an audit-pack export), before any
- * organization can be named. They return the organization id of that one row
- * and nothing else; the entity itself is then read in `inOrg(laboratory, ...)`.
- */
 export async function findJobLaboratory(jobId: number): Promise<string | null> {
   const [row] = await systemDb
     .select({ organizationId: calibrationJob.organizationId })
@@ -85,15 +64,6 @@ export async function findAuditPackLaboratory(
   return row?.organizationId ?? null;
 }
 
-/**
- * The portal due-digest cron has no request and no laboratory: it enumerates,
- * across every laboratory, the members of the CLIENT organizations that opted in
- * (`notification_preference`, a per-user global row) and the branch customers
- * each of them aggregates. That enumeration is cross-organization by design and
- * runs on the system path (tenant-sql-allowlist.ts "cron-queue"); it returns
- * ids, addresses and the laboratory of each scope, and the asset reads, the
- * brand and the portal host that follow run in `inOrg(labOrganizationId, ...)`.
- */
 export async function listPortalDigestRecipients(
   frequencies: PortalDigestFrequency[],
 ) {
@@ -104,7 +74,6 @@ export async function listPortalDigestRecipients(
     eq(notificationPreference.emailEnabled, true),
   );
 
-  // Members of a branch customer's CLIENT org → one customer each.
   const customerRecipients = await systemDb
     .selectDistinct({
       userId: user.id,
@@ -124,7 +93,6 @@ export async function listPortalDigestRecipients(
     )
     .where(optedInWhere);
 
-  // Members of a customer-group's CLIENT org → consolidated over its branches.
   const groupRecipients = await systemDb
     .selectDistinct({
       userId: user.id,
@@ -147,7 +115,6 @@ export async function listPortalDigestRecipients(
     )
     .where(optedInWhere);
 
-  // Resolve each group's branch customer ids in one query.
   const branchesByGroup = new Map<number, number[]>();
   const groupIds = [...new Set(groupRecipients.map((row) => row.groupId))];
   if (groupIds.length > 0) {

@@ -74,7 +74,6 @@ describe('views panel foot', () => {
       screen.getByRole('button', { name: 'Ocultar configuração' }),
     )
     expect(screen.queryByText(/Configuração/)).toBeNull()
-    // The full checklist reads the same key.
     expect(
       window.localStorage.getItem('calibra:onboarding-dismissed:org-1'),
     ).toBe('true')

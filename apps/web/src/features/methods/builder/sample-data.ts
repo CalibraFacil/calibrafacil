@@ -6,28 +6,8 @@ import type {
 } from './types'
 import { toRecordArray } from '@calibra-facil/shared/record'
 
-/**
- * Placeholder for every numeric slot of the generated sample data.
- *
- * It must be NON-ZERO. This payload is a smoke test for the compiled formula
- * graph, and real GUM methods divide by their inputs — the k of the standard's
- * certificate, the eccentricity test load, a nominal load. Seeding zeros made
- * Preview fail with "Division by zero is not allowed" on those formulas and
- * then cascade "Formula input is missing a required variable" through every
- * formula downstream, so no method with a divisor input could pass the
- * publish-preview gate unless the lab hand-wrote the JSON. `1` divides cleanly
- * and keeps every derived quantity finite.
- *
- * These values are synthetic: they exercise the graph, they do not stand for a
- * measurement. The lab edits this JSON before reading anything into a result.
- */
 const SAMPLE_NUMBER = 1
 
-/**
- * Plausible lab ambient conditions, in the units the certificate renders
- * (°C, %UR, hPa — see `packages/certificate-data`). Same reasoning as
- * SAMPLE_NUMBER: a formula dividing by ambient pressure must not blow up.
- */
 const SAMPLE_ENVIRONMENT: Record<string, number> = {
   temperature: 20,
   humidity: 50,
@@ -38,12 +18,6 @@ function sampleEnvironmentValue(field: string): number {
   return SAMPLE_ENVIRONMENT[field] ?? SAMPLE_NUMBER
 }
 
-/**
- * Row `index` gets `index + 1`, so a table seeds distinct rows. A column whose
- * rows all held the same number had a sample standard deviation of exactly 0,
- * which zeroed the Type A contribution and divided by zero in the
- * Welch–Satterthwaite degrees-of-freedom formula.
- */
 function sampleRowNumber(index: number): number {
   return SAMPLE_NUMBER * (index + 1)
 }

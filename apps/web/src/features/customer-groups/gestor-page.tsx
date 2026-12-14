@@ -161,7 +161,7 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                       setInviteEmail(e.target.value)
                       setInviteError(null)
                     }}
-                    // oxlint-disable-next-line calibra/no-unlocalized-strings -- an example e-mail address stays as written
+                    // oxlint-disable-next-line calibra/no-unlocalized-strings
                     placeholder="gestor@rede.com.br"
                     disabled={inviteMutation.isPending}
                     aria-invalid={inviteError ? true : undefined}

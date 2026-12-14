@@ -34,8 +34,6 @@ describe('NC record', () => {
       ['resolution', 'blocked', false],
     ])
     expect(open[2]?.reason).toMatch(/depois da disposição/)
-    // Captions: done says what happened, current who acts, a locked stage
-    // when it opens (never a bare "Bloqueada").
     expect(open.map((tab) => tab.caption)).toEqual([
       'Registrada',
       'Aguardando decisão',
@@ -163,7 +161,6 @@ describe('NC record', () => {
     ])
     expect(forTechnician[0]?.disabledReason).toMatch(/gerente técnico/)
     expect(forTechnician[1]?.disabledReason).toMatch(/aprovador/)
-    // An NC already escalated offers no second CAPA.
     expect(
       buildNcPanelActions({ ...nc, capaId: 3, job: null }, null, admin),
     ).toEqual([])
@@ -196,7 +193,6 @@ describe('NC record', () => {
       ['1', 'created'],
     ])
     expect(events[1]?.detail).toBe('Motivo: Concessão aprovada')
-    // The NC log has no actor name: no user id is shown in its place.
     expect(events.every((event) => event.actor === undefined)).toBe(true)
   })
 })
@@ -226,7 +222,6 @@ describe('ncTitle', () => {
     expect(ncTitle('\n  Leitura fora da faixa\nDetalhes na linha 2')).toBe(
       'Leitura fora da faixa',
     )
-    // A decimal point is not a sentence end.
     expect(ncTitle('Desvio de 0.3 g no ponto 2')).toBe(
       'Desvio de 0.3 g no ponto 2',
     )
@@ -262,7 +257,6 @@ describe('CAPA record', () => {
   })
 
   it('draws the five machine states as tabs; verification waits on the evidence', () => {
-    // OPEN waits on its investigation: the work (and the page) is there.
     const open = buildCapaStageTabs(capa('OPEN'))
     expect(open.map((tab) => tab.state)).toEqual([
       'done',
@@ -273,7 +267,6 @@ describe('CAPA record', () => {
     ])
     expect(capaActiveStage(capa('OPEN'))).toBe('INVESTIGATION')
     expect(open[1]?.current).toBe(true)
-    // Only the immediate stage is the next one; later ones say when they come.
     expect(open[2]?.caption).toBe('Após a investigação')
     expect(open.filter((tab) => tab.caption === 'Próxima')).toHaveLength(0)
     const implementing = buildCapaStageTabs(
@@ -287,7 +280,6 @@ describe('CAPA record', () => {
       'blocked',
     ])
     expect(implementing[3]?.reason).toMatch(/implementação/)
-    // Current says who acts; a later stage says when it opens.
     expect(
       buildCapaStageTabs({
         ...capa('INVESTIGATION', { rootCauseAnalysis: 'Causa' }),
@@ -303,10 +295,8 @@ describe('CAPA record', () => {
     const implemented = buildCapaStageTabs(
       capa('IMPLEMENTATION', { implementedAt: '2026-12-01T00:00:00Z' }),
     )
-    // Straight to implementation: the investigation was never recorded.
     expect(implemented[1]).toMatchObject({ state: 'skipped' })
     expect(implemented[2]).toMatchObject({ state: 'done' })
-    // Implemented: the verification is the stage of the next command.
     expect(implemented[3]).toMatchObject({
       state: 'current',
       current: true,
@@ -318,7 +308,6 @@ describe('CAPA record', () => {
     })
     expect(closed.every((tab) => tab.state === 'done')).toBe(true)
     expect(closed[4]?.current).toBe(true)
-    // One caption pattern: the checks speak, only the last tab says when.
     expect(closed.map((tab) => tab.caption)).toEqual([
       '',
       '',
@@ -330,7 +319,6 @@ describe('CAPA record', () => {
 
   it('says in the next-action card what the next command does', () => {
     expect(capaNextAction(capa('OPEN')).description).toMatch(/causa raiz/)
-    // An analysis already typed in is not "to investigate": register it.
     const drafted = capaNextAction(
       capa('OPEN', { rootCauseAnalysis: 'Umidade alta' }),
     ).description

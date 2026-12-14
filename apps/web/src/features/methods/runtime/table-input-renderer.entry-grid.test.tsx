@@ -18,7 +18,6 @@ import {
 } from './table-input-renderer'
 import type { MethodInputField } from './types'
 
-/** ≤ 5 columns: the point table (one row per point). */
 const POINT_TABLE: MethodInputField = {
   key: 'pontos',
   label: 'Pontos',
@@ -31,7 +30,6 @@ const POINT_TABLE: MethodInputField = {
   ],
 }
 
-/** > 5 columns: the worksheet grid (one row per quantity, one column per point). */
 const WORKSHEET: MethodInputField = {
   key: 'leituras',
   label: 'Leituras',
@@ -47,7 +45,6 @@ const WORKSHEET: MethodInputField = {
   ],
 }
 
-/** Both phases: as found (before) and as left (after). */
 const PHASED: MethodInputField = {
   key: 'fases',
   label: 'Fases',
@@ -109,7 +106,6 @@ function Harness({
   )
 }
 
-/** The input of the cell at grid position (`row`, `col`). */
 function cellInput(row: number, col: number): HTMLInputElement {
   const input = document.querySelector(
     `[data-entry-row="${row}"][data-entry-col="${col}"] input`,
@@ -124,7 +120,6 @@ function focused(): Element | null {
   return document.activeElement
 }
 
-/** Lays the grid out at `width` px: a ResizeObserver that reports it at once. */
 function stubWidth(width: number) {
   class FixedWidthObserver {
     callback: (entries: Array<{ contentRect: { width: number } }>) => void
@@ -143,11 +138,9 @@ function stubWidth(width: number) {
 }
 
 function useGridLayout() {
-  // The wide-table default is cards where `matchMedia` is missing (jsdom).
   fireEvent.click(screen.getByRole('radio', { name: 'Grade' }))
 }
 
-/** Section titles in the grid (the view options carry the same words). */
 function sections() {
   return [...document.querySelectorAll('tbody td[colspan]')].map(
     (cell) => cell.textContent,
@@ -174,14 +167,12 @@ describe('readings grid keyboard model (point table)', () => {
 
     fireEvent.keyDown(cellInput(0, 0), { key: 'ArrowRight' })
     expect(focused()).toBe(cellInput(0, 1))
-    // Point rows are even grid rows (a "Leituras" sub-row would be odd).
     fireEvent.keyDown(cellInput(0, 1), { key: 'ArrowDown' })
     expect(focused()).toBe(cellInput(2, 1))
     fireEvent.keyDown(cellInput(2, 1), { key: 'ArrowUp' })
     expect(focused()).toBe(cellInput(0, 1))
     fireEvent.keyDown(cellInput(0, 1), { key: 'ArrowLeft' })
     expect(focused()).toBe(cellInput(0, 0))
-    // Edges stay put.
     fireEvent.keyDown(cellInput(0, 0), { key: 'ArrowLeft' })
     expect(focused()).toBe(cellInput(0, 0))
     fireEvent.keyDown(cellInput(0, 0), { key: 'End' })
@@ -226,7 +217,6 @@ describe('readings grid keyboard model (point table)', () => {
     expect(input.selectionStart).toBe(input.value.length)
     fireEvent.keyDown(input, { key: 'ArrowLeft' })
     expect(focused()).toBe(input)
-    // Up/down still move while editing.
     fireEvent.keyDown(input, { key: 'ArrowDown' })
     expect(focused()).toBe(cellInput(2, 0))
   })
@@ -270,11 +260,9 @@ describe('readings grid keyboard model (point table)', () => {
     expect(focused()).toBe(input)
     expect(input.value).toBe('100,00042')
 
-    // Nothing left to cancel: Esc is the page's again (the bench's "Sair").
     fireEvent.keyDown(input, { key: 'Escape' })
     expect(outerKeys.filter((key) => key === 'Escape')).toHaveLength(1)
 
-    // The restore is not committed again on blur.
     const calls = onRows.mock.calls.length
     act(() => input.blur())
     expect(onRows.mock.calls.length).toBe(calls)
@@ -317,7 +305,6 @@ describe('readings grid keyboard model (point table)', () => {
       },
     }
     render(<Harness field={field} initial={pointRows(4)} />)
-    // The load point column is fixed by the method (disabled).
     expect(cellInput(0, 0).disabled).toBe(true)
     act(() => cellInput(0, 1).focus())
     fireEvent.keyDown(cellInput(0, 1), { key: 'ArrowLeft' })
@@ -362,7 +349,6 @@ describe('readings grid keyboard model (point table)', () => {
     act(() => {
       expect(focusBenchPoint('pontos', 2, document)).toBe(true)
     })
-    // The first empty input of that point.
     expect(focused()).toBe(cellInput(4, 1))
   })
 })
@@ -412,7 +398,6 @@ describe('pasting a spreadsheet column (paste.ts) through the grid', () => {
     const onRows = vi.fn()
     render(<Harness field={WORKSHEET} initial={pointRows(3)} onRows={onRows} />)
     useGridLayout()
-    // Quantity row 2 is "Leitura 1"; grid columns are point indexes.
     fireEvent.paste(cellInput(2, 1), {
       clipboardData: { getData: () => '200,5\n300,5' },
     })
@@ -435,7 +420,6 @@ describe('worksheet grid', () => {
     expect(focused()).toBe(cellInput(1, 1))
     fireEvent.keyDown(cellInput(1, 1), { key: 'ArrowDown' })
     expect(focused()).toBe(cellInput(2, 1))
-    // Down a point's quantities with Enter, then on to the next point's top.
     for (let row = 2; row < 7; row += 1) {
       fireEvent.keyDown(cellInput(row, 1), { key: 'Enter' })
     }
@@ -515,7 +499,6 @@ describe('fit: never scroll sideways', () => {
       expect(focusBenchPoint('leituras', 8, document)).toBe(true)
     })
     expect(screen.getByText('Pontos 6–9 de 11')).toBeTruthy()
-    // The point's first empty input: Leitura 1 (its load is filled).
     expect(focused()).toBe(cellInput(2, 8))
     expect(onReport).toHaveBeenLastCalledWith({
       fieldKey: 'leituras',
@@ -531,12 +514,8 @@ describe('fit: never scroll sideways', () => {
       table.querySelectorAll('thead th').length,
       '#, 3 columns, actions',
     ).toBe(5)
-    // Leitura 3 lives in each point's sub-row, labelled.
     const subRowInputs = screen.getAllByLabelText('Leitura 3 (g)')
     expect(subRowInputs).toHaveLength(2)
-    // Changed with the goal column (council W3, M3): ↓ used to drop into the
-    // sub-row and then onto another column. It now keeps its column, past the
-    // sub-row; → continues into the sub-row, where ↓ goes sub-row to sub-row.
     act(() => cellInput(0, 2).focus())
     fireEvent.keyDown(cellInput(0, 2), { key: 'ArrowDown' })
     expect(focused()).toBe(cellInput(2, 2))
@@ -571,7 +550,6 @@ describe('fit: never scroll sideways', () => {
       { carga: 200, l1: 2.1, l2: null, l3: null },
       { carga: 300, l1: 3.1, l2: null, l3: null },
     ])
-    // From the last point, Enter goes on to the next column's top.
     expect(focused()).toBe(cellInput(0, 2))
   })
 
@@ -579,7 +557,6 @@ describe('fit: never scroll sideways', () => {
     stubWidth(500)
     render(<Harness field={POINT_TABLE} initial={pointRows(2)} />)
     const subRowInputs = screen.getAllByLabelText('Leitura 3 (g)')
-    // From the first sub-row (Leitura 3, column 3), no row above has it.
     act(() => subRowInputs[0]?.focus())
     fireEvent.keyDown(cellInput(1, 3), { key: 'ArrowUp' })
     expect(focused()).toBe(cellInput(0, 2))
@@ -599,7 +576,6 @@ describe('fit: never scroll sideways', () => {
   })
 })
 
-/** PHASED rows: as found filled, as left empty, notes filled. */
 function phasedRows(count: number) {
   return Array.from({ length: count }, (_, index) => ({
     carga: (index + 1) * 100,
@@ -616,8 +592,6 @@ function pasteInto(input: HTMLInputElement, text: string) {
 }
 
 describe('the as-found / as-left view never hides where data goes', () => {
-  // PHASED grid rows: 1 Carga, 2 Observação, 3–4 Antes (L1, L2), 5–6 Após.
-
   it('a paste that would reach the hidden phase writes nothing and says why', () => {
     const errorSpy = vi.spyOn(toast, 'error')
     const onRows = vi.fn()
@@ -625,14 +599,12 @@ describe('the as-found / as-left view never hides where data goes', () => {
     useGridLayout()
     fireEvent.click(screen.getByRole('radio', { name: 'Antes do ajuste' }))
 
-    // Four values from "Leitura 1" (antes): antes_1, antes_2, apos_1, apos_2.
     pasteInto(cellInput(3, 0), '7\t8\t9\t10')
     expect(onRows).not.toHaveBeenCalled()
     const [message, options] = errorSpy.mock.lastCall ?? []
     expect(String(message)).toContain('Após o ajuste')
     expect(String(message)).toContain('Nada foi colado')
 
-    // Its action shows both phases.
     act(() => options?.action?.onClick())
     expect(sections()).toEqual(['Antes do ajuste', 'Após o ajuste'])
   })
@@ -665,7 +637,6 @@ describe('the as-found / as-left view never hides where data goes', () => {
       expect(focusBenchPoint('fases', 1, document)).toBe(true)
     })
     expect(sections()).toEqual(['Antes do ajuste', 'Após o ajuste'])
-    // Point 2's first empty reading: Após o ajuste, Leitura 1.
     expect(focused()).toBe(cellInput(5, 1))
   })
 
@@ -711,7 +682,6 @@ describe('the as-found / as-left view never hides where data goes', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Antes do ajuste' }))
     act(() => cellInput(4, 0).focus())
     fireEvent.keyDown(cellInput(4, 0), { key: 'Enter' })
-    // The next point's top, still in this view.
     expect(sections()).toEqual(['Antes do ajuste'])
     expect(focused()).toBe(cellInput(1, 1))
     fireEvent.keyDown(cellInput(4, 1), { key: 'Enter' })
@@ -741,7 +711,6 @@ describe('pasting a sheet laid out like the grid (points across)', () => {
     expect(across?.map((row: Record<string, unknown>) => row.carga)).toEqual([
       1, 2, 3,
     ])
-    // The first reading was put back: nothing of it is left behind.
     expect(across?.[0]).toMatchObject({ l1: null, l2: null })
     expect(screen.getByRole('status').textContent).toContain(
       'Colado com um ponto por coluna da planilha, como na grade: Pontos 1–3 · Carga.',
@@ -756,7 +725,6 @@ describe('pasting a sheet laid out like the grid (points across)', () => {
     const onRows = vi.fn()
     render(<Harness field={WORKSHEET} initial={pointRows(3)} onRows={onRows} />)
     useGridLayout()
-    // 8 values from "Carga": one row per point needs 8 columns (there are 7).
     pasteInto(cellInput(1, 0), '1\t2\t3\t4\t5\t6\t7\t8')
     const rows = onRows.mock.lastCall?.[0]
     expect(rows?.map((row: Record<string, unknown>) => row.carga)).toEqual([
@@ -814,7 +782,6 @@ describe('Tab in the windowed worksheet grid', () => {
     render(<Harness field={WORKSHEET} initial={pointRows(11)} />)
     useGridLayout()
     act(() => cellInput(2, 0).focus())
-    // End: the window's last point, then the row's.
     fireEvent.keyDown(cellInput(2, 0), { key: 'End' })
     fireEvent.keyDown(cellInput(2, 3), { key: 'End' })
     expect(focused()).toBe(cellInput(2, 10))
@@ -876,7 +843,6 @@ describe('readings are never cut', () => {
         .length,
     ).toBeGreaterThan(0)
     const [, ...points] = columnWidths()
-    // 3 points of ≥ 160 px (was 4 × 128, the picker taking 36 of them).
     expect(points).toHaveLength(3)
     for (const width of points) expect(width).toBeGreaterThanOrEqual(160)
     expect(screen.getByText('Pontos 1–3 de 11')).toBeTruthy()
@@ -890,10 +856,8 @@ describe('readings are never cut', () => {
     }))
     render(<Harness field={WORKSHEET} initial={rows} />)
     useGridLayout()
-    // 12 significant digits: 14 characters.
     expect(cellInput(2, 2).value).toBe('-123456,789012')
     const [, ...points] = columnWidths()
-    // 14 mono characters (8,4 px) + the input chrome.
     for (const width of points) {
       expect(width).toBeGreaterThanOrEqual(Math.ceil(14 * 8.4) + 36)
     }

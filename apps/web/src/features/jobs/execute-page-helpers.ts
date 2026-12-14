@@ -36,15 +36,12 @@ import { isAcceptanceAlert, isFormulaAlert } from './bench/bench-alerts'
 const MS_PER_DAY = 1000 * 60 * 60 * 24
 
 export function formatDateForInput(date: Date): string {
-  // Local Y/M/D, not toISOString() — a local-midnight calendar date east of UTC
-  // would otherwise shift to the previous day and record the wrong calibration date.
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
 
-/** A preset whose label is read in the active language each time. */
 function datePreset(
   label: MessageDescriptor,
   getDate: () => Date,
@@ -136,12 +133,6 @@ export function buildInitialCalibrationLocation(
   }
 }
 
-/**
- * The worksheet as the server saved it: the values the bench opens a job
- * with (`ExecuteJobForm`), and the ones the board's submit check judges. One
- * loader, so the two can never check different worksheets. The back-date
- * reason is never persisted: a back-dated job asks for it again.
- */
 export function executionInitialValues(job: JobData): ExecutionFormValues {
   return {
     formData:
@@ -166,8 +157,6 @@ export function executionInitialValues(job: JobData): ExecutionFormValues {
       job.methodSnapshot.dataFields,
       job.calibrationPhaseSnapshot,
     ),
-    // The persisted execution date (saved with the draft); otherwise empty,
-    // so the operator makes a deliberate choice.
     performedAt: job.performedAt
       ? formatDateForInput(new Date(job.performedAt))
       : '',
@@ -176,10 +165,6 @@ export function executionInitialValues(job: JobData): ExecutionFormValues {
   }
 }
 
-/**
- * The required readings and how many hold a value. A reading in a phase
- * marked "not performed" is not required (the submit gate skips it too).
- */
 export function summarizeRequiredFields(
   manualFields: MethodInputField[],
   formData: Record<string, unknown>,
@@ -213,13 +198,6 @@ export function summarizeRequiredFields(
   }
 }
 
-/**
- * Whether "Enviar para revisão" can run, and the ONE thing to say next to it
- * when it cannot. The single source for the save bar: its counter counts the
- * same items (the calibration date, the location and every required reading),
- * and it turns green only when `canSubmit` is true, so the bar never reads
- * "complete" next to a blocker.
- */
 export function executionSubmitGate({
   manualFields,
   formData,
@@ -236,14 +214,11 @@ export function executionSubmitGate({
   missingAssetSpecFields: MethodInputField[]
   calibrationLocation: CalibrationLocationSnapshot
   missingNotPerformedPhaseReasons: CalibrationPhaseBlock[]
-  /** The date input's value ('' when empty). */
   performedAt: string
-  /** Which date field the parsed date rejects (`parseExecutionPerformedAt`). */
   performedAtField: 'performedAt' | 'backdateReason' | null
 }): {
   canSubmit: boolean
   blockedReason: string | null
-  /** The checklist the save bar counts: date + location + required readings. */
   done: number
   total: number
 } {
@@ -310,8 +285,6 @@ export function countExecutionIssues({
   envWarningCount: number
   missingNotPerformedPhaseReasonCount: number
 }) {
-  // The shared alert rule (`bench/bench-alerts.ts`): the board's submit check
-  // lists exactly these.
   const formulaIssueCount =
     Object.values(formulaResults).filter(isFormulaAlert).length
   const acceptanceIssueCount =
@@ -332,11 +305,6 @@ const ENVIRONMENT_QUANTITIES: readonly EnvironmentQuantity[] = [
   'pressure',
 ]
 
-/**
- * The quantities the method/lab set a limit for: approval checks each one
- * against it, so the bench must record all of them. Empty when no limit is
- * configured.
- */
 export function limitedEnvironmentQuantities(
   envLimits: EffectiveLimits | null | undefined,
 ): EnvironmentQuantity[] {
@@ -353,13 +321,6 @@ export function limitedEnvironmentQuantities(
   return limited
 }
 
-/**
- * Whether step 4 shows as done (display only: submission does not depend on
- * it). With limits, every limited quantity is recorded and none is out of its
- * limit: one measurement out of three is not "conditions recorded". Without
- * limits nothing says which conditions the lab tracks, so any recorded
- * quantity counts (a lab that records only temperature is done).
- */
 export function isEnvironmentStepComplete({
   environment,
   envLimits,

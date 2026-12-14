@@ -59,7 +59,6 @@ async function hasActiveContaAzulPollRun(params: {
       .orderBy(desc(integrationSyncRun.createdAt)),
   );
 
-  // TODO(canonicalize-poll-kind-lock): move pollKind out of summary JSONB so this can be filtered by SQL.
   return activeRuns.some((run) => getRunPollKind(run) === params.kind);
 }
 
@@ -108,7 +107,6 @@ export async function runContaAzulScheduledPoll(params: {
   }
 
   const requestedLimit = params.limit ?? DEFAULT_INTEGRATION_SYNC_LIMIT;
-  // The run row, its dispatch event and the RUNNING stamp commit together.
   const runId = await orgDb(params.organizationId).transaction(async (o) => {
     const runId = await createSyncRun(
       {

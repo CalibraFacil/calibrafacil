@@ -53,7 +53,6 @@ import { decisionRuleText, environmentReadings } from './verdict-evidence'
 
 const LINK_CLASS = 'text-link hover:underline'
 
-/** "±0,001786 g" → the value and its unit, as the readout draws them. */
 function splitQuantity(text: string): { value: string; unit?: string } {
   const space = text.indexOf(' ')
   return space > 0
@@ -61,12 +60,10 @@ function splitQuantity(text: string): { value: string; unit?: string } {
     : { value: text }
 }
 
-/** The point with the largest expanded uncertainty ("100 g"), when the table shows U. */
 function largestUncertaintyPoint(table: PointResultsTable | null) {
   if (!table) return null
   let best: { label: string; value: number } | null = null
   for (const row of table.rows) {
-    // The cell is the formatter's text in the UI's language ("0,0018").
     const value = parseNumberInput(row.cells.uncertainty ?? '')
     if (value === null) continue
     if (!best || value > best.value) {
@@ -76,13 +73,6 @@ function largestUncertaintyPoint(table: PointResultsTable | null) {
   return best?.label ?? null
 }
 
-/**
- * The verdict as the first thing in the evidence (principle 9): the one
- * status badge of the verdict and one sentence on what it rests on (the
- * decision rule included), with the largest expanded uncertainty as the
- * page's one hero readout beside it. No tiles, no second list of the same
- * facts: the checks live in the decision card.
- */
 export function JobVerdictSummary({
   job,
   verdict,
@@ -136,10 +126,6 @@ export function JobVerdictSummary({
   )
 }
 
-/**
- * The sentence under the verdict badge, the decision rule included. "Not
- * evaluated" says what the certificate will state instead of a bare warning.
- */
 function verdictSentence(
   level: JobVerdict['level'],
   description: string,
@@ -156,13 +142,6 @@ function verdictSentence(
     : t`${description} O método não declara regra de decisão: vale a aceitação simples.`
 }
 
-/**
- * "Resultados por ponto" (one row per point, the point's verdict when the
- * method judges it), then ONE disclosure with the raw readings, the method's
- * other inputs and every formula as the engine computed it. Without a
- * per-point table (a method that stores none) the raw readings are the
- * evidence and show directly.
- */
 export function JobPointResults({
   review,
   table,
@@ -173,7 +152,6 @@ export function JobPointResults({
   review: JobReviewModel
   table: PointResultsTable | null
   title?: string
-  /** The title when there is no per-point table and the raw readings show. */
   fallbackTitle?: string
   description?: string
 }) {
@@ -268,10 +246,6 @@ export function JobPointResults({
   )
 }
 
-/**
- * The one disclosure under the results: every raw table, the other inputs
- * the method recorded, then each formula's value as stored at the time.
- */
 function RawEvidence({
   review,
   includeReadings,
@@ -374,13 +348,6 @@ function RawEvidence({
   )
 }
 
-/**
- * Rastreabilidade: the standards with their validity at the date the
- * calibration was performed (an open job: today, with a standard that
- * expires soon flagged), the environment, the instrument's frozen
- * specifications and, while the job is executed, the method's acceptance
- * criteria. One framed list, one row per fact.
- */
 export function JobTraceability({
   job,
   review,

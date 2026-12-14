@@ -66,10 +66,6 @@ function spcChartListQueryOptions(input: SpcChartListQueryInput) {
   })
 }
 
-/**
- * Unfiltered first page used for the overview status tiles — the API has no
- * dedicated summary endpoint, so tiles count the (bounded) chart population.
- */
 function spcChartStatusSummaryQueryOptions(organizationId: string) {
   return queryOptions({
     queryKey: spcKeys.summary(organizationId),
@@ -192,7 +188,6 @@ export function useSpcStandardOptionsData({ enabled }: { enabled: boolean }) {
 function invalidateSpcCollections(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: spcKeys.all })
   queryClient.invalidateQueries({ queryKey: spcKeys.summaries })
-  // "Cartas com sinal" in the sidebar reads the dashboard aggregate.
   queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
 }
 

@@ -1,10 +1,6 @@
-// What a recipe is handed, and what it yields. NotificationPayloads has one
-// entry per type of the registry (packages/schemas/src/notification-types.ts):
-// the compiler refuses a registry type without a payload and a recipe.
 import type { NotificationType } from "@calibra-facil/schemas";
 import type { SendNotificationOptions } from "../delivery";
 
-/** The arguments of each notification type, named. */
 export interface NotificationPayloads {
   CALIBRATION_REQUEST_SUBMITTED: { requestId: number };
   CALIBRATION_REQUEST_UNDER_REVIEW: { requestId: number; actorUserId: string };
@@ -114,17 +110,10 @@ export interface NotificationPayloads {
   };
 }
 
-/**
- * Loads what the notification is about, decides who receives it and yields one
- * row per recipient (in-app copy, link, e-mail context), each of the recipe's
- * own `type`. The yield is lazy:
- * the next recipient's reads happen only after the previous row was sent.
- */
 type NotificationRecipe<T extends NotificationType> = (
   payload: NotificationPayloads[T],
 ) => AsyncGenerator<SendNotificationOptions & { type: T }, void, undefined>;
 
-/** The whole table: one recipe per registry type. */
 export type NotificationRecipes = {
   [T in NotificationType]: NotificationRecipe<T>;
 };

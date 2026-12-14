@@ -13,16 +13,6 @@ import { SPC_STATUSES } from "@calibra-facil/schemas/machines";
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * Statistical process control (ISO/IEC 17025 7.7.1): check-standard readings and
- * the control chart per standard and parameter. Response schemas are wire
- * schemas written from what `apps/api/src/domains/quality/routes/spc.ts` returns.
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
 const spcStatusSchema = z.enum(SPC_STATUSES);
 const spcChartTypeSchema = z.enum(["i_mr", "xbar_r", "cusum", "ewma"]);
 export type SpcChartType = z.infer<typeof spcChartTypeSchema>;
@@ -42,12 +32,10 @@ const spcChartParamsSchema = z.object({
 const spcRuleHitSchema = z.object({
   rule: z.string(),
   severity: z.enum(["trending", "out_of_control"]),
-  /** Indices into the evaluated reading sequence (chronological). */
   pointIndices: z.array(z.number()),
   description: z.string(),
 });
 
-/** The engine's last evaluation of a chart (`@calibra-facil/interval-analysis`). */
 const spcEvaluationSchema = z.object({
   engineVersion: z.string(),
   fingerprint: z.string(),
@@ -68,7 +56,6 @@ const spcEvaluationSchema = z.object({
   evaluatedAt: nullableString.optional(),
 });
 
-/** One chart as the overview lists it. */
 const spcChartSchema = z.object({
   id: z.number(),
   standardId: z.number(),
@@ -86,7 +73,6 @@ const spcChartSchema = z.object({
 });
 export type SpcChart = z.infer<typeof spcChartSchema>;
 
-/** The stored `control_chart` row (what create, update and recalculate answer). */
 const spcChartRowSchema = spcChartSchema.omit({ standardName: true }).extend({
   organizationId: z.string(),
   unitId: nullableNumber,
@@ -99,7 +85,6 @@ export const spcChartsListResponseSchema = z.object({
 });
 export type SpcChartsListResponse = z.infer<typeof spcChartsListResponseSchema>;
 
-/** GET /api/spc/charts/:id: the chart row with its standard's name and chronological readings. */
 export const spcChartDetailSchema = spcChartRowSchema.extend({
   standardName: nullableString,
   readings: z.array(
@@ -115,7 +100,6 @@ export const spcChartDetailSchema = spcChartRowSchema.extend({
 });
 export type SpcChartDetail = z.infer<typeof spcChartDetailSchema>;
 
-/** A check-standard reading as the readings list shows it. */
 const spcReadingListItemSchema = z.object({
   id: z.number(),
   standardId: z.number(),
@@ -143,10 +127,6 @@ const spcReadingRowSchema = z.object({
 });
 
 const messageSchema = z.object({ message: z.string() });
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "Cartas de controle";
 

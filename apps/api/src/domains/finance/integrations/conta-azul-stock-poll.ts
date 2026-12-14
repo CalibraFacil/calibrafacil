@@ -25,13 +25,6 @@ const ERP_STOCK_NO_INTEGRATION =
 const ERP_STOCK_REFUSED =
   "A Conta Azul não aceitou o ajuste de estoque. Tente novamente em instantes.";
 
-/**
- * Manual entrada/ajuste for a catalog material bound to a Conta Azul
- * product: sets the ERP product's absolute on-hand quantity (the ERP
- * records the movement as the difference) and refreshes the local
- * snapshot. Stock truth stays in the ERP — this is the one deliberate
- * write path besides the sale-driven decrement.
- */
 export async function adjustMaterialErpStock(params: {
   organizationId: string;
   materialId: number;
@@ -42,7 +35,6 @@ export async function adjustMaterialErpStock(params: {
     throw invalid("invalid_request", "Quantidade de estoque inválida");
   }
 
-  // The lookups share one transaction; the remote call below runs outside it.
   const { integrationRow, record, link } = await orgDb(
     params.organizationId,
   ).transaction(async (o) => {
@@ -118,10 +110,6 @@ export async function adjustMaterialErpStock(params: {
 
     await adapter.setProductStock(remoteEntityId, params.quantity);
   } catch (error) {
-    // A reconnect request carries the fixed pt-BR text of the refresh-failure
-    // policy; a Conta Azul refusal carries the vendor's response text, which
-    // the lab does not get. Anything else (a failed query, a code defect)
-    // bubbles to the error handler: reported, answered as the opaque 500.
     if (error instanceof DomainError) throw error;
     if (isContaAzulReconnectRequiredError(error)) {
       throw conflict("integration_action_required", error.message);
@@ -164,14 +152,6 @@ export async function adjustMaterialErpStock(params: {
   return { stockQuantity: params.quantity, stockSyncedAt };
 }
 
-/**
- * Refresh the local on-hand snapshot (material.stock_quantity) from the ERP
- * for materials bound to Conta Azul products. Stock truth stays remote —
- * saída happens via the exported sale, entrada/ajuste via the explicit
- * stock-adjust action; this poll only mirrors balances for picker badges
- * and the materials list. Stalest snapshots refresh first so every linked
- * material converges even when there are more links than the per-run limit.
- */
 export async function pollContaAzulProductStock(params: {
   integrationId: string;
   organizationId: string;
@@ -238,8 +218,6 @@ export async function pollContaAzulProductStock(params: {
       });
       updatedCount += 1;
     } catch (error) {
-      // The warnings reach the response: a vendor refusal or a failed statement
-      // gets a fixed text, the cause goes to the redacted reporter.
       if (!(error instanceof ContaAzulApiError)) {
         reportServerError(error, {
           surface: "api",

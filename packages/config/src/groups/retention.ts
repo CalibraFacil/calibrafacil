@@ -54,7 +54,6 @@ export const observabilityGroup = defineGroup({
     }),
   },
   derive: (values) => ({
-    /** `environment` label of the error log lines: NODE_ENV. */
     environment: values.nodeEnv,
   }),
 });

@@ -1,17 +1,3 @@
-/**
- * IP address classification for outbound-request safety. Pure (no `node:*`
- * imports) so the schemas that validate a configured URL at save time and the
- * server-side fetch that re-checks it at call time agree on what "private"
- * means.
- *
- * An address is `public` only when it is a globally routable unicast address.
- * Everything else is refused: loopback, RFC 1918, link-local (cloud metadata
- * lives at 169.254.169.254), carrier-grade NAT, unique-local IPv6, multicast,
- * the unspecified address, documentation and benchmarking ranges, and every
- * IPv6 form that wraps an IPv4 address (mapped, NAT64, 6to4), judged by the
- * IPv4 address it carries.
- */
-
 type IpFamily = 4 | 6;
 
 export interface ParsedIp {
@@ -31,8 +17,6 @@ function parseIpv4(text: string): bigint | null {
   if (parts.length !== 4) return null;
   let value = 0n;
   for (const part of parts) {
-    // Decimal only, no leading zeros: "010" is octal to some parsers and
-    // decimal to others, so it is never trusted.
     if (!/^(0|[1-9]\d{0,2})$/.test(part)) return null;
     const octet = Number(part);
     if (octet > 255) return null;
@@ -42,7 +26,7 @@ function parseIpv4(text: string): bigint | null {
 }
 
 function parseIpv6(text: string): bigint | null {
-  if (text.includes("%")) return null; // zone ids are never a public target
+  if (text.includes("%")) return null;
   const doubleColon = text.indexOf("::");
   if (doubleColon !== text.lastIndexOf("::")) return null;
 
@@ -52,7 +36,6 @@ function parseIpv6(text: string): bigint | null {
     const groups: number[] = [];
     for (const [index, piece] of pieces.entries()) {
       if (piece.includes(".")) {
-        // An embedded IPv4 address closes the address.
         if (index !== pieces.length - 1) return null;
         const v4 = parseIpv4(piece);
         if (v4 === null) return null;
@@ -84,7 +67,6 @@ function parseIpv6(text: string): bigint | null {
   return value;
 }
 
-/** Parses an IPv4 or IPv6 literal (brackets allowed); `null` when it is neither. */
 export function parseIp(text: string): ParsedIp | null {
   const bare =
     text.startsWith("[") && text.endsWith("]") ? text.slice(1, -1) : text;
@@ -171,14 +153,12 @@ function low32(value: bigint): ParsedIp {
   return { family: 4, value: value & 0xffff_ffffn };
 }
 
-/** Classifies a parsed address. See the module comment for the policy. */
 export function classifyParsedIp(ip: ParsedIp): IpClassification {
   if (ip.family === 4) {
     const hit = BLOCKED_V4.find((range) => inRange(ip, range));
     return hit ? { kind: "blocked", reason: hit.reason } : { kind: "public" };
   }
 
-  // Wrapped IPv4: the address behind the wrapper decides.
   if (inRange(ip, V6_MAPPED) || inRange(ip, V6_NAT64)) {
     const inner = classifyParsedIp(low32(ip.value));
     return inner.kind === "public"
@@ -202,10 +182,6 @@ export function classifyParsedIp(ip: ParsedIp): IpClassification {
   return { kind: "public" };
 }
 
-/**
- * Classifies an IP literal. A string that is not an IP address is blocked: a
- * resolver that hands back something unparseable is never trusted.
- */
 export function classifyIp(address: string): IpClassification {
   const parsed = parseIp(address);
   if (!parsed) return { kind: "blocked", reason: "not a valid IP address" };
@@ -218,7 +194,6 @@ export interface ParsedCidr {
   readonly prefix: number;
 }
 
-/** `10.0.0.0/24`, `fd00::/8`, or a bare address (a /32 or /128). Else `null`. */
 export function parseCidr(text: string): ParsedCidr | null {
   const [address = "", prefixText, ...rest] = text.split("/");
   if (rest.length > 0) return null;
@@ -242,10 +217,6 @@ export function isIpInCidr(ip: ParsedIp, cidr: ParsedCidr): boolean {
   return ip.value >> shift === cidr.base >> shift;
 }
 
-/**
- * The IPv4 address an IPv6 address wraps (`::ffff:a.b.c.d`, NAT64, 6to4), so an
- * allowlist written for `10.0.0.0/24` also covers `::ffff:10.0.0.5`.
- */
 export function unwrapIpv4(ip: ParsedIp): ParsedIp | null {
   if (ip.family === 4) return null;
   if (inRange(ip, V6_MAPPED) || inRange(ip, V6_NAT64)) return low32(ip.value);

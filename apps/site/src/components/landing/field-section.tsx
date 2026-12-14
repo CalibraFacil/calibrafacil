@@ -25,19 +25,8 @@ import {
 import { Frame, Shot } from "./shot";
 import { portalCertificateShot, portalShot } from "./shots";
 
-/*
- * The portal as a product band: the statement, the client's list of
- * instruments at the column's full width (the same customer and balance as
- * the record above), then three cards, each with a small real visual: the
- * portal's own certificate row, the desktop app's offline state in its own
- * words, and the database policy that keeps laboratories apart.
- */
-
 const ISOLATION_URL = `${REPOSITORY_URL}/blob/main/docs/architecture/org-bound-db.md`;
 
-// apps/web/src/runtime/sync-status.tsx: what the desktop keeps working
-// without a connection, and the sentence it shows meanwhile, in the words
-// the app's catalogs give them.
 const OFFLINE_AREAS = [
   msg`Calibrações`,
   msg`Ordens de serviço`,
@@ -46,8 +35,6 @@ const OFFLINE_AREAS = [
 ];
 const OFFLINE_STATUS = msg`Modo offline. Alterações locais serão sincronizadas quando a conexão voltar.`;
 
-// The generated policy on calibration_job (packages/db/sql/schema-extras.sql),
-// word for word, wrapped only at its spaces.
 const POLICY = `CREATE POLICY tenant_isolation
   ON public."calibration_job"
   AS PERMISSIVE FOR ALL TO calibra_app
@@ -56,7 +43,6 @@ const POLICY = `CREATE POLICY tenant_isolation
       'calibra.organization_id', true),
     '')::text)`;
 
-/** The one preview style of the three cards: a labelled header, a body. */
 function Preview({
   icon,
   label,
@@ -190,7 +176,6 @@ export function FieldSection() {
 
         <figure {...reveal(1)} className="m-0 mt-12 sm:mt-14">
           <Frame>
-            {/* A tablet's capture is the table's own 680px, centred. */}
             <Shot
               spec={portalShot()}
               className="sm:max-lg:mx-auto sm:max-lg:w-[680px]"

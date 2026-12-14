@@ -13,7 +13,5 @@ export function measure(name: string, startMark: string, endMark: string) {
 
   try {
     window.performance.measure(name, startMark, endMark)
-  } catch {
-    // Marks may not exist in edge navigation cases.
-  }
+  } catch {}
 }

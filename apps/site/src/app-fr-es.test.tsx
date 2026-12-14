@@ -5,12 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import { render, renderHead } from "./entry-server";
 
-/*
- * The French (/fr/) and Spanish (/es/) pages, as scripts/prerender.mjs renders
- * them. Their own file: rendering activates the page's language for the whole
- * module, and app.test.tsx asserts pt-BR.
- */
-
 const SITE = "https://calibrafacil.com";
 const FR = await render("home", "fr-CA");
 const FR_HEAD = await renderHead("home", "fr-CA", SITE);
@@ -131,14 +125,12 @@ function publicFile(path: string): Buffer {
   );
 }
 
-/** A lossless WebP's size, from its VP8L header (what capture-shots.mjs writes). */
 function webpSize(file: Buffer): { width: number; height: number } | null {
   if (file.toString("ascii", 12, 16) !== "VP8L") return null;
   const bits = file.readUInt32LE(21);
   return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
 }
 
-/** Each <img> and <source> of the page's pictures: its larger file and size. */
 function pictures(markup: string) {
   return [...markup.matchAll(/<(?:img|source)\s[^>]*>/g)].flatMap((match) => {
     const tag = match[0];

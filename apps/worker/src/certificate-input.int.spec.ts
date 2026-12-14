@@ -41,22 +41,6 @@ import { fetchCertificateJobData } from "@calibra-facil/jobs-core/certificate/fe
 import { isRecord } from "@calibra-facil/shared/record";
 import { resolveAccreditationScheme } from "@calibra-facil/shared/accreditation";
 
-/**
- * Real-DB integration tier for the frozen certificate input (ISO/IEC 17025
- * §7.8: the report reflects the approved record).
- *
- *   REQ-CIN-1  parity: the frozen document is exactly what the legacy live
- *              assembly produces on a seeded job (same render input)
- *   REQ-CIN-2  the worker renders from the frozen input and never reads the
- *              lab, signatory, customer or asset again; a job without one
- *              keeps rendering through the legacy live path, flagged as such
- *   REQ-CIN-4  re-rendering the same frozen input gives byte-identical render
- *              data, and the hash of what the template was handed is recorded
- *
- * Stubbed: the network (Gotenberg) and the image storage; the DB, the status
- * transitions and the write-once snapshot are real.
- */
-
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn(async () => undefined),
 }));
@@ -86,7 +70,6 @@ async function readTestImage(key: string): Promise<Uint8Array | null> {
   return null;
 }
 
-/** The HTML handed to Gotenberg, one entry per render. */
 function stubGotenberg(rendered: string[]) {
   const realFetch = globalThis.fetch;
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
@@ -108,7 +91,6 @@ function makeEnv(): Env {
   return { ...makeTestEnv(), GOTENBERG_URL };
 }
 
-// ---- row readers (no `as`) ----
 function toRows(result: unknown): unknown[] {
   if (result && typeof result === "object" && "rows" in result) {
     const inner = Reflect.get(result, "rows");
@@ -142,7 +124,6 @@ async function snapshots(jobId: number) {
   }));
 }
 
-/** An approved job whose approval froze its input, with the lab accredited. */
 async function seedApprovedJob(
   options: {
     freeze?: boolean;
@@ -167,7 +148,6 @@ async function seedApprovedJob(
       accreditationBody: "Cgcre",
       accreditationActive: true,
       accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
-      // valid when the job was approved (2026-01-01), long gone at render time
       accreditationValidUntil: new Date("2026-02-01T00:00:00.000Z"),
       city: "Curitiba",
       state: "PR",
@@ -186,8 +166,6 @@ async function seedApprovedJob(
     .update(user)
     .set({ name: "Ana Aprovadora" })
     .where(eq(user.id, USER_ID));
-  // C1: the title under the signature is the approver's authorized-signatory
-  // record's, not the lab profile's technical-manager title.
   await withStatusRepair((tx) =>
     tx.insert(authorizedSignatory).values({
       organizationId: org.orgId,
@@ -198,15 +176,10 @@ async function seedApprovedJob(
     }),
   );
   if (freeze) await freezeJob(job.jobId, org.orgId);
-  // Released after the fact: a superseded job is frozen content, so it is moved last.
   if (options.status) await setJobStatus(job.jobId, options.status);
   return { org, job };
 }
 
-/**
- * What the approval command does for a job: read the images, freeze the input
- * and record its hash on the approve audit event.
- */
 async function freezeJob(jobId: number, organizationId: string) {
   const [row] = await db
     .select()
@@ -230,7 +203,6 @@ async function freezeJob(jobId: number, organizationId: string) {
   return frozen;
 }
 
-/** The approve audit event: with the frozen input's hash (since 0120), or without. */
 async function recordApproval(
   jobId: number,
   organizationId: string,
@@ -250,7 +222,6 @@ async function recordApproval(
   });
 }
 
-/** The lab, the signatory, the customer and the asset change after the approval. */
 async function changeEverythingAfterApproval(
   organizationId: string,
   customerId: number,
@@ -308,15 +279,11 @@ describe("REQ-CIN-2: the worker renders from the frozen certificate input", () =
     expect(await jobStatus(job.jobId)).toBe("APPROVED");
     expect(rendered).toHaveLength(1);
     const html = rendered[0] ?? "";
-    // what was approved...
     expect(html).toContain("Laboratório Aprovado");
     expect(html).toContain("Cliente Aprovado SA");
     expect(html).toContain("Ana Aprovadora");
-    // C1: the signatory's title is the authorized-signatory record's as it was
-    // at approval; the lab profile's manager title is not printed under it
     expect(html).toContain("Signatária Autorizada Original");
     expect(html).not.toContain("Gerente Técnica Original");
-    // ...and none of what changed since
     expect(html).not.toContain("Laboratório Renomeado");
     expect(html).not.toContain("Cliente Renomeado Ltda");
     expect(html).not.toContain("Bruno Substituto");
@@ -328,13 +295,9 @@ describe("REQ-CIN-2: the worker renders from the frozen certificate input", () =
     expect(field(field(data, "lab"), "name")).toBe("Laboratório Aprovado");
     expect(field(field(data, "customer"), "name")).toBe("Cliente Aprovado SA");
     expect(field(field(data, "signatory"), "name")).toBe("Ana Aprovadora");
-    // the seal decision was taken at approval (2026-01-01, inside the
-    // vigência), not at render time (after it ended)
     expect(field(data, "accredited")).toBe(true);
   });
 
-  // Q42: the seal the PDF carries is the frozen decision, even when the lab's
-  // live fields (accredited, in vigência, method in scope) would seal it.
   async function renderWithScopeVerdict(status: string) {
     const rendered: string[] = [];
     stubGotenberg(rendered);
@@ -345,7 +308,6 @@ describe("REQ-CIN-2: the worker renders from the frozen certificate input", () =
           WHERE id = ${job.jobId}`,
     );
     await freezeJob(job.jobId, org.orgId);
-    // The lab is fully eligible at render time: vigência open, accreditation on.
     await db
       .update(organization)
       .set({
@@ -468,8 +430,6 @@ describe("REQ-CIN-2: the worker renders from the frozen certificate input", () =
       }),
     ).rejects.toThrow(/sha256 mismatch/);
 
-    // Nothing was issued from it, and the job is rejected with the reason
-    // recorded rather than stranded in GENERATING_PDF.
     expect(await jobStatus(job.jobId)).toBe("RENDER_FAILED");
     expect(await snapshots(job.jobId)).toHaveLength(0);
   });
@@ -579,7 +539,6 @@ describe("REQ-CIN-2: a post-0120 approval is never rendered through the live pat
       userId: USER_ID,
     });
 
-    // still SUPERSEDED, refreshed (not re-issued)
     expect(await jobStatus(job.jobId)).toBe("SUPERSEDED");
     const actions = (
       toRows(
@@ -654,14 +613,11 @@ describe("REQ-CIN-4: re-rendering the same frozen input is reproducible", () => 
     });
     const [first] = await snapshots(job.jobId);
 
-    // a later re-render (dead-letter recovery, retry): the job is put back in
-    // the state the worker acts on, the lab changed, the clock moved on
     await changeEverythingAfterApproval(org.orgId, job.customerId);
     await db.transaction(async (tx) => {
       await tx.execute(
         sql`select set_config('calibra.allow_audit_rewrite', 'on', true)`,
       );
-      // The snapshot's lifecycle events reference it (RESTRICT): they go first.
       await tx.execute(
         sql`DELETE FROM issued_certificate_status_event WHERE job_id = ${job.jobId}`,
       );
@@ -709,11 +665,6 @@ describe("REQ-CIN-4: re-rendering the same frozen input is reproducible", () => 
 });
 
 describe("roadmap 2 C1/C2: certificates already issued re-render as they always did", () => {
-  /**
-   * Rewrites the frozen input of a job into the shape an approval made BEFORE
-   * C1/C2 stored: layout 1.0.0, none of the C1/C2 decisions. The approval audit
-   * row records the new hash, as the approval did.
-   */
   async function downgradeToPreC1C2Input(jobId: number) {
     const [row] = await db
       .select()
@@ -753,7 +704,6 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
   const OLD_COVERAGE =
     "que para uma distribuição t com os graus de liberdade efetivos indicados corresponde a uma probabilidade de abrangência de aproximadamente 95 %.";
 
-  /** The standards as a lab recorded them before C2: a provider NAMED in free text. */
   async function seedFreeTextStandards(jobId: number) {
     await db.execute(
       sql`UPDATE calibration_job
@@ -774,7 +724,6 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     );
   }
 
-  /** A certificate for this job was issued before: its event is on record. */
   async function markAlreadyIssued(jobId: number, organizationId: string) {
     await appendJobEvent(db, {
       action: "certificate_generated",
@@ -791,7 +740,6 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     });
   }
 
-  /** An approval made before C2, with free-text standards: frozen 1.0.0, or no frozen input at all. */
   async function seedPreC1C2Job(path: "frozen" | "legacy_live") {
     const { org, job } = await seedApprovedJob({ freeze: false });
     await seedFreeTextStandards(job.jobId);
@@ -848,7 +796,6 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
 
     const { html, layoutVersion } = await renderOnce(job.jobId);
 
-    // the statements it was issued with
     expect(html).toContain(FREE_TEXT_SENTENCE);
     expect(html).toContain("calibrados por Laboratório RBC.");
     expect(html).toContain("Gerente Técnica Original");
@@ -856,7 +803,6 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     expect(html).not.toContain("Laboratório calibrador");
     expect(layoutVersion).toBe("1.0.0");
 
-    // and the very layout data the legacy rules build from that input
     const expected = buildCertificateLayoutData(frozen.job, {
       contentRules: "legacy",
       accredited: frozen.seal.accredited,
@@ -917,7 +863,6 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     expect(html).not.toContain(
       "graus de liberdade efetivos indicados corresponde",
     );
-    // The seeded standards carry free-text providers only: nothing is asserted.
     expect(html).not.toContain("metrologicamente rastreáveis");
     const result = await db.execute(
       sql`SELECT layout_version FROM issued_certificate_snapshot WHERE job_id = ${job.jobId}`,
@@ -928,8 +873,6 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
 
 describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly", () => {
   it("REQ-CIN-1 [HIGH RISK] on a seeded job the legacy live read and the frozen document hand the template identical render data", async () => {
-    // a rich graph: logo and signature images, a linked service order, an
-    // amendment chain
     const org = await seedOrg({ orgId: "org-1", userId: USER_ID });
     const original = await seedIssuableJob({
       organizationId: org.orgId,
@@ -1014,7 +957,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       linkedByUserId: USER_ID,
     });
 
-    // legacy: the worker's live read, as it ran before the frozen input
     const client = new Client({
       connectionString: process.env.DATABASE_URL,
       types: utcTimestampTypes,
@@ -1027,17 +969,10 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     }).finally(() => client.end());
     if (!legacy) throw new Error("legacy read found no job");
 
-    // frozen: what the approval writes
     const { input } = await freezeJob(job.jobId, org.orgId);
 
-    // the assembled data is the same, field for field (instants as ISO strings)
-    // (the C1/C2 decisions — signatory, calibrating body, traceability — exist
-    // only in the frozen document, by design; they are asserted separately)
     const { signatory, calibratingBody, traceability, ...assembled } =
       input.job;
-    // The accrediting body (#416) is read at approval only: the legacy live
-    // read leaves it out, since a job approved before the input existed was
-    // issued as Cgcre. Both name the same scheme, so both print the same.
     const { accreditationBodyCode, ...frozenLab } = assembled.lab;
     expect(accreditationBodyCode).toBe("cgcre");
     expect(legacy.lab).not.toHaveProperty("accreditationBodyCode");
@@ -1055,7 +990,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     expect(input.job.lab.logo).toBe(dataUrl(LOGO_BYTES));
     expect(input.job.approverSignatureUrl).toBe(dataUrl(SIGNATURE_BYTES));
 
-    // ...and so is what the template is handed
     const fromLegacy = buildCertificateLayoutData(legacy, {
       qrCodeDataUrl: null,
     });
@@ -1065,9 +999,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       verificationUrl: input.verificationUrl,
     });
     expect(fromLegacy.ok).toBe(true);
-    // Apart from the body the frozen layout names (#416; Cgcre, which prints
-    // byte-identically to a layout without it, see
-    // packages/jobs-core/src/certificate/cgcre-output.golden.spec.ts).
     if (!fromFrozen.ok) throw new Error("the frozen layout must build");
     expect(fromFrozen.data.lab).toMatchObject({
       accreditationBodyCode: "cgcre",
@@ -1080,10 +1011,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       fromLegacy,
     );
 
-    // The input is frozen at layout 1.1.0: under ITS rules the template is
-    // handed the same data as the live read except for exactly the C1/C2
-    // statements (coverage sentence, traceability, the signatory's title, the
-    // calibrating body, and the header's CNPJ printed formatted).
     expect(input.layout.version).toBe("1.1.0");
     expect(certificateContentRulesFor(input.layout.version)).toBe("current");
     const fromFrozenCurrent = buildCertificateLayoutData(input.job, {
@@ -1120,7 +1047,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
   });
 });
 
-/** Layout data without the accrediting body the frozen input names (#416). */
 function withoutBody<T extends { lab: object }>(data: T): T {
   const lab: Record<string, unknown> = { ...data.lab };
   delete lab.accreditationBodyCode;

@@ -2,19 +2,6 @@ import type { OrgDb } from "@calibra-facil/db/for-org";
 import { assetOotEvent, assetOotAuditLog } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 
-/**
- * Asset OOT event (ISO/IEC 17025 7.10). When a job is approved
- * with a NON_CONFORMING as-found verdict, the customer-facing event and its
- * first audit entry are written INSIDE the approval's own transaction: an
- * approval cannot commit without the event, and the event cannot
- * exist without the approval. "Never lost, never without audit"
- * is therefore met by atomicity, not by retries.
- *
- * The customer alert (in-app + e-mail) is not a database write: it is staged
- * as an `ASSET_OOT_NOTIFICATION` queue job in the same transaction and
- * delivered after the commit (packages/jobs-core, `approval-notifications.ts`).
- */
-
 export type AssetOotEventInput = {
   jobId: number;
   assetId: number;
@@ -22,27 +9,10 @@ export type AssetOotEventInput = {
   labOrganizationId: string;
   detectedAt: Date;
   actorUserId: string;
-  /**
-   * Set by the nightly reconciler when it writes an event the approval did not
-   * (an approval that predates the transactional write, or one that crashed
-   * before it): the audit entry says so.
-   */
   reconciled?: boolean;
-  /**
-   * The decision rule the as-found non-conformity was judged by ("undeclared": the
-   * method declares none, judged by simple acceptance).
-   * Recorded on the audit entry with the event.
-   */
   decisionRule?: string;
 };
 
-/**
- * Insert the event and its `create` audit entry on `o` (the caller's
- * transaction). Idempotent per job (the `job_id` unique key): a second call for
- * the same job writes nothing and returns null, so a re-approval after a
- * rejection cycle neither duplicates the event nor re-notifies the customer.
- * Any failure throws, which rolls the caller's transaction back.
- */
 export async function recordAssetOotEvent(
   o: OrgDb,
   params: AssetOotEventInput,
@@ -79,13 +49,6 @@ export async function recordAssetOotEvent(
   return { eventId: row.id };
 }
 
-/**
- * Undo `recordAssetOotEvent` for an approval that is being reverted before it
- * was released (the certificate job could not be dispatched, in-process
- * dispatch only): the job returns to REVIEW, so the customer-facing event must
- * not outlive it. The audit trail is append-only and keeps the `create` entry;
- * a `withdraw` entry says why the event is gone.
- */
 export async function withdrawAssetOotEvent(
   o: OrgDb,
   params: {

@@ -45,7 +45,6 @@ describe("withSpread", () => {
   });
 
   it("removes exact standard deviations and keeps already-irrational ones", () => {
-    // 200, 200.0002 x2, 200.0001, 200: s is exactly 0.0001.
     expect(
       hasExactStandardDeviation(
         [200, 200.0002, 200.0002, 200.0001, 200],

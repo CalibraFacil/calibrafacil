@@ -25,24 +25,6 @@ import { startInterfaceTour } from './interface-tour'
 import { useActivationChecklist } from './queries'
 import { buildActivationChecklistView, type ActivationStepView } from './steps'
 
-/**
- * What is left before this laboratory can issue its first certificate.
- *
- * Lives at the top of the dashboard rather than gating it. A lab must be able
- * to explore, and a technical manager who already knows what a padrão de
- * referência is should be able to ignore this entirely and go straight to the
- * module. Nothing here blocks a route.
- *
- * The open steps carry the weight — a row each, with the destination and a
- * one-line reason — and the finished ones fold into a "N concluídas"
- * disclosure. A laboratory five steps in should read the one thing it still
- * owes, not five sentences about work it already did.
- *
- * It disappears on its own once the first certificate is issued. Until then it
- * can be dismissed per user, because one person collapsing it should not hide
- * it from a colleague who is still working through the same list.
- */
-
 function dismissalKey(organizationId: string) {
   return `calibra:onboarding-dismissed:${organizationId}`
 }
@@ -52,7 +34,6 @@ function readDismissed(organizationId: string): boolean {
   try {
     return window.localStorage.getItem(dismissalKey(organizationId)) === 'true'
   } catch {
-    // Private mode or a blocked store: showing the checklist is the safe side.
     return false
   }
 }
@@ -62,7 +43,6 @@ export function ActivationChecklist({
 }: {
   organizationId: string
 }) {
-  // Read once at mount through the initialiser rather than an effect.
   const [dismissed, setDismissed] = useState(() =>
     readDismissed(organizationId),
   )
@@ -77,9 +57,7 @@ export function ActivationChecklist({
     setDismissed(true)
     try {
       window.localStorage.setItem(dismissalKey(organizationId), 'true')
-    } catch {
-      // Losing the preference only means it shows again. Not worth reporting.
-    }
+    } catch {}
   }
 
   const remainingCount = view.totalCount - view.completedCount
@@ -104,10 +82,7 @@ export function ActivationChecklist({
             </p>
           </div>
         </div>
-        {/* Negative margins pull the ghost padding out to the panel edge. */}
         <div className="-me-2 -mt-1 flex shrink-0 items-center gap-1">
-          {/* The tour points at the sidebar, which a phone keeps closed:
-              offered where it has something to show. */}
           <Button
             variant="ghost"
             size="sm"
@@ -137,8 +112,6 @@ export function ActivationChecklist({
         })}
         className={cn(
           'mt-4 grid gap-2',
-          // A laboratory on day one has all six open; stacking those full
-          // width leaves a column of near-empty rows on a desktop.
           view.remaining.length > 1 && 'md:grid-cols-2',
         )}
       >
@@ -177,7 +150,6 @@ export function ActivationChecklist({
   )
 }
 
-/** Inset surface shared by the open steps, tactile only when it is a link. */
 const OPEN_STEP_CLASS =
   'flex h-full min-h-11 items-start gap-3 rounded-lg border px-3 py-2.5'
 
@@ -212,8 +184,6 @@ function OpenStep({ step }: { step: ActivationStepView }) {
     </span>
   )
 
-  // A blocked step is not a failure and is not a dead link: it states what
-  // comes first and sits back until that is done.
   if (step.locked) {
     return (
       <li className={cn(OPEN_STEP_CLASS, 'border-dashed bg-transparent')}>
@@ -236,8 +206,6 @@ function OpenStep({ step }: { step: ActivationStepView }) {
       >
         {marker}
         {body}
-        {/* Always drawn, never hover-only: on a phone there is no hover, and
-            this is the one affordance that says the row opens a screen. */}
         <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
       </Link>
     </li>

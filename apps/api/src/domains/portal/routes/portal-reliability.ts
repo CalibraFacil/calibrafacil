@@ -1,5 +1,3 @@
-// The portal's fleet reliability analytics and out-of-tolerance impact assessments.
-
 import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { createRouter } from "../../../server/router";
@@ -36,11 +34,6 @@ import { invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
-/**
- * Portal routes - endpoints specific to the client portal.
- * These routes handle client-facing functionality.
- * Uses Portal auth (portal_session cookie) for authentication.
- */
 const PREFIX = "/api/portal";
 
 export const portalReliabilityRouter = createRouter<{
@@ -48,14 +41,6 @@ export const portalReliabilityRouter = createRouter<{
   Bindings: R2Env;
 }>();
 
-// =========================================================================
-// GET /analytics/fleet - fleet reliability analytics
-// =========================================================================
-// Aggregates the lab-computed as-found verdicts (never recomputed here —
-// ISO/IEC 17025 §7.8.6 / ILAC-G8): OOT rate trend, per-type breakdown and
-// worst offenders. Rates use KNOWN cycles only; the UNKNOWN share and the
-// LEGAL-regime exclusion are always reported so nothing is overstated.
-// =========================================================================
 mount(
   portalReliabilityRouter,
   PREFIX,
@@ -167,8 +152,6 @@ mount(
           assetName: asset.name,
           jobId: assetOotEvent.jobId,
           jobIdentifier: calibrationJob.jobId,
-          // Suspect-window default (ISO 9001 §7.1.5.2 guidance): last
-          // known-good as-found calibration before the failing one.
           suggestedPeriodStart: sql<string | null>`(
               select max(cj2.approved_at) from calibration_job cj2
               where cj2.asset_id = ${assetOotEvent.assetId}
@@ -204,12 +187,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /oot-events/:id/assessment - record the customer's impact assessment
-// =========================================================================
-// ISO 9001:2015 §7.1.5.2 / IATF 16949 §7.1.5.2.1. The record is the
-// CUSTOMER'S own audit evidence — append-only with actor/ip/user-agent.
-// =========================================================================
 mount(
   portalReliabilityRouter,
   PREFIX,
@@ -285,7 +262,6 @@ mount(
             userAgent: ctx.actor.userAgent ?? null,
           })
           .returning();
-        // Never report a success without the row.
         if (!assessment)
           throw new Error("OOT assessment insert returned no row");
 

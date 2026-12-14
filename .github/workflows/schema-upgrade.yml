@@ -1,19 +1,10 @@
 name: Schema upgrade
 
-# The upgrade path is tested, not only a fresh install.
-#
-# A database bootstrapped by the previous release (N-1) is upgraded by this commit
-# (db:bootstrap on an existing database applies the pending migrations), and its
-# schema is compared with a database bootstrapped fresh by this commit (schema.ts +
-# sql/schema-extras.sql), object by object. Any difference (a migration that schema.ts or the extras do
-# not reproduce, or the reverse: a CHECK, trigger, grant, policy or index that
-# exists on one side only) fails the job.
 on:
   pull_request:
     branches: [main]
     paths:
       - "packages/db/**"
-      # drizzle-kit and esbuild versions (bootstrap pushes the schema with them)
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - ".github/workflows/schema-upgrade.yml"
@@ -104,9 +95,6 @@ jobs:
 
       - name: Compare the two schemas
         run: |
-          # packages/db/scripts/schema-snapshot.sql: one sorted line per column,
-          # constraint, index, trigger, function, policy and grant, so column order
-          # (a migration's ADD COLUMN appends) does not count as a difference.
           for db in upgraded fresh; do
             psql -h 127.0.0.1 -U postgres -d "$db" -X -q \
               -f packages/db/scripts/schema-snapshot.sql > "/tmp/$db.txt"

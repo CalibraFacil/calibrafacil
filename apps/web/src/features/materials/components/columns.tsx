@@ -38,7 +38,6 @@ export function formatMaterialMoney(
   return formatFinanceMoney(valueInCents, currency)
 }
 
-/** The stock cell: a balance, "Sem saldo" or nothing when stock is not tracked. */
 export function MaterialStock({ material }: { material: Material }) {
   if (!material.controlsStock) {
     return <span className="text-muted-foreground/72">{t`Não controla`}</span>
@@ -70,7 +69,6 @@ export function MaterialStatusBadge({ isActive }: { isActive: boolean }) {
 
 export const materialsColumns: ColumnDef<Material>[] = [
   {
-    // One line per material (a register); the description is on its page.
     accessorKey: 'name',
     header: () => t`Material`,
     meta: columnFit({ flex: 'full' }),
@@ -79,8 +77,6 @@ export const materialsColumns: ColumnDef<Material>[] = [
         <Link
           to="/dashboard/materials/$id/edit"
           params={{ id: String(row.original.id) }}
-          // The row is the tab stop (Enter opens it); the link stays for
-          // Cmd/Ctrl-click and a new tab.
           tabIndex={-1}
           className="font-medium hover:underline"
         >
@@ -130,7 +126,6 @@ export const materialsColumns: ColumnDef<Material>[] = [
   {
     accessorKey: 'isActive',
     header: () => t`Status`,
-    // A badge off the text baseline keeps the 40 px row.
     meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <MaterialStatusBadge isActive={row.original.isActive} />,
   },

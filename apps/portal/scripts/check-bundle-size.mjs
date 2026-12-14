@@ -12,20 +12,6 @@ import {
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(scriptDir, "..", "dist");
 
-// Budgets sit ~2-5% above the measured sizes. The initial graph (everything
-// index.html loads before any route code runs) measures 649 KiB raw / 198 KiB
-// gzip since the coss/ui move (the toast provider loads lazily); what is in it: React + ReactDOM 185 KiB, the portal's contracts (Zod,
-// the portal response schemas and the request schemas of @calibra-facil/schemas)
-// 211 KiB, Better Auth's client 64 KiB, TanStack Router 48 KiB, TanStack Query's
-// core and React bindings, the app entry 35 KiB, clsx/tailwind-merge/cva 28 KiB, the rest small
-// route shells. Importing the contracts barrel instead of
-// `@calibra-facil/contracts/portal-client` would add the lab app's own schemas
-// (lint forbids the barrel here). A regression that pulls recharts, motion or the shader panel
-// back into the initial graph fails here, and so does a bundle that grows
-// past these numbers: raise them in the PR that adds the dependency, naming it.
-// Lingui (i18n) raised the measure to 667 KiB raw / 205 KiB gzip: @lingui/core,
-// @calibra-facil/i18n's locale activation and the message descriptors that
-// replace the inline pt-BR text; the catalogs themselves load lazily.
 const initialJsBudget = Number(
   process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS ?? 700_000,
 );
@@ -35,32 +21,16 @@ const initialJsGzipBudget = Number(
 const entryJsBudget = Number(
   process.env.PORTAL_BUNDLE_BUDGET_ENTRY_JS ?? 135_000,
 );
-// The coss/ui primitives style every state through data-attribute variants
-// (data-[open], data-[highlighted], data-[disabled], in/out transitions), so
-// the stylesheet grew from ~124 to ~215 KiB raw (~19 -> ~30 KiB gzip) with the
-// components the portal never renders excluded (styles.css). The portal
-// restructure added the stage tracker (Pedidos and the status card) and the
-// pdf.js preview's frame (Documentos) to it: ~220 KiB, ~2% headroom.
 const cssBudget = Number(process.env.PORTAL_BUNDLE_BUDGET_CSS ?? 230_000);
 const jsChunkBudget = Number(
   process.env.PORTAL_BUNDLE_BUDGET_JS_CHUNK ?? 320_000,
 );
-// Chunks that only chart/decorative screens may fetch.
-// pdf.js (the certificate preview, `@calibra-facil/ui/pdf-preview`) is one
-// library that does not split; it loads only when a preview first mounts, so
-// it gets a ceiling of its own instead of the generic chunk budget and may
-// never reach the initial graph (forbidden below).
 const lazyChunkBudgets = [
   {
     prefix: "pdf-runtime",
     budget: Number(process.env.PORTAL_BUNDLE_BUDGET_PDF_CHUNK ?? 460_000),
   },
 ];
-// pdf.js parses in a Web Worker, emitted as its own module file
-// (`pdf.worker.min-*.mjs`, ~1.21 MiB raw). It is fetched only when a
-// certificate preview first renders, after `pdf-runtime`; the generic scan
-// above reads `.js` chunks only, so the worker gets its own ceiling here
-// (~3% above the measured size) and may never be referenced by index.html.
 const lazyWorkerBudgets = [
   {
     prefix: "pdf.worker",

@@ -4,10 +4,6 @@ import { sendCommandsOverNetwork } from "./network-transport";
 import { sendCommandsOverSerial } from "./serial-transport";
 import { sendCommandsOverUsb } from "./usb-transport";
 
-/**
- * Send printer commands (ZPL/TSPL — opaque bytes here) to a printer using the
- * transport described by its profile. Returns the number of bytes written.
- */
 export async function sendToPrinter(
   profile: PrinterProfile,
   commands: string,

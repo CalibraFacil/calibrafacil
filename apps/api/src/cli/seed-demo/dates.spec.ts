@@ -17,7 +17,6 @@ const SPEC = {
   windowDays: 90,
 };
 
-// A Wednesday in the middle of a month, a Monday morning, and the 1st (a Sunday).
 const MIDWEEK = new Date("2026-10-14T18:00:00.000Z");
 const MONDAY_MORNING = new Date("2026-10-12T12:00:00.000Z");
 const FIRST_OF_MONTH = new Date("2026-02-01T15:00:00.000Z");
@@ -98,7 +97,6 @@ describe("toWorkingTime", () => {
 
 describe("labTimeOnDay", () => {
   it("builds a due date at a fixed lab hour", () => {
-    // 12:00 on the lab clock (UTC-3) is 15:00 UTC.
     expect(labTimeOnDay(MIDWEEK, 2, 12).toISOString()).toBe(
       "2026-10-16T15:00:00.000Z",
     );

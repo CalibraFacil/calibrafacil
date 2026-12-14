@@ -24,13 +24,11 @@ export type PanelItem = {
   icon: LucideIcon
   active: boolean
   count?: NavCount
-  /** Off on a disconnected desktop (the page or its filter needs the cloud). */
   unavailable?: boolean
   tourId?: string
 }
 
 export type PanelGroup = {
-  /** No label for the module's own home entries at the top. */
   label?: string
   items: readonly PanelItem[]
 }
@@ -43,10 +41,6 @@ export type PanelRecord = {
   pinned: boolean
 }
 
-// The row of a coss sidebar menu (`SidebarMenuButton`, default size: 32 px,
-// 14 px text, rounded-lg), drawn here because that component needs the
-// SidebarProvider the two-tier shell does not use. The selected row takes the
-// brand tint (decision D1: blue marks selection).
 const ROW =
   'flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-4 [&>svg]:shrink-0'
 
@@ -102,11 +96,6 @@ function PanelRow({
   )
 }
 
-/**
- * A labelled list of the panel. Not a heading: the panel sits before the
- * page's `h1` in the document, so headings here would open the outline
- * with navigation. The list is named by its label instead.
- */
 function PanelSection({
   label,
   className,
@@ -175,11 +164,6 @@ function RecordRow({
   )
 }
 
-/**
- * The search control of the panel and of the rail's compact foot: a coss
- * outline button with its shortcut. The label is one word so it never
- * truncates in 240 px next to "Novo".
- */
 export function SearchButton({
   shortcut,
   onSearch,
@@ -187,7 +171,6 @@ export function SearchButton({
 }: {
   shortcut: string
   onSearch: () => void
-  /** Icon only (the rail, while the panel is hidden). */
   compact?: boolean
 }) {
   const keyshortcuts = shortcut === '⌘K' ? 'Meta+K' : 'Control+K'
@@ -224,11 +207,6 @@ export function SearchButton({
   )
 }
 
-/**
- * The 240 px views panel of the active module (spec §2.1): search and create
- * at the top, then queues with live counts, registers, Fixados and Recentes,
- * and the laboratory/unit scope at the foot.
- */
 export function ViewsPanel({
   title,
   groups,

@@ -14,13 +14,8 @@ import {
   EngineVersion,
 } from "@/components/mdx/engine-version";
 
-// Code blocks, tables and display equations are the scroll regions of
-// components/mdx/scroll-regions.tsx; their accessible name is counted per page
-// at compile time (lib/rehype-region-labels.ts) and passed down as
-// `data-region-label`.
 type Labelled<T> = T & { "data-region-label"?: string };
 
-// Only a display equation is a region: every other span stays a plain element.
 function Span({
   "data-region-label": label,
   ...props

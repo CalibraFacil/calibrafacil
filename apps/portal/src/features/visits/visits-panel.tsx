@@ -57,10 +57,6 @@ type WindowDraft = {
 const EMPTY_WINDOW: WindowDraft = { date: "", period: "ANY" };
 const MAX_WINDOWS = 3;
 
-/**
- * Structured "this date doesn't work" request — reason + up to 3
- * preferred windows. Does not move the visit; the lab resolves it.
- */
 function RescheduleDialog({
   visit,
   open,
@@ -224,7 +220,6 @@ function RescheduleDialog({
   );
 }
 
-/** Secondary chip: where the customer stands on this visit. */
 function AcknowledgementPill({ visit }: { visit: PortalVisit }) {
   if (visit.rescheduleRequest?.status === "PENDING") {
     return (
@@ -378,10 +373,6 @@ function VisitRow({ visit }: { visit: PortalVisit }) {
   );
 }
 
-/**
- * Customer-facing tracking for on-site (em loco) visits. Renders nothing when
- * the customer has no scheduled visits, so dropoff-only clients see no noise.
- */
 export function PortalVisitsPanel() {
   const { data, isLoading } = usePortalVisits();
   const visits = data?.data ?? [];

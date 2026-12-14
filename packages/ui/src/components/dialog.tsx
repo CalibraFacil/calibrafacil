@@ -115,13 +115,6 @@ export function DialogPopup({
   );
 }
 
-/**
- * The shadcn-era composition: header, free-form body and footer as direct
- * children, with the popup supplying the padding. It wraps them in one
- * scrolling, padded body; the header drops its own padding there and the
- * footer bleeds to the popup edges so it keeps the coss footer band. New code
- * composes `DialogPopup` + `DialogHeader` + `DialogPanel` + `DialogFooter`.
- */
 export function DialogContent({
   children,
   ...props

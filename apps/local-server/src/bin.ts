@@ -18,9 +18,6 @@ void main().catch((error) => {
 });
 
 async function main() {
-  // The configuration is validated at start (readLocalServerConfig): an invalid
-  // environment exits with one message that lists every problem (see the catch
-  // above). A bootstrap envelope takes precedence over the individual variables.
   const env = rawEnv();
   const { app, config, database } =
     env[LOCAL_SERVER_BOOTSTRAP_STDIN_ENV] === "1"

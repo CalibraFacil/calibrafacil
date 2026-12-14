@@ -60,25 +60,13 @@ import { approveCommandLabel } from '@/features/jobs/approve-command'
 
 type ReviewDecisionOutcome = 'approved' | 'returned' | 'retried'
 
-/** A decision the server confirmed: the status it answered with. */
 export type ReviewDecision = {
   code: string
   outcome: ReviewDecisionOutcome
   status: JobStatus
-  /** The item that opens next, fixed when the decision was made. */
   next: string | null
 }
 
-/**
- * The decision panel of a calibration (spec §3.4): the job page's "Antes de
- * aprovar" checklist, who executed it and whether this member may approve
- * (the server's separation-of-duties verdict), the consequence, and the
- * outcomes. Approving and returning run the job page's own dialogs and
- * commands (`approve` with the signing the server does on render, `reject`
- * with a required reason). Nothing is optimistic: `onDecided` fires with the
- * status the server answered, once it answered (never before). There is no
- * bulk approval and no single-key approval.
- */
 export function CalibrationDecision({
   job,
   review,
@@ -88,13 +76,7 @@ export function CalibrationDecision({
 }: {
   job: JobDetailData
   review: JobReviewModel
-  /** The item below this one in the queue the reviewer sees now. */
   nextId: string | null
-  /**
-   * Where the outcomes are repeated below `xl` (a bar pinned to the bottom of
-   * the evidence), so they are reachable without scrolling past it. The
-   * buttons open this panel's own dialogs.
-   */
   phoneBar?: HTMLElement | null
   onDecided: (decision: ReviewDecision) => void
 }) {
@@ -135,9 +117,6 @@ export function CalibrationDecision({
     ? approvalBlockedMessage(job.allowedActions)
     : null
 
-  // The server's answer is the confirmation: the queue moves on with the
-  // status it returned, then the lists are reconciled and refreshed (which
-  // must not hold the next item hostage to an unrelated slow read).
   const decided = useRef(false)
   const settle = async (
     message: string,
@@ -151,9 +130,6 @@ export function CalibrationDecision({
       jobEventQueryKeys(event),
     )
     const lag = describeReconcileLag(result)
-    // One concrete fact under the title; the reconcile lag wins when there
-    // is one (the lists may still show the item for a moment). The
-    // certificate's state is the receipt's alone (server-confirmed).
     const fact = decisionToastFact(decision)
     toast.success(message, { description: lag ?? fact })
   }
@@ -232,10 +208,6 @@ export function CalibrationDecision({
     setReasonCode('')
     dialogs.setRejectDialogOpen(true)
   }
-  // After a confirmed decision the panel is gone with the decided item and
-  // the receipt takes the focus itself: the closing dialog must not move it
-  // (to its removed trigger, or into the receipt's first link). Cancelling
-  // returns focus as on the job page.
   const finalFocus = (): HTMLElement | boolean =>
     decided.current ? false : dialogs.finalFocus()
 
@@ -445,11 +417,6 @@ export function CalibrationDecision({
   )
 }
 
-/**
- * The outcomes pinned to the bottom of the evidence below `xl`, with the
- * separation-of-duties line beside them. Hidden from `xl` up, where the
- * decision panel is always on screen.
- */
 function PhoneDecisionBar({
   note,
   children,

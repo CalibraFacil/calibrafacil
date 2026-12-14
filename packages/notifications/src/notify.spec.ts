@@ -1,21 +1,6 @@
-/**
- * notify(type, payload): the one path every notification takes, and the
- * recipes behind it (recipes/*.ts).
- *
- * What is pinned here is what each notification type delivers:
- * for a fixed set of database rows, the in-app rows inserted (recipient,
- * organization, type, priority, title, message, link) and how many e-mails go
- * out. The expected rows are what the hand-written notifyXxx functions
- * (since replaced by `notify`) produced before they became a table of recipes, so a changed word, a lost
- * recipient or a different "do not notify the actor" rule goes red here.
- *
- * The database is a fake that answers each select by the names of the columns
- * asked for, so no real infrastructure is needed.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NOTIFICATION_TYPES } from "@calibra-facil/schemas";
 
-// A fixed "now": the due dates below count days from it.
 const NOW = new Date("2026-06-10T12:00:00Z");
 const day = (offset: number) => new Date(NOW.getTime() + offset * 86_400_000);
 
@@ -31,7 +16,6 @@ const fakeDb = vi.hoisted(() => ({
   update: (_table: unknown): unknown => undefined,
 }));
 
-/** What every column the code asks for holds. */
 const COLUMN_VALUES: Record<string, unknown> = {
   id: 7,
   organizationId: "org-lab",
@@ -108,19 +92,15 @@ const COLUMN_VALUES: Record<string, unknown> = {
 };
 
 function rowsFor(fields: Record<string, unknown> | undefined) {
-  // notification_preference: no row, so the registry's defaults apply.
   if (!fields) return [];
   const keys = Object.keys(fields);
-  // Members of an organization: two of them.
   if (keys.length === 1 && keys[0] === "userId") {
     return [{ userId: "u1" }, { userId: "u2" }];
   }
-  // The items of a calibration request: two.
   if (keys.length === 1 && keys[0] === "id") return [{ id: 1 }, { id: 2 }];
   return [Object.fromEntries(keys.map((key) => [key, COLUMN_VALUES[key]]))];
 }
 
-/** A query builder every method of which returns itself and which can be awaited. */
 function queryResolvingTo(rows: unknown[]) {
   const query = {
     from: () => query,
@@ -129,7 +109,7 @@ function queryResolvingTo(rows: unknown[]) {
     leftJoin: () => query,
     orderBy: () => query,
     limit: () => query,
-    // oxlint-disable-next-line unicorn/no-thenable -- stands in for a drizzle query, which is awaited
+    // oxlint-disable-next-line unicorn/no-thenable
     then: (
       resolve: (rows: unknown[]) => unknown,
       reject: (reason: unknown) => unknown,
@@ -155,8 +135,6 @@ fakeDb.update = () => {
 };
 
 vi.mock("@calibra-facil/db", () => ({ db: fakeDb, systemDb: fakeDb }));
-// Every organization-scoped transaction runs on the fake; the laboratory of an
-// entity id is always "org-lab".
 vi.mock("./lab-scope", () => ({
   inOrg: (_organizationId: string, run: (tx: unknown) => unknown) =>
     run(fakeDb),
@@ -203,7 +181,6 @@ interface ExpectedRow {
 
 const CASES: readonly {
   run: () => Promise<void>;
-  /** E-mails sent (the recipients whose preferences leave e-mail on). */
   emails: number;
   rows: readonly ExpectedRow[];
 }[] = [
@@ -1456,7 +1433,6 @@ describe("notify", () => {
         relatedEntity: insert["relatedEntity"],
         actionUrl: insert["actionUrl"],
       }));
-      // One pinned row stands for every recipient it names, in order.
       const expected = rows.flatMap(({ to, ...rest }) =>
         to.map((recipient) => ({
           to: recipient,
@@ -1518,8 +1494,6 @@ describe("notify", () => {
     } finally {
       fakeDb.select = originalSelect;
     }
-    // The technician's send (preferences, user) finishes before the
-    // customer's brand is read.
     const brandRead = order.findIndex((query) =>
       query.startsWith("name,logo,"),
     );

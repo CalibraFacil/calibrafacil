@@ -1,6 +1,3 @@
-// Tests for the app-boundary guard.
-// Run: node scripts/check-app-boundaries.test.mjs (same convention as the other
-// scripts/*.test.mjs gates — plain asserts, exit non-zero on failure).
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +8,6 @@ const app = (dir, name, extra = {}) => ({
   manifest: { name, ...extra },
 });
 
-// A package dependency is fine; so is an app depending on nothing.
 assert.deepEqual(
   findAppToAppDependencies([
     app("apps/api", "@calibra-facil/api", {
@@ -22,7 +18,6 @@ assert.deepEqual(
   [],
 );
 
-// An app depending on another app is a violation, in every dependency field.
 for (const field of [
   "dependencies",
   "devDependencies",
@@ -40,7 +35,6 @@ for (const field of [
   assert.match(violations[0], new RegExp(field));
 }
 
-// The real repository is clean.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 assert.deepEqual(findAppToAppDependencies(readApps(root)), []);
 

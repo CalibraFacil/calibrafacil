@@ -427,7 +427,6 @@ describe("financial ERP adapters", () => {
       "https://api-v2.contaazul.com/v1/conta-financeira?pagina=1&tamanho_pagina=100&apenas_ativo=true",
       "https://api-v2.contaazul.com/v1/conta-financeira?pagina=1&tamanho_pagina=100&apenas_ativo=true",
       "https://api-v2.contaazul.com/v1/conta-financeira/account-1/saldo-atual",
-      // transfers requires a date range; the window is relative to today.
       expect.stringMatching(
         /^https:\/\/api-v2\.contaazul\.com\/v1\/financeiro\/transferencias\?pagina=1&tamanho_pagina=100&data_inicio=\d{4}-\d{2}-\d{2}&data_fim=\d{4}-\d{2}-\d{2}$/,
       ),
@@ -442,9 +441,6 @@ describe("financial ERP adapters", () => {
   });
 
   it("degrades a Conta Azul 4xx reference catalog to an empty list", async () => {
-    // Some reference endpoints (e.g. product-ecommerce-categories) reject the
-    // standard pagination filters with a 400. That must not fail the settings
-    // page — the catalog should come back empty.
     const fetchImpl: typeof fetch = async () =>
       Response.json(
         {
@@ -647,8 +643,6 @@ describe("financial ERP adapters", () => {
         method: init?.method,
         body: JSON.parse(String(init?.body ?? "{}")),
       });
-      // Real Conta Azul PATCH /v1/pessoas/{id} returns 204 No Content.
-      // Only POST /v1/pessoas (create) returns a JSON body with `id`.
       if (init?.method === "PATCH") {
         return new Response(null, { status: 204 });
       }
@@ -1188,7 +1182,6 @@ describe("financial ERP adapters", () => {
       remoteEntityType: "conta_azul_servico",
     });
 
-    // Search (GET) then PATCH because the codigo lookup matched.
     expect(requests.map((r) => r.method)).toEqual(["GET", "PATCH"]);
     expect(requests[0]?.url).toContain(
       "/v1/servicos?pagina=1&tamanho_pagina=10&codigo=CAL-001",
@@ -1235,7 +1228,6 @@ describe("financial ERP adapters", () => {
         body: JSON.parse(String(init?.body ?? "{}")),
       });
       return Response.json({
-        // Live API returns the protocol id as `protocolo` (Portuguese).
         protocolo: "protocol-1",
         status: "SUCCESS",
         createdAt: "2026-05-24T00:00:00Z",
@@ -1889,7 +1881,6 @@ describe("financial ERP adapters", () => {
       "https://api-v2.contaazul.com/v1/financeiro/categorias-dre",
       "https://api-v2.contaazul.com/v1/produtos/ncm?pagina=1&tamanho_pagina=100",
       "https://api-v2.contaazul.com/v1/venda/vendedores",
-      // transfers requires a date range; the window is relative to today.
       expect.stringMatching(
         /^https:\/\/api-v2\.contaazul\.com\/v1\/financeiro\/transferencias\?pagina=1&tamanho_pagina=100&data_inicio=\d{4}-\d{2}-\d{2}&data_fim=\d{4}-\d{2}-\d{2}$/,
       ),
@@ -2452,9 +2443,6 @@ describe("financial ERP adapters", () => {
       config: normalizeContaAzulConnectionConfig(),
       accessToken: "access-1",
       fetchImpl,
-      // Disable the request rate limiter: its delay derives from Date.now(),
-      // and the pinned-back clock below would otherwise schedule a real
-      // multi-day setTimeout and hang the test.
       minRequestIntervalMs: 0,
       links: {
         async getExistingRemoteId(params) {
@@ -2477,10 +2465,6 @@ describe("financial ERP adapters", () => {
       throw new Error("expected Conta Azul contract support");
     }
 
-    // Pin "today" before the contract's first due date so the due-date
-    // roll-forward (Conta Azul rejects a primeira_data_vencimento in the past)
-    // stays deterministic. Fake only Date so the async fetchImpl flow runs on
-    // real timers/microtasks.
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-05-28T12:00:00Z"));
     let contractResult;
@@ -2859,7 +2843,6 @@ describe("financial ERP adapters", () => {
         body: JSON.parse(String(init?.body ?? "{}")),
       });
       return Response.json({
-        // Live API returns the protocol id as `protocolo` (Portuguese).
         protocolo: "payable-protocol-1",
         status: "SUCCESS",
         createdAt: "2026-05-24T00:00:00Z",

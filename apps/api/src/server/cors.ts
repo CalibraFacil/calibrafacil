@@ -21,11 +21,6 @@ const ORIGIN_SETTINGS = [
   "CORS_ALLOWED_ORIGINS",
 ] as const;
 
-// Browser origins allowed to call the API with credentials: the desktop shell,
-// the configured deployment (APP_URL, PORTAL_APP_URL, SITE_URL, API_URL,
-// VERIFY_URL) and any extra origins in CORS_ALLOWED_ORIGINS (comma-separated).
-// Read per request so tests and runtimes that inject env late still apply; a
-// binding wins over the process environment.
 function configuredAllowedOrigins(env?: Env): Set<string> {
   const processEnv = rawEnv();
   const source: Record<string, string | undefined> = {};
@@ -38,9 +33,7 @@ function configuredAllowedOrigins(env?: Env): Set<string> {
   let origins: ReturnType<typeof readOriginsConfig> | null = null;
   try {
     origins = readOriginsConfig(source);
-  } catch {
-    // A malformed address is reported once, at start-up; here it allows nothing.
-  }
+  } catch {}
   if (!origins) return new Set(["app://calibra-facil"]);
 
   const extra = origins.corsAllowedOrigins
@@ -88,17 +81,6 @@ function isPrivateDevOrigin(origin: string, nodeEnv?: string): boolean {
   }
 }
 
-/**
- * The origins allowed to call the API with credentials: the configured app and
- * portal addresses (plus the desktop shell and, in development, the local dev
- * servers). Nothing else.
- *
- * A laboratory's verified custom portal domain is NOT one of them: credentialed
- * CORS for every such domain let whoever controls one read and write the API as
- * any visitor. A custom portal domain is served with the API under its own
- * `/api` (the reverse proxy forwards it, as the Caddy of deploy/compose.yaml does
- * for the app and the portal), so its requests are same-origin and need no CORS.
- */
 export async function getCorsOrigin(origin?: string, env?: Env) {
   if (!origin) return undefined;
   if (configuredAllowedOrigins(env).has(origin)) return origin;

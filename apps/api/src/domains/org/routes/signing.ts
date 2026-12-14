@@ -42,10 +42,10 @@ import { requireFreshSession } from "../../../middleware/fresh-session";
 import { log } from "../../../lib/logger";
 
 interface SigningEnv {
-  SIGNING_MASTER_KEY: string; // The current KEK (256-bit AES key) wrapping the credentials' data keys
-  SIGNING_MASTER_KEY_ID?: string; // Id of the current KEK (unset: k1)
-  SIGNING_MASTER_KEY_PREVIOUS?: string; // Previous KEKs, `id:base64key,...`
-  SIGNING_TRUST_STORE_FILE?: string; // PEM bundle replacing the bundled ICP-Brasil roots
+  SIGNING_MASTER_KEY: string;
+  SIGNING_MASTER_KEY_ID?: string;
+  SIGNING_MASTER_KEY_PREVIOUS?: string;
+  SIGNING_TRUST_STORE_FILE?: string;
 }
 
 function signingNotConfigured() {
@@ -121,8 +121,6 @@ mount(
               : ("valid" as const),
       }));
 
-      // The unit's signing policy rides along so the settings page can
-      // render the "assinatura obrigatória" toggle without a second call.
       const policyRow = await o
         .select({
           requireSignature: organizationUnit.requireSignature,
@@ -144,7 +142,6 @@ mount(
         certificates: certificatesWithStatus,
         unit,
         requireSignature: policyRow[0]?.requireSignature ?? false,
-        // The explicit "emitir sem assinatura digital" setting.
         unsignedIssuance: {
           enabled: Boolean(policyRow[0]?.unsignedIssuanceReason),
           reason: policyRow[0]?.unsignedIssuanceReason ?? null,
@@ -156,15 +153,6 @@ mount(
   },
 );
 
-// ===========================================================================
-// PATCH /unsigned-issuance - "Emitir sem assinatura digital"
-//
-// Once a unit has had a signing certificate, issuance fails closed when none is
-// valid. This explicit setting is the only way to issue unsigned again:
-// admin/owner only (a unit_admin must not relax the lab's signing), a mandatory
-// reason, never implicit, and every change lands in the organization audit
-// trail in the same transaction.
-// ===========================================================================
 mount(
   signingRouter,
   PREFIX,
@@ -197,15 +185,10 @@ mount(
         .from(organizationUnit)
         .where(scope)
         .limit(1)
-        // Row lock: "assinatura obrigatória" (PATCH /policy) takes the same lock
-        // before it reads this setting, so two concurrent writes cannot leave
-        // both switched on.
         .for("update");
       if (!before) {
         throw notFound("unit_not_found", "Unidade não encontrada");
       }
-      // "Assinatura obrigatória" and "emitir sem assinatura" contradict each
-      // other: the stricter one wins, so the second cannot be switched on.
       if (input.enabled && before.requireSignature) {
         throw conflict(
           "conflict",
@@ -299,9 +282,6 @@ mount(
       const unit = resolveAccessibleUnitContext(memberData);
       const { requireSignature } = body;
 
-      // Row lock, taken for both values of the flag and shared with
-      // PATCH /unsigned-issuance: the exclusion with "emitir sem assinatura"
-      // is checked and written under it, so a race cannot set both.
       const [current] = await ctx.o
         .select({
           reason: organizationUnit.unsignedIssuanceReason,
@@ -380,14 +360,11 @@ mount(
       throw signingNotConfigured();
     }
 
-    // The key ring (current KEK + previous ones). A malformed setting is a
-    // server misconfiguration, not the caller's mistake.
     const keyring = signingKeyringFromEnv(env);
     if (!keyring) {
       throw signingNotConfigured();
     }
 
-    // 1. Decode and validate certificate
     const p12Buffer = Buffer.from(input.p12Base64, "base64");
 
     let certInfo;
@@ -403,9 +380,6 @@ mount(
       throw error;
     }
 
-    // 2. REQ-B4A-3: validity window, key usage and the chain to the
-    // configured trust store (the bundled ICP-Brasil roots by default).
-    // Rejected with 422 and a pt-BR reason before anything is stored.
     const verdict = await validateSigningCredential(certInfo, {
       trustAnchors: resolveSigningTrustAnchors(env),
     });
@@ -415,9 +389,6 @@ mount(
       });
     }
 
-    // 3. + 5. Check for a duplicate serial number and insert the
-    // certificate in one organization-bound transaction (it also keeps the
-    // "default" flag race-free).
     const newCert = await withOrg(
       memberData.organizationId,
       requestActor(c),
@@ -447,8 +418,6 @@ mount(
           );
         }
 
-        // 4. Seal the P12 and its password: a data key per field, wrapped
-        // by the current KEK, AAD = organization + unit + serial.
         const sealed = sealSigningCredential(
           { p12: p12Buffer, password: input.password },
           {
@@ -658,8 +627,6 @@ mount(
         )
         .limit(1);
 
-      // Unset current default and set new default (one organization-bound
-      // transaction with the read above)
       await ctx.o
         .update(organizationSigningCertificate)
         .set({ isDefault: false })
@@ -677,9 +644,6 @@ mount(
       await ctx.o
         .update(organizationSigningCertificate)
         .set({ isDefault: true })
-        // Defense-in-depth: repeat the org + unit scope proven by the
-        // SELECT above so this custody UPDATE stays tenant-scoped even if the
-        // guarding read is refactored away. Reuses the in-scope member values.
         .where(
           and(
             eq(organizationSigningCertificate.id, id),
@@ -778,9 +742,6 @@ mount(
           revokedBy: ctx.actor.userId,
           revokedReason: reason,
         })
-        // Defense-in-depth: repeat the org + unit scope proven by the
-        // SELECT above so this custody UPDATE stays tenant-scoped even if the
-        // guarding read is refactored away. Reuses the in-scope member values.
         .where(
           and(
             eq(organizationSigningCertificate.id, id),

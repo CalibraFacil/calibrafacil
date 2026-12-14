@@ -1,8 +1,5 @@
 import { invalid, notFound } from "../../lib/domain-errors";
 
-// The refusals several service-order commands and routes share, with the
-// pt-BR text clients already show.
-
 export function serviceOrderNotFound() {
   return notFound("service_order_not_found", "OS nao encontrada");
 }
@@ -14,7 +11,6 @@ export function serviceOrderInvalidTransition() {
   );
 }
 
-// One generic refusal for "unknown" and "belongs to another tenant" ids.
 export function serviceOrderTechnicianRefused() {
   return invalid(
     "technician_not_found",

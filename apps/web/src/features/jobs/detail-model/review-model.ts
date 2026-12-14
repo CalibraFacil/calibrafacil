@@ -25,23 +25,13 @@ import {
   formatExpandedUncertainty,
 } from './verdict'
 
-/**
- * Signer-facing warnings from the frozen accredited-scope (CMC) verdict.
- * One item per server finding when available, else a single generic warning
- * for the adverse status. A clean PASS or an absent status produces nothing;
- * every non-positive verdict (partial, not evaluated, no scope lines) says the
- * certificate will be issued without the accreditation seal.
- */
 export function buildScopeComplianceWarnings(
   job: ReviewJobDetailData | null | undefined,
-  /** The lab's body prints the seal (Cgcre); otherwise the accreditation as text. */
   usesSeal = true,
 ): AcceptanceItem[] {
   const status = job?.scopeComplianceStatus
   const findings = job?.scopeComplianceFindings ?? []
 
-  // The guard ran but could not check anything — an accredited certificate
-  // would issue unverified. Never silent: the signer must check manually.
   if (status === 'NOT_EVALUATED') {
     return [
       {
@@ -55,8 +45,6 @@ export function buildScopeComplianceWarnings(
     ]
   }
 
-  // The unit has no accredited scope lines at all: nothing to compare,
-  // never a positive verdict.
   if (status === 'NO_SCOPE_LINES') {
     return [
       {
@@ -70,8 +58,6 @@ export function buildScopeComplianceWarnings(
     ]
   }
 
-  // Partially evaluated is never PASS: the findings below name the points
-  // that could not be compared, and the seal is withheld.
   const sealNote =
     status === 'PARTIALLY_EVALUATED' ||
     (status === 'PASS' &&
@@ -88,8 +74,6 @@ export function buildScopeComplianceWarnings(
         ]
       : []
 
-  // On a partial verdict the findings are the points the gate could not
-  // compare; on adverse statuses every finding surfaces.
   const relevant =
     status === 'OUT_OF_SCOPE' || status === 'U_BELOW_CMC'
       ? findings
@@ -172,9 +156,6 @@ export function buildJobReviewModel(
     reviewFormulas.length > 0 &&
     !!displayReviewResults &&
     Object.keys(displayReviewResults).length > 0
-  // The readings the reviewer approves: the known priority tables first, then
-  // every other table this method recorded. A table is never flattened into
-  // the support context (it rendered as "[object Object]; ...").
   const criticalReviewFields = [
     ...reviewDataFields.filter((field) =>
       PRIORITY_REVIEW_FIELD_KEYS.includes(field.key),
@@ -217,7 +198,6 @@ export function buildJobReviewModel(
           : [],
       )
     : []
-  // A margin and its U are compared only in the same unit (as the bench does).
   const unitOfOutput = (key: string) =>
     displayUnitForReview(
       reviewFormulas.find((formula) => formula.outputKey === key)?.unit,
@@ -248,9 +228,6 @@ export function buildJobReviewModel(
           status: 'warning' as const,
         }
       : null
-  // Accredited-scope (CMC) guard: the server classifies at
-  // submit/approve; here we only surface the frozen verdict to the signer.
-  // Warn-only — never blocks the approval.
   const scopeComplianceWarnings = buildScopeComplianceWarnings(job)
   const quickAlertItems = [
     ...acceptanceItems,
@@ -290,7 +267,6 @@ export function buildJobReviewModel(
     equipmentSpecItems,
     supportContextItems,
     orderedReviewFormulas,
-    /** U, u_c and ν_eff of the budget, written by the certificate's rules. */
     reportedResultKinds: reportedResultKinds(reviewFormulas),
     adjustmentSummaryRows,
     acceptanceItems,

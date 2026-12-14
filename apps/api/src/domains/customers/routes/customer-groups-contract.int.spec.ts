@@ -1,17 +1,3 @@
-/**
- * customer-groups-contract.int.spec.ts: the cloud half of the customer-groups
- * endpoint definitions (`packages/contracts/src/endpoints/customer-groups.ts`).
- * The client-facing endpoints that do not provision a CLIENT organization
- * through the better-auth service account are called for real (real handlers,
- * real middleware, real Postgres) and their bodies are parsed with the response
- * schemas of the definitions. `mount` also checks each body in the integration
- * tier (`checkEndpointResponses`).
- *
- * Not covered: `POST /` and the invitation writes (they go through the
- * better-auth service account); their bodies are typed at compile time against
- * the same schemas.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { customerGroupEndpoints } from "@calibra-facil/contracts";
@@ -33,7 +19,6 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -46,7 +31,6 @@ async function parsedBody<TSchema extends z.ZodType>(
   return schema.parse(body);
 }
 
-/** The CLIENT organization a group (or a customer) is the portal tenant of. */
 async function seedClientOrg(id: string) {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -81,7 +65,6 @@ async function seedLab() {
     .returning({ id: customerGroup.id });
   if (!group) throw new Error("seedLab: group insert failed");
 
-  // A portal manager of the group's CLIENT organization and a pending invitation to it.
   await db.insert(user).values({
     id: "portal-user-groups-contract",
     name: "Gestora",

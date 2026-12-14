@@ -19,11 +19,6 @@ import type { LocalServerConfig } from "./bootstrap";
 import { createLocalServerRuntime } from "./server";
 import { createAssetStub, seedSyncedReferenceData } from "./test-support";
 
-/**
- * The desktop half of the offline attachment upload leg (REQ-ATT-5): the file goes
- * init-upload -> PUT -> complete-upload before its event is pushed, and the
- * attachment is `synced` only after the cloud accepted the event.
- */
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -59,23 +54,16 @@ const BYTES = Buffer.from("field photo bytes");
 const HASH = createHash("sha256").update(BYTES).digest("hex");
 
 type CloudBehaviour = {
-  /** An answer for init-upload, or null for the normal one. */
   init?: () => Response | null;
-  /** The status the object store answers the PUT with (200 by default). */
   put?: () => Response | Error | null;
-  /** An answer for complete-upload, or null for the normal one. */
   complete?: () => Response | null;
-  /** What the push adds to the acknowledgement of each pushed event. */
   push?: (eventId: string, objectKey: string | null) => Record<string, unknown>;
-  /** The newest push protocol this cloud speaks; a newer push is answered SYNC_PROTOCOL_UNSUPPORTED. */
   supportedProtocol?: () => number;
-  /** A refusal the push answers for every pushed event, or null to accept them. */
   rejectPush?: () => { code: string; reason: string } | null;
 };
 
 type Call = { step: string; headers: Headers; body: unknown };
 
-/** A cloud (API + object store) that records every call, in order. */
 function createCloud(behaviour: CloudBehaviour = {}) {
   const calls: Call[] = [];
   const stored = new Map<string, Uint8Array>();
@@ -283,12 +271,10 @@ describe("REQ-ATT-5: the desktop uploads an attachment before its event", () => 
     expect(outboxRow(database).status).toBe("synced");
 
     const [init, put, complete] = cloud.calls;
-    // The cloud sees the cloud credentials; the object store never does.
     expect(init?.headers.get("authorization")).toBe("Bearer cloud-token");
     expect(complete?.headers.get("authorization")).toBe("Bearer cloud-token");
     expect(put?.headers.get("authorization")).toBeNull();
     expect(put?.headers.get("content-type")).toBe("image/jpeg");
-    // The bytes that were PUT are the file, and the declaration binds them.
     expect(
       Buffer.from(put?.body instanceof Uint8Array ? put.body : []),
     ).toEqual(BYTES);
@@ -320,7 +306,6 @@ describe("REQ-ATT-5: the desktop uploads an attachment before its event", () => 
 
     await runtime.syncRuntime.runPushSync();
 
-    // The event was not pushed at all: the cloud would have nothing to record.
     expect(cloud.steps()).toEqual(["init", "put", "complete"]);
     expect(attachmentRow(database, attachment.id)).toMatchObject({
       uploadStatus: "pending",
@@ -377,7 +362,6 @@ describe("REQ-ATT-5: the desktop uploads an attachment before its event", () => 
 
     await runtime.syncRuntime.runPushSync();
     expect(attachmentRow(database, attachment.id).uploadStatus).toBe("pending");
-    // A deliberate sync tries the events that are still backing off too.
     await runtime.syncRuntime.runPushSync({ includeDeferred: true });
 
     expect(cloud.steps()).toEqual([
@@ -481,7 +465,6 @@ describe("REQ-ATT-5: the desktop uploads an attachment before its event", () => 
           }),
         ]);
 
-        // A dead attachment is not retried by later runs.
         const callsBefore = cloud.calls.length;
         await runtime.syncRuntime.runPushSync({ includeDeferred: true });
         expect(cloud.calls.length).toBe(callsBefore);
@@ -576,7 +559,6 @@ describe("REQ-ATT-5: the desktop uploads an attachment before its event", () => 
 
     await runtime.syncRuntime.runPushSync();
 
-    // Not synced, and set back to pending so the next attempt uploads it again.
     expect(cloud.steps()).toEqual(["init", "put", "complete", "push"]);
     expect(attachmentRow(database, attachment.id)).toMatchObject({
       uploadStatus: "pending",
@@ -638,7 +620,6 @@ describe("REQ-ATT-6: a cloud that predates the upload leg", () => {
           };
         });
 
-    // First push: asks with protocol 4, is told 3, sends again without the attachment.
     await runtime.syncRuntime.runPushSync();
     const first = operationsOfPushes();
     expect(first.map((push) => push.protocolVersion)).toEqual([4, 3]);
@@ -648,7 +629,6 @@ describe("REQ-ATT-6: a cloud that predates the upload leg", () => {
       "synced",
     );
 
-    // The downgrade is remembered: the attachment is neither uploaded nor pushed.
     const callsBefore = cloud.calls.length;
     await runtime.syncRuntime.runPushSync({ includeDeferred: true });
     expect(
@@ -660,7 +640,6 @@ describe("REQ-ATT-6: a cloud that predates the upload leg", () => {
         .flatMap((push) => push.operations),
     ).not.toContain("create_local_attachment");
 
-    // The cloud is upgraded; the memo expires and the attachment goes with protocol 4.
     supported = 4;
     vi.useFakeTimers({ toFake: ["Date"] });
     try {

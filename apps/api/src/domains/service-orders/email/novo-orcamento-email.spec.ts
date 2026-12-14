@@ -1,26 +1,5 @@
-/**
- * Tests for REQ-SOEMAIL-021–024 "Novo Orçamento" dispatch wiring.
- *
- * Verifies:
- *  - REQ-021: WHEN sendServiceOrderQuote is called (quote status → "sent"),
- *    the "novo orçamento" email is dispatched with the required header fields.
- *  - REQ-022: Line items and persisted totals are passed to the template
- *    (the template render test in packages/email proves they appear in HTML).
- *  - REQ-023 [HIGH RISK]: The token passed to the email is EXACTLY the one
- *    returned by createPublicServiceOrderAccessToken (captured from sendServiceOrderQuote),
- *    NOT a freshly minted token. The approval URL is built from it. No internalNotes.
- *  - REQ-024: BRL formatting — proven by the template test; dispatch passes
- *    integer cents through unchanged.
- *  - Best-effort: a failed email does NOT throw out of dispatchNovoOrcamentoEmail,
- *    so sendServiceOrderQuote is not affected.
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { NovoOrcamentoEmailDispatchInput } from "./novo-orcamento-email-dispatch";
-
-// ---------------------------------------------------------------------------
-// Hoisted mocks
-// ---------------------------------------------------------------------------
 
 const { mockSendSOEmail, mockGetLabEmailBrand, mockNovoOrcamentoEmail } =
   vi.hoisted(() => ({
@@ -40,14 +19,7 @@ vi.mock("@calibra-facil/email", () => ({
   QuoteEmail: mockNovoOrcamentoEmail,
 }));
 
-// ---------------------------------------------------------------------------
-// Import after mocks
-// ---------------------------------------------------------------------------
 import { dispatchNovoOrcamentoEmail } from "./novo-orcamento-email-dispatch";
-
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
 
 const SAMPLE_ITEMS: NovoOrcamentoEmailDispatchInput["items"] = [
   {
@@ -100,19 +72,13 @@ function makeInput(
     freightCents: 0,
     discountCents: 0,
     totalCents: 80000,
-    // REQ-SOEMAIL-023 [HIGH RISK]: this token was returned by
-    // createPublicServiceOrderAccessToken INSIDE sendServiceOrderQuote.
-    // It must be passed in here — NOT reminted by the dispatch helper.
     publicAccessToken: "tok-from-sendserviceorderquote",
-    // REQ-QPUB-021 [HIGH RISK]: the code minted alongside the token in
-    // sendServiceOrderQuote — passed through, never reminted here.
     approvalCode: "K7WM3P9A",
     portalAppUrl: "https://portal.calibrafacil.com",
     ...overrides,
   };
 }
 
-// Invoke the renderEmail callback and get the props passed to the template
 function getTemplateProps(
   input: NovoOrcamentoEmailDispatchInput,
 ): Parameters<typeof mockNovoOrcamentoEmail>[0] {
@@ -137,10 +103,6 @@ function getTemplateProps(
   emailInput.renderEmail(ctx);
   return mockNovoOrcamentoEmail.mock.calls[0][0];
 }
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-021: Header fields passed to the template
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-021: novo orçamento email dispatched with header fields", () => {
   beforeEach(() => {
@@ -203,7 +165,6 @@ describe("REQ-SOEMAIL-021: novo orçamento email dispatched with header fields",
   });
 
   it("template receives the intake date as the lab sees it", async () => {
-    // 01:30 UTC on the 19th is 22:30 on the 18th at the lab.
     const input = makeInput({
       openedAt: new Date("2026-06-19T01:30:00.000Z"),
     });
@@ -241,10 +202,6 @@ describe("REQ-SOEMAIL-021: novo orçamento email dispatched with header fields",
   });
 });
 
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-022: Persisted totals passed unchanged (not recomputed)
-// ---------------------------------------------------------------------------
-
 describe("REQ-SOEMAIL-022: persisted totals passed to template unchanged", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -263,9 +220,8 @@ describe("REQ-SOEMAIL-022: persisted totals passed to template unchanged", () =>
   });
 
   it("passes subtotalServicesCents as persisted (not recomputed)", async () => {
-    // Persisted value differs from what items would sum to — proves no recompute
     const input = makeInput({
-      subtotalServicesCents: 99999, // different from items sum
+      subtotalServicesCents: 99999,
     });
     await dispatchNovoOrcamentoEmail(input);
     const props = getTemplateProps(input);
@@ -300,10 +256,6 @@ describe("REQ-SOEMAIL-022: persisted totals passed to template unchanged", () =>
     expect(props.totalCents).toBe(146000);
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-SOEMAIL-023 [HIGH RISK]: token reuse + approval URL + no internalNotes
-// ---------------------------------------------------------------------------
 
 describe("REQ-SOEMAIL-023: token reuse, approval URL, no internalNotes [HIGH RISK]", () => {
   beforeEach(() => {
@@ -340,7 +292,6 @@ describe("REQ-SOEMAIL-023: token reuse, approval URL, no internalNotes [HIGH RIS
     const input = makeInput();
     await dispatchNovoOrcamentoEmail(input);
     const props = getTemplateProps(input);
-    // internalNotes must not be a key in the template props
     expect(props).not.toHaveProperty("internalNotes");
   });
 
@@ -358,16 +309,11 @@ describe("REQ-SOEMAIL-023: token reuse, approval URL, no internalNotes [HIGH RIS
     await dispatchNovoOrcamentoEmail(input2);
     const props2 = getTemplateProps(input2);
 
-    // The two URLs must differ by the token — proving the caller's token is used
     expect(props1.approvalUrl).toContain("tok-A");
     expect(props2.approvalUrl).toContain("tok-B");
     expect(props1.approvalUrl).not.toContain("tok-B");
   });
 });
-
-// ---------------------------------------------------------------------------
-// Best-effort: failed email must not throw out of dispatchNovoOrcamentoEmail
-// ---------------------------------------------------------------------------
 
 describe("best-effort containment: failed email does not propagate", () => {
   beforeEach(() => {

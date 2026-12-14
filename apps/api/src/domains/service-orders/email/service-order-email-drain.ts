@@ -1,50 +1,3 @@
-/**
- * Outbox drain for service-order lifecycle emails.
- *
- * Drains the `service_order_email_outbox` table and sends the matching
- * customer email template for each pending row. The drain is designed for
- * best-effort, idempotent delivery:
- *
- *  1. SELECT pending rows: processed_at IS NULL (not yet done) AND attempts <
- *     maxAttempts AND the row is not currently leased (claimed_at IS NULL OR
- *     claimed_at older than the lease window), ordered by created_at (uses the
- *     pending index), bounded by batch size.
- *  2. ATOMICALLY CLAIM each row by taking a short lease:
- *       UPDATE ... SET claimed_at = now()
- *       WHERE id = $1 AND processed_at IS NULL
- *         AND (claimed_at IS NULL OR claimed_at < now() - lease)
- *       RETURNING id
- *     Only proceed if a row was returned — this is the idempotency guard, and it
- *     also lets a row whose previous lease expired (a drain killed mid-send) be
- *     reclaimed instead of stranded.
- *  3. Re-load service order + customer data, resolve the template, send email.
- *  4. On success (or a graceful skip): MARK DONE (processed_at = now()).
- *  5. On send failure: RELEASE the lease (claimed_at = NULL, attempts++,
- *     last_error set) so the row is retried.
- *  6. Best-effort: one bad row never aborts the batch; function never throws. A
- *     row that throws after being claimed is NOT marked done, so its lease
- *     simply expires and the next drain reclaims it.
- *
- * Template selection / routing:
- *
- *   eventKey namespace       → path
- *   ──────────────────────────────────────────────────────────────────
- *   "status_email:*"         → STATUS_EMAIL_MAP (E/F/G), sent via sendServiceOrderEmailOnce
- *   "nova_os"                → dispatchNovaOsEmail via sendServiceOrderEmailOnce
- *   "orcamento_sent:*"       → dispatchNovoOrcamentoEmail via sendServiceOrderEmailOnce
- *   "quote_approved:*"       → dispatchOrcamentoAprovadoEmail via sendServiceOrderEmailOnce
- *   "quote_rejected:*"       → dispatchOrcamentoRecusadoEmail via sendServiceOrderEmailOnce
- *
- * B/C/D rows (REQ-SOEMAIL-073..075) are routed by eventKey
- * namespace, payload is parsed with the matching Zod schema, and the
- * existing dispatch helpers are called inside sendServiceOrderEmailOnce so
- * the at-most-once ledger covers them exactly as the command path did.
- * A malformed payload is skipped gracefully (logged, row marked processed)
- * and does NOT crash the batch. Tenant isolation is preserved because the
- * payload is org-owned by construction and the drain does not load extra data
- * across orgs for B/C/D rows.
- */
-
 import { withOrg, SYSTEM_ACTOR } from "../../../lib/org-context";
 import { systemDb } from "@calibra-facil/db";
 import { customer, serviceOrderEmailOutbox } from "@calibra-facil/db/schema";
@@ -72,20 +25,8 @@ import { log } from "../../../lib/logger";
 import { reportServerError } from "../../../lib/observability";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 
-// Each row reloads the service order + customer, renders a template, and sends
-// an email (network) sequentially. A batch sized so the whole drain finishes
-// well within the cron lease (120s) keeps a run killed mid-batch rare. If that
-// does happen, the claimed_at lease (see below) lets the in-flight row recover
-// on a later drain, and the at-most-once ledger keeps a recovered-but-already-
-// sent row from being re-emailed. At the */30min cadence, 20 rows/run keeps the
-// backlog draining with margin to spare.
 const DEFAULT_BATCH_SIZE = 20;
 const DEFAULT_MAX_ATTEMPTS = 3;
-// How long a claim lease is held before another drain may reclaim the row. Must
-// exceed the worst-case time to process one row (re-load + render + send) but be
-// short enough that a row stranded by a killed run recovers within a few drain
-// cycles. The cron runs every 30 min, so
-// 120s comfortably covers an in-flight row while bounding strand recovery.
 const CLAIM_LEASE_SECONDS = 120;
 
 export interface DrainServiceOrderEmailsResult {
@@ -96,11 +37,6 @@ export interface DrainServiceOrderEmailsResult {
   errors: number;
 }
 
-// Internal row shape returned by the SELECT query.
-// eventKey and payload are included for B/C/D routing.
-// They may be absent on legacy status_email rows (no migration required — the
-// columns exist in the schema; the optional typing guards against test mocks
-// that pre-date the B/C/D routing and don't populate these fields).
 interface OutboxRow {
   id: number;
   organizationId: string;
@@ -111,12 +47,10 @@ interface OutboxRow {
   attempts: number;
 }
 
-// Internal shape for the claimed row returned by UPDATE...RETURNING
 interface ClaimResult {
   id: number;
 }
 
-// Re-loaded service order data needed to render the email
 interface ServiceOrderEmailData {
   id: number;
   publicId: string;
@@ -126,18 +60,12 @@ interface ServiceOrderEmailData {
   clientContactSnapshot: Record<string, unknown> | null | undefined;
 }
 
-// Re-loaded customer data needed to render the email
 interface CustomerEmailData {
   id: number;
   name: string;
   email: string | null | undefined;
 }
 
-/**
- * Converts an `unknown` value to `Record<string, unknown> | null | undefined`
- * without type assertions. Objects become records, null stays null, everything
- * else (primitive, undefined) becomes undefined.
- */
 function toRecordOrNull(
   val: unknown,
 ): Record<string, unknown> | null | undefined {
@@ -145,21 +73,10 @@ function toRecordOrNull(
   return isRecord(val) ? toRecord(val) : undefined;
 }
 
-/**
- * Atomically claim a single outbox row by taking a short lease.
- * Returns the row id when claimed, undefined if it is already done or another
- * drain holds a live lease. The WHERE clause is the idempotency guard:
- *   - `processed_at IS NULL` — never re-send a row already marked done.
- *   - `claimed_at IS NULL OR claimed_at < now() - lease` — a fresh lease blocks
- *     concurrent drains, but an expired lease (a run killed mid-send) is
- *     reclaimable, so the row recovers instead of stranding.
- */
 async function claimOutboxRow(
   organizationId: string,
   rowId: number,
 ): Promise<ClaimResult | undefined> {
-  // One short transaction that names the row's laboratory (row-level security);
-  // the statement keeps its explicit organization predicate.
   const result: unknown = await withOrg(
     organizationId,
     SYSTEM_ACTOR,
@@ -178,18 +95,6 @@ async function claimOutboxRow(
   return claimed ? { id: claimed.id } : undefined;
 }
 
-/**
- * Release a row back into the pending queue after a send failure.
- * Clears the lease (claimed_at), increments attempts, records the error. The
- * row stays pending (processed_at is still NULL) so the next drain retries it.
- *
- * REQ-REL-OBS-003: when this release EXHAUSTS the row (the incremented attempts
- * reach maxAttempts, so the drain will never select it again), also stamp
- * `dead_letter_at = now()`. That turns the previously-silent exhaustion into a
- * queryable state an operator can find with a query. The stamp is written in the
- * SAME UPDATE (one statement), as two SQL variants rather than a CASE with a
- * bound flag.
- */
 async function releaseOutboxRow(
   organizationId: string,
   rowId: number,
@@ -218,22 +123,6 @@ async function releaseOutboxRow(
   });
 }
 
-/**
- * Mark a claimed row as terminally done. Set on a successful send and on a
- * graceful skip (e.g. the service order / customer no longer exists), so the
- * row is never re-leased. The `processed_at IS NULL` guard in the claim ensures
- * a done row is never picked up again.
- *
- * REQ-QPUB-008 [HIGH RISK]: with `redactCredentials`, the raw credential
- * fields (`publicAccessToken`, `approvalCode`) are overwritten with
- * "[REDACTED]" in the SAME statement that marks the row sent, so a sent row
- * never keeps a live credential at rest while a retry-eligible (released) row
- * keeps its payload intact for the retry. `jsonb_set(..., false)` is a no-op
- * per missing key, so legacy rows and other namespaces pass through unchanged.
- * The placeholder (not key removal) keeps the payload valid for
- * parseOutboxPayloadByNamespace's z.string().min(1) on any later read. Two SQL
- * variants (not a CASE), mirroring releaseOutboxRow.
- */
 async function markOutboxRowProcessed(
   organizationId: string,
   rowId: number,
@@ -259,39 +148,22 @@ async function markOutboxRowProcessed(
   });
 }
 
-/**
- * Handle a B/C/D outbox row by parsing its payload and calling the appropriate
- * dispatch helper inside sendServiceOrderEmailOnce.
- *
- * Returns:
- *   true  — row handled (sent OR gracefully skipped due to bad payload)
- *   false — send was attempted but failed (row should be released for retry)
- *
- * A malformed payload is a graceful skip (returns true so the row is not
- * re-released in a retry loop). REQ-SOEMAIL-073/075.
- *
- * Receives a narrowed row where eventKey and payload are guaranteed strings/records.
- */
 async function dispatchBcdEmailForRow(
   row: OutboxRow & { eventKey: string; payload: Record<string, unknown> },
 ): Promise<boolean> {
   const parseResult = parseOutboxPayloadByNamespace(row.eventKey, row.payload);
 
   if (parseResult.namespace === "unknown") {
-    // Not a B/C/D event — caller should fall through to status_email path.
     return false;
   }
 
   if (parseResult.namespace === "invalid") {
-    // Malformed payload: log and treat as handled (graceful skip, no retry).
     log("warn", "service_order_email_malformed_payload", {
       eventKey: row.eventKey,
       outboxId: row.id,
     });
-    return true; // skip, do not release for retry
+    return true;
   }
-
-  // Dispatch the correct helper inside sendServiceOrderEmailOnce.
 
   if (parseResult.namespace === "nova_os") {
     const p = parseResult.payload;
@@ -316,7 +188,6 @@ async function dispatchBcdEmailForRow(
           claimedDefect: p.claimedDefect,
         }),
     });
-    // "sent"/"deduped" → done; "failed" → release the outbox row for retry.
     return outcome !== "failed";
   }
 
@@ -357,8 +228,6 @@ async function dispatchBcdEmailForRow(
           portalAppUrl: p.portalAppUrl,
         }),
     });
-    // "sent"/"deduped" → done; "failed" → release for retry BEFORE any
-    // credential redaction (REQ-QPUB-008 keeps retryable payloads intact).
     return outcome !== "failed";
   }
 
@@ -409,17 +278,9 @@ async function dispatchBcdEmailForRow(
     return outcome !== "failed";
   }
 
-  // Should never reach here (exhaustive over namespaces)
   return false;
 }
 
-/**
- * Render and dispatch the correct email template for a given outbox row.
- * Returns true when the send path reports sent=true, false otherwise.
- *
- * The status in STATUS_EMAIL_MAP (the single source of truth shared with E1)
- * picks the copy of `ServiceOrderStatusEmail` and its subject.
- */
 async function dispatchEmailForRow(
   row: OutboxRow,
   so: ServiceOrderEmailData,
@@ -431,17 +292,11 @@ async function dispatchEmailForRow(
       targetStatus: row.targetStatus,
       outboxId: row.id,
     });
-    return true; // treat as "handled" — release-on-retry would loop forever
+    return true;
   }
 
   const brand = await getLabEmailBrand(so.organizationId);
 
-  // Route through the at-most-once ledger (service_order_email_log keyed by
-  // serviceOrderId + eventKey) — same as the B/C/D path. This is what makes the
-  // lease-based strand recovery safe for status emails: if a drain delivered the
-  // email but died before marking the outbox row done, the lease expires and the
-  // row is reclaimed, but the ledger key is already recorded → dispatch is
-  // skipped ("deduped"), so the customer is NOT emailed twice.
   const outcome = await sendServiceOrderEmailOnce({
     organizationId: so.organizationId,
     serviceOrderId: so.id,
@@ -466,9 +321,6 @@ async function dispatchEmailForRow(
           descriptor.status,
           so.serviceOrderNumber,
         ),
-        // Use ctx.brand (not the closed-over brand): the send layer re-renders
-        // with a sender-stripped brand when a lab-sender attempt falls back to
-        // the platform envelope.
         renderEmail: (ctx) =>
           ServiceOrderStatusEmail({
             status: descriptor.status,
@@ -479,18 +331,9 @@ async function dispatchEmailForRow(
       }),
   });
 
-  // "sent"/"deduped" → terminal success (mark the outbox row done).
-  // "failed" → release the outbox row for retry (transient send/DB failure).
   return outcome !== "failed";
 }
 
-/**
- * Drain up to `batchSize` pending outbox rows and send the matching
- * customer email for each. Best-effort: errors are logged and rows are
- * released for retry. Never throws.
- *
- * Called from the `service-order-emails` cron handler in dispatch.ts.
- */
 export async function drainServiceOrderEmailOutbox(options?: {
   batchSize?: number;
   maxAttempts?: number;
@@ -507,11 +350,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
   };
 
   try {
-    // 1. SELECT pending rows using the pending index (created_at, processed_at).
-    // System path (tenant-sql-allowlist.ts "cron-queue"): the drain has no
-    // request, so the one statement that lists the owed rows of EVERY laboratory
-    // is cross-organization by design; each row is then claimed, read and
-    // finished in a transaction that names row.organizationId.
     const pendingRows = await systemDb
       .select({
         id: serviceOrderEmailOutbox.id,
@@ -527,8 +365,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
         and(
           isNull(serviceOrderEmailOutbox.processedAt),
           lt(serviceOrderEmailOutbox.attempts, maxAttempts),
-          // Not currently leased: never claimed, or the lease has expired (a
-          // prior drain was killed mid-send) so the row is reclaimable.
           sql`(${serviceOrderEmailOutbox.claimedAt} IS NULL OR ${serviceOrderEmailOutbox.claimedAt} < now() - (${CLAIM_LEASE_SECONDS}::int * interval '1 second'))`,
         ),
       )
@@ -537,22 +373,14 @@ export async function drainServiceOrderEmailOutbox(options?: {
 
     for (const row of pendingRows) {
       try {
-        // 2. Atomically claim: only proceed if we won the race.
         const claimed = await claimOutboxRow(row.organizationId, row.id);
         if (!claimed) {
-          // Another concurrent drain already claimed this row — skip silently.
           result.skipped++;
           continue;
         }
 
         result.processed++;
 
-        // ==========================================================
-        // B/C/D namespace routing
-        // Route by eventKey namespace BEFORE the status_email path.
-        // Guard: only enter this path if eventKey is a string (existing
-        // status_email rows always have eventKey; defensive guard for tests).
-        // ==========================================================
         const eventKey = row.eventKey;
         if (
           typeof eventKey === "string" &&
@@ -562,7 +390,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
             eventKey.startsWith("quote_approved:") ||
             eventKey.startsWith("quote_rejected:"))
         ) {
-          // Narrow the row to the subtype expected by dispatchBcdEmailForRow
           const bcdRow = { ...row, eventKey, payload: row.payload };
           let handled: boolean;
           try {
@@ -576,14 +403,11 @@ export async function drainServiceOrderEmailOutbox(options?: {
           }
 
           if (handled) {
-            // Terminal success — mark done so the lease isn't reclaimed.
-            // orcamento_sent payloads carry raw credentials → redact on send.
             await markOutboxRowProcessed(row.organizationId, row.id, {
               redactCredentials: eventKey.startsWith("orcamento_sent:"),
             });
             result.sent++;
           } else {
-            // Dispatch failed — release for retry (or dead-letter if exhausted).
             const releaseMsg =
               "B/C/D dispatch did not complete — released for retry";
             try {
@@ -604,9 +428,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
           continue;
         }
 
-        // 3. Re-load service order + customer (tenant-scoped by organizationId).
-        // One transaction that names the laboratory: the service order (raw SQL
-        // with its explicit organization predicate) and its customer.
         const { soRow, custRows } = await withOrg(
           row.organizationId,
           SYSTEM_ACTOR,
@@ -659,8 +480,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
             organizationId: row.organizationId,
             outboxId: row.id,
           });
-          // Graceful terminal skip — the SO is gone, so mark done (don't let the
-          // lease expire and re-pick it forever).
           await markOutboxRowProcessed(row.organizationId, row.id, {
             redactCredentials: false,
           });
@@ -674,7 +493,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
             customerId: soRow.customerId,
             outboxId: row.id,
           });
-          // Graceful terminal skip — mark done so the lease isn't re-claimed.
           await markOutboxRowProcessed(row.organizationId, row.id, {
             redactCredentials: false,
           });
@@ -682,7 +500,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
           continue;
         }
 
-        // 4. Dispatch the email.
         let sent: boolean;
         try {
           sent = await dispatchEmailForRow(row, soRow, custRow);
@@ -695,14 +512,11 @@ export async function drainServiceOrderEmailOutbox(options?: {
         }
 
         if (sent) {
-          // Terminal success — mark done so the lease isn't reclaimed.
           await markOutboxRowProcessed(row.organizationId, row.id, {
             redactCredentials: false,
           });
           result.sent++;
         } else {
-          // 5. On failure: release the lease back to pending for retry (or
-          // dead-letter the row if this failure exhausts its attempts).
           const releaseMsg = "Send did not complete — released for retry";
           await releaseOutboxRow(
             row.organizationId,
@@ -713,7 +527,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
           result.released++;
         }
       } catch (rowError) {
-        // Best-effort: one bad row must not abort the batch.
         reportServerError(rowError, {
           surface: "service-order-email-drain",
           tags: { step: "process-row" },
@@ -722,7 +535,6 @@ export async function drainServiceOrderEmailOutbox(options?: {
       }
     }
   } catch (outerError) {
-    // Best-effort: the SELECT itself failing must not throw out of the cron handler.
     reportServerError(outerError, {
       surface: "service-order-email-drain",
       tags: { step: "fetch-pending" },

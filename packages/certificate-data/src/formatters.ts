@@ -45,7 +45,6 @@ function formatDate(value: Date, formatter?: string): string {
   }
 
   if (style === "dd/mm/yyyy") {
-    // The day the value names (a UTC-midnight date column names its UTC day).
     return formatCalendarDate(value, "date");
   }
 

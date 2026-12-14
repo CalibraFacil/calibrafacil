@@ -11,14 +11,6 @@ import {
   seedSyncRun,
 } from "../test/integration/seed";
 
-// Real-DB integration tier for the worker's processIntegrationSync handler.
-// processIntegrationSync(env, message) is a plain exported async fn (no CF
-// runtime); the "queue" is the app_queue_job / integration_sync_run Postgres
-// table. We seed via drizzle, mock ONLY global fetch (the handler's single
-// external boundary — callRemoteJson), and invoke the handler directly. The
-// fetch mock records every outbound request and returns a remote id so the
-// upsertLink + getExistingRemoteId reconciliation path exercises end-to-end.
-
 type RecordedCall = { url: string; method: string; body: unknown };
 
 function installFetchMock(): RecordedCall[] {
@@ -45,9 +37,6 @@ function installFetchMock(): RecordedCall[] {
   return calls;
 }
 
-// Drizzle's db.execute (postgres-js) returns the rows as an array. Narrow it to a
-// plain unknown[] without any `as` assertion (banned by oxlint), then read fields
-// through type-narrowing helpers.
 function toRows(result: unknown): unknown[] {
   return Array.isArray(result) ? result : [];
 }
@@ -107,10 +96,6 @@ async function eventLogRows(integrationId: string) {
 const INTEGRATION_A = "int-A";
 const INTEGRATION_B = "int-B";
 
-/**
- * Seed two fully isolated tenants (org-A, org-B), each with a generic_http
- * integration and its own customers. Returns the identifiers the assertions need.
- */
 async function seedTwoTenants() {
   const orgA = await seedOrg({ orgId: "org-A", userId: "user-A" });
   const orgB = await seedOrg({ orgId: "org-B", userId: "user-B" });
@@ -149,8 +134,6 @@ let restoreOutbound = () => {};
 
 beforeEach(async () => {
   await truncateAll();
-  // The generic ERP push goes through safeOutboundFetch: send it through the
-  // stubbed global fetch so the remote system stays a mock.
   restoreOutbound = routeOutboundThroughGlobalFetch();
 });
 
@@ -182,7 +165,6 @@ describe("processIntegrationSync (worker real-DB integration)", () => {
       trigger: "manual",
     });
 
-    // Exactly org-A's two customers were pushed (no more, no fewer).
     expect(calls).toHaveLength(2);
     const pushedExternalIds = calls
       .map((call) => {
@@ -195,13 +177,11 @@ describe("processIntegrationSync (worker real-DB integration)", () => {
       new Set([`customer:${custA1}`, `customer:${custA2}`]),
     );
 
-    // org-B's customer NEVER appears in any outbound payload (no leak).
     expect(pushedExternalIds).not.toContain(`customer:${custB1}`);
     const serializedCalls = JSON.stringify(calls);
     expect(serializedCalls).toContain("Alpha Cliente A1");
     expect(serializedCalls).not.toContain("Beta Cliente B1");
 
-    // Every object link belongs to org-A's integration; none reference org-B's entity.
     const links = await objectLinkRows();
     expect(links).toHaveLength(2);
     for (const link of links) {
@@ -213,7 +193,6 @@ describe("processIntegrationSync (worker real-DB integration)", () => {
       new Set([`customer:${custA1}`, `customer:${custA2}`]),
     );
     expect(linkedLocalIds).not.toContain(`customer:${custB1}`);
-    // No link row exists for org-B at all.
     expect(
       links.filter((link) => link.integration_id === INTEGRATION_B),
     ).toHaveLength(0);
@@ -222,7 +201,6 @@ describe("processIntegrationSync (worker real-DB integration)", () => {
   it("REQ-WORK-INT-002 idempotency: a second identical sync upserts (one link per entity) and switches POST->PUT", async () => {
     const { orgA, custA1, custA2 } = await seedTwoTenants();
 
-    // ---- First run: creates links via POST. ----
     const firstCalls = installFetchMock();
     const runId1 = "run-A-1";
     await seedSyncRun({
@@ -248,7 +226,6 @@ describe("processIntegrationSync (worker real-DB integration)", () => {
 
     vi.unstubAllGlobals();
 
-    // ---- Second identical run: must upsert (no duplicate links) and use PUT. ----
     const secondCalls = installFetchMock();
     const runId2 = "run-A-2";
     await seedSyncRun({
@@ -267,30 +244,18 @@ describe("processIntegrationSync (worker real-DB integration)", () => {
       trigger: "manual",
     });
 
-    // ON CONFLICT (integration_id, target, local_entity_id) -> still exactly one
-    // link per entity, NOT four.
     const linksAfterSecond = await objectLinkRows();
     expect(linksAfterSecond).toHaveLength(2);
     expect(
       new Set(linksAfterSecond.map((link) => link.local_entity_id)),
     ).toEqual(new Set([`customer:${custA1}`, `customer:${custA2}`]));
 
-    // getExistingRemoteId found a remote id from run 1 -> the second run reconciles
-    // with PUT, not a duplicate POST.
     expect(secondCalls).toHaveLength(2);
     expect(secondCalls.every((call) => call.method === "PUT")).toBe(true);
-    // PUT targets the per-entity remote resource path (…/<remoteId>).
     for (const call of secondCalls) {
       expect(call.url).toMatch(/\/remote-\d+$/);
     }
 
-    // Run-2 must itself be a CLEAN run. This is what proves the handler's UPSERT
-    // (ON CONFLICT) path — not the schema's unique index — reconciled the
-    // re-sync. If the ON CONFLICT key is broken, each per-record insert hits the
-    // unique index and throws, the handler catches it per record, and run-1's
-    // rows survive — so the link count stays 2 (the assertions above do NOT
-    // catch it). These run-2 status assertions DO: error_count goes >0 and
-    // success_count drops below 2 on an upsert regression.
     const run2 = await syncRunRow(runId2);
     expect(run2.status).toBe("COMPLETED");
     expect(Number(run2.success_count)).toBe(2);

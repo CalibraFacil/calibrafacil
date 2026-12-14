@@ -6,11 +6,6 @@ import {
 } from "@calibra-facil/db/tenancy";
 import { analyzeStatement, deriveTenantTables } from "./tenant-sql-analyzer";
 
-// REQ-ORG-4: the tenant SQL guard derives its tenant tables from the
-// organization columns of schema.ts, so a table that gained organization_id in
-// migration 0118 is now under it, and a statement on it without an
-// organization predicate is a finding.
-
 describe("REQ-ORG-4: the tenant SQL guard sees every tenant table", () => {
   it("REQ-ORG-4: its tenant tables are exactly the tables classified tenant, its untenanted ones exactly the global ones", () => {
     const { tenant, untenanted } = deriveTenantTables();

@@ -5,25 +5,6 @@ import { log } from "../lib/logger";
 import { flushErrorReporter, reportServerError } from "../lib/observability";
 import { executeRowCount } from "../lib/db";
 
-// Wraps every cron handler so the whole cron system fails loudly and safely:
-//
-//  - Failure isolation: a throw becomes a structured 500 (never an uncaught
-//    rejection), so one broken cron can't take down the process with an
-//    unstructured stack.
-//  - Visibility: the run's outcome is written to the `cron_run` heartbeat table
-//    (last_success_at / last_status / consecutive_failures), and a failed run
-//    returns a non-2xx so the trigger sees it failed. Both are how a
-//    silently-broken cron becomes detectable.
-//  - Overlap protection: a short row-lease (`locked_until`) prevents a slow run
-//    from overlapping the next trigger. A row-lease — not pg_advisory_lock — is
-//    used because a pooled endpoint (PgBouncer in transaction mode) makes
-//    session-scoped advisory locks unreliable.
-//
-// The whole mechanism is FAIL-OPEN: if `cron_run` is missing (migration not yet
-// applied) or the DB hiccups while leasing, the task still runs without a lease
-// or heartbeat rather than blocking the cron. This decouples deploy from
-// migration — the routing/handler work keeps functioning regardless.
-
 const DEFAULT_LEASE_SECONDS = 120;
 
 async function recordOutcome(
@@ -53,7 +34,6 @@ async function recordOutcome(
       );
     }
   } catch (error) {
-    // Heartbeat is best-effort — never let recording an outcome mask the run.
     reportServerError(error, {
       surface: "cron",
       tags: { job, step: "record-heartbeat" },
@@ -62,25 +42,10 @@ async function recordOutcome(
 }
 
 export interface RunCronOptions {
-  /** How long the lease is held before another run may steal it. */
   leaseSeconds?: number;
-  /**
-   * Optional predicate: return true if `result` represents a failed run even
-   * though the task did not throw (e.g. every sub-task failed). A failed run is
-   * recorded as an error and returned as a 500 so it surfaces to the scheduler.
-   */
   failed?: (result: unknown) => boolean;
 }
 
-/**
- * Run a cron `task` under the lease + heartbeat described above and return the
- * HTTP Response the dispatcher should send.
- *
- * On success the response body is the task's own return value (so existing
- * per-cron response contracts are preserved). On a skipped run (lease held by a
- * concurrent invocation) it returns 200 `{ skipped: true }`. On failure it
- * returns 500 `{ ok: false, error }`.
- */
 export async function runCron(
   job: string,
   options: RunCronOptions,
@@ -103,7 +68,6 @@ export async function runCron(
           RETURNING job`,
     );
     if (executeRowCount(acquired) === 0) {
-      // Another invocation holds the lease — skip without touching its row.
       log("warn", "cron_skipped_lease_held", { job });
       return Response.json(
         { skipped: true, reason: "another run holds the lease" },
@@ -112,8 +76,6 @@ export async function runCron(
     }
     leased = true;
   } catch (error) {
-    // cron_run unavailable (migration lag) or a DB hiccup — fail open and run
-    // the task anyway, just without a lease or heartbeat.
     reportServerError(error, {
       surface: "cron",
       tags: { job, step: "lease-unavailable" },
@@ -130,11 +92,7 @@ export async function runCron(
       status: isFailure ? 500 : 200,
     });
   } catch (error) {
-    // A failed query's message carries the bound row values: the heartbeat row and the
-    // answer keep the scrubbed message, as the error log line does.
     const message = errorMessage(error);
-    // Report the failure as well as recording it in the heartbeat table; flush so
-    // the report is written before the run answers.
     reportServerError(error, { surface: "cron", tags: { job } });
     await flushErrorReporter();
     if (leased) {

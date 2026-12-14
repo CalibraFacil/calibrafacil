@@ -1,4 +1,3 @@
-// Relations of every table (they read tables of all domains, so they sit above them).
 import { relations } from "drizzle-orm";
 import {
   account,
@@ -531,10 +530,6 @@ export const customerAuditLogRelations = relations(
   }),
 );
 
-// =============================================================================
-// ASSET RELATIONS
-// =============================================================================
-
 export const assetTypeRelations = relations(assetType, ({ many }) => ({
   assets: many(asset),
 }));
@@ -565,10 +560,6 @@ export const assetAuditLogRelations = relations(assetAuditLog, ({ one }) => ({
     references: [user.id],
   }),
 }));
-
-// =============================================================================
-// CALIBRATION METHOD RELATIONS
-// =============================================================================
 
 export const calibrationMethodRelations = relations(
   calibrationMethod,
@@ -622,10 +613,6 @@ export const methodAuditLogRelations = relations(methodAuditLog, ({ one }) => ({
   }),
 }));
 
-// =============================================================================
-// SERVICE RELATIONS
-// =============================================================================
-
 export const serviceRelations = relations(service, ({ one, many }) => ({
   organization: one(organization, {
     fields: [service.organizationId],
@@ -670,10 +657,6 @@ export const materialRelations = relations(material, ({ one }) => ({
     references: [organizationUnit.id],
   }),
 }));
-
-// =============================================================================
-// REFERENCE STANDARD RELATIONS
-// =============================================================================
 
 export const referenceStandardRelations = relations(
   referenceStandard,
@@ -755,10 +738,6 @@ export const serviceOrderEmailOutboxRelations = relations(
   }),
 );
 
-// =============================================================================
-// CALIBRATION JOB RELATIONS
-// =============================================================================
-
 export const calibrationJobRelations = relations(
   calibrationJob,
   ({ one, many }) => ({
@@ -807,14 +786,11 @@ export const calibrationJobRelations = relations(
       fields: [calibrationJob.id],
       references: [issuedCertificateSnapshot.jobId],
     }),
-    // Amendment tracking - ISO 17025:2017 Clause 7.8.8
-    // The job that this one supersedes (original certificate being corrected)
     supersedes: one(calibrationJob, {
       fields: [calibrationJob.supersedesId],
       references: [calibrationJob.id],
       relationName: "amendmentChain",
     }),
-    // The job that superseded this one (the corrected certificate)
     supersededBy: one(calibrationJob, {
       fields: [calibrationJob.supersededById],
       references: [calibrationJob.id],
@@ -1169,10 +1145,6 @@ export const accreditedScopeLineAuditLogRelations = relations(
   }),
 );
 
-// =============================================================================
-// NOTIFICATION RELATIONS
-// =============================================================================
-
 export const notificationRelations = relations(notification, ({ one }) => ({
   recipient: one(user, {
     fields: [notification.recipientUserId],
@@ -1241,10 +1213,6 @@ export const memberVisualSignatureRelations = relations(
     }),
   }),
 );
-
-// =============================================================================
-// NON-CONFORMANCE & CAPA RELATIONS
-// =============================================================================
 
 export const correctiveActionRelations = relations(
   correctiveAction,
@@ -1447,10 +1415,6 @@ export const ootEmailOutboxRelations = relations(ootEmailOutbox, ({ one }) => ({
     references: [organization.id],
   }),
 }));
-
-// =============================================================================
-// PERSONNEL COMPETENCE & TRAINING RELATIONS
-// =============================================================================
 
 export const personnelCompetenceRelations = relations(
   personnelCompetence,

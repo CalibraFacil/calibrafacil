@@ -14,15 +14,6 @@ import {
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB + real-RBAC integration test for the customer-owned calibration interval
-// write endpoint (PUT /api/portal/assets/:id/interval). Spec:
-// specs/calibration-interval-customer-owned/spec.md (REQ-ACCESS-INT-001..006).
-// Only the portal better-auth getSession is mocked (test/integration/setup.ts);
-// requirePortalAuth -> requireOrganization -> requirePortalAccess +
-// requirePermission({equipment:["update"]}) + resolvePortalCustomerScope all run
-// for real. The interval/periodicity is the customer's decision, not the lab's
-// (ISO/IEC 17025:2017 §7.8.4.3 + ILAC-G24).
-
 const LOCAL_ORIGIN = { origin: "http://localhost" };
 const JSON_HEADERS = { ...LOCAL_ORIGIN, "content-type": "application/json" };
 
@@ -54,7 +45,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.labUnitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: `Ativo ${params.tag}`,
@@ -84,8 +74,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     await truncateAll();
   });
 
-  // REQ-ACCESS-INT-001: in-scope + valid body → 200, persists interval +
-  // provenance + derived next_calibration_date.
   it("REQ-ACCESS-INT-001: customer sets their own interval → 200 + persisted", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -127,16 +115,11 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     expect(row?.intervalRationale).toBe(
       "Histórico estável; mantido em 12 meses.",
     );
-    // Derived next-cal = last (2026-01-15) + 12 months = 2027-01-15.
     expect(row?.nextCalibrationDate?.toISOString()).toBe(
       "2027-01-15T00:00:00.000Z",
     );
   });
 
-  // REQ-INTERVAL-003 boundary: an interval on an asset with NO last-calibration
-  // date derives nothing — and must NOT erase a pre-existing (grandfathered,
-  // pre-flip lab-set) next date, or the asset silently drops out of the
-  // due-calibration reminders the moment the customer sets an interval.
   it("keeps a grandfathered next date when the asset has no last-calibration date", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -175,8 +158,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     );
   });
 
-  // REQ-ENGINE-APPLY-001: applying an engine suggestion (source="engine") records
-  // interval_set_by='engine_applied'.
   it("REQ-ENGINE-APPLY-001: source=engine → interval_set_by=engine_applied", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -212,7 +193,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     expect(row?.intervalSetBy).toBe("engine_applied");
   });
 
-  // REQ-ACCESS-INT-004: the change writes an asset_audit_log row (old→new, user, rationale).
   it("REQ-ACCESS-INT-004: writes an asset_audit_log row with the rationale", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -247,14 +227,12 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     expect(logs[0]?.performedBy).toBe(ctx.portalUserId);
   });
 
-  // REQ-ACCESS-INT-006: unauthenticated → 401 via the real requirePortalAuth.
   it("REQ-ACCESS-INT-006: unauthenticated → 401", async () => {
     logoutPortal();
     const res = await put(1, { intervalMonths: 12, rationale: "x" });
     expect(res.status).toBe(401);
   });
 
-  // REQ-ACCESS-INT-002 [HIGH RISK]: an asset owned by ANOTHER customer → 404, no mutation.
   it("REQ-ACCESS-INT-002: another tenant's asset → 404 and is not mutated", async () => {
     const assetTypeId = await ensureAssetType();
     const ctxA = await seedPortalContext({
@@ -294,9 +272,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     expect(row?.calibrationIntervalMonths).toBeNull();
   });
 
-  // REQ-MLR-040 [HIGH RISK]: the customer owns the calibration interval for EVERY regime —
-  // a legal-metrology asset is NOT locked; the interval is set. Its regulation-fixed
-  // VERIFICATION periodicity is a separate, lab-recorded track (not this endpoint).
   it("REQ-MLR-040: legal-metrology asset → 200 and the interval is set", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -331,11 +306,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     expect(row?.calibrationIntervalMonths).toBe(24);
   });
 
-  // REQ-POLISH-003 [HIGH RISK]: hardens REQ-MLR-042 — the two tracks are INDEPENDENT. A
-  // portal calibration-interval write touches Track 1 only; the lab-recorded Track-2 columns
-  // (regulated_interval + next_legal_verification_date) are byte-unchanged. We compare a
-  // DB-roundtrip taken right after the seed to a DB-roundtrip taken after the portal write,
-  // so the assertion is exact regardless of timestamp/jsonb storage round-tripping.
   it("REQ-POLISH-003: portal interval write on a LEGAL asset leaves both Track-2 columns byte-unchanged", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
@@ -353,8 +323,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
       metrologyRegime: "LEGAL",
     });
 
-    // The lab records the legal regime + a regulation-fixed verification periodicity (Track 2)
-    // plus an existing customer interval (Track 1).
     const seededRegulatedInterval = {
       kind: "fixed_months",
       valueMonths: 24,
@@ -398,20 +366,17 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
       .where(eq(asset.id, assetId))
       .limit(1);
 
-    // Track 1 (customer-owned) changed to the new interval.
     expect(after?.calibrationIntervalMonths).toBe(36);
     expect(after?.calibrationIntervalMonths).not.toBe(
       before?.calibrationIntervalMonths,
     );
 
-    // Track 2 (lab-recorded) is byte-unchanged — neither column was touched.
     expect(after?.regulatedInterval).toEqual(before?.regulatedInterval);
     expect(after?.nextLegalVerificationDate?.getTime()).toBe(
       before?.nextLegalVerificationDate?.getTime(),
     );
   });
 
-  // REQ-ACCESS-INT-003 [HIGH RISK]: empty rationale → 400 (zValidator), no mutation.
   it("REQ-ACCESS-INT-003: empty rationale → 400", async () => {
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({

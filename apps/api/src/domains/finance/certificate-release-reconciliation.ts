@@ -8,16 +8,6 @@ import { and, eq, inArray } from "drizzle-orm";
 import { recomputeCertificateRelease } from "./certificate-release";
 import { orgDb } from "../../lib/org-db";
 
-/**
- * Read every calibration job of any service order pointing at the given
- * billing document — opened from the order or linked to it (spec §3.6) —
- * then trigger a release-state recompute for each. Read-only with respect to
- * `calibration_job.status` and `issued_certificate_snapshot.status` — the
- * recompute only writes `certificate_release` + `certificate_release_audit_log`.
- *
- * Called after the financial reconciliation loop writes a billing-document
- * or installment status change.
- */
 export async function recomputeCertificateReleasesForBillingDocument(params: {
   organizationId: string;
   billingDocumentId: number;

@@ -69,7 +69,6 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
     expect(sealed.passwordIv).toBe(ENVELOPE_PASSWORD_IV_PLACEHOLDER);
     expect(sealed.encryptedP12.startsWith("enc:v2:k1:")).toBe(true);
     expect(sealed.encryptedPassword.startsWith("enc:v2:k1:")).toBe(true);
-    // No plaintext on the record.
     expect(sealed.encryptedPassword).not.toContain(PASSWORD);
     expect(sealed.encryptedP12).not.toContain(P12.toString("base64"));
 
@@ -90,7 +89,6 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
       BINDING,
       ring,
     );
-    // enc : v2 : kekId : wrapped : data
     expect(parts(a.encryptedP12)[3]).not.toBe(parts(b.encryptedP12)[3]);
     expect(parts(a.encryptedP12)[4]).not.toBe(parts(b.encryptedP12)[4]);
     expect(parts(a.encryptedP12)[3]).not.toBe(parts(a.encryptedPassword)[3]);
@@ -175,7 +173,6 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
       previous: `k1:${keyV1}`,
     });
 
-    // v2 row sealed under k1 (before the rotation)
     const underK1 = sealSigningCredential(
       { p12: P12, password: PASSWORD },
       BINDING,
@@ -185,12 +182,10 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
       openSigningCredential(stored(underK1), BINDING, rotated).password,
     ).toBe(PASSWORD);
 
-    // legacy row encrypted with the old master key
     expect(
       openSigningCredential(legacyRow(keyV1), BINDING, rotated).password,
     ).toBe(PASSWORD);
 
-    // new seals use the current KEK
     const underK2 = sealSigningCredential(
       { p12: P12, password: PASSWORD },
       BINDING,
@@ -198,7 +193,6 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
     );
     expect(underK2.kekId).toBe("k2");
     expect(underK2.encryptedP12.startsWith("enc:v2:k2:")).toBe(true);
-    // ...and the old keyring (without k2) cannot open them
     expect(() => openSigningCredential(stored(underK2), BINDING, ring)).toThrow(
       /k2/,
     );
@@ -309,12 +303,10 @@ describe("signing keyring configuration", () => {
       expect(message).not.toBe("no error");
       expect(message).not.toContain(secret);
     };
-    // reversed entry: key:id instead of id:key
     leaks(
       () => createSigningKeyring({ currentKey: keyA, previous: `${keyB}:k0` }),
       keyB,
     );
-    // the key pasted into the id setting (also one without padding or "+/")
     leaks(
       () => createSigningKeyring({ currentKey: keyA, currentId: keyB }),
       keyB,
@@ -325,7 +317,6 @@ describe("signing keyring configuration", () => {
         createSigningKeyring({ currentKey: keyA, currentId: `${noPadding}:` }),
       noPadding,
     );
-    // a short or malformed key, as the current key and as a previous one
     leaks(
       () => createSigningKeyring({ currentKey: "c2VjcmV0LXNob3J0" }),
       "c2VjcmV0LXNob3J0",
@@ -338,7 +329,6 @@ describe("signing keyring configuration", () => {
         }),
       "c2VjcmV0LXNob3J0",
     );
-    // an id repeated or colliding with the current one
     leaks(
       () =>
         createSigningKeyring({
@@ -388,10 +378,8 @@ describe("REQ-B4A-1: every IV is unique", () => {
         );
       }
     }
-    // 2 fields per seal, each with its own wrap IV and data IV.
     expect(wrapIvs.size).toBe(seals * 2);
     expect(dataIvs.size).toBe(seals * 2);
-    // GCM IVs are 96 bits and none is the all-zero IV.
     expect(wrapIvs.has("0".repeat(24))).toBe(false);
     expect(dataIvs.has("0".repeat(24))).toBe(false);
   });

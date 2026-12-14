@@ -97,11 +97,8 @@ describe("REQ-B4A-2: the reencrypt-signing-credentials command line", () => {
 
   it("a misconfigured key ring stops it with exit 1 and never echoes the key, even when it is in the wrong place", async () => {
     const cases = [
-      // reversed id:key entry
       { masterKeyPrevious: `${OTHER_KEY}:k0` },
-      // the key pasted into the id setting
       { masterKeyId: OTHER_KEY },
-      // an id colliding with the current one
       { masterKeyId: "k0", masterKeyPrevious: `k0:${OTHER_KEY}` },
     ];
     for (const signing of cases) {

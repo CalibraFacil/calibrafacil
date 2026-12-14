@@ -25,7 +25,6 @@ const STATUS_MESSAGES: Partial<Record<number, string>> = {
   422: "Não foi possível processar",
 };
 
-/** `{ error, code }` for an HTTPException thrown without a body of its own. */
 function httpExceptionBody(error: HTTPException): {
   error: string;
   code?: ApiErrorCode;
@@ -41,10 +40,6 @@ export type ErrorHandlingDeps = {
   flush: typeof flushErrorReporter;
 };
 
-// Uncaught request errors are structured-logged and reported before a generic
-// JSON 500 is returned (not Hono's plain-text default). Intentional
-// HTTP errors (HTTPException 4xx/5xx thrown by routes) pass through untouched:
-// they are control flow, not defects.
 export function applyErrorHandling<E extends HonoEnv>(
   app: Hono<E>,
   deps: ErrorHandlingDeps = {
@@ -54,8 +49,6 @@ export function applyErrorHandling<E extends HonoEnv>(
 ): Hono<E> {
   app.onError(async (error, c) => {
     if (error instanceof HTTPException) {
-      // A response the route built itself (a domain body, a challenge) is kept;
-      // otherwise the same JSON shape as every other failure, never plain text.
       if (error.res) return error.getResponse();
       return c.json(httpExceptionBody(error), error.status);
     }
@@ -65,14 +58,10 @@ export function applyErrorHandling<E extends HonoEnv>(
         surface: "api",
         tags: {
           method: c.req.method,
-          // Route pattern when matched; falls back to the raw path.
           path: c.req.routePath || new URL(c.req.url).pathname,
         },
       });
 
-    // Typed domain failures (throw notFound(...), conflict(...), ...) are
-    // expected outcomes: mapped once to { error, code, details? } and NOT
-    // reported — unless the error itself carries a 5xx status.
     if (error instanceof DomainError) {
       if (error.status >= 500) {
         reportDefect();
@@ -81,8 +70,6 @@ export function applyErrorHandling<E extends HonoEnv>(
       return c.json(domainErrorBody(error), error.status);
     }
 
-    // The portal service account refused (the CLIENT organization's membership
-    // rules, a duplicate invitation): its own status and code.
     if (error instanceof PortalServiceAccountError) {
       return c.json(
         { error: error.message, code: error.code },
@@ -90,9 +77,6 @@ export function applyErrorHandling<E extends HonoEnv>(
       );
     }
 
-    // A command its state machine does not allow from the record's current
-    // state (`requireTransition` / `requireTargetOf`): the client asked for a
-    // move that does not exist, not a defect.
     if (error instanceof IllegalTransitionError) {
       return c.json(
         {
@@ -104,12 +88,8 @@ export function applyErrorHandling<E extends HonoEnv>(
     }
 
     reportDefect();
-    // Give the report's delivery a bounded window before the handler returns.
     await deps.flush();
 
-    // P0001 comes only from the immutability triggers (migration 0115): the
-    // write raced an approval or a route missed its status guard. Reported
-    // above as a defect, but the client gets a conflict, not a crash.
     if (extractPgErrorCode(error) === "P0001") {
       return c.json(
         {
@@ -120,9 +100,6 @@ export function applyErrorHandling<E extends HonoEnv>(
       );
     }
 
-    // CF001 comes only from the status guards generated from the state machines
-    // (migrations 0119/0139/0140): a writer tried a move its machine does not
-    // list. Reported above as a defect; the client gets a conflict.
     if (extractPgErrorCode(error) === "CF001") {
       return c.json(
         {

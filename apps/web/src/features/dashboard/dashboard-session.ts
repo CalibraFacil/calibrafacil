@@ -4,13 +4,6 @@ import { hasRuntimeSession } from '@/app/session/runtime-session'
 import { setStoredDashboardOrganizationId } from '@/lib/dashboard-scope-storage'
 import { readLabHandoffOrganizationId } from '@calibra-facil/shared/lab-handoff'
 
-/**
- * Where to send the user back to after signing in.
- *
- * The pathname alone loses the filter and anchor a deep link carried — a link
- * to `/dashboard/jobs?status=REVIEW#top` would land on an unfiltered list,
- * silently discarding what `resolveDeepLink` went to trouble to preserve.
- */
 function continuationHref(location: {
   pathname: string
   searchStr?: string
@@ -44,12 +37,6 @@ export async function dashboardBeforeLoad({
   adoptHandoffOrganization(location)
 }
 
-/**
- * The portal's "Ir para o laboratório" link names the laboratory to open
- * (`/dashboard?organization=<id>`): its localStorage is not ours, so the choice
- * is stored here and the param dropped. An id the user does not belong to is
- * ignored by the bootstrap, which only prefers a stored laboratory it can see.
- */
 function adoptHandoffOrganization(location: {
   pathname: string
   searchStr?: string

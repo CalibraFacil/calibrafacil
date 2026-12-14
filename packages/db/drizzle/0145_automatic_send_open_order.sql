@@ -1,22 +1,3 @@
--- The automatic send's open work, so its cron is bounded and fair (billing council round 3).
---
--- The `automatic-send` cron (every five minutes) re-evaluated every (order, calibration) pair
--- whose audit rows were all non-final: it scanned the whole append-only audit history for them,
--- ran the full send (order row lock, every calibration locked, snapshots) and rolled it back for
--- each calibration of an order still left for review, oldest first, LIMIT 200 with no rotation —
--- one large "review needed" order filled every batch and starved every other laboratory.
---
--- automatic_send_open_order: one row per order whose latest automatic-send evaluation was not
--- final (deferred_order_not_ready, deferred_calibrations_pending, skipped_review_needed,
--- deferred_blocked). Mutable state, not evidence: the audit log keeps the history. The cron reads
--- only these rows, least recently evaluated first, evaluates each order once a run, and re-runs
--- the send only when the stored fingerprint of what the send reads (the order, its quote, its
--- calibrations, the customer, the prices) changed. A final outcome deletes the row.
---
--- Backfilled from the audit log: each order with a pair that has only non-final rows, with no
--- fingerprint (evaluated on the next run).
---
--- Idempotent.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "automatic_send_open_order" (
@@ -41,7 +22,6 @@ CREATE INDEX IF NOT EXISTS "automatic_send_open_order_evaluated_idx"
 CREATE INDEX IF NOT EXISTS "automatic_send_open_order_org_idx"
   ON "automatic_send_open_order" USING btree ("organization_id");
 --> statement-breakpoint
--- Backfill: the orders with an open (non-final only) pair, latest row first.
 INSERT INTO "automatic_send_open_order"
   ("organization_id", "service_order_id", "milestone", "outcome", "input_fingerprint",
    "actor_user_id", "last_evaluated_at", "created_at")
@@ -64,8 +44,6 @@ WHERE log."milestone" = 'certificate_approved'
 ORDER BY log."service_order_id", log."id" DESC
 ON CONFLICT ("service_order_id", "milestone") DO NOTHING;
 --> statement-breakpoint
--- Row-level security: the generated block now carries automatic_send_open_order (mutable
--- state, so not an evidence table), after the role statement and the evidence grants.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'calibra_app') THEN

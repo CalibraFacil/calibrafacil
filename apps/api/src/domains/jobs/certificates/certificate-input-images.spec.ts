@@ -121,7 +121,6 @@ describe("REQ-CIN-1: reading the images a certificate embeds", () => {
 
     await outcome;
     await expect(read).rejects.toBeInstanceOf(CertificateImageStorageError);
-    // one stalled call: the other bucket is not tried after a timeout
     expect(mocks.downloadFromR2).toHaveBeenCalledTimes(1);
   });
 

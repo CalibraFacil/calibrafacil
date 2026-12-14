@@ -54,8 +54,6 @@ export function CustomerGroupsPage() {
     query: { data, error, refetch },
   } = useCustomerGroupsList(activeOrganizationId, !isContextSwitching)
   const groups = data?.data ?? []
-  // `data` is undefined until the first answer (a disabled query too): that,
-  // not `isLoading`, decides between the skeleton and an empty state.
   const isPending = data === undefined
   const branchTotal = formatNumber(
     groups.reduce((sum, group) => sum + group.branchCount, 0),
@@ -236,7 +234,6 @@ function CreateGroupDialog({
   const createMutation = useCreateCustomerGroupMutation()
 
   function handleOpenChange(next: boolean) {
-    // A request in flight keeps the dialog: closing would hide its outcome.
     if (!next && createMutation.isPending) return
     if (!next) setErrors({})
     onOpenChange(next)
@@ -311,7 +308,7 @@ function CreateGroupDialog({
                     setErrors((e) => ({ ...e, email: undefined }))
                   }
                 }}
-                // oxlint-disable-next-line calibra/no-unlocalized-strings -- an example e-mail address stays as written
+                // oxlint-disable-next-line calibra/no-unlocalized-strings
                 placeholder="gestor@rede.com.br"
               />
             </Field>

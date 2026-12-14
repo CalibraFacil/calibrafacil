@@ -259,14 +259,6 @@ export function hasPermissionLocally(
   }
 }
 
-/**
- * Resources whose routes filter by the member's unit scope: a member's UNIT role
- * (unit_admin, technician) may raise their effective role for these, because the
- * elevated action can only reach rows of the units they are assigned to.
- *
- * A resource belongs here only while EVERY route that guards on it applies a
- * unit predicate (`buildUnitScopeCondition`, `resolveAccessibleUnitContext`).
- */
 const UNIT_SCOPED_RESOURCES = new Set([
   "calibration",
   "request",
@@ -279,21 +271,6 @@ const UNIT_SCOPED_RESOURCES = new Set([
   "service_order",
 ]);
 
-/**
- * `resource:action` pairs a unit role may elevate on a resource that is NOT unit
- * scoped as a whole.
- *
- * NC, CAPA, proficiency-test, SPC and competence rows are laboratory-wide and
- * their routes carry no unit predicate, so a unit role must not raise the member
- * on them: mapping `unit_admin` to `admin` let a unit administrator verify and
- * close CAPAs, evaluate and approve competences, escalate NCs and close PTs
- * across the laboratory. Only `create` is eligible: it adds a new record (a PT
- * and an SPC chart resolve the caller's accessible unit for it; an SPC reading
- * is bound to a standard of the caller's units) and touches no existing row.
- * Every other action (update, implement, verify, close, evaluate, approve,
- * dispositions, escalate, delete, record results, recalculate) follows the
- * member's ORGANIZATION role alone.
- */
 const UNIT_ELEVATED_ACTIONS = new Set([
   "non_conformance:create",
   "capa:create",
@@ -362,7 +339,6 @@ export function getGovernanceAccess(
   return getGovernanceAccessFromScope(member);
 }
 
-/** Requires a lab session (dashboard routes); sets `session` in the context. */
 export const requireLabAuth = createMiddleware<{ Variables: AuthVariables }>(
   async (c, next) => {
     const authStartedAt = performance.now();
@@ -383,7 +359,6 @@ export const requireLabAuth = createMiddleware<{ Variables: AuthVariables }>(
   },
 );
 
-/** Requires a portal session (client portal routes); sets `session` in the context. */
 export const requirePortalAuth = createMiddleware<{ Variables: AuthVariables }>(
   async (c, next) => {
     const portalAuth = getRequestPortalAuth(c);
@@ -402,18 +377,15 @@ export const requirePortalAuth = createMiddleware<{ Variables: AuthVariables }>(
   },
 );
 
-/** Requires a lab or portal session (portal tried first); sets `session` in the context. */
 export const requireAuth = createMiddleware<{ Variables: AuthVariables }>(
   async (c, next) => {
     const portalAuth = getRequestPortalAuth(c);
 
-    // Try portal auth first (portal_session cookie)
     let authSource: AuthSource = "portal";
     let session = await portalAuth.api.getSession({
       headers: c.req.raw.headers,
     });
 
-    // If no portal session, try lab auth (lab_session cookie)
     if (!session) {
       authSource = "lab";
       const labAuth = getRequestLabAuth(c);
@@ -435,11 +407,6 @@ export const requireAuth = createMiddleware<{ Variables: AuthVariables }>(
 
 export type OrgType = "LAB" | "CLIENT";
 
-/**
- * Requires an active organization; run it after the auth middleware. Sets
- * `member` in the context. Reads the database directly instead of the auth API
- * to avoid cookie conflicts when both lab and portal sessions exist.
- */
 const requireOrganization = createMiddleware<{
   Variables: AuthVariables;
 }>(async (c, next) => {
@@ -455,9 +422,6 @@ const requireOrganization = createMiddleware<{
   const activeOrgId = session.session.activeOrganizationId;
   const userId = session.user.id;
 
-  // The membership row carries the active organization as its tenant column
-  // (a laboratory, or a CLIENT organization for the portal), so that
-  // organization is the one the transaction names for row-level security.
   const result = await orgDb(activeOrgId).transaction((tx) =>
     tx
       .select({
@@ -489,9 +453,6 @@ const requireOrganization = createMiddleware<{
     });
   }
 
-  // Tenant lifecycle: a suspended organization (status set by the instance
-  // operator) is blocked from all authenticated lab access. Free check — the
-  // organization row is already joined above.
   if (memberInfo.orgStatus === "SUSPENDED") {
     throw new HTTPException(403, {
       message: "Conta suspensa. Fale com o administrador do laboratório.",
@@ -541,7 +502,6 @@ const requireOrganization = createMiddleware<{
   await next();
 });
 
-/** Requires the given permissions; run it after `requireAuth` and `requireOrganization`. */
 export function requirePermission(permissions: PermissionCheck) {
   return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const permStartedAt = performance.now();
@@ -586,7 +546,6 @@ export function requirePermission(permissions: PermissionCheck) {
         body: { permissions },
       });
     } else {
-      // Fallback for legacy/misconfigured middleware chains
       const labAuth = getRequestLabAuth(c);
       result = await labAuth.api.hasPermission({
         headers: c.req.raw.headers,
@@ -610,7 +569,6 @@ export function requirePermission(permissions: PermissionCheck) {
   });
 }
 
-/** Requires one of the given roles; run it after `requireAuth` and `requireOrganization`. */
 export function requireRole(allowedRoles: RoleName[]) {
   return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const member = c.get("member");
@@ -625,12 +583,6 @@ export function requireRole(allowedRoles: RoleName[]) {
   });
 }
 
-/**
- * Requires a specific organization type; run it after `requireAuth` and
- * `requireOrganization`. Defense in depth: only LAB organizations reach
- * internal lab routes, regardless of RBAC permissions (ISO/IEC 17025
- * auditability).
- */
 export function requireOrgType(allowedType: OrgType) {
   return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const member = c.get("member");
@@ -645,14 +597,8 @@ export function requireOrgType(allowedType: OrgType) {
   });
 }
 
-/** Authentication (lab or portal) plus an active organization. */
 const requireProtected = [requireAuth, requireOrganization] as const;
 
-/**
- * Combined middleware for LAB-protected routes.
- * Only accepts lab_session cookies.
- * Requires authentication and active organization.
- */
 export const requireLabProtected = [
   requireLabAuth,
   requireOrganization,
@@ -675,30 +621,16 @@ const requirePortalAccess = createMiddleware<{
   await next();
 });
 
-/**
- * Combined middleware for Portal-protected routes.
- * Only accepts portal_session cookies.
- * Requires authentication, active CLIENT organization, and portal member role.
- */
 export const requirePortalProtected = [
   requirePortalAuth,
   requireOrganization,
   requirePortalAccess,
 ] as const;
 
-/** `requireProtected` plus a permission check. */
 export function withPermission(permissions: PermissionCheck) {
   return [...requireProtected, requirePermission(permissions)] as const;
 }
 
-/**
- * Create a protected LAB-only route handler with permission check.
- * Uses lab auth only (lab_session cookie) to avoid conflicts with portal sessions.
- * Combines: requireLabAuth + requireOrganization + requireOrgType("LAB") + requirePermission
- *
- * @example
- * app.post("/customers", ...withLabPermission({ client: ["create"] }), handler);
- */
 export function withLabPermission(permissions: PermissionCheck) {
   return [
     ...requireLabProtected,

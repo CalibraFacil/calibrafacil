@@ -3,10 +3,6 @@
   filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.25));
 }
 
-/*
- * Presentation-only specular sweep on hover (the seal at rest is the
- * canonical regulated artwork, identical to the issued PDF).
- */
 .accreditation-seal .seal-sheen {
   mix-blend-mode: screen;
   transform: rotate(18deg) translateX(-90px);

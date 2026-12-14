@@ -1,9 +1,3 @@
-/**
- * Renders the generated part of docs/architecture/tenancy.md from the schema
- * (see tenancy.ts). The document keeps its prose by hand; only the block between
- * the markers below is rewritten, by `pnpm --dir packages/db tenancy:doc`, and a
- * test fails when the block on disk differs from what the schema says today.
- */
 import {
   ORGANIZATION_BACKFILL,
   classifyTables,
@@ -164,7 +158,6 @@ function renderTenancyBlock(): string {
   return lines.join("\n");
 }
 
-/** Replaces the generated block of `document`; throws when the markers are missing. */
 export function replaceTenancyBlock(document: string): string {
   const start = document.indexOf(TENANCY_BEGIN);
   const end = document.indexOf(TENANCY_END);

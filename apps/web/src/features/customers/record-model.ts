@@ -1,10 +1,3 @@
-/**
- * The customer record (spec §4, identity object): the one primary command this
- * role may run, the other commands with the reason a role cannot run one,
- * the tabs in the order of §2.6, and the timeline merged from what the API
- * returns (the customer's audit log, calibrations, service orders and
- * requests). Pure and tested; the layout and the tabs only render it.
- */
 import { plural, t } from '@lingui/core/macro'
 
 import type {
@@ -22,19 +15,6 @@ import {
   type AuditLogRow,
 } from '@/components/record/audit-events'
 
-// — Tabs (one route each) —
-
-/**
- * The customer's sets, as section tabs (§2.6, kept few): the portal access
- * and the edit form are routes of the record too, reached from `⋯` and the
- * properties, not tabs.
- */
-/**
- * The record's tabs: views never needed together, at most four (research
- * principle 5). The issued certificates are a view of the calibrations and
- * the qualification a view of the overview: their routes stay, reached from
- * those pages, and light up the tab they belong to.
- */
 export const CUSTOMER_TABS = [
   {
     value: 'overview',
@@ -64,7 +44,6 @@ export const CUSTOMER_TABS = [
 
 export type CustomerTab = (typeof CUSTOMER_TABS)[number]['value']
 
-/** Every route of the record: the tabs, their sub-views, the portal, the edit form. */
 type CustomerView =
   | CustomerTab
   | 'certificates'
@@ -80,7 +59,6 @@ const CUSTOMER_VIEWS: ReadonlyArray<CustomerView> = [
   'info',
 ]
 
-/** The view a pathname shows (`/dashboard/clients/<id>/<view>`); overview by default. */
 export function customerTabFor(pathname: string, id: string): CustomerView {
   const base = `/dashboard/clients/${id}/`
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : ''
@@ -88,14 +66,11 @@ export function customerTabFor(pathname: string, id: string): CustomerView {
   return CUSTOMER_VIEWS.find((view) => view === segment) ?? 'overview'
 }
 
-/** The tab a view lights up: a sub-view belongs to the tab it is reached from. */
 export function customerTabOfView(view: CustomerView): CustomerView {
   if (view === 'certificates') return 'calibrations'
   if (view === 'compliance') return 'overview'
   return view
 }
-
-// — Commands —
 
 export type CustomerCommandId =
   | 'new-service-order'
@@ -167,11 +142,6 @@ const PRIMARY_ORDER: ReadonlyArray<CustomerCommandId> = [
   'new-asset',
 ]
 
-/**
- * The header's one primary button (spec §4: `Nova OS`): the first of Nova OS,
- * Nova calibração, Novo instrumento this role may run; none for a read-only
- * role.
- */
 export function customerPrimaryCommand(
   can: PeekCan,
   customer: { taxId: string | null },
@@ -184,7 +154,6 @@ export function customerPrimaryCommand(
   return null
 }
 
-/** Every other command of the `⋯` panel, unavailable ones with the reason. */
 export function customerSecondaryCommands(
   can: PeekCan,
   customer: { taxId: string | null },
@@ -195,9 +164,6 @@ export function customerSecondaryCommands(
   )
 }
 
-// — Relations —
-
-/** The fields of a calibration the record reads (a `jobs.list` row). */
 type RecordJob = {
   id: number
   jobId: string
@@ -228,7 +194,6 @@ const CLOSED_SERVICE_ORDER_STATUSES = new Set([
 
 const OPEN_REQUEST_STATUSES = new Set(['PENDING', 'UNDER_REVIEW', 'APPROVED'])
 
-/** What is still in the lab's hands for this customer. */
 export function customerWorkInProgress<TJob extends RecordJob>({
   jobs,
   serviceOrders,
@@ -248,8 +213,6 @@ export function customerWorkInProgress<TJob extends RecordJob>({
     ),
   }
 }
-
-// — Timeline —
 
 function customerAuditVocabulary(): AuditEventVocabulary {
   return {
@@ -306,8 +269,6 @@ function jobEvents(job: RecordJob): TimelineEvent[] {
       tone: JOB_STATUS.tone(job.status),
       title: t`Calibração ${jobId}: ${statusLabel}`,
       at: job.updatedAt ?? job.createdAt,
-      // The list names no actor for the status change; it names the job's
-      // technician, shown as who holds it (not as who moved it).
       ...(job.assetName || job.technicianName
         ? {
             meta: [job.assetName, technician ? t`técnico: ${technician}` : null]
@@ -355,7 +316,6 @@ const eventTime = (event: TimelineEvent) => {
   return Number.isFinite(value) ? value : Number.NEGATIVE_INFINITY
 }
 
-/** One timeline, newest first; only what the data says. */
 export function buildCustomerTimeline({
   auditLog,
   jobs,

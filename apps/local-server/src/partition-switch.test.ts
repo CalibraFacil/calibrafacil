@@ -12,19 +12,6 @@ import { createLocalServerFromConfig } from "./server";
 import type { LocalServerConfig } from "./bootstrap";
 import { createAssetStub, seedSyncedReferenceData } from "./test-support";
 
-/**
- * The account-switch scenario, end to end at the host level.
- *
- * This is **not** the packaged dual-host harness PAR-01 calls for — there is
- * no Electron, no renderer, no window. It drives the real local server against
- * real SQLite files, which is what proves the isolation itself: that switching
- * accounts opens a different database, that neither can read the other, and
- * that the outgoing account's queued field work survives untouched.
- *
- * What it cannot show is that the desktop *invokes* this correctly — that a
- * real sign-out and sign-in produce these calls in this order. That gap is
- * real and still open.
- */
 const tempDirectories: string[] = [];
 
 function createDataRoot() {
@@ -40,7 +27,6 @@ afterEach(() => {
 });
 
 const ana = { userId: "user-ana", organizationId: "org-1" };
-/** Same organization, different account — the case an org-only cache misses. */
 const bruno = { userId: "user-bruno", organizationId: "org-1" };
 
 function configFor(
@@ -53,8 +39,6 @@ function configFor(
     port: 4317,
     appVersion: "test",
     localServerVersion: "test",
-    // Ignored whenever dataRoot and an identity are present; the server
-    // derives its own file.
     dbPath: path.join(dataRoot, "unused", "calibra.sqlite"),
     dataRoot,
     requirePartition: true,
@@ -77,10 +61,6 @@ function configFor(
 
 type PartitionServer = ReturnType<typeof createLocalServerFromConfig>;
 
-/**
- * A durable offline write the narrowed offline mode still has: an asset stub
- * for a customer that already reached the device through sync.
- */
 async function createAsset(
   server: PartitionServer,
   partition: { organizationId: string },
@@ -124,7 +104,6 @@ describe("switching accounts on one machine", () => {
     await createAsset(anaServer, ana, "Balanca da Ana");
     expect(await listAssetNames(anaServer.app)).toEqual(["Balanca da Ana"]);
 
-    // Bruno signs in on the same machine, same organization.
     const brunoServer = createLocalServerFromConfig(configFor(dataRoot, bruno));
 
     expect(await listAssetNames(brunoServer.app)).toEqual([]);
@@ -134,8 +113,6 @@ describe("switching accounts on one machine", () => {
   });
 
   it("leaves the outgoing account's data and queued work intact", async () => {
-    // The promise made to a technician who signs out mid-round: nothing is
-    // deleted, nothing is handed to whoever signs in next.
     const dataRoot = createDataRoot();
 
     const anaServer = createLocalServerFromConfig(configFor(dataRoot, ana));
@@ -161,14 +138,11 @@ describe("switching accounts on one machine", () => {
     expect(anaPath).not.toBe(brunoPath);
     expect(existsSync(anaPath)).toBe(true);
     expect(existsSync(brunoPath)).toBe(true);
-    // Paths reach backups, crash reports and support bundles.
     expect(anaPath).not.toContain("user-ana");
     expect(brunoPath).not.toContain("user-bruno");
   });
 
   it("refuses when a host points one account at another's file", async () => {
-    // The ownership record, not the path, is what enforces isolation — so a
-    // host bug that computes the wrong path fails loudly instead of leaking.
     const dataRoot = createDataRoot();
     createLocalServerFromConfig(configFor(dataRoot, ana));
 

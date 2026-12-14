@@ -6,14 +6,6 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 
-/**
- * What the ERP payment polls (Conta Azul, Omie) share once they matched a
- * remote installment to one of ours: the document status its installments add
- * up to, and the receipt of a payment the ERP recorded. Both run inside the
- * poll's per-item org-bound transaction.
- */
-
-/** The billing document status its installments add up to after a sync. */
 export async function getDocumentStatusAfterInstallmentUpdate(
   o: OrgDb,
   documentId: number,
@@ -42,11 +34,6 @@ export async function getDocumentStatusAfterInstallmentUpdate(
   return "ISSUED" as const;
 }
 
-/**
- * The receipt of a payment an ERP recorded, keyed by (installment, reference)
- * so a repeated poll updates it instead of adding another. A new receipt is
- * audited (`auditAction`).
- */
 export async function upsertRemotePaymentReceipt(
   o: OrgDb,
   params: {
@@ -60,9 +47,7 @@ export async function upsertRemotePaymentReceipt(
       typeof paymentReceipt.$inferInsert.paymentMethod
     >;
     reference: string;
-    /** e.g. "Reconciliado automaticamente pela Conta Azul". */
     note: string;
-    /** e.g. "receipt.reconciled.conta_azul". */
     auditAction: string;
   },
 ) {

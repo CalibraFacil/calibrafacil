@@ -4,7 +4,6 @@ import { AssetDetailPage } from "@/features/assets/asset-detail-page";
 import { isAssetDetailTab, type AssetDetailTab } from "@/features/assets/types";
 
 type AssetDetailSearch = {
-  /** The page's view; absent = the timeline. */
   tab?: Exclude<AssetDetailTab, "timeline">;
 };
 

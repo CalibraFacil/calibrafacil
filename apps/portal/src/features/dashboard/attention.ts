@@ -16,37 +16,12 @@ import type { OverdueSplit } from "@/features/requests/overdue";
 import type { OotEvent } from "@/features/reliability/types";
 import type { PortalOverview } from "./queries";
 
-/** An overdue instrument as the fleet list returns it (only what the rows read). */
 type OverdueAsset = {
   publicId: string;
   name: string;
   tag: string;
   inLab: boolean;
 };
-
-/**
- * The "Precisa de você" checklist of Início (spec §3.9): what waits on the
- * customer ("Você") first, then what the laboratory is doing for them
- * ("Laboratório"). Every row names its owner, links to the place the step is
- * taken, and every count it states is the count of the list it opens:
- *
- * - quotes to answer → the quote page (each), Pedidos filtered to
- *   "Aguardando sua aprovação" (the rest; the overview's
- *   `awaitingQuoteApproval`, the list's total for that filter);
- * - §7.10 notices to confirm → Fora de tolerância, whose header counts the
- *   same unacknowledged notices (`counts.pending`); confirming happens only
- *   there, through the existing acknowledge command, and the row cannot be
- *   dismissed any other way;
- * - out-of-tolerance impact assessments → each instrument's page;
- * - overdue instruments still with the customer → a new request with each
- *   of them selected ("Solicitar os N vencidos": N, the preselection and
- *   "Marcar os N vencidos" all read the same fleet list, split by
- *   `splitOverdue`); overdue instruments already at the laboratory (an open
- *   calibration or order) are left out, so no duplicate request goes out,
- *   and show under "Com o laboratório" instead;
- * - refused requests → the request (its reason, and a resend);
- * - orders ready for pickup → Pedidos filtered to "Pronta para retirada".
- */
 
 type ChecklistOwner = "you" | "lab";
 
@@ -68,34 +43,22 @@ type ChecklistLink =
 export type ChecklistItem = {
   key: string;
   owner: ChecklistOwner;
-  /** Tone of the owner tag: how pressing the step is. */
   tone: SignalTone;
   icon: LucideIcon;
   title: string;
   subtitle: string;
-  /** The verb on the right ("Revisar orçamento", "Solicitar os 3"). */
   cta: string;
   link: ChecklistLink;
 };
 
-/** How many rows of one kind the list shows before a "Mais N" row. */
 const ROWS_PER_KIND = 3;
 
-/** At most this many rows of work at the laboratory (the rest is in Pedidos). */
 const LAB_ROWS = 4;
 
-/** A refused request stays on the list this long after it was sent. */
 const REFUSAL_WINDOW_DAYS = 30;
 
 type OverviewRequest = PortalOverview["requests"]["recent"][number];
 
-/**
- * Refusals the customer still has to act on: refused requests sent in the
- * last {@link REFUSAL_WINDOW_DAYS} days with no newer request after them (a
- * later request is the customer's follow-up, the only resend signal the
- * overview carries). Reads `requests.recent`, not the all-time `rejected`
- * count, so the item clears instead of counting every refusal ever.
- */
 export function pendingRefusals(
   recent: ReadonlyArray<OverviewRequest>,
   now: Date = new Date(),
@@ -111,7 +74,6 @@ export function pendingRefusals(
   });
 }
 
-/** Instrument names for a subtitle: the first few, then how many more. */
 function nameList(names: ReadonlyArray<string>, total: number): string {
   const shown = names.slice(0, 3);
   const rest = total - shown.length;
@@ -128,15 +90,11 @@ function nameList(names: ReadonlyArray<string>, total: number): string {
 }
 
 export type ChecklistInputs = {
-  /** Out-of-tolerance events still waiting for the customer's impact assessment. */
   ootEvents: ReadonlyArray<OotEvent>;
-  /** §7.10 notices not yet acknowledged (`counts.pending`). */
   ootNoticesPending: number;
-  /** The overdue instruments split by `inLab`; `null` while unknown (loading or failed). */
   overdue: OverdueSplit<OverdueAsset> | null;
 };
 
-/** What waits on the customer, most pressing kind first. */
 export function yourItems(
   data: PortalOverview,
   { ootEvents, ootNoticesPending, overdue }: ChecklistInputs,
@@ -212,9 +170,6 @@ export function yourItems(
     });
   }
 
-  // Only the overdue instruments the customer still has to send: the count
-  // is the preselection's length, never the overview's `overdue` (which also
-  // counts the ones already at the laboratory).
   const toRequest = overdue?.toRequest.length ?? 0;
   if (overdue && toRequest > 0) {
     items.push({
@@ -279,16 +234,6 @@ export function yourItems(
   return items;
 }
 
-/**
- * What the laboratory is working on for the customer: overdue instruments
- * already at the laboratory (left out of "Solicitar os N vencidos"), then the
- * open requests and orders of the overview's recent lists whose next step is
- * the lab's. Only those rows (the overview carries the five most recent of
- * each), so no count is claimed for the group; Pedidos lists everything. A
- * converted request is finished (handed over to its calibrations) and does
- * not show here. An overdue instrument whose order is already a row is not
- * listed twice.
- */
 export function labItems(
   data: PortalOverview,
   overdue: OverdueSplit<OverdueAsset> | null = null,
@@ -359,7 +304,6 @@ export function labItems(
   return items.slice(0, LAB_ROWS);
 }
 
-/** Instruments with an out-of-tolerance event still open (one per instrument). */
 export function outOfToleranceCount(ootEvents: ReadonlyArray<OotEvent>) {
   return new Set(ootEvents.map((event) => event.assetPublicId)).size;
 }

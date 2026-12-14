@@ -1,13 +1,3 @@
-/**
- * The e-mails the identity layer sends: what each one says, from which address
- * and to whom. The decision to send (who may receive a link, whether e-mail is
- * configured, what a development install does instead) stays with the Better
- * Auth callbacks in auth.ts; this module only composes and delivers.
- *
- * The From/Reply-To/Subject header helpers are the one copy in
- * `@calibra-facil/email-sender` (header-injection sanitising lives there).
- */
-
 import type { CreateEmailOptions } from "resend";
 import {
   formatFromEmail,
@@ -36,9 +26,6 @@ import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
 import { log } from "./log";
 
-// Sender used when neither RESEND_FROM_EMAIL nor EMAIL_FROM is configured. The
-// example.com domain is reserved, so a misconfigured deployment fails loudly at
-// the email provider instead of impersonating a real domain.
 const DEFAULT_EMAIL_FROM = "Calibra Fácil <noreply@example.com>";
 
 function getEmailLogoSrc(): string {
@@ -48,16 +35,6 @@ function getEmailLogoSrc(): string {
   return `${readOriginsConfig().appBaseUrl}/logo192.png`;
 }
 
-/**
- * Send a transactional email through the platform transport (SMTP or Resend)
- * and FAIL LOUDLY on a delivery error.
- *
- * Providers report a rejected message (invalid/rotated key, unverified sender
- * domain, suppressed recipient, quota/rate limit) as a result, not an
- * exception. Discarding that result would let a total delivery outage surface
- * as a silent HTTP 200 with nothing logged. Surfacing the error (log + throw →
- * 5xx) makes a rejection observable instead of invisible.
- */
 async function sendAuthEmail(payload: CreateEmailOptions): Promise<void> {
   const result = await sendPlatformEmail(payload);
   if (!result.ok) {
@@ -138,10 +115,6 @@ function platformFromEmail(): string {
   return getPlatformFromEmail() ?? DEFAULT_EMAIL_FROM;
 }
 
-/**
- * The portal INVITATION is lab-branded and may leave through the lab's own
- * sending domain when one is active. It fails loud like every auth mail.
- */
 export async function deliverPortalInvitationEmail(input: {
   to: string;
   subject: string;
@@ -188,8 +161,6 @@ export async function deliverPortalInvitationEmail(input: {
   });
 
   if (!outcome.sent) {
-    // Same fail-loud contract as sendAuthEmail: a provider rejection must
-    // surface instead of returning a silent 200.
     log.error("[Email] Delivery failed", {
       error: errorMessage(outcome.error),
     });
@@ -197,10 +168,6 @@ export async function deliverPortalInvitationEmail(input: {
   }
 }
 
-/**
- * The portal login link stays on the platform sender on purpose: auth mail is
- * the most deliverability-sensitive.
- */
 export async function deliverPortalMagicLinkEmail(input: {
   to: string;
   subject: string;

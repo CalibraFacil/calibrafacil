@@ -1,10 +1,3 @@
-/**
- * Renders the generated part of docs/architecture/records-retention.md from the
- * schema (see records-retention.ts). The document keeps its prose by hand; only
- * the block between the markers below is rewritten, by
- * `pnpm --dir packages/db retention:inventory`, and a test fails when the block
- * on disk differs from what the schema says today.
- */
 import {
   EVIDENCE_CATEGORIES,
   EVIDENCE_CATEGORY_LABELS,
@@ -186,7 +179,6 @@ function renderInventoryBlock(): string {
   return lines.join("\n");
 }
 
-/** Replaces the generated block of `document`; throws when the markers are missing. */
 export function replaceInventoryBlock(document: string): string {
   const start = document.indexOf(INVENTORY_BEGIN);
   const end = document.indexOf(INVENTORY_END);

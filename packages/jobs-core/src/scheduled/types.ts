@@ -1,6 +1,5 @@
 export interface ScheduledEnv {
   DATABASE_URL: string;
-  /** The table owner: the system path that lists the laboratories (see `Env`). */
   DATABASE_OWNER_URL?: string;
   DATABASE_RLS_MODE?: "shadow" | "enforced";
   RESEND_API_KEY?: string;
@@ -11,7 +10,6 @@ export interface ScheduledEnv {
   APP_URL?: string;
 }
 
-// Types for database rows
 export interface AssetDueRow {
   id: number;
   name: string;
@@ -94,8 +92,6 @@ export interface SigningCertificateExpiringRow {
   organization_id: string;
   unit_id: number;
   valid_until: Date;
-  // Lead windows (lead_time_days) already alerted for this certificate. Drives
-  // idempotency-per-window in the pure decider.
   alerted_lead_days: number[];
 }
 

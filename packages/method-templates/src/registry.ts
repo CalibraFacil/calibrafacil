@@ -6,14 +6,6 @@ import { volumeGlasswareTemplate } from "./templates/volume-glassware";
 import { weighingInstrumentTemplate } from "./templates/weighing-instrument";
 import type { TemplateKey, TemplateModule } from "./types";
 
-/**
- * The curated PLATFORM method-template catalog. The
- * `satisfies Record<TemplateKey, TemplateModule>` guard makes this total: add a
- * key to {@link TemplateKey} and this map fails to compile until it is filled.
- *
- * Lab-specific methods (e.g. the example `mass-balance`) are intentionally
- * absent — they belong to a lab, not to the platform catalog.
- */
 export const TEMPLATE_REGISTRY = {
   "force-indication": forceIndicationTemplate,
   "frequency-indication": frequencyIndicationTemplate,

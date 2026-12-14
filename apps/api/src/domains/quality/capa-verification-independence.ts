@@ -9,22 +9,6 @@ import {
 import { hasPermissionLocally } from "../../middleware/permission";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 
-/**
- * Who may verify the effectiveness of a CAPA (ISO/IEC 17025 §8.7).
- *
- * A verifier is NOT independent when they are the CAPA's current owner
- * (`responsibleId`), were ever its responsible person (the audit history of
- * `responsibleId` changes, so reassigning the CAPA does not launder the rule), or
- * recorded its implementation (an "implement" audit entry).
- *
- * The outcome for a verifier:
- *   - `independent`: nobody tied to the CAPA is verifying it;
- *   - `blocked`: not independent, and another eligible verifier exists (a member
- *     whose role can `capa:verify`, not banned, not themselves tied to the CAPA);
- *   - `waivable`: not independent, and nobody else is eligible: the sole verifier
- *     may verify with a written justification, recorded as
- *     `verification_independence: "waived_single_verifier"`.
- */
 export type VerifierIndependence =
   | { status: "independent" }
   | { status: "blocked" }
@@ -34,7 +18,6 @@ function plainRecord(value: unknown): Record<string, unknown> | null {
   return isRecord(value) ? toRecord(value) : null;
 }
 
-/** The `responsibleId` values an audit entry's `changes` payload names. */
 function responsibleIdsIn(changes: unknown): string[] {
   const payload = plainRecord(changes);
   if (!payload) return [];

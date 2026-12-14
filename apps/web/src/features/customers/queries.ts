@@ -52,7 +52,6 @@ export function customersListQueryOptions(input: CustomersListQueryInput) {
   })
 }
 
-/** The customer picker of the job and asset forms: the first 50 matches of a search. */
 export function customerPickerQueryOptions(search = '') {
   return queryOptions({
     queryKey: customerKeys.pickerSearch(search),
@@ -268,8 +267,6 @@ export async function loadCustomerOverviewData(
   queryClient: QueryClient,
   id: string,
 ) {
-  // Land on a fully-populated overview (no skeleton pop): resolve the customer
-  // first to get the numeric id the asset/job lists need, then fan out.
   const customer = await queryClient.ensureQueryData(
     customerDetailQueryOptions(id),
   )
@@ -370,13 +367,10 @@ export function useCustomerDetailData(id: string) {
   return useQuery(customerDetailQueryOptions(id))
 }
 
-// Finance is a cloud module: the timeline is read, and its block is shown, only
-// while this call can run.
 const FINANCIAL_TIMELINE_OPERATIONS = [
   operation('finance', 'getCustomerTimeline'),
 ] as const
 
-/** A customer's financial timeline, with whether finance is available here (the query's gate, and what the screen shows). */
 export function useCustomerFinancialTimelineData({ id }: { id: string }) {
   const available = useAvailability(FINANCIAL_TIMELINE_OPERATIONS)
   const query = useQuery({
@@ -441,10 +435,8 @@ export function useCustomerInvitationsData(id: string) {
   return useQuery(customerInvitationsQueryOptions(id))
 }
 
-/** Rows per page of the record's Pedidos and Certificados tables. */
 export const CUSTOMER_RECORD_LIMIT = 10
 
-/** The customer's service orders, newest first (`serviceOrders.list customerId`). */
 export function useCustomerServiceOrdersData({
   customerId,
   page = 1,
@@ -465,7 +457,6 @@ export function useCustomerServiceOrdersData({
   })
 }
 
-/** The customer's portal requests, newest first (`calibrationRequests.list customerId`). */
 export function useCustomerRequestsData({
   customerId,
   page = 1,
@@ -486,11 +477,6 @@ export function useCustomerRequestsData({
   })
 }
 
-/**
- * The customer's issued certificates: its approved calibrations, newest
- * first. A withdrawn or delivered state per row is not in the list ([API],
- * spec D12).
- */
 export function useCustomerCertificatesData({
   customerId,
   page,

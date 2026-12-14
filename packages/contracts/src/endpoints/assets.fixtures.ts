@@ -1,11 +1,5 @@
 import type { AssetDetail, AssetRecord, AssetsListResponse } from "./assets";
 
-/**
- * Contract-valid example payloads for the assets endpoints, for tests in any
- * package. Every value mirrors what the handlers return today; `assets.test.ts`
- * parses every builder against its response schema.
- */
-
 export function buildAssetRecord(
   overrides: Partial<AssetRecord> = {},
 ): AssetRecord {

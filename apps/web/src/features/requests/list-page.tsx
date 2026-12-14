@@ -67,7 +67,6 @@ import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { STATUS_HELP } from '@/lib/status-help'
 
-/** View labels name the rows (plural), the badge one request's state. */
 const VIEW_LABEL: Record<CalibrationRequestStatus, MessageDescriptor> = {
   PENDING: msg`Pendentes`,
   UNDER_REVIEW: msg`Em análise`,
@@ -76,7 +75,6 @@ const VIEW_LABEL: Record<CalibrationRequestStatus, MessageDescriptor> = {
   CONVERTED: msg`Convertidas`,
 }
 
-/** The two facts a request shows on a phone: its instruments and its date. */
 function requestStackedFacts(request: CalibrationRequestListItem) {
   const submittedOn = formatInstant(request.submittedAt, 'date')
   return [
@@ -89,8 +87,6 @@ function requestStackedFacts(request: CalibrationRequestListItem) {
   ]
 }
 
-// Module-level so the header/cell renderers are stable component types
-// instead of being re-created on every render of the page.
 const columns: ColumnDef<CalibrationRequestListItem>[] = [
   {
     accessorKey: 'id',
@@ -99,8 +95,6 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
       <Link
         to="/dashboard/requests/$id"
         params={{ id: String(row.original.id) }}
-        // The row is the list's tab stop (peek); the link stays for
-        // Cmd/Ctrl-click and a new tab.
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >
@@ -185,8 +179,6 @@ export function RequestsPage() {
       '',
     ]).withDefault(''),
   )
-  // The box follows the keys; the list and the tab counts follow the committed
-  // (URL) value, which trails the last key by the debounce.
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -214,8 +206,6 @@ export function RequestsPage() {
     enabled,
     search: committedSearch,
   })
-  // The header states facts about the laboratory's requests, not about the
-  // search: its numbers ignore the box.
   const headerCounts = useCalibrationRequestStatusCounts({
     activeOrganizationId,
     enabled,
@@ -254,9 +244,6 @@ export function RequestsPage() {
     )
   }
 
-  // Triage is the PENDING requests (spec §2.3 `pendingCalibrationRequests`),
-  // the same rows as the views panel's "Entrada · triagem" and the home's
-  // "Solicitações para triar". One already in analysis is its own fact.
   const awaitingTriage = headerCounts.PENDING ?? 0
   const underReview = headerCounts.UNDER_REVIEW ?? 0
   const hasCounts = headerCounts.all !== undefined
@@ -272,7 +259,6 @@ export function RequestsPage() {
     void setStatusFilter(value)
     void setPage(1)
   }
-  // A header fact narrows to exactly the rows it counts: no search, its status.
   const showOnly = (status: CalibrationRequestStatus) => {
     searchBox.reset()
     void setSearch('')

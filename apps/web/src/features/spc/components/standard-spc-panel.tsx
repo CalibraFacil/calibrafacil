@@ -13,10 +13,6 @@ function chartSummary(chartType: string, count: number): string {
   return t`${chartType} · ${count} leituras`
 }
 
-/**
- * §7.7.1 tie-in on the standard detail page: this standard's control charts
- * (check-standard monitoring) with a shortcut to open a new chart pre-filled.
- */
 export function StandardSpcPanel({ standardId }: { standardId: string }) {
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
   const numericStandardId = Number(standardId)

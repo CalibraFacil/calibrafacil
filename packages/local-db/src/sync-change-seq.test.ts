@@ -25,9 +25,6 @@ import {
 } from "./index";
 import { updateLocalCustomer } from "./legacy-outbox-fixtures";
 
-// Protocol 3 on the desktop: the paged bootstrap (REQ-CS-3), delete events for every
-// mirrored entity (REQ-CS-2), and the change-log cursor (REQ-CS-1/5).
-
 const tempDirectories: string[] = [];
 
 function createTempDatabasePath() {
@@ -272,7 +269,6 @@ describe("REQ-CS-2: delete events remove the local mirror of every entity", () =
     expect(count(database, "service_orders")).toBe(0);
     expect(count(database, "published_methods")).toBe(0);
     expect(count(database, "mass_composition_profiles")).toBe(0);
-    // The rows local history points at are marked, not erased.
     expect(column(database, "customers", "customer:123", "deleted_at")).toBe(
       NEWER_UPDATED_AT,
     );
@@ -402,7 +398,6 @@ describe("REQ-CS-2: delete events remove the local mirror of every entity", () =
     expect(getSyncCursor(database)).toBe("v3|60|0");
     expect(releaseSettledSkippedRows(database)).toBe(0);
 
-    // The cloud refuses the edit of a deleted customer: the conflict is ignored.
     const queued = listPendingOutboxEvents(database, 50, {
       includeDeferred: true,
     }).find((event) => event.entityType === "customer");
@@ -536,7 +531,6 @@ describe("REQ-CS-3: the paged bootstrap", () => {
     database = openLocalDatabase({ filePath });
     expect(getBootstrapPageToken(database)).toBe("b3|50|1|0");
     expect(hasIncompleteBootstrap(database)).toBe(true);
-    // The next request asks for the page after the one applied; applying it finishes.
     applySyncBootstrapPage(
       database,
       page({ customers: [customerRow("Cliente")] }, null),
@@ -629,8 +623,6 @@ describe("REQ-CS-3: the paged bootstrap", () => {
   it("REQ-CS-2/5: when the last page lands, a mirror row the cloud no longer delivers is removed; locally created rows and rows with queued changes are not", () => {
     const database = openLocalDatabase({ filePath: createTempDatabasePath() });
     seedEverything(database);
-    // The desktop was offline longer than the change log: the cloud deleted the service
-    // order, the standard and the customer in the meantime.
     updateLocalCustomer(database, {
       identifier: "customer:123",
       name: "Editado offline",
@@ -662,7 +654,6 @@ describe("REQ-CS-3: the paged bootstrap", () => {
     expect(count(database, "environmental_limits")).toBe(0);
     expect(count(database, "published_methods")).toBe(0);
     expect(count(database, "mass_composition_profiles")).toBe(0);
-    // Kept: delivered rows, and the customer whose edit is queued.
     expect(count(database, "asset_types")).toBe(1);
     expect(count(database, "services")).toBe(1);
     expect(column(database, "assets", "asset:456", "deleted_at")).toBe(null);

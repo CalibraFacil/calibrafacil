@@ -1,23 +1,3 @@
-/**
- * StageTracker: the stages of a record's state machine, in flow order, with
- * the current one marked (spec §4 "stage tracker", principle 3 "the state
- * machine draws the UI").
- *
- * The caller maps its machine to stages (this component knows no machine):
- * `done`, `current`, `blocked` (with the reason, shown in a tooltip and always
- * read by screen readers) and `todo`. One optional sentence says what comes
- * next ("Próximo: revisão técnica por um aprovador").
- *
- * - `horizontal`: the record header row (dots, labels, connectors; wraps).
- * - `compact`: a thin segmented bar plus "Em revisão · 3/5", for rows, board
- *   cards and the peek.
- * - `vertical`: a stepper with the detail and reason inline (portal Pedidos).
- * - `list`: one labelled 28 px row per stage with a small marker and a
- *   connector, the `next` sentence directly under the current row (the
- *   peek). Done rows keep their label as is: a regulated record is never
- *   struck through.
- */
-
 import { msg, t } from "@lingui/core/macro";
 import { i18n, type MessageDescriptor } from "@lingui/core";
 import { CheckIcon, TriangleAlertIcon } from "lucide-react";
@@ -29,22 +9,16 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
 export type StageState = "done" | "current" | "blocked" | "todo";
 
 export type Stage = {
-  /** Stable key (the machine state or stage id). */
   id: string;
-  /** Stage name ("Em revisão"). */
   label: string;
   state: StageState;
-  /** Why the stage is blocked ("Padrão MP-2231 vencido"). Required in spirit for `blocked`. */
   reason?: string;
-  /** Sub-state text for a collapsed stage ("Aguardando aprovação do orçamento"). */
   detail?: string;
 };
 
 export type StageTrackerProps = Omit<ComponentProps<"div">, "children"> & {
-  /** Accessible name ("Etapas da calibração"). */
   label: string;
   stages: ReadonlyArray<Stage>;
-  /** One sentence after the tracker: the next command and who can run it. */
   next?: ReactNode;
   variant?: "horizontal" | "compact" | "vertical" | "list";
 };
@@ -62,11 +36,6 @@ function spokenState(stage: Stage): string {
   return i18n._(STATE_SPOKEN[stage.state]);
 }
 
-/**
- * The step marker: an ink disc with a check when done, a brand-blue ring
- * around a dot when current (selection colour), a red alert when blocked, an
- * empty hairline circle when still to do.
- */
 function Marker({ state, size }: { state: StageState; size: "sm" | "md" }) {
   return (
     <span
@@ -97,11 +66,6 @@ function Marker({ state, size }: { state: StageState; size: "sm" | "md" }) {
   );
 }
 
-/**
- * The 16 px marker of the `list` variant: a filled check in the ok tone when
- * done, a ring in the selection colour when current, an alert when blocked,
- * an empty circle when still to do.
- */
 function ListMarker({ state }: { state: StageState }) {
   return (
     <span
@@ -262,7 +226,6 @@ export function StageTracker({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    // From under this marker to the top of the next one.
                     "absolute start-[7.5px] top-5.5 -bottom-1.5 w-px",
                     stage.state === "done" ? "bg-success/40" : "bg-border",
                   )}
@@ -382,10 +345,6 @@ export function StageTracker({
       role="group"
       {...props}
     >
-      {/* Each stage carries its connector in a 3.5 rem slot before it, and the
-          list is shifted left by that slot under a clip (with a 4 px margin
-          for the focus ring), so a wrapped line never starts with a
-          connector. */}
       <div className="-m-1 overflow-hidden p-1">
         <ol className="-ms-14 flex flex-wrap items-center gap-y-2.5">
           {stages.map((stage) => (

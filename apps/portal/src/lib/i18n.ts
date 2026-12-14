@@ -11,7 +11,6 @@ const portalCatalogs = {
   es: () => import("../locales/es.po"),
 } satisfies Record<Locale, unknown>;
 
-/** Every catalog the client portal is made of (docs/architecture/i18n.md). */
 export const catalogLoaders: readonly CatalogLoader[] = [
   loadVocabularyCatalog,
   loadUiCatalog,

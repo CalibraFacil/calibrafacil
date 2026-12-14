@@ -16,7 +16,6 @@ test.use({
 
 const NOW = '2026-12-10T12:00:00.000Z'
 
-/** GET /api/nc/1: an open NC with no disposition yet (contract shape). */
 const OPEN_NC = {
   id: 1,
   ncNumber: 'NC-2026-0001',
@@ -72,11 +71,6 @@ async function mockOpenNc(page: Page) {
   )
 }
 
-/**
- * A real touch at the element's centre. `locator.tap()` refuses an
- * `aria-disabled` element ("not enabled"), which is exactly the element under
- * test, so tap the screen at its coordinates instead.
- */
 async function tapAt(page: Page, target: Locator) {
   await target.scrollIntoViewIfNeeded()
   const box = await target.boundingBox()
@@ -86,7 +80,6 @@ async function tapAt(page: Page, target: Locator) {
 
 test.describe('a record shows why a command or stage is blocked on touch', () => {
   test.beforeEach(async ({ page }) => {
-    // A member reads NCs but may not treat them: the primary stays, blocked.
     const lab = labOrganization({ members: [{ role: 'member' }] })
     await mockLabSession(page)
     await mockDashboardOrganizations(page, {
@@ -95,8 +88,6 @@ test.describe('a record shows why a command or stage is blocked on touch', () =>
     })
     await mockOpenNc(page)
     await page.goto('/dashboard/nc/1')
-    // The record heading: the NC's description as the title, its number
-    // muted beside it.
     await expect(
       page.getByRole('region', { name: 'Dados da não conformidade' }),
     ).toContainText('NC-2026-0001', { timeout: 15_000 })
@@ -124,21 +115,17 @@ test.describe('a record shows why a command or stage is blocked on touch', () =>
   test('a tapped blocked primary shows its reason on the page', async ({
     page,
   }) => {
-    // The primary is the rail's next action: on a phone, a bar fixed to the
-    // bottom of the screen.
     const primary = page
       .locator('[data-slot="next-action-commands"]')
       .getByRole('button', { name: 'Definir disposição' })
     await expect(primary).toHaveAttribute('aria-disabled', 'true')
     await expect(primary).toBeInViewport()
-    // Nothing overflows the viewport.
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true)
 
-    // The reason is on the page before any tap (no hover on a phone).
     const note = page.locator('[data-slot="record-command-note"]')
     await expect(note).toHaveText(
       'Seu papel não permite tratar não conformidades.',
@@ -163,8 +150,6 @@ test.describe('the calibration record on a phone: the decision bar keeps the rea
       organizations: [lab],
       activeOrganization: lab,
     })
-    // In review, executed by this member: approval is someone else's
-    // (separation of duties); the return stays available.
     await routeJson(page, '**/api/jobs/CAL-0007', {
       body: buildJobDetail({
         status: 'REVIEW',
@@ -190,7 +175,6 @@ test.describe('the calibration record on a phone: the decision bar keeps the rea
   }) => {
     const bar = page.locator('[data-slot="next-action-commands"]')
     const approve = bar.getByRole('button', { name: /Aprovar e assinar/ })
-    // Both outcomes are on screen without scrolling (the bar is fixed).
     await expect(approve).toBeInViewport()
     await expect(bar.getByRole('button', { name: 'Devolver' })).toBeInViewport()
     await expect(approve).toHaveAttribute('aria-disabled', 'true')
@@ -200,7 +184,6 @@ test.describe('the calibration record on a phone: the decision bar keeps the rea
       ),
     ).toBe(true)
 
-    // The reason sits beside the blocked button in the bar from the start.
     const note = bar.locator('[data-slot="record-command-note"]')
     await expect(note).toContainText('outro aprovador deve liberar')
     await expect(note).toBeInViewport()

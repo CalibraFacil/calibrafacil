@@ -99,18 +99,10 @@ async function ensureInvitationUser(email: string) {
   }
 }
 
-/**
- * Public invitations router
- * These endpoints do NOT require authentication - they are used by the
- * accept-invite flow where users are not yet signed up.
- */
 const PREFIX = "/api/invitations";
 
 export const invitationsRouter = createRouter();
 
-// =========================================================================
-// GET /:id - Get invitation details (public)
-// =========================================================================
 mount(
   invitationsRouter,
   PREFIX,
@@ -123,9 +115,6 @@ mount(
       throw invalid("invalid_request", "ID de convite não fornecido");
     }
 
-    // Fetch invitation with organization + inviter details. This endpoint is
-    // public so a not-yet-signed-up invitee can render the accept page; keep
-    // the projection limited to what that page needs.
     const inv = await findPublicInvitation(id);
     if (!inv) {
       throw notFound("invitation_not_found", "Convite não encontrado");

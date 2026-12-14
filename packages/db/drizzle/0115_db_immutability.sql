@@ -1,24 +1,3 @@
--- Regulated invariants enforced in Postgres, not only in application code.
---
---   1. calibration_job: APPROVED / SUPERSEDED jobs are frozen (see
---      calibra_calibration_job_guard) and cannot be deleted.
---   2. issued_certificate_snapshot and the evidence tables (the 22 *_audit_log
---      tables plus organization_event_log, integration_event_log,
---      service_order_event_log and platform_event_log) are append-only.
---   3. Seven evidence tables lose their ON DELETE CASCADE foreign keys (the
---      CMP-07 / #692 precedent, migration 0081): their columns and indexes stay,
---      the references become soft, so evidence survives deletion of the
---      organization, unit, service order, integration or run it documents.
---
--- Existing rows are not re-validated: the triggers apply to future writes.
--- Functions and triggers are not expressible in schema.ts, so the same objects
--- are repeated in sql/schema-extras.sql (used to build new databases).
---
--- Idempotent, because this project applies migration DDL by hand and the
--- drizzle bookkeeping table lags behind it.
--- The constraint names are looked up instead of hard-coded: they were truncated
--- by Postgres and differ between databases built from the migration chain and
--- from schema.ts.
 DO $$
 DECLARE
   fk record;
@@ -43,15 +22,6 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- Regulated invariants enforced in Postgres (migration 0115).
---
--- Escape hatch. Seeded demo data rewrites history on purpose (back-dated
--- `performed_at`, `approved_at`, ...). `SET LOCAL calibra.allow_audit_rewrite =
--- 'on'` lifts every immutability trigger below for the current transaction only
--- (SET LOCAL reverts at COMMIT/ROLLBACK). As written in this migration it was a
--- convention for apps/api/src/cli/seed-demo, not a security boundary: any session
--- could set it. Migration 0130 (roadmap 2 B1) gates it on the table owner
--- (calibra_session_is_owner()): a calibra_app session that sets it lifts nothing.
 CREATE OR REPLACE FUNCTION calibra_history_rewrite_allowed()
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -59,15 +29,6 @@ AS $$
   SELECT coalesce(current_setting('calibra.allow_audit_rewrite', true), '') = 'on'
 $$;
 --> statement-breakpoint
--- Append-only guard for evidence tables: the *_audit_log tables, the event logs
--- and issued_certificate_snapshot. UPDATE and DELETE raise, except:
---   * the seed escape hatch above;
---   * a referential ON DELETE SET NULL action (an UPDATE issued by a foreign
---     key, so pg_trigger_depth() > 1) that only nulls columns out: deleting a
---     user/unit/rule must not be blocked by, nor erase, the evidence naming it;
---   * a trigger argument 'signup_reservation' (platform_event_log only): the
---     public-signup reservation row is operational until the signup completes.
--- TRUNCATE does not fire row triggers; it stays available to test harnesses.
 CREATE OR REPLACE FUNCTION calibra_append_only()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -109,21 +70,6 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- calibration_job guard: once a job is APPROVED or SUPERSEDED its regulated
--- content is frozen. Everything not on the allow-list below is frozen (so a
--- column added later is protected by default). Allowed on such a job:
---   * updated_at, label_url: operational (the worker stores the thermal label
---     after approval);
---   * the amendment itself, APPROVED -> SUPERSEDED while superseded_by_id goes
---     from NULL to a job: status, superseded_by_id, superseded_at,
---     amendment_reason;
---   * write-once values: certificate_url, signature_metadata, signature_verdict,
---     as_found_conformity, as_found_margins may move from NULL to a value (the
---     as-found backfill script) but never change once set;
---   * visit_id, source_service_order_id, technician_id, approved_by, rejected_by
---     set to NULL only by a referential ON DELETE SET NULL action (a visit, repair
---     order or user deleted), never by a direct UPDATE.
--- DELETE of an APPROVED/SUPERSEDED job is refused. The seed escape hatch applies.
 CREATE OR REPLACE FUNCTION calibra_calibration_job_guard()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -165,7 +111,6 @@ BEGIN
     CONTINUE WHEN col IN ('updated_at', 'label_url');
     CONTINUE WHEN amending
               AND col IN ('status', 'superseded_by_id', 'superseded_at', 'amendment_reason');
-    -- Test the column itself: a jsonb column holding JSON null is already set.
     CONTINUE WHEN CASE col
                     WHEN 'certificate_url' THEN OLD.certificate_url IS NULL
                     WHEN 'signature_metadata' THEN OLD.signature_metadata IS NULL
@@ -238,10 +183,6 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- platform_event_log holds the public-signup reservation row, which
--- public-signup.ts updates when the signup completes and deletes when it fails.
--- Only that row (action public.signup.provisioned, details.status RESERVED) may
--- be changed; every other platform event is append-only.
 DROP TRIGGER IF EXISTS platform_event_log_append_only ON public.platform_event_log;
 --> statement-breakpoint
 CREATE TRIGGER platform_event_log_append_only

@@ -1,8 +1,3 @@
--- Backoffice entitlement overrides: per-org feature GRANTS layered on top of the
--- plan (comps, upsell trials, one-off access), optionally time-boxed. Merged into
--- getOrganizationPlanAccess as grant-only — an override never removes a plan
--- entitlement. Additive only.
-
 CREATE TABLE "entitlement_override" (
   "id" serial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,

@@ -87,7 +87,6 @@ describe("useDebouncedSearch", () => {
     act(() => result.current.onChange("balança "));
     act(() => vi.advanceTimersByTime(300));
     expect(onCommit).toHaveBeenCalledExactlyOnceWith("balança");
-    // The URL now holds the trimmed value; the box must not follow it.
     rerender({ committed: "balança" });
     expect(result.current.value).toBe("balança ");
     expect(result.current.isDebouncing).toBe(false);
@@ -114,14 +113,11 @@ describe("useDebouncedSearch", () => {
     );
 
     act(() => result.current.onChange("balança"));
-    // Back button: the URL goes to another search.
     rerender({ committed: "peso" });
     expect(result.current.value).toBe("peso");
   });
 
   it("keeps a key typed while its own earlier commit was landing", () => {
-    // The commit of "CA" reaches the URL a render after the user typed "L":
-    // that late commit is the hook's own, not an external change.
     let committed = "";
     const { result, rerender } = renderHook(() =>
       useDebouncedSearch({

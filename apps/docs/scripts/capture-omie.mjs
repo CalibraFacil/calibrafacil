@@ -1,44 +1,4 @@
-// Captures the screenshots of the Omie guide
-// (content/docs/integracoes/omie-<shot>.webp for pt-BR, omie-<shot>.en.webp for
-// English) from the real lab app.
-//
-// What it captures, in each language, light theme, 1440 px wide, 2x:
-//
-//   not-connected   Settings → Integrations, the Omie card before connecting
-//   connect         the same card with the app key and (masked) secret typed
-//   connected       the connected card: company, CNPJ, key last 4, checklist
-//   defaults        Defaults tab, receivables mode, category and bank account
-//   defaults-os     Defaults tab, service-order mode (stage, fiscal codes)
-//   sync            Sync tab: the three targets with their schedule, domains
-//   activity        Activity tab: recent runs (one opened) and events
-//   drift           Settings → Integrations → Discrepancies, one Omie item
-//   send-to-erp     a billing document's "Send to ERP" confirmation
-//
-// No Omie account is involved. The integrations GETs (the list, the Omie
-// catalogs, a run's items, the drift queue) and the one billing document are
-// answered with fixtures: a fictitious company and data, shaped by the
-// contracts (packages/contracts), and every fixture is parsed with its
-// endpoint's response schema before the browser starts, so the screens show
-// what the real API would send for that state. Everything else (session,
-// permissions, the app shell) is the real dev stack.
-//
-// Requirements: the dev stack with the demo seed (`pnpm services:up`, then
-// `pnpm dev:isolated`, which prints the web port), Mailpit on :8025 for the
-// sign-in code, Chromium (CHROMIUM, default /usr/bin/chromium). Playwright is
-// loaded from apps/web, sharp from apps/docs' Next.js, tsx (for the contract
-// schemas) from the workspace root.
-//
-//   node apps/docs/scripts/capture-omie.mjs --web http://localhost:5473
-//
-//   --locale pt-BR|en|all   which page's shots (default all)
-//   --only connect,drift    a subset of the shots
-//   --out <dir>             where to write (default content/docs/integracoes)
-//
-// It only reads. The dev database may be shared with other sessions, so every
-// request that is not a GET is aborted, except the sign-in calls
-// (/api/auth/...); nothing is created, changed or deleted.
-/* oxlint-disable no-await-in-loop -- one shot at a time: the dev stack and its
-   database are shared, and the captures must not race each other. */
+/* oxlint-disable no-await-in-loop */
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -82,15 +42,9 @@ const LAB_EMAIL = "admin@laboratorio.test";
 const WIDTH = 1440;
 const HEIGHT = 1000;
 const SCALE = 2;
-// Every timestamp of the fixtures is a little before this, in the lab's zone.
 const CLOCK = new Date("2026-12-12T15:00:00-03:00");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// ---------------------------------------------------------------------------
-// Fixtures, built with the contracts' own builders and parsed with the
-// endpoints' response schemas.
-// ---------------------------------------------------------------------------
 
 const contracts = await tsImport(
   "../../../packages/contracts/src/endpoints/integrations.ts",
@@ -116,7 +70,6 @@ const cnpj = await tsImport(
 const at = (iso) => new Date(iso).toISOString();
 const INTEGRATION_ID = "5d0f6c2e-8a41-4e0b-9f3a-2c7d1b6e4a90";
 const ORG_ID = "org-demo";
-// A fictitious CNPJ: a made-up base with its valid check digits.
 const CNPJ_BASE = "482917360001";
 const COMPANY_CNPJ = CNPJ_BASE + cnpj.computeCnpjCheckDigits(CNPJ_BASE);
 const COMPANY = "Laboratório Exemplo de Calibração Ltda";
@@ -216,8 +169,6 @@ const RUNS = [
   },
 ];
 
-// The event messages are the pt-BR texts the API writes (records.ts and the
-// Omie modules), in every language: that is what the real list shows.
 const EVENTS = [
   {
     event: "integration.omie.payment_poll.completed",
@@ -275,7 +226,6 @@ const EVENTS = [
   createdAt: at(event.at),
 }));
 
-/** The lab's Omie integration as `GET /api/integrations` returns it. */
 function omieIntegration({ billingMode }) {
   const lastValidatedAt = at("2026-12-12T09:12:00-03:00");
   const config = shared.normalizeOmieConnectionConfig({
@@ -455,11 +405,9 @@ const RUN_ITEMS = {
       updatedAt: at(`2026-12-12T14:21:0${4 + index}-03:00`),
     };
   }),
-  // The API lists a run's items by last update, newest first.
   summary: { returnedCount: 5, statusCounts: { SUCCEEDED: 4, FAILED: 1 } },
 };
 
-// The drift queue's labels come from the API in pt-BR (integration-drift.ts).
 const DRIFT = {
   data: [
     {
@@ -552,17 +500,11 @@ const responses = {
   drift: contracts.integrationEndpoints.listDrift.response.parse(DRIFT),
   document: finance.financeEndpoints.getDocument.response.parse(DOCUMENT),
 };
-// Parse each list state now: a fixture the contract refuses stops here.
 for (const state of ["none", "receivable", "service_order"]) {
   responses.list(state);
 }
 console.log("fixtures match the contracts");
 
-// ---------------------------------------------------------------------------
-// The browser
-// ---------------------------------------------------------------------------
-
-/** The newest Mailpit message to `to` received after `since`. */
 async function waitForMail(to, since) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const response = await fetch(
@@ -579,10 +521,6 @@ async function waitForMail(to, since) {
   throw new Error(`no e-mail to ${to} arrived`);
 }
 
-/**
- * Only GETs reach the dev stack (and the sign-in calls); the integrations
- * GETs of a shot get its fixtures.
- */
 async function guard(context, fixtures = []) {
   await context.route("**/*", (route) => {
     const request = route.request();
@@ -621,7 +559,6 @@ async function newContext(browser, { locale, storageState, fixtures }) {
   return context;
 }
 
-/** Signs in to the lab app with the e-mailed code; returns the storage state. */
 async function labSession(browser) {
   const context = await newContext(browser, { locale: "pt-BR" });
   const page = await context.newPage();
@@ -636,16 +573,11 @@ async function labSession(browser) {
   await otp.waitFor();
   await otp.click();
   await page.keyboard.type(code);
-  // A loaded machine can take a minute to verify the code and open the session.
   await page.waitForURL(/\/dashboard/, { timeout: 120_000 });
   const state = await context.storageState();
   await context.close();
   return state;
 }
-
-// ---------------------------------------------------------------------------
-// The shots
-// ---------------------------------------------------------------------------
 
 const INTEGRATIONS = "/dashboard/settings/integrations";
 const LIST = /^\/api\/integrations$/;
@@ -663,12 +595,10 @@ const connectedFixtures = (billingMode) => [
   [DRIFT_PATH, responses.drift],
 ];
 
-/** The Omie card: the bordered section that holds its title or company. */
 function omieCard(page, text) {
   return page.locator("section.rounded-xl.border", { hasText: text }).first();
 }
 
-/** The region that holds every one of `locators` (page coordinates). */
 function union(...locators) {
   return {
     async boundingBox() {
@@ -686,7 +616,6 @@ function union(...locators) {
   };
 }
 
-/** Opens a tab of the Omie card by its pt-BR or English name. */
 async function openTab(page, name) {
   await page.getByRole("tab", { name }).click();
   await page.waitForTimeout(400);
@@ -714,7 +643,6 @@ const SHOTS = [
       await card
         .getByLabel("App secret")
         .fill("f3a9c1d27b8e4065a1c9d3e7b2f40a6c");
-      // Leave the focus off the fields.
       await page.locator("h1").first().click();
       return card;
     },
@@ -783,7 +711,6 @@ const SHOTS = [
     region: async (page) => {
       const row = page.locator("[data-testid='drift-row']").first();
       await row.waitFor();
-      // The page title, its description and the list.
       return union(page.locator("main h1").first(), row);
     },
   },
@@ -791,7 +718,6 @@ const SHOTS = [
     name: "send-to-erp",
     url: `/dashboard/finance/documents/${DOCUMENT_ID}`,
     fixtures: [[DOCUMENT_PATH, responses.document]],
-    // The document's header with its "Send to ERP" button and its totals.
     region: async (page) => {
       const button = page
         .getByRole("button", { name: /^(Enviar ao ERP|Send to ERP)$/ })
@@ -800,7 +726,6 @@ const SHOTS = [
       return union(
         page.locator("h1", { hasText: "FAT-2026-0057" }).first(),
         button,
-        // The totals strip under the header (Total, Received, Open).
         page
           .locator("main")
           .getByText(/^(Recebido|Received)$/)
@@ -836,7 +761,6 @@ async function capture(browser, storageState, locale, shot) {
   const page = await context.newPage();
   await page.goto(`${args.web}${shot.url}`, { waitUntil: "networkidle" });
   const region = await shot.region(page).catch(async (error) => {
-    // What the page showed when the region did not appear.
     const path = join(tmpdir(), `capture-omie-${shot.name}.png`);
     await page.screenshot({ path });
     console.error(`  ${shot.name} failed; the page is in ${path}`);
@@ -848,7 +772,6 @@ async function capture(browser, storageState, locale, shot) {
   const rect = await region.boundingBox();
   if (!rect) throw new Error(`${shot.name}: no region`);
   const pad = shot.pad ?? 16;
-  // The page may be taller than the viewport: capture the full page and clip.
   const scrollY = await page.evaluate(() => window.scrollY);
   const clip = {
     x: Math.max(0, rect.x - pad),

@@ -9,30 +9,6 @@ import {
 } from "@calibra-facil/contracts/sync-change-seq";
 import type { LocalDatabase } from "./database";
 
-/**
- * Rows a pull left alone because they had queued local changes (see
- * `applySyncBootstrap`), and what to do once those changes are settled.
- *
- * The pull cursor moves past a skipped row. If its queued change is later
- * accepted, the cloud row changes and comes back through the normal pull. But a
- * change can also settle WITHOUT being accepted: a conflict the user resolves
- * as "ignore" keeps the cloud's version, so the local row must take it, yet the
- * cloud row never changes again. Nothing would re-send it, and the desktop would
- * keep the discarded local state indefinitely. So skipped rows are recorded, and
- * when one is clean again the pull cursor is rewound to just before the cloud
- * version that was passed over; the next pull brings it back (every pull
- * endpoint already returns everything after a cursor, so no new endpoint is
- * needed, and rows that still have queued changes are skipped again).
- *
- * Protocol 3 pulls the change log by position, not by time: a skipped row then
- * remembers the cursor that returns its change again (`resume_cursor`, which the
- * pull event carries) and the cursor is rewound to the oldest of them. A row skipped
- * by a bootstrap page has no log position (NULL): the rewind starts over, which the
- * cloud answers with "bootstrap again". Always correct, never cheap, and rare (a
- * conflict ignored in favour of the cloud, on a row a bootstrap met with queued edits).
- */
-
-/** The entities whose pulled rows are skipped while changes are queued (`skippedRowKind` of the sync entity table). */
 export type SkippedRowKind = SyncSkippedRowKind;
 
 export function recordSkippedRow(
@@ -41,9 +17,7 @@ export function recordSkippedRow(
     entityType: SkippedRowKind;
     localId: string;
     remoteId: number;
-    /** The cloud version that was passed over. */
     cloudUpdatedAt: string | null;
-    /** Protocol 3: the pull cursor that returns the passed-over change again. */
     resumeCursor?: string | null;
   },
   skippedAt = new Date().toISOString(),
@@ -54,14 +28,11 @@ export function recordSkippedRow(
       { resume_cursor: string | null }
     >("SELECT resume_cursor FROM sync_skipped_rows WHERE entity_type = @entityType AND local_id = @localId")
     .get({ entityType: row.entityType, localId: row.localId });
-  // Keep the OLDEST position for the same reason as the oldest version below.
   const resumeCursor =
     existing === undefined
       ? (row.resumeCursor ?? null)
       : olderResumeCursor(existing.resume_cursor, row.resumeCursor ?? null);
 
-  // Keep the OLDEST passed-over version: rewinding to it also re-fetches any
-  // later one.
   database
     .prepare(
       `
@@ -91,10 +62,6 @@ ON CONFLICT(entity_type, local_id) DO UPDATE SET
     });
 }
 
-/**
- * The earlier of two resume cursors. Unknown (NULL, or not a log position) on either
- * side stays unknown: starting over covers anything.
- */
 function olderResumeCursor(left: string | null, right: string | null) {
   if (left === null || right === null) return null;
   const a = parseSyncChangeCursor(left);
@@ -122,11 +89,6 @@ type SkippedRow = {
   resume_cursor: string | null;
 };
 
-/**
- * Forget the skipped rows whose queued changes are all settled and rewind the
- * pull cursor to re-fetch them. Returns how many were released. Safe to call
- * any time (after a push result, after a conflict is resolved, before a pull).
- */
 export function releaseSettledSkippedRows(database: LocalDatabase): number {
   const rows = database
     .prepare<
@@ -153,8 +115,6 @@ export function releaseSettledSkippedRows(database: LocalDatabase): number {
 
 function hasUnsettledChanges(database: LocalDatabase, row: SkippedRow) {
   const table = SYNC_ENTITIES[row.entity_type].mirrorTable;
-  // A locally created row keeps its own id and only gains the remote id, so the
-  // queued events may be addressed to either.
   const found = database
     .prepare<{ kind: string; localId: string; remoteId: number }, { one: 1 }>(
       `
@@ -186,7 +146,6 @@ function rewindPullCursor(database: LocalDatabase, settled: SkippedRow[]) {
       { cursor: string | null }
     >("SELECT cursor FROM sync_cursors WHERE scope = 'default'")
     .get();
-  // No cursor yet: the next pull starts from the beginning anyway.
   if (!current || current.cursor === null) return;
 
   const position = parseSyncChangeCursor(current.cursor);
@@ -200,12 +159,9 @@ function rewindPullCursor(database: LocalDatabase, settled: SkippedRow[]) {
   const times = cloudUpdatedAts.map((value) =>
     value === null ? Number.NaN : Date.parse(value),
   );
-  // One version of unknown age: start over, which is always correct.
   const target = times.some(Number.isNaN)
     ? null
-    : // The cursor is "strictly after": step back so the passed-over version
-      // itself is returned.
-      new Date(Math.min(...times) - 1).toISOString();
+    : new Date(Math.min(...times) - 1).toISOString();
 
   if (target !== null) {
     const currentMs = cursorTimestampMs(current.cursor);
@@ -217,7 +173,6 @@ function rewindPullCursor(database: LocalDatabase, settled: SkippedRow[]) {
     .run({ cursor: target });
 }
 
-/** Protocol 3: back to the oldest log position a settled row skipped; unknown means start over. */
 function rewindChangeLogCursor(
   database: LocalDatabase,
   current: { xid: bigint; seq: bigint },
@@ -241,7 +196,6 @@ function rewindChangeLogCursor(
     const oldest = positions.reduce((left, right) =>
       compareSyncChangePositions(left, right) <= 0 ? left : right,
     );
-    // Already at or before it: nothing to rewind.
     if (compareSyncChangePositions(current, oldest) <= 0) return;
     target = formatSyncChangeCursor(oldest);
   }
@@ -251,10 +205,6 @@ function rewindChangeLogCursor(
     .run({ cursor: target });
 }
 
-/**
- * The instant a pull cursor stands at: the composite `v2|<iso>|…` the server
- * hands out, or a bare ISO timestamp. null for anything else (unknown).
- */
 function cursorTimestampMs(cursor: string): number | null {
   const iso = cursor.startsWith("v2|") ? cursor.split("|")[1] : cursor;
   const ms = Date.parse(iso ?? "");

@@ -5,23 +5,6 @@ import {
   PUBLIC_API_WEBHOOK_MAX_ATTEMPTS,
 } from "@calibra-facil/shared";
 
-// The one job contract for background work: every message that travels through
-// the Postgres queue (`app_queue_job`) is a member of
-// `BackgroundJobMessageSchema`, discriminated by `type`. Producers are
-// type-checked against the inferred types, `enqueueQueueJob` validates before it
-// inserts, and every consumer parses with `parseBackgroundJobMessage` /
-// `parseQueueMessage` before a handler runs, so a handler only ever sees a
-// payload that already matched its schema.
-//
-// The shapes mirror what the producers write today (rows already queued in
-// production must keep parsing): a certificate render may omit `type`, the
-// integration sync may omit `provider`, and the cron-only timers carry no
-// payload. Unknown keys are stripped on parse.
-//
-// A Conta Azul sync is deliberately NOT in this union: it runs in the API
-// process (its client lives in the API's integrations module), so it is never a
-// queue row and has its own schema, `ContaAzulSyncMessageSchema`, below.
-
 const IntegrationSyncTargetSchema = z.enum(INTEGRATION_SYNC_TARGETS);
 
 const IntegrationSyncTriggerSchema = z.enum(INTEGRATION_SYNC_TRIGGERS);
@@ -29,7 +12,6 @@ const IntegrationSyncTriggerSchema = z.enum(INTEGRATION_SYNC_TRIGGERS);
 const id = z.number();
 const userId = z.string();
 
-/** Certificate render. `type` is omitted by the approval and amendment flows. */
 const CertificateJobMessageSchema = z.object({
   type: z.literal("CERTIFICATE").optional(),
   jobId: id,
@@ -70,47 +52,25 @@ const ServiceOrderDeliveryReceiptJobMessageSchema = z.object({
   userId,
 });
 
-/**
- * §7.10 out-of-tolerance customer notification PDF.
- * All context lives on the `oot_notification` row; the message points at it.
- */
 const OotNotificationJobMessageSchema = z.object({
   type: z.literal("OOT_NOTIFICATION"),
   notificationId: id,
   userId,
 });
 
-/**
- * Post-approval notification to the technician (or job creator) that the
- * calibration was approved. Staged in the approval's own transaction (outbox),
- * so it is delivered after the commit with the queue's retries and never for an
- * approval that rolled back.
- */
 const JobApprovedNotificationJobMessageSchema = z.object({
   type: z.literal("JOB_APPROVED_NOTIFICATION"),
   jobId: id,
-  /** The approver. */
   userId,
 });
 
-/**
- * Customer-facing out-of-tolerance alert of an as-found NON_CONFORMING approval
- * (ISO/IEC 17025 7.10). The event row itself is written in the
- * approval's transaction; this message only delivers the in-app notification
- * and the e-mail and records the `notify` audit entry. Idempotent per event.
- */
 const AssetOotNotificationJobMessageSchema = z.object({
   type: z.literal("ASSET_OOT_NOTIFICATION"),
   eventId: id,
-  /** The laboratory that owns the event (the handler scopes its reads to it). */
   organizationId: z.string(),
-  /** The approver (or the reconciler's actor) the audit entry is attributed to. */
   userId,
 });
 
-// The generic HTTP ERP sync. `provider` is either omitted (what every producer
-// writes) or `generic_http`; a payload naming `conta_azul` no longer parses (it
-// never was a queue row: the dead-letter reason says why).
 const IntegrationSyncJobMessageSchema = z.object({
   type: z.literal("INTEGRATION_SYNC"),
   provider: z.literal("generic_http").optional(),
@@ -122,12 +82,6 @@ const IntegrationSyncJobMessageSchema = z.object({
   trigger: IntegrationSyncTriggerSchema,
 });
 
-/**
- * One Conta Azul sync, started in the API process by `dispatchContaAzulSync`
- * (apps/api, modules/integrations): from the integrations route and from the
- * scheduled-sync cron. Not a `BackgroundJobMessage`: it never travels through
- * `app_queue_job`, so sending one to `enqueueBackgroundJob` fails type-checking.
- */
 export const ContaAzulSyncMessageSchema = z.object({
   type: z.literal("CONTA_AZUL_SYNC"),
   integrationId: z.string(),
@@ -140,59 +94,34 @@ export const ContaAzulSyncMessageSchema = z.object({
 
 export type ContaAzulSyncMessage = z.infer<typeof ContaAzulSyncMessageSchema>;
 
-/**
- * One delivery of a public-API webhook event to a subscriber. Everything the
- * call needs lives on the `public_api_webhook_delivery` row (and its
- * subscription); the message points at it. The laboratory is named so the
- * handler can bind its transaction to it (row-level security).
- */
 const WebhookDeliveryJobMessageSchema = z.object({
   type: z.literal("WEBHOOK_DELIVERY"),
   deliveryId: z.string(),
   organizationId: z.string(),
 });
 
-/**
- * Portal audit pack: bulk export of released certificates +
- * fleet-status report requested by a portal user. All request parameters live
- * on the `portal_export_job` row; the message only points at it.
- */
 const AuditPackJobMessageSchema = z.object({
   type: z.literal("AUDIT_PACK"),
   exportId: id,
   userId,
 });
 
-/**
- * Nightly timer that re-evaluates every SPC control chart against its stored
- * check-standard readings (ISO/IEC 17025 §7.7.1). No payload.
- */
 const SpcRecomputeJobMessageSchema = z.object({
   type: z.literal("SPC_RECOMPUTE"),
 });
 
-/**
- * Daily timer that re-polls Resend for every lab-owned email sending domain.
- * No payload — the worker sweeps all organization_email_domain rows.
- */
 const EmailDomainHealthJobMessageSchema = z.object({
   type: z.literal("EMAIL_DOMAIN_HEALTH"),
 });
 
-/** Cron-only timer, never written to `app_queue_job`. No payload. */
 const ScheduledNotificationsJobMessageSchema = z.object({
   type: z.literal("SCHEDULED_NOTIFICATIONS"),
 });
 
-/**
- * Cron-only daily timer that fans out the client-portal due-calibration digest
- * emails. No payload — the worker derives which frequencies fire from the date.
- */
 const PortalDigestJobMessageSchema = z.object({
   type: z.literal("PORTAL_DIGEST"),
 });
 
-/** Every job that can be written to `app_queue_job`. */
 export const QueueMessageSchema = z.discriminatedUnion("type", [
   CertificateJobMessageSchema,
   LabelJobMessageSchema,
@@ -210,7 +139,6 @@ export const QueueMessageSchema = z.discriminatedUnion("type", [
   EmailDomainHealthJobMessageSchema,
 ]);
 
-/** Every message the background-job dispatcher carries (queue jobs + cron timers). */
 export const BackgroundJobMessageSchema = z.discriminatedUnion("type", [
   ...QueueMessageSchema.options,
   ScheduledNotificationsJobMessageSchema,
@@ -243,7 +171,6 @@ export type WebhookDeliveryBackgroundJobMessage = z.infer<
 export type QueueMessage = z.infer<typeof QueueMessageSchema>;
 export type BackgroundJobMessage = z.infer<typeof BackgroundJobMessageSchema>;
 
-/** A job type; a certificate render may leave `type` out of its payload. */
 export type BackgroundJobType = NonNullable<BackgroundJobMessage["type"]>;
 export type QueueJobType = NonNullable<QueueMessage["type"]>;
 
@@ -254,7 +181,6 @@ type RetryPolicy = {
   maxDelayMs: number;
 };
 
-/** Our own jobs: 5 s, 10 s, 20 s ... capped at five minutes. */
 const INTERNAL_RETRY: RetryPolicy = {
   maxAttempts: 3,
   firstDelayMs: 5_000,
@@ -262,10 +188,6 @@ const INTERNAL_RETRY: RetryPolicy = {
   maxDelayMs: 5 * 60_000,
 };
 
-/**
- * A call to an outside system that may need minutes to recover: 30 s, 2 min,
- * 8 min, 32 min, capped at an hour.
- */
 const OUTSIDE_SYSTEM_RETRY: RetryPolicy = {
   maxAttempts: PUBLIC_API_WEBHOOK_MAX_ATTEMPTS,
   firstDelayMs: 30_000,
@@ -273,11 +195,6 @@ const OUTSIDE_SYSTEM_RETRY: RetryPolicy = {
   maxDelayMs: 60 * 60_000,
 };
 
-/**
- * Every background job type: whether it travels through `app_queue_job` (a cron
- * timer does not) and how a failed attempt is retried. Adding a message schema
- * above without a row here fails type-checking.
- */
 const BACKGROUND_JOB_TYPES = {
   CERTIFICATE: { queue: true, retry: INTERNAL_RETRY },
   LABEL: { queue: true, retry: INTERNAL_RETRY },
@@ -300,7 +217,6 @@ const BACKGROUND_JOB_TYPES = {
   { queue: true; retry: RetryPolicy } | { queue: false }
 >;
 
-/** The job type a message names (`CERTIFICATE` when the payload leaves it out). */
 export function backgroundJobType<T extends BackgroundJobType>(message: {
   type?: T;
 }): T | "CERTIFICATE" {
@@ -316,7 +232,6 @@ export function isQueueJobType(value: unknown): value is QueueJobType {
   );
 }
 
-/** A row whose type predates this table gets the policy of our own jobs. */
 function retryPolicy(type: string | undefined): RetryPolicy {
   return isQueueJobType(type)
     ? BACKGROUND_JOB_TYPES[type].retry
@@ -327,7 +242,6 @@ export function queueJobMaxAttempts(type: QueueJobType): number {
   return retryPolicy(type).maxAttempts;
 }
 
-/** Wait before attempt `attempts + 1` of a job of this type. */
 export function queueJobRetryDelayMs(
   type: string | undefined,
   attempts: number,
@@ -382,11 +296,6 @@ function failureReason(value: unknown, error: z.ZodError): string {
     : reason;
 }
 
-/**
- * The single parse step the Postgres drain runs on an untrusted message before a handler sees it.
- * Never throws: a failure carries the human-readable reason a dead-letter
- * records.
- */
 export function parseBackgroundJobMessage(
   value: unknown,
 ): BackgroundJobParseResult<BackgroundJobMessage> {
@@ -396,10 +305,6 @@ export function parseBackgroundJobMessage(
     : { ok: false, reason: failureReason(value, result.error) };
 }
 
-/**
- * As `parseBackgroundJobMessage`, restricted to the jobs `app_queue_job` can
- * hold. The cron-only timers are reported as unknown job types.
- */
 export function parseQueueMessage(
   value: unknown,
 ): BackgroundJobParseResult<QueueMessage> {

@@ -7,7 +7,6 @@ export function Switch({
   size = "default",
   ...props
 }: SwitchPrimitive.Root.Props & {
-  /** `sm` shrinks the thumb to 12px (16px on touch screens). */
   size?: "sm" | "default";
 }): ReactElement {
   return (

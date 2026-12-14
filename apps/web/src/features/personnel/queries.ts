@@ -64,7 +64,6 @@ function competenceCountQueryOptions(
       return result.pagination.total
     },
     staleTime: 30_000,
-    // A tab's count keeps its last value while it refetches (no blink).
     placeholderData: (previous: number | undefined) => previous,
   })
 }
@@ -129,9 +128,6 @@ export const prewarmPersonnelIndex = personnelIndexRouteData.prewarm
 const competenceDetailRouteData = routeData((id: string) => [
   competenceDetailQueryOptions(id),
 ])
-// The loaders wait for the record but never throw for it: an unknown id (404)
-// must reach the page's own in-page "not found" state, as the sibling detail
-// pages do, instead of the router's generic error screen.
 export const loadCompetenceDetailData = competenceDetailRouteData.prewarm
 export const prewarmCompetenceDetail = competenceDetailRouteData.prewarm
 
@@ -172,10 +168,6 @@ export function useCompetencesListData({
   })
 }
 
-/**
- * Totals for the status tabs: `''` is every competence. A filter in
- * `skip` is not requested: the list's own total already answers it.
- */
 export function useCompetenceStatusCounts({
   activeOrganizationId,
   enabled,

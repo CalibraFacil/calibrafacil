@@ -47,8 +47,6 @@ function chartParamsPayload(data: {
   subgroupSize: string
 }) {
   const baselineWindow = data.baselineWindow.trim()
-  // The subgroup size only counts for the chart type that has one: a value typed
-  // before the type changed is neither refused nor sent.
   const subgroupSize =
     data.chartType === 'xbar_r' ? data.subgroupSize.trim() : ''
   if (!baselineWindow && !subgroupSize) return undefined
@@ -59,7 +57,6 @@ function chartParamsPayload(data: {
   }
 }
 
-/** A whole number within a range, or why not (pt-BR, for the field's own line). */
 function wholeNumberProblem(
   text: string,
   min: number,
@@ -73,7 +70,6 @@ function wholeNumberProblem(
   return undefined
 }
 
-/** The field's name and its problem, for the form's summary line. */
 function chartParamProblemMessage(problem: {
   field: 'baselineWindow' | 'subgroupSize'
   message: string
@@ -84,11 +80,6 @@ function chartParamProblemMessage(problem: {
     : t`Tamanho do subgrupo: ${detail}`
 }
 
-/**
- * THE rule for the window and subgroup size of a chart, shared by the new-chart
- * dialog and the configuration dialog. The schema's own refusals are English
- * range messages: name the field and its range here.
- */
 function chartParamsProblems(data: {
   chartType: SpcChartType
   baselineWindow: string
@@ -208,7 +199,6 @@ function numberFailure(
     return {
       success: false,
       message: `${label} ${reading}`,
-      // The line under the input offers both readings, as the result fields do.
       fieldErrors: [{ field, message: reading }],
     }
   }
@@ -236,10 +226,6 @@ export function parseReadingForm(
     }
   }
 
-  // The number is read as the app shows it in the UI's language ("1.000,5" in
-  // pt-BR, "1,000.5" in en): the schema's own coercion would turn "100,003"
-  // into NaN, and a plain point parse would read "100.003" as 100003 (in
-  // pt-BR it is refused as ambiguous).
   const value = readTypedNumber(data.value, { grouping: true })
   if (!value.ok) {
     return numberFailure('value', t`Valor medido`, data.value, value)

@@ -1,16 +1,4 @@
-/*
- * The table system's shared CSS (docs/architecture/shared-ui-package.md,
- * "Tables"). Plain selectors on data attributes instead of per-element
- * Tailwind variants: one short rule each instead of long escaped class
- * selectors in every app's entry CSS. All in `@layer base`, so a utility
- * class on a cell (`h-12`, `p-1`) still wins.
- */
 @layer base {
-  /* Density tokens: `data-density` on a ListFrame, DataTable, TableFrame or
-     Table container. Every density sets all five tokens, so the nearest
-     `data-density` wins outright: a `default` (or `entry`) table inside a
-     `rich` frame gets its own rows, not the frame's 56 px. The `var()`
-     fallbacks below are the default density, for a table with none. */
   [data-density="default"],
   [data-density="rich"],
   [data-density="entry"] {
@@ -27,11 +15,9 @@
     --table-font-size: 0.8125rem;
     --table-head-font-size: 0.75rem;
   }
-  /* Two lines: 14/20 primary + 12/16 muted, 10 px above and below. */
   [data-density="rich"] {
     --table-row-h: 3.5rem;
   }
-  /* A 32 px input with 4 px around it; a 44 px one with 2 px on touch. */
   [data-density="entry"] {
     --table-cell-py: 0.25rem;
   }
@@ -52,24 +38,16 @@
     height: var(--table-row-h, 2.5rem);
     padding-block: var(--table-cell-py, 0.625rem);
   }
-  /* A status badge on the text baseline adds a descender's worth of line box
-     and grows the row by 1-2 px; centred on its own it keeps the row height. */
   [data-slot="table-cell"] > [data-slot="badge"] {
     vertical-align: top;
   }
 
-  /* The card variant's body (stock coss, as plain selectors): one opaque
-     rounded card; every cell is the card with a bottom hairline, the outer
-     cells carry the side and top borders and the four corner radii; rows
-     tint 2 % on hover and 4 % when selected (white in dark mode). */
   [data-variant="card"] tbody > tr {
     border-width: 0;
   }
   [data-variant="card"] tbody > tr > td {
     border-bottom-width: 1px;
     background-color: var(--card);
-    /* The row token is the whole row: its hairline comes out of the padding
-       (content, not the height property, sets a table row's height). */
     padding-bottom: calc(var(--table-cell-py, 0.625rem) - 1px);
   }
   [data-variant="card"] tbody > tr > td:first-child {
@@ -107,7 +85,6 @@
     background-color: color-mix(in srgb, var(--card), #fff 4%);
   }
 
-  /* The default variant: hover/selected rows tint over their surface. */
   [data-slot="table-container"][data-variant="default"] tr:hover {
     background-color: color-mix(
       in srgb,
@@ -146,11 +123,6 @@
     background-color: color-mix(in srgb, var(--card), #fff 2%);
   }
 
-  /* The current row (`aria-current="true"`: the row the peek shows, or the
-     list cursor): the card with the selection tint laid over it (opaque, so
-     the tray never shows through) and a 2 px selection bar on the first
-     cell. Hover keeps the look; the tint is not the only signal (the bar,
-     and `aria-current`). */
   [data-slot="table-container"] tbody > tr[aria-current="true"] > td {
     background-color: var(--table-surface, var(--card));
     background-image: linear-gradient(var(--select-bg), var(--select-bg));
@@ -162,10 +134,6 @@
     box-shadow: inset 2px 0 var(--select);
   }
 
-  /* DataTable: a focused (keyboard) row is tinted and framed by a 2 px ring
-     drawn as inset shadows on its cells: top and bottom on each, the side on
-     the end cells. On the current row the first cell keeps its selection bar
-     just inside the ring: one box-shadow list, one writer. */
   [data-slot="data-table"] tbody > tr:focus-visible > td {
     background-color: color-mix(in srgb, var(--card), #000 4%);
     box-shadow:
@@ -198,22 +166,15 @@
       inset 0 -2px var(--ring);
   }
 
-  /* The card variant scrolls sideways inside the card's own curve: the
-     container is rounded like the card, and while columns continue past an
-     edge that edge fades into the tray instead of ending in a square cut
-     (`data-overflow-start` / `-end`, set by Table from scroll measurements). */
   [data-slot="table-container"][data-variant="card"] {
     border-radius: var(--radius-xl);
   }
-  /* The fade: an edge goes transparent while its attribute is set. */
   [data-overflow-start] {
     --fade-start: transparent;
   }
   [data-overflow-end] {
     --fade-end: transparent;
   }
-  /* The gradient sits in a custom property: a `var()` in `mask-image`
-     itself would be repeated per vendor prefix in the built CSS. */
   :is([data-slot="table-container"], [data-slot="list-filter"]):is(
     [data-overflow-start],
     [data-overflow-end]
@@ -228,9 +189,6 @@
     mask-image: var(--fade-mask);
   }
 
-  /* TableFrame (the embedded recipe): rows tint over the card; the header
-     fill, when there is one, is opaque (the card, or one flat 2 % tint) and
-     painted once: on thead, or on the sticky th. */
   [data-slot="table-frame"] {
     --table-surface: var(--card);
     --table-head-bg: var(--card);
@@ -241,8 +199,6 @@
   [data-table-head-tint]:not([data-table-sticky]) thead {
     background-color: var(--table-head-bg);
   }
-  /* A bounded scroller: the header sticks with that opaque fill and an inset
-     hairline (a collapsed row border would not stick with it). */
   [data-table-sticky] th {
     position: sticky;
     top: 0;
@@ -253,7 +209,6 @@
   [data-table-sticky] thead tr {
     border-bottom-width: 0;
   }
-  /* A row header (`th` in the body) does not stick to the top. */
   [data-table-sticky] tbody th {
     position: static;
     top: auto;
@@ -262,12 +217,6 @@
     box-shadow: none;
   }
 
-  /* TableFrame pinFirstColumn: the first cell of every row sticks to the
-     start edge, opaque in its row's own fill (header, row, hovered or
-     selected row), so nothing shows through while the rest scrolls under it.
-     The rows are separated borders on the cells (not one collapsed border on
-     the row, which the opaque sticky cell would paint over), so every row
-     hairline runs through the pinned column. */
   [data-table-pin-first] table {
     border-collapse: separate;
     border-spacing: 0;
@@ -301,8 +250,6 @@
   .dark [data-table-pin-first] tbody tr[data-state="selected"] > :first-child {
     background-color: color-mix(in srgb, var(--table-surface), #fff 4%);
   }
-  /* Once columns have scrolled under it, the pinned column gets an end
-     hairline, so its value never reads as one with the next column's. */
   [data-table-pin-first] [data-overflow-start] tr > :first-child {
     box-shadow: inset -1px 0 var(--border);
   }
@@ -315,26 +262,16 @@
       inset -1px 0 var(--border),
       inset 0 -1px var(--border);
   }
-  /* The pinned column is the start edge: only the end fades. */
   [data-table-pin-first] [data-overflow-start] {
     --fade-start: #000;
   }
 }
 
-/* One frame per list: a DataTable (or any frame marked
-   `data-slot="data-table"`, such as a hand-built finance table) anywhere
-   inside a ListFrame, behind any wrapper, draws no tray of its own. Outside
-   the base layer on purpose, so it beats the frame's own `bg-muted/72 p-1`
-   utilities. */
 [data-slot="list-frame"] [data-slot="data-table"] {
   background-color: transparent;
   padding: 0;
 }
 
-/* A pinned cell paints its opaque fill under its own border too (TableCell's
-   `bg-clip-padding` utility would leave the border band see-through, and the
-   translucent row hairline would stack over the scrolled row's hairline
-   beneath, reading darker than the rest of the row). Unlayered to beat it. */
 [data-table-pin-first] tr > :first-child {
   background-clip: border-box;
 }

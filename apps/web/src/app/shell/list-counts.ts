@@ -27,11 +27,6 @@ import {
 } from '@/lib/technician-scope'
 import { calibraApi } from '@/utils/api'
 
-/**
- * A view counted from its list (`count: { from: 'list' }`): the filter the
- * destination list reads off the view's URL, with that list's own URL reader,
- * so the number is the total of exactly the rows the view opens.
- */
 export type ListCountRequest =
   | {
       list: 'jobs'
@@ -60,15 +55,12 @@ export type ListCountRequest =
       filter: ReturnType<typeof methodsListQueryInputFromUrl>
     }
   | {
-      /** Entrada: a lane's total is the sum of its request and SO reads. */
       list: 'intake'
       filter: { search: string; statusFilter: ''; lane: IntakeLaneId }
     }
 
-// The organization is filled in by the query; the URL readers only need one.
 const ORG_PLACEHOLDER = ''
 
-/** The list read behind a view's count, or `null` for a route with no list total. */
 export function listCountRequest(
   view: Pick<NavView, 'to' | 'search'>,
 ): ListCountRequest | null {
@@ -108,7 +100,6 @@ export function listCountRequest(
         filter: methodsListQueryInputFromUrl(ORG_PLACEHOLDER, url),
       }
     case '/dashboard/intake': {
-      // The route's own reader: the lane the view opens, its search.
       const search = validateIntakeSearch(Object.fromEntries(url.searchParams))
       return {
         list: 'intake',
@@ -124,11 +115,6 @@ export function listCountRequest(
   }
 }
 
-/**
- * The filter a request applies, as URL params (empty values left out). The
- * registry test compares it with each view's `search`: a key the list reader
- * dropped would show here as a count wider than the view.
- */
 export function listCountFilter(
   request: ListCountRequest,
 ): Record<string, string> {
@@ -162,11 +148,6 @@ export function listCountFilter(
   return Object.fromEntries(entries.filter(([, value]) => value !== ''))
 }
 
-/**
- * The `limit=1` total read of a request, shared (same query key) with the
- * status tabs of the list page. `null` while a `technician=me` count waits for
- * the session user.
- */
 export function listCountQueryOptions(
   request: ListCountRequest,
   organizationId: string,
@@ -259,7 +240,6 @@ export function listCountQueryOptions(
       )
     case 'methods': {
       const status = request.filter.statusFilter
-      // The same request and key as the methods list's status tab counts.
       return queryOptions({
         queryKey: methodKeys.statusCount(organizationId, search, status),
         queryFn: async () => {

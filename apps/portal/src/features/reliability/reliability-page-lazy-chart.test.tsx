@@ -72,8 +72,6 @@ describe("ReliabilityView lazy trend chart", () => {
       </QueryClientProvider>,
     );
 
-    // The caption lives in the lazily imported trend-bar-chart module: it only
-    // appears after the dynamic import resolves.
     expect(
       await screen.findByText(/Barras sobre os ciclos com parecer conhecido/),
     ).toBeTruthy();

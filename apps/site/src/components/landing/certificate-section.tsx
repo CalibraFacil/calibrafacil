@@ -26,16 +26,7 @@ import {
 
 const SIGNING_URL = `${REPOSITORY_URL}/tree/main/packages/signing`;
 
-/**
- * The certificate and the page its QR code opens, side by side with equal
- * tops: on the left the paper (its title, the standards, the QR code and the
- * results) with what signing adds under it, on the right the public page at
- * the width it was captured at. On a tablet the two stack at full width; on
- * a phone the paper keeps its title and the QR code.
- */
 export function CertificateSection() {
-  // On the English page the caption is visible: it says the certificate is
-  // issued in Portuguese.
   const noted = pageLocale() !== "pt-BR";
   return (
     <section
@@ -58,9 +49,6 @@ export function CertificateSection() {
           </p>
         </div>
 
-        {/* An equal-height pair: the paper on the left, and on the right
-            the public page its QR code opens with what signing adds under
-            it, the two columns sharing their top and bottom edges. */}
         <div className="mt-12 grid gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-stretch lg:gap-12">
           <figure
             {...reveal(1)}
@@ -81,9 +69,6 @@ export function CertificateSection() {
                 <Shot spec={certificatePhoneResults()} className="mt-4" />
               </div>
             </div>
-            {/* The product issues certificates in pt-BR only (the PDF is
-                rendered on the server, which never switches language), so
-                an English reader is told what they are looking at. */}
             <figcaption
               className={
                 noted

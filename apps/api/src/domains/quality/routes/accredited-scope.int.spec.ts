@@ -11,22 +11,6 @@ import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { grantUnitAdmin, seedOrg } from "../../../../test/integration/seed";
 
-// Real-DB + real-RBAC integration tests for the accredited-scope router
-// (ISO/IEC 17025 §7.6/§7.8.3 CMC guard). Only the better-auth
-// session is mocked (test/integration/setup.ts); requireLabProtected +
-// requireOrgType("LAB") + requireUnitOperationalSettingsManager all run for
-// real against the seeded Postgres.
-//
-// Access model mirrors environmental-limits: reads and writes both require a
-// unit operational-settings manager (owner/admin or unit_admin).
-//
-// Proven properties:
-//  REQ-CMC-001  GET / returns ONLY the authed org's scope lines (tenant isolation)
-//  REQ-CMC-002  PUT as member -> 403; PUT as admin -> 200 + persists + audit row
-//  REQ-CMC-003  Unauthenticated -> 401
-//  REQ-CMC-004  Grandeza/unit mismatch -> 400 (registry coherence)
-//  REQ-CMC-005  DELETE removes the line and leaves an audit row (soft reference)
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
 const validLine = {
@@ -70,7 +54,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     await truncateAll();
   });
 
-  // REQ-CMC-001 --------------------------------------------------------------
   it("REQ-CMC-001: GET / returns only the authenticated org's lines (tenant isolation)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -81,8 +64,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
       cmcA: 0.01,
       updatedBy: orgA.userId,
     });
-    // Cross-org leak row deliberately on ORG-A's unit id, so organizationId is
-    // the sole discriminator (same rationale as the environmental spec).
     await seedScopeLine({
       organizationId: orgB.orgId,
       unitId: orgA.unitId,
@@ -104,7 +85,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     expect(cmcAs).not.toContain(99.9);
   });
 
-  // REQ-CMC-002 --------------------------------------------------------------
   it("REQ-CMC-002: PUT / as role=member -> 403 and persists nothing", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
 
@@ -152,7 +132,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     expect(rows[0]?.cmcA).toBe(0.01);
     expect(rows[0]?.updatedBy).toBe(org.userId);
 
-    // §8.4 audit trail: the create is recorded.
     const audit = await db
       .select()
       .from(accreditedScopeLineAuditLog)
@@ -196,7 +175,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     });
   });
 
-  // REQ-CMC-003 --------------------------------------------------------------
   it("REQ-CMC-003: unauthenticated GET and PUT -> 401", async () => {
     logout();
     const getRes = await accreditedScopeRouter.request("/", {
@@ -212,7 +190,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     expect(putRes.status).toBe(401);
   });
 
-  // REQ-CMC-004 --------------------------------------------------------------
   it("REQ-CMC-004: PUT / with a unit that mismatches the grandeza -> 400", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
 
@@ -231,7 +208,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     expect(rows).toHaveLength(0);
   });
 
-  // REQ-CMC-005 --------------------------------------------------------------
   it("REQ-CMC-005: DELETE /:id removes the line and leaves the audit row", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const lineId = await seedScopeLine({
@@ -253,7 +229,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
       .where(eq(accreditedScopeLine.id, lineId));
     expect(rows).toHaveLength(0);
 
-    // Soft reference: the audit row survives the deletion.
     const audit = await db
       .select()
       .from(accreditedScopeLineAuditLog)
@@ -262,10 +237,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     expect(audit[0]?.action).toBe("delete");
   });
 
-  // REQ-CMC-006 --------------------------------------------------------------
-  // PUT /enforcement flips organization.scopeEnforcementMode for EVERY unit, so
-  // it needs the org-level settings:update permission (owner/admin), not the
-  // unit-scoped manager gate that a single-unit unit_admin passes.
   async function readMode(orgId: string) {
     const [row] = await db
       .select({ mode: organization.scopeEnforcementMode })
@@ -306,7 +277,6 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     },
   );
 
-  // A lab that never chose a mode is enforced while accredited.
   async function seedUnsetLab(accreditationActive: boolean) {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     await db

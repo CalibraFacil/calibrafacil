@@ -87,10 +87,6 @@ export function usePrintJobLabel() {
   })
 }
 
-// ---------------------------------------------------------------------------
-// Cloud runtime — Zebra Browser Print
-// ---------------------------------------------------------------------------
-
 export function useBrowserPrintAvailable(enabled: boolean) {
   return useQuery({
     queryKey: printingKeys.browserPrintAvailable,
@@ -109,7 +105,6 @@ export function useBrowserPrintDevices(enabled: boolean) {
   })
 }
 
-/** Print via the best available cloud transport (Browser Print → WebUSB → Web Serial). */
 export function usePrintJobLabelCloud() {
   return useMutation({
     mutationFn: (input: { jobId: string | number }) =>
@@ -123,10 +118,6 @@ export function useTestBrowserPrint() {
       printTestViaBrowserPrint(device),
   })
 }
-
-// ---------------------------------------------------------------------------
-// Cloud runtime — no-install WebUSB / Web Serial fallback
-// ---------------------------------------------------------------------------
 
 export function useWebUsbGrantedDevice(enabled: boolean) {
   return useQuery({

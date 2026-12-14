@@ -34,7 +34,6 @@ export type RequestsFilters = {
   statusFilter: CalibrationRequestStatus | "";
 };
 
-/** The API's own message (`error`, else the joined validation `errors`) of an error body. */
 function apiErrorMessage(payload: unknown) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return null;
@@ -53,7 +52,6 @@ function apiErrorMessage(payload: unknown) {
     .join(", ");
 }
 
-/** The API refused the list request and said why, in words fit for the customer. */
 export class RequestsRefusedError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
@@ -61,7 +59,6 @@ export class RequestsRefusedError extends Error {
   }
 }
 
-/** One page of the customer's calibration requests; the previous page stays while the next loads. */
 function useRequests(
   filters: RequestsFilters,
   { enabled = true }: { enabled?: boolean } = {},
@@ -81,10 +78,6 @@ function useRequests(
           },
         });
       } catch (failure) {
-        // Only a refusal the customer can act on (a 4xx that explains itself,
-        // e.g. a bad filter) carries the API's words. A server failure or a
-        // dropped connection keeps its own error, so the page shows its
-        // friendly default instead of "boom (500)".
         if (
           failure instanceof PortalApiError &&
           failure.status >= 400 &&
@@ -99,7 +92,6 @@ function useRequests(
       }
     },
     placeholderData: keepPreviousDataInScope(keys.requests),
-    // A refusal wraps the 4xx it came from: judge the original error.
     retry: (failureCount, error) =>
       retryUnlessClientError(
         failureCount,
@@ -117,12 +109,6 @@ export function useRequestDetail(id: string) {
   });
 }
 
-/**
- * One page of the instruments the customer can pick for a new request, the
- * most urgent first: next calibration date ascending (overdue on top; the API
- * puts instruments without a date last). The previous page stays on screen
- * while the next loads, so paging and searching do not flash a skeleton.
- */
 export function useRequestableAssets(
   page: number,
   limit: number,
@@ -146,7 +132,6 @@ export function useRequestableAssets(
   });
 }
 
-/** The API's page-size ceiling: the overdue list holds at most this many. */
 const OVERDUE_PICK_LIMIT = 100;
 
 const OVERDUE_QUERY = {
@@ -157,12 +142,6 @@ const OVERDUE_QUERY = {
   sortDir: "asc",
 } as const;
 
-/**
- * The overdue instruments (up to {@link OVERDUE_PICK_LIMIT}, the oldest
- * first), each with its `inLab` flag. One list, one cache entry: Início's
- * "Solicitar os N vencidos" count, the preselection it opens and "Marcar os
- * N vencidos" all split it with `splitOverdue`, so the three agree.
- */
 export function useOverdueAssets(enabled = true) {
   const keys = usePortalKeys();
   return useQuery({
@@ -174,14 +153,12 @@ export function useOverdueAssets(enabled = true) {
   });
 }
 
-/** The identity of a deep-linked recall: its ids sorted and comma-joined; `null` for none. */
 export function preselectKeyOf(assetIds: Array<number> | undefined) {
   return assetIds && assetIds.length > 0
     ? [...assetIds].sort((a, b) => a - b).join(",")
     : null;
 }
 
-/** The instruments of a deep-linked recall, to seed the selection once. */
 export function usePreselectedAssets(assetIds: Array<number> | undefined) {
   const keys = usePortalKeys();
   const preselectKey = preselectKeyOf(assetIds);
@@ -203,8 +180,6 @@ type CreateRequestBody = Parameters<
   typeof portalApi.requests.createBatch
 >[0]["body"];
 
-// The batch endpoint splits a (possibly cross-unit) selection into one request
-// per unit and returns `{ created: [{ id, ... }] }`.
 function createdRequestIds(result: PortalRequestBatchResponse): Array<number> {
   if (result.created.length === 0) {
     throw new Error(t`Resposta inválida ao criar solicitação`);
@@ -212,7 +187,6 @@ function createdRequestIds(result: PortalRequestBatchResponse): Array<number> {
   return result.created.map((item) => item.id);
 }
 
-/** Sends the request(s); the result is the ids created (one per unit). */
 export function useCreateRequests(callbacks: {
   onSuccess: (ids: Array<number>) => void;
   onError: (error: Error) => void;
@@ -236,26 +210,14 @@ export function useCreateRequests(callbacks: {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Pedidos: requests and service orders in one list
-// ---------------------------------------------------------------------------
-
 export type PedidosFilters = {
-  /** Absent = both kinds, merged newest first. */
   kind: PedidoKind | undefined;
-  /** A status of `kind` (ignored without one). */
   status: string | undefined;
   page: number;
   pageSize: number;
   search: string;
 };
 
-/**
- * One page of Pedidos. A single kind pages on the server; both kinds fetch
- * the first `page × size` rows of each list and merge them (`pedidos.ts`).
- * `pageableTotal` is what the pager can reach: the merged view stops at the
- * API's page ceiling.
- */
 export function usePedidos(filters: PedidosFilters) {
   const merged = filters.kind === undefined;
   const limit = merged
@@ -307,7 +269,6 @@ export function usePedidos(filters: PedidosFilters) {
     rows,
     total,
     pageableTotal: merged ? Math.min(total, MERGED_ROW_CAP) : total,
-    /** Defined once every list the view needs has answered. */
     data: ready ? { rows } : undefined,
     isPlaceholderData: parts.some((part) => part.isPlaceholderData),
     error: parts.find((part) => part.error)?.error ?? null,

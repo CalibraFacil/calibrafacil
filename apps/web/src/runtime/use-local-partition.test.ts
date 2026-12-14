@@ -31,8 +31,6 @@ describe('resolveLocalPartitionGate', () => {
   })
 
   it('holds the dashboard while the host is deciding', () => {
-    // Rendering before the right database is open is the defect this exists
-    // to prevent.
     expect(gate({ isPending: true })).toEqual({ state: 'pending' })
   })
 
@@ -97,15 +95,12 @@ describe('resolveLocalPartitionGate', () => {
   })
 
   it('blocks on an unexpected error rather than falling open', () => {
-    // A thrown activation must not be read as permission to render.
     expect(gate({ error: new Error('ipc down') })).toMatchObject({
       state: 'blocked',
     })
   })
 
   it('treats idle as ready, since nothing was opened to guard', () => {
-    // No identity and no prior grant: the sign-in guard handles this, not the
-    // partition gate.
     expect(
       gate({ outcome: outcome({ status: 'idle', requiresCacheReset: false }) }),
     ).toEqual({ state: 'ready' })

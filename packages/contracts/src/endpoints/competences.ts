@@ -13,26 +13,11 @@ import { nullableString, paginationSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 import { trainingRecordRowSchema } from "./training-records";
 
-/**
- * Personnel competences (ISO/IEC 17025 6.2.3): the request, training,
- * evaluation, renewal and suspension workflow. Response schemas are wire
- * schemas written from what `apps/api/src/domains/quality/routes/competences.ts` returns.
- *
- * Not client-facing, so not defined here: `GET /:id/label` (command palette)
- * and `PUT /:id` (nothing calls it).
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
 const competenceStatusSchema = z.enum(COMPETENCE_STATUSES);
 
-/** The row the workflow transitions answer (`personnel_competence`, soft-delete and audit columns included). */
 const competenceRowSchema = z.object({
   id: z.number(),
   organizationId: z.string(),
-  /** Null once the owning user was deleted (the record survives, migration 0083). */
   userId: nullableString,
   assetTypeId: z.number().nullable(),
   scopeDescription: z.string(),
@@ -52,7 +37,6 @@ const competenceRowSchema = z.object({
 });
 export type CompetenceRecord = z.infer<typeof competenceRowSchema>;
 
-/** One row of GET /api/competences. */
 const competenceListItemSchema = z.object({
   id: z.number(),
   userId: nullableString,
@@ -76,7 +60,6 @@ export type CompetencesListResponse = z.infer<
   typeof competencesListResponseSchema
 >;
 
-/** GET /api/competences/matrix: technicians by asset types. */
 export const competencesMatrixResponseSchema = z.object({
   technicians: z.array(
     z.object({ userId: z.string(), userName: z.string(), role: z.string() }),
@@ -96,7 +79,6 @@ export type CompetencesMatrixResponse = z.infer<
   typeof competencesMatrixResponseSchema
 >;
 
-/** GET /api/competences/:id: the record with the names and its training records. */
 export const competenceDetailSchema = competenceRowSchema
   .omit({ createdBy: true, deletedAt: true })
   .extend({
@@ -122,10 +104,6 @@ const competenceAuditEntrySchema = z.object({
 export type CompetenceAuditLogEntry = z.infer<
   typeof competenceAuditEntrySchema
 >;
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "Competências";
 

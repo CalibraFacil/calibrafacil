@@ -44,12 +44,6 @@ function toServiceOrderItemType(value: string): ServiceOrderItemType {
   }
 }
 
-/**
- * The quote editor as an entry table (spec §4: the quote lives in a
- * `TableFrame`): one row per line, a total in the footer. A part row also
- * offers the material catalog above its description; picking one fills the
- * description, unit and price, and typing instead drops back to free text.
- */
 export function QuoteItemsTable({
   items,
   total,
@@ -64,7 +58,6 @@ export function QuoteItemsTable({
   items: ReadonlyArray<QuoteDraftItem>
   total: number
   currency?: string
-  /** The parts catalog is a cloud read; offline the rows stay free text. */
   catalogAvailable: boolean
   onChange: (itemId: string, patch: Partial<QuoteDraftItem>) => void
   onChangeType: (itemId: string, type: QuoteDraftItem['type']) => void

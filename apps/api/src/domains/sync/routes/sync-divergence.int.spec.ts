@@ -12,18 +12,6 @@ import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
 import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
 import { syncRouter } from "./";
 
-// Real-DB integration tests of the `baseUpdatedAt` guard on the one desktop apply that
-// still carries it, the job execution save/submit.
-//
-// The desktop emits `baseUpdatedAt` = the cloud job's `updatedAt` captured at PULL time.
-// If the job's current `updatedAt` is STRICTLY after that base, the cloud advanced since
-// the desktop pulled: the save is stale and MUST NOT overwrite it; the apply returns a
-// reviewable `concurrent_update` conflict that carries the cloud job's diff fields.
-//
-//   REQ-REL-SYNC-201 [HIGH RISK] stale base: conflict returned (with the cloud's fields), job unchanged
-//   REQ-REL-SYNC-202             equal/unchanged base: the save applies (no false conflict)
-//   REQ-REL-SYNC-203             null/absent base (an older desktop): the save applies
-
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
 }));
@@ -35,7 +23,6 @@ vi.mock("@calibra-facil/notifications", () => ({
 const JSON_HEADERS = { "content-type": "application/json" };
 
 const BASE_AT = "2026-06-01T00:00:00.000Z";
-// The cloud job advanced 1 day past the base the desktop saved against.
 const SERVER_ADVANCED_AT = new Date("2026-06-02T00:00:00.000Z");
 
 async function seedStartedJob(updatedAt: Date) {
@@ -167,7 +154,6 @@ describe("syncRouter /push: baseUpdatedAt divergence detection on job executions
     expect(remote.id).toBe(jobId);
     expect(remote.updatedAt).toBe(SERVER_ADVANCED_AT.toISOString());
     expect(remote.baseUpdatedAt).toBe(BASE_AT);
-    // The cloud's own values, so the conflicts screen shows them.
     expect(remote.status).toBe("IN_PROGRESS");
     expect(remote.data.marcador).toBe("nuvem");
 

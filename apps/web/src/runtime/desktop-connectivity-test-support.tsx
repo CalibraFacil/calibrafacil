@@ -6,11 +6,6 @@ import type { SyncStatusSnapshot } from '@calibra-facil/contracts'
 
 import { SyncStatusProvider } from '@/runtime/sync-status'
 
-/**
- * Renders `node` the way the dashboard shell would on a desktop that is
- * connected to, or cut off from, the cloud. Tests that use it must also mock
- * `@/runtime/desktop` so `isDesktopRuntime()` answers true.
- */
 export function renderOnDesktop(
   node: ReactNode,
   connectivity: 'online' | 'offline',

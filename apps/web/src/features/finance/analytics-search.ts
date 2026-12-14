@@ -1,8 +1,3 @@
-/**
- * The search of `/dashboard/finance/analytics`: one page, four analyses behind
- * `?tab=`. The four standalone analysis routes, and the hub's earlier `?view=`
- * key, still resolve here through redirects, so every bookmark keeps working.
- */
 export const ANALYTICS_TABS = {
   cashForecast: 'previsao',
   operationsToCash: 'operacao',
@@ -12,9 +7,7 @@ export const ANALYTICS_TABS = {
 
 export type AnalyticsSearch = {
   tab?: string
-  /** The hub's earlier name for `tab`; the route rewrites it to `tab`. */
   view?: string
-  /** The revenue-alerts class filter (`?tab=alertas&class=…`). */
   class?: string
 }
 
@@ -24,7 +17,6 @@ function text(value: unknown): string | undefined {
 
 const TAB_VALUES: ReadonlyArray<string> = Object.values(ANALYTICS_TABS)
 
-/** A known tab, or nothing: `?tab=bogus` falls back to the default tab and leaves the URL. */
 function tabValue(value: unknown): string | undefined {
   const tab = text(value)
   return tab !== undefined && TAB_VALUES.includes(tab) ? tab : undefined
@@ -40,7 +32,6 @@ export function validateAnalyticsSearch(
   }
 }
 
-/** The search the analytics page opens with when it is reached by `?view=`. */
 export function canonicalAnalyticsSearch(
   search: AnalyticsSearch,
 ): AnalyticsSearch | undefined {
@@ -48,10 +39,6 @@ export function canonicalAnalyticsSearch(
   return { tab: search.tab ?? tabValue(search.view), class: search.class }
 }
 
-/**
- * Finance ▸ Automação lived in the Financeiro module; both of its tabs are
- * settings pages that never moved. `?view=envio` was the second tab.
- */
 export function automationRedirectTarget(
   view: string | undefined,
 ):

@@ -1,14 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@calibra-facil/ui/tokens.css';
-/* coss/ui components the lab app never renders: their class strings would
-   still be scanned (tokens.css sources the whole ui package) and ship as CSS.
-   Remove a name here when the app starts using that component. */
 @source not '../../../packages/ui/src/components/{autocomplete,breadcrumb,checkbox-group,context-menu,date-range-picker,drawer,form,group,meter,number-field,pagination,preview-card,sidebar,slider,toggle-group,toolbar}.tsx';
 
-/* Geist Sans — the app's primary sans (the `font-sans` utility / body default).
-   Latin covers every pt-BR diacritic; Latin Extended is fetched only when a
-   name needs it (unicode-range), so it costs nothing on a Portuguese page. */
 @font-face {
   font-family: 'Geist Variable';
   font-style: normal;
@@ -35,9 +29,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Geist Mono — the app's monospace (the `font-mono` utility): codes, serials,
-   IDs and numeric readings, never labels or names. Loaded explicitly so these
-   render identically on every OS instead of falling back to a system mono. */
 @font-face {
   font-family: 'Geist Mono Variable';
   font-style: normal;
@@ -53,8 +44,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Core coss tokens live in @calibra-facil/ui/tokens.css; the app only adds
-   its chart series. */
 :root {
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
@@ -127,16 +116,8 @@
   }
   html {
     @apply font-sans;
-    /* Reserve the scrollbar gutter so navigating between short and tall pages
-       doesn't shift content horizontally when the scrollbar appears/hides. */
     scrollbar-gutter: stable;
-    /* NOTE: no global `scroll-smooth` — it makes the router's scroll-restoration
-       (scrollRestoration: true) animate to top on every navigation, which fights
-       page-enter transitions. Smooth scrolling is opt-in per call via
-       `scrollIntoView({ behavior: 'smooth' })` where actually wanted. */
   }
-  /* The bench's focus surface fills the viewport and scrolls inside its own
-     panes: the reserved gutter would only leave an empty strip at its edge. */
   html:has([data-slot='focus-shell']) {
     scrollbar-gutter: auto;
   }
@@ -148,9 +129,6 @@
   }
 }
 
-/* One-shot shake for a rejected one-time code. Keyframes (not a transition)
-   because it plays start-to-finish once per rejection and is re-triggered by
-   remounting the element with a new key. */
 @keyframes otp-shake {
   0%,
   100% {

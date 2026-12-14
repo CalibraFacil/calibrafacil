@@ -1,13 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "../dispatch";
 
-// Unit tier for the `queue-backstop` cron handler. Same fail-closed auth
-// contract as every other cron (503 without a CRON_SECRET in production, 401 on a
-// wrong secret), and on success it returns runStaleJobBackstop's summary verbatim
-// so a broken run surfaces in the cron heartbeat. The backstop itself is mocked
-// here (its DB behavior is covered by the real-DB integration tier); this
-// only asserts the cron wiring + auth.
-
 const mocks = vi.hoisted(() => ({
   cleanupExpiredAuthRecords: vi.fn(),
   createWorkerRuntimeEnv: vi.fn(() => ({ DATABASE_URL: "postgres://test" })),
@@ -50,8 +43,6 @@ vi.mock("../../domains/jobs/stale-job-backstop", () => ({
   runStaleJobBackstop: mocks.runStaleJobBackstop,
 }));
 
-// The runCron wrapper leases + heartbeats via db.execute. A row from the lease
-// UPDATE means "lease acquired" (run proceeds); the other calls are no-ops here.
 vi.mock("@calibra-facil/db", () => ({
   db: { execute: vi.fn(async () => ({ rows: [{ job: "test" }] })) },
 }));

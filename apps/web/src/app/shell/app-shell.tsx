@@ -85,7 +85,6 @@ function setCollapsed(next: boolean) {
 
 const ANONYMOUS_RECORDS_KEY = 'calibra:shell:records:anonymous'
 
-/** Where a rail button goes: the module home, or its first offline view. */
 function moduleHref(
   module: { home: DashboardRouteId },
   views: readonly NavView[],
@@ -100,11 +99,6 @@ function moduleHref(
     : { href: module.home, unavailable: true }
 }
 
-/**
- * Records every record page the user opens into Recentes. Keyed by the
- * storage key by its parent, so a new user or laboratory starts a new
- * subscription with the right key.
- */
 function RecordVisitTracker({ storageKey }: { storageKey: string }) {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -131,11 +125,6 @@ function RecordVisitTracker({ storageKey }: { storageKey: string }) {
   return null
 }
 
-/**
- * The shell's single keys (G chords, `[`, `C`, `/`, `?`). Keyed by its parent
- * on the module targets it navigates to, so the listener never holds stale
- * ones; not mounted at all while the user has single-key shortcuts off.
- */
 function ShellKeyboard({
   modules,
   onModule,
@@ -149,9 +138,6 @@ function ShellKeyboard({
   onCreate: () => void
   onHelp: () => void
 }) {
-  // The handler reads the latest props (phone breakpoint, collapsed panel,
-  // active module) through useEffectEvent; only the chord reader, which holds
-  // the pending `G`, lives as long as the listener.
   const handle = useEffectEvent(
     (event: KeyboardEvent, read: ReturnType<typeof createShortcutReader>) => {
       if (event.defaultPrevented || event.repeat || event.isComposing) return
@@ -226,11 +212,6 @@ function recordFallbackLabel(record: RememberedRecord) {
   return record.id.length <= 8 ? `${noun} ${record.id}` : noun
 }
 
-/**
- * The lab app's two-tier shell (spec §2.1, decision D4): a 56 px module rail
- * and the 240 px views panel of the active module, with no top bar. On a
- * phone both move into a drawer behind a slim top bar.
- */
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter()
   const isMobile = useIsMobile()
@@ -278,8 +259,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     attention: attention.has(module.id),
   }))
 
-  // The module whose panel shows: the one the user picked a view in, while
-  // the page is still that view; otherwise the module that owns the route.
   const currentRoute = toRouteTo(leafRouteId || pathname)
   const location = { routeId: currentRoute, search }
   const stickyMatch = stickyModule
@@ -295,7 +274,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const moduleViews = viewsByModule.get(activeModuleId) ?? []
   const activeView = findActiveNavView(moduleViews, location)
 
-  // — Fixados / Recentes —
   const memoryKey = recordMemoryKey(session?.user.id, activeOrganizationId)
   const memory = useLocalStore(
     recordMemoryStore,
@@ -329,7 +307,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     )
   }
 
-  // — Panel groups —
   const toItem = (view: NavView): PanelItem => {
     const count: NavCount | undefined = counts.get(view.id)
     return {
@@ -345,15 +322,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         : {}),
     }
   }
-  // Configurações has no views panel: the settings page keeps its own list
-  // of pages (one navigation, not two), and the rail keeps the module lit.
   const panelForRoute = activeModuleId !== 'settings'
   const groups: PanelGroup[] = [
     {
       items: moduleViews.filter((view) => view.kind === 'home').map(toItem),
     },
     {
-      // A technician's queues in Meu trabalho are their own (technician=me).
       label:
         activeModuleId === 'work' && access.audience === 'technician'
           ? t`Minhas filas`
@@ -369,8 +343,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isMac = useIsMacPlatform()
   const singleKeyShortcuts = useSingleKeyShortcuts()
   const searchShortcut = isMac ? '⌘K' : 'Ctrl K'
-  // Desktop: the panel shows unless collapsed or on a settings page. On a
-  // phone it lives in the drawer, settings pages excepted.
   const panelShown = panelForRoute && (isMobile || !collapsed)
   const sheetGroups = shortcutSheetGroups(
     visibleModules.map((module) => ({
@@ -446,9 +418,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         setDrawerOpen(false)
       }}
       tools={
-        // Search and create stay one click away while the panel that holds
-        // them is hidden (collapsed, or on a settings page), so `C` always
-        // has a menu to open.
         panelShown ? null : (
           <>
             <SearchButton
@@ -488,7 +457,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           modules={railModules}
           onModule={goToModule}
           onTogglePanel={() => {
-            // The phone's drawer has nothing to collapse.
             if (isMobile) return
             setCollapsed(!panelCollapsedStore.get(PANEL_COLLAPSED_KEY))
           }}

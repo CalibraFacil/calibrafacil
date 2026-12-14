@@ -15,7 +15,6 @@ describe("resolveUnreadBadge", () => {
   });
 
   it("clears the count at zero rather than doing nothing", () => {
-    // Electron treats 0 as "hide the badge", so the effect still has to fire.
     expect(resolveUnreadBadge(0, "darwin")).toEqual({
       kind: "count",
       count: 0,
@@ -42,7 +41,6 @@ describe("resolveUnreadBadge", () => {
   });
 
   it("never renders a negative or fractional count", () => {
-    // An upstream bug must not put something strange on the user's dock.
     expect(resolveUnreadBadge(-4, "darwin")).toEqual({
       kind: "count",
       count: 0,

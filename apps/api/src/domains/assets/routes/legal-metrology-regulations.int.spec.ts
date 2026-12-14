@@ -17,14 +17,6 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg, seedCustomer } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB integration tests for the legal-metrology regulation catalog.
-// Covers the GLOBAL seed (REQ-CATALOG-002), the read endpoint + auth gate
-// (REQ-CATALOG-003), and the seed's data-only / idempotent guarantee (REQ-CATALOG-006).
-//
-// The catalog is GLOBAL reference data (no organizationId / unitId) — every authed lab
-// reads the same rows. Only authentication is enforced (withPermission -> requireAuth);
-// the GET path resolves the PORTAL auth first, which needs a realistic Host header to
-// resolve a baseURL, then falls through to the mocked lab auth.
 const JSON_HEADERS = {
   "content-type": "application/json",
   host: "dev-api.calibrafacil.com",
@@ -37,10 +29,6 @@ describe("legal-metrology regulation catalog — real DB", () => {
     await truncateAll();
   });
 
-  // REQ-CATALOG-002 ----------------------------------------------------------
-  // [HIGH RISK — regulatory data] The seed populates the 9 grounded rows with the
-  // verbatim Portaria references + the correct provenance (gás + hidrômetro secondary,
-  // the rest primary). Asserted against the REAL persisted rows, not the seed constant.
   it("REQ-CATALOG-002: seeds the 9 grounded regulations with correct references + provenance", async () => {
     await seedLegalMetrologyRegulations();
 
@@ -53,7 +41,6 @@ describe("legal-metrology regulation catalog — real DB", () => {
 
     const byCategory = new Map(rows.map((row) => [row.category, row]));
 
-    // Verbatim references (a dropped/garbled Portaria string must fail here).
     expect(byCategory.get("Taxímetros")?.regulationReference).toBe(
       "Portaria Inmetro nº 124, de 24 de março de 2022",
     );
@@ -84,7 +71,6 @@ describe("legal-metrology regulation catalog — real DB", () => {
       "Inmetro: aprovação de modelo + verificação inicial (ANEEL REN 414/2010 é regime distinto)",
     );
 
-    // Provenance: exactly gás + hidrômetro are secondary; everything else primary.
     for (const row of rows) {
       const expected = SECONDARY_CATEGORIES.has(row.category)
         ? "secondary"
@@ -97,7 +83,6 @@ describe("legal-metrology regulation catalog — real DB", () => {
       .toSorted();
     expect(secondary).toEqual(["Hidrômetros", "Medidores de gás"]);
 
-    // Shape fidelity: gás per-technology map, hidrômetro install ceiling, energia N/A.
     const gas = byCategory.get("Medidores de gás");
     expect(gas?.kind).toBe("per_technology");
     expect(gas?.anchor).toBe("first_verification");
@@ -119,15 +104,11 @@ describe("legal-metrology regulation catalog — real DB", () => {
     expect(energia?.valueMonths).toBeNull();
     expect(energia?.operationalizedByDelegate).toBe(false);
 
-    // Every seed category landed exactly once.
     expect([...byCategory.keys()].toSorted()).toEqual(
       LEGAL_METROLOGY_REGULATION_SEED.map((row) => row.category).toSorted(),
     );
   });
 
-  // REQ-CATALOG-006 ----------------------------------------------------------
-  // [HIGH RISK] Idempotent on re-run, and DATA-ONLY: seeding the catalog must not touch
-  // any asset row (regime / regulated_interval / dates unchanged), nor add/remove assets.
   it("REQ-CATALOG-006: is idempotent and modifies no asset row", async () => {
     const org = await seedOrg({ orgId: "org-seed", role: "admin" });
     const customerId = await seedCustomer({
@@ -151,7 +132,6 @@ describe("legal-metrology regulation catalog — real DB", () => {
         .values({
           unitId: org.unitId,
           customerId,
-          // Per-org tag uniqueness — derive lab org from the customer.
           labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${customerId})`,
           assetTypeId: type.id,
           name: "Hidrômetro do cliente",
@@ -171,15 +151,12 @@ describe("legal-metrology regulation catalog — real DB", () => {
     );
     if (!seededAsset) throw new Error("asset insert failed");
 
-    // First seed run.
     await seedLegalMetrologyRegulations();
     expect(await db.select().from(legalMetrologyRegulation)).toHaveLength(9);
 
-    // Second seed run — idempotent (still 9, ON CONFLICT DO NOTHING).
     await seedLegalMetrologyRegulations();
     expect(await db.select().from(legalMetrologyRegulation)).toHaveLength(9);
 
-    // The asset row is byte-for-byte unchanged, and there is still exactly one asset.
     const assetsAfter = await db.select().from(asset);
     expect(assetsAfter).toHaveLength(1);
     const after = assetsAfter[0];
@@ -190,7 +167,6 @@ describe("legal-metrology regulation catalog — real DB", () => {
     expect(after?.updatedAt.getTime()).toBe(seededAsset.updatedAt.getTime());
   });
 
-  // REQ-CATALOG-003 ----------------------------------------------------------
   it("REQ-CATALOG-003: an authenticated user gets the catalog rows", async () => {
     await seedLegalMetrologyRegulations();
     const org = await seedOrg({ orgId: "org-read", role: "member" });

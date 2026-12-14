@@ -10,11 +10,7 @@ export async function getQuoteForAction(
   serviceOrderId: number,
   quoteId: number,
   organizationId: string,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
-  // Lock the row for the caller's transaction: a lifecycle command reads the
-  // status, checks it against SERVICE_ORDER_QUOTE_MACHINE and writes, and a
-  // concurrent command waits instead of acting on the same stale status.
   options: { lock?: boolean } = {},
 ) {
   const query = executor
@@ -32,12 +28,6 @@ export async function getQuoteForAction(
   return quote ?? null;
 }
 
-/**
- * The order's status, read under a row lock for the caller's transaction: a
- * lifecycle command checks it against SERVICE_ORDER_MACHINE and writes, and a
- * concurrent command waits instead of acting on the same stale status. Lock the
- * quote first when both are locked (every quote decision does).
- */
 export async function lockServiceOrderStatus(
   o: OrgDb,
   serviceOrderId: number,
@@ -60,9 +50,7 @@ export async function lockServiceOrderStatus(
 export async function getScopedServiceOrder(
   id: number,
   member: ServiceOrderScope,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
-  // Lock the row for the caller's transaction (see getQuoteForAction).
   options: { lock?: boolean } = {},
 ) {
   const query = executor
@@ -81,11 +69,6 @@ export async function getScopedServiceOrder(
   return order ?? null;
 }
 
-/**
- * The order inside the caller's organization and unit scope, read through the
- * command's own handle; throws 404 when it does not exist or is out of scope
- * (the same answer for both: no existence oracle).
- */
 export async function requireScopedServiceOrder(
   id: number,
   scope: ServiceOrderScope,
@@ -97,15 +80,6 @@ export async function requireScopedServiceOrder(
   return order;
 }
 
-/**
- * Resolve a service order's opaque public id to its numeric id inside the
- * caller's org and unit scope. The lab dashboard routes by publicId so its URLs
- * never carry the enumerable serial; every other endpoint keeps taking the
- * numeric id, which the page has from the loaded detail.
- *
- * Returns null when it does not exist or is out of scope — the caller answers
- * 404 either way, so an out-of-scope id is indistinguishable from a missing one.
- */
 export async function resolveServiceOrderIdByPublicId(
   publicId: string,
   member: ServiceOrderScope,

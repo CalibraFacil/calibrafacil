@@ -8,7 +8,6 @@ import {
 } from "@tanstack/react-table";
 import { describe, expect, it, vi } from "vitest";
 
-// The fleet columns only need <Link> from the router.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children?: ReactNode }) => <a>{children}</a>,
 }));
@@ -21,15 +20,10 @@ import { LegalVerificationPanel } from "@/features/assets/legal-verification-pan
 import type { AssetDetail } from "@/features/assets/types";
 import { describeDueDate } from "@/features/certificates/verdict";
 
-// REQ-CAL-001: calendar dates are Postgres `date` columns, so the API returns
-// UTC midnight of the day they name. Read in the browser's zone
-// (America/Sao_Paulo, pinned by the vitest global setup) that instant is the
-// EVENING BEFORE: every portal screen must show and count the day it names.
-
 const STORED = "2026-10-15T00:00:00.000Z";
 
 function rowOf<T>(fields: object): T {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- a table cell or panel only reads the fields the test sets; building every field of the payload would hide what is under test.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return fields as T;
 }
 
@@ -103,17 +97,14 @@ describe("stored calendar dates show on the day they name (portal)", () => {
   });
 
   it("counts the days to the next calibration by the day it names", () => {
-    // 09:00 on the 15th: due today, not overdue.
     const now = new Date("2026-10-15T12:00:00.000Z").getTime();
     expect(describeDueDate(STORED, now)).toEqual({
       tone: "warning",
       hint: "vence em 0 d",
     });
-    // 22:00 on the 14th (01:00Z on the 15th): one day to go, not "today".
     expect(
       describeDueDate(STORED, new Date("2026-10-15T01:00:00.000Z").getTime()),
     ).toEqual({ tone: "warning", hint: "vence em 1 d" });
-    // 00:10 on the 16th: overdue.
     expect(
       describeDueDate(STORED, new Date("2026-10-16T03:10:00.000Z").getTime()),
     ).toEqual({ tone: "critical", hint: "vencido" });

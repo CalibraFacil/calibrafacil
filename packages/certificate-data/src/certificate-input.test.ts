@@ -137,7 +137,6 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
     expect(input.engineVersion).toBe("1.4.0");
     expect(input.verificationUrl).toMatch(/\/v\/tok-abc$/);
 
-    // lab identity and accreditation
     expect(input.job.lab).toMatchObject({
       name: "Laboratório Um",
       cnpj: "12345678000199",
@@ -147,38 +146,30 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
       logo: "data:image/png;base64,AAAA",
       technicalManagerTitle: "Gerente Técnica",
     });
-    // signatory identity, role and drawn signature
     expect(input.job.approverName).toBe("Ana Aprovadora");
     expect(input.job.approverSignatureUrl).toBe("data:image/png;base64,BBBB");
-    // customer, asset
     expect(input.job.customer.name).toBe("Cliente SA");
     expect(input.job.asset).toMatchObject({
       serialNumber: "SN-1",
       tag: "TAG-1",
     });
-    // execution results and the standards snapshot
     expect(input.job.results).toEqual({
       erro: ["-0.52"],
       u_expandida: ["0.12"],
       fator_k: ["2"],
     });
     expect(input.job.standardsSnapshot?.[0]?.certificateNumber).toBe("RBC-777");
-    // method / procedure identification
     expect(input.job.methodSnapshot).toMatchObject({
       methodName: "Calibração de balança",
       methodVersion: 2,
       certificateContent: { procedureCode: "PO-CAL-001" },
     });
-    // instants are JSON-safe (ISO strings), never Date objects
     expect(input.job.approvedAt).toBe("2026-03-10T12:00:00.000Z");
     expect(input.seal.evaluatedAt).toBe("2026-03-10T12:00:00.000Z");
   });
 
   it("REQ-CIN-1: the seal decision is taken as of approved_at, not as of today", () => {
-    // Vigência ends 2026-06-30; approved 2026-03-10: sealed, however late it
-    // is rendered.
     expect(frozen().seal.accredited).toBe(true);
-    // Approved after the vigência ended: no seal.
     expect(
       frozen({ approvedAt: new Date("2026-07-15T12:00:00.000Z") }).seal
         .accredited,
@@ -310,7 +301,6 @@ describe("REQ-CIN-4: the input hash is stable", () => {
       certificateInputSha256(input),
     );
     expect(certificateInputSha256(input)).toMatch(/^[0-9a-f]{64}$/);
-    // building twice from the same rows is deterministic too
     expect(certificateInputSha256(frozen())).toBe(
       certificateInputSha256(input),
     );

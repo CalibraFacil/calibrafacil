@@ -6,13 +6,6 @@ import { signPdf } from "./signer.js";
 import { parsePemCertificates } from "./chain-validation.js";
 import { verifyPdf } from "./verify.js";
 
-/**
- * End-to-end signature verification against a self-generated CA → leaf chain and
- * a really-signed PDF. Proves verifyPdf independently of the real ICP-Brasil
- * anchors (which only change *which* roots are trusted, not the algorithm).
- * No network required.
- */
-
 let serial = 1;
 function makeCertificate(
   commonName: string,
@@ -140,33 +133,16 @@ describe("verifyPdf", () => {
     expect(result.overall).toBe("UNSIGNED");
   });
 
-  // ===========================================================================
-  // DocTimeStamp handling (PAdES-T). A timestamped PDF carries a
-  // SECOND signature field (SubFilter /ETSI.RFC3161) appended by incremental
-  // update. Verification must (a) still verify the ORIGINAL document signature
-  // — a naive lastIndexOf("/ByteRange") would grab the timestamp instead and
-  // report the certificate as invalid — and (b) surface the timestamp.
-  // ===========================================================================
-
-  /**
-   * Append a synthetic-but-well-formed DocTimeStamp increment to a signed PDF:
-   * a /ETSI.RFC3161 signature dictionary with its own /ByteRange + /Contents.
-   * The token bytes need not be a real TST for the selection tests — parsing
-   * degrades to nulls — but the structure matches what pdf-rfc3161 writes.
-   */
   function appendDocTimeStamp(pdf: Uint8Array, token: Buffer): Buffer {
     const base = Buffer.from(pdf);
     const hex = token.toString("hex");
-    // Fixed-width ByteRange numbers so offsets are computable before writing:
-    // [0 P Q 1] must bracket exactly the `<hex>` blob for extraction to accept
-    // the candidate (a=0..P signed prefix, hex at [P, Q), one byte tail at Q).
     const pad = (n: number) => String(n).padStart(10, "0");
     const prefixFor = (p: number, q: number) =>
       `\n999 0 obj\n<< /Type /DocTimeStamp /Filter /Adobe.PPKLite ` +
       `/SubFilter /ETSI.RFC3161 /ByteRange [0 ${pad(p)} ${pad(q)} 1] /Contents `;
     const contentsStart =
       base.length + Buffer.byteLength(prefixFor(0, 0), "latin1");
-    const contentsEnd = contentsStart + 1 + hex.length + 1; // "<" + hex + ">"
+    const contentsEnd = contentsStart + 1 + hex.length + 1;
     const chunk =
       prefixFor(contentsStart, contentsEnd) + `<${hex}> >>\nendobj\n`;
     return Buffer.concat([base, Buffer.from(chunk, "latin1")]);
@@ -182,7 +158,6 @@ describe("verifyPdf", () => {
       trustAnchors: trustAnchorsFrom(root.cert),
     });
 
-    // The document signature (not the RFC 3161 token) must be the one verified.
     expect(result.signaturePresent).toBe(true);
     expect(result.signatureCryptographicallyValid).toBe(true);
     expect(result.chainValid).toBe(true);

@@ -7,46 +7,8 @@ import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 
-// Real-DB + real-RBAC integration tests for the ssoRouter (SAML/OIDC SSO).
-// Only the better-auth lab session is mocked (see test/integration/setup.ts):
-//   createLabAuth() => ({ api: { getSession } })
-// requireLabAuth -> requireOrganization -> requireOrgType("LAB") ->
-// requirePermission({ organization: ["update"] }) -> requireRole(...) and the
-// org-scoped DB lookups all run for real against the seeded Postgres.
-//
-// REACHABILITY SPLIT (see the report for the full inventory):
-//
-//   CONFIG MANAGEMENT (org-scoped + RBAC-gated) — the real tenant/RBAC boundary.
-//     - GET    /providers                                  FULLY reachable
-//       (no Better-Auth call; reads the org's own provider straight from the DB)
-//     - POST   /providers                                  guards + 409 reachable
-//     - POST   /providers/:id/request-domain-verification  guards + tenant 404 reachable
-//     - POST   /providers/:id/verify-domain                guards + tenant 404 reachable
-//     - DELETE /providers/:id                              guards + tenant 404 reachable
-//     For the mutating routes the actual Better-Auth call (registerSSOProvider,
-//     requestDomainVerification, verifyDomain, deleteSSOProvider) is the FIRST
-//     mocked-away surface — see the per-test notes. Everything BEFORE it (the
-//     RBAC chain and the org-scoped lookups) runs for real and
-//     is what we assert.
-//
-//   HANDSHAKE — POST /start (the SSO sign-in / IdP redirect). Here only the
-//     DB-observable early rejects that fire BEFORE signInSSO (unknown org,
-//     no provider, domain unverified: one neutral 404) — see REQ-SSO-004. The rest of the
-//     handshake (signInSSO's IdP URL, the forwarded state cookie, start ->
-//     callback state validation) runs with the REAL Better Auth instance in
-//     sso-start.int.spec.ts.
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Inline seed helpers (NOT modifying shared seed.ts per the harness convention)
-// ---------------------------------------------------------------------------
-
-/**
- * Seed an sso_provider row scoped to an org. The route cannot create one (the
- * Better-Auth registerSSOProvider call is mocked away), so isolation tests seed
- * the row directly. Returns the providerId.
- */
 async function seedProvider(params: {
   organizationId: string;
   userId: string;
@@ -84,19 +46,10 @@ describe("ssoRouter — real DB + real middleware", () => {
     await truncateAll();
   });
 
-  // ===========================================================================
-  // REQ-SSO-001 [HIGH RISK]: tenant isolation on the config READ
-  // ===========================================================================
-  // GET /providers returns ONLY the authed org's provider. Seed org B's provider
-  // as the SOLE discriminator (org A has none) and assert it is absent.
-  // Guard: withLabPermission({ organization: ["update"] }) + requireRole(["admin","owner"]).
-  // Org filter under test: getOrganizationProvider(member.organizationId)
-  //   -> where eq(ssoProvider.organizationId, ...).
   it("REQ-SSO-001: GET /providers returns ONLY the authed org's provider (org B's config does not leak)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "owner" });
     const orgB = await seedOrg({ orgId: "org-b", role: "owner" });
 
-    // Org B is the SOLE owner of an SSO provider. Org A has none.
     await seedProvider({
       organizationId: orgB.orgId,
       userId: orgB.userId,
@@ -113,15 +66,10 @@ describe("ssoRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // Org A must see NO provider — org B's is the only one in the DB.
     expect(body.provider).toBeNull();
-    // The leak discriminator must not appear anywhere in the serialized body.
     expect(JSON.stringify(body)).not.toContain("orgb-secret");
   });
 
-  // Positive companion: org A reading its OWN provider sees it, org-scoped.
-  // This is the discriminator that makes REQ-SSO-001 non-trivial: drop the org
-  // filter and THIS test still passes but REQ-SSO-001 goes RED (leak).
   it("REQ-SSO-001: GET /providers surfaces the authed org's OWN provider, org-scoped", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "owner" });
     const orgB = await seedOrg({ orgId: "org-b", role: "owner" });
@@ -133,7 +81,6 @@ describe("ssoRouter — real DB + real middleware", () => {
       issuer: "https://idp.orga.example.com",
       domainVerified: true,
     });
-    // Noise: org B also has a provider, must not bleed into org A's read.
     await seedProvider({
       organizationId: orgB.orgId,
       userId: orgB.userId,
@@ -151,18 +98,9 @@ describe("ssoRouter — real DB + real middleware", () => {
     expect(body.provider).not.toBeNull();
     expect(body.provider.providerId).toBe("orga-idp");
     expect(body.provider.organizationId).toBe(orgA.orgId);
-    // org B's provider must NOT be what org A sees.
     expect(body.provider.providerId).not.toBe("orgb-idp");
   });
 
-  // ===========================================================================
-  // REQ-SSO-002 [HIGH RISK]: the manage gate (permission vs role)
-  // ===========================================================================
-  // Two-layer gate on the config routes:
-  //   withLabPermission({ organization: ["update"] })  -> member lacks it
-  //   requireRole([...])                                -> admin lacks "owner"
-  // member -> 403 (permission). admin -> 403 on POST (role narrower than read).
-  // owner  -> passes both gates (and reaches the mocked Better-Auth surface).
   it("REQ-SSO-002: GET /providers as role=member -> 403 (organization:update permission denied)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
 
@@ -184,7 +122,6 @@ describe("ssoRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    // admin is NOT owner -> the route reports it cannot manage the provider.
     expect(body.access.role).toBe("admin");
     expect(body.access.canManage).toBe(false);
   });
@@ -200,7 +137,6 @@ describe("ssoRouter — real DB + real middleware", () => {
     });
 
     expect(res.status).toBe(403);
-    // The gate fires BEFORE any provider row could be written.
     const rows = await db
       .select({ id: ssoProvider.id })
       .from(ssoProvider)
@@ -209,9 +145,6 @@ describe("ssoRouter — real DB + real middleware", () => {
   });
 
   it("REQ-SSO-002: POST /providers as role=admin -> 403 (requireRole(['owner']) is narrower than the read gate)", async () => {
-    // admin HAS organization:update (so it would pass the GET gate) but the
-    // mutating routes require role=owner. This is the exact discriminator that
-    // separates the permission layer from the role layer.
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -244,7 +177,6 @@ describe("ssoRouter — real DB + real middleware", () => {
     });
 
     expect(res.status).toBe(403);
-    // The provider row is untouched (gate fired before the delete logic).
     const rows = await db
       .select({ id: ssoProvider.id })
       .from(ssoProvider)
@@ -252,9 +184,6 @@ describe("ssoRouter — real DB + real middleware", () => {
     expect(rows).toHaveLength(1);
   });
 
-  // ===========================================================================
-  // REQ-SSO-003: unauthenticated -> 401
-  // ===========================================================================
   it("REQ-SSO-003: GET /providers unauthenticated -> 401", async () => {
     logout();
     const res = await ssoRouter.request("/providers", {
@@ -282,14 +211,6 @@ describe("ssoRouter — real DB + real middleware", () => {
     expect(res.status).toBe(401);
   });
 
-  // ===========================================================================
-  // Cross-tenant write isolation on the mutating config routes (404 by scope)
-  // ===========================================================================
-  // These routes look up the target provider scoped to member.organizationId:
-  //   where and(eq(organizationId, member.org), eq(providerId, :id)).
-  // A foreign org's provider is therefore NOT FOUND -> 404, BEFORE any
-  // Better-Auth call. The owner gate is satisfied so the 404 proves the org
-  // scope (not the role gate) is what blocks the cross-tenant write.
   it("REQ-SSO-001: DELETE /providers/:id of another org's provider -> 404 (no cross-tenant delete)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "owner" });
     const orgB = await seedOrg({ orgId: "org-b", role: "owner" });
@@ -300,7 +221,6 @@ describe("ssoRouter — real DB + real middleware", () => {
       providerId: "orgb-target-idp",
     });
 
-    // org A owner tries to delete org B's provider by id.
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
     const res = await ssoRouter.request(`/providers/${bProviderId}`, {
       method: "DELETE",
@@ -308,7 +228,6 @@ describe("ssoRouter — real DB + real middleware", () => {
     });
 
     expect(res.status).toBe(404);
-    // org B's provider must still exist (not deleted cross-tenant).
     const rows = await db
       .select({ id: ssoProvider.id })
       .from(ssoProvider)
@@ -332,15 +251,9 @@ describe("ssoRouter — real DB + real middleware", () => {
       { method: "POST", headers: JSON_HEADERS },
     );
 
-    // Scoped lookup misses -> 404 before reaching auth.api.verifyDomain.
     expect(res.status).toBe(404);
   });
 
-  // POST /providers as owner, when a provider already
-  // exists for the org -> 409. This reaches the org-scoped existing-provider
-  // guard (getOrganizationProvider) which runs BEFORE the mocked Better-Auth
-  // call, so it is a real DB-observable assertion of the one-provider-per-org
-  // path.
   it("REQ-SSO-002: POST /providers as owner + existing provider -> 409 (one provider per org)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "owner" });
     await seedProvider({
@@ -361,16 +274,7 @@ describe("ssoRouter — real DB + real middleware", () => {
     expect(body.error).toContain("provedor SSO");
   });
 
-  // ===========================================================================
-  // REQ-SSO-004 (handshake): POST /start — DB-observable early rejects ONLY.
-  // ===========================================================================
-  // createLabAuth is mocked here to expose only getSession, so signInSSO is
-  // unreachable in this file: these assert the early rejects that fire BEFORE
-  // it. sso-start.int.spec.ts runs the real Better Auth past signInSSO.
-
   it("REQ-SSO-004: POST /start for an unknown organizationSlug -> neutral 404 (no IdP call)", async () => {
-    // /start is NOT RBAC-gated; it takes a slug. Unknown slug -> 404 before
-    // any provider/IdP logic.
     const res = await ssoRouter.request("/start", {
       method: "POST",
       headers: JSON_HEADERS,
@@ -384,7 +288,6 @@ describe("ssoRouter — real DB + real middleware", () => {
 
   it("REQ-SSO-004: POST /start for a known org without an SSO provider -> the same neutral 404 (no IdP call)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "owner" });
-    // No ssoProvider seeded for this org.
 
     const res = await ssoRouter.request("/start", {
       method: "POST",
@@ -412,19 +315,11 @@ describe("ssoRouter — real DB + real middleware", () => {
       body: JSON.stringify({ organizationSlug: org.orgId }),
     });
 
-    // domainVerified=false -> refused BEFORE auth.api.signInSSO, answered like
-    // an unknown slug (sso-start.int.spec.ts REQ-SSO-START-4).
     expect(res.status).toBe(404);
     const body = await res.json();
     expect(body.code).toBe("sso_unavailable");
   });
 
-  // ===========================================================================
-  // happy-path: config READ round-trip persists org-scoped
-  // ===========================================================================
-  // The CREATE happy-path is NOT reachable (registerSSOProvider is mocked away),
-  // so we prove the org-scoped READ round-trip against a directly-seeded row:
-  // a verified provider seeded for org A is read back, masked + org-scoped.
   it("happy-path: a seeded verified provider round-trips through GET /providers, org-scoped + secret-masked", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "owner" });
     await seedProvider({
@@ -448,10 +343,8 @@ describe("ssoRouter — real DB + real middleware", () => {
     expect(body.provider.organizationId).toBe(org.orgId);
     expect(body.provider.issuer).toBe("https://login.round-trip.example.com");
     expect(body.provider.domainVerified).toBe(true);
-    // owner sees the management affordances.
     expect(body.access.canManage).toBe(true);
     expect(body.access.canDelete).toBe(true);
-    // The clientId is masked to the last four — the full secret never leaves.
     expect(body.provider.oidcConfig.clientIdLastFour).toBe("7890");
   });
 });

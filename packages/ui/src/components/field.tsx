@@ -21,9 +21,6 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-// coss/ui Field: label, control and helper text stacked 8px apart. An
-// invalid field keeps a neutral label; the control's border and the error
-// line carry the state.
 const fieldVariants = cva("gap-2 group/field flex w-full", {
   variants: {
     orientation: {
@@ -49,14 +46,6 @@ type FieldControlProps = {
   "aria-invalid"?: boolean;
 };
 
-/**
- * Labelled mode: pass `label` (and optionally `description` / `error`) and the
- * Field wires the control for you — the label's `htmlFor`, the control's `id`,
- * `aria-describedby` pointing at the description and error, `aria-invalid`
- * while there is an error, and an error that is announced (`role="alert"`).
- * The control is the single child element; an `id`, `aria-describedby` or
- * `aria-invalid` it already carries wins.
- */
 type LabelledFieldProps = Omit<FieldRootProps, "children"> & {
   label: React.ReactNode;
   description?: React.ReactNode;
@@ -64,7 +53,6 @@ type LabelledFieldProps = Omit<FieldRootProps, "children"> & {
   children: React.ReactNode;
 };
 
-/** Composable mode: the shadcn parts (`FieldLabel`, `FieldError`, ...) as children. */
 type ComposableFieldProps = FieldRootProps & {
   label?: never;
   description?: never;
@@ -105,8 +93,6 @@ function Field(props: FieldProps) {
     children,
     ...rest
   } = props;
-  // The label must point at the id the control really ends up with, so an id
-  // already on the control wins over the generated one.
   const ownId = isValidElement<FieldControlProps>(children)
     ? children.props.id
     : undefined;
@@ -158,9 +144,6 @@ function FieldLabel({
   ...props
 }: React.ComponentProps<typeof Label>) {
   const controlId = useFieldControlId();
-  // Only a plain-text label points at the Field's control: a label that wraps
-  // its control (a choice card) is associated by containment, and an htmlFor
-  // there would take the click away from what it wraps.
   const textOnly = Children.toArray(children).every(
     (child) => typeof child === "string" || typeof child === "number",
   );

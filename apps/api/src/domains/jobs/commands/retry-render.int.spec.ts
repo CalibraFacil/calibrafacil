@@ -1,18 +1,3 @@
-/**
- * retry-render.int.spec.ts: a failed certificate render is its own state,
- * against a real Postgres (the transition guard of migration
- * 0139 included).
- *
- *   REQ-C5-RF-1  retryRender: RENDER_FAILED -> GENERATING_PDF, the failure
- *                cleared from the job and kept in the `render_retried` audit row,
- *                the render dispatched again
- *   REQ-C5-RF-2  in queue mode the render row commits with the status change
- *   REQ-C5-RF-3  only a RENDER_FAILED job may be retried; a refusal writes nothing
- *   REQ-C5-RF-4  rejectJob takes a RENDER_FAILED job back to rework (REJECTED)
- *   REQ-C5-RF-5  the database guard refuses the old GENERATING_PDF -> REJECTED
- *                move and accepts GENERATING_PDF -> RENDER_FAILED
- */
-
 import { setJobStatus } from "../../../../test/integration/job-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";

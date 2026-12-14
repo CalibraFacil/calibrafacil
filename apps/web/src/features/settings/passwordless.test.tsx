@@ -1,9 +1,5 @@
 // @vitest-environment jsdom
 
-// SEC-09: the lab settings UI must not surface any password affordance
-// (change-password form, "password login is active" status). These render the
-// real page components and assert the affordances are ABSENT from the output.
-
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,8 +36,6 @@ describe('SEC-09 lab settings — no password affordances', () => {
       user: { email: 'tecnico@lab.test', emailVerified: true },
       isLoading: false,
     })
-    // A CLIENT org keeps the render narrow (no SSO/API cards); the "Senha"
-    // access-method row is org-type-independent, so this still proves removal.
     settingsMocks.useActiveOrganization.mockReturnValue({
       data: { id: 'org-1', type: 'CLIENT' },
       isPending: false,
@@ -51,7 +45,6 @@ describe('SEC-09 lab settings — no password affordances', () => {
 
     expect(screen.queryByText('Faça login com email e senha')).toBeNull()
     expect(screen.queryByText('Senha')).toBeNull()
-    // The email method row (verified) must still be present.
     expect(screen.getByText('Email e código')).toBeTruthy()
     expect(screen.getByText('Verificado')).toBeTruthy()
   })
@@ -78,7 +71,6 @@ describe('SEC-09 lab settings — no password affordances', () => {
     expect(screen.queryByText('Alterar Senha')).toBeNull()
     expect(screen.queryByLabelText('Senha atual')).toBeNull()
     expect(screen.queryByLabelText('Nova senha')).toBeNull()
-    // The active-sessions management must still be present.
     expect(screen.getByText('Este dispositivo')).toBeTruthy()
   })
 })

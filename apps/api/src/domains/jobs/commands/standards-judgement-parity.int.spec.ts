@@ -1,12 +1,3 @@
-/**
- * standards-judgement-parity.int.spec.ts: real-Postgres half of the parity test
- * of the one standards judgement (REQ-SJ-3, REQ-SJ-4). Every row of the
- * shared fixture table is loaded into the standards table and judged through the
- * cloud adapter (`judgeSnapshotStandards`); the verdict and refusal code must be
- * the ones the pure function gives. The offline half runs the same table through
- * the SQLite adapter (`packages/local-db/src/standards-judgement-parity.test.ts`).
- */
-
 import { orgDb } from "../../../lib/org-db";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
@@ -73,7 +64,6 @@ async function insertStandard(input: {
       serialNumber: `SN-${input.id}`,
       certificateNumber: `CERT-${input.id}`,
       calibrationDate: new Date("2025-01-10T15:00:00.000Z"),
-      // The column is a calendar date; "no readable date" is stored as the epoch.
       nextCalibrationDate: input.nextCalibrationDate
         ? new Date(`${input.nextCalibrationDate}T00:00:00.000Z`)
         : new Date("1970-01-01T00:00:00.000Z"),
@@ -133,7 +123,6 @@ describe("cloud standards judgement parity (REQ-SJ-3, REQ-SJ-4)", () => {
     );
 
     expect(summarizeJudgement(fixture, result)).toEqual(fixture.expected);
-    // ... exactly what the pure function says of the same facts.
     expect(result).toEqual(judgeExecutionStandards(input, facts));
     if (result.ok && fixture.expected.ok) {
       expect(result.standardsJudgedAt).toEqual(
@@ -142,8 +131,6 @@ describe("cloud standards judgement parity (REQ-SJ-3, REQ-SJ-4)", () => {
           : new Date(fixture.performedAt ?? ""),
       );
     }
-    // The cloud's error for a refusal carries the very code of the cause, with
-    // the status the cloud has always answered (400).
     if (!result.ok && !fixture.expected.ok) {
       const error = standardsRefusalDomainError(result);
       expect(error.code).toBe(fixture.expected.code);

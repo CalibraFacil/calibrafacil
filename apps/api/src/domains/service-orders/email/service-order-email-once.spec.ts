@@ -1,26 +1,4 @@
-/**
- * Tests for idempotency / dedup (REQ-SOEMAIL-007, 008, 009).
- *
- * Unit-tests the send-once helper `sendServiceOrderEmailOnce` in isolation by
- * mocking @calibra-facil/db so no real DB is needed.
- *
- * Coverage:
- *  - REQ-SOEMAIL-007: key is recorded (INSERT … ON CONFLICT DO NOTHING) before dispatch.
- *  - REQ-SOEMAIL-008: if key already exists (conflict → no row returned) dispatch is NOT called.
- *  - REQ-SOEMAIL-009: if dispatch reports not-sent after claim, the log row is DELETED so
- *    a retry can resend.
- *  - (a) claim returns a row → dispatch is called once.
- *  - (b) claim returns empty (conflict) → dispatch NOT called.
- *  - (c) claimed + dispatch reports not-sent → DELETE is issued.
- *  - (d) claimed + dispatch sent → no DELETE.
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
-
-// ---------------------------------------------------------------------------
-// Mock @calibra-facil/db — mirroring the pattern used by B and C dispatch tests.
-// All mock functions must be hoisted so they are available inside vi.mock factories.
-// ---------------------------------------------------------------------------
 
 const { mockInsert, mockDelete, mockUpdate } = vi.hoisted(() => ({
   mockInsert: vi.fn(),
@@ -36,9 +14,6 @@ vi.mock("@calibra-facil/db", () => ({
   },
 }));
 
-// The helper runs each ledger statement in `orgDb(lab).transaction(...)`: a
-// handle whose transaction runs the callback on the same insert/delete/update
-// doubles.
 vi.mock("../../../lib/org-db", () => ({
   orgDb: () => {
     const handle = {
@@ -63,19 +38,8 @@ vi.mock("drizzle-orm", () => ({
   eq: vi.fn((col: unknown, val: unknown) => ({ col, val })),
 }));
 
-// ---------------------------------------------------------------------------
-// Import after mocks
-// ---------------------------------------------------------------------------
 import { sendServiceOrderEmailOnce } from "./service-order-email-once";
 
-// ---------------------------------------------------------------------------
-// Drizzle builder stub helpers
-//
-// Drizzle uses a builder pattern: db.insert(table).values(...).onConflictDoNothing().returning()
-// We set up chainable mocks that ultimately resolve.
-// ---------------------------------------------------------------------------
-
-/** Build a chainable INSERT builder that resolves to `rows`. */
 function makeInsertChain(rows: unknown[]) {
   const chain = {
     values: vi.fn().mockReturnThis(),
@@ -86,7 +50,6 @@ function makeInsertChain(rows: unknown[]) {
   return chain;
 }
 
-/** Build a chainable DELETE builder that resolves. */
 function makeDeleteChain() {
   const chain = {
     where: vi.fn().mockReturnThis(),
@@ -96,7 +59,6 @@ function makeDeleteChain() {
   return chain;
 }
 
-/** Build a chainable UPDATE builder that resolves. */
 function makeUpdateChain() {
   const chain = {
     set: vi.fn().mockReturnThis(),
@@ -106,17 +68,12 @@ function makeUpdateChain() {
   return chain;
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("REQ-SOEMAIL-007: record each sent email keyed by (serviceOrderId, eventKey)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("REQ-SOEMAIL-007: INSERT is called with serviceOrderId and eventKey before dispatch", async () => {
-    // claim → returns a row (claimed)
     const insertChain = makeInsertChain([{ id: 1 }]);
     makeDeleteChain();
 
@@ -146,7 +103,6 @@ describe("REQ-SOEMAIL-008: already recorded → skip dispatch", () => {
   });
 
   it("REQ-SOEMAIL-008: dispatch is NOT called when INSERT returns empty (conflict)", async () => {
-    // conflict → no row returned
     makeInsertChain([]);
 
     const dispatch = vi.fn();
@@ -161,8 +117,7 @@ describe("REQ-SOEMAIL-008: already recorded → skip dispatch", () => {
   });
 
   it("REQ-SOEMAIL-008: dispatch is NOT called a second time when key is already recorded", async () => {
-    // Simulate a second run of the same event
-    makeInsertChain([]); // conflict on second run
+    makeInsertChain([]);
 
     const dispatch = vi.fn();
     await sendServiceOrderEmailOnce({
@@ -181,11 +136,9 @@ describe("REQ-SOEMAIL-009: dispatch fails after claim → release key (DELETE)",
   });
 
   it("REQ-SOEMAIL-009: DELETE is called when dispatch reports not-sent (sent: false)", async () => {
-    // claim succeeds → row id 1
     makeInsertChain([{ id: 1 }]);
     const deleteChain = makeDeleteChain();
 
-    // dispatch reports failure
     const dispatch = vi
       .fn()
       .mockResolvedValue({ sent: false, error: "Transport failure" });
@@ -196,9 +149,7 @@ describe("REQ-SOEMAIL-009: dispatch fails after claim → release key (DELETE)",
       dispatch,
     });
 
-    // dispatch was called
     expect(dispatch).toHaveBeenCalledTimes(1);
-    // DELETE was issued to release the key
     expect(mockDelete).toHaveBeenCalledTimes(1);
     expect(deleteChain.where).toHaveBeenCalledTimes(1);
   });
@@ -237,7 +188,6 @@ describe("REQ-SOEMAIL-009: dispatch fails after claim → release key (DELETE)",
     });
 
     expect(dispatch).toHaveBeenCalledTimes(1);
-    // DELETE must be issued even when dispatch throws
     expect(mockDelete).toHaveBeenCalledTimes(1);
     expect(deleteChain.where).toHaveBeenCalledTimes(1);
   });
@@ -262,7 +212,6 @@ describe("(d) claimed + dispatch sent → no release DELETE", () => {
     });
 
     expect(dispatch).toHaveBeenCalledTimes(1);
-    // No DELETE — key is kept
     expect(mockDelete).not.toHaveBeenCalled();
   });
 });
@@ -353,7 +302,6 @@ describe("helper never throws (best-effort)", () => {
   it("does not throw when DELETE itself throws", async () => {
     makeInsertChain([{ id: 99 }]);
 
-    // DELETE chain that throws
     const throwingChain = {
       where: vi.fn().mockReturnThis(),
       returning: vi.fn().mockRejectedValue(new Error("DB delete error")),
@@ -371,13 +319,6 @@ describe("helper never throws (best-effort)", () => {
     ).resolves.not.toThrow();
   });
 });
-
-// ---------------------------------------------------------------------------
-// Outcome contract — the outbox drain relies on this return value to decide
-// whether to mark a row done ("sent"/"deduped") or release it for retry
-// ("failed"). This is what makes the lease-based strand recovery safe for the
-// no-other-dedup status_email path.
-// ---------------------------------------------------------------------------
 
 describe("outcome contract (sent | deduped | failed)", () => {
   beforeEach(() => {
@@ -397,7 +338,7 @@ describe("outcome contract (sent | deduped | failed)", () => {
   });
 
   it("returns 'deduped' (no dispatch) when the key is already recorded — the reclaim-after-send case", async () => {
-    makeInsertChain([]); // ON CONFLICT DO NOTHING returned no row
+    makeInsertChain([]);
     const dispatch = vi.fn();
 
     const outcome = await sendServiceOrderEmailOnce({

@@ -1,37 +1,3 @@
-// Live contract test against the Conta Azul developer sandbox.
-//
-// This suite is OPT-IN. It is skipped unless the runner's process.env carries
-// either:
-//   - CONTA_AZUL_TEST_ACCESS_TOKEN — a pre-minted short-lived access token,
-//     used directly with NO token refresh. This is the non-destructive mode:
-//     it never rotates a stored refresh token, so it won't desync a live app
-//     connection. Best for running against a freshly-connected dev account.
-//   OR all three of:
-//   - CONTA_AZUL_TEST_REFRESH_TOKEN  (minted once via the app's OAuth flow
-//     against the ERP test account — Conta Azul has no client_credentials grant)
-//   - CONTA_AZUL_CLIENT_ID
-//   - CONTA_AZUL_CLIENT_SECRET
-//     This mode also validates the refresh_token grant, but Conta Azul ROTATES
-//     the refresh token on every refresh — do not reuse a token the app relies
-//     on, or you will desync it.
-//
-// The normal `turbo test` run does NOT load apps/api/.env, so this never fires
-// in CI by accident. To run it locally:
-//
-//   CONTA_AZUL_CLIENT_ID=... \
-//   CONTA_AZUL_CLIENT_SECRET=... \
-//   CONTA_AZUL_TEST_REFRESH_TOKEN=... \
-//   pnpm --filter @calibra-facil/api test:run \
-//     src/domains/finance/integrations/__tests__/conta-azul-contract.live.spec.ts
-//
-// Its purpose is to convert the "dev-observed" undocumented endpoints
-// (/v1/protocolo/{id} and the parcela/baixa acquittance surface, which are NOT
-// in any public OpenAPI spec) into test-verified contracts, and to confirm the
-// documented shapes the adapter relies on. It WRITES throwaway data to the test
-// ERP (one tiny receivable event + acquittance) and cleans up the acquittance
-// afterwards; the receivable event is left in the disposable test account
-// because Conta Azul exposes no delete for it.
-
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   ContaAzulClient,
@@ -63,7 +29,6 @@ function asRecord(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-// Reference/search endpoints return either {items}, {itens} or a bare array.
 function extractItems(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
   const record = asRecord(value);
@@ -105,8 +70,6 @@ function inDays(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-// Dump raw JSON so the run output itself records the real shape of the
-// undocumented endpoints (this is the artifact we're after).
 function logRaw(label: string, value: unknown) {
   console.info(`[conta-azul-contract] ${label}: ${JSON.stringify(value)}`);
 }
@@ -119,19 +82,12 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     let accessToken: string;
 
     if (accessTokenEnv) {
-      // Non-destructive mode: use a pre-minted access token directly. No
-      // refresh, so no refresh-token rotation and no risk of desyncing a live
-      // app connection.
       accessToken = accessTokenEnv;
     } else {
-      // Refresh mode: also validates the refresh_token grant. Conta Azul
-      // rotates the refresh token here, so only use a throwaway one.
       const bundle = await refreshContaAzulAccessToken(
         {
           clientId: requireString(clientId, "CONTA_AZUL_CLIENT_ID"),
           clientSecret: requireString(clientSecret, "CONTA_AZUL_CLIENT_SECRET"),
-          // Unused by the refresh_token grant (not sent in the body), but the
-          // config type requires them.
           redirectUri: "https://unused.local/callback",
           stateSecret: "unused",
         },
@@ -158,7 +114,6 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
 
   afterAll(async () => {
     if (createdAcquittanceId && client) {
-      // Best-effort cleanup of the throwaway acquittance.
       try {
         await client.deleteAcquittance(createdAcquittanceId);
       } catch (error) {
@@ -173,23 +128,14 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     logRaw("listFinancialAccounts", accounts);
     logRaw("listCategories", categories);
 
-    // Both endpoints must return the documented {itens|items: [...]} envelope.
-    // categories is the default chart of accounts, always populated; financial
-    // accounts may legitimately be empty on a freshly-provisioned account, so
-    // assert shape (an array), not non-emptiness.
     expect(Array.isArray(extractItems(accounts))).toBe(true);
     expect(extractItems(categories).length).toBeGreaterThan(0);
   }, 30_000);
 
   it("exercises the undocumented protocol + acquittance flow end-to-end", async (ctx) => {
-    // --- Resolve reference data needed to build a receivable event ---
     const accountId = firstItemId(await client.listFinancialAccounts());
     const categoryId = firstItemId(await client.listCategories());
 
-    // A financial account (conta financeira) is mandatory to create a
-    // receivable event, and it can only be created in the ERP UI. Skip
-    // (rather than fail) when the test account hasn't been set up — this is
-    // an account-provisioning gap, not a contract violation.
     if (!accountId) {
       ctx.skip(
         "test account has no financial account (conta financeira); create one in the ERP to exercise the protocol/baixa flow",
@@ -217,7 +163,6 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     expect(contatoId, "could not resolve/create a customer").toBeTruthy();
     if (!categoryId || !contatoId) return;
 
-    // --- Create a tiny receivable event (async → 202 + protocolId) ---
     const event: ContaAzulReceivableEventCreate = {
       data_competencia: today(),
       valor: 1.23,
@@ -233,9 +178,6 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
             data_vencimento: inDays(7),
             nota: "",
             conta_financeira: accountId,
-            // valor_liquido is required by the live API (the TS type marks it
-            // optional, but Conta Azul rejects the create without it). The
-            // real adapter sets both — mirror that here.
             detalhe_valor: { valor_bruto: 1.23, valor_liquido: 1.23 },
           },
         ],
@@ -245,11 +187,9 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     const protocol =
       await client.createReceivableEvent<ContaAzulProtocolResponse>(event);
     logRaw("createReceivableEvent → protocol", protocol);
-    // Live API returns `protocolo`; older assumption was `protocolId`.
     const protocolId = protocol.protocolo ?? protocol.protocolId ?? "";
     expect(protocolId.length).toBeGreaterThan(0);
 
-    // --- Poll the undocumented /v1/protocolo/{id} until it settles ---
     let status: ContaAzulProtocolStatusResponse | undefined;
     for (let attempt = 0; attempt < 12; attempt += 1) {
       status = await client.getProtocol(protocolId);
@@ -258,7 +198,6 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     }
     logRaw("getProtocol (final)", status);
     expect(status, "protocol never returned").toBeTruthy();
-    // evento_financeiro_id is the field the adapter relies on to link back.
     const eventoFinanceiroId =
       typeof status?.evento_financeiro_id === "string"
         ? status.evento_financeiro_id
@@ -269,7 +208,6 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     ).toBeTruthy();
     if (!eventoFinanceiroId) return;
 
-    // --- Validate installment shape via the documented installments call ---
     const installments =
       await client.getInstallmentsByEventId<ContaAzulInstallment[]>(
         eventoFinanceiroId,
@@ -282,7 +220,6 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     expect(typeof installment.id).toBe("string");
     expect(typeof installment.status).toBe("string");
 
-    // --- Create an acquittance (baixa) on the undocumented surface ---
     const acquittance = await client.createAcquittance(installment.id, {
       data_pagamento: today(),
       composicao_valor: { valor_bruto: 1.23 },
@@ -293,7 +230,6 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     logRaw("createAcquittance", acquittance);
     createdAcquittanceId = extractId(acquittance);
 
-    // List acquittances back to confirm the round-trip shape.
     const acquittances = await client.listInstallmentAcquittances(
       installment.id,
     );

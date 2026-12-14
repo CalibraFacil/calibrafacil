@@ -26,8 +26,6 @@ const draftOwner = vi.hoisted(
   }),
 )
 
-// The same engine stub as the bench's own workflow test: the gate and the
-// payload do not depend on formula evaluation.
 vi.mock('@/features/methods/runtime/math-runtime', () => ({
   buildFormulaContext: (
     _method: unknown,
@@ -169,7 +167,6 @@ describe('BoardSubmitCheck (the bench gate, from a drop)', () => {
     expect(
       await screen.findByText('Falta: informe a data da calibração.'),
     ).toBeTruthy()
-    // The required-items gate is the one that fails, by icon and in words.
     const required = document.querySelector('[data-check="required"]')
     expect(required?.getAttribute('data-state')).toBe('blocked')
     expect(required?.textContent).toContain('impede o envio')
@@ -203,7 +200,6 @@ describe('BoardSubmitCheck (the bench gate, from a drop)', () => {
     const { onSubmitted } = renderCheck()
 
     expect(await screen.findByText(/Pronto para enviar/)).toBeTruthy()
-    // Every gate resolved; nothing blocked or flagged.
     const states = Array.from(
       document.querySelectorAll('[data-check]'),
       (row) => row.getAttribute('data-state'),
@@ -211,7 +207,6 @@ describe('BoardSubmitCheck (the bench gate, from a drop)', () => {
     expect(states).not.toContain('blocked')
     expect(states).not.toContain('warning')
     expect(apiMocks.submitExecution).not.toHaveBeenCalled()
-    // The primary names the record it sends.
     fireEvent.click(
       screen.getByRole('button', { name: 'Enviar para revisão CAL-0007' }),
     )
@@ -317,7 +312,6 @@ describe('BoardSubmitCheck (the bench gate, from a drop)', () => {
     const { onOpenBench, onSubmitted } = renderCheck()
 
     expect(await screen.findByText('1 alerta na bancada')).toBeTruthy()
-    // The environment gate flags it; the sentence sits under the details.
     const environment = document.querySelector('[data-check="environment"]')
     expect(environment?.getAttribute('data-state')).toBe('warning')
     expect(environment?.textContent).toContain('1 fora da faixa')
@@ -325,8 +319,6 @@ describe('BoardSubmitCheck (the bench gate, from a drop)', () => {
     expect(
       screen.getByText('Temperatura fora da faixa (18 – 22 °C).'),
     ).toBeTruthy()
-    // No one-click send: the default action is the bench, sending is the
-    // explicit second button the bench itself would allow.
     expect(screen.queryByText(/Pronto para enviar/)).toBeNull()
     expect(
       screen.queryByRole('button', { name: /^enviar .*para revisão/i }),

@@ -11,9 +11,7 @@ describe("Password Encryption", () => {
   describe("generateMasterKey", () => {
     it("should generate a 44-character base64 string (256-bit key)", () => {
       const key = generateMasterKey();
-      // 32 bytes = 44 characters in base64 (with padding)
       expect(key).toHaveLength(44);
-      // Valid base64 characters
       expect(/^[A-Za-z0-9+/]+=*$/.test(key)).toBe(true);
     });
 
@@ -74,8 +72,7 @@ describe("Password Encryption", () => {
       const password = "secret-password";
 
       const { encryptedPassword } = encryptPassword(password, masterKey);
-      // Generate a different valid base64 IV
-      const tamperedIv = generateMasterKey().substring(0, 16); // Wrong IV
+      const tamperedIv = generateMasterKey().substring(0, 16);
 
       expect(() => {
         decryptPassword(encryptedPassword, tamperedIv, masterKey);

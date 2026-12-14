@@ -8,14 +8,6 @@ import {
 } from "../../../middleware/permission";
 import type { PermissionCheck } from "@calibra-facil/auth/access";
 
-/**
- * What the signed-in member may do with a job right now (review
- * 3.5), decided by the server with the same rules the commands apply: the
- * status machine (`canTransition`), the RBAC permission of the command's route,
- * separation of duties (B5) and the certificate's lifecycle (B3). The web shows
- * the buttons from it instead of re-deriving the rules; the command still checks
- * everything again when it runs.
- */
 const ACTION_PERMISSION: Record<JobAction, PermissionCheck> = {
   approve: { calibration: ["approve"] },
   reject: { calibration: ["reject"] },
@@ -31,9 +23,7 @@ const ADMIN_ONLY: ReadonlySet<JobAction> = new Set(["amend", "withdraw"]);
 export type AllowedActionsInput = {
   status: string;
   member: Pick<MemberData, "role" | "unitRole">;
-  /** B5: the approver did the work and the laboratory does not allow it. */
   selfApprovalBlocked: boolean;
-  /** B3: the issued certificate's lifecycle (null when none was issued). */
   certificateStatus: CertificateStatusEventLike["event"] | null;
   amendmentInProgress: boolean;
 };

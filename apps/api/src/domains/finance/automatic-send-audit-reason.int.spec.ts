@@ -1,11 +1,3 @@
-/**
- * automatic-send-audit-reason.int.spec.ts: the reason stored in
- * `automatic_send_audit_log` when the financial send throws.
- *
- * The audit table is readable by the laboratory; a failed query's message
- * carries the SQL and its bound row values, so the stored reason is the
- * scrubbed message: the statement stays, the values do not.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
 import {

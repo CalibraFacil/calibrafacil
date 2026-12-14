@@ -1,35 +1,3 @@
-/**
- * Unification-based dimensional checker over formula ASTs (DOM-10, slice 2).
- *
- * The checker parses each formula string to a {@link FormulaAstNode} using ONLY
- * the exported math-engine API (`createCalculationEngine().compileFormula(expr)`
- * exposes a public, frozen `.ast`). The validated engine is NEVER modified and no
- * second formula grammar is written here.
- *
- * It then infers a {@link DimExpr} for every node and emits a diagnostic whenever
- * two dimensions that MUST match cannot (`+`/`-`, comparison-like combinators,
- * transcendental arguments, exponents). Numeric literals and unknown units become
- * fresh wildcards, so empirical formulas with dimension-bearing constants (Magnus
- * `243.12 + t[°C]`, Tanaka water density) pass — see {@link ./dim-expr}.
- *
- * ── SAFE_FUNCTIONS classification (math-engine parser/ast.ts) ────────────────
- *  transcendental (arg → dimensionless, result dimensionless):
- *      sin, cos, tan, asin, acos, atan, log, log10, exp
- *  dimension-transforming:
- *      sqrt(x)              → x^(1/2)
- *  dimension-preserving (result = arg dimension):
- *      abs, floor, ceil, round
- *  unify-all-args, result = unified dimension:
- *      min, max
- *  probability/statistics (all args → dimensionless, result dimensionless):
- *      student_t_inverse_2t(alpha, nu)
- *  branch selector `if_zero(test, then, else)` (engine evaluate.ts:83): the test
- *      is a numeric discriminator (dimension unconstrained — recursed for nested
- *      errors only); the two branches unify and give the result dimension.
- *  unknown function (defensive default — cannot occur, the parser only allows the
- *      list above): args recursed for nested errors, result = fresh wildcard.
- */
-
 import { createCalculationEngine } from "@calibra-facil/math-engine";
 import type { FormulaAstNode } from "@calibra-facil/math-engine";
 import {
@@ -61,7 +29,6 @@ type DimensionalDiagnosticCode =
 export interface DimensionalDiagnostic {
   readonly code: DimensionalDiagnosticCode;
   readonly formulaId: string;
-  /** pt-BR message ready for the method editor. */
   readonly message: string;
   readonly detail: {
     readonly fragment: string;
@@ -79,7 +46,6 @@ export interface DimensionalFormulaInput {
   readonly id: string;
   readonly expression: string;
   readonly resultUnit?: string | null;
-  /** Optional extra symbol this formula also binds (e.g. a measurand name). */
   readonly resultSymbol?: string | null;
 }
 
@@ -104,7 +70,6 @@ const PRESERVING = new Set(["abs", "floor", "ceil", "round"]);
 
 const HALF: Rational = rational(1, 2);
 
-/** Parse a plain decimal/integer literal into an exact rational, else `null`. */
 function parseDecimalToRational(raw: string): Rational | null {
   if (!/^\d+(\.\d+)?$/.test(raw)) return null;
   const dot = raw.indexOf(".");
@@ -122,7 +87,6 @@ function parseDecimalToRational(raw: string): Rational | null {
   return rational(numerator, denominator);
 }
 
-/** A NumberLiteral (optionally wrapped in a unary sign) → its rational value. */
 function numericLiteralRational(node: FormulaAstNode): Rational | null {
   if (node.kind === "NumberLiteral") return parseDecimalToRational(node.raw);
   if (
@@ -140,7 +104,6 @@ function needsParens(node: FormulaAstNode): boolean {
   return node.kind === "BinaryExpression" || node.kind === "UnaryExpression";
 }
 
-/** Reconstruct a readable expression fragment from an AST node for diagnostics. */
 function formatAst(node: FormulaAstNode): string {
   switch (node.kind) {
     case "NumberLiteral":
@@ -230,7 +193,6 @@ function inferBinary(
     }
     return result.dim;
   }
-  // node.operator === "^"
   const exponent = infer(ctx, node.right);
   const exponentDimensionless = unify(exponent, dimensionlessExpr());
   if (!exponentDimensionless.ok) {
@@ -333,7 +295,6 @@ function inferCall(
   }
 
   if (fn === "if_zero") {
-    // args[0] is the numeric discriminator: recurse for nested errors only.
     if (node.args[0]) infer(ctx, node.args[0]);
     const thenNode = node.args[1];
     const elseNode = node.args[2];
@@ -353,7 +314,6 @@ function inferCall(
     return result.dim;
   }
 
-  // Unknown function (defensive — the parser never emits one).
   for (const arg of node.args) infer(ctx, arg);
   return fresh(ctx);
 }
@@ -385,16 +345,10 @@ function parseAst(expression: string): FormulaAstNode | null {
   try {
     return engine.compileFormula(expression).ast;
   } catch {
-    // Not a dimensional concern — the compile step of the real pipeline reports
-    // syntactic/limit errors. Skipping keeps the checker sound.
     return null;
   }
 }
 
-/**
- * Infer and unify dimensions across a method's declared fields, measurement-model
- * quantities and formulas. Returns an empty array when the method is coherent.
- */
 export function checkMethodDimensions(
   input: CheckMethodDimensionsInput,
 ): DimensionalDiagnostic[] {
@@ -406,10 +360,8 @@ export function checkMethodDimensions(
     const concrete = unitDimExpr(entry.unit);
     const existing = symbols.get(entry.symbol);
     if (concrete) {
-      // A parseable unit is authoritative and overrides an earlier wildcard.
       symbols.set(entry.symbol, concrete);
     } else if (!existing) {
-      // Unknown/missing unit → one stable wildcard per symbol.
       nextWildcard += 1;
       symbols.set(entry.symbol, wildcardExpr(nextWildcard - 1));
     }
@@ -448,7 +400,6 @@ export function checkMethodDimensions(
       }
     }
 
-    // Bind this formula's output symbol(s) for later formulas that reference it.
     const symbolDim = symbolDimensionForResult(declaredResult, inferred, () => {
       nextWildcard += 1;
       return wildcardExpr(nextWildcard - 1);

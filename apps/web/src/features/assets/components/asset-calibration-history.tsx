@@ -33,12 +33,6 @@ function jobDate(job: HistoryJob): string {
   return formatInstant(job.performedAt ?? job.createdAt, 'date')
 }
 
-/**
- * The verdict and U of an approved calibration. The list carries neither
- * ([API]: `jobs.list` has no verdict or U), so each approved row reads its
- * own detail, the same evidence the decision page shows (computed by the job
- * feature's review model, never here).
- */
 function useApprovedEvidence(job: HistoryJob) {
   const approved = job.status === 'APPROVED'
   const pageId = jobRouteId(job)
@@ -52,7 +46,6 @@ function useApprovedEvidence(job: HistoryJob) {
     approved,
     verdict,
     isLoading: approved && isLoading,
-    // A failed read is not "no verdict": the cell says it did not load.
     isError: approved && isError && !data,
     isRetrying: isFetching,
     retry: () => void refetch(),
@@ -66,9 +59,6 @@ function VerdictCell({ job }: { job: HistoryJob }) {
   if (isLoading) return <Skeleton className="h-5 w-24" />
   if (isError) return <InlineLoadError onRetry={retry} pending={isRetrying} />
   if (!verdict) return <EmptyValue />
-  // An approved calibration whose method sets no tolerance and no acceptance
-  // criterion: nothing was left unchecked, the certificate states results and
-  // U without a conformity statement (ISO/IEC 17025 §7.8.6 only when asked).
   if (verdict.level === 'nao_avaliado') {
     return (
       <StatusBadge
@@ -109,7 +99,6 @@ function UncertaintyCell({ job }: { job: HistoryJob }) {
   )
 }
 
-/** Opens the signed PDF in a new tab (the same request the job page makes). */
 export function CertificateDownloadButton({
   job,
   label,
@@ -126,7 +115,6 @@ export function CertificateDownloadButton({
       loading={pending}
       aria-label={t`Baixar certificado ${name}`}
       onClick={async (event) => {
-        // The row opens the calibration; the button only downloads.
         event.stopPropagation()
         setPending(true)
         try {
@@ -199,11 +187,6 @@ const columns: ColumnDef<HistoryJob>[] = [
   },
 ]
 
-/**
- * The instrument's calibration history (spec §4 "calibrations"): every
- * calibration, newest first, with the verdict, the expanded uncertainty and
- * the certificate of the approved ones.
- */
 export function AssetCalibrationHistory({
   jobs,
   total,

@@ -6,14 +6,6 @@ import type { ComponentType, ReactNode } from "react";
 
 type AsideType = "note" | "tip" | "caution" | "danger";
 
-// One entry per tone of the product's status vocabulary (info, success,
-// warning, destructive): the icon and label use its `-foreground` step so they
-// read as text on the wash. The border and wash are opaque mixes of the tone
-// with the page, set in app/global.css ([data-aside]); a translucent border
-// left a yellow fringe on the rounded corners in Chromium.
-// A role="note" box, not an <aside>: dozens of unlabelled complementary
-// landmarks per page would bury the real ones. Class strings are spelled out so
-// Tailwind can see them.
 const TONES: Record<
   AsideType,
   {
@@ -54,7 +46,6 @@ export function Aside({
   children?: ReactNode;
 }) {
   const tone = TONES[type];
-  // The page's language, from fumadocs' provider (components/docs-provider.tsx).
   const { locale } = useI18n();
   const label = locale === "en" ? tone.label.en : tone.label["pt-BR"];
   return (

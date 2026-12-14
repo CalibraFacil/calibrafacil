@@ -25,8 +25,6 @@ describe('resolveSignOutWarning', () => {
   })
 
   it('promises the work is kept and kept private', () => {
-    // Both halves matter: the outgoing user needs to know it survives, and
-    // that the next person on this machine cannot read it.
     const warning = resolveSignOutWarning({
       isDesktop: true,
       pendingOutboxCount: 2,
@@ -37,8 +35,6 @@ describe('resolveSignOutWarning', () => {
   })
 
   it('offers a way through rather than blocking', () => {
-    // Sign-out is how you hand the machine over; a lab that cannot sign out
-    // because sync is behind is worse off than one that warns.
     expect(
       resolveSignOutWarning({ isDesktop: true, pendingOutboxCount: 2 })
         ?.confirmLabel,

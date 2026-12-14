@@ -1,35 +1,3 @@
-/**
- * nc-capa-lab-scope.int.spec.ts [HIGH RISK].
- *
- * Success paths (and a cross-laboratory negative for each) of the NC / CAPA
- * handlers that non-conformances.int.spec.ts and capa.int.spec.ts do not reach,
- * plus the public out-of-tolerance acknowledgement link (ISO/IEC 17025 §7.10,
- * §8.7, §8.2). Run as the owner here and, through
- * `pnpm --filter @calibra-facil/api rls:shadow-report`, as `calibra_app` under
- * the `tenant_isolation` policies.
- *
- *   REQ-18E-NC-1   GET /summary, /:id/label, /:id read only the caller's lab; lab B's NC is
- *                  a 404.
- *   REQ-18E-NC-2   POST / validates the job against the caller's lab (lab B's job is a 404,
- *                  no NC) and writes the NC with its audit row; GET /:id/audit-log lists it.
- *   REQ-18E-NC-3   §7.10 notification: GET /:id/oot-notification hides the ack token;
- *                  POST /:id/oot-ack registers the manual acknowledgement once (409 after)
- *                  with its audit row; lab B's NC is a 404 and its notification is untouched.
- *   REQ-18E-NC-4   Impact assessment: GET / PUT / sign respect the state rules (non-OOT NC
- *                  409, sign needs a conclusion, admin only, immutable once signed) and lab
- *                  B's NC is a 404.
- *   REQ-18E-NC-5   Escalate to CAPA is atomic: a failing audit insert leaves no CAPA, no CAPA
- *                  audit row, the NC unlinked and sends no notification.
- *   REQ-18E-CAPA-1 GET /summary, /:id/label, /:id (with linked NCs), /:id/audit-log read only
- *                  the caller's lab; PUT writes its audit row; lab B's CAPA is a 404.
- *   REQ-18E-ACK-1  Public ack link: the page names the NC and the laboratory; POST stamps the
- *                  notification of the laboratory the token belongs to (and only that one),
- *                  notifies once, an unknown token is a 404.
- *   REQ-18E-ACK-2  Concurrent public-link clicks stamp once, notify once, keep the first stamp.
- *   REQ-18E-ACK-3  A manual acknowledgement racing the public link: exactly one stamp, one
- *                  notification, the loser is a 409 / "already confirmed" and writes nothing;
- *                  a later manual acknowledgement is a 409 and leaves the first timestamp.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -54,7 +22,6 @@ const notifications = vi.hoisted(() => {
   const notify = vi.fn().mockResolvedValue(undefined);
   return {
     notify,
-    /** The payloads `notify` was called with for one notification type. */
     sent: (type: string) =>
       notify.mock.calls.filter(([sentType]) => sentType === type),
   };
@@ -300,7 +267,6 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     expect(nc.organizationId).toBe(a.orgId);
     expect(nc.jobId).toBe(ownJob.jobId);
     expect(await ncAuditActions(nc.id)).toEqual(["create"]);
-    // The notification is handed over once, after the commit.
     expect(notifications.sent("NC_CREATED")).toHaveLength(1);
     expect(notifications.sent("NC_CREATED")[0]?.[1]).toMatchObject({
       ncId: nc.id,
@@ -370,7 +336,6 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
       body: { note: "Confirmado por telefone com o responsavel" },
     });
     expect(ack.status).toBe(200);
-    // The acknowledgement answers the notification without its public link token.
     expect(JSON.stringify(await ack.json())).not.toContain(own.ackToken);
     const [stamped] = await db
       .select()
@@ -461,7 +426,6 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     expect(rowsAfterFirst).toHaveLength(1);
     expect(rowsAfterFirst[0]?.organizationId).toBe(a.orgId);
 
-    // Saving again updates the same record.
     const updated = await ncRequest(`/${oot}/oot-impact-assessment`, {
       method: "PUT",
       body: { ...draft, conclusion: "no_significant_impact" },
@@ -589,7 +553,6 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     expect(await ncAuditActions(nc)).toEqual([]);
     expect(notifications.sent("NC_ESCALATED_TO_CAPA")).toHaveLength(0);
 
-    // Without the failure the same request succeeds and notifies once, after the commit.
     const retry = await ncRequest(`/${nc}/escalate-to-capa`, {
       method: "POST",
       body: {},
@@ -712,7 +675,6 @@ describe("NC and CAPA numbers are per laboratory (Q33)", () => {
     });
     expect(numbers["org-b"]).toEqual(numbers["org-a"]);
 
-    // Within one laboratory the number stays unique: the next NC takes the next one.
     loginAs({ userId: a.userId, organizationId: a.orgId });
     const second = await ncRequest("/", { method: "POST", body: ncBody });
     expect((await second.json()).ncNumber).toBe(`NC-${year}-0002`);
@@ -785,7 +747,6 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
       },
     ]);
 
-    // A second click only renders the "already confirmed" page: nothing is stamped or sent again.
     const again = await ootAckRouter.request(`/${a.notification.ackToken}`, {
       method: "POST",
     });
@@ -824,7 +785,6 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
     const firstStamp = stamped?.acknowledgedAt;
     expect(firstStamp).toBeInstanceOf(Date);
 
-    // A later click leaves the first timestamp (and the notification count) alone.
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect((await click()).status).toBe(200);
     const [after] = await db
@@ -856,7 +816,6 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
     expect(firstStamp).toBeInstanceOf(Date);
     expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
 
-    // The link answers 200 whoever won; the manual call is the loser's 409.
     expect(link.status).toBe(200);
     if (stamped?.acknowledgedVia === "manual") {
       expect(manual.status).toBe(200);
@@ -870,7 +829,6 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
       expect(await ncAuditActions(a.nc)).toEqual([]);
     }
 
-    // A later manual acknowledgement is refused and changes nothing.
     await new Promise((resolve) => setTimeout(resolve, 20));
     const later = await ncRequest(`/${a.nc}/oot-ack`, {
       method: "POST",

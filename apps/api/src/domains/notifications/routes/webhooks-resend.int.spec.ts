@@ -1,17 +1,3 @@
-/**
- * REQ-WH-001/002/003: POST /webhooks/resend (Svix-signed Resend webhook) against
- * a real Postgres. The signature check, the dedup ledger (`email_webhook_event`,
- * UNIQUE by svix id) and the suppression list (`email_suppression`) all run for
- * real; each case reads the two tables back.
- *
- *  - REQ-WH-001: invalid signature -> 401; unset RESEND_WEBHOOK_SECRET -> 200 no-op.
- *  - REQ-WH-002: a redelivery of the same svix-id is deduped (no second apply), 200.
- *  - REQ-WH-003: email.complained -> suppress (all, complaint); email.bounced HARD
- *    -> suppress (all, hard_bounce); soft bounce / other events -> 200 no-op.
- *
- * The crypto itself is pinned to an independent oracle in
- * domains/notifications/resend-webhook.spec.ts.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
 import { db } from "@calibra-facil/db";
@@ -20,15 +6,13 @@ import { truncateAll } from "../../../../test/integration/db";
 import { suppressEmail } from "@calibra-facil/notifications";
 import { webhooksRouter } from "./webhooks";
 
-// The real suppression, wrapped so a case can make a later recipient's write
-// fail (a transient database fault) and watch what the webhook leaves behind.
 vi.mock("@calibra-facil/notifications", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@calibra-facil/notifications")>();
   return { ...actual, suppressEmail: vi.fn(actual.suppressEmail) };
 });
 
-const SECRET = "whsec_dGVzdHNlY3JldA=="; // base64("testsecret")
+const SECRET = "whsec_dGVzdHNlY3JldA==";
 const PREVIOUS_SECRET = process.env.RESEND_WEBHOOK_SECRET;
 
 function sign(secret: string, id: string, ts: string, body: string): string {
@@ -212,8 +196,6 @@ describe("REQ-WH-002: idempotent by svix-id", () => {
       { type: "email.complained", data: { to: ["dup@lab.com"] } },
       "msg_dup",
     );
-    // The same delivery id arrives again, naming a recipient it never named
-    // before: the ledger already has the id, so nothing is applied.
     const second = await postSigned(
       {
         type: "email.complained",
@@ -255,7 +237,6 @@ describe("REQ-WH-004: a failed suppression is not lost", () => {
       data: { to: ["first@lab.com", "second@lab.com"] },
     };
 
-    // The first recipient is written, the second fails: neither may stay.
     vi.mocked(suppressEmail)
       .mockImplementationOnce(real)
       .mockRejectedValueOnce(new Error("database unavailable"));

@@ -6,58 +6,24 @@ import type {
 
 import type { LocalSyncRuntime } from "./sync";
 
-/**
- * Continuous sync lifecycle.
- *
- * Without it, local changes would reach the cloud only when a user opened a
- * screen that happened to issue a local-first read (which fires a throttled
- * background request) or pressed "sincronizar": a technician who finished work
- * offline, closed the laptop, and reopened it connected would keep pending
- * writes indefinitely.
- *
- * The scheduler owns *when* to sync; `LocalSyncRuntime` still owns *how*.
- * Invariants:
- *
- * - **Never overlapping.** One run at a time; requests that arrive mid-run
- *   coalesce into exactly one follow-up run, never a queue of N.
- * - **Debounced writes.** A burst of local mutations produces one push.
- * - **Backoff with jitter.** Failures back off exponentially up to a ceiling,
- *   so a laptop in a Faraday cage does not hammer a dead endpoint.
- * - **Bounded polling.** Idle polling is a safety net, not the mechanism.
- */
-
 export type SyncSchedulerState = {
   running: boolean;
   paused: boolean;
-  /** A run is in flight right now. */
   syncing: boolean;
-  /** Consecutive failures; drives the backoff delay. */
   consecutiveFailures: number;
   lastTrigger: SyncTrigger | null;
   lastRunStartedAt: string | null;
   lastError: string | null;
-  /** Epoch ms of the next planned run, or null when nothing is scheduled. */
   nextRunAt: number | null;
 };
 
 export type LocalSyncSchedulerOptions = {
-  /** Debounce applied to `local-mutation` so a write burst pushes once. */
   mutationDebounceMs?: number;
-  /** Idle safety-net polling interval. */
   pollIntervalMs?: number;
-  /**
-   * Gap between runs while the outbox still has queued events. Short, because
-   * the push leg drains a bounded batch and the remaining records stay blocked
-   * until they land.
-   */
   drainIntervalMs?: number;
-  /** First backoff step after a failure. */
   backoffBaseMs?: number;
-  /** Backoff ceiling. */
   backoffMaxMs?: number;
-  /** Jitter fraction applied to backoff, in [0, 1). */
   backoffJitter?: number;
-  /** Injected for deterministic tests. */
   random?: () => number;
 };
 
@@ -66,10 +32,6 @@ export type LocalSyncScheduler = {
   stop(): void;
   pause(): void;
   resume(): void;
-  /**
-   * Ask for a sync. Coalesces with any in-flight or already-scheduled run and
-   * resolves with the snapshot of the run that covered this request.
-   */
   request(trigger: SyncTrigger): Promise<SyncStatusSnapshot>;
   getState(): SyncSchedulerState;
 };
@@ -104,17 +66,10 @@ export function createLocalSyncScheduler(
   let lastRunStartedAt: string | null = null;
   let lastError: string | null = null;
   let nextRunAt: number | null = null;
-  /** The last run's snapshot, used to decide whether the queue is drained. */
   let lastSnapshot: SyncStatusSnapshot | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  /** A request landed mid-run and needs a follow-up run to cover it. */
   let pendingRerun = false;
 
-  /**
-   * Requests waiting for a run to cover them. A request that lands while a run
-   * is already in flight is *not* satisfied by that run — the run may have
-   * already read the outbox — so it waits for the next one.
-   */
   let waiters: Array<{
     resolve(snapshot: SyncStatusSnapshot): void;
     reject(error: unknown): void;
@@ -131,7 +86,6 @@ export function createLocalSyncScheduler(
       running = false;
       clearTimer();
       nextRunAt = null;
-      // Anyone awaiting a run they will never get should not hang forever.
       settleWaiters(new Error("Sincronização contínua foi encerrada."));
     },
     pause() {
@@ -178,32 +132,15 @@ export function createLocalSyncScheduler(
   };
 
   function delayForTrigger(trigger: SyncTrigger) {
-    // A mutation burst debounces; everything else is a deliberate signal that
-    // now is the moment (reconnect, user press, process start).
     return trigger === "local-mutation" ? mutationDebounceMs : 0;
   }
 
-  /**
-   * Plan the next run. Coalescing rule: the *earliest* requested time wins, so
-   * a reconnect arriving during a mutation debounce pulls the run forward
-   * instead of appending a second one.
-   *
-   * With one exception. While a failure backoff is pending, a
-   * `local-mutation` request must not pull the run forward: a technician
-   * saving every few seconds through an outage would otherwise collapse a
-   * five-minute backoff to the 1.5-second debounce, over and over, and hammer
-   * an endpoint that is already failing. Deliberate signals — reconnect, a
-   * user pressing sync — still cut the wait, because those carry information
-   * that the failing condition may have changed.
-   */
   function schedule(delayMs: number, trigger: SyncTrigger) {
     if (!running || paused) return;
 
     lastTrigger = trigger;
 
     if (syncing) {
-      // A follow-up run is implied by `waiters`/`pendingRerun`; the run's
-      // completion handler schedules it. Recording the trigger is enough.
       pendingRerun = true;
       return;
     }
@@ -218,7 +155,6 @@ export function createLocalSyncScheduler(
 
     const targetAt = Date.now() + Math.max(0, delayMs);
     if (timer !== null && nextRunAt !== null && nextRunAt <= targetAt) {
-      // Something sooner is already planned.
       return;
     }
 
@@ -244,18 +180,10 @@ export function createLocalSyncScheduler(
     waiters = [];
 
     try {
-      // Events backing off after a failure wait out their delay in scheduled
-      // runs; a deliberate trigger (the user, a reconnect, process start) tries
-      // them again now, after everything that is due.
       const snapshot = await runtime.runPushSync({
         includeDeferred: isDeliberateTrigger(lastTrigger),
       });
 
-      // A resolved run is not necessarily a successful one. `runPushSync`
-      // resolves with `state: "error"` when the cloud accepted the request but
-      // rejected events inside it — a permanent validation failure would
-      // otherwise be retried at full poll rate forever, reporting zero
-      // scheduler failures while resending the same invalid event.
       if (snapshot.state === "error") {
         consecutiveFailures += 1;
         lastError = snapshot.lastError ?? "Sync completed with rejections";
@@ -291,15 +219,6 @@ export function createLocalSyncScheduler(
       return;
     }
 
-    // The push leg drains a bounded batch, so a real offline burst needs more
-    // than one run. Waiting a full poll interval between batches would leave a
-    // technician's reconnect only partly drained — and every record still in
-    // the queue keeps its cloud actions blocked.
-    // (Another user's queued events do not count: they wait for their author
-    // and draining would spin on them.)
-    // (Nor do events waiting out a retry delay: they are not due, and a run
-    // would find nothing to send.)
-    // (Nor do events held behind a refused or conflicting one: they wait for a person.)
     if (
       (lastSnapshot?.pendingOutboxCount ?? 0) -
         (lastSnapshot?.pendingForOtherUserCount ?? 0) -
@@ -325,7 +244,6 @@ export function createLocalSyncScheduler(
       backoffMaxMs,
       backoffBaseMs * 2 ** (consecutiveFailures - 1),
     );
-    // Jitter is one-sided downward so the ceiling stays a true ceiling.
     return Math.round(exponential * (1 - backoffJitter * random()));
   }
 
@@ -343,11 +261,6 @@ export function createLocalSyncScheduler(
   }
 }
 
-/**
- * A pending sync timer must never be the reason the process stays alive —
- * Electron quits the local server by ending the process. `unref` is
- * Node-only and absent under fake timers, hence the structural check.
- */
 function setTimeoutUnref(callback: () => void, delayMs: number) {
   const handle = setTimeout(callback, delayMs);
 
@@ -363,11 +276,6 @@ function setTimeoutUnref(callback: () => void, delayMs: number) {
   return handle;
 }
 
-/**
- * Project the scheduler's internal state onto the wire contract the renderer
- * consumes. `nextRunAt` becomes an ISO instant so it survives IPC and can be
- * rendered as "próxima tentativa" without the UI knowing about epoch ms.
- */
 export function toSyncSchedulerWireState(
   state: SyncSchedulerState,
 ): SyncSchedulerWireState {

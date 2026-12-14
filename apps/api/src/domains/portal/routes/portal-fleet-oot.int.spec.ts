@@ -1,19 +1,3 @@
-/**
- * portal-fleet-oot.int.spec.ts — Real-DB integration tests for the fleet
- * reliability analytics and the asset OOT impact-assessment workflow.
- *
- * Only the portal session is mocked (test/integration/setup); scoping,
- * permissions and writes run against the seeded Postgres.
- *
- * REQ-FLEET-001  Tenant scoping: customer A never sees customer B's rates
- * REQ-FLEET-002  Rates over KNOWN cycles only + LEGAL-regime exclusion
- * REQ-FLEET-003  Drift series degrades honestly (coverage, no fake regression)
- * REQ-OOT-001    Event creation is idempotent per job (double approval)
- * REQ-OOT-002    Assessment write flips status, records audit row with actor
- *                provenance; second assessment rejected
- * REQ-OOT-003    Tenant scoping on events + assessments
- */
-
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it } from "vitest";
 import { portalRouter } from "./portal";
@@ -193,7 +177,7 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
       ...base,
       assetId: industrial,
       approvedAt: new Date("2026-06-01T00:00:00Z"),
-      conformity: null, // pre-column job → UNKNOWN
+      conformity: null,
     });
     await seedApprovedJob({
       ...base,
@@ -202,7 +186,6 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
       conformity: "NON_CONFORMING",
     });
 
-    // Another customer of the same lab with a failure — must never leak
     const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
       clientOrgId: "client-b",
@@ -234,7 +217,7 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    expect(body.totals.jobs).toBe(3); // legal excluded, B's job invisible
+    expect(body.totals.jobs).toBe(3);
     expect(body.totals.known).toBe(2);
     expect(body.totals.unknown).toBe(1);
     expect(body.totals.ootRatePct).toBeCloseTo(50, 5);
@@ -290,7 +273,7 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
     const body = await res.json();
     expect(body.coverage).toEqual({ totalCycles: 3, cyclesWithMargins: 2 });
     expect(body.points[0].series).toHaveLength(2);
-    expect(body.points[0].regression).toBeNull(); // n < 3 → no regression
+    expect(body.points[0].regression).toBeNull();
     expect(body.cycles).toHaveLength(3);
   });
 
@@ -341,7 +324,6 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
       assetTypeId,
       tag: "EQ-A1",
     });
-    // Prior conforming calibration → drives suggestedPeriodStart
     await seedApprovedJob({
       labOrgId: ctx.labOrgId,
       labUnitId: ctx.labUnitId,
@@ -376,7 +358,6 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
       organizationId: ctx.clientOrgId,
     });
 
-    // Open events list carries the suspect-window default
     const listRes = await portalRouter.request("/oot-events?status=OPEN", {
       headers: LOCAL_ORIGIN,
     });
@@ -414,7 +395,6 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
       .where(eq(assetOotAuditLog.eventId, eventId ?? -1));
     expect(auditRows.some((r) => r.action === "assess")).toBe(true);
 
-    // Second assessment rejected (append-only record)
     const again = await portalRouter.request(
       `/oot-events/${eventId}/assessment`,
       {

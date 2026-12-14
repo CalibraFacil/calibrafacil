@@ -17,12 +17,6 @@ import {
 
 type BuilderMethod = "compileDraft" | "previewDraft";
 
-/**
- * The methods client is its endpoint group (`methodEndpoints` in
- * `@calibra-facil/contracts`) plus the one client-side rule of the builder: a
- * draft that does not compile is answered with 422 and its diagnostics, and
- * those are a result for the builder to show, not an error to raise.
- */
 export type MethodsApi = Omit<
   EndpointClient<typeof methodEndpoints>,
   BuilderMethod

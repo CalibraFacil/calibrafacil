@@ -19,29 +19,16 @@ import {
   type AuthVariables,
 } from "../../../middleware/permission";
 
-/**
- * Authorized Signatories Router - ISO/IEC 17025:2017 Clause 6.2.6
- *
- * Manages the roster of personnel authorized to APPROVE / sign off calibration
- * certificates, optionally scoped per asset type. Enforcement lives in the job
- * approval handler (see domains/quality/signatory.ts). Distinct from personnel competence,
- * which authorizes who may EXECUTE a calibration.
- *
- * Granting/revoking reuses the competence-approve authority (a quality-manager
- * function): read = competence:read, write = competence:approve (admin/owner).
- */
 const GrantSignatorySchema = z.object({
   userId: z.string().min(1),
   assetTypeId: z.number().int().positive().nullable().optional(),
   scopeDescription: z.string().max(500).optional(),
-  /** The title printed under the signature of the certificates this person approves. */
   title: z.string().trim().max(160).optional(),
   expiresAt: z.string().datetime().optional(),
   notes: z.string().max(1000).optional(),
 });
 
 const UpdateSignatoryTitleSchema = z.object({
-  /** Blank or null clears it: the certificate then prints no title (never the manager's). */
   title: z
     .string()
     .trim()
@@ -96,10 +83,6 @@ export const authorizedSignatoriesRouter = createRouter<{
       const session = c.get("session");
       const input = c.req.valid("json");
 
-      // ISO/IEC 17025:2017 §6.2.6 — a signatory record is a regulated roster
-      // entry; the granted user MUST be an active member of the caller's
-      // organization. Mirror the membership check in signatures.ts
-      // (GET /member/:memberId) so a record can never point at a foreign user.
       const created = await withOrg(
         memberData.organizationId,
         requestActor(c),
@@ -151,9 +134,6 @@ export const authorizedSignatoriesRouter = createRouter<{
     },
   )
 
-  // =========================================================================
-  // PATCH /:id - Set or clear the title printed under the signature
-  // =========================================================================
   .patch(
     "/:id",
     ...withLabPermission({ competence: ["approve"] }),
@@ -254,8 +234,6 @@ export const authorizedSignatoriesRouter = createRouter<{
           if (!existing) {
             throw notFound("not_found", "Signatário não encontrado");
           }
-          // `revoke` (SIGNATORY_MACHINE): only an active grant is revoked, so a second
-          // revoke cannot overwrite who revoked it and when.
           if (!SIGNATORY_MACHINE.canTransition(existing.status, "revoke")) {
             throw conflict(
               "status_transition_conflict",
@@ -273,9 +251,6 @@ export const authorizedSignatoriesRouter = createRouter<{
               revokedBy: session.user.id,
               revokedAt: new Date(),
             })
-            // Defense-in-depth: repeat the tenant scope proven by the SELECT
-            // above so the UPDATE stays org-scoped even if the guarding read is
-            // refactored away. Reuses the in-scope memberData.organizationId.
             .where(
               and(
                 eq(authorizedSignatory.id, id),

@@ -14,10 +14,6 @@ import {
 } from '@/features/personnel/detail-model'
 import { formatInstant } from '@calibra-facil/shared/format'
 
-/**
- * A competence's validity: the date, and for an active one how close it is. A
- * competence about to lapse carries an icon and the words, not only a colour.
- */
 export function CompetenceValidity({
   status,
   expiresAt,
@@ -34,7 +30,6 @@ export function CompetenceValidity({
     <span
       className={cn(
         'whitespace-nowrap tabular-nums',
-        // Top-aligned: an inline-flex box on the text baseline grows the row.
         stacked
           ? 'flex flex-col'
           : 'inline-flex items-center gap-1.5 align-top',
@@ -63,8 +58,6 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
       <Link
         to="/dashboard/personnel/$id"
         params={{ id: String(row.original.id) }}
-        // The row is the tab stop (Enter opens it); the link stays for
-        // Cmd/Ctrl-click and a new tab.
         tabIndex={-1}
         className="font-medium hover:underline"
       >
@@ -73,7 +66,6 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
     ),
   },
   {
-    // One line (a register): the instrument type, then the scope's words.
     accessorKey: 'assetTypeName',
     header: () => t`Escopo`,
     meta: columnFit({ flex: 'full' }),
@@ -117,7 +109,6 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   {
     accessorKey: 'status',
     header: () => t`Status`,
-    // A badge off the text baseline keeps the 40 px row.
     meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <CompetenceStatusBadge status={row.original.status} />,
   },

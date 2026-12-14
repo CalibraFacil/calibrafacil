@@ -61,21 +61,6 @@ const TAB_LABEL: Record<CertificateTab, MessageDescriptor> = {
   superseded: msg`Retificados`,
 }
 
-/**
- * The certificate register (spec §3.5): every certificate the laboratory
- * issued, as one list with two views — issued (the APPROVED calibrations) and
- * rectified (SUPERSEDED, replaced by an amendment). Search by certificate or
- * calibration number; a row opens its peek, Enter its record. Read-only: the
- * documents and the lifecycle commands (rectify, withdraw) are on the record.
- *
- * v1 reads the jobs list, so a withdrawn certificate still lists under
- * "Emitidos" ([API]: the list carries no lifecycle). The tab says so in a
- * visible note, and a row whose detail this session already read is marked
- * "Retirado". The list answers newest-created first with no sort parameter:
- * each page is shown most recently approved first, and the footer says so.
- * The revision, signer and release are not list columns until the list
- * carries them.
- */
 export function CertificatesRegisterPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -176,8 +161,6 @@ export function CertificatesRegisterPage() {
   if (issuedCount !== undefined && !committedSearch) {
     facts.push({
       id: 'issued',
-      // Withdrawn certificates are inside this number: the list cannot
-      // tell them apart.
       label: plural(issuedCount, {
         0: '0 emitidos (inclui retirados)',
         one: '# emitido (inclui retirados)',
@@ -338,7 +321,6 @@ export function CertificatesRegisterPage() {
   )
 }
 
-/** One certificate on a phone: number, instrument, customer, approval date. */
 function CertificateStackedRow({ row }: { row: CertificateRow }) {
   const approvedOn = row.approvedAt
     ? formatInstant(row.approvedAt, 'date')

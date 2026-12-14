@@ -1,16 +1,3 @@
-/**
- * REQ-SOEMAIL-032 (template rendering) — "Orçamento Recusado".
- *
- * Renders the REAL QuoteRejectedEmail template to HTML and asserts the
- * required fields actually appear in the output.
- *
- * Tautology guard: mocking the template cannot prove a field reaches the
- * customer. Render to real HTML and assert the values appear.
- *
- * Mutation check: remove `serviceOrderNumber` or `rejectionReason` from the
- * template → the corresponding assertions must go RED.
- */
-
 import { describe, it, expect } from "vitest";
 import { render } from "@react-email/components";
 import { QuoteRejectedEmail } from "./quote-rejected-email";
@@ -53,7 +40,6 @@ describe("REQ-SOEMAIL-032: QuoteRejectedEmail template renders the required fiel
 
   it("REQ-SOEMAIL-032: renders without error when rejectionReason is absent", async () => {
     const html = await renderRejected({ rejectionReason: undefined });
-    // Must still contain the OS number — and must not throw
     expect(html).toContain("OS-2026-042");
   });
 

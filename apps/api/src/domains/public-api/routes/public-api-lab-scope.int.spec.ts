@@ -1,30 +1,3 @@
-/**
- * public-api-lab-scope.int.spec.ts [HIGH RISK].
- *
- * The public API (v1 and v2), the API-key authentication and the webhook
- * delivery run every statement after the key lookup in a transaction that names
- * the KEY's laboratory (row-level security). The specs of the routers cover their
- * contracts; this one covers the success paths they do not reach, each with a
- * cross-laboratory negative:
- *
- *   REQ-18H-PAPI-1  A key reads only its own laboratory's rows (lists, by id)
- *                   across v1 and v2; another laboratory's id answers 404.
- *   REQ-18H-PAPI-2  A key cannot write another laboratory's rows by id (PUT /
- *                   DELETE assets and customers, PATCH / cancel requests, a
- *                   request or an asset created against another laboratory's
- *                   customer): refused, and the rows stay as they were.
- *   REQ-18H-PAPI-3  A request created, edited and canceled through the API
- *                   commits the request, its items, its audit entries and the
- *                   caller's external id under the key's laboratory.
- *   REQ-18H-PAPI-4  An asset updated and deleted through the API commits its
- *                   audit entries with the change; a tag collision leaves no
- *                   audit entry behind.
- *   REQ-18H-PAPI-5  A webhook endpoint of laboratory A receives A's events,
- *                   signed with its secret, and NEVER laboratory B's; B's key
- *                   cannot list, test, edit, delete or replay A's endpoint.
- *   REQ-18H-PAPI-6  A request through a key touches that key's last-use stamp
- *                   only.
- */
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
@@ -115,10 +88,6 @@ function listOf(body: unknown): Array<Record<string, unknown>> {
   return data.map((row) => Object.fromEntries(Object.entries(Object(row))));
 }
 
-/**
- * Plays the worker: runs every WEBHOOK_DELIVERY job waiting in `app_queue_job`
- * through the real handler and settles the row. Returns how many it ran.
- */
 async function drainWebhookQueue() {
   const rows = await db
     .select()
@@ -135,12 +104,12 @@ async function drainWebhookQueue() {
     expect(row.type).toBe("WEBHOOK_DELIVERY");
     const parsed = parseBackgroundJobMessage(row.payload);
     if (!parsed.ok) throw new Error(parsed.reason);
-    // oxlint-disable-next-line eslint/no-await-in-loop -- the queue runs its jobs one after the other.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await processBackgroundJob(env, parsed.message, {
       attempt: row.attempts + 1,
       maxAttempts: row.maxAttempts,
     });
-    // oxlint-disable-next-line eslint/no-await-in-loop -- settles the row just run.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await withStatusRepair((tx) =>
       tx
         .update(appQueueJob)
@@ -248,7 +217,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
     );
     expect(certificates.map((row) => row.jobId)).toEqual(["CAL-A-0001"]);
 
-    // By id: the same ids of the other laboratory answer as missing.
     for (const path of [
       `/customers/${w.b.customerId}`,
       `/assets/${w.b.assetId}`,
@@ -257,12 +225,11 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       `/jobs/${w.jobB}`,
       "/certificates/CAL-B-0001",
     ]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- few sequential requests.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       expect((await send(w.keyA, "GET", path)).status, path).toBe(404);
     }
     expect((await send(w.keyA, "GET", `/jobs/${w.jobA}`)).status).toBe(200);
 
-    // v1: the same wall.
     const v1Customers = listOf(
       await jsonOf(
         await send(
@@ -361,7 +328,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
         )
       ).status,
     ).toBe(404);
-    // A request (or an asset) against the other laboratory's customer.
     expect(
       (
         await createRequest(w.keyA, w.a, "a-request-x", {
@@ -391,7 +357,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       status: "PENDING",
       observations: "Calibração do paquímetro",
     });
-    // No audit entry of laboratory A names a row of laboratory B.
     const audits = await db
       .select({ id: assetAuditLog.id })
       .from(assetAuditLog)
@@ -445,7 +410,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       resourceId: String(requestId),
     });
 
-    // By the caller's own external id, and the other key cannot resolve it.
     const byExternal = await send(w.keyA, "GET", "/requests/ERP-REQ-1");
     expect(byExternal.status).toBe(200);
     expect(dataOf(await jsonOf(byExternal)).id).toBe(requestId);
@@ -466,7 +430,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       "a-cancel-1",
     );
     expect(canceled.status).toBe(200);
-    // A canceled request is not editable any more.
     expect(
       (
         await send(w.keyA, "PATCH", `/requests/${requestId}`, {
@@ -565,7 +528,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
     const w = await seedWorld();
     const fetchMock = vi.fn(async () => new Response("ok", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    // Deliveries are queued for the worker; the subscriber is the stubbed fetch.
     vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
     const restoreOutbound = routeOutboundThroughGlobalFetch();
 
@@ -594,18 +556,15 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       "hook-b",
     );
 
-    // An event of laboratory B reaches B's endpoint only.
     expect((await createRequest(w.keyB, w.b, "b-request-hook")).status).toBe(
       201,
     );
-    // Queued with the request, not sent inside it.
     expect(fetchMock).not.toHaveBeenCalled();
     expect(await drainWebhookQueue()).toBe(1);
     expect(fetchMock.mock.calls.map((call) => String(call[0]))).toEqual([
       "https://erp-b.example.com/hook",
     ]);
 
-    // An event of laboratory A reaches A's endpoint only, signed with A's secret.
     fetchMock.mockClear();
     expect((await createRequest(w.keyA, w.a, "a-request-hook")).status).toBe(
       201,
@@ -622,7 +581,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       createHmac("sha256", hookA.secret).update(body).digest("hex"),
     );
 
-    // Delivery rows belong to the emitting laboratory.
     const deliveries = await db
       .select({
         organizationId: publicApiWebhookDelivery.organizationId,
@@ -643,7 +601,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       ].toSorted(),
     );
 
-    // B's key cannot list, test, edit, delete or replay A's endpoint.
     fetchMock.mockClear();
     const listedByB = listOf(
       await jsonOf(await send(w.keyB, "GET", "/webhooks")),
@@ -691,7 +648,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
     ).toBe(404);
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // A's own replay goes to A's endpoint.
     const replay = await send(
       w.keyA,
       "POST",
@@ -716,7 +672,7 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       "https://user:pass@erp.example.com/hook",
       "ftp://erp.example.com/hook",
     ]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- independent refusals, order is irrelevant.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const response = await send(
         w.keyA,
         "POST",
@@ -830,7 +786,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       consecutiveFailures: 0,
     });
 
-    // Another edit of an active subscription leaves the counters alone.
     await db
       .update(publicApiWebhookSubscription)
       .set({ consecutiveFailures: 4 })
@@ -880,7 +835,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       const rowsBefore = await db.select().from(publicApiWebhookDelivery);
       const queueBefore = await db.select().from(appQueueJob);
 
-      // The second subscription of the SAME laboratory cannot replay it.
       const crossed = await send(
         w.keyA,
         "POST",
@@ -895,7 +849,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       );
       expect(fetchMock).not.toHaveBeenCalled();
 
-      // Its own subscription can.
       const own = await send(
         w.keyA,
         "POST",
@@ -930,7 +883,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
     await expect(
       withOrg(w.a.orgId, actor, async (ctx) => {
         await stagePublicApiWebhookEvent(ctx, event);
-        // Staged inside the transaction, then the mutation fails.
         throw new Error("the mutation failed");
       }),
     ).rejects.toThrow("the mutation failed");

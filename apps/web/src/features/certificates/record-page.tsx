@@ -53,12 +53,6 @@ import {
   RecordSection,
 } from '@/components/record/record-section'
 
-/**
- * The record of one certificate (spec §2.6, §4 identity object; direction
- * B): keyed by the calibration that issued it. Immutable: the certificate changes only through its lifecycle
- * (rectify, withdraw, the 7.10 NC), each in its existing dialog with a written
- * reason; the page shows what the server confirmed.
- */
 export function CertificateRecordPage({ id }: { id: string }) {
   const queryClient = useQueryClient()
   const {
@@ -145,14 +139,6 @@ function cardCopy(lifecycle: 'ISSUED' | 'SUPERSEDED' | 'WITHDRAWN') {
   }
 }
 
-/**
- * An issued certificate (direction B): the header (the certificate, its
- * lifecycle badge, the customer · instrument · serial), the amendment notice
- * when there is one, then the document itself (pdf.js), its release to the
- * customer and the activity, beside the rail (download, then the issue facts).
- * Immutable: every change goes through the lifecycle commands in `⋯`
- * (retificar, retirar, NC 7.10), each in its existing dialog with a reason.
- */
 function IssuedCertificateRecord({
   job,
   onRefresh,
@@ -272,7 +258,6 @@ function IssuedCertificateRecord({
             identity={identity}
             actions={panel}
             actionsLabel={t`Ações do certificado`}
-            // The download is listed first in ⋯ too (Enter runs it).
             primaryId="download"
           />
         }
@@ -295,8 +280,6 @@ function IssuedCertificateRecord({
               }
               primary={
                 <PrimaryCommandButton
-                  // A superseded or withdrawn certificate is evidence, no
-                  // longer the document to hand out: not an ink command.
                   variant={lifecycle === 'ISSUED' ? undefined : 'outline'}
                   pending={actions.isDownloading}
                   onClick={actions.handleDownloadCertificate}
@@ -337,8 +320,6 @@ function IssuedCertificateRecord({
               >
                 {t`${methodName}, rev. ${methodVersion}`}
               </Property>
-              {/* Cgcre prints the seal; another body prints the
-                  accreditation as text (the body frozen with it). */}
               <Property label={seal.usesSeal ? t`Selo` : t`Acreditação`}>
                 {seal.usesSeal
                   ? seal.accredited
@@ -349,8 +330,6 @@ function IssuedCertificateRecord({
                     : t`Sem a acreditação`}
               </Property>
               <Property label={t`Verificação`}>
-                {/* [API] The job detail does not return the verification
-                    token, so the page cannot build the public link. */}
                 {t`Pelo QR code impresso no certificado`}
               </Property>
             </PropertiesList>
@@ -376,10 +355,6 @@ function IssuedCertificateRecord({
             )}
           </div>
         </RecordSection>
-        {/* The release to the customer ("Liberado", "Retido para
-            pagamento"), only for a role that may read it, and read only
-            when asked: the release answers 404 until it is evaluated, so
-            the page fires no failing request on load. */}
         {can({ financial: ['read'] }) ? (
           <RecordSection
             title={t`Liberação ao cliente`}

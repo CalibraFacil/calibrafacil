@@ -35,11 +35,6 @@ export function r2EnvFromUnknown(value: unknown): R2Env {
   };
 }
 
-/**
- * The input fields a method snapshot froze, each proved with the schema the
- * method editor validates them with. An entry that does not match is left out
- * and logged (it is never taken for a field it is not).
- */
 export function methodInputFieldsFromSnapshot(
   methodSnapshot: MethodSnapshot | null | undefined,
 ): MethodInputField[] {
@@ -79,7 +74,7 @@ export function checkEnvironmentWithinLimits(
   },
   limits: EnvironmentalLimitsSnapshot | null,
 ): boolean {
-  if (!limits) return true; // No limits configured = always within
+  if (!limits) return true;
   if (
     limits.temperature &&
     env.temperature != null &&

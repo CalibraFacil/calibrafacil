@@ -22,12 +22,6 @@ import { describeBlockedEvent } from '@/runtime/sync-dead-events'
 import { useSyncStatus } from '@/runtime/sync-status'
 import { calibraApi } from '@/utils/api'
 
-/**
- * Changes that are not sent because another one they depend on (an earlier edit of the same
- * record, or the record's parent) was refused or is in conflict. They leave the queue by
- * themselves once that change is resolved (retry or discard it above); a change that can never
- * apply (its parent record never reached the cloud) can be discarded here, one by one.
- */
 export function BlockedEventsSection() {
   const sync = useSyncStatus()
   const blockedQuery = useBlockedSyncEventsData({ enabled: sync.isDesktop })

@@ -83,7 +83,6 @@ import { EXECUTION_DRAFT_DEBOUNCE_MS } from './components/execution-unsaved-guar
 const scope = { organizationId: 'org-1', userId: 'user-1', jobId: '7' }
 const draftScope = { organizationId: 'org-1', userId: 'user-1' }
 
-// A controllable stand-in for the router gate the route adapter provides.
 const gateSpy = vi.fn<(shouldBlock: () => boolean) => void>()
 const blockerProceed = vi.fn()
 const blockerReset = vi.fn()
@@ -353,7 +352,6 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
 
       expect(blockerProceed).toHaveBeenCalledTimes(1)
       expect(blockerReset).not.toHaveBeenCalled()
-      // Written immediately, without waiting for the debounce.
       expect(readExecutionDraft(scope)?.values.formData).toEqual({
         load: 12.75,
       })
@@ -381,7 +379,6 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       renderExecutePage({ withScope: true })
 
       typeLoad('12.5')
-      // Debounced: nothing yet.
       expect(window.localStorage.getItem(executionDraftKey(scope))).toBeNull()
 
       act(() => {
@@ -501,10 +498,8 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       expect(screen.getByText(/rascunho não salvo/i)).toBeTruthy()
       expect(screen.getByRole('button', { name: /restaurar/i })).toBeTruthy()
       expect(screen.getByRole('button', { name: /descartar/i })).toBeTruthy()
-      // Still showing the server's value, and not dirty.
       expect(screen.getByDisplayValue('10')).toBeTruthy()
       expect(wouldBlock()).toBe(false)
-      // The offered draft is not deleted while the technician decides.
       expect(readExecutionDraft(scope)).not.toBeNull()
     })
 
@@ -577,7 +572,6 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       renderExecutePage({ withScope: true })
 
       expect(screen.queryByText(/rascunho não salvo/i)).toBeNull()
-      // And they are left untouched for their owners.
       expect(readExecutionDraft({ ...scope, userId: 'user-2' })).not.toBeNull()
       expect(
         readExecutionDraft({ ...scope, organizationId: 'org-2' }),

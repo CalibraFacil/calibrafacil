@@ -71,7 +71,6 @@ export type ContaAzulPollDefinition = {
   intervalMs: number;
   disabledMessage: string;
   failedMessage: string;
-  /** The audit/event name of the poll: `<prefix>` (manual run), `<prefix>.completed`, `<prefix>.failed`. */
   eventPrefix: string;
 };
 

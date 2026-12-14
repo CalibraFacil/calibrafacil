@@ -9,11 +9,6 @@ import type {
   TimelineEventType,
 } from '@calibra-facil/ui/record-timeline'
 
-/**
- * One row of an entity's audit-log endpoint (`/api/<entity>/:id/audit-log`):
- * the same shape for standards and methods. `changes` is the jsonb diff, with
- * `{ old, new }` pairs per field on an edit.
- */
 export type AuditLogRow = {
   id: number
   action: string
@@ -25,28 +20,19 @@ export type AuditLogRow = {
   reason?: string | null
 }
 
-/** What an audit action reads as on the timeline. */
 type ActionEvent = {
   title: string
   type: TimelineEventType
   tone?: SignalTone
 }
 
-/**
- * The vocabulary of one entity: its audit actions and the fields whose change
- * is worth showing. An action or field the vocabulary does not name is shown
- * as a plain event (the raw key never reaches the reader).
- */
 export type AuditEventVocabulary = {
   actions: Readonly<Record<string, ActionEvent>>
-  /** Field key → label ("nextCalibrationDate" → "Próxima calibração"). */
   fields: Readonly<Record<string, string>>
-  /** Display text of a value ("OUT_OF_TOLERANCE" → "Fora de tolerância"). */
   formatValue?: (
     field: string,
     value: string | number | boolean,
   ) => string | undefined
-  /** The tone a change gives the event (a status that went critical). */
   toneOf?: (
     changes: ReadonlyArray<{ field: string; to?: unknown }>,
   ) => SignalTone | undefined
@@ -79,11 +65,6 @@ function displayValue(
   return String(value)
 }
 
-/**
- * The scalar `{ old, new }` pairs of a diff, as timeline changes, plus the
- * labels of the fields that changed but are too big to show inline (certified
- * values, metrology data).
- */
 function readChanges(
   changes: unknown,
   vocabulary: AuditEventVocabulary,
@@ -114,11 +95,6 @@ function readChanges(
   return { shown, raw }
 }
 
-/**
- * An entity's audit log as the record page's timeline (spec §4): typed events,
- * actor and time, newest first. Edits carry their field diff; a regulated
- * command carries its reason. Only what the log says is shown.
- */
 export function buildRecordTimelineEvents(
   logs: ReadonlyArray<AuditLogRow>,
   vocabulary: AuditEventVocabulary,
@@ -131,8 +107,6 @@ export function buildRecordTimelineEvents(
     .map((log) => {
       const known = vocabulary.actions[log.action]
       const { shown, raw } = readChanges(log.changes, vocabulary)
-      // A field with no scalar value on both sides has nothing to compare:
-      // it is named, not diffed.
       const comparable = shown.filter(
         (change) => change.from !== undefined || change.to !== undefined,
       )

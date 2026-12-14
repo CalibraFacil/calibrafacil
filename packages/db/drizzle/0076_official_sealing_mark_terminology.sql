@@ -1,9 +1,3 @@
--- Official Inmetro terminology (marca de selagem / marca de reparo).
--- Rename the seal columns to match the normative vocabulary now used across
--- the product: "marca de selagem retirada/aposta" (removed/affixed sealing
--- mark) and "Marca de Reparo" (repair mark). Data is preserved (RENAME).
--- Also drops the long-deprecated orphaned `repaired_seal_number` column
--- (no input UI, never rendered) and migrates the stored event-log type.
 ALTER TABLE "service_order" RENAME COLUMN "old_seal_number" TO "removed_sealing_mark_number";--> statement-breakpoint
 ALTER TABLE "service_order" RENAME COLUMN "new_seal_number" TO "affixed_sealing_mark_number";--> statement-breakpoint
 ALTER TABLE "service_order" RENAME COLUMN "inmetro_repair_seal_number" TO "inmetro_repair_mark_number";--> statement-breakpoint

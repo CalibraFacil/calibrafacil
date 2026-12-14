@@ -27,14 +27,6 @@ function isEmptyReading(value: unknown): boolean {
   return value === null || value === undefined || value === ''
 }
 
-/**
- * A column header that is never truncated: the label (the method's symbol,
- * "m_ref", else the name in sentence case) wraps inside 7–10 rem (a column
- * never shrinks to its longest word, which would cut it), the unit sits on
- * the line under it. The full name is also the header's accessible name and
- * its tooltip. A table wider than its column scrolls inside the frame, the
- * first column pinned and the edge fading.
- */
 function ReadingsColumnLabel({
   column,
   unit,
@@ -52,8 +44,6 @@ function ReadingsColumnLabel({
             <span
               className={cn(
                 'block max-w-40 whitespace-normal text-balance leading-5',
-                // A worded name wraps at word breaks inside 7 rem at least;
-                // a symbol ("U", "u_drift") keeps its own width.
                 short.includes(' ') && 'min-w-28',
               )}
             />
@@ -74,22 +64,12 @@ function ReadingsColumnLabel({
   )
 }
 
-/**
- * A method's measurement table as recorded (job review, approved record):
- * the shared embedded table, one header tint, readings right-aligned in
- * Geist Mono. Each header is the label (wrapping, never truncated short of
- * two lines) over its unit, so the unit sits once under its column's label
- * (never in every cell). When the columns outgrow the column (a phone, a
- * long method) the table scrolls sideways with the first column pinned and
- * the edge fading (the shared `TableFrame`).
- */
 export function ReviewReadingsTable({
   label,
   columns,
   value,
   displayUnit,
 }: {
-  /** Accessible name: the field's label. */
   label: string
   columns: readonly ReviewMethodColumn[]
   value: unknown

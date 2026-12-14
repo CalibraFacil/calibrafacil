@@ -1,16 +1,5 @@
 import { isRecord } from '@calibra-facil/shared/record'
 
-/**
- * "Is the form different from what it was loaded with?" for the dirty marker
- * of an edit form.
- *
- * Comparing `JSON.stringify` of the two states reports a change when nothing
- * the user can see changed: key order after a field is cleared and typed again,
- * `''` against a missing key, `null` against `undefined`, a date picked again
- * for the same instant. This compares the canonical values instead: object keys
- * in any order, blank values (`''`, whitespace, `null`, `undefined`) equal to
- * an absent one, strings trimmed, dates by instant.
- */
 export function formValuesEqual(a: unknown, b: unknown): boolean {
   return canonical(a) === canonical(b)
 }

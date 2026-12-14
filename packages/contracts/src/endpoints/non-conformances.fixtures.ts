@@ -4,12 +4,6 @@ import type {
   NonConformanceRecord,
 } from "./non-conformances";
 
-/**
- * Contract-valid example payloads for the non-conformances endpoints, for tests
- * in any package. `non-conformances.test.ts` parses every builder against its
- * response schema.
- */
-
 export function buildNonConformanceRecord(
   overrides: Partial<NonConformanceRecord> = {},
 ): NonConformanceRecord {

@@ -20,18 +20,11 @@ import {
   SidebarMenuItem,
 } from "@calibra-facil/ui/sidebar";
 
-/**
- * The two "needs you" signals of the nav, in the lab app's count language: a
- * tinted pill in the tone of the signal (overdue = critical, a quote waiting
- * for the customer's answer = warning). The numbers come from the same
- * overview the dashboard reads, so they cannot drift.
- */
 const BADGE_TONE: Record<PortalNavBadge, SignalTone> = {
   overdue: "critical",
   awaitingQuote: "warning",
 };
 
-/** The count in words, for the tooltip and the screen reader. */
 function badgeLabel(kind: PortalNavBadge, count: number): string {
   return kind === "overdue"
     ? t`${count} com calibração vencida`
@@ -42,14 +35,12 @@ function badgeLabel(kind: PortalNavBadge, count: number): string {
       });
 }
 
-/** Same active-state language as the lab app: neutral fill, brand-blue icon. */
 const NAV_ITEM_ACTIVE_CLASS =
   "relative [&>svg]:text-sidebar-foreground/80 data-[active=true]:[&>svg]:text-primary";
 
 export function PortalNavMain() {
   const location = useLocation();
   const { data: overview } = useOverview();
-  // Read at render: the titles follow the active language.
   const sections = portalNavSections();
 
   const badgeCounts: Record<PortalNavBadge, number> = {

@@ -4,20 +4,10 @@ export interface CalibrationValueFormatOptions {
   maxFractionDigits?: number;
   significantDigits?: number;
   maxAdaptiveFractionDigits?: number;
-  /**
-   * Default: the active locale's ("," in pt-BR, the server's only locale, so
-   * the certificate reads the comma; "." in en). "." where a machine reads
-   * the text.
-   */
   decimalSeparator?: "." | ",";
   wrapArrays?: boolean;
 }
 
-/**
- * Parse a measurement typed by a person: one decimal separator,
- * comma (pt-BR) or point, an optional sign and exponent, no thousands grouping
- * ("1.234,5" is refused: ambiguous for a reading). Null when it is not a number.
- */
 export function parseMeasurementInput(text: string): number | null {
   const trimmed = text.trim();
   if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) {
@@ -31,13 +21,7 @@ export type PtBrMeasurementParse =
   | { ok: true; value: number }
   | {
       ok: false;
-      /**
-       * `ambiguous`: the text reads as two different numbers ("1.000" is one,
-       * or one thousand), so it is refused instead of guessed. `invalid`: not a
-       * number.
-       */
       reason: "ambiguous" | "invalid";
-      /** The readings to offer for an ambiguous text, as pt-BR text. */
       suggestions?: string[];
     };
 
@@ -64,24 +48,6 @@ function countOf(text: string, char: string): number {
   return text.split(char).length - 1;
 }
 
-/**
- * Parse a number typed by a person in pt-BR, where the app itself shows
- * "1.000,0011": the comma is the decimal separator and the point groups
- * thousands. What is not certain is refused, never guessed:
- *
- * - a comma alone is the decimal ("100,003", ",5");
- * - points in groups of exactly three digits (the first one to three digits,
- *   not starting with 0), then at most one comma last, are grouping
- *   ("1.000.000", "1.000,0011");
- * - one point and a comma before it ("1,000.5") is ambiguous;
- * - one point and exactly three digits after a one-to-three digit integer
- *   ("1.000") is ambiguous: it is one, or one thousand. Any other single point
- *   is a decimal ("0.123", "1000.02", "100.0001");
- * - anything else (letters, two commas, a stray group) is invalid.
- *
- * A leading sign and an exponent ("1,5e-3") are accepted. For raw machine text
- * with one decimal separator and no grouping, see `parseMeasurementInput`.
- */
 export function parsePtBrMeasurement(text: string): PtBrMeasurementParse {
   const invalid: PtBrMeasurementParse = { ok: false, reason: "invalid" };
   const trimmed = text.trim();
@@ -113,7 +79,6 @@ export function parsePtBrMeasurement(text: string): PtBrMeasurementParse {
   if (commas === 1) {
     if (points === 0) return finish(body.replace(",", "."));
     if (body.indexOf(",") < body.lastIndexOf(".")) {
-      // "1,000.5": a thousands comma and a decimal point (en-US), or a typo.
       const thousandsFirst = /^[1-9]\d{0,2}(?:,\d{3})+\.\d*$/.test(body);
       return thousandsFirst
         ? ambiguous([
@@ -143,7 +108,6 @@ export function parsePtBrMeasurement(text: string): PtBrMeasurementParse {
   return isGrouped(groups) ? finish(groups.join("")) : invalid;
 }
 
-/** The refusal text for an ambiguous number: offers each reading ("1,000 ou 1000?"). */
 export function ambiguousNumberMessage(
   text: string,
   suggestions?: readonly string[],
@@ -154,7 +118,6 @@ export function ambiguousNumberMessage(
     : `${typed} é ambíguo: use a vírgula como separador decimal e o ponto só para milhares`;
 }
 
-/** Whether `text` can still become a measurement while it is being typed. */
 export function isPartialMeasurementInput(text: string): boolean {
   return /^-?\d*(?:[.,]\d*)?$/.test(text);
 }
@@ -162,13 +125,6 @@ export function isPartialMeasurementInput(text: string): boolean {
 const PARTIAL_PT_BR_MANTISSA = /^-?[\d.]*(?:,\d*)?$/;
 const PARTIAL_EXPONENT = /^[+-]?\d*$/;
 
-/**
- * Whether `text` can still become a pt-BR number (`parsePtBrMeasurement`) while
- * it is being typed: an optional minus, digits with points for grouping, then
- * at most one comma and its decimals ("1.000,00", "-0,"), then optionally an
- * exponent the parser reads too ("1,5e", "1,5e-", "1,5e-3"). Whether the points
- * are well placed is for the parser: a half-typed "1.0" must pass.
- */
 export function isPartialPtBrMeasurementInput(text: string): boolean {
   const exponentAt = text.search(/e/i);
   if (exponentAt < 0) return PARTIAL_PT_BR_MANTISSA.test(text);
@@ -180,7 +136,6 @@ export function isPartialPtBrMeasurementInput(text: string): boolean {
   );
 }
 
-/** A machine-formatted number ("12.5", "-0.003") with the pt-BR decimal comma. */
 export function withDecimalComma(text: string): string {
   return text.replace(".", ",");
 }
@@ -236,7 +191,6 @@ export function formatCalibrationValue(
   if (Array.isArray(value)) {
     const formatted = value
       .map((item) => formatCalibrationValue(item, options))
-      // With the decimal comma, "; " keeps "1,5; 2,3" readable as two values.
       .join(separatorOf(options) === "," ? "; " : ", ");
     return options.wrapArrays ? `[${formatted}]` : formatted;
   }

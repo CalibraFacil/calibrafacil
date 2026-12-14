@@ -65,7 +65,6 @@ describe('SettingsProvider sessions', () => {
     expect(result.current.sessions).toEqual([])
     expect(result.current.sessionsLoading).toBe(false)
 
-    // Retrying recovers.
     mocks.listSessions.mockResolvedValue({ data: [row('a')], error: null })
     act(() => result.current.retrySessions())
     await waitFor(() => expect(result.current.sessions).toHaveLength(1))
@@ -87,7 +86,6 @@ describe('SettingsProvider sessions', () => {
     act(() => {
       refresh = result.current.refreshSessions()
     })
-    // Mid-refetch: still the old list, no skeleton.
     expect(result.current.sessionsLoading).toBe(false)
     expect(result.current.sessions).toHaveLength(1)
 

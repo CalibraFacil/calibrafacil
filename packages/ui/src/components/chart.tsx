@@ -13,7 +13,6 @@ import * as RechartsPrimitive from "recharts";
 import { cn } from "../lib/utils";
 import { formatNumber } from "@calibra-facil/shared/format";
 
-// Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const;
 type ThemeName = keyof typeof THEMES;
 type ChartIndicatorStyle = CSSProperties &
@@ -92,7 +91,6 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
 
   return (
     <style
-      // react-doctor-disable-next-line react-doctor/no-danger -- CSS variables generated from developer-supplied ChartConfig (theme/color), never user input
       dangerouslySetInnerHTML={{
         __html: Object.entries(THEMES)
           .map(

@@ -3,11 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { MethodMeasurementModel as WireMethodMeasurementModel } from "@calibra-facil/schemas";
 import type { MethodMeasurementModel } from "../src/types";
 
-// Compile-time contract: the compiled (strongly typed) measurement model must
-// stay assignable to the wire shape owned by @calibra-facil/schemas — the
-// shape validated at the API boundary and persisted in the method jsonb
-// columns (packages/db re-exports it). If either side drifts, this function
-// stops compiling and check-types fails.
 function asWireModel(
   model: MethodMeasurementModel,
 ): WireMethodMeasurementModel {

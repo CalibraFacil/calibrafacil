@@ -75,9 +75,7 @@ export const originsGroup = defineGroup({
     }),
   },
   derive: (values) => ({
-    /** API_URL, else the development default, without a trailing slash. */
     apiBaseUrl: withoutTrailingSlashes(values.apiUrl ?? DEFAULT_API_URL),
-    /** APP_URL, else its older name WEB_URL, else the development default, without a trailing slash. */
     appBaseUrl: withoutTrailingSlashes(
       values.appUrl ?? values.webUrl ?? DEFAULT_APP_URL,
     ),

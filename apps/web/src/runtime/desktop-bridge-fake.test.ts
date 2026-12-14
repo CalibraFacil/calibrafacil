@@ -12,13 +12,6 @@ import {
   type OrganizationFixture,
 } from '../../e2e/desktop-bridge-fake'
 
-/**
- * The browser e2e suite fakes `window.calibraBridge`. The bridge table in
- * `@calibra-facil/contracts` is the surface; this holds the fake to it, so a
- * method added to the table, or a response whose shape changed, fails here
- * instead of surfacing as a confusing browser-test failure.
- */
-
 const organization: OrganizationFixture = {
   id: 'lab-1',
   name: 'Laboratório Central',
@@ -27,7 +20,6 @@ const organization: OrganizationFixture = {
   members: [{ role: 'admin' }],
 }
 
-/** Arguments for the methods that take some; the rest are called bare. */
 const sampleArguments: Partial<
   Record<DesktopBridgeInvokeMethod, readonly unknown[]>
 > = {

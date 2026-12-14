@@ -152,7 +152,6 @@ function openServiceOrderIntakePreview(order: ServiceOrderDetail) {
 }
 
 type ServiceOrderDetailPageProps = {
-  /** Opaque id from the URL. Never the serial. */
   publicId: string
   conflictReturn: SyncConflictReturnSearch
 }
@@ -199,7 +198,6 @@ function toDeliveryMethod(value: string): DeliveryMethod {
   }
 }
 
-/** Billing figures of an order that has a billing document. */
 function hasFinancialMetrics(status: ServiceOrderFinancialStatus) {
   return (
     status.billingDocument !== null &&
@@ -213,15 +211,6 @@ function hasFinancialMetrics(status: ServiceOrderFinancialStatus) {
   )
 }
 
-/**
- * Where billing stands, as ONE property in the rail ("Faturamento"), like
- * the calibration record: the status in plain text, the blocker or the
- * provider note as its detail. Neutral while the order is still in the lab's
- * hands (an order under evaluation has no price yet, so "Bloqueado" is
- * expected, not an alarm); toned only once billing is what the order waits
- * on (`matters`). The figures, once there is a billing document, are the
- * evidence's `ServiceOrderFinancialStatusBlock`.
- */
 export function ServiceOrderFinancialProperty({
   status,
   loading,
@@ -268,8 +257,6 @@ export function ServiceOrderFinancialProperty({
 
   const summary = serviceOrderFinancialStatusSummary(status)
   const detail = status.blockers[0]?.label ?? status.description
-  // The status already says it; repeating the same words under it was how
-  // "Pronto para faturar / Pronto para faturar" happened.
   const showDetail = Boolean(detail) && detail !== status.label
   const alarm =
     matters &&
@@ -301,12 +288,6 @@ export function ServiceOrderFinancialProperty({
   )
 }
 
-/**
- * What the order's document will charge, before it is billed: the quote's
- * items and each calibration at its price, with the warning when the quote may
- * already charge a calibration. "Enviar" issues the document with no draft, so
- * this is where the lab sees the lines. Nothing once the order is billed.
- */
 export function ServiceOrderBillingPreviewBlock({
   status,
 }: {
@@ -324,11 +305,6 @@ export function ServiceOrderBillingPreviewBlock({
   )
 }
 
-/**
- * The billing figures (em aberto, vencido, recebido), only once the order has
- * a billing document to count. Without one there is nothing to show beyond
- * the rail's "Faturamento" property.
- */
 export function ServiceOrderFinancialStatusBlock({
   status,
 }: {
@@ -343,7 +319,6 @@ export function ServiceOrderFinancialStatusBlock({
       title={t`Cobrança`}
       description={t`Atualizado em ${lastUpdateLabel}.`}
     >
-      {/* Three readouts, flat: no boxed cells. */}
       <dl className="flex flex-wrap gap-x-10 gap-y-3">
         <div>
           <dt className="text-muted-foreground text-sm">{t`Em aberto`}</dt>
@@ -382,14 +357,9 @@ export function ServiceOrderDetailPage({
   conflictReturn,
 }: ServiceOrderDetailPageProps) {
   const orderQuery = useServiceOrderDetailData(publicId)
-  // Finance is a cloud module: the status block shows whenever its call can
-  // run. An order created offline has no cloud identity yet, so the read would
-  // address an order the server has never seen.
   const hasFinancial = useAvailability(FINANCIAL_STATUS_OPERATIONS, {
     synced: serviceOrderCloudCommandTarget(orderQuery.data).synced,
   })
-  // Everything below the detail read still addresses the OS by its numeric id,
-  // which only exists once the detail has loaded.
   const numericId = orderQuery.data ? String(orderQuery.data.id) : null
   const financialStatusQuery = useServiceOrderFinancialStatusData({
     enabled: hasFinancial && numericId !== null,
@@ -433,9 +403,7 @@ function ServiceOrderDetailContent({
   publicId,
   conflictReturn,
 }: {
-  /** Numeric id — every mutation endpoint takes this. */
   id: string
-  /** Opaque id — used for the detail query key the mutations invalidate. */
   publicId: string
   order: ServiceOrderDetail
   showFinancialStatus: boolean
@@ -447,24 +415,10 @@ function ServiceOrderDetailContent({
 }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  /**
-   * What may run for this order from a desktop: intake documents, tags, service
-   * start, evaluation, quote sending, the Marca de Reparo, delivery and the
-   * delivery receipt. The blockers are connectivity and this order's own sync
-   * state — an order created offline has no cloud identity, and one with queued
-   * local edits would have the command decided against a stale server snapshot.
-   */
   const orderTarget = serviceOrderCloudCommandTarget(order)
-  /**
-   * For fetching a document that already exists. Still requires the order to
-   * have a cloud identity — there is nothing to fetch for one the server has
-   * never seen — but not a drained outbox, since a GET decides nothing.
-   */
   const documentReadTarget = { synced: orderTarget.synced }
   const evaluationAvailability = useOperationAvailability(
     'serviceOrders',
-    // Creating and revising an evaluation are both cloud-only, so they share one
-    // availability answer.
     'createEvaluation',
     orderTarget,
   )
@@ -478,9 +432,6 @@ function ServiceOrderDetailContent({
     'sendQuote',
     orderTarget,
   )
-  // Saving a quote draft, recording the execution and issuing the delivery
-  // document are online-only: gated like every other cloud command on
-  // this page.
   const saveQuoteAvailability = useOperationAvailability(
     'serviceOrders',
     'createQuote',
@@ -501,10 +452,6 @@ function ServiceOrderDetailContent({
     'generateIntakeDocument',
     orderTarget,
   )
-  // Reads of an already-generated document, not state transitions: they need
-  // a cloud identity and a connection, but not a clean outbox. Passing
-  // `orderTarget` would withhold an existing receipt because of an unrelated
-  // queued edit.
   const openIntakeAvailability = useOperationAvailability(
     'serviceOrders',
     'getIntakeDocumentPdf',
@@ -535,8 +482,6 @@ function ServiceOrderDetailContent({
     'getDeliveryDocumentPdf',
     documentReadTarget,
   )
-  // The parts catalog is a cloud read and does not depend on this order at
-  // all; offline the quote keeps its free-form part fallback.
   const materialCatalogAvailability = useOperationAvailability(
     'materials',
     'list',
@@ -613,15 +558,12 @@ function ServiceOrderDetailContent({
     serviceStart,
     order.serviceStartedAt,
   )
-  // "Registrar avaliação" with no diagnosis points at the field instead of
-  // refusing: the field is far from the rail, so it is focused and flagged.
   const diagnosisRef = useRef<HTMLTextAreaElement>(null)
   const [diagnosisFlagged, setDiagnosisFlagged] = useState(false)
   const pointAtDiagnosis = () => {
     setDiagnosisFlagged(true)
     diagnosisRef.current?.focus()
   }
-  // The e-mail log lives in the cloud: unavailable when the cloud is.
   const communicationsAvailability = useOperationAvailability(
     'serviceOrders',
     'listCommunications',
@@ -630,9 +572,6 @@ function ServiceOrderDetailContent({
     enabled: communicationsAvailability.available,
     id,
   })
-  // The repair seal (Marca de Reparo) + marca de selagem only apply to instruments
-  // subject to legal metrology. Show the editor only for those; for others,
-  // surface any already-recorded value read-only so history never disappears.
   const isSubjectToLegalMetrology = order.assetMetrologyRegime === 'LEGAL'
   const hasRepairMarkRecord = Boolean(
     order.inmetroRepairMarkNumber ||
@@ -644,30 +583,18 @@ function ServiceOrderDetailContent({
     () => buildServiceOrderStageAffordances(order),
     [order],
   )
-  // A closed evaluation shows its record; "Revisar avaliação" opens the form
-  // again. The revision dialog asks for a motivo, required once a quote has
-  // left the lab (the API refuses the revision without one then).
   const [revisingEvaluation, setRevisingEvaluation] = useState(false)
   const [evaluationRevisionOpen, setEvaluationRevisionOpen] = useState(false)
   const evaluationIsRecord =
     stageAffordances.evaluation !== 'editable' && !revisingEvaluation
-  // Once closed, saving goes through the dialog so the motivo is captured
-  // before the request. It is mandatory only after a quote left the lab (the API
-  // refuses the revision without one then); an order resting past the
-  // evaluation with no quote sent may explain the correction, not must.
   const evaluationIsRevision =
     stageAffordances.evaluation === 'record-revisable'
   const evaluationReasonRequired = evaluationRevisionNeedsReason(order)
-  // Same shape for the quote: a decided quote is a record until the operator
-  // asks for a new version. Creating one is already a first-class concept here
-  // (each save is a new version), so this only changes what is offered first.
   const [revisingQuote, setRevisingQuote] = useState(false)
   const quoteIsRecord =
     stageAffordances.quote !== 'editable' &&
     stageAffordances.quote !== 'locked' &&
     !revisingQuote
-  // While the customer decides, the sent version is the stage's evidence: a
-  // new version is a deliberate step, not a blank form beside it.
   const quoteAwaitingCustomer =
     stageAffordances.quote === 'editable' && latestQuote?.status === 'sent'
   const showQuoteEditor =
@@ -676,13 +603,6 @@ function ServiceOrderDetailContent({
     !showQuoteEditor &&
     (stageAffordances.quote === 'record-revisable' || quoteAwaitingCustomer)
 
-  /**
-   * A new version starts as a copy of the one it replaces, never blank.
-   * `totalApprovedCents` on the order is REPLACED by whichever quote is
-   * approved last, so a version listing only the newly-found part would quietly
-   * reduce the approved total to that part. Prefilling keeps a revision a full
-   * re-quote by default.
-   */
   function startQuoteRevision() {
     if (latestQuote?.items.length) {
       setQuoteItems(latestQuote.items.map(quoteDraftItemFromApiItem))
@@ -697,12 +617,6 @@ function ServiceOrderDetailContent({
     }
   }
 
-  /**
-   * Single error path for every action on this page. The API refuses actions the
-   * order's status doesn't allow; when that happens the page is usually showing
-   * a stale status, so the detail query is refetched as well as toasted — the
-   * view corrects itself instead of leaving the operator to guess.
-   */
   const reportActionError = (error: unknown, fallback: string) => {
     toast.error(serviceOrderActionErrorMessage(error, fallback))
     if (isServiceOrderLifecycleError(error)) {
@@ -712,13 +626,6 @@ function ServiceOrderDetailContent({
     }
   }
 
-  /**
-   * Single success path for the *cloud* commands on this page. The order is
-   * read local-first on desktop, so plain invalidation would re-read the
-   * pre-command row from SQLite and the status would appear not to have moved.
-   * Reconcile first; if the cache is still catching up, say so instead of
-   * implying the command failed.
-   */
   const settleCloudCommand = async (message: string) => {
     const result = await reconcileAfterCloudCommand(queryClient, [
       serviceOrderKeys.detail(publicId),
@@ -742,8 +649,6 @@ function ServiceOrderDetailContent({
         clientVisibleNotes: evaluationClientNotes || null,
         photos: [],
       }
-      // revisionReason only exists on the update schema; the create endpoint
-      // would reject the unknown key.
       if (latestEvaluation) {
         await calibraApi.serviceOrders.updateEvaluation({
           params: { id, evaluationId: latestEvaluation.id },
@@ -817,8 +722,6 @@ function ServiceOrderDetailContent({
 
   const startExecution = useMutation({
     mutationFn: async () => {
-      // The start endpoint (`/execution/start`): the finish endpoint refuses a
-      // body without the service performed and the result.
       await calibraApi.serviceOrders.startExecution({
         params: { id },
         body: { notes: executionTechnicalNotes || null },
@@ -831,8 +734,6 @@ function ServiceOrderDetailContent({
       })
       returnToSyncConflicts()
     },
-    // Starting before the quote is approved is refused by the API; without this
-    // the button simply did nothing.
     onError: (error) => {
       reportActionError(error, t`Não foi possível iniciar a execução`)
     },
@@ -854,8 +755,6 @@ function ServiceOrderDetailContent({
             quantity: item.quantity,
             unit: item.unit,
             unitPriceCents: item.unitPriceCents,
-            // Carry the catalog reference from the approved quote through to the
-            // execution items so it round-trips on save.
             materialId: item.materialId ?? null,
           })),
         },
@@ -1033,14 +932,11 @@ function ServiceOrderDetailContent({
   }
 
   function clearQuoteItemMaterial(itemId: string) {
-    // Keep the typed description; only the catalog binding is reset.
     updateQuoteItem(itemId, { materialId: null })
   }
 
   const execution = order.execution
 
-  // The machine decides: only an order ready for pickup can be delivered, so
-  // delivered, closed and canceled orders all disable "Registrar entrega".
   const canDeliverOrder = SERVICE_ORDER_MACHINE.canTransition(
     order.status,
     'deliver',
@@ -1051,7 +947,6 @@ function ServiceOrderDetailContent({
     () => buildServiceOrderCommunications(communicationsQuery.data?.data ?? []),
     [communicationsQuery.data],
   )
-  // One list: the order's events and the e-mails sent to the customer.
   const timelineEvents = useMemo(
     () =>
       mergeServiceOrderActivity(
@@ -1063,14 +958,10 @@ function ServiceOrderDetailContent({
       ),
     [order.events, communicationsQuery.data, communications.events],
   )
-  // Billing is what the order waits on once the work is done.
   const billingMatters =
     order.status === 'ready_for_pickup' ||
     order.status === 'delivered' ||
     order.status === 'closed'
-  // The one primary: the command legal now for this role (the machine bounds
-  // it, the role's permissions gate it). A stage command commits the form of
-  // its stage, which the page opens on.
   const primaryAction = buildServiceOrderPrimaryAction(order, can)
   const railCommand =
     primaryAction.kind === 'stage-command' ? primaryAction.command : null
@@ -1081,9 +972,6 @@ function ServiceOrderDetailContent({
       case 'none':
         return null
       case 'open-calibration':
-        // DOM-02 — REQ-DOM-REP-001/002: this order waits for a calibration (or
-        // its repair needs one afterward). Open it pre-filled with the OS's
-        // customer + asset (and record the back-link on the job).
         return (
           <PrimaryCommandButton
             {...blockedBy(primaryAction.disabledReason)}
@@ -1121,7 +1009,6 @@ function ServiceOrderDetailContent({
               <RailCommand
                 availability={evaluationAvailability}
                 disabledReason={primaryAction.disabledReason}
-                // A missing diagnosis is an input to give, not a refusal.
                 {...(diagnosis.trim()
                   ? {}
                   : {
@@ -1205,8 +1092,6 @@ function ServiceOrderDetailContent({
         header={
           <ServiceOrderRecordHeader
             order={order}
-            // The documents (receipt, tag) and "Registrar NC" are secondary:
-            // they live in the "⋯" panel; the primary is in the rail.
             actions={[
               ...documentActions([
                 {
@@ -1283,12 +1168,9 @@ function ServiceOrderDetailContent({
         phoneBar={primaryButton !== null}
       >
         <RecordStages
-          // A status change opens the stage the order moved to.
           key={order.status}
           label={t`Etapas da OS`}
           stages={stageTabs}
-          // Open on the stage the lab works on next (never a locked one); an
-          // order with no next stage opens where it rests.
           defaultValue={initialWorkflowTab(order)}
           panels={{
             evaluation: evaluationIsRecord ? (
@@ -1338,8 +1220,6 @@ function ServiceOrderDetailContent({
               </RecordSection>
             ) : (
               <RecordSection
-                // The tab is the heading and the rail says what to do: only a
-                // re-edit needs a word of its own.
                 description={
                   latestEvaluation
                     ? t`Edite a avaliação já registrada para esta OS.`
@@ -1347,8 +1227,6 @@ function ServiceOrderDetailContent({
                 }
               >
                 <div className="flex flex-col gap-4">
-                  {/* items-start, not items-end: the fields line up on their
-                      labels; the save button opts into the bottom edge. */}
                   <div className="flex flex-wrap items-start gap-3">
                     <div className="w-[220px] space-y-2">
                       <Label htmlFor="service-start-date">
@@ -1379,8 +1257,6 @@ function ServiceOrderDetailContent({
                         className="bg-background tabular-nums appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
                       />
                     </div>
-                    {/* Its own endpoint, so its own save — shown only once
-                        the value differs from what is stored. */}
                     {serviceStartDirty ? (
                       <ActionAvailabilityGate
                         availability={serviceStartAvailability}
@@ -1508,9 +1384,6 @@ function ServiceOrderDetailContent({
                       {t`Calibração após reparo`}
                     </label>
                   </div>
-                  {/* The first evaluation is the page's next step: its
-                      command is the rail's primary. A later save (or a
-                      revision) keeps its button here. */}
                   {railCommand === 'evaluate' ? null : (
                     <div className="flex flex-wrap justify-end gap-2">
                       {revisingEvaluation ? (
@@ -1552,7 +1425,6 @@ function ServiceOrderDetailContent({
               <>
                 {showQuoteEditor ? (
                   <RecordSection
-                    // "Orçamento" is the tab; a new version says so.
                     title={
                       revisingQuote ? t`Nova versão do orçamento` : undefined
                     }
@@ -1648,8 +1520,6 @@ function ServiceOrderDetailContent({
                             </Button>
                           )}
                         </ActionAvailabilityGate>
-                        {/* Sending the draft is the rail's primary when it is
-                            the page's next step; otherwise it stays here. */}
                         {railCommand === 'send-quote'
                           ? null
                           : draftQuotes.map((quote) => (
@@ -1776,7 +1646,6 @@ function ServiceOrderDetailContent({
                 {null}
               </RecordSection>
             ) : (
-              // The tab names the stage and the rail says what to do next.
               <RecordSection>
                 <div className="flex flex-col gap-4">
                   {execution ? (
@@ -1786,8 +1655,6 @@ function ServiceOrderDetailContent({
                           {formatDateTime(execution.startedAt)}
                         </span>
                       </StageRecordField>
-                      {/* An open execution has no result yet: the tab's
-                          caption already says "Em andamento". */}
                       {execution.result && execution.finishedAt ? (
                         <StageRecordField label={t`Resultado`}>
                           {EXECUTION_RESULT_LABELS[execution.result] ??
@@ -1888,9 +1755,6 @@ function ServiceOrderDetailContent({
                     />
                     {t`Encaminhar para calibração após o reparo`}
                   </label>
-                  {/* Finishing is the rail's primary when it is the page's
-                      next step; a repair that also waits on its calibration
-                      (the rail opens the calibration) finishes here. */}
                   {railCommand === 'finish-execution' ||
                   !execution ||
                   execution.finishedAt ? null : (
@@ -2079,7 +1943,6 @@ function ServiceOrderDetailContent({
                       )}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {/* Registering the delivery is the rail's primary. */}
                       {railCommand === 'deliver' || !canDeliverOrder ? null : (
                         <ActionAvailabilityGate
                           availability={deliverAvailability}
@@ -2181,16 +2044,10 @@ function issueQuoteLabel(version: number) {
   return t`Emitir v${version}`
 }
 
-/** A blocked command carries its reason (role, missing input). */
 function blockedBy(disabledReason: string | undefined) {
   return disabledReason ? { disabledReason } : {}
 }
 
-/**
- * The rail's primary for a cloud command: blocked with its reason (role,
- * missing input) or, when the command cannot run right now (connectivity,
- * this order's sync state), disabled with the availability tooltip.
- */
 function RailCommand({
   availability,
   disabledReason,
@@ -2201,7 +2058,6 @@ function RailCommand({
 }: {
   availability: OperationAvailability
   disabledReason: string | undefined
-  /** The command waits for an input on the page; a click points at it. */
   missingInput?: { reason: string; onPoint: () => void }
   pending: boolean
   onClick: () => void
@@ -2239,11 +2095,6 @@ type ServiceOrderDocumentAction = {
   onSelect: () => void
 }
 
-/**
- * The intake receipt and the instrument tag as items of the header's "⋯"
- * panel. An unavailable action stays listed, dimmed, with the reason read
- * after its name.
- */
 function documentActions(
   actions: ServiceOrderDocumentAction[],
 ): ActionPanelAction[] {

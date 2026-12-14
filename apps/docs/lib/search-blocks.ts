@@ -7,18 +7,10 @@ import type { Block } from "./search-rank";
 import { source } from "./source";
 import { docsStrings } from "./translations";
 
-// The search index of one language of the docs (each language has its own:
-// app/search-index.json, app/(en)/en/search-index.json): one block per page title, description,
-// heading and paragraph, built at export time (app/search-index.json/route.ts)
-// and ranked in the browser (lib/search-rank.ts). The block ids and urls are
-// the ones fumadocs' own search index uses (`<page>`, `<page>-<n>`,
-// `<page>#<heading>`), without the search engine around them.
-
 function isName(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
 }
 
-/** The trail of a page: the docs' name, its section and its folders. */
 function breadcrumbsOf(pageUrl: string, lang: Lang): string[] {
   const tree = source.getPageTree(lang);
   const path = findPath(
@@ -45,8 +37,6 @@ export function buildSearchBlocks(lang: Lang): Block[] {
     });
     let next = 0;
     const nextId = () => `${id}-${next++}`;
-    // The description is the first text block (`<page>-0`): the ranking
-    // weighs it as one.
     if (page.data.description) {
       blocks.push({
         id: nextId(),
@@ -79,13 +69,6 @@ export function buildSearchBlocks(lang: Lang): Block[] {
   return blocks;
 }
 
-/**
- * Each card of the landing page's path chooser as a page of its own: the card's
- * title, its text as the description, its link as the url ("Hospedar o seu
- * próprio" → the deployment guide, which lives in the repository). The ids
- * start with `card:`: the card is not a page of the docs, and a card that
- * leads to a page already listed is dropped (lib/search-client.ts).
- */
 function landingCardBlocks(lang: Lang): Block[] {
   const mdx = readFileSync(
     join(process.cwd(), "content", "docs", landingFile(lang)),
@@ -116,8 +99,6 @@ function landingCardBlocks(lang: Lang): Block[] {
         ...(external && { external }),
       },
     );
-    // What the card is searched by besides its words: a block of the card that
-    // counts for its ranking and is never listed (`hidden`).
     if (card.keywords) {
       blocks.push({
         id: `${id}-keywords`,

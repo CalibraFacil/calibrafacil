@@ -77,12 +77,6 @@ type DesktopStubs = {
   >;
 };
 
-/**
- * Throw-stubs for the `cloud-only` endpoints of every group, labelled by each
- * definition's `desktopLabel`. Local-first methods are not stubbed here: the
- * client supplies them (typically the group's own client over the desktop
- * transport).
- */
 function desktopEndpointStubs(): DesktopStubs {
   const stubs: Record<string, Record<string, () => Promise<never>>> = {};
   for (const [namespace, group] of Object.entries(ENDPOINT_GROUPS)) {
@@ -104,7 +98,7 @@ function desktopEndpointStubs(): DesktopStubs {
 function asDesktopStubs<TStubs>(
   stubs: Record<string, Record<string, () => Promise<never>>>,
 ): TStubs {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- the stub keys of each namespace are exactly the cloud-only entries of its group, which is what the registry (derived from the same groups) classifies as cloud-only; the single trust point tying the runtime object to `DesktopStubs`.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return stubs as TStubs;
 }
 
@@ -196,8 +190,6 @@ export function createDesktopApiClient(
     ...stubs,
     units: {
       ...stubs.units,
-      // The reads degrade to what the local session knows (or to nothing);
-      // managing units and assignments is online-only.
       async getDashboardUnits() {
         const session = await getLocalSessionSnapshot();
         return buildDesktopUnitsResponse(session.data);
@@ -213,8 +205,6 @@ export function createDesktopApiClient(
       },
     },
     customerGroups: {
-      // Customer groups are a cloud-only lab feature; desktop/offline can't
-      // provision CLIENT orgs. Reads degrade to empty, writes are unsupported.
       ...stubs.customerGroups,
       async list() {
         return { data: [] };
@@ -231,14 +221,11 @@ export function createDesktopApiClient(
         return desktopFinanceAccess();
       },
     },
-    // Self-serve activation is a cloud concern: a desktop install is reached by
-    // a laboratory that already has an account.
     sso: {
       ...stubs.sso,
       async getProviders() {
         return desktopSsoSettings();
       },
-      // The desktop signs in through its own flow: no one-button SSO.
       async instanceProvider() {
         return { provider: null };
       },
@@ -251,7 +238,6 @@ export function createDesktopApiClient(
     },
     entityLabels: {
       ...stubs.entityLabels,
-      // No record labels offline: the links render without one.
       async getNonConformance() {
         return null;
       },
@@ -264,7 +250,6 @@ export function createDesktopApiClient(
     },
     certificateNumbering: {
       ...stubs.certificateNumbering,
-      // The desktop shows the default profile; it never reads or writes the real one.
       async getProfile() {
         return desktopCertificateNumberingProfile();
       },
@@ -310,8 +295,6 @@ export function createDesktopApiClient(
         return {
           ...desktopNotificationPreferences(),
           ...body,
-          // Mirror the server-side schema defaults (inApp/email default true)
-          // that zValidator would apply before echoing the preferences back.
           preferences: Object.fromEntries(
             Object.entries(body.preferences ?? {}).map(([key, value]) => [
               key,
@@ -340,29 +323,19 @@ export function createDesktopApiClient(
     },
     customers: {
       ...stubs.customers,
-      // Read-through from the local mirror: the local server answers the
-      // definitions' own response schemas (`apps/local-server/src/contract.test.ts`).
       list: localCustomers.list,
       get: localCustomers.get,
     },
     assets: {
       ...stubs.assets,
-      // Read-through from the local mirror, and the offline intake stub: the
-      // local server answers the definitions' own response schemas
-      // (`apps/local-server/src/contract.test.ts`).
       list: localAssets.list,
       create: localAssets.create,
       get: localAssets.get,
     },
-    // Read-through from the local mirror: the local server answers the
-    // definition's own response schema (`apps/local-server/src/contract.test.ts`).
     assetTypes: { list: localAssetTypes.list },
     environmentalLimits: {
       ...stubs.environmentalLimits,
-      // Read-through from the local mirror (`apps/local-server/src/contract.test.ts`).
       effective: localEnvironmentalLimits.effective,
-      // The limits of the active unit come from the session snapshot, not
-      // from a local-server route.
       async list() {
         const session = await getLocalSessionSnapshot();
         const activeUnitId = session.data?.permissions.activeUnitId ?? null;
@@ -382,7 +355,6 @@ export function createDesktopApiClient(
         };
       },
     },
-    // Opening an account happens on the cloud, before any desktop shell exists.
     integrations: {
       ...stubs.integrations,
       async list() {
@@ -390,9 +362,6 @@ export function createDesktopApiClient(
       },
     },
     materials: {
-      // Material catalog is cloud-only in v1; the desktop SO flow keeps the
-      // free-form part-item fallback. Reads degrade to empty, writes are
-      // unsupported offline.
       ...stubs.materials,
       async list() {
         return {
@@ -403,31 +372,23 @@ export function createDesktopApiClient(
     },
     methods: {
       ...stubs.methods,
-      // Read-through from the local mirror: the local server answers the
-      // definitions' own response schemas (`apps/local-server/src/contract.test.ts`).
       list: localMethods.list,
       get: localMethods.get,
     },
     standards: {
       ...stubs.standards,
-      // Read-through from the local mirror: the local server answers the
-      // definitions' own response schemas (`apps/local-server/src/contract.test.ts`).
       list: localStandards.list,
       get: localStandards.get,
       listCompositionProfiles: localStandards.listCompositionProfiles,
     },
     jobs: {
       ...stubs.jobs,
-      // Plain text, cloud-only (the desktop prints through its own bridge).
       async getLabelCommands() {
         throw desktopUnsupportedError(
           "Geração de comandos da etiqueta",
           "web-api",
         );
       },
-      // The offline reads and the field-capture saves go to the local server,
-      // which answers the definitions' own response schemas
-      // (`apps/local-server/src/contract.test.ts`).
       list: localJobs.list,
       get: localJobs.get,
       saveExecution: localJobs.saveExecution,
@@ -435,16 +396,8 @@ export function createDesktopApiClient(
     },
     serviceOrders: {
       ...stubs.serviceOrders,
-      // The offline reads and the intake command go to the local server, which
-      // answers the definitions' own response schemas
-      // (`apps/local-server/src/contract.test.ts`).
       list: localServiceOrders.list,
       get: localServiceOrders.get,
-      /**
-       * Desktop resolves the route id against the local store. The local id is
-       * already opaque, so an offline-created OS — which has no cloud publicId
-       * until it syncs — stays reachable by the same URL shape.
-       */
       getByPublicId: ({ params }) =>
         localServiceOrders.get({ params: { id: params.publicId } }),
       create: localServiceOrders.create,
@@ -454,11 +407,6 @@ export function createDesktopApiClient(
         return getLocalSessionSnapshot();
       },
       async reconcile() {
-        // Push-then-pull, awaited and unthrottled — the caller is holding a
-        // just-succeeded cloud command and needs the local cache to catch up
-        // before the next read. Deliberately does not throw: the command
-        // already happened, and surfacing a sync failure as an action failure
-        // would be a lie.
         try {
           const response = await fetchImpl(
             new URL("/api/local/sync/push", options.baseUrl),
@@ -533,7 +481,6 @@ export function createDesktopApiClient(
         );
 
         if (response.status === 422) {
-          // The desktop asks for the reason (readings are being discarded): say so.
           const answer: unknown = await response.json().catch(() => null);
           const message =
             answer !== null &&
@@ -813,14 +760,6 @@ const HYBRID_LOCAL_METHOD_POLICIES: readonly DataPolicy[] = [
   "local-only",
 ];
 
-/**
- * Composes the desktop hybrid client from `calibraApiPolicyRegistry` — the
- * single place a method's offline availability is declared. Per namespace:
- * `local-first-read-through-sync` methods get the read-through wrapper,
- * `local-command-sync` / `local-only` methods route to the local adapter, and
- * everything else keeps the cloud implementation. Reclassifying a method in
- * the registry is all it takes to reroute it here.
- */
 export function composeDesktopHybridApi(
   cloud: CalibraApi,
   local: CalibraApi,
@@ -858,7 +797,6 @@ function assignHybridNamespace<TNamespace extends CalibraApiNamespace>(
   );
 
   if (readThroughMethods.length === 0 && localMethods.length === 0) {
-    // Cloud-only namespace: keep the cloud implementation untouched.
     return;
   }
 
@@ -930,7 +868,6 @@ async function hasBootstrappedLocalCache(localApi: CalibraApi) {
 
 function isDesktopOfflineError(error: unknown) {
   if (!(error instanceof Error)) return false;
-  // The cloud transport already turned a dropped request into this error.
   if (isNetworkFailure(error)) return true;
 
   return /fetch|network|failed to fetch|load failed|connection|err_/i.test(

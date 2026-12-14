@@ -1,24 +1,3 @@
-/**
- * ActionPanel: the Raycast-style list of every action legal on a record or a
- * row (spec §3.8 "Row actions", §4 "`⋯` action panel").
- *
- * - The primary action comes first and runs on Enter as soon as the panel
- *   opens (the cmdk list highlights it).
- * - A search field filters the actions; each one shows its shortcut, which
- *   also runs it while the panel is open (and, with `bindShortcuts`, from
- *   anywhere on the page). A shortcut always needs ⌘/Ctrl or Alt: a bare
- *   letter would fire from anywhere on the page (spec §2.1 and §7.2: single
- *   keys never approve, cancel or delete), so it is neither bound nor shown.
- *   A destructive action is never bound from outside the open panel.
- * - An action the user cannot run now stays listed, dimmed, with the reason
- *   ("Exige aprovador diferente do executor") read with it: never a silent
- *   omission, never a silent disable. Choosing it does nothing.
- * - Destructive actions go last, in critical text (spec §4).
- *
- * The panel never confirms: a regulated action opens its own confirmation
- * (reason, typed confirmation, signature) from `onSelect`.
- */
-
 import { t } from "@lingui/core/macro";
 import { EllipsisIcon } from "lucide-react";
 import {
@@ -56,61 +35,37 @@ export type ActionPanelAction = {
   id: string;
   label: string;
   icon?: ReactNode;
-  /**
-   * Key binding shown at the right and honoured while the panel is open. Must
-   * include `mod` or `alt`; a plain-letter shortcut is ignored (and not shown).
-   */
   shortcut?: Shortcut;
   onSelect: () => void;
-  /** Present = unavailable now; the reason is shown and read with the item. */
   disabledReason?: string;
-  /** Irreversible or removing: listed last, in critical text. */
   destructive?: boolean;
-  /** Group heading ("Documentos", "Qualidade"). Ungrouped items come first. */
   section?: string;
-  /** Extra search terms. */
   keywords?: ReadonlyArray<string>;
 };
 
 export type ActionPanelProps = {
   actions: ReadonlyArray<ActionPanelAction>;
-  /** The action Enter runs: listed first with a ↵ hint. */
   primaryId?: string;
-  /** Accessible name of the list and the default trigger's label. Default "Ações". */
   label?: string;
-  /** Trigger element (rendered by the popover trigger). Default: a "⋯" icon button. */
   trigger?: ReactElement;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Opens the panel from anywhere on the page (e.g. `{ key: "k", mod: true }` on a peek). */
   hotkey?: Shortcut;
-  /**
-   * Honour the actions' shortcuts while the panel is closed too (modified
-   * shortcuts of non-destructive actions only).
-   */
   bindShortcuts?: boolean;
-  /** Search placeholder. Default "Buscar ações…". */
   placeholder?: string;
   align?: "start" | "center" | "end";
   side?: "top" | "bottom" | "left" | "right";
   className?: string;
-  /**
-   * Draws no keyboard hints: no `↵` / shortcut tokens on the rows and no key
-   * footer. The shortcuts still work; the screen-reader text stays. For a
-   * surface whose design leaves key hints out (the ⌘K palette flow).
-   */
   hideShortcuts?: boolean;
 };
 
-/** Only a shortcut with ⌘/Ctrl or Alt may run an action: never a bare key. */
 function isBindable(shortcut: Shortcut | undefined): shortcut is Shortcut {
   return (
     shortcut !== undefined && (shortcut.mod === true || shortcut.alt === true)
   );
 }
 
-/** Primary first, then ungrouped, then sections in order, destructive last. */
 function orderActions(
   actions: ReadonlyArray<ActionPanelAction>,
   primaryId: string | undefined,
@@ -204,8 +159,6 @@ export function ActionPanel({
   });
 
   const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // Inside the panel, plain letters are search text: only modified
-    // shortcuts (⌘E, Alt+R) run an action.
     if (!hasCommandModifier(event)) return;
     const action = findByShortcut(event);
     if (action === undefined) return;
@@ -336,7 +289,7 @@ export function ActionPanel({
                 <Kbd>↵</Kbd> {t`executar`}
               </span>
               <span className="flex items-center gap-1.5">
-                {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- the key's name, printed on the keyboard */}
+                {/* oxlint-disable-next-line calibra/no-unlocalized-strings */}
                 <Kbd>Esc</Kbd> {t`fechar`}
               </span>
             </div>

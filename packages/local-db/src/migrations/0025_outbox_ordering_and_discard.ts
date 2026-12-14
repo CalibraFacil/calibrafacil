@@ -1,21 +1,3 @@
-// Per-aggregate ordering, dependents that wait, and audited discards (roadmap 2 E1).
-// Everything is additive: no queued event is touched, so a build that upgrades with
-// pending, failed, dead or conflicting events keeps every one of them.
-//
-// - `outbox.blocked_by_event_id` / `blocked_at`: the event this one waits for (an earlier edit
-//   of the same record, or its parent) that was refused for good or is in conflict. A blocked
-//   event is still `pending`/`failed`; it is only not selected until the blocker is resolved
-//   (`recomputeBlockedOutbox`, run on every start of a push and after every decision).
-// - `outbox.discarded_by` / `discard_reason`: who gave an event up and why. `discarded_at`
-//   already exists (migration 0021). The event row stays in `domain_events` as the trace.
-// - `sync_conflicts.resolved_by` / `resolution_reason`: the same for a conflict. The new status
-//   `discarded_by_user` replaces `ignored`, which older builds wrote while marking the change
-//   `synced` although the cloud never received it; those rows keep the old status as history.
-// - `sync_aggregate_versions`: the version the cloud last confirmed for an aggregate, which
-//   the next event of that aggregate sends as its expected version. A row only exists after a
-//   cloud that speaks versions acknowledged an event, so an upgraded desktop starts empty and
-//   sends no expectation for rows it did not create (read as legacy by the cloud).
-// - Indexes for the per-aggregate scan the selection does.
 export const migration0025OutboxOrderingAndDiscard = {
   id: 25,
   name: "outbox_ordering_and_discard",

@@ -41,8 +41,6 @@ ORDER BY name ASC
     data: rows.map((row) => ({
       id: row.remote_id ?? stableLocalNumericId(row.id),
       name: row.name,
-      // Rows pulled before the slug was mirrored keep the local id until the
-      // next sync refreshes them.
       slug: row.slug ?? row.id,
       description: row.description,
       definition: parseJson(row.specifications_schema_json) ?? [],

@@ -1,21 +1,3 @@
-/**
- * `GET /api/v2/reports/consolidated/*` built raw `sql` fragments that handed a
- * `Date` straight to postgres-js, which rejects it: every call answered 500.
- * The period bounds now go through the typed column comparison, as the lab-side
- * consolidated report does. Each endpoint is covered with seeded data, and with
- * the cross-laboratory negative: laboratory A's key never sees laboratory B's
- * numbers, and cannot name B's unit to read it.
- *
- *   REQ-Q37-1  executive-overview answers 200 with the counts of the key's
- *              laboratory (pending, approved, rejected, overdue, expiring
- *              standards, units, at-risk units) and the per-unit highlights.
- *   REQ-Q37-2  comparison answers 200 with one row per unit, each with its own
- *              counts, rate and health.
- *   REQ-Q37-3  Another laboratory's jobs and standards never reach the numbers,
- *              and a `unitIds` filter naming another laboratory's unit selects
- *              nothing.
- *   REQ-Q37-4  Every period (7d, 30d, 90d, month) answers 200.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -125,12 +107,6 @@ type World = {
   bUnitId: number;
 };
 
-/**
- * Laboratory A, unit Matriz: an approved job, a rejected job, a draft job past
- * its due date, and a standard whose calibration expires in 5 days. Unit
- * Filial: one approved job. Laboratory B: five approved jobs and an expiring
- * standard, which must never show up for A's key.
- */
 async function seedWorld(): Promise<World> {
   const a = await seedBillingLab("lab-a");
   const b = await seedBillingLab("lab-b");
@@ -160,7 +136,7 @@ async function seedWorld(): Promise<World> {
     .where(eq(referenceStandard.id, expiringA));
 
   for (const n of [1, 2, 3, 4, 5]) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- few sequential inserts.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     await seedJob(b, b.unitId, `CAL-B-000${n}`, "APPROVED");
   }
   const expiringB = await seedStandard({
@@ -256,7 +232,6 @@ describe("public API v2: consolidated reports (Q37)", () => {
   it("REQ-Q37-3: another laboratory's numbers never reach the key, and its unit id selects nothing", async () => {
     const w = await seedWorld();
 
-    // B has five approved jobs and an expiring standard: none of it is A's.
     const overview = objectOf(
       await dataOf(
         await get(w.keyA, "/reports/consolidated/executive-overview"),
@@ -265,7 +240,6 @@ describe("public API v2: consolidated reports (Q37)", () => {
     expect(objectOf(overview.metrics).approvedInPeriod).toBe(2);
     expect(objectOf(overview.metrics).expiringStandards).toBe(1);
 
-    // Naming B's unit narrows A's selection to nothing.
     const foreign = await get(
       w.keyA,
       `/reports/consolidated/executive-overview?unitIds=${w.bUnitId}`,
@@ -286,7 +260,6 @@ describe("public API v2: consolidated reports (Q37)", () => {
     expect(foreignComparison.status).toBe(200);
     expect(await dataOf(foreignComparison)).toEqual([]);
 
-    // A's own unit filter still works.
     const own = objectOf(
       await dataOf(
         await get(
@@ -306,7 +279,7 @@ describe("public API v2: consolidated reports (Q37)", () => {
     const w = await seedWorld();
     for (const period of ["7d", "30d", "90d", "month"]) {
       for (const endpoint of ["executive-overview", "comparison"]) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- eight sequential requests.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         const response = await get(
           w.keyA,
           `/reports/consolidated/${endpoint}?period=${period}`,

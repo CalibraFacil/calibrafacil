@@ -1,7 +1,6 @@
 /// <reference types="@calibra-facil/i18n/po" />
 import type { Locale } from "@calibra-facil/i18n/locales";
 
-/** `@calibra-facil/ui`'s own catalog; each app loads it next to its own. */
 const catalogs = {
   "pt-BR": () => import("./pt-BR.po"),
   en: () => import("./en.po"),

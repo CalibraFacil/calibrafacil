@@ -143,7 +143,6 @@ describe("Better Auth route allowlist (P0-1)", () => {
       const routes = listAllowedAuthRoutes(surface);
       expect(new Set(routes).size).toBe(routes.length);
     }
-    // The portal is a strict subset of the lab surface.
     const lab = new Set(listAllowedAuthRoutes("lab"));
     for (const route of listAllowedAuthRoutes("portal")) {
       expect(lab.has(route), route).toBe(true);

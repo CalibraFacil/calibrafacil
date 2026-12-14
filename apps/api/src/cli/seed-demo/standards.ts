@@ -60,9 +60,7 @@ type StandardSpec = {
   model: string;
   certificateNumber: string;
   calibratedBy: string;
-  /** Days before "now" the standard was calibrated. */
   calibratedDaysAgo: number;
-  /** Days from "now" until the calibration lapses (the dashboard watches 30). */
   validForDays: number;
   certifiedValues?: readonly CertifiedValue[];
   channels?: readonly Channel[];
@@ -72,8 +70,6 @@ type StandardSpec = {
   drift?: number;
 };
 
-// OIML R 111-1 maximum permissible errors, E2 class, in milligrams. The expanded
-// uncertainty on a certificate is taken as mpe/3 (k = 2), as is common practice.
 const E2_MPE_MG: ReadonlyArray<readonly [string, number, number]> = [
   ["1 mg", 0.001, 0.006],
   ["2 mg", 0.002, 0.006],
@@ -96,7 +92,6 @@ const E2_MPE_MG: ReadonlyArray<readonly [string, number, number]> = [
   ["1 kg", 1000, 1.6],
 ];
 
-/** Fixed, small conventional-mass corrections (g per g of nominal) so values differ from nominal. */
 const CORRECTION_PATTERN = [
   0.00000012, -0.00000008, 0.00000015, -0.00000005, 0.0000001, -0.00000011,
   0.00000007,
@@ -370,7 +365,6 @@ const SPECS: readonly StandardSpec[] = [
 
 export type StandardIds = Map<StandardKey, number>;
 
-/** Registers the reference standards through the real route. */
 export async function seedStandards(ctx: SeedContext): Promise<StandardIds> {
   const ids: StandardIds = new Map();
   for (const spec of SPECS) {

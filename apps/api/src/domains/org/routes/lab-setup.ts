@@ -27,7 +27,6 @@ import { orgDb } from "../../../lib/org-db";
 import { mount } from "../../../lib/endpoint-mount";
 import { resolveTrustedAppUrl } from "../trusted-app-url";
 
-/** The ways a claim can go on when the passkey is not used. */
 const CLAIM_FALLBACK_METHODS = ["magic_link", "email_otp"] as const;
 
 function tokenStatusHttpCode(status: string) {
@@ -42,7 +41,6 @@ function tokenStatusHttpCode(status: string) {
   return 400;
 }
 
-/** Setup mail could not be sent: the auth service answered with a failure. */
 function setupDeliveryFailed(message: string) {
   return new DomainError({
     code: "lab_setup_delivery_failed",
@@ -81,8 +79,6 @@ mount(
     const validation = await validateLabAccountSetupToken(rawToken);
 
     if (!validation.ok) {
-      // A refused token answers 400, 404 or 410 with the metadata body: statuses
-      // the definition (200) does not describe.
       return c.json(
         {
           status: validation.status,
@@ -254,10 +250,6 @@ mount(
     }
 
     try {
-      // The token names the laboratory (validated above): the membership, the
-      // invitation and the token are tenant rows of THAT laboratory, so the claim
-      // is one transaction that names it. A claim of a token from another
-      // laboratory's invitation cannot see or touch this laboratory's rows.
       const laboratory = orgDb(validation.token.organizationId);
       await laboratory.transaction(async (tx) => {
         if (!validation.token.hasMembership) {

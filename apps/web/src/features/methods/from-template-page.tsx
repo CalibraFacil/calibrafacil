@@ -58,30 +58,13 @@ import {
 } from './components/wizard-stepper'
 import type { FromTemplateSearch } from './from-template-search'
 
-/**
- * "Criar método a partir de modelo" — the 3-step adoption wizard.
- *
- * Compliance (design §3): catalog cards have NO adopt affordance (only "Revisar
- * contexto"), so adoption is only reachable THROUGH the mandatory context screen;
- * adoption creates a DRAFT (never published, never accredited); the three
- * acknowledgements are required and recorded; acknowledging is explicitly NOT the
- * lab's §7.2.1.5 verification.
- *
- * The active step and the selected template are derived from the `search` prop
- * (URL search params), NOT from local state. Transitions call `navigate` so
- * browser-back walks the wizard steps (REQ-FTPL-004).
- */
 export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
   const navigate = useNavigate()
   const { data: templates, isLoading, error } = useMethodTemplatesData()
 
-  // Derive the active step from search param. Default to 'catalog'.
-  // REQ-FTPL-001 / REQ-FTPL-002: absent or unknown → 'catalog'.
   const rawStep = search.step
   const templateParam = search.template ?? null
 
-  // REQ-FTPL-005: if step is context/confirm but template is missing or
-  // doesn't match a loaded template, fall back to catalog.
   const selected =
     templates?.find((entry) => entry.templateKey === templateParam) ?? null
 
@@ -95,12 +78,9 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
   const { data: assetTypesData } = useQuery(assetTypesQueryOptions())
   const assetTypes = assetTypesData?.data ?? []
 
-  // Derived (NO useEffect): the slug default + the user's optional override.
   const slugResolvedAssetTypeId =
     assetTypes.find((type) => type.slug === selected?.assetTypeSlug)?.id ?? null
 
-  // Navigate forward — push a new history entry (REQ-FTPL-004 requires push,
-  // not replace, so that browser-back returns to the previous step).
   const goToStep = (
     newStep: FromTemplateStepKey,
     templateKey?: string | null,
@@ -114,7 +94,6 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
     })
   }
 
-  // REQ-FTPL-003: clicking "Revisar contexto" navigates to context step.
   const openContext = (entry: MethodTemplateCatalogEntry) => {
     navigate({
       to: '/dashboard/methods/from-template',
@@ -122,7 +101,6 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
     })
   }
 
-  // REQ-FTPL-006: stepper step-select navigates to that step's search params.
   const handleStepSelect = (clickedStep: FromTemplateStepKey) => {
     if (clickedStep === 'catalog') {
       navigate({
@@ -165,7 +143,6 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
         title={t`Novo método a partir de modelo`}
         description={t`Modelos curados, fundamentados em guias publicados. Cada modelo entra como RASCUNHO e exige a verificação do seu laboratório antes do uso.`}
       />
-      {/* REQ-FTPL-006: completed steps are clickable via handleStepSelect */}
       <WizardStepper current={step} onStepSelect={handleStepSelect} />
 
       {step === 'catalog' ? (
@@ -200,11 +177,6 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
   )
 }
 
-/**
- * REQ-FTPL-007: ConfirmStep is a separate component that receives `key` from
- * the parent (keyed by templateKey). On re-mount the ack checkboxes are
- * derived from fresh local state — no `useEffect` needed.
- */
 function ConfirmStep({
   entry,
   assetTypes,
@@ -232,7 +204,6 @@ function ConfirmStep({
     entry.assetTypeSlug ??
     '—'
 
-  // Derived gate — NO useEffect.
   const canSubmit =
     ackRead && ackDuty && ackDraft && name.trim().length >= 2 && !isPending
 
@@ -397,9 +368,6 @@ function CatalogStep({
 
   return (
     <div className="space-y-4">
-      {/* One responsive grid across all templates: each discipline currently has
-          a single template, so a per-discipline grid would strand a lone card in
-          a 3-column row. Cards carry their own discipline label instead. */}
       <StaggerGroup className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {templates.map((entry) => (
           <StaggerItem key={entry.templateKey}>

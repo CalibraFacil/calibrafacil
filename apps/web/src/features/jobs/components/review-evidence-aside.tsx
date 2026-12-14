@@ -31,11 +31,6 @@ function CheckValue({ ok, children }: { ok: boolean; children: string }) {
   )
 }
 
-/**
- * The reviewer's rail before the decision: what must be true to approve
- * (readings, results, traceability) and every acceptance criterion with its
- * outcome.
- */
 export function ReviewEvidenceAside({ review }: { review: JobReviewModel }) {
   const { quickAlertItems, reviewHasData, reviewHasResults, reviewStandards } =
     review

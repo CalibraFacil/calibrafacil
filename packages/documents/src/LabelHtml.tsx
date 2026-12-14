@@ -1,19 +1,15 @@
 /** @jsxImportSource react */
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 
-// Types for label generation (standalone, does not depend on @calibra-facil/db)
-
 export type LabelData = {
-  jobId: string; // Certificate number (e.g., "CAL-2025-0001")
+  jobId: string;
   labName: string;
   assetTag: string;
   calibrationDate: Date | string | null;
-  qrCodeDataUrl: string; // Pre-generated QR code as data URL
+  qrCodeDataUrl: string;
   timeZone?: string;
 };
 
-// Styles for 50mm x 30mm thermal printer label
-// High contrast B&W design for thermal printers
 const labelStyles = `
   @page {
     size: 50mm 30mm;

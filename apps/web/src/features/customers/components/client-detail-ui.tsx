@@ -5,13 +5,6 @@ import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { SignalTile } from '@calibra-facil/ui/stat-strip'
 import { cn } from '@calibra-facil/ui/utils'
 
-/**
- * Shared building blocks of the customer detail tabs (and the customer-group
- * pages), on the shared page patterns: open sections with a heading row,
- * hairline-separated sub-sections, separate tiles for the numbers that matter.
- */
-
-/** A titled block of a tab: heading row (title, description, action) above its content. */
 function ClientPanel({
   title,
   description,
@@ -21,7 +14,6 @@ function ClientPanel({
 }: {
   title: string
   description?: string
-  /** Accepted for older call sites; the heading carries no icon any more. */
   icon?: ReactNode
   action?: ReactNode
   children: ReactNode
@@ -57,8 +49,6 @@ function ClientPanelBody({
   return <div className={className}>{children}</div>
 }
 
-// Whole class strings, so Tailwind's scanner sees every one. Container
-// queries: the tiles follow the tab's own width, not the viewport.
 type MetricColumns = 2 | 3 | 4 | 5 | 6
 
 const METRIC_STEPS: ReadonlyArray<MetricColumns> = [2, 3, 4, 5, 6]
@@ -71,11 +61,6 @@ const METRIC_COLUMNS_CLASS: Record<MetricColumns, string> = {
   6: '@md:grid-cols-3 @4xl:grid-cols-6',
 }
 
-/**
- * The numbers of a tab as separate stock coss tiles (`SignalTile` cards with
- * a gap), never one bordered strip with inner dividers. `columns` is a
- * maximum: fewer tiles use one column each.
- */
 function ClientMetricStrip({
   children,
   columns = 4,
@@ -84,7 +69,6 @@ function ClientMetricStrip({
 }: {
   children: ReactNode
   columns?: MetricColumns
-  /** Accessible name of the group of tiles ("Situação do cliente"). */
   label?: string
   className?: string
 }) {
@@ -111,7 +95,6 @@ function ClientMetricStrip({
   )
 }
 
-/** A strip tile. `tone` colours it only when its value needs action. */
 function ClientMetric({
   icon,
   label,
@@ -136,7 +119,6 @@ function ClientMetric({
   )
 }
 
-/** A labelled sub-section: description on the left, content on the right (lg). */
 function ClientSection({
   title,
   description,
@@ -149,15 +131,12 @@ function ClientSection({
   description?: string
   children: ReactNode
   className?: string
-  /** `stacked` for a narrow container (a sheet): title above the content. */
   layout?: 'split' | 'stacked'
 }) {
   return (
     <section
       className={cn(
         'grid gap-x-10 gap-y-4 border-border py-8 first:pt-0 not-first:border-t',
-        // Side by side from 1280 px: below it the title stacks, so a table
-        // in the section gets the full width (no sideways scroll at 1024).
         layout === 'split' && 'xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]',
         className,
       )}
@@ -177,10 +156,6 @@ function ClientSection({
   )
 }
 
-/**
- * Card surface for a row list (`ul.divide-y`) nested in a tab. A table uses
- * `TableFrame` from `@calibra-facil/ui/table-frame` instead.
- */
 function ClientRowList({
   children,
   className,

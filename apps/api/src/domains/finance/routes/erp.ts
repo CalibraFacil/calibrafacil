@@ -88,10 +88,7 @@ mount(
 
       return { data: exported };
     } catch (error) {
-      // A failed statement's text is SQL: it goes to the error handler
-      // (reported, opaque 500), never into the body.
       if (isDatabaseError(error)) throw error;
-      // A status the definition does not describe: answered as a ready Response.
       return c.json(
         {
           error: errorMessage(error),

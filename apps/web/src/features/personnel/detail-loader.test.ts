@@ -31,8 +31,6 @@ describe('competence detail routes with an unknown id', () => {
     apiMocks.get.mockRejectedValue(notFound())
     apiMocks.auditLog.mockRejectedValue(notFound())
     const client = queryClient()
-    // A throwing loader would put the router's generic error screen in place of
-    // the page's own "não foi possível carregar" state.
     await expect(
       loadCompetenceDetailData(client, '999999'),
     ).resolves.toBeUndefined()

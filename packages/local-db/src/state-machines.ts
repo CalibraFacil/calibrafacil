@@ -1,8 +1,3 @@
-// The desktop store's lifecycles as data (see @calibra-facil/schemas
-// state-machine.ts), with the SQLite triggers generated from them (migration
-// 0026). Every writer in outbox.ts, conflicts.ts and attachments.ts names a
-// command of these tables; the triggers refuse any other status write, whoever
-// issues it.
 import {
   defineStateMachine,
   type StateMachine,
@@ -13,16 +8,6 @@ import {
   SYNC_CONFLICT_STATUSES,
 } from "@calibra-facil/schemas/sync-status";
 
-// outbox.status: one local change on its way to the cloud.
-//   create   appendOutboxEvent: pending
-//   fail     a transport error or a transient refusal: retried with backoff
-//   accept   the cloud applied it
-//   reject   a permanent refusal: dead (its dependents are held, not sent)
-//   conflict the cloud's record moved since the desktop's base
-//   requeue  a dead event retried by the user, or a conflict resolved by
-//              keeping the local change
-//   discard  an audited give-up: a dead event, a held dependent, or a conflict
-//              discarded by the user (the trace stays in domain_events)
 export const OUTBOX_MACHINE = defineStateMachine({
   name: "outbox event",
   states: OUTBOX_STATUSES,
@@ -54,13 +39,6 @@ export const OUTBOX_MACHINE = defineStateMachine({
   ],
 });
 
-// sync_conflicts.status: a change the cloud refused as stale.
-//   create   recorded from the push result: open
-//   resolve  the user keeps the local change (its event is requeued)
-//   discard  the user gives the local change up (audited; a reason for a
-//              regulated record)
-// `ignored` is history only: older builds wrote it and marked the change synced
-// although the cloud never received it; no code writes it now.
 const SYNC_CONFLICT_MACHINE = defineStateMachine({
   name: "sync conflict",
   states: SYNC_CONFLICT_STATUSES,
@@ -72,12 +50,6 @@ const SYNC_CONFLICT_MACHINE = defineStateMachine({
   ],
 });
 
-// attachments.upload_status: the bytes of a file captured offline.
-//   create  pending
-//   upload  the file reached the object store (uploaded; repeating is a no-op)
-//   link    the cloud linked it to its record (synced)
-//   retry   back to pending for another upload (also a dead one, by the user)
-//   kill    the upload or its event was refused for good
 const ATTACHMENT_UPLOAD_MACHINE = defineStateMachine({
   name: "attachment upload",
   states: ATTACHMENT_UPLOAD_STATUSES,
@@ -102,7 +74,6 @@ type GuardedLocalColumn = {
     StateMachine<string, string>,
     "name" | "creationStates" | "statePairs"
   >;
-  /** States rows written by older builds may hold; they are never moved. */
   history?: readonly string[];
 };
 
@@ -125,7 +96,6 @@ function literal(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
-/** The SQLite triggers of one column: creation states on INSERT, listed moves on UPDATE. */
 function sqliteStatusGuardSql(guarded: GuardedLocalColumn): string {
   const { table, column, machine } = guarded;
   const created = machine.creationStates().map(literal).join(", ");

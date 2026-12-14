@@ -24,8 +24,6 @@ describe("AccreditedScopeLineSchema", () => {
 
   it("accepts a fixed CMC line and leaves an omitted k absent (preserve-on-update semantics)", () => {
     const parsed = AccreditedScopeLineSchema.parse(base);
-    // No schema default: the API layer defaults k to 2 on create and
-    // preserves the stored value on update when the field is omitted.
     expect(parsed.coverageFactor).toBeUndefined();
     expect(parsed.cmcType).toBe("fixed");
   });

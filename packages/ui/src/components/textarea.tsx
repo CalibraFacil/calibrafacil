@@ -13,14 +13,9 @@ const TEXTAREA_SIZE_CLASS = {
 
 type TextareaProps = ComponentProps<"textarea"> & {
   size?: "sm" | "default" | "lg";
-  /** Drop the control surface, e.g. inside an InputGroup. */
   unstyled?: boolean;
 };
 
-/**
- * coss/ui Textarea on a single `<textarea>` (see `Input` for why the coss
- * wrapper span is not used). Grows with its content (`field-sizing`).
- */
 function Textarea({
   className,
   id,

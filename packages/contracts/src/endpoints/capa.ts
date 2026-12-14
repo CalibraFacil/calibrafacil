@@ -13,20 +13,8 @@ import { CORRECTIVE_ACTION_STATUSES } from "@calibra-facil/schemas/machines";
 import { nullableString, paginationSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * Corrective and preventive actions (CAPA, ISO/IEC 17025 8.7 and 8.9). Response
- * schemas are wire schemas written from what `apps/api/src/domains/quality/routes/capa.ts`
- * returns. `GET /:id/label` (command palette) is not client-facing, so it is not
- * defined here and stays a plain route.
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
 const capaStatusSchema = z.enum(CORRECTIVE_ACTION_STATUSES);
 
-/** The stored `corrective_action` row (what create, update and the transitions answer; also embedded in an NC). */
 export const correctiveActionRowSchema = z.object({
   id: z.number(),
   capaNumber: z.string(),
@@ -65,7 +53,6 @@ export const correctiveActionRowSchema = z.object({
 });
 export type CorrectiveActionRow = z.infer<typeof correctiveActionRowSchema>;
 
-/** One row of GET /api/capa. */
 const capaListItemSchema = z.object({
   id: z.number(),
   capaNumber: z.string(),
@@ -108,7 +95,6 @@ export const capaSummarySchema = z.object({
 });
 export type CapaSummary = z.infer<typeof capaSummarySchema>;
 
-/** GET /api/capa/:id: the row with the names, the linked NCs and the age. */
 export const capaDetailSchema = correctiveActionRowSchema.extend({
   responsibleName: nullableString,
   verifiedByName: nullableString,
@@ -146,10 +132,6 @@ const capaTransitionResponseSchema = z.object({
   message: z.string(),
   data: correctiveActionRowSchema,
 });
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "CAPA";
 

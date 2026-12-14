@@ -11,7 +11,6 @@ vi.mock('@calibra-facil/auth/client', () => ({
 
 import { watchOtherTabScope } from './switch-scope'
 
-/** What the browser does in a tab that did NOT write the key. */
 function otherTabWrites(key: string, newValue: string | null) {
   window.dispatchEvent(new StorageEvent('storage', { key, newValue }))
 }

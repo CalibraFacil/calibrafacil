@@ -56,15 +56,10 @@ export function buildMeasurementModelInput(
   });
 }
 
-// The engine validates its input shape strictly: an own key holding the value
-// undefined is rejected as an invalid input shape (e.g. "Input field must be
-// a boolean/string"), so absent optional fields must be omitted entirely.
-// The fake engines used elsewhere in the tests never enforced this, which let
-// undefined-valued keys ship — the real-engine golden test pins it now.
 function pruneMeasurementModelInput(
   input: MeasurementModelInputLike,
 ): MeasurementModelInputLike {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- pruning only removes undefined-valued keys, which the optional fields of the input type already allow to be absent.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return pruneUndefinedFieldsDeep(input) as MeasurementModelInputLike;
 }
 
@@ -163,9 +158,6 @@ function buildInputQuantity(
       context,
       options.engine,
     );
-    // The Type-B specification must appear exactly once: the engine rejects a
-    // quantity that carries source fields both at the top level and inside
-    // the typeB record (INVALID_TYPE_B_CONFIGURATION).
     return {
       ...base,
       estimate,

@@ -10,15 +10,6 @@ import {
 import { cn } from "@calibra-facil/ui/utils";
 import { reportClientError } from "@calibra-facil/shared/client-error";
 
-/*
- * These boundaries are wired into the router, so they ship in the initial
- * bundle graph. They wear the instrument-panel look through its style
- * constants (`panel-styles`) instead of importing `instrument-panel.tsx`
- * (which pulls `motion` and the tooltip stack), and draw their two glyphs
- * inline (Lucide's `triangle-alert` and `compass`), so no icon module joins
- * first paint.
- */
-
 function AlertGlyph() {
   return (
     <svg
@@ -109,10 +100,6 @@ function BoundaryPanel({
   );
 }
 
-/**
- * Router-level error boundary. Reporting happens in `defaultOnCatch` (below),
- * not here, so it needs no effect and fires once per caught error.
- */
 function RouteErrorFallback({ reset }: ErrorComponentProps) {
   const router = useRouter();
 
@@ -184,7 +171,6 @@ function RouteNotFoundFallback() {
   );
 }
 
-/** Spread into `createRouter` so every route inherits the boundaries. */
 export const routeBoundaryOptions = {
   defaultErrorComponent: RouteErrorFallback,
   defaultPendingComponent: RoutePendingFallback,

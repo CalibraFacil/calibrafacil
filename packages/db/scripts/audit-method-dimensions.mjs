@@ -1,29 +1,8 @@
-/**
- * READ-ONLY audit of every stored calibration method against the DOM-10
- * publish-time dimensional lint (`@calibra-facil/method-definition`).
- *
- * This is the operator's pre-flight before the "hard error everywhere" gate is
- * turned on for pre-existing methods (a cleanup pass over lab methods and humidity templates): it reconstructs the checker input from each
- * method's stored `data_fields` / `formulas` / `measurement_models` /
- * `variable_bindings` and reports, grouped by status, which methods carry a
- * dimensional incoherence.
- *
- * ZERO WRITES. This script only ever issues a single `SELECT`; there is no
- * insert/update/delete anywhere (statically asserted by the co-located test).
- *
- * Usage:
- *   DATABASE_URL=<env> pnpm --dir packages/db db:audit:method-dimensions
- *   DATABASE_URL=<env> tsx packages/db/scripts/audit-method-dimensions.mjs
- */
 import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
 import { checkMethodRecordDimensions } from "@calibra-facil/method-definition";
 
-/**
- * Run the dimensional checker over a single method record (camelCased row).
- * Pure: takes a row, returns its verdict — never touches the database.
- */
 export function auditMethodRow(row) {
   const diagnostics = checkMethodRecordDimensions({
     dataFields: row.dataFields,
@@ -41,11 +20,6 @@ export function auditMethodRow(row) {
   };
 }
 
-/**
- * Build the full audit report from already-loaded method rows. Pure — has no
- * database handle, so it cannot write. The `.mjs` runner does the read-only
- * `SELECT` and hands the rows here.
- */
 export function buildMethodDimensionAuditReport(rows) {
   const results = rows.map(auditMethodRow);
   const byStatus = {};
@@ -61,7 +35,6 @@ export function buildMethodDimensionAuditReport(rows) {
   };
 }
 
-/** Format the report as human-readable, grouped-by-status text. */
 export function formatMethodDimensionAuditReport(report) {
   const lines = [];
   lines.push(
@@ -123,7 +96,6 @@ async function main() {
   }
 }
 
-// Run only when executed directly (not when imported by the test).
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href

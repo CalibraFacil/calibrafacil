@@ -1,18 +1,3 @@
-/**
- * cron-dispatch.int.spec.ts: `GET /api/cron/:job` against a real Postgres. The dispatcher is the
- * only door of the scheduled work: it must refuse without the secret before any work runs,
- * answer the task's own result, and leave the heartbeat of the run.
- *
- *   REQ-CRON-D-1  an unknown job is a 404; the secret gate (503 unconfigured in production, 401
- *                 wrong credential) refuses BEFORE the task runs: the data the task would
- *                 have swept is still there
- *   REQ-CRON-D-2  with the secret (as a bearer token or as `x-cron-secret`) the task runs and
- *                 answers its counts, the expired rows are gone, the live ones are not, and
- *                 the run's heartbeat is recorded
- *   REQ-CRON-D-4  the certificate-drift job fails in production when storage is unconfigured
- *                 (a clean-looking empty run would hide it), still runs with only R2_ENDPOINT
- *                 (the self-hosted stack) and skips in development
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import { cronRun, session, user, verification } from "@calibra-facil/db/schema";
@@ -128,12 +113,12 @@ describe("cron dispatch: the gate", () => {
       { "x-cron-secret": "wrong" },
       {},
     ]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- three sequential refusals.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       const response = await GET(
         request("/api/cron/auth-maintenance", headers),
       );
       expect(response.status).toBe(401);
-      // oxlint-disable-next-line eslint/no-await-in-loop -- three sequential refusals.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
     }
 

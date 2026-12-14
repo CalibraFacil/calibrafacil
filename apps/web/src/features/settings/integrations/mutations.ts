@@ -10,10 +10,6 @@ import { calibraApi } from '@/utils/api'
 import { integrationTargetMeta } from '@/features/settings/integrations-model'
 import type { SyncTarget } from '@/features/settings/types'
 
-/**
- * Connector-level mutations shared by the Conta Azul and generic HTTP cards.
- * The integration id is bound once so call sites only pass what varies.
- */
 export function useConnectorMutations({
   integrationId,
   onRefresh,

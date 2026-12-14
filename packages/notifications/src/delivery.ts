@@ -1,17 +1,3 @@
-// Delivery of one notification: the user's preferences, the in-app row and the
-// e-mail. What is delivered, and to whom, is the recipes' business
-// (recipes/*.ts, driven by `notify()` in service.ts).
-//
-// Notification dispatch is scoped per organization (row-level security).
-// A dispatcher starts from the id of the entity the caller just operated on
-// (already authorised and scoped there) or from an explicit laboratory; the
-// one statement that learns the laboratory of an id runs on the system path
-// (lab-scope.ts, `findJobLaboratory` and friends), and every statement after
-// it runs in a transaction that names an organization: the laboratory's for
-// the entity reads, the recipient's for the notification rows (a portal user's
-// belong to the CLIENT organization). No transaction is held across an e-mail
-// send. Global tables (user, organization, notification_preference) are read
-// on the plain handle.
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@calibra-facil/schemas";
 
 import { db } from "@calibra-facil/db";
@@ -67,14 +53,8 @@ import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
 
-// Track if email misconfiguration warning has been logged this session
 let emailMisconfigWarningLogged = false;
 
-// =============================================================================
-// TYPES
-// =============================================================================
-
-/** Context for job-related email templates */
 interface JobEmailContext {
   jobId: string;
   jobInternalId: number;
@@ -82,7 +62,6 @@ interface JobEmailContext {
   reason?: string;
 }
 
-/** Context for certificate ready email templates */
 interface AssetOotEmailContext {
   assetTag: string;
   assetName?: string;
@@ -99,7 +78,6 @@ interface CertificateEmailContext {
   portalUrl: string;
 }
 
-/** Context for the audit-pack ready email template */
 interface AuditPackEmailContext {
   customerName?: string;
   periodLabel: string;
@@ -108,14 +86,12 @@ interface AuditPackEmailContext {
   portalUrl: string;
 }
 
-/** Context for compliance alert email templates */
 interface ComplianceEmailContext {
   itemName: string;
   dueDate: string;
   daysRemaining: number;
 }
 
-/** Context for NC email templates */
 interface NCEmailContext {
   ncNumber: string;
   ncType?: "work" | "equipment" | "documentation" | "out_of_tolerance";
@@ -124,7 +100,6 @@ interface NCEmailContext {
   actorName?: string;
 }
 
-/** Context for competence email templates */
 interface CompetenceEmailContext {
   subjectName: string;
   scopeDescription: string;
@@ -133,7 +108,6 @@ interface CompetenceEmailContext {
   actorName?: string;
 }
 
-/** Context for calibration request email templates */
 export interface CalibrationRequestEmailContext {
   requestId: number;
   customerName: string;
@@ -145,7 +119,6 @@ export interface CalibrationRequestEmailContext {
   jobCodes?: string[];
 }
 
-/** Context for on-site visit (calibração in loco) email templates */
 interface VisitEmailContext {
   customerName: string;
   scheduledDate: string;
@@ -155,7 +128,6 @@ interface VisitEmailContext {
   reason?: string;
 }
 
-/** Union type for all email contexts */
 type EmailContext =
   | { type: "job"; data: JobEmailContext }
   | { type: "certificate"; data: CertificateEmailContext }
@@ -176,9 +148,7 @@ export interface SendNotificationOptions {
   message: string;
   relatedEntity?: NotificationRelatedEntity;
   actionUrl?: string;
-  /** Optional context for specialized email templates */
   emailContext?: EmailContext;
-  /** Lab/customer-facing visual identity. Omit for internal CalibraFácil emails. */
   emailBrand?: EmailBrand;
 }
 
@@ -188,13 +158,6 @@ export interface NotificationResult {
   emailSent: boolean;
 }
 
-// =============================================================================
-// CORE NOTIFICATION SERVICE
-// =============================================================================
-
-/**
- * Get user's notification preferences
- */
 export async function getUserPreferences(userId: string): Promise<{
   preferences: NotificationPreferenceMap;
   emailEnabled: boolean;
@@ -221,9 +184,6 @@ export async function getUserPreferences(userId: string): Promise<{
   };
 }
 
-/**
- * Core notification dispatcher that respects user preferences
- */
 export async function sendNotification(
   options: SendNotificationOptions,
 ): Promise<NotificationResult> {
@@ -249,8 +209,6 @@ export async function sendNotification(
   let emailSent = false;
 
   if (typePrefs.inApp) {
-    // The row belongs to the RECIPIENT's organization (the laboratory for its
-    // staff, the CLIENT organization for a portal user).
     const [created] = await inOrg(organizationId, (o) =>
       o
         .insert(notification)
@@ -305,9 +263,6 @@ export async function sendNotification(
   return { notificationId, channels: channelsSent, emailSent };
 }
 
-/**
- * Map notification type to job notification email type
- */
 const JOB_EMAIL_TYPES = {
   JOB_SUBMITTED_FOR_REVIEW: "submitted",
   JOB_APPROVED: "approved",
@@ -316,7 +271,6 @@ const JOB_EMAIL_TYPES = {
   JOB_OVERDUE: "overdue",
 } as const satisfies Partial<Record<NotificationType, string>>;
 
-/** The job e-mail a notification type renders, or null when it is not a job notification. */
 function jobEmailType(
   type: NotificationType,
 ): (typeof JOB_EMAIL_TYPES)[keyof typeof JOB_EMAIL_TYPES] | null {
@@ -508,8 +462,6 @@ export async function getLabEmailBrand(
   const brand = lab ? createLabEmailBrand(lab) : undefined;
   if (!brand) return undefined;
 
-  // Lab-owned sending domain: when the org has a verified + active
-  // email domain (and the entitlement), sends carry a first-party envelope.
   const sender = await resolveLabEmailSender(organizationId);
   if (sender) {
     brand.sender = {
@@ -538,9 +490,6 @@ function resolveEmailActionUrl(
   }
 }
 
-/**
- * Render the appropriate email template based on notification type
- */
 function renderEmailTemplate(
   type: NotificationType,
   recipientName: string,
@@ -551,7 +500,6 @@ function renderEmailTemplate(
   logoSrc: string,
   emailBrand: EmailBrand | undefined,
 ): React.ReactElement {
-  // Job notifications
   const jobType = jobEmailType(type);
   if (emailContext?.type === "job" && jobType) {
     const { jobId, actorName, reason } = emailContext.data;
@@ -568,7 +516,6 @@ function renderEmailTemplate(
     });
   }
 
-  // Certificate ready notification
   if (emailContext?.type === "certificate" && type === "CERTIFICATE_READY") {
     const { jobId, assetName, customerName, portalUrl } = emailContext.data;
     return CertificateReadyEmail({
@@ -582,7 +529,6 @@ function renderEmailTemplate(
     });
   }
 
-  // Asset found out of tolerance as-found (ISO 9001 7.1.5.2)
   if (
     emailContext?.type === "assetOot" &&
     type === "ASSET_FOUND_OUT_OF_TOLERANCE"
@@ -599,7 +545,6 @@ function renderEmailTemplate(
     });
   }
 
-  // Audit pack ready notification
   if (emailContext?.type === "auditPack" && type === "AUDIT_PACK_READY") {
     const {
       customerName,
@@ -636,7 +581,6 @@ function renderEmailTemplate(
     });
   }
 
-  // Compliance alerts
   if (
     emailContext?.type === "compliance" &&
     [
@@ -665,7 +609,6 @@ function renderEmailTemplate(
     });
   }
 
-  // NC notifications
   if (
     emailContext?.type === "nc" &&
     ["NC_CREATED", "NC_ESCALATED_TO_CAPA"].includes(type)
@@ -783,7 +726,6 @@ function renderEmailTemplate(
     });
   }
 
-  // Fallback to generic notification email
   return NotificationEmail({
     recipientName,
     title,
@@ -795,9 +737,6 @@ function renderEmailTemplate(
   });
 }
 
-/**
- * Send notification email using the platform transport and React Email templates
- */
 async function sendNotificationEmail(options: {
   recipientUserId: string;
   type: NotificationType;
@@ -817,7 +756,6 @@ async function sendNotificationEmail(options: {
     emailBrand,
   } = options;
 
-  // Check if e-mail is configured - log warning once per session
   const fromEmail = getPlatformFromEmail();
 
   if (!isPlatformEmailConfigured() || !fromEmail) {
@@ -842,8 +780,6 @@ async function sendNotificationEmail(options: {
     return false;
   }
 
-  // Honor the suppression list (bounces/unsubscribes) on every send through
-  // this path — customer-facing notifications must never override it.
   if (await isEmailSuppressed(userData.email, "all")) {
     return false;
   }
@@ -853,8 +789,6 @@ async function sendNotificationEmail(options: {
     const logoSrc = getEmailLogoSrc();
     const emailActionUrl = resolveEmailActionUrl(actionUrl);
 
-    // Lab-sender first when the brand carries one; the payload is
-    // (re-)rendered per variant so the HTML matches the actual envelope.
     const outcome = await sendEmailWithLabSender({
       organizationId: emailBrand?.sender?.organizationId,
       labSender: labEmailSenderResolver,
@@ -896,13 +830,6 @@ async function sendNotificationEmail(options: {
   }
 }
 
-// =============================================================================
-// HELPER FUNCTIONS
-// =============================================================================
-
-/**
- * Get users by role in an organization
- */
 export async function getRecipientsByRole(
   organizationId: string,
   roles: string[],

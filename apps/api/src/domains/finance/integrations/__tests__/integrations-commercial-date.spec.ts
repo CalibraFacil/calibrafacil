@@ -27,7 +27,6 @@ describe("service order commercial date (REQ-DATE-008)", () => {
   });
 
   it("dates a sale approved at 23:30 in Sao Paulo on the day it was approved, not the UTC day", () => {
-    // 23:30-03:00 on 2026-05-20 is 02:30Z on 2026-05-21.
     const sale = mapServiceOrderToSalePayload({
       ...baseOrder,
       approvedAt: "2026-05-21T02:30:00.000Z",

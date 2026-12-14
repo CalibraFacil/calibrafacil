@@ -165,7 +165,6 @@ describe('ViewsPanel', () => {
     expect(review.textContent).toContain('4')
     expect(review.getAttribute('aria-current')).toBe('page')
     expect(review.getAttribute('href')).toBe('#/dashboard/jobs?status=REVIEW')
-    // An empty group renders no label.
     expect(screen.queryByText('Registros')).toBeNull()
     expect(screen.getByText('Fixados')).toBeTruthy()
     expect(screen.queryByText('Recentes')).toBeNull()
@@ -182,7 +181,6 @@ describe('ViewsPanel', () => {
     renderPanel()
     const overdue = screen.getByRole('link', { name: /Atrasadas/ })
     expect(overdue.textContent).toContain('3')
-    // Neutral counts are plain muted text (4.5:1), never a faded alpha.
     const review = screen.getByRole('link', { name: /Em revisão/ })
     expect(review.innerHTML).not.toContain('text-muted-foreground/')
   })

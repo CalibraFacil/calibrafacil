@@ -48,15 +48,10 @@ import { formatInstant } from "@calibra-facil/shared/format";
 
 type Certificate = PortalCertificateListItem;
 
-/** The URL state of the list (route search params). */
 export type CertificatesSearch = {
-  /** The view; absent = the certificates. */
   tab?: "packs";
-  /** Per-instrument archive: the list scoped to one asset. */
   assetId?: number;
-  /** Committed search text. */
   q?: string;
-  /** 1-based page; absent = 1. */
   page?: number;
 };
 
@@ -70,7 +65,6 @@ function toDateParam(date: Date | undefined): string {
   return `${year}-${month}-${day}`;
 }
 
-/** Lifecycle first (§7.8.8 / §7.10): a superseded or withdrawn certificate must read so at a glance. */
 function CertificateStatus({ certificate }: { certificate: Certificate }) {
   if (certificate.certificateStatus === "WITHDRAWN") {
     return <CertificateLifecyclePill status="WITHDRAWN" />;
@@ -89,10 +83,6 @@ function CertificateStatus({ certificate }: { certificate: Certificate }) {
   return <CertificateLifecyclePill status="ISSUED" />;
 }
 
-/**
- * The row's actions: the verification link first (what a customer most often
- * hands on), then the PDF, or why there is no PDF yet.
- */
 function CertificateRowActions({ certificate }: { certificate: Certificate }) {
   return (
     <div className="flex items-center justify-end gap-1.5">
@@ -115,18 +105,10 @@ function CertificateRowActions({ certificate }: { certificate: Certificate }) {
   );
 }
 
-// Module-level so the header/cell renderers are stable component types
-// instead of being re-created on every render of the page. A `rich` table
-// (two-line rows). The API has no sort for this list, so no header sorts: a
-// client sort over one page of the server's order would pretend to be global.
 const columns: ColumnDef<Certificate>[] = [
   {
     accessorKey: "jobId",
     header: () => t`Certificado`,
-    // The identity cell holds the row's real link (open in a new tab, copy
-    // address); the row click is a convenience for the mouse. The service
-    // rides here: a separate column pushed Situação and the PDF off the edge
-    // at 1024px with the sidebar open.
     cell: ({ row }) => (
       <TwoLineCell
         primary={
@@ -155,7 +137,6 @@ const columns: ColumnDef<Certificate>[] = [
   {
     accessorKey: "assetName",
     header: () => t`Instrumento`,
-    // The elastic column: it takes the width the others leave and truncates.
     meta: { cellClassName: "w-full min-w-40 max-w-0" },
     cell: ({ row }) => {
       const { assetName, assetTag, assetManufacturer } = row.original;
@@ -197,7 +178,6 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     id: "actions",
-    // No header: DataTable names the column "Ações" for screen readers.
     cell: ({ row }) => <CertificateRowActions certificate={row.original} />,
   },
 ];
@@ -218,9 +198,7 @@ export function CertificatesPage({
   const dateTo = toDateParam(dateRange?.to);
   const filtered = Boolean(committedSearch || dateFrom || dateTo || assetId);
 
-  // Bumped by "Limpar filtros" to drop a draft the box has not committed.
   const [searchBoxKey, setSearchBoxKey] = useState(0);
-  // One layout at a time: the table and the phone rows never both render.
   const isMobile = useIsMobile();
 
   const overview = useOverview();
@@ -246,8 +224,6 @@ export function CertificatesPage({
       onSearchChange({ page: next > 1 ? next : undefined }),
   });
 
-  // When scoped to one instrument every row shares the asset, so the first
-  // page row labels the chip; fall back to a generic label on an empty page.
   const assetFilterLabel = assetId
     ? (rows[0]?.assetTag ?? t`selecionado`)
     : null;
@@ -312,9 +288,6 @@ export function CertificatesPage({
     />
   );
 
-  // A failed request with nothing to show replaces the rows (the toolbar stays,
-  // so the user can loosen the filter that failed). A failed background
-  // refetch keeps the rows and says so above the list.
   const failed = Boolean(error) && !data;
   const errorState = failed ? (
     <ListLoadError
@@ -344,7 +317,6 @@ export function CertificatesPage({
       description={t`Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar e verificar.`}
     />
   );
-  // The pager shows with a list that answered, on one page too (the summary).
   const showFooter =
     !failed && !isEmpty && data !== undefined && data.pagination.total > 0;
 
@@ -414,8 +386,6 @@ export function CertificatesPage({
                 params: { id: certificate.jobId },
               })
             }
-            // One tab stop per row: the certificate's link (Enter opens it);
-            // the row click is for the mouse.
             getRowProps={() => ({ tabIndex: -1 })}
             itemName={t`certificados`}
             empty={emptyState}

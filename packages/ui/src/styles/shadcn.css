@@ -1,11 +1,3 @@
-/*
- * shadcn's Tailwind layer (data-* variants, accordion keyframes, no-scrollbar),
- * copied from shadcn@4.10.0 dist/tailwind.css (MIT, (c) 2023 shadcn). The
- * shadcn package itself is a CLI whose dependency tree carries braces
- * (GHSA-vfj7-8cjw-p6xm, no patched release), so the app keeps only this file.
- * Add components with `pnpm dlx shadcn@latest add <name>`.
- */
-
 @theme inline {
   @keyframes accordion-down {
     from {
@@ -32,7 +24,6 @@
   }
 }
 
-/* Custom variants */
 @custom-variant data-open {
   &:where([data-state="open"]),
   &:where([data-open]:not([data-open="false"])) {

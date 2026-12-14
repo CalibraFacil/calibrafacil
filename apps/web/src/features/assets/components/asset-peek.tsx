@@ -16,11 +16,6 @@ import { formatDate } from '@/features/assets/detail-model'
 import { assetPeekNextStep } from '@/features/assets/peek-model'
 import { assetDetailQueryOptions } from '@/features/assets/queries'
 
-/**
- * The peek of an instrument: its record fields (tag, serial, type, maker,
- * customer, last and next calibration), the customer and the calibrations
- * register, and "Nova calibração" prefilled with this instrument.
- */
 export function AssetPeek({
   peek,
   id,
@@ -34,8 +29,6 @@ export function AssetPeek({
     ...assetDetailQueryOptions(id ?? ''),
     enabled: id !== null,
   })
-  // The list row already holds the plate's fields; the detail refreshes them
-  // (and is the only source for a peek opened from a shared link).
   const asset = detail ?? row
   const due = asset ? assetDueLabel(asset) : null
   const next = assetPeekNextStep(usePeekCan())

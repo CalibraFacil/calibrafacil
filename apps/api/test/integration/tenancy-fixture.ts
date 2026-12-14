@@ -47,7 +47,6 @@ export const QUOTE_ITEM = {
   totalPriceCents: 100,
 };
 
-/** One laboratory with a record in every parent the 0118 children hang from. */
 export async function seedTenant(orgId: string): Promise<Tenant> {
   const org = await seedOrg({ orgId, userId: `user-${orgId}`, role: "admin" });
   const { jobId, assetId, serviceId } = await seedJobForOrg({
@@ -156,7 +155,6 @@ export async function seedTenant(orgId: string): Promise<Tenant> {
   };
 }
 
-/** Child rows of every parent seeded by `seedTenant`, all carrying `t.orgId`. */
 export async function seedTenantChildren(t: Tenant): Promise<void> {
   const organizationId = t.orgId;
   await db.insert(billingDocumentItem).values({
@@ -211,7 +209,6 @@ export async function seedTenantChildren(t: Tenant): Promise<void> {
   await db.insert(serviceAuditLog).values({ ...audit, serviceId: t.serviceId });
 }
 
-/** The tables `seedTenantChildren` + `seedTenant` fill, with the 0118 ones first. */
 export const SEEDED_CHILD_TABLES = [
   "receivable_installment",
   "payment_receipt",

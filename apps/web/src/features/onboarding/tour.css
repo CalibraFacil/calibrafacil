@@ -1,10 +1,6 @@
 @import 'driver.js/dist/driver.css';
 @reference '../../styles.css';
 
-/* Guided tours (driver.js, ./tour.ts), dressed as the app's own popover and
-   buttons. Imported by tour.ts, so it ships with the tour's chunk instead of
-   the app's entry stylesheet. Unlayered and two classes deep so they win over
-   the library's stylesheet, which resets its elements with `all: unset`. */
 .driver-popover.calibra-tour {
   @apply bg-popover text-popover-foreground ring-foreground/10 rounded-md p-4 font-sans text-sm shadow-md ring-1;
   width: 18rem;

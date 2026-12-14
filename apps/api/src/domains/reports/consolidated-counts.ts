@@ -4,21 +4,9 @@ import { and, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 
-/**
- * What the consolidated report counts per unit, and the two cut-offs that decide it. The
- * queries live here once; each caller states its own definition of "overdue" and "expiring"
- * because the laboratory's reports and the public API v2 have always answered them
- * differently (see `ConsolidatedCutoffs`).
- */
 export type ConsolidatedCutoffs = {
-  /** Jobs created, approved or rejected from this instant on. */
   startDate: Date;
-  /** An open job whose due date is strictly before this is overdue. */
   overdueBefore: Date;
-  /**
-   * A standard whose next calibration is on or before `until` (and on or after `from`, when
-   * given, and only ACTIVE ones when `activeOnly`) is expiring soon.
-   */
   expiring: { from: Date | null; until: Date; activeOnly: boolean };
 };
 
@@ -26,7 +14,6 @@ export type ConsolidatedUnitCounts = {
   createdInPeriod: Map<number, number>;
   approvedInPeriod: Map<number, number>;
   rejectedInPeriod: Map<number, number>;
-  /** Jobs in an open status now. */
   pendingNow: Map<number, number>;
   overdueNow: Map<number, number>;
   expiringStandardsSoon: Map<number, number>;
@@ -42,17 +29,12 @@ function countsByUnit(
   return counts;
 }
 
-/** The sum over the units of one count, which is the laboratory-wide figure. */
 export function sumCounts(counts: Map<number, number>): number {
   let total = 0;
   for (const value of counts.values()) total += value;
   return total;
 }
 
-/**
- * The per-unit counts of the consolidated reports, one grouped query each, all inside the
- * caller's transaction (`o`) and scoped to the laboratory and to `unitIds`.
- */
 export async function readConsolidatedUnitCounts(
   o: OrgDb,
   params: {

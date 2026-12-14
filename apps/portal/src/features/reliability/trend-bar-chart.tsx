@@ -18,12 +18,6 @@ import {
 import type { FleetTrendBucket } from "./types";
 import { formatPercentPoints } from "@calibra-facil/shared/format";
 
-/**
- * Trend bar chart — recharts via the shared ChartContainer. Kept in its
- * own module so recharts/d3 load only when a chart is actually drawn (the page
- * lazy-imports this file).
- */
-
 function trendChartConfig() {
   return {
     ootRate: {
@@ -103,8 +97,6 @@ export function TrendBarChartBody({
             }
           />
           <Bar dataKey="ootRate" radius={[4, 4, 0, 0]} maxBarSize={40}>
-            {/* One measure, one hue — the height carries the value; status
-                colors stay reserved for status. No-signal buckets stay empty. */}
             {chartData.map((entry) => (
               <Cell
                 key={entry.bucket}

@@ -1,18 +1,3 @@
-/**
- * Retention of the desktop change log (`sync_change_log`, docs/architecture/sync-change-seq.md).
- *
- * Entries older than `SYNC_CHANGE_LOG_RETENTION_DAYS` (default 90) are deleted, and
- * the newest `(xid, seq)` removed from each laboratory is recorded in
- * `sync_change_log_purge`, in the same statement. A protocol 3 pull whose cursor sorts
- * below that horizon may have missed entries: the API answers it with the typed
- * "bootstrap again" response instead of serving a log with a hole in it.
- *
- * Cross-tenant by design (a platform maintenance job, like records-purge), so it
- * appears in test/integration/tenant-sql-allowlist.ts: ONE statement on the system
- * path lists the laboratories that hold entries older than the window, then each
- * laboratory is purged in its own transaction that names it: the delete
- * and the recording of its horizon commit together, for that laboratory only.
- */
 import { withOrg, SYSTEM_ACTOR } from "../../lib/org-context";
 import { sql } from "drizzle-orm";
 import { systemDb } from "@calibra-facil/db";
@@ -22,9 +7,7 @@ import { z } from "zod";
 import { reportServerError } from "../../lib/observability";
 
 export type SyncChangeLogPurgeResult = {
-  /** Entries deleted. */
   purged: number;
-  /** Laboratories whose purge horizon moved. */
   organizations: number;
 };
 
@@ -37,11 +20,6 @@ export async function purgeSyncChangeLog(
     throw new Error(`invalid change log retention: ${retentionDays} days`);
   }
 
-  // System path: the cron has no request to name a laboratory, so which
-  // laboratories hold entries past the window is learnt here, across all of them
-  // (one statement, only the organization ids). `changed_at` is a `timestamp`
-  // written in the session time zone (`now()`), so it is compared with
-  // `localtimestamp`, which is in the same zone.
   const owed = executeRows(
     await systemDb.execute(sql`
       SELECT DISTINCT organization_id
@@ -56,7 +34,6 @@ export async function purgeSyncChangeLog(
   let organizations = 0;
   const failed: string[] = [];
   for (const { organization_id: organizationId } of owed) {
-    // One laboratory per transaction: a failure of one does not stop the others.
     try {
       const outcome = await purgeOrganization(organizationId, retentionDays);
       purged += outcome.purged;
@@ -69,7 +46,6 @@ export async function purgeSyncChangeLog(
       });
     }
   }
-  // The other laboratories were purged; the run still reports the failure.
   if (failed.length > 0) {
     throw new Error(
       `sync change log purge failed for ${failed.length} laboratory(ies): ${failed.join(", ")}`,
@@ -78,7 +54,6 @@ export async function purgeSyncChangeLog(
   return { purged, organizations };
 }
 
-/** Deletes one laboratory's old entries and records its purge horizon, in one transaction naming it. */
 function purgeOrganization(organizationId: string, retentionDays: number) {
   return withOrg(organizationId, SYSTEM_ACTOR, async ({ tx }) => {
     const result = await tx.execute(sql`

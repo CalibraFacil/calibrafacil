@@ -66,13 +66,6 @@ function ncTypes(): ReadonlyArray<RadioOption<NonConformanceFormData['type']>> {
   ]
 }
 
-/**
- * "Registrar NC". Raised from a source record (spec §3.7), the form starts
- * pre-filled from it: a calibration is selected as the NC's job; a standard,
- * an instrument or a service order (which the NC row cannot link) is named in
- * the description. The form waits
- * for the standard before it mounts, so its defaults are the standard's.
- */
 const NO_SOURCE: NewNcSearch = {}
 
 export function NewNCPage({ search = NO_SOURCE }: { search?: NewNcSearch }) {
@@ -163,7 +156,6 @@ function NewNCForm({
       void queryClient.invalidateQueries({
         queryKey: nonConformanceKeys.summaries,
       })
-      // A new NC starts without a disposition: the sidebar badge counts it.
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
       const ncNumber = result.ncNumber
       toast.success(t`NC ${ncNumber} registrada com sucesso`)
@@ -256,7 +248,6 @@ function NewNCForm({
                   {selectedJob ? (
                     <span className="font-mono">{selectedJob.jobId}</span>
                   ) : jobIdValue && jobIdValue === String(search.jobId) ? (
-                    // The source job may be past the first page of the list.
                     <span className="font-mono">
                       {search.jobCode ?? `#${jobIdValue}`}
                     </span>

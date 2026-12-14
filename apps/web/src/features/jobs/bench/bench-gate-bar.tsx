@@ -73,10 +73,6 @@ function CheckMark({ check }: { check: BenchCheck }) {
   )
 }
 
-/**
- * "Pontos 9/11 · Ambiente ✓ · Padrões ✓ · 2 alertas": what the submit check
- * will look at. A button: it opens the checklist.
- */
 function GateSummary({
   summary,
   onOpenChecklist,
@@ -129,22 +125,8 @@ function GateSummary({
   )
 }
 
-/** The "Falta: …" line the gated submit is described by. */
 const SUBMIT_GAPS_ID = 'bench-submit-gaps'
 
-/**
- * "Enviar para revisão". While the gate fails the real submit stays disabled
- * (and `inert`: out of the accessibility tree and of hit testing), and one
- * control takes its place over it: a link named by the button's own visible
- * text first ("Enviar para revisão: ver o que falta", WCAG 2.5.3), described
- * by the "Falta: …" line, that opens the checklist. Screen readers and voice
- * control meet one control with the visible name; pointer, keyboard and voice
- * all reach the checklist; nothing submits.
- *
- * It is a link, not a second button, because REQ-P112-2 finds the real
- * submit as the only button named "Enviar para revisão" and asserts its
- * `disabled` attribute; it points at the "Falta: …" line it explains.
- */
 function SubmitControl({
   canSubmit,
   isSubmitting,
@@ -152,7 +134,6 @@ function SubmitControl({
   onOpenChecklist,
   recordCode,
 }: {
-  /** The calibration's number, named after the verb (spec X4). */
   recordCode?: string | null
   canSubmit: boolean
   isSubmitting: boolean
@@ -183,8 +164,6 @@ function SubmitControl({
           }}
           className="absolute inset-0 cursor-pointer rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         >
-          {/* Starts with the verb every width shows (the code drops on a
-              phone), so voice control finds it by "Enviar para revisão". */}
           <span className="sr-only">
             <Trans>Enviar para revisão: ver o que falta</Trans>
           </span>
@@ -194,14 +173,6 @@ function SubmitControl({
   )
 }
 
-/**
- * The bench's bottom bar: the gating summary, the point-by-point thumb bar,
- * and the commands. "Enviar para revisão" runs the submit when the gate
- * passes; with gaps it stays closed and pressing it opens the checklist of
- * what blocks it (the summary opens the same list), never a silent disable.
- * On a phone it is two short rows: the summary with what is missing, then
- * the point arrows, the submit and a menu with the save and the result.
- */
 export function BenchGateBar({
   summary,
   isEditable,
@@ -217,7 +188,6 @@ export function BenchGateBar({
   onOpenResult,
   recordCode,
 }: {
-  /** The calibration's number: the submit reads "Enviar para revisão CAL-…". */
   recordCode?: string | null
   summary: BenchGateSummary
   isEditable: boolean
@@ -229,12 +199,10 @@ export function BenchGateBar({
   onSave: () => void
   onSubmit: () => void
   onOpenChecklist: () => void
-  /** Present when the worksheet has points to step through. */
   pointNav: {
     onPrevious: (() => void) | null
     onNext: (() => void) | null
   } | null
-  /** Under `lg`: opens the result rail as a bottom sheet. */
   onOpenResult: (() => void) | null
 }) {
   const gated = isEditable && !canSubmit && !isSubmitting
@@ -398,11 +366,6 @@ function ChecklistRow({
   )
 }
 
-/**
- * What blocks "Enviar para revisão", one line per gap; each line jumps to its
- * cell or step. Below them, the alerts the bench counts (they do not block)
- * and the points still incomplete.
- */
 export function BenchSubmitChecklist({
   open,
   onOpenChange,
@@ -416,7 +379,6 @@ export function BenchSubmitChecklist({
   open: boolean
   onOpenChange: (open: boolean) => void
   blockers: BenchChecklistItem[]
-  /** Items the server will refuse (a standard no longer valid). */
   refusals: BenchChecklistItem[]
   incompletePoints: BenchChecklistItem[]
   alerts: BenchWarning[]
@@ -425,8 +387,6 @@ export function BenchSubmitChecklist({
 }) {
   const ready = blockers.length === 0 && refusals.length === 0
   const { done, total } = progress
-  // A jump runs once the dialog has closed, and the dialog then leaves the
-  // focus where the jump put it instead of on the button that opened it.
   const pendingJump = useRef<BenchChecklistItem | null>(null)
   const jump = (item: BenchChecklistItem) => {
     pendingJump.current = item

@@ -16,10 +16,6 @@ import {
 } from '@/components/record/record-section'
 import { jobRouteId } from '@/lib/route-identifiers'
 
-/**
- * The customer's out-of-tolerance events for this instrument. Cloud-only
- * and not retried: loading and failure are their own states, never "none".
- */
 export type OotEventsState =
   | { state: 'loading' }
   | { state: 'error'; retry: () => void }
@@ -29,12 +25,6 @@ function detectedOn(date: string) {
   return t`Detectado em ${date}`
 }
 
-/**
- * "Fora de tolerância": (hidden while there is none; `AssetDetailPage` says so
- * in one quiet line) the instrument's as-found out-of-tolerance events
- * (each one the calibration that found it, when, and where its impact
- * assessment stands), with the way to the customer's impact review.
- */
 export function AssetOotEvents({
   oot,
   customerRouteId,
@@ -42,7 +32,6 @@ export function AssetOotEvents({
   oot: OotEventsState
   customerRouteId: string
 }) {
-  // Nothing to show is not a section: the page says it in one quiet line.
   if (oot.state === 'ready' && oot.events.length === 0) return null
   return (
     <RecordSection

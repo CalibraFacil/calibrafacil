@@ -5,20 +5,11 @@ import { ChevronRightIcon, type LucideIcon } from "lucide-react";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
 import { cn } from "@calibra-facil/ui/utils";
 
-/**
- * The phone layout of a list: a card of stacked rows, one whole-row link each.
- * A list renders it instead of its `DataTable` below `md` (`useIsMobile` from
- * `@calibra-facil/ui/use-mobile`; one layout at a time, never both mounted and
- * one hidden by CSS), so a phone reads a title, a subtitle and two or three
- * facts per row instead of scrolling a wide table sideways. Same shape as the
- * lab app's `StackedRows` (the portal cannot import apps/web).
- */
 export function StackedRows({
   label,
   className,
   children,
 }: {
-  /** Accessible name of the list ("Instrumentos"). */
   label: string;
   className?: string;
   children: ReactNode;
@@ -47,17 +38,11 @@ export function StackedRow({
   badge,
   facts,
 }: {
-  /**
-   * Renders the row's link: `link={(p) => <Link to="…" params={…} {...p} />}`.
-   * It receives the row's className and content.
-   */
   link: (props: RowLinkProps) => ReactNode;
   icon?: LucideIcon;
   title: ReactNode;
   subtitle?: ReactNode;
-  /** Right of the title: a status badge. */
   badge?: ReactNode;
-  /** Small muted facts under the subtitle. Empty ones are skipped. */
   facts?: ReadonlyArray<ReactNode>;
 }) {
   const shownFacts = facts?.filter(Boolean) ?? [];
@@ -74,8 +59,6 @@ export function StackedRow({
               </span>
             ) : null}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              {/* The badge wraps onto its own line when the title (an
-                  identifier that never breaks mid-token) leaves it no room. */}
               <span className="flex min-w-0 flex-wrap items-start justify-between gap-x-2 gap-y-1">
                 <span className="min-w-0 text-sm font-medium">{title}</span>
                 {badge ? <span className="shrink-0">{badge}</span> : null}
@@ -104,13 +87,11 @@ export function StackedRow({
   );
 }
 
-/** Placeholder rows while a phone list loads. */
 export function StackedRowsSkeleton({
   rows = 4,
   label = t`Carregando`,
 }: {
   rows?: number;
-  /** Accessible name of the loading list ("Carregando instrumentos"). */
   label?: string;
 }) {
   return (

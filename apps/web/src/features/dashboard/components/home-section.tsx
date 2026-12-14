@@ -54,12 +54,6 @@ const ROW_CLASS = 'flex min-h-14 items-center gap-3 px-4 py-2.5'
 const ROW_LINK_CLASS =
   'min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
-/**
- * One section of Meu trabalho: a heading with its count and "Ver todos" (the
- * exact list the rows come from), then the first rows in a card. An empty
- * section collapses to one quiet line ("Rascunhos: nada aguardando você."),
- * with no heading block and no "Ver todos" to an empty list (spec §2.4).
- */
 export function HomeSection({
   id,
   title,
@@ -74,15 +68,12 @@ export function HomeSection({
 }: {
   id: string
   title: string
-  /** The list total (more than the rows shown); `undefined` while loading. */
   total: number | undefined
   urgency?: 'critical' | 'warning'
-  /** "Ver todos"; none when no list shows exactly these rows. */
   link: HomeLink | undefined
   loading: boolean
   error: boolean
   emptyText?: string
-  /** The rows (`<li>`s); nothing when the section is empty. */
   children?: ReactNode
   footnote?: ReactNode
 }) {
@@ -167,7 +158,6 @@ export function HomeSection({
   )
 }
 
-/** The row's one command, as a link to the page that runs it. */
 function rowActionClass(primary?: boolean) {
   return cn(
     buttonVariants({ size: 'sm', variant: primary ? 'default' : 'outline' }),
@@ -236,7 +226,6 @@ function RowText({
   )
 }
 
-/** A calibration row; the button opens the bench or the record. */
 export function JobRow({
   job,
   action,
@@ -246,7 +235,6 @@ export function JobRow({
 }: {
   job: HomeJob
   action: HomeRowAction
-  /** Mixed-status sections (due-date queues) say the status. */
   showStatus?: boolean
   readOnly?: boolean
   primary?: boolean
@@ -267,10 +255,6 @@ export function JobRow({
     : null
   const bench = opensBench(action)
   const customer = job.customerName ?? t`Cliente não informado`
-  // Mixed-status rows (due-date queues, often the narrow side column) keep
-  // line 1 for the code and the instrument, the lateness on line 2 after the
-  // customer, and the status badge at the end of the row. Their command is
-  // "Abrir", the row link itself, so the badge takes the button's place.
   const dueInline = Boolean(showStatus && job.dueDate)
   const statusAtEnd = Boolean(showStatus)
   const hideAction = readOnly || (statusAtEnd && action === 'open')
@@ -324,7 +308,6 @@ export function JobRow({
           }
         />
       ) : action === 'review' ? (
-        // Reviewing happens in the decision queue, opened on this calibration.
         <RowAction
           primary={primary}
           label={rowActionLabel(action)}

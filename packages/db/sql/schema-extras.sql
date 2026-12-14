@@ -1,12 +1,3 @@
--- Database objects that live only in migrations because src/schema.ts cannot
--- express them, so `drizzle-kit push` does not create them. Applied by
--- `pnpm --dir packages/db db:bootstrap` right after pushing the schema into a new
--- database. Every statement is idempotent.
---
--- Keep this file in sync whenever a migration adds an object of this kind
--- (extension, function, partial/expression index, CHECK constraint).
-
--- Accent-insensitive search (migration 0071).
 CREATE EXTENSION IF NOT EXISTS unaccent;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
@@ -19,8 +10,6 @@ CREATE INDEX IF NOT EXISTS customer_name_unaccent_trgm_idx
 CREATE INDEX IF NOT EXISTS customer_trade_name_unaccent_trgm_idx
   ON public.customer USING gin (lower(immutable_unaccent(trade_name)) gin_trgm_ops);
 
--- Partial unique indexes with NULLS NOT DISTINCT (migration 0083): schema.ts can
--- only describe an approximate, non-partial version, which push creates first.
 ALTER TABLE personnel_competence DROP CONSTRAINT IF EXISTS competence_org_user_asset_type_uidx;
 DROP INDEX IF EXISTS competence_org_user_asset_type_uidx;
 CREATE UNIQUE INDEX IF NOT EXISTS competence_org_user_asset_type_uidx
@@ -33,13 +22,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS authorized_signatory_org_user_asset_type_uidx
   ON public.authorized_signatory USING btree (organization_id, user_id, asset_type_id)
   NULLS NOT DISTINCT WHERE (user_id IS NOT NULL);
 
--- One current certificate document per reference standard (migration 0023).
 CREATE UNIQUE INDEX IF NOT EXISTS standard_certificate_document_one_current_uidx
   ON public.reference_standard_certificate_document USING btree (standard_id)
   WHERE (is_current = true);
 
--- One organization-wide default release policy / automatic-send rule
--- (migrations 0029 and 0031).
 CREATE UNIQUE INDEX IF NOT EXISTS certificate_release_policy_org_default_uidx
   ON public.certificate_release_policy USING btree (organization_id)
   WHERE ((customer_id IS NULL) AND (commercial_agreement_id IS NULL)
@@ -49,12 +35,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS automatic_send_rule_org_default_uidx
   WHERE ((customer_id IS NULL) AND (commercial_agreement_id IS NULL)
     AND (service_category IS NULL) AND (archived_at IS NULL));
 
--- Accredited-scope expiry lookups (migration 0100).
 CREATE INDEX IF NOT EXISTS accredited_scope_line_valid_until_idx
   ON public.accredited_scope_line USING btree (valid_until)
   WHERE (valid_until IS NOT NULL);
 
--- Key custody per sending mode (migration 0110).
 ALTER TABLE organization_email_domain
   DROP CONSTRAINT IF EXISTS organization_email_domain_mode_key_custody;
 ALTER TABLE organization_email_domain
@@ -73,22 +57,6 @@ ALTER TABLE organization_email_domain
     )
   );
 
--- Regulated invariants enforced in Postgres (migration 0115). The ON DELETE
--- CASCADE foreign keys that migration drops are simply absent from schema.ts.
---
--- Escape hatch. Seeded demo data rewrites history on purpose (back-dated
--- `performed_at`, `approved_at`, ...), and the records purge erases an organization's
--- evidence. `SET LOCAL calibra.allow_audit_rewrite = 'on'` lifts every immutability
--- trigger below for the current transaction only (SET LOCAL reverts at
--- COMMIT/ROLLBACK), BUT ONLY FOR THE TABLE OWNER (migration 0130): the
--- setting alone is not enough, calibra_session_is_owner() must also be true, so a
--- calibra_app session that sets the GUC lifts nothing. The users are the owner
--- connection only (DATABASE_OWNER_URL / systemDb): apps/api/src/cli/seed-demo, the
--- records purge, an audited repair run by an operator, the test harness.
--- True when the session user AND the current user are the owner of the tables (or a
--- member of that role; a superuser is a member of every role). The session user is
--- checked too: a foreign-key action runs as the table owner inside an application
--- session, and must not open the hatch for it. The functions pin their search_path.
 CREATE OR REPLACE FUNCTION calibra_session_is_owner()
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -111,13 +79,6 @@ AS $$
   SELECT public.calibra_session_is_owner()
      AND coalesce(current_setting('calibra.allow_audit_rewrite', true), '') = 'on'
 $$;
--- Append-only guard for evidence tables: the *_audit_log tables, the event logs
--- and issued_certificate_snapshot. UPDATE and DELETE raise, except:
---   * the seed escape hatch above;
---   * a referential ON DELETE SET NULL action (an UPDATE issued by a foreign
---     key, so pg_trigger_depth() > 1) that only nulls columns out: deleting a
---     user/unit/rule must not be blocked by, nor erase, the evidence naming it.
--- TRUNCATE does not fire row triggers; it stays available to test harnesses.
 CREATE OR REPLACE FUNCTION calibra_append_only()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -151,21 +112,6 @@ BEGIN
           HINT = 'Record a new row instead of rewriting or deleting an existing one.';
 END
 $$;
--- calibration_job guard: once a job is APPROVED or SUPERSEDED its regulated
--- content is frozen. Everything not on the allow-list below is frozen (so a
--- column added later is protected by default). Allowed on such a job:
---   * updated_at, label_url: operational (the worker stores the thermal label
---     after approval);
---   * the amendment itself, APPROVED -> SUPERSEDED while superseded_by_id goes
---     from NULL to a job: status, superseded_by_id, superseded_at,
---     amendment_reason;
---   * write-once values: certificate_url, signature_metadata, signature_verdict,
---     as_found_conformity, as_found_margins may move from NULL to a value (the
---     as-found backfill script) but never change once set;
---   * visit_id, source_service_order_id, technician_id, approved_by, rejected_by
---     set to NULL only by a referential ON DELETE SET NULL action (a visit, repair
---     order or user deleted), never by a direct UPDATE.
--- DELETE of an APPROVED/SUPERSEDED job is refused. The seed escape hatch applies.
 CREATE OR REPLACE FUNCTION calibra_calibration_job_guard()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -207,7 +153,6 @@ BEGIN
     CONTINUE WHEN col IN ('updated_at', 'label_url');
     CONTINUE WHEN amending
               AND col IN ('status', 'superseded_by_id', 'superseded_at', 'amendment_reason');
-    -- Test the column itself: a jsonb column holding JSON null is already set.
     CONTINUE WHEN CASE col
                     WHEN 'certificate_url' THEN OLD.certificate_url IS NULL
                     WHEN 'signature_metadata' THEN OLD.signature_metadata IS NULL
@@ -276,21 +221,14 @@ BEGIN
   END LOOP;
 END
 $$;
--- platform_event_log (platform events and the audit-chain checkpoints) is
--- append-only like the logs above (migration 0142); its own statement because
--- migration 0115 created it separately.
 DROP TRIGGER IF EXISTS platform_event_log_append_only ON public.platform_event_log;
 CREATE TRIGGER platform_event_log_append_only
   BEFORE UPDATE OR DELETE ON public.platform_event_log
   FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
--- Append-only trigger of the compliance audit log (migration 0133). Its own
--- statement (not in the list above, which migration 0115 repeats verbatim).
 DROP TRIGGER IF EXISTS organization_compliance_audit_log_append_only ON public.organization_compliance_audit_log;
 CREATE TRIGGER organization_compliance_audit_log_append_only
   BEFORE UPDATE OR DELETE ON public.organization_compliance_audit_log
   FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
--- Signing-credential custody (migration 0133): the legacy format (1) has no
--- KEK id; the envelope format (2) always names the KEK its data keys are wrapped under.
 ALTER TABLE organization_signing_certificate DROP CONSTRAINT IF EXISTS organization_signing_certificate_custody_check;
 ALTER TABLE organization_signing_certificate
   ADD CONSTRAINT organization_signing_certificate_custody_check
@@ -298,21 +236,6 @@ ALTER TABLE organization_signing_certificate
     (custody_format_version = 1 AND kek_id IS NULL)
     OR (custody_format_version = 2 AND kek_id IS NOT NULL)
   );
--- Records retention (migration 0117).
---
--- A LAB organization is never hard-deleted by accident:
---   * organization.retention_years is the retention period of the organization's
---     regulated records, never below 5 years;
---   * a soft-deleted organization (deleted_at) must be SUSPENDED, so the existing
---     tenant-lifecycle gate in requireOrganization locks everybody out;
---   * DELETE of a LAB organization raises unless the transaction opted in with
---     `SET LOCAL calibra.allow_org_purge = 'on'` (the records purge job, and the
---     cleanup of a just-created organization that holds no records) or with the
---     seed escape hatch `calibra.allow_audit_rewrite` of migration 0115. Both
---     work for the table owner only (calibra_session_is_owner(), migration 0130):
---     the application role cannot lift the guard by setting them.
---   * calibra_retain_until(org, record_date) is the date a record of that
---     organization may first be purged: record_date + retention_years.
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_retention_years_min;
 ALTER TABLE organization
   ADD CONSTRAINT organization_retention_years_min CHECK (retention_years >= 5);
@@ -369,11 +292,6 @@ AS $$
     )
   )
 $$;
--- Organization on every audit log (migration 0118, docs/architecture/tenancy.md).
--- The audit logs outlive the entity they document, so rows written before the column
--- existed may stay without an organization: the column is nullable and this CHECK is
--- NOT VALID, which refuses every NEW row without one while tolerating legacy orphans
--- (VALIDATE CONSTRAINT works once they are attributed or archived).
 DO $$
 DECLARE
   t text;
@@ -409,11 +327,6 @@ BEGIN
 END
 $$;
 
--- calibration_job status machine, enforced in Postgres (migration 0119).
--- The function is generated from packages/schemas/src/job-transitions.ts
--- (`pnpm --filter @calibra-facil/db gen:job-transitions-sql`); the drift guard
--- packages/db/src/job-transitions-sql.test.ts keeps it equal to the migration.
--- Audited repairs: `SET LOCAL calibra.allow_status_repair = 'on'` in a transaction.
 -- BEGIN generated: calibra_calibration_job_status_guard
 CREATE OR REPLACE FUNCTION calibra_calibration_job_status_guard()
 RETURNS trigger
@@ -474,11 +387,6 @@ DROP TRIGGER IF EXISTS calibration_job_status_transition_guard ON public.calibra
 CREATE TRIGGER calibration_job_status_transition_guard
   BEFORE INSERT OR UPDATE OF status ON public.calibration_job
   FOR EACH ROW EXECUTE FUNCTION calibra_calibration_job_status_guard();
--- certificate_input guard (migration 0120): the frozen input never changes. UPDATE is
--- always refused. DELETE is allowed only while the job is in REVIEW: the approval that
--- wrote the row did not complete (dispatch failed and was reverted, or the job was
--- rejected and is approved again), so the row documents nothing that was released. The
--- seed / purge escape hatch (calibra.allow_audit_rewrite) lifts both for one transaction.
 CREATE OR REPLACE FUNCTION calibra_certificate_input_guard()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -510,10 +418,6 @@ CREATE TRIGGER certificate_input_immutable_guard
   BEFORE UPDATE OR DELETE ON public.certificate_input
   FOR EACH ROW EXECUTE FUNCTION calibra_certificate_input_guard();
 
--- Desktop sync change log (migration 0122, docs/architecture/sync-change-seq.md): the
--- append function, the trigger body and the triggers on every table the desktop
--- mirrors. Repeated from the migration verbatim between the BEGIN/END markers;
--- packages/db/src/sync-change-log-sql.test.ts fails when they differ.
 -- BEGIN verbatim: sync_change_log_functions
 CREATE OR REPLACE FUNCTION calibra_sync_change_log_append(
   p_organization_id text,
@@ -528,11 +432,6 @@ BEGIN
   IF p_organization_id IS NULL OR p_entity_id IS NULL THEN
     RETURN;
   END IF;
-  -- One entry per (entity, op, unit) per transaction: a transaction that touches a
-  -- row five times is one change to the desktop.
-  -- No entry for an organization that is going away: a hard delete of the organization
-  -- removes its mirrored rows through ON DELETE CASCADE after the organization row is
-  -- gone, and an entry for it would violate the foreign key (and be deleted anyway).
   INSERT INTO public.sync_change_log (organization_id, entity_type, entity_id, op, unit_id)
   SELECT p_organization_id, p_entity_type, p_entity_id, p_op, p_unit_id
   WHERE EXISTS (SELECT 1 FROM public.organization o WHERE o.id = p_organization_id)
@@ -548,9 +447,6 @@ BEGIN
 END
 $$;
 
--- The trigger body. TG_ARGV[0] is the entity type the desktop knows the table as.
--- Which column names the laboratory and the unit differs by table, so they are read
--- by table name; a branch for another table is never executed, so never planned.
 CREATE OR REPLACE FUNCTION calibra_sync_change_log()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -567,7 +463,6 @@ DECLARE
   v_new_visible boolean := true;
 BEGIN
   IF TG_TABLE_NAME = 'asset_type' THEN
-    -- A global catalog: every laboratory mirrors it, so the change is logged once for each.
     IF TG_OP = 'DELETE' THEN
       v_new_id := OLD.id;
     ELSE
@@ -625,7 +520,6 @@ BEGIN
   END IF;
 
   IF TG_OP = 'DELETE' THEN
-    -- A document of a standard changed the standard, it did not make it disappear.
     IF TG_TABLE_NAME = 'reference_standard_certificate_document' THEN
       PERFORM calibra_sync_change_log_append(v_old_org, v_entity, v_old_id, 'upsert', v_old_unit);
     ELSIF v_old_visible THEN
@@ -634,9 +528,6 @@ BEGIN
     RETURN NULL;
   END IF;
 
-  -- INSERT and UPDATE. What the desktop gets is decided when it pulls (an entry only
-  -- says "look at this row again, in this unit"), so a row that left a scope (another
-  -- unit, no longer published) needs an entry for the scope it left.
   IF v_new_visible THEN
     PERFORM calibra_sync_change_log_append(v_new_org, v_entity, v_new_id, 'upsert', v_new_unit);
   END IF;
@@ -753,13 +644,6 @@ CREATE TRIGGER sync_change_log_mass_composition_profile_update
   FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.*)
   EXECUTE FUNCTION calibra_sync_change_log('mass_composition_profile');
 -- END verbatim: sync_change_log_triggers
--- Row-level security of the tenant tables (migration 0123).
--- Enabled, never FORCEd, policy TO calibra_app only: the table owner is exempt,
--- so only a connection as a member of calibra_app is bound (DEPLOYMENT.md,
--- "Row-level security"). The per-table block is
--- generated (`pnpm --filter @calibra-facil/db gen:rls-sql`); the drift guard
--- packages/db/src/rls-sql.test.ts keeps it equal to the migration and to the
--- tenancy classification.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'calibra_app') THEN
@@ -782,8 +666,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO calibra_a
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO calibra_app;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO calibra_app;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE ON SEQUENCES TO calibra_app;
--- Evidence tables: no UPDATE/DELETE/TRUNCATE for the application role (migration 0130).
--- Must stay AFTER the blanket GRANT above.
 
 -- BEGIN generated: calibra_evidence_grants
 REVOKE UPDATE, DELETE, TRUNCATE ON public."accredited_scope_line_audit_log" FROM calibra_app;
@@ -1447,18 +1329,7 @@ CREATE POLICY tenant_isolation ON public."visit_reschedule_request" AS PERMISSIV
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 -- END generated: calibra_rls_tenant_isolation
 
--- Hash chain of job_audit_log (migration 0131): tamper evidence, per organization.
--- The columns and the unique index are in schema.ts; the functions and the trigger cannot be
--- expressed there. Repeated verbatim from the migration between the BEGIN/END markers;
--- packages/db/src/audit-chain-sql.test.ts fails when they differ.
 -- BEGIN verbatim: audit_hash_chain_functions
--- The columns a chained table's hash covers, in no particular order (the canonical
--- text sorts them). A column NOT listed is not covered: that is how the foreign-key
--- ON DELETE SET NULL columns of an event log (rewritten by Postgres when a user or
--- unit is deleted) stay out of a chain, and how a column added later stays out until
--- a migration adds it here. Adding a table to the chain: list it here, add a column
--- set (chain_seq bigint, prev_hash bytea, row_hash bytea), a unique index on
--- (organization_id, chain_seq) and the BEFORE INSERT trigger below.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_columns(p_table text)
 RETURNS text[]
 LANGUAGE sql IMMUTABLE
@@ -1471,10 +1342,6 @@ AS $$
     ]
   END
 $$;
--- The canonical text of a row: a jsonb object of the covered columns that are not NULL
--- (jsonb text is deterministic: keys sorted, one spacing). A NULL column and an absent
--- one hash the same, so a column that a later migration adds to the list does not
--- change the hash of the rows written before it.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_content(p_table text, p_row jsonb)
 RETURNS text
 LANGUAGE sql IMMUTABLE
@@ -1487,8 +1354,6 @@ AS $$
          )::text
     FROM unnest(public.calibra_audit_chain_columns(p_table)) AS c(k)
 $$;
--- row_hash = sha256(prev_hash || table || LF || chain_seq || LF || canonical row). The first
--- link of a chain has no prev_hash (NULL, hashed as the empty string).
 CREATE OR REPLACE FUNCTION calibra_audit_chain_hash(
   p_table text, p_seq bigint, p_prev bytea, p_row jsonb
 )
@@ -1503,24 +1368,6 @@ AS $$
          'UTF8')
   )
 $$;
--- BEFORE INSERT trigger: links the new row to the head of its organization's chain.
---
--- Serialisation. The head is "the row with the highest chain_seq of this organization", so two
--- transactions must not read it at the same time: each takes
--- pg_advisory_xact_lock(hashtextextended('<table>:<organization>', 7041)) first and keeps it to
--- COMMIT or ROLLBACK, so the next writer reads the head the previous one left (READ COMMITTED:
--- the head SELECT is a new statement, after the lock). One bigint key per (table, organization),
--- a keyspace apart from the two-int advisory locks of the application (certificate and billing
--- numbering) and from its hashtextextended(..., 0) lock; it is never held while waiting for
--- another advisory lock. Cost: transactions that write an audit row for the same organization run
--- one after the other from their first audit insert on; a transaction that takes a row lock AFTER
--- its first audit insert while another takes it BEFORE can deadlock (Postgres detects it, 40P01,
--- and aborts one), so write the audit row last. Under REPEATABLE READ or SERIALIZABLE the head
--- read can be stale; the unique index on (organization_id, chain_seq) then refuses the fork (23505)
--- instead of letting it happen.
--- Whatever chain_seq, prev_hash or row_hash an insert carries is overwritten: the application
--- cannot choose its place in the chain. A row without an organization (an orphan of migration
--- 0118) is left unchained.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_before_insert()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -1555,8 +1402,6 @@ BEGIN
   RETURN NEW;
 END
 $$;
--- The head of an organization's chain: its last link and the number of links. No row when the
--- organization has none.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_head(p_table text, p_org text)
 RETURNS TABLE (out_chain_seq bigint, out_row_hash bytea, out_links bigint)
 LANGUAGE plpgsql STABLE
@@ -1575,9 +1420,6 @@ BEGIN
     USING p_org;
 END
 $$;
--- The row_hash of one link, or NULL when the organization has no such link: what a checkpoint
--- (the head some earlier verification recorded) is compared with, so a deletion of the TAIL of a
--- chain, which the chain itself cannot show, is caught by the next run.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_link_hash(p_table text, p_org text, p_seq bigint)
 RETURNS bytea
 LANGUAGE plpgsql STABLE
@@ -1596,13 +1438,6 @@ BEGIN
   RETURN v_hash;
 END
 $$;
--- Recomputes an organization's chain and returns its FIRST break (no row = intact):
---   sequence_gap        the link is not the one after its predecessor (a link was deleted, or the
---                       first one is not 1)
---   prev_hash_mismatch  prev_hash is not the predecessor's row_hash
---   row_hash_mismatch   the stored content does not hash to row_hash (a row was edited)
---   unchained_row       a row of the organization that never got a link (trigger bypassed)
--- out_row_id names the row to look at (for a gap, the first row after the hole). Read-only.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_verify(p_table text, p_org text)
 RETURNS TABLE (
   out_row_id integer,
@@ -1657,20 +1492,11 @@ BEGIN
     USING p_org;
 END
 $$;
--- Links the rows of a chained table that have no link yet (a table that existed before its chain,
--- or rows written with the trigger disabled), per organization, in id order, after the current
--- head. With p_rebuild the organization's links are dropped first and the whole chain is
--- recomputed in id order: for the demo seed, which back-dates audit rows on purpose, and for an
--- audited repair; it deliberately rewrites history, which is why it is owner-only (the append-only
--- trigger yields to calibra.allow_audit_rewrite for the table owner, set here for the call).
--- Returns the number of links written. p_org NULL = every organization.
 CREATE OR REPLACE FUNCTION calibra_audit_chain_backfill(
   p_table text, p_org text DEFAULT NULL, p_rebuild boolean DEFAULT false
 )
 RETURNS bigint
 LANGUAGE plpgsql
--- public stays on the path: the UPDATEs below fire the append-only trigger, whose own
--- unqualified calls (calibra_history_rewrite_allowed) resolve under this function's setting.
 SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
@@ -1747,10 +1573,6 @@ CREATE TRIGGER job_audit_log_hash_chain
   FOR EACH ROW EXECUTE FUNCTION calibra_audit_chain_before_insert();
 
 
--- Certificate lifecycle events (migration 0132): append-only status stream of an issued
--- certificate (ISSUED / SUPERSEDED / WITHDRAWN / REINSTATED). Same guard as the other
--- evidence tables and the CHECKs a drizzle push cannot express; UPDATE, DELETE and TRUNCATE
--- are revoked from calibra_app by the generated evidence-grants block above.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'issued_certificate_status_event_event_check') THEN
@@ -1780,8 +1602,6 @@ CREATE TRIGGER issued_certificate_status_event_append_only
   BEFORE UPDATE OR DELETE ON public.issued_certificate_status_event
   FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
 
--- The calibration history of the reference standards (migration 0138):
--- append-only evidence, a valid interval, a known source.
 DROP TRIGGER IF EXISTS reference_standard_calibration_append_only ON public.reference_standard_calibration;
 CREATE TRIGGER reference_standard_calibration_append_only
   BEFORE UPDATE OR DELETE ON public.reference_standard_calibration
@@ -1795,32 +1615,19 @@ ALTER TABLE reference_standard_calibration
   ADD CONSTRAINT reference_standard_calibration_source_check
   CHECK (source IN ('create', 'renew', 'backfill'));
 
--- BEGIN lifecycle invariants (migration 0141)
--- Lifecycles held in pairs of columns rather than a status (docs/architecture/state-machines.md).
--- An order is closed or canceled, never both (reopen clears both).
 ALTER TABLE service_order DROP CONSTRAINT IF EXISTS service_order_closed_xor_canceled;
 ALTER TABLE service_order ADD CONSTRAINT service_order_closed_xor_canceled CHECK (closed_at IS NULL OR canceled_at IS NULL) NOT VALID;
--- A quote is approved through the portal or recorded manually by the lab, not both.
 ALTER TABLE service_order_quote DROP CONSTRAINT IF EXISTS service_order_quote_single_approver;
 ALTER TABLE service_order_quote ADD CONSTRAINT service_order_quote_single_approver CHECK (approved_by_portal_user_id IS NULL OR approved_manually_by_user_id IS NULL) NOT VALID;
--- An outbox row is processed or dead-lettered, never both.
 ALTER TABLE service_order_email_outbox DROP CONSTRAINT IF EXISTS service_order_email_outbox_processed_xor_dead_letter;
 ALTER TABLE service_order_email_outbox ADD CONSTRAINT service_order_email_outbox_processed_xor_dead_letter CHECK (processed_at IS NULL OR dead_letter_at IS NULL) NOT VALID;
--- Same for the out-of-tolerance outbox.
 ALTER TABLE oot_email_outbox DROP CONSTRAINT IF EXISTS oot_email_outbox_processed_xor_dead_letter;
 ALTER TABLE oot_email_outbox ADD CONSTRAINT oot_email_outbox_processed_xor_dead_letter CHECK (processed_at IS NULL OR dead_letter_at IS NULL) NOT VALID;
--- A revoked signing certificate is neither active nor the default (issuance filters on is_active).
 ALTER TABLE organization_signing_certificate DROP CONSTRAINT IF EXISTS organization_signing_certificate_revoked_inactive;
 ALTER TABLE organization_signing_certificate ADD CONSTRAINT organization_signing_certificate_revoked_inactive CHECK (revoked_at IS NULL OR (NOT is_active AND NOT is_default)) NOT VALID;
--- Only an active certificate can be a unit's default.
 ALTER TABLE organization_signing_certificate DROP CONSTRAINT IF EXISTS organization_signing_certificate_default_active;
 ALTER TABLE organization_signing_certificate ADD CONSTRAINT organization_signing_certificate_default_active CHECK (NOT is_default OR is_active) NOT VALID;
--- END lifecycle invariants
 
--- BEGIN status transition guards (generated, migration 0140)
--- Every lifecycle status column, guarded by the state machine that owns it
--- (packages/db/src/status-machines.ts; regenerate with
--- `pnpm --filter @calibra-facil/db gen:status-guards-sql`).
 -- BEGIN generated: calibra_service_order_status_guard
 CREATE OR REPLACE FUNCTION calibra_service_order_status_guard()
 RETURNS trigger
@@ -3858,10 +3665,7 @@ DROP TRIGGER IF EXISTS cron_run_last_status_transition_guard ON public.cron_run;
 CREATE TRIGGER cron_run_last_status_transition_guard
   BEFORE INSERT OR UPDATE OF last_status ON public.cron_run
   FOR EACH ROW EXECUTE FUNCTION calibra_cron_run_last_status_guard();
--- END status transition guards
 
--- The accrediting body (migration 0147): ACCREDITATION_BODY_CODES of
--- packages/shared/src/accreditation.ts, or NULL (not chosen).
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_accreditation_body_code_known;
 ALTER TABLE organization
   ADD CONSTRAINT organization_accreditation_body_code_known CHECK (

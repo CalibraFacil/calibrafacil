@@ -41,13 +41,6 @@ import { COMPETENCE_MACHINE } from "@calibra-facil/schemas/machines";
 
 const PREFIX = "/api/competences";
 
-/**
- * Competences Router - ISO 17025:2017 Clause 6.2.3 (Personnel Competence)
- *
- * Full workflow: REQUESTED → TRAINING_ASSIGNED → IN_TRAINING → PENDING_EVALUATION → ACTIVE
- * REQUESTED/TRAINING_ASSIGNED/IN_TRAINING/PENDING_EVALUATION → CANCELLED
- * ACTIVE → SUSPENDED (manual) / EXPIRED (auto) → ACTIVE (renew)
- */
 export const competencesRouter = createRouter<{ Variables: AuthVariables }>();
 
 mount(
@@ -135,9 +128,6 @@ mount(
   },
 );
 
-// =========================================================================
-// GET /matrix - Competence matrix view (technicians × asset types)
-// =========================================================================
 mount(competencesRouter, PREFIX, competenceEndpoints.matrix, async (c) => {
   const memberData = c.get("member");
 
@@ -258,8 +248,6 @@ mount(
         throw notFound("not_found", "Competência não encontrada");
       }
 
-      // Get user details. userId is nullable since migration 0083 (the owning
-      // user may have been deleted, leaving user_id NULL); skip the lookup then.
       const [userData] = comp.userId
         ? await tx
             .select({ name: user.name, email: user.email })
@@ -382,7 +370,6 @@ mount(
           },
         });
 
-        // Notify admins, once the request is committed (the notification reads it).
         ctx.afterCommit(() =>
           notify("COMPETENCE_REQUESTED", {
             competenceId: row.id,
@@ -445,9 +432,6 @@ competencesRouter.put(
   },
 );
 
-// =========================================================================
-// POST /:id/assign-training - REQUESTED → TRAINING_ASSIGNED
-// =========================================================================
 mount(
   competencesRouter,
   PREFIX,
@@ -475,16 +459,12 @@ mount(
           );
         }
 
-        // userId is nullable since migration 0083. A live (non-soft-deleted)
-        // competence always has an owning user, but guard the type: a competence
-        // whose user was deleted cannot receive training assignments.
         if (!existing.userId) {
           throw invalid("invalid_request", "Competência sem usuário associado");
         }
 
         const existingUserId = existing.userId;
 
-        // Link training records to this competence (must be same org + same user)
         for (const trId of input.trainingRecordIds) {
           const result = await ctx.o
             .update(trainingRecord)
@@ -500,8 +480,6 @@ mount(
             .returning();
 
           if (result.length === 0) {
-            // Thrown, not returned: a return would commit the records linked
-            // in the earlier iterations.
             throw invalid(
               "training_record_mismatch",
               `Registro de treinamento ${trId} não encontrado ou não pertence ao mesmo técnico`,
@@ -525,7 +503,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row (COMPETENCE_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A competência mudou de situação durante a operação. Recarregue e tente novamente.",
@@ -547,9 +524,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/start-training - TRAINING_ASSIGNED → IN_TRAINING
-// =========================================================================
 mount(
   competencesRouter,
   PREFIX,
@@ -593,7 +567,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row (COMPETENCE_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A competência mudou de situação durante a operação. Recarregue e tente novamente.",
@@ -615,9 +588,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/complete-training - IN_TRAINING → PENDING_EVALUATION
-// =========================================================================
 mount(
   competencesRouter,
   PREFIX,
@@ -664,7 +634,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row (COMPETENCE_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A competência mudou de situação durante a operação. Recarregue e tente novamente.",
@@ -686,9 +655,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/evaluate - PENDING_EVALUATION → ACTIVE or back to TRAINING_ASSIGNED
-// =========================================================================
 mount(
   competencesRouter,
   PREFIX,
@@ -715,9 +681,6 @@ mount(
           );
         }
 
-        // Separation of duties (ISO/IEC 17025 §6.2): nobody evaluates,
-        // approves or rejects their own competence. `userId` is the person
-        // being qualified; the evaluator must be someone else.
         if (existing.userId === session.user.id) {
           throw forbidden(
             "self_approval_blocked",
@@ -726,7 +689,6 @@ mount(
         }
 
         if (input.passed) {
-          // Approve → ACTIVE
           const qualifiedAt = input.qualifiedAt
             ? new Date(input.qualifiedAt)
             : new Date();
@@ -757,7 +719,6 @@ mount(
             )
             .returning();
           if (!approved) {
-            // The compare-and-set on the status matched no row (COMPETENCE_MACHINE).
             throw conflict(
               "status_transition_conflict",
               "A competência mudou de situação durante a operação. Recarregue e tente novamente.",
@@ -775,7 +736,6 @@ mount(
             reason: input.notes ?? null,
           });
 
-          // Notify technician, once the approval is committed (the notification reads it).
           ctx.afterCommit(() =>
             notify("COMPETENCE_APPROVED", {
               competenceId: id,
@@ -805,7 +765,6 @@ mount(
             )
             .returning();
           if (!rejected) {
-            // The compare-and-set on the status matched no row (COMPETENCE_MACHINE).
             throw conflict(
               "status_transition_conflict",
               "A competência mudou de situação durante a operação. Recarregue e tente novamente.",
@@ -832,9 +791,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/cancel - pre-active states → CANCELLED
-// =========================================================================
 mount(
   competencesRouter,
   PREFIX,
@@ -877,7 +833,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row (COMPETENCE_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A competência mudou de situação durante a operação. Recarregue e tente novamente.",
@@ -900,9 +855,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/suspend - ACTIVE → SUSPENDED
-// =========================================================================
 mount(
   competencesRouter,
   PREFIX,
@@ -944,7 +896,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row (COMPETENCE_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A competência mudou de situação durante a operação. Recarregue e tente novamente.",
@@ -964,9 +915,6 @@ mount(
   },
 );
 
-// =========================================================================
-// POST /:id/renew - EXPIRED/SUSPENDED → ACTIVE (with new dates)
-// =========================================================================
 mount(
   competencesRouter,
   PREFIX,
@@ -993,9 +941,6 @@ mount(
           );
         }
 
-        // Separation of duties (ISO/IEC 17025 §6.2): renewing re-activates the
-        // competence and records the renewer as its approver, so the person
-        // being qualified cannot renew their own.
         if (existing.userId === session.user.id) {
           throw forbidden(
             "self_approval_blocked",
@@ -1031,7 +976,6 @@ mount(
           )
           .returning();
         if (!updated) {
-          // The compare-and-set on the status matched no row (COMPETENCE_MACHINE).
           throw conflict(
             "status_transition_conflict",
             "A competência mudou de situação durante a operação. Recarregue e tente novamente.",

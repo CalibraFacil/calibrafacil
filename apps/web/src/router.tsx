@@ -20,13 +20,7 @@ const SESSION_EXPIRED_TOAST_ID = 'session-expired'
 
 export const getRouter = () => {
   const isDesktop = isDesktopRuntime()
-  // An expired session is one notice with a way back in, not a
-  // generic error on whichever screen asked first (cloud and desktop alike; see
-  // `session-expiry.ts`). The router is created below; the handler only runs
-  // after a request, so it is set by then.
   let goToSignIn: (redirect: string) => void = () => {}
-  // The router's own location, not `window.location`: the desktop uses hash
-  // history, where the window's path is always `/`.
   let currentLocation: () => string = () => '/dashboard'
   const onSessionExpired = createSessionExpiryHandler({
     currentLocation: () => currentLocation(),
@@ -39,8 +33,6 @@ export const getRouter = () => {
         onDismiss,
       })
     },
-    // The desktop would otherwise bounce /sign-in back to the dashboard on its
-    // offline snapshot.
     prepareSignIn: isDesktop ? markDesktopSignedOut : undefined,
     goToSignIn: (redirect) => goToSignIn(redirect),
   })
@@ -49,7 +41,7 @@ export const getRouter = () => {
     mutationCache: new MutationCache({ onError: onSessionExpired }),
     defaultOptions: {
       queries: {
-        staleTime: 60 * 5000, // 5 minutes
+        staleTime: 60 * 5000,
         retry: shouldRetryQuery,
       },
     },

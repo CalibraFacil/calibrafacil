@@ -40,13 +40,10 @@ export type OmieAdapterLinks = {
   }): Promise<void>;
 };
 
-/** What a billing push reads from our side besides the payload. */
 export type OmieBillingContext = {
-  /** The document's installments (empty: one for the whole amount). */
   loadInstallments(
     documentId: number,
   ): Promise<Array<OmieInstallmentInput & { id: number }>>;
-  /** Catalog items (`service:<id>`) already linked to Omie. */
   listSyncedServiceExternalIds(): Promise<ReadonlySet<string>>;
 };
 
@@ -72,13 +69,6 @@ function documentIdOf(externalId: string) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-/**
- * Omie as a `FinancialErpAdapter`: customers (`UpsertCliente`), services
- * (`UpsertCadastroServico`) and billing documents (one `UpsertContaReceber`
- * per installment, or one `IncluirOS` in the service-order mode). Every write
- * is keyed by our integration code, so a repeated push updates instead of
- * duplicating; the links record Omie's own ids.
- */
 export class OmieFinancialErpAdapter implements FinancialErpAdapter {
   readonly provider = "omie" as const;
   private readonly config: OmieConnectionConfig;
@@ -250,8 +240,6 @@ export class OmieFinancialErpAdapter implements FinancialErpAdapter {
       target: "billing_document",
       localEntityId: payload.externalId,
     });
-    // An OS has no upsert and may already be invoiced: once linked, it is
-    // not pushed again (edit it in Omie).
     if (
       existing?.remoteEntityId &&
       existing.remoteEntityType === OMIE_REMOTE_TYPES.serviceOrder
@@ -277,7 +265,6 @@ export class OmieFinancialErpAdapter implements FinancialErpAdapter {
     try {
       created = await this.client.createServiceOrder(order);
     } catch (error) {
-      // A previous push created it but its link was not recorded.
       if (!isOmieApiError(error) || error.kind !== "duplicate") throw error;
       created = await this.client.getServiceOrderByIntegrationCode(code);
     }

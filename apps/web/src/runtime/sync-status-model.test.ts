@@ -282,16 +282,12 @@ describe('syncCompletionClearedBlockers', () => {
   })
 
   it('is true once the queue has drained', () => {
-    // The pending count reaching zero is when an entity stops reporting local
-    // changes — and when its cloud actions should become available.
     expect(
       syncCompletionClearedBlockers(base, { ...base, pendingOutboxCount: 0 }),
     ).toBe(true)
   })
 
   it('still refetches when a stuck row keeps the count above zero', () => {
-    // `countPendingOutbox` includes permanently failed rows, so keying on
-    // "count > 0" would disable every post-sync refetch until reload.
     expect(
       syncCompletionClearedBlockers(
         { lastSyncedAt: '2026-09-10T10:00:00.000Z', pendingOutboxCount: 1 },
@@ -301,9 +297,6 @@ describe('syncCompletionClearedBlockers', () => {
   })
 
   it('stays quiet while a backlog is still draining', () => {
-    // The scheduler runs every couple of seconds during a drain. Reacting to
-    // each intermediate run would refetch every mounted query for the whole
-    // drain — minutes of it after a day offline.
     expect(
       syncCompletionClearedBlockers(
         { lastSyncedAt: '2026-09-10T10:00:00.000Z', pendingOutboxCount: 90 },
@@ -313,8 +306,6 @@ describe('syncCompletionClearedBlockers', () => {
   })
 
   it('is true when a run completed, even with nothing queued', () => {
-    // A pull can change an entity's remote id or status without the outbox
-    // being involved at all.
     expect(
       syncCompletionClearedBlockers(
         { lastSyncedAt: '2026-09-10T10:00:00.000Z', pendingOutboxCount: 0 },
@@ -324,7 +315,6 @@ describe('syncCompletionClearedBlockers', () => {
   })
 
   it('is false for an unchanged snapshot', () => {
-    // Status pushes repeat; refetching everything on each would be a loop.
     expect(syncCompletionClearedBlockers(base, { ...base })).toBe(false)
   })
 

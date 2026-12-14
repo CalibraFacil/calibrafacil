@@ -7,9 +7,6 @@ import {
 } from '@calibra-facil/shared'
 import { toRecord } from '@calibra-facil/shared/record'
 
-// Re-exported so existing importers (mass-composition-suggest, etc.) keep their
-// import site. Mass composition stays mass-only; these delegate to the shared
-// kind-aware registry with mass pinned.
 export { convertMassValue, isMassUnit, normalizeMassUnit, type MassUnit }
 
 export interface MassCompositionTargetColumns {
@@ -97,19 +94,6 @@ export function formatMassCompositionLabel(
     .join(' + ')
 }
 
-/**
- * Combine the calibrated reference weights of one composed mass standard into a
- * single conventional value + uncertainty.
- *
- * `uncertaintyMode` controls how the per-weight expanded uncertainties combine:
- *   - 'expanded_arithmetic' — arithmetic sum Σ(qᵢ·Uᵢ). Correct when the weights
- *     share traceability / systematic effects (the usual case for a weight set):
- *     they are positively correlated, so EURAMET cg-18 §7.1.2.1 and UKAS LAB 14
- *     §4.2.2 require the linear sum. Conservative (≥ RSS); never under-states.
- *   - 'expanded_rss' (default) — root-sum-square √(Σ(qᵢ·Uᵢ)²). Only valid when
- *     the weights' uncertainties are genuinely independent. Default preserves the
- *     historical behavior.
- */
 export function buildMassCompositionValue(
   items: MassCompositionItem[],
   targetUnit: MassUnit = 'g',

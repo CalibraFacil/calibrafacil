@@ -4,12 +4,6 @@ export interface RecurringRevenueAgreementInput {
   status: CommercialAgreementStatus;
   effectiveFrom: Date;
   effectiveTo: Date | null;
-  /**
-   * Pre-aggregated monthly recurring amount derived upstream (sum of
-   * commercialAgreementServiceTerm prices × expected monthly frequency).
-   * Null when the lab hasn't priced the agreement yet; counted in
-   * `activeWithoutPricingCount` instead of in `monthlyCents`.
-   */
   monthlyRecurringCents: number | null;
 }
 
@@ -24,15 +18,6 @@ export interface RecurringRevenueSummary {
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/**
- * Pure recurring-revenue projection over a list of commercial agreements.
- * Inputs must be pre-filtered to a single organization. The pricing
- * column is intentionally optional: when the lab hasn't priced an
- * agreement, the engine reports it under `activeWithoutPricingCount`
- * instead of fabricating an amount.
- *
- * `now` is injected to keep the function deterministic under test.
- */
 export function summarizeRecurringRevenue(
   agreements: ReadonlyArray<RecurringRevenueAgreementInput>,
   now: Date = new Date(),

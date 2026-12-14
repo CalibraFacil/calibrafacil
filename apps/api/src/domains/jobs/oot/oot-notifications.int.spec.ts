@@ -1,19 +1,3 @@
-/**
- * `flagJobOutOfTolerance` against a real Postgres: the typed NC, the recipient
- * snapshot, the outbox row and the PDF job it leaves behind, and the refusals.
- * Only the background-job queue is replaced (its enqueue is the boundary).
- * The recall batch (`ensureStandardRecall`, `createStandardRecallNotifications`)
- * is exercised end to end in standards-org-scope.int.spec.ts (REQ-18D-STD-4).
- *
- *  - REQ-OOT-FLAG-1: an approved job is flagged: one out_of_tolerance NC, a PENDING
- *    notification that snapshots the customer, one outbox row, the PDF enqueued after
- *    the commit; the default description counts the negative as-found margins.
- *  - REQ-OOT-FLAG-2: no customer e-mail -> no outbox row (the PDF is still rendered);
- *    notifyCustomer false -> no notification and no PDF.
- *  - REQ-OOT-FLAG-3: another laboratory's job is not found, a job still in execution
- *    is refused, an NC already open is not flagged twice, and a notification an
- *    earlier attempt lost is attached to the existing NC.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -106,7 +90,6 @@ describe("flagJobOutOfTolerance", () => {
       type: "out_of_tolerance",
       triggerSource: "as_found_verdict",
     });
-    // The default description counts the negative margins of the as-found verdict.
     expect(ncs[0]?.description).toContain("2 de 3");
     const [notification] = await db
       .select()
@@ -190,7 +173,6 @@ describe("flagJobOutOfTolerance", () => {
     const { lab, jobId } = await seedApprovedJob({
       customerEmail: "x@cliente.com",
     });
-    // An earlier attempt opened the NC without the notification.
     await flag(lab, jobId, { notifyCustomer: false });
 
     const healed = await flag(lab, jobId, { notifyCustomer: true });

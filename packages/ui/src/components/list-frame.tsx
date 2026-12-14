@@ -21,43 +21,13 @@ import {
   InputGroupInput,
 } from "./input-group";
 
-/**
- * The list page body: a coss Frame (muted tray) holding a toolbar, the table
- * card and a footer. It is the only frame of a list page: a `DataTable`
- * anywhere inside it (behind any wrapper) drops its own frame, so the toolbar,
- * the rows and the pagination read as one object. Header cells have no fill
- * (the tray shows through) and the page scrolls (no sticky header on a
- * paginated list).
- *
- * ```tsx
- * <ListFrame density="rich">
- *   <ListToolbar>
- *     <ListSearch value={q} onValueChange={setQ} placeholder="Buscar por número, cliente…" />
- *     <ListFilterTabs value={status} onValueChange={setStatus} items={statusItems} />
- *     <ListToolbarEnd><Button variant="outline">Exportar</Button></ListToolbarEnd>
- *   </ListToolbar>
- *   <DataTable columns={columns} data={rows} onRowClick={open} itemName="calibrações" />
- *   <ListFooter><ListPagination page={page} pageSize={25} total={total} onPageChange={setPage} itemLabel="calibrações" /></ListFooter>
- * </ListFrame>
- * ```
- */
 export function ListFrame({
   stickyHeader: _stickyHeader,
   density = "default",
   className,
   ...props
 }: ComponentProps<"div"> & {
-  /**
-   * @deprecated No effect. Paginated lists no longer scroll inside the frame
-   * (the sticky scroller drew a square, unclipped body in the rounded tray);
-   * the page scrolls. A long embedded table that needs a sticky header uses
-   * `TableFrame stickyHeader`.
-   */
   stickyHeader?: boolean;
-  /**
-   * Row height of the tables inside (`compact` 32, `default` 40, `rich` 56
-   * two-line rows, `entry`), as CSS variables the cells read.
-   */
   density?: TableDensity;
 }) {
   return (
@@ -73,7 +43,6 @@ export function ListFrame({
   );
 }
 
-/** The row above the table: search, filters, then `ListToolbarEnd`. */
 export function ListToolbar({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -87,7 +56,6 @@ export function ListToolbar({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-/** Pushes its children to the right end of the toolbar (view options, export). */
 export function ListToolbarEnd({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -98,11 +66,6 @@ export function ListToolbarEnd({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-/**
- * Instant search: filters as the user types (no "Buscar" button). Controlled;
- * debounce server queries with `useDeferredValue` at the call site. Escape or
- * the clear button empties it.
- */
 export function ListSearch({
   value,
   onValueChange,
@@ -113,7 +76,6 @@ export function ListSearch({
   value: string;
   onValueChange: (value: string) => void;
   placeholder?: string;
-  /** Defaults to the placeholder without the ellipsis. */
   "aria-label"?: string;
   className?: string;
 }) {
@@ -155,7 +117,6 @@ export function ListSearch({
   );
 }
 
-/** The filter strip's ref: its end fades while options continue past it. */
 function observeFilterEdges(node: HTMLDivElement | null) {
   return node ? observeOverflowEdges(node) : undefined;
 }
@@ -163,18 +124,9 @@ function observeFilterEdges(node: HTMLDivElement | null) {
 export type ListFilterItem<TValue extends string> = {
   value: TValue;
   label: ReactNode;
-  /** Rows in this filter; shown muted after the label. */
   count?: number;
 };
 
-/**
- * A segmented status filter with counts ("Todas 134 · Em execução 12 · …"),
- * replacing a status select. It narrows the list below, so it is a group of
- * pressed-state buttons (`aria-pressed`, arrow keys move between them), not a
- * tab list: tabs promise a panel per tab. For switching between views of a
- * page use `PageTabs`. Exactly one option is always pressed; pressing the
- * current one again keeps it. Scrolls sideways on a phone.
- */
 export function ListFilterTabs<TValue extends string>({
   value,
   onValueChange,
@@ -192,10 +144,6 @@ export function ListFilterTabs<TValue extends string>({
     <div
       data-slot="list-filter"
       ref={observeFilterEdges}
-      // The scroller is the segmented track itself (rounded, muted, p-0.5 so
-      // the focus ring stays inside its clip): its rounded ends are always
-      // the visible ends. While the options overflow, the edge they continue
-      // past fades out instead of cutting a word.
       className={cn(
         "w-fit max-w-full overflow-x-auto rounded-lg bg-muted p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
@@ -217,15 +165,11 @@ export function ListFilterTabs<TValue extends string>({
             data-slot="list-filter-item"
             className={cn(
               "relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium text-base text-muted-foreground/72 outline-none transition-[color,background-color,box-shadow] hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm",
-              // The raised segment of the coss segmented control, small size.
-              // Literal classes (not imported from segmented-control.tsx) so
-              // an app that does not scan that file still generates them.
               "data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-sm/5 dark:data-pressed:bg-input",
               "h-7.5 gap-1.5 px-[calc(--spacing(2)-1px)] sm:h-6.5",
             )}
           >
             {item.label}
-            {/* Collapsed by flex; keeps "Revisão 7" apart in the accessible name. */}
             {item.count !== undefined ? " " : null}
             {item.count !== undefined ? (
               <span className="font-normal text-muted-foreground text-xs tabular-nums">
@@ -239,7 +183,6 @@ export function ListFilterTabs<TValue extends string>({
   );
 }
 
-/** The row under the table: a summary on the left, pagination on the right. */
 export function ListFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -253,14 +196,12 @@ export function ListFooter({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-/** Keeps a 1-based page inside `1..pageCount` (a stale `?page=9` after a filter). */
 export function clampListPage(page: number, pageSize: number, total: number) {
   const pageCount = Math.max(1, Math.ceil(Math.max(0, total) / pageSize));
   if (!Number.isFinite(page)) return 1;
   return Math.min(Math.max(1, Math.trunc(page)), pageCount);
 }
 
-/** "1–20 de 134" for a 1-based `page` (clamped to the last page); "0 de 0" when empty. */
 export function formatListRange(page: number, pageSize: number, total: number) {
   if (total <= 0) return t`0 de 0`;
   const current = clampListPage(page, pageSize, total);
@@ -272,14 +213,6 @@ export function formatListRange(page: number, pageSize: number, total: number) {
   return t`${from}–${to} de ${count}`;
 }
 
-/**
- * Range summary plus previous/next: the one pager of the design system
- * (`DataTable` renders it too, through `DataTablePagination`). Fills a
- * `ListFooter` on its own (summary left, buttons right); `page` is 1-based and
- * clamped to the last page, so a page past the end reads as the last one and
- * "previous" goes to the page before it. The summary always shows (also on a
- * single page); the buttons only when there is more than one page.
- */
 export function ListPagination({
   page,
   pageSize,
@@ -292,19 +225,9 @@ export function ListPagination({
   page: number;
   pageSize: number;
   total: number;
-  /**
-   * How the server orders the rows, said after the range ("mais recentes
-   * primeiro"), so the order is stated rather than implied by one header.
-   */
   order?: ReactNode;
-  /** Without it the pager shows the summary only. */
   onPageChange?: (page: number) => void;
-  /** Plural noun after the range: "calibrações". */
   itemLabel?: string;
-  /**
-   * Accessible name of the pager's `nav`. Give each pager on a page its own
-   * ("Paginação de calibrações") so the landmarks are told apart.
-   */
   label?: string;
 }) {
   const pageCount = Math.max(1, Math.ceil(Math.max(0, total) / pageSize));

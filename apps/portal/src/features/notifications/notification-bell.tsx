@@ -26,11 +26,6 @@ import {
   useUnreadNotificationCount,
 } from "./queries";
 
-/**
- * Header bell for the general notification center: polled unread badge,
- * popover feed on desktop, right-hand sheet on mobile. The feed itself is
- * only fetched while open.
- */
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();

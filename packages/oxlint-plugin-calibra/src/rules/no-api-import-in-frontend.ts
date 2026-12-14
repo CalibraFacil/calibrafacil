@@ -6,11 +6,6 @@ import {
   type RuleModule,
 } from "../lib/rule-support.ts";
 
-// The repo's most important boundary (docs/architecture/api-client-contract.md):
-// frontend code must never pull server runtime into its type graph. Until now
-// this rode on package.json structure + manual `rg` scans; this rule makes it
-// deterministic in `pnpm lint`.
-
 const FRONTEND_PATTERN = /(^|\/)apps\/(web|portal)\//;
 
 function isApiImport(filename: string, source: string): boolean {

@@ -1,13 +1,3 @@
-/**
- * Post-approval notifications (ISO/IEC 17025 7.10).
- *
- * The approval transaction writes the regulated records itself (the asset
- * out-of-tolerance event, the asset calibration-date advance and their audit
- * rows) and STAGES these two queue jobs in the same transaction: they exist
- * if and only if the approval committed, and the queue delivers them after the
- * commit with its retries. A handler that throws is retried by the queue.
- */
-
 import { db } from "@calibra-facil/db";
 import { forOrg } from "@calibra-facil/db/for-org";
 import { assetOotAuditLog, assetOotEvent } from "@calibra-facil/db/schema";
@@ -19,7 +9,6 @@ import type {
 import { and, eq } from "drizzle-orm";
 import { log } from "./log";
 
-/** Tell the technician (or the job's creator) the calibration was approved. */
 export async function processJobApprovedNotification(
   message: JobApprovedNotificationMessage,
 ): Promise<void> {
@@ -29,12 +18,6 @@ export async function processJobApprovedNotification(
   });
 }
 
-/**
- * Alert the customer's portal users (in-app + e-mail) about an out-of-tolerance
- * as-found result and record the `notify` audit entry. Idempotent per event: a
- * redelivery after the audit entry exists sends nothing, so a re-approval
- * cycle or a reconciler pass never notifies the customer twice.
- */
 export async function processAssetOotNotification(
   message: AssetOotNotificationMessage,
 ): Promise<void> {
@@ -62,7 +45,6 @@ export async function processAssetOotNotification(
   });
 
   if (!state) {
-    // The event is gone (the approval that wrote it was reverted): nothing to say.
     log.warn(
       `[AssetOOT] Event ${message.eventId} no longer exists; its notification is dropped.`,
     );
@@ -70,8 +52,6 @@ export async function processAssetOotNotification(
   }
   if (state.alreadyNotified) return;
 
-  // A failure throws: the queue retries the job (3 attempts, backoff), so the
-  // customer alert is not lost to a transient e-mail or database error.
   await notify("ASSET_FOUND_OUT_OF_TOLERANCE", { jobId: state.jobId });
 
   await lab.transaction((tx) =>

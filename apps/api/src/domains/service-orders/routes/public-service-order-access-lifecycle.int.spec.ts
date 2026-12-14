@@ -33,31 +33,9 @@ import {
 } from "../service-order.quotes";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
-// Public quote-access token lifecycle — spec quote-approval-public-access.
-// Real DB, real routers, no session mock for the
-// public router (the token IS the credential).
-//
-// REQ-QPUB-001  default expiry: validUntil + 7d, else sentAt + 30d; explicit wins
-// REQ-QPUB-003  decision (any path) revokes every token of that quote [HIGH RISK]
-// REQ-QPUB-004  sending a new quote version revokes earlier quotes' tokens
-// REQ-QPUB-005  expired/superseded token → GET 404, generic body, no data
-// REQ-QPUB-006  decided token → GET 410 "orcamento_respondido", no data
-// REQ-QPUB-007  expired/revoked token → POST approve/reject rejected, no mutation [HIGH RISK]
-// REQ-QPUB-033  non-approvable quote status → POST 409, no mutation [HIGH RISK]
-
 const JSON_HEADERS = { "content-type": "application/json" };
-// Deployed handlers always receive the runtime env (`app.fetch(req, env)`),
-// but Hono's `request()` only passes one when given, and the send route
-// builds the customer's portal link from it.
 const RUNTIME_ENV = { PORTAL_APP_URL: "https://portal.example.test" };
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline for self-containment; never touch shared files.
-// ---------------------------------------------------------------------------
 
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   const now = new Date("2026-01-01T00:00:00.000Z");
@@ -191,7 +169,6 @@ async function seedQuote(params: {
   return row.id;
 }
 
-/** Full lab world: org + customer + OS + quote. */
 async function seedWorld(tag: string, quoteStatus: ServiceOrderQuoteStatus) {
   const org = await seedOrg({ orgId: `org-${tag}`, role: "admin" });
   const typeId = await seedAssetType(`type-${tag}`);
@@ -260,10 +237,6 @@ describe("public quote-access token lifecycle (real DB)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
-
-  // ==========================================================================
-  // REQ-QPUB-001 — default expiry on send
-  // ==========================================================================
 
   it("REQ-QPUB-001: send without expiresAt defaults to quote.validUntil + 7 days", async () => {
     const world = await seedWorld("exp1", "draft");
@@ -335,10 +308,6 @@ describe("public quote-access token lifecycle (real DB)", () => {
     const [token] = await tokenRows(world.quoteId);
     expect(token?.expiresAt?.toISOString()).toBe(explicit);
   });
-
-  // ==========================================================================
-  // REQ-QPUB-003 — decision revokes every token of the quote, on every path
-  // ==========================================================================
 
   it("REQ-QPUB-003 [HIGH RISK]: public-token approve revokes ALL tokens of the quote (incl. siblings)", async () => {
     const world = await seedWorld("dec1", "sent");
@@ -488,10 +457,6 @@ describe("public quote-access token lifecycle (real DB)", () => {
     expect(row?.revokedReason).toBe("decided");
   });
 
-  // ==========================================================================
-  // REQ-QPUB-004 — a new quote version supersedes earlier quotes' tokens
-  // ==========================================================================
-
   it("REQ-QPUB-004: sending quote v2 revokes v1's live tokens as 'superseded' and leaves v2's live", async () => {
     const world = await seedWorld("sup1", "sent");
     const v1Token = await mintToken({
@@ -522,16 +487,11 @@ describe("public quote-access token lifecycle (real DB)", () => {
     const [v2Row] = await tokenRows(v2QuoteId);
     expect(v2Row?.revokedAt).toBeNull();
 
-    // The superseded v1 link is now a generic dead link (REQ-QPUB-005).
     const view = await publicServiceOrderAccessRouter.request(
       `/${v1Token.token}`,
     );
     expect(view.status).toBe(404);
   });
-
-  // ==========================================================================
-  // REQ-QPUB-005 / REQ-QPUB-006 — dead-link responses
-  // ==========================================================================
 
   it("REQ-QPUB-005: an expired token answers 404 with a generic body and no order data", async () => {
     const world = await seedWorld("exp404", "sent");
@@ -579,10 +539,6 @@ describe("public quote-access token lifecycle (real DB)", () => {
     expect(text).not.toContain("OS-gone1");
     expect(text).not.toContain("totalCents");
   });
-
-  // ==========================================================================
-  // REQ-QPUB-007 / REQ-QPUB-033 — dead or decided credentials cannot mutate
-  // ==========================================================================
 
   it("REQ-QPUB-007 [HIGH RISK]: an expired token cannot approve — 404 and the quote stays 'sent'", async () => {
     const world = await seedWorld("mut1", "sent");
@@ -654,10 +610,6 @@ describe("public quote-access token lifecycle (real DB)", () => {
     expect(res.headers.get("cache-control")).toContain("no-store");
     expect(res.headers.get("x-robots-tag")).toContain("noindex");
   });
-
-  // ==========================================================================
-  // Public view correctness (REQ-QPUB-030/031/032)
-  // ==========================================================================
 
   it("REQ-QPUB-030: a quote-scoped token views ITS quote, not a newer version's pricing", async () => {
     const world = await seedWorld("pin1", "sent");

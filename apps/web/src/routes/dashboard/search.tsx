@@ -21,7 +21,6 @@ function SearchRoute() {
             ...(next.q ? { q: next.q } : {}),
             ...(next.type ? { type: next.type } : {}),
           },
-          // Typing replaces; a tab is a step Back returns from.
           replace: next.replace,
         })
       }

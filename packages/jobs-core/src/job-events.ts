@@ -11,7 +11,6 @@ import {
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
-/** Runs `operation` in one transaction on `client`; rolls back on any throw. */
 async function inTransaction<T>(
   client: Client,
   operation: () => Promise<T>,
@@ -29,16 +28,6 @@ async function inTransaction<T>(
   }
 }
 
-/**
- * `inTransaction` that names the laboratory first, for row-level security
- * (migration 0123): `set_config('calibra.organization_id', $org, true)`. The
- * third argument is `is_local`, so the setting ends with the transaction and
- * never reaches the next one on a pooled connection. Under the table owner the
- * setting is inert; as `calibra_app` it is what lets the statements of the
- * transaction see the laboratory's rows. Every per-job statement of the worker
- * runs in one of these; only the lookup that LEARNS the laboratory of a job
- * (`findJobOrganization`) does not.
- */
 export function inOrganizationTransaction<T>(
   client: Client,
   organizationId: string,
@@ -53,27 +42,14 @@ export function inOrganizationTransaction<T>(
   });
 }
 
-/**
- * The transaction handle appendJobEvent writes on: Drizzle over the worker's own
- * pg client, so the audit row is part of whatever BEGIN the caller opened on it.
- */
 export function jobEventTransaction(client: Client) {
   return drizzle(client);
 }
 
-/**
- * The worker records its events against the user whose release it is finishing
- * (job_audit_log.performed_by is a NOT NULL foreign key to the user table).
- */
 export function workerJobActor(userId: string): JobEventActor {
   return { kind: "system", source: "worker", onBehalfOf: userId };
 }
 
-/**
- * The organization a job row returned by the statement that just updated it belongs
- * to. The audit rows below name it explicitly (never through a SELECT that could
- * silently insert nothing): a job that is gone means there is no audit row to write.
- */
 export function jobOrganizationOf(
   rows: ReadonlyArray<{ organization_id?: unknown }>,
   jobId: number,
@@ -87,12 +63,6 @@ export function jobOrganizationOf(
   return organizationId;
 }
 
-/**
- * Records a failed emission: GENERATING_PDF -> RENDER_FAILED (the
- * approval stands, a manager retries the render or rejects the job). Compare-and-set
- * on GENERATING_PDF, so a job that was cancelled, already approved or amended in the
- * meantime is never flipped by a late failure.
- */
 export async function setJobError(
   client: Client,
   organizationId: string,

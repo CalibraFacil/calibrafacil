@@ -12,21 +12,13 @@ import {
   type BoardColumnId,
 } from './board-model'
 
-/** The list's filters the board honours (spec §3.2: technician, customer, due). */
 export type BoardFilters = {
   search: string
   due?: JobsListDue | ''
-  /** `?technician=me` resolved to the signed-in user. */
   technicianId?: string
   customerId?: number
 }
 
-/**
- * One status's cards: `jobs.list` with the status and the list's filters.
- * Keyed under the jobs list scope, so every job command that invalidates
- * `jobKeys.all` (submit, approve, retry…) refreshes the board too. On the
- * desktop `jobs.list` is local-first, so the board reads the local store.
- */
 function boardStatusQueryOptions(
   organizationId: string,
   status: JobStatus,
@@ -60,29 +52,19 @@ function boardStatusQueryOptions(
 export type BoardColumnData = {
   id: BoardColumnId
   jobs: Job[]
-  /** Sum of the column's `total`s (undefined while any of them loads). */
   total: number | undefined
-  /** The column holds more jobs than it shows (a status hit the limit). */
   truncated: boolean
 }
 
 export type BoardData = {
   columns: BoardColumnData[]
-  /** Each status's `total` (absent while it loads): counts over the whole filter. */
   statusTotals: Partial<Record<JobStatus, number>>
   isLoading: boolean
   error: Error | null
   refetch: () => void
-  /** The oldest answer on screen (the header's freshness stamp). */
   updatedAt: number | undefined
 }
 
-/**
- * Every column of the board, one `jobs.list` call per status (Emitindo reads
- * two: the renders in flight and the failed ones). Counts are each call's
- * `total`, so a column's number is the whole filter, not just the cards
- * shown.
- */
 export function useBoardData({
   organizationId,
   enabled,

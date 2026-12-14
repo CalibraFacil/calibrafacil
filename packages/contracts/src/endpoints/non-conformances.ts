@@ -20,23 +20,9 @@ import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { correctiveActionRowSchema } from "./capa";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * Non-conforming work (ISO/IEC 17025 8.7) and its 7.10 out-of-tolerance
- * follow-up: disposition, resolution, escalation to a CAPA, the customer
- * notification and the impact assessment. Response schemas are wire schemas
- * written from what `apps/api/src/domains/quality/routes/non-conformances.ts` returns.
- * `GET /:id/label` (command palette) is not client-facing, so it is not defined
- * here and stays a plain route.
- */
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
-
 const ncDispositionSchema = NonConformanceDispositionSchema;
 export type NonConformanceDisposition = z.infer<typeof ncDispositionSchema>;
 
-/** The stored `non_conformance` row (what the transitions answer and the detail spreads). */
 const ncRowSchema = z.object({
   id: z.number(),
   ncNumber: z.string(),
@@ -62,7 +48,6 @@ const ncRowSchema = z.object({
 });
 export type NonConformanceRecord = z.infer<typeof ncRowSchema>;
 
-/** One row of GET /api/nc. */
 const ncListItemSchema = z.object({
   id: z.number(),
   ncNumber: z.string(),
@@ -107,7 +92,6 @@ export const ncSummarySchema = z.object({
 });
 export type NonConformanceSummary = z.infer<typeof ncSummarySchema>;
 
-/** GET /api/nc/:id: the row with the names, its CAPA and job, and the age. */
 export const ncDetailSchema = ncRowSchema.extend({
   detectedByName: nullableString,
   dispositionApproverName: nullableString,
@@ -133,7 +117,6 @@ const ncAuditEntrySchema = z.object({
 });
 export type NonConformanceAuditLogEntry = z.infer<typeof ncAuditEntrySchema>;
 
-/** The 7.10 customer-notification record (the unguessable `ackToken` is never read out). */
 const ootNotificationSchema = z.object({
   id: z.number(),
   ncId: nullableNumber,
@@ -154,7 +137,6 @@ export type OotNotification = z.infer<typeof ootNotificationSchema>;
 
 const impactConclusionSchema = OotImpactConclusionSchema;
 
-/** The guided 7.10 impact-assessment record, one per out-of-tolerance NC. */
 const ootImpactAssessmentSchema = z.object({
   id: z.number(),
   organizationId: z.string(),
@@ -183,10 +165,6 @@ const ootImpactAssessmentSchema = z.object({
   updatedAt: z.string(),
 });
 export type OotImpactAssessment = z.infer<typeof ootImpactAssessmentSchema>;
-
-// ---------------------------------------------------------------------------
-// Endpoints
-// ---------------------------------------------------------------------------
 
 const DESKTOP_LABEL = "Não conformidades";
 

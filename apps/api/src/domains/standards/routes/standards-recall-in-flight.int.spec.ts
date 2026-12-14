@@ -1,19 +1,3 @@
-/**
- * standards-recall-in-flight.int.spec.ts: (REQ-B5-4, REQ-B5-5) [HIGH RISK].
- *
- * A reference-standard recall (ISO/IEC 17025 §6.4, §7.10) covers the
- * certificates already issued (APPROVED / SUPERSEDED) and the jobs still on the
- * way to a certificate (DRAFT, IN_PROGRESS, REVIEW, GENERATING_PDF) that rely on
- * the standard: an approval must not put a recalled standard on a new
- * certificate. Through the real routes and middleware, as the
- * application role `calibra_app`:
- *
- *   REQ-B5-4  the recall impact lists the in-flight jobs that use the standard, next
- *             to the issued certificates; and the approval of one of them is refused
- *             while the standard is recalled (the same re-judgement as the approval gate).
- *   REQ-B5-5  cross-laboratory: another laboratory's standard is a 404 and its jobs
- *             never appear in this laboratory's impact.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -199,10 +183,8 @@ describe("standard recall covers in-flight jobs (roadmap 2 B5)", () => {
       world.standardA,
       "GENERATING_PDF",
     );
-    // Not in flight: closed without a certificate.
     await jobUsing(world, "a", world.standardA, "CANCELED");
     await jobUsing(world, "a", world.standardA, "REJECTED");
-    // Another laboratory's job that uses ITS standard.
     const foreign = await jobUsing(world, "b", world.standardB, "REVIEW");
 
     const flagged = await standards(`/${world.standardA}`, "PUT", {
@@ -271,7 +253,6 @@ describe("standard recall covers in-flight jobs (roadmap 2 B5)", () => {
 
   it("REQ-B5-4 [HIGH RISK]: once the standard is recalled, the in-flight REVIEW job is refused at approval and stays in REVIEW", async () => {
     const review = await jobUsing(world, "a", world.standardA, "REVIEW");
-    // The standard is on the job's snapshot, as a submit leaves it.
     await db
       .update(calibrationJob)
       .set({

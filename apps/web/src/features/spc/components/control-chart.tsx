@@ -21,11 +21,6 @@ import type { SpcChartDetail } from '@/features/spc/types'
 
 export type SignalSeverity = 'trending' | 'out_of_control'
 
-/**
- * The severity of each evaluated reading that a rule flagged, by its position
- * in the chronological series (the order the engine evaluates). A point hit by
- * both kinds of rule counts as out of control.
- */
 export function signalSeverityByIndex(
   chart: SpcChartDetail,
 ): Map<number, SignalSeverity> {
@@ -46,17 +41,11 @@ type ChartPoint = {
   signal: SignalSeverity | null
 }
 
-/**
- * Fraction digits that resolve the limits: the standard deviation is the unit
- * the chart reads in, so show one digit finer than it (a σ of 0,00005 needs
- * five decimals; a σ of 0,2 needs two).
- */
 function decimalsFor(sigma: number | undefined) {
   if (!sigma || !Number.isFinite(sigma) || sigma <= 0) return 3
   return Math.min(6, Math.max(2, Math.ceil(-Math.log10(sigma)) + 1))
 }
 
-/** A reading's dot: a plain circle, a diamond when out of control, a triangle when trending. */
 function ReadingDot(props: {
   cx?: number
   cy?: number
@@ -143,14 +132,6 @@ function ReadingTooltip({
   )
 }
 
-/**
- * The control chart: readings in time order against the centre line (LC) and
- * the control limits (LSC / LIC, ±3σ), with the ±2σ zone shaded. The limits
- * are labelled on the line inside a margin built for the labels, so none is
- * clipped. A point a rule flagged is not only red: an out-of-control reading is
- * a diamond and a trending one a triangle, larger than the circles around it,
- * and the legend names each shape.
- */
 export function ControlChart({ chart }: { chart: SpcChartDetail }) {
   const limits = chart.lastEvaluation?.limits ?? null
   const signals = signalSeverityByIndex(chart)
@@ -170,7 +151,6 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
   const pad = (rawHi - rawLo || Math.abs(rawHi) || 1) * 0.12
   const domain: [number, number] = [rawLo - pad, rawHi + pad]
 
-  // Where the baseline window ends: the limits come from the readings before it.
   const baselineWindow = chart.params?.baselineWindow
   const baselineEnd =
     baselineWindow != null &&

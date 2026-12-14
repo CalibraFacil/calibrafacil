@@ -235,7 +235,6 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
         );
       }
 
-      // Look-up, update and audit entry are one transaction.
       const outcome = await withOrg(
         apiKey.organizationId,
         apiKeyActor(apiKey, c),
@@ -271,7 +270,6 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
                       await readLabTimeZone(ctx.o, ctx.org),
                     ),
             })
-            // Only while the request is still editable (CAS on the status read).
             .where(
               and(
                 eq(calibrationRequest.id, existing.id),
@@ -294,7 +292,6 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
             },
             ctx.o,
           );
-          // The event is queued with the update and goes out after it commits.
           await stagePublicApiWebhookEvent(ctx, {
             organizationId: apiKey.organizationId,
             eventType: "request.updated",
@@ -367,8 +364,6 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
       }
 
       return withIdempotentMutation(c, input, async (ctx) => {
-        // Look-up, rejection and audit entry are one transaction (and the
-        // idempotency record commits with them).
         const [existing] = await ctx.o
           .select()
           .from(calibrationRequest)
@@ -412,7 +407,6 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
             rejectedBy: apiKey.createdBy,
             rejectedAt: new Date(),
             rejectionReason: input.reason,
-            // As the lab's reject: a rejected request carries no approval.
             approvedBy: null,
             approvedAt: null,
           })

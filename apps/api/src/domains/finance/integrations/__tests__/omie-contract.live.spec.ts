@@ -1,21 +1,3 @@
-// Live contract test against a real Omie company.
-//
-// OPT-IN: skipped unless the runner's process.env carries OMIE_APP_KEY and
-// OMIE_APP_SECRET (the app key / secret of a TEST company in the Omie developer
-// portal, "Meus aplicativos"). The normal `turbo test` run does not load
-// apps/api/.env, so it never fires in CI by accident. To run it:
-//
-//   OMIE_APP_KEY=... OMIE_APP_SECRET=... \
-//   pnpm --filter @calibra-facil/api test:run \
-//     src/domains/finance/integrations/__tests__/omie-contract.live.spec.ts
-//
-// It confirms the shapes the adapter relies on (docs/integrations/omie.md):
-// ListarEmpresas, ListarCategorias, ListarContasCorrentes, ListarContasReceber,
-// the fault Omie answers for a receivable that does not exist, and one
-// UpsertCliente of a throwaway customer (repeated, to prove the integration code
-// makes it idempotent). It WRITES that one customer, tagged "CalibraFácil", to
-// the test company; Omie keeps it (delete it by hand if you care).
-
 import { describe, expect, it } from "vitest";
 import { OmieApiError, OmieClient } from "../omie-client";
 import { mapCustomerToOmieCliente, toOmieDate } from "../omie-mappers";
@@ -28,7 +10,6 @@ describe.skipIf(!live)("Omie live contract", () => {
   const client = new OmieClient({
     appKey: appKey ?? "",
     appSecret: appSecret ?? "",
-    // Comfortably under 240/min per method; a fresh redundant-call window.
     minRequestIntervalMs: 1_000,
   });
 
@@ -91,7 +72,6 @@ describe.skipIf(!live)("Omie live contract", () => {
     });
     const first = await client.upsertCustomer(customer);
     expect(first.id).toMatch(/^\d+$/);
-    // Past the 60 s redundant-call window is not needed: the payload differs.
     const second = await client.upsertCustomer({
       ...customer,
       nome_fantasia: "CalibraFácil Teste de Contrato (2)",

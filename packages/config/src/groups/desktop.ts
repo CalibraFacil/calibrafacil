@@ -1,11 +1,5 @@
 import { defineGroup, presence, text } from "../define";
 
-/**
- * The Electron desktop host (apps/desktop). The cloud API and web origin it
- * talks to are baked in at build time; these variables override them for
- * development and for the packaged smoke runs. The variables the host hands to
- * the local server are under "Local server".
- */
 export const desktopGroup = defineGroup({
   name: "desktop",
   title: "Desktop host",
@@ -45,7 +39,6 @@ export const desktopGroup = defineGroup({
     }),
   },
   derive: (values) => ({
-    /** The downloaded-update version the smoke hooks ask for, if they are on. */
     smokeDownloadedUpdateVersion:
       values.smokeHooks === "1" ? (values.smokeUpdateVersion ?? null) : null,
   }),

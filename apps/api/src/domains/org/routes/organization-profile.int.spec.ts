@@ -1,23 +1,3 @@
-/**
- * organization-profile.int.spec.ts.
- *
- * The laboratory profile (CNPJ, accreditation claim, address, contacts, technical
- * manager) is `input: false` in Better Auth and written by
- * `PATCH /api/organization/profile` alone. Real middleware, real database.
- *
- *   REQ-P01-PROF-1  admin and owner write the profile; the row, the response and
- *                   the audit event agree (accreditation before/after recorded).
- *   REQ-P01-PROF-2  a field that is absent is left alone; null or "" clears it.
- *   REQ-P01-PROF-3  technician, operator and member are refused (403), and the
- *                   row is unchanged.
- *   REQ-P01-PROF-4  only the caller's own laboratory changes; type, id and slug
- *                   in the body are ignored.
- *   REQ-P01-PROF-5  an invalid date or UF is a 400 and nothing is written;
- *                   unauthenticated is 401.
- *   REQ-P01-PROF-6  the accrediting body is stored by code and the number
- *                   exactly as typed (#416); an unknown body or a number with
- *                   characters no body issues is a 400.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -150,12 +130,10 @@ describe("organizationProfileRouter (PATCH /profile)", () => {
     expect(row.accreditationBody).toBeNull();
     expect(row.accreditationValidUntil).toBeNull();
     expect(row.website).toBe("https://lab.test");
-    // Untouched.
     expect(row.accreditationNumber).toBe("0123");
     expect(row.accreditationActive).toBe(true);
     expect(row.cnpj).toBe(CLAIM.cnpj);
 
-    // An empty body changes nothing and writes no event.
     const events = await db.select().from(organizationEventLog);
     const before = events.length;
     expect((await patch({})).status).toBe(200);
@@ -231,7 +209,6 @@ describe("organizationProfileRouter (PATCH /profile)", () => {
     );
     expect(refusals).toEqual([400, 400, 400, 400]);
 
-    // One bound at a time is checked against the stored one.
     expect(
       (await patch({ accreditationValidUntil: "2026-06-30T00:00:00.000Z" }))
         .status,

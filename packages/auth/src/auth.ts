@@ -119,10 +119,6 @@ function isProductionLikeUrl(value: string | undefined): boolean {
 function isProductionRuntime(): boolean {
   const runtimeEnv = readEnv("NODE_ENV") ?? readEnv("APP_ENV");
 
-  // Explicit env always wins. A common dev workflow runs the local API behind a
-  // Cloudflare/ngrok tunnel so `API_URL`/`APP_URL` look production-like
-  // (`https://dev-api.example.com`) even though the process is the local
-  // one with `NODE_ENV=development`. URL-based inference must not override that.
   if (runtimeEnv === "development" || runtimeEnv === "test") {
     return false;
   }
@@ -130,7 +126,6 @@ function isProductionRuntime(): boolean {
     return true;
   }
 
-  // No explicit runtime env: fall back to URL inference.
   const configuredUrls = [readEnv("API_URL"), configuredAppUrl()];
 
   if (configuredUrls.some(isLocalDevelopmentUrl)) {
@@ -159,14 +154,6 @@ function createBaseUrlConfig(isProduction: boolean):
     return getRequiredEnv("API_URL");
   }
 
-  // Dev: dynamic per-request resolution from the incoming Host header.
-  // The same list is automatically added to trustedOrigins by better-auth,
-  // so magic-link URLs and origin trust both derive from the hostname the user
-  // actually hit, with no extra rewriting. AUTH_DEV_ALLOWED_HOSTS adds extra
-  // hosts (comma-separated, wildcards allowed) for tunnels or LAN testing.
-  // `fallback` serves direct `auth.api.*` calls made without request headers
-  // (e.g. creating a customer's CLIENT organization), which have no host to
-  // resolve from.
   return {
     allowedHosts: [
       "localhost:*",
@@ -178,8 +165,6 @@ function createBaseUrlConfig(isProduction: boolean):
   };
 }
 
-// Shared parent domain for the session cookies (e.g. ".example.com") when the
-// API and the frontends live on different subdomains. Unset = host-only cookies.
 function getCrossSubDomainCookieDomain(): string | null {
   return readEnv("AUTH_COOKIE_DOMAIN") ?? null;
 }
@@ -267,9 +252,6 @@ const DEV_TRUSTED_ORIGINS = [
   "https://localhost:5175",
 ];
 
-// Production trusts only the configured deployment: the desktop shell, the lab
-// web app (APP_URL), the client portal (PORTAL_APP_URL), the public site
-// (SITE_URL) and any extra origins listed in AUTH_TRUSTED_ORIGINS.
 function getConfiguredTrustedOrigins(): string[] {
   return [
     originOf(configuredAppUrl()),
@@ -421,10 +403,6 @@ function isPrivateDevWebOrigin(origin: string): boolean {
 async function isActivePortalCustomOrigin(origin: string): Promise<boolean> {
   try {
     const url = new URL(origin);
-    // System path: the Origin of a request is checked BEFORE any session
-    // or organization exists, and a hostname is unique across the platform, so
-    // "is this hostname an active, verified portal domain of ANY laboratory" is
-    // cross-organization by design (one row, only its existence is used).
     const record = await getSystemDb().query.organizationCustomDomain.findFirst(
       {
         where: and(
@@ -486,9 +464,6 @@ async function findPendingPortalInvitation(
     conditions.push(eq(schema.invitation.id, invitationId));
   }
 
-  // System path: the portal magic link is requested by an e-mail that
-  // has no session yet; the invitation (by e-mail, or by its id, which is the
-  // bearer secret of the invite link) is what names the CLIENT organization.
   const [pendingInvitation] = await getSystemDb()
     .select({
       id: schema.invitation.id,
@@ -511,9 +486,6 @@ async function findPendingPortalInvitation(
 async function findLabBrandForClientOrganization(
   clientOrganizationId: string,
 ): Promise<EmailBrand | undefined> {
-  // System path: maps a CLIENT organization to the laboratory whose
-  // customer it is (customer.auth_organization_id), to brand the invitation
-  // e-mail. It is the lookup that LEARNS the laboratory, so it cannot name one.
   const [customerData] = await getSystemDb()
     .select({ labOrganizationId: schema.customer.labOrganizationId })
     .from(schema.customer)
@@ -550,8 +522,6 @@ async function findLabBrandForClientOrganization(
     : undefined;
   if (!brand) return undefined;
 
-  // Lab-owned sending domain: portal invitations may leave through the
-  // lab's own verified domain when one is active.
   const sender = await resolveLabEmailSender(customerData.labOrganizationId);
   if (sender) {
     brand.sender = {
@@ -564,9 +534,6 @@ async function findLabBrandForClientOrganization(
 }
 
 async function hasExistingPortalAccess(email: string): Promise<boolean> {
-  // System path: a portal sign-in link is requested before a session
-  // exists. "Is this e-mail a member of ANY client organization" is a lookup of
-  // the person's own memberships by e-mail across organizations, by design.
   const [existingPortalMember] = await getSystemDb()
     .select({ id: schema.member.id })
     .from(schema.member)
@@ -587,14 +554,6 @@ async function hasExistingPortalAccess(email: string): Promise<boolean> {
   return Boolean(existingPortalMember);
 }
 
-/**
- * Wrap a portal magic-link verify URL in the portal web confirmation page
- * (`/magic-link`). The verify GET is single-use, so an email scanner/prefetcher
- * that fetches the raw link would consume the token before the user clicks; the
- * confirmation page only verifies on a real click. The portal origin is derived
- * from the callbackURL (which carries it — and may be a custom domain). Falls
- * back to the raw verify URL if it can't be rebuilt.
- */
 function buildPortalMagicLinkAccessUrl(magicLinkUrl: string): string {
   try {
     const verifyUrl = new URL(magicLinkUrl);
@@ -651,9 +610,6 @@ async function sendPortalMagicLink(
     }
   }
 
-  // Route both the normal and invitation magic links through the portal
-  // confirmation page so an email scanner/prefetcher can't consume the
-  // single-use token before the user clicks. Falls back to the raw verify URL.
   magicLinkUrl = buildPortalMagicLinkAccessUrl(magicLinkUrl);
 
   const labBrand = pendingInvitation
@@ -707,14 +663,6 @@ async function canSendLabPasswordlessEmail(email: string, setupToken?: string) {
   );
 }
 
-/**
- * Point the magic-link email at the web confirmation page (`/magic-link`) instead of
- * Better Auth's single-use `/magic-link/verify` GET. An email scanner or
- * link-preview that prefetches the raw verify URL would consume the one-time
- * token before the user clicks; the confirmation page only verifies on a real
- * click, so sign-in survives prefetching. Falls back to the raw verify URL when
- * the token isn't available or the URL can't be parsed.
- */
 function buildLabMagicLinkAccessUrl(data: {
   url: string;
   token?: string;
@@ -835,24 +783,6 @@ function labDisplayNameFromEmail(email: string) {
   );
 }
 
-/**
- * Pre-create a user account for an invited LAB email so passwordless sign-in
- * works the moment the invitation is sent.
- *
- * Lab sign-up is disabled on every credential type (emailAndPassword, magicLink
- * and emailOTP all set `disableSignUp: true`), and `acceptInvitation` requires
- * an authenticated session whose email matches the invite. So an invitee who
- * has never signed up would otherwise be unable to authenticate at all — there
- * is no public sign-up route (the product is sales-led). Creating the account
- * up front means magic-link / OTP sign-in just logs them in (the passwordless
- * senders already allow any email with a pending lab invitation), after which
- * they can accept the invitation.
- *
- * Uses the admin `createUser` API, which is a trusted server-side call when
- * invoked without request headers (better-auth only enforces the admin-session
- * check when a request/headers context is present). Idempotent: no-ops when a
- * user with the email already exists, and tolerates a concurrent create.
- */
 async function ensureLabInvitationUser(email: string): Promise<void> {
   const normalizedEmail = normalizeLabAccessEmail(email);
 
@@ -873,8 +803,6 @@ async function ensureLabInvitationUser(email: string): Promise<void> {
       },
     });
   } catch (error) {
-    // A concurrent invite may have created the user between the check above and
-    // this insert; tolerate that, but surface anything else to the caller.
     const [reloaded] = await getDb()
       .select({ id: schema.user.id })
       .from(schema.user)
@@ -884,24 +812,11 @@ async function ensureLabInvitationUser(email: string): Promise<void> {
   }
 }
 
-// Vigência fields travel as ISO strings (see additionalFields below).
 function formatVigenciaOutput(value: unknown): string | null {
   if (value instanceof Date) return value.toISOString();
   return typeof value === "string" && value ? value : null;
 }
 
-/**
- * What a server-side provisioning flow names for the organization it creates.
- *
- * Every additional field of the organization is `input: false` below, so a
- * client can never choose them (nor `type`, nor the accreditation claim): Better
- * Auth strips them from the request body of `organization/create` and
- * `organization/update`. The product's own flows (lab provisioning, public
- * sign-up, the CLIENT organization of a customer) state them here, through
- * {@link provisionOrganization}, and `beforeCreateOrganization` writes them.
- * The accreditation claim is never a creation attribute: the laboratory declares
- * it later through `PATCH /api/organization/profile`.
- */
 export type OrganizationProvisioning = {
   type: "LAB" | "CLIENT";
   cnpj?: string;
@@ -912,13 +827,6 @@ export type OrganizationProvisioning = {
 const organizationProvisioning =
   new AsyncLocalStorage<OrganizationProvisioning>();
 
-/**
- * Run an `auth.api.createOrganization(...)` call as a platform provisioning
- * flow. This is the only way an organization can be created: the
- * `organization/create` HTTP endpoint is closed (`allowUserToCreateOrganization:
- * false`, and absent from the mounted routes), and the creation hook refuses a
- * call made outside this scope.
- */
 export function provisionOrganization<T>(
   attributes: OrganizationProvisioning,
   create: () => Promise<T>,
@@ -926,36 +834,22 @@ export function provisionOrganization<T>(
   return organizationProvisioning.run(attributes, create);
 }
 
-// Organization plugin configuration factory
 function createOrganizationPlugin() {
   return organization({
     ac,
     roles,
     defaultMemberRole: "member",
     creatorRole: "owner",
-    // Organizations are created by the platform only
-    // (public sign-up, lab provisioning, the portal service account). With
-    // `false`, Better Auth still lets a server call that names `userId` and has
-    // no session through (its "system action") and refuses every signed-in user.
     allowUserToCreateOrganization: false,
-    // Records retention: an organization that holds regulated
-    // records is never hard-deleted through the API. Soft delete is a platform
-    // operation (softDeleteLabOrganization), and Postgres refuses the DELETE.
     disableOrganizationDeletion: true,
     schema: {
       organization: {
-        // Every field below is `input: false`: a
-        // client request cannot set or change any of them. Server code writes
-        // them: `provisionOrganization` at creation and the laboratory's profile
-        // route (`PATCH /api/organization/profile`, which checks the role and
-        // writes an audit event) afterwards.
         additionalFields: {
           type: {
             type: "string",
             defaultValue: "LAB",
             input: false,
           },
-          // Lab profile fields
           cnpj: { type: "string", input: false },
           accreditationNumber: { type: "string", input: false },
           accreditationBodyCode: { type: "string", input: false },
@@ -966,11 +860,6 @@ function createOrganizationPlugin() {
             required: false,
             defaultValue: false,
           },
-          // Vigência window (nullable). Declared "string" on the wire:
-          // Better Auth validates `type: "date"` additional fields with a
-          // plain z.date(), which rejects every JSON body (the Date arrives
-          // as an ISO string). The output transform restores an ISO string at
-          // the API boundary (a Postgres `date` column).
           accreditationValidFrom: {
             type: "string",
             input: false,
@@ -987,7 +876,6 @@ function createOrganizationPlugin() {
               output: formatVigenciaOutput,
             },
           },
-          // Legal-metrology repair authorization (RBMLQ-I oficina permissionária).
           permissionariaAuthorizationNumber: {
             type: "string",
             input: false,
@@ -1021,9 +909,6 @@ function createOrganizationPlugin() {
     },
     organizationHooks: {
       beforeCreateOrganization: async ({ user }) => {
-        // Defense in depth behind `allowUserToCreateOrganization: false`: a
-        // creation that did not come through `provisionOrganization` (a new
-        // server call site added without thinking) is refused.
         const provisioning = organizationProvisioning.getStore();
         if (!provisioning) {
           throw new APIError("FORBIDDEN", {
@@ -1031,9 +916,6 @@ function createOrganizationPlugin() {
           });
         }
 
-        // 3B guardrail: CLIENT organizations are system-owned.
-        // They must be created through server-side flows using the
-        // configured service account (PORTAL_SERVICE_USER_ID).
         if (provisioning.type === "CLIENT") {
           const serviceUserId = process.env.PORTAL_SERVICE_USER_ID?.trim();
 
@@ -1068,10 +950,6 @@ function createOrganizationPlugin() {
       },
     },
     async sendInvitationEmail(data) {
-      // Pre-create the invited account for LAB organizations so the invitee can
-      // authenticate via magic-link / OTP (see ensureLabInvitationUser).
-      // Best-effort: a failure here must never block delivery of the invitation
-      // email, which still drives the manual access-setup fallback.
       try {
         const [org] = await getDb()
           .select({ type: schema.organization.type })
@@ -1107,15 +985,10 @@ function createOrganizationPlugin() {
   });
 }
 
-// Shared configuration factory - reads env at call time, not module load time
 function createSharedConfig(surface: AuthSurface) {
   const isProduction = isProductionRuntime();
   const configuredApiUrl = readEnv("API_URL");
   const crossSubDomainCookieDomain = getCrossSubDomainCookieDomain();
-  // Enable cross-sub-domain cookies when AUTH_COOKIE_DOMAIN is set (e.g. API on
-  // api.example.com serving frontends on example.com / portal.example.com).
-  // shouldUseCrossSubDomainCookies adds an extra https/host guard so that a
-  // plaintext or out-of-domain API host cannot opt in by accident.
   const useCrossSubDomainCookies = shouldUseCrossSubDomainCookies(
     isProduction,
     configuredApiUrl,
@@ -1130,13 +1003,6 @@ function createSharedConfig(surface: AuthSurface) {
 
   return {
     secret: authSecret,
-    // System path: Better Auth is the identity layer and runs BEFORE an
-    // organization is chosen (sign-in, sessions, accounts) and across the
-    // person's memberships (organization plugin: create / list / set active /
-    // invitations / SSO providers). Its statements cannot name one organization
-    // per transaction, and it authorizes by role itself before it touches a row,
-    // so its adapter is the owner connection. Everything in this package and in
-    // the API that is NOT Better Auth's own statement names the laboratory.
     database: drizzleAdapter(getSystemDb(), {
       provider: "pg" as const,
       schema,
@@ -1204,14 +1070,6 @@ function createSharedConfig(surface: AuthSurface) {
     user: {
       deleteUser: {
         enabled: true,
-        // ISO/IEC 17025 §6.2 guard: Better Auth deletes the `user` row after
-        // this hook. The subject FKs (personnel_competence / training_record /
-        // authorized_signatory .user_id) are ON DELETE SET NULL (migration 0083),
-        // so the regulated rows survive — but we must first PRESERVE them with a
-        // trace: soft-delete competences/trainings, revoke signatory
-        // authorizations, and write audit rows carrying a name/email identity
-        // snapshot (the audit `performed_by` has no FK, so the trail outlives the
-        // user row). Runs BEFORE internalAdapter.deleteUser (update-user.mjs:309).
         beforeDelete: async (deletedUser: {
           id: string;
           name?: string | null;
@@ -1223,20 +1081,12 @@ function createSharedConfig(surface: AuthSurface) {
     },
     trustedOrigins: createTrustedOrigins(isProduction, surface),
     session: {
-      // Serve the session from a signed, short-lived cookie so routine
-      // get-session checks resolve without a Postgres read on every
-      // authenticated request. Trade-off: a revoked or role-changed session can
-      // remain valid on a given device for up to maxAge; mutations (sign-in,
-      // organization.setActive, session revoke) refresh the cookie immediately.
       cookieCache: {
         enabled: true,
-        maxAge: 60 * 5, // 5 minutes
+        maxAge: 60 * 5,
       },
-      // Explicit lifetimes for the
-      // regulated context. expiresIn = absolute lifetime; updateAge = how often
-      // a live session slides its expiry on use.
-      expiresIn: 60 * 60 * 24 * 7, // 7 days
-      updateAge: 60 * 60 * 24, // 1 day
+      expiresIn: 60 * 60 * 24 * 7,
+      updateAge: 60 * 60 * 24,
     },
     advanced: {
       crossSubDomainCookies:
@@ -1262,50 +1112,15 @@ type CreatedAuthSessionRecord = {
   impersonatedBy?: string | null;
 };
 
-/**
- * The subset of a Better Auth user the deletion hook needs: the id to locate
- * owned regulated records, plus name/email to snapshot into the audit trail so
- * the person stays identifiable after the `user` row is gone.
- */
 export type DeletedUserIdentity = {
   id: string;
   name?: string | null;
   email?: string | null;
 };
 
-/**
- * ISO/IEC 17025 §6.2 preservation hook for Better Auth `deleteUser`.
- *
- * Runs in `user.deleteUser.beforeDelete`, i.e. BEFORE Better Auth deletes the
- * `user` row (better-auth/dist/api/routes/update-user.mjs:309-311). The subject
- * FKs (`personnel_competence`/`training_record`/`authorized_signatory`.user_id)
- * are `ON DELETE SET NULL` (migration 0083) so the regulated rows are NOT
- * cascade-wiped; this hook makes their survival deliberate and traceable:
- *
- *  (a) `personnel_competence`  → soft-delete (`deletedAt = now`), R2 key preserved.
- *  (b) `training_record`       → soft-delete (`deletedAt = now`), R2 key preserved.
- *  (c) `authorized_signatory`  → REVOKE (`status = REVOKED`, `revokedAt = now`) —
- *      the §6.2.6 revoke semantics, not the dead `deletedAt` column. `revokedBy`
- *      is left NULL: this is a self-service deletion and a FK to the dying user
- *      would block the deletion.
- *
- * For each affected row we insert an audit row (`personnel_competence_audit_log`
- * / `training_record_audit_log` / `authorized_signatory_audit_log`) whose
- * `performed_by` = the dying user's id (these audit tables have NO FK on
- * `performed_by`, so the row survives) and whose `changes` carries a full
- * snapshot of the old row plus the user's name/email — the trail identifies the
- * PERSON without the `user` row. All work runs in ONE transaction so the
- * preservation + audit either both land or both roll back before deletion.
- */
 export async function preserveRegulatedRecordsOnUserDeletion(
   deletedUser: DeletedUserIdentity,
 ): Promise<void> {
-  // System path: deleting a person preserves their regulated records in
-  // EVERY laboratory they belonged to, in one transaction (the preservation and
-  // its audit rows land together or not at all). The rows are found by user_id
-  // across laboratories, so no single organization can be named; the one
-  // transaction runs on the owner connection, and every statement is bound to
-  // this user's id.
   const db = getSystemDb();
   const now = new Date();
   const reason = "Usuário excluído";
@@ -1316,7 +1131,6 @@ export async function preserveRegulatedRecordsOnUserDeletion(
   };
 
   await db.transaction(async (tx) => {
-    // (a) personnel competence → soft-delete + audit (skip already soft-deleted).
     const competences = await tx
       .select()
       .from(schema.personnelCompetence)
@@ -1343,7 +1157,6 @@ export async function preserveRegulatedRecordsOnUserDeletion(
       });
     }
 
-    // (b) training record → soft-delete + audit (skip already soft-deleted).
     const trainings = await tx
       .select()
       .from(schema.trainingRecord)
@@ -1370,7 +1183,6 @@ export async function preserveRegulatedRecordsOnUserDeletion(
       });
     }
 
-    // (c) authorized signatory → revoke + audit (skip already-revoked).
     const signatories = await tx
       .select()
       .from(schema.authorizedSignatory)
@@ -1399,12 +1211,6 @@ export async function preserveRegulatedRecordsOnUserDeletion(
   });
 }
 
-/**
- * Append a sign-in entry to the platform event log. Session creation is the
- * one auth transition that needs its own entry (setup-token claims and
- * impersonation are logged where they happen). Failures are swallowed: an audit
- * write must never block a sign-in.
- */
 async function logAuthSessionCreated(
   surface: AuthSurface,
   session: CreatedAuthSessionRecord,
@@ -1438,9 +1244,6 @@ export async function findDefaultActiveOrganizationId(
   userId: string,
   organizationType: "CLIENT" | "LAB",
 ): Promise<string | null> {
-  // System path: picks the person's default organization when a
-  // session is created, i.e. before any organization is active: their own
-  // memberships by user_id across laboratories, by design.
   const [membership] = await getSystemDb()
     .select({
       organizationId: schema.member.organizationId,
@@ -1454,7 +1257,6 @@ export async function findDefaultActiveOrganizationId(
       and(
         eq(schema.member.userId, userId),
         eq(schema.organization.type, organizationType),
-        // A soft-deleted organization (records retention) is never a default.
         isNull(schema.organization.deletedAt),
       ),
     )
@@ -1464,16 +1266,8 @@ export async function findDefaultActiveOrganizationId(
   return membership?.organizationId ?? null;
 }
 
-// Web origins where the LAB UI is actually served. These are the only origins a
-// LAB passkey ceremony may run from; portal/api hosts and the Electron `app://`
-// scheme are intentionally excluded (the LAB UI is not served there and custom
-// schemes are not valid WebAuthn origins). In production the APP_URL origin is
-// the primary origin; PASSKEY_EXTRA_ORIGINS can add more (e.g. a www variant).
 const DEV_LAB_WEB_ORIGINS = ["http://localhost:5173", "https://localhost:5173"];
 
-// The relying-party ID must be a registrable domain so a single credential works
-// across the apex and its www variant. A leading "www." is therefore stripped;
-// localhost / LAN IPs keep their own host. `PASSKEY_RP_ID` pins it explicitly.
 function resolveLabPasskeyRpId(hostname: string): string {
   const explicit = readEnv("PASSKEY_RP_ID");
   if (explicit) return explicit;
@@ -1500,10 +1294,6 @@ function createLabPasskeyPluginOptions(isProduction: boolean) {
       rpName: "CalibraFácil",
       rpID: resolveLabPasskeyRpId(url.hostname),
       origin: resolveLabPasskeyOrigins(isProduction, url.origin),
-      // Leave authenticatorAttachment unset so platform authenticators
-      // (Apple/Google/Windows) AND password managers (1Password, Bitwarden) and
-      // cross-platform keys can all register. residentKey:"preferred" yields a
-      // discoverable credential (required for conditional-UI autofill on sign-in).
       authenticatorSelection: {
         residentKey: "preferred",
         userVerification: "preferred",
@@ -1599,10 +1389,6 @@ function createLabPasskeyPluginOptions(isProduction: boolean) {
   }
 }
 
-/**
- * Factory function to create Lab Auth instance
- * Call this inside request handlers to ensure env vars are available
- */
 export function createLabAuth() {
   const sharedConfig = createSharedConfig("lab");
   const isProduction = isProductionRuntime();
@@ -1612,20 +1398,9 @@ export function createLabAuth() {
     ...sharedConfig,
     basePath: "/api/auth/lab",
     baseURL,
-    // An SSO callback that fails before it can read the sign-in's own error
-    // address (an expired or replayed state) lands on the sign-in page too,
-    // not on Better Auth's error page. On this surface only the SSO callback
-    // redirects there; `POST /api/sso/start` sets the same page, with the
-    // redirect path, as each sign-in's errorCallbackURL.
     onAPIError: {
       errorURL: `${resolveWebBaseUrl(isProduction)}/sign-in?source=sso`,
     },
-    // The lab surface is passwordless by principle — passwords
-    // are never accepted. Override the shared `enabled: true` so the lab auth
-    // instance does NOT mount /sign-in/email, /forget-password or
-    // /reset-password. Existing credential rows are left untouched (no schema
-    // migration); only password-based sign-in and reset are refused. The
-    // supported factors are passkey, magic-link and email-OTP (plugins below).
     emailAndPassword: {
       enabled: false,
     },
@@ -1707,10 +1482,6 @@ export function createLabAuth() {
   });
 }
 
-/**
- * Factory function to create Portal Auth instance
- * Call this inside request handlers to ensure env vars are available
- */
 export function createPortalAuth() {
   const sharedConfig = createSharedConfig("portal");
   const isProduction = isProductionRuntime();
@@ -1774,8 +1545,6 @@ export function createPortalAuth() {
   });
 }
 
-// For backwards compatibility in non-Worker environments (like local dev with Bun)
-// These are lazily initialized on first use
 let _labAuth: ReturnType<typeof createLabAuth> | null = null;
 let _portalAuth: ReturnType<typeof createPortalAuth> | null = null;
 

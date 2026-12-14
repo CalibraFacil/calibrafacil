@@ -60,12 +60,6 @@ function parseDate(value: DateLikeInput) {
   return value ? new Date(value) : null;
 }
 
-/**
- * Ids the request body points the OS at — the responsible technician and the
- * source (warranty / repair origin) OS — must belong to the caller's
- * organization. Cross-tenant ids are refused with the same status as unknown
- * ids so the answer is not an existence oracle.
- */
 async function requireServiceOrderRefs(
   o: OrgDb,
   params: {
@@ -100,11 +94,6 @@ async function requireServiceOrderRefs(
   }
 }
 
-/**
- * Opens an order: the lookups, the order with its asset snapshot and creation
- * event, the durable "nova OS" e-mail outbox row (REQ-SOEMAIL-071) and the two
- * document jobs it owes (intake document, tag) commit together.
- */
 export async function createServiceOrder(
   ctx: OrgContext,
   scope: ServiceOrderScope,
@@ -129,8 +118,6 @@ export async function createServiceOrder(
     !assetRow ||
     assetRow.customerId !== values.customerId ||
     assetRow.labOrganizationId !== ctx.org ||
-    // Unit scope: the OS snapshots the asset's data, so a unit-scoped member
-    // must not open one for an asset that lives in a unit they cannot access.
     !scope.accessibleUnitIds.includes(assetRow.unitId)
   ) {
     throw invalid(
@@ -194,10 +181,6 @@ export async function createServiceOrder(
     ctx.o,
   );
 
-  // REQ-SOEMAIL-071: enqueue a durable outbox row for the "nova OS" email.
-  // Load customer + asset snapshot data first (both belong to the same org —
-  // tenant scope is preserved). Email delivery happens in the worker drain
-  // (not in this request path).
   const [customerRow, snapshotRow] = await Promise.all([
     ctx.o
       .select({ name: customer.name, email: customer.email })
@@ -255,7 +238,6 @@ export async function createServiceOrder(
     ctx.o,
   );
 
-  // The jobs render the order this transaction wrote: they are staged with it.
   await ctx.emit({
     type: "SERVICE_ORDER_INTAKE_DOCUMENT",
     serviceOrderId: created.id,
@@ -287,7 +269,6 @@ export async function updateServiceOrderSettings(
   return updated;
 }
 
-/** The laboratory's settings, created with the defaults on first read. */
 export async function getServiceOrderSettings(organizationId: string) {
   return orgDb(organizationId).transaction((o) =>
     getOrCreateServiceOrderSettings(organizationId, o),
@@ -339,8 +320,6 @@ export async function updateServiceOrder(
     .update(serviceOrder)
     .set({
       ...values,
-      // Date fields arrive as ISO strings; convert. Presence-guard so a partial
-      // PATCH (e.g. only serviceStartedAt) doesn't null the others.
       invoiceRemittanceIssuedAt:
         "invoiceRemittanceIssuedAt" in values
           ? parseDate(values.invoiceRemittanceIssuedAt)
@@ -355,10 +334,6 @@ export async function updateServiceOrder(
           : existing.serviceStartedAt,
       updatedAt: new Date(),
     })
-    // Defense-in-depth: repeat the tenant scope already proven by the
-    // SELECT above so the final UPDATE stays org/unit-scoped even if a future
-    // refactor drops the guarding read. Reuses the same in-scope member values.
-    // A status change is a compare-and-set on the status it was checked from.
     .where(
       and(
         eq(serviceOrder.id, serviceOrderId),
@@ -510,9 +485,6 @@ export async function deliverServiceOrder(
     inmetroRepairMarkNumber?: string | null;
   },
 ) {
-  // `deliver` in SERVICE_ORDER_MACHINE: only an order ready for pickup is
-  // delivered. Re-delivering an already-delivered OS stays a no-op rather than
-  // an error.
   const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
   if (
     order.status !== "delivered" &&
@@ -572,10 +544,6 @@ export async function closeServiceOrder(
   },
 ) {
   const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
-  // A repeat close (retry, double submit) is a no-op, NOT a second closure
-  // event. Writing one would record oldValue.status === "closed", and reopen
-  // reads the newest closure event — so the order would "reopen" to closed
-  // instead of the status it actually held before.
   if (order.status === "closed") return order;
   if (!SERVICE_ORDER_MACHINE.canTransition(order.status, "close")) {
     throw serviceOrderInvalidTransition();
@@ -593,8 +561,6 @@ export async function closeServiceOrder(
       and(
         eq(serviceOrder.id, serviceOrderId),
         eq(serviceOrder.organizationId, ctx.org),
-        // The unit scope: without it
-        // a member scoped to one unit could close another unit's OS.
         buildUnitScopeCondition(serviceOrder.unitId, scope),
         eq(serviceOrder.status, order.status),
       ),
@@ -603,9 +569,6 @@ export async function closeServiceOrder(
 
   if (!updated) throw serviceOrderInvalidTransition();
 
-  // The billing document and the closure event follow the status change in the
-  // same transaction: a billing failure rolls the close back instead of
-  // leaving a closed order that no retry would bill (a repeat close is a no-op).
   if (values.createBillingDocument) {
     await createBillingDocumentFromServiceOrder(ctx, {
       serviceOrderId,
@@ -626,9 +589,6 @@ export async function closeServiceOrder(
       actorId: ctx.actor.userId,
       eventType: "service_order.closed",
       metadata: { closingReason: values.closingReason },
-      // The status the order is leaving. "Reabrir OS" reads this back so a
-      // mis-click can be undone to where the order actually was, instead of
-      // restarting the whole funnel.
       oldValue: { status: order.status },
       newValue: { status: "closed" },
     },
@@ -645,8 +605,6 @@ export async function cancelServiceOrder(
   values: { reason: string },
 ) {
   const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
-  // Same as close: a repeated cancel must not overwrite the remembered
-  // pre-cancellation status with "canceled".
   if (order.status === "canceled") return order;
   if (!SERVICE_ORDER_MACHINE.canTransition(order.status, "cancel")) {
     throw serviceOrderInvalidTransition();
@@ -689,15 +647,6 @@ export async function cancelServiceOrder(
   return updated;
 }
 
-/**
- * The status an order was in when it was closed or canceled, read back from the
- * event log rather than a column: `recordServiceOrderEvent` already writes
- * oldValue for exactly this kind of question, and the log is the audit trail a
- * reopen has to answer to anyway.
- *
- * Returns null for orders closed before that value was recorded, or when the
- * remembered status is no longer one the app knows.
- */
 async function readStatusBeforeClose(
   o: OrgDb,
   serviceOrderId: number,
@@ -732,14 +681,9 @@ export async function reopenServiceOrder(
   serviceOrderId: number,
   values: { reason: string },
 ) {
-  // Locked: the reopen is judged against the calibrations' other claims, and
-  // a link or a billing of the order waits for it (spec §3.6).
   const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o, {
     lock: true,
   });
-  // Reopening only makes sense for an order that is actually finished. Without
-  // this the endpoint reset ANY order — including one mid-repair — back to
-  // awaiting_tech_evaluation.
   if (!SERVICE_ORDER_MACHINE.canTransition(order.status, "reopen")) {
     throw conflict(
       "status_transition_conflict",
@@ -747,10 +691,6 @@ export async function reopenServiceOrder(
     );
   }
 
-  // A canceled order claims none of its calibrations; reopened, it claims them
-  // again. Refused while another order took one meanwhile, or it was billed
-  // elsewhere: one calibration is charged by one order. A closed order kept
-  // its claims, so reopening it changes none.
   if (order.status === "canceled") {
     await assertServiceOrderCalibrationsUnclaimed(
       ctx.o,
@@ -759,9 +699,6 @@ export async function reopenServiceOrder(
     );
   }
 
-  // Back to where it was; awaiting_tech_evaluation when nothing was recorded
-  // (orders closed before this was tracked) or the recorded stage is not one
-  // `reopen` returns to from here.
   const remembered = await readStatusBeforeClose(
     ctx.o,
     serviceOrderId,
@@ -790,7 +727,6 @@ export async function reopenServiceOrder(
     )
     .returning();
 
-  // The compare-and-set lost: the order left the status it was checked from.
   if (!updated) {
     throw conflict(
       "status_transition_conflict",

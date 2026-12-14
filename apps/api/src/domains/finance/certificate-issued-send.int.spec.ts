@@ -1,73 +1,3 @@
-/**
- * certificate-issued-send.int.spec.ts — the automatic send on "Certificado
- * aprovado" fires when the certificate is ISSUED (spec §3.6).
- *
- * The approval moves a calibration REVIEW → GENERATING_PDF; the worker's
- * render (`complete_render`) makes it APPROVED and writes its ISSUED event.
- * The order's billing refuses a GENERATING_PDF calibration as pending, so the
- * milestone is evaluated from the ISSUED event: right after an in-process
- * render (`afterLocalRun` of the approval's dispatch) and by the
- * `automatic-send` cron (worker renders). Each order of the calibration is
- * evaluated once per calibration (one audit row naming it).
- *
- * Real Postgres, the real approval command and the real worker transition
- * (`processBackgroundJob` on a certificate whose PDF is already stored: the
- * replay path, no Gotenberg); only the session, the queue dispatch and the
- * notifications are mocked.
- *
- *   REQ-AUTOSEND-ISSUED-1  POST /jobs (from the order) → approve → render
- *                          completion → the in-process hook writes exactly one
- *                          ISSUED document with the quote and the calibration;
- *                          a redelivered render, the hook again and the cron
- *                          write nothing more
- *   REQ-AUTOSEND-ISSUED-2  rendered by the worker, the cron fires it; before
- *                          the render nothing is evaluated; a second run is
- *                          a no-op
- *   REQ-AUTOSEND-ISSUED-3  an order with two calibrations: the first issuance
- *                          is deferred (the second is pending, not final), the
- *                          second issuance bills both
- *   REQ-AUTOSEND-ISSUED-4  the normal flow: the certificate is issued while the
- *                          order is still in calibration (deferred, nothing
- *                          written); the order moves to ready_for_pickup and
- *                          the cron writes exactly one document
- *   REQ-AUTOSEND-ISSUED-5  the pending calibration is canceled: the cron bills
- *                          the order with the issued one
- *   REQ-AUTOSEND-ISSUED-6  a quote item that may repeat the calibration: the
- *                          automatic send leaves the order to a person
- *                          (skipped_review_needed, once, nothing written);
- *                          readiness shows the lines and the warning; "Enviar"
- *                          bills it and closes the pair in its transaction
- *                          (the cron sends nothing more)
- *   REQ-AUTOSEND-ISSUED-7  an issuance with nobody to act as gets a final
- *                          `failed` audit row naming why, and leaves the cron
- *   REQ-AUTOSEND-ISSUED-8  the hook and the cron agree on amendments: neither
- *                          evaluates an issued amendment
- *   REQ-AUTOSEND-ISSUED-9  fairness: with a batch of one, an order stuck for
- *                          review never starves a deferred order that became
- *                          billable (rotation by last evaluation)
- *   REQ-AUTOSEND-ISSUED-10 a large order left for review is evaluated ONCE a run
- *                          for all its calibrations; while nothing it reads
- *                          changes its send does not run again (no lock), but
- *                          a day after its send last ran it runs once anyway,
- *                          unchanged runs in between notwithstanding; once its
- *                          quote is corrected it is sent
- *   REQ-AUTOSEND-ISSUED-11 a refusal a person fixes (the customer has no CNPJ)
- *                          is deferred, not final: filled in, the cron sends
- *   REQ-AUTOSEND-ISSUED-12 the audit rows and the open-order row commit
- *                          together: a failure writing the second leaves
- *                          neither, so the cron finds the pair again
- *   REQ-AUTOSEND-ISSUED-13 a transient database error (a deadlock) is
- *                          deferred_retry, retried on the next run and sent;
- *                          a real error stays final (failed)
- *   REQ-AUTOSEND-ISSUED-14 an evaluation that fails still moves the order to
- *                          the back of the rotation: it never holds the batch
- *   REQ-AUTOSEND-ISSUED-15 an open order canceled, or closed with no revenue,
- *                          leaves the automation: the cron settles it
- *                          (skipped_blocked) and its row goes
- *   REQ-AUTOSEND-ISSUED-16 closing an open order with its billing document
- *                          settles its automatic send in the close's
- *                          transaction (the cron sends nothing more)
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jobCreateResponseSchema } from "@calibra-facil/contracts";
 import { db } from "@calibra-facil/db";
@@ -115,11 +45,8 @@ import { financeRouter } from "./routes/index";
 
 const mocks = vi.hoisted(() => ({
   enqueue: vi.fn(async () => ({ messageId: "test-job" })),
-  /** How many open-order writes fail next (a connection dropped mid-way). */
   failRecord: 0,
-  /** Orders whose fingerprint read fails on every run. */
   failFingerprintOf: new Set<number>(),
-  /** Errors the next `withOrg` calls (the send's transaction) throw. */
   withOrgFailures: new Array<Error>(),
 }));
 
@@ -170,7 +97,6 @@ const JSON_HEADERS = { "content-type": "application/json" };
 const CHECKER = "user-autosend-checker";
 const QUOTE_CENTS = 30_000;
 
-/** A billing lab whose service runs a published method (so POST /jobs works) and a second admin who approves. */
 async function lab(): Promise<BillingLab> {
   const a = await seedBillingLab("org-a");
   const [method] = await withStatusRepair((tx) =>
@@ -230,7 +156,6 @@ async function lab(): Promise<BillingLab> {
   return a;
 }
 
-/** An order (ready for pickup unless told) with an approved quote of one line. */
 async function readyOrder(
   a: BillingLab,
   number: string,
@@ -273,7 +198,6 @@ async function readyOrder(
   return order;
 }
 
-/** "Abrir calibração" (POST /jobs with sourceServiceOrderId), then in REVIEW. */
 async function openForReview(a: BillingLab, serviceOrderId: number) {
   const res = await jobsRouter.request("/", {
     method: "POST",
@@ -317,7 +241,6 @@ async function approve(a: BillingLab, jobId: number) {
   expect(result.status).toBe("approved");
 }
 
-/** The hook the approval handed to the in-process dispatch of `jobId`'s render. */
 function afterLocalRunOf(jobId: number): () => Promise<void> {
   const call = mocks.enqueue.mock.calls.find(
     (args: unknown[]) => Reflect.get(Object(args[0]), "jobId") === jobId,
@@ -341,11 +264,6 @@ const WORKER_ENV = (): Env => {
   };
 };
 
-/**
- * The worker's render completion: the certificate PDF is stored (its snapshot
- * row), then the certificate message runs `complete_render`
- * (GENERATING_PDF → APPROVED and the ISSUED event, one transaction).
- */
 async function completeRender(a: BillingLab, jobId: number) {
   await db.insert(issuedCertificateSnapshot).values({
     organizationId: a.orgId,
@@ -414,10 +332,8 @@ async function pointerOf(serviceOrderId: number) {
   return row?.billingDocumentId ?? null;
 }
 
-/** The send exports to the ERP after the commit; this lab has none. */
 const NO_INTEGRATION = "Nenhuma integração ERP ativa encontrada";
 
-/** The order's status through the real PATCH (`set_status`), as the lab moves it. */
 async function moveOrder(serviceOrderId: number, status: string) {
   const res = await serviceOrdersRouter.request(
     `/${serviceOrderId}`,
@@ -443,7 +359,6 @@ function sweep() {
   return sweepIssuedCertificateAutomaticSends({ env: {}, graceMinutes: 0 });
 }
 
-/** One cron run with a batch of one (fairness). */
 function sweepOfOne() {
   return sweepIssuedCertificateAutomaticSends({
     env: {},
@@ -452,7 +367,6 @@ function sweepOfOne() {
   });
 }
 
-/** The open automatic-send orders (latest evaluation not final). */
 async function openOrders() {
   return db
     .select({
@@ -463,7 +377,6 @@ async function openOrders() {
     .orderBy(asc(automaticSendOpenOrder.id));
 }
 
-/** The real send, counting how often it runs (each run locks the order). */
 function countingSend() {
   const real = issuedCertificateFinanceSend({});
   const counter = { calls: 0 };
@@ -474,7 +387,6 @@ function countingSend() {
   return { counter, send };
 }
 
-/** Issued by the worker (no in-process hook): the cron finds it. */
 async function issueByWorker(a: BillingLab, jobId: number) {
   await approve(a, jobId);
   await completeRender(a, jobId);
@@ -500,7 +412,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
 
     await approve(a, jobId);
     expect(await jobStatus(jobId)).toBe("GENERATING_PDF");
-    // Not issued yet: the hook evaluates nothing (no row, no document).
     await afterLocalRunOf(jobId)();
     expect(await auditRows()).toEqual([]);
     expect(await liveDocuments(a.orgId)).toEqual([]);
@@ -527,8 +438,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       },
     ]);
     expect(await pointerOf(order)).toBe(documentId);
-    // The document is written; the export after it finds no ERP here: the
-    // order is billed, which the audit says (not `failed`).
     expect(await auditRows()).toEqual([
       {
         serviceOrderId: order,
@@ -539,7 +448,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       },
     ]);
 
-    // A redelivered render is a no-op; the hook and the cron see the row.
     await processBackgroundJob(WORKER_ENV(), { jobId, userId: CHECKER });
     await afterLocalRunOf(jobId)();
     const swept = await sweepIssuedCertificateAutomaticSends({
@@ -601,7 +509,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       outcome: "deferred_calibrations_pending",
     });
     expect(deferred?.reason).toContain("ainda não foi aprovada");
-    // Still pending: the cron leaves the pair alone (one row, not one a run).
     expect(await sweep()).toEqual({
       candidates: 0,
       evaluated: 0,
@@ -622,9 +529,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
         .slice(1)
         .toSorted(),
     ).toEqual([first, second].toSorted());
-    // ONE evaluation of the order for both calibrations: the issuance and the
-    // pair left open by the first one get the same outcome, and the order is
-    // no longer open.
     expect(
       (await auditRows()).map((row) => [row.calibrationJobId, row.outcome]),
     ).toEqual([
@@ -662,7 +566,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
         reason: "Ordem de serviço não está pronta para faturamento",
       },
     ]);
-    // Not billable yet: the cron does not even list it.
     expect(await sweep()).toEqual({
       candidates: 0,
       evaluated: 0,
@@ -706,7 +609,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       "sent_without_integration",
     ]);
 
-    // Idempotent: later runs, the hook again and a delivery write nothing.
     expect(await sweep()).toEqual({
       candidates: 0,
       evaluated: 0,
@@ -782,7 +684,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     expect(skipped?.reason).toContain(
       "Confira: o orçamento pode já incluir a calibração",
     );
-    // Not final, but nothing changed: the cron neither sends nor re-audits it.
     expect(await sweep()).toEqual({
       candidates: 1,
       evaluated: 0,
@@ -828,7 +729,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       },
     ]);
 
-    // A person reviews and sends it: "Enviar" is not held back.
     const sent = await financeRouter.request(
       "/billing-readiness/send",
       {
@@ -843,8 +743,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       exportStatus: "not_configured",
     });
     expect(await liveDocuments(a.orgId)).toHaveLength(1);
-    // "Enviar" closed the pair and the order in its own transaction: a final
-    // row naming the person's send, no open row, so the cron sends nothing.
     const afterSend = await auditRows();
     expect(afterSend.map((r) => r.outcome)).toEqual([
       "skipped_review_needed",
@@ -867,8 +765,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     const a = await lab();
     const order = await readyOrder(a, "OS-AS-7");
     const jobId = await openForReview(a, order);
-    // An issuance with no actor on record (a backfilled event, a job whose
-    // approver is unknown): issued with neither an event actor nor an approver.
     await setJobStatus(jobId, "APPROVED");
     await withStatusRepair((tx) =>
       tx
@@ -931,8 +827,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
         .set({ supersedesId: original })
         .where(eq(calibrationJob.id, amendment)),
     );
-    // The original was issued before (no event here: only the amendment's
-    // issuance is under test); the amendment's render supersedes it.
     await setJobStatus(original, "APPROVED");
 
     await approve(a, amendment);
@@ -975,8 +869,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     await moveOrder(waiting, "awaiting_final_review");
     await moveOrder(waiting, "ready_for_pickup");
 
-    // The stuck order was evaluated first (the oldest): the first run looks
-    // at it (unchanged, to the back of the rotation), the second at the other.
     const runs = [await sweepOfOne()];
     expect(await pointerOf(waiting)).toBeNull();
     runs.push(await sweepOfOne());
@@ -1002,12 +894,11 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       await openForReview(a, order),
     ];
     for (const jobId of jobs) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- issued one after another, as the worker does.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await issueByWorker(a, jobId);
     }
     const { counter, send } = countingSend();
     const start = Date.now();
-    /** The cron's clock, `hours` after the first run. */
     const at = (hours: number) => new Date(start + hours * 60 * 60_000);
     let clock = at(0);
     const run = (now: Date = clock) =>
@@ -1018,7 +909,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
         now,
       });
 
-    // Three issued calibrations, one order: one send, one row per calibration.
     expect(await run()).toEqual({
       candidates: 1,
       evaluated: 1,
@@ -1030,9 +920,8 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       (await auditRows()).map((row) => [row.calibrationJobId, row.outcome]),
     ).toEqual(jobs.map((jobId) => [jobId, "skipped_review_needed"]));
 
-    // Nothing changed: no send (no lock on the order or its calibrations).
     for (let again = 0; again < 3; again++) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one cron run after another.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       expect(await run()).toEqual({
         candidates: 1,
         evaluated: 0,
@@ -1043,11 +932,8 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     expect(counter.calls).toBe(1);
     expect(await auditRows()).toHaveLength(3);
 
-    // The cron keeps looking all day (every 3 h here; each look moves the
-    // order to the back of the rotation) and never sends while nothing
-    // changed...
     for (const hours of [3, 6, 9, 12, 15, 18, 21, 23.75]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one cron run after another.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       expect(await run(at(hours)), `${hours} h`).toEqual({
         candidates: 1,
         evaluated: 0,
@@ -1056,8 +942,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       });
     }
     expect(counter.calls).toBe(1);
-    // ...until a day after its send last ran: the safety net sends it once
-    // (still for review: no new row), and its clock restarts.
     expect(await run(at(24.25))).toEqual({
       candidates: 1,
       evaluated: 1,
@@ -1076,7 +960,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     expect(counter.calls).toBe(2);
     clock = at(28);
 
-    // The lab corrects the quote: the next run sees it and sends the order.
     await db
       .update(serviceOrderQuoteItem)
       .set({ description: "Reparo da célula" })
@@ -1167,16 +1050,12 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     const jobId = await openForReview(a, order);
     await approve(a, jobId);
     await completeRender(a, jobId);
-    // The hook's evaluation is deferred (the order is not ready), and the
-    // connection drops while it writes the open-order row.
     mocks.failRecord = 1;
     await afterLocalRunOf(jobId)();
     expect(mocks.failRecord).toBe(0);
     expect(await auditRows()).toEqual([]);
     expect(await openOrders()).toEqual([]);
 
-    // Nothing half-written: the pair has no audit row, so the cron evaluates
-    // it again and opens the order this time.
     expect(await sweep()).toEqual({
       candidates: 1,
       evaluated: 1,
@@ -1212,7 +1091,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     const jobId = await openForReview(a, order);
     await issueByWorker(a, jobId);
 
-    // The send's transaction dies on a deadlock (SQLSTATE 40P01).
     mocks.withOrgFailures.push(
       Object.assign(new Error("deadlock detected"), { code: "40P01" }),
     );
@@ -1235,7 +1113,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     ]);
     expect(await liveDocuments(a.orgId)).toEqual([]);
 
-    // Nothing the send reads changed, but a retry is not gated: sent.
     expect(await sweep()).toEqual({
       candidates: 1,
       evaluated: 1,
@@ -1249,7 +1126,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     ]);
     expect(await openOrders()).toEqual([]);
 
-    // A real error (not a database blip) closes the pair: failed, final.
     const other = await readyOrder(a, "OS-AS-13B");
     const otherJob = await openForReview(a, other);
     await issueByWorker(a, otherJob);
@@ -1298,17 +1174,16 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     ]);
 
     for (const order of [failing, waiting]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- the lab moves one order after the other.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       if ((await orderStatus(order)) !== "calibration_in_progress") {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- the lab moves one order after the other.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         await moveOrder(order, "calibration_in_progress");
       }
-      // oxlint-disable-next-line eslint/no-await-in-loop -- the lab moves one order after the other.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await moveOrder(order, "awaiting_final_review");
-      // oxlint-disable-next-line eslint/no-await-in-loop -- the lab moves one order after the other.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await moveOrder(order, "ready_for_pickup");
     }
-    // The oldest open order's evaluation fails on every run.
     mocks.failFingerprintOf.add(failing);
 
     const runs = [await sweepOfOne()];
@@ -1327,7 +1202,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
 
   it("REQ-AUTOSEND-ISSUED-15: an open order canceled, or closed with no revenue, leaves the automation: the cron settles it with a final skipped_blocked row and deletes its open row", async () => {
     const a = await lab();
-    // Canceled while still under evaluation (a stage `cancel` leaves).
     const canceled = await readyOrder(a, "OS-AS-15A", {
       status: "under_evaluation",
     });
@@ -1335,7 +1209,6 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
     await approve(a, canceledJob);
     await completeRender(a, canceledJob);
     await afterLocalRunOf(canceledJob)();
-    // Left for review, then returned condemned: closed with no revenue.
     const condemned = await readyOrder(a, "OS-AS-15B", {
       quoteItem: "Calibração do instrumento",
     });

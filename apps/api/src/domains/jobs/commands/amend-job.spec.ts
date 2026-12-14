@@ -2,8 +2,6 @@ import { calibrationJob } from "@calibra-facil/db/schema";
 import { getTableColumns } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 
-// amend-job.ts opens database connections at import time through its lib imports;
-// technicalRecordOf is pure, so the unit tier stubs the one that does.
 vi.mock("../certificates/certificate-numbering", () => ({
   generateCertificateIdentity: vi.fn(),
 }));
@@ -11,13 +9,6 @@ vi.mock("../certificates/certificate-numbering", () => ({
 import { technicalRecordOf } from "./amend-job";
 import type { JobRow } from "./job-actor";
 
-/**
- * Every column of calibration_job is either part of the technical record an
- * amendment carries over (ISO/IEC 17025 §7.8.8) or is deliberately
- * not carried, with the reason. A column added to the table later fails this test
- * until someone classifies it: an amendment must not silently drop (or copy) a
- * field of the frozen record.
- */
 const NOT_CARRIED: Record<string, string> = {
   id: "identity of the new row",
   jobId: "the amendment gets its own certificate number",
@@ -55,14 +46,12 @@ const NOT_CARRIED: Record<string, string> = {
   signatureVerdict: "the amendment is signed again",
 };
 
-/** Narrowing only: the test row is built column by column from the table itself. */
 function isJobRow(value: unknown): value is JobRow {
   return typeof value === "object" && value !== null;
 }
 
 function original(): JobRow {
   const columns = Object.keys(getTableColumns(calibrationJob));
-  // Every column carries a distinct marker so a copied value is identifiable.
   const row: unknown = Object.fromEntries(
     columns.map((name) => [name, `v:${name}`]),
   );
@@ -79,7 +68,6 @@ describe("technicalRecordOf (the technical record an amendment clones)", () => {
       (name) => !carried.includes(name) && !(name in NOT_CARRIED),
     );
     expect(unclassified).toEqual([]);
-    // A carried column is not also listed as dropped.
     expect(carried.filter((name) => name in NOT_CARRIED)).toEqual([]);
   });
 

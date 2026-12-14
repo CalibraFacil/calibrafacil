@@ -10,25 +10,6 @@ import {
   type UnknownRecord,
 } from "../lib/rule-support.ts";
 
-// Environment variables are read in ONE place, packages/config: one Zod schema
-// per runtime declares every variable's type, default, whether production
-// requires it and what it does, and each process validates it when it starts.
-// A raw `process.env.X` (or `Bun.env.X`) read elsewhere is a setting the schema
-// does not know: it surfaces misconfiguration at first use, deep in a request,
-// and never reaches the generated .env.example.
-//
-// Read the typed configuration instead: `loadApiConfig()` / `loadWorkerConfig()`
-// at start-up, or a concern reader (`readDatabaseConfig()`, `readJobsConfig()`,
-// ...) in a library several runtimes share. `rawEnv()` and `setProcessEnv()`
-// from @calibra-facil/config are the sanctioned escape hatches.
-//
-// Allowed inside packages/config and in tests/test support. The remaining
-// sites are grandfathered as exact per-file counts (LEGACY_BASELINE, the same
-// ratchet as the other calibra rules): a file may never gain one, and a
-// migrated site should lower its file's count in the same change.
-
-// A `scripts/` folder (build, bench, smoke and database tooling: processes that are
-// not a runtime of the product, with no schema to validate) may read the environment.
 const ALLOWED_PATTERN =
   /(^|\/)(packages\/config\/|scripts\/|(test|tests|e2e|e2e-stack)\/|vitest\.[^/]*$|playwright[^/]*$)/;
 
@@ -58,7 +39,6 @@ function nameOf(node: unknown): string | null {
   return null;
 }
 
-/** `process.env` / `process["env"]` / `Bun.env`. */
 function isEnvAccess(node: unknown): boolean {
   const member = toRecord(node);
   if (!member || member.type !== "MemberExpression") return false;
@@ -66,7 +46,6 @@ function isEnvAccess(node: unknown): boolean {
   if (object?.type !== "Identifier") return false;
   const owner = object.name;
   if (owner !== "process" && owner !== "Bun") return false;
-  // `process.env` has a plain identifier key; `process["env"]` a string literal.
   const key =
     member.computed === true
       ? nameOf(member.property) !== null &&

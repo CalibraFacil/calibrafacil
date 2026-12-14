@@ -65,7 +65,6 @@ describe('job event effects (roadmap 2 F2)', () => {
     const stale = (key: readonly unknown[]) =>
       queryClient.getQueryState(key)?.isInvalidated
     for (const [name, key] of Object.entries(cached)) {
-      // An approval does not touch visits; every other cached entry is stale.
       expect([name, stale(key) ?? false]).toEqual([name, name !== 'visit'])
     }
   })

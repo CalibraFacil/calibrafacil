@@ -1,24 +1,3 @@
-/**
- * Advance an asset's calibration dates when a calibration job is APPROVED.
- *
- * Without it, the due-recalibration and legal-verification sweeps would keep
- * re-reminding for an instrument that had just been calibrated.
- *
- * Rules (Track 1 — customer-owned interval, §7.8.4.3 + ILAC-G24):
- *  - `last_calibration_date` advances to the job's calibration date
- *    (`performed_at`, falling back to the approval time). It only ever moves
- *    FORWARD — an amendment/re-approval of an older job never rewinds it —
- *    which also makes the advance idempotent.
- *  - `next_calibration_date` = last + the customer-owned interval
- *    (REQ-INTERVAL-003); null when the customer has not set an interval —
- *    the lab still never authors a next-cal date here.
- *
- * Track 2 (legal metrology): when the asset carries a `regulated_interval`,
- * `next_legal_verification_date` is re-derived from the new date, using the
- * same last-verification proxy (`last_calibration_date`) as every other write
- * path (assets route / sync push).
- */
-
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { asset, assetAuditLog } from "@calibra-facil/db/schema";
 import { RegulatedIntervalSchema } from "@calibra-facil/schemas";
@@ -29,13 +8,11 @@ import { deriveNextCalibrationDate } from "./portal-asset-interval";
 import { deriveRegulatedNextDate } from "./regulated-interval";
 
 export type AssetCalibrationAdvanceInput = {
-  /** The job's calibration date (`performed_at` ?? approval time). */
   calibrationDate: Date | null;
   timeZone?: string;
   asset: {
     lastCalibrationDate: Date | null;
     calibrationIntervalMonths: number | null;
-    /** Raw jsonb column value; parsed defensively here. */
     regulatedInterval: unknown;
     installedAt: Date | null;
   };
@@ -44,11 +21,9 @@ export type AssetCalibrationAdvanceInput = {
 export type AssetCalibrationAdvance = {
   lastCalibrationDate: Date;
   nextCalibrationDate: Date | null;
-  /** Present only when the asset carries a regulated interval (Track 2). */
   nextLegalVerificationDate?: Date | null;
 };
 
-/** Pure decision — testable without a DB. Returns null when nothing advances. */
 export function decideAssetCalibrationAdvance(
   input: AssetCalibrationAdvanceInput,
 ): AssetCalibrationAdvance | null {
@@ -56,10 +31,6 @@ export function decideAssetCalibrationAdvance(
   const calibrationDate = toCalendarDate(input.calibrationDate, input.timeZone);
 
   const { lastCalibrationDate, calibrationIntervalMonths } = input.asset;
-  // Forward-only: never rewind on amendments / re-approvals of older work.
-  // last_calibration_date is a calendar day (UTC midnight when read back), the
-  // calibration date an instant: compare the days they name, so work done later
-  // on the day already recorded is not a second "advance".
   if (
     lastCalibrationDate !== null &&
     calendarDateKey(lastCalibrationDate, input.timeZone) >=
@@ -93,7 +64,6 @@ export function decideAssetCalibrationAdvance(
   return advance;
 }
 
-/** What an advance changed, kept by the approval so a reverted approval can undo it. */
 export type AssetCalibrationAdvanceApplied = {
   assetId: number;
   labOrganizationId: string;
@@ -105,15 +75,6 @@ export type AssetCalibrationAdvanceApplied = {
   next: AssetCalibrationAdvance;
 };
 
-/**
- * Load, decide, persist + audit, on `o` (the caller's transaction), which is the
- * approval's own transaction: the read, the
- * forward-only update and its audit row commit or roll back with the approval
- * (no date change without its audit trail, no approval without the advance), so
- * there is no retry and no swallowed failure: an error rolls the approval back.
- * Returns what changed, or null when nothing advanced (no asset, no date, or the
- * recorded date is not older: forward-only, hence idempotent).
- */
 export async function advanceAssetCalibrationDates(
   o: OrgDb,
   input: {
@@ -190,13 +151,6 @@ export async function advanceAssetCalibrationDates(
   };
 }
 
-/**
- * Undo `advanceAssetCalibrationDates` for an approval that is being reverted
- * before it was released (the certificate job could not be dispatched, in-process
- * dispatch only). It restores the previous dates only while the asset still
- * carries the dates this advance wrote (a later edit or advance is never
- * overwritten) and appends an audit entry saying so.
- */
 export async function revertAssetCalibrationAdvance(
   o: OrgDb,
   applied: AssetCalibrationAdvanceApplied,

@@ -18,10 +18,6 @@ function recordLabel(record: RememberedRecord) {
   return record.label ?? `${recordNoun(record.kind)} ${record.id}`
 }
 
-/**
- * A member's way back into what they looked at: the records they pinned and
- * opened last (the same per-browser memory as the views panel) and search.
- */
 export function MemberRecords({
   userId,
   organizationId,

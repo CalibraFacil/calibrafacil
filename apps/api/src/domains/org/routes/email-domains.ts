@@ -1,5 +1,4 @@
 import { readEmailConfig } from "@calibra-facil/config";
-/** Managed laboratory sending domains, with read support for legacy BYOK rows. */
 
 import { createRouter } from "../../../server/router";
 import { emailDomainEndpoints } from "@calibra-facil/contracts";
@@ -40,7 +39,6 @@ import {
 } from "../email-domain-lifecycle";
 
 const CreateEmailDomainSchema = z.object({
-  /** The laboratory's sending host, e.g. certificados.laboratorio.com.br. */
   hostname: z.string().trim().min(4).max(253),
   fromLocalPart: z.string().trim().min(1).max(64),
 });
@@ -59,7 +57,6 @@ function resendFailureMessage(failureClass: ResendFailureClass): string {
   }
 }
 
-/** The provider refused or was unreachable: 502 when it is worth retrying, 400 otherwise. */
 function resendFailure(failureClass: ResendFailureClass) {
   return new DomainError({
     code: "email_domain_provider_failed",
@@ -81,13 +78,6 @@ const MASTER_KEY_MISSING_MESSAGE =
 const PLATFORM_KEY_MISSING_MESSAGE =
   "Configuração do servidor incompleta para criar o domínio de envio (RESEND_API_KEY ausente). Avise quem administra o servidor.";
 
-/**
- * Which Resend account this row lives in.
- *
- * Managed rows are ours, so they use the platform key. Legacy bring-your-own-key
- * rows are the laboratory's own account and still need their stored key
- * decrypted. No new row is ever created in that mode.
- */
 function resolveRowApiKey(record: {
   mode: string;
   resendApiKeyEncrypted: string | null;
@@ -145,11 +135,6 @@ mount(
     return {
       domain: serializeEmailDomain(record ?? null),
       statusSummary: buildEmailDomainStatusSummary(record ?? null),
-      // Replies are the point of the feature: customers answer OS/quote mail
-      // with purchase orders and approvals, so the lab must receive them.
-      // Every send sets Reply-To to organization.email; when that is unset,
-      // replies would go to the send-only subdomain and be lost — the UI
-      // warns on null.
       replyToEmail,
     };
   },
@@ -189,7 +174,6 @@ mount(
       domain: serializeEmailDomain(result.domain),
       statusSummary: buildEmailDomainStatusSummary(result.domain),
     };
-    // 201 when the domain is new: a status the definition (200) does not describe.
     return result.created ? c.json(body, 201) : body;
   },
 );
@@ -220,8 +204,6 @@ mount(
     }
     const apiKey = credential.apiKey;
 
-    // Nudge Resend to re-check DNS, then read back the verdict. The trigger
-    // failing on an unverifiable state is fine; the GET is what we trust.
     await verifyResendDomain(apiKey, record.resendDomainId);
     const details = await getResendDomain(apiKey, record.resendDomainId);
 
@@ -244,8 +226,6 @@ mount(
     const isVerified = details.data.status === "verified";
     const becameVerified = isVerified && !record.verifiedAt;
     const now = new Date();
-    // The verdict and its audit entry commit together; the provider calls
-    // above ran outside any transaction.
     const updated = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -257,7 +237,6 @@ mount(
             dnsRecords: details.data.records,
             verifiedAt: isVerified ? (record.verifiedAt ?? now) : null,
             lastVerifiedAt: isVerified ? now : record.lastVerifiedAt,
-            // A successful round-trip proves the key is healthy again.
             keyStatus: "ok",
             keyLastError: null,
             updatedAt: now,

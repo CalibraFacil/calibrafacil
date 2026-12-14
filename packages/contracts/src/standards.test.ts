@@ -17,11 +17,6 @@ import {
 } from "./endpoints/standards";
 import * as fixtures from "./standards.fixtures";
 
-/**
- * Every builder of the standards / environmental-limits fixtures with the
- * schema its payload must satisfy. A builder without a row here fails the
- * "no unregistered fixture" test.
- */
 const registry = {
   buildStandardCertificateDocument: [
     fixtures.buildStandardCertificateDocument,

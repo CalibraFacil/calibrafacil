@@ -1,16 +1,3 @@
-// calibration_method.status as data: a method version's review and publication
-// (ISO/IEC 17025 §7.2.2: methods validated and authorized before use).
-//   create            apps/api/src/domains/methods/routes/methods.ts POST / , POST /import, and
-//                       POST /:id/new-version (a new DRAFT row)
-//   edit              PUT /:id: only a draft is edited
-//   request_approval  POST /:id/request-approval: compiled, frozen for review
-//   technical_review  POST /:id/technical-review (admin)
-//   publish           POST /:id/quality-approve and POST /:id/publish (owner;
-//                       the reviewer must not be the approver)
-//   supersede         the same two routes: the version published before under
-//                       the same name is archived
-//   return_to_draft   POST /:id/return-to-draft, with a reason
-//   archive           POST /:id/archive
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine } from "../state-machine";
@@ -62,7 +49,6 @@ export const METHOD_MACHINE = defineStateMachine({
   ],
 });
 
-/** Only a draft may be deleted (it was never reviewed nor used). */
 export function isMethodDraft(status: string): boolean {
   return METHOD_MACHINE.canTransition(status, "edit");
 }

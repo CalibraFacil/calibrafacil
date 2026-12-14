@@ -23,26 +23,6 @@ import {
 } from "../service-order-workflow";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// Real-DB integration test for the material-reference tenant boundary in
-// replaceQuoteItems / replaceExecutionItems.
-//
-// A line item may carry `materialId` (catalog reference). The workflow
-// functions must only persist ids that belong to the caller's organization;
-// anything else (cross-tenant id, nonexistent id) is dropped to null so the
-// item degrades to a free-form line — quoting is never blocked, and a foreign
-// key into another lab's catalog can never be stored.
-//
-// Proven properties:
-//   REQ-MATREF-001  Same-org materialId is persisted on quote items
-//   REQ-MATREF-002  Cross-tenant materialId is dropped to null (quote items)
-//   REQ-MATREF-003  Nonexistent materialId is dropped to null (quote items)
-//   REQ-MATREF-004  Same behavior on execution items (kept vs dropped)
-
-// ---------------------------------------------------------------------------
-// Inline domain seed helpers — NOT in shared seed.ts (parallel makers must not
-// conflict with that file).
-// ---------------------------------------------------------------------------
-
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
@@ -93,7 +73,6 @@ async function seedAssetRow(params: {
       .values({
         unitId: params.unitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: type.id,
         name: `Asset ${params.tag}`,
@@ -108,7 +87,6 @@ async function seedAssetRow(params: {
   return row.id;
 }
 
-/** Seed org → customer → asset → service order → quote + execution rows. */
 async function seedQuoteContext(tag: string) {
   const org = await seedOrg({ orgId: `org-${tag}`, role: "admin" });
   const customerId = await seedCustomerRow({

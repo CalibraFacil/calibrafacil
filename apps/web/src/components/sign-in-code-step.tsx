@@ -14,13 +14,11 @@ export type SignInCodeStatus = 'idle' | 'validating' | 'verified'
 interface SignInCodeStepProps {
   code: string
   onCodeChange: (code: string) => void
-  /** Fires on the sixth digit and on the fallback button — verification is automatic. */
   onSubmit: () => void
   onResend: () => void
   onChangeEmail: () => void
   status: SignInCodeStatus
   error: string | null
-  /** Bumped on every rejection so the shake replays even for the same message. */
   errorNonce: number
   resendSecondsLeft: number
   isResending: boolean
@@ -78,8 +76,6 @@ export function SignInCodeStep({
               size="sm"
               disabled={!canResend}
               onClick={onResend}
-              // Opt out of the invalid Field's destructive text colour: resending
-              // is the way out of the error, not part of it.
               className="text-muted-foreground hover:text-foreground -my-1 h-8 px-2 text-xs"
             >
               {isResending ? (
@@ -97,8 +93,6 @@ export function SignInCodeStep({
             </Button>
           </div>
 
-          {/* Keyed on the rejection count so a wrong code remounts this wrapper
-              and replays the one-shot shake. */}
           <div key={errorNonce} className={cn(error && 'otp-shake')}>
             <OtpCodeField
               ref={inputRef}
@@ -114,9 +108,6 @@ export function SignInCodeStep({
             />
           </div>
 
-          {/* Mounted from the first render (even while empty) so assistive tech
-              picks up the rejection the moment it lands — a live region added to
-              the DOM together with its message is frequently missed. */}
           <div
             aria-live="assertive"
             aria-atomic="true"
@@ -139,8 +130,6 @@ export function SignInCodeStep({
         </Field>
       </motion.div>
 
-      {/* Verification is automatic on the sixth digit; this stays as the
-          keyboard-explicit path and as the retry after a rejection. */}
       <motion.div variants={item} className="flex flex-col gap-2">
         <Button
           type="button"

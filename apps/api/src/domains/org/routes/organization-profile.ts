@@ -15,17 +15,6 @@ import {
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { mount } from "../../../lib/endpoint-mount";
 
-/**
- * The laboratory profile.
- *
- * CNPJ, the accreditation claim (accrediting body, number, active toggle,
- * vigência window), the legal-metrology repair authorization, the address, the contacts
- * and the technical manager are `input: false` in Better Auth's
- * `organization/update` and are written only here: the role is checked on the
- * server, the write is bound to the member's own laboratory, and each change
- * leaves an audit event naming the fields (and the before/after of the
- * accreditation claim).
- */
 const PROFILE_COLUMNS = {
   cnpj: organization.cnpj,
   accreditationNumber: organization.accreditationNumber,
@@ -55,7 +44,6 @@ const PROFILE_COLUMNS = {
 
 type ProfileField = keyof typeof PROFILE_COLUMNS;
 
-/** The profile fields stored as plain text (null clears them). */
 const TEXT_FIELDS = [
   "cnpj",
   "accreditationNumber",
@@ -159,8 +147,6 @@ mount(
         if (!before) throw orgNotFound();
         if (fields.length === 0) return before;
 
-        // The window must stay ordered once the change is merged with what is
-        // stored (the schema checks it only when both bounds are sent).
         const from =
           set.accreditationValidFrom === undefined
             ? before.accreditationValidFrom
@@ -205,9 +191,6 @@ mount(
           ctx.o,
         );
 
-        // The append-only compliance trail records the accreditation claim
-        // (body, number, active toggle, vigência window = the seal's settings)
-        // with before and after, in this same transaction.
         const changedClaims = COMPLIANCE_CLAIM_FIELDS.filter((field) =>
           fields.includes(field),
         );

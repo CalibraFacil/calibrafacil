@@ -7,10 +7,8 @@ import {
 } from "./define";
 import { RUNTIME_SPECS } from "./runtimes";
 
-/** One variable as the documentation lists it. */
 interface CatalogEntry {
   readonly meta: VarMeta;
-  /** The runtimes whose configuration includes it. */
   readonly runtimes: readonly RuntimeName[];
 }
 
@@ -19,11 +17,6 @@ export interface CatalogSection {
   readonly entries: readonly CatalogEntry[];
 }
 
-/**
- * The sections of one runtime, in declaration order. A variable that several
- * groups share (NODE_ENV, ...) is listed once, in the first group that
- * declares it.
- */
 export function catalogFor(runtime: RuntimeName): CatalogSection[] {
   const spec = RUNTIME_SPECS.find((candidate) => candidate.name === runtime);
   if (!spec) throw new Error(`Unknown runtime ${runtime}`);
@@ -55,7 +48,6 @@ function runtimesDeclaring(env: string): RuntimeName[] {
   ).map((spec) => spec.name);
 }
 
-/** Every variable name a runtime reads. */
 export function variableNames(runtime: RuntimeName): ReadonlySet<string> {
   return new Set(
     catalogFor(runtime).flatMap((section) =>

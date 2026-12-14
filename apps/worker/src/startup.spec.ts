@@ -5,8 +5,6 @@ import { ConfigError } from "@calibra-facil/config";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWorkerEnv } from "./queue-runtime.js";
 
-// Some cases start a real process (bun/tsx); under a parallel `turbo test` the
-// default 5s is not enough.
 vi.setConfig({ testTimeout: 60_000 });
 
 const workerRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,7 +80,6 @@ describe.skipIf(bun.status !== 0)("the worker entries", () => {
         cwd: workerRoot,
         encoding: "utf8",
         timeout: 60_000,
-        // Nothing but PATH: no inherited secrets, no .env (production skips it).
         env: { PATH: process.env.PATH ?? "", NODE_ENV: "production" },
       });
 

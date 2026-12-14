@@ -8,14 +8,6 @@ import { describe, expect, it } from "vitest";
 
 import { buildCertificateLayoutData } from "./layout-data";
 
-/**
- * The frozen content decisions at the layout: what a certificate frozen under the CURRENT
- * rules says (coverage sentence from the frozen result, the signatory's
- * authorized-signatory title, the calibrating body, SI traceability only when
- * verified), and that an input frozen under the earlier layout re-renders as it
- * always did.
- */
-
 const VERIFIED_STANDARD: StandardSnapshot = {
   id: 1,
   name: "Massa padrão",
@@ -47,7 +39,6 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
       state: "RS",
       accreditationNumber: "9999",
       accreditationActive: true,
-      // The manager's title: must never appear under another person's signature.
       technicalManagerTitle: "Gerente Técnico",
     },
     customer: { name: "Cliente Teste", address: null },
@@ -131,7 +122,6 @@ function unwrap(result: ReturnType<typeof buildCertificateLayoutData>) {
   return result.data;
 }
 
-/** Freezes the way approval does and reads back through JSON, like the worker. */
 function frozen(source: CertificateJobData) {
   const input = buildCertificateInput(source, null);
   const reread: unknown = JSON.parse(JSON.stringify(input));
@@ -304,7 +294,6 @@ describe("REQ-C2-1: the calibrating body on the certificate", () => {
         },
       }),
     );
-    // stored as digits, formatted on print
     expect(data.calibratingBody?.cnpj).toBe("11.111.111/0001-11");
   });
 
@@ -331,7 +320,6 @@ describe("REQ-C2-2: the SI-traceability sentence (golden, both cases)", () => {
     const { calibrationProvider: _omitted, ...freeText } = VERIFIED_STANDARD;
     const data = renderCurrent(job({ standardsSnapshot: [freeText] }));
     expect(data.traceabilityStatementText).toBeNull();
-    // The standards table itself is still printed.
     expect(data.standards).toHaveLength(1);
   });
 
@@ -363,7 +351,6 @@ describe("REQ-C2-2: the SI-traceability sentence (golden, both cases)", () => {
 
   it("the decision is the frozen one: the render never re-decides it", () => {
     const input = frozen(job());
-    // Tampering with the standards after the freeze changes nothing printed.
     const tampered = {
       ...input.job,
       standardsSnapshot: [{ ...VERIFIED_STANDARD, calibrationProvider: null }],
@@ -376,7 +363,6 @@ describe("REQ-C2-2: the SI-traceability sentence (golden, both cases)", () => {
 });
 
 describe("existing certificates re-render byte-identically from their frozen input", () => {
-  /** An input frozen before C1/C2: no signatory, calibrating body or traceability. */
   function legacyFrozen() {
     const source = job({
       standardsSnapshot: [
@@ -401,7 +387,6 @@ describe("existing certificates re-render byte-identically from their frozen inp
         accredited: input.seal.accredited,
       }),
     );
-    // The statements it was issued with, verbatim.
     expect(data.uncertaintyStatement).toBe(
       "A incerteza de medição relatada é a incerteza expandida, obtida " +
         "multiplicando-se a incerteza padrão combinada pelo fator de " +
@@ -454,7 +439,6 @@ describe("existing certificates re-render byte-identically from their frozen inp
 describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules asserts nothing unverified", () => {
   const FREE_TEXT_TRACEABILITY = "metrologicamente rastreáveis ao Sistema";
 
-  /** A 1.0.0 input: free-text provider, no C1/C2 decisions. */
   function legacyJob(): CertificateJobData {
     const { calibrationProvider: _omitted, ...freeText } = VERIFIED_STANDARD;
     return job({ standardsSnapshot: [freeText] });
@@ -497,7 +481,6 @@ describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules
     expect(data.uncertaintyStatement).toContain(
       "o qual para uma distribuição normal",
     );
-    // the calibrating body is a frozen C2 decision: absent for such an input
     expect(data.calibratingBody).toBeUndefined();
   });
 

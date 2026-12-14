@@ -35,10 +35,6 @@ function unitRoleLabel(role: string) {
   return t`Escopo operacional`
 }
 
-/**
- * The laboratory and unit every list is scoped to, at the foot of the views
- * panel so the scope stays in sight (spec §2.1).
- */
 export function UnitSwitcher() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()

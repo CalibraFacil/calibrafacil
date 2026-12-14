@@ -10,12 +10,6 @@ import {
   type EndpointTransport,
 } from "../transport/endpoint-client";
 
-/**
- * The entity-labels client is its endpoint group (`entityLabelEndpoints` in
- * `@calibra-facil/contracts`) plus the client-side rule that a record that is
- * not there (404) simply has no label: each method resolves to the label text
- * or to null.
- */
 export type EntityLabelsApi = {
   [Name in keyof typeof entityLabelEndpoints]: (
     input: EndpointClientInput<(typeof entityLabelEndpoints)[Name]>,

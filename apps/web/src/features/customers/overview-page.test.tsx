@@ -119,8 +119,6 @@ describe('ClientOverviewTab: open work and timeline honesty', () => {
       '/dashboard/clients/$id/calibrations',
     )
     expect(screen.queryByText(/Nenhuma calibração, OS/)).toBeNull()
-    // The rail card says "6 calibrações abertas"; the list says how many it
-    // shows, so the two numbers reconcile.
     expect(screen.getByText(/Mostrando 3 de 6/)).toBeTruthy()
   })
 
@@ -176,7 +174,6 @@ describe('ClientOverviewTab: one home per fact', () => {
     renderOverview()
 
     expect(screen.getAllByText(/CAL-2026-0132/)).toHaveLength(1)
-    // A closed one is history: it stays in the activity.
     expect(screen.getByText(/CAL-2026-072 aprovada/)).toBeTruthy()
   })
 })

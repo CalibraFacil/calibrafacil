@@ -172,8 +172,6 @@ function Timeline(props: TimelineProps) {
   }))
 
   const store = useMemo<Store>(() => {
-    // Local so the memoized object does not reference itself (`store.notify`),
-    // which would make `store` its own missing dependency.
     const notify = () => {
       for (const cb of listenersRef.current) {
         cb()

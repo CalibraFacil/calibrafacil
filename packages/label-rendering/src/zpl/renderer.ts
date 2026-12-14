@@ -12,8 +12,6 @@ import {
   textField,
 } from "./builder";
 
-// Layout authored at 203 dpi for the 50×30 mm media and scaled to the target
-// dpi, so one composition prints on 203 and 300 dpi heads.
 function scaleFor(options: LabelRenderOptions): (dots: number) => number {
   const scale = options.dpi === 300 ? 300 / 203 : 1;
   return (dots: number) => Math.round(dots * scale);

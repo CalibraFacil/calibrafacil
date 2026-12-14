@@ -18,8 +18,6 @@ import { log } from "../../../lib/logger";
 
 const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
 
-// Logged once per process if Resend webhooks arrive while the secret is unset
-// (graceful degradation, mirroring the email-config warnings elsewhere).
 let resendWebhookSecretWarningLogged = false;
 
 export const webhooksRouter = createRouter().post("/resend", async (c) => {
@@ -35,8 +33,6 @@ export const webhooksRouter = createRouter().post("/resend", async (c) => {
     });
   }
 
-  // Graceful degradation: with no secret configured we cannot verify the Svix
-  // signature, so we ack the provider (200) and process nothing.
   const secret = readEmailConfig().resendWebhookSecret;
   if (!secret) {
     if (!resendWebhookSecretWarningLogged) {
@@ -71,10 +67,6 @@ export const webhooksRouter = createRouter().post("/resend", async (c) => {
     return c.json({ received: true }, 200);
   }
 
-  // The ledger row and the suppression commit together
-  // (domains/notifications/resend-webhook-ledger.ts). A failure of the
-  // suppression is not swallowed: it rolls the ledger row back and answers 5xx,
-  // so Resend redelivers and the address is suppressed on the retry.
   const { firstDelivery } = await processResendWebhookOnce(
     {
       svixId,

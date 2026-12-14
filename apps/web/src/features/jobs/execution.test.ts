@@ -169,8 +169,6 @@ describe('job execution feature model', () => {
         error: 'Formula input is missing a required variable.',
       }),
     ).toBe('Aguardando entrada ou resultado dependente.')
-    // A missing-variable failure that was not classified as waiting is an
-    // alert with its own message, not muted by its English wording.
     expect(
       previewFormulaErrorMessage({
         errorCode: 'ERR_MISSING_INPUT',
@@ -469,8 +467,6 @@ describe('job execution feature model', () => {
           load: { mode: 'before_only', reason: 'Ajuste dispensado' },
         },
       },
-      // §7.8.2.1(n): always present so clearing the worksheet box clears the
-      // stored value — the API treats an ABSENT key as "leave untouched".
       methodDeviations: null,
     })
   })
@@ -495,7 +491,6 @@ describe('job execution feature model', () => {
     expect(payloadWith('  Ponto de 500 g não executado.  ')).toBe(
       'Ponto de 500 g não executado.',
     )
-    // A blank box must clear the field, never print an empty heading.
     expect(payloadWith('   ')).toBeNull()
     expect(payloadWith('')).toBeNull()
     expect(payloadWith(undefined)).toBeNull()
@@ -762,8 +757,6 @@ describe('job execution feature model', () => {
     const identity = (value: number) => value
     const unit = (value?: string | null) => value ?? undefined
 
-    // Full-object assertion (not just the 4 summary fields) so any change to the
-    // mass path's per-option shape/values would fail this regression test.
     expect(
       buildMassCompositionOptions({
         standardsData: standards,
@@ -807,7 +800,6 @@ describe('job execution feature model', () => {
             coverageFactor: 2.1,
             drift: 0.01,
           },
-          // A composition profile must be skipped by the generic builder.
           {
             nominal: 'Perfil',
             value: 5,
@@ -945,26 +937,12 @@ describe('job execution feature model', () => {
     })
   })
 
-  // REQ-CVAL-001 [HIGH RISK]: value + uncertainty + k must survive unit
-  // conversion intact and CONSISTENTLY. The display conversion is applied to
-  // BOTH value AND uncertainty (a delta) through the same closure; the coverage
-  // factor k must pass through untouched. A bug that converts value but not
-  // uncertainty (or scales them by different factors) produces a wrong
-  // certified value/uncertainty on a certificate — this round-trips through
-  // real registry conversions to catch exactly that.
   describe('REQ-CVAL-001 value/uncertainty/k survive unit conversion', () => {
-    // Mirrors the production `convertValueToDisplayUnit` contract: absolute
-    // readings via convertUnitValue, deltas (uncertainty/drift) via
-    // convertUnitDelta — both into the same `toUnit`. For the factor-only kinds
-    // exercised here the two coincide, so a single per-unit factor governs both.
     const displayConverter =
       (toUnit: string) => (value: number, unit?: string | null) =>
         convertUnitValue(value, unit, toUnit)
     const displayUnitOf = (toUnit: string) => () => toUnit
 
-    // Each case: a source certified value in `fromUnit`, displayed in `toUnit`.
-    // `factor` = how many `toUnit` per one `fromUnit` (value AND uncertainty
-    // scale by the SAME factor; convertUnitDelta of a delta equals that factor).
     const cases = [
       { fromUnit: 'g', toUnit: 'kg', factor: convertUnitDelta(1, 'g', 'kg')! },
       { fromUnit: 'kN', toUnit: 'N', factor: convertUnitDelta(1, 'kN', 'N')! },
@@ -1003,21 +981,15 @@ describe('job execution feature model', () => {
         })[0]
 
         expect(option).toBeDefined()
-        // Value and uncertainty are independently converted but MUST land on the
-        // same scale factor relative to the source numbers.
         expect(option!.value).toBeCloseTo(value * factor, 12)
         expect(option!.uncertainty).toBeCloseTo(uncertainty * factor, 12)
         expect(option!.drift).toBeCloseTo(drift * factor, 12)
 
-        // The ratio uncertainty/value is dimensionless and must be invariant
-        // under unit conversion — this is the consistency invariant a
-        // "convert value but not uncertainty" bug breaks.
         expect(option!.uncertainty / option!.value).toBeCloseTo(
           uncertainty / value,
           12,
         )
 
-        // k is a pure ratio: it is NEVER scaled by a unit conversion.
         expect(option!.coverageFactor).toBe(coverageFactor)
         expect(option!.unit).toBe(toUnit)
       },

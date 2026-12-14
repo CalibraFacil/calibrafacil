@@ -20,7 +20,6 @@ const industrialNow = {
   regulatedInterval: null,
 };
 
-/** Base write with nothing supplied — override per case. */
 function write(partial: Partial<AssetRegimeWriteInput>): AssetRegimeWriteInput {
   return {
     metrologyRegime: undefined,
@@ -31,7 +30,6 @@ function write(partial: Partial<AssetRegimeWriteInput>): AssetRegimeWriteInput {
 }
 
 describe("resolveAssetRegimeWrite", () => {
-  // REQ-MLR-030: LEGAL + a regulated interval → regime LEGAL, interval stored.
   it("stores the regulated interval for a LEGAL write", () => {
     const r = resolveAssetRegimeWrite(
       write({ metrologyRegime: "LEGAL", regulatedInterval: fixed24 }),
@@ -40,8 +38,6 @@ describe("resolveAssetRegimeWrite", () => {
     expect(r.regulatedInterval).toEqual(fixed24);
   });
 
-  // REQ-MLR-031: a non-LEGAL regime clears the regulated interval — even if the client
-  // mistakenly supplies one.
   it("clears the regulated interval for INDUSTRIAL / UNKNOWN", () => {
     for (const regime of ["INDUSTRIAL", "UNKNOWN"] as const) {
       const r = resolveAssetRegimeWrite(
@@ -56,7 +52,6 @@ describe("resolveAssetRegimeWrite", () => {
     }
   });
 
-  // Keeps the current regime when no explicit regime is supplied.
   it("keeps the current regime when nothing regime-related is supplied", () => {
     const r = resolveAssetRegimeWrite(
       write({
@@ -67,7 +62,6 @@ describe("resolveAssetRegimeWrite", () => {
     expect(r.regulatedInterval).toEqual(fixed24);
   });
 
-  // LEGAL + regulatedInterval undefined → keep current; null → clear.
   it("keeps the current interval on undefined and clears it on null (still LEGAL)", () => {
     const keep = resolveAssetRegimeWrite(
       write({

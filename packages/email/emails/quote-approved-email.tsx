@@ -14,9 +14,7 @@ import { Section, Text } from "@react-email/components";
 import { formatMoney } from "@calibra-facil/shared/format";
 
 export interface QuoteApprovedEmailProps {
-  /** White-label brand for the sending lab. */
   brand?: EmailBrand;
-  /** OS number, e.g. "OS-2026-042". */
   serviceOrderNumber: string;
   customerName: string;
   totalApprovedCents: number;

@@ -65,7 +65,6 @@ describe('useCountdown', () => {
     })
     expect(readSeconds()).toBe('0')
 
-    // Never runs past zero, however long the tab stays open.
     act(() => {
       vi.advanceTimersByTime(10_000)
     })

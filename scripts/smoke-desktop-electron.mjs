@@ -10,8 +10,6 @@ const root = path.resolve(import.meta.dirname, "..");
 const tempDir = await mkdtemp(
   path.join(os.tmpdir(), "calibra-electron-smoke-"),
 );
-// The bridge surface comes from the table in @calibra-facil/contracts, the same
-// one the preload is built from: this checks that the built preload exposes it.
 const { desktopBridgeMethods } = await tsImport(
   "../packages/contracts/src/desktop-bridge.ts",
   import.meta.url,
@@ -247,8 +245,6 @@ function spawnElectron(extraEnv) {
       ...extraEnv,
     },
     stdio: ["ignore", "pipe", "pipe"],
-    // A process group of its own, so stopping it reaches everything it started
-    // (xvfb-run, Xvfb, pnpm and Electron), not just the wrapper.
     detached: process.platform !== "win32",
   });
 
@@ -269,9 +265,6 @@ function spawnElectron(extraEnv) {
   return child;
 }
 
-// Killing only the direct child would leave Electron and Xvfb running under
-// xvfb-run, holding the smoke servers' connections open, and the script would
-// never exit.
 function stopProcessTree(child) {
   if (process.platform === "win32") {
     child.kill();

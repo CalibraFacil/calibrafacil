@@ -22,34 +22,8 @@ import { seedOrg, seedService } from "../../../../test/integration/seed";
 import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-// The routers behind the app's error handler, as in production: a route throws
-// a `DomainError` and `app.onError` renders it.
-
-// Cross-tenant IDOR regression suite for the lab serviceOrdersRouter.
-//
-// These three write endpoints resolved the target OS by its sequential numeric
-// `:id` WITHOUT filtering `organizationId`, so a member of org A could mutate an
-// OS belonging to org B (approve/reject a quote, unlink a certificate). The fix
-// mirrors the already-correct siblings: the quote routes resolve the OS via
-// `getScopedServiceOrder(id, member)` and pass `organizationId` into the module;
-// `unlinkServiceOrderCertificate` validates `order.organizationId` before DELETE,
-// exactly as `linkServiceOrderCertificate` already does.
-//
-// Every cross-tenant case asserts BOTH the 404 response AND that the persisted
-// state is unchanged (so a silent mutation that still 404'd would fail too).
-//
-// REQ-SEC-SO-001  approve-manually: org A → org B's :id → 404, no status/approver write
-// REQ-SEC-SO-002  reject-manually:  org A → org B's :id → 404, quote untouched
-// REQ-SEC-SO-003  unlink certificate: org A → org B's :id → 404, link NOT removed
-// REQ-SEC-SO-004  same-org caller with valid data → each op still succeeds
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-// ---------------------------------------------------------------------------
-// Domain seed helpers — inline for self-containment; never touch shared files.
-// ---------------------------------------------------------------------------
-
-/** Seed a CLIENT org (required as customer.authOrganizationId FK). */
 async function seedClientOrg(clientOrgId: string): Promise<void> {
   const now = new Date("2026-01-01T00:00:00.000Z");
   await withStatusRepair((tx) =>
@@ -64,7 +38,6 @@ async function seedClientOrg(clientOrgId: string): Promise<void> {
   );
 }
 
-/** Seed a customer owned by a LAB org. Returns the customer.id. */
 async function seedCustomer(params: {
   labOrganizationId: string;
   clientOrgId: string;
@@ -83,7 +56,6 @@ async function seedCustomer(params: {
   return row.id;
 }
 
-/** Seed an asset type with no required spec fields. Returns the id. */
 async function seedAssetType(slug: string): Promise<number> {
   const [row] = await db
     .insert(assetType)
@@ -93,7 +65,6 @@ async function seedAssetType(slug: string): Promise<number> {
   return row.id;
 }
 
-/** Seed an asset scoped to a unit + customer. Returns the asset id. */
 async function seedAsset(params: {
   unitId: number;
   customerId: number;
@@ -106,7 +77,6 @@ async function seedAsset(params: {
       .values({
         unitId: params.unitId,
         customerId: params.customerId,
-        // Per-org tag uniqueness — derive lab org from the customer.
         labOrganizationId: sql`(select "lab_organization_id" from "customer" where "id" = ${params.customerId})`,
         assetTypeId: params.assetTypeId,
         name: "Test Asset",
@@ -121,7 +91,6 @@ async function seedAsset(params: {
   return row.id;
 }
 
-/** Seed a minimal service order row. Returns the created service order id. */
 async function seedServiceOrder(params: {
   organizationId: string;
   unitId: number;
@@ -159,7 +128,6 @@ async function seedServiceOrder(params: {
   return row.id;
 }
 
-/** Seed a quote. Defaults to status "sent" (the only approvable/rejectable state). */
 async function seedQuote(params: {
   serviceOrderId: number;
   createdByUserId: string;
@@ -199,7 +167,6 @@ function minimalMethodSnapshot() {
   } satisfies Record<string, unknown>;
 }
 
-/** Seed a calibration job (owned by an org) so a certificate link can reference it. */
 async function seedCalibrationJob(params: {
   jobId: string;
   organizationId: string;
@@ -225,7 +192,6 @@ async function seedCalibrationJob(params: {
   return row.id;
 }
 
-/** Link a certificate job to a service order. */
 async function seedCertificateLink(params: {
   serviceOrderId: number;
   certificateJobId: number;
@@ -249,18 +215,11 @@ const REJECT_BODY = JSON.stringify({
   rejectionReason: "Cliente recusou o orçamento.",
 });
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  // ==========================================================================
-  // REQ-SEC-SO-001: approve-manually cross-tenant → 404, no mutation
-  // ==========================================================================
   it("REQ-SEC-SO-001: org A approve-manually on org B's OS → 404, quote status + approver unchanged", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -297,7 +256,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
 
     expect(res.status).toBe(404);
 
-    // Quote must NOT have been approved by the cross-tenant caller.
     const [quoteRow] = await db
       .select({
         status: serviceOrderQuote.status,
@@ -308,7 +266,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     expect(quoteRow?.status).toBe("sent");
     expect(quoteRow?.approvedManuallyByUserId).toBeNull();
 
-    // Service order status must be untouched.
     const [orderRow] = await db
       .select({ status: serviceOrder.status })
       .from(serviceOrder)
@@ -316,9 +273,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     expect(orderRow?.status).toBe("awaiting_quote_approval");
   });
 
-  // ==========================================================================
-  // REQ-SEC-SO-002: reject-manually cross-tenant → 404, no mutation
-  // ==========================================================================
   it("REQ-SEC-SO-002: org A reject-manually on org B's OS → 404, quote unchanged", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -372,9 +326,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     expect(orderRow?.status).toBe("awaiting_quote_approval");
   });
 
-  // ==========================================================================
-  // REQ-SEC-SO-003: unlink certificate cross-tenant → 404, link NOT removed
-  // ==========================================================================
   it("REQ-SEC-SO-003: org A unlink on org B's OS → 404, certificate link intact", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -425,7 +376,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
 
     expect(res.status).toBe(404);
 
-    // The link row must still exist — the cross-tenant DELETE must not touch it.
     const links = await db
       .select({ id: serviceOrderCertificateLink.id })
       .from(serviceOrderCertificateLink)
@@ -438,9 +388,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     expect(links).toHaveLength(1);
   });
 
-  // ==========================================================================
-  // REQ-SEC-SO-004: same-org callers still succeed (no regression)
-  // ==========================================================================
   it("REQ-SEC-SO-004: same-org approve-manually → 200, quote approved by caller", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const typeId = await seedAssetType("type-idor-004a");
@@ -601,18 +548,11 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
   });
 });
 
-// ---------------------------------------------------------------------------
-// Foreign-id (tenant-refs) guards: ids named in the request BODY / PATH that
-// point at another tenant's user, service order or certificate job. The target
-// OS itself is already scoped; these prove the ids it is linked to are
-// scoped too, and that the refusal never reveals whether the id exists.
-// ---------------------------------------------------------------------------
 describe("serviceOrdersRouter — request-supplied foreign ids are tenant-scoped", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  /** Org A (admin) with one OS ready for evaluation, plus org B with an OS + cert job. */
   async function seedFixture() {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
@@ -900,7 +840,6 @@ describe("serviceOrdersRouter — request-supplied foreign ids are tenant-scoped
       assetTypeId: typeId,
       tag: "TAG-A-FILIAL",
     });
-    // An operator is unit-scoped: it only reaches its own default unit.
     await seedExtraMember({
       orgId: fx.orgA.orgId,
       userId: "operator-a",

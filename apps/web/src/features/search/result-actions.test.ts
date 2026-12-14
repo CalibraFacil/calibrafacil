@@ -69,7 +69,6 @@ describe('result actions', () => {
       (a) => a.id === 'next-step',
     )
     expect(forTechnician?.disabledReason).toBe('Exige perfil de aprovador')
-    // Still only a navigation to the record.
     expect(forTechnician?.effect).toEqual({ kind: 'navigate', href: job.href })
   })
 

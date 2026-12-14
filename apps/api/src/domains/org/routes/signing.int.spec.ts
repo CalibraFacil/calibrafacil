@@ -1,31 +1,3 @@
-/**
- * signing.int.spec.ts — Real-DB + real-RBAC integration tests for the
- * signingRouter (ICP-Brasil A1 certificate credential custody).
- *
- * Cut-line class: HIGH-SENSITIVITY (ICP-Brasil A1 credential-custody surface;
- * MP 2.200-2 / DOC-ICP-15.03).
- * Only the better-auth session is mocked (test/integration/setup.ts).
- * requireLabProtected → requireOrganization → requireOrgType("LAB") →
- * requireUnitOperationalSettingsManager + resolveAccessibleUnitContext
- * all run for real against the seeded Postgres.
- *
- * Coverage:
- *   REQ-SCERT-001 [HIGH RISK]  Secrets never leak in GET /certificates + GET /:id
- *   REQ-SCERT-002 [HIGH RISK]  Encrypted at rest on upload (POST /certificates)
- *   REQ-SCERT-003 [HIGH RISK]  Tenant + unit isolation (404, no data leak, DB-verified)
- *   REQ-SCERT-004 [HIGH RISK]  RBAC custody gate (technician → 403, admin → 200)
- *   REQ-SCERT-005              State guards (set-default on revoked → 400; double-revoke → 400;
- *                               active DELETE → 200 + DB-verified)
- *   REQ-SCERT-006              Unauthenticated GET /certificates → 401
- *
- * NOTE (B4a): POST /certificates now validates the P12 (validity window, key
- * usage, chain to the trust store), so the upload tests use REAL fixtures: a fixture
- * CA and the PKCS#12 it issued (`@calibra-facil/signing/testing`), with the CA handed
- * to the route as the trust store (SIGNING_TRUST_STORE_FILE). The stubbed
- * `getCertificateInfo` they used before returned `certificate: null`, which is not a
- * certificate the validator can (or should) accept.
- */
-
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { signingRouter } from "./signing";
@@ -51,20 +23,10 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/**
- * AES-256 master key for test use only.
- * Buffer.alloc(32) == 32 null bytes, base64-encoded to 44 chars.
- * Never use in production.
- */
 const TEST_MASTER_KEY = Buffer.alloc(32).toString("base64");
 
-// The fixture CA the route trusts (SIGNING_TRUST_STORE_FILE), set in beforeAll.
 let TEST_ENV: { SIGNING_MASTER_KEY: string; SIGNING_TRUST_STORE_FILE: string } =
   { SIGNING_MASTER_KEY: TEST_MASTER_KEY, SIGNING_TRUST_STORE_FILE: "" };
 let fixtureCa: ReturnType<typeof makeFixtureCa>;
@@ -79,20 +41,10 @@ beforeAll(() => {
   };
 }, 60_000);
 
-// Sentinel values used to detect secret leakage in REQ-SCERT-001.
 const SENTINEL_P12 = "SENTINEL_P12";
 const SENTINEL_PW = "SENTINEL_PW";
 const SENTINEL_IV = "SENTINEL_IV";
 
-// ---------------------------------------------------------------------------
-// Inline seed helpers
-// ---------------------------------------------------------------------------
-
-/**
- * Insert an organization_signing_certificate row directly with sentinel secrets.
- * Used for listing, get-by-id, set-default, revoke, and isolation tests where we
- * do NOT need to exercise the real encryption path.
- */
 async function seedSigningCert(params: {
   organizationId: string;
   unitId: number;
@@ -130,18 +82,10 @@ async function seedSigningCert(params: {
   return row.id;
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("signingRouter — real DB + real middleware", () => {
   beforeEach(async () => {
     await truncateAll();
   });
-
-  // =========================================================================
-  // REQ-SCERT-001 [HIGH RISK]: Secrets never leak in list or detail responses
-  // =========================================================================
 
   it("REQ-SCERT-001: GET /certificates MUST NOT include encryptedP12 / encryptedPassword / passwordIv keys or sentinel values", async () => {
     const org = await seedOrg({ orgId: "org-1", role: "admin" });
@@ -163,22 +107,18 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // The response must contain at least our seeded cert.
     expect(body.certificates).toBeDefined();
     expect(body.certificates.length).toBeGreaterThanOrEqual(1);
 
-    // The created cert's id must appear to prove we found it.
     const cert = body.certificates.find((c: { id: number }) => c.id === certId);
     expect(cert).toBeDefined();
 
-    // Secret keys must be absent from every cert in the response.
     for (const c of body.certificates) {
       expect(c).not.toHaveProperty("encryptedP12");
       expect(c).not.toHaveProperty("encryptedPassword");
       expect(c).not.toHaveProperty("passwordIv");
     }
 
-    // The raw JSON body must not contain any of the sentinel strings.
     const rawJson = JSON.stringify(body);
     expect(rawJson).not.toContain(SENTINEL_P12);
     expect(rawJson).not.toContain(SENTINEL_PW);
@@ -205,26 +145,19 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // Secret keys must not appear in the response object.
     expect(body).not.toHaveProperty("encryptedP12");
     expect(body).not.toHaveProperty("encryptedPassword");
     expect(body).not.toHaveProperty("passwordIv");
 
-    // The raw JSON body must not contain any of the sentinel strings.
     const rawJson = JSON.stringify(body);
     expect(rawJson).not.toContain(SENTINEL_P12);
     expect(rawJson).not.toContain(SENTINEL_PW);
     expect(rawJson).not.toContain(SENTINEL_IV);
 
-    // Confirm basic non-secret fields ARE present (proves the cert was found).
     expect(body.id).toBe(certId);
     expect(body.serialNumber).toBe("SN-A-1");
     expect(body.status).toBeDefined();
   });
-
-  // =========================================================================
-  // REQ-SCERT-002 [HIGH RISK]: Encrypted at rest on upload
-  // =========================================================================
 
   it("REQ-SCERT-002: POST /certificates seals the P12 and password as an envelope (kek id + format version), DB-verified, and they open again", async () => {
     const plainPassword = "s3cret-pw-test";
@@ -253,14 +186,12 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // Response must be redacted — no secrets.
     expect(body.certificate).toBeDefined();
     expect(body.certificate).not.toHaveProperty("encryptedP12");
     expect(body.certificate).not.toHaveProperty("encryptedPassword");
     expect(body.certificate).not.toHaveProperty("passwordIv");
     expect(JSON.stringify(body)).not.toContain(plainPassword);
 
-    // DB-verify: the persisted row has ENCRYPTED values, not the raw input.
     const certId = body.certificate.id;
     expect(typeof certId).toBe("number");
 
@@ -271,17 +202,14 @@ describe("signingRouter — real DB + real middleware", () => {
 
     if (!row) throw new Error("REQ-SCERT-002: no row found in DB after insert");
 
-    // Password must NOT be stored as plaintext, the P12 not as its base64.
     expect(row.encryptedPassword).not.toContain(plainPassword);
     expect(row.encryptedP12).not.toBe(signer.p12.toString("base64"));
-    // REQ-B4A-1: the record carries the KEK id and the envelope format version.
     expect(row.kekId).toBe("k1");
     expect(row.custodyFormatVersion).toBe(2);
     expect(row.encryptedP12.startsWith("enc:v2:k1:")).toBe(true);
     expect(row.encryptedPassword.startsWith("enc:v2:k1:")).toBe(true);
     expect(row.passwordIv.length).toBeGreaterThan(0);
 
-    // Round-trip: it opens with the org + unit + serial it is bound to...
     const keyring = signingKeyringFromEnv(TEST_ENV);
     if (!keyring) throw new Error("no keyring");
     const binding = {
@@ -303,7 +231,6 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(opened.password).toBe(plainPassword);
     expect(opened.p12.toString("hex")).toBe(signer.p12.toString("hex"));
 
-    // ...and not with another organization's or unit's binding (REQ-B4A-1).
     for (const other of [
       { ...binding, organizationId: "org-other" },
       { ...binding, unitId: binding.unitId + 1 },
@@ -323,10 +250,6 @@ describe("signingRouter — real DB + real middleware", () => {
       ).toThrow();
     }
   });
-
-  // =========================================================================
-  // REQ-SCERT-003 [HIGH RISK]: Tenant + unit isolation
-  // =========================================================================
 
   it("REQ-SCERT-003: GET /certificates/:id for another org's cert → 404, org B row unchanged", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
@@ -350,7 +273,6 @@ describe("signingRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(404);
 
-    // Org B's row must be unchanged in the DB.
     const [row] = await db
       .select({ id: organizationSigningCertificate.id })
       .from(organizationSigningCertificate)
@@ -410,7 +332,6 @@ describe("signingRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(404);
 
-    // DB-verify org B's row is still active — revoke must not have happened.
     const [row] = await db
       .select({
         isActive: organizationSigningCertificate.isActive,
@@ -454,18 +375,12 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
 
-    // Exactly one cert for org A (definite count).
     expect(body.certificates).toHaveLength(1);
     expect(body.certificates[0].name).toBe("Cert Alpha");
 
-    // Org B's cert name must not appear.
     const rawJson = JSON.stringify(body);
     expect(rawJson).not.toContain("Cert Beta");
   });
-
-  // =========================================================================
-  // REQ-SCERT-004 [HIGH RISK]: RBAC custody gate
-  // =========================================================================
 
   it("REQ-SCERT-004: GET /certificates as technician → 403 (RBAC custody gate)", async () => {
     const org = await seedOrg({ orgId: "org-1", role: "technician" });
@@ -478,7 +393,6 @@ describe("signingRouter — real DB + real middleware", () => {
       },
     });
 
-    // ESCALATION guard: if this passes with 200, the RBAC gate is missing/broken.
     if (res.status === 200) {
       throw new Error(
         "ESCALATION: REQ-SCERT-004 — technician received 200 from GET /certificates; RBAC custody gate appears broken",
@@ -542,17 +456,13 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(res.status).toBe(403);
   });
 
-  // =========================================================================
-  // REQ-SCERT-005: State guards
-  // =========================================================================
-
   it("REQ-SCERT-005: POST /certificates/:id/set-default on a REVOKED cert → 400", async () => {
     const org = await seedOrg({ orgId: "org-1", role: "admin" });
     const certId = await seedSigningCert({
       organizationId: org.orgId,
       unitId: org.unitId,
       createdBy: org.userId,
-      isActive: false, // already revoked
+      isActive: false,
       isDefault: false,
     });
 
@@ -571,7 +481,6 @@ describe("signingRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(400);
     const body = await res.json();
-    // The error message must mention revocation.
     expect(JSON.stringify(body)).toMatch(/revog/i);
   });
 
@@ -581,7 +490,7 @@ describe("signingRouter — real DB + real middleware", () => {
       organizationId: org.orgId,
       unitId: org.unitId,
       createdBy: org.userId,
-      isActive: false, // already revoked
+      isActive: false,
     });
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
@@ -621,7 +530,6 @@ describe("signingRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(200);
 
-    // DB-verify the row is now inactive with the correct reason.
     const [row] = await db
       .select({
         isActive: organizationSigningCertificate.isActive,
@@ -645,10 +553,6 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(row?.revokedBy).toBe(org.userId);
   });
 
-  // =========================================================================
-  // REQ-SCERT-006: Unauthenticated access → 401
-  // =========================================================================
-
   it("REQ-SCERT-006: unauthenticated GET /certificates → 401", async () => {
     logout();
     const res = await signingRouter.request("/certificates", {
@@ -659,10 +563,6 @@ describe("signingRouter — real DB + real middleware", () => {
     });
     expect(res.status).toBe(401);
   });
-
-  // =========================================================================
-  // Per-unit signing policy — "assinatura obrigatória"
-  // =========================================================================
 
   it("REQ-CMP-SIGN-POL-001: PATCH /policy toggles organization_unit.require_signature (DB + GET round-trip)", async () => {
     const org = await seedOrg({ orgId: "org-pol", role: "admin" });
@@ -676,14 +576,12 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(patch.status).toBe(200);
     expect(await patch.json()).toEqual({ requireSignature: true });
 
-    // DB-verified
     const [row] = await db
       .select({ requireSignature: organizationUnit.requireSignature })
       .from(organizationUnit)
       .where(eq(organizationUnit.id, org.unitId));
     expect(row?.requireSignature).toBe(true);
 
-    // Rides along on GET /certificates for the settings page
     const list = await signingRouter.request("/certificates", {
       headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
     });
@@ -691,7 +589,6 @@ describe("signingRouter — real DB + real middleware", () => {
     const listBody = await list.json();
     expect(listBody.requireSignature).toBe(true);
 
-    // And toggles back off
     const revert = await signingRouter.request("/policy", {
       method: "PATCH",
       headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
@@ -718,10 +615,6 @@ describe("signingRouter — real DB + real middleware", () => {
       .where(eq(organizationUnit.id, org.unitId));
     expect(row?.requireSignature).toBe(false);
   });
-
-  // =========================================================================
-  // "emitir sem assinatura digital" — explicit, audited, admin/owner only
-  // =========================================================================
 
   const REASON = "O laboratório decidiu deixar de assinar digitalmente.";
 
@@ -905,8 +798,6 @@ describe("signingRouter — real DB + real middleware", () => {
     expect(res.status).toBe(409);
   });
 
-  // The exclusion is checked and written under a row lock on the unit, shared by
-  // both writes, so a race cannot leave both switched on.
   it.each([
     [
       "PATCH /unsigned-issuance",

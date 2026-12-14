@@ -18,24 +18,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-/**
- * The general in-app notification center, distinct from the
- * §7.10 out-of-tolerance acknowledgment feed in features/out-of-tolerance.
- *
- * Only PORTAL_NOTIFICATION_TYPES (@calibra-facil/schemas) are ever listed for a
- * portal session, and only their channel preferences are editable here.
- */
-
 type NotificationTypeMeta = {
   icon: LucideIcon;
   tone: SignalTone;
-  /** Short event name for the preferences matrix. */
   label: string;
-  /** One-line explanation for the preferences matrix. */
   description: string;
 };
 
-/** The same, with the texts still to be translated (module-level table). */
 type NotificationTypeDef = Omit<
   NotificationTypeMeta,
   "label" | "description"
@@ -141,7 +130,6 @@ function isPortalNotificationType(
   return PORTAL_NOTIFICATION_TYPE_SET.has(type);
 }
 
-/** Icon + tone + label for a notification type; tolerant of unknown types. */
 export function getNotificationTypeMeta(type: string): NotificationTypeMeta {
   const def = isPortalNotificationType(type) ? TYPE_META[type] : FALLBACK_META;
   return {
@@ -152,7 +140,6 @@ export function getNotificationTypeMeta(type: string): NotificationTypeMeta {
   };
 }
 
-/** Preference matrix groups, in display order. */
 export const PREFERENCE_GROUPS: Array<{
   label: MessageDescriptor;
   types: Array<PortalNotificationType>;
@@ -190,13 +177,6 @@ export type NormalizedActionUrl =
   | { kind: "internal"; to: string }
   | { kind: "external"; href: string };
 
-/**
- * Notification rows store portal deep links as `/portal/...` paths (the email
- * builder strips the prefix against the portal host — see
- * packages/notifications resolveEmailActionUrl). For in-portal navigation we
- * apply the same normalization: strip the `/portal` prefix and route
- * internally; absolute URLs open externally.
- */
 export function normalizeActionUrl(
   actionUrl: string | null | undefined,
 ): NormalizedActionUrl | null {
@@ -214,7 +194,6 @@ export function normalizeActionUrl(
   return { kind: "internal", to: `/${actionUrl}` };
 }
 
-/** Bell badge label, capped so the pill never grows ("9+"). */
 export function formatBadgeCount(count: number): string {
   return count > 9 ? "9+" : String(count);
 }

@@ -9,7 +9,6 @@ import {
 } from "./calendar-date";
 import { formatCalendarDate, formatInstant } from "./format";
 
-// 01:30 UTC on 3 October is still 22:30 on 2 October at the laboratory.
 const LATE_EVENING = "2026-10-03T01:30:00.000Z";
 
 describe("laboratory dates", () => {
@@ -22,7 +21,6 @@ describe("laboratory dates", () => {
     const calibrationDate = "2026-10-15T00:00:00.000Z";
 
     expect(formatCalendarDate(calibrationDate)).toBe("15/10/2026");
-    // Read as a moment it would move back a day.
     expect(formatInstant(calibrationDate)).toBe("14/10/2026");
   });
 
@@ -33,7 +31,6 @@ describe("laboratory dates", () => {
   });
 
   it("names the laboratory's calendar day of a moment, whatever the server's zone", () => {
-    // 01:30 UTC on 1 January is 22:30 on 31 December in São Paulo.
     expect(getLabCalendarDay(new Date("2026-01-01T01:30:00.000Z"))).toEqual({
       year: 2025,
       month: 12,
@@ -48,11 +45,8 @@ describe("laboratory dates", () => {
 
   describe("date-only values", () => {
     it("reads exact UTC midnight as the day it names, and any other instant in the laboratory's zone", () => {
-      // A date typed into a date field and stored at UTC midnight.
       expect(formatCalendarDate("2026-10-15T00:00:00.000Z")).toBe("15/10/2026");
-      // The same field after a storage change to local noon (15:00Z).
       expect(formatCalendarDate("2026-10-15T15:00:00.000Z")).toBe("15/10/2026");
-      // A real moment: 01:30Z on the 16th is the evening of the 15th in Brazil.
       expect(formatCalendarDate("2026-10-16T01:30:00.000Z")).toBe("15/10/2026");
       expect(calendarDateKey(new Date("2026-10-15T00:00:00.000Z"))).toBe(
         "2026-10-15",
@@ -83,7 +77,6 @@ describe("laboratory dates", () => {
   });
 
   it("starts the month at midnight in the laboratory, not at UTC midnight", () => {
-    // 01:30 UTC on 1 June is still 22:30 on 31 May at the laboratory: May.
     expect(startOfLabMonth(new Date("2026-06-01T01:30:00.000Z"))).toEqual(
       new Date("2026-05-01T03:00:00.000Z"),
     );

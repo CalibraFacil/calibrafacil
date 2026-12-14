@@ -1,4 +1,3 @@
-/** Query keys of the label-printing feature. See `assets/keys.ts`. */
 export const printingKeys = {
   profiles: ['printer-profiles'] as const,
   browserPrintAvailable: ['browser-print-available'] as const,

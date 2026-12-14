@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-// Fails when the docs' copy of the product tokens drifts from the source.
-//
-// app/global.css mirrors the shared custom properties of
-// packages/ui/src/styles/tokens.css (:root and .dark) as a copy, because the
-// docs build is standalone and must not pull the UI package. A copy needs a
-// guard: per scheme it compares every property both files define, and fails
-// on a property that only one of them has, unless it is on an explicit list
-// below: a rename or a removal on either side cannot pass as "not shared".
-//
-// Runs from `check-types`, inside the monorepo only: where packages/ui is not
-// on disk (a docs-only checkout) it prints a note and passes.
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -22,8 +11,6 @@ const sourcePath =
 const copyPath =
   process.env.CHECK_TOKEN_SYNC_COPY ?? join(appDir, "app/global.css");
 
-// Below this many shared properties the parser has most likely stopped seeing
-// the blocks, and "no differences" would mean nothing.
 const MIN_SHARED = 30;
 
 if (!existsSync(sourcePath)) {
@@ -33,16 +20,11 @@ if (!existsSync(sourcePath)) {
   process.exit(0);
 }
 
-// Properties of the UI package the docs deliberately do not copy: the
-// Tailwind theme namespaces, which the docs declare in their own @theme block.
-// [scheme or null for both, pattern].
 const SOURCE_ONLY = [
   [null, /^--color-/],
   [null, /^--animate-/],
 ];
 
-// Properties only the docs define: the code surface and fumadocs' own
-// callout colours (app/global.css).
 const COPY_ONLY = [/^--code-/, /^--color-fd-/];
 
 const listed = (rules, scheme, name) =>
@@ -54,7 +36,6 @@ const listed = (rules, scheme, name) =>
 
 const normalize = (value) => value.replace(/\s+/g, " ").trim();
 
-/** Top-level rule blocks as [selector, body], comments removed. */
 function topLevelBlocks(css) {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const blocks = [];
@@ -83,7 +64,6 @@ function topLevelBlocks(css) {
   return blocks;
 }
 
-/** Custom properties declared in a rule body. */
 function declarations(body) {
   const found = new Map();
   let depth = 0;
@@ -106,7 +86,6 @@ function declarations(body) {
   return found;
 }
 
-/** { ":root": Map, ".dark": Map } for a stylesheet. */
 function schemes(path) {
   const result = { ":root": new Map(), ".dark": new Map() };
   for (const [selector, body] of topLevelBlocks(readFileSync(path, "utf8"))) {

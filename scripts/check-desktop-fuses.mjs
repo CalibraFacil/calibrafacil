@@ -1,13 +1,3 @@
-// Reads the Electron fuse wire of a packaged desktop binary and fails when a
-// fuse is not in the state apps/desktop/electron-builder.yml (`electronFuses`)
-// promises. The expectations are repeated here on purpose: a check that reads
-// the same config it verifies would pass when someone relaxes it.
-//
-//   node scripts/check-desktop-fuses.mjs [path/to/binary]
-//
-// Without an argument it looks for the unpacked build `pnpm --dir apps/desktop
-// package` leaves in apps/desktop/out (linux-unpacked, win-unpacked, or the mac
-// app bundle).
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -19,11 +9,8 @@ const requireFromDesktop = createRequire(
 const { FuseV1Options, getCurrentFuseWire } =
   requireFromDesktop("@electron/fuses");
 
-// The byte @electron/fuses stores per fuse (its `FuseState` enum is not part of
-// the package's public exports).
 const FuseState = { DISABLE: 0x30, ENABLE: 0x31, REMOVED: 0x72, INHERIT: 0x90 };
 
-// RunAsNode stays enabled until the local server moves to utilityProcess.
 const expectedFuses = [
   [FuseV1Options.RunAsNode, FuseState.ENABLE],
   [FuseV1Options.EnableCookieEncryption, FuseState.ENABLE],
@@ -77,8 +64,6 @@ function findBuiltBinary() {
   const out = path.join(root, "apps/desktop/out");
   const candidates = [
     path.join(out, "linux-unpacked/calibrafacil"),
-    // electron-builder names the Windows binary after `executableName`
-    // (apps/desktop/electron-builder.yml), not the accented productName.
     path.join(out, "win-unpacked/calibrafacil.exe"),
     path.join(out, "mac-arm64/CalibraFácil.app/Contents/MacOS/CalibraFácil"),
     path.join(out, "mac/CalibraFácil.app/Contents/MacOS/CalibraFácil"),

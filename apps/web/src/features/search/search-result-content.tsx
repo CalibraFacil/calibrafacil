@@ -28,12 +28,6 @@ const SEARCH_TYPE_ICONS: Record<SearchType, LucideIcon> = {
   capa: CorrectiveActionIcon,
 }
 
-/**
- * The inside of a result row, shared by the palette and the results page:
- * icon, title (the code in mono when the title is a code), one muted line,
- * and, outside a group that already names it, the type. With `query`, the
- * matched letters of the title, code and muted line are marked (spec K1).
- */
 export function SearchResultContent({
   hit,
   showType = false,
@@ -41,7 +35,6 @@ export function SearchResultContent({
 }: {
   hit: SearchHit
   showType?: boolean
-  /** The typed query, whose matches are highlighted. */
   query?: string
 }) {
   const titleIsCode = hit.codes.includes(hit.title)

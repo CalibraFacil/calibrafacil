@@ -129,7 +129,6 @@ describe('visits list page', () => {
         { target: { value: 'acme' } },
       )
 
-      // The one pager: the page's range, then how many of its rows match.
       expect(
         await screen.findByText(/^1–25 de 45 visitas · 1 de 2 nesta página$/),
       ).toBeTruthy()
@@ -210,12 +209,10 @@ describe('visits list page', () => {
       await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
       const { searchParams } = onUrlUpdate.mock.calls.at(-1)?.[0] ?? {}
       expect(searchParams?.get('status')).toBe('PROPOSED')
-      // The first page is the default: it does not ride in the address.
       expect(searchParams?.has('page')).toBe(false)
     })
 
     it('clamps a stale ?page to the last page instead of saying there are no visits', async () => {
-      // Page 9 of a list with 3 visits is empty; page 1 has them.
       listMock.mockImplementation(
         async ({ query }: { query: { page: number; limit: number } }) =>
           query.limit === 1

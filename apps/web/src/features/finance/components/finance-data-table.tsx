@@ -44,23 +44,12 @@ import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { cn } from '@calibra-facil/ui/utils'
 import { StackedRows, StackedRowsSkeleton } from '@/shared/stacked-rows'
 
-// Column meta (`label` for the column-visibility menu, `numeric` for
-// right-aligned figures, `truncate`, …) is the shared DataTable's
-// (packages/ui data-table-meta.ts).
-
 export type FacetConfig = {
   columnId: string
   title: string
   options: readonly FacetOption[]
 }
 
-/**
- * The one status-like facet of a list, shown as count tabs above the table
- * ("Todos 42 · Vencido 3 · …"). Counts follow the search and the other facets,
- * so a tab's number is the number of rows it will show. Controlled when
- * `value`/`onValueChange` are given (URL state), local otherwise. `'all'` means
- * no filter.
- */
 export type PrimaryFilter = {
   columnId: string
   options: readonly FacetOption[]
@@ -69,7 +58,6 @@ export type PrimaryFilter = {
   value?: string
   onValueChange?: (value: string) => void
   initialValue?: string
-  /** `false` when the page drives the filter itself (clickable tiles): no tab row. */
   showTabs?: boolean
 }
 
@@ -83,15 +71,12 @@ const EMPTY_FACETS: ReadonlyArray<FacetConfig> = []
 const EMPTY_SORTING: SortingState = []
 const EMPTY_FILTERS: ColumnFiltersState = []
 
-/** Exact match against a list of wanted values (a string cell or an array cell). */
 function matchesAnyOf(value: unknown, wanted: unknown): boolean {
   if (!Array.isArray(wanted) || wanted.length === 0) return true
   const cellValues: unknown[] = Array.isArray(value) ? value : [value]
   return wanted.some((entry) => cellValues.includes(entry))
 }
 
-// `arrIncludesSome` substring-matches a string cell ('NOT_EXPORTED' contains
-// 'EXPORTED'): exact matching keeps a status filter honest.
 function exactIncludesSome<TData>(
   row: Row<TData>,
   columnId: string,
@@ -100,7 +85,6 @@ function exactIncludesSome<TData>(
   return matchesAnyOf(row.getValue(columnId), filterValue)
 }
 
-// Global search: case-insensitive substring match across every cell value.
 function globalIncludesFilter<TData>(
   row: Row<TData>,
   _columnId: string,
@@ -115,11 +99,6 @@ function globalIncludesFilter<TData>(
   )
 }
 
-/**
- * The checkbox column. Selection lives in the list's own table (all loaded
- * rows), while `DataTable` renders the current page: each cell finds its row
- * there through `rowOf`.
- */
 function createSelectionColumn<TData>(
   table: TanstackTable<TData>,
   rowOf: (original: TData) => Row<TData> | undefined,
@@ -129,8 +108,6 @@ function createSelectionColumn<TData>(
     enableSorting: false,
     enableHiding: false,
     header: () => {
-      // "Todos" means every listed row: when some cannot be selected (a page
-      // that allows one customer at a time), the box never reads as checked.
       const listed = table.getFilteredRowModel().rows
       const rows = listed.filter((row) => row.getCanSelect())
       const selected = rows.filter((row) => row.getIsSelected()).length
@@ -144,7 +121,6 @@ function createSelectionColumn<TData>(
           checked={everyListedSelected}
           indeterminate={selected > 0 && !everyListedSelected}
           onCheckedChange={() => {
-            // Select what can be selected; once it all is, the next click clears.
             const next = !everySelectableSelected
             table.setRowSelection((current) => {
               const draft = { ...current }
@@ -172,12 +148,6 @@ function createSelectionColumn<TData>(
   }
 }
 
-/**
- * A sortable column header: the shared one, which takes the header's type and
- * aligns to the end over a `meta.numeric` column. Sorting orders every loaded
- * row of the list (the rows the counts and the footer speak of), not one
- * server page.
- */
 export function SortHeader<TData, TValue>({
   column,
   title,
@@ -228,51 +198,26 @@ export function FinanceDataTable<TData>({
   primaryFilter?: PrimaryFilter
   searchPlaceholder?: string
   enableSearch?: boolean
-  /** The committed search (URL state). Local state when omitted. */
   search?: string
-  /** Called once typing pauses; the caller writes it to the URL. */
   onSearchChange?: (value: string) => void
   enableRowSelection?: boolean | ((row: Row<TData>) => boolean)
-  /**
-   * The bulk controls over the selected rows. `selection.clear` empties the
-   * selection; `selection.keepOnly(rowIds)` narrows it to those row ids (what a
-   * partial failure leaves selected for a retry).
-   */
   bulkActions?: (selected: TData[], selection: BulkSelection) => ReactNode
   onRowClick?: (row: TData) => void
   initialSorting?: SortingState
   initialColumnFilters?: ColumnFiltersState
-  /**
-   * The facet filters as page state (the URL): controlled when given together
-   * with `onFacetFiltersChange`, local (from `initialColumnFilters`) otherwise.
-   */
   facetFilters?: ColumnFiltersState
   onFacetFiltersChange?: (filters: ColumnFiltersState) => void
   pageSize?: number
-  /** [singular, plural]: the footer reads "1–12 de 47 documentos". */
   itemNoun?: readonly [string, string]
-  /** Title of the "nothing registered yet" state (the table has no rows at all). */
   emptyState?: string
   emptyDescription?: ReactNode
   emptyIcon?: LucideIcon
   emptyActions?: ReactNode
-  /** The phone layout (below `md`): one `<li>` per row, usually a `StackedRow`. */
   renderMobileRow?: (row: TData) => ReactNode
   mobileLabel?: string
-  /** Extra controls at the right end of the toolbar. */
   toolbarEnd?: ReactNode
-  /** Accessible name of the table (defaults to the plural noun). */
   tableLabel?: string
-  /**
-   * Row height: `default` (40 px) for one-line finance lines, `rich` (56 px)
-   * for two-line identity rows (`TwoLineCell`: customer over document).
-   */
   density?: TableDensity
-  /**
-   * The selection as page state: controlled when given together with
-   * `onRowSelectionChange` (a page that constrains which rows may be selected
-   * together), local otherwise.
-   */
   rowSelection?: RowSelectionState
   onRowSelectionChange?: (next: RowSelectionState) => void
 }) {
@@ -299,8 +244,6 @@ export function FinanceDataTable<TData>({
   const primaryValue = primaryFilter?.value ?? localPrimary
   const primaryColumnId = primaryFilter?.columnId
 
-  // The box follows the keys; list and counts follow the committed value. The
-  // timer fires later: it only calls setters (and the caller's URL writer).
   const searchBox = useDebouncedSearch({
     committed: committedSearch,
     delayMs: onSearchChange ? undefined : 0,
@@ -311,8 +254,6 @@ export function FinanceDataTable<TData>({
     },
   })
 
-  // A deep link may name several values (`OPEN,OVERDUE`): one tab that shows
-  // the rows of all of them.
   const columnFilters = useMemo<ColumnFiltersState>(
     () =>
       primaryColumnId && primaryValue !== ALL
@@ -324,9 +265,6 @@ export function FinanceDataTable<TData>({
     [primaryColumnId, primaryValue, secondaryFilters],
   )
 
-  // The list's own table: search, facets, the status tabs, sorting, column
-  // visibility and selection over every loaded row (the counts, the footer
-  // and the sort all speak of the same rows). `DataTable` renders one page.
   const table = useReactTable({
     data,
     columns,
@@ -404,7 +342,6 @@ export function FinanceDataTable<TData>({
     return { all: base.length, byValue: counts, rows: base }
   })()
 
-  // The tab of a multi-value link ("Aberto + Vencido"), shown only while active.
   const combinedTab = (() => {
     if (!primaryFilter || !primaryCounts || !primaryValue.includes(',')) {
       return null
@@ -446,11 +383,8 @@ export function FinanceDataTable<TData>({
     setSorting(updater)
     setPageState(1)
   }
-  // The rows on this page by their data object, for the selection column and
-  // the selected-row tint (DataTable keeps no selection of its own).
   const rowByOriginal = new Map(pageRows.map((row) => [row.original, row]))
   const rowOf = (original: TData) => rowByOriginal.get(original)
-  // No column groups: the leaf columns are `columns`, in order.
   const visibleColumns = table.getAllLeafColumns().flatMap((column, index) => {
     const def = columns[index]
     return def && column.getIsVisible() ? [def] : []
@@ -498,7 +432,6 @@ export function FinanceDataTable<TData>({
     )
   }
 
-  // Nothing registered at all: a designed empty state instead of an empty table.
   if (data.length === 0) {
     return (
       <TableState>

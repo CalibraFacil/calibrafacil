@@ -1,39 +1,3 @@
--- A commit-ordered change log for the desktop pull (roadmap P2-4b, protocol 3).
--- docs/architecture/sync-change-seq.md is the design and the correctness argument.
---
--- The pull cursor was the row's `updated_at`: the time the row was WRITTEN, not the
--- time its transaction COMMITTED. A transaction that stamped T1 and committed after a
--- reader had already returned a row stamped T2 > T1 was invisible to every later pull,
--- and a hard delete left nothing to pull at all.
---
---   1. sync_change_log: one row per change of a table the desktop mirrors, written by
---      triggers (below) in the writer's own transaction, so a change and its log entry
---      commit or roll back together. `xid` (xid8, the writing transaction) is what makes
---      the log safe to read by position: the pull only serves rows whose xid is below
---      the oldest transaction still in flight (pg_snapshot_xmin), ordered by
---      (xid, seq), so nothing can still appear behind a cursor it was handed. `seq`
---      (bigserial) only breaks ties inside one transaction.
---      organization_id NOT NULL with ON DELETE CASCADE (derived operational data, like
---      sync_applied_event, not evidence); entity_id is a soft reference on purpose (it
---      outlives the row it names: a hard delete is an entry of its own), so there is no
---      composite tenant key; unit_id is the unit an entry is visible in (NULL = the whole
---      laboratory).
---   2. sync_change_log_purge: the newest (xid, seq) the retention purge removed, per
---      laboratory. A desktop whose cursor sorts below it may have missed entries and is
---      told to bootstrap again.
---   3. The functions and the triggers on: asset_type (a global catalog: one entry per
---      laboratory), customer, asset, service, reference_standard (and its certificate
---      documents, which change what the desktop shows of it), environmental_limits,
---      calibration_job, service_order, calibration_method (PUBLISHED rows only: leaving
---      PUBLISHED is a delete) and mass_composition_profile: exactly the entities of the
---      pull and the bootstrap.
---
--- Functions and triggers are not expressible in schema.ts, so the same objects are
--- repeated in sql/schema-extras.sql (used to build new databases); a drift test
--- (packages/db/src/sync-change-log-sql.test.ts) fails when they differ. Idempotent,
--- because this project applies migration DDL by hand and the drizzle bookkeeping table
--- lags behind it. No backfill: a desktop on protocol 3 starts from a bootstrap, whose
--- cursor is the current position.
 CREATE TABLE IF NOT EXISTS "sync_change_log" (
   "seq" bigserial PRIMARY KEY NOT NULL,
   "organization_id" text NOT NULL,
@@ -89,11 +53,6 @@ BEGIN
   IF p_organization_id IS NULL OR p_entity_id IS NULL THEN
     RETURN;
   END IF;
-  -- One entry per (entity, op, unit) per transaction: a transaction that touches a
-  -- row five times is one change to the desktop.
-  -- No entry for an organization that is going away: a hard delete of the organization
-  -- removes its mirrored rows through ON DELETE CASCADE after the organization row is
-  -- gone, and an entry for it would violate the foreign key (and be deleted anyway).
   INSERT INTO public.sync_change_log (organization_id, entity_type, entity_id, op, unit_id)
   SELECT p_organization_id, p_entity_type, p_entity_id, p_op, p_unit_id
   WHERE EXISTS (SELECT 1 FROM public.organization o WHERE o.id = p_organization_id)
@@ -109,9 +68,6 @@ BEGIN
 END
 $$;
 
--- The trigger body. TG_ARGV[0] is the entity type the desktop knows the table as.
--- Which column names the laboratory and the unit differs by table, so they are read
--- by table name; a branch for another table is never executed, so never planned.
 CREATE OR REPLACE FUNCTION calibra_sync_change_log()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -128,7 +84,6 @@ DECLARE
   v_new_visible boolean := true;
 BEGIN
   IF TG_TABLE_NAME = 'asset_type' THEN
-    -- A global catalog: every laboratory mirrors it, so the change is logged once for each.
     IF TG_OP = 'DELETE' THEN
       v_new_id := OLD.id;
     ELSE
@@ -186,7 +141,6 @@ BEGIN
   END IF;
 
   IF TG_OP = 'DELETE' THEN
-    -- A document of a standard changed the standard, it did not make it disappear.
     IF TG_TABLE_NAME = 'reference_standard_certificate_document' THEN
       PERFORM calibra_sync_change_log_append(v_old_org, v_entity, v_old_id, 'upsert', v_old_unit);
     ELSIF v_old_visible THEN
@@ -195,9 +149,6 @@ BEGIN
     RETURN NULL;
   END IF;
 
-  -- INSERT and UPDATE. What the desktop gets is decided when it pulls (an entry only
-  -- says "look at this row again, in this unit"), so a row that left a scope (another
-  -- unit, no longer published) needs an entry for the scope it left.
   IF v_new_visible THEN
     PERFORM calibra_sync_change_log_append(v_new_org, v_entity, v_new_id, 'upsert', v_new_unit);
   END IF;

@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-// Shared, hoisted fakes for the native modules so we can assert the call
-// sequence without real hardware.
 const usbMock = vi.hoisted(() => {
   const calls: string[] = [];
   class OutEndpoint {

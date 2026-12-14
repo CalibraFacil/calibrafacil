@@ -1,10 +1,6 @@
 ## What and why
 
-<!-- What does this change and why is it needed? Link the issue it closes. -->
-
 ## How it was tested
-
-<!-- Commands run, scenarios checked. For UI changes, add screenshots (light and dark). -->
 
 ## Checklist
 

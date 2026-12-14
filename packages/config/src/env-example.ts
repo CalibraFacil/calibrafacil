@@ -7,15 +7,6 @@ import {
 } from "./deploy";
 import { example, type ExampleSpec, type RuntimeName } from "./define";
 
-/**
- * The `.env.example` files, generated from the schema.
- *
- * `renderApiEnvExample()` and `renderDeployEnvExample()` are pure: the
- * `config:env-example` script writes their output, and a test fails when a
- * committed file differs from it, so the examples cannot drift from the
- * schema.
- */
-
 const WIDTH = 80;
 
 function wrap(text: string, prefix: string): string[] {
@@ -62,7 +53,6 @@ function section(
   ];
 }
 
-/** Dependency-free text of `apps/api/.env.example`. */
 export function renderApiEnvExample(): string {
   const runtime: RuntimeName = "api";
   const header = [
@@ -115,7 +105,6 @@ function deployVariableLines(
 ): string[] {
   const comment = wrap(deployDescription(variable), "# ");
   if (variable.name === DEPLOY_VERSION_VARIABLE) {
-    // release-please rewrites the lines between these markers on every release.
     return [
       ...comment,
       "# x-release-please-start-version",
@@ -126,7 +115,6 @@ function deployVariableLines(
   return [...comment, valueLine(variable.name, variable.example)];
 }
 
-/** Text of `deploy/.env.example`; `version` is the release in package.json. */
 export function renderDeployEnvExample(version: string): string {
   const header = [
     "# Calibra Fácil, self-hosted: settings for compose.yaml.",

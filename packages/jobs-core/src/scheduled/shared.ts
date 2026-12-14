@@ -1,9 +1,6 @@
 import { DEFAULT_LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
 import { type OrgSession } from "../pdf-render.js";
 
-/**
- * Record that a scheduled notification was sent
- */
 export async function recordScheduledNotification(
   lab: OrgSession,
   params: {

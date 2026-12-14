@@ -40,9 +40,7 @@ export function createCloudApiClient(
   const transport = createCloudEndpointTransport(options);
 
   return {
-    // Every endpoint group is its own client...
     ...endpointClients(ENDPOINT_GROUPS, transport, options),
-    // ...except where the client adds logic of its own.
     customers: createCustomersApi(transport, options),
     units: createUnitsApi(transport, options),
     jobs: createJobsApi(transport, options),
@@ -69,7 +67,5 @@ export function createDesktopHybridApiClient(
     options.local,
   );
 
-  // All cloud-vs-local routing is derived from calibraApiPolicyRegistry —
-  // change a method's policy there and the hybrid client reroutes with it.
   return composeDesktopHybridApi(cloud, local, requestBackgroundSync);
 }

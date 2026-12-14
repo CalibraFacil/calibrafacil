@@ -99,9 +99,6 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         (event.metaKey || event.ctrlKey) &&
         event.key.toLowerCase() === 'k'
       ) {
-        // Another modal (a confirmation, a form dialog, a sheet) owns the
-        // keyboard: opening the palette over it would stack two modals and
-        // send focus behind the one the user is answering.
         if (isOtherModalOpen()) return
         event.preventDefault()
         setOpen((previous) => !previous)
@@ -144,11 +141,6 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
   )
 }
 
-/**
- * Whether a dialog, alert dialog or sheet other than the palette is open, or a
- * menu / select / combobox popup (which would stay open behind the palette and
- * take focus back when it closes).
- */
 function isOtherModalOpen(): boolean {
   return (
     document.querySelector(

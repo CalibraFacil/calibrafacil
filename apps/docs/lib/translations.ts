@@ -1,10 +1,6 @@
 import type { Translations } from "fumadocs-ui/i18n";
 import type { Lang } from "./i18n";
 
-// The strings of fumadocs' own interface (search, table of contents,
-// pagination, theme switch, copy buttons) in each language. fumadocs ships
-// them in English and in Title Case; both languages are written here, in
-// sentence case, as in the product (docs/i18n-glossary.md).
 type UiTranslations = Omit<
   Translations,
   | "pageActionsCopyMarkdown"
@@ -94,8 +90,6 @@ export const uiTranslations: Record<Lang, UiTranslations> = {
   en: enUi,
 };
 
-// The docs' own strings: the chrome fumadocs does not name (landmarks, the
-// skip link, the search dialog's extra text, the header links).
 export type DocsStrings = {
   skipToContent: string;
   breadcrumbLandmark: string;
@@ -105,9 +99,7 @@ export type DocsStrings = {
   searchResultsLabel: string;
   searchFailed: string;
   searching: string;
-  /** What a screen reader hears of a link that opens another site in a new tab. */
   opensInNewTab: string;
-  /** Where a search result that leaves the docs says it goes. */
   externalTrail: string;
   noResultsHint: string;
   noResultsHostingLink: string;

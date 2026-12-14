@@ -12,11 +12,6 @@ import {
   saveLocalJobExecution,
 } from "./index";
 
-// Offline: a standard that went stale mid-job must not make every draft
-// save fail on the desktop either. The desktop applies the cloud's rule: a
-// standard already in the job's saved snapshot is kept (with a warning), one
-// the save adds is judged strictly, and the submit is still the hard gate.
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -165,7 +160,6 @@ describe("offline draft save with a standard that went stale (P1-11)", () => {
     const job = save(database, [999, 998], { reading: 2 });
 
     expect(job?.data).toEqual({ reading: 2 });
-    // The entries the technician picked are kept as frozen.
     expect(job?.standardsSnapshot).toEqual(saved?.standardsSnapshot);
     expect(job?.status).toBe("IN_PROGRESS");
     database.close();
@@ -213,7 +207,6 @@ describe("offline draft save with a standard that went stale (P1-11)", () => {
     addStandard(database, { id: 999, name: "Massa A" });
     save(database, [999]);
     expire(database, 999);
-    // The stale one alone is accepted ...
     save(database, [999]);
     addStandard(database, {
       id: 996,
@@ -225,7 +218,6 @@ describe("offline draft save with a standard that went stale (P1-11)", () => {
     const before = getLocalJobDetail(database, "789");
     const outboxBefore = listPendingOutboxEvents(database).length;
 
-    // ... but a standard the save adds must be valid.
     expect(() => save(database, [999, 996], { reading: 3 })).toThrow(
       "Massa D esta com certificado vencido",
     );
@@ -255,11 +247,9 @@ describe("offline draft save with a standard that went stale (P1-11)", () => {
     addStandard(database, { id: 999, name: "Massa A" });
     save(database, [999]);
     expire(database, 999);
-    // The draft keeps saving ...
     save(database, [999], { reading: 2 });
     const before = getLocalJobDetail(database, "789");
 
-    // ... the submit does not, naming the standard again or not.
     expect(() => save(database, [999], { requireResults: true })).toThrow(
       "Massa A esta com certificado vencido",
     );

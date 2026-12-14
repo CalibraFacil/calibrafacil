@@ -3,19 +3,12 @@ import * as asn1js from "asn1js";
 import forge from "node-forge";
 import * as pkijs from "pkijs";
 
-// A mock RFC 3161 time-stamp authority for the worker integration tier: a real
-// HTTP server that parses the TimeStampReq pdf-rfc3161 sends and answers with a
-// genuine, signed TimeStampResp (granted, TSTInfo over the requested message
-// imprint). Nothing about the worker or the signing package is mocked: only the
-// network authority at the far end is.
-
 const ID_CT_TSTINFO = "1.2.840.113549.1.9.16.1.4";
 const ID_SIGNED_DATA = "1.2.840.113549.1.7.2";
 const ID_KP_TIME_STAMPING = "1.3.6.1.5.5.7.3.8";
 
 export type TsaRequestRecord = {
   headers: IncomingHttpHeaders;
-  /** Hex of the message imprint (the SHA-256 of the PDF's signed byte range). */
   imprintHex: string;
 };
 
@@ -116,8 +109,6 @@ async function buildGrantedResponse(
   });
   await signedData.sign(signer.privateKey, 0, "SHA-256");
 
-  // pkijs always writes eContent as a constructed (chunked) OCTET STRING; real
-  // authorities, and pdf-rfc3161's TSTInfo reader, use the primitive form.
   const signedDataSchema = signedData.toSchema(false);
   const encapContent = signedDataSchema.valueBlock.value[2];
   const explicitContent = encapContent?.valueBlock.value[1];
@@ -139,7 +130,6 @@ async function buildGrantedResponse(
   return new Uint8Array(response.toSchema().toBER(false));
 }
 
-/** Starts the mock TSA on an ephemeral localhost port. */
 export async function startMockTsa(): Promise<MockTsa> {
   const signer = await createTsaSigner();
   const requests: TsaRequestRecord[] = [];
@@ -197,7 +187,6 @@ export async function startMockTsa(): Promise<MockTsa> {
   };
 }
 
-/** An address nothing listens on: connecting is refused immediately. */
 export async function unreachableTsaUrl(): Promise<string> {
   const probe = createServer();
   await new Promise<void>((resolve) =>
@@ -208,10 +197,6 @@ export async function unreachableTsaUrl(): Promise<string> {
   return `http://127.0.0.1:${port}/tsa`;
 }
 
-/**
- * A self-signed signer certificate as a PKCS#12 file, the shape the worker
- * decrypts and hands to the signer.
- */
 export function makeSignerP12(password: string): {
   p12: Buffer;
   subjectCn: string;
@@ -245,10 +230,6 @@ export function makeSignerP12(password: string): {
   };
 }
 
-/**
- * A minimal but structurally valid one-page PDF (a real cross-reference table),
- * standing in for what Gotenberg returns so the real signer can sign it.
- */
 export function makeMinimalPdf(): Uint8Array<ArrayBuffer> {
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",

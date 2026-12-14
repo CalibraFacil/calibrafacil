@@ -1,9 +1,3 @@
-/**
- * Display model for what is due or overdue on a customer: the ISO/IEC 17025
- * §7.1 qualification (a status plus a validity date) and the customer's
- * instruments (next calibration dates). Kept out of JSX so the tabs, the header
- * and the tests share one definition.
- */
 import { plural, t } from '@lingui/core/macro'
 
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -52,7 +46,6 @@ function qualificationPresentations(): Record<
 export function qualificationPresentation(status: string | null | undefined): {
   label: string
   tone: SignalTone
-  /** What the state means and who acts next (the badge's tooltip). */
   description?: string
 } | null {
   if (!status) return null
@@ -70,13 +63,10 @@ type ValidityLevel = 'none' | 'valid' | 'due_soon' | 'expired'
 export type QualificationValidity = {
   level: ValidityLevel
   tone: SignalTone
-  /** Whole days to the validity date; negative once it has passed. */
   days: number | null
-  /** "vence em 12 dias", "expirou há 3 dias", "vence hoje" or null. */
   hint: string | null
 }
 
-/** How the qualification's validity date reads against today (calendar days). */
 export function qualificationValidity(
   expiresAt: string | Date | null | undefined,
   now: Date = new Date(),
@@ -126,17 +116,10 @@ export function qualificationValidity(
 }
 
 export type AssetDueSummary = {
-  /** Instruments the counts were computed over. */
   scanned: number
-  /**
-   * False when the counts cover only the first `scanned` of a longer list (the
-   * assets API has no due filter): they are then a lower bound and the copy
-   * must say "ao menos", never "nenhuma".
-   */
   complete: boolean
   overdue: number
   dueSoon: number
-  /** The instruments needing action, overdue first, then by date. */
   attention: Array<{ id: number; level: 'overdue' | 'due_soon' }>
 }
 
@@ -146,11 +129,6 @@ type AssetForDue = {
   nextCalibrationDate?: string | Date | null
 }
 
-/**
- * Overdue / due-soon counts over a customer's instruments. Pass the list's
- * `total` when `assets` is only its first page: the summary then reports
- * itself as partial.
- */
 export function summarizeAssetDue(
   assets: ReadonlyArray<AssetForDue>,
   now: Date = new Date(),
@@ -187,12 +165,10 @@ export function summarizeAssetDue(
   }
 }
 
-/** "3" for a complete count, "3+" for a lower bound. */
 export function dueCountValue(count: number, summary: AssetDueSummary): string {
   return summary.complete ? String(count) : `${count}+`
 }
 
-/** "3 instrumentos" / "ao menos 3 instrumentos" for a header or alert. */
 export function dueCountPhrase(
   count: number,
   summary: AssetDueSummary,

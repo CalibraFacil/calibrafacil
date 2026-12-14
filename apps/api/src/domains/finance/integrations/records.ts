@@ -15,10 +15,6 @@ import { and, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { INTEGRATION_SYNC_RUN_MACHINE } from "@calibra-facil/schemas/machines";
 import { type GenericConnectionRecord } from "./types";
 
-// Every function here runs in the caller's org-bound transaction (`executor`)
-// or in one of its own that names the laboratory (row-level security).
-
-/** Integrations with their (at most one) connection row, newest first. */
 async function selectIntegrationsWithConnection(
   o: OrgDb,
   where: SQL | undefined,

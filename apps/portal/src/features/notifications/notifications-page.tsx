@@ -19,10 +19,6 @@ import {
   useUnreadNotificationCount,
 } from "./queries";
 
-/**
- * Full-page view of the general notification center — the bell popover's
- * "Ver todas" target. Same feed, roomier layout, cursor-paginated.
- */
 export function NotificationsPage() {
   const feed = useNotificationFeed(true);
   const countQuery = useUnreadNotificationCount();

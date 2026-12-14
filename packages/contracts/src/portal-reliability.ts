@@ -4,23 +4,10 @@ import { z } from "zod";
 
 import { nullableNumber, nullableString } from "./common";
 
-/**
- * Response contracts for the portal's reliability surface: fleet
- * as-found analytics, per-asset drift series and out-of-tolerance events
- * (`/api/portal/analytics/fleet`, `/assets/:id/drift-series`, `/oot-events`).
- * Wire schemas (see `jobs.ts`); the portal never recomputes verdicts.
- */
-
-/**
- * The time unit of the drift regression's x axis (months since the first
- * cycle: 365.25 / 12 days). The API fits the line in it and the portal's chart
- * evaluates the fitted line in it, so both read this one constant.
- */
 export const DRIFT_REGRESSION_MS_PER_MONTH = 1000 * 60 * 60 * 24 * 30.4375;
 
 const conformitySchema = z.enum(["CONFORMING", "NON_CONFORMING", "UNKNOWN"]);
 
-/** Rates are % over KNOWN cycles; `unknown` counts cycles without an as-found signal. */
 const rateFieldsShape = {
   jobs: z.number(),
   known: z.number(),
@@ -31,7 +18,6 @@ const rateFieldsShape = {
   coveragePct: nullableNumber,
 };
 
-/** GET /api/portal/analytics/fleet */
 export const portalFleetAnalyticsResponseSchema = z.object({
   mode: z.enum(["single", "group"]),
   period: z.object({
@@ -40,7 +26,6 @@ export const portalFleetAnalyticsResponseSchema = z.object({
     bucket: z.enum(["quarter", "year"]),
   }),
   totals: z.object(rateFieldsShape),
-  /** LEGAL-regime (Inmetro) calibrations excluded from the indicators. */
   legalExcluded: z.number(),
   trend: z.array(z.object({ bucket: z.string(), ...rateFieldsShape })),
   byAssetType: z.array(
@@ -64,14 +49,12 @@ export const portalFleetAnalyticsResponseSchema = z.object({
       lastNonConformingAt: nullableString,
     }),
   ),
-  /** pt-BR verdict-attribution sentence: must be displayed on the page. */
   attribution: z.string(),
 });
 export type PortalFleetAnalyticsResponse = z.infer<
   typeof portalFleetAnalyticsResponseSchema
 >;
 
-/** GET /api/portal/assets/:id/drift-series */
 export const portalDriftSeriesResponseSchema = z.object({
   assetId: z.number(),
   cycles: z.array(
@@ -83,7 +66,6 @@ export const portalDriftSeriesResponseSchema = z.object({
   ),
   points: z.array(
     z.object({
-      /** Positional index of the measured point across cycles. */
       pointIndex: z.number(),
       series: z.array(z.object({ approvedAt: z.string(), margin: z.number() })),
       regression: z
@@ -121,7 +103,6 @@ export const portalOotEventSchema = z.object({
   assetName: z.string(),
   jobId: z.number(),
   jobIdentifier: z.string(),
-  /** Last known-good calibration: the suspect-window default start. */
   suggestedPeriodStart: nullableString,
   assessmentDecision: ootDecisionSchema.nullable(),
   assessmentRationale: nullableString,
@@ -134,7 +115,6 @@ export const portalOotEventSchema = z.object({
 });
 export type PortalOotEvent = z.infer<typeof portalOotEventSchema>;
 
-/** GET /api/portal/oot-events */
 export const portalOotEventsResponseSchema = z.object({
   data: z.array(portalOotEventSchema),
 });
@@ -142,7 +122,6 @@ export type PortalOotEventsResponse = z.infer<
   typeof portalOotEventsResponseSchema
 >;
 
-/** POST /api/portal/oot-events/:id/assessment (201). */
 export const portalOotAssessmentResponseSchema = z.object({
   message: z.string(),
   data: z.object({

@@ -87,10 +87,6 @@ export function assetsListQueryOptions(input: AssetsListQueryInput) {
   })
 }
 
-/**
- * The detail as the pages read it: the untyped columns (the type's field
- * definitions, the base unit, the regulated interval) are narrowed here, once.
- */
 function toAssetDetail(detail: ContractAssetDetail): AssetDetail {
   const definition = AssetTypeFieldSchema.array().safeParse(
     detail.assetTypeDefinition,
@@ -122,7 +118,6 @@ export function assetAuditLogQueryOptions(id: string) {
         data: log.data.map(
           (entry): AssetAuditLogRecord => ({
             ...entry,
-            // The column is untyped JSON; the timeline reads it as a record.
             changes: isRecord(entry.changes) ? entry.changes : null,
           }),
         ),
@@ -148,10 +143,6 @@ export function assetTypesQueryOptions() {
   })
 }
 
-// The GLOBAL legal-metrology regulation catalog. Fetched with a raw
-// same-origin request (NOT calibraApi) so the client-runtime data-policy snapshot is left
-// untouched. Suggestion-only reference data — if the fetch fails (e.g. offline desktop) the
-// regime form simply offers no catalog options and stays fully editable by hand.
 const LegalMetrologyRegulationEntrySchema = z.object({
   id: z.number(),
   category: z.string(),
@@ -273,12 +264,6 @@ export function useAssetsListData({
   })
 }
 
-/**
- * Row counts for the status filter tabs ("Todos 134 · Ativos 120 · …"): one
- * `limit=1` request per status, reading only `pagination.total`. They follow
- * the search, customer and type filters, so a tab never promises rows the list
- * will not show.
- */
 export function useAssetsStatusCounts({
   activeOrganizationId,
   enabled,
@@ -293,13 +278,7 @@ export function useAssetsStatusCounts({
   search: string
   customerId: number | null
   assetTypeId: number | null
-  /** The status the list itself is filtered by ('' = all). */
   listStatus: AssetStatus | ''
-  /**
-   * The list's own total for these filters, once it has really answered (not a
-   * placeholder). That tab reads it instead of firing a second request for the
-   * same number.
-   */
   listTotal: number | undefined
 }) {
   const organizationId = activeOrganizationId ?? 'no-org'
@@ -359,10 +338,8 @@ export function useNewAssetCustomersData(search = '') {
   return useQuery(newAssetCustomersQueryOptions(search))
 }
 
-/** Rows per page of the instrument's calibration history. */
 export const ASSET_HISTORY_LIMIT = 10
 
-/** One page of the instrument's calibrations, newest first (`jobs.list assetId`). */
 function assetJobsQueryOptions(assetId: number, page: number) {
   return queryOptions({
     queryKey: assetKeys.jobsPage(assetId, page, ASSET_HISTORY_LIMIT),
@@ -387,7 +364,6 @@ export function useAssetJobsData({
   })
 }
 
-/** The instrument's service orders, newest first (`serviceOrders.list assetId`). */
 export function useAssetServiceOrdersData(assetId: number | undefined) {
   return useQuery({
     queryKey: assetKeys.serviceOrders(assetId ?? 0),
@@ -399,14 +375,6 @@ export function useAssetServiceOrdersData(assetId: number | undefined) {
   })
 }
 
-/**
- * The exact number of open calibrations of an instrument or a customer, for
- * a relation that lists only the latest page. When that page already holds
- * every calibration the count comes from its rows; otherwise one `limit=1`
- * read per open status (the list filters one status at a time) sums the
- * totals. `total` stays undefined while loading or after a failure, so the
- * panel falls back to saying its list is partial, never to a smaller number.
- */
 export function useOpenJobsTotal({
   scope,
   page,
@@ -451,11 +419,6 @@ export function useOpenJobsTotal({
   return { total: sum, isError: false }
 }
 
-/**
- * The out-of-tolerance events of the instrument's customer; the record keeps
- * this instrument's. Cloud-only: offline the query fails and the record shows
- * none.
- */
 export function useAssetCustomerOotEventsData(customerId: number | undefined) {
   return useQuery({
     queryKey: customerKeys.ootEvents(String(customerId ?? 0)),

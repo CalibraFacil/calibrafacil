@@ -8,19 +8,9 @@ import {
   formatAccreditationNumber,
 } from "@calibra-facil/shared/accreditation";
 
-/**
- * Canonical RBC/CGCRE-style accreditation seal (artwork based on the official
- * Inmetro mark). At rest it renders pixel-for-pixel the same everywhere — the
- * issued PDF, the settings panel and the portal. Hover/holographic treatments
- * are a presentation-layer concern: consumers opt into extra SVG layers via
- * `effect` and animate them with their own CSS (classes `seal-sheen`,
- * `seal-foil`, `seal-glare`). The default ("none") is the regulated artwork.
- */
-
 type AccreditationSealEffect = "none" | "sheen" | "holo";
 
 export type AccreditationSealProps = {
-  /** Digits-only accreditation number; rendered as "CAL 0123". */
   accreditationNumber: string | null | undefined;
   effect?: AccreditationSealEffect;
   className?: string;
@@ -104,8 +94,6 @@ export function AccreditationSealSvg({
         d="M110.502 3H18.4167C13.064 3 9 7.05941 9 12.4059V43H122V12.4059C122 7.05941 118.035 3 110.502 3Z"
         fill="#00B4EC"
       />
-      {/* NIE-Cgcre-009 rev. 27 A.5/A.8: the scheme norm, two lines, equal
-          weight — not a title plus a subtitle. */}
       <text
         x="65.5"
         y="20"

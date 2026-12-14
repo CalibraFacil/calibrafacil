@@ -1,28 +1,14 @@
-/**
- * ILAC-G24 Method 2 (control-chart) drift on the AS-FOUND signed-margin series.
- * Spec: REQ-ENGINE-005/006/007/008. Pure + deterministic.
- *
- * Raw per-point MPE is not stored, but the signed margin already encodes "distance to
- * the tolerance limit" — `margin = 0` IS the limit. So drift is the regression of a
- * matched point's margin toward 0 over time; the engine NEVER aggregates margins across
- * points (no MPE to normalize by), it regresses each point independently.
- */
-
 import { tCriticalTwoSided } from "./special.js";
 
 export type RegressionResult = {
   n: number;
   slope: number;
   intercept: number;
-  /** Residual standard error s = √(Σresidual² / (n−2)). */
   residualStdErr: number;
-  /** Standard error of the slope = s / √Σ(t−t̄)². */
   slopeStdErr: number;
-  /** Regression-fitted margin at the latest observation time (m̄). */
   fittedAtLatest: number;
 };
 
-/** Ordinary least squares of y on t. Returns null when n<3 or t has no spread. */
 export function linearRegression(
   points: readonly { t: number; y: number }[],
 ): RegressionResult | null {
@@ -60,7 +46,6 @@ export function linearRegression(
   };
 }
 
-/** REQ-ENGINE-006: slope distinguishable from 0 ⇔ |b| > t*·SE(b) (two-sided). */
 export function slopeIsSignificant(
   reg: RegressionResult,
   confidence: number,
@@ -71,21 +56,9 @@ export function slopeIsSignificant(
 
 export type DriftResult = {
   drifting: boolean;
-  /** Projected months until the worst drifting point reaches the limit (null if stable). */
   projectedMonths: number | null;
 };
 
-/**
- * REQ-ENGINE-006/007/008: per-point drift over the cycle series. A point is drifting
- * when its slope is significant AND negative (margin heading toward the 0 limit). The
- * projected time-to-limit is `min over drifting points of (m̄ − k·s)/|b|`, floored at 0.
- *
- * LIMITATION (documented): measurement points are matched POSITIONALLY by array index
- * across cycles. This assumes the method emits a stable point order + length each cycle
- * (true for a fixed method snapshot). A method whose `margem_conformidade_antes` array
- * varies in length/order across cycles (e.g. a partial calibration) would mismatch points;
- * point-identity keys are a future enhancement.
- */
 export function analyzeMarginDrift(
   cycles: readonly { tMonths: number; margins: readonly number[] }[],
   options: { confidence: number; k: number },

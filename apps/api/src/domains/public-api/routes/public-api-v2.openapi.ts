@@ -1,10 +1,3 @@
-// Static OpenAPI 3.1 document for the Public API v2.
-//
-// This module is intentionally pure: it contains ONLY the static spec builders
-// — no auth, no scope checks, no resource handlers, no DB access, no business
-// logic. `buildPublicApiV2OpenApiDocument(origin)` interpolates the request
-// origin into `servers[0].url`.
-
 type OpenApiParameter = {
   name: string;
   in: "path" | "query" | "header";

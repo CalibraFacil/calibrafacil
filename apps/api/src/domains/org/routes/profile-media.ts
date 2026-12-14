@@ -66,7 +66,6 @@ mount(
     }
 
     const buffer = await file.arrayBuffer();
-    // The stored type is what the bytes are, not what the client declared.
     const contentType = sniffRasterImage(buffer);
     if (!contentType) {
       throw invalid(

@@ -3,14 +3,6 @@ import { t } from '@lingui/core/macro'
 import type { LocalSyncConflict } from '@calibra-facil/contracts'
 import { SYNC_CONFLICT_STATUS } from '@calibra-facil/schemas'
 
-/**
- * How the desktop presents what the user decides on a sync conflict.
- *
- * "Manter nuvem" is a discard: the local change is given up on purpose, recorded with who
- * decided, when and why, kept for audit, and never sent. It is not "ignore": nothing is marked
- * as sent. The wording says what it does.
- */
-
 export function conflictStatusLabel(status: LocalSyncConflict['status']) {
   return SYNC_CONFLICT_STATUS.label(status)
 }
@@ -19,7 +11,6 @@ export type ConflictDiscardPrompt = {
   title: string
   description: string
   confirmLabel: string
-  /** The change carries calibration readings: a written reason is required. */
   reasonRequired: boolean
   reasonLabel: string
 }
@@ -46,7 +37,6 @@ export function getConflictDiscardPrompt(conflict: {
   }
 }
 
-/** The message to show when the reason is not acceptable, or null when it is. */
 export function validateDiscardReason(
   reason: string,
   required: boolean,

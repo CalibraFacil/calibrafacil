@@ -19,10 +19,6 @@ function snapshot(
   };
 }
 
-/**
- * A runtime whose runs we control: each `runPushSync()` hands back a deferred
- * so a test can hold a run open and observe what the scheduler does mid-run.
- */
 function createControllableRuntime() {
   const calls: Array<{
     resolve(value?: SyncStatusSnapshot): void;
@@ -65,10 +61,6 @@ describe("scheduling from the run's own result", () => {
   });
 
   it("keeps draining while the outbox still has queued events", async () => {
-    // The push leg drains a bounded batch, so a real offline burst needs more
-    // than one run. Waiting a full poll between batches leaves a technician's
-    // reconnect half-drained, with every remaining record's cloud actions
-    // still blocked.
     const controller = createControllableRuntime();
     const scheduler = createLocalSyncScheduler(controller.runtime, {
       pollIntervalMs: 120_000,
@@ -82,7 +74,6 @@ describe("scheduling from the run's own result", () => {
     await vi.advanceTimersByTimeAsync(1_000);
     expect(controller.calls).toHaveLength(2);
 
-    // Queue drained: back to the idle poll.
     await controller.settleLast(snapshot({ pendingOutboxCount: 0 }));
     await vi.advanceTimersByTimeAsync(1_500);
     expect(controller.calls).toHaveLength(2);
@@ -91,9 +82,6 @@ describe("scheduling from the run's own result", () => {
   });
 
   it("treats a run the cloud rejected events in as a failure", async () => {
-    // `runPushSync` resolves with state "error" when the request succeeded but
-    // events inside it were rejected. Counting that as success would retry a
-    // permanent validation failure at full poll rate forever.
     const controller = createControllableRuntime();
     const scheduler = createLocalSyncScheduler(controller.runtime, {
       backoffBaseMs: 1_000,
@@ -115,7 +103,6 @@ describe("scheduling from the run's own result", () => {
       lastError: "INVALID_EVENT",
     });
 
-    // Backoff, not the 2s drain interval.
     await vi.advanceTimersByTimeAsync(999);
     expect(controller.calls).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
@@ -125,9 +112,6 @@ describe("scheduling from the run's own result", () => {
   });
 
   it("does not let a local mutation collapse an active failure backoff", async () => {
-    // A technician saving every few seconds through an outage would otherwise
-    // reduce a five-minute backoff to the debounce, repeatedly, and hammer an
-    // endpoint that is already failing.
     const controller = createControllableRuntime();
     const scheduler = createLocalSyncScheduler(controller.runtime, {
       mutationDebounceMs: 100,
@@ -153,8 +137,6 @@ describe("scheduling from the run's own result", () => {
   });
 
   it("still lets a reconnect cut the backoff short", async () => {
-    // A reconnect carries information that the failing condition changed;
-    // a local save does not.
     const controller = createControllableRuntime();
     const scheduler = createLocalSyncScheduler(controller.runtime, {
       backoffBaseMs: 60_000,
@@ -261,7 +243,6 @@ describe("createLocalSyncScheduler", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(controller.calls).toHaveLength(1);
 
-    // Five requests arrive while run #1 is still in flight.
     const pending = [
       scheduler.request("local-mutation"),
       scheduler.request("local-mutation"),
@@ -273,7 +254,6 @@ describe("createLocalSyncScheduler", () => {
     expect(controller.calls).toHaveLength(1);
 
     await controller.settleLast();
-    // Exactly one follow-up run, not five.
     expect(controller.calls).toHaveLength(2);
 
     await controller.settleLast();
@@ -289,7 +269,7 @@ describe("createLocalSyncScheduler", () => {
       backoffBaseMs: 1_000,
       backoffMaxMs: 10_000,
       backoffJitter: 0.5,
-      random: () => 0, // no jitter subtracted: the delay is the ceiling value
+      random: () => 0,
     });
 
     scheduler.start();
@@ -306,7 +286,6 @@ describe("createLocalSyncScheduler", () => {
     expect(controller.calls).toHaveLength(2);
 
     await controller.failLast(new Error("offline"));
-    // Second failure doubles the wait.
     await vi.advanceTimersByTimeAsync(1_999);
     expect(controller.calls).toHaveLength(2);
     await vi.advanceTimersByTimeAsync(1);
@@ -333,7 +312,6 @@ describe("createLocalSyncScheduler", () => {
     }
 
     expect(scheduler.getState().consecutiveFailures).toBeGreaterThanOrEqual(6);
-    // Never waited longer than the ceiling: each 4s advance produced a run.
     expect(controller.calls).toHaveLength(7);
 
     scheduler.stop();

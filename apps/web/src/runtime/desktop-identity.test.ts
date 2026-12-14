@@ -19,8 +19,6 @@ describe('verifyCloudIdentity', () => {
   })
 
   it('is unverified when the request could not be made', async () => {
-    // Offline, DNS failure, proxy down — all the same answer. Failing closed
-    // costs a sign-in; failing open opens another account's records.
     await expect(
       verifyCloudIdentity(async () => {
         throw new Error('Failed to fetch')
@@ -35,7 +33,6 @@ describe('verifyCloudIdentity', () => {
   })
 
   it('does not read around an error that arrives with data', async () => {
-    // A response carrying both is not an affirmation.
     await expect(
       verifyCloudIdentity(async () => ({
         data: { user: { id: 'user-ana' } },
@@ -58,7 +55,6 @@ describe('verifyCloudIdentity', () => {
   })
 
   it('asks for an uncached read exactly once', async () => {
-    // Retrying would risk a cached answer standing in for a fresh one.
     const read = vi.fn(async () => ({
       data: {
         user: { id: 'user-ana' },
@@ -85,8 +81,6 @@ describe('verificationAuthorizes', () => {
   })
 
   it('refuses when the cloud verified a different account', () => {
-    // The requested identity comes from renderer state that can lag an account
-    // change; a session confirming Bruno must not open Ana's database.
     expect(
       verificationAuthorizes(
         { userId: 'user-bruno', activeOrganizationId: 'org-1', verified: true },
@@ -96,8 +90,6 @@ describe('verificationAuthorizes', () => {
   })
 
   it('refuses an organization the session is not acting in', () => {
-    // The only membership proof available here: the server's own active
-    // organization, not one the renderer asked for.
     expect(
       verificationAuthorizes(
         { userId: 'user-ana', activeOrganizationId: 'org-2', verified: true },

@@ -67,7 +67,6 @@ describe('groupResults', () => {
     expect(
       groups.find((group) => group.type === 'job')?.hits.map((h) => h.key),
     ).toEqual(['job:1'])
-    // Taking it out of its group does not make the group look truncated.
     expect(groups.find((group) => group.type === 'job')?.hasMore).toBe(false)
   })
 

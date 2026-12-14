@@ -16,23 +16,6 @@ import {
 } from "./tenant-sql-analyzer";
 import { deriveForeignKeys, ScopedRowTracker } from "./tenant-sql-provenance";
 
-// Test-time tenancy guard for the integration tier.
-//
-// Every SQL statement the app issues against a tenant-scoped table (any table
-// in schema.ts with an organization_id / lab_organization_id column) must carry
-// an organization predicate (SELECT/UPDATE/DELETE) or column (INSERT), or match
-// an entry in tenant-sql-allowlist.ts. A violation fails the test that issued it.
-//
-// How statements are observed: packages/db exposes setQueryObserver (a no-op
-// unless set; installed only here). onQuery sees each statement's SQL text.
-// onAccess runs synchronously whenever code obtains the db (`db.x` / getDb()),
-// while the caller's stack is live: we classify the caller as HARNESS (specs,
-// seeds, truncation under test/) or APP, and tag the async context so the
-// statements that follow are attributed to it. Harness statements are skipped.
-//
-// Modes (env TENANT_SQL_GUARD): "enforce" (default) fails the test, "report"
-// only records (set TENANT_SQL_GUARD_REPORT=<file> for JSON lines), "off".
-
 export type GuardMode = "off" | "report" | "enforce";
 
 export function resolveGuardMode(
@@ -49,7 +32,6 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
 const FRAME = /\(?((?:file:\/\/)?\/[^():]+|node:[^():]+):(\d+):\d+\)?\s*$/;
 
-/** Repo-relative `path:line` of every non-node frame, innermost first. */
 function frameSites(stack: string): string[] {
   const files: string[] = [];
   for (const line of stack.split("\n").slice(1)) {
@@ -79,7 +61,6 @@ function classify(stack: string): Label {
   const sites = frameSites(stack).filter(
     (site) =>
       !SKIPPED_FRAMES.some((skipped) => site.includes(skipped)) &&
-      // drizzle re-enters the db proxy from its own builders (`this.session`).
       !site.includes("/drizzle-orm/"),
   );
   const frames = sites.map((site) => site.replace(/:\d+$/, ""));
@@ -123,7 +104,6 @@ type Counters = {
   viaScopedRead: number;
   findings: number;
   allowlisted: Partial<Record<AllowCategory, number>>;
-  /** Hits per allowlist entry (`file#index`) — spots stale entries. */
   allowHits: Record<string, number>;
 };
 
@@ -148,11 +128,6 @@ type GuardHandle = {
 
 let activeGuard: GuardHandle | null = null;
 
-/**
- * Self-test hooks (tenant-sql-guard.int.spec.ts): run `fn` as if its statements
- * were issued by application code, and take the violations it produced so the
- * enforcing afterEach does not fail the self-test itself.
- */
 export function tenantSqlGuardForTests(): GuardHandle {
   if (!activeGuard) throw new Error("tenant SQL guard is not installed");
   return activeGuard;
@@ -183,8 +158,6 @@ export function installTenantSqlGuard(): void {
       Error.captureStackTrace(holder);
       Error.stackTraceLimit = limit;
       const label = forced ?? classify(holder.stack ?? "");
-      // Drizzle re-enters the proxy from microtasks (`this.session`) with no
-      // user frame on the stack: keep the tag set by the original call site.
       if (label.frames.length > 0) context.enterWith(label);
     },
     onQuery(query, params) {
@@ -208,15 +181,11 @@ export function installTenantSqlGuard(): void {
       const sql = normalizeSql(query);
       const caller = label?.frames[0] ?? "(untagged)";
       for (const finding of analysis.findings) {
-        // By-PK / by-FK access to a row an org-scoped read returned earlier in
-        // this test (see tenant-sql-provenance.ts).
         if (
           finding.reason === "no-org-predicate" &&
           tracker.covers(query, params, finding.tables)
         ) {
           counters.viaScopedRead += 1;
-          // Rows reached through a scoped parent are themselves in scope
-          // (a child fetched by id, then updated by id).
           tracker.record(query, params, finding.tables);
           continue;
         }

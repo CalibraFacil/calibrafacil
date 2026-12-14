@@ -1,16 +1,3 @@
-// Permanently refused events get their own outbox state (`dead`) instead of
-// staying `failed` with no next attempt, which kept them eligible on every
-// cycle and let ~50 of them crowd newer work out of the push page.
-//
-// - `error_code`: the cloud's rejection code, kept apart from the message.
-// - `dead_at` / `discarded_at`: when the event was declared dead, and when a
-//   person discarded it (the row stays as the local audit trace).
-//
-// Older builds recorded every cloud rejection as `failed` with a NULL next
-// attempt and `last_error = '<CODE>: <reason>'`. Those rows are classified by
-// that stored code: permanent codes become `dead`; the rest keep retrying. The list
-// is frozen here, as the permanent codes stood when this migration was last
-// edited; a migration never follows the live table.
 const permanentCodes = [
   "UNSUPPORTED_SYNC_OPERATION",
   "STATUS_PAYLOAD_MISMATCH",

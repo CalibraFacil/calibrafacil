@@ -1,12 +1,3 @@
-/**
- * CAPA verification independence.
- *
- * The API refuses a verifier tied to the CAPA (its owner now or ever, or whoever
- * implemented it) with 403 `self_approval_blocked`. When that person is also the
- * laboratory's only eligible verifier, the refusal carries
- * `details.independence_waiver_available: true`: they may resend the verification
- * with a written justification.
- */
 export function isIndependenceWaiverOffered(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false
   const payload: unknown = Reflect.get(error, 'payload')

@@ -6,10 +6,6 @@ import { forOrg, forOrgs, type OrgExecutor } from "./for-org";
 import { ORGANIZATION_SETTING } from "./rls-sql";
 import * as schema from "./schema";
 
-// A connection-less executor whose `transaction` runs the callback on a fake
-// `tx` that records what it executes. The real-database behaviour (the setting
-// reaching Postgres, and being gone after the transaction) is covered by
-// apps/api/src/lib/rls-policies.int.spec.ts.
 const mock = drizzle.mock({ schema });
 const ORG = "lab-a";
 const dialect = new PgDialect();
@@ -53,7 +49,6 @@ describe("forOrg: the organization setting of a transaction", () => {
     const [first] = log;
     expect(first?.text).toContain("set_config(");
     expect(first?.text).toContain(`'${ORGANIZATION_SETTING}'`);
-    // The third argument is `true`: is_local, so it ends with the transaction.
     expect(first?.text).toMatch(
       /set_config\('calibra\.organization_id', \$\d+, true\)/,
     );
@@ -69,7 +64,6 @@ describe("forOrg: the organization setting of a transaction", () => {
     await outer.transaction(async () => {});
     const texts = log.map((entry) => entry.text);
     expect(texts.length).toBeGreaterThanOrEqual(2);
-    // The last statement puts the previous value back.
     const last = log.at(-1);
     expect(last?.text).toMatch(
       /set_config\('calibra\.organization_id', \$\d+, true\)/,

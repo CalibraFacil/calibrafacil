@@ -39,8 +39,6 @@ export type LocalAssetsListData = {
     lastCalibrationDate: string | null;
     nextCalibrationDate: string | null;
     comments: string | null;
-    // Legal-metrology TRACK 2 (mirrors the cloud `asset` columns). `regulatedInterval`
-    // is the structured period (stored loosely like `specifications`).
     metrologyRegime: MetrologyRegime;
     regulatedInterval: Record<string, unknown> | null;
     nextLegalVerificationDate: string | null;
@@ -712,9 +710,6 @@ function parseJson(value: string | null) {
   }
 }
 
-// Parse a stored JSON object column (e.g. `regulated_interval`) back into a plain
-// record, mirroring the cloud column's `Record<string, unknown>` shape. Non-objects
-// (and arrays / parse failures) collapse to null so the round-trip stays well-typed.
 function parseRecord(value: string | null): Record<string, unknown> | null {
   const parsed = parseJson(value);
   if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {

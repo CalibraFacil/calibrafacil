@@ -1,17 +1,3 @@
-/**
- * The SPC handlers spc.int.spec.ts does not reach (ISO/IEC 17025 §7.7.1): PUT and
- * DELETE /charts/:id, GET /readings, DELETE /readings/:id. Success paths and the
- * cross-laboratory negatives, run as the owner here and as `calibra_app` by
- * `pnpm --filter @calibra-facil/api rls:shadow-report`.
- *
- *   REQ-18D-SPC-A  PUT /charts/:id changes the chart type, re-evaluates it and audits.
- *   REQ-18D-SPC-B  DELETE /charts/:id removes the chart and leaves the "delete" audit row.
- *   REQ-18D-SPC-C  GET /readings lists the lab's chronological readings of a standard;
- *                  lab B's standard id in lab A's session lists nothing.
- *   REQ-18D-SPC-D  DELETE /readings/:id removes the reading and re-evaluates the chart.
- *   REQ-18D-SPC-E  Lab B's chart / reading ids in lab A's session are a 404 and lab B's
- *                  rows are untouched.
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";

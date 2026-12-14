@@ -61,9 +61,6 @@ function getServiceOrderCommercialDate(
   payload: IntegrationServiceOrderPayload,
   timeZone: string | undefined,
 ) {
-  // The sale is dated by the laboratory's calendar day. The instants are UTC,
-  // so slicing them (or "now") would date a sale approved after 21:00 in
-  // Sao Paulo the following day.
   for (const candidate of [
     payload.approvedAt,
     payload.performedAt,

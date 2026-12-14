@@ -15,12 +15,6 @@ import {
 
 type NextStepInput = Parameters<typeof buildServiceOrderNextStep>[0]
 
-/**
- * The `service_order` permission each stage's command needs, and what a role
- * without it reads instead of the button. Quotes are an owner/admin command
- * (`quote_create`, and `quote_approve_manually` while the customer decides):
- * an operator's row says so (spec §2.4).
- */
 const STAGE_COMMAND: Record<
   WorkflowTabValue,
   {
@@ -48,12 +42,6 @@ const STAGE_COMMAND: Record<
   },
 }
 
-/**
- * The next step of a service order for the peek: the detail page's own step
- * (`buildServiceOrderNextStep`), with its button only for a role that holds
- * the stage's permission. The button opens the order on that stage; the
- * command runs there.
- */
 export function serviceOrderPeekNextStep(
   order: NextStepInput,
   can: PeekCan,

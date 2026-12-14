@@ -42,24 +42,15 @@ import {
 import { useDebouncedCallback } from './use-debounced-callback'
 import { useFederatedSearch } from './use-federated-search'
 
-/** Rows asked of each register in "Tudo" (and shown, five a group). */
 const OVERVIEW_LIMIT = 10
 const OVERVIEW_CAP = 5
-/** Rows asked of the one register of a type's tab: the most the API returns in a page here. */
 const TAB_LIMIT = 25
 
 type TabValue = 'all' | SearchType
 
 export type SearchPageProps = {
-  /** What was searched (the `q` of the URL). */
   q: string
-  /** The tab (the `type` of the URL); all types when absent. */
   type: SearchType | undefined
-  /**
-   * Sets the URL: the route adapter navigates. `replace` is true while
-   * typing (one history entry for the whole search) and false for a tab, so
-   * Back returns to the previous tab.
-   */
   onChange: (next: {
     q: string
     type: SearchType | undefined
@@ -119,8 +110,6 @@ function ResultRow({
         label={t`Ações de ${title}`}
         primaryId="open"
         trigger={
-          // Quiet until the row is hovered or focused; always there on touch
-          // and while its menu is open.
           <Button
             aria-label={t`Ações de ${title}`}
             className="text-muted-foreground opacity-0 transition-opacity focus-visible:opacity-100 group-focus-within/result:opacity-100 group-hover/result:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
@@ -146,11 +135,6 @@ function RowsSkeleton() {
   )
 }
 
-/**
- * The results page (`/dashboard/search`, "Ver todos" of the palette): the same
- * registers, ranking and actions as ⌘K, with a tab per type. The URL holds the
- * query and the tab, so a result list can be shared and reloaded.
- */
 export function SearchPage({ q, type, onChange }: SearchPageProps) {
   const router = useRouter()
   const role = useCurrentRole()
@@ -160,8 +144,6 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
   const scope = resolveSearchScope({ can, offline })
   const notice = offline ? offlineSearchNotice(scope) : null
 
-  // The input is the user's until the URL catches up; a change that did not
-  // come from this input (a new search from ⌘K) replaces it.
   const [draft, setDraft] = useState(q)
   const [seenQ, setSeenQ] = useState(q)
   const [committed, setCommitted] = useState(q)
@@ -202,9 +184,6 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
     (sum, entry) => sum + (counts[entry]?.total ?? 0),
     0,
   )
-  // A count that is only a lower bound (certificates are found among the
-  // calibrations read) is said as "n+" in the text and left off the chips: a
-  // chip must not promise a number the tab then contradicts.
   const totalPartial = scope.types.some((entry) => counts[entry]?.partial)
   const resultCount = formatSearchCount(totalFound, totalPartial)
   const resultsLabel =
@@ -228,11 +207,8 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
       })),
   ]
 
-  // A tab is a new place in the history (Back returns to the previous tab);
-  // typing replaces, so one search is one entry.
   const setTab = (next: TabValue) =>
     onChange({ q, type: next === 'all' ? undefined : next, replace: false })
-  // "Ver todos" of a group: the register's own list when it has one.
   const seeAllOf = (group: SearchGroup) => {
     if (group.listPath === null) setTab(group.type)
     else void router.navigate({ href: seeAllHref(group, q) })
@@ -250,8 +226,6 @@ export function SearchPage({ q, type, onChange }: SearchPageProps) {
           { [tab]: tabSearch.byType[tab] },
           { query: q, cap: TAB_LIMIT, promoteExact: false },
         ).groups[0]?.hits ?? [])
-  // The tab asks for more rows than the overview: its own answer, once
-  // there, is the one to count by.
   const tabResult = tab === 'all' ? undefined : tabSearch.byType[tab]
   const tabTotal =
     tab === 'all' ? 0 : (tabResult?.total ?? counts[tab]?.total ?? 0)

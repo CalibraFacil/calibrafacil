@@ -13,13 +13,6 @@ import {
   type MethodDiagnostic,
 } from "@calibra-facil/method-definition";
 
-/**
- * The official execution of a job's frozen compiled method: the ONE place the
- * server recomputes `results` from `data`. The submit/execute command runs it
- * for every caller (cloud routes, public API, desktop sync); no caller's own
- * `results` is ever stored.
- */
-
 function executionDiagnostic(
   code: string,
   message: string,
@@ -28,12 +21,6 @@ function executionDiagnostic(
   return { code, severity: "error", message, path };
 }
 
-/**
- * Why the frozen compiled method could not be used. `snapshot_required` and
- * `snapshot_invalid` mean the job carries no usable compiled method;
- * `snapshot_mismatch` means its fingerprints disagree with the job's own
- * metadata. Transports map these to their own wording and codes.
- */
 export type CompiledSnapshotFailureKind =
   | "snapshot_required"
   | "snapshot_invalid"
@@ -159,13 +146,6 @@ type OfficialExecutionOutcome =
       diagnostics: MethodDiagnostic[];
     };
 
-/**
- * Run the job's frozen compiled method over its data. With `requireSuccess`
- * false (a draft save) a failed or partial execution still yields the outputs
- * and diagnostics it produced, so the worksheet keeps saving while it is
- * incomplete; a submit requires success. A job with no usable compiled method
- * is refused either way.
- */
 export function executeOfficialCompiledSnapshot(params: {
   methodSnapshot: MethodSnapshot;
   data: Record<string, unknown>;

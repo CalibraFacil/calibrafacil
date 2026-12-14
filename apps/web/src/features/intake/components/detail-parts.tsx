@@ -8,7 +8,6 @@ import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StageTracker, type Stage } from '@calibra-facil/ui/stage-tracker'
 
-/** The pane's top row: what the record is, back (phone), and "Abrir". */
 export function IntakeDetailHeader({
   back,
   kindLabel,
@@ -18,7 +17,6 @@ export function IntakeDetailHeader({
   back?: ReactNode
   kindLabel: string
   openLabel: string
-  /** A router `<Link />` to the record page. */
   open: ReactElement
 }) {
   return (
@@ -35,7 +33,6 @@ export function IntakeDetailHeader({
   )
 }
 
-/** A titled block of the pane (sentence-case muted heading, no card). */
 export function DetailSection({
   title,
   children,
@@ -54,10 +51,6 @@ export function DetailSection({
   )
 }
 
-/**
- * The machine's stages with the next-step sentence: the full tracker where
- * the pane is wide, the compact bar on a phone.
- */
 export function StageBlock({
   label,
   stages,
@@ -87,12 +80,10 @@ export function StageBlock({
   )
 }
 
-/** The record moved out of the lane on screen (after a command, or from a link). */
 export function LaneMovedNote({
   lane,
   onShowLane,
 }: {
-  /** The lane it is in now, or null when it left Entrada. */
   lane: string | null
   onShowLane?: () => void
 }) {

@@ -15,7 +15,6 @@ describe("UpdateOrganizationProfileSchema", () => {
     expect(parsed.accreditationBody).toBeNull();
     expect(parsed.website).toBeNull();
     expect(parsed.accreditationActive).toBe(true);
-    // Absent: the route leaves the stored value as it is.
     expect(parsed.accreditationNumber).toBeUndefined();
     expect(parsed.street).toBeUndefined();
   });

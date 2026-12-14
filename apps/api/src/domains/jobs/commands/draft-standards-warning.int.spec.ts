@@ -1,21 +1,3 @@
-/**
- * draft-standards-warning.int.spec.ts: a standard that went stale mid-job must
- * not make every autosave fail and lose the readings.
- *
- * A draft save (`POST /jobs/:id/execute`, `POST /v2/jobs/:id/results`, the
- * desktop's `save_local_execution`) runs the one standards judgement. The save
- * accepts a standard that is ALREADY in the job's saved snapshot even when it
- * has since become inactive, deleted or expired, and answers a structured
- * warning; a standard the save ADDS is still refused; the submit stays the
- * hard gate. Every rule runs against a real Postgres and the real RBAC /
- * API-key / sync middleware, on each entry point it applies to.
- *
- *   REQ-P111-1  adding (or swapping in) an invalid standard is refused
- *   REQ-P111-2  re-sending an already-saved standard that went stale is accepted, with a warning
- *   REQ-P111-3  the submit still refuses any invalid standard
- *   REQ-P111-5  the public API answers the same `warnings`
- */
-
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
@@ -126,7 +108,6 @@ async function addStandard(
 
 type Standard = Awaited<ReturnType<typeof addStandard>>;
 
-/** The ways a standard that was valid when picked stops being valid. */
 const STALE = {
   inactive: {
     reason: "standard_inactive",
@@ -154,7 +135,6 @@ const STALE = {
   },
 } as const;
 
-/** The ways a standard of the saved snapshot stops being reachable at all. */
 const UNREACHABLE = {
   "out of the unit scope": async (world: World, standard: Standard) => {
     const [unit] = await withStatusRepair((tx) =>
@@ -179,7 +159,6 @@ const UNREACHABLE = {
   },
 } as const;
 
-/** The desktop sync's refusal vocabulary for each cloud code. */
 const DESKTOP_REFUSAL = {
   standard_expired: "STANDARD_EXPIRED",
   standard_inactive: "STANDARD_NOT_ACTIVE",
@@ -188,9 +167,7 @@ const DESKTOP_REFUSAL = {
 
 type Outcome = {
   status: number;
-  /** The refusal's stable code, when there is one. */
   code?: string;
-  /** The `warnings` of an accepted save. */
   warnings?: unknown;
 };
 
@@ -319,8 +296,6 @@ describe.each([cloud, publicApi])(
         expect(
           await entry.save(world, { standardIds: [standard.id] }),
         ).toMatchObject({ status: 200 });
-        // A value a re-read of the standards table would never produce, so
-        // only the saved entry itself can explain it afterwards.
         const savedSnapshot = (
           (await jobRow(world.jobId)).standardsSnapshot ?? []
         ).map((entryOfJob) => ({
@@ -345,8 +320,6 @@ describe.each([cloud, publicApi])(
         ]);
         const after = await jobRow(world.jobId);
         expect(after.data).toMatchObject({ indication: "11" });
-        // The entry the technician picked is kept as frozen, not re-read from
-        // the record that is no longer valid.
         expect(after.standardsSnapshot).toEqual(savedSnapshot);
         expect(after.standardsSnapshot?.[0]?.calibratedBy).toBe(
           "SENTINEL-FROZEN-ENTRY",
@@ -407,13 +380,11 @@ describe.each([cloud, publicApi])(
         const kept = await addStandard(world);
         await entry.save(world, { standardIds: [kept.id] });
         await STALE.expired.apply(kept);
-        // The stale standard alone is accepted (REQ-P111-2) ...
         expect(
           await entry.save(world, { standardIds: [kept.id] }),
         ).toMatchObject({ status: 200 });
         const before = await jobRow(world.jobId);
         const auditBefore = await auditCount(world.jobId);
-        // ... but a standard the save adds must be valid.
         const added = await addStandard(world);
         await stale.apply(added);
 
@@ -471,7 +442,6 @@ describe.each([cloud, publicApi])(
       async (_name, stale) => {
         const world = await seedWorld();
         const standard = await addStandard(world);
-        // Save A names it, save B drops it ...
         expect(
           await entry.save(world, { standardIds: [standard.id] }),
         ).toMatchObject({ status: 200 });
@@ -485,7 +455,6 @@ describe.each([cloud, publicApi])(
         const before = await jobRow(world.jobId);
         const auditBefore = await auditCount(world.jobId);
 
-        // ... save C adds it back: it is not in the saved snapshot any more.
         const outcome = await entry.save(world, {
           standardIds: [standard.id],
           data: SECOND_READING,
@@ -529,7 +498,6 @@ describe.each([cloud, publicApi])(
         const standard = await addStandard(world);
         await entry.save(world, { standardIds: [standard.id] });
         await stale.apply(standard);
-        // The draft keeps saving ...
         expect(
           await entry.save(world, {
             standardIds: [standard.id],
@@ -539,7 +507,6 @@ describe.each([cloud, publicApi])(
         const before = await jobRow(world.jobId);
         const auditBefore = await auditCount(world.jobId);
 
-        // ... the submit does not.
         for (const named of [undefined, [standard.id]]) {
           const outcome = await entry.submit(world, named);
           expect(outcome.code).toBe(stale.reason);
@@ -577,8 +544,6 @@ describe("the warning is part of the saved job's audit trail (REQ-P111-2)", () =
   });
 });
 
-// The desktop applies a draft through the same command: it must not refuse in
-// the cloud what the desktop's own store accepted under the same rule.
 describe("desktop sync apply of a draft save (REQ-P111-1, REQ-P111-2, REQ-P111-3)", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -671,7 +636,6 @@ describe("desktop sync apply of a draft save (REQ-P111-1, REQ-P111-2, REQ-P111-3
     await STALE.expired.apply(standard);
 
     const outcome = await push(world, "save_local_execution", [
-      // What the desktop sends differs from the cloud's saved entry.
       {
         ...frozenEntry(standard, addCalendarDays(labToday(), 90)),
         name: "Forjado pelo cliente",
@@ -688,7 +652,6 @@ describe("desktop sync apply of a draft save (REQ-P111-1, REQ-P111-2, REQ-P111-3
     "REQ-P111-2 [HIGH RISK]: a desktop draft whose standard was picked offline and became %s before the first sync is applied; the stored entry comes from the cloud's own record, never from the desktop's content",
     async (_name, stale) => {
       const world = await seedWorld();
-      // The cloud's saved snapshot has never heard of it.
       const standard = await addStandard(world, { name: "Massa da nuvem" });
       await stale.apply(standard);
       const [cloudRow] = await db
@@ -698,7 +661,6 @@ describe("desktop sync apply of a draft save (REQ-P111-1, REQ-P111-2, REQ-P111-3
       expect((await jobRow(world.jobId)).standardsSnapshot ?? null).toBeNull();
 
       const outcome = await push(world, "save_local_execution", [
-        // The desktop claims a certificate valid for 90 more days.
         {
           ...frozenEntry(standard, addCalendarDays(labToday(), 90)),
           name: "Forjado pelo cliente",
@@ -721,7 +683,6 @@ describe("desktop sync apply of a draft save (REQ-P111-1, REQ-P111-2, REQ-P111-3
       expect(new Date(stored?.nextCalibrationDate ?? 0)).toEqual(
         cloudRow?.nextCalibrationDate,
       );
-      // The cloud's judgement is what the audit trail records.
       const audit = await db
         .select({ changes: jobAuditLog.changes })
         .from(jobAuditLog)
@@ -754,7 +715,6 @@ describe("desktop sync apply of a draft save (REQ-P111-1, REQ-P111-2, REQ-P111-3
       .from(referenceStandard)
       .where(eq(referenceStandard.id, stale.id));
     expect(stored[0]?.certificateNumber).toBe(staleRow?.certificateNumber);
-    // Valid ids keep today's behaviour: the frozen entry is stored as sent.
     expect(stored[1]?.certificateNumber).toBe("CERT-FROZEN");
     const audit = await db
       .select({ changes: jobAuditLog.changes })

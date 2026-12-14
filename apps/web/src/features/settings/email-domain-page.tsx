@@ -49,11 +49,6 @@ const STATUS = (): Record<Status, { label: string; tone: SignalTone }> => ({
 const PAGE_TITLE = msg`Domínio de e-mail`
 const PAGE_DESCRIPTION = msg`Envie os e-mails de OS, orçamentos e portal a partir do domínio do laboratório. Você publica alguns registros de DNS e pronto, sem criar conta em outro serviço. Sem configuração, tudo sai do remetente padrão da plataforma.`
 
-/**
- * One step is current at a time: publishing the records and verifying them are
- * one step ("Publicar e verificar"), since the page cannot tell the two apart
- * (it only knows whether the provider has confirmed the records).
- */
 export function setupSteps(status: Status): ReadonlyArray<SetupStep> {
   const reached: Record<Status, number> = {
     not_configured: 0,
@@ -146,7 +141,6 @@ export function EmailDomainSettingsPage() {
         error instanceof Error ? error.message : t`Falha ao verificar domínio`,
       )
     },
-    // Whatever the outcome, the per-record states and the last check time moved.
     onSettled: refresh,
   })
 
@@ -218,8 +212,6 @@ export function EmailDomainSettingsPage() {
     : true
   const canActivate = payload.statusSummary.canActivate
 
-  // While the provider has not confirmed the records, publishing them is what
-  // the person has to do next: the DNS records come before the sender form.
   const dnsFirst = dnsRecords.length > 0 && status === 'waiting_verification'
   const senderSection = (
     <>

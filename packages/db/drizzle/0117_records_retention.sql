@@ -1,22 +1,3 @@
--- Retention of regulated records (decision Q16): 10 years minimum for technical
--- records, certificates, audit and event logs, configurable per organization,
--- never below 5 years. docs/architecture/records-retention.md is the inventory.
---
---   1. organization gains the retention / soft-delete / legal-hold columns.
---   2. Every foreign key that cascaded a delete into evidence becomes RESTRICT
---      (the list below is checked against schema.ts by records-retention.test.ts):
---      deleting an organization, customer, asset, unit or reference standard that
---      still has records is refused instead of erasing them. Owned parts of an
---      evidence aggregate (an invoice line, a service-order attachment) keep their
---      cascade to their owner; SET NULL on actor columns stays.
---   3. The DELETE guard, the CHECKs and calibra_retain_until (shared with
---      sql/schema-extras.sql, which builds new databases).
---
--- Idempotent, because this project applies migration DDL by hand and the drizzle
--- bookkeeping table lags behind it. Constraint names are looked up, not
--- hard-coded: Postgres truncated them and they differ between databases built
--- from the migration chain and from schema.ts. Existing rows already satisfy
--- every foreign key, so re-adding them as RESTRICT cannot fail on existing data.
 ALTER TABLE "organization" ADD COLUMN IF NOT EXISTS "deleted_at" timestamp;
 --> statement-breakpoint
 ALTER TABLE "organization" ADD COLUMN IF NOT EXISTS "deleted_by" text;
@@ -118,20 +99,6 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- Records retention (migration 0117, decision Q16).
---
--- A LAB organization is never hard-deleted by accident:
---   * organization.retention_years is the retention period of the organization's
---     regulated records, never below 5 years;
---   * a soft-deleted organization (deleted_at) must be SUSPENDED, so the existing
---     tenant-lifecycle gate in requireOrganization locks everybody out;
---   * DELETE of a LAB organization raises unless the transaction opted in with
---     `SET LOCAL calibra.allow_org_purge = 'on'` (the records purge job, and the
---     cleanup of a just-created organization that holds no records) or with the
---     seed escape hatch `calibra.allow_audit_rewrite` of migration 0115. Both
---     are conventions for application code, not a security boundary.
---   * calibra_retain_until(org, record_date) is the date a record of that
---     organization may first be purged: record_date + retention_years.
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_retention_years_min;
 --> statement-breakpoint
 ALTER TABLE organization

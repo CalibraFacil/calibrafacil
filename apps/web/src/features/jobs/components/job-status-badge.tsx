@@ -29,7 +29,6 @@ function LoadingDots() {
   )
 }
 
-/** A job's status pill; a certificate being rendered pulses with animated dots. */
 export function JobStatusBadge({
   status,
   className,

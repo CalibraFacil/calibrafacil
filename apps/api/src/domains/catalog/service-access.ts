@@ -9,11 +9,6 @@ import type { MemberData } from "../../middleware/permission";
 import { invalid, notFound } from "../../lib/domain-errors";
 import { buildUnitScopeCondition } from "../../lib/units";
 
-/**
- * The id of the service in the member's unit scope that a route parameter names
- * (numeric id, name or route slug), or null when none matches. `o` is the
- * caller's org-bound transaction (row-level security).
- */
 async function resolveServiceRouteId(
   identifier: string,
   member: MemberData,
@@ -59,7 +54,6 @@ async function resolveServiceRouteId(
   return match?.id ?? null;
 }
 
-/** The id a route parameter names; throws 400 for an unreadable identifier. */
 export async function requireServiceRouteId(
   identifier: string,
   member: MemberData,
@@ -70,10 +64,6 @@ export async function requireServiceRouteId(
   return id;
 }
 
-/**
- * The service in the member's unit scope that a route parameter names, whole
- * row. Throws 400 for an unreadable identifier and 404 when it is not in scope.
- */
 export async function requireLabService(
   identifier: string,
   member: MemberData,

@@ -22,8 +22,6 @@ describe("useFleetAssets", () => {
   const fetchMock = vi.fn();
   let queryClient: QueryClient;
   let pending: Array<PendingRequest>;
-  // The wrapper re-renders on every `rerender`, so switching this value
-  // switches the organization the way the sidebar switcher does.
   let activeOrganization: string;
 
   function Wrapper({ children }: { children: ReactNode }) {

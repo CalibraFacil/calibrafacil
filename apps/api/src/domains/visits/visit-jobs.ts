@@ -25,10 +25,6 @@ type GuardError = {
 };
 type GuardResult = GuardOk | GuardError;
 
-/**
- * REQ-VISITJOB-003: Guard that the visit is in PROPOSED status before adding a job.
- * Returns a typed error result when the visit is not PROPOSED.
- */
 export function canAddJobToVisit(visit: VisitLike): GuardResult {
   if (visit.status !== "PROPOSED") {
     return {
@@ -41,10 +37,6 @@ export function canAddJobToVisit(visit: VisitLike): GuardResult {
   return { ok: true };
 }
 
-/**
- * REQ-VISITJOB-004: Guard that the asset belongs to the visit's customer.
- * Returns a typed error result when the asset's customer does not match.
- */
 export function assertAssetBelongsToVisitCustomer(
   asset: AssetLike,
   visit: VisitLike,
@@ -60,10 +52,6 @@ export function assertAssetBelongsToVisitCustomer(
   return { ok: true };
 }
 
-/**
- * REQ-VISITJOB-006,007,008,009: Guards for the remove-job operation.
- * Checks visit status, job ownership, and job status before canceling.
- */
 export function resolveVisitJobRemoval({
   visitStatus,
   job,
@@ -73,7 +61,6 @@ export function resolveVisitJobRemoval({
   job: JobLike | null;
   visitId: number;
 }): GuardResult {
-  // REQ-VISITJOB-008: non-PROPOSED visit → 409
   if (visitStatus !== "PROPOSED") {
     return {
       ok: false,
@@ -83,7 +70,6 @@ export function resolveVisitJobRemoval({
     };
   }
 
-  // REQ-VISITJOB-009: job not found or belongs to different visit → 404
   if (!job || job.visitId !== visitId) {
     return {
       ok: false,
@@ -93,7 +79,6 @@ export function resolveVisitJobRemoval({
     };
   }
 
-  // REQ-VISITJOB-007: job is not in DRAFT status → 409
   if (job.status !== "DRAFT") {
     return {
       ok: false,
@@ -106,7 +91,6 @@ export function resolveVisitJobRemoval({
   return { ok: true };
 }
 
-/** Throws a refused guard as the domain error `app.onError` renders. */
 export function assertGuard(guard: GuardResult): void {
   if (!guard.ok) {
     throw new DomainError({

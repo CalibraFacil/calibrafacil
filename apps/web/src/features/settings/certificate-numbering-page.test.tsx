@@ -119,11 +119,9 @@ describe('CertificateNumberingSettingsPage', () => {
       name: 'Principal',
       updatedAt: '2026-02-02T00:00:00.000Z',
     }
-    // What the refetch after the save reads back.
     mocks.get.mockResolvedValue({ ...PROFILE, profile: saved })
     finish({ message: 'ok', profile: saved })
     await waitFor(() => expect(name.hasAttribute('readonly')).toBe(false))
-    // The same input, not a remounted one, and nothing left unsaved.
     expect(screen.getByLabelText('Nome do perfil')).toBe(name)
     expect(name).toHaveProperty('value', 'Principal')
     expect(screen.queryByText('Alterações não salvas')).toBeNull()

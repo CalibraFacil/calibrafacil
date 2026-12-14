@@ -13,11 +13,6 @@ type DesktopUpdaterOptions = {
   getSyncStatus: () => Promise<SyncStatusSnapshot>;
   getLocalDiagnostics: () => Promise<LocalDiagnostics | null>;
   beforeInstall: () => void;
-  /**
-   * Start with this version already downloaded. Set only by the smoke scripts
-   * (through the desktop configuration), so they can reach the install gate
-   * without a release server.
-   */
   smokeDownloadedVersion?: string | null;
   onStateChange?: (state: DesktopUpdateState) => void;
 };

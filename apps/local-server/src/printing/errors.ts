@@ -1,4 +1,3 @@
-/** A printer transport failure with a stable machine code + a pt-BR message. */
 export class PrinterTransportError extends Error {
   readonly code: string;
 

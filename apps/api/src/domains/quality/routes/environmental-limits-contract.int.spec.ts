@@ -1,14 +1,3 @@
-/**
- * environmental-limits-contract.int.spec.ts: P2-15 REQ-TC-1. The environmental
- * limits endpoints' REAL responses (real handlers, real middleware, real
- * Postgres) must parse with the response schemas of the `environmentalLimitEndpoints`
- * definitions in `@calibra-facil/contracts` that the client SDK validates against
- * and the desktop local-server mirrors.
- *
- * Covered: GET /, GET /effective/:assetTypeId (unit default, asset-type
- * override, nothing configured), PUT / and DELETE /:id.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { environmentalLimitEndpoints } from "@calibra-facil/contracts";
@@ -30,7 +19,6 @@ const NO_LIMITS = {
   pressureMax: null,
 };
 
-/** Parses with the contract schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,
@@ -116,7 +104,6 @@ describe("environmental-limits endpoints: real responses honor the contract sche
       .returning({ id: assetType.id });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    // Nothing configured yet.
     const none = await parsedBody(
       await environmentalLimitsRouter.request(`/effective/${type?.id}`),
       environmentalLimitEndpoints.effective.response,
@@ -138,14 +125,12 @@ describe("environmental-limits endpoints: real responses honor the contract sche
     expect(override.source).toBe("asset_type");
     expect(override.limits?.temperatureMax).toBe(23);
 
-    // The other type still falls back to the unit default.
     const otherType = await parsedBody(
       await environmentalLimitsRouter.request(`/effective/${other?.id}`),
       environmentalLimitEndpoints.effective.response,
     );
     expect(otherType.source).toBe("unit_default");
 
-    // The asset type id is a numeric path parameter, refused before the handler.
     expect(
       (await environmentalLimitsRouter.request("/effective/abc")).status,
     ).toBe(400);

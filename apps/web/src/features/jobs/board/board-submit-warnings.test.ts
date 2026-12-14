@@ -133,9 +133,6 @@ describe('savedStandardWarnings (the standards the submit would refuse)', () => 
 })
 
 describe('savedStandardWarnings agrees with the server judgement', () => {
-  // The board cannot import `judgeExecutionStandards` (the schemas barrel
-  // would pull it into the initial chunk), so this holds the two together:
-  // for every date, a standard warns exactly when the submit would refuse it.
   const DAYS = [
     '2026-11-29',
     '2026-11-30',
@@ -146,9 +143,9 @@ describe('savedStandardWarnings agrees with the server judgement', () => {
   ]
   const PERFORMED = [
     null,
-    new Date('2026-11-30T02:30:00.000Z'), // 29/11 23:30 in São Paulo
+    new Date('2026-11-30T02:30:00.000Z'),
     new Date('2026-11-30T15:00:00.000Z'),
-    new Date('2026-12-01T02:59:00.000Z'), // still 30/11 in São Paulo
+    new Date('2026-12-01T02:59:00.000Z'),
     new Date('2026-12-01T03:10:00.000Z'),
     new Date('2026-12-10T12:00:00.000Z'),
   ]
@@ -189,7 +186,6 @@ describe('savedStandardWarnings agrees with the server judgement', () => {
         }
       }
     }
-    // A standard the list does not hold is "not found" for the server.
     expect(
       judgeExecutionStandards(
         { standardIds: [9], performedAt: NOW, today: NOW, mode: 'cloud' },
@@ -269,7 +265,6 @@ describe('submitChecklist', () => {
       state: 'neutral',
       fact: 'sem limites definidos',
     })
-    // A method without acceptance criteria is not "criteria ok".
     expect(checks.find((check) => check.id === 'criteria')).toMatchObject({
       state: 'neutral',
       fact: 'sem critérios definidos',

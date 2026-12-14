@@ -1,24 +1,3 @@
-/**
- * The commit-ordered pull (protocol 3): what `GET /api/sync/pull?protocolVersion=3`
- * answers. docs/architecture/sync-change-seq.md has the design and the argument for
- * why it cannot skip a row; the short version:
- *
- *   - Triggers append to `sync_change_log` in the writer's own transaction, stamping the
- *     entry with that transaction's id (`xid`, xid8).
- *   - A page is read in ONE statement: the entries after the cursor, in `(xid, seq)`
- *     order, whose `xid` is below `pg_snapshot_xmin(pg_current_snapshot())`: the oldest
- *     transaction id still in flight. Every transaction below it has finished, so every
- *     entry it will ever write is already visible: nothing can appear later behind the
- *     cursor. A transaction at or above it is not served yet (not even a committed one,
- *     it could sit behind an in-flight neighbour).
- *   - When the page reaches the end of what is servable the cursor becomes `(xmin, 0)`:
- *     everything below `xmin` is covered, including the entries the desktop's unit scope
- *     filtered out, so a narrow scope does not rescan them on every pull.
- *   - The log only says WHICH rows to look at again. The event carries the row as it is
- *     NOW (one event per row however many times it changed), or a delete when the row is
- *     gone, soft-deleted, or no longer in the desktop's scope (another unit, no longer
- *     published).
- */
 import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 import {
   organization,
@@ -78,12 +57,6 @@ export async function pullChangeLog(input: {
     return { kind: "resync", reason: "scope_changed" };
   }
   const since = parsed.position;
-  // One transaction that names the laboratory (row-level security), READ
-  // COMMITTED as before: every statement still takes its own snapshot, and the
-  // in-flight horizon below is read in the same statement as the entries it
-  // filters, so the cursor argument of docs/architecture/sync-change-seq.md is
-  // unchanged. A read-only transaction has no transaction id, so it is never
-  // the "oldest in flight" the horizon names.
   return orgDb(input.scope.organizationId).transaction((o) =>
     pullChangeLogIn(o, input.scope, since, input.limit),
   );
@@ -96,7 +69,6 @@ async function pullChangeLogIn(
   limit: number,
 ): Promise<ChangeLogPull> {
   const fingerprint = syncScopeFingerprint(scope);
-  // A cursor below what the retention purge removed may have missed entries.
   const [purged] = await o
     .select({
       xid: syncChangeLogPurge.purgedThroughXid,
@@ -113,9 +85,6 @@ async function pullChangeLogIn(
     return { kind: "resync", reason: "cursor_purged" };
   }
 
-  // One statement: the entries and the in-flight horizon they are filtered by share a
-  // snapshot. The organization row (a global table) is the left side so the horizon
-  // comes back even when there are no entries.
   const rows = await o
     .select({
       horizon: sql<string>`pg_snapshot_xmin(pg_current_snapshot())::text`,
@@ -144,7 +113,6 @@ async function pullChangeLogIn(
 
   const horizonText = rows[0]?.horizon;
   if (horizonText === undefined) {
-    // Not even the organization row: nothing to serve, nothing to advance.
     return {
       kind: "page",
       cursor: formatSyncChangeCursor(since, fingerprint),
@@ -181,7 +149,6 @@ async function pullChangeLogIn(
   if (hasMore && last) {
     next = last.position;
   } else {
-    // The end of what is servable: everything below the horizon is covered.
     next = compareSyncChangePositions(horizon, since) > 0 ? horizon : since;
   }
   return {
@@ -192,16 +159,11 @@ async function pullChangeLogIn(
   };
 }
 
-/**
- * One event per row named by the page, in the order its first entry appears: the row
- * as it is now, or a delete (gone, soft-deleted, out of scope).
- */
 async function resolveEvents(
   o: OrgDb,
   scope: SyncScope,
   page: readonly LogEntry[],
 ): Promise<CloudSyncEvent[]> {
-  // The first entry of each entity in the page: the cursor that returns it again.
   const first = new Map<string, LogEntry>();
   const idsByType = new Map<SyncEntity, number[]>();
   for (const entry of page) {
@@ -230,8 +192,6 @@ async function resolveEvents(
         cloudEventId: `cloud:${entityType}:${id}:${occurredAt}`,
         entityType,
         entityId: id,
-        // A row that is gone, soft-deleted or no longer in this desktop's scope is a
-        // tombstone; a soft-deleted row keeps its payload (`deletedAt`).
         operation: row && !row.deleted ? "upsert" : "delete",
         occurredAt,
         payload: row ? row.payload : { id },

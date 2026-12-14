@@ -1,10 +1,3 @@
-/**
- * The vocabulary of the calibration record a job freezes besides its data: where
- * the work was done and which phases (before/after adjustment) each method block
- * covers. Declared once here; the schemas, the database column types, the
- * execution core, the desktop and both frontends all import it.
- */
-
 export const CALIBRATION_PHASE_MODES = [
   "before_and_after",
   "before_only",
@@ -29,14 +22,12 @@ export const CALIBRATION_LOCATION_TYPES = [
 export type CalibrationLocationType =
   (typeof CALIBRATION_LOCATION_TYPES)[number];
 
-/** What a caller sends for the location of a calibration (execute/submit body). */
 export type CalibrationLocationInput = {
   type: CalibrationLocationType;
   addressText: string;
   notes?: string | null;
 };
 
-/** What a caller sends for the phases of a calibration (execute/submit body). */
 export type CalibrationPhaseInput = {
   blocks: Record<
     string,
@@ -47,7 +38,6 @@ export type CalibrationPhaseInput = {
   >;
 };
 
-/** The frozen location of a calibration (`calibration_job.calibration_location_snapshot`). */
 export type CalibrationLocationSnapshot = {
   type: CalibrationLocationType;
   addressText: string;
@@ -56,7 +46,6 @@ export type CalibrationLocationSnapshot = {
   recordedBy: string;
 };
 
-/** The frozen phases of a calibration (`calibration_job.calibration_phase_snapshot`). */
 export type CalibrationPhaseSnapshot = CalibrationPhaseInput & {
   recordedAt: string;
   recordedBy: string;

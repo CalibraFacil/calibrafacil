@@ -10,16 +10,6 @@ import {
   type UnknownRecord,
 } from "../lib/rule-support.ts";
 
-// Domain failures in apps/api/src/domains/<d>/routes must be thrown as DomainErrors
-// (apps/api/src/lib/domain-errors.ts) so every client gets a stable `code`,
-// instead of hand-built `c.json({ error: "<texto>" }, status)` bodies.
-// Convention: docs/architecture/api-client-contract.md.
-//
-// ~1000 legacy sites predate the convention. They are grandfathered as exact
-// per-file counts (LEGACY_BASELINE, same ratchet as the other calibra rules):
-// a file may never gain one, and a migrated site should lower its file's
-// count in the same change. An unlisted file must have zero.
-
 const ROUTES_PATTERN = /(^|\/)apps\/api\/src\/domains\/[^/]+\/routes\//;
 
 export const LEGACY_BASELINE: Baseline = new Map<string, number>([
@@ -46,7 +36,6 @@ function keyName(property: UnknownRecord): string | null {
   return null;
 }
 
-/** `<anything>.json({ error: ..., ... }, ...)` — first argument carries `error`. */
 function isJsonErrorBodyCall(node: unknown): boolean {
   const call = toRecord(node);
   if (!call || !isJsonCallee(toRecord(call.callee))) return false;

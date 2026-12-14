@@ -10,24 +10,6 @@ import {
   loadCatalogItemPayloads,
 } from "..";
 
-// Real-DB integration test for the catalog payload loader now that the
-// catalog covers BOTH halves of the Conta Azul split: services
-// (/v1/servicos) and materials-as-products (/v1/produtos).
-//
-// Proven properties:
-//   REQ-MATERP-001  loadCatalogItemPayloads emits materials as kind:"product"
-//                   payloads (externalId material:{id}, SKU-based code,
-//                   priceCents from unitPriceCents, active flag) alongside
-//                   the existing kind:"service" payloads
-//   REQ-MATERP-002  Materials without SKU fall back to a stable MAT-{id} code
-//   REQ-MATERP-003  Inactive materials are emitted with active:false so the
-//                   remote product gets INATIVO (soft-delete propagation)
-//   REQ-MATERP-004  Payloads are tenant-scoped — another org's materials and
-//                   services never appear
-//   REQ-MATERP-005  filterContaAzulCatalogPayloadsByEnabledKinds keeps only
-//                   the kinds the connection enabled (services vs products
-//                   are independent switches)
-
 async function seedServiceRow(params: {
   organizationId: string;
   unitId: number;
@@ -126,7 +108,6 @@ describe("loadCatalogItemPayloads — services + materials (real DB)", () => {
       active: false,
     });
 
-    // Tenant boundary: nothing from org B leaks into org A's payloads.
     expect(
       payloads.every((payload) => payload.organizationId === orgA.orgId),
     ).toBe(true);

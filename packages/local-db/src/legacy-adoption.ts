@@ -21,25 +21,6 @@ export type LegacyAdoptionResult =
         | "legacy-identity-unknown";
     };
 
-/**
- * Move a pre-partition database into its owner's partition, once.
- *
- * Before partitioning there was one database for the whole machine. After it,
- * a packaged build only ever opens `local-partitions/<key>/`, so an upgrade
- * would leave that file — and any calibration work queued in its outbox —
- * orphaned on disk forever.
- *
- * Adoption is deliberately conditional on the legacy database's *own* record
- * of whose it is. Handing it to whoever signs in first would recreate exactly
- * the cross-account exposure partitioning exists to close, so a mismatch
- * leaves the file untouched rather than guessing. A database that was never
- * bootstrapped names nobody, and is likewise left alone.
- *
- * The move takes the SQLite sidecars with it: `-wal` holds committed
- * transactions not yet checkpointed into the main file, so moving without it
- * silently discards the most recent writes — the ones most likely to be the
- * unsynced work this exists to preserve.
- */
 export function adoptLegacyLocalDatabase({
   legacyPath,
   partitionPath,

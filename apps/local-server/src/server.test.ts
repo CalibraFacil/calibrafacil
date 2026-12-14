@@ -1263,8 +1263,6 @@ WHERE service_order_number = 'OS-2026-0009'
     const unauthorized = await app.request("/api/local/app-info");
     expect(unauthorized.status).toBe(401);
 
-    // The environment bootstrap discloses the signed-in user/org/unit, so it
-    // is token-gated like /api/* (the desktop readiness probe sends the token).
     const unauthorizedReadiness = await app.request(
       "/.well-known/calibra/local-environment",
     );
@@ -1810,8 +1808,6 @@ INSERT INTO sync_conflicts (
           services: [],
           standards: [],
           environmentalLimits: [],
-          // The cloud still has the job the desktop executed: a bootstrap that did not
-          // list it would remove its mirror.
           jobs: [
             buildJobRow({
               id: 12345,
@@ -2068,8 +2064,6 @@ INSERT INTO environmental_limits (
       },
     });
 
-    // Field capture starts from a job the cloud already assigned: it reaches
-    // the device as a synced projection with its method frozen in the snapshot.
     const methodRow = toRecord(
       database
         .prepare(
@@ -2139,7 +2133,6 @@ INSERT INTO environmental_limits (
     );
     expect(executeResponse.status).toBe(200);
 
-    // The cloud's rules for the performed date apply to the desktop submit.
     const submitWith = (extra: Record<string, unknown>) =>
       app.request(`/api/jobs/${createdId}/submit`, {
         method: "POST",
@@ -2205,8 +2198,6 @@ INSERT INTO environmental_limits (
       },
     });
 
-    // REQ-P01-3: approval and certificates are online-only, so the desktop has
-    // no local certificate-draft surface at all.
     for (const [method, draftPath] of [
       ["POST", `/api/jobs/${createdId}/certificate-draft`],
       ["GET", `/api/jobs/${createdId}/certificate-draft/file`],
@@ -2377,9 +2368,6 @@ WHERE calibration_jobs.remote_id = @remoteId
         )
         .get({ remoteId: 12345 }),
     );
-    // The job was assigned by the cloud, so the push only drains the execution
-    // events; the bootstrap that follows re-delivers the job (only offline creates
-    // adopt a remote entity).
     expect(syncedJob).toEqual({
       job_id: "CAL-2026-0001",
       status: "REVIEW",
@@ -2436,10 +2424,6 @@ function compileLocalTestMethod() {
     {
       engine,
       engineMetadata: {
-        // The real engine identity, exactly as the cloud stamps it when it
-        // compiles a published method: the execution guard compares both, so a
-        // made-up version/options pair would only ever exercise the mismatch
-        // path.
         packageName: "@calibra-facil/math-engine",
         version: ENGINE_VERSION,
         optionsFingerprint: fingerprintJson(engine.options, "engine-options"),

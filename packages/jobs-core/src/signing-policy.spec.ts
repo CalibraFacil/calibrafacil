@@ -5,7 +5,6 @@ import type { SigningOutcome } from "@calibra-facil/shared/signing-outcome";
 
 import { resolveSigningPolicy } from "./signing-policy";
 
-/** The outcome a decision amounts to, in the vocabulary the settings page uses. */
 function outcomeOf(
   decision: ReturnType<typeof resolveSigningPolicy>,
 ): SigningOutcome {
@@ -17,8 +16,6 @@ function outcomeOf(
 }
 
 describe("resolveSigningPolicy agrees with the outcome the settings page shows", () => {
-  // The same table apps/web describes issuance from (packages/shared): the
-  // page cannot promise what issuance would not do.
   it.each(SIGNING_OUTCOME_CASES)("%s", (_name, input, outcome) => {
     const decision = resolveSigningPolicy({
       hasMasterKey: true,
@@ -42,7 +39,6 @@ describe("resolveSigningPolicy agrees with the outcome the settings page shows",
         requireSignature: input.requireSignature,
       });
       expect(decision.action, name).not.toBe("SIGN");
-      // A case that did not sign is unaffected by the key.
       if (outcome !== "signed") expect(outcomeOf(decision), name).toBe(outcome);
     }
   });
@@ -89,7 +85,6 @@ describe("resolveSigningPolicy (#644 / CMP-01)", () => {
     if (decision.action === "FAIL") {
       expect(decision.reason).toContain("Assinatura obrigatória");
       expect(decision.reason).toContain("nenhum certificado");
-      // Not a lapse: nobody signed here before, so no alert goes to the admins.
       expect(decision.code).toBeUndefined();
     }
   });
@@ -178,7 +173,6 @@ describe("resolveSigningPolicy — the unit's explicit 'emitir sem assinatura di
       action: "EMIT_UNSIGNED",
       unsignedByPolicy: REASON,
     });
-    // Same facts, setting off: fails closed.
     expect(
       resolveSigningPolicy({
         hasMasterKey: true,

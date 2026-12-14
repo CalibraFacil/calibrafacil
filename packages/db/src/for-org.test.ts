@@ -6,9 +6,6 @@ import { forOrg, forOrgs } from "./for-org";
 import * as schema from "./schema";
 import { listTenancy, TENANT_COLUMNS } from "./tenancy";
 
-// A connection-less drizzle instance: the builders compile to SQL (`toSQL()`)
-// without ever reaching a database. The real-database behaviour (statements
-// that execute, transactions) is covered by apps/api/src/lib/for-org.int.spec.ts.
 const mock = drizzle.mock({ schema });
 const ORG = "lab-a";
 
@@ -304,8 +301,6 @@ describe("forOrg: insert", () => {
     tag: "T-1",
   };
 
-  // Drizzle types the column as required, so a row without it can only come from
-  // a caller that dropped the key at runtime: the handle fills it in.
   function rowWithoutOrganization(tag: string) {
     const row = { ...base, tag, labOrganizationId: "dropped" };
     Reflect.deleteProperty(row, "labOrganizationId");
@@ -378,13 +373,12 @@ describe("forOrgs: a bounded set of laboratories", () => {
     expect(Reflect.get(o, "update")).toBeUndefined();
     expect(Reflect.get(o, "delete")).toBeUndefined();
     expect(Reflect.get(o, "insert")).toBeUndefined();
-    // @ts-expect-error forOrgs(...).update does not exist
+    // @ts-expect-error
     expect(() => o.update(asset)).toThrow();
-    // @ts-expect-error forOrgs(...).delete does not exist
+    // @ts-expect-error
     expect(() => o.delete(asset)).toThrow();
-    // @ts-expect-error forOrgs(...).insert does not exist
+    // @ts-expect-error
     expect(() => o.insert(asset)).toThrow();
-    // the read members stay
     expect(typeof o.select).toBe("function");
     expect(typeof o.selectDistinct).toBe("function");
   });
@@ -399,16 +393,11 @@ describe("forOrgs: a bounded set of laboratories", () => {
 describe("forOrg: transactions", () => {
   it("REQ-ORGDB-1: transaction hands the callback a handle bound to the same organization", async () => {
     const calls: string[] = [];
-    // The mock has no connection, so `transaction` is replaced by one that just
-    // runs the callback with the executor, like drizzle does with its `tx`.
     const fake = new Proxy(mock, {
       get(target, property) {
         if (property === "transaction") {
           return async (run: (tx: typeof mock) => Promise<unknown>) => {
             calls.push("begin");
-            // A transaction also names its organization for row-level
-            // security (set_config); the mock has no connection to run it on,
-            // so the tx hands that one statement a stub. Assertions unchanged.
             return run(
               new Proxy(target, {
                 get: (inner, member) =>

@@ -210,12 +210,9 @@ LIMIT @limit OFFSET @offset
       dueDate: row.due_date,
       performedAt: row.performed_at,
       approvedAt: row.approved_at,
-      // The due date is a calendar day: overdue once that day is over in the
-      // laboratory, not when its instant has passed on the UTC clock.
       isOverdue: row.due_date
         ? isCalendarDatePast(new Date(row.due_date), now, timeZone)
         : false,
-      // Whole laboratory days to the due day (negative once it is past).
       daysUntilDue: row.due_date
         ? labDaysUntil(new Date(row.due_date), now, timeZone)
         : null,

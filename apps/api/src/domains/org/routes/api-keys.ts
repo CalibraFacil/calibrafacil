@@ -34,7 +34,6 @@ function expiryFrom(now: Date, days: number) {
   return new Date(now.getTime() + days * DAY_MS);
 }
 
-/** The key's own audit row (`organization_api_key_audit_log`), in the change's transaction. */
 async function writeAuditLog(
   ctx: OrgContext,
   params: {
@@ -113,7 +112,6 @@ mount(
     const allowedIps =
       input.allowedIps && input.allowedIps.length > 0 ? input.allowedIps : null;
 
-    // The key and both audit entries commit together.
     await withOrg(member.organizationId, requestActor(c), async (ctx) => {
       await ctx.o.insert(organizationApiKey).values({
         id: keyId,
@@ -182,10 +180,8 @@ mount(
     const id = params.id;
 
     const generated = createApiKeySecret();
-    // Rotating renews the key: the new secret lives a fresh year.
     const expiresAt = expiryFrom(new Date(), DEFAULT_API_KEY_LIFETIME_DAYS);
 
-    // Look-up, rotation and audit entries are one transaction.
     const existing = await withOrg(
       member.organizationId,
       requestActor(c),

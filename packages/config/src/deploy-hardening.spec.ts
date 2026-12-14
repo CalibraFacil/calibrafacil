@@ -4,10 +4,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// The one-server deployment (deploy/compose.yaml, deploy/Caddyfile, the
-// Dockerfiles) is hardened by configuration that no runtime test of the
-// application would notice losing. These checks read the files themselves.
-
 const repoRoot = join(
   dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -19,16 +15,10 @@ function read(path: string): string {
   return readFileSync(join(repoRoot, path), "utf8");
 }
 
-// An inline script is a <script> element with no src attribute: the browser
-// runs its text, and the CSP has to carry its hash. Tag and attribute names are
-// case-insensitive in HTML and the tag may carry other attributes
-// (<SCRIPT>, <script type="module">), so the patterns are not the literal
-// "<script>" (CodeQL js/bad-tag-filter).
 const INLINE_SCRIPT_TAG = /<script\b(?![^>]*\bsrc\s*=)[^>]*>/i;
 const INLINE_SCRIPT =
   /<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi;
 
-/** The text of each service under `services:`, by name. */
 function composeServices(): Map<string, string> {
   const compose = read("deploy/compose.yaml");
   const body = compose.slice(compose.indexOf("\nservices:\n") + 1);
@@ -39,7 +29,7 @@ function composeServices(): Map<string, string> {
     if (name) services.set(name, lines.join("\n"));
   };
   for (const line of body.split("\n").slice(1)) {
-    if (/^\S/.test(line)) break; // the next top-level key (volumes:)
+    if (/^\S/.test(line)) break;
     const start = line.match(/^ {2}([a-z0-9-]+):\s*$/);
     if (start) {
       flush();
@@ -53,7 +43,6 @@ function composeServices(): Map<string, string> {
   return services;
 }
 
-/** `directive -> sources` of a Content-Security-Policy value. */
 function parsePolicy(policy: string): Map<string, string[]> {
   const directives = new Map<string, string[]>();
   for (const part of policy.split(";")) {
@@ -63,7 +52,6 @@ function parsePolicy(policy: string): Map<string, string[]> {
   return directives;
 }
 
-/** The policy a Caddyfile snippet sets, `{$VAR}` placeholders kept. */
 function caddyPolicy(snippet: string): Map<string, string[]> {
   const caddyfile = read("deploy/Caddyfile");
   const start = caddyfile.indexOf(`(${snippet}) {`);
@@ -223,9 +211,6 @@ describe("deploy/Caddyfile", () => {
       expect(policy.get("frame-ancestors")).toEqual(["'none'"]);
       expect(policy.get("base-uri")).toEqual(["'self'"]);
 
-      // Directives the self-hosted policy shares with the hosted one stay equal,
-      // except where the self-hosted install has to open a door (documented in
-      // the Caddyfile): the file-storage address.
       for (const name of [
         "default-src",
         "object-src",
@@ -236,8 +221,6 @@ describe("deploy/Caddyfile", () => {
       ]) {
         expect(policy.get(name), name).toEqual(hosted.get(name));
       }
-      // img-src, connect-src and frame-src may only add the storage address
-      // (and, for the lab app, the lookups and printer agent it calls).
       expect(policy.get("img-src")).toEqual(
         expect.arrayContaining(hosted.get("img-src") ?? []),
       );

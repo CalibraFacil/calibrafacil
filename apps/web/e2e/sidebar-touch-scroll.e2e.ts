@@ -13,12 +13,6 @@ test.use({
   isMobile: true,
 })
 
-/**
- * Regression test: a touch-drag that starts on a navigation link in the phone
- * drawer (module rail + views panel) must scroll the drawer, not dismiss it or
- * navigate. The drawer closes only on a real tap of a link, never on router
- * events a touch can trigger (a prefetch settling on the same location).
- */
 test('touch-drag starting on a drawer link scrolls without closing the drawer', async ({
   page,
 }) => {
@@ -44,9 +38,6 @@ test('touch-drag starting on a drawer link scrolls without closing the drawer', 
   const x = box.x + box.width / 2
   const startY = box.y + box.height / 2
 
-  // Playwright's touchscreen API has no drag, so dispatch the gesture via CDP
-  // (the suite only runs on chromium). Total drag time must comfortably exceed
-  // the 120ms prewarm-intent debounce that triggers the same-location event.
   const client = await page.context().newCDPSession(page)
   await client.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
@@ -64,7 +55,6 @@ test('touch-drag starting on a drawer link scrolls without closing the drawer', 
     touchPoints: [],
   })
 
-  // Give the debounced prewarm time to settle before asserting.
   await page.waitForTimeout(400)
 
   await expect(sheet).toBeVisible()

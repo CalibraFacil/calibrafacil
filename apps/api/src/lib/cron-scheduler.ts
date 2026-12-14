@@ -1,25 +1,11 @@
-/**
- * In-process scheduler for the jobs under /api/cron/*, for installs without an
- * external scheduler: `CRON_SCHEDULER=internal` (the Docker setup's default).
- *
- * The schedule is `CRON_ENTRIES` (src/cron/schedule.ts). Each run goes through the
- * same dispatcher (and CRON_SECRET check) as an HTTP trigger; runCron's lease
- * keeps two API replicas from running a job at the same time.
- */
 import { Cron } from "croner";
 import { log } from "./logger";
 import { reportServerError } from "./observability";
 
 export type CronEntry = { path: string; schedule: string };
 
-/**
- * The runs in progress, so a shutdown can wait for them: a cron run that is
- * killed half-way (an e-mail drain between the send and its mark) is retried by
- * the next tick, but finishing it is cheaper and safer.
- */
 export type InFlightRuns = {
   track: <T>(run: Promise<T>) => Promise<T>;
-  /** Resolves once no tracked run is left (including ones started meanwhile). */
   idle: () => Promise<void>;
 };
 
@@ -36,7 +22,7 @@ export function createInFlightRuns(): InFlightRuns {
     },
     async idle() {
       while (running.size > 0) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- a run may start while the previous batch settles.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         await Promise.allSettled(running);
       }
     },
@@ -47,7 +33,6 @@ export function startCronScheduler(options: {
   entries: readonly CronEntry[];
   dispatch: (request: Request) => Promise<Response>;
   secret: string | undefined;
-  /** Records each run so a shutdown can wait for it. */
   inFlight?: InFlightRuns;
 }): Cron[] {
   const run = async (entry: CronEntry) => {
@@ -75,8 +60,6 @@ export function startCronScheduler(options: {
     (entry) =>
       new Cron(
         entry.schedule,
-        // The schedules are in UTC; protect skips a tick while the
-        // previous run of the same job is still going.
         { name: entry.path, timezone: "Etc/UTC", protect: true },
         () => {
           const started = run(entry);

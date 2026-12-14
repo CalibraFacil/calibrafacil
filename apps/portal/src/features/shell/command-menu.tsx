@@ -30,7 +30,6 @@ type CertificateHit = {
   assetTag: string;
 };
 
-/** The palette is best-effort: a failed or malformed search is an empty list. */
 async function searchAssets(query: string): Promise<Array<AssetHit>> {
   try {
     const result = await portalApi.assets.list({
@@ -62,12 +61,9 @@ export function CommandMenu({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Gets focus back on dismiss; a navigation lets the new page take it. */
   returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const navigate = useNavigate();
-  // The "Ir para" pages and the actions are the registry's `command` entries
-  // (read at render: their labels follow the active language).
   const commandRoutes = portalCommandRoutes();
   const pageRoutes = commandRoutes.filter((route) => route.kind === "page");
   const actionRoutes = commandRoutes.filter((route) => route.kind === "action");
@@ -104,8 +100,6 @@ export function CommandMenu({
       <DialogPopup
         data-command-menu=""
         finalFocus={() => {
-          // A chosen command navigates and its page takes focus; Esc, an
-          // outside click or the shortcut again go back to where the user was.
           const navigated = navigatedRef.current;
           navigatedRef.current = false;
           if (navigated) return false;
@@ -255,9 +249,7 @@ function Item({
   icon: LucideIcon;
   label: string;
   hint?: string;
-  /** Render the label as a console identifier (font-mono tabular-nums). */
   monoLabel?: boolean;
-  /** Render the hint as a console identifier (font-mono tabular-nums). */
   monoHint?: boolean;
   trailing?: React.ReactNode;
   onSelect: () => void;

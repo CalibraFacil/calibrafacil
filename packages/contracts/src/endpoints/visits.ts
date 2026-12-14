@@ -21,12 +21,6 @@ import { jobRowSchema } from "../jobs";
 import { nullableString, paginationSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
-/**
- * On-site (calibração in loco) visits. Response schemas are wire schemas
- * written from what the handlers in `apps/api/src/domains/visits/routes/visits.ts` return (the
- * three routers it exports are all mounted at `/api/visits`).
- */
-
 const visitStatusSchema = z.enum(VISIT_STATUSES);
 export type VisitStatus = z.infer<typeof visitStatusSchema>;
 
@@ -46,7 +40,6 @@ const visitListItemSchema = z.object({
   rescheduleRequested: z.boolean(),
 });
 
-/** GET /api/visits */
 export const visitsListResponseSchema = z.object({
   data: z.array(visitListItemSchema),
   pagination: paginationSchema,
@@ -63,7 +56,6 @@ const visitDetailJobSchema = z.object({
 export type VisitDetailJob = z.infer<typeof visitDetailJobSchema>;
 
 const visitReschedulePreferredWindowSchema = z.object({
-  /** ISO yyyy-mm-dd */
   date: z.string(),
   period: VisitReschedulePreferredPeriodSchema,
   note: z.string().optional(),
@@ -83,7 +75,6 @@ export type VisitPendingRescheduleRequest = z.infer<
   typeof visitPendingRescheduleRequestSchema
 >;
 
-/** GET /api/visits/:id: the visit with its linked jobs and the pending customer reschedule request. */
 export const visitDetailSchema = z.object({
   id: z.number(),
   status: visitStatusSchema,
@@ -106,7 +97,6 @@ export const visitDetailSchema = z.object({
 });
 export type VisitDetail = z.infer<typeof visitDetailSchema>;
 
-/** The stored `calibration_visit` row, as the lab's writes answer with it (`.returning()`). */
 const visitRowSchema = z.object({
   id: z.number(),
   organizationId: z.string(),
@@ -132,7 +122,6 @@ const visitRowSchema = z.object({
 });
 export type VisitRow = z.infer<typeof visitRowSchema>;
 
-/** The stored `visit_reschedule_request` row (`.returning()`). */
 const visitRescheduleRequestRowSchema = z.object({
   id: z.number(),
   visitId: z.number(),
@@ -259,7 +248,6 @@ export const visitEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
-  // Answers the resolved request(s) as a list (the update's `.returning()` rows), as it always did.
   declineRescheduleRequest: endpoint({
     method: "post",
     path: "/api/visits/:id/reschedule-requests/:requestId/decline",

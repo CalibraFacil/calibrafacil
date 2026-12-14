@@ -26,25 +26,6 @@ import {
   seedSyncRunWithStatus,
 } from "../test/integration/seed-scheduled-syncs";
 
-/**
- * The generic_http ERP sync as `calibra_app`: every connection the
- * handlers open is a session of the application role, which the
- * `tenant_isolation` policies bind (migration 0123). The scheduler lists the
- * active integrations of every laboratory on the owner connection
- * (`DATABASE_OWNER_URL`, one statement) and everything else runs in a short
- * transaction that names the integration's laboratory; the remote HTTP call never
- * runs inside a transaction. If any statement ran without naming the laboratory
- * it would read nothing or be refused by WITH CHECK.
- *
- *   REQ-WRLS-INT-1  a sync as calibra_app pushes ONLY its own laboratory's customers and links them
- *   REQ-WRLS-INT-2  the other laboratory's run, customers and links are untouched
- *   REQ-WRLS-INT-3  no transaction is open while the remote ERP is being called
- *   REQ-WRLS-INT-4  a failing sync records FAILED + its event in its own laboratory
- *   REQ-WRLS-INT-5  the scheduler creates each due run in its own laboratory and skips a target with an active run
- *   REQ-WRLS-INT-6  one laboratory failing to schedule does not stop the others: its transaction rolls back, the
- *                   others are scheduled, and the sweep reports the failure at the end with what it did
- */
-
 const INTEGRATION_A = "int-A";
 const INTEGRATION_B = "int-B";
 
@@ -149,8 +130,6 @@ let restoreOutbound = () => {};
 
 beforeEach(async () => {
   await truncateAll();
-  // The ERP push goes through safeOutboundFetch: route it through the stubbed
-  // global fetch so the remote system stays a mock.
   restoreOutbound = routeOutboundThroughGlobalFetch();
 });
 
@@ -190,7 +169,6 @@ describe("generic_http integration sync as calibra_app (P2-18j)", () => {
       "sync.completed",
     ]);
 
-    // Laboratory B: its run is still pending, nothing linked, nothing logged.
     expect(await runStatus("run-B")).toBe("PENDING");
     expect(await links(INTEGRATION_B)).toEqual([]);
     expect(await events(INTEGRATION_B)).toEqual([]);
@@ -237,8 +215,6 @@ describe("generic_http integration sync as calibra_app (P2-18j)", () => {
     });
     installFetchMock();
 
-    // Laboratory B's integration id with laboratory A's message: fetchRuntime
-    // names the laboratory too, so it finds nothing.
     await expect(
       processIntegrationSync(
         envAsApplicationRole(),
@@ -286,7 +262,6 @@ describe("generic_http integration sync as calibra_app (P2-18j)", () => {
         },
       ],
     });
-    // Laboratory A's service_order target is already running.
     await seedSyncRunWithStatus({
       runId: "run-A-active",
       integrationId: INTEGRATION_A,
@@ -365,7 +340,6 @@ describe("generic_http integration sync as calibra_app (P2-18j)", () => {
         ],
       });
     }
-    // Laboratory A's run row is refused by the database (a trigger of this test).
     await db.execute(sql`
       CREATE FUNCTION test_refuse_org_a_run() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN RAISE EXCEPTION 'test: laboratory A cannot create a run'; END $$`);
@@ -413,7 +387,6 @@ describe("generic_http integration sync as calibra_app (P2-18j)", () => {
       await db.execute(sql`DROP FUNCTION test_refuse_org_a_run()`);
     }
 
-    // Laboratory B was scheduled and dispatched; laboratory A has no run.
     expect(dispatched.map((message) => message.organizationId)).toEqual([
       "org-B",
     ]);
@@ -423,7 +396,6 @@ describe("generic_http integration sync as calibra_app (P2-18j)", () => {
       ),
     ).map((row) => asString(field(row, "organization_id")));
     expect(runs).toEqual(["org-B"]);
-    // A's schedule advance rolled back with its failed run: its config is as seeded.
     expect(await configOf(INTEGRATION_A)).toBe(configBefore);
   });
 });

@@ -3,19 +3,12 @@ import { and, eq } from "drizzle-orm";
 import { invalid, notFound } from "../../lib/domain-errors";
 import { orgDb } from "../../lib/org-db";
 
-/** The numeric id of a customer-group route parameter; throws 400 when unreadable. */
 export function requireGroupRouteId(routeIdentifier: string): number {
   const id = Number.parseInt(routeIdentifier, 10);
   if (Number.isNaN(id)) throw invalid("invalid_request", "ID invalido");
   return id;
 }
 
-/**
- * The laboratory's customer group a route parameter names, with the CLIENT
- * organization behind it: the cross-tenant gate of the group's member and
- * invitation endpoints. Throws 400 for an unreadable id and 404 when the group
- * is not this laboratory's.
- */
 export async function requireLabGroup(
   routeIdentifier: string,
   labOrganizationId: string,

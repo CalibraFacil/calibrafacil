@@ -179,8 +179,6 @@ export function CAPAListPage() {
   const overdueCount = summary?.overdue ?? 0
   const severityLabel = labelOf(CAPA_SEVERITY_LABELS, severityFilter) ?? ''
 
-  // The segment counts are the laboratory's totals: they stay out of the way
-  // once a search or another filter narrows the rows they would describe.
   const narrowed = Boolean(
     committedSearch || severityFilter || categoryFilter || overdueFilter,
   )

@@ -167,7 +167,7 @@ function ClientComplianceForm({
   const [reason, setReason] = useState('')
   const [reasonError, setReasonError] = useState<string | null>(null)
 
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- API customer detail includes the CustomerCompliance JSON payload.
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   const compliance = customer.compliance as CustomerCompliance | undefined
   const activeCommercialAgreement = customer.activeCommercialAgreement ?? null
 
@@ -224,7 +224,7 @@ function ClientComplianceForm({
     updateComplianceMutation.mutate({
       compliance: {
         qualificationStatus:
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- Select options are limited to compliance qualification statuses.
+          // oxlint-disable-next-line typescript/consistent-type-assertions
           qualificationStatus as CustomerCompliance['qualificationStatus'],
         qualificationDate: qualificationDate || undefined,
         qualificationExpiresAt: qualificationExpiresAt || undefined,
@@ -628,7 +628,6 @@ function ComplianceSkeleton() {
   )
 }
 
-/** User and reason share the width the date and the action leave. */
 function AuditLogHeaderRow() {
   return (
     <TableRow>

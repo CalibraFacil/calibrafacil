@@ -307,10 +307,6 @@ function AuditPackRow({ pack }: { pack: AuditPack }) {
   );
 }
 
-/**
- * Audit-pack section of the certificates page: request dialog + the list of
- * recent packs with live status (polls while a pack is being generated).
- */
 export function AuditPacksPanel() {
   const { data } = useAuditPacks();
   const packs = data?.data ?? [];

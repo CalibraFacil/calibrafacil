@@ -1,73 +1,37 @@
 import { z } from "zod";
 
-/**
- * The building blocks of the configuration schema.
- *
- * A *variable* is a Zod schema that reads one environment variable and carries
- * its documentation (`VarMeta`): type, default, whether production requires
- * it, a one-line description and what `.env.example` shows for it. A *group*
- * bundles the variables of one concern (database, storage, e-mail, ...). A
- * *runtime* (api, worker, local-server, web, portal) is a set of groups plus
- * the cross-variable rules of that process.
- *
- * Everything is declared once: the loaders, the generated `.env.example`
- * files and the docs all read the same metadata.
- */
-
 const RUNTIMES = ["api", "worker", "local-server", "web", "portal"] as const;
 
 export type RuntimeName = (typeof RUNTIMES)[number];
 
-/** What the process reads its settings from: `process.env`, or any bag of strings. */
 export type EnvSource = Readonly<Record<string, string | undefined>>;
 
 type VarKind = "string" | "url" | "integer" | "boolean" | "enum" | "list";
 
-/** How a variable appears in a generated `.env.example`. */
 export type ExampleSpec =
   | { readonly state: "active"; readonly value: string }
   | { readonly state: "commented"; readonly value: string }
-  /** Written as `NAME=`: the setup script fills it with a generated secret. */
   | { readonly state: "generated" };
 
 export const example = {
-  /** `NAME=value`: a working development value. */
   active: (value: string): ExampleSpec => ({ state: "active", value }),
-  /** `# NAME=value`: optional, shown for reference. */
   commented: (value: string): ExampleSpec => ({ state: "commented", value }),
-  /** `NAME=`: left empty for `pnpm setup:dev` to generate. */
   generated: (): ExampleSpec => ({ state: "generated" }),
 } as const;
 
 type RequiredInProduction = boolean | readonly RuntimeName[];
 
 export interface VarMeta {
-  /** The environment variable this setting reads. */
   readonly env: string;
   readonly kind: VarKind;
-  /** One line: what the variable does. */
   readonly description: string;
-  /** Never printed, logged or echoed in errors. */
   readonly secret: boolean;
-  /** The value used when the variable is unset. Only where it is safe. */
   readonly default?: string | number | boolean;
-  /**
-   * Production refuses to start without it: `true` for every runtime that
-   * includes the variable, or the list of runtimes that need it.
-   */
   readonly requiredInProduction: RequiredInProduction;
-  /** Enum values, for `kind: "enum"`. */
   readonly values?: readonly string[];
-  /** Smallest accepted length in production, for secrets. */
   readonly minLengthInProduction?: number;
-  /** The value must decode to 32 bytes of base64 in production (AES-256 keys). */
   readonly base64Key?: boolean;
-  /**
-   * A safety switch where an unrecognised value deliberately means the safe
-   * default instead of an error (documented on the variable).
-   */
   readonly tolerant: boolean;
-  /** Set by the platform or by the code itself; omitted from `.env.example`. */
   readonly hidden: boolean;
   readonly example?: ExampleSpec;
 }
@@ -83,7 +47,6 @@ export interface VarOptions {
 
 const varRegistry = new WeakMap<object, VarMeta>();
 
-/** The documentation attached to a variable schema, if it is one. */
 export function varMetaOf(schema: z.ZodType): VarMeta | undefined {
   return varRegistry.get(schema);
 }
@@ -102,7 +65,6 @@ function register<S extends z.ZodType>(schema: S, meta: Registration): S {
   return schema;
 }
 
-/** Empty and whitespace-only values count as unset, like a blank `KEY=` line. */
 function blankToUndefined(value: unknown): unknown {
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
@@ -113,10 +75,6 @@ function lowercased(value: unknown): unknown {
   const cleaned = blankToUndefined(value);
   return typeof cleaned === "string" ? cleaned.toLowerCase() : cleaned;
 }
-
-// ---------------------------------------------------------------------------
-// Variable builders
-// ---------------------------------------------------------------------------
 
 export interface TextOptions extends VarOptions {
   readonly minLengthInProduction?: number;
@@ -185,7 +143,6 @@ export function integer(
   const max = opts.max ?? Number.MAX_SAFE_INTEGER;
 
   if (opts.tolerant) {
-    // An unusable value means the default, by design (documented on the variable).
     const schema = z.preprocess(
       blankToUndefined,
       z
@@ -215,7 +172,6 @@ export interface FlagOptions extends VarOptions {
   readonly tolerant?: boolean;
 }
 
-/** `true` or `false`, case-insensitive. */
 export function flag(opts: FlagOptions): z.ZodType<boolean> {
   if (opts.tolerant) {
     const schema = z.preprocess(
@@ -242,11 +198,6 @@ export function flag(opts: FlagOptions): z.ZodType<boolean> {
   return register(schema, { ...opts, kind: "boolean", default: opts.default });
 }
 
-/**
- * A switch that is on when the variable is set to anything but blank
- * (`CALIBRA_X=1`), whatever the value says. For variables whose contract has
- * always been "set it to turn it on".
- */
 export function presence(opts: VarOptions): z.ZodType<boolean> {
   const schema = z.preprocess(
     blankToUndefined,
@@ -260,7 +211,6 @@ export interface ChoiceOptions<V extends string> extends VarOptions {
   readonly tolerant?: boolean;
 }
 
-/** One of a fixed set of words, case-insensitive. */
 export function choice<const V extends string>(
   opts: ChoiceOptions<V> & { default: NoInfer<V> },
 ): z.ZodType<V>;
@@ -290,7 +240,6 @@ export function choice<const V extends string>(
   return register(schema, { ...opts, kind: "enum", default: opts.default });
 }
 
-/** A comma-separated list: trimmed, empty entries dropped, `[]` when unset. */
 export function list(opts: VarOptions): z.ZodType<readonly string[]> {
   const schema = z.preprocess(
     blankToUndefined,
@@ -307,32 +256,15 @@ export function list(opts: VarOptions): z.ZodType<readonly string[]> {
   return register(schema, { ...opts, kind: "list" });
 }
 
-// ---------------------------------------------------------------------------
-// Groups: the variables of one concern
-// ---------------------------------------------------------------------------
-
-/**
- * A variable (or one value of a variable) that an earlier release read and this
- * one no longer does. Setting it is a start-up error that names it, not a silent
- * no-op: an operator who still sets it believes a behaviour that is gone.
- */
 interface RetiredVar {
   readonly env: string;
-  /**
-   * Only this value is retired (compared case-insensitively, as the variable's
-   * own parser does); every other value is the variable's normal business.
-   * Omitted: any non-blank value is retired.
-   */
   readonly value?: string;
-  /** What to do instead. Never carries the configured value. */
   readonly message: string;
 }
 
 export interface GroupMeta {
   readonly name: string;
-  /** Heading of the section in generated documentation. */
   readonly title: string;
-  /** Lines printed under the heading. */
   readonly intro: readonly string[];
   readonly vars: Readonly<Record<string, z.ZodType>>;
   readonly retired: readonly RetiredVar[];
@@ -344,14 +276,12 @@ export function groupMetaOf(schema: z.ZodType): GroupMeta | undefined {
   return groupRegistry.get(schema);
 }
 
-/** A problem found while loading a configuration. Never carries a value. */
 export interface ConfigIssue {
   readonly variable: string;
   readonly message: string;
 }
 
 export interface DeriveContext {
-  /** Record a problem with one or more variables. */
   issue(variable: string, message: string): void;
 }
 
@@ -360,7 +290,6 @@ interface GroupDefinition<Shape extends Record<string, z.ZodType>, Derived> {
   title: string;
   intro?: readonly string[];
   vars: Shape;
-  /** Variables the group no longer reads; setting one fails the start-up. */
   retired?: readonly RetiredVar[];
   derive?: (
     values: z.output<z.ZodObject<Shape>>,
@@ -368,11 +297,6 @@ interface GroupDefinition<Shape extends Record<string, z.ZodType>, Derived> {
   ) => Derived;
 }
 
-/**
- * The variables of one concern. `vars` maps each key of the resulting object
- * to the variable schema that fills it; `derive` adds computed values (and may
- * report cross-variable problems through `ctx.issue`).
- */
 export function defineGroup<
   const Shape extends Record<string, z.ZodType>,
   Derived extends object,
@@ -396,7 +320,6 @@ export function defineGroup(
     varMetaOf(schema)?.env,
   ]);
 
-  // The input is the flat environment: pick each variable under its key.
   const pick = (input: unknown) => {
     const env = typeof input === "object" && input !== null ? input : {};
     const picked: Record<string, unknown> = {};
@@ -435,10 +358,6 @@ export function defineGroup(
   return schema;
 }
 
-// ---------------------------------------------------------------------------
-// Errors
-// ---------------------------------------------------------------------------
-
 export class ConfigError extends Error {
   readonly runtime: string;
   readonly issues: readonly ConfigIssue[];
@@ -460,7 +379,6 @@ export class ConfigError extends Error {
   }
 }
 
-/** Whether the environment describes a production deployment (NODE_ENV). */
 export function isProductionEnv(env: EnvSource): boolean {
   return env.NODE_ENV?.trim().toLowerCase() === "production";
 }
@@ -473,12 +391,6 @@ function deepFreeze<T>(value: T): Readonly<T> {
   return Object.freeze(value);
 }
 
-/**
- * The variable an issue is about. A field issue is keyed by the field's name
- * (the schema knows its variable); an issue raised by a group's `derive` step
- * already carries the variable name. Only the path and Zod's own message are
- * ever used: never the input value.
- */
 function variableFor(
   vars: Readonly<Record<string, z.ZodType>> | undefined,
   key: unknown,
@@ -489,10 +401,6 @@ function variableFor(
   return (schema ? varMetaOf(schema)?.env : undefined) ?? key;
 }
 
-// ---------------------------------------------------------------------------
-// Runtimes
-// ---------------------------------------------------------------------------
-
 export interface RuleContext {
   readonly isProduction: boolean;
 }
@@ -500,7 +408,6 @@ export interface RuleContext {
 export interface Runtime<Config> {
   readonly name: RuntimeName;
   readonly groups: Readonly<Record<string, z.ZodType>>;
-  /** Parse and check `env`; throws one aggregated `ConfigError`. */
   readonly load: (env: EnvSource) => Readonly<Config>;
 }
 
@@ -509,12 +416,7 @@ export function defineRuntime<
 >(def: {
   name: RuntimeName;
   groups: Groups;
-  /**
-   * Variables the process cannot run without whatever the environment (the
-   * worker has no use for a half-configured database, in development too).
-   */
   alwaysRequired?: readonly string[];
-  /** Cross-variable rules, evaluated once every group parsed. */
   rules?: (
     config: z.output<z.ZodObject<Groups>>,
     ctx: RuleContext,
@@ -550,9 +452,6 @@ export function defineRuntime<
         }
       }
 
-      // A retired variable replaces whatever the group's own parser said about
-      // it (an enum that no longer lists its old value would otherwise report a
-      // generic "invalid option").
       const retired = Object.values(def.groups).flatMap(
         (group) => groupMetaOf(group)?.retired ?? [],
       );
@@ -564,8 +463,6 @@ export function defineRuntime<
         issues.push({ variable: entry.env, message: entry.message });
       }
 
-      // Required variables are checked against the raw environment, so they
-      // are reported even when an unrelated variable failed to parse.
       for (const group of Object.values(def.groups)) {
         const meta = groupMetaOf(group);
         for (const schemaOfVar of Object.values(meta?.vars ?? {})) {
@@ -635,26 +532,12 @@ function checkProductionShape(meta: VarMeta, raw: string): string | null {
   return null;
 }
 
-// ---------------------------------------------------------------------------
-// Concern readers: one group, for the libraries shared by several runtimes
-// ---------------------------------------------------------------------------
-
 export type ConcernReader<T> = (env?: EnvSource) => Readonly<T>;
 
 function processEnvSource(): EnvSource {
   return typeof process === "undefined" ? {} : process.env;
 }
 
-/**
- * A reader for one group of variables. A library that several runtimes share
- * (the database client, the e-mail sender, ...) reads its own concern with
- * this instead of the whole runtime configuration. It validates types only:
- * required-in-production is the start-up check's job.
- *
- * The result is cached against the raw values it was built from, so reading it
- * on a hot path costs a handful of property reads, and a test that changes
- * `process.env` still sees the change.
- */
 export function defineReader<T>(
   group: z.ZodType<T, unknown>,
 ): ConcernReader<T> {
@@ -692,7 +575,6 @@ export function defineReader<T>(
   };
 }
 
-/** The process environment, for the few callers that forward the whole bag. */
 export function currentEnv(): EnvSource {
   return processEnvSource();
 }

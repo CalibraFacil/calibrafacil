@@ -83,8 +83,6 @@ export function resolveFieldForDisplay(
       massComposition: column.massComposition
         ? {
             ...column.massComposition,
-            // Mass composition is mass-only: only retarget when the asset's base
-            // unit is itself a mass unit.
             targetUnit:
               column.massComposition.targetUnit &&
               isMassMeasurementUnit(column.massComposition.targetUnit) &&

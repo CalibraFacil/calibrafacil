@@ -65,7 +65,6 @@ describe('ConfirmActionDialog', () => {
     action.focus()
     expect(document.activeElement).toBe(action)
 
-    // The confirm click starts the mutation: the same button goes pending.
     rerender(dialog({ pending: true }))
     expect(action.getAttribute('aria-disabled')).toBe('true')
     expect(document.activeElement).toBe(action)
@@ -76,7 +75,6 @@ describe('ConfirmActionDialog', () => {
     const { rerender } = render(dialog({ finalFocus }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Desativar' }))
-    // The caller closes the dialog in the mutation's onSuccess.
     rerender(dialog({ open: false, finalFocus }))
     expect(finalFocus).toHaveBeenCalled()
   })
@@ -90,7 +88,6 @@ describe('ConfirmActionDialog', () => {
     if (!action) throw new Error('action button not rendered')
     action.focus()
 
-    // The request failed: pending is over and the error arrives.
     rerender(
       dialog({
         pending: false,

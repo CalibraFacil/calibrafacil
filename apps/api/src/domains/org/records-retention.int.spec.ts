@@ -1,22 +1,3 @@
-/**
- * records-retention.int.spec.ts — Real-Postgres proof of the retention of
- * regulated records (migration 0117, docs/architecture/records-retention.md).
- *
- *   REQ-RET-2  deleting an organization / customer / asset that has evidence is
- *              refused; evidence never cascades away; SET NULL on actors stays
- *   REQ-RET-3  a LAB organization is soft-deleted; Postgres refuses its hard
- *              DELETE without the purge-only (or seed) escape hatch; the
- *              soft-deleted organization is hidden from sign-in and membership;
- *              provisioning cleanup proves the organization is empty first;
- *              customer / client-organization deletion keeps working only when
- *              the customer has no evidence
- *   REQ-RET-4  retention_years (default 10, CHECK >= 5), legal_hold,
- *              calibra_retain_until
- *   REQ-RET-5  the purge job: disabled by default, dry-run unless
- *              RECORDS_PURGE_MODE=execute, selects exactly the eligible
- *              organizations, never touches legal-hold or in-retention ones,
- *              writes the platform audit event first
- */
 import { z } from "zod";
 import { insertJobs } from "../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -83,13 +64,8 @@ import { cleanupFailedLabProvisioning } from "./lab-provisioning";
 import { withStatusRepair } from "../../../test/integration/state-fixtures";
 import { isRecord } from "@calibra-facil/shared/record";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
 type PgFailure = { code: string | null; message: string };
 
-/** Runs a write and returns the Postgres error it raised (walking drizzle's wrapper). */
 async function failureOf(run: () => PromiseLike<unknown>): Promise<PgFailure> {
   try {
     await run();
@@ -125,14 +101,9 @@ const METHOD_SNAPSHOT = {
 
 type LabOptions = {
   orgId: string;
-  /** Date of every evidence row the lab holds; null = the lab holds none. */
   evidenceAt?: Date | null;
 };
 
-/**
- * A laboratory with a customer (and its CLIENT organization), an asset, an
- * APPROVED job, reference standard and audit trail, all dated `evidenceAt`.
- */
 async function seedLab(options: LabOptions): Promise<LabFixture> {
   const { orgId } = options;
   const evidenceAt = options.evidenceAt ?? null;
@@ -274,7 +245,6 @@ async function seedNonConformance(fixture: LabFixture, at: Date) {
   );
 }
 
-/** Every evidence family the purge scenarios look at, all dated `at`. */
 async function seedEvidence(fixture: LabFixture, at: Date) {
   const jobId = await seedJob(fixture, at);
   await db.insert(jobAuditLog).values({
@@ -309,7 +279,6 @@ async function seedEvidence(fixture: LabFixture, at: Date) {
   await seedNonConformance(fixture, at);
 }
 
-/** Soft-deletes `orgId` directly, with a chosen date (the app stamps now). */
 async function markSoftDeleted(
   orgId: string,
   at: Date,
@@ -353,10 +322,6 @@ async function count(table: string, where = sql`true`): Promise<number> {
 
 const NOW = new Date("2026-10-21T00:00:00.000Z");
 
-// ---------------------------------------------------------------------------
-// REQ-RET-2
-// ---------------------------------------------------------------------------
-
 describe("REQ-RET-2: evidence is never reached by a cascading foreign key", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -382,7 +347,6 @@ describe("REQ-RET-2: evidence is never reached by a cascading foreign key", () =
       .map((row) => `${row.tbl}.${row.col}>${row.parent}`)
       .filter((edge) => !owned.has(edge));
     expect(offenders).toEqual([]);
-    // The owned parts really are cascades in the database (not just in schema.ts).
     const found = new Set(
       rows.map((row) => `${row.tbl}.${row.col}>${row.parent}`),
     );
@@ -395,7 +359,6 @@ describe("REQ-RET-2: evidence is never reached by a cascading foreign key", () =
       evidenceAt: new Date("2025-03-01T00:00:00.000Z"),
     });
 
-    // The purge-only hatch gets past the DELETE guard: the foreign keys decide.
     const failure = await failureOf(() =>
       hardDeleteOrganizationAsPurge(lab.orgId),
     );
@@ -510,8 +473,6 @@ describe("REQ-RET-2: evidence is never reached by a cascading foreign key", () =
       .values({ id: "tech-1", name: "Tech", email: "tech@lab.test" });
     await seedEvidence(lab, new Date("2025-03-01T00:00:00.000Z"));
     if (lab.jobId === null) throw new Error("fixture");
-    // technician_id may only be nulled by the foreign key, never edited: set it
-    // while the job is still a draft would need a status change; insert instead.
     await db.execute(sql`
       select set_config('calibra.allow_audit_rewrite', 'on', false)`);
     await db
@@ -530,10 +491,6 @@ describe("REQ-RET-2: evidence is never reached by a cascading foreign key", () =
     expect(job).toEqual({ technicianId: null });
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-RET-3
-// ---------------------------------------------------------------------------
 
 describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", () => {
   beforeEach(async () => {
@@ -558,7 +515,6 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
     await hardDeleteOrganizationAsPurge("org-a");
     expect(await organizationExists("org-a")).toBe(false);
 
-    // The setting was transaction-local: the next plain DELETE is refused again.
     const failure = await failureOf(() =>
       db.delete(organization).where(eq(organization.id, "org-b")),
     );
@@ -609,7 +565,6 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
     expect(row?.status).toBe("SUSPENDED");
     expect(row?.suspendedAt).toBeInstanceOf(Date);
 
-    // Nothing was erased and the deletion itself is on the organization trail.
     expect(await count("calibration_job")).toBe(1);
     expect(await count("customer")).toBe(1);
     expect(
@@ -619,7 +574,6 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
       ),
     ).toBe(1);
 
-    // Idempotent: a second call changes nothing.
     const again = await softDeleteLabOrganization({
       organizationId: lab.orgId,
       deletedBy: "someone-else",
@@ -699,7 +653,6 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
     });
 
     expect(await hasActiveLabMembership("owner-1@lab.test")).toBe(false);
-    // The membership row itself stays (retention), it just stops counting.
     expect(await count("member", sql`organization_id = ${lab.orgId}`)).toBe(1);
   });
 
@@ -858,7 +811,6 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
     expect(await organizationExists(lab.clientId)).toBe(true);
     expect(await count("asset", sql`id = ${lab.assetId}`)).toBe(1);
     expect(await count("calibration_job")).toBe(1);
-    // The refused delete leaves no misleading "delete" audit row behind.
     expect(
       await count(
         "customer_audit_log",
@@ -898,10 +850,6 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
     ).toBe(1);
   });
 });
-
-// ---------------------------------------------------------------------------
-// REQ-RET-4
-// ---------------------------------------------------------------------------
 
 describe("REQ-RET-4: retention period, legal hold and calibra_retain_until", () => {
   beforeEach(async () => {
@@ -978,40 +926,27 @@ describe("REQ-RET-4: retention period, legal hold and calibra_retain_until", () 
     );
     expect(rows?.ten).toBe("2030-02-28 12:00:00");
     expect(rows?.five).toBe("2025-02-28 12:00:00");
-    // Unknown organization: the platform default of 10 years.
     expect(rows?.unknown_org).toBe("2030-01-01 00:00:00");
     expect(rows?.no_date).toBeNull();
   });
 });
 
-// ---------------------------------------------------------------------------
-// REQ-RET-5
-// ---------------------------------------------------------------------------
-
 const OLD = new Date("2010-06-01T00:00:00.000Z");
 
-/** The mix the purge scenarios share. */
 async function seedPurgeScenario() {
   const labs = {
-    // soft-deleted in 2012, newest evidence 2010: past 10 years -> eligible
     eligible: await seedLab({ orgId: "org-eligible", evidenceAt: OLD }),
-    // soft-deleted, evidence from 2020: inside the 10 years
     recent: await seedLab({
       orgId: "org-recent",
       evidenceAt: new Date("2020-01-01T00:00:00.000Z"),
     }),
-    // old evidence but under legal hold
     hold: await seedLab({ orgId: "org-hold", evidenceAt: OLD }),
-    // old evidence but NOT soft-deleted
     active: await seedLab({ orgId: "org-active", evidenceAt: OLD }),
-    // retention shortened to 5 years: 2018 evidence is past it
     short: await seedLab({
       orgId: "org-short",
       evidenceAt: new Date("2018-01-01T00:00:00.000Z"),
     }),
-    // soft-deleted in 2012, never held a record
     empty: await seedLab({ orgId: "org-empty-lab" }),
-    // old evidence, but the deletion itself is recent: the clock runs from it
     freshlyDeleted: await seedLab({
       orgId: "org-fresh-del",
       evidenceAt: OLD,
@@ -1049,8 +984,6 @@ async function snapshotCounts(orgIds: string[]) {
   return result;
 }
 
-// Seeding seven laboratories and scanning ~70 evidence tables per organization is
-// heavy next to the other specs, and this tier runs many files in parallel.
 const PURGE_TEST_TIMEOUT_MS = 240_000;
 
 describe(
@@ -1101,7 +1034,6 @@ describe(
         "org-hold": "legal_hold",
         "org-fresh-del": "in_retention",
       });
-      // An organization that is not soft-deleted is not even a candidate.
       expect(verdicts["org-active"]).toBeUndefined();
 
       const eligible = decisions.find(
@@ -1110,8 +1042,6 @@ describe(
       expect(eligible?.newestEvidenceAt?.toISOString()).toBe(
         "2010-06-01T00:00:00.000Z",
       );
-      // The clock starts at the newest record, and the laboratory's own deletion
-      // (2012-01-01) is a record: 2012 + 10 years.
       expect(eligible?.retainUntil?.toISOString()).toBe(
         "2022-01-01T00:00:00.000Z",
       );
@@ -1180,9 +1110,6 @@ describe(
       const labs = await seedPurgeScenario();
       const untouchedBefore = await snapshotCounts(UNTOUCHED);
 
-      // The evidence probe reads every evidence table of each laboratory. Run on
-      // the application role it would see none (no organization named) and
-      // report no newest evidence: the verdict below proves it is the owner.
       const decisions = await asApplicationRole(() =>
         evaluatePurgeCandidates(NOW),
       );
@@ -1209,8 +1136,6 @@ describe(
       for (const orgId of ELIGIBLE) {
         expect(await organizationExists(orgId), orgId).toBe(false);
       }
-      // The portal login organization of a purged laboratory goes with it, in the
-      // same transaction, and nobody else lost a row.
       expect(await organizationExists(labs.eligible.clientId)).toBe(false);
       expect(await snapshotCounts(UNTOUCHED)).toEqual(untouchedBefore);
       expect(await organizationExists(labs.hold.clientId)).toBe(true);
@@ -1240,10 +1165,7 @@ describe(
           await count("organization_unit", sql`organization_id = ${orgId}`),
         ).toBe(0);
       }
-      // The portal login organization of a purged laboratory goes with it.
       expect(await organizationExists(labs.eligible.clientId)).toBe(false);
-      // job_audit_log / customer_audit_log carry no organization column: they
-      // are reached through the entity they document.
       expect(
         await count("job_audit_log", sql`job_id = ${labs.eligible.jobId}`),
       ).toBe(0);
@@ -1254,7 +1176,6 @@ describe(
         ),
       ).toBe(0);
 
-      // Nobody else lost a row.
       expect(await snapshotCounts(UNTOUCHED)).toEqual(untouchedBefore);
       for (const orgId of UNTOUCHED) {
         expect(await organizationExists(orgId), orgId).toBe(true);
@@ -1264,7 +1185,6 @@ describe(
         await count("job_audit_log", sql`job_id = ${labs.hold.jobId}`),
       ).toBe(1);
 
-      // Platform audit trail: started before completed, one pair per purged org.
       const events = await db
         .select({
           id: platformEventLog.id,
@@ -1299,9 +1219,6 @@ describe(
     it("REQ-RET-5 [HIGH RISK]: records.purge.started is committed by another transaction before the first row is deleted", async () => {
       await seedLab({ orgId: "org-order", evidenceAt: OLD });
       await markSoftDeleted("org-order", new Date("2012-01-01T00:00:00.000Z"));
-      // A probe in the database itself: deleting a job raises unless a `started`
-      // event for its organization already exists and was written by a
-      // DIFFERENT transaction (xmin is the writer's xid), i.e. is committed.
       await db.execute(sql`
         create or replace function test_purge_requires_started() returns trigger
         language plpgsql as $$
@@ -1321,7 +1238,6 @@ describe(
         for each row execute function test_purge_requires_started()`);
 
       try {
-        // Control: the probe does bite when nothing was announced.
         const bare = await failureOf(() =>
           db.transaction(async (tx) => {
             await tx.execute(
@@ -1364,9 +1280,6 @@ describe(
     it("REQ-RET-5: a purge that fails leaves the organization intact and says so on the platform event log", async () => {
       const lab = await seedLab({ orgId: "org-doomed", evidenceAt: OLD });
       await markSoftDeleted("org-doomed", new Date("2012-01-01T00:00:00.000Z"));
-      // A second laboratory's service points at the doomed one's unit (service.unit_id
-      // is RESTRICT): a reference the erasure cannot remove, so the transaction
-      // must roll back as a whole.
       const other = await seedLab({ orgId: "org-other" });
       await db
         .update(service)
@@ -1397,8 +1310,6 @@ describe(
         "records.purge.started",
         "records.purge.failed",
       ]);
-      // The failed statement is described, never the bound values it carried (the
-      // laboratory's id stands for row data): not in the event, not in the outcome.
       const [failed] = await db
         .select({ details: platformEventLog.details })
         .from(platformEventLog)
@@ -1409,10 +1320,6 @@ describe(
     });
   },
 );
-
-// ---------------------------------------------------------------------------
-// REQ-RET-3: what a suspended / soft-deleted laboratory still exposes
-// ---------------------------------------------------------------------------
 
 describe("REQ-RET-3: a suspended or soft-deleted laboratory's outward surfaces", () => {
   beforeEach(async () => {
@@ -1499,7 +1406,6 @@ describe("REQ-RET-3: a suspended or soft-deleted laboratory's outward surfaces",
     const res = await publicApiRouter.request("/customers", { headers });
     expect(res.status).toBe(401);
     expect(await res.text()).toContain("inválida");
-    // Another laboratory's key is untouched.
     expect(
       (
         await publicApiRouter.request("/customers", {
@@ -1507,7 +1413,6 @@ describe("REQ-RET-3: a suspended or soft-deleted laboratory's outward surfaces",
         })
       ).status,
     ).toBe(200);
-    // Only the key that was active got a revoke row; the old revocation stays.
     expect(
       await count(
         "organization_api_key_audit_log",

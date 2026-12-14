@@ -15,7 +15,6 @@ type PtValuePoint = Pick<
 
 const DIGITS = { maxDecimals: 6 }
 
-/** A no-break space: the unit never wraps onto a line of its own. */
 const NBSP = '\u00a0'
 
 function withUnit(text: string, point: PtValuePoint, showUnit: boolean) {
@@ -32,10 +31,6 @@ function valueWithUncertainty(
     : `${shown} ± ${formatNumber(uncertainty, DIGITS)}`
 }
 
-/**
- * The laboratory's result as "value ± U unit". `showUnit` is false where the
- * unit has a column of its own (the table).
- */
 export function formatLabResult(point: PtValuePoint, showUnit = true): string {
   return withUnit(
     valueWithUncertainty(point.labValue, point.labUncertainty),
@@ -44,11 +39,6 @@ export function formatLabResult(point: PtValuePoint, showUnit = true): string {
   )
 }
 
-/**
- * The provider's reference in the same shape as the lab's result: "value ± U
- * unit". A z or z' score is scaled by σ_pt, so there the dispersion shown is
- * σ_pt: "value unit (σ_pt s)".
- */
 export function formatReferenceResult(
   point: PtValuePoint,
   showUnit = true,

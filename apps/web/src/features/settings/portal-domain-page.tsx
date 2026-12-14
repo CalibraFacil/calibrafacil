@@ -135,8 +135,6 @@ export function PortalDomainSettingsPage() {
         error instanceof Error ? error.message : t`Falha ao verificar domínio`,
       )
     },
-    // A refused check is the one that changes the diagnostics ("TXT
-    // encontrados agora"): refresh whatever the outcome.
     onSettled: refresh,
   })
 

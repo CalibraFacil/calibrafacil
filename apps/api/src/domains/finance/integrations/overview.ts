@@ -266,8 +266,6 @@ export async function previewIntegrationSync(
     Math.min(params.limit, 25),
     executor,
   );
-  // Mirror the run-time behavior: previews for a Conta Azul catalog only
-  // include the kinds (services vs products/materials) the connection enabled.
   const payloads =
     params.target === "catalog_item" &&
     params.record.integration.provider === "omie"

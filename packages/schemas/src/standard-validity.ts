@@ -1,5 +1,3 @@
-// The laboratory-day helpers the offline packages (which do not depend on
-// @calibra-facil/shared) compare calendar dates with.
 export {
   isCalendarDatePast,
   labDaysUntil,
@@ -13,7 +11,6 @@ import {
   labToday,
 } from "@calibra-facil/shared/calendar-date";
 
-/** A certificate day as a Date; a bare "2026-10-15" is that day, not an instant. */
 function readValidityDay(value: Date | string): Date | null {
   const date =
     value instanceof Date
@@ -31,18 +28,12 @@ export function isStandardValidOn(
 ): boolean {
   const validThrough = readValidityDay(nextCalibrationDate);
   if (!validThrough || Number.isNaN(performedAt.getTime())) return false;
-  // "YYYY-MM-DD" keys order like the days they name.
   return (
     labCalendarDayKey(performedAt, timeZone) <=
     calendarDateKey(validThrough, timeZone)
   );
 }
 
-/**
- * Whole laboratory days from today (the day of `now`) to the last valid day of
- * a standard: 0 on that day, negative once it has expired. Null when the date
- * is unreadable.
- */
 export function standardDaysUntilExpiry(
   nextCalibrationDate: Date | string,
   now: Date = new Date(),
@@ -53,19 +44,8 @@ export function standardDaysUntilExpiry(
   return calendarDaysBetween(labToday(now, timeZone), validThrough, timeZone);
 }
 
-/**
- * Whether a calibration certificate covered `performedAt`: the
- * work was done on or after the calibration day and on or before the last
- * valid day, in laboratory days. A certificate issued after the work does not
- * make it valid.
- */
 export function isCalibrationValidOn(
   calibration: {
-    /**
-     * Null when the start of the certificate is not known to bound it: a
-     * certificate carried over by the history backfill may have replaced an
-     * earlier one that was overwritten before the history existed.
-     */
     calibrationDate: Date | string | null;
     nextCalibrationDate: Date | string;
   },

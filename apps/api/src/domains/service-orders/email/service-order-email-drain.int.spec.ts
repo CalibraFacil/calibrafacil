@@ -1,33 +1,3 @@
-/**
- * service-order-email-drain.int.spec.ts: the outbox drain of the service-order e-mails, against a
- * real Postgres. The only seam faked is the mail sender (`sendEmailWithLabSender`, the last hop
- * before the transport): what the customer would receive (recipient, subject, body) is captured
- * there, and the assertions are on the observable outcome: the mails sent, the state of the
- * outbox rows (processed, released, dead-lettered, payload redacted) and the at-most-once ledger.
- *
- * Status e-mails (the `status_email:*` rows)
- *   REQ-SOEMAIL-041..044, 051..054, 061..062  each target status sends its own template and
- *                    subject to the order's customer, once, and the row is marked done
- *   REQ-SOEMAIL-001  the recipient is the contact the order captured, else the customer
- *   (lease)          a processed row, a live lease and an exhausted row are never sent; an
- *                    expired lease is reclaimed; two drains of one row send one mail
- *   (failure)        a failed send releases the row (lease cleared, attempts + 1, last_error)
- *                    and the next drain delivers it; a send that throws is a failed send
- *   REQ-REL-OBS-003  the release that exhausts the attempts dead-letters the row
- *   REGULATED        a status e-mail whose key the ledger already holds is NOT sent again
- *   (best effort)    one failing row does not stop the batch; the drain never throws
- *   (tenant)         an outbox row that points at another laboratory's order sends nothing
- *
- * B/C/D e-mails (`nova_os`, `orcamento_sent:*`, `quote_approved:*`, `quote_rejected:*`)
- *   REQ-SOEMAIL-073  each namespace sends its own mail from the payload
- *   REQ-SOEMAIL-074  a key the ledger already holds sends nothing and the row is marked done
- *   (payload)        a malformed payload is skipped gracefully and does not stop the batch
- *   REQ-SOEMAIL-075  the mail and the ledger entry belong to the row's own laboratory
- *   REQ-QPUB-008     a sent `orcamento_sent` row loses its raw credentials; a released one
- *                    keeps its payload for the retry; other namespaces are not touched
- *
- *   enqueueServiceOrderEmail  one row per (order, event key) through the caller's transaction
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -46,8 +16,6 @@ import { orgDb } from "../../../lib/org-db";
 
 const mail = vi.hoisted(() => ({ send: vi.fn() }));
 
-// The mails leave through one seam of the sender package: capture what each would send. A test
-// makes a send fail by returning a failed outcome, or throw, from `mail.send`.
 vi.mock("@calibra-facil/email-sender", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@calibra-facil/email-sender")>()),
   sendEmailWithLabSender: async (params: {
@@ -70,7 +38,6 @@ const FAILED_SEND = {
 
 type Mail = { to: string; subject: string; html: string };
 
-/** The mails the sender was asked to send, as the customer would read them. */
 function sentMails(): Mail[] {
   return mail.send.mock.calls.map(([payload]) => {
     const fields = Object(payload);
@@ -114,7 +81,6 @@ type QueueRowParams = {
   createdAt?: Date;
 };
 
-/** Queue an outbox row of `lab` (or of the laboratory given) and return its id. */
 async function queueRow(
   params: QueueRowParams,
   owner: BillingLab = lab,
@@ -168,10 +134,6 @@ async function ledgerKeys() {
     .from(serviceOrderEmailLog);
   return rows.toSorted((a, b) => a.eventKey.localeCompare(b.eventKey));
 }
-
-// =============================================================================
-// Status e-mails
-// =============================================================================
 
 describe("status e-mails: the template and subject of each target status", () => {
   const TABLE = [
@@ -308,7 +270,6 @@ describe("status e-mails: a row is sent once, and only when it is owed", () => {
   });
 
   it("REGULATED at-most-once: a reclaimed status e-mail whose key is already recorded is NOT sent again", async () => {
-    // A drain delivered the mail but died before marking the row: the ledger holds the key.
     await db.insert(serviceOrderEmailLog).values({
       organizationId: lab.orgId,
       serviceOrderId: orderId,
@@ -321,7 +282,6 @@ describe("status e-mails: a row is sent once, and only when it is owed", () => {
     const result = await drainServiceOrderEmailOutbox({ batchSize: 10 });
 
     expect(mail.send).not.toHaveBeenCalled();
-    // The row is still resolved as handled (done, not released), so it stops coming back.
     expect(result).toMatchObject({ sent: 1, released: 0 });
     expect((await outboxRow(rowId)).processedAt).toBeInstanceOf(Date);
     expect(await ledgerKeys()).toHaveLength(1);
@@ -342,7 +302,6 @@ describe("status e-mails: a failed send is released and retried", () => {
     expect(row.attempts).toBe(1);
     expect(row.lastError).toBe("Send did not complete — released for retry");
     expect(row.deadLetterAt).toBeNull();
-    // The key is free again, so the retry can send.
     expect(await ledgerKeys()).toEqual([]);
   });
 
@@ -354,13 +313,11 @@ describe("status e-mails: a failed send is released and retried", () => {
     const retry = await drainServiceOrderEmailOutbox({ batchSize: 10 });
 
     expect(retry).toMatchObject({ processed: 1, sent: 1, released: 0 });
-    // Two attempts reached the sender (the refused one and the delivered one).
     expect(mail.send).toHaveBeenCalledTimes(2);
     const row = await outboxRow(rowId);
     expect(row.processedAt).toBeInstanceOf(Date);
     expect(row.attempts).toBe(1);
     expect(await ledgerKeys()).toHaveLength(1);
-    // And nothing is left to send.
     const idle = await drainServiceOrderEmailOutbox();
     expect(idle).toMatchObject({ processed: 0, sent: 0 });
   });
@@ -381,7 +338,6 @@ describe("status e-mails: a failed send is released and retried", () => {
 
   it("REQ-REL-OBS-003: a failing send that exhausts the maximum attempts dead-letters the row", async () => {
     mail.send.mockReturnValueOnce(FAILED_SEND);
-    // attempts 2 of 3: this release is the last one.
     const rowId = await queueStatusRow("repair_in_progress", { attempts: 2 });
 
     const result = await drainServiceOrderEmailOutbox({
@@ -498,10 +454,6 @@ describe("status e-mails: tenant isolation", () => {
     ]);
   });
 });
-
-// =============================================================================
-// B/C/D e-mails
-// =============================================================================
 
 function novaOsPayload(overrides: Record<string, unknown> = {}) {
   return {
@@ -802,7 +754,6 @@ describe("REQ-SOEMAIL-075: the B/C/D mail belongs to the row's own laboratory", 
 
     await drainServiceOrderEmailOutbox({ batchSize: 10 });
 
-    // Only lab A's row was owed: one mail, to A's customer, under A.
     expect(sentMails().map((sent) => sent.to)).toEqual(["cliente@example.com"]);
     expect(await ledgerKeys()).toEqual([
       {
@@ -861,7 +812,6 @@ describe("REQ-QPUB-008: raw credentials of a quote mail are kept only while a re
       "B/C/D dispatch did not complete — released for retry",
     );
     expect(row.payload).toEqual(payload);
-    // The retry still has the credentials it needs, and delivers.
     const retry = await drainServiceOrderEmailOutbox({ batchSize: 10 });
     expect(retry.sent).toBe(1);
     expect(sentMails().at(-1)?.html).toContain("tok-abc");
@@ -894,10 +844,6 @@ describe("REQ-QPUB-008: raw credentials of a quote mail are kept only while a re
     expect(row.attempts).toBe(3);
   });
 });
-
-// =============================================================================
-// enqueueServiceOrderEmail
-// =============================================================================
 
 describe("enqueueServiceOrderEmail: one row per (order, event key), through the caller's transaction", () => {
   const params = () => ({

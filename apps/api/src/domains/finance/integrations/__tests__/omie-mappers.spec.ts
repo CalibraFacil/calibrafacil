@@ -83,7 +83,6 @@ describe("integration codes", () => {
 describe("dates and values", () => {
   it("writes the lab's calendar day as dd/mm/aaaa", () => {
     expect(toOmieDate(new Date("2027-01-09T00:00:00.000Z"))).toBe("09/01/2027");
-    // 01:00 UTC is still the 8th in São Paulo.
     expect(toOmieDate("2027-01-09T01:00:00.000Z")).toBe("08/01/2027");
     expect(parseOmieDate("09/01/2027")?.toISOString()).toBe(
       "2027-01-09T00:00:00.000Z",

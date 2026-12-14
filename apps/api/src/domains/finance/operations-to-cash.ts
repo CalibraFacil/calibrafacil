@@ -44,11 +44,6 @@ export interface OperationsToCashClassification {
   isBlocked: boolean;
 }
 
-/**
- * Pure stage + overlay classifier. Inputs are pre-resolved from the
- * read model. Reuses billing-document status semantics and
- * installment-mix logic so the dashboard doesn't fork stage rules.
- */
 export function classifyServiceOrder(
   input: OperationsToCashClassifierInput,
 ): OperationsToCashClassification {
@@ -131,12 +126,6 @@ function emptyStages(): Record<
   };
 }
 
-/**
- * Aggregates classified items into per-stage counts + cents and a
- * separate "needs attention" pane (overdue + blocked flags). Stages
- * and attention flags are not mutually exclusive: an OVERDUE invoice
- * is `INVOICED` with `isOverdue: true`.
- */
 export function summarizeOperationsToCash(
   items: ReadonlyArray<ClassifiedServiceOrderItem>,
 ): OperationsToCashSummary {
@@ -180,15 +169,8 @@ export interface OperationsToCashEnvelope {
 
 const MAX_ROWS = 500;
 
-/**
- * Single-shot DB read: resolves SOs in the caller's scope, joins to
- * billing docs + installments + linked calibration jobs, classifies
- * each one, and aggregates the summary. Tenant + unit scope enforced
- * by the existing `buildUnitScopeCondition`.
- */
 export async function buildOperationsToCash(
   input: BuildOperationsToCashInput,
-  // The caller's org-bound handle, when it is inside a transaction already.
   executor: OrgDb,
 ): Promise<OperationsToCashEnvelope> {
   return readOperationsToCash(executor, input);
@@ -238,8 +220,6 @@ async function readOperationsToCash(
 
   const orderIds = billable.map((row) => row.id);
 
-  // The calibrations of each order, opened from it or linked to it (spec
-  // §3.6): the order's document charges them, so they gate and price it.
   const calibrationsByOrder = await loadServiceOrderCalibrations(
     o,
     input.organizationId,
@@ -254,8 +234,6 @@ async function readOperationsToCash(
     input.organizationId,
     o,
   );
-  // A calibration billed alone (or by another order) keeps the order from
-  // billing until that document is voided: the order reads BLOCKED naming it.
   const billedElsewhereByOrder = await loadCalibrationsBilledElsewhere(
     o,
     input.organizationId,

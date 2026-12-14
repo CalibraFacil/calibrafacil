@@ -15,7 +15,6 @@ const { dashboard, assets, certificates, auditPacks, reliability } =
 const { notifications, ootNotifications, visits, requests, serviceOrders } =
   PORTAL_ENDPOINT_GROUPS;
 
-/** What each definition's response schema must accept: one contract-valid body per endpoint. */
 const responses: Array<[EndpointDef, unknown]> = [
   [PORTAL_ENDPOINT_GROUPS.shell.branding, fixtures.buildPortalBranding()],
   [
@@ -88,7 +87,6 @@ const responses: Array<[EndpointDef, unknown]> = [
   [serviceOrders.rejectQuote, { ok: true }],
 ];
 
-/** Served as a document the browser opens from a link, not as JSON. */
 const documents: ReadonlyArray<EndpointDef> = [assets.intervalInsightReport];
 
 const portalDefinitions = Object.values(PORTAL_ENDPOINT_GROUPS).flatMap(

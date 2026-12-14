@@ -14,7 +14,6 @@ import { BrandMark } from '@/components/brand'
 import { navIcons } from './icons'
 import { NavAnchor } from './nav-anchor'
 
-// What the guided tour points at (features/onboarding/interface-tour.ts).
 const TOUR_TARGETS: Partial<Record<DashboardModuleId, string>> = {
   operation: 'nav-jobs',
   registers: 'nav-customers',
@@ -23,19 +22,11 @@ const TOUR_TARGETS: Partial<Record<DashboardModuleId, string>> = {
 }
 
 export type RailModule = NavModule & {
-  /** Where the button goes (the module's home, or its first offline view). */
   href: string
-  /** Something late or blocking waits here: a dot, never a number. */
   attention: boolean
-  /** Nothing of the module works on a disconnected desktop. */
   unavailable: boolean
 }
 
-/**
- * The button's accessible name: its visible words first (WCAG 2.5.3, so
- * "clicar Config." works by voice), then the module's full name when the rail
- * shortens it, then whether something waits there.
- */
 function railAccessibleName(
   module: Pick<RailModule, 'label' | 'railLabel' | 'attention'>,
 ): string {
@@ -103,11 +94,6 @@ function RailButton({
   )
 }
 
-/**
- * The 56 px module rail (spec §2.1): icon with its word under it (never
- * icon-only), the active module marked by a brand bar, a dot where something
- * late or blocking waits. Configurações and the account sit at the foot.
- */
 export function ModuleRail({
   modules,
   activeModule,
@@ -119,9 +105,7 @@ export function ModuleRail({
   modules: readonly RailModule[]
   activeModule: DashboardModuleId
   onSelect: (module: RailModule) => void
-  /** Search and create, while the views panel that holds them is hidden. */
   tools?: ReactNode
-  /** Rendered above the account at the foot (notifications, account menu). */
   footer?: ReactNode
   className?: string
 }) {

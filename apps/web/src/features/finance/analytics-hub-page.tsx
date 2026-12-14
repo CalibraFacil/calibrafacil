@@ -34,13 +34,6 @@ function analyticsViews() {
   ] as const
 }
 
-/**
- * Análises: the four operational-finance analyses (cash forecast,
- * operations-to-cash, margins, revenue alerts) as the tabs of one page,
- * `?tab=`. They have no routes of their own; the old ones redirect here. Only
- * the active tab's content mounts, so the four analytics queries do not all
- * fire at once.
- */
 export function FinanceAnalyticsHubPage() {
   const views = analyticsViews()
   const [view, setView] = useQueryState(

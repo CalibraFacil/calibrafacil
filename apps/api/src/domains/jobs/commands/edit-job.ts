@@ -24,41 +24,18 @@ import {
   technicianNotFound,
 } from "./technician-assignment";
 
-/**
- * Edit the plain fields of a job (technician, due date): the ONE implementation
- * behind the public API `PATCH /jobs/:id`.
- * Status is never editable here; every transition has its own command.
- *
- *   1. load the job (organization + unit scope)
- *   2. the transition table (`edit`): APPROVED, SUPERSEDED (an issued
- *      certificate an amendment replaced) and CANCELED jobs are frozen
- *   3. a changed technician must be assignable in the job's unit (the same rule
- *      as `assignJob`) and hold an active competence for
- *      the job's instrument type (§6.2.5, the same gate)
- *   4. what actually changed: a field sent with its current value is not a
- *      change, and the due date is a calendar day (the same day at another
- *      hour is not a change). Nothing changed: nothing is written
- *   5. the compare-and-set write and its audit row, in one transaction
- *
- * A refusal writes nothing. Notifying a newly assigned technician is the
- * caller's, after the write (`changed.technician`).
- */
 export type EditJobCommand = {
   actor: JobLifecycleActor;
   jobId: number;
   organizationId: string;
-  /** The units the caller may act in; `null` is organization-wide (an API key). */
   unitScope: UnitScope | null;
-  /** `undefined` leaves the technician alone; `null` clears it. */
   technicianId?: string | null;
-  /** `undefined` leaves the due date alone; `null` clears it. */
   dueDate?: string | null;
 };
 
 export type EditJobResult =
   | {
       status: "ok";
-      /** The updated row, or the job as read when nothing changed. */
       job: JobRow;
       previousStatus: JobStatus;
       changed: { technician: boolean; dueDate: boolean };
@@ -71,20 +48,14 @@ export type EditJobResult =
     }
   | { status: "technician_not_found"; error: DomainError }
   | { status: "competence_missing"; error: DomainError }
-  /** The job left the status (or organization) it was judged in; nothing written. */
   | { status: "concurrent_update" };
 
 export function editJob(command: EditJobCommand): Promise<EditJobResult> {
-  // The read, the checks, the compare-and-set write and its audit row run in
-  // ONE transaction that names the laboratory (row-level security). The write
-  // still matches on the status it read, so a job that moved before it is
-  // `concurrent_update`, and a failing audit insert rolls the write back.
   return orgDb(command.organizationId).transaction((o) =>
     editJobIn(o, command),
   );
 }
 
-/** The command inside an open transaction. */
 async function editJobIn(
   o: OrgDb,
   command: EditJobCommand,
@@ -120,7 +91,6 @@ async function editJobIn(
     command.technicianId !== existing.technicianId
   ) {
     if (command.technicianId) {
-      // The one technician rule and the one competence gate, as in `assignJob`.
       const technician = await findAssignableTechnician(
         {
           organizationId,

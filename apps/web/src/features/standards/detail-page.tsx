@@ -123,7 +123,6 @@ function formatDegreesOfFreedom(
 
 type PendingAction = 'out-of-tolerance' | 'delete'
 
-/** Why the cloud-only command cannot run right now (nothing when it can). */
 function offline(availability: OperationAvailability): string | undefined {
   return availability.available ? undefined : availability.message
 }
@@ -138,8 +137,6 @@ export function StandardDetailPage({ id }: { id: string }) {
   const updateAvailability = useOperationAvailability('standards', 'update')
   const deleteAvailability = useOperationAvailability('standards', 'delete')
   const recallPanelRef = useRef<HTMLElement>(null)
-  // The recall wizard starts collapsed (a summary atop the evidence); the
-  // rail's primary command opens it.
   const [recallOpen, setRecallOpen] = useState(false)
   const [pending, setPending] = useState<{
     action: PendingAction
@@ -148,8 +145,6 @@ export function StandardDetailPage({ id }: { id: string }) {
   const closePending = () =>
     setPending((current) => (current ? { ...current, open: false } : null))
 
-  // Status moves and removal are server-confirmed: the page shows the new
-  // state only after the API accepted it (no optimistic success).
   const statusMutation = useMutation({
     mutationFn: async (status: StandardStatus) => {
       if (!standard) throw new Error('Padrão não carregado')
@@ -247,9 +242,7 @@ export function StandardDetailPage({ id }: { id: string }) {
   const referenceValueText = `${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`
   const metrologyText = hasChannels
     ? channels.length === 1 && onlyChannel
-      ? // One channel: its name and its points, so the tables need no
-        // heading of their own.
-        t`${onlyChannelLabel} · ${plural(onlyChannelPoints, {
+      ? t`${onlyChannelLabel} · ${plural(onlyChannelPoints, {
           0: '# pontos calibrados',
           one: '# ponto calibrado',
           other: '# pontos calibrados',
@@ -269,16 +262,11 @@ export function StandardDetailPage({ id }: { id: string }) {
   const recallStatus = recallStatusOf(recallQuery.data)
   const timelineEvents = buildStandardTimelineEvents(auditLogData?.data ?? [])
 
-  // The primary command is the one legal now for this role: the machine bounds
-  // it, the role's permissions gate it (spec §4). A command the role cannot
-  // run stays on the page, disabled, with the reason.
   const command = standardPrimaryCommand(
     { status: standard.status, recallStatus },
     can,
   )
   const reviewRecall = () => {
-    // Open the recall panel (right under the plate), bring it into view and
-    // put focus on it so the next Tab lands on its first control.
     flushSync(() => setRecallOpen(true))
     recallPanelRef.current?.scrollIntoView?.({ block: 'start' })
     recallPanelRef.current?.focus({ preventScroll: true })
@@ -294,8 +282,6 @@ export function StandardDetailPage({ id }: { id: string }) {
   const primary = (() => {
     switch (command.kind) {
       case 'review-recall':
-        // Once the wizard is open its approval is the page's one ink
-        // command; the header's way in steps back to outline.
         if (recallOpen && !command.disabledReason) {
           return (
             <Button variant="outline" onClick={reviewRecall}>
@@ -494,9 +480,6 @@ export function StandardDetailPage({ id }: { id: string }) {
         }
         phoneBar
       >
-        {/* Recall promotion: an out-of-tolerance standard or a standard with a
-          campaign puts the impact review (affected certificates, who was
-          notified) first in the evidence. */}
         <StandardRecallPanel
           id={id}
           standardStatus={standard.status}
@@ -520,7 +503,6 @@ export function StandardDetailPage({ id }: { id: string }) {
                 values={certificateValues}
               />
             ) : !hasChannels ? (
-              // Under the section's own heading: no second title.
               <dl className="grid min-w-0 max-w-md grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 text-sm">
                 <Property label={t`Referência`}>
                   <span className="font-mono tabular-nums">
@@ -584,7 +566,6 @@ export function StandardDetailPage({ id }: { id: string }) {
   )
 }
 
-/** Whether any row has a value in this column: a column of dashes goes. */
 function hasAny<T>(rows: ReadonlyArray<T>, pick: (row: T) => unknown) {
   return rows.some((row) => {
     const value = pick(row)
@@ -592,10 +573,6 @@ function hasAny<T>(rows: ReadonlyArray<T>, pick: (row: T) => unknown) {
   })
 }
 
-/**
- * A column heading with its unit (and shared k) on a muted line under the
- * label, the same form as the calibration's results table.
- */
 function UnitHeading({
   label,
   unit,
@@ -620,11 +597,6 @@ function UnitHeading({
   )
 }
 
-/**
- * One column of a value table, formatted the certified way and lined up on
- * the decimal comma (blanks after the last digit, never zeros; the minus is a
- * true minus sign in `AlignedCell`).
- */
 function numberColumn(
   values: ReadonlyArray<number | null | undefined>,
 ): ReadonlyArray<string> {
@@ -635,12 +607,9 @@ function CertifiedValuesTable({
   caption,
   values,
 }: {
-  /** A muted line over the table when the section holds more than one. */
   caption?: string
   values: CertifiedValue[]
 }) {
-  // A unit (and k) every row shares goes once in the header; otherwise each
-  // row keeps its own in a column. A column no row fills is not drawn.
   const unit = sharedValue(values.map((cv) => cv.unit))
   const k = sharedValue(values.map((cv) => cv.coverageFactor))
   const kLabel = k === undefined ? undefined : formatCertifiedNumber(k)
@@ -753,7 +722,6 @@ function CertifiedValuesTable({
   )
 }
 
-/** The channel-level figures a channel summary row can carry. */
 function channelSummaryColumns(channels: ReadonlyArray<MetrologyChannel>) {
   return {
     value: hasAny(channels, (channel) => channel.value),
@@ -763,12 +731,6 @@ function channelSummaryColumns(channels: ReadonlyArray<MetrologyChannel>) {
   }
 }
 
-/**
- * The channels of a multi-quantity standard. The summary table (one row per
- * channel) only when it says something the points do not: a channel whose
- * figures all live in its calibrated points is read from those. Each
- * channel's points follow, under a plain caption when there are several.
- */
 function ChannelsTable({ channels }: { channels: MetrologyChannel[] }) {
   if (channels.length === 0) {
     return null
@@ -851,7 +813,6 @@ function ChannelsTable({ channels }: { channels: MetrologyChannel[] }) {
         <ChannelPointsTable
           key={channel.key}
           channel={channel}
-          // One channel: the section's description already names it.
           caption={channels.length > 1}
         />
       ))}

@@ -17,14 +17,6 @@ const SERVICE_ORDER_DOCUMENTS: QueueJobType[] = [
   "SERVICE_ORDER_DELIVERY_RECEIPT",
 ];
 
-/**
- * The seed runs the app in queue mode (see seed-demo.ts), so the documents the
- * service-order commands ask for (intake documents, tags, quotes, delivery
- * receipts) wait in `app_queue_job`. A development API runs background jobs
- * in-process and never drains that table, so they would read "generating"
- * forever: render the demo laboratory's ones with the worker's own code, as
- * the certificates are.
- */
 export async function renderServiceOrderDocuments(
   ctx: SeedContext,
 ): Promise<void> {

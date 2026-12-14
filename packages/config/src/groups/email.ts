@@ -1,13 +1,11 @@
 import { choice, defineGroup, example, flag, integer, text } from "../define";
 
-/** The transport platform e-mail leaves through, resolved from the settings. */
 export type PlatformEmailTransport =
   | { kind: "resend"; apiKey: string }
   | {
       kind: "smtp";
       host: string;
       port: number;
-      /** Implicit TLS (port 465). Otherwise STARTTLS when the server offers it. */
       secure: boolean;
       user?: string;
       password?: string;
@@ -129,9 +127,7 @@ export const emailGroup = defineGroup({
     }
 
     return {
-      /** The platform transport, or null when e-mail is not configured. */
       transport,
-      /** From-header of platform e-mail: RESEND_FROM_EMAIL, then EMAIL_FROM. */
       fromEmail: values.resendFromEmail ?? values.emailFrom,
     };
   },

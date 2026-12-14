@@ -6,10 +6,6 @@ import {
 } from "@lingui/message-utils/compileMessage";
 import { describe, expect, it } from "vitest";
 
-// Every catalog of lingui.config.ts. pt-BR is the source; each other locale
-// must translate every message, with valid ICU and the same placeholders, so
-// a new pt-BR string never ships to an English, French or Spanish reader as
-// pt-BR by accident.
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const CATALOGS = [
   "packages/i18n/src/locales",
@@ -19,8 +15,6 @@ const CATALOGS = [
   "apps/site/src/locales",
 ];
 const TRANSLATED_LOCALES = ["en", "fr-CA", "es"];
-// Locales whose plurals keep every exact branch of the source ("=0"): French
-// puts 0 in "one" like pt-BR, Spanish puts it in "other"; both name it.
 const EXACT_BRANCH_LOCALES = new Set(["fr-CA", "es"]);
 
 type Entry = { context: string | null; id: string; translation: string };
@@ -30,7 +24,6 @@ function unquote(line: string): string {
   return typeof value === "string" ? value : "";
 }
 
-/** Entries of a .po file (msgctxt / msgid / msgstr, with continuation lines). */
 function readPo(file: string): Entry[] {
   const entries: Entry[] = [];
   for (const block of readFileSync(file, "utf8").split(/\n\s*\n/)) {
@@ -56,7 +49,6 @@ function readPo(file: string): Entry[] {
   return entries;
 }
 
-/** The argument names a compiled message uses ({name}, plural/select variables). */
 function argumentNames(message: CompiledMessage, names = new Set<string>()) {
   for (const token of message) {
     if (typeof token === "string") continue;
@@ -73,7 +65,6 @@ function argumentNames(message: CompiledMessage, names = new Set<string>()) {
   return names;
 }
 
-/** The exact plural branches ("count:0") and select branches a message names. */
 function exactBranches(message: CompiledMessage, found = new Set<string>()) {
   for (const token of message) {
     if (typeof token === "string") continue;
@@ -110,9 +101,6 @@ describe.each(CATALOGS)("%s", (catalog) => {
     expect(broken.map(({ id }) => id)).toEqual([]);
   });
 
-  // pt-BR's plural rules put 0 in "one" ("0 instrumento"), so every pt-BR
-  // plural with a "one" form also names 0 exactly: plural(n, { 0: '0 itens',
-  // one: '# item', other: '# itens' }).
   it("gives every pt-BR plural with a one form an exact 0 form", () => {
     const missingZero: string[] = [];
     const visit = (message: CompiledMessage, id: string) => {
@@ -136,9 +124,7 @@ describe.each(CATALOGS)("%s", (catalog) => {
     for (const { id } of source) {
       try {
         visit(compileMessageOrThrow(id), id);
-      } catch {
-        // Reported by "compiles every pt-BR message".
-      }
+      } catch {}
     }
     expect(missingZero).toEqual([]);
   });
@@ -185,9 +171,7 @@ describe.each(CATALOGS)("%s", (catalog) => {
             const actual = exactBranches(compileMessageOrThrow(translation));
             const lost = [...expected].filter((branch) => !actual.has(branch));
             if (lost.length > 0) missing.push(`${id} → ${translation}`);
-          } catch {
-            // Reported by "keeps valid ICU and the source's placeholders".
-          }
+          } catch {}
         }
         expect(missing).toEqual([]);
       },

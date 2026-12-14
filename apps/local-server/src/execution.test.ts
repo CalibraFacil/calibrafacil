@@ -8,12 +8,6 @@ import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 
 import { executeLocalCompiledMethod } from "./execution";
 
-/**
- * The desktop freezes a compiled method into every local job. A desktop release
- * that ships a new engine version makes those frozen copies unexecutable
- * (`ENGINE_VERSION_MISMATCH`) unless the currently published local compilation
- * of the same method is adopted in their place.
- */
 function compiledMethodWithEngineVersion(version: string, name = "Mass error") {
   const engine = createMethodExecutionEngine();
   const result = compileMethodDraft(

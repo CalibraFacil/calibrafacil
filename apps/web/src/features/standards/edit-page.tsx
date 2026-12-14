@@ -50,7 +50,6 @@ export function EditStandardPage({
   startRenewing = false,
 }: {
   id: string
-  /** Opens the renewal dialog on arrival (the "Renovar certificado" links). */
   startRenewing?: boolean
 }) {
   const { data: standard, isLoading } = useStandardDetailData(id)
@@ -137,7 +136,6 @@ function EditStandardForm({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
       toast.success(t`Padrão atualizado com sucesso.`)
-      // Back to the record the back link points at, not to the list.
       navigate({ to: '/dashboard/standards/$id', params: { id: routeId } })
     },
     onError: (error) => {
@@ -181,7 +179,6 @@ function EditStandardForm({
     updateMutation.mutate(parsed.data)
   }
 
-  // Closing the dialog also drops `?renew`, so a refresh does not reopen it.
   const closeRenewDialog = () => {
     setShowRenewDialog(false)
     if (startRenewing) {
@@ -226,7 +223,6 @@ function EditStandardForm({
     <PageContainer>
       <PageHeader
         back={{
-          // The link goes to the standard, so it carries the standard's name.
           label: standard.name,
           render: (
             <Link to="/dashboard/standards/$id" params={{ id: routeId }} />

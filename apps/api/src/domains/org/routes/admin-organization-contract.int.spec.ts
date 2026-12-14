@@ -1,16 +1,3 @@
-/**
- * admin-organization-contract.int.spec.ts: the cloud half of the
- * organization-lifecycle, organization-profile, organization-media and
- * profile-media endpoint definitions
- * (`packages/contracts/src/endpoints/{organization-lifecycle,organization-profile,organization-media,profile-media}.ts`).
- * Each client-facing endpoint is called for real (real handlers, real
- * middleware, real Postgres; the object store is mocked) and its body is parsed
- * with the response schema of its definition. `mount` also checks each body
- * with that schema in the integration tier (`checkEndpointResponses`), so a
- * drift fails the request itself; the explicit parse here names the drifting
- * path and the status.
- */
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 
@@ -39,7 +26,6 @@ import { seedOrg } from "../../../../test/integration/seed";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-/** Parses with the definition's response schema; the issues name the drifting path on failure. */
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
   schema: TSchema,

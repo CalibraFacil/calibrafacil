@@ -34,7 +34,6 @@ test.describe('desktop offline scope (Q13)', () => {
 
     await context.setOffline(true)
 
-    // An area outside the offline scope is blocked, with a way back.
     await page.evaluate(() => {
       window.location.hash = '#/dashboard/finance'
     })
@@ -46,7 +45,6 @@ test.describe('desktop offline scope (Q13)', () => {
     ).toBeVisible()
     await expect(page.getByText(/Esta área precisa da conexão/)).toBeVisible()
 
-    // Anything that is not on the offline allowlist is blocked: new routes default to online-only.
     await page.evaluate(() => {
       window.location.hash = '#/dashboard/personnel'
     })
@@ -54,7 +52,6 @@ test.describe('desktop offline scope (Q13)', () => {
       page.getByRole('heading', { name: 'Disponível apenas online' }),
     ).toBeVisible()
 
-    // Field capture stays on screen.
     await page.evaluate(() => {
       window.location.hash = '#/dashboard/sync/conflicts'
     })

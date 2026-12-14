@@ -1,9 +1,5 @@
 // @vitest-environment jsdom
 
-// Records retention: the "delete organization" action is a
-// soft delete. The dialog says so, asks for the typed name AND a reason, and
-// after success signs the owner out.
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   cleanup,
@@ -75,7 +71,6 @@ describe('DeleteOrganizationCard', () => {
     expect(text).toContain('período de retenção')
     expect(text).toContain('10 anos')
     expect(text).toMatch(/será bloqueada/)
-    // Records are retained, never permanently erased.
     expect(text).not.toMatch(/irrevers/i)
     expect(text).not.toMatch(/permanentemente/i)
   })
@@ -87,8 +82,6 @@ describe('DeleteOrganizationCard', () => {
     const text = dialog.textContent ?? ''
     expect(text).toContain('As chaves de API são revogadas')
     expect(text).toContain('Ninguém da equipe consegue entrar')
-    // The soft delete suspends the LAB organization; the portal checks the
-    // client organization, so it keeps working.
     expect(text).not.toMatch(/portal/i)
   })
 
@@ -128,7 +121,6 @@ describe('DeleteOrganizationCard', () => {
     })
     expect(mocks.signOut).toHaveBeenCalledTimes(1)
     expect(mocks.toastSuccess).toHaveBeenCalled()
-    // Sign-out happens after the API accepted the deletion, never before.
     expect(mocks.softDelete.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.signOut.mock.invocationCallOrder[0] ?? 0,
     )

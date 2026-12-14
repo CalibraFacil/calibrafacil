@@ -92,7 +92,6 @@ import {
 } from '@/shared/record-action-dialog'
 import { RecordText } from '@/shared/record-section'
 
-/** The anchor of the 7.10 impact section (the chain's "Impacto" opens it). */
 const IMPACT_SECTION_ID = 'nc-impact'
 
 type NcDialog = NcCommand
@@ -100,7 +99,6 @@ type NcDialog = NcCommand
 const DISPOSITIONS = ['rework', 'scrap', 'use_as_is', 'concession'] as const
 type DispositionValue = (typeof DISPOSITIONS)[number]
 
-/** A disposition that accepts the nonconforming work needs a recorded reason. */
 const NEEDS_JUSTIFICATION: ReadonlySet<DispositionValue> = new Set([
   'use_as_is',
   'concession',
@@ -110,16 +108,6 @@ function parseDisposition(value: unknown): DispositionValue | '' {
   return DISPOSITIONS.find((item) => item === value) ?? ''
 }
 
-/**
- * The NC record (record direction B): one title line and the status badge;
- * the evidence column with the stages of NON_CONFORMANCE_MACHINE as tabs
- * (progress inside them), the 7.10 impact for an out-of-tolerance NC, the
- * quality chain as compact context (origin → NC → impact → CAPA →
- * effectiveness, each linked) and the activity last; the rail with the next
- * action (the command legal now for this role, disabled with the reason
- * otherwise) and the properties. Every command opens its dialog and waits
- * for the server (no optimistic success); reasons stay required.
- */
 export function NCDetailPage({ id }: { id: string }) {
   const queryClient = useQueryClient()
   const { activeOrganizationId, isContextSwitching } =
@@ -128,7 +116,6 @@ export function NCDetailPage({ id }: { id: string }) {
   const [dialog, setDialog] = useState<NcDialog | null>(null)
   const [impactOpen, setImpactOpen] = useState(false)
   const closeDialog = () => setDialog(null)
-  // Closing a dialog drops the failure it showed: reopening starts clean.
   const setOpen = (target: NcDialog) => (open: boolean) => {
     if (!open) {
       dispositionMutation.reset()
@@ -163,7 +150,6 @@ export function NCDetailPage({ id }: { id: string }) {
   } = useNonConformanceImpactAssessmentData({ id, enabled: enabled && isOot })
   const impactAssessment = impactAssessmentResponse?.data ?? null
 
-  // A recall NC names its standard only in its creation audit entry.
   const standardId =
     nc?.triggerSource === 'standard_recall'
       ? standardIdFromAuditLog(auditLog?.data ?? [])
@@ -182,8 +168,6 @@ export function NCDetailPage({ id }: { id: string }) {
     [auditLog],
   )
 
-  // Every command changes what the views panel's "NC sem disposição" counts,
-  // so the aggregate and the list totals behind it are stale too.
   const invalidateRecord = () => {
     void queryClient.invalidateQueries({
       queryKey: nonConformanceKeys.detail(id),
@@ -209,9 +193,6 @@ export function NCDetailPage({ id }: { id: string }) {
       toast.success(t`Disposição definida`)
       closeDialog()
     },
-    // A 409 ("já resolvida") means the record moved on: reload it so the page
-    // stops offering the action. The failure itself shows inside the dialog,
-    // so it is not toasted too.
     onError: () => invalidateRecord(),
   })
 
@@ -231,7 +212,6 @@ export function NCDetailPage({ id }: { id: string }) {
       calibraApi.nonConformances.escalateToCapa({ params: { id }, body: data }),
     onSuccess: () => {
       invalidateRecord()
-      // Escalating creates a CAPA: its lists and summary are stale too.
       void queryClient.invalidateQueries({ queryKey: capaKeys.all })
       void queryClient.invalidateQueries({ queryKey: capaKeys.summaries })
       toast.success(t`CAPA criada a partir da NC`)
@@ -256,9 +236,6 @@ export function NCDetailPage({ id }: { id: string }) {
       toast.success(t`Confirmação de recebimento registrada`)
       closeDialog()
     },
-    // A 409 means the receipt was confirmed first (e.g. through the e-mailed
-    // link): the dialog shows the server's message; reload the record so the
-    // page shows the first acknowledgement instead of the stale "pending" state.
     onError: () => {
       void queryClient.invalidateQueries({
         queryKey: nonConformanceKeys.ootNotification(id),
@@ -304,7 +281,6 @@ export function NCDetailPage({ id }: { id: string }) {
   }
 
   const primary = buildNcPrimary(nc, can)
-  // The primary is listed in the `⋯` panel too (first, Enter runs it).
   const panelActions: ActionPanelAction[] = [
     ...(primary.kind === 'command'
       ? [
@@ -338,7 +314,6 @@ export function NCDetailPage({ id }: { id: string }) {
     ootNotification,
     recall: recallResponse?.data ?? null,
   })
-  // The chain's "Impacto" opens the 7.10 section below the stages.
   const openSection = (section: string) => {
     if (section !== 'impact') return
     const target = document.getElementById(IMPACT_SECTION_ID)
@@ -386,8 +361,6 @@ export function NCDetailPage({ id }: { id: string }) {
               label: t`Não conformidades`,
               render: <Link to="/dashboard/nc" />,
             }}
-            // An NC has no subject line: the description's first sentence is
-            // the human title; when that cuts it, the full text is in Registro.
             title={title}
             titleFull={fullDescription ?? undefined}
             code={nc.ncNumber}
@@ -432,14 +405,12 @@ export function NCDetailPage({ id }: { id: string }) {
         phoneBar={primary.kind === 'command'}
       >
         <RecordStages
-          // A status change opens the stage the NC moved to.
           key={`${nc.status}:${nc.disposition ?? ''}`}
           label={t`Etapas da não conformidade`}
           stages={buildNcStageTabs(stageInput)}
           defaultValue={defaultNcStage(stageInput)}
           panels={{
             record: (
-              // The tab names the stage: no heading repeating it.
               <RecordSection>
                 <div className="flex flex-col gap-3">
                   {fullDescription ? (
@@ -463,34 +434,32 @@ export function NCDetailPage({ id }: { id: string }) {
               <RecordSection
                 description={t`O que fazer com o trabalho não conforme (7.10).`}
               >
-                {
-                  nc.disposition ? (
-                    <div className="flex flex-col gap-4">
-                      <RecordText label={t`Decisão`}>
-                        <span className="font-medium">
-                          {getDispositionLabel(nc.disposition)}
-                        </span>
+                {nc.disposition ? (
+                  <div className="flex flex-col gap-4">
+                    <RecordText label={t`Decisão`}>
+                      <span className="font-medium">
+                        {getDispositionLabel(nc.disposition)}
+                      </span>
+                    </RecordText>
+                    {nc.dispositionJustification ? (
+                      <RecordText label={t`Justificativa`}>
+                        {nc.dispositionJustification}
                       </RecordText>
-                      {nc.dispositionJustification ? (
-                        <RecordText label={t`Justificativa`}>
-                          {nc.dispositionJustification}
-                        </RecordText>
-                      ) : null}
-                      {approverName ? (
-                        <RecordText label={t`Aprovada por`}>
-                          <Trans>
-                            {approverName} em{' '}
-                            <span className="tabular-nums">{approvedAt}</span>
-                          </Trans>
-                        </RecordText>
-                      ) : null}
-                    </div>
-                  ) : isResolved ? (
-                    <p className="text-muted-foreground text-sm">
-                      {t`Não registrada.`}
-                    </p>
-                  ) : null /* "sem disposição" is said once: the badge and the rail card */
-                }
+                    ) : null}
+                    {approverName ? (
+                      <RecordText label={t`Aprovada por`}>
+                        <Trans>
+                          {approverName} em{' '}
+                          <span className="tabular-nums">{approvedAt}</span>
+                        </Trans>
+                      </RecordText>
+                    ) : null}
+                  </div>
+                ) : isResolved ? (
+                  <p className="text-muted-foreground text-sm">
+                    {t`Não registrada.`}
+                  </p>
+                ) : null}
               </RecordSection>
             ),
             resolution: (
@@ -627,8 +596,6 @@ export function NCDetailPage({ id }: { id: string }) {
                 isLoading={isImpactAssessmentLoading}
               />
             ) : (
-              // Folded until someone starts it: the page's focus is the
-              // next action in the rail, and the form is long.
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-3.5">
                 <p className="min-w-0 text-sm">
                   {t`Avaliação de impacto`}{' '}
@@ -731,21 +698,13 @@ function DetailSkeleton() {
   )
 }
 
-// ============================================================================
-// Command dialogs. Each owns its fields, so what was typed survives a failed
-// request; the page closes the dialog from the mutation's `onSuccess`.
-// ============================================================================
-
 type DialogControl = {
   open: boolean
   onOpenChange: (open: boolean) => void
   pending: boolean
-  /** The last request's failure, shown inside the dialog. */
   error?: string
 }
 
-// The command changes the record's status and its trigger goes with it (the
-// primary action is replaced by the next step): focus goes to the page header.
 const focusHeaderAfterCommand = () => pageHeaderFocusTarget()
 
 function DispositionDialog({
@@ -756,7 +715,6 @@ function DispositionDialog({
   canApprove,
   onSubmit,
 }: DialogControl & {
-  /** Only a laboratory manager may accept the nonconforming work. */
   canApprove: boolean
   onSubmit: (data: {
     disposition: DispositionValue
@@ -972,7 +930,6 @@ function AcknowledgementDialog({
   )
 }
 
-// §7.8.8 amended-certificate tie-in for out-of-tolerance NCs.
 function AmendCertificateDialog({
   open,
   onOpenChange,

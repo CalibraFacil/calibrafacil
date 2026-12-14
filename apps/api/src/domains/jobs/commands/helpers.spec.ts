@@ -18,13 +18,6 @@ import {
   stripAssetSpecData,
 } from "./helpers";
 
-/**
- * Direct unit tests for the pure utility leaves extracted from
- * apps/api/src/domains/jobs/routes/jobs.ts. These have no DB/session/await dependency.
- * Each assertion is written to go RED under a plausible mutation of the
- * function under test.
- */
-
 describe("decodeRouteIdentifier", () => {
   it("decodes a percent-encoded identifier", () => {
     expect(decodeRouteIdentifier("CAL%2F2026%2F0001")).toBe("CAL/2026/0001");
@@ -36,7 +29,6 @@ describe("decodeRouteIdentifier", () => {
   });
 
   it("falls back to the raw input on malformed encoding (catch branch)", () => {
-    // A lone "%" is not valid percent-encoding -> decodeURIComponent throws.
     expect(decodeRouteIdentifier("100%")).toBe("100%");
     expect(decodeRouteIdentifier("%E0%A4%A")).toBe("%E0%A4%A");
   });
@@ -86,8 +78,6 @@ describe("methodInputFieldsFromSnapshot", () => {
         { key: "a", label: "A", type: "number" },
         { nope: true },
         { key: "b", label: "B", type: "text" },
-        // a select without options, a key that is no identifier, a type that
-        // does not exist: each is what the method editor refuses, so none is a field
         { key: "c", label: "C", type: "select" },
         { key: "1bad", label: "D", type: "number" },
         { key: "e", label: "E", type: "matrix" },
@@ -270,7 +260,6 @@ describe("findMissingRequiredAssetSpecs", () => {
     const assetSnapshot = {
       specifications: { capacity: "6000 g" },
     } satisfies Partial<AssetSnapshot>;
-    // division (not required) and reading (manual source) must never be flagged.
     const missing = findMissingRequiredAssetSpecs(
       methodSnapshot,
       assetSnapshot,

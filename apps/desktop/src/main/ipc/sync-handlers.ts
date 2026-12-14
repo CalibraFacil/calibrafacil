@@ -8,7 +8,6 @@ type SyncHandlerDeps = {
   broadcaster: Pick<SyncStatusBroadcaster, "publish" | "publishSyncing">;
 };
 
-/** Reading and driving the continuous sync loop of the local server. */
 export function syncHandlers(
   deps: SyncHandlerDeps,
 ): HandlersFor<
@@ -22,7 +21,6 @@ export function syncHandlers(
 > {
   const { client, broadcaster } = deps;
 
-  /** Run an action, then tell the renderers where the status ended up. */
   const act = async (
     pathname: string,
     options: { showSyncing: boolean },

@@ -31,7 +31,6 @@ export async function processCompetencesExpiring(
 ): Promise<number> {
   let competencesExpiringProcessed = 0;
 
-  // 5. Process competences expiring within 30 days - ISO 17025 Clause 6.2.3 (with pagination)
   let compExpiringOffset = 0;
   let compExpiringBatch: CompetenceExpiringRow[];
 
@@ -74,10 +73,6 @@ export async function processCompetencesExpiring(
       }
     }
 
-    // Successful rows leave the NOT-EXISTS window (recordScheduledNotification
-    // sets sent_at), so the next page must start where the FAILED rows left
-    // off — advancing by the full batch size skipped up to BATCH_SIZE
-    // still-due rows per pass.
     compExpiringOffset += batchFailures;
   } while (compExpiringBatch.length === BATCH_SIZE);
 
@@ -89,7 +84,6 @@ export async function processCompetencesExpired(
 ): Promise<number> {
   let competencesExpiredProcessed = 0;
 
-  // 6. Process EXPIRED competences - auto-expire and notify (with pagination)
   let compExpiredOffset = 0;
   let compExpiredBatch: CompetenceExpiredRow[];
 
@@ -108,12 +102,8 @@ export async function processCompetencesExpired(
     let batchFailures = 0;
     for (const comp of compExpiredBatch) {
       try {
-        // Auto-expire: update status to EXPIRED, and log the auto-expiration in
-        // the audit log: one transaction, so the audit row commits with its change.
         await lab.transaction(async (client) => {
           await client.query(
-            // `expire` in COMPETENCE_MACHINE (@calibra-facil/schemas/machines):
-            // ACTIVE → EXPIRED, a compare-and-set on the status.
             `UPDATE personnel_competence SET status = 'EXPIRED' WHERE id = $1 AND status = 'ACTIVE'`,
             [comp.id],
           );
@@ -155,10 +145,6 @@ export async function processCompetencesExpired(
       }
     }
 
-    // Successful rows leave the NOT-EXISTS window (recordScheduledNotification
-    // sets sent_at), so the next page must start where the FAILED rows left
-    // off — advancing by the full batch size skipped up to BATCH_SIZE
-    // still-due rows per pass.
     compExpiredOffset += batchFailures;
   } while (compExpiredBatch.length === BATCH_SIZE);
 
@@ -168,7 +154,6 @@ export async function processCompetencesExpired(
 export async function processVisitReminders(lab: OrgSession): Promise<number> {
   let visitsProcessed = 0;
 
-  // 7. Remind técnico + customer of upcoming on-site visits (with pagination)
   let visitOffset = 0;
   let visitBatch: VisitDueRow[];
 
@@ -201,10 +186,6 @@ export async function processVisitReminders(lab: OrgSession): Promise<number> {
       }
     }
 
-    // Successful rows leave the NOT-EXISTS window (recordScheduledNotification
-    // sets sent_at), so the next page must start where the FAILED rows left
-    // off — advancing by the full batch size skipped up to BATCH_SIZE
-    // still-due rows per pass.
     visitOffset += batchFailures;
   } while (visitBatch.length === BATCH_SIZE);
 
@@ -216,11 +197,6 @@ export async function processSigningCertificatesExpiring(
 ): Promise<number> {
   let signingCertsProcessed = 0;
 
-  // 8. Warn admins/owners that an ICP-Brasil A1 signing certificate is nearing
-  // validUntil. The escalating-window + idempotency
-  // decision is delegated to the pure `decideSigningCertificateExpiryAlert`;
-  // this loop only feeds it the candidate certificates and records the fired
-  // window. Reads validity only — never touches signing crypto.
   let signingCertOffset = 0;
   let signingCertBatch: SigningCertificateExpiringRow[];
 
@@ -240,7 +216,6 @@ export async function processSigningCertificatesExpiring(
     for (const cert of signingCertBatch) {
       try {
         const decision = decideSigningCertificateExpiryAlert({
-          // 30, 14 and 7 days before the unit's certificate expires.
           leadDays: SIGNING_CERTIFICATE_EXPIRY_LEAD_DAYS,
           validUntil: cert.valid_until,
           now,
@@ -277,9 +252,6 @@ export async function processSigningCertificatesExpiring(
       }
     }
 
-    // This scan carries no NOT-EXISTS narrowing, so the candidate set is
-    // stable across the run — advance by the full page to make forward
-    // progress (a suppressed "already-alerted" row stays in the set).
     signingCertOffset += signingCertBatch.length;
   } while (signingCertBatch.length === BATCH_SIZE);
 
@@ -291,10 +263,6 @@ export async function processAccreditationsExpiring(
 ): Promise<number> {
   let accreditationsProcessed = 0;
 
-  // 9. Warn admins/owners that the Cgcre/RBC accreditation vigência nears
-  // its end. Same escalating-window decider as the signing certs —
-  // one validity end per org, idempotency-per-window via
-  // scheduled_notification (entity_type organization_accreditation, id 0).
   let accreditationOffset = 0;
   let accreditationBatch: AccreditationExpiringRow[];
 
@@ -360,10 +328,6 @@ export async function processAccreditedScopeLinesExpiring(
 ): Promise<number> {
   let scopeLinesProcessed = 0;
 
-  // 10. Warn admins/owners that an accredited-scope (CMC) line's vigência
-  // nears its end. Same escalating-window decider — one
-  // validity end per line, idempotency-per-window via scheduled_notification
-  // (entity_type accredited_scope_line, entity_id = line id).
   let scopeLineOffset = 0;
   let scopeLineBatch: AccreditedScopeLineExpiringRow[];
 
@@ -418,8 +382,6 @@ export async function processAccreditedScopeLinesExpiring(
       }
     }
 
-    // No NOT-EXISTS narrowing: the candidate set is stable across the run —
-    // advance by the full page to make forward progress.
     scopeLineOffset += scopeLineBatch.length;
   } while (scopeLineBatch.length === BATCH_SIZE);
 
@@ -429,7 +391,6 @@ export async function processAccreditedScopeLinesExpiring(
 export async function processPtPlanDue(lab: OrgSession): Promise<number> {
   let ptPlanItemsProcessed = 0;
 
-  // 11. Process proficiency-test participation-plan due dates
   let ptPlanOffset = 0;
   let ptPlanBatch: PtPlanDueRow[];
 

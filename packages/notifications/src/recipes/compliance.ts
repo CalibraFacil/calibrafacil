@@ -1,6 +1,3 @@
-// Recipes of the compliance alerts: recalibration and legal verification, standards, proficiency tests, signing certificate, audit chain, accreditation.
-// One row per notification type: load the entity, resolve the recipients and
-// yield what each one receives. `notify()` sends the yielded rows one by one.
 import {
   accreditedScopeLine,
   customer,
@@ -26,7 +23,6 @@ import { buildLegalVerificationMessage } from "../legal-verification-message";
 import { getDaysRemaining, getLabTimeZone, adminsAndOwners } from "./lookups";
 import type { NotificationRecipes } from "./types";
 
-/** What the audit-chain verifier found, in words a laboratory admin can act on. */
 const AUDIT_CHAIN_BREAK_LABEL: Record<string, string> = {
   row_hash_mismatch: "um registro foi alterado depois de gravado",
   prev_hash_mismatch: "o encadeamento entre dois registros não confere",
@@ -39,10 +35,6 @@ const AUDIT_CHAIN_BREAK_LABEL: Record<string, string> = {
 };
 
 export const complianceRecipes = {
-  /**
-   * Notify lab members when a customer's asset is due for recalibration
-   * Called by a scheduled job that checks asset.nextCalibrationDate
-   */
   async *ASSET_DUE_FOR_RECALIBRATION({ assetId, organizationId }) {
     const timeZone = await getLabTimeZone(organizationId);
     const [assetData] = await inOrg(organizationId, (o) =>
@@ -82,7 +74,6 @@ export const complianceRecipes = {
       ? `${assetData.name} (${customerData.name})`
       : assetData.name;
 
-    // Notify admins and owners of the lab
     const recipients = await adminsAndOwners(organizationId);
 
     for (const recipientId of recipients) {
@@ -110,17 +101,8 @@ export const complianceRecipes = {
     }
   },
 
-  /**
-   * Notify lab members when a customer's legal-metrology instrument is due for its
-   * regulation-fixed VERIFICATION (Track 2 — Inmetro / RBMLQ-I), INDEPENDENTLY of
-   * the recalibration reminder (`ASSET_DUE_FOR_RECALIBRATION`). Called by the
-   * scheduled sweep that checks asset.nextLegalVerificationDate for LEGAL-regime
-   * instruments. No-ops for any asset whose `metrologyRegime` is not 'LEGAL' or
-   * whose `nextLegalVerificationDate` is null.
-   */
   async *ASSET_DUE_FOR_LEGAL_VERIFICATION({ assetId, organizationId }) {
     const timeZone = await getLabTimeZone(organizationId);
-    // Get asset details with regime + regulated-interval info
     const [assetData] = await inOrg(organizationId, (o) =>
       o
         .select({
@@ -137,12 +119,9 @@ export const complianceRecipes = {
         .limit(1),
     );
 
-    // Track 2 only: never fire for a non-LEGAL regime or a missing legal-verification date.
     if (assetData?.metrologyRegime !== "LEGAL") return;
     if (!assetData.nextLegalVerificationDate) return;
 
-    // Read the structured regulated interval defensively (stored loosely as
-    // Record<string, unknown>; no `as` assertions — narrow by typeof).
     const regulated = assetData.regulatedInterval;
     const operationalizedByDelegate =
       regulated?.operationalizedByDelegate === true;
@@ -181,7 +160,6 @@ export const complianceRecipes = {
       regulationReference,
     });
 
-    // Notify admins and owners of the lab
     const recipients = await adminsAndOwners(organizationId);
 
     for (const recipientId of recipients) {
@@ -209,10 +187,6 @@ export const complianceRecipes = {
     }
   },
 
-  /**
-   * Notify lab members when a reference standard is expiring
-   * Called by a scheduled job that checks referenceStandard.nextCalibrationDate
-   */
   async *STANDARD_EXPIRING({ standardId, organizationId }) {
     const timeZone = await getLabTimeZone(organizationId);
     const [standardData] = await inOrg(organizationId, (o) =>
@@ -245,7 +219,6 @@ export const complianceRecipes = {
       standardData.name;
     const itemName = `${standardData.name} (${standardIdentifier})`;
 
-    // Notify admins and owners of the lab
     const recipients = await adminsAndOwners(organizationId);
 
     for (const recipientId of recipients) {
@@ -273,11 +246,6 @@ export const complianceRecipes = {
     }
   },
 
-  /**
-   * Notify lab admins/owners when a proficiency-test participation-plan item is
-   * due (or overdue) for its scope part — ISO/IEC 17025 §7.7.2.
-   * Called by the scheduled sweep off ptPlanItem.nextDueAt.
-   */
   async *PT_PLAN_DUE({ planItemId, organizationId }) {
     const timeZone = await getLabTimeZone(organizationId);
     const [planItem] = await inOrg(organizationId, (o) =>
@@ -330,10 +298,6 @@ export const complianceRecipes = {
     }
   },
 
-  /**
-   * Notify lab members when a reference standard is expired.
-   * Called by scheduled jobs or manual checks that inspect referenceStandard.nextCalibrationDate.
-   */
   async *STANDARD_EXPIRED({ standardId, organizationId }) {
     const timeZone = await getLabTimeZone(organizationId);
     const [standardData] = await inOrg(organizationId, (o) =>
@@ -393,24 +357,12 @@ export const complianceRecipes = {
     }
   },
 
-  /**
-   * Notify a lab's admins/owners that an ICP-Brasil A1 signing certificate is
-   * nearing its `validUntil`. Called by the daily
-   * compliance cron when a certificate enters an escalating lead window
-   * (30/15/7 days). Reads validity only — never touches signing crypto.
-   *
-   * `daysRemaining`/`leadTimeDays` come from the pure decider so the copy stays
-   * consistent with the window that triggered the alert.
-   */
   async *SIGNING_CERTIFICATE_EXPIRING({
     certificateId,
     organizationId,
     context,
   }) {
     const timeZone = await getLabTimeZone(organizationId);
-    // Org-scoped read (defense in depth): a certificate id is globally unique,
-    // but filtering by organizationId guarantees we never resolve/notify across
-    // tenants. Join the unit so the alert names which unit's certificate expires.
     const [certData] = await inOrg(organizationId, (o) =>
       o
         .select({
@@ -439,7 +391,6 @@ export const complianceRecipes = {
     const daysRemaining = context.daysRemaining;
     const itemName = `${certData.name} (${certData.serialNumber}) — unidade ${certData.unitName}`;
 
-    // Notify admins and owners of the lab
     const recipients = await adminsAndOwners(organizationId);
 
     for (const recipientId of recipients) {
@@ -463,12 +414,6 @@ export const complianceRecipes = {
     }
   },
 
-  /**
-   * Alert a lab's admins/owners that the verification of the audit-trail hash chain
-   * found a break: a record of the calibration audit trail was
-   * edited, removed or inserted outside the application (ISO/IEC 17025 8.4 control of
-   * records). Nothing is repaired automatically; the evidence is preserved as found.
-   */
   async *AUDIT_CHAIN_BROKEN({ organizationId, context }) {
     const recipients = await adminsAndOwners(organizationId);
     const what =
@@ -492,14 +437,6 @@ export const complianceRecipes = {
     }
   },
 
-  /**
-   * Warn lab admins/owners that the accreditation vigência is nearing its end.
-   * Once expired, certificates of accredited-scope methods are emitted WITHOUT
-   * the accreditation (decided 2026-07-05) — so the lab must renew (or update
-   * the window) ahead of time. A Cgcre/RBC laboratory reads of its seal, as
-   * always; one accredited by another body (#416) reads of that body and of
-   * the accreditation, since its certificates carry no seal.
-   */
   async *ACCREDITATION_EXPIRING({ organizationId, context }) {
     const timeZone = await getLabTimeZone(organizationId);
     const dueDate = formatCalendarDate(context.validUntil, "date", {
@@ -552,20 +489,12 @@ export const complianceRecipes = {
     }
   },
 
-  /**
-   * Warn lab admins/owners that one accredited-scope (CMC) line's vigência is
-   * nearing its end. Once the line expires, points it covered
-   * stop matching and accredited issuance in that range classifies as
-   * OUT_OF_SCOPE — blocking approval when the org enforces the guard.
-   */
   async *ACCREDITED_SCOPE_LINE_EXPIRING({
     scopeLineId,
     organizationId,
     context,
   }) {
     const timeZone = await getLabTimeZone(organizationId);
-    // Org-scoped read (defense in depth): never resolve/notify across tenants.
-    // Join the unit so the alert names which site's scope line expires.
     const [lineData] = await inOrg(organizationId, (o) =>
       o
         .select({

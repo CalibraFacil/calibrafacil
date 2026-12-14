@@ -11,10 +11,6 @@ function portOf(value) {
   }
 }
 
-/**
- * @param {{ ownerUrl?: string, r2Endpoint?: string, environment?: Record<string, string | undefined> }} input
- * @returns {{ CALIBRA_POSTGRES_PORT: string, CALIBRA_S3_PORT: string }}
- */
 export function composePorts({ ownerUrl, r2Endpoint, environment = {} }) {
   return {
     CALIBRA_POSTGRES_PORT:

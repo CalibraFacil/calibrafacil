@@ -93,10 +93,6 @@ export const CONTA_AZUL_POLL_DEFINITIONS = [
 
 type PollKind = (typeof CONTA_AZUL_POLL_DEFINITIONS)[number]["kind"];
 
-/**
- * The names a Conta Azul poll writes under, spelled once: the manual run's audit
- * action, the event of a finished poll and the event of a failed one.
- */
 export function contaAzulPollEvents(kind: PollKind) {
   const definition = CONTA_AZUL_POLL_DEFINITIONS.find(
     (candidate) => candidate.kind === kind,

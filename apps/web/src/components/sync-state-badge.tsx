@@ -7,11 +7,6 @@ type SyncStateBadgeProps = {
   syncState?: string | null
 }
 
-/**
- * What a local record's outbox state says: nothing once it is synced, otherwise the state's own
- * label (a change the cloud refused reads "Recusada pela nuvem", not "Pendente"). A state this
- * build does not know reads as pending.
- */
 export function SyncStateBadge({ syncState }: SyncStateBadgeProps) {
   if (!syncState || syncState === 'synced') return null
 

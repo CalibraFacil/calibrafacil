@@ -97,8 +97,6 @@ export function InputGroupInput({
   className,
   ...props
 }: InputProps): ReactElement {
-  // The group draws the border, so the bare input is 2px shorter than a
-  // standalone one (the group lands on the standalone height).
   return (
     <Input
       className={cn(
@@ -126,12 +124,6 @@ export function InputGroupTextarea({
   );
 }
 
-/**
- * A compact button inside the group (clear, copy, toggle visibility), ghost
- * by default. Unlike `Button`, an icon size does not demand an `aria-label`
- * here: the button is often a `render` target whose owner (a Combobox clear,
- * a password toggle) supplies the accessible name.
- */
 export function InputGroupButton({
   className,
   variant = "ghost",

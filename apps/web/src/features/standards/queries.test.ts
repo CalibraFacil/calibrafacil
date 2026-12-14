@@ -119,8 +119,6 @@ describe('standards feature queries', () => {
   })
 
   it('counts "vencem em 30 dias" over active standards, like the sidebar', () => {
-    // The sidebar and dashboard count active standards only; a standard already
-    // sent for calibration is not "expiring". The tab must agree with them.
     expect(filterQuery('EXPIRING')).toEqual({
       status: 'ACTIVE',
       expiringWithinDays: 30,

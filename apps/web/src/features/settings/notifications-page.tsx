@@ -28,7 +28,6 @@ interface NotificationSetting {
 }
 
 const getNotificationSettings = (): NotificationSetting[] => [
-  // Operational notifications
   {
     id: 'JOB_SUBMITTED_FOR_REVIEW',
     title: t`Calibração submetida para revisão`,
@@ -137,7 +136,6 @@ const getNotificationSettings = (): NotificationSetting[] => [
     description: t`Quando o cliente pede pelo portal para mudar a data de uma visita`,
     category: 'operational',
   },
-  // Compliance notifications
   {
     id: 'ASSET_DUE_FOR_RECALIBRATION',
     title: t`Instrumento vencendo calibração`,
@@ -186,7 +184,6 @@ const getNotificationSettings = (): NotificationSetting[] => [
     description: t`Quando uma competência expira`,
     category: 'compliance',
   },
-  // Quality notifications (ISO 17025 Clause 8.7)
   {
     id: 'NC_CREATED',
     title: t`Não conformidade registrada`,
@@ -331,7 +328,6 @@ export function NotificationsSettingsPage() {
     )
   }
 
-  // Switches drawn from defaults would show choices the person never made.
   if (!prefsData) {
     return (
       <SettingsPage {...pageProps}>

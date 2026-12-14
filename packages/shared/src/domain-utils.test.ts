@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isLocalHostname, normalizeHostname } from "./domain-utils";
 
-// REQ-DOM-001: protocol + path → lowercase host only
 describe("normalizeHostname — protocol and path stripping", () => {
   it("REQ-DOM-001: strips HTTPS protocol and path, lowercases the host", () => {
     expect(normalizeHostname("HTTPS://Lab.Example.com/x")).toBe(
@@ -16,7 +15,6 @@ describe("normalizeHostname — protocol and path stripping", () => {
   });
 });
 
-// REQ-DOM-002: trailing-dot FQDN → strip the dot
 describe("normalizeHostname — trailing dot removal", () => {
   it("REQ-DOM-002: strips trailing dot from a plain FQDN", () => {
     expect(normalizeHostname("example.com.")).toBe("example.com");
@@ -27,7 +25,6 @@ describe("normalizeHostname — trailing dot removal", () => {
   });
 });
 
-// REQ-DOM-003: empty / whitespace-only → null
 describe("normalizeHostname — empty input", () => {
   it("REQ-DOM-003: returns null for an empty string", () => {
     expect(normalizeHostname("")).toBeNull();
@@ -42,7 +39,6 @@ describe("normalizeHostname — empty input", () => {
   });
 });
 
-// REQ-DOM-004: host contains ":" (port) → null
 describe("normalizeHostname — port rejection", () => {
   it("REQ-DOM-004: returns null when the host includes a port", () => {
     expect(normalizeHostname("example.com:8080")).toBeNull();
@@ -53,7 +49,6 @@ describe("normalizeHostname — port rejection", () => {
   });
 });
 
-// REQ-DOM-005: characters outside [a-z0-9.-] → null
 describe("normalizeHostname — invalid character rejection", () => {
   it("REQ-DOM-005: returns null for hostname with underscore", () => {
     expect(normalizeHostname("my_host.example.com")).toBeNull();
@@ -72,22 +67,16 @@ describe("normalizeHostname — invalid character rejection", () => {
   });
 });
 
-// REQ-DOM-006: host starts or ends with "." → null
 describe("normalizeHostname — leading/trailing dot rejection", () => {
   it("REQ-DOM-006: returns null when host starts with a dot", () => {
     expect(normalizeHostname(".example.com")).toBeNull();
   });
 
   it("REQ-DOM-006: returns null when host ends with dot after normalization strips protocol", () => {
-    // After stripping protocol the raw path-split host still ends with "." only
-    // if the triple-dot form is used — verify the leading-dot guard fires
     expect(normalizeHostname(".host")).toBeNull();
   });
 });
 
-// REQ-DOM-007: valid absolute URL → lowercased "<protocol>//<host>"
-// REQ-DOM-008: non-URL string → null, no throw
-// REQ-DOM-009: "localhost", "*.local", dotted-quad IPv4 → true
 describe("isLocalHostname — local host detection", () => {
   it("REQ-DOM-009: returns true for 'localhost'", () => {
     expect(isLocalHostname("localhost")).toBe(true);
@@ -114,7 +103,6 @@ describe("isLocalHostname — local host detection", () => {
   });
 });
 
-// REQ-DOM-010: public hostname → false
 describe("isLocalHostname — public host rejection", () => {
   it("REQ-DOM-010: returns false for a normal public domain", () => {
     expect(isLocalHostname("example.com")).toBe(false);
@@ -125,7 +113,6 @@ describe("isLocalHostname — public host rejection", () => {
   });
 
   it("REQ-DOM-010: returns false for a domain that merely contains 'local' as a substring", () => {
-    // "localhosting.com" does NOT end with ".local" and is not "localhost"
     expect(isLocalHostname("localhosting.com")).toBe(false);
   });
 });

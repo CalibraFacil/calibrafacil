@@ -1,10 +1,3 @@
-/**
- * The routes stamp "now" on everything they create. A laboratory that has been
- * running for a year does not look like it was opened this morning, so the
- * foundations (customers, instruments, standards, methods, qualifications) are
- * given creation dates that precede the calibration history, and the instruments
- * nobody calibrated in this quarter get a calibration history of their own.
- */
 import { systemDb as ownerDb } from "@calibra-facil/db";
 import { asset } from "@calibra-facil/db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
@@ -26,10 +19,6 @@ function monthsAfter(date: Date, months: number): Date {
   return monthsBefore(date, -months);
 }
 
-/**
- * Last/next calibration dates for instruments with no calibration of their own in
- * the history: most are in date, a few are due within a month, a few are overdue.
- */
 export async function seedAssetCalibrationDates(
   ctx: SeedContext,
   assets: readonly SeededAsset[],
@@ -37,7 +26,6 @@ export async function seedAssetCalibrationDates(
   const rng = ctx.rng.fork("asset-dates");
   let updated = 0;
   for (const planned of assets) {
-    // One generator per instrument: the draw never depends on the others.
     const own = rng.fork(planned.tag);
     const [row] = await ownerDb
       .select({ last: asset.lastCalibrationDate })
@@ -68,17 +56,12 @@ export async function seedAssetCalibrationDates(
       .where(eq(asset.id, planned.id));
     updated += 1;
   }
-  // A "next" that equals `last + interval` is what the portal writes, so it is
-  // derived above rather than drawn separately.
   ctx.log(`  instruments: calibration dates for ${updated} without a history`);
 }
 
-/** Moves the creation dates of the foundations before the calibration history. */
 export async function ageFoundations(ctx: SeedContext): Promise<void> {
   const now = ctx.now.toISOString();
   const org = LAB_ID;
-  // Rewrites the audit rows too, which Postgres only allows under the seed's
-  // transaction-local escape hatch.
   await withHistoryRewrite(async (tx) => {
     await tx.execute(sql`
     update organization set created_at = ${now}::timestamp - interval '430 days' where id = ${org}
@@ -116,7 +99,6 @@ export async function ageFoundations(ctx: SeedContext): Promise<void> {
     update service_audit_log l set performed_at = s.created_at
     from service s where s.id = l.service_id and s.organization_id = ${org}
   `);
-    // Methods: drafted, reviewed and published over the days before first use.
     await tx.execute(sql`
     update calibration_method set
       published_at = ${now}::timestamp - (interval '1 day' * (150 - id * 3)),
@@ -133,7 +115,6 @@ export async function ageFoundations(ctx: SeedContext): Promise<void> {
       else interval '0 days' end
     from calibration_method m where m.id = l.method_id and m.organization_id = ${org}
   `);
-    // Qualifications: requested a few weeks before the evaluation that approved them.
     await tx.execute(sql`
     update personnel_competence set created_at = qualified_at - interval '25 days'
     where organization_id = ${org} and qualified_at is not null

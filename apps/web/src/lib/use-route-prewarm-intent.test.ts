@@ -79,8 +79,6 @@ describe('createRoutePrewarmIntent', () => {
     const prewarm = vi.fn(() => Promise.reject(new Error('offline')))
 
     controller.schedule(prewarm)
-    // An unswallowed rejection here would surface as an unhandled rejection
-    // and fail the run.
     await vi.advanceTimersByTimeAsync(0)
 
     expect(prewarm).toHaveBeenCalledTimes(1)

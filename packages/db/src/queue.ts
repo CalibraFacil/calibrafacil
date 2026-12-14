@@ -1,7 +1,3 @@
-// The transitions of app_queue_job.status are APP_QUEUE_JOB_MACHINE
-// (@calibra-facil/schemas/machines): every write below is one of its commands
-// (create, claim, complete, fail, dead_letter, reclaim_stale, settle_inline), and
-// the database guard generated from it (migration 0140) refuses any other move.
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "./db.js";
 import { appQueueJob, type AppQueueJobStatus } from "./schema.js";
@@ -40,7 +36,6 @@ function getInsertedQueueJobId(result: unknown): number | null {
   return typeof id === "number" && Number.isFinite(id) ? id : null;
 }
 
-/** Whether a message can be written to `app_queue_job` (cron-only ones cannot). */
 export function isQueueMessage(value: unknown): value is QueueMessage {
   return parseQueueMessage(value).ok;
 }
@@ -49,9 +44,6 @@ type ClaimedRow =
   | { ok: true; job: ClaimedQueueJob }
   | { ok: false; id: number | null; reason: string };
 
-// A claimed row either carries a payload that parses against its job schema
-// (the handler then receives the parsed, typed message) or it is rejected with
-// the reason a dead-letter records.
 function toClaimedRow(value: unknown): ClaimedRow {
   const row = toRecord(value);
   if (
@@ -79,12 +71,6 @@ function toClaimedRow(value: unknown): ClaimedRow {
   };
 }
 
-/**
- * Attempts a job of this type gets unless the producer says otherwise. A
- * webhook subscriber that is down for a while is retried longer than a render.
- */
-
-/** A db handle or an open transaction: anything that can `execute` SQL. */
 export type QueueExecutor = Pick<typeof db, "execute">;
 
 export async function enqueueQueueJob(
@@ -92,17 +78,10 @@ export async function enqueueQueueJob(
   options: {
     maxAttempts?: number;
     availableAt?: Date;
-    /**
-     * Run the insert on this handle instead of the shared pool — pass an open
-     * transaction to commit the queue row atomically with the state change that
-     * needs it (outbox pattern).
-     */
     executor?: QueueExecutor;
   } = {},
 ) {
   const availableAt = options.availableAt ?? new Date();
-  // The queue only ever holds payloads its consumers can parse: a message that
-  // does not match its schema is refused here, not dead-lettered later.
   const parsed = parseQueueMessage(message);
   if (!parsed.ok) {
     throw new Error(`Refusing to enqueue invalid queue job: ${parsed.reason}`);
@@ -158,13 +137,6 @@ async function claimQueueRows(workerId: string, batchSize: number) {
   return getExecuteRows(result);
 }
 
-/**
- * Claim up to `batchSize` rows that a handler can run. A claimed row whose
- * payload fails its job schema (or whose type is unknown) can never succeed, so
- * retrying it only burns attempts: it is dead-lettered on the spot (FAILED, the
- * reason in `last_error`, fenced by this worker's lease) and a replacement row is
- * claimed in its place, so one bad row never ends a drain early.
- */
 export async function claimQueueJobs(
   workerId: string,
   batchSize = 10,
@@ -173,7 +145,7 @@ export async function claimQueueJobs(
   let wanted = batchSize;
 
   while (wanted > 0) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- each round only claims as many rows as the previous one dead-lettered.
+    // oxlint-disable-next-line eslint/no-await-in-loop
     const rows = await claimQueueRows(workerId, wanted);
     if (rows.length === 0) break;
 
@@ -192,7 +164,7 @@ export async function claimQueueJobs(
       log.error(
         `[Queue] dead-lettering queue job ${row.id}: ${errorMessage(row.reason)}`,
       );
-      // oxlint-disable-next-line eslint/no-await-in-loop -- a handful of rows at most; each settle is one fenced update.
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await deadLetterQueueJob(row.id, workerId, errorMessage(row.reason));
     }
     wanted = deadLettered;
@@ -201,15 +173,6 @@ export async function claimQueueJobs(
   return jobs;
 }
 
-// Lease fencing. `claimQueueJobs` stamps `locked_by` with the claiming worker,
-// and the stale-lease reclaim (`releaseStaleQueueJobs`) hands a PROCESSING row
-// whose lease expired to the NEXT claimant. A worker that was merely slower than
-// the lease still believes it owns the row, so settling by `id` alone would let
-// it overwrite the new owner's state (complete a row another worker is still
-// rendering, or send a healthy row back to PENDING). Settling therefore requires
-// the caller to STILL be the lock holder of a PROCESSING row. A fenced-out
-// settlement is a logged no-op returning `false` — never an error, because a
-// throw would make the caller retry a job it no longer owns.
 function ownedProcessingRow(id: number, workerId: string) {
   return and(
     eq(appQueueJob.id, id),
@@ -228,10 +191,6 @@ function logFencedOut(
   );
 }
 
-/**
- * Mark a claimed row COMPLETED. Only the current lock holder of a PROCESSING
- * row may do so; otherwise nothing is written. Returns whether it applied.
- */
 export async function completeQueueJob(
   id: number,
   workerId: string,
@@ -255,11 +214,6 @@ export async function completeQueueJob(
   return true;
 }
 
-/**
- * Settle a claimed row as failed: back to PENDING with backoff, or FAILED once
- * attempts are exhausted. Only the current lock holder of a PROCESSING row may
- * do so; otherwise nothing is written. Returns whether it applied.
- */
 export async function failQueueJob(
   id: number,
   workerId: string,
@@ -281,16 +235,12 @@ export async function failQueueJob(
   }
 
   const exhausted = job.attempts >= job.maxAttempts;
-  // last_error is shown to operators and survives the row: a failed
-  // statement's message carries its bound values, so it is stored scrubbed.
   const lastError = errorMessage(error);
   const status: AppQueueJobStatus = exhausted ? "FAILED" : "PENDING";
   const availableAt = exhausted
     ? new Date()
     : new Date(Date.now() + queueJobRetryDelayMs(job.type, job.attempts));
 
-  // The same fence on the write: the lease can be reclaimed between the read
-  // above and this update, and `attempts` is only valid for the claim we read.
   const updated = await db
     .update(appQueueJob)
     .set({
@@ -316,11 +266,6 @@ export async function failQueueJob(
   return true;
 }
 
-/**
- * Dead-letter a claimed row straight to FAILED, skipping the retry backoff: for
- * a job that cannot succeed however often it runs (an unparseable payload).
- * Fenced like the other settlements; returns whether it applied.
- */
 async function deadLetterQueueJob(
   id: number,
   workerId: string,
@@ -346,11 +291,6 @@ async function deadLetterQueueJob(
   return true;
 }
 
-/**
- * Unfenced settle for rows that were never claimed by a worker — the demo seed
- * runs queued jobs inline and marks them done. Worker code must use the fenced
- * `completeQueueJob`; this one deliberately ignores the lease.
- */
 export async function forceCompleteQueueJob(id: number): Promise<void> {
   await db
     .update(appQueueJob)
@@ -364,7 +304,6 @@ export async function forceCompleteQueueJob(id: number): Promise<void> {
     .where(eq(appQueueJob.id, id));
 }
 
-/** A queue row the lease reclaim gave up on (see `releaseStaleQueueJobs`). */
 export type DeadLetteredQueueJob = {
   id: number;
   type: QueueJobType;
@@ -372,22 +311,10 @@ export type DeadLetteredQueueJob = {
 };
 
 export type ReleaseStaleQueueJobsResult = {
-  /** Rows returned to PENDING so they can be claimed again. */
   released: number;
-  /** Rows moved to FAILED because the lease expired on their final attempt. */
   deadLettered: DeadLetteredQueueJob[];
 };
 
-// Reclaim rows whose PROCESSING lease has expired (a worker died mid-job, or a
-// drain crashed). A row with attempts left goes back to PENDING so it can be
-// claimed again. A row whose lease expired on its FINAL attempt (attempts >=
-// max_attempts) is dead-lettered to FAILED instead: a job that kills the worker
-// process (OOM, a crash in rendering) never reaches `failQueueJob`, so without
-// this it would be re-claimed forever. The dead-lettered rows are returned so the
-// caller can settle whatever the job left in flight (a certificate stuck in
-// GENERATING_PDF — see queue-render-recovery.ts). A periodic backstop uses the
-// counts to decide whether to re-drive the drain (see
-// apps/api/src/domains/jobs/stale-job-backstop.ts / the queue-backstop cron).
 export async function releaseStaleQueueJobs(
   staleAfterMs = 10 * 60_000,
 ): Promise<ReleaseStaleQueueJobsResult> {
@@ -437,8 +364,6 @@ export type QueueDepth = {
   failed: number;
 };
 
-// Backlog snapshot by status for the /api/health readiness probe.
-// Cheap aggregate over the (small, pruned) queue table — informational only.
 export async function countQueueJobsByStatus(): Promise<QueueDepth> {
   const result = await db.execute(sql`
     select status, count(*)::int as count
@@ -462,11 +387,6 @@ export async function countQueueJobsByStatus(): Promise<QueueDepth> {
   return depth;
 }
 
-// Count rows that are claimable right now — PENDING and past their availability.
-// This includes rows just reclaimed by releaseStaleQueueJobs AND rows stranded in
-// PENDING by a dropped wake ping (nothing re-claims them until a NEW enqueue
-// happens). The periodic backstop uses this to know whether a stuck job needs the
-// worker woken, independent of any new enqueue.
 export async function countRecoverableQueueJobs(): Promise<number> {
   const result = await db.execute(sql`
     select count(*)::int as count

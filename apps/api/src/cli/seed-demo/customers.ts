@@ -7,7 +7,6 @@ import { makeCnpj } from "./cnpj";
 import type { SeedContext } from "./context";
 
 export type DemoCustomer = {
-  /** Short code used in instrument tags. */
   code: string;
   name: string;
   tradeName: string;
@@ -23,14 +22,9 @@ export type DemoCustomer = {
     city: string;
     state: string;
   };
-  /** Relative share of the instrument park (and of the calibration volume). */
   weight: number;
 };
 
-/**
- * Invented companies; e-mails live on the reserved `.example` TLD. Each
- * contact can sign in to the client portal with that e-mail.
- */
 export const DEMO_CUSTOMERS: readonly DemoCustomer[] = [
   {
     code: "LCB",
@@ -142,16 +136,10 @@ function customerCnpj(entry: DemoCustomer): string {
   return makeCnpj(entry.cnpjRoot);
 }
 
-/** The portal account of a customer's quality contact. */
 export function portalUserId(entry: DemoCustomer): string {
   return `portal-${entry.code.toLowerCase()}`;
 }
 
-/**
- * Gives a customer's quality contact the client portal: they sign in there
- * with the customer's e-mail. Plain writes, because an invitation would e-mail
- * a mailbox that does not exist.
- */
 async function ensurePortalUser(
   ctx: SeedContext,
   entry: DemoCustomer,
@@ -187,15 +175,8 @@ async function ensurePortalUser(
     .onConflictDoNothing();
 }
 
-/** customer.id by DemoCustomer.code. */
 export type CustomerIds = Map<string, number>;
 
-/**
- * Creates the customers through the real route (which also provisions each
- * customer's portal organization), then sets the contact e-mail with a plain
- * update: giving the e-mail at creation would send a portal invitation to a
- * mailbox that does not exist.
- */
 export async function seedCustomers(ctx: SeedContext): Promise<CustomerIds> {
   const ids: CustomerIds = new Map();
   for (const entry of DEMO_CUSTOMERS) {

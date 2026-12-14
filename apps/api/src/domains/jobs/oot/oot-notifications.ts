@@ -15,27 +15,10 @@ import { enqueueBackgroundJob } from "../../../lib/background-jobs";
 import { createNonConformanceRecord } from "../../quality";
 import type { OrgContext } from "../../../lib/org-context";
 
-/**
- * §7.10 out-of-tolerance workflow.
- *
- * Flagging an approved job as out-of-tolerance (as found) atomically opens a
- * typed non-conformance and — when requested — creates the customer
- * notification record plus its transactional email-outbox row, then enqueues
- * the notification-PDF background job. Shared by the cloud route
- * (POST /api/jobs/:id/flag-oot) and the desktop sync ingest so both paths
- * produce identical evidence records.
- *
- * Deliberate invariant (mirrors the as-found verdict itself): none of this
- * gates certificate issuance — OOT opens a quality workflow, it never blocks
- * approval.
- */
-
-/** Stable outbox dedup key: one notification email per oot_notification row. */
 const OOT_NOTIFICATION_EVENT_KEY = "oot_notification";
 
 export type FlagJobOutOfToleranceParams = {
   organizationId: string;
-  /** User opening the NC (also recorded as the notification approver). */
   actorUserId: string;
   jobId: number;
   description?: string;
@@ -74,17 +57,6 @@ function buildDefaultDescription(job: JobRow): string {
   return `${base} ${pointsOut} de ${pointsTotal} ponto(s) com margem de conformidade negativa antes do ajuste.`;
 }
 
-/**
- * Creates the oot_notification evidence row + its email-outbox row (same
- * transaction) and enqueues the PDF render. Recipient is snapshotted from the
- * job's customer at flag time. When the customer has no e-mail the outbox row
- * is skipped — the PDF is still generated for manual delivery and the UI
- * surfaces the missing address.
- *
- * The rows are written in `ctx`'s transaction (their own insert is a savepoint
- * of it) and the PDF job is handed to `ctx.afterCommit`, so it only runs on a
- * committed notification.
- */
 async function createNotificationForNc(
   input: {
     nc: typeof nonConformance.$inferSelect;
@@ -92,7 +64,6 @@ async function createNotificationForNc(
     organizationId: string;
     actorUserId: string;
     affectedScope?: string;
-    /** #426 Phase 1: set when the notification belongs to a recall batch. */
     recallId?: number | null;
   },
   ctx: OrgContext,
@@ -125,8 +96,6 @@ async function createNotificationForNc(
         status: "PENDING",
         approvedBy: input.actorUserId,
       })
-      // (recall_id, job_id) is unique — a concurrent batch send loses the
-      // race gracefully instead of duplicating a customer notification.
       .onConflictDoNothing()
       .returning();
 
@@ -161,11 +130,6 @@ async function createNotificationForNc(
   return notification;
 }
 
-/**
- * Flags an approved job as out-of-tolerance in `ctx`'s transaction (job read,
- * NC, audit entry, notification, outbox row); the PDF job is enqueued once it
- * has committed.
- */
 export async function flagJobOutOfTolerance(
   params: FlagJobOutOfToleranceParams,
   ctx: OrgContext,
@@ -196,9 +160,6 @@ export async function flagJobOutOfTolerance(
     };
   }
 
-  // The as-found verdict only exists after approval; GENERATING_PDF is the
-  // post-approval window while the certificate renders (RENDER_FAILED: the
-  // render failed and waits for a retry, the approved verdict stands).
   if (
     job.status !== "APPROVED" &&
     job.status !== "SUPERSEDED" &&
@@ -214,9 +175,6 @@ export async function flagJobOutOfTolerance(
     };
   }
 
-  // One open OOT NC per job. If a previous flag created the NC but died before
-  // the notification record, self-heal by attaching the notification now
-  // instead of stranding the workflow.
   const [existing] = await ctx.o
     .select()
     .from(nonConformance)
@@ -310,10 +268,6 @@ export async function flagJobOutOfTolerance(
   return { ok: true, nc: newNc, notification };
 }
 
-// =============================================================================
-// STANDARD RECALL - reverse traceability
-// =============================================================================
-
 export type RecallStandardIdentity = {
   id: number;
   name: string;
@@ -328,16 +282,6 @@ type StandardRecallInput = {
   standard: RecallStandardIdentity;
 };
 
-/**
- * Called when a reference standard transitions to OUT_OF_TOLERANCE: opens the
- * typed NC (triggerSource standard_recall) and its DRAFT recall record.
- * Idempotent — an existing DRAFT recall for the standard is returned as-is,
- * so re-flagging (or a retried request) never duplicates the campaign. A new
- * OOT event after a previous recall was SENT starts a fresh campaign.
- *
- * The NC, the recall and their audit entry are written in `ctx`'s transaction;
- * the NC notification waits for its commit.
- */
 export async function ensureStandardRecall(
   input: StandardRecallInput,
   ctx: OrgContext,
@@ -389,8 +333,6 @@ export async function ensureStandardRecall(
       standardId: input.standard.id,
       ncId: nc.id,
       status: "DRAFT",
-      // Default notification window start: the standard's (now suspect)
-      // certificate validity start. Editable in the recall wizard.
       fromDate: input.standard.calibrationDate,
       createdBy: input.actorUserId,
     })
@@ -407,14 +349,6 @@ export type StandardRecallSendResult = {
   skipped: number;
 };
 
-/**
- * Batch-creates one §7.10 notification (+ outbox row + PDF job) per impacted
- * certificate for an approved recall. Jobs are re-validated org-scoped;
- * already-notified certificates (unique recall_id+job_id) are skipped, so the
- * send is safely retryable.
- *
- * Every statement runs in `ctx`'s transaction; the PDF jobs wait for its commit.
- */
 export async function createStandardRecallNotifications(
   input: {
     recall: typeof standardRecall.$inferSelect;

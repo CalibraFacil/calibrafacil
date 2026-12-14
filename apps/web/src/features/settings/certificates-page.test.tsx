@@ -101,7 +101,6 @@ function renderPage() {
   )
 }
 
-// The dialog flows mount popovers and finance queries: slow under a loaded CI run.
 vi.setConfig({ testTimeout: 15_000 })
 
 afterEach(() => {
@@ -386,13 +385,11 @@ describe('CertificatesSettingsPage upload in flight', () => {
     fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(screen.getByRole('dialog')).toBeTruthy()
 
-    // The file is read first: the request is in flight once it is called.
     await waitFor(() => expect(mocks.upload).toHaveBeenCalled())
     fail(new Error('Senha do certificado incorreta'))
     expect(
       await screen.findByText('Senha do certificado incorreta'),
     ).toBeTruthy()
-    // Typed values survive for the retry, and the dialog closes again on demand.
     const password = within(screen.getByRole('dialog')).getByLabelText(
       'Senha do certificado',
     )
@@ -419,7 +416,6 @@ describe('CertificatesSettingsPage row actions', () => {
     const defaultRow = rows.find((r) => r.textContent?.includes('Padrão'))
     const otherRow = rows.find((r) => r.textContent?.includes('Reserva'))
     if (!defaultRow || !otherRow) throw new Error('rows not found')
-    // view · star (or its placeholder) · revoke: three slots in both rows.
     expect(buttons(defaultRow)).toHaveLength(3)
     expect(buttons(otherRow)).toHaveLength(3)
   })

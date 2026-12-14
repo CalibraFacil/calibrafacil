@@ -1,12 +1,6 @@
 import { CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines";
 import { z } from "zod";
 
-/**
- * Response contracts for the client portal (`/api/portal/*`). Wire schemas, same
- * rules as `jobs.ts`: validate only (no defaults/transforms), unknown keys
- * allowed, timestamps are ISO strings.
- */
-
 const nullableString = z.string().nullable();
 
 const portalRequestStatusSchema = z.enum(CALIBRATION_REQUEST_STATUSES);
@@ -20,7 +14,6 @@ const portalOverviewServiceOrderSchema = z.object({
   assetName: nullableString,
 });
 
-/** GET /api/portal/overview: the dashboard's single aggregation round-trip. */
 export const portalOverviewResponseSchema = z.object({
   equipment: z.object({
     total: z.number(),

@@ -21,10 +21,6 @@ import type {
   UNCERTAINTY_DISTRIBUTIONS,
 } from '@calibra-facil/shared'
 
-/**
- * Types for the Method Builder component
- */
-
 export type MethodInputType = (typeof METHOD_INPUT_FIELD_TYPES)[number]
 type MethodInputSource = (typeof METHOD_INPUT_FIELD_SOURCES)[number]
 type EccentricityIndicatorVariant =
@@ -69,12 +65,6 @@ interface MassCompositionConfig {
   quantityMode?: (typeof MASS_COMPOSITION_QUANTITY_MODES)[number]
 }
 
-/**
- * Discipline-agnostic per-row certified-value binding for `standard_value`
- * columns (parallel to MassCompositionConfig, not a replacement). Matches each
- * row to a reference standard's certifiedValue by nominal and fills the named
- * target columns. No composition profiles / buoyancy / mass-unit model.
- */
 interface StandardValueConfig {
   matchBy?: 'nominal'
   targetColumns?: {
@@ -91,7 +81,6 @@ export interface MethodTableColumn {
   type: (typeof METHOD_TABLE_COLUMN_TYPES)[number]
   unit?: string
   role?: MethodTableColumnRole
-  /** Semantic role; delta-valued roles convert factor-only for affine kinds. */
   quantityKind?: string
   phase?: (typeof METHOD_COLUMN_PHASES)[number]
   massComposition?: MassCompositionConfig
@@ -103,7 +92,6 @@ export interface MethodInputField {
   label: string
   type: MethodInputType
   unit?: string
-  /** Semantic role; delta-valued roles convert factor-only for affine kinds. */
   quantityKind?: string
   required?: boolean
   options?: Array<string>

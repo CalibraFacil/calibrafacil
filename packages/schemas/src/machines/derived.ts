@@ -1,6 +1,3 @@
-// Statuses DERIVED from data by one pure function, as data. The function decides
-// the value; the machine states which values exist and which moves the
-// derivation may make, so the database guard refuses anything else.
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { CERTIFICATE_RELEASE_STATUSES } from "@calibra-facil/shared";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
@@ -14,11 +11,6 @@ function moves<S extends string, C extends string>(
   return from.flatMap((f) => to.map((t) => ({ from: f, command, to: t })));
 }
 
-// proficiency_test.overall_status (ISO/IEC 17025 §7.7.2 inter-laboratory
-// comparison): `overallStatusFromResults` in domains/quality/routes/proficiency-tests.ts.
-//   create          POST / : pending (no results yet)
-//   record_results  POST /:id/results: the worst point verdict; recording again
-//                     replaces the results and re-derives
 export const PT_OVERALL_STATUSES = [
   "pending",
   "satisfactory",
@@ -46,12 +38,6 @@ export const PT_OVERALL_MACHINE = defineStateMachine({
   ],
 });
 
-// control_chart.status (§7.7.1 monitoring): `evaluateChart` in
-// packages/interval-analysis (Western Electric rules over the readings).
-//   create     domains/quality/routes/spc.ts POST /
-//   recompute  domains/quality/routes/spc.ts (readings added or removed, limits edited,
-//                recalculate) and the nightly sweep (packages/jobs-core
-//                spc-recompute.ts): any status to any status
 export const SPC_STATUSES = [
   "insufficient_data",
   "in_control",
@@ -77,15 +63,6 @@ export const SPC_MACHINE = defineStateMachine({
   ],
 });
 
-// certificate_release.status: whether a customer may download an issued
-// certificate, `evaluateReleaseStatus` in apps/api/src/domains/finance/certificate-release.ts
-// (the release policy against the job's billing and payments).
-//   create               the first evaluation of an approved job
-//   evaluate             every re-evaluation (billing or payment changed): the
-//                          policy's answer, which may also withdraw a release
-//                          (an invoice voided after it released the certificate)
-//   release_by_exception a manager's release regardless of payment; sticky,
-//                          the evaluation never leaves it
 const POLICY_OUTCOMES = [
   "HELD_FOR_BILLING",
   "HELD_FOR_PAYMENT",

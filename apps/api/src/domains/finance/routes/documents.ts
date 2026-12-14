@@ -52,7 +52,6 @@ import { orgDb } from "../../../lib/org-db";
 import { buildUnitScopeCondition } from "../../../lib/units";
 import { requestActor } from "../../../middleware/request-actor";
 
-/** The document's status under a row lock for the caller's transaction (BILLING_DOCUMENT_MACHINE). */
 async function lockBillingDocumentStatus(o: Pick<OrgDb, "select">, id: number) {
   const [row] = await o
     .select({ status: billingDocument.status })
@@ -151,13 +150,6 @@ mount(
       conditions.push(ilike(calibrationJob.jobId, `%${query.query}%`));
     }
 
-    // One transaction: the listing and the commercial snapshots it creates for
-    // jobs that have none yet (the same writes the single statements made).
-    // The list is the standalone work only (spec §3.6): a job of a service
-    // order is billed through the order, a job with a live document is billed
-    // already, and an amendment is never billed (its original is). All are
-    // left out before the limit, so the rows are the `limit` most recent
-    // approvals that can still be billed on their own.
     const eligibleJobs = await orgDb(member.organizationId).transaction(
       async (o) => {
         const jobs = await o
@@ -248,11 +240,6 @@ mount(
               inArray(calibrationJob.id, input.jobIds),
             ),
           )
-          // Locked (by id, as the order billing locks them): a link of one
-          // of these calibrations to an order, or an order billing it, waits
-          // for this document and then sees it (refused), and this document
-          // waits for them and then sees the order's claim (refused). Never
-          // both: a calibration is charged once (spec §3.6).
           .orderBy(calibrationJob.id)
           .for("no key update");
 
@@ -263,8 +250,6 @@ mount(
           );
         }
 
-        // An amendment re-issues the original's certificate for the same
-        // work: the original carries the charge (spec §3.6).
         await assertJobsNotAmendments(
           ctx.o,
           member.organizationId,
@@ -306,8 +291,6 @@ mount(
           );
         }
 
-        // A calibration of a service order is billed through the order: a
-        // standalone document for it would charge the work twice (spec §3.6).
         await assertJobsNotOfServiceOrders(
           ctx.o,
           member.organizationId,
@@ -575,16 +558,12 @@ mount(
     const member = c.get("member");
     const { id } = params;
 
-    // `ctx.tx` is the raw transaction the numbering helper needs (it takes an
-    // advisory lock with raw SQL); everything else goes through `ctx.o`.
     const issued = await withOrg(
       member.organizationId,
       requestActor(c),
       async (ctx) => {
         const existing = await requireLabDocument(ctx.o, member, id);
 
-        // Locked: the number below is allocated only for a draft that stays
-        // a draft until this transaction commits.
         const lockedStatus = await lockBillingDocumentStatus(ctx.o, id);
         if (
           !lockedStatus ||
@@ -704,8 +683,6 @@ mount(
           })
           .where(eq(billingDocument.id, id));
 
-        // `void` of RECEIVABLE_INSTALLMENT_MACHINE: every installment goes
-        // with its document.
         await ctx.o
           .update(receivableInstallment)
           .set({

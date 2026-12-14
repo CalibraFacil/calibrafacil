@@ -29,11 +29,6 @@ import type { useExecutionCalculation } from './use-execution-calculation'
 import type { useExecutionFieldModel } from './use-execution-field-model'
 import { jobKeys } from '@/features/jobs/keys'
 
-/**
- * The save-draft and submit-for-review mutations, plus the payload pieces they
- * share. A save becomes the new clean baseline; a submit also lets the page
- * navigate away without the unsaved-readings guard.
- */
 export function useExecutionSubmission({
   jobId,
   conflictReturn,
@@ -70,7 +65,6 @@ export function useExecutionSubmission({
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  // Build environment payload (only send if any value is set)
   const environmentPayload = useMemo(
     () => buildEnvironmentPayload(environment),
     [environment],
@@ -97,8 +91,6 @@ export function useExecutionSubmission({
   )
 
   const saveMutation = useMutation({
-    // The variable is the snapshot being saved: on success it becomes the new
-    // clean baseline, so edits typed while the request was in flight stay dirty.
     mutationFn: async (_saved: ExecutionFormValues) => {
       return calibraApi.jobs.saveExecution({
         params: { id: apiRouteParam(jobId) },
@@ -110,7 +102,6 @@ export function useExecutionSubmission({
           calibrationLocation: calibrationLocationPayload,
           calibrationPhases: calibrationPhasesPayload,
           methodDeviations,
-          // Persist the execution date with the draft so it survives a reload.
           performedAt: performedAtState.instant ?? undefined,
         }),
       })

@@ -102,7 +102,6 @@ describe("yourItems", () => {
       to: "/service-orders/$id/quote",
       params: { id: "so-1" },
     });
-    // The more-row's count is the list's: 4 waiting, 3 listed.
     expect(quotes.at(-1)).toMatchObject({
       title: "Mais 1 orçamento para aprovar",
       link: {
@@ -127,7 +126,6 @@ describe("yourItems", () => {
 
   it("offers one request for the overdue instruments still with the customer, counted like the preselection", () => {
     const base = buildPortalOverview();
-    // The overview counts 5 overdue; 2 of them are already at the laboratory.
     const overview = { ...base, equipment: { ...base.equipment, overdue: 5 } };
     const split = splitOverdue([
       overdueAsset("A", false),
@@ -143,7 +141,6 @@ describe("yourItems", () => {
       cta: "Solicitar os 3",
       link: { to: "/requests/new", search: { vencidos: true } },
     });
-    // The number stated is exactly what "?vencidos=1" preselects.
     expect(split.toRequest.map((asset) => asset.tag)).toEqual(["A", "C", "E"]);
   });
 

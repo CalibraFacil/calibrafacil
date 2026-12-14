@@ -11,10 +11,6 @@ export type AssetBaseMeasurementUnit =
   | NonNullable<JobData['assetSnapshot']>['baseMeasurementUnit']
   | null
 
-/**
- * Unit helpers bound to the asset's base measurement unit: what the screen
- * shows for a unit, and the conversions that feed it.
- */
 export function useAssetUnitConversion(
   assetBaseMeasurementUnit: AssetBaseMeasurementUnit,
 ) {

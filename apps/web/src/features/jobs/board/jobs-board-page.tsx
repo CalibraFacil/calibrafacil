@@ -93,8 +93,6 @@ import { BOARD_DRAG_TYPE, JobBoardCard } from './job-board-card'
 import { JobsViewSwitch } from './jobs-view-switch'
 import { useBoardData, type BoardColumnData } from './use-board-data'
 
-// The submit check runs the bench's gate with the method engine: loaded on
-// the first drop on "Em revisão", never with the board.
 const BoardSubmitCheck = lazy(() =>
   import('./board-submit-check').then((module) => ({
     default: module.BoardSubmitCheck,
@@ -117,18 +115,6 @@ const COLUMN_TONE: Record<BoardColumnId, SignalTone> = {
 
 type Dragging = { id: string; job: Job; lane: string | null }
 
-/**
- * The calibration pipeline board (spec §3.2): one column per job-machine
- * state in flow order, cards that offer only the legal next command, and
- * drag-and-drop only along the edges this user may take from here (the
- * `submit` edge, through the bench's gate). Every other drop names the
- * command and snaps back; approve and reject never run from a drop. The card
- * menu is the keyboard path to the same moves; moves and refusals are
- * announced. Grouping by técnico draws one swimlane per technician with the
- * open-work count strip. A view of `/dashboard/jobs` (`?view=board`), so it
- * stays desktop-offline: it reads the local jobs and hides cloud-only
- * commands.
- */
 export function JobsBoardPage({
   technician,
   onViewChange,
@@ -162,7 +148,6 @@ export function JobsBoardPage({
     committed: search,
     onCommit: (value) => void setSearch(value),
   })
-  // The desktop's local store has no due filter (as on the list).
   const desktop = isDesktopRuntime()
   const due = desktop ? '' : dueFilter
 
@@ -180,8 +165,6 @@ export function JobsBoardPage({
   const reviewAvailability = useOperationAvailability('jobs', 'approve')
   const retryAvailability = useOperationAvailability('jobs', 'retryRender')
 
-  // The clock the cards' ages and the approval window read, refreshed with
-  // every answer (not on each render).
   const [clock, setClock] = useState(() => ({
     at: board.updatedAt,
     now: new Date(),
@@ -236,7 +219,6 @@ export function JobsBoardPage({
         : submitAvailability.message,
     })
 
-  /** A drop or a menu move: the one place both go through. */
   const applyMove = (job: Job, to: BoardColumnId, laneChanged = false) => {
     const code = job.jobId
     if (laneChanged) {
@@ -267,7 +249,6 @@ export function JobsBoardPage({
         jobEventQueryKeys('approved'),
       )
       const lag = describeReconcileLag(result)
-      // One fact, and the work is queued: nobody has to wait on the board.
       toast.success(t`Emissão do certificado reenviada`, {
         description:
           lag ??
@@ -320,7 +301,6 @@ export function JobsBoardPage({
     )
   }
 
-  /** Drop-zone handlers of one column (in one lane, when grouped). */
   const dropZone = (columnId: BoardColumnId, lane: string | null) => {
     const zone = `${lane ?? ''}:${columnId}`
     const accepts =
@@ -338,7 +318,6 @@ export function JobsBoardPage({
         if (!dragging || !event.dataTransfer.types.includes(BOARD_DRAG_TYPE)) {
           return
         }
-        // Every column takes the drop, so a refused one can say why.
         event.preventDefault()
         event.dataTransfer.dropEffect = 'move'
         if (dropTarget !== zone) setDropTarget(zone)
@@ -364,14 +343,12 @@ export function JobsBoardPage({
     }
   }
 
-  // — Header facts and filters —
   const totalOf = (id: BoardColumnId) =>
     columns.find((column) => column.id === id)?.total
   const openTotals = OPEN_BOARD_COLUMN_IDS.map(totalOf)
   const openTotal = openTotals.every((total) => total !== undefined)
     ? openTotals.reduce<number>((sum, total) => sum + (total ?? 0), 0)
     : undefined
-  // The status's total, not the cards loaded: every failure under the filter.
   const failed = board.statusTotals.RENDER_FAILED ?? 0
   const facts: ListFact[] = []
   if (openTotal !== undefined) {
@@ -436,8 +413,6 @@ export function JobsBoardPage({
     approvedColumn && approvedColumn.total !== undefined
       ? countLabel(approvedColumn)
       : undefined
-  // An empty column folds to a slim strip (still a drop target) so the rest
-  // fit; not in swimlanes, where every lane keeps the same column grid.
   const slim = (column: BoardColumnData) =>
     !loading && !lanesMode && column.id !== 'approved' && column.total === 0
 
@@ -597,7 +572,6 @@ export function JobsBoardPage({
     </button>
   )
 
-  /** An empty column, folded: its count, its name, and still a drop target. */
   const slimColumn = (column: BoardColumnData) => {
     const zone = dropZone(column.id, null)
     const label = columnLabel(column.id)
@@ -780,8 +754,6 @@ export function JobsBoardPage({
         <div
           role="region"
           aria-label={t`Quadro de calibrações`}
-          // Native drag-and-drop does not scroll a horizontal container: near
-          // either edge a drag scrolls the board, so every column is reachable.
           onDragOver={(event) => {
             if (!dragging) return
             const step = edgeScrollStep(
@@ -880,7 +852,6 @@ export function JobsBoardPage({
   )
 }
 
-/** A column's count: the status totals; for Aprovadas, the window ("N+" when partial). */
 function countLabel(column: BoardColumnData): string {
   if (column.id === 'approved') {
     return approvedCountLabel(column.jobs.length, column.truncated)
@@ -888,7 +859,6 @@ function countLabel(column: BoardColumnData): string {
   return column.total === undefined ? '' : String(column.total)
 }
 
-/** A swimlane's name: the technician and the open work. */
 function laneLabel(name: string, open: number) {
   return plural(open, {
     0: `${name}: 0 calibrações em aberto`,
@@ -901,12 +871,10 @@ function columnLabel(id: BoardColumnId) {
   return BOARD_COLUMNS.find((column) => column.id === id)?.label ?? id
 }
 
-/** The list's status filter of a column ("Ver na lista"); Emitindo opens failures. */
 function boardStatusOf(id: BoardColumnId) {
   return BOARD_COLUMNS.find((column) => column.id === id)?.statuses[0]
 }
 
-/** The column titles once above the swimlanes (each lane repeats only cards). */
 function columnsHeaderRow(
   columns: readonly BoardColumnData[],
   approvedOpen: boolean,

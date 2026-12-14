@@ -19,7 +19,6 @@ const markLabEmailKeyFailureMock = vi.hoisted(() => vi.fn());
 import { sendEmailWithLabSender as sendWithResolver } from "./send";
 import { formatLabFromHeader } from "./mail-headers";
 
-/** The tenant-side resolver the callers pass in (here: two spies). */
 const labSender = {
   getCredential: getLabEmailCredentialMock,
   recordKeyFailure: markLabEmailKeyFailureMock,
@@ -54,7 +53,6 @@ beforeEach(() => {
   resendCtorMock.mockReset();
   getLabEmailCredentialMock.mockReset();
   markLabEmailKeyFailureMock.mockReset().mockResolvedValue(undefined);
-  // The platform sender is the Resend transport, resolved from the environment.
   vi.stubEnv("EMAIL_TRANSPORT", "");
   vi.stubEnv("SMTP_HOST", "");
   vi.stubEnv("RESEND_API_KEY", "re_platform");
@@ -162,7 +160,6 @@ describe("sendEmailWithLabSender", () => {
       usedLabSender: false,
       fellBack: true,
     });
-    // Second render is the platform variant (envelope matches the HTML).
     expect(buildPayload).toHaveBeenNthCalledWith(2, null);
     expect(resendCtorMock).toHaveBeenNthCalledWith(1, "re_lab_key");
     expect(resendCtorMock).toHaveBeenNthCalledWith(2, "re_platform");
@@ -223,8 +220,6 @@ describe("sendEmailWithLabSender", () => {
       usedLabSender: false,
       fellBack: true,
     });
-    // rate_limited flips nothing — markLabEmailKeyFailure ignores it, but the
-    // send layer shouldn't even report it as a key failure.
     expect(markLabEmailKeyFailureMock).toHaveBeenCalledWith(
       "org-1",
       "rate_limited",

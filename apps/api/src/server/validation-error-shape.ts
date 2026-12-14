@@ -2,15 +2,6 @@ import type { Hono } from "hono";
 import type { Env } from "./env";
 import { isRecord } from "@calibra-facil/shared/record";
 
-/**
- * One error shape for a request that fails validation.
- * `zValidator` answers a failed parse with zod's own result
- * (`{ success: false, error: { name: "ZodError", ... } }`), so clients that read
- * `error` as the message got an object. Rewritten here, once, to the shape of
- * every other failure: `{ error, code: "invalid_request", details: { issues } }`.
- * The routes' validators stay as they are (their types feed the client's
- * AppType).
- */
 export function applyValidationErrorShape(app: Hono<{ Bindings: Env }>) {
   app.use("*", async (c, next) => {
     await next();
@@ -39,7 +30,6 @@ export function applyValidationErrorShape(app: Hono<{ Bindings: Env }>) {
 
 type Issue = { path: string; message: string };
 
-/** The issues of a zod failure result, or null for any other body. */
 function zodIssuesOf(body: unknown): Issue[] | null {
   if (!isRecord(body) || body.success !== false) return null;
   const error = body.error;

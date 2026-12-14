@@ -6,9 +6,6 @@ import { endpoint, noContent, routeId } from "@calibra-facil/contracts";
 
 import { mount } from "./endpoint-mount";
 
-// The permission guard is the real `withLabPermission` in the integration
-// specs (RBAC, the mounted domains). Here it is recorded: what `mount` passes
-// it, and where it sits among the other middleware.
 const permissionCalls = vi.hoisted(() => {
   const log: unknown[] = [];
   const trace: string[] = [];
@@ -117,7 +114,6 @@ function buildRouter() {
     }),
   );
   mount(router, "/api/things", endpoints.getTyped, [], async (_c, input) => ({
-    // A number already: the definition's `params` schema parsed it.
     id: input.params.id,
     name: "typed",
   }));
@@ -126,14 +122,13 @@ function buildRouter() {
     name: "thing",
   }));
   mount(router, "/api/things", endpoints.broken, [], async () =>
-    // @ts-expect-error -- the handler drifts from its response schema on purpose
+    // @ts-expect-error
     ({ id: "not-a-number", name: "x" }),
   );
   mount(router, "/api/things", endpoints.remove, [], async () => undefined);
   mount(router, "/api/things", endpoints.teapot, [], async (c) =>
     c.json({ error: "bad gateway" }, 502),
   );
-  // The router is mounted under its prefix, as route-mounts.ts does.
   return { router: new Hono().route("/api/things", router), calls };
 }
 
@@ -273,8 +268,6 @@ describe("mount", () => {
       }));
 
       expect(permissionCalls.log).toEqual([{ client: ["create"] }]);
-      // A body the validator refuses never reaches the handler, but the
-      // guards ran first: permission, then the route's own middleware.
       const refused = await new Hono()
         .route("/api/things", router)
         .request("/api/things/guarded", {

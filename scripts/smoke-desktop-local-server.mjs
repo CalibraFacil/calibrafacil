@@ -20,7 +20,6 @@ const readinessPath = "/.well-known/calibra/local-environment";
 const localToken = "local-smoke-token";
 const desktopRunId = "desktop-smoke-run";
 const localServerRunId = "local-server-smoke-run";
-// A fresh database must reach the newest local migration.
 const expectedLocalDbSchemaVersion = Math.max(
   ...readdirSync(path.join(root, "packages/local-db/src/migrations")).map(
     (name) => Number(name.match(/^(\d{4})_/)?.[1] ?? 0),
@@ -194,8 +193,6 @@ async function waitForReadiness(url) {
     }
 
     try {
-      // The bootstrap names the signed-in user, so it takes the same token as
-      // /api/* (the desktop main process sends it on its readiness probe).
       const response = await fetch(url, { headers: authHeaders(localToken) });
       if (response.ok) {
         return response.json();
@@ -212,8 +209,6 @@ async function waitForReadiness(url) {
 }
 
 async function runOfflineWorkflowSmoke(baseUrl) {
-  // Offline intake starts from a customer the device already has (seeded
-  // above as if synced): customer creation is online-only.
   const customer = await getJson(baseUrl, "/api/customers/12345678000199");
   assert(customer.id === 123, "synced customer was not served from the cache");
 
@@ -558,8 +553,6 @@ ON CONFLICT(id) DO NOTHING
         )
         .run({ now });
 
-      // The outbox lifecycle (local-db state-machines.ts, migration 0026)
-      // creates every row pending; the push result moves it to conflict.
       database
         .prepare(
           `

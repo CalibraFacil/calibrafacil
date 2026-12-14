@@ -11,9 +11,6 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// The page's only router dependency is <Link>. Stub it to a plain anchor so
-// the component renders without a RouterProvider; the href is the route with
-// its params and hash, so a test can check where a link goes.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
@@ -128,7 +125,6 @@ type StubOptions = {
 
 const emptyPage = { page: 1, limit: 20, total: 0, totalPages: 0 };
 
-/** Route the mocked fetch by URL path. */
 function stubFetch(
   asset: AssetDetail,
   insight: IntervalInsight,
@@ -279,9 +275,7 @@ describe("AssetDetailPage", () => {
     });
     expect(within(timeline).getByText("CAL-2026-9006")).toBeTruthy();
     expect(within(timeline).getByText(/Certificado emitido/)).toBeTruthy();
-    // Each event names who acted.
     expect(within(timeline).getByText("Laboratório")).toBeTruthy();
-    // The certificate offers its verification link in the row.
     expect(
       within(timeline).getByRole("button", {
         name: /Copiar link de verificação do certificado CAL-2026-9006/,
@@ -342,16 +336,12 @@ describe("AssetDetailPage", () => {
     expect(
       await screen.findByText("Aviso de fora de tolerância para confirmar"),
     ).toBeTruthy();
-    // The card states what the notice covers before the customer opens it.
     expect(
       screen.getByText(
         /aviso NC-2026-0007, certificado CAL-2026-9006\)\. Escopo afetado: Medições de 01\/09 a 03\/12\/2026\./,
       ),
     ).toBeTruthy();
-    // The acknowledgement lives only on Fora de tolerância: the rail links to
-    // that notice's card and has no confirm button of its own.
     const link = screen.getByRole("link", { name: /Ler o aviso/ });
-    // Never the acknowledgement token (`id`): a copied address must not carry it.
     expect(link.getAttribute("href")).toBe(
       "/out-of-tolerance#aviso-NC-2026-0007-CAL-2026-9006",
     );
@@ -359,7 +349,6 @@ describe("AssetDetailPage", () => {
     expect(
       screen.queryByRole("button", { name: /Confirmar (ciência|recebimento)/ }),
     ).toBeNull();
-    // Nothing is acknowledged by rendering.
     const posts = vi
       .mocked(fetch)
       .mock.calls.filter(
@@ -414,7 +403,6 @@ describe("AssetDetailPage", () => {
     ).toBeTruthy();
     expect(screen.getAllByText("12 meses").length).toBeGreaterThan(0);
     expect(screen.getByText("2 meses")).toBeTruthy();
-    // Nothing was written yet — confirmation only.
     const putCalls = vi
       .mocked(fetch)
       .mock.calls.filter(

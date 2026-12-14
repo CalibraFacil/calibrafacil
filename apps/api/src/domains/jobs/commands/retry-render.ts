@@ -15,30 +15,10 @@ import {
   type UnitScope,
 } from "./job-actor";
 
-/**
- * Retry the certificate render of an approved job whose render failed
- * (RENDER_FAILED -> GENERATING_PDF). The approval, its verdict and
- * its frozen certificate input stand: only the PDF is produced again, by the same
- * worker path an approval dispatches. The failure message is cleared from the
- * job and kept in the audit row.
- *
- *   1. load the job (organization + unit scope)
- *   2. the transition table (`retry_render`)
- *   3. the compare-and-set write, its audit row and the render queue row, in one
- *      transaction (outbox): a retry that committed always has a row the worker
- *      or the stale-lease backstop will move.
- *
- * Without the database queue (in-process dispatch, development) the render is
- * dispatched after the commit; a failure there leaves the job in GENERATING_PDF
- * for the stuck-render sweep to return it to RENDER_FAILED.
- *
- * Who may retry (`calibration:approve`) is decided by the route's guard.
- */
 export type RetryRenderCommand = {
   actor: JobLifecycleActor;
   jobId: number;
   organizationId: string;
-  /** The units the caller may act in; `null` is organization-wide (an API key). */
   unitScope: UnitScope | null;
 };
 
@@ -50,7 +30,6 @@ export type RetryRenderResult =
       currentStatus: JobStatus;
       error: DomainError;
     }
-  /** The job left the status (or organization) it was judged in; nothing written. */
   | { status: "concurrent_update" };
 
 export function retryRender(
@@ -66,13 +45,6 @@ export function retryRender(
   );
 }
 
-/**
- * The command inside the caller's `withOrg` transaction. The render job is
- * emitted through the context: its queue row commits with the status change
- * (outbox), and without the database queue it is dispatched after the commit
- * (a failure there is logged; the stuck-render sweep returns the job to
- * RENDER_FAILED).
- */
 export async function retryRenderIn(
   ctx: OrgContext,
   command: RetryRenderCommand,

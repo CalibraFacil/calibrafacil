@@ -1,19 +1,5 @@
-// SEC-09: the lab surface is passwordless by principle. These specs
-// assert the composed Better Auth instances behaviorally — they hit the real
-// request handler for POST <basePath>/sign-in/email and read the resolved
-// options — rather than mocking the config.
-//
-// A password sign-in against a Better Auth instance whose emailAndPassword is
-// DISABLED short-circuits with HTTP 400 + code EMAIL_PASSWORD_DISABLED *before*
-// touching the database. An ENABLED instance instead proceeds to a DB lookup
-// (which, with no reachable DB in this unit context, surfaces as a 5xx / a
-// non-EMAIL_PASSWORD_DISABLED response). That difference is the load-bearing,
-// non-tautological signal used below.
 import { describe, it, expect } from "vitest";
 
-// getDb() reads the connection string at call time. A syntactically valid but
-// unreachable URL is enough: the disabled path never connects, and the enabled
-// path's failed connection is exactly what distinguishes it.
 process.env.DATABASE_URL =
   process.env.DATABASE_URL ?? "postgres://user:pass@127.0.0.1:5432/testdb";
 
@@ -42,8 +28,6 @@ async function postWithTimeout(
     ]);
     return { status: res.status, body: await res.text() };
   } catch (error) {
-    // A rejected/failed DB connection on the ENABLED path lands here; it is by
-    // definition NOT the disabled short-circuit.
     return { status: 500, body: `THROWN:${String(error)}` };
   }
 }
@@ -62,7 +46,6 @@ function attemptPasswordSignIn(
   );
 }
 
-// Request phase of the password-reset flow.
 function attemptRequestPasswordReset(
   auth: { handler: (req: Request) => Promise<Response> },
   basePath: string,
@@ -93,22 +76,16 @@ describe("SEC-09 lab passwordless auth surface", () => {
   it("REQ-PWDLESS-001: lab POST /sign-in/email is rejected (email/password disabled)", async () => {
     const lab = createLabAuth();
 
-    // Config: the shared enabled:true must be overridden on the lab surface.
     expect(emailAndPasswordEnabled(lab)).toBe(false);
 
-    // Behaviour: the real handler refuses the password sign-in before any DB
-    // access, with the Better Auth "disabled" contract.
     const result = await attemptPasswordSignIn(lab, "/api/auth/lab");
     expect(result.status).toBe(400);
     expect(result.body).toContain(EMAIL_PASSWORD_DISABLED);
 
-    // Password RESET is also dead on the lab surface (no sendResetPassword is
-    // configured for it).
     const resetResult = await attemptRequestPasswordReset(lab, "/api/auth/lab");
     expect(resetResult.status).toBe(400);
     expect(resetResult.body).toContain(RESET_PASSWORD_DISABLED);
 
-    // The passwordless alternatives remain wired for the lab surface.
     expect(pluginIds(lab)).toEqual(
       expect.arrayContaining(["passkey", "magic-link", "email-otp"]),
     );

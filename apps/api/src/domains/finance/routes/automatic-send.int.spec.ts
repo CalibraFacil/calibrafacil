@@ -1,19 +1,3 @@
-/**
- * automatic-send.int.spec.ts — Real-DB + real-RBAC integration tests for the
- * automatic-send rule settings (POST /settings/automatic-send/).
- *
- * Only the better-auth session is mocked (see test/integration/setup.ts).
- * RBAC guards and all SQL run against the real test Postgres, including the
- * partial unique index that allows one organization-wide default rule.
- *
- * Proven properties (oracle):
- *   REQ-AUTOSEND-001  One org-wide default rule per organization: a second
- *                     default POST → 409 with a pt-BR error (the 23505 on
- *                     automatic_send_rule_org_default_uidx, not a 500); a scoped
- *                     rule alongside the default → 200; concurrent first defaults
- *                     → exactly one 200 and one 409.
- */
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { financeAutomaticSendRouter } from "./automatic-send";
 import { db } from "@calibra-facil/db";

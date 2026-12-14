@@ -65,11 +65,7 @@ vi.mock('@calibra-facil/ui/date-picker', () => ({
     placeholder?: string
   }) => (
     <div>
-      <button
-        type="button"
-        // A date picker hands back the chosen day at local midnight.
-        onClick={() => onChange?.(new Date(2026, 4, 20))}
-      >
+      <button type="button" onClick={() => onChange?.(new Date(2026, 4, 20))}>
         {placeholder}
       </button>
       <button type="button" onClick={() => onChange?.(undefined)}>

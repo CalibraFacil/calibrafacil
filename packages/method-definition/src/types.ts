@@ -48,11 +48,6 @@ export type MeasurementModelResultLike = {
   normalizedAst: string;
 };
 
-/**
- * What the method layer hands the engine for one quantity and for a whole
- * measurement model: the engine's own input types, so a real engine is a
- * `CalculationEngineLike` without an adapter cast.
- */
 export type InputQuantityLike = InputQuantity;
 
 export type MeasurementModelInputLike = MeasurementModelInput;
@@ -127,7 +122,6 @@ type ScalarInput = {
     | "indication"
     | "reference"
     | "environment"
-    // Delta-valued roles: convert factor-only for affine kinds (temperature).
     | "correction"
     | "tolerance"
     | "uncertainty"
@@ -186,12 +180,6 @@ type TableColumn = {
     uncertaintyMode?: "expanded_rss" | "expanded_arithmetic";
     quantityMode?: "linear_per_item_then_rss" | "profile_linear";
   };
-  // Discipline-agnostic per-row certified-value binding (parallel to, NOT a
-  // replacement for, massComposition). A `role:"standard_value"` column matches
-  // each row to a reference standard's certifiedValue (by nominal) and fills the
-  // named target columns from it. No composition profiles, buoyancy, or mass-unit
-  // model — works for force/voltage/frequency/etc. The columns stay editable
-  // (manual fallback).
   standardValue?: {
     matchBy?: "nominal";
     targetColumns?: {
@@ -270,14 +258,7 @@ export type MethodFormula = {
     includeInCertificate?: boolean;
     role?:
       | "primary_result"
-      /**
-       * The instrument's mean indication at the point, as distinct from the
-       * error derived from it. Both being "primary_result" would leave a fixed
-       * layout unable to tell which column was which; a generic certificate
-       * layout has to be told, so it is declared.
-       */
       | "mean_indication"
-      /** The reference/conventional true value applied at the point (VVC). */
       | "reference_value"
       | "expanded_uncertainty"
       | "coverage_factor"
@@ -366,12 +347,6 @@ export type MethodMeasurementModel = {
   outputUnit?: string;
   options?: {
     allowNonSmoothWithExplicitSensitivities?: boolean;
-    /**
-     * ν_eff policy when `correlations`/`covariances` are declared:
-     * `"generalized"` (engine default, Welch–Satterthwaite generalized to
-     * correlated components) or `"diagonal"` (GUM Eq. G.2b on the diagonal
-     * contributions only — the pre-0.4.0 behaviour).
-     */
     correlatedDegreesOfFreedom?: "generalized" | "diagonal";
   };
   metadata?: SafeMetadata;
