@@ -110,6 +110,19 @@ describe("the section for labs in Brazil and abroad", () => {
     }
   });
 
+  it("says the scheduled e-mails go out at the lab's local hour", () => {
+    const localHour: Record<Locale, string> = {
+      "pt-BR": "os e-mails agendados saem na hora local do laboratório",
+      en: "scheduled e-mails go out at the lab's local hour",
+      "fr-CA":
+        "les courriels programmés partent à l’heure locale du laboratoire",
+      es: "los correos electrónicos programados salen a la hora local del laboratorio",
+    };
+    for (const locale of LOCALES) {
+      expect(text(item(page(locale), "currency"))).toContain(localHour[locale]);
+    }
+  });
+
   it("disclaims any tie to an accrediting body, now that it names them", () => {
     const disclaimers: Record<Locale, string> = {
       "pt-BR": "qualquer organismo de acreditação",

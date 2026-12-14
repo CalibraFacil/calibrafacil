@@ -72,8 +72,8 @@ msgid "A página pública que o QR code do certificado abre."
 msgstr "A página pública que o QR code do certificado abre."
 
 #: apps/site/src/components/landing/daily-section.tsx
-msgid "A paleta de comandos busca em todos os módulos, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
-msgstr "A paleta de comandos busca em todos os módulos, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
+msgid "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
+msgstr "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: {policy}"
@@ -538,8 +538,8 @@ msgid "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker so
 msgstr "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker sobe PostgreSQL, armazenamento S3, Gotenberg e a caixa de entrada local."
 
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele."
-msgstr "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele."
+msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele, e os e-mails agendados saem na hora local do laboratório."
+msgstr "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele, e os e-mails agendados saem na hora local do laboratório."
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Principal"

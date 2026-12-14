@@ -66,7 +66,7 @@ function labFeatures(): Feature[] {
       key: "currency",
       icon: CoinsIcon,
       title: t`A moeda e o fuso horário do laboratório`,
-      text: t`Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele.`,
+      text: t`Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele, e os e-mails agendados saem na hora local do laboratório.`,
     },
     {
       key: "sso",

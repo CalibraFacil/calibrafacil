@@ -72,8 +72,8 @@ msgid "A página pública que o QR code do certificado abre."
 msgstr "La page publique qu’ouvre le code QR du certificat."
 
 #: apps/site/src/components/landing/daily-section.tsx
-msgid "A paleta de comandos busca em todos os módulos, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
-msgstr "La palette de commandes cherche dans tous les modules, mène à n’importe quelle page et commence un nouvel enregistrement. Tous les raccourcis clavier sont réunis sur une seule fiche."
+msgid "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
+msgstr "La palette de commandes cherche dans tous les modules et dans les paramètres, mène à n’importe quelle page et commence un nouvel enregistrement. Tous les raccourcis clavier sont réunis sur une seule fiche."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: {policy}"
@@ -538,8 +538,8 @@ msgid "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker so
 msgstr "Il faut Node.js 24, pnpm 11, Bun 1.x et Docker avec Compose. Docker lance PostgreSQL, le stockage S3, Gotenberg et la boîte de réception locale."
 
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele."
-msgstr "Les prix et la facturation dans la devise du laboratoire, sans conversion. Les délais, les échéances et les dates des documents et des courriels dans son fuseau horaire."
+msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele, e os e-mails agendados saem na hora local do laboratório."
+msgstr "Les prix et la facturation dans la devise du laboratoire, sans conversion. Les délais, les échéances et les dates des documents et des courriels dans son fuseau horaire, et les courriels programmés partent à l’heure locale du laboratoire."
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Principal"

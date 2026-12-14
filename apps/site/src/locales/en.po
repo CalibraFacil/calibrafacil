@@ -72,8 +72,8 @@ msgid "A página pública que o QR code do certificado abre."
 msgstr "The public page the certificate's QR code opens."
 
 #: apps/site/src/components/landing/daily-section.tsx
-msgid "A paleta de comandos busca em todos os módulos, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
-msgstr "The command palette searches every module, takes you to any page and starts a new record. Every keyboard shortcut is listed on one reference sheet."
+msgid "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
+msgstr "The command palette searches every module and the settings, takes you to any page and starts a new record. Every keyboard shortcut is listed on one reference sheet."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: {policy}"
@@ -538,8 +538,8 @@ msgid "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker so
 msgstr "You need Node.js 24, pnpm 11, Bun 1.x and Docker with Compose. Docker runs PostgreSQL, S3 storage, Gotenberg and the local inbox."
 
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele."
-msgstr "Prices and billing in the lab's currency, never converted. Deadlines, due dates and the dates on documents and e-mails in its time zone."
+msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele, e os e-mails agendados saem na hora local do laboratório."
+msgstr "Prices and billing in the lab's currency, never converted. Deadlines, due dates and the dates on documents and e-mails in its time zone, and scheduled e-mails go out at the lab's local hour."
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Principal"
