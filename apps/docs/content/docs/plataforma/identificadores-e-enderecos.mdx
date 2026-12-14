@@ -1,0 +1,166 @@
+---
+title: "Identificadores e endereços"
+description: "Os números que identificam o laboratório, as unidades e os clientes em cada país, o que cada estado de conferência quer dizer, o que bloqueia o salvamento, onde cada número sai impresso e o endereço de cada país."
+---
+
+Os **identificadores** são os números oficiais de uma empresa: o CNPJ no Brasil, o SIREN e o número de
+TVA na França, a USt-IdNr. na Alemanha, o EIN nos Estados Unidos. O laboratório, cada unidade e
+cada cliente têm a própria lista, e o país de cada um decide quais números ela oferece e como eles
+são conferidos. O país do laboratório se escolhe em [País do laboratório](./pais-do-laboratorio.mdx).
+
+## A lista de identificadores
+
+No laboratório, a lista fica em **Configurações → Organização**, seção **Identidade legal**. Ela
+começa com os números que o país espera e tem **Adicionar identificador** para os outros.
+
+![Identidade legal de um laboratório na França: SIREN marcado como Principal, TVA intracommunautaire e RCS, cada um com o estado Válido ou Sem verificação e a etiqueta Sai na cobrança](./identidade-fr.webp)
+
+Cada linha mostra:
+
+- o **nome local** do número (SIREN, USt-IdNr., EIN) e, embaixo, o que ele é;
+- o valor, que você digita com ou sem pontos e espaços. O sistema guarda o número sem separadores e o
+  mostra no formato usual do país;
+- onde ele sai impresso: **Sai na cobrança** e **Sai no certificado** (veja
+  [Onde cada número sai](#onde-cada-número-sai));
+- o **estado** da conferência, à direita;
+- no menu **⋯**, **Tornar principal** e **Remover**. Com mais de um número, um deles é o
+  **Principal**: é o que a lista de clientes, a busca e os documentos mostram primeiro.
+
+Num laboratório no Brasil, a lista começa com o **CNPJ**, e nada mais é pedido. Como antes, ao
+informar um CNPJ válido o sistema preenche os campos em branco do endereço e do contato.
+
+### Os estados
+
+![Lista com três números: SIREN Válido, TVA intracommunautaire com Dígito verificador não confere e o aviso de que ainda é possível salvar, e RCS Sem verificação](./identificadores-estados.webp)
+
+| Estado                             | O que quer dizer                                                                                                                                   |
+| :--------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Válido**                         | O formato confere e, quando o número tem dígito verificador, a conta também.                                                                       |
+| **Dígito verificador não confere** | O formato está certo, mas a conta do dígito verificador falha. Pode ser um erro de digitação.                                                      |
+| **Formato não reconhecido**        | O número não tem o tamanho ou os caracteres que o país usa para ele.                                                                               |
+| **Sem verificação**                | O número não tem regra que o sistema confira (uma menção de registro comercial, um número de licença estadual) ou é de um tipo ainda não definido. |
+
+A conferência é feita só no seu navegador e no servidor do CalibraFácil: ela **não consulta** nenhum
+cadastro oficial. **Válido** quer dizer que o número está bem formado, não que a empresa
+existe. Algumas linhas trazem uma nota sobre a conferência, por exemplo quando o país usa duas contas
+diferentes para o mesmo número ou quando números verdadeiros conhecidos falham na conta publicada.
+
+### O que bloqueia e o que só avisa
+
+A maior parte dos problemas **só avisa**: a linha mostra **Confira; você ainda pode salvar.** e o
+número é gravado. O sistema **recusa salvar** (**Corrija para salvar.**) apenas quando a regra do
+número é publicada pela autoridade, foi conferida com exemplos e não tem exceção conhecida:
+
+| País     | Números que bloqueiam                                                                                                       |
+| :------- | :-------------------------------------------------------------------------------------------------------------------------- |
+| Brasil   | **CNPJ** e **CPF** numa lista com mais de um número. Sozinho, um CNPJ ou CPF com dígitos errados só avisa, como sempre foi. |
+| Alemanha | **USt-IdNr.**                                                                                                               |
+| Áustria  | **UID** e **Firmenbuchnummer**                                                                                              |
+| Polônia  | **NIP**, o número de IVA europeu (**NIP UE**) e o **REGON**                                                                 |
+| Espanha  | **NIF** de pessoa física (DNI e NIE). O NIF de empresa só avisa.                                                            |
+
+![Cliente na Alemanha com USt-IdNr. em vermelho, Dígito verificador não confere e Corrija para salvar, Steuernummer com Formato não reconhecido e Handelsregister Sem verificação](./identificador-bloqueia.webp)
+
+Em todos os outros números (SIREN e SIRET, o VAT do Reino Unido, o BN do Canadá, o RFC do México,
+o número belga, o neerlandês…) a conta só avisa, porque há números verdadeiros que falham nela.
+
+### Números que o sistema não guarda
+
+Alguns números identificam uma **pessoa** e não devem ficar no cadastro de um laboratório: o número
+da seguridade social francês (NIR), o Steuer-ID alemão, o BSN neerlandês, o PESEL polonês, o National
+Insurance number britânico, o PPS irlandês, o SSN americano, o SIN canadense. O menu **Adicionar
+identificador** os lista em **Não guarde este número**, desabilitados, com o motivo.
+
+![Menu Adicionar identificador de um laboratório na França: SIRET, Identificador fiscal do país e, em Não guarde este número, NIR com o motivo Número da seguridade social](./identificadores-nao-guarde.webp)
+
+## Onde cada número sai
+
+**Sai na cobrança** marca os números que o país pede nos documentos comerciais. Num laboratório fora
+do Brasil, eles saem no cabeçalho da **ordem de serviço** e no **aviso de fora de tolerância**, com o
+nome local de cada um. **Sai no certificado** marca o que o certificado de calibração imprime.
+
+| País do laboratório | Nos documentos comerciais                     | No certificado                              |
+| :------------------ | :-------------------------------------------- | :------------------------------------------ |
+| Brasil              | CNPJ do laboratório; CNPJ ou CPF do cliente   | CNPJ do laboratório; CNPJ ou CPF do cliente |
+| México              | RFC                                           | RFC do cliente                              |
+| Canadá              | GST/HST, QST, PST                             | nenhum                                      |
+| Estados Unidos      | UEI, licença estadual de imposto sobre vendas | nenhum                                      |
+| França              | SIREN, TVA intracommunautaire, RCS            | nenhum                                      |
+| Reino Unido         | VAT number, Company number                    | nenhum                                      |
+| Alemanha            | USt-IdNr., Steuernummer, Handelsregister      | nenhum                                      |
+| Espanha             | NIF, NIF-IVA                                  | nenhum                                      |
+| Bélgica             | número de IVA, número de empresa (KBO/BCE)    | número de empresa do laboratório            |
+| Áustria             | UID, Firmenbuchnummer                         | nenhum                                      |
+| Países Baixos       | btw-id, KvK-nummer                            | nenhum                                      |
+| Itália              | Partita IVA, Codice Fiscale, REA              | nenhum                                      |
+| Portugal            | NIF, NIF-IVA                                  | nenhum                                      |
+| Irlanda             | VAT number, CRO number                        | nenhum                                      |
+| Polônia             | NIP, NIP UE                                   | nenhum                                      |
+
+Num laboratório no Brasil, o certificado e a ordem de serviço continuam como antes. Um cliente de
+outro país sai com o número principal dele sob o nome local (por exemplo **USt-IdNr.** em vez de
+**CNPJ**).
+
+<Aside type="note">
+  Um certificado ou documento emitido **guarda** os números e o endereço do
+  momento da emissão. Mudar um identificador depois não altera o que já foi
+  emitido; uma nova renderização sai igual. Veja [Snapshots e
+  imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx).
+</Aside>
+
+## O endereço de cada país
+
+O formulário de endereço segue o país: os campos, a ordem, o rótulo do código postal e se a região é
+obrigatória. Um laboratório no Brasil continua com **CEP** (que preenche rua, bairro, cidade e UF),
+**Rua**, **Número**, **Complemento**, **Bairro**, **Cidade** e **UF**:
+
+![Seção Endereço de um laboratório no Brasil: CEP 13054-750, Rua das Indústrias, número 1200, Galpão 3, Distrito Industrial, Campinas, SP](./endereco-br.webp)
+
+Na França, o endereço tem duas linhas, o **lieu-dit** opcional, o **Code postal** e a cidade, sem
+estado nem região, e aceita o sufixo CEDEX:
+
+![Seção Endereço de um laboratório na França: Endereço (linha 1) 12 rue des Acacias, Bâtiment B, Code postal 69003 e Lyon](./endereco-fr.webp)
+
+| País                   | Código postal         | Região                           |
+| :--------------------- | :-------------------- | :------------------------------- |
+| Brasil                 | CEP, preenche o resto | UF                               |
+| México                 | Código postal         | estado, obrigatório; colonia     |
+| Canadá                 | Postal code           | província, obrigatória           |
+| Estados Unidos         | ZIP Code              | estado, obrigatório              |
+| França                 | Code postal           | não pede; lieu-dit opcional      |
+| Reino Unido            | Postcode              | nação, opcional                  |
+| Alemanha, Áustria      | PLZ                   | não pede                         |
+| Espanha                | Código postal         | província, opcional              |
+| Bélgica, Países Baixos | Postcode              | não pede                         |
+| Itália                 | CAP                   | província, obrigatória; frazione |
+| Portugal               | Código postal         | distrito, opcional               |
+| Irlanda                | Eircode, opcional     | condado, opcional; townland      |
+| Polônia                | Kod pocztowy          | não pede                         |
+
+Um código postal fora do formato do país **só avisa** (**Formato de … não reconhecido. Confira; você
+ainda pode salvar.**). Um campo obrigatório no país avisa que **é obrigatório neste país**.
+
+## A identidade de uma unidade
+
+Uma unidade pode ter os próprios números e o próprio endereço: na França, cada estabelecimento tem o
+seu SIRET; no Brasil, uma filial tem o seu CNPJ. Em **Configurações → Unidades e governança**, o
+botão **Identidade e endereço** da unidade abre:
+
+![Identidade e endereço de Lyon: Unidade em outro país desligado, Razão social da unidade em branco, SIRET 732 829 320 00074 Válido e o endereço francês da unidade](./unidade-identidade.webp)
+
+- **Razão social da unidade**, só se for diferente da do laboratório;
+- os **Identificadores** da unidade (SIRET na França, CNPJ no Brasil, REGON de 14 dígitos na
+  Polônia…);
+- o **Endereço** da unidade, no formato do país dela.
+
+Em branco, valem os do laboratório. Quando a unidade tem um identificador próprio, o certificado
+emitido por ela sai com a identidade e o endereço da unidade.
+
+**Unidade em outro país** é para um grupo com unidades em mais de um país: ligado, você escolhe o
+**País da unidade**, e os identificadores, o endereço e os documentos dela passam a seguir esse país,
+não o do laboratório.
+
+## Próximos passos
+
+- [Clientes de outros países](../cadastros/clientes.mdx#clientes-de-outros-países)
+- [País do laboratório](./pais-do-laboratorio.mdx)
