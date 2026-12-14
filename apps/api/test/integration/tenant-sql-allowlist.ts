@@ -195,6 +195,14 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
   },
   {
     category: "cron-queue",
+    file: "apps/api/src/domains/org/portal-domain-reverify.ts",
+    tables: ["organization_custom_domain"],
+    kinds: ["select"],
+    reason:
+      "System path (systemDb): the portal-domain-reverify sweep lists the active portal custom domains of every tenant to re-check their DNS proof (platform job, not request-scoped); the refresh or deactivation and its audit event run in withOrg(domain.organizationId).",
+  },
+  {
+    category: "cron-queue",
     file: "apps/api/src/domains/jobs/audit-chain.ts",
     tables: ["job_audit_log"],
     kinds: ["select"],
