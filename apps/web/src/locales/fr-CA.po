@@ -21305,6 +21305,7 @@ msgid "OK"
 msgstr "OK"
 
 #: apps/web/src/features/settings/integrations/omie-card.tsx
+#: apps/web/src/features/settings/integrations/shared.tsx
 msgid "Omie"
 msgstr "Omie"
 

@@ -128,6 +128,30 @@ export function LiveDot({ active }: { active: boolean }) {
   )
 }
 
+/**
+ * Omie's logo: its own symbol (the "o" with the play triangle, from Omie's
+ * favicon.svg) with "mie" traced from the logo on its sign-in page, the only
+ * public file of the wordmark. Shown to identify the integration, like Conta
+ * Azul's.
+ */
+export function OmieLogo({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-white px-4 shadow-xs ring-1 ring-black/5',
+        className,
+      )}
+    >
+      <img
+        src="/integrations/omie.svg"
+        alt={t`Omie`}
+        className="h-5 w-auto select-none"
+        draggable={false}
+      />
+    </span>
+  )
+}
+
 export function ContaAzulLogo({ className }: { className?: string }) {
   return (
     <span
