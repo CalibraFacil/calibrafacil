@@ -141,9 +141,7 @@ export function CalibrationDecision({
         params: { id: apiJobId },
         body: buildJobApprovalInput(
           dialogs.envJustification,
-          dialogs.scopeViolationBlocked
-            ? dialogs.scopeOverrideJustification
-            : '',
+          dialogs.outsideScopeConfirmed,
         ),
       }),
     onSuccess: async (response, next) => {
@@ -373,8 +371,8 @@ export function CalibrationDecision({
         envJustification={dialogs.envJustification}
         setEnvJustification={dialogs.setEnvJustification}
         scopeViolationBlocked={dialogs.scopeViolationBlocked}
-        scopeOverrideJustification={dialogs.scopeOverrideJustification}
-        setScopeOverrideJustification={dialogs.setScopeOverrideJustification}
+        outsideScopeConfirmed={dialogs.outsideScopeConfirmed}
+        setOutsideScopeConfirmed={dialogs.setOutsideScopeConfirmed}
         approveMutation={{
           isPending: approveMutation.isPending,
           mutate: () => approveMutation.mutate(nextId),

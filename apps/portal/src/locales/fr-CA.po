@@ -2188,6 +2188,10 @@ msgstr "Hors tolérance par période"
 msgid "Fora de tolerância por tipo de instrumento"
 msgstr "Hors tolérance par type d’instrument"
 
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Fora do escopo da acreditação"
+msgstr "Hors de la portée d’accréditation"
+
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Forma"
 msgstr "Forme"
@@ -2705,10 +2709,6 @@ msgstr "Rien d’enregistré pour l’instant. Demandez un étalonnage pour envo
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Não"
 msgstr "Non"
-
-#: apps/portal/src/features/certificates/certificate-detail-view.tsx
-msgid "Não acreditada"
-msgstr "Non accrédité"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Não confirmada"
@@ -4257,6 +4257,10 @@ msgstr "Sélectionnez au moins un contenu pour le paquet."
 #: apps/portal/src/features/certificates/audit-packs.tsx
 msgid "Selecione o período"
 msgstr "Sélectionnez la période"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Sem acreditação"
+msgstr "Sans accréditation"
 
 #: apps/portal/src/lib/calibration-status.ts
 msgid "Sem agenda"

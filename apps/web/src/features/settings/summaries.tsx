@@ -156,13 +156,11 @@ function AccreditedScopeSummary() {
   })
   if (!data) return null
   const count = data.lines.length
-  const lines = plural(count, {
+  return plural(count, {
     0: 'Nenhuma linha de CMC',
     one: '# linha de CMC',
     other: '# linhas de CMC',
   })
-  const guard = data.enforcementMode === 'enforce' ? t`Bloqueia` : t`Só avisa`
-  return `${lines} · ${guard}`
 }
 
 function NumberingSummary() {

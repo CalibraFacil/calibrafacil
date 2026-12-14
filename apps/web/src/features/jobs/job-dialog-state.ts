@@ -10,7 +10,7 @@ export type JobDialogState =
       kind: 'approve'
       envJustification: string
       scopeViolationBlocked: boolean
-      scopeOverrideJustification: string
+      outsideScopeConfirmed: boolean
     }
   | { kind: 'reject'; reason: string }
   | { kind: 'cancel'; reason: string }
@@ -18,7 +18,6 @@ export type JobDialogState =
 
 export type JobDialogTextField =
   | 'envJustification'
-  | 'scopeOverrideJustification'
   | 'rejectReason'
   | 'cancelReason'
   | 'technicianId'
@@ -28,6 +27,7 @@ export type JobDialogAction =
   | { type: 'close' }
   | { type: 'set_text'; field: JobDialogTextField; value: string }
   | { type: 'scope_blocked'; blocked: boolean }
+  | { type: 'scope_confirmed'; confirmed: boolean }
 
 export const CLOSED_JOB_DIALOG: JobDialogState = { kind: 'closed' }
 
@@ -38,7 +38,7 @@ function freshDialog(kind: JobDialogKind): JobDialogState {
         kind,
         envJustification: '',
         scopeViolationBlocked: false,
-        scopeOverrideJustification: '',
+        outsideScopeConfirmed: false,
       }
     case 'reject':
       return { kind, reason: '' }
@@ -63,22 +63,19 @@ export function jobDialogReducer(
         ? {
             ...state,
             scopeViolationBlocked: action.blocked,
-            scopeOverrideJustification: action.blocked
-              ? state.scopeOverrideJustification
-              : '',
+            outsideScopeConfirmed: action.blocked
+              ? state.outsideScopeConfirmed
+              : false,
           }
+        : state
+    case 'scope_confirmed':
+      return state.kind === 'approve'
+        ? { ...state, outsideScopeConfirmed: action.confirmed }
         : state
     case 'set_text': {
       const { field, value } = action
       if (state.kind === 'approve' && field === 'envJustification') {
         return { ...state, envJustification: value }
-      }
-      if (
-        state.kind === 'approve' &&
-        field === 'scopeOverrideJustification' &&
-        state.scopeViolationBlocked
-      ) {
-        return { ...state, scopeOverrideJustification: value }
       }
       if (state.kind === 'reject' && field === 'rejectReason') {
         return { ...state, reason: value }
@@ -138,8 +135,8 @@ export function useJobDialogs() {
     shown.kind === 'approve' ? shown.envJustification : ''
   const scopeViolationBlocked =
     shown.kind === 'approve' && shown.scopeViolationBlocked
-  const scopeOverrideJustification =
-    shown.kind === 'approve' ? shown.scopeOverrideJustification : ''
+  const outsideScopeConfirmed =
+    shown.kind === 'approve' && shown.outsideScopeConfirmed
   const rejectReason = shown.kind === 'reject' ? shown.reason : ''
   const cancelReason = shown.kind === 'cancel' ? shown.reason : ''
   const selectedTechnician = shown.kind === 'assign' ? shown.technicianId : ''
@@ -164,11 +161,12 @@ export function useJobDialogs() {
         type: 'scope_blocked',
         blocked: resolve(value, scopeViolationBlocked),
       }),
-    scopeOverrideJustification,
-    setScopeOverrideJustification: textSetter(
-      'scopeOverrideJustification',
-      scopeOverrideJustification,
-    ),
+    outsideScopeConfirmed,
+    setOutsideScopeConfirmed: (value: SetStateAction<boolean>) =>
+      dispatch({
+        type: 'scope_confirmed',
+        confirmed: resolve(value, outsideScopeConfirmed),
+      }),
     rejectReason,
     setRejectReason: textSetter('rejectReason', rejectReason),
     cancelReason,

@@ -23,10 +23,15 @@ import {
 import { Field, FieldLabel } from '@calibra-facil/ui/field'
 import type { OperationAvailability } from '@calibra-facil/client-runtime'
 import { OperationUnavailableNotice } from '@/components/availability/action-availability-gate'
-import { isJobApprovalBlockedByEnvironment } from '@/features/jobs/approval-model'
+import {
+  isJobApprovalBlockedByEnvironment,
+  needsOutsideScopeConfirmation,
+} from '@/features/jobs/approval-model'
+import { Checkbox } from '@calibra-facil/ui/checkbox'
+import { ScopeAssessmentPanel } from './scope-assessment'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { useJobTechniciansData } from '@/features/jobs/queries'
-import { useLabAccreditationUsesSeal } from '@/features/settings/lab-accreditation'
+import { useLabAccreditationBodyCode } from '@/features/settings/lab-accreditation'
 import { approveCommandLabel } from '../approve-command'
 import type { JobDetailData } from '../job-detail-types'
 
@@ -126,8 +131,8 @@ export function ApproveJobDialog({
   envJustification,
   setEnvJustification,
   scopeViolationBlocked,
-  scopeOverrideJustification,
-  setScopeOverrideJustification,
+  outsideScopeConfirmed,
+  setOutsideScopeConfirmed,
   approveMutation,
   finalFocus,
 }: {
@@ -137,12 +142,15 @@ export function ApproveJobDialog({
   envJustification: string
   setEnvJustification: StateSetter<string>
   scopeViolationBlocked: boolean
-  scopeOverrideJustification: string
-  setScopeOverrideJustification: StateSetter<string>
+  outsideScopeConfirmed: boolean
+  setOutsideScopeConfirmed: StateSetter<boolean>
   approveMutation: MutationHandle
   finalFocus: FinalFocus
 }) {
-  const usesSeal = useLabAccreditationUsesSeal()
+  const bodyCode = useLabAccreditationBodyCode()
+  const assessment = job.scopeAssessment ?? null
+  const confirmationNeeded =
+    scopeViolationBlocked || needsOutsideScopeConfirmation(assessment?.verdict)
   const environmentOut =
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
   const command = approveCommandLabel()
@@ -162,19 +170,14 @@ export function ApproveJobDialog({
           disabled={
             approveMutation.isPending ||
             isJobApprovalBlockedByEnvironment(job, envJustification) ||
-            (scopeViolationBlocked &&
-              scopeOverrideJustification.trim().length === 0)
+            (confirmationNeeded && !outsideScopeConfirmed)
           }
         >
-          {scopeViolationBlocked
-            ? usesSeal
-              ? t`Aprovar sem selo`
-              : t`Aprovar sem acreditação`
-            : command}
+          {confirmationNeeded ? t`Aprovar fora do escopo` : command}
         </Button>
       }
     >
-      {environmentOut || scopeViolationBlocked ? (
+      {environmentOut || assessment || scopeViolationBlocked ? (
         <>
           {environmentOut && job.environmentalSnapshot ? (
             <div className="flex flex-col gap-3">
@@ -229,46 +232,37 @@ export function ApproveJobDialog({
             </div>
           ) : null}
 
-          {scopeViolationBlocked ? (
-            <div className="flex flex-col gap-3">
-              <Alert variant="error">
-                <AlertTitle>
-                  <Trans>Fora do escopo acreditado (CMC)</Trans>
-                </AlertTitle>
-                <AlertDescription>
-                  {usesSeal ? (
-                    <Trans>
-                      O resultado viola o escopo acreditado do laboratório. Para
-                      aprovar mesmo assim, justifique: o certificado será
-                      emitido sem o selo de acreditação.
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      O resultado viola o escopo acreditado do laboratório. Para
-                      aprovar mesmo assim, justifique: o certificado será
-                      emitido sem a acreditação.
-                    </Trans>
-                  )}
-                </AlertDescription>
-              </Alert>
-              <Field>
-                <FieldLabel>
-                  <Trans>Justificativa (obrigatória)</Trans>
-                </FieldLabel>
-                <Textarea
-                  placeholder={
-                    usesSeal
-                      ? t`Justifique a emissão sem o selo de acreditação…`
-                      : t`Justifique a emissão sem a acreditação…`
-                  }
-                  value={scopeOverrideJustification}
-                  onChange={(e) =>
-                    setScopeOverrideJustification(e.target.value)
-                  }
-                  rows={3}
-                />
-              </Field>
-            </div>
+          {assessment ? (
+            <ScopeAssessmentPanel assessment={assessment} bodyCode={bodyCode} />
+          ) : scopeViolationBlocked ? (
+            <Alert variant="warning">
+              <AlertTitle>
+                <Trans>Fora do escopo da acreditação</Trans>
+              </AlertTitle>
+              <AlertDescription>
+                <Trans>
+                  O resultado não está inteiramente dentro do escopo da
+                  acreditação: o certificado sai sem o símbolo de acreditação.
+                </Trans>
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          {confirmationNeeded ? (
+            <label className="flex items-start gap-3 text-sm">
+              <Checkbox
+                className="mt-0.5"
+                checked={outsideScopeConfirmed}
+                onCheckedChange={(checked) =>
+                  setOutsideScopeConfirmed(Boolean(checked))
+                }
+              />
+              <span>
+                <Trans>
+                  Conferi os pontos e confirmo a emissão fora do escopo da
+                  acreditação.
+                </Trans>
+              </span>
+            </label>
           ) : null}
         </>
       ) : null}

@@ -19,20 +19,21 @@ export function useIssuedAccreditationSeal(job: ApprovedJobRecordData) {
     orgAccreditation.accreditationNumber ?? '',
   )
   const approvedAtDate = job.approvedAt ? new Date(job.approvedAt) : undefined
-  const { accredited, withheldReason } = resolveIssuedAccreditationSeal({
-    frozenSeal: job.accreditationSeal,
-    legacy: {
-      lab: {
-        accreditationActive: orgAccreditation.accreditationActive,
-        accreditationNumber,
-        accreditationValidFrom: orgAccreditation.accreditationValidFrom,
-        accreditationValidUntil: orgAccreditation.accreditationValidUntil,
+  const { accredited, withheldReason, verdict } =
+    resolveIssuedAccreditationSeal({
+      frozenSeal: job.accreditationSeal,
+      legacy: {
+        lab: {
+          accreditationActive: orgAccreditation.accreditationActive,
+          accreditationNumber,
+          accreditationValidFrom: orgAccreditation.accreditationValidFrom,
+          accreditationValidUntil: orgAccreditation.accreditationValidUntil,
+        },
+        methodAccreditedScope: job.methodSnapshot.accreditedScope ?? false,
+        scopeOverrideJustification: job.scopeOverrideJustification,
+        ...(approvedAtDate ? { atDate: approvedAtDate } : {}),
       },
-      methodAccreditedScope: job.methodSnapshot.accreditedScope ?? false,
-      scopeOverrideJustification: job.scopeOverrideJustification,
-      ...(approvedAtDate ? { atDate: approvedAtDate } : {}),
-    },
-  })
+    })
   const usesSeal = accreditationUsesSeal(job.accreditationSeal?.bodyCode)
-  return { accredited, withheldReason, accreditationNumber, usesSeal }
+  return { accredited, withheldReason, verdict, accreditationNumber, usesSeal }
 }

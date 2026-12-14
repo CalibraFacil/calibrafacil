@@ -2,7 +2,10 @@ import { Link } from '@tanstack/react-router'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
-import { accreditationSealWithheldMessage } from '@calibra-facil/shared'
+import {
+  accreditationSealWithheldMessage,
+  type ScopeVerdict,
+} from '@calibra-facil/shared'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { Card, CardContent } from '@calibra-facil/ui/card'
 import { CalibrationCertificateIcon } from '@calibra-facil/ui/metrology-icons'
@@ -22,6 +25,7 @@ export function JobCertificatePanel({
   seal: {
     accredited: boolean
     withheldReason: string | null
+    verdict: ScopeVerdict
     usesSeal: boolean
   }
   actions: IssuedRecordActions
@@ -64,13 +68,7 @@ export function JobCertificatePanel({
           >
             {certificatePdfLabel(job)}
             {' · '}
-            {seal.usesSeal
-              ? seal.accredited
-                ? t`com o símbolo de acreditação`
-                : t`sem o símbolo de acreditação`
-              : seal.accredited
-                ? t`com a acreditação`
-                : t`sem a acreditação`}
+            {issuedScopeLabel(seal)}
           </p>
         </div>
         <div className="shrink-0 max-sm:basis-full">
@@ -122,4 +120,22 @@ export function certificatePdfLabel(
   if (!job.certificateUrl) return t`PDF ainda não disponível`
   if (job.certificateSigned === undefined) return t`PDF emitido`
   return job.certificateSigned ? t`PDF assinado` : t`PDF sem assinatura digital`
+}
+
+function issuedScopeLabel(seal: {
+  accredited: boolean
+  verdict: ScopeVerdict
+  usesSeal: boolean
+}): string {
+  if (seal.accredited) {
+    if (seal.verdict === 'partly_outside') {
+      return t`com a acreditação, pontos fora do escopo marcados`
+    }
+    return seal.usesSeal
+      ? t`dentro do escopo da acreditação, com o símbolo`
+      : t`dentro do escopo da acreditação`
+  }
+  return seal.verdict === 'not_accredited'
+    ? t`sem acreditação`
+    : t`fora do escopo da acreditação`
 }

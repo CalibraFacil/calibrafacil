@@ -23,7 +23,6 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@calibra-facil/ui/select'
-import { Switch } from '@calibra-facil/ui/switch'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { useAssetTypesData } from '@/features/assets/queries'
 import { Field } from '@calibra-facil/ui/field'
@@ -90,7 +89,6 @@ import type {
   MethodPreviewResult,
 } from './types'
 import { VariableEditor } from './variable-editor'
-import { useLabAccreditationUsesSeal } from '@/features/settings/lab-accreditation'
 
 interface MethodBuilderProps {
   initialDraft: MethodDraft
@@ -163,7 +161,6 @@ export function MethodBuilder({
   isSaving = false,
   isNew = false,
 }: MethodBuilderProps) {
-  const usesSeal = useLabAccreditationUsesSeal()
   const [draft, setDraft] = useState(() => cloneMethodDraft(initialDraft))
   const [sampleDataText, setSampleDataText] = useState(() =>
     JSON.stringify(buildInitialSampleData(initialDraft), null, 2),
@@ -437,22 +434,15 @@ export function MethodBuilder({
           )
         }
         meta={
-          isNew
+          isNew || !draft.assetTypeId
             ? undefined
             : [
-                ...(draft.assetTypeId
-                  ? [
-                      {
-                        label:
-                          assetTypesData?.data.find(
-                            (type) => type.id === draft.assetTypeId,
-                          )?.name ?? t`Tipo de instrumento`,
-                      },
-                    ]
-                  : []),
-                ...(draft.accreditedScope
-                  ? [{ label: t`Escopo acreditado (RBC)` }]
-                  : []),
+                {
+                  label:
+                    assetTypesData?.data.find(
+                      (type) => type.id === draft.assetTypeId,
+                    )?.name ?? t`Tipo de instrumento`,
+                },
               ]
         }
         description={t`Monte o rascunho por seções, compile as fórmulas e confira o resultado no preview antes de enviar para revisão.`}
@@ -533,30 +523,9 @@ export function MethodBuilder({
                     />
                   </Field>
                 </div>
-                <div className="md:col-span-2 flex items-start gap-3 rounded-lg border p-3">
-                  <Switch
-                    id="mb-accredited-scope"
-                    checked={draft.accreditedScope ?? false}
-                    onCheckedChange={(checked) =>
-                      updateDraft({ accreditedScope: checked })
-                    }
-                  />
-                  <div className="space-y-1">
-                    <label
-                      htmlFor="mb-accredited-scope"
-                      className="text-sm font-medium leading-none"
-                    >
-                      {usesSeal
-                        ? t`Escopo acreditado (RBC)`
-                        : t`Escopo acreditado`}
-                    </label>
-                    <p className="text-xs text-muted-foreground">
-                      {usesSeal
-                        ? t`Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada.`
-                        : t`Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada.`}
-                    </p>
-                  </div>
-                </div>
+                <p className="md:col-span-2 text-muted-foreground text-xs">
+                  {t`O símbolo de acreditação não depende do método: o escopo da acreditação cadastrado em Configurações decide, ponto a ponto, se cada calibração está dentro ou fora do escopo.`}
+                </p>
               </div>
             </Panel>
 

@@ -21,6 +21,7 @@ import {
   emptyScopeLineForm,
   formatCmcExpression,
   formatVigencia,
+  scopeLineCoversNoMethod,
   scopeLineToFormState,
   type ScopeLineFormState,
 } from '@/features/settings/accredited-scope-forms'
@@ -31,8 +32,8 @@ import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Badge } from '@calibra-facil/ui/badge'
+import { Checkbox } from '@calibra-facil/ui/checkbox'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { useHasPermission } from '@/components/permission-gate'
 import { Field } from '@calibra-facil/ui/field'
 import { DateInput } from '@/components/ui/date-input'
 import {
@@ -54,8 +55,10 @@ import { settingsKeys } from '@/features/settings/keys'
 import { numberExamplePlaceholder } from '@/lib/number-input'
 
 import { settingsFocusTarget } from './focus'
-import { StagedChoice } from './staged-choice'
-import { useLabAccreditationUsesSeal } from './lab-accreditation'
+import {
+  useLabAccreditationActive,
+  useLabAccreditationUsesSeal,
+} from './lab-accreditation'
 import {
   RowList,
   SettingsEmpty,
@@ -65,34 +68,9 @@ import {
   SettingsSection,
 } from './settings-page'
 
-const PAGE_TITLE = msg`Escopo acreditado (CMC)`
-const PAGE_DESCRIPTION = msg`As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura.`
-const PAGE_DESCRIPTION_OTHER_BODY = msg`As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura.`
-
-type EnforcementMode = 'warn' | 'enforce'
-
-const ENFORCEMENT_OPTIONS = (
-  usesSeal: boolean,
-): ReadonlyArray<{
-  value: EnforcementMode
-  label: string
-  hint: string
-}> => [
-  {
-    value: 'enforce',
-    label: t`Bloquear emissão acreditada`,
-    hint: usesSeal
-      ? t`A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação.`
-      : t`A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação.`,
-  },
-  {
-    value: 'warn',
-    label: t`Apenas avisar`,
-    hint: usesSeal
-      ? t`O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição.`
-      : t`O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição.`,
-  },
-]
+const PAGE_TITLE = msg`Escopo da acreditação (CMC)`
+const PAGE_DESCRIPTION = msg`As linhas do escopo publicado pela Cgcre: grandeza, faixa, tipo de instrumento, métodos e a menor incerteza que o laboratório pode declarar. Elas decidem, ponto a ponto, se cada calibração sai com o símbolo de acreditação.`
+const PAGE_DESCRIPTION_OTHER_BODY = msg`As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa, tipo de instrumento, métodos e a menor incerteza que o laboratório pode declarar. Elas decidem, ponto a ponto, se cada calibração sai com a acreditação.`
 
 export function AccreditedScopeSettingsPage() {
   const usesSeal = useLabAccreditationUsesSeal()
@@ -100,12 +78,10 @@ export function AccreditedScopeSettingsPage() {
     ? PAGE_DESCRIPTION
     : PAGE_DESCRIPTION_OTHER_BODY
   const queryClient = useQueryClient()
-  const canSetEnforcement = useHasPermission({ settings: ['update'] })
+  const accreditationActive = useLabAccreditationActive()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [form, setForm] = useState<ScopeLineFormState>(emptyScopeLineForm)
   const [editingId, setEditingId] = useState<number | null>(null)
-  const [pendingMode, setPendingMode] = useState<EnforcementMode | null>(null)
-  const [modeOpen, setModeOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<AccreditedScopeLine | null>(
     null,
   )
@@ -161,19 +137,6 @@ export function AccreditedScopeSettingsPage() {
     },
     onError: () => {
       toast.error(t`Erro ao remover a linha`)
-    },
-  })
-
-  const enforcementMutation = useMutation({
-    mutationFn: async (mode: 'warn' | 'enforce') =>
-      calibraApi.accreditedScope.setEnforcementMode({ body: { mode } }),
-    onSuccess: (result) => {
-      invalidate()
-      setModeOpen(false)
-      toast.success(result.message)
-    },
-    onError: () => {
-      toast.error(t`Erro ao alterar o modo da guarda`)
     },
   })
 
@@ -260,9 +223,16 @@ export function AccreditedScopeSettingsPage() {
     )
   }
 
-  const enforcementMode: EnforcementMode =
-    scopeData?.enforcementMode === 'warn' ? 'warn' : 'enforce'
-  const guardTone = enforcementMode === 'enforce' ? 'ok' : 'warning'
+  const assetTypes = scopeData?.assetTypes ?? []
+  const methods = scopeData?.methods ?? []
+  const assetTypeName = (id: number | null) =>
+    id === null
+      ? null
+      : (assetTypes.find((type) => type.id === id)?.name ?? `#${id}`)
+  const methodNames = (ids: ReadonlyArray<number>) =>
+    ids.map(
+      (id) => methods.find((method) => method.rootId === id)?.name ?? `#${id}`,
+    )
   const formRangeUnit = form.rangeUnit
   const formCmcUnit = form.cmcUnit
   const linearHint = `${t`CMC(x) = a + b·x, com x em ${formRangeUnit} e o resultado em ${formCmcUnit}, ou seja, b em ${formCmcUnit} por ${formRangeUnit}.`} ${
@@ -298,11 +268,10 @@ export function AccreditedScopeSettingsPage() {
                 ),
               },
               {
-                tone: guardTone,
-                label:
-                  enforcementMode === 'enforce'
-                    ? t`Guarda: bloqueia emissão`
-                    : t`Guarda: apenas avisa`,
+                tone: accreditationActive ? 'ok' : 'neutral',
+                label: accreditationActive
+                  ? t`Acreditação ativa`
+                  : t`Sem acreditação`,
               },
             ]
       }
@@ -317,49 +286,36 @@ export function AccreditedScopeSettingsPage() {
     >
       <div className="flex flex-col">
         <SettingsSection
-          id="guarda-de-emissao"
-          title={t`Guarda de emissão`}
-          description={t`Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC.`}
+          id="o-que-decide"
+          title={t`O que decide o símbolo`}
+          description={t`Não há chave por método: cada calibração é comparada com estas linhas na submissão e na aprovação, e quem aprova vê o resultado antes de aprovar.`}
         >
-          {scopeData ? (
-            <StagedChoice
-              aria-label={t`Reação a violação do escopo`}
-              value={enforcementMode}
-              disabled={!canSetEnforcement}
-              pending={enforcementMutation.isPending}
-              options={ENFORCEMENT_OPTIONS(usesSeal)}
-              onApply={(mode) => {
-                if (mode === 'enforce') {
-                  enforcementMutation.mutate(mode)
-                  return
-                }
-                setPendingMode(mode)
-                setModeOpen(true)
-              }}
-            />
-          ) : (
-            <Skeleton className="h-28 w-full rounded-xl" />
-          )}
-          <p className="text-muted-foreground text-sm">
-            {usesSeal
-              ? scopeData?.enforcementModeIsDefault
-                ? t`Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam.`
-                : t`Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso.`
-              : scopeData?.enforcementModeIsDefault
-                ? t`Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam.`
-                : t`Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso.`}
-          </p>
-          {canSetEnforcement ? null : (
-            <p className="text-muted-foreground text-sm">
-              {t`Só o administrador da organização altera a guarda.`}
-            </p>
-          )}
+          <ul className="flex flex-col gap-2 text-sm">
+            <li>
+              <StatusBadge tone="ok">{t`Dentro do escopo da acreditação`}</StatusBadge>{' '}
+              {t`Todos os pontos caem numa linha (grandeza, faixa, tipo de instrumento e método) e a incerteza não é menor que a CMC: o certificado sai com a acreditação.`}
+            </li>
+            <li>
+              <StatusBadge tone="warning">{t`Fora do escopo da acreditação`}</StatusBadge>{' '}
+              {t`Nenhum ponto está no escopo, ou a incerteza é menor que a CMC: o certificado sai sem o símbolo e sem menção à acreditação. Quem aprova confirma.`}
+            </li>
+            <li>
+              <StatusBadge tone="warning">{t`Parte dos pontos fora do escopo`}</StatusBadge>{' '}
+              {usesSeal
+                ? t`Com a Cgcre, o certificado sai sem o símbolo: um certificado com o símbolo só pode ter resultados dentro do escopo. Quem aprova confirma.`
+                : t`Segue a regra do organismo: alguns mantêm a acreditação e marcam os pontos fora do escopo, outros exigem o certificado sem a acreditação. Quem aprova confirma.`}
+            </li>
+            <li>
+              <StatusBadge tone="neutral">{t`Sem acreditação`}</StatusBadge>{' '}
+              {t`Sem acreditação ativa em Configurações → Geral, todo certificado sai sem o símbolo e sem menção à acreditação.`}
+            </li>
+          </ul>
         </SettingsSection>
 
         <SettingsSection
           id="linhas-de-escopo"
           title={t`Linhas de escopo`}
-          description={t`Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas.`}
+          description={t`Uma linha por grandeza, faixa, tipo de instrumento e método, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas.`}
         >
           {isLoading ? (
             <div className="space-y-3">
@@ -369,7 +325,7 @@ export function AccreditedScopeSettingsPage() {
           ) : lines.length === 0 ? (
             <SettingsEmpty
               title={t`Nenhuma linha de escopo`}
-              description={t`Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC.`}
+              description={t`Sem linhas cadastradas, nenhuma calibração desta unidade está dentro do escopo: os certificados saem sem o símbolo de acreditação.`}
               actions={
                 <Button onClick={openNewDialog}>{t`Adicionar linha`}</Button>
               }
@@ -381,6 +337,11 @@ export function AccreditedScopeSettingsPage() {
                 const rangeMin = formatNumber(line.rangeMin)
                 const rangeMax = formatNumber(line.rangeMax)
                 const rangeUnit = line.rangeUnit
+                const typeName = assetTypeName(line.assetTypeId)
+                const lineMethods =
+                  line.methodRootIds === null
+                    ? null
+                    : methodNames(line.methodRootIds)
                 return (
                   <SettingsRow
                     key={line.id}
@@ -395,6 +356,11 @@ export function AccreditedScopeSettingsPage() {
                         {vigencia ? (
                           <StatusBadge tone="info">{vigencia}</StatusBadge>
                         ) : null}
+                        {scopeLineCoversNoMethod(line) ? (
+                          <StatusBadge tone="warning">
+                            {t`Não cobre nenhum método`}
+                          </StatusBadge>
+                        ) : null}
                       </>
                     }
                     subtitle={
@@ -404,6 +370,14 @@ export function AccreditedScopeSettingsPage() {
                         </span>
                         <span>CMC {formatCmcExpression(line)}</span>
                         <span>k={formatNumber(line.coverageFactor)}</span>
+                        <span className="font-sans">
+                          {typeName ?? t`Qualquer tipo de instrumento`}
+                        </span>
+                        <span className="font-sans">
+                          {lineMethods === null
+                            ? t`Qualquer método`
+                            : lineMethods.join(', ') || t`Nenhum método`}
+                        </span>
                       </span>
                     }
                     actions={
@@ -499,6 +473,104 @@ export function AccreditedScopeSettingsPage() {
                   />
                 </Field>
               </FormRow>
+
+              <FormRow>
+                <Field label={t`Tipo de instrumento`}>
+                  <Select
+                    value={
+                      form.assetTypeId === null
+                        ? 'any'
+                        : String(form.assetTypeId)
+                    }
+                    onValueChange={(value) =>
+                      setForm((f) => ({
+                        ...f,
+                        assetTypeId:
+                          value === 'any' || value === null
+                            ? null
+                            : Number(value),
+                      }))
+                    }
+                  >
+                    <SelectTrigger>
+                      {assetTypeName(form.assetTypeId) ??
+                        t`Qualquer tipo de instrumento`}
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="any">
+                        {t`Qualquer tipo de instrumento`}
+                      </SelectItem>
+                      {assetTypes.map((type) => (
+                        <SelectItem key={type.id} value={String(type.id)}>
+                          {type.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field label={t`Métodos`}>
+                  <Select
+                    value={form.methodMode}
+                    onValueChange={(value) =>
+                      setForm((f) => ({
+                        ...f,
+                        methodMode: value === 'some' ? 'some' : 'all',
+                      }))
+                    }
+                  >
+                    <SelectTrigger>
+                      {form.methodMode === 'all'
+                        ? t`Qualquer método`
+                        : t`Só os métodos escolhidos`}
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t`Qualquer método`}</SelectItem>
+                      <SelectItem value="some">
+                        {t`Só os métodos escolhidos`}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </FormRow>
+              {form.methodMode === 'some' ? (
+                <fieldset className="flex flex-col gap-2">
+                  <legend className="mb-1 font-medium text-sm">
+                    {t`Métodos cobertos por esta linha`}
+                  </legend>
+                  {methods.length === 0 ? (
+                    <p className="text-muted-foreground text-sm">
+                      {t`O laboratório ainda não tem métodos.`}
+                    </p>
+                  ) : (
+                    methods.map((method) => (
+                      <label
+                        key={method.rootId}
+                        className="flex items-center gap-2 text-sm"
+                      >
+                        <Checkbox
+                          checked={form.methodRootIds.includes(method.rootId)}
+                          onCheckedChange={(checked) =>
+                            setForm((f) => ({
+                              ...f,
+                              methodRootIds: checked
+                                ? [...f.methodRootIds, method.rootId]
+                                : f.methodRootIds.filter(
+                                    (id) => id !== method.rootId,
+                                  ),
+                            }))
+                          }
+                        />
+                        {method.name}
+                      </label>
+                    ))
+                  )}
+                  {form.methodRootIds.length === 0 ? (
+                    <p className="text-sm text-warning-foreground">
+                      {t`Sem método escolhido, a linha não cobre nenhuma calibração.`}
+                    </p>
+                  ) : null}
+                </fieldset>
+              ) : null}
 
               <fieldset className="flex flex-col gap-3">
                 <legend className="mb-2 font-medium text-sm">{t`Faixa`}</legend>
@@ -675,23 +747,6 @@ export function AccreditedScopeSettingsPage() {
       </Dialog>
 
       <ConfirmActionDialog
-        open={modeOpen}
-        onOpenChange={setModeOpen}
-        destructive
-        pending={enforcementMutation.isPending}
-        title={t`Deixar a guarda só avisar?`}
-        description={
-          usesSeal
-            ? t`Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização.`
-            : t`Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização.`
-        }
-        confirmLabel={t`Só avisar`}
-        onConfirm={() => {
-          if (pendingMode) enforcementMutation.mutate(pendingMode)
-        }}
-      />
-
-      <ConfirmActionDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         destructive
@@ -699,7 +754,7 @@ export function AccreditedScopeSettingsPage() {
         title={t`Remover a linha de ${deleteQuantity}?`}
         description={
           deleteTarget
-            ? t`Faixa ${deleteRangeMin} a ${deleteRangeMax} ${deleteRangeUnit}, CMC ${deleteCmc}. Certificados acreditados nessa faixa deixam de ser conferidos contra ela e podem ser bloqueados.`
+            ? t`Faixa ${deleteRangeMin} a ${deleteRangeMax} ${deleteRangeUnit}, CMC ${deleteCmc}. Calibrações nessa faixa deixam de estar dentro do escopo e passam a sair sem o símbolo de acreditação.`
             : ''
         }
         confirmLabel={t`Remover linha`}

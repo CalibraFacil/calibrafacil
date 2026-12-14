@@ -11,12 +11,12 @@ function run(actions: JobDialogAction[]): JobDialogState {
 }
 
 describe('jobDialogReducer', () => {
-  it('a scope block and its override do not survive closing the approve dialog', () => {
+  it('an outside-scope confirmation does not survive closing the approve dialog', () => {
     const state = run([
       { type: 'open', dialog: 'approve' },
       { type: 'set_text', field: 'envJustification', value: 'umidade alta' },
       { type: 'scope_blocked', blocked: true },
-      { type: 'set_text', field: 'scopeOverrideJustification', value: 'ok' },
+      { type: 'scope_confirmed', confirmed: true },
       { type: 'close' },
       { type: 'open', dialog: 'approve' },
     ])
@@ -24,7 +24,7 @@ describe('jobDialogReducer', () => {
       kind: 'approve',
       envJustification: '',
       scopeViolationBlocked: false,
-      scopeOverrideJustification: '',
+      outsideScopeConfirmed: false,
     })
   })
 
@@ -37,15 +37,21 @@ describe('jobDialogReducer', () => {
     expect(state).toEqual({ kind: 'cancel', reason: '' })
   })
 
-  it('a field of a closed dialog, or an override without a block, is ignored', () => {
+  it('a field of a closed dialog is ignored, and a confirmation only belongs to the approve dialog', () => {
     expect(
       run([{ type: 'set_text', field: 'cancelReason', value: 'x' }]),
     ).toEqual(CLOSED_JOB_DIALOG)
     expect(
       run([
-        { type: 'open', dialog: 'approve' },
-        { type: 'set_text', field: 'scopeOverrideJustification', value: 'x' },
+        { type: 'open', dialog: 'reject' },
+        { type: 'scope_confirmed', confirmed: true },
       ]),
-    ).toMatchObject({ scopeOverrideJustification: '' })
+    ).toEqual({ kind: 'reject', reason: '' })
+    expect(
+      run([
+        { type: 'open', dialog: 'approve' },
+        { type: 'scope_confirmed', confirmed: true },
+      ]),
+    ).toMatchObject({ outsideScopeConfirmed: true })
   })
 })
