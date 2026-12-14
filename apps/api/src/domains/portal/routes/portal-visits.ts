@@ -17,6 +17,7 @@ import {
   type AuthVariables,
 } from "../../../middleware/permission";
 import { resolvePortalCustomerScope } from "../portal-customer-scope";
+import type { PortalAccessData } from "../../../lib/portal-access";
 import { orgDb } from "../../../lib/org-db";
 import { mount } from "../../../lib/endpoint-mount";
 import { withOrg } from "../../../lib/org-context";
@@ -25,11 +26,12 @@ import { requireRouteId } from "../route-id";
 import { conflict, notFound } from "../../../lib/domain-errors";
 
 async function requirePortalVisitScope(
-  c: Parameters<typeof requirePortalLabScope>[0],
-  activeOrgId: string,
+  c: Parameters<typeof requirePortalLabScope>[0] & {
+    get: (key: "portalAccess") => PortalAccessData;
+  },
 ) {
   const scope = await resolvePortalCustomerScope({
-    activeOrgId,
+    access: c.get("portalAccess"),
     labScope: await requirePortalLabScope(c),
   });
   if (!scope || scope.customerIds.length === 0) {
@@ -76,11 +78,10 @@ mount(
   portalVisitEndpoints.list,
   [...requirePortalProtected, requirePermission({ request: ["read"] })],
   async (c) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -185,10 +186,9 @@ mount(
   portalVisitEndpoints.confirm,
   [...requirePortalProtected, requirePermission({ request: ["read"] })],
   async (c, { params }) => {
-    const member = c.get("member");
     const id = requireRouteId(params.id);
 
-    const scope = await requirePortalVisitScope(c, member.organizationId);
+    const scope = await requirePortalVisitScope(c);
     const visit = await requirePortalScopedVisit(
       id,
       scope.customerIds,
@@ -252,11 +252,10 @@ mount(
   portalVisitEndpoints.requestReschedule,
   [...requirePortalProtected, requirePermission({ request: ["create"] })],
   async (c, { params, body }) => {
-    const member = c.get("member");
     const id = requireRouteId(params.id);
     const input = body;
 
-    const scope = await requirePortalVisitScope(c, member.organizationId);
+    const scope = await requirePortalVisitScope(c);
     const visit = await requirePortalScopedVisit(
       id,
       scope.customerIds,

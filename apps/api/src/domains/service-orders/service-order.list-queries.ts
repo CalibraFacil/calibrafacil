@@ -42,19 +42,18 @@ export type ServiceOrdersListQuery = {
   query?: string;
 };
 
-export async function getPortalCustomerForAuthOrganization(
-  authOrganizationId: string,
-  labOrganizationId?: string | null,
-) {
+export async function getPortalCustomerForAccess(access: {
+  customerId: number | null;
+  labOrganizationId: string;
+}) {
+  if (access.customerId === null) return null;
   const [linkedCustomer] = await systemDb
     .select()
     .from(customer)
     .where(
       and(
-        eq(customer.authOrganizationId, authOrganizationId),
-        labOrganizationId
-          ? eq(customer.labOrganizationId, labOrganizationId)
-          : undefined,
+        eq(customer.id, access.customerId),
+        eq(customer.labOrganizationId, access.labOrganizationId),
       ),
     )
     .limit(1);

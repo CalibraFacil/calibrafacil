@@ -17,15 +17,15 @@ const COMMON_ROUTES: readonly AllowedAuthRoute[] = [
   get("/error"),
   post("/sign-in/magic-link"),
   get("/magic-link/verify"),
-  get("/organization/list"),
-  get("/organization/get-full-organization"),
-  post("/organization/set-active"),
-  post("/organization/accept-invitation"),
   post("/update-user"),
 ];
 
 const LAB_ROUTES: readonly AllowedAuthRoute[] = [
   ...COMMON_ROUTES,
+  get("/organization/list"),
+  get("/organization/get-full-organization"),
+  post("/organization/set-active"),
+  post("/organization/accept-invitation"),
   post("/email-otp/send-verification-otp"),
   post("/sign-in/email-otp"),
   get("/passkey/generate-authenticate-options"),

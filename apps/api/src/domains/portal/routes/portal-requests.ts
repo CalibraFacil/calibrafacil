@@ -88,13 +88,12 @@ mount(
   portalRequestEndpoints.list,
   [...requirePortalProtected, requirePermission({ request: ["read"] })],
   async (c, { query: filters }) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const { page, limit, status, query } = filters;
     const offset = (page - 1) * limit;
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -186,14 +185,13 @@ mount(
   portalRequestEndpoints.get,
   [...requirePortalProtected, requirePermission({ request: ["read"] })],
   async (c, { params }) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const requestCondition = isRecordPublicId(params.id)
       ? eq(calibrationRequest.publicId, params.id)
       : eq(calibrationRequest.id, requireRouteId(params.id));
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -270,12 +268,11 @@ portalRequestsRouter.post(
   requirePermission({ request: ["create"] }),
   zValidator("json", CreateCalibrationRequestSchema),
   async (c) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const input = c.req.valid("json");
 
     const linkedCustomer = await resolvePortalLinkedCustomer({
-      authOrganizationId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -296,7 +293,6 @@ portalRequestsRouter.post(
           and(
             inArray(asset.id, input.assetIds),
             eq(customer.id, linkedCustomer.id),
-            eq(customer.authOrganizationId, member.organizationId),
             eq(asset.status, "ACTIVE"),
             isNull(asset.deletedAt),
           ),
@@ -374,7 +370,7 @@ portalRequestsRouter.post(
         const createdRequest = await submitCalibrationRequest(ctx, {
           unitId: unitIds[0]!,
           customerId: linkedCustomer.id,
-          authOrganizationId: member.organizationId,
+          authOrganizationId: null,
           assetIds: input.assetIds,
           observations: input.observations,
           requestedDueDate,
@@ -420,12 +416,11 @@ mount(
   portalRequestEndpoints.createBatch,
   [...requirePortalProtected, requirePermission({ request: ["create"] })],
   async (c, { body }) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const input = body;
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
@@ -439,7 +434,6 @@ mount(
           id: asset.id,
           unitId: asset.unitId,
           customerId: asset.customerId,
-          authOrganizationId: customer.authOrganizationId,
           labOrganizationId: customer.labOrganizationId,
         })
         .from(asset)
@@ -464,7 +458,6 @@ mount(
     type RequestGroup = {
       customerId: number;
       unitId: number;
-      authOrganizationId: string;
       labOrganizationId: string;
       assetIds: number[];
     };
@@ -478,7 +471,6 @@ mount(
         groups.set(key, {
           customerId: item.customerId,
           unitId: item.unitId,
-          authOrganizationId: item.authOrganizationId,
           labOrganizationId: item.labOrganizationId,
           assetIds: [item.id],
         });
@@ -548,7 +540,7 @@ mount(
           const createdRequest = await submitCalibrationRequest(ctx, {
             unitId: group.unitId,
             customerId: group.customerId,
-            authOrganizationId: group.authOrganizationId,
+            authOrganizationId: null,
             assetIds: group.assetIds,
             observations: input.observations,
             requestedDueDate,

@@ -22,6 +22,7 @@ import {
 import { loadPortalReleaseStatuses } from "../portal-certificate-release-gate";
 import {
   applyUnitFilter,
+  portalExportTarget,
   resolvePortalCustomerScope,
 } from "../portal-customer-scope";
 import {
@@ -47,11 +48,10 @@ mount(
   [...requirePortalProtected, requirePermission({ certificate: ["read"] })],
   async (c, { body }) => {
     const session = c.get("session");
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
@@ -112,7 +112,8 @@ mount(
           .values({
             kind: "AUDIT_PACK",
             labOrganizationId: scope.labOrganizationId,
-            authOrganizationId: portalMember.organizationId,
+            customerId: c.get("portalAccess").customerId,
+            customerGroupId: c.get("portalAccess").customerGroupId,
             requestedByUserId: session.user.id,
             params: {
               dateFrom: body.dateFrom,
@@ -151,11 +152,10 @@ mount(
   portalAuditPackEndpoints.list,
   [...requirePortalProtected],
   async (c) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope) {
@@ -174,9 +174,7 @@ mount(
           createdAt: portalExportJob.createdAt,
         })
         .from(portalExportJob)
-        .where(
-          eq(portalExportJob.authOrganizationId, portalMember.organizationId),
-        )
+        .where(portalExportTarget(c.get("portalAccess")))
         .orderBy(desc(portalExportJob.createdAt))
         .limit(20);
 
@@ -212,7 +210,6 @@ mount(
   portalAuditPackEndpoints.download,
   [...requirePortalProtected],
   async (c, { params }) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const id = Number.parseInt(params.id, 10);
     if (Number.isNaN(id)) {
@@ -220,7 +217,7 @@ mount(
     }
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope) {
@@ -242,7 +239,7 @@ mount(
         .where(
           and(
             eq(portalExportJob.id, id),
-            eq(portalExportJob.authOrganizationId, portalMember.organizationId),
+            portalExportTarget(c.get("portalAccess")),
           ),
         )
         .limit(1),

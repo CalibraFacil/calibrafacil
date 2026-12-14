@@ -81,11 +81,10 @@ mount(
   portalDashboardEndpoints.overview,
   [...requirePortalProtected],
   async (c) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -279,7 +278,6 @@ mount(
   portalDashboardEndpoints.calendar,
   [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
   async (c, { query }) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const { from, to, unitId } = query;
@@ -298,7 +296,7 @@ mount(
     }
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -353,11 +351,10 @@ mount(
   portalDashboardEndpoints.units,
   [...requirePortalProtected],
   async (c) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -382,11 +379,10 @@ mount(
   portalDashboardEndpoints.unitsSummary,
   [...requirePortalProtected],
   async (c) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 

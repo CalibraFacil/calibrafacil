@@ -62,17 +62,18 @@ mount(
     const session = c.get("session");
     await requirePortalLabScope(c);
 
-    const [prefs] = await orgDb(c.get("member").organizationId).transaction(
-      (o) =>
-        o
-          .select({
-            preferences: notificationPreference.preferences,
-            emailEnabled: notificationPreference.emailEnabled,
-            digestFrequency: notificationPreference.digestFrequency,
-          })
-          .from(notificationPreference)
-          .where(eq(notificationPreference.userId, session.user.id))
-          .limit(1),
+    const [prefs] = await orgDb(
+      c.get("portalAccess").labOrganizationId,
+    ).transaction((o) =>
+      o
+        .select({
+          preferences: notificationPreference.preferences,
+          emailEnabled: notificationPreference.emailEnabled,
+          digestFrequency: notificationPreference.digestFrequency,
+        })
+        .from(notificationPreference)
+        .where(eq(notificationPreference.userId, session.user.id))
+        .limit(1),
     );
 
     return portalPreferencesPayload(prefs);
@@ -91,7 +92,7 @@ mount(
     const input = body;
 
     const result = await withOrg(
-      c.get("member").organizationId,
+      c.get("portalAccess").labOrganizationId,
       requestActor(c),
       async (ctx) => {
         const [existing] = await ctx.o

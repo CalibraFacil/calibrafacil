@@ -113,6 +113,14 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
   },
   {
     category: "auth-session",
+    file: "apps/api/src/domains/portal/portal-customer-scope.ts",
+    tables: ["customer_portal_access", "customer", "customer_group"],
+    kinds: ["select"],
+    reason:
+      "System path (systemDb): the signed-in portal user's own active access rows, by portal_user_id, across the laboratories that gave them access, to list the laboratories and customers the cross-customer portal pages (certificates, notifications) may show.",
+  },
+  {
+    category: "auth-session",
     file: "apps/api/src/lib/portal-access.ts",
     tables: ["customer_portal_access", "customer", "customer_group"],
     kinds: ["select"],

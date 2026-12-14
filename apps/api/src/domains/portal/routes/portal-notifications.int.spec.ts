@@ -75,31 +75,31 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
 
     const visibleId = await seedNotification({
       recipientUserId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      organizationId: ctx.labOrgId,
       type: "CERTIFICATE_READY",
       title: "Certificado disponível",
     });
     await seedNotification({
       recipientUserId: "portal-user-b",
-      organizationId: "portal-client-b",
+      organizationId: ctx.labOrgId,
       type: "CERTIFICATE_READY",
       title: "LEAK other-user",
     });
     await seedNotification({
       recipientUserId: ctx.portalUserId,
-      organizationId: ctx.labOrgId,
+      organizationId: "portal-client-b",
       type: "CERTIFICATE_READY",
-      title: "LEAK lab-org",
+      title: "LEAK foreign-org",
     });
     await seedNotification({
       recipientUserId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      organizationId: ctx.labOrgId,
       type: "JOB_APPROVED",
       title: "LEAK lab-type",
     });
     await seedNotification({
       recipientUserId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      organizationId: ctx.labOrgId,
       type: "CERTIFICATE_READY",
       title: "OLD backlog",
       createdAt: daysAgo(120),
@@ -180,7 +180,7 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
 
     const branchRowId = await seedNotification({
       recipientUserId: "group-user",
-      organizationId: "portal-branch-org",
+      organizationId: ctx.labOrgId,
       type: "CERTIFICATE_READY",
       title: "Certificado da unidade",
     });
@@ -208,12 +208,12 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
 
     const ownId = await seedNotification({
       recipientUserId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      organizationId: ctx.labOrgId,
       type: "VISIT_CONFIRMED",
     });
     const foreignId = await seedNotification({
       recipientUserId: "portal-user-b",
-      organizationId: "portal-client-b",
+      organizationId: ctx.labOrgId,
       type: "VISIT_CONFIRMED",
     });
 
@@ -242,12 +242,12 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
     const ctx = await seedPortalContext({});
     await seedNotification({
       recipientUserId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      organizationId: ctx.labOrgId,
       type: "CERTIFICATE_READY",
     });
     const oldId = await seedNotification({
       recipientUserId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      organizationId: ctx.labOrgId,
       type: "CERTIFICATE_READY",
       createdAt: daysAgo(200),
     });

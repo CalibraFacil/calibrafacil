@@ -47,12 +47,11 @@ mount(
   portalReliabilityEndpoints.fleetAnalytics,
   [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
   async (c, { query }) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const { periodMonths, bucket, assetTypeId, unitId } = query;
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
@@ -118,12 +117,11 @@ mount(
   portalReliabilityEndpoints.ootEvents,
   [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
   async (c, { query }) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const { status, unitId } = query;
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
@@ -193,7 +191,6 @@ mount(
   portalReliabilityEndpoints.assessOotEvent,
   [...requirePortalProtected, requirePermission({ equipment: ["update"] })],
   async (c, { params, body }) => {
-    const portalMember = c.get("member");
     const session = c.get("session");
     const portalLabScope = await requirePortalLabScope(c);
     const id = Number.parseInt(params.id, 10);
@@ -203,7 +200,7 @@ mount(
     const input = body;
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {

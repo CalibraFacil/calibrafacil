@@ -48,7 +48,7 @@ import {
   serviceOrderQuoteNotFound,
 } from "./service-order-errors";
 import type { ServiceOrderScope } from "./service-order-scope";
-import type { getPortalCustomerForAuthOrganization } from "./service-order.list-queries";
+import type { getPortalCustomerForAccess } from "./service-order.list-queries";
 import { enqueueServiceOrderEmail } from "./email/email-outbox-payloads";
 import type {
   OrcamentoSentOutboxPayload,
@@ -70,7 +70,7 @@ function orderStatusOnDecision(
 }
 
 type PortalQuoteCustomer = NonNullable<
-  Awaited<ReturnType<typeof getPortalCustomerForAuthOrganization>>
+  Awaited<ReturnType<typeof getPortalCustomerForAccess>>
 >;
 
 function quoteNotDecidable(message: string) {

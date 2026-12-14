@@ -39,11 +39,10 @@ mount(
   portalOotNotificationEndpoints.list,
   [...requirePortalProtected],
   async (c) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
@@ -106,12 +105,11 @@ mount(
   portalOotNotificationEndpoints.acknowledge,
   [...requirePortalProtected],
   async (c, { params }) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const token = params.token;
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
