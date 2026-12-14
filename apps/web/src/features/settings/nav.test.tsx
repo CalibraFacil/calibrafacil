@@ -54,7 +54,7 @@ vi.mock('@/hooks/use-current-role', () => ({
   useIsLabManager: () => state.isLabManager,
 }))
 
-import { SettingsNav } from './settings-nav'
+import { SettingsNav } from './nav'
 
 afterEach(() => {
   cleanup()
@@ -68,54 +68,43 @@ function search(value: string) {
   fireEvent.change(screen.getByRole('searchbox'), { target: { value } })
 }
 
-describe('SettingsNav groups (spec §2.5, §2.6)', () => {
+describe('SettingsNav groups', () => {
   it('shows only the personal group to whoever does not manage the laboratory', () => {
     state.isLabManager = false
     render(<SettingsNav />)
     expect(screen.getByRole('link', { name: 'Perfil' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Laboratório' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Laboratório' })).toBeNull()
     expect(screen.queryByRole('link', { name: /Membros/ })).toBeNull()
     expect(screen.queryByRole('link', { name: /Zona de perigo/ })).toBeNull()
   })
 
-  it('opens only the group of the page on screen and folds the others', () => {
+  it('lists every group open, with the overview first and the danger zone last', () => {
     state.isLabManager = true
     render(<SettingsNav />)
-    expect(
-      screen
-        .getByRole('button', { name: 'Conta' })
-        .getAttribute('aria-expanded'),
-    ).toBe('true')
-    expect(
-      screen
-        .getByRole('button', { name: 'Laboratório' })
-        .getAttribute('aria-expanded'),
-    ).toBe('false')
-    expect(screen.getByRole('link', { name: 'Perfil' })).toBeTruthy()
-    expect(screen.queryByRole('link', { name: /Membros/ })).toBeNull()
-    expect(screen.getByRole('link', { name: /Zona de perigo/ })).toBeTruthy()
-  })
-
-  it('opens a folded group on click and marks the current page', () => {
-    state.isLabManager = true
-    render(<SettingsNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Laboratório' }))
+    const links = screen.getAllByRole('link')
+    expect(links[0]?.textContent).toBe('Visão geral')
+    expect(links.at(-1)?.textContent).toContain('Zona de perigo')
+    expect(screen.getByRole('heading', { name: 'Laboratório' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Membros/ })).toBeTruthy()
-    expect(
-      screen.getByRole('link', { name: 'Perfil' }).getAttribute('aria-current'),
-    ).toBe('page')
   })
 
-  it('opens the group of a page deep in the organization settings', () => {
+  it('marks the current page, and the overview at the settings root', () => {
     state.isLabManager = true
     state.pathname = '/dashboard/settings/certificate-release'
-    render(<SettingsNav />)
+    const { unmount } = render(<SettingsNav />)
     expect(
       screen
         .getByRole('link', { name: /Liberação ao cliente/ })
         .getAttribute('aria-current'),
     ).toBe('page')
-    expect(screen.queryByRole('link', { name: 'Perfil' })).toBeNull()
+    unmount()
+    state.pathname = '/dashboard/settings'
+    render(<SettingsNav />)
+    expect(
+      screen
+        .getByRole('link', { name: 'Visão geral' })
+        .getAttribute('aria-current'),
+    ).toBe('page')
   })
 })
 
@@ -128,8 +117,10 @@ describe('SettingsNav search', () => {
     expect(link.getAttribute('href')).toBe(
       '/dashboard/settings/organization#dados-fiscais',
     )
-    expect(link.textContent).toContain('Laboratório › Geral')
-    expect(screen.queryByRole('button', { name: 'Conta' })).toBeNull()
+    const page = screen.getByRole('link', { name: /Geral/ })
+    expect(page.getAttribute('href')).toBe('/dashboard/settings/organization')
+    expect(page.textContent).toContain('Laboratório')
+    expect(screen.queryByRole('heading', { name: 'Conta' })).toBeNull()
   })
 
   it('ignores case and accents', () => {
@@ -137,7 +128,9 @@ describe('SettingsNav search', () => {
     render(<SettingsNav />)
     search('NUMERACAO')
     expect(
-      screen.getByRole('link', { name: /Numeração/ }).getAttribute('href'),
+      screen
+        .getAllByRole('link', { name: /Numeração/ })[0]
+        ?.getAttribute('href'),
     ).toBe('/dashboard/settings/certificate-numbering')
   })
 
@@ -161,7 +154,7 @@ describe('SettingsNav search', () => {
 
     search('perfil')
     fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' })
-    expect(screen.getByRole('button', { name: 'Conta' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Conta' })).toBeTruthy()
   })
 
   it('picked again at the same address, reveals the section after the disclosure has closed', () => {

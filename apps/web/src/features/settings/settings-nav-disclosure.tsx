@@ -6,24 +6,14 @@ import { useState } from 'react'
 import { Button } from '@calibra-facil/ui/button'
 import { cn } from '@calibra-facil/ui/utils'
 
-import { settingsNavGroupsFor } from '@/app/router/route-meta'
-import { SettingsNav } from '@/components/settings-nav'
 import { useIsLabManager } from '@/hooks/use-current-role'
+
+import { SettingsNav, currentSettingsPage } from './nav'
 
 export function SettingsNavDisclosure() {
   const pathname = useLocation({ select: (location) => location.pathname })
-  const groups = settingsNavGroupsFor(useIsLabManager())
+  const current = currentSettingsPage(pathname, useIsLabManager())
   const [open, setOpen] = useState(false)
-
-  const current = groups
-    .flatMap((group) =>
-      group.items.map((item) => ({
-        group: group.label,
-        label: item.label,
-        to: item.to,
-      })),
-    )
-    .find((item) => pathname.startsWith(item.to))
 
   return (
     <div className="flex flex-col gap-3">

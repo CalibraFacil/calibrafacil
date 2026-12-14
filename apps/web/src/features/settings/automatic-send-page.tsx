@@ -1,11 +1,6 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { useRef, useState } from 'react'
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AUTOMATIC_SEND_MILESTONES,
   AUTOMATIC_SEND_MILESTONE_FIRES,
@@ -39,6 +34,12 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { financeKeys } from '@/features/finance/keys'
 
+import {
+  MILESTONE_LABEL,
+  listRulesQueryOptions,
+  type RuleDTO,
+  type FinanceRuleScope,
+} from './finance-policy-queries'
 import { settingsFocusTarget } from './focus'
 import { StagedChoice } from './staged-choice'
 import {
@@ -51,28 +52,7 @@ import {
 } from './settings-page'
 import { ServiceOrderIcon } from '@calibra-facil/ui/metrology-icons'
 
-type Scope = 'customer' | 'agreement' | 'service' | 'organization'
-
-interface RuleDTO {
-  id: number
-  milestone: AutomaticSendMilestone
-  customerId: number | null
-  customerName?: string | null
-  commercialAgreementId: number | null
-  serviceCategory: string | null
-  priority: number
-  scope: Scope
-  archivedAt: string | null
-  createdAt: string
-  updatedAt: string
-}
-
-const MILESTONE_LABEL: Record<AutomaticSendMilestone, MessageDescriptor> = {
-  certificate_approved: msg`Após aprovação do certificado`,
-  service_order_delivered: msg`Após entrega da OS`,
-  contract_anniversary: msg`No aniversário do contrato`,
-  manual_only: msg`Apenas manual`,
-}
+type Scope = FinanceRuleScope
 
 const MILESTONE_DESCRIPTION: Record<AutomaticSendMilestone, MessageDescriptor> =
   {
@@ -135,13 +115,6 @@ function isScope(
   value: string | null,
 ): value is 'customer' | 'agreement' | 'service' {
   return value === 'customer' || value === 'agreement' || value === 'service'
-}
-
-function listRulesQueryOptions() {
-  return queryOptions<{ data: RuleDTO[] }>({
-    queryKey: financeKeys.automaticSendRules,
-    queryFn: () => calibraApi.finance.listAutomaticSendRules(),
-  })
 }
 
 const PAGE_TITLE = msg`Regras de envio automático`

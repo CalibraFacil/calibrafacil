@@ -133,7 +133,7 @@ export const dashboardNavModules = {
     railLabel: msg`Config.`,
     icon: 'settings',
     chord: 's',
-    home: '/dashboard/settings/profile',
+    home: '/dashboard/settings',
     audience: EVERYONE,
     foot: true,
   },
@@ -1104,7 +1104,6 @@ export const dashboardRoutes = {
   },
   '/dashboard/settings': {
     title: msg`Configurações`,
-    redirectTo: '/dashboard/settings/profile',
   },
 
   '/dashboard/settings/profile': {
