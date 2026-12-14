@@ -21,7 +21,9 @@ const ORIGIN_SETTINGS = [
   "CORS_ALLOWED_ORIGINS",
 ] as const;
 
-function configuredAllowedOrigins(env?: Env): Set<string> {
+type ConfiguredOrigins = { credentialed: Set<string>; anonymous: Set<string> };
+
+function configuredAllowedOrigins(env?: Env): ConfiguredOrigins {
   const processEnv = rawEnv();
   const source: Record<string, string | undefined> = {};
   for (const name of ORIGIN_SETTINGS) {
@@ -34,23 +36,33 @@ function configuredAllowedOrigins(env?: Env): Set<string> {
   try {
     origins = readOriginsConfig(source);
   } catch {}
-  if (!origins) return new Set(["app://calibra-facil"]);
+  if (!origins) {
+    return {
+      credentialed: new Set(["app://calibra-facil"]),
+      anonymous: new Set(),
+    };
+  }
 
   const extra = origins.corsAllowedOrigins
     .map((entry) => originOf(entry))
     .filter((origin): origin is string => origin !== null);
 
-  return new Set(
+  const credentialed = new Set(
     [
       "app://calibra-facil",
       originOf(origins.appUrl),
       originOf(origins.portalAppUrl),
-      originOf(origins.siteUrl),
       originOf(origins.apiUrl),
-      originOf(origins.verifyUrl),
       ...extra,
     ].filter((origin): origin is string => origin !== null),
   );
+  const anonymous = new Set(
+    [originOf(origins.siteUrl), originOf(origins.verifyUrl)].filter(
+      (origin): origin is string =>
+        origin !== null && !credentialed.has(origin),
+    ),
+  );
+  return { credentialed, anonymous };
 }
 
 function isPrivateDevOrigin(origin: string, nodeEnv?: string): boolean {
@@ -83,19 +95,36 @@ function isPrivateDevOrigin(origin: string, nodeEnv?: string): boolean {
 
 export async function getCorsOrigin(origin?: string, env?: Env) {
   if (!origin) return undefined;
-  if (configuredAllowedOrigins(env).has(origin)) return origin;
+  if (configuredAllowedOrigins(env).credentialed.has(origin)) return origin;
   if (isPrivateDevOrigin(origin, env?.NODE_ENV)) return origin;
   return undefined;
 }
 
+function getAnonymousCorsOrigin(origin: string, env?: Env) {
+  return configuredAllowedOrigins(env).anonymous.has(origin)
+    ? origin
+    : undefined;
+}
+
 export function applyCors(app: Hono<{ Bindings: Env }>) {
-  app.use(
-    "*",
-    cors({
-      origin: (origin, c) => getCorsOrigin(origin, c.env),
-      credentials: true,
-      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowHeaders: ["Content-Type", "Authorization", "x-active-unit-id"],
-    }),
-  );
+  const corsOptions = {
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization", "x-active-unit-id"],
+  };
+  const credentialedCors = cors({
+    ...corsOptions,
+    origin: (origin, c) => getCorsOrigin(origin, c.env),
+    credentials: true,
+  });
+  const anonymousCors = cors({
+    ...corsOptions,
+    origin: (origin, c) => getAnonymousCorsOrigin(origin, c.env),
+  });
+  app.use("*", async (c, next) => {
+    const origin = c.req.header("Origin");
+    if (origin && getAnonymousCorsOrigin(origin, c.env)) {
+      return anonymousCors(c, next);
+    }
+    return credentialedCors(c, next);
+  });
 }

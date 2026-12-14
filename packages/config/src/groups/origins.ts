@@ -46,7 +46,7 @@ export const originsGroup = defineGroup({
     siteUrl: url({
       env: "SITE_URL",
       description:
-        "Public project site; its origin is trusted by auth and CORS.",
+        "Public project site; its origin gets CORS without credentials and is not a sign-in origin.",
       example: example.commented(""),
     }),
     verifyUrl: url({
@@ -58,7 +58,7 @@ export const originsGroup = defineGroup({
     corsAllowedOrigins: list({
       env: "CORS_ALLOWED_ORIGINS",
       description:
-        "Extra origins allowed by CORS (comma-separated). The APP_URL, PORTAL_APP_URL, SITE_URL, API_URL and VERIFY_URL origins are always included.",
+        "Extra origins allowed by CORS with credentials (comma-separated). The APP_URL, PORTAL_APP_URL and API_URL origins are always included; SITE_URL and VERIFY_URL get CORS without credentials.",
       example: example.commented(""),
     }),
     authTrustedOrigins: list({
