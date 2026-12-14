@@ -23,3 +23,9 @@ export const lookupKeys = {
   cnpj: (cnpj: string) => ['cnpj-lookup', cnpj] as const,
   viaCep: (cep: string) => ['viacep', cep] as const,
 }
+
+export const recordCommentKeys = {
+  all: ['record-comments'] as const,
+  list: (recordType: string, recordId: number) =>
+    ['record-comments', recordType, recordId] as const,
+}

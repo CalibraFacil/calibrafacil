@@ -13,6 +13,7 @@ import { Tabs, TabsContent } from '@calibra-facil/ui/tabs'
 import { cn } from '@calibra-facil/ui/utils'
 
 export function RecordLayout({
+  topBar,
   header,
   notices,
   children,
@@ -20,6 +21,7 @@ export function RecordLayout({
   railLabel: railLabelProp,
   phoneBar = false,
 }: {
+  topBar?: ReactNode
   header: ReactNode
   notices?: ReactNode
   children: ReactNode
@@ -29,33 +31,36 @@ export function RecordLayout({
 }) {
   const railLabel = railLabelProp ?? t`Próximo passo e propriedades`
   return (
-    <PageContainer
-      width="wide"
-      className={cn(
-        'gap-5',
-        phoneBar &&
-          'max-md:pb-24 max-md:has-[[data-slot=record-command-note]:not(:empty)]:pb-36',
-      )}
-      data-slot="record-layout"
-    >
-      {header}
-      {notices}
-      <div className="grid min-w-0 items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div
-          className="flex min-w-0 flex-col gap-8"
-          data-slot="record-evidence"
-        >
-          {children}
+    <>
+      {topBar}
+      <PageContainer
+        width="wide"
+        className={cn(
+          'gap-5',
+          phoneBar &&
+            'max-md:pb-24 max-md:has-[[data-slot=record-command-note]:not(:empty)]:pb-36',
+        )}
+        data-slot="record-layout"
+      >
+        {header}
+        {notices}
+        <div className="grid min-w-0 items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          <div
+            className="flex min-w-0 flex-col gap-8"
+            data-slot="record-evidence"
+          >
+            {children}
+          </div>
+          <aside
+            aria-label={railLabel}
+            className="flex min-w-0 flex-col gap-6 max-xl:contents xl:sticky xl:top-6"
+            data-slot="record-rail"
+          >
+            {rail}
+          </aside>
         </div>
-        <aside
-          aria-label={railLabel}
-          className="flex min-w-0 flex-col gap-6 max-xl:contents xl:sticky xl:top-6"
-          data-slot="record-rail"
-        >
-          {rail}
-        </aside>
-      </div>
-    </PageContainer>
+      </PageContainer>
+    </>
   )
 }
 

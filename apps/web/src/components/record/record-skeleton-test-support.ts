@@ -152,6 +152,29 @@ function expectTabLabelNotRepeated(layout: HTMLElement) {
   }
 }
 
+function expectStatusSaidOnce(topBar: HTMLElement, layout: HTMLElement) {
+  const glyph = one(topBar, '[data-slot="status-glyph"][role="img"]')
+  const status = glyph.getAttribute('aria-label') ?? ''
+  expect(
+    status.length,
+    'the breadcrumb glyph names the status',
+  ).toBeGreaterThan(0)
+  const header = one(layout, '[data-slot="page-header"]')
+  const title = one(header, '[data-slot="record-header-title"]')
+  const rows = title.parentElement?.parentElement?.children.length ?? 0
+  expect(rows, 'title line + identity line').toBeLessThanOrEqual(2)
+  const repeated = Array.from(
+    layout.querySelectorAll<HTMLElement>('[data-slot="badge"]'),
+  ).filter(
+    (badge) =>
+      !badge.closest('[data-slot="record-timeline"]') && text(badge) === status,
+  )
+  expect(
+    repeated.map((badge) => text(badge)),
+    `the status "${status}" is not repeated as a badge`,
+  ).toEqual([])
+}
+
 export function expectRecordSkeleton(
   expectations: RecordSkeletonExpectations,
   root: ParentNode = document,
@@ -159,7 +182,12 @@ export function expectRecordSkeleton(
   const layout = one(root, '[data-slot="record-layout"]')
   expectOnePrimaryInRail(layout, expectations)
   if (expectations.activity !== false) expectActivityLast(layout)
-  expectOneStatusBadge(layout)
-  expectHeaderBands(layout)
+  const topBar = root.querySelector<HTMLElement>('[data-slot="record-top-bar"]')
+  if (topBar) {
+    expectStatusSaidOnce(topBar, layout)
+  } else {
+    expectOneStatusBadge(layout)
+    expectHeaderBands(layout)
+  }
   expectTabLabelNotRepeated(layout)
 }
