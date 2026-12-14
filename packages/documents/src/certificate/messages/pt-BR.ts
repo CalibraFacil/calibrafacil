@@ -33,6 +33,7 @@ export const ptBR = {
   fieldIssuedAt: "Emissão",
   fieldCalibratingBody: "Laboratório calibrador",
   fieldCalibratingBodyTaxId: "CNPJ do laboratório",
+  fieldCalibratingBodyIdentifier: "{label} do laboratório",
   fieldCalibratingBodyAddress: "Endereço do laboratório",
   fieldLocation: "Local",
   placeAndDate: "{place}, {date}",

@@ -17,6 +17,11 @@ type ServiceOrderDocumentItem = {
   type?: string;
 };
 
+export type DocumentPrintedIdentifier = {
+  label: string;
+  display: string;
+};
+
 export type ServiceOrderDocumentData = {
   serviceOrderNumber: string;
   currency?: string | null;
@@ -25,6 +30,7 @@ export type ServiceOrderDocumentData = {
   lab: {
     name: string;
     cnpj?: string | null;
+    identifiers?: DocumentPrintedIdentifier[] | null;
     phone?: string | null;
     email?: string | null;
     address?: string | null;
@@ -35,6 +41,7 @@ export type ServiceOrderDocumentData = {
   customer: {
     name: string;
     taxId?: string | null;
+    taxIdLabel?: string | null;
     phone?: string | null;
     email?: string | null;
     address?: string | null;
@@ -435,9 +442,20 @@ function Header({ data }: { data: ServiceOrderDocumentData }) {
                       .filter(Boolean)
                       .join(" | ") || "—"}
                   </div>
-                  <div className="header-info-line">
-                    CNPJ: {text(data.lab.cnpj)}
-                  </div>
+                  {data.lab.identifiers ? (
+                    data.lab.identifiers.map((identifier) => (
+                      <div
+                        className="header-info-line"
+                        key={`${identifier.label}-${identifier.display}`}
+                      >
+                        {identifier.label}: {identifier.display}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="header-info-line">
+                      CNPJ: {text(data.lab.cnpj)}
+                    </div>
+                  )}
                   <div className="header-info-line">
                     {text(data.lab.address)}
                   </div>
@@ -487,8 +505,13 @@ const QR_CAPTION =
 
 function ReceiptHeader({ data }: { data: ServiceOrderDeliveryReceiptData }) {
   const legalMetrology = data.asset.metrologyRegime === "LEGAL";
+  const identityLines = data.lab.identifiers
+    ? data.lab.identifiers.map(
+        (identifier) => `${identifier.label} ${identifier.display}`,
+      )
+    : [`CNPJ ${text(data.lab.cnpj)}`];
   const cnpjLine = [
-    `CNPJ ${text(data.lab.cnpj)}`,
+    ...identityLines,
     data.lab.authorizationNumber
       ? `Autorização RBMLQ-I nº ${data.lab.authorizationNumber}`
       : null,
@@ -625,7 +648,10 @@ function DeliveryReceiptCopy({
         <tbody>
           <tr>
             <Cell label="Razão social / Nome" value={data.customer.name} />
-            <Cell label="CNPJ / CPF" value={data.customer.taxId} />
+            <Cell
+              label={data.customer.taxIdLabel ?? "CNPJ / CPF"}
+              value={data.customer.taxId}
+            />
           </tr>
           <tr>
             <Cell label="Telefone" value={data.customer.phone} />
@@ -894,7 +920,10 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
         <tbody>
           <tr>
             <Cell label="Cliente" value={data.customer.name} />
-            <Cell label="Documento" value={data.customer.taxId} />
+            <Cell
+              label={data.customer.taxIdLabel ?? "Documento"}
+              value={data.customer.taxId}
+            />
             <Cell
               label="Início da avaliação"
               value={
@@ -1167,7 +1196,10 @@ function ClientCopy({ data }: { data: ServiceOrderDocumentData }) {
           </tr>
           <tr>
             <Cell label="Cliente" value={data.customer.name} />
-            <Cell label="Documento" value={data.customer.taxId} />
+            <Cell
+              label={data.customer.taxIdLabel ?? "Documento"}
+              value={data.customer.taxId}
+            />
             <Cell label="Serviço solicitado" value={requestedService} />
           </tr>
         </tbody>
@@ -1422,7 +1454,10 @@ export function ServiceOrderQuoteHtml({
             <div>
               <div className="section-title">Cliente</div>
               <Field label="Nome" value={data.customer.name} />
-              <Field label="Documento" value={data.customer.taxId} />
+              <Field
+                label={data.customer.taxIdLabel ?? "Documento"}
+                value={data.customer.taxId}
+              />
             </div>
             <div>
               <div className="section-title">Instrumento</div>

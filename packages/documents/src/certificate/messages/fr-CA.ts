@@ -35,6 +35,7 @@ export const frCA: CertificateMessages = {
   fieldIssuedAt: "Émission",
   fieldCalibratingBody: "Laboratoire d'étalonnage",
   fieldCalibratingBodyTaxId: "CNPJ du laboratoire",
+  fieldCalibratingBodyIdentifier: "{label} du laboratoire",
   fieldCalibratingBodyAddress: "Adresse du laboratoire",
   fieldLocation: "Lieu",
   placeAndDate: "{place}, le {date}",

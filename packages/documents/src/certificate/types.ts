@@ -1,8 +1,14 @@
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 
+export type CertificatePrintedIdentifier = {
+  label: string;
+  display: string;
+};
+
 type CertificateLabIdentity = {
   name: string;
   cnpj?: string | null;
+  identifiers?: CertificatePrintedIdentifier[] | null;
   addressText?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -16,12 +22,14 @@ type CertificateLabIdentity = {
 type CertificateCalibratingBody = {
   legalName: string;
   cnpj?: string | null;
+  identifiers?: CertificatePrintedIdentifier[] | null;
   addressText?: string | null;
 };
 
 type CertificateCustomer = {
   name: string;
   taxId?: string | null;
+  taxIdLabel?: string | null;
   addressText?: string | null;
 };
 

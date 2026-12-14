@@ -372,4 +372,53 @@ describe("CalibrationCertificateHtml", () => {
       expect(html).not.toContain("CNPJ do laboratório");
     });
   });
+
+  describe("identifiers labelled by their scheme", () => {
+    it("prints the lab's identifiers in the masthead under their own label", () => {
+      const data = massCertificateFixture();
+      data.lab.cnpj = null;
+      data.lab.identifiers = [
+        { label: "Ondernemingsnummer", display: "0123.456.749" },
+      ];
+      const head = masthead(render(data));
+      expect(head).toContain("<div>Ondernemingsnummer 0123.456.749</div>");
+      expect(head).not.toContain("CNPJ");
+    });
+
+    it("prints no lab identifier line when the list is empty", () => {
+      const data = massCertificateFixture();
+      data.lab.cnpj = null;
+      data.lab.identifiers = [];
+      expect(masthead(render(data))).not.toContain("CNPJ");
+    });
+
+    it("labels the customer's identifier with its scheme, else the generic label", () => {
+      const data = massCertificateFixture();
+      data.customer.taxId = "DE136695976";
+      data.customer.taxIdLabel = "USt-IdNr.";
+      const html = body(data);
+      expect(html).toContain(
+        '<span class="field__label">USt-IdNr.</span><span class="field__value field__value--mono">DE136695976</span>',
+      );
+      expect(html).not.toContain("CNPJ / CPF");
+      data.customer.taxIdLabel = null;
+      expect(body(data)).toContain("CNPJ / CPF");
+    });
+
+    it("labels the calibrating body's identifier in both languages", () => {
+      const data = massCertificateFixture();
+      data.language = "fr-CA+en";
+      data.calibratingBody = {
+        legalName: "Laboratoire Bruxelles SRL",
+        cnpj: null,
+        identifiers: [{ label: "BCE", display: "0123.456.749" }],
+        addressText: "Rue Neuve 1 — 1000 Bruxelles",
+      };
+      const html = body(data);
+      expect(html).toContain("BCE du laboratoire");
+      expect(html).toContain("Laboratory BCE");
+      expect(html).toContain("0123.456.749");
+      expect(html).not.toContain("CNPJ du laboratoire");
+    });
+  });
 });

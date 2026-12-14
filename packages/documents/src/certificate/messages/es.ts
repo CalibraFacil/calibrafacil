@@ -35,6 +35,7 @@ export const es: CertificateMessages = {
   fieldIssuedAt: "Emisión",
   fieldCalibratingBody: "Laboratorio de calibración",
   fieldCalibratingBodyTaxId: "CNPJ del laboratorio",
+  fieldCalibratingBodyIdentifier: "{label} del laboratorio",
   fieldCalibratingBodyAddress: "Dirección del laboratorio",
   fieldLocation: "Lugar",
   placeAndDate: "{place}, {date}",
