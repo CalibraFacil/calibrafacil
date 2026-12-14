@@ -17,6 +17,8 @@ export interface OrcamentoAprovadoEmailDispatchInput {
   customerName: string;
   customerEmail: string | null | undefined;
   totalApprovedCents: number;
+  acceptedOptionals?: { description: string; totalPriceCents: number }[];
+  optionalsOffered?: number;
   currency?: string;
 }
 
@@ -48,6 +50,8 @@ export async function dispatchOrcamentoAprovadoEmail(
           serviceOrderNumber: input.serviceOrderNumber,
           customerName: input.customerName,
           totalApprovedCents: input.totalApprovedCents,
+          acceptedOptionals: input.acceptedOptionals,
+          optionalsOffered: input.optionalsOffered,
           currency: input.currency,
         }),
     });

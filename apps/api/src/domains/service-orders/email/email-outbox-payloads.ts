@@ -35,6 +35,7 @@ const orcamentoItemSchema = z.object({
   unit: z.string(),
   unitPriceCents: z.number().int(),
   totalPriceCents: z.number().int(),
+  optional: z.boolean().default(false),
 });
 
 const OrcamentoSentOutboxPayloadSchema = z.object({
@@ -85,6 +86,15 @@ const QuoteApprovedOutboxPayloadSchema = z.object({
   customerName: z.string().min(1),
   customerEmail: nullableString,
   totalApprovedCents: z.number().int(),
+  acceptedOptionals: z
+    .array(
+      z.object({
+        description: z.string(),
+        totalPriceCents: z.number().int(),
+      }),
+    )
+    .default([]),
+  optionalsOffered: z.number().int().default(0),
   currency: z.string().min(3).optional(),
 });
 

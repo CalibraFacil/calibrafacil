@@ -249,6 +249,8 @@ async function dispatchBcdEmailForRow(
           customerName: p.customerName,
           customerEmail: p.customerEmail ?? null,
           totalApprovedCents: p.totalApprovedCents,
+          acceptedOptionals: p.acceptedOptionals,
+          optionalsOffered: p.optionalsOffered,
           currency: p.currency,
         }),
     });
