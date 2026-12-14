@@ -8088,6 +8088,10 @@ msgstr "Certificates affected by the recall"
 msgid "Certificados de assinatura"
 msgstr "Signing certificates"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Certificados de assinatura e política de assinatura"
+msgstr"Signing certificates and signing policy"
+
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Certificados do cliente"
 msgstr "Customer certificates"
@@ -25640,10 +25644,14 @@ msgid "papel"
 msgstr "role"
 
 #: apps/web/src/features/methods/builder/formula-editor.tsx
-#: apps/web/src/features/onboarding/country-step.tsx
-#: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Papel"
 msgstr "Role"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgctxt "paper size"
+msgid "Papel"
+msgstr"Paper"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Papel da grandeza"
