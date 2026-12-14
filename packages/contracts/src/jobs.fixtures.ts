@@ -501,6 +501,7 @@ export function buildPortalOverview(
       recent: [
         {
           id: 3,
+          publicId: fixturePublicId(3),
           status: "PENDING",
           submittedAt: "2026-05-21T10:00:00.000Z",
           itemCount: 2,

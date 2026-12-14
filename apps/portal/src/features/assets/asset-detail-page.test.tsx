@@ -208,6 +208,7 @@ function renderPage(tab?: "interval" | "drift") {
 
 const sentRequest = {
   id: 41,
+  publicId: "req-41",
   status: "PENDING",
   observations: null,
   requestedDueDate: null,

@@ -349,10 +349,10 @@ function VisitRow({ visit }: { visit: PortalVisit }) {
     </>
   );
 
-  const info = visit.sourceRequestId ? (
+  const info = visit.sourceRequestPublicId ? (
     <Link
       to="/requests/$id"
-      params={{ id: String(visit.sourceRequestId) }}
+      params={{ id: visit.sourceRequestPublicId }}
       className="hover:bg-muted/60 flex items-center justify-between gap-3 rounded-lg p-2 transition-colors"
     >
       {body}

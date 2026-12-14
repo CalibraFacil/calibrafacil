@@ -11,6 +11,7 @@ import {
 function request(id: number, submittedAt: string): PedidoRequest {
   return {
     id,
+    publicId: `req-${id}`,
     status: "PENDING",
     observations: null,
     requestedDueDate: null,

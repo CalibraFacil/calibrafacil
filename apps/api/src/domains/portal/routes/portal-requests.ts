@@ -36,6 +36,7 @@ import { withOrg } from "../../../lib/org-context";
 import { submitCalibrationRequest } from "../../visits";
 import { requestActor } from "../../../middleware/request-actor";
 import { requireRouteId } from "../route-id";
+import { isRecordPublicId } from "@calibra-facil/shared/route-identifiers";
 
 function requestAlreadyActive() {
   return invalid(
@@ -132,6 +133,7 @@ mount(
       const requests = await o
         .select({
           id: calibrationRequest.id,
+          publicId: calibrationRequest.publicId,
           organizationId: calibrationRequest.organizationId,
           status: calibrationRequest.status,
           observations: calibrationRequest.observations,
@@ -186,7 +188,9 @@ mount(
   async (c, { params }) => {
     const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
-    const id = requireRouteId(params.id);
+    const requestCondition = isRecordPublicId(params.id)
+      ? eq(calibrationRequest.publicId, params.id)
+      : eq(calibrationRequest.id, requireRouteId(params.id));
 
     const scope = await resolvePortalCustomerScope({
       activeOrgId: member.organizationId,
@@ -201,6 +205,7 @@ mount(
       const [request] = await o
         .select({
           id: calibrationRequest.id,
+          publicId: calibrationRequest.publicId,
           organizationId: calibrationRequest.organizationId,
           status: calibrationRequest.status,
           observations: calibrationRequest.observations,
@@ -226,7 +231,7 @@ mount(
         .innerJoin(customer, eq(calibrationRequest.customerId, customer.id))
         .where(
           and(
-            eq(calibrationRequest.id, id),
+            requestCondition,
             inArray(calibrationRequest.customerId, scope.customerIds),
           ),
         )
@@ -532,6 +537,7 @@ mount(
 
         const results: Array<{
           id: number;
+          publicId: string;
           status: typeof calibrationRequest.$inferSelect.status;
           customerId: number;
           unitId: number;
@@ -569,6 +575,7 @@ mount(
 
           results.push({
             id: createdRequest.id,
+            publicId: createdRequest.publicId,
             status: createdRequest.status,
             customerId: group.customerId,
             unitId: group.unitId,
