@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import {
   CREATED_AFTER_0118,
+  ORG_ID_UNIQUES_ADDED_AFTER_0118,
   ORGANIZATION_BACKFILL,
   listTenancy,
 } from "@calibra-facil/db/tenancy";
@@ -25,9 +26,14 @@ const MIGRATION = readFileSync(
   "utf8",
 );
 
-const TABLES_AT_0118 = listTenancy().filter(
-  (table) => !CREATED_AFTER_0118.includes(table.name),
-);
+const TABLES_AT_0118 = listTenancy()
+  .filter((table) => !CREATED_AFTER_0118.includes(table.name))
+  .map((table) => ({
+    ...table,
+    orgIdUniques: table.orgIdUniques.filter(
+      (unique) => !ORG_ID_UNIQUES_ADDED_AFTER_0118.includes(unique.name),
+    ),
+  }));
 
 const baseUrl = inject("testDbBaseUrl");
 const workerUrl = process.env.DATABASE_URL;

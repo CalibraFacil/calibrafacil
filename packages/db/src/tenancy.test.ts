@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   COMPOSITE_KEYS_ADDED_AFTER_0118,
   CREATED_AFTER_0118,
+  ORG_ID_UNIQUES_ADDED_AFTER_0118,
   GLOBAL_TABLES,
   ORGANIZATION_BACKFILL,
   TENANT_COLUMNS,
@@ -355,23 +356,23 @@ describe("REQ-ORG-3: composite (organization_id, parent_id) keys", () => {
         /\('([a-z_]+)', '([a-z_]+)', '([a-z_]+_id_org_uidx)'\)/g,
       ),
     ].map(([, table, orgColumn, name]) => `${name}:${table}.${orgColumn}`);
-    const addedLater = readdirSync(new URL("../drizzle/", import.meta.url))
-      .filter((file) => file.endsWith(".sql") && file > "0118")
-      .flatMap((file) => [
-        ...read(`../drizzle/${file}`).matchAll(
-          /ALTER TABLE "([a-z_]+)" ADD CONSTRAINT "([a-z_]+_id_[a-z_]*org_uidx)" UNIQUE \("id", "([a-z_]+)"\)/g,
-        ),
-      ])
-      .map(([, table, name, orgColumn]) => `${name}:${table}.${orgColumn}`);
-    uniques.push(...addedLater);
     const uniquesFromSchema = listTenancy()
       .filter((table) => !CREATED_AFTER_0118.includes(table.name))
       .flatMap((table) =>
-        table.orgIdUniques.map(
-          (unique) => `${unique.name}:${table.name}.${unique.orgColumn}`,
-        ),
+        table.orgIdUniques
+          .filter(
+            (unique) => !ORG_ID_UNIQUES_ADDED_AFTER_0118.includes(unique.name),
+          )
+          .map((unique) => `${unique.name}:${table.name}.${unique.orgColumn}`),
       );
     expect(uniques.toSorted()).toEqual(uniquesFromSchema.toSorted());
+    const later = readdirSync(new URL("../drizzle/", import.meta.url))
+      .filter((file) => file.endsWith(".sql") && file > "0118")
+      .map((file) => read(`../drizzle/${file}`))
+      .join("\n");
+    for (const name of ORG_ID_UNIQUES_ADDED_AFTER_0118) {
+      expect(later, name).toContain(`ADD CONSTRAINT "${name}" UNIQUE`);
+    }
   });
 
   it("REQ-ORG-3: the pairing keys are not delete edges of the retention graph", () => {
