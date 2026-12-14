@@ -1,10 +1,8 @@
-import type { ServiceOrderItemType } from "./service-orders";
-
 export const OPTIONAL_QUOTE_ITEM_TYPES = [
   "part",
   "service",
   "external_service",
-] as const satisfies readonly ServiceOrderItemType[];
+] as const;
 
 export type OptionalQuoteItemType = (typeof OPTIONAL_QUOTE_ITEM_TYPES)[number];
 
@@ -13,7 +11,7 @@ export function canBeOptionalQuoteItem(type: string): boolean {
 }
 
 type PricedQuoteLine = {
-  type: ServiceOrderItemType;
+  type: string;
   totalPriceCents: number;
   optional?: boolean | null;
 };
@@ -24,7 +22,7 @@ type IdentifiedQuoteLine = {
   optional?: boolean | null;
 };
 
-const SERVICE_SUBTOTAL_TYPES: ReadonlySet<ServiceOrderItemType> = new Set([
+const SERVICE_SUBTOTAL_TYPES: ReadonlySet<string> = new Set([
   "service",
   "external_service",
   "other",
