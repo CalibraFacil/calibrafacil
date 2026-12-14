@@ -22,22 +22,32 @@ function deferred<T>(): Deferred<T> {
   return { promise, resolve, reject };
 }
 
-const ORG_A = {
-  id: "org-a",
+const ACCESS_A = {
+  id: 11,
   name: "Cliente A",
-  slug: "a",
-  logo: null,
-  type: "CLIENT",
-  createdAt: "2026-01-01T00:00:00.000Z",
-  memberRole: "CLIENT_ADMIN",
   kind: "unit",
+  labOrganizationId: "lab-1",
+  labName: "Laboratório Um",
+  labLogo: null,
+  labTimeZone: "America/Sao_Paulo",
+  active: false,
 };
-const ORG_B = { ...ORG_A, id: "org-b", name: "Cliente B", slug: "b" };
+const ACCESS_B = { ...ACCESS_A, id: 12, name: "Cliente B" };
 
-function sessionFor(userId: string, activeOrganizationId: string | null) {
+function withActive(
+  accesses: Array<typeof ACCESS_A>,
+  activeId: number | null,
+): Array<typeof ACCESS_A> {
+  return accesses.map((access) => ({
+    ...access,
+    active: access.id === activeId,
+  }));
+}
+
+function sessionFor(userId: string, activeAccessId: number | null) {
   return {
     user: { id: userId, name: "Ana" },
-    session: { id: `s-${userId}`, activeOrganizationId },
+    session: { id: `s-${userId}`, activeAccessId },
   };
 }
 
@@ -61,10 +71,10 @@ describe("portal startup", () => {
   const fetchMock = vi.fn();
   let queryClient: QueryClient;
   let sessionRead: Deferred<{ data: Session | null }>;
-  let organizationsRead: Deferred<Response>;
+  let accessesRead: Deferred<Response>;
   let brandingRead: Deferred<Response>;
   let readSession: Mock<() => Promise<{ data: Session | null }>>;
-  let setActiveOrganization: Mock<(organizationId: string) => Promise<unknown>>;
+  let setActiveAccess: Mock<(accessId: number) => Promise<unknown>>;
 
   function requestedUrls() {
     return fetchMock.mock.calls.map(([url]) => String(url));
@@ -75,15 +85,15 @@ describe("portal startup", () => {
       defaultOptions: { queries: { retry: false } },
     });
     sessionRead = deferred();
-    organizationsRead = deferred();
+    accessesRead = deferred();
     brandingRead = deferred();
     readSession = vi.fn(() => sessionRead.promise);
-    setActiveOrganization = vi.fn(async () => undefined);
+    setActiveAccess = vi.fn(async () => undefined);
     fetchMock.mockReset();
     fetchMock.mockImplementation((url: unknown) => {
       const target = String(url);
-      if (target.includes("/api/portal/organizations")) {
-        return organizationsRead.promise;
+      if (target.includes("/api/portal/accesses")) {
+        return accessesRead.promise;
       }
       if (target.includes("/api/portal/branding")) return brandingRead.promise;
       return Promise.reject(new Error(`unexpected request ${target}`));
@@ -99,130 +109,166 @@ describe("portal startup", () => {
     return loadPortalStartup({
       queryClient,
       readSession,
-      setActiveOrganization,
+      setActiveAccess,
       storage,
     });
   }
 
-  it("REQ-PORTAL-START-001: session, organizations and branding are requested concurrently", async () => {
+  it("REQ-PORTAL-START-001: session, accesses and branding are requested concurrently", async () => {
     const result = start();
 
     expect(readSession).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => {
       const urls = requestedUrls();
-      expect(
-        urls.some((url) => url.includes("/api/portal/organizations")),
-      ).toBe(true);
+      expect(urls.some((url) => url.includes("/api/portal/accesses"))).toBe(
+        true,
+      );
       expect(urls.some((url) => url.includes("/api/portal/branding"))).toBe(
         true,
       );
     });
-    expect(setActiveOrganization).not.toHaveBeenCalled();
+    expect(setActiveAccess).not.toHaveBeenCalled();
 
-    organizationsRead.resolve(jsonResponse([ORG_A, ORG_B]));
-    sessionRead.resolve({ data: sessionFor("u1", "org-a") });
+    accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 11)));
+    sessionRead.resolve({ data: sessionFor("u1", 11) });
 
     const startup = await result;
     expect(startup.status).toBe("ready");
     if (startup.status !== "ready") return;
-    expect(startup.organizationId).toBe("org-a");
-    expect(startup.organizations.map((org) => org.id)).toEqual([
-      "org-a",
-      "org-b",
-    ]);
+    expect(startup.accessId).toBe(11);
+    expect(startup.accesses.map((access) => access.id)).toEqual([11, 12]);
   });
 
-  it("REQ-PORTAL-START-002: when the session already points at the target organization no extra request is made", async () => {
-    const result = start();
-    organizationsRead.resolve(jsonResponse([ORG_A, ORG_B]));
-    sessionRead.resolve({ data: sessionFor("u1", "org-a") });
-    await result;
+  it("REQ-PORTAL-START-002: when the active access is already the target no extra request is made", async () => {
+    const storage = memoryStorage();
+    const result = start(storage);
+    accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 12)));
+    sessionRead.resolve({ data: sessionFor("u1", 12) });
+    const startup = await result;
 
-    expect(setActiveOrganization).not.toHaveBeenCalled();
+    expect(setActiveAccess).not.toHaveBeenCalled();
     expect(requestedUrls()).toHaveLength(2);
+    expect(startup.status === "ready" && startup.accessId).toBe(12);
+    expect(storage.getItem("portal-active-org")).toBe("12");
   });
 
-  it("REQ-PORTAL-START-003: a mismatched active organization is switched exactly once, after session and organizations settle", async () => {
+  it("REQ-PORTAL-START-003: with no active access the first one is activated exactly once, after session and accesses settle", async () => {
     const storage = memoryStorage();
     const switched = deferred<undefined>();
-    setActiveOrganization.mockImplementation(() => switched.promise);
+    setActiveAccess.mockImplementation(() => switched.promise);
 
     const result = start(storage);
-    organizationsRead.resolve(jsonResponse([ORG_A, ORG_B]));
+    accessesRead.resolve(jsonResponse([ACCESS_A, ACCESS_B]));
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(setActiveOrganization).not.toHaveBeenCalled();
+    expect(setActiveAccess).not.toHaveBeenCalled();
 
     sessionRead.resolve({ data: sessionFor("u1", null) });
-    await vi.waitFor(() =>
-      expect(setActiveOrganization).toHaveBeenCalledWith("org-a"),
-    );
-    expect(setActiveOrganization).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(setActiveAccess).toHaveBeenCalledWith(11));
+    expect(setActiveAccess).toHaveBeenCalledTimes(1);
 
     switched.resolve(undefined);
     const startup = await result;
-    expect(startup.status === "ready" && startup.organizationId).toBe("org-a");
-    expect(storage.getItem("portal-active-org")).toBe("org-a");
+    expect(startup.status === "ready" && startup.accessId).toBe(11);
+    expect(
+      startup.status === "ready" &&
+        startup.accesses.find((access) => access.active)?.id,
+    ).toBe(11);
+    expect(storage.getItem("portal-active-org")).toBe("11");
   });
 
-  it("REQ-PORTAL-START-004: the stored organization preference wins over the session's active one", async () => {
-    const result = start(memoryStorage({ "portal-active-org": "org-b" }));
-    organizationsRead.resolve(jsonResponse([ORG_A, ORG_B]));
-    sessionRead.resolve({ data: sessionFor("u1", "org-a") });
+  it("REQ-PORTAL-START-004: the stored access preference wins over the active one", async () => {
+    const result = start(memoryStorage({ "portal-active-org": "12" }));
+    accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 11)));
+    sessionRead.resolve({ data: sessionFor("u1", 11) });
 
     const startup = await result;
-    expect(setActiveOrganization).toHaveBeenCalledWith("org-b");
-    expect(startup.status === "ready" && startup.organizationId).toBe("org-b");
+    expect(setActiveAccess).toHaveBeenCalledWith(12);
+    expect(startup.status === "ready" && startup.accessId).toBe(12);
   });
 
-  it("REQ-PORTAL-START-005: a signed-out visitor is reported as signed-out without switching organizations", async () => {
+  it("REQ-PORTAL-START-009: a legacy organization id or an access the person no longer has is ignored", async () => {
+    const legacy = memoryStorage({ "portal-active-org": "org-legacy" });
+    const first = start(legacy);
+    accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 12)));
+    sessionRead.resolve({ data: sessionFor("u1", 12) });
+    const startup = await first;
+
+    expect(setActiveAccess).not.toHaveBeenCalled();
+    expect(startup.status === "ready" && startup.accessId).toBe(12);
+    expect(legacy.getItem("portal-active-org")).toBe("12");
+  });
+
+  it("REQ-PORTAL-START-010: a stored access that is no longer in the list falls back to the active one", async () => {
+    const storage = memoryStorage({ "portal-active-org": "99" });
+    const result = start(storage);
+    accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 12)));
+    sessionRead.resolve({ data: sessionFor("u1", 12) });
+    const startup = await result;
+
+    expect(setActiveAccess).not.toHaveBeenCalled();
+    expect(startup.status === "ready" && startup.accessId).toBe(12);
+    expect(storage.getItem("portal-active-org")).toBe("12");
+  });
+
+  it("REQ-PORTAL-START-011: a person with no access is ready with no access and nothing is stored", async () => {
+    const storage = memoryStorage();
+    const result = start(storage);
+    accessesRead.resolve(jsonResponse([]));
+    sessionRead.resolve({ data: sessionFor("u1", null) });
+    const startup = await result;
+
+    expect(startup.status === "ready" && startup.accessId).toBeNull();
+    expect(setActiveAccess).not.toHaveBeenCalled();
+    expect(storage.getItem("portal-active-org")).toBeNull();
+  });
+
+  it("REQ-PORTAL-START-005: a signed-out visitor is reported as signed-out without switching accesses", async () => {
     const result = start();
-    organizationsRead.resolve(jsonResponse({ error: "unauthorized" }, 401));
+    accessesRead.resolve(jsonResponse({ error: "unauthorized" }, 401));
     sessionRead.resolve({ data: null });
 
     const startup = await result;
     expect(startup.status).toBe("signed-out");
-    expect(setActiveOrganization).not.toHaveBeenCalled();
+    expect(setActiveAccess).not.toHaveBeenCalled();
   });
 
-  it("REQ-PORTAL-START-006: an organizations failure for a signed-in user surfaces instead of rendering the wrong org", async () => {
+  it("REQ-PORTAL-START-006: an accesses failure for a signed-in person surfaces instead of rendering the wrong customer", async () => {
     const result = start();
-    organizationsRead.resolve(jsonResponse({ error: "boom" }, 500));
-    sessionRead.resolve({ data: sessionFor("u1", "org-a") });
+    accessesRead.resolve(jsonResponse({ error: "boom" }, 500));
+    sessionRead.resolve({ data: sessionFor("u1", 11) });
 
     await expect(result).rejects.toThrow();
-    expect(setActiveOrganization).not.toHaveBeenCalled();
+    expect(setActiveAccess).not.toHaveBeenCalled();
   });
 
-  it("REQ-PORTAL-START-007: a different user signing in never sees the previous user's cached organizations", async () => {
+  it("REQ-PORTAL-START-007: a different person signing in never sees the previous person's cached accesses", async () => {
     const first = start();
-    organizationsRead.resolve(jsonResponse([ORG_A]));
-    sessionRead.resolve({ data: sessionFor("u1", "org-a") });
+    accessesRead.resolve(jsonResponse(withActive([ACCESS_A], 11)));
+    sessionRead.resolve({ data: sessionFor("u1", 11) });
     await first;
 
     sessionRead = deferred();
-    organizationsRead = deferred();
+    accessesRead = deferred();
     brandingRead = deferred();
     const second = start();
-    sessionRead.resolve({ data: sessionFor("u2", "org-b") });
+    sessionRead.resolve({ data: sessionFor("u2", 12) });
     await vi.waitFor(() =>
       expect(
-        requestedUrls().filter((url) =>
-          url.includes("/api/portal/organizations"),
-        ).length,
+        requestedUrls().filter((url) => url.includes("/api/portal/accesses"))
+          .length,
       ).toBeGreaterThanOrEqual(2),
     );
-    organizationsRead.resolve(jsonResponse([ORG_B]));
+    const onlyB = withActive([ACCESS_B], 12);
+    accessesRead.resolve(jsonResponse(onlyB));
 
     const startup = await second;
-    expect(startup.status === "ready" && startup.organizations).toEqual([
-      ORG_B,
-    ]);
+    expect(startup.status === "ready" && startup.accesses).toEqual(onlyB);
   });
 });
 
 describe("portal session parsing", () => {
   it("REQ-PORTAL-START-008: accepts a Better Auth session and rejects anything that is not one", () => {
-    expect(parsePortalSession(sessionFor("u1", "org-a"))?.user.id).toBe("u1");
+    expect(parsePortalSession(sessionFor("u1", 11))?.user.id).toBe("u1");
     expect(parsePortalSession({ user: { id: "u1" } })?.user.id).toBe("u1");
     expect(parsePortalSession(null)).toBeNull();
     expect(parsePortalSession({ user: { id: 7 } })).toBeNull();

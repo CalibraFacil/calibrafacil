@@ -246,6 +246,10 @@ msgstr "{unreadCount, plural, =0 {0 não lidas} one {# não lida} other {# não 
 msgid "× {amount}"
 msgstr "× {amount}"
 
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "<0>{labName}</0> convidou você para acompanhar os instrumentos e certificados de <1>{targetName}</1>."
+msgstr "<0>{labName}</0> convidou você para acompanhar os instrumentos e certificados de <1>{targetName}</1>."
+
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "44 dígitos"
 msgstr "44 dígitos"
@@ -302,10 +306,6 @@ msgstr "A verificação da assinatura não respondeu. O registro do laboratório
 msgid "A visita de {visitDate} continua marcada até o laboratório aceitar uma nova data. Informe o motivo e até {maxWindows} janelas preferidas."
 msgstr "A visita de {visitDate} continua marcada até o laboratório aceitar uma nova data. Informe o motivo e até {maxWindows} janelas preferidas."
 
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Abra o link que enviamos para concluir o convite."
-msgstr "Abra o link que enviamos para concluir o convite."
-
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Abrir"
 msgstr "Abrir"
@@ -314,9 +314,9 @@ msgstr "Abrir"
 msgid "Abrir o instrumento {assetName}"
 msgstr "Abrir o instrumento {assetName}"
 
-#: apps/portal/src/features/shell/portal-layout.tsx
-msgid "Abrir o painel do laboratório"
-msgstr "Abrir o painel do laboratório"
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Abrir o portal"
+msgstr "Abrir o portal"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Abrir verificação"
@@ -327,8 +327,8 @@ msgid "Ação requerida"
 msgstr "Ação requerida"
 
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Aceitando o convite…"
-msgstr "Aceitando o convite…"
+msgid "Aceitar convite"
+msgstr "Aceitar convite"
 
 #: apps/portal/src/features/public-access/code-entry-page.tsx
 msgid "Acessar orçamento"
@@ -365,10 +365,6 @@ msgstr "Acompanha o dispositivo"
 #: apps/portal/src/features/assets/next-action-card.tsx
 msgid "Acompanhar a ordem de serviço"
 msgstr "Acompanhar a ordem de serviço"
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Acompanhe os instrumentos e certificados de <0>{organizationName}</0>. Enviamos um link de acesso para o seu e-mail; não é preciso senha."
-msgstr "Acompanhe os instrumentos e certificados de <0>{organizationName}</0>. Enviamos um link de acesso para o seu e-mail; não é preciso senha."
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Acreditação"
@@ -624,6 +620,10 @@ msgstr "Atualização pendente"
 #: apps/portal/src/features/assets/asset-detail-page.tsx
 msgid "Atualizado em"
 msgstr "Atualizado em"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Atualizamos o acesso ao portal"
+msgstr "Atualizamos o acesso ao portal"
 
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 msgid "Atualizando…"
@@ -1123,6 +1123,10 @@ msgstr "Classe Metrológica (razão R)"
 msgid "Cliente"
 msgstr "Cliente"
 
+#: apps/portal/src/features/shell/portal-access-switcher.tsx
+msgid "Clientes"
+msgstr "Clientes"
+
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Clientes afetados foram notificados?"
 msgstr "Clientes afetados foram notificados?"
@@ -1255,7 +1259,6 @@ msgid "Confira o seu arquivo"
 msgstr "Confira o seu arquivo"
 
 #: apps/portal/src/features/auth/sign-in-page.tsx
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Confira seu e-mail"
 msgstr "Confira seu e-mail"
 
@@ -1314,28 +1317,8 @@ msgid "Convite"
 msgstr "Convite"
 
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Convite aceito com sucesso!"
-msgstr "Convite aceito com sucesso!"
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Convite expirado"
-msgstr "Convite expirado"
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Convite indisponível"
-msgstr "Convite indisponível"
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Convite inválido ou expirado."
-msgstr "Convite inválido ou expirado."
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Convite já utilizado"
-msgstr "Convite já utilizado"
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Convite não encontrado"
-msgstr "Convite não encontrado"
+msgid "Convite aceito"
+msgstr "Convite aceito"
 
 #: apps/portal/src/features/certificates/certificate-actions.tsx
 msgid "Copiado"
@@ -1542,7 +1525,6 @@ msgid "Dúvidas sobre este certificado?"
 msgstr "Dúvidas sobre este certificado?"
 
 #: apps/portal/src/features/auth/sign-in-page.tsx
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
 #: apps/portal/src/features/notifications/preferences-section.tsx
 msgid "E-mail"
 msgstr "E-mail"
@@ -1550,6 +1532,10 @@ msgstr "E-mail"
 #: apps/portal/src/features/notifications/preferences-section.tsx
 msgid "E-mails estão desativados. A coluna E-mail volta a valer quando você reativar o canal acima."
 msgstr "E-mails estão desativados. A coluna E-mail volta a valer quando você reativar o canal acima."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Ele pode ter expirado, sido cancelado ou já ter sido usado. Peça um novo convite ao laboratório."
+msgstr "Ele pode ter expirado, sido cancelado ou já ter sido usado. Peça um novo convite ao laboratório."
 
 #: apps/portal/src/features/requests/requests-page.tsx
 msgid "Em “Todos” aparecem os {MERGED_ROW_CAP} pedidos mais recentes. Filtre por solicitações ou por ordens de serviço para ver os anteriores."
@@ -1704,6 +1690,18 @@ msgstr "Entrar"
 msgid "Entrar no portal"
 msgstr "Entrar no portal"
 
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Entrar para aceitar"
+msgstr "Entrar para aceitar"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Entre com o e-mail que recebeu o convite. Enviamos um link de acesso; não é preciso senha."
+msgstr "Entre com o e-mail que recebeu o convite. Enviamos um link de acesso; não é preciso senha."
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Entre novamente com o seu e-mail; seus clientes e documentos continuam os mesmos."
+msgstr "Entre novamente com o seu e-mail; seus clientes e documentos continuam os mesmos."
+
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Entrega {documentNumber}"
 msgstr "Entrega {documentNumber}"
@@ -1763,7 +1761,6 @@ msgid "Enviar nova solicitação"
 msgstr "Enviar nova solicitação"
 
 #: apps/portal/src/features/auth/sign-in-page.tsx
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Enviar novo link"
 msgstr "Enviar novo link"
 
@@ -1791,10 +1788,6 @@ msgstr "Envio"
 msgid "Envio com nota fiscal"
 msgstr "Envio com nota fiscal"
 
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Erro ao aceitar convite"
-msgstr "Erro ao aceitar convite"
-
 #: apps/portal/src/features/verification/queries.ts
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Erro ao baixar certificado"
@@ -1807,10 +1800,6 @@ msgstr "Erro ao carregar as notificações."
 #: apps/portal/src/features/notifications/preferences-section.tsx
 msgid "Erro ao carregar suas preferências. Recarregue a página."
 msgstr "Erro ao carregar suas preferências. Recarregue a página."
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Erro ao enviar link de acesso"
-msgstr "Erro ao enviar link de acesso"
 
 #: apps/portal/src/features/public-access/public-quote-page.tsx
 msgid "Erro ao enviar resposta."
@@ -1918,16 +1907,12 @@ msgid "Este certificado não tem assinatura digital."
 msgstr "Este certificado não tem assinatura digital."
 
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Este convite é para outro e-mail"
-msgstr "Este convite é para outro e-mail"
+msgid "Este convite foi enviado para outro e-mail"
+msgstr "Este convite foi enviado para outro e-mail"
 
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Este convite expirou. Peça um novo convite ao laboratório."
-msgstr "Este convite expirou. Peça um novo convite ao laboratório."
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Este convite já foi aceito ou cancelado. Se já tem acesso, entre com o seu e-mail."
-msgstr "Este convite já foi aceito ou cancelado. Se já tem acesso, entre com o seu e-mail."
+msgid "Este convite não está mais disponível"
+msgstr "Este convite não está mais disponível"
 
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Este instrumento foi reprovado na condição “como recebido” na calibração <0>{jobIdentifier}</0> ({detectedDate}). Cabe a você, como responsável pelo processo, determinar se resultados de medição anteriores foram afetados e registrar a decisão — este registro é a sua evidência de auditoria."
@@ -1956,6 +1941,10 @@ msgstr "Este link deixa de funcionar."
 #: apps/portal/src/features/public-access/public-quote-page.tsx
 msgid "Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Use o link do e-mail mais recente do laboratório."
 msgstr "Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Use o link do e-mail mais recente do laboratório."
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Este link expirou ou já foi usado"
+msgstr "Este link expirou ou já foi usado"
 
 #: apps/portal/src/features/public-access/public-quote-page.tsx
 msgid "Este orçamento já foi aprovado ou recusado, e o link deixou de dar acesso aos detalhes. Em caso de dúvida, fale com o laboratório."
@@ -2102,10 +2091,6 @@ msgstr "Faixas de pesagem"
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Falha"
 msgstr "Falha"
-
-#: apps/portal/src/routes/_authenticated/route.tsx
-msgid "Falha ao ativar a organização"
-msgstr "Falha ao ativar a organização"
 
 #: apps/portal/src/features/shell/portal-layout.tsx
 msgid "Falha ao atualizar perfil"
@@ -2297,6 +2282,10 @@ msgstr "Informações indisponíveis."
 msgid "Informe o motivo da recusa para o laboratório."
 msgstr "Informe o motivo da recusa para o laboratório."
 
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Informe seu e-mail abaixo para receber um novo link de acesso."
+msgstr "Informe seu e-mail abaixo para receber um novo link de acesso."
+
 #: apps/portal/src/features/shell/portal-layout.tsx
 msgid "Informe seu nome para atualizar o perfil"
 msgstr "Informe seu nome para atualizar o perfil"
@@ -2424,7 +2413,6 @@ msgstr "Justificativa"
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 #: apps/portal/src/features/requests/requests-page.tsx
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
-#: apps/portal/src/features/shell/portal-org-switcher.tsx
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Laboratório"
 msgstr "Laboratório"
@@ -2498,10 +2486,6 @@ msgid "Link de acesso"
 msgstr "Link de acesso"
 
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Link de acesso enviado"
-msgstr "Link de acesso enviado"
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Link de convite incompleto"
 msgstr "Link de convite incompleto"
 
@@ -2520,10 +2504,6 @@ msgstr "Link indisponível"
 #: apps/portal/src/features/auth/magic-link-page.tsx
 msgid "Link inválido"
 msgstr "Link inválido"
-
-#: apps/portal/src/features/auth/sign-in-page.tsx
-msgid "Link inválido ou expirado. Peça um novo link de acesso."
-msgstr "Link inválido ou expirado. Peça um novo link de acesso."
 
 #: apps/portal/src/features/settings/profile-page.tsx
 msgid "Link por e-mail, sem senha"
@@ -2718,9 +2698,13 @@ msgstr "Não confirmada"
 msgid "Não conforme"
 msgstr "Não conforme"
 
+#: apps/portal/src/routes/_authenticated/route.tsx
+msgid "Não foi possível abrir o cliente selecionado."
+msgstr "Não foi possível abrir o cliente selecionado."
+
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Não foi possível aceitar o convite"
-msgstr "Não foi possível aceitar o convite"
+msgid "Não foi possível aceitar o convite. Tente de novo."
+msgstr "Não foi possível aceitar o convite. Tente de novo."
 
 #: apps/portal/src/features/assets/interval-insight-panel.tsx
 msgid "Não foi possível aplicar a sugestão."
@@ -2877,9 +2861,9 @@ msgstr "Não foi possível salvar — tente novamente."
 msgid "Não foi possível solicitar o reagendamento."
 msgstr "Não foi possível solicitar o reagendamento."
 
-#: apps/portal/src/features/shell/portal-org-switcher.tsx
-msgid "Não foi possível trocar de organização."
-msgstr "Não foi possível trocar de organização."
+#: apps/portal/src/features/shell/portal-access-switcher.tsx
+msgid "Não foi possível trocar de cliente."
+msgstr "Não foi possível trocar de cliente."
 
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Não foi possível verificar a integridade da assinatura no momento."
@@ -2920,6 +2904,10 @@ msgstr "Nenhum certificado ainda"
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "Nenhum certificado combina com a busca e os filtros aplicados."
 msgstr "Nenhum certificado combina com a busca e os filtros aplicados."
+
+#: apps/portal/src/features/shell/portal-access-switcher.tsx
+msgid "Nenhum cliente disponível"
+msgstr "Nenhum cliente disponível"
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Nenhum comprovante emitido ainda."
@@ -3009,16 +2997,11 @@ msgstr "Nenhuma notificação"
 msgid "Nenhuma ordem de serviço ainda"
 msgstr "Nenhuma ordem de serviço ainda"
 
-#: apps/portal/src/features/shell/portal-org-switcher.tsx
-msgid "Nenhuma organização encontrada"
-msgstr "Nenhuma organização encontrada"
-
 #: apps/portal/src/features/reliability/reliability-page.tsx
 msgid "Nenhuma reprovação “como recebido” no período."
 msgstr "Nenhuma reprovação “como recebido” no período."
 
 #: apps/portal/src/features/settings/profile-page.tsx
-#: apps/portal/src/features/shell/portal-org-switcher.tsx
 msgid "Nenhuma selecionada"
 msgstr "Nenhuma selecionada"
 
@@ -3157,14 +3140,6 @@ msgstr "O conteúdo deste arquivo não corresponde ao que o laboratório assinou
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "O conteúdo do certificado não foi alterado depois de assinado."
 msgstr "O conteúdo do certificado não foi alterado depois de assinado."
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "O convite foi enviado para {email}, mas você entrou como {sessionEmail}. Saia e entre com o e-mail do convite."
-msgstr "O convite foi enviado para {email}, mas você entrou como {sessionEmail}. Saia e entre com o e-mail do convite."
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
-msgstr "O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
 
 #: apps/portal/src/features/settings/profile-page.tsx
 msgid "O e-mail de acesso é definido pelo laboratório que gerencia o seu convite."
@@ -3732,13 +3707,9 @@ msgstr "portal"
 
 #: apps/portal/src/features/auth/sign-in-page.tsx
 #: apps/portal/src/features/settings/profile-page.tsx
-#: apps/portal/src/features/shell/portal-org-switcher.tsx
+#: apps/portal/src/features/shell/portal-access-switcher.tsx
 msgid "Portal do cliente"
 msgstr "Portal do cliente"
-
-#: apps/portal/src/features/shell/portal-org-switcher.tsx
-msgid "Portal do Cliente"
-msgstr "Portal do Cliente"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Portaria"
@@ -3936,7 +3907,6 @@ msgid "Recalibração recomendada após o reparo."
 msgstr "Recalibração recomendada após o reparo."
 
 #: apps/portal/src/features/auth/sign-in-page.tsx
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Receber link de acesso"
 msgstr "Receber link de acesso"
 
@@ -4217,6 +4187,10 @@ msgstr "Sair"
 msgid "Sair do portal"
 msgstr "Sair do portal"
 
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Sair e trocar de e-mail"
+msgstr "Sair e trocar de e-mail"
+
 #: apps/portal/src/features/assets/interval-editor-panel.tsx
 msgid "Salvando…"
 msgstr "Salvando…"
@@ -4242,9 +4216,9 @@ msgstr "selecionado"
 msgid "Selecionados"
 msgstr "Selecionados"
 
-#: apps/portal/src/features/shell/portal-org-switcher.tsx
-msgid "Selecionar organização"
-msgstr "Selecionar organização"
+#: apps/portal/src/features/shell/portal-access-switcher.tsx
+msgid "Selecionar cliente"
+msgstr "Selecionar cliente"
 
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Selecione a decisão"
@@ -4402,14 +4376,6 @@ msgstr "Situação atual: {statusLabel}"
 msgid "Situação desconhecida"
 msgstr "Situação desconhecida"
 
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Só um instante: estamos conferindo o seu acesso."
-msgstr "Só um instante: estamos conferindo o seu acesso."
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Só um instante: estamos liberando o seu acesso."
-msgstr "Só um instante: estamos liberando o seu acesso."
-
 #: apps/portal/src/features/requests/request-detail-page.tsx
 #: apps/portal/src/features/requests/requests-page.tsx
 #: apps/portal/src/lib/route-registry.ts
@@ -4497,10 +4463,6 @@ msgstr "Solicitar reagendamento"
 #: apps/portal/src/lib/status-labels.ts
 msgid "Status desconhecido ({status})"
 msgstr "Status desconhecido ({status})"
-
-#: apps/portal/src/features/shell/portal-layout.tsx
-msgid "Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório."
-msgstr "Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório."
 
 #: apps/portal/src/features/settings/layout.tsx
 msgid "Sua conta, a aparência do portal e como você recebe os avisos do laboratório."
@@ -5007,10 +4969,6 @@ msgstr "Verificando assinatura…"
 msgid "Verificando o certificado"
 msgstr "Verificando o certificado"
 
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Verificando o convite…"
-msgstr "Verificando o convite…"
-
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 msgid "Verificando o que precisa de você"
 msgstr "Verificando o que precisa de você"
@@ -5070,6 +5028,10 @@ msgstr "Você"
 msgid "Você define com que frequência este instrumento deve ser recalibrado — o laboratório não atribui periodicidade."
 msgstr "Você define com que frequência este instrumento deve ser recalibrado — o laboratório não atribui periodicidade."
 
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Você entrou com um e-mail diferente do convidado. Saia e entre com o e-mail que recebeu o convite."
+msgstr "Você entrou com um e-mail diferente do convidado. Saia e entre com o e-mail que recebeu o convite."
+
 #: apps/portal/src/components/query-error-alert.tsx
 msgid "Você está vendo as últimas informações carregadas."
 msgstr "Você está vendo as últimas informações carregadas."
@@ -5078,17 +5040,9 @@ msgstr "Você está vendo as últimas informações carregadas."
 msgid "Você foi convidado para o portal"
 msgstr "Você foi convidado para o portal"
 
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Você já é membro desta organização!"
-msgstr "Você já é membro desta organização!"
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Você já faz parte desta empresa no portal. Abrindo o painel…"
-msgstr "Você já faz parte desta empresa no portal. Abrindo o painel…"
-
-#: apps/portal/src/features/invitations/accept-invite-page.tsx
-msgid "Você já tem acesso"
-msgstr "Você já tem acesso"
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Você não tem acesso ativo a nenhum cliente no portal. Peça um novo convite ao laboratório."
+msgstr "Você não tem acesso ativo a nenhum cliente no portal. Peça um novo convite ao laboratório."
 
 #: apps/portal/src/features/auth/sign-in-page.tsx
 msgid "voce@empresa.com.br"

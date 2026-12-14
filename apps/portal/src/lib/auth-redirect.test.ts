@@ -30,6 +30,12 @@ describe("sanitizePortalRedirect", () => {
     },
   );
 
+  it("keeps an invitation link, so signing in from it comes back to accept it", () => {
+    expect(sanitizePortalRedirect("/accept-invite?token=inv-1")).toBe(
+      "/accept-invite?token=inv-1",
+    );
+  });
+
   it("falls back for other origins, blocked and unknown paths", () => {
     expect(sanitizePortalRedirect(undefined)).toBe("/");
     expect(sanitizePortalRedirect("//evil.example/assets")).toBe("/");

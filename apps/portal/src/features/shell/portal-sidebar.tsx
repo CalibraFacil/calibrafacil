@@ -3,7 +3,7 @@ import { msg } from "@lingui/core/macro";
 import { Link, useLocation } from "@tanstack/react-router";
 import { BookOpenIcon, SettingsIcon } from "lucide-react";
 
-import { PortalOrgSwitcher } from "./portal-org-switcher";
+import { PortalAccessSwitcher } from "./portal-access-switcher";
 import { PortalNavMain } from "./portal-nav-main";
 import { PortalNavUser } from "./portal-nav-user";
 
@@ -38,7 +38,7 @@ export function PortalSidebar() {
   return (
     <Sidebar variant="inset" collapsible="icon">
       <SidebarHeader>
-        <PortalOrgSwitcher />
+        <PortalAccessSwitcher />
       </SidebarHeader>
       <SidebarContent>
         <PortalNavMain />

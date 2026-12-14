@@ -120,7 +120,7 @@ describe("portal route registry", () => {
   });
 
   describe("sign-in redirect prefixes", () => {
-    it("are the signed-in routes, not the public ones", () => {
+    it("are the signed-in routes and the invitation, not the other public ones", () => {
       const prefixes = portalRedirectPrefixes();
 
       expect(prefixes).toEqual(
@@ -132,13 +132,13 @@ describe("portal route registry", () => {
           "/out-of-tolerance",
           "/notifications",
           "/settings",
+          "/accept-invite",
         ]),
       );
       for (const publicPrefix of [
         "/sign-in",
         "/v",
         "/magic-link",
-        "/accept-invite",
         "/access-code",
         "/service-order-access",
       ]) {

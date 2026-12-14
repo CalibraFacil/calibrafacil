@@ -4,12 +4,10 @@ import {
 } from "@calibra-facil/shared/calendar-date";
 
 export function applyPortalLabTimeZone(
-  organizations: ReadonlyArray<{ id: string; labTimeZone?: string | null }>,
-  activeOrganizationId: string | null,
+  accesses: ReadonlyArray<{ id: number; labTimeZone?: string | null }>,
+  activeAccessId: number | null,
 ): string {
-  const active = organizations.find(
-    (organization) => organization.id === activeOrganizationId,
-  );
+  const active = accesses.find((access) => access.id === activeAccessId);
   setLabTimeZone(active?.labTimeZone);
   return labTimeZone();
 }

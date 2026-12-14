@@ -1,22 +1,26 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { PortalOrganizationsResponse } from "@calibra-facil/contracts/portal-client";
+import type { PortalAccessesResponse } from "@calibra-facil/contracts/portal-client";
 
 import { prefetchBranding } from "@/features/branding/queries";
 
 import { portalApi } from "@/lib/portal-api";
-import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
 import { isRecord } from "@calibra-facil/shared/record";
+import {
+  browserAccessStorage,
+  readStoredAccessId,
+  storeActiveAccessId,
+  type AccessStorage,
+} from "@/lib/portal-access-storage";
 import { portalPublicKeys } from "@/lib/portal-keys";
 
-export type PortalOrganization = PortalOrganizationsResponse[number];
+export type PortalAccess = PortalAccessesResponse[number];
 
-export function portalOrganizationsQueryOptions() {
+export function portalAccessesQueryOptions() {
   return queryOptions({
-    queryKey: portalPublicKeys.organizations,
-    queryFn: (): Promise<Array<PortalOrganization>> =>
-      portalApi.shell.organizations(),
+    queryKey: portalPublicKeys.accesses,
+    queryFn: (): Promise<Array<PortalAccess>> => portalApi.shell.accesses(),
   });
 }
 
@@ -41,8 +45,8 @@ export function parsePortalSession(value: unknown): PortalSessionData | null {
 type StartupDependencies = {
   queryClient: QueryClient;
   readSession: () => Promise<{ data: PortalSessionData | null }>;
-  setActiveOrganization: (organizationId: string) => Promise<unknown>;
-  storage?: Pick<Storage, "getItem" | "setItem">;
+  setActiveAccess: (accessId: number) => Promise<unknown>;
+  storage?: AccessStorage;
 };
 
 export type PortalStartup =
@@ -50,18 +54,14 @@ export type PortalStartup =
   | {
       status: "ready";
       session: PortalSessionData;
-      organizations: Array<PortalOrganization>;
-      organizationId: string | null;
+      accesses: Array<PortalAccess>;
+      accessId: number | null;
     };
 
-function readActiveOrganizationId(session: unknown): string | null {
-  if (!isRecord(session) || !isRecord(session.session)) return null;
-  const id = session.session.activeOrganizationId;
-  return typeof id === "string" && id ? id : null;
-}
-
-function getBrowserStorage(): Pick<Storage, "getItem" | "setItem"> | null {
-  return typeof window === "undefined" ? null : window.localStorage;
+function readSessionAccessId(session: PortalSessionData): number | null {
+  if (!isRecord(session.session)) return null;
+  const id = session.session.activeAccessId;
+  return typeof id === "number" && Number.isInteger(id) ? id : null;
 }
 
 const lastUserByClient = new WeakMap<QueryClient, string>();
@@ -69,56 +69,62 @@ const lastUserByClient = new WeakMap<QueryClient, string>();
 export async function loadPortalStartup({
   queryClient,
   readSession,
-  setActiveOrganization,
-  storage = getBrowserStorage() ?? undefined,
+  setActiveAccess,
+  storage = browserAccessStorage() ?? undefined,
 }: StartupDependencies): Promise<PortalStartup> {
   const sessionRead = readSession();
-  const organizationsRead = queryClient.ensureQueryData(
-    portalOrganizationsQueryOptions(),
+  const accessesRead = queryClient.ensureQueryData(
+    portalAccessesQueryOptions(),
   );
   void prefetchBranding(queryClient);
 
-  const [sessionResult, organizationsResult] = await Promise.allSettled([
+  const [sessionResult, accessesResult] = await Promise.allSettled([
     sessionRead,
-    organizationsRead,
+    accessesRead,
   ]);
 
   if (sessionResult.status === "rejected") throw sessionResult.reason;
   const session = sessionResult.value.data;
   if (!session) return { status: "signed-out" };
-  if (organizationsResult.status === "rejected") {
-    throw organizationsResult.reason;
+  if (accessesResult.status === "rejected") {
+    throw accessesResult.reason;
   }
 
-  let organizations = organizationsResult.value;
+  let accesses = accessesResult.value;
 
   const previousUserId = lastUserByClient.get(queryClient);
   lastUserByClient.set(queryClient, session.user.id);
   if (previousUserId !== undefined && previousUserId !== session.user.id) {
     queryClient.clear();
-    organizations = await queryClient.fetchQuery(
-      portalOrganizationsQueryOptions(),
-    );
+    accesses = await queryClient.fetchQuery(portalAccessesQueryOptions());
     void prefetchBranding(queryClient);
   }
 
-  const storedId = storage?.getItem(PORTAL_ORG_KEY) ?? null;
-  const activeId = readActiveOrganizationId(session);
+  const storedId = readStoredAccessId(storage ?? null);
+  const sessionAccessId = readSessionAccessId(session);
   const target =
-    organizations.find((org) => org.id === storedId) ??
-    organizations.find((org) => org.id === activeId) ??
-    organizations[0] ??
+    accesses.find((access) => access.id === storedId) ??
+    accesses.find((access) => access.active) ??
+    accesses.find((access) => access.id === sessionAccessId) ??
+    accesses[0] ??
     null;
 
+  const activeId =
+    accesses.find((access) => access.active)?.id ?? sessionAccessId;
   if (target && target.id !== activeId) {
-    await setActiveOrganization(target.id);
+    await setActiveAccess(target.id);
+    accesses = accesses.map((access) => ({
+      ...access,
+      active: access.id === target.id,
+    }));
+    queryClient.setQueryData(portalAccessesQueryOptions().queryKey, accesses);
   }
-  if (target) storage?.setItem(PORTAL_ORG_KEY, target.id);
+  if (target) storeActiveAccessId(target.id, storage ?? null);
 
   return {
     status: "ready",
     session,
-    organizations,
-    organizationId: target?.id ?? null,
+    accesses,
+    accessId: target?.id ?? null,
   };
 }
