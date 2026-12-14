@@ -10,14 +10,14 @@ database and object store. The variables mentioned are in the
 
 ## The pieces
 
-| Component      | Requirement                                                                           |
-| :------------- | :------------------------------------------------------------------------------------ |
-| API and worker | [Bun](https://bun.sh) 1.x (the repository pins the version in `.bun-version`)         |
-| Web apps       | Static hosting for `apps/web` and `apps/portal`, with SPA fallback to `index.html`    |
+| Component      | Requirement                                                                                        |
+| :------------- | :------------------------------------------------------------------------------------------------- |
+| API and worker | [Bun](https://bun.sh) 1.x (the repository pins the version in `.bun-version`)                      |
+| Web apps       | Static hosting for `apps/web` and `apps/portal`, with SPA fallback to `index.html`                 |
 | Database       | PostgreSQL 15 or newer, with `pg_trgm` and `unaccent` ([Database and roles](./banco-de-dados.mdx)) |
-| Object storage | Any S3-compatible store (Cloudflare R2, AWS S3, MinIO...), two buckets                |
-| PDF rendering  | [Gotenberg](https://gotenberg.dev) reachable from the API and the worker              |
-| Email          | An SMTP server or a [Resend](https://resend.com) account                              |
+| Object storage | Any S3-compatible store (Cloudflare R2, AWS S3, MinIO...), two buckets                             |
+| PDF rendering  | [Gotenberg](https://gotenberg.dev) reachable from the API and the worker                           |
+| Email          | An SMTP server or a [Resend](https://resend.com) account                                           |
 
 ## Addresses
 
@@ -27,11 +27,11 @@ origin, and there is no CORS.
 
 The API can also have a host of its own:
 
-| Host                 | Serves                                                                        |
-| :------------------- | :---------------------------------------------------------------------------- |
-| `app.example.com`    | The lab app (`apps/web`)                                                      |
+| Host                 | Serves                                                                           |
+| :------------------- | :------------------------------------------------------------------------------- |
+| `app.example.com`    | The lab app (`apps/web`)                                                         |
 | `portal.example.com` | The customer portal (`apps/portal`), including the `/v/:token` verification page |
-| `api.example.com`    | The API (`apps/api`), when it is not under `/api`                             |
+| `api.example.com`    | The API (`apps/api`), when it is not under `/api`                                |
 
 In that case set `AUTH_COOKIE_DOMAIN` (e.g. `.example.com`) so the session cookie works across the
 subdomains, and build the frontends with `VITE_API_URL=https://api.example.com`.
@@ -161,23 +161,23 @@ them:
 */30 * * * * curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://api.example.com/api/cron/queue-backstop
 ```
 
-| Job                          | Schedule (UTC) | What it does                                                         |
-| :--------------------------- | :------------- | :------------------------------------------------------------------- |
-| `integrations`               | `*/30 * * * *` | Scheduled integration syncs                                          |
-| `service-order-emails`       | `*/30 * * * *` | Pending service-order emails                                         |
-| `oot-emails`                 | `*/30 * * * *` | Out-of-tolerance notices                                             |
-| `queue-backstop`             | `*/30 * * * *` | Recovers abandoned queue jobs and certificates stuck in generation   |
-| `automatic-send`             | `*/5 * * * *`  | Automatic send after a certificate is approved                       |
-| `spc-recompute`              | `0 3 * * *`    | Recomputes the control charts                                        |
+| Job                          | Schedule (UTC) | What it does                                                                                      |
+| :--------------------------- | :------------- | :------------------------------------------------------------------------------------------------ |
+| `integrations`               | `*/30 * * * *` | Scheduled integration syncs                                                                       |
+| `service-order-emails`       | `*/30 * * * *` | Pending service-order emails                                                                      |
+| `oot-emails`                 | `*/30 * * * *` | Out-of-tolerance notices                                                                          |
+| `queue-backstop`             | `*/30 * * * *` | Recovers abandoned queue jobs and certificates stuck in generation                                |
+| `automatic-send`             | `*/5 * * * *`  | Automatic send after a certificate is approved                                                    |
+| `spc-recompute`              | `0 3 * * *`    | Recomputes the control charts                                                                     |
 | `portal-domain-reverify`     | `15 3 * * *`   | Re-checks the portal custom domains; deactivates one whose TXT record has been missing for 3 days |
-| `email-domain-health`        | `30 3 * * *`   | Checks the labs' sending domains                                     |
-| `approval-effects-reconcile` | `45 3 * * *`   | Completes missing effects of approvals from the last 30 days         |
-| `sync-change-log-purge`      | `15 4 * * *`   | Trims the desktop change log                                         |
-| `audit-chain-verify`         | `45 4 * * *`   | Verifies the audit trails' hash chains                               |
-| `auth-maintenance`           | `30 4 * * 1`   | Authentication housekeeping                                          |
-| `records-purge`              | `0 5 * * 0`    | Purges deleted labs (off by default)                                 |
-| `certificate-drift`          | `0 6 * * *`    | Flags PDFs whose bytes differ from what was issued                   |
-| `scheduled-emails`           | `0 * * * *`    | Due reminders and the portal digest, at each lab's local hour        |
+| `email-domain-health`        | `30 3 * * *`   | Checks the labs' sending domains                                                                  |
+| `approval-effects-reconcile` | `45 3 * * *`   | Completes missing effects of approvals from the last 30 days                                      |
+| `sync-change-log-purge`      | `15 4 * * *`   | Trims the desktop change log                                                                      |
+| `audit-chain-verify`         | `45 4 * * *`   | Verifies the audit trails' hash chains                                                            |
+| `auth-maintenance`           | `30 4 * * 1`   | Authentication housekeeping                                                                       |
+| `records-purge`              | `0 5 * * 0`    | Purges deleted labs (off by default)                                                              |
+| `certificate-drift`          | `0 6 * * *`    | Flags PDFs whose bytes differ from what was issued                                                |
+| `scheduled-emails`           | `0 * * * *`    | Due reminders and the portal digest, at each lab's local hour                                     |
 
 `scheduled-emails` runs every hour and sends, for each laboratory, what its local clock has
 reached: the reminders at 05:00 and the portal digest at 06:00. Each send is recorded per
@@ -210,8 +210,7 @@ docker build -f Dockerfile.static --build-arg APP_NAME=portal -t calibrafacil-po
 - `Dockerfile.api`: the API, on port 3000. `bun src/cli/init.ts` and `bun src/cli/create-lab.ts`
   run from the same image.
 - `Dockerfile.worker`: the worker, for `BACKGROUND_JOBS_MODE=queue`.
-- `Dockerfile.static`: the lab app (`APP_NAME=web`) or the portal (`APP_NAME=portal`), on port
-  8080. `--build-arg VITE_API_URL=...` bakes in the API's address; leave it out when a proxy serves
+- `Dockerfile.static`: the lab app (`APP_NAME=web`) or the portal (`APP_NAME=portal`), on port 8080. `--build-arg VITE_API_URL=...` bakes in the API's address; leave it out when a proxy serves
   the API under `/api`. The server sets cache headers only: security headers come from your proxy.
 
 The published images (`ghcr.io/calibrafacil/calibrafacil-*`) are these same images, prebuilt; see
