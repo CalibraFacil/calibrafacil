@@ -24,7 +24,7 @@ const ZONES = [
 ] as const;
 
 const MIGRATION = new URL(
-  "../../../../../../packages/db/drizzle/0147_organization_time_zone.sql",
+  "../../../../../../packages/db/drizzle/0149_organization_time_zone.sql",
   import.meta.url,
 );
 
@@ -162,7 +162,7 @@ describe("days a person picks", () => {
     },
   );
 
-  it("REQ-DAY-4: migration 0147 keeps the day every São Paulo row named", async () => {
+  it("REQ-DAY-4: migration 0149 keeps the day every São Paulo row named", async () => {
     const lab = await seedOrg({ orgId: "lab-day-mig", role: "admin" });
     await db.execute(
       sql.raw(
