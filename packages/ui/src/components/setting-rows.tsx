@@ -185,7 +185,14 @@ export function SettingsEntry({
         <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-medium text-sm">{title}</span>
+        <span
+          className={cn(
+            "block font-medium text-sm",
+            locked && "text-muted-foreground",
+          )}
+        >
+          {title}
+        </span>
         {description ? (
           <span className="block text-pretty text-muted-foreground text-sm">
             {description}
@@ -216,7 +223,7 @@ export function SettingsEntry({
     className: cn(
       "flex min-h-14 min-w-0 items-center gap-3 px-4 py-3 outline-none",
       locked
-        ? "text-muted-foreground"
+        ? "text-muted-foreground [&>[aria-hidden]]:opacity-64"
         : "transition-colors hover:bg-accent/48 focus-visible:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
       className,
     ),

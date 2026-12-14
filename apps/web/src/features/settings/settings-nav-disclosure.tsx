@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
-import { ChevronDownIcon } from 'lucide-react'
-import { useLocation } from '@tanstack/react-router'
+import { ChevronDownIcon, ChevronLeftIcon } from 'lucide-react'
+import { Link, useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -8,15 +8,26 @@ import { cn } from '@calibra-facil/ui/utils'
 
 import { useIsLabManager } from '@/hooks/use-current-role'
 
-import { SettingsNav, currentSettingsPage } from './nav'
+import { SettingsNav, currentSettingsPage, isSettingsHome } from './nav'
 
 export function SettingsNavDisclosure() {
   const pathname = useLocation({ select: (location) => location.pathname })
   const current = currentSettingsPage(pathname, useIsLabManager())
   const [open, setOpen] = useState(false)
 
+  if (isSettingsHome(pathname)) {
+    return <SettingsNav searchOnly className="sm:max-w-xs" />
+  }
+
   return (
     <div className="flex flex-col gap-3">
+      <Link
+        to="/dashboard/settings"
+        className="-ms-1 flex w-fit items-center gap-1 rounded-md px-1 text-muted-foreground text-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+      >
+        <ChevronLeftIcon aria-hidden className="size-4 rtl:rotate-180" />
+        {t`Configurações`}
+      </Link>
       <Button
         type="button"
         variant="outline"

@@ -37,9 +37,11 @@ function isOnPage(pathname: string, to: string) {
 
 export function SettingsNav({
   onNavigate,
+  searchOnly = false,
   className,
 }: {
   onNavigate?: () => void
+  searchOnly?: boolean
   className?: string
 }) {
   const { pathname, hash } = useLocation({
@@ -61,7 +63,7 @@ export function SettingsNav({
   const searching = searchedQuery !== ''
   const results = searching ? searchSettings(query, isLabManager) : []
   const resultGroups = groupSearchResults(results)
-  const atHome = pathname === SETTINGS_HOME || pathname === `${SETTINGS_HOME}/`
+  const atHome = isSettingsHome(pathname)
 
   const visit = () => {
     setQuery('')
@@ -173,7 +175,7 @@ export function SettingsNav({
             {t`Nada encontrado para “${searchedQuery}”.`}
           </p>
         )
-      ) : (
+      ) : searchOnly ? null : (
         <div className="flex flex-col gap-4">
           <Link
             to={SETTINGS_HOME}
@@ -213,7 +215,7 @@ export function SettingsNav({
         </div>
       )}
 
-      {danger && !searching ? (
+      {danger && !searching && !searchOnly ? (
         <div className="border-t pt-2">
           <Link
             to={DANGER_ROUTE}
@@ -273,6 +275,10 @@ function ResultLink({
       {children}
     </Link>
   )
+}
+
+export function isSettingsHome(pathname: string) {
+  return pathname === SETTINGS_HOME || pathname === `${SETTINGS_HOME}/`
 }
 
 export function currentSettingsPage(
