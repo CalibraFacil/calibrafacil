@@ -41,6 +41,7 @@ import { getDashboardBootstrapState } from './dashboard-bootstrap-model'
 import { isFocusRoute } from '@/app/router/focus-route'
 import { applyLabTimeZone } from './lab-time-zone'
 import { useDesktopLabTimeZone } from '@/runtime/desktop-lab-time-zone'
+import { CountryConfirmationPrompt } from './country-confirmation'
 
 export function DashboardLayout() {
   const location = useLocation()
@@ -166,6 +167,7 @@ export function DashboardLayout() {
             </AppShell>
           )}
           <CommandPalette />
+          <CountryConfirmationPrompt />
         </CreateDialogsProvider>
       </CommandPaletteProvider>
     </DashboardContextStateContext.Provider>
