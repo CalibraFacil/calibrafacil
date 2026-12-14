@@ -28,12 +28,19 @@ What each role does, and how the unit role raises permissions, is in
 
 ### The units
 
-The list shows each unit's name and identifier (the *slug*), a **Default** badge on the default
+The list shows each unit's name and identifier (the _slug_), a **Default** badge on the default
 unit, and the state **Active** or **Archived**. Global administrators have these actions:
 
-- **New unit**: enter the name (for example, "Mass laboratory") and select **Create unit**. The
-  identifier is generated from the name. You assign the team to it afterwards.
-- **Rename**: the name changes everywhere in the system, and the identifier stays the same.
+- **New unit**: an editing row opens at the top of the list with the cursor in the field. Type
+  the name (for example, "Mass laboratory") and press **Enter** or select **Create unit**;
+  **Esc** or **Cancel** backs out. The identifier is generated from the name. You assign the
+  team to it afterwards.
+- **Rename**: the row itself turns into the field, with the current name. **Enter** saves and
+  **Esc** cancels. The name changes everywhere in the system, and the identifier stays the
+  same.
+
+![Units list with the editing row open at the top: the field with Mass laboratory, the Cancel and Create unit buttons and the hint Enter creates, Esc cancels](./unidades-editor.en.webp)
+
 - **Archive** and **Reactivate**: an archived unit keeps the records it already had, and you can
   reactivate it whenever you like. **The default unit cannot be archived.**
 
@@ -44,12 +51,12 @@ Anyone who is not a global administrator can read the list but does not see thes
 This appears for people who can manage assignments: global administrators and unit admins. For
 each member, one list per unit sets their role there:
 
-| Unit role | Meaning |
-| :--- | :--- |
-| **No access** | The person does not work in that unit. |
-| **Member** | Works in the unit with the role they have in the laboratory. |
-| **Technician** | Acts as a technician in the unit. |
-| **Unit admin** | Governs the unit. |
+| Unit role      | Meaning                                                      |
+| :------------- | :----------------------------------------------------------- |
+| **No access**  | The person does not work in that unit.                       |
+| **Member**     | Works in the unit with the role they have in the laboratory. |
+| **Technician** | Acts as a technician in the unit.                            |
+| **Unit admin** | Governs the unit.                                            |
 
 After adjusting a member's lists, select **Save assignments**. Owners and administrators show
 **Global access**: unit assignments do not restrict them. A unit admin only sees and assigns

@@ -1,0 +1,74 @@
+---
+title: "Configurações"
+description: "A visão geral das configurações com o valor atual de cada página, a busca que acha uma configuração pelo nome, e o que se salva sozinho e o que pede confirmação."
+---
+
+**Configurações** (o botão **Config.**, ao pé da barra de módulos, ou o atalho **G S**) abre
+numa visão geral: todas as páginas de configuração, agrupadas pelo assunto, cada uma com o
+valor que está valendo agora. Dá para conferir como o laboratório está configurado sem abrir
+página por página.
+
+![Visão geral das configurações: o grupo Conta com Perfil (Ana Administradora), Notificações (No app e por email), Aparência (Claro · Português (Brasil)), Segurança, Autenticação e Passkeys, e o grupo Laboratório com Geral (Moeda: BRL · Selo: Cgcre), Unidades e governança (1 unidade), Membros e convites (3 membros), Ambiente e Escopo acreditado](./configuracoes-visao-geral.webp)
+
+## Os grupos
+
+| Grupo                    | Páginas                                                                                       |
+| :----------------------- | :-------------------------------------------------------------------------------------------- |
+| **Conta**                | Perfil, Notificações, Aparência, Segurança, Autenticação e Passkeys: valem só para você       |
+| **Laboratório**          | Geral (identidade, acreditação, endereço e moeda), Unidades, Membros, Ambiente e Escopo (CMC) |
+| **Certificados**         | Numeração, Assinatura digital, Certificados ICP, Liberação ao cliente e Envio automático      |
+| **Portal e integrações** | Domínio do portal, Domínio de e-mail e Integrações                                            |
+| **Zona de perigo**       | Sair de todos os dispositivos e excluir a organização, sempre por último                      |
+
+À direita de cada linha fica o valor atual: o seu nome, quantos membros e unidades o
+laboratório tem, a moeda e o selo de acreditação, o próximo número de certificado, quantos
+certificados ICP válidos a unidade tem, a política de liberação e as integrações ativas.
+
+## Quem vê o quê
+
+Quem não administra o laboratório vê as páginas do laboratório no mesmo lugar, mais claras e
+sem link, com **Administradores** no lugar do valor. Assim todos sabem o que existe e a quem
+pedir. Nas páginas, o que o seu papel não permite aparece como texto no lugar do controle (por
+exemplo, **Só o proprietário do laboratório**, na zona de perigo).
+
+![O grupo Laboratório visto por uma técnica: Geral, Unidades e governança e Membros e convites mais claros, sem seta, com Administradores à direita](./configuracoes-bloqueadas.webp)
+
+## Buscar uma configuração
+
+O campo **Buscar configuração**, no alto da lista de páginas, acha páginas e também
+configurações individuais: digite **selo**, **cnpj**, **moeda** ou **temperatura**, por
+exemplo. Os resultados aparecem agrupados pela página. **Enter** abre o primeiro resultado e
+**Esc** limpa a busca. Ao abrir uma configuração, a página rola até ela e a linha pisca de leve
+para você achá-la. A busca ignora acentos e maiúsculas e só mostra o que o seu papel pode ver.
+
+![Busca por selo: a página Geral, do grupo Laboratório, e abaixo dela a configuração Acreditação e selo](./configuracoes-busca.webp)
+
+No celular, a visão geral é o próprio menu: a busca fica no alto, e cada página tem um link
+**‹ Configurações** para voltar.
+
+## Salvar
+
+Cada linha tem o rótulo e a explicação à esquerda e o controle à direita: uma chave para ligar
+e desligar, uma lista para escolher, um botão para uma ação, ou um texto quando o valor só
+pode ser lido.
+
+- **Preferências que só valem para você salvam sozinhas**, e um aviso diz o que mudou: o
+  tema (**Tema: Escuro**), o idioma, a foto do perfil e as notificações (**Calibração aprovada:
+  email desligado**).
+- **O que aparece em registros regulados ou no dinheiro do laboratório pede Salvar**: o seu
+  nome, a identificação, a acreditação, o endereço e o responsável técnico do laboratório, a
+  numeração dos certificados, os limites ambientais e as unidades. Uma página com mudanças não
+  salvas avisa antes de você sair dela.
+- **Mudanças com efeito amplo pedem confirmação** além de salvar, como já pediam: a moeda, a
+  política de assinatura, a liberação ao cliente, o envio automático, a guarda de emissão do
+  escopo, os papéis dos membros, o SSO e as API keys.
+
+![Aparência: as linhas Tema, com Igual ao sistema escolhido, e Idioma, com o aviso Tema: Igual ao sistema no canto](./configuracoes-tema.webp)
+
+Uma opção que depende de outra aparece apagada, não escondida, enquanto a principal está
+desligada: com **Acreditação ativa** desligada, o organismo, o número e a vigência ficam
+visíveis, mas não editáveis, e continuam guardados. Na página de notificações, a coluna
+**Email** fica apagada quando o canal de email está desligado.
+
+Uma lista de um campo só, como as [unidades](../plataforma/unidades.mdx), cria e renomeia na
+própria linha: **Enter** salva e **Esc** cancela.
