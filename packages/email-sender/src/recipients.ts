@@ -9,8 +9,10 @@ function addresses(value: unknown): string[] {
 }
 
 function bareAddress(value: string): string {
-  const match = value.match(/<([^>]+)>/);
-  return (match?.[1] ?? value).trim().toLowerCase();
+  const open = value.indexOf("<");
+  const close = open >= 0 ? value.indexOf(">", open + 1) : -1;
+  const inner = close > open + 1 ? value.slice(open + 1, close) : value;
+  return inner.trim().toLowerCase();
 }
 
 export function undeliverableRecipient(
