@@ -16,6 +16,17 @@ instance, what applies to your integration is the version installed there. Newes
 
 Error messages (`error.message`) are in Portuguese. Branch on `error.code`.
 
+## 2026-12-14 (next release): the scope of accreditation decides the mark
+
+- **`POST /jobs/{id}/approve`.** In a laboratory with an active accreditation, a result that is
+  not entirely inside the scope of accreditation (outside, partly outside or not verified) is
+  refused with 422 `scope_violation` until the approval carries `outsideScopeConfirmed: true`.
+  Before, only the "block" mode refused, and only results outside the scope; a unit with no scope
+  lines passed without confirmation. `scopeOverrideJustification` is still accepted and counts as
+  the confirmation. The 422 body carries `scopeVerdict`.
+- **Method.** `accreditedScope` no longer exists when creating or editing methods: the registered
+  scope decides, point by point.
+
 ## 2026-12-13 (v0.6.0): dates without a time are days, in the laboratory's zone
 
 The laboratory now has its own time zone
