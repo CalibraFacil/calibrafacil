@@ -1640,6 +1640,10 @@ msgid "Falha ao carregar a análise."
 msgstr "Falha ao carregar a análise."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a carga da equipe"
+msgstr "Falha ao carregar a carga da equipe"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar a identidade do laboratório."
 msgstr "Falha ao carregar a identidade do laboratório."
 
@@ -1682,6 +1686,10 @@ msgstr "Falha ao carregar as organizações"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as preferências de notificação"
 msgstr "Falha ao carregar as preferências de notificação"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as solicitações em andamento"
+msgstr "Falha ao carregar as solicitações em andamento"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as solicitações."

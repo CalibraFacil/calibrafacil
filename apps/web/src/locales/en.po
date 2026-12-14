@@ -33198,3 +33198,306 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
+
+
+#. placeholder {0}: request.overdue
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "{0, plural, =0 {0 calibrações atrasadas} one {# calibração atrasada} other {# calibrações atrasadas}}"
+msgstr "{0, plural, =0 {0 overdue calibrations} one {# overdue calibration} other {# overdue calibrations}}"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "{days, plural, =0 {em 0 dias} one {em # dia} other {em # dias}}"
+msgstr "{days, plural, =0 {in 0 days} one {in # day} other {in # days}}"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "{deadline}, {remainingText}"
+msgstr "{deadline}, {remainingText}"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "{done} de {total}"
+msgstr "{done} of {total}"
+
+#: apps/web/src/features/dashboard/components/request-progress.tsx
+msgid "{hidden, plural, =0 {Mais 0 solicitações em andamento.} one {Mais # solicitação em andamento.} other {Mais # solicitações em andamento.}}"
+msgstr "{hidden, plural, =0 {0 more requests in progress.} one {# more request in progress.} other {# more requests in progress.}}"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "{hours, plural, =0 {há 0 h} one {há # h} other {há # h}}"
+msgstr "{hours, plural, =0 {0 h ago} one {# h ago} other {# h ago}}"
+
+#: apps/web/src/features/dashboard/components/request-progress.tsx
+msgid "{inReview, plural, =0 {0 em revisão} one {# em revisão} other {# em revisão}}"
+msgstr "{inReview, plural, =0 {0 in review} one {# in review} other {# in review}}"
+
+#: apps/web/src/app/shell/module-rail.tsx
+msgid "{label} · G {chord}"
+msgstr "{label} · G {chord}"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "{minutes, plural, =0 {há 0 min} one {há # min} other {há # min}}"
+msgstr "{minutes, plural, =0 {0 min ago} one {# min ago} other {# min ago}}"
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "{rangeStart}–{rangeEnd} de {rangeTotal}"
+msgstr "{rangeStart}–{rangeEnd} of {rangeTotal}"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "{remaining, plural, =0 {0 em aberto} one {# em aberto} other {# em aberto}}"
+msgstr "{remaining, plural, =0 {0 open} one {# open} other {# open}}"
+
+#: apps/web/src/features/finance/components/finance-data-table.tsx
+msgid "{selectedCount, plural, =0 {0 selecionados} one {# selecionado} other {# selecionados}}"
+msgstr "{selectedCount, plural, one {# selected} other {# selected}}"
+
+#: apps/web/src/features/settings/appearance-page.tsx
+msgid "A interface muda na hora; não há nada para salvar."
+msgstr "The interface changes right away; there is nothing to save."
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "amanhã"
+msgstr "tomorrow"
+
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+msgid "Aprovadas em {windowDays} dias"
+msgstr "Approved in {windowDays} days"
+
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+msgid "Aprovadas nos últimos {windowDays} dias"
+msgstr "Approved in the last {windowDays} days"
+
+#. placeholder {0}: data.overdue
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+msgid "Atrasadas: {0}"
+msgstr "Overdue: {0}"
+
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+msgid "Atraso"
+msgstr "Overdue"
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "Avatar atualizado"
+msgstr "Avatar updated"
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "Avatar removido"
+msgstr "Avatar removed"
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "Buscar ({shortcut})"
+msgstr "Search ({shortcut})"
+
+#: apps/web/src/features/dashboard/components/request-progress.tsx
+msgid "Calculado pelos prazos: atrasada quando uma calibração passou do prazo ou o prazo do cliente passou; em risco quando o prazo mais próximo é em até 2 dias."
+msgstr "Computed from due dates: late when a calibration is past due or the customer's date has passed; at risk when the nearest due date is 2 days away or less."
+
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+msgid "Calibrações em aberto por dia de prazo"
+msgstr "Open calibrations by due day"
+
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+msgid "Calibrações em aberto por dia de prazo, de hoje a {until}, e as que já passaram do prazo."
+msgstr "Open calibrations by due day, from today to {until}, and those already past due."
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "Canais de notificação"
+msgstr "Notification channels"
+
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+#: apps/web/src/features/dashboard/home-model.ts
+msgid "Carga da equipe"
+msgstr "Team load"
+
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+msgid "Carga por técnico"
+msgstr "Load by technician"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "CGCRE/Inmetro"
+msgstr "CGCRE/Inmetro"
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "Cliente: {label}"
+msgstr "Customer: {label}"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "configurar ambiente temperatura umidade"
+msgstr "configure environment temperature humidity"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
+msgstr "RBC/Inmetro mark data. Outside the validity period, certificates are issued without the mark."
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Dê um nome ao local ou setor. Depois você atribui os membros a ela."
+msgstr "Give the location or department a name. Then you assign members to it."
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "Em risco"
+msgstr "At risk"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
+msgid "Filtrar por categoria"
+msgstr "Filter by category"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
+msgid "Filtrar por severidade"
+msgstr "Filter by severity"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Guarda a busca e os filtros atuais como uma aba desta lista. Só você vê, neste navegador."
+msgstr "Saves the current search and filters as a tab of this list. Only you see it, in this browser."
+
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Informe o número de acreditação para concluir a ativação do selo."
+msgstr "Enter the accreditation number to finish activating the mark."
+
+#: apps/web/src/features/finance/components/finance-data-table.tsx
+msgid "Limpar seleção"
+msgstr "Clear selection"
+
+#: apps/web/src/features/dashboard/components/my-calibrations.tsx
+msgid "Mais {moreHidden} nas listas: abra \"Ver todas\" no grupo."
+msgstr "{moreHidden} more in the lists: open “See all” on the group."
+
+#: apps/web/src/features/dashboard/components/my-calibrations.tsx
+#: apps/web/src/features/dashboard/home-model.ts
+msgid "Minhas calibrações"
+msgstr "My calibrations"
+
+#: apps/web/src/features/dashboard/components/request-progress.tsx
+msgid "movimentada {sinceValue}"
+msgstr "last activity {sinceValue}"
+
+#: apps/web/src/features/dashboard/components/my-calibrations.tsx
+msgid "Nada na sua bancada: nenhuma calibração devolvida, atrasada ou com prazo nesta semana."
+msgstr "Nothing on your bench: no calibration returned, overdue or due this week."
+
+#: apps/web/src/features/dashboard/components/workload-card.tsx
+msgid "Não foi possível carregar a carga da equipe agora."
+msgstr "The team load could not be loaded right now."
+
+#: apps/web/src/features/dashboard/components/my-calibrations.tsx
+msgid "Não foi possível carregar suas calibrações agora."
+msgstr "Your calibrations could not be loaded right now."
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "nenhuma calibração com prazo, {remainingText}"
+msgstr "no calibration with a due date, {remainingText}"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Nenhuma calibração combina com a busca e os filtros aplicados."
+msgstr "No calibration matches the search and the filters applied."
+
+#: apps/web/src/features/dashboard/components/request-progress.tsx
+msgid "nenhuma solicitação com calibrações em aberto."
+msgstr "no request with open calibrations."
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "No prazo"
+msgstr "On track"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Nome da unidade"
+msgstr "Unit name"
+
+#: apps/web/src/app/shell/create-menu.tsx
+msgid "Novo (C)"
+msgstr "New (C)"
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "O email é a sua identidade de acesso e não pode ser alterado no sistema. Para usar outro endereço, o administrador do laboratório precisa convidá-lo."
+msgstr "Your email is your sign-in identity and cannot be changed in the app. To use another address, the laboratory administrator has to invite it."
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "O nome aparece em calibrações, revisões e assinaturas."
+msgstr "The name appears on calibrations, reviews and signatures."
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "O nome muda em todo o sistema. O identificador (slug) continua o mesmo."
+msgstr "The name changes across the whole system. The identifier (slug) stays the same."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Órgão acreditador"
+msgstr "Accreditation body"
+
+#: apps/web/src/features/settings/profile-page.tsx
+msgid "Perfil atualizado com sucesso!"
+msgstr "Profile updated!"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "prazo do cliente {when}"
+msgstr "customer's date {when}"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "prazo do cliente era {date}, {remainingText}"
+msgstr "customer's date was {date}, {remainingText}"
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "próximo prazo {when}"
+msgstr "next due date {when}"
+
+#: apps/web/src/features/finance/contract-detail-page.tsx
+msgid "Real (BRL)"
+msgstr "Real (BRL)"
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "Recolher painel ([)"
+msgstr "Collapse panel ([)"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Renomear {unit}"
+msgstr "Rename {unit}"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Salva só para você, neste navegador."
+msgstr "Saved just for you, in this browser."
+
+#: apps/web/src/features/dashboard/components/my-calibrations.tsx
+msgid "Sem prazo nesta semana"
+msgstr "No due date this week"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
+msgid "Severidade: {severityLabel}"
+msgstr "Severity: {severityLabel}"
+
+#: apps/web/src/features/dashboard/components/request-progress.tsx
+msgid "Solicitação #{requestId}"
+msgstr "Request #{requestId}"
+
+#: apps/web/src/features/dashboard/components/request-progress.tsx
+#: apps/web/src/features/dashboard/home-model.ts
+msgid "Solicitações em andamento"
+msgstr "Requests in progress"
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "Sua caixa de entrada"
+msgstr "Your inbox"
+
+#: apps/web/src/features/settings/appearance-page.tsx
+msgid "Tema alterado para {label}"
+msgstr "Theme changed to {label}"
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "Tipo: {label}"
+msgstr "Type: {label}"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
+msgid "Todas as categorias"
+msgstr "All categories"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
+msgid "Todas as severidades"
+msgstr "All severities"
+
+#: apps/web/src/features/assets/list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+msgid "Todos os tipos"
+msgstr "All types"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade atualizada com sucesso"
+msgstr "Unit updated"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade criada com sucesso"
+msgstr "Unit created"

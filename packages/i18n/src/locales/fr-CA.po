@@ -1640,6 +1640,10 @@ msgid "Falha ao carregar a análise."
 msgstr "Impossible de charger l’analyse."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a carga da equipe"
+msgstr "Impossible de charger la charge de l’équipe"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar a identidade do laboratório."
 msgstr "Impossible de charger l’identité du laboratoire."
 
@@ -1682,6 +1686,10 @@ msgstr "Impossible de charger les organisations"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as preferências de notificação"
 msgstr "Impossible de charger les préférences de notification"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as solicitações em andamento"
+msgstr "Impossible de charger les demandes en cours"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as solicitações."
