@@ -1,4 +1,4 @@
-/* oxlint-disable no-await-in-loop -- one sign-in and one shot at a time, in a fixed order. */
+/* oxlint-disable no-await-in-loop */
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
