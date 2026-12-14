@@ -8,9 +8,13 @@ import {
   blockerFix,
   buildCancelPayload,
   buildLinkPayload,
+  buildConfirmPayload,
   buildPreparePayload,
   competenceDateError,
+  draftAddsIbsCbsToTotal,
   draftPreview,
+  ibsCbsNoticeFor,
+  ibsCbsOnTopText,
   formatAccessKey,
   formatBps,
   importResultText,
@@ -160,22 +164,127 @@ describe('issue NFS-e form', () => {
 })
 
 describe('a service concluded from 2027-01-01', () => {
-  it('is refused at the date field, before anything is prepared, with the way out', () => {
-    const errors = validateIssueForm(
-      { servicePlace: 'provider', competenceDate: '2027-01-01' },
-      '2027-01-04',
-    )
-    expect(errors.competenceDate).toContain('Emissor Nacional')
+  const COMPLETE = {
+    requiredFrom: '2027-01-01',
+    gapsAtLab: [],
+    gapsOnSite: [],
+    addsToTotal: false,
+  }
+  const NO_ON_SITE = { ...COMPLETE, gapsOnSite: ['operation' as const] }
+
+  it('is refused at the date field when the IBS/CBS settings for that place are incomplete, naming what is missing', () => {
+    const onSite = {
+      servicePlace: 'customer',
+      competenceDate: '2027-01-02',
+    } as const
+    const errors = validateIssueForm(onSite, '2027-01-04', NO_ON_SITE)
+    expect(errors.competenceDate).toContain('indicador da operação')
+    expect(errors.competenceDate).toContain('Configurações → NFS-e')
     expect(errors.competenceDate).toContain('Vincular NFS-e')
+    expect(competenceDateError(onSite, NO_ON_SITE)).toBe(errors.competenceDate)
     expect(
       validateIssueForm(
-        { servicePlace: 'provider', competenceDate: '2026-12-31' },
+        { ...onSite, servicePlace: 'provider' },
         '2027-01-04',
+        NO_ON_SITE,
       ),
     ).toEqual({})
-    expect(competenceDateError('2027-01-02')).toBe(errors.competenceDate)
-    expect(competenceDateError('2026-12-31')).toBeUndefined()
-    expect(competenceDateError('')).toBeUndefined()
+    expect(
+      validateIssueForm(
+        { ...onSite, competenceDate: '2026-12-31' },
+        '2027-01-04',
+        NO_ON_SITE,
+      ),
+    ).toEqual({})
+    expect(validateIssueForm(onSite, '2027-01-04', COMPLETE)).toEqual({})
+  })
+
+  it('warns before anything is typed only when no place can be issued', () => {
+    expect(ibsCbsNoticeFor(NO_ON_SITE, '2027-01-04')).toBeUndefined()
+    expect(
+      ibsCbsNoticeFor(
+        { ...COMPLETE, gapsAtLab: ['nbs'], gapsOnSite: ['nbs'] },
+        '2027-01-04',
+      ),
+    ).toContain('código NBS')
+    expect(
+      ibsCbsNoticeFor(
+        { ...COMPLETE, gapsAtLab: ['nbs'], gapsOnSite: ['nbs'] },
+        '2026-12-14',
+      ),
+    ).toBeUndefined()
+  })
+})
+
+describe('confirming a note whose IBS and CBS add to the total', () => {
+  const declared = {
+    ibsCbs: { operationCode: '050101', cst: '000', classCode: '000001' },
+  }
+
+  it('asks for the decision only when the taxes are paid outside the Simples', () => {
+    const inside = draftFixture({
+      ...declared,
+      provider: {
+        ...draftFixture().provider,
+        ibsCbsSimplesRegime: 'inside_simples',
+      },
+    })
+    expect(draftAddsIbsCbsToTotal(inside)).toBe(false)
+    expect(buildConfirmPayload(inside, false)).toEqual({})
+
+    const outside = draftFixture({
+      ...declared,
+      provider: {
+        ...draftFixture().provider,
+        ibsCbsSimplesRegime: 'outside_simples',
+      },
+    })
+    expect(draftAddsIbsCbsToTotal(outside)).toBe(true)
+    expect(buildConfirmPayload(outside, false)).toBeNull()
+    expect(buildConfirmPayload(outside, true)).toEqual({
+      acceptIbsCbsOnTop: true,
+    })
+    const text = ibsCbsOnTopText(outside, (cents) => `R$ ${cents / 100}`)
+    expect(text).toContain('R$ 450')
+    expect(text).toContain('não altera a cobrança')
+
+    expect(
+      draftAddsIbsCbsToTotal(
+        draftFixture({
+          provider: {
+            ...draftFixture().provider,
+            ibsCbsSimplesRegime: 'outside_simples',
+          },
+        }),
+      ),
+    ).toBe(false)
+  })
+
+  it('the preview lists what is declared and says the amounts come from the national system', () => {
+    const sections = draftPreview(
+      draftFixture({
+        ...declared,
+        provider: {
+          ...draftFixture().provider,
+          ibsCbsSimplesRegime: 'inside_simples',
+        },
+        service: { ...draftFixture().service, simplesActivityCode: '09' },
+      }),
+      (cents) => String(cents),
+    )
+    const ibsCbs = sections.find((section) => section.title === 'IBS e CBS')
+    expect(ibsCbs?.rows.map((row) => row.value)).toEqual([
+      'IBS e CBS pagos dentro do Simples Nacional',
+      '09 · Serviços sujeitos ao fator R (Anexo III ou V)',
+      '050101',
+      '000 / 000001',
+      'Calculados pelo sistema nacional na autorização',
+    ])
+    expect(
+      draftPreview(draftFixture(), String).some(
+        (section) => section.title === 'IBS e CBS',
+      ),
+    ).toBe(false)
   })
 })
 

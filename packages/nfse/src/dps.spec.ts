@@ -17,6 +17,7 @@ import {
   verifyDpsSignature,
   formatDpsInstant,
   type DpsInput,
+  type DpsProblem,
 } from "./dps";
 import { NFSE_NAMESPACE } from "./nfse-xml";
 import {
@@ -368,7 +369,7 @@ describe("the IBS and CBS group, from competence 2027-01-01", () => {
 
   it("names what is missing or wrong", () => {
     const base = in2027();
-    const cases: Array<[Partial<DpsInput>, string]> = [
+    const cases: Array<[Partial<DpsInput>, DpsProblem]> = [
       [{ ibsCbs: null }, "competence_requires_ibscbs"],
       [
         { service: { ...base.service, nbsCode: null } },
@@ -399,9 +400,7 @@ describe("the IBS and CBS group, from competence 2027-01-01", () => {
     ];
     for (const [overrides, problem] of cases) {
       expect(findDpsProblems(in2027(overrides))).toEqual([problem]);
-      expect(
-        DPS_PROBLEM_MESSAGES[problem as keyof typeof DPS_PROBLEM_MESSAGES],
-      ).not.toMatch(/art\.|§|E0\d{3}/);
+      expect(DPS_PROBLEM_MESSAGES[problem]).not.toMatch(/art\.|§|E0\d{3}/);
     }
   });
 

@@ -3,8 +3,9 @@ import { useMutation } from '@tanstack/react-query'
 import { DownloadIcon, FileCodeIcon, RefreshCwIcon } from 'lucide-react'
 import { useState } from 'react'
 import type { NfseDocument } from '@calibra-facil/contracts'
-import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
+import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
   DialogContent,
   DialogDescription,
@@ -18,7 +19,14 @@ import { StatusLabel } from '@calibra-facil/ui/status-badge'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { calibraApi } from '@/utils/api'
 
-import { draftNetCents, noteSituation, noteTitle } from './forms'
+import {
+  buildConfirmPayload,
+  draftAddsIbsCbsToTotal,
+  draftNetCents,
+  ibsCbsOnTopText,
+  noteSituation,
+  noteTitle,
+} from './forms'
 import { NfseDeclaration } from './nfse-declaration'
 import { HeldNotice, NoAnswerNotice, RejectedNotice } from './nfse-note-card'
 import {
@@ -59,8 +67,15 @@ export function ConfirmNfseDialog({
   onClose: () => void
 }) {
   const [sent, setSent] = useState<NfseDocument | null>(null)
+  const [acceptedOnTop, setAcceptedOnTop] = useState(false)
+  const body = note.draft
+    ? buildConfirmPayload(note.draft, acceptedOnTop)
+    : null
   const confirmMutation = useMutation({
-    mutationFn: () => calibraApi.nfse.confirmIssue({ params: { id: note.id } }),
+    mutationFn: () => {
+      if (!body) throw new Error(t`Confirme como o IBS e a CBS entram na nota`)
+      return calibraApi.nfse.confirmIssue({ params: { id: note.id }, body })
+    },
     onSuccess: (result) => {
       setSent(result.data)
       onConfirmed(result.data)
@@ -84,6 +99,7 @@ export function ConfirmNfseDialog({
   const draft = note.draft
   const production = draft?.environment === 'production'
   const amount = draft ? formatFinanceMoney(draftNetCents(draft), currency) : ''
+  const onTop = draft ? draftAddsIbsCbsToTotal(draft) : false
 
   return (
     <DialogContent className="sm:max-w-2xl">
@@ -108,6 +124,28 @@ export function ConfirmNfseDialog({
             <p className="text-muted-foreground text-sm">
               {t`O desconto do documento vai na nota como desconto incondicionado, que reduz a base de cálculo do ISS. Um desconto que depende de algo futuro, como o pagamento em dia, é condicionado e não deve ser lançado como desconto do documento.`}
             </p>
+          ) : null}
+          {onTop ? (
+            <Alert variant="warning" data-slot="nfse-ibscbs-on-top">
+              <AlertTitle>{t`O total da nota será maior que o valor cobrado`}</AlertTitle>
+              <AlertDescription className="flex flex-col gap-2">
+                <span>
+                  {ibsCbsOnTopText(draft, (cents) =>
+                    formatFinanceMoney(cents, currency),
+                  )}
+                </span>
+                <label className="flex items-start gap-2">
+                  <Checkbox
+                    checked={acceptedOnTop}
+                    disabled={pending}
+                    onCheckedChange={(checked) =>
+                      setAcceptedOnTop(checked === true)
+                    }
+                  />
+                  {t`Entendi: emitir a nota com o IBS e a CBS somados ao valor cobrado`}
+                </label>
+              </AlertDescription>
+            </Alert>
           ) : null}
           <div className="flex flex-col gap-1.5 text-sm">
             <p className="font-medium">{t`Ao confirmar`}</p>
@@ -159,8 +197,9 @@ export function ConfirmNfseDialog({
             <Button
               type="button"
               loading={pending}
+              disabled={!body}
               onClick={() => {
-                if (!pending) confirmMutation.mutate()
+                if (!pending && body) confirmMutation.mutate()
               }}
             >
               {production

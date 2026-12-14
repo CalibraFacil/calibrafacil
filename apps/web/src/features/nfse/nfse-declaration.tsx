@@ -76,6 +76,7 @@ export function NfseDeclaration({
   const customer = byId('customer')
   const service = byId('service')
   const amounts = byId('amounts')
+  const ibsCbs = byId('ibs_cbs')
   const net = formatFinanceMoney(draftNetCents(draft), currency)
   const index = position?.index ?? 1
   const total = position?.total ?? 1
@@ -143,6 +144,7 @@ export function NfseDeclaration({
       </div>
 
       {service ? <Group section={service} /> : null}
+      {ibsCbs ? <Group section={ibsCbs} className="border-t" /> : null}
     </article>
   )
 }

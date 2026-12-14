@@ -16,6 +16,7 @@ const SAVED = {
   municipalityCode: '3550308',
   simplesOption: 'me_epp',
   simplesTaxRegime: 'all_inside_simples',
+  ibsCbsSimplesRegime: 'inside_simples',
   specialTaxRegime: 'none',
   signingCertificateId: 7,
   environment: 'restricted_production',
@@ -61,6 +62,7 @@ describe('NFS-e profile form', () => {
         municipalityCode: '3550308',
         simplesOption: 'me_epp',
         simplesTaxRegime: 'all_inside_simples',
+        ibsCbsSimplesRegime: 'inside_simples',
         specialTaxRegime: 'none',
         signingCertificateId: 7,
         environment: 'restricted_production',
@@ -135,6 +137,11 @@ describe('service fiscal code form', () => {
       nbsCode: '',
       issRatePercent: '',
       issRetention: '',
+      simplesActivityCode: '',
+      ibsCbsOperationAtLab: '',
+      ibsCbsOperationOnSite: '',
+      ibsCbsCst: '',
+      ibsCbsClassCode: '',
     })
   })
 
@@ -157,6 +164,11 @@ describe('service fiscal code form', () => {
       nbsCode: '1.1404.42.00',
       issRatePercent: '2,5',
       issRetention: 'not_retained',
+      simplesActivityCode: '09',
+      ibsCbsOperationAtLab: '050101',
+      ibsCbsOperationOnSite: '05.01.02',
+      ibsCbsCst: '000',
+      ibsCbsClassCode: '000001',
     })
     expect(parsed).toEqual({
       ok: true,
@@ -166,6 +178,11 @@ describe('service fiscal code form', () => {
         nbsCode: '114044200',
         issRateBps: 250,
         issRetention: 'not_retained',
+        simplesActivityCode: '09',
+        ibsCbsOperationAtLab: '050101',
+        ibsCbsOperationOnSite: '050102',
+        ibsCbsCst: '000',
+        ibsCbsClassCode: '000001',
       },
     })
   })
@@ -177,9 +194,16 @@ describe('service fiscal code form', () => {
       nbsCode: '',
       issRatePercent: '5,01',
       issRetention: 'not_retained',
+      simplesActivityCode: '',
+      ibsCbsOperationAtLab: '',
+      ibsCbsOperationOnSite: '',
+      ibsCbsCst: '',
+      ibsCbsClassCode: '200001',
     })
     expect(parsed.ok).toBe(false)
     if (parsed.ok) return
+    expect(parsed.errors.nbsCode).toContain('NBS')
+    expect(parsed.errors.ibsCbsCst).toContain('juntas')
     expect(parsed.errors.nationalTaxCode).toContain('6 dígitos')
     expect(parsed.errors.municipalTaxCode).toContain('3 dígitos')
     expect(parsed.errors.issRatePercent).toContain('0% a 5%')

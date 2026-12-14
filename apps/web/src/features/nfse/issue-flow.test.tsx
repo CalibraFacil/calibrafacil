@@ -111,11 +111,19 @@ function renderSection(canManage = true) {
   )
 }
 
+const IBSCBS_READY = {
+  requiredFrom: '2027-01-01',
+  gapsAtLab: [],
+  gapsOnSite: [],
+  addsToTotal: false,
+}
+
 const READY = {
   canIssue: true,
   environment: 'restricted_production',
   noteCount: 1,
   blockers: [],
+  ibsCbs: IBSCBS_READY,
 }
 
 const LINES_HELD = {
@@ -146,6 +154,7 @@ describe('issuing an NFS-e', () => {
       canIssue: false,
       environment: 'restricted_production',
       noteCount: 0,
+      ibsCbs: IBSCBS_READY,
       blockers: [
         {
           code: 'lines_without_codes',
@@ -358,7 +367,10 @@ describe('issuing an NFS-e', () => {
 
     fireEvent.click(confirm)
     await waitFor(() =>
-      expect(mocks.confirmIssue).toHaveBeenCalledWith({ params: { id: 9 } }),
+      expect(mocks.confirmIssue).toHaveBeenCalledWith({
+        params: { id: 9 },
+        body: {},
+      }),
     )
     const tracking = await screen.findByRole('dialog', {
       name: 'Enviando a NFS-e',
@@ -455,6 +467,56 @@ describe('issuing an NFS-e', () => {
     )
     expect(await screen.findByText('Nota 2 de 2')).toBeTruthy()
     expect(mocks.confirmIssue).toHaveBeenCalledTimes(1)
+  })
+
+  it('a note whose IBS and CBS add to the total is sent only after the person accepts it', async () => {
+    mocks.listDocuments.mockResolvedValue({ data: [] })
+    mocks.checkIssue.mockResolvedValue(READY)
+    const onTop = draftFixture({
+      competenceDate: '2027-01-02',
+      provider: {
+        ...draftFixture().provider,
+        ibsCbsSimplesRegime: 'outside_simples',
+      },
+      ibsCbs: { operationCode: '050101', cst: '000', classCode: '000001' },
+    })
+    mocks.prepareIssue.mockResolvedValue({ data: [note({ draft: onTop })] })
+    mocks.confirmIssue.mockResolvedValue({
+      data: note({ status: 'SENT', draft: null, dpsNumber: 5 }),
+    })
+    renderSection()
+    fireEvent.click(await screen.findByRole('button', { name: 'Emitir NFS-e' }))
+    fireEvent.click(
+      await screen.findByRole('radio', { name: 'No laboratório' }),
+    )
+    fireEvent.change(
+      screen.getByLabelText('Data em que o serviço foi concluído'),
+      { target: { value: '2026-12-09' } },
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Preparar nota' }))
+
+    const confirm = await screen.findByRole('button', {
+      name: 'Confirmar e enviar a nota de teste',
+    })
+    expect(
+      screen.getByText('O total da nota será maior que o valor cobrado'),
+    ).toBeTruthy()
+    expect(confirm.hasAttribute('disabled')).toBe(true)
+    fireEvent.click(confirm)
+    expect(mocks.confirmIssue).not.toHaveBeenCalled()
+
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Entendi: emitir a nota com o IBS e a CBS somados ao valor cobrado',
+      }),
+    )
+    fireEvent.click(confirm)
+    await waitFor(() =>
+      expect(mocks.confirmIssue).toHaveBeenCalledWith({
+        params: { id: 9 },
+        body: { acceptIbsCbsOnTop: true },
+      }),
+    )
   })
 
   it('a production draft says the note has fiscal value on the confirmation', async () => {

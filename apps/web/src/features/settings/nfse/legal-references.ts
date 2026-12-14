@@ -8,6 +8,11 @@ export type LegalReferenceId =
   | 'service-list-14-01'
   | 'service-list-14-02'
   | 'service-list-8-02'
+  | 'correlation-17-09'
+  | 'correlation-14-01'
+  | 'correlation-14-02'
+  | 'correlation-8-02'
+  | 'ibs-cbs-simples-regime'
 
 type LegalReferenceRecord = {
   source: string
@@ -17,6 +22,10 @@ type LegalReferenceRecord = {
 
 const LC116 = 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm'
 const LC123 = 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm'
+const CORRELATION_TABLE =
+  'https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_viii-tabela-correlacao-v01-02-00-20261026.xlsx'
+const NT009_LAYOUT =
+  'https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx'
 const L12741 =
   'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12741.htm'
 
@@ -65,6 +74,36 @@ export const LEGAL_REFERENCE_RECORDS: Record<
     officialText:
       '8.02 – Instrução, treinamento, orientação pedagógica e educacional, avaliação de conhecimentos de qualquer natureza.',
   },
+  'correlation-17-09': {
+    source: CORRELATION_TABLE,
+    verifiedOn: '2026-12-14',
+    officialText:
+      '17.09 – Perícias, Laudos, Exames Técnicos E Análises Técnicas. · 9 – Prestação de serviços - Sujeitos ao Fator “R” – Anexo III ou V · 050101 – local da prestação no estabelecimento do fornecedor (prestador) · 050102 – local da prestação diverso do estabelecimento do fornecedor · 000001 – Situações tributadas integralmente pelo IBS e CBS.',
+  },
+  'correlation-14-01': {
+    source: CORRELATION_TABLE,
+    verifiedOn: '2026-12-14',
+    officialText:
+      '14.01 · 7 – Prestação de serviços, cessão de direitos, de uso ou de espaço com incidência de ISS, tributados exclusivamente pelo Anexo III · 050101 – local da prestação no estabelecimento do fornecedor (prestador) · 050102 – local da prestação diverso do estabelecimento do fornecedor · 000001 – Situações tributadas integralmente pelo IBS e CBS.',
+  },
+  'correlation-14-02': {
+    source: CORRELATION_TABLE,
+    verifiedOn: '2026-12-14',
+    officialText:
+      '14.02 – Assistência técnica. · 7 – Prestação de serviços, cessão de direitos, de uso ou de espaço com incidência de ISS, tributados exclusivamente pelo Anexo III · 050101 – local da prestação no estabelecimento do fornecedor (prestador) · 050102 – local da prestação diverso do estabelecimento do fornecedor · 000001 – Situações tributadas integralmente pelo IBS e CBS.',
+  },
+  'correlation-8-02': {
+    source: CORRELATION_TABLE,
+    verifiedOn: '2026-12-14',
+    officialText:
+      '08.02 · 7 – Prestação de serviços, cessão de direitos, de uso ou de espaço com incidência de ISS, tributados exclusivamente pelo Anexo III · 030101 – local da prestação no estabelecimento do fornecedor (prestador) · 030102 – local da prestação diverso do estabelecimento do fornecedor · 000001 – Situações tributadas integralmente pelo IBS e CBS.',
+  },
+  'ibs-cbs-simples-regime': {
+    source: NT009_LAYOUT,
+    verifiedOn: '2026-12-14',
+    officialText:
+      'Regime de Apuração Tributária pelo Simples Nacional para IBS e CBS. 1 - IBS e CBS apurados pelo SN; 2 - CBS apurada pelo SN e IBS apurado pelo regime regular; 3 - IBS e CBS apurados pelo regime regular',
+  },
 }
 
 export function legalReferenceCitation(id: LegalReferenceId): string {
@@ -83,5 +122,15 @@ export function legalReferenceCitation(id: LegalReferenceId): string {
       return t`Lei Complementar nº 116, de 2003, lista de serviços, subitem 14.02`
     case 'service-list-8-02':
       return t`Lei Complementar nº 116, de 2003, lista de serviços, subitem 8.02`
+    case 'correlation-17-09':
+      return t`Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 17.09`
+    case 'correlation-14-01':
+      return t`Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 14.01`
+    case 'correlation-14-02':
+      return t`Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 14.02`
+    case 'correlation-8-02':
+      return t`Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 8.02`
+    case 'ibs-cbs-simples-regime':
+      return t`Nota Técnica SE/CGNFS-e nº 009, Anexo VI (versão 1.04.02), campo do regime do IBS e da CBS no Simples Nacional`
   }
 }

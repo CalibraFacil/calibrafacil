@@ -5,7 +5,6 @@ import type { NfseDocument } from '@calibra-facil/contracts'
 import {
   NFSE_SERVICE_PLACES,
   NFSE_SERVICE_PLACE_LABELS,
-  nfseCompetenceRequiresIbsCbs,
   type NfseServicePlace,
 } from '@calibra-facil/schemas'
 import { todayDateInputValue } from '@calibra-facil/shared/calendar-date'
@@ -27,10 +26,10 @@ import { calibraApi } from '@/utils/api'
 
 import {
   EMPTY_ISSUE_FORM,
-  IBSCBS_GUARD_BLOCKER,
+  IBSCBS_INCOMPLETE_BLOCKER,
   buildPreparePayload,
   competenceDateError,
-  ibsCbsRequiredText,
+  ibsCbsNoticeFor,
   validateIssueForm,
   type IssueNfseErrors,
   type IssueNfseForm,
@@ -74,14 +73,22 @@ export function IssueNfseDialog({
   const blocked = check.data ? !check.data.canIssue : false
   const environment = check.data?.environment ?? null
   const noteCount = check.data?.noteCount ?? 0
+  const ibsCbs = check.data?.ibsCbs
+  const ibsCbsNotice = ibsCbsNoticeFor(ibsCbs, today)
 
-  const setDate = (competenceDate: string) => {
-    setForm((previous) => ({ ...previous, competenceDate }))
+  const update = (next: IssueNfseForm) => {
+    setForm(next)
     setErrors((previous) => ({
       ...previous,
-      competenceDate: competenceDateError(competenceDate),
+      servicePlace:
+        next.servicePlace === form.servicePlace
+          ? previous.servicePlace
+          : undefined,
+      competenceDate: competenceDateError(next, ibsCbs),
     }))
   }
+  const setDate = (competenceDate: string) =>
+    update({ ...form, competenceDate })
 
   return (
     <DialogContent>
@@ -91,7 +98,7 @@ export function IssueNfseDialog({
         onSubmit={(event) => {
           event.preventDefault()
           if (pending || blocked || !check.data) return
-          const found = validateIssueForm(form, today)
+          const found = validateIssueForm(form, today, ibsCbs)
           setErrors(found)
           if (Object.keys(found).length === 0) prepareMutation.mutate()
         }}
@@ -126,14 +133,14 @@ export function IssueNfseDialog({
 
             {environment ? <EnvironmentLine environment={environment} /> : null}
 
-            {nfseCompetenceRequiresIbsCbs(today) ? (
+            {ibsCbsNotice ? (
               <Alert variant="warning">
                 <AlertDescription>
                   <BlockerList
                     blockers={[
                       {
-                        code: IBSCBS_GUARD_BLOCKER,
-                        message: ibsCbsRequiredText(),
+                        code: IBSCBS_INCOMPLETE_BLOCKER,
+                        message: ibsCbsNotice,
                       },
                     ]}
                     customerId={customerId}
@@ -160,13 +167,9 @@ export function IssueNfseDialog({
                 aria-label={t`Onde o serviço foi prestado?`}
                 value={form.servicePlace}
                 disabled={pending}
-                onValueChange={(servicePlace) => {
-                  setForm((previous) => ({ ...previous, servicePlace }))
-                  setErrors((previous) => ({
-                    ...previous,
-                    servicePlace: undefined,
-                  }))
-                }}
+                onValueChange={(servicePlace) =>
+                  update({ ...form, servicePlace })
+                }
                 options={NFSE_SERVICE_PLACES.map((place) => ({
                   value: place,
                   label: NFSE_SERVICE_PLACE_LABELS[place],

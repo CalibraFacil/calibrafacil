@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro'
 import type {
   NfseDocument,
   NfseImportResponse,
+  NfseIssueCheckResponse,
   NfseLinkWarning,
 } from '@calibra-facil/contracts'
 import {
@@ -9,21 +10,27 @@ import {
   NFSE_CANCEL_TEXT_MIN,
   NFSE_CLOSE_HELD_REASON_MAX,
   NFSE_CLOSE_HELD_REASON_MIN,
+  NFSE_IBSCBS_GAP_LABELS,
+  NFSE_IBSCBS_SIMPLES_REGIME_LABELS,
   NFSE_ISS_RETENTION_LABELS,
   NFSE_PDF_UPLOAD_MAX_BYTES,
   NFSE_SERVICE_PLACE_LABELS,
+  NFSE_SIMPLES_ACTIVITY_LABELS,
   NFSE_SIMPLES_OPTION_LABELS,
   NFSE_XML_UPLOAD_MAX_BYTES,
   isNfseAccessKey,
   lc116ItemOf,
   nfseCompetenceRequiresIbsCbs,
+  nfseIbsCbsAddsToTotal,
   normalizeNfseAccessKey,
   type CancelNfseInput,
   type CloseHeldNfseInput,
+  type ConfirmNfseInput,
   type LinkNfseInput,
   type NfseCancelReason,
   type NfseDocumentStatus,
   type NfseDpsDraft,
+  type NfseIbsCbsGap,
   type NfseServicePlace,
   type PrepareNfseInput,
 } from '@calibra-facil/schemas'
@@ -133,9 +140,50 @@ export const EMPTY_ISSUE_FORM: IssueNfseForm = {
   competenceDate: '',
 }
 
+export type IssueIbsCbsCheck = NfseIssueCheckResponse['ibsCbs']
+
+export function ibsCbsGapsFor(
+  check: IssueIbsCbsCheck | undefined,
+  servicePlace: NfseServicePlace | '',
+): NfseIbsCbsGap[] {
+  if (!check || servicePlace === '') return []
+  return servicePlace === 'provider' ? check.gapsAtLab : check.gapsOnSite
+}
+
+export function ibsCbsIncompleteText(gaps: readonly NfseIbsCbsGap[]): string {
+  const missing = gaps.map((gap) => NFSE_IBSCBS_GAP_LABELS[gap]).join('; ')
+  return t`Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, e faltam dados para isso: ${missing}. Complete-os em Configurações → NFS-e, ou emita a nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.`
+}
+
+export function competenceDateError(
+  form: IssueNfseForm,
+  ibsCbs: IssueIbsCbsCheck | undefined,
+): string | undefined {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(form.competenceDate) ||
+    !nfseCompetenceRequiresIbsCbs(form.competenceDate)
+  ) {
+    return undefined
+  }
+  const gaps = ibsCbsGapsFor(ibsCbs, form.servicePlace)
+  return gaps.length > 0 ? ibsCbsIncompleteText(gaps) : undefined
+}
+
+export function ibsCbsNoticeFor(
+  ibsCbs: IssueIbsCbsCheck | undefined,
+  today: string,
+): string | undefined {
+  if (!ibsCbs || !nfseCompetenceRequiresIbsCbs(today)) return undefined
+  if (ibsCbs.gapsAtLab.length === 0 || ibsCbs.gapsOnSite.length === 0) {
+    return undefined
+  }
+  return ibsCbsIncompleteText(ibsCbs.gapsAtLab)
+}
+
 export function validateIssueForm(
   form: IssueNfseForm,
   today: string,
+  ibsCbs?: IssueIbsCbsCheck,
 ): IssueNfseErrors {
   const errors: IssueNfseErrors = {}
   if (form.servicePlace === '') {
@@ -145,23 +193,39 @@ export function validateIssueForm(
     errors.competenceDate = t`Informe a data em que o serviço foi concluído`
   } else if (form.competenceDate > today) {
     errors.competenceDate = t`A data do serviço não pode ser futura`
-  } else if (nfseCompetenceRequiresIbsCbs(form.competenceDate)) {
-    errors.competenceDate = ibsCbsRequiredText()
+  } else {
+    const ibsCbsError = competenceDateError(form, ibsCbs)
+    if (ibsCbsError) errors.competenceDate = ibsCbsError
   }
   return errors
 }
 
-export function ibsCbsRequiredText(): string {
-  return t`Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, o que este sistema ainda não faz. Emita a nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.`
+export function draftAddsIbsCbsToTotal(draft: NfseDpsDraft): boolean {
+  return (
+    draft.ibsCbs !== null &&
+    draft.provider.simplesOption === 'me_epp' &&
+    nfseIbsCbsAddsToTotal(draft.provider.ibsCbsSimplesRegime)
+  )
 }
 
-export function competenceDateError(
-  competenceDate: string,
-): string | undefined {
-  return /^\d{4}-\d{2}-\d{2}$/.test(competenceDate) &&
-    nfseCompetenceRequiresIbsCbs(competenceDate)
-    ? ibsCbsRequiredText()
-    : undefined
+export function ibsCbsOnTopText(
+  draft: NfseDpsDraft,
+  formatMoney: (cents: number) => string,
+): string {
+  const billed = formatMoney(
+    draft.amounts.serviceCents - draft.amounts.unconditionalDiscountCents,
+  )
+  return draft.provider.ibsCbsSimplesRegime === 'cbs_inside_ibs_regular'
+    ? t`O documento de cobrança cobra ${billed}. Nesta nota o IBS é pago fora do Simples Nacional e soma-se a esse valor: o total da nota será ${billed} mais o IBS, que o sistema nacional calcula na autorização. O cliente passa a dever mais que o valor cobrado. O sistema não altera a cobrança: se for o caso, ajuste-a depois de ver o total na nota.`
+    : t`O documento de cobrança cobra ${billed}. Nesta nota o IBS e a CBS são pagos fora do Simples Nacional e somam-se a esse valor: o total da nota será ${billed} mais o IBS e a CBS, que o sistema nacional calcula na autorização. O cliente passa a dever mais que o valor cobrado. O sistema não altera a cobrança: se for o caso, ajuste-a depois de ver o total na nota.`
+}
+
+export function buildConfirmPayload(
+  draft: NfseDpsDraft,
+  acceptedOnTop: boolean,
+): ConfirmNfseInput | null {
+  if (!draftAddsIbsCbsToTotal(draft)) return {}
+  return acceptedOnTop ? { acceptIbsCbsOnTop: true } : null
 }
 
 export function buildPreparePayload(
@@ -234,7 +298,7 @@ function formatTaxId(taxId: string): string {
 }
 
 export type DraftPreviewSection = {
-  id: 'provider' | 'customer' | 'service' | 'amounts'
+  id: 'provider' | 'customer' | 'service' | 'amounts' | 'ibs_cbs'
   title: string
   rows: Array<{
     label: string
@@ -368,6 +432,47 @@ export function draftPreview(
         },
       ],
     },
+    ...ibsCbsPreview(draft),
+  ]
+}
+
+function ibsCbsPreview(draft: NfseDpsDraft): DraftPreviewSection[] {
+  const declared = draft.ibsCbs
+  if (!declared) return []
+  const regime = draft.provider.ibsCbsSimplesRegime
+  const activity = draft.service.simplesActivityCode
+  return [
+    {
+      id: 'ibs_cbs',
+      title: t`IBS e CBS`,
+      rows: [
+        ...(regime
+          ? [
+              {
+                label: t`Forma de pagar no Simples`,
+                value: NFSE_IBSCBS_SIMPLES_REGIME_LABELS[regime],
+              },
+            ]
+          : []),
+        ...(activity
+          ? [
+              {
+                label: t`Atividade do Simples`,
+                value: `${activity} · ${NFSE_SIMPLES_ACTIVITY_LABELS[activity]}`,
+              },
+            ]
+          : []),
+        { label: t`Indicador da operação`, value: declared.operationCode },
+        {
+          label: t`Situação e classificação`,
+          value: `${declared.cst} / ${declared.classCode}`,
+        },
+        {
+          label: t`Valores`,
+          value: t`Calculados pelo sistema nacional na autorização`,
+        },
+      ],
+    },
   ]
 }
 
@@ -379,11 +484,8 @@ export type BlockerFix =
   | { kind: 'settings'; hash: string }
   | { kind: 'customer' }
   | { kind: 'erp' }
-  | { kind: 'national_issuer'; href: string }
 
-export const IBSCBS_GUARD_BLOCKER = 'competence_requires_ibscbs'
-
-const NATIONAL_ISSUER_URL = 'https://www.nfse.gov.br/EmissorNacional/'
+export const IBSCBS_INCOMPLETE_BLOCKER = 'ibscbs_settings_incomplete'
 
 const SETTINGS_FIX: Record<string, string> = {
   profile_missing: 'identificacao-fiscal',
@@ -392,6 +494,14 @@ const SETTINGS_FIX: Record<string, string> = {
   provider_municipality_unknown: 'identificacao-fiscal',
   provider_not_in_simples: 'regime-tributario',
   simples_regime_missing: 'regime-tributario',
+  ibscbs_simples_regime_missing: 'regime-tributario',
+  ibscbs_settings_incomplete: 'codigos-fiscais',
+  competence_requires_ibscbs: 'codigos-fiscais',
+  nbs_required_with_ibscbs: 'codigos-fiscais',
+  ibscbs_operation_invalid: 'codigos-fiscais',
+  ibscbs_classification_invalid: 'codigos-fiscais',
+  simples_activity_missing: 'codigos-fiscais',
+  simples_activity_mismatch: 'codigos-fiscais',
   certificate_missing: 'certificado-digital',
   certificate_refused: 'certificado-digital',
   production_not_enabled: 'emissao',
@@ -413,9 +523,6 @@ const CUSTOMER_FIX = new Set([
 
 export function blockerFix(code: string): BlockerFix | null {
   if (code === 'erp_issues_notes') return { kind: 'erp' }
-  if (code === IBSCBS_GUARD_BLOCKER) {
-    return { kind: 'national_issuer', href: NATIONAL_ISSUER_URL }
-  }
   if (CUSTOMER_FIX.has(code)) return { kind: 'customer' }
   const hash = SETTINGS_FIX[code]
   return hash ? { kind: 'settings', hash } : null
@@ -429,8 +536,6 @@ export function blockerFixLabel(fix: BlockerFix): string {
       return t`Abrir o cadastro do cliente`
     case 'erp':
       return t`Abrir a integração financeira`
-    case 'national_issuer':
-      return t`Abrir o Emissor Nacional`
   }
 }
 
