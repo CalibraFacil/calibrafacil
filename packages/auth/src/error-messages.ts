@@ -53,6 +53,16 @@ const AUTH_ERROR_MESSAGES = new Map([
     ),
   ],
   [
+    "organization_slug_locked",
+    uiText("O identificador não muda enquanto o laboratório usa login único."),
+  ],
+  [
+    "sso_session_confined",
+    uiText(
+      "Esta sessão entrou pelo login único de outro laboratório. Saia e entre de novo para acessar este.",
+    ),
+  ],
+  [
     "client_organization_role",
     uiText("A conta de um cliente só recebe acesso ao portal."),
   ],

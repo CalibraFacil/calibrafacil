@@ -5,7 +5,11 @@ import {
 } from "@calibra-facil/auth/access";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
-import { createLabAuth, createPortalAuth } from "@calibra-facil/auth";
+import {
+  SSO_SESSION_CONFINED,
+  createLabAuth,
+  createPortalAuth,
+} from "@calibra-facil/auth";
 import {
   member as memberTable,
   organization as organizationTable,
@@ -20,6 +24,7 @@ import {
   type UnitGovernanceAccess,
 } from "../lib/units";
 import { orgDb } from "../lib/org-db";
+import { forbidden } from "../lib/domain-errors";
 import { toRecord } from "@calibra-facil/shared/record";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 
@@ -41,6 +46,7 @@ export interface SessionData {
     id: string;
     userId: string;
     activeOrganizationId?: string | null;
+    ssoOrganizationId?: string | null;
     expiresAt: Date;
     createdAt: Date;
     updatedAt: Date;
@@ -137,6 +143,9 @@ function isSessionData(value: unknown): value is SessionData {
     (session.activeOrganizationId === undefined ||
       session.activeOrganizationId === null ||
       typeof session.activeOrganizationId === "string") &&
+    (session.ssoOrganizationId === undefined ||
+      session.ssoOrganizationId === null ||
+      typeof session.ssoOrganizationId === "string") &&
     isDate(session.expiresAt) &&
     isDate(session.createdAt) &&
     isDate(session.updatedAt) &&
@@ -421,6 +430,14 @@ const requireOrganization = createMiddleware<{
 
   const activeOrgId = session.session.activeOrganizationId;
   const userId = session.user.id;
+  const ssoOrganizationId = session.session.ssoOrganizationId;
+
+  if (ssoOrganizationId && ssoOrganizationId !== activeOrgId) {
+    throw forbidden(
+      SSO_SESSION_CONFINED,
+      "Esta sessão entrou pelo login único de outro laboratório. Saia e entre de novo para acessar este.",
+    );
+  }
 
   const result = await orgDb(activeOrgId).transaction((tx) =>
     tx

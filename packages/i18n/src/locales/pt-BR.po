@@ -1528,6 +1528,10 @@ msgid "Esta passkey já está cadastrada nesta conta."
 msgstr "Esta passkey já está cadastrada nesta conta."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Esta sessão entrou pelo login único de outro laboratório. Saia e entre de novo para acessar este."
+msgstr "Esta sessão entrou pelo login único de outro laboratório. Saia e entre de novo para acessar este."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente."
 msgstr "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente."
 
@@ -3046,6 +3050,10 @@ msgstr "O indicador da operação tem 6 dígitos (ex.: 050101)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O indicador da operação tem 6 dígitos (ex.: 050102)"
 msgstr "O indicador da operação tem 6 dígitos (ex.: 050102)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O identificador não muda enquanto o laboratório usa login único."
+msgstr "O identificador não muda enquanto o laboratório usa login único."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O início da vigência não pode ser posterior ao fim"

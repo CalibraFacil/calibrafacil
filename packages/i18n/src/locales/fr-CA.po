@@ -1528,6 +1528,10 @@ msgid "Esta passkey já está cadastrada nesta conta."
 msgstr "Cette clé d’accès est déjà enregistrée dans ce compte."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Esta sessão entrou pelo login único de outro laboratório. Saia e entre de novo para acessar este."
+msgstr "Cette session s’est connectée par l’authentification unique d’un autre laboratoire. Déconnectez-vous et reconnectez-vous pour accéder à celui-ci."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente."
 msgstr "Cet écran dépend de l’API infonuagique et n’est pas disponible hors ligne. Vérifiez la connexion et réessayez."
 
@@ -3046,6 +3050,10 @@ msgstr "L’indicateur d’opération a 6 chiffres (ex. : 050101)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O indicador da operação tem 6 dígitos (ex.: 050102)"
 msgstr "L’indicateur d’opération a 6 chiffres (ex. : 050102)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O identificador não muda enquanto o laboratório usa login único."
+msgstr "L’identifiant ne peut pas changer tant que le laboratoire utilise l’authentification unique."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O início da vigência não pode ser posterior ao fim"
