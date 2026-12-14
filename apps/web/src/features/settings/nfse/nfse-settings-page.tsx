@@ -71,7 +71,6 @@ const NONE = 'none'
 export function NfseSettingsPage({
   UnsavedChangesGate = NoUnsavedChangesGate,
 }: {
-  /** Router-owned guard for the unsaved profile (injected by the route). */
   UnsavedChangesGate?: UnsavedChangesGate
 } = {}) {
   const { isCheckingAccess, isConsolidated, selectedUnit } = useDashboardUnits()
@@ -155,8 +154,6 @@ function NfseSettingsForm({
 
   const baseline = useMemo(() => profileFormFrom(data.profile), [data.profile])
   const [form, setForm] = useState<NfseProfileForm>(baseline)
-  // A refetch that brings a different saved profile moves an untouched form
-  // along with it; a form being edited keeps what the person typed.
   const [seenBaseline, setSeenBaseline] = useState(baseline)
   if (seenBaseline !== baseline) {
     setSeenBaseline(baseline)
@@ -205,8 +202,6 @@ function NfseSettingsForm({
       setErrors(parsed.errors)
       return
     }
-    // Production is never reached by saving the form as it is: the person
-    // confirms the change in its own dialog.
     if (movesToProduction(form, data.profile)) {
       setConfirmProductionOpen(true)
       return

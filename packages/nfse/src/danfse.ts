@@ -1,25 +1,8 @@
-/**
- * Reads an authorised NFS-e into the fields of its DANFSe (Documento Auxiliar
- * da NFS-e), as Nota Técnica nº 008 v1.03 (2 December 2026) specifies them.
- *
- * Two rules of the note shape this module:
- *   - "Os campos do DANFSe deverão representar o conteúdo das respectivas TAG
- *     XML da NFS-e emitida. Não poderão ser impressas informações que não
- *     constem do arquivo da NFS-e." Every value here is read from the XML of
- *     the note, never from the laboratory's own records.
- *   - "Os campos sem informações no XML devem ser preenchidos com um traço
- *     (-)" (note 14).
- *
- * The descriptions of coded fields are the ones of the official schema
- * (`tiposSimples_v1.02.xsd`). This is the standard DANFSe; the "DANFSe
- * Especial" of the new IBS/CBS taxable events is not produced here.
- */
 import { findMunicipalityByCode } from "./municipalities";
 import { readNfseElements, xmlNode, xmlText } from "./nfse-xml";
 
 export const DANFSE_EMPTY = "-";
 
-/** The public consultation address the QR code points to (item 2.4.3). */
 export const DANFSE_CONSULT_URL =
   "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=";
 
@@ -36,11 +19,9 @@ export type DanfseParty = {
 
 export type DanfseFields = {
   accessKey: string;
-  /** `tpAmb = 2`: the header must say "NFS-e SEM VALIDADE JURÍDICA". */
   testEnvironment: boolean;
   consultUrl: string;
   header: {
-    /** "Município: Nome / UF"; null when the note must not show it. */
     municipality: string | null;
     generatingEnvironment: string;
     environmentType: string;
@@ -60,12 +41,9 @@ export type DanfseFields = {
     simples: string;
     simplesRegime: string;
     simplesIbsCbsRegime: string;
-    /** Whether the provider is in the Simples Nacional (its block is shown). */
     inSimples: boolean;
   };
-  /** Null: "TOMADOR/ADQUIRENTE DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e". */
   customer: DanfseParty | null;
-  /** `same`: the recipient is the customer; null: not identified. */
   recipient: DanfseParty | "same" | null;
   intermediary: DanfseParty | null;
   service: {
@@ -75,7 +53,6 @@ export type DanfseFields = {
     taxCodeDescription: string;
     description: string;
   };
-  /** Null: "TRIBUTAÇÃO MUNICIPAL (ISSQN) - OPERAÇÃO NÃO SUJEITA AO ISSQN". */
   municipalTax: {
     taxation: string;
     incidencePlace: string;
@@ -96,13 +73,8 @@ export type DanfseFields = {
     irrf: string;
     socialSecurity: string;
     socialContributions: string;
-    /**
-     * PIS, COFINS and the retention description: a line printed for notes of
-     * a competence up to the end of 2026 (note 7); null after it.
-     */
     pisCofins: { pis: string; cofins: string; description: string } | null;
   };
-  /** "Tributação IBS / CBS": every field, a dash where the note has none. */
   ibsCbs: {
     cstAndClass: string;
     operation: string;
@@ -119,7 +91,6 @@ export type DanfseFields = {
     cbsEffectiveRate: string;
     cbsTotal: string;
   };
-  /** "Simples Nacional": shown when the provider is in it. */
   simplesNacional: {
     grossRevenue: string;
     ibsRate: string;
@@ -136,7 +107,6 @@ export type DanfseFields = {
     ibsCbs: string;
     netWithIbsCbs: string;
   };
-  /** The parts of "Informações Complementares", joined by pipes when printed. */
   complementaryInformation: string[];
 };
 
@@ -201,7 +171,6 @@ const ISS_IMMUNITY: Record<string, string> = {
   "5": "Fonogramas e videofonogramas musicais produzidos no Brasil (CF88, Art 150, VI, e)",
 };
 
-/** The two descriptions item 2.4.5 of the note gives for `tpSusp`. */
 const ISS_SUSPENSION: Record<string, string> = {
   "1": "Exigibilidade Suspensa por Decisão Judicial",
   "2": "Exigibilidade Suspensa por Processo Administrativo",
@@ -246,7 +215,6 @@ function orDash(value: string | null | undefined): string {
   return value && value.trim() !== "" ? value.trim() : DANFSE_EMPTY;
 }
 
-/** Cuts a text to `max` characters, the last three being "..." (the note's rule). */
 export function ellipsis(value: string, max: number): string {
   return value.length <= max ? value : `${value.slice(0, max - 3)}...`;
 }
@@ -255,7 +223,6 @@ function digits(value: string | null): string {
   return (value ?? "").replace(/\D/g, "");
 }
 
-/** `nn.nnn.nnn/nnnn-nn`, `nnn.nnn.nnn-nn`, or the value as it is (a NIF). */
 export function formatDanfseTaxId(value: string | null): string {
   if (!value) return DANFSE_EMPTY;
   const raw = value.replace(/[^0-9A-Za-z]/g, "");
@@ -275,7 +242,6 @@ function formatCep(value: string | null): string | null {
     : null;
 }
 
-/** `1234.5` (as the XML writes decimals) as `R$ 1.234,50`. */
 export function formatDanfseMoney(value: string | null): string {
   if (value === null || !/^-?\d+(\.\d+)?$/.test(value)) return DANFSE_EMPTY;
   const negative = value.startsWith("-");
@@ -285,7 +251,6 @@ export function formatDanfseMoney(value: string | null): string {
   return `${negative ? "-" : ""}R$ ${grouped},${cents}`;
 }
 
-/** The sum of the decimals that are there, as the XML writes one; null when none is. */
 function sumDecimals(values: Array<string | null>): string | null {
   const present = values.filter(
     (value): value is string => value !== null && /^\d+(\.\d+)?$/.test(value),
@@ -304,16 +269,11 @@ function formatPercent(value: string | null): string {
   return `${whole},${`${fraction}00`.slice(0, 2)}%`;
 }
 
-/** `AAAA-MM-DD` as `DD/MM/AAAA`. */
 function formatDay(value: string | null): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
   return match ? `${match[3]}/${match[2]}/${match[1]}` : DANFSE_EMPTY;
 }
 
-/**
- * `AAAA-MM-DDThh:mm:ss-03:00` as `DD/MM/AAAA hh:mm:ss`: the wall clock the
- * note itself states, not converted to another zone.
- */
 function formatInstant(value: string | null): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2}:\d{2})/.exec(
     value ?? "",
@@ -328,25 +288,18 @@ function municipalityOf(code: string | null): string | null {
   return municipality ? `${municipality.name} / ${municipality.state}` : null;
 }
 
-/** `nn.nn.nn`: item, subitem and breakdown of the national tax code. */
 function formatNationalTaxCode(code: string | null): string {
   return code && /^\d{6}$/.test(code)
     ? `${code.slice(0, 2)}.${code.slice(2, 4)}.${code.slice(4)}`
     : orDash(code);
 }
 
-/** `n.nnnn.nn.nn`. */
 function formatNbs(code: string | null): string {
   return code && /^\d{9}$/.test(code)
     ? `${code.slice(0, 1)}.${code.slice(1, 5)}.${code.slice(5, 7)}.${code.slice(7)}`
     : orDash(code);
 }
 
-/**
- * One participant of the note. `person` is its element in the DPS; `register`
- * is the same participant as the national system wrote it (the emitter, whose
- * name and address the DPS must not carry: rule E0121).
- */
 function party(person: unknown, register: unknown = undefined): DanfseParty {
   const id =
     xmlText(person, "CNPJ") ??
@@ -404,11 +357,6 @@ function isIdentified(person: unknown): boolean {
   );
 }
 
-/**
- * "Totais Aproximados dos Tributos" (note 12): always printed, in money, in
- * percentages, as the Simples Nacional rate, or with dashes when the emitter
- * declared none.
- */
 function approximateTaxes(dps: unknown): string {
   const total = xmlNode(dps, "valores", "trib", "totTrib");
   const simples = xmlText(total, "pTotTribSN");
@@ -433,7 +381,6 @@ function approximateTaxes(dps: unknown): string {
   return `Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: ${values[0]}; Estaduais: ${values[1]}; Municipais: ${values[2]}`;
 }
 
-/** The fields of the DANFSe of an NFS-e XML; null when the text is not one. */
 export function readDanfseFields(nfseXml: string): DanfseFields | null {
   const elements = readNfseElements(nfseXml);
   if (!elements) return null;
@@ -458,8 +405,6 @@ export function readDanfseFields(nfseXml: string): DanfseFields | null {
   const emitterKind = xmlText(dps, "tpEmit");
   const simplesOption = xmlText(prest, "regTrib", "opSimpNac");
 
-  // The municipality of the emitter is not shown when the national tax item
-  // is 99 (the note's own rule for the header).
   const emitterState = xmlText(emit, "enderNac", "UF");
   const emitterCity = xmlText(info, "xLocEmi");
   const headerMunicipality =
@@ -484,9 +429,6 @@ export function readDanfseFields(nfseXml: string): DanfseFields | null {
     .filter(Boolean)
     .join(" / ");
 
-  // The IBS/CBS the national system computed (`infNFSe/IBSCBS`) and what the
-  // emitter declared (`infDPS/IBSCBS`). Absent on most notes of a Simples
-  // Nacional provider: every field then shows a dash.
   const ibs = xmlNode(info, "IBSCBS");
   const ibsValues = xmlNode(ibs, "valores");
   const ibsTotals = xmlNode(ibs, "totCIBS");
@@ -542,8 +484,6 @@ export function readDanfseFields(nfseXml: string): DanfseFields | null {
       purpose: ellipsis(described(PURPOSE, xmlText(dps, "finNFSe")), 40),
     },
     provider: {
-      // The provider that issues is the note's emitter: its name and address
-      // are in `emit`, where the national system wrote them.
       ...party(prest, emitterKind === "1" ? emit : undefined),
       simples: ellipsis(described(SIMPLES, simplesOption), 40),
       simplesRegime: ellipsis(
@@ -611,8 +551,6 @@ export function readDanfseFields(nfseXml: string): DanfseFields | null {
     federalTax: {
       irrf: formatDanfseMoney(xmlText(tribFed, "vRetIRRF")),
       socialSecurity: formatDanfseMoney(xmlText(tribFed, "vRetCP")),
-      // With PIS/COFINS retained (`tpRetPisCofins = 1`) this is the sum of
-      // CSLL, PIS and COFINS and the two "own debit" fields are zero.
       socialContributions: formatDanfseMoney(
         pisCofinsRetained
           ? sumDecimals([
@@ -700,7 +638,6 @@ export function readDanfseFields(nfseXml: string): DanfseFields | null {
         ibsTotal !== null && cbsTotal !== null
           ? formatDanfseMoney(sumDecimals([ibsTotal, cbsTotal]))
           : DANFSE_EMPTY,
-      // Without the IBS/CBS group in the DPS, this field shows `vLiq`.
       netWithIbsCbs: formatDanfseMoney(xmlText(ibsTotals, "vTotNF") ?? net),
     },
     complementaryInformation: [...complementary, approximateTaxes(dps)],

@@ -1,13 +1,3 @@
-/**
- * portal-nfse.int.spec.ts — the customer portal's view of the NFS-e of its
- * own service order (GET /api/portal/service-orders/:id/nfse), against the
- * real database as `calibra_app` (only the session is mocked; the object store
- * is in memory).
- *
- *   REQ-NFSE-PORTAL-1  the customer gets the authorised notes with fiscal value, with links
- *   REQ-NFSE-PORTAL-2  test notes, drafts, rejected and canceled notes are never shown
- *   REQ-NFSE-PORTAL-3  another customer's order is a 404
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -197,7 +187,6 @@ describe("portal: the NFS-e of the customer's own service order", () => {
     });
     expect(body.data[0].xmlUrl).toContain(`download=nfse-${KEY}.xml`);
     expect(body.data[0].pdfUrl).toContain(`download=danfse-${KEY}.pdf`);
-    // Nothing of the laboratory's bookkeeping leaves with it.
     expect(JSON.stringify(body)).not.toContain("xmlObjectKey");
     expect(Object.keys(body.data[0]).toSorted()).toEqual([
       "accessKey",
@@ -239,7 +228,6 @@ describe("portal: the NFS-e of the customer's own service order", () => {
     for (const note of hidden) {
       await seedNote(ctx, world.billingDocumentId, note);
     }
-    // A linked note whose environment is unknown is shown, without a consultation link.
     await seedNote(ctx, world.billingDocumentId, {
       status: "AUTHORIZED",
       environment: null,

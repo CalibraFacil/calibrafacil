@@ -22,7 +22,6 @@ import {
 } from "../../../lib/domain-errors";
 import { loadNfseSettings, type NfseSettingsView } from "./fiscal-settings";
 
-/** The key ring settings a route or a job hands over. */
 export type NfseSigningEnv = {
   SIGNING_MASTER_KEY?: string;
   SIGNING_MASTER_KEY_ID?: string;
@@ -37,7 +36,6 @@ function signingNotConfigured() {
   });
 }
 
-/** The wallet row of a certificate of the unit, opened. */
 export async function openWalletCertificate(
   o: Pick<OrgDb, "select">,
   env: NfseSigningEnv,
@@ -74,12 +72,6 @@ export async function openWalletCertificate(
   return { certificate, p12: opened.p12, password: opened.password };
 }
 
-/**
- * Checks an opened wallet certificate in full: it is valid, an e-CNPJ of the
- * emitter (an e-CPF is refused) and its key usages are the ones the national
- * API requires. The holder comes from the certificate's own ICP-Brasil
- * extension, which is what the national system reads.
- */
 export function checkOpenedCertificate(
   opened: NonNullable<Awaited<ReturnType<typeof openWalletCertificate>>>,
   emitterCnpj: string | null,
@@ -112,11 +104,6 @@ export type UnitNfseCredential = {
   };
 };
 
-/**
- * The unit's fiscal settings and its NFS-e certificate, opened and checked,
- * or a refusal that says what to fix in Configurações → NFS-e. Every call to
- * the national system starts here.
- */
 export async function loadUnitNfseCredential(
   o: Pick<OrgDb, "select">,
   env: NfseSigningEnv,

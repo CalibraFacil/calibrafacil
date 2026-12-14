@@ -19,25 +19,11 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { invalid } from "../../../lib/domain-errors";
 import type { MemberData } from "../../../middleware/permission";
 
-/**
- * The laboratory's fiscal settings for its own NFS-e: who issues (the emitter),
- * what the unit declares on every DPS (`nfse_fiscal_profile`) and the fiscal
- * codes of each service (`service_fiscal_code`).
- *
- * Every function reads through the caller's org-bound handle. Nothing here
- * fills a fiscal field the laboratory left empty.
- */
-
 type UnitScopedMember = Pick<
   MemberData,
   "activeUnitId" | "activeUnitName" | "selectedUnitScope"
 >;
 
-/**
- * The unit the settings belong to: the one selected in the session. The fiscal
- * identity is per unit (a unit may be its own establishment), so the
- * consolidated view cannot name one.
- */
 export function requireNfseUnit(member: UnitScopedMember) {
   if (member.selectedUnitScope !== "unit" || member.activeUnitId == null) {
     throw invalid(
@@ -63,11 +49,6 @@ export type NfseEmitter = {
   email: string | null;
 };
 
-/**
- * Who issues the unit's notes: the unit when it declares its own CNPJ (a
- * distinct establishment, as on the calibration certificate), else the
- * organization.
- */
 export async function loadNfseEmitter(
   o: Pick<OrgDb, "select">,
   organizationId: string,
@@ -164,7 +145,6 @@ export type NfseFiscalProfileRow = NonNullable<
   Awaited<ReturnType<typeof loadNfseFiscalProfile>>
 >;
 
-/** The wallet certificates of the unit, each with its NFS-e eligibility. */
 export async function listNfseCertificateOptions(
   o: Pick<OrgDb, "select">,
   organizationId: string,
@@ -195,7 +175,6 @@ export async function listNfseCertificateOptions(
 
   return rows.map((row) => ({
     ...row,
-    // From the stored row; the certificate itself is inspected when chosen.
     check: checkNfseCertificate({
       holderId: storedCertificateHolderId(row),
       emitterCnpj,
@@ -215,12 +194,10 @@ export type NfseSettingsView = {
   emitter: NfseEmitter | null;
   profile: NfseFiscalProfileRow | null;
   certificates: NfseCertificateOptionRow[];
-  /** The check of the chosen certificate; null when none is chosen. */
   chosenCertificate: NfseCertificateCheck | null;
   blockers: NfseProfileBlocker[];
 };
 
-/** Everything the settings screen and the issue gate read, in one place. */
 export async function loadNfseSettings(
   o: Pick<OrgDb, "select">,
   organizationId: string,
@@ -254,7 +231,6 @@ export async function loadNfseSettings(
   };
 }
 
-/** The wire shape of `GET /api/finance/nfse/settings`. */
 export function toNfseSettingsResponse(
   unit: { unitId: number; unitName: string | null },
   view: NfseSettingsView,
@@ -300,7 +276,6 @@ export function toNfseSettingsResponse(
   };
 }
 
-/** The unit's services with the fiscal codes of each (null: none). */
 export async function listServiceFiscalCodes(
   o: Pick<OrgDb, "select">,
   organizationId: string,

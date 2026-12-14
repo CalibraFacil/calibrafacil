@@ -269,7 +269,6 @@ export const API_ERROR_CODES = [
   "JOB_NOT_APPROVED",
   "OOT_ALREADY_FLAGGED",
 
-  // NFS-e (the laboratory's own service invoice, `/api/finance/nfse`).
   "nfse_unit_required",
   "nfse_certificate_refused",
   "nfse_production_not_confirmed",

@@ -11,19 +11,13 @@ import {
   uploadToR2,
 } from "../../../lib/storage";
 
-/**
- * Where the files of an NFS-e live: the authorised XML (the fiscal document)
- * and its DANFSe PDF, in the documents bucket under the note's access key.
- */
 export type NfseObjectStore = {
   put(key: string, body: Uint8Array, contentType: string): Promise<void>;
   get(key: string): Promise<Uint8Array>;
   remove(key: string): Promise<void>;
-  /** A link that downloads the object under `fileName`, valid for 15 minutes. */
   signedUrl(key: string, fileName: string): Promise<string>;
 };
 
-/** The store, or a 503 that says the server has no object storage configured. */
 export function nfseObjectStore(): NfseObjectStore {
   const env = r2EnvFromStorageConfig();
   if (!env) {

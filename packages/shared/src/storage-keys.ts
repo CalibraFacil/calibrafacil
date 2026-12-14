@@ -247,20 +247,10 @@ export function ootNotificationKey(
 
 export interface NfseDocumentKeyParams {
   org: OrgRef;
-  /** The access key of the NFS-e (50 characters): the note's own identity. */
   accessKey: string;
-  /**
-   * `xml`: the authorised NFS-e, the fiscal document. `pdf`: its DANFSe.
-   * `cancel-event`: the XML of the cancellation event registered on it.
-   */
   kind: "xml" | "pdf" | "cancel-event";
 }
 
-/**
- * An NFS-e of the laboratory. Fiscal evidence: it lives with the other
- * regulated documents, under the note's access key (year and month of issue
- * are part of the key, so it needs no date folder of its own).
- */
 export function nfseDocumentKey(params: NfseDocumentKeyParams): StorageObject {
   const part = orgPartition(params.org);
   const accessKey = encodeKeyPart("accessKey", params.accessKey);

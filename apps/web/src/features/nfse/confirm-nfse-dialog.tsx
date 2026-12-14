@@ -17,11 +17,6 @@ import { calibraApi } from '@/utils/api'
 
 import { draftPreview } from './forms'
 
-/**
- * The confirmation every NFS-e goes through: the whole declaration, as it
- * will be sent, and one button that sends it. There is no way to issue a note
- * that skips this dialog.
- */
 export function ConfirmNfseDialog({
   note,
   currency,

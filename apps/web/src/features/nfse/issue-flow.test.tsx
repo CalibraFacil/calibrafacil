@@ -133,7 +133,6 @@ describe('issuing an NFS-e', () => {
     renderSection()
     fireEvent.click(await screen.findByRole('button', { name: 'Emitir NFS-e' }))
     const prepare = await screen.findByRole('button', { name: 'Preparar nota' })
-    // The test environment is named before anything is asked.
     expect(screen.getByText(/não tem valor fiscal/)).toBeTruthy()
 
     fireEvent.click(prepare)
@@ -174,7 +173,6 @@ describe('issuing an NFS-e', () => {
       }),
     )
 
-    // Preparing sent nothing: the confirmation is its own step.
     const confirm = await screen.findByRole('button', {
       name: 'Confirmar e enviar a nota de teste',
     })
@@ -216,7 +214,6 @@ describe('issuing an NFS-e', () => {
     expect(
       screen.getByRole('button', { name: 'Confirmar e emitir a nota' }),
     ).toBeTruthy()
-    // Going back sends nothing.
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
     expect(mocks.confirmIssue).not.toHaveBeenCalled()
   })
@@ -266,7 +263,6 @@ describe('issuing an NFS-e', () => {
     expect(
       within(waiting).getByText(/nunca cria uma segunda nota/),
     ).toBeTruthy()
-    // A note that waits can be neither removed nor canceled.
     expect(
       within(waiting).queryByRole('button', { name: /Remover|Descartar/ }),
     ).toBeNull()
@@ -307,7 +303,6 @@ describe('issuing an NFS-e', () => {
     })
     renderSection()
     const card = await screen.findByTestId('nfse-9')
-    // An authorised production note cannot be removed, only canceled.
     expect(
       within(card).queryByRole('button', { name: /Remover|Descartar/ }),
     ).toBeNull()

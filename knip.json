@@ -9,8 +9,6 @@
     "enumMembers": "warn"
   },
   "ignoreBinaries": [
-    // xmlsec1: an independent XMLDSig verifier the NFS-e signature spec runs
-    // only where the tool exists (it skips itself elsewhere).
     "xmlsec1",
     "psql",
     "pg_dump",

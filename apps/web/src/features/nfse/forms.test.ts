@@ -112,7 +112,6 @@ describe('link NFS-e form', () => {
         updatedFields: [],
       }),
     ).toContain('substituída')
-    // Events that could not be read never read as "all is well".
     expect(
       importResultText({ ...base, remoteState: null, updatedFields: [] }),
     ).toContain('confira se ela não foi cancelada')
@@ -195,7 +194,6 @@ describe('the preview of a draft', () => {
     expect(valueOf(sections, 'ISS')).toBe(
       'Não retido: o laboratório recolhe o ISS',
     )
-    // No discount: no discount rows.
     expect(valueOf(sections, 'Desconto incondicionado')).toBeUndefined()
   })
 

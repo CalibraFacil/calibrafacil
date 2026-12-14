@@ -71,12 +71,6 @@ import {
 } from "../nfse/storage";
 import { log } from "../../../lib/logger";
 
-/**
- * The laboratory's own NFS-e: fiscal settings of the unit and fiscal codes of
- * its services. Reading needs the finance permission; changing a fiscal
- * setting is for owners and admins.
- */
-
 type NfseEnv = NfseSigningEnv;
 
 const PREFIX = "/api/finance/nfse";
@@ -92,12 +86,6 @@ function certificateRefused(message: string) {
   return unprocessable("nfse_certificate_refused", message);
 }
 
-/**
- * The certificate a unit chose for the NFS-e, checked in full: it is the
- * unit's, valid, an e-CNPJ of the emitter (an e-CPF is refused), and its key
- * usages are the ones the national API requires. The key usages are only in
- * the PKCS#12, so the credential is opened here; nothing of it is kept.
- */
 async function assertCertificateMayIssue(
   ctx: Pick<OrgContext, "o" | "org">,
   env: NfseSigningEnv,
@@ -174,8 +162,6 @@ mount(
           .limit(1)
           .for("update");
 
-        // Production is an explicit act: the body must say so, each time the
-        // unit moves to it.
         const movingToProduction =
           input.environment === "production" &&
           existing?.environment !== "production";
@@ -219,8 +205,6 @@ mount(
           }
         }
 
-        // The DPS counter never goes back within a series: a lower number was
-        // already used, and the national system refuses a repeated DPS (E0014).
         const sameSeries = existing?.dpsSeries === input.dpsSeries;
         const nextDpsNumber =
           input.nextDpsNumber ??
@@ -317,7 +301,6 @@ mount(financeNfseRouter, PREFIX, nfseEndpoints.listServiceCodes, async (c) => {
   return { unit, data };
 });
 
-/** The unit's service named by the path, or 404: another unit's is not visible. */
 async function requireUnitService(
   ctx: Pick<OrgContext, "o" | "org">,
   unitId: number,
@@ -472,10 +455,6 @@ mount(
   },
 );
 
-// ---------------------------------------------------------------------------
-// NFS-e records: reading, linking a note issued elsewhere, removing
-// ---------------------------------------------------------------------------
-
 mount(
   financeNfseRouter,
   PREFIX,
@@ -496,8 +475,6 @@ mount(
   async (c, { body: input }) => {
     const member = c.get("member");
 
-    // Read and check first; the files are stored outside any transaction; the
-    // record and its audit row are one transaction.
     const { prepared, org } = await orgDb(member.organizationId).transaction(
       async (o) => ({
         prepared: await prepareNfseLink(o, member, input),
@@ -524,7 +501,6 @@ mount(
       requestActor(c),
       (ctx) => removeNfseRecord(ctx, member, params.id),
     );
-    // The objects go after the commit; one left behind is only an orphan.
     if (objectKeys.length > 0) {
       try {
         const store = nfseObjectStore();
@@ -539,10 +515,6 @@ mount(
     return undefined;
   },
 );
-
-// ---------------------------------------------------------------------------
-// Issuing, with a person confirming each note
-// ---------------------------------------------------------------------------
 
 mount(financeNfseRouter, PREFIX, nfseEndpoints.checkIssue, async (c, input) => {
   const member = c.get("member");
@@ -598,8 +570,6 @@ mount(
   },
 );
 
-// The cancellation event is registered between two transactions, like the
-// import: no transaction is open while the national system is called.
 mount(
   financeNfseRouter,
   PREFIX,
@@ -629,8 +599,6 @@ mount(
       credential.settings.emitter.cnpj ?? "",
       input,
     );
-    // The event is a fiscal record: kept beside the note. Losing the copy
-    // does not undo a cancellation the national system registered.
     try {
       await nfseObjectStore().put(
         nfseCancelEventObjectKey(org, target.accessKey),
@@ -665,9 +633,6 @@ mount(
   },
 );
 
-// The read-only import. The consultation runs between two transactions: the
-// first reads the record and opens the certificate, the second writes what
-// the national system answered.
 mount(
   financeNfseRouter,
   PREFIX,

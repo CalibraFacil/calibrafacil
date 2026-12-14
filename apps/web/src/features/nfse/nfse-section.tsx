@@ -24,22 +24,14 @@ import { LinkNfseDialog } from './link-nfse-dialog'
 import { NfseStatusBadge } from './nfse-status-badge'
 import { nfseKeys, nfseOfBillingDocumentQueryOptions } from './queries'
 
-/** How often the list is read again while a note waits on the national system. */
 const SENT_POLL_MS = 4000
 
-/** How long the list keeps being read again after a DANFSe was asked for. */
 const DANFSE_WAIT_MS = 60_000
 
-/** Statuses of a record that stands for a note the national system issued. */
 function hasNote(status: string): boolean {
   return ['AUTHORIZED', 'CANCELED', 'SUBSTITUTED'].includes(status)
 }
 
-/**
- * The NFS-e of a billing document: the notes linked to it or issued for it,
- * with their files. Shown once the document is issued; a draft or a void
- * document carries no fiscal note.
- */
 export function NfseSection({
   billingDocumentId,
   currency,
@@ -47,23 +39,18 @@ export function NfseSection({
 }: {
   billingDocumentId: number
   currency: string
-  /** Whether the person may link, issue and remove notes. */
   canManage: boolean
 }) {
   const queryClient = useQueryClient()
-  // When the DANFSe of each note was asked for, by note id.
   const [danfseRequests, setDanfseRequests] = useState<Record<number, number>>(
     {},
   )
   const notes = useQuery({
     ...nfseOfBillingDocumentQueryOptions(billingDocumentId),
-    // A note waiting on the national system is settled by the worker: the
-    // list is read again until none waits.
     refetchInterval: (query) =>
       query.state.data?.data.some(
         (note) =>
           note.status === 'SENT' ||
-          // A DANFSe that was asked for is drawn by the worker.
           (!note.hasPdf &&
             Date.now() - (danfseRequests[note.id] ?? 0) < DANFSE_WAIT_MS),
       )
@@ -134,8 +121,6 @@ export function NfseSection({
     },
   })
 
-  // The read-only import: the national system is asked for the note of the
-  // access key and the record is filled in from its answer.
   const importMutation = useMutation({
     mutationFn: (id: number) =>
       calibraApi.nfse.importDocument({ params: { id } }),
@@ -236,8 +221,6 @@ export function NfseSection({
             onPrepared={(drafts) => {
               setIssueOpen(false)
               void invalidate()
-              // Straight to the confirmation of the first draft; the others
-              // wait as drafts, each with its own "Conferir e enviar".
               setConfirming(drafts[0] ?? null)
             }}
           />
@@ -375,8 +358,6 @@ function NfseCard({
     ? formatInstant(note.verifiedAt, 'date')
     : null
   const isTestNote = note.environment === 'restricted_production'
-  // A note of the test environment has no fiscal value: once settled, its
-  // record can be removed, which frees the lines for the real note.
   const removable =
     note.source === 'linked' ||
     note.status === 'DRAFT' ||

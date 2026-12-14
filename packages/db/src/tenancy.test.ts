@@ -334,8 +334,6 @@ describe("REQ-ORG-3: composite (organization_id, parent_id) keys", () => {
         /\('([a-z_]+)', '([a-z_]+)', '([a-z_]+_id_org_uidx)'\)/g,
       ),
     ].map(([, table, orgColumn, name]) => `${name}:${table}.${orgColumn}`);
-    // As for the composite keys: a table created by a later migration carries
-    // its own (id, organization) unique in its own migration.
     const uniquesFromSchema = listTenancy()
       .filter((table) => !CREATED_AFTER_0118.includes(table.name))
       .flatMap((table) =>

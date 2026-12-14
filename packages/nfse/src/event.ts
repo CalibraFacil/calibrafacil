@@ -1,12 +1,3 @@
-/**
- * Builds the request that registers an event on an NFS-e (`pedRegEvento` of
- * the national layout v1.02). One event is built here: the cancellation
- * (`e101101`), which the emitter requests with a reason.
- *
- * Whether a note may still be canceled is the municipality's rule (its
- * window, a value ceiling, a block once the tax was paid): the national
- * system answers, this module does not know.
- */
 import {
   NFSE_CANCEL_TEXT_MAX,
   NFSE_CANCEL_TEXT_MIN,
@@ -29,10 +20,8 @@ import {
 } from "./signature";
 import { cleanText, el } from "./xml";
 
-/** The event type of a cancellation requested by the emitter. */
 export const NFSE_CANCEL_EVENT = "101101";
 
-/** `cMotivo` of the cancellation (`TSCodJustCanc`). */
 export const NFSE_CANCEL_REASON_CODES: Record<NfseCancelReason, string> = {
   issuance_error: "1",
   service_not_rendered: "2",
@@ -42,7 +31,6 @@ export const NFSE_CANCEL_REASON_CODES: Record<NfseCancelReason, string> = {
 export type CancelEventInput = {
   environment: NfseEnvironment;
   accessKey: string;
-  /** The emitter, who asks for the cancellation. */
   authorCnpj: string;
   requestedAt: Date;
   reason: NfseCancelReason;
@@ -69,14 +57,12 @@ export function findCancelEventProblems(
   return problems;
 }
 
-/** "PRE" + access key (50) + event type (6): the identity of the request. */
 export function cancelEventIdOf(accessKey: string): string {
   return `PRE${accessKey}${NFSE_CANCEL_EVENT}`;
 }
 
 export type SignedEvent = { eventId: string; xml: string };
 
-/** Builds and signs the cancellation request of a note. */
 export function buildSignedCancelEvent(
   input: CancelEventInput,
   credential: Pick<NfseCredential, "privateKey" | "certificateBase64">,
@@ -98,7 +84,6 @@ export function buildSignedCancelEvent(
       el("CNPJAutor", normalizeCnpj(input.authorCnpj)),
       el("chNFSe", input.accessKey),
       el(`e${NFSE_CANCEL_EVENT}`, [
-        // The fixed description of the layout.
         el("xDesc", "Cancelamento de NFS-e"),
         el("cMotivo", NFSE_CANCEL_REASON_CODES[input.reason]),
         el("xMotivo", cleanText(input.text)),

@@ -1,16 +1,3 @@
-/**
- * nfse-documents.int.spec.ts — NFS-e records and the manual link of a note
- * issued elsewhere, against the real database as `calibra_app` (only the
- * better-auth session is mocked; the object store is in memory).
- *
- *   REQ-NFSE-LINK-1  linking by access key
- *   REQ-NFSE-LINK-2  linking with the XML: fields, stored file, warnings
- *   REQ-NFSE-LINK-3  what cannot be linked
- *   REQ-NFSE-LINK-4  removing a linked note
- *   REQ-NFSE-SM      the status machine is enforced by the database
- *   REQ-NFSE-LINE    one live note per billing line, enforced by the database
- *   REQ-NFSE-LAB     another laboratory's records are out of reach
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -93,7 +80,6 @@ const xmlBase64 = () =>
 
 beforeEach(async () => {
   await truncateAll();
-  // Like production: a job a request owes is a queue row, not work run here.
   vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
   memory.current = memoryNfseStore();
 });
@@ -104,7 +90,6 @@ describe("linking an NFS-e issued elsewhere", () => {
     const document = await seedIssuedBillingDocument(a);
     const linked = await call(a, "/documents/link", {
       method: "POST",
-      // As a person pastes it from the DANFSe.
       body: {
         billingDocumentId: document.id,
         accessKey: `NFS ${NFSE_FIXTURE_ACCESS_KEY.slice(0, 25)} ${NFSE_FIXTURE_ACCESS_KEY.slice(25)}`,
@@ -151,7 +136,6 @@ describe("linking an NFS-e issued elsewhere", () => {
       body: { billingDocumentId: document.id, xmlBase64: xmlBase64() },
     });
     expect(linked.status).toBe(201);
-    // Same customer, same amount: only the standing "not verified".
     expect(linked.body.warnings).toEqual(["not_verified"]);
     expect(linked.body.data).toMatchObject({
       accessKey: NFSE_FIXTURE_ACCESS_KEY,
@@ -264,7 +248,6 @@ describe("linking an NFS-e issued elsewhere", () => {
       expect(res.status, code).toBe(status);
       expect(res.body.code).toBe(code);
     }
-    // Neither key nor XML: the request itself is malformed.
     const empty = await call(a, "/documents/link", {
       method: "POST",
       body: { billingDocumentId: issued.id },
@@ -335,7 +318,6 @@ describe("linking an NFS-e issued elsewhere", () => {
       "nfse.linked",
       "nfse.unlinked",
     ]);
-    // The key is free again.
     const relinked = await call(a, "/documents/link", {
       method: "POST",
       body: {
@@ -395,7 +377,6 @@ describe("what the database itself refuses", () => {
   it("REQ-NFSE-SM: a record is born a draft or authorised, and only moves along the machine", async () => {
     const a = await seedLab();
     const document = await seedIssuedBillingDocument(a);
-    // Creation states only.
     await expect(
       db.insert(nfseDocument).values({
         organizationId: a.orgId,
@@ -408,7 +389,6 @@ describe("what the database itself refuses", () => {
     ).rejects.toThrow();
 
     const draft = await insertRecord(a, document.id, "DRAFT");
-    // A draft cannot jump to authorised, nor an authorised note go back.
     await expect(
       db
         .update(nfseDocument)
@@ -423,7 +403,6 @@ describe("what the database itself refuses", () => {
       .update(nfseDocument)
       .set({ status: "REJECTED" })
       .where(eq(nfseDocument.id, draft));
-    // Rejected is final.
     await expect(
       db
         .update(nfseDocument)
@@ -511,7 +490,6 @@ describe("what the database itself refuses", () => {
       ).status,
     ).toBe(404);
 
-    // The same key in another laboratory is another laboratory's business.
     const aDocument = await seedIssuedBillingDocument(a);
     const own = await call(a, "/documents/link", {
       method: "POST",

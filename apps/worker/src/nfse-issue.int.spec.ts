@@ -36,30 +36,10 @@ import { createFakeBucket, makeTestEnv } from "../test/integration/env";
 import { seedCustomer, seedOrg } from "../test/integration/seed";
 import { withStatusRepair } from "../test/integration/state-fixtures";
 
-/**
- * Real-DB integration tier for the NFSE_ISSUE handler: the records, the
- * status guard, the per-line unique index and the wallet credential are real;
- * the handler runs as `calibra_app`. The issuing service is a small simulator
- * of the one behaviour the guarantee rests on: it keeps at most one note per
- * DPS identity and answers a repeated DPS with E0014.
- *
- *   REQ-NFSE-ISSUE-1  an accepted DPS becomes an authorised note
- *   REQ-NFSE-IDEM-1   a redelivery after the note was settled sends nothing
- *   REQ-NFSE-IDEM-2   a transmission whose answer was lost is retried with the
- *                     same DPS and ends in ONE note
- *   REQ-NFSE-IDEM-3   two workers with the same message produce one note
- *   REQ-NFSE-IDEM-4   only a refusal by rule frees the billing lines
- *   REQ-NFSE-ERR      each failure of the service is mapped to what happens next
- *   REQ-NFSE-LAB      a message cannot reach another laboratory's record
- *   REQ-NFSE-DANFSE   the DANFSe is drawn from the stored XML, and never
- *                     decides whether a note is authorised
- */
-
 const SIGNING_KEY = generateMasterKey();
 const P12_PASSWORD = "nfse-worker-fixture";
 const LAB_CNPJ = "11222333000181";
 const ACCESS_KEY = "3550308221122233300018100000000000122612000015A7K3";
-/** The DPS identity the fixture note names: series 1, number 5. */
 const DPS_ID = "DPS355030821122233300018100001000000000000005";
 
 const NOTE_XML = readFileSync(
@@ -117,11 +97,8 @@ function signedDps() {
 }
 
 type Behaviour =
-  /** Accepts the DPS and answers the note. */
   | "accept"
-  /** Accepts the DPS, creates the note, and the answer is lost on the way. */
   | "accept_then_drop"
-  /** Accepts the DPS and answers something this client cannot read. */
   | "accept_then_garble"
   | "reject"
   | "unavailable"
@@ -129,7 +106,6 @@ type Behaviour =
   | "unreadable"
   | "refuse_certificate";
 
-/** The national system, reduced to: one note per DPS identity. */
 function simulator(script: Behaviour[]) {
   const notes = new Map<string, string>();
   const received: string[] = [];
@@ -145,7 +121,6 @@ function simulator(script: Behaviour[]) {
       calls.push("issue");
       received.push(dpsXml);
       const id = dpsIdOf(dpsXml);
-      // Rule E0014: the identity already produced a note.
       if (notes.has(id)) {
         return {
           kind: "duplicate",
@@ -441,7 +416,6 @@ const FIRST_OF_FIVE = { attempt: 1, maxAttempts: 5 };
 const GOTENBERG_URL = "http://gotenberg.test";
 const FAKE_PDF = new Uint8Array([37, 80, 68, 70, 45, 49]);
 
-/** Gotenberg, stubbed: records the HTML of each page it was asked to print. */
 function stubGotenberg(options: { down?: boolean } = {}) {
   const pages: string[] = [];
   const realFetch = globalThis.fetch;
@@ -493,14 +467,11 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(record.issuedAt).not.toBeNull();
     expect(record.xmlSha256).toMatch(/^[0-9a-f]{64}$/);
 
-    // What was transmitted is the stored document, byte for byte, over the
-    // wallet's certificate.
     expect(national.received).toEqual([seeded.dpsXml]);
     expect(national.credentials[0]?.certificatePem).toBe(
       credential.certificatePem,
     );
 
-    // The fiscal XML is in the documents bucket under the note's key.
     const stored = await seeded.env.CERTIFICATES_BUCKET.get(
       record.xmlObjectKey ?? "",
     );
@@ -509,7 +480,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     );
     expect(Buffer.from(storedBytes).toString("utf8")).toBe(NOTE_XML);
 
-    // The note stands for its billing line.
     expect((await lineOf(seeded.recordId)).releasedAt).toBeNull();
     expect(await auditActions()).toEqual(["nfse.authorized"]);
   });
@@ -546,8 +516,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     const seeded = await seedSentRecord();
     const national = simulator(["accept_then_drop"]);
 
-    // First delivery: the national system created the note, the answer never
-    // arrived. Nothing is known here, so the queue is asked to try again.
     await expect(
       processNfseIssue(
         seeded.env,
@@ -561,8 +529,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(record.lastError).toContain("socket hang up");
     expect((await lineOf(seeded.recordId)).releasedAt).toBeNull();
 
-    // Second delivery: the same bytes; the system answers E0014 and the note
-    // is found by the DPS identity.
     await processNfseIssue(
       seeded.env,
       messageOf(seeded),
@@ -583,7 +549,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
       "findByDpsId",
       "fetchByAccessKey",
     ]);
-    // One declaration identity, one note.
     expect([...national.notes.keys()]).toEqual([DPS_ID]);
     expect(
       await db
@@ -656,7 +621,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(await auditActions()).toEqual(["nfse.rejected"]);
     expect(national.notes.size).toBe(0);
 
-    // The line can now be covered by a new declaration.
     const [next] = await withStatusRepair((tx) =>
       tx
         .insert(nfseDocument)
@@ -678,7 +642,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
       amountCents: 45_000,
     });
 
-    // A late redelivery of the refused declaration does nothing.
     await processNfseIssue(
       seeded.env,
       messageOf(seeded),
@@ -711,8 +674,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
       expect(record.status).toBe("SENT");
       expect(record.lastError).not.toBeNull();
       expect(record.accessKey).toBeNull();
-      // Nothing but a refusal by rule frees the line: a second declaration
-      // for it cannot be prepared while this one is unresolved.
       expect((await lineOf(seeded.recordId)).releasedAt).toBeNull();
       await expect(
         db.insert(nfseDocumentLine).values({
@@ -739,7 +700,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(record.status).toBe("SENT");
     expect(record.lastError).toContain("Reenviar");
 
-    // The person presses "Reenviar": the same declaration goes out again.
     await processNfseIssue(
       seeded.env,
       messageOf(seeded),
@@ -777,7 +737,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
       "desativado",
     );
 
-    // The custody key is missing on this server.
     await truncateAll();
     const noKey = await seedSentRecord();
     await processNfseIssue(
@@ -825,7 +784,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(
       new Uint8Array((await stored?.arrayBuffer()) ?? new ArrayBuffer(0)),
     ).toEqual(FAKE_PDF);
-    // The page printed is the note's: its key, its test mark, no watermark.
     expect(pages).toHaveLength(1);
     expect(pages[0]).toContain(ACCESS_KEY);
     expect(pages[0]).toContain("NFS-e SEM VALIDADE JURÍDICA");
@@ -848,7 +806,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(record.xmlObjectKey).not.toBeNull();
     expect(record.pdfObjectKey).toBeNull();
 
-    // The renderer is back; meanwhile the note was canceled.
     vi.restoreAllMocks();
     const pages = stubGotenberg();
     await db
@@ -865,7 +822,6 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(record.pdfObjectKey).toContain(`danfse-${ACCESS_KEY}.pdf`);
     expect(pages[0]).toContain("<span>CANCELADA</span>");
 
-    // A record without an authorised XML has no DANFSe to draw.
     const draft = await seedSentRecord({ orgId: "org-draft" });
     await processNfseDanfse(env, {
       type: "NFSE_DANFSE",

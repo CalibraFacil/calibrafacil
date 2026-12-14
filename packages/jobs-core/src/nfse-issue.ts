@@ -28,33 +28,7 @@ import {
   type Env,
 } from "./runtime-types.js";
 
-/**
- * Transmits one confirmed NFS-e declaration (DPS) to the issuing service and
- * settles its record.
- *
- * Why a redelivery, a lease reclaim or a person pressing "send again" can
- * never create a second note:
- *
- *   1. The signed DPS was built ONCE, when the person confirmed the draft, and
- *      is stored on the record (`nfse_document.dps_xml`). This handler only
- *      ever sends those bytes; it builds nothing and numbers nothing.
- *   2. The national system identifies a DPS by its identity (municipality,
- *      emitter, series, number) and refuses a second one with it (rule E0014).
- *      A transmission whose answer was lost is answered `duplicate` the next
- *      time, and the note it produced is fetched by the DPS identity.
- *   3. Every write is a compare-and-set on `status = 'SENT'`: of two workers
- *      holding the same message, one settles the record and the other finds
- *      nothing to do.
- *   4. The record keeps its billing lines until the national system itself
- *      REFUSED the DPS with a rule code. An answer that is missing, cut or not
- *      understood never frees them: the record waits as SENT with the reason
- *      in `last_error`, so no second DPS can be prepared for those lines.
- *
- * No database transaction is open while the service is called.
- */
-
 export type NfseIssueDeps = {
-  /** The issuing service, for one laboratory's opened credential. */
   providerFor(credential: NfseCredential): NfseProvider;
 };
 
@@ -110,7 +84,6 @@ async function loadRecord(
   return result.rows[0] ?? null;
 }
 
-/** The unit's NFS-e certificate, opened, or the reason it cannot be used. */
 async function openUnitCredential(
   env: Env,
   session: OrgSession,
@@ -179,7 +152,6 @@ async function openUnitCredential(
   }
 }
 
-/** Leaves the record waiting, with the reason a person reads. */
 async function hold(session: OrgSession, id: number, reason: string) {
   await session.query(
     `update nfse_document
@@ -214,7 +186,6 @@ function instantOrNull(value: string | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** PostgreSQL's unique_violation. */
 function isUniqueViolation(error: unknown): boolean {
   return (
     typeof error === "object" &&
@@ -223,10 +194,6 @@ function isUniqueViolation(error: unknown): boolean {
   );
 }
 
-/**
- * The note the service returned for this record's DPS: stored as the fiscal
- * XML and written on the record, SENT → AUTHORIZED.
- */
 async function settleAuthorized(
   env: Env,
   session: OrgSession,
@@ -242,7 +209,6 @@ async function settleAuthorized(
     };
   }
   const note: ParsedNfse = parsed.nfse;
-  // The note must be the one of THIS declaration.
   if (note.dps.id && row.dps_id && note.dps.id !== row.dps_id) {
     return {
       problem: `O sistema nacional respondeu com a NFS-e de outra declaração (${note.dps.id}). Nada foi alterado.`,
@@ -284,7 +250,6 @@ async function settleAuthorized(
           xmlSha256,
         ],
       );
-      // Another delivery settled it first: nothing more to record.
       if (updated.rowCount !== 1) return;
       await audit(client, session, {
         id: row.id,
@@ -307,7 +272,6 @@ async function settleAuthorized(
   return "settled";
 }
 
-/** The service refused the DPS by rule: SENT → REJECTED, its lines released. */
 async function settleRejected(
   session: OrgSession,
   row: RecordRow,
@@ -323,8 +287,6 @@ async function settleRejected(
       [row.id, session.organizationId, JSON.stringify(messages)],
     );
     if (updated.rowCount !== 1) return;
-    // The refused DPS produced no note: its billing lines can be invoiced
-    // again, by a new declaration with a new number.
     await client.query(
       `update nfse_document_line
           set released_at = now()
@@ -345,10 +307,6 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/**
- * The note a DPS already produced, by its identity: found and fetched, or
- * null when the service holds no note for it.
- */
 async function fetchNoteOfDps(
   provider: NfseProvider,
   environment: NfseEnvironment,
@@ -377,7 +335,6 @@ export async function processNfseIssue(
       );
       return;
     }
-    // Settled by an earlier delivery (authorised, refused), or never confirmed.
     if (row.status !== "SENT") return;
     if (!row.dps_xml || !row.dps_id || !row.environment) {
       await hold(
@@ -415,9 +372,6 @@ export async function processNfseIssue(
         await hold(session, row.id, result.problem);
         return;
       }
-      // The DANFSe is the note's picture, not the note: a failure to draw it
-      // (the PDF renderer is down) never undoes an authorisation. It can be
-      // drawn again from the stored XML at any time.
       try {
         await renderAndStoreDanfse(env, session, row.id);
       } catch (error) {
@@ -435,7 +389,6 @@ export async function processNfseIssue(
         await settleRejected(session, row, outcome.messages, message.userId);
         return;
       }
-      // `duplicate`: an earlier transmission of this very DPS produced a note.
       const nfseXml = await fetchNoteOfDps(provider, environment, dpsId);
       if (nfseXml) {
         await settle(nfseXml);
@@ -450,8 +403,6 @@ export async function processNfseIssue(
     } catch (error) {
       if (!(error instanceof NfseProviderError)) throw error;
 
-      // An answer that was not understood may still be a note that exists:
-      // ask by the DPS identity before leaving the record waiting.
       if (error.failure === "unexpected_response") {
         const nfseXml = await fetchNoteOfDps(
           provider,
@@ -477,7 +428,6 @@ export async function processNfseIssue(
         retryable: error.retryable,
         final,
       });
-      // The queue redelivers after its backoff; the same DPS is sent again.
       if (!final) throw error;
     }
   });

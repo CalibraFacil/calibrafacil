@@ -1,6 +1,5 @@
 import type { NfseDpsDraft } from '@calibra-facil/schemas'
 
-/** A draft declaration as the API returns it, for the tests of this feature. */
 export function draftFixture(
   overrides: Partial<NfseDpsDraft> = {},
 ): NfseDpsDraft {

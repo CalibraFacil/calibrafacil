@@ -1,13 +1,6 @@
 import type { Env, ObjectBucket } from "@calibra-facil/jobs-core";
 import { NFSE_MASTER_KEY } from "./nfse-fixtures";
 
-/**
- * The environment of a queue handler (packages/jobs-core) run from an API
- * spec, the way the worker would run the job the API queued: its own
- * connection to the spec's database as `calibra_app` (row-level security
- * enforced), the owner as the system path, and the spec's in-memory object
- * store as the documents bucket.
- */
 export function workerEnvForSpecs(
   memory: { objects: Map<string, Uint8Array> } | null,
 ): Env {

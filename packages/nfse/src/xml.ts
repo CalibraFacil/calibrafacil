@@ -1,17 +1,3 @@
-/**
- * A small XML writer whose output is already in Canonical XML 1.0 form
- * (https://www.w3.org/TR/2001/REC-xml-c14n-20010315), for the documents this
- * package builds itself (the DPS, the event request and their signatures).
- *
- * Because the writer controls every byte, the text it produces IS the
- * canonical form a verifier computes: no whitespace between elements, no
- * comments, no namespace prefixes (the layout forbids them, rule E1228), empty
- * elements as start-end pairs, attributes in lexicographic order and the two
- * escape tables of the recommendation. That is what makes signing possible
- * without a general canonicaliser. It must never be used to re-serialise XML
- * that came from elsewhere.
- */
-
 export type XmlChild = XmlElement | string | null | undefined | false;
 
 export type XmlElement = {
@@ -20,7 +6,6 @@ export type XmlElement = {
   children: readonly XmlChild[];
 };
 
-/** An element. `null`, `undefined` and `false` children are skipped. */
 export function el(
   name: string,
   children: readonly XmlChild[] | string = [],
@@ -33,7 +18,6 @@ export function el(
   };
 }
 
-/** An element holding one text value, or nothing when the value is absent. */
 export function field(
   name: string,
   value: string | number | null | undefined,
@@ -42,7 +26,6 @@ export function field(
   return el(name, String(value));
 }
 
-// Canonical XML 1.0, section 2.3: text nodes.
 function escapeText(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -51,7 +34,6 @@ function escapeText(value: string): string {
     .replace(/\r/g, "&#xD;");
 }
 
-// Canonical XML 1.0, section 2.3: attribute values.
 function escapeAttribute(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -62,22 +44,15 @@ function escapeAttribute(value: string): string {
     .replace(/\r/g, "&#xD;");
 }
 
-/** Characters XML 1.0 does not allow in a document at all. */
 // oxlint-disable-next-line no-control-regex -- the control characters are the point: they are removed.
 const FORBIDDEN_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g;
 
-/** Text a person typed, made safe to carry in an element: forbidden control characters removed. */
 export function cleanText(value: string): string {
   return value.replace(FORBIDDEN_CHARACTERS, "");
 }
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
 
-/**
- * The canonical text of `element`. `namespace` is the default namespace
- * declared on it: pass it for the root of a document and for the apex of a
- * signed subset (whose inherited namespace the canonical form spells out).
- */
 export function serializeXml(element: XmlElement, namespace?: string): string {
   if (!NAME.test(element.name)) {
     throw new Error(`Not an XML name: ${element.name}`);
@@ -90,7 +65,6 @@ export function serializeXml(element: XmlElement, namespace?: string): string {
       return ` ${name}="${escapeAttribute(element.attributes[name] ?? "")}"`;
     })
     .join("");
-  // The namespace declaration comes before the attributes (section 2.3).
   const declaration =
     namespace === undefined ? "" : ` xmlns="${escapeAttribute(namespace)}"`;
   const content = element.children

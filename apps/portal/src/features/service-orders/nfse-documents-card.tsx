@@ -6,11 +6,6 @@ import { DetailsSection } from "@calibra-facil/ui/details-list";
 const LINK_CLASS =
   "rounded-lg border px-3 py-1.5 text-sm outline-none hover:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring";
 
-/**
- * The service invoices of the order, in the rail next to the financial block.
- * It shows only what the customer can open: with no note, or while the list
- * loads, it renders nothing, so no card appears only to vanish.
- */
 export function NfseDocumentsCard({
   notes,
 }: {

@@ -33,7 +33,6 @@ describe("the DANFSe of an NFS-e", () => {
     expect(html).toContain("R$ 450,00");
     expect(html).toMatch(/alt="QR Code da consulta pública"/);
     expect(html).toMatch(/<img class="logo" src="data:image\/png;base64,iVBOR/);
-    // The fixture is a note of produção restrita.
     expect(html).toContain("NFS-e SEM VALIDADE JURÍDICA");
     expect(html).not.toContain('class="watermark"');
   });
@@ -48,7 +47,6 @@ describe("the DANFSe of an NFS-e", () => {
     expect(danfseStateOf("AUTHORIZED")).toBe("authorized");
     expect(danfseStateOf("CANCELED")).toBe("canceled");
     expect(danfseStateOf("SUBSTITUTED")).toBe("substituted");
-    // A draft, a note in transit or a refused declaration has no DANFSe.
     for (const status of ["DRAFT", "SENT", "REJECTED"]) {
       expect(danfseStateOf(status)).toBeNull();
     }

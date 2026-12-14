@@ -76,7 +76,6 @@ describe("planning the NFS-e of a billing document", () => {
         line(1),
         line(2, { codes: MAINTENANCE, totalCents: 25_000 }),
         line(3),
-        // The same national code with another retention rule is another note.
         line(4, {
           codes: {
             ...CALIBRATION,
@@ -122,7 +121,6 @@ describe("planning the NFS-e of a billing document", () => {
 
   it("a material line is refused and sent to the accountant", () => {
     const plan = planNfse({
-      // A material has no service codes; that is not what is reported.
       lines: [line(1), line(2, { isMaterial: true, codes: null })],
       documentDiscountCents: 0,
     });
@@ -138,7 +136,6 @@ describe("planning the NFS-e of a billing document", () => {
         }),
       ),
     ).toEqual(["discount_with_mixed_codes"]);
-    // One code, but an earlier note already covers a line of the document.
     expect(
       blockersOf(
         planNfse({

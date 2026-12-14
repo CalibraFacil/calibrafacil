@@ -1,11 +1,3 @@
-/**
- * The national NFS-e system (Sefin Nacional) as an {@link NfseProvider}.
- *
- * Every call is made over mutual TLS with the laboratory's ICP-Brasil
- * certificate: the system identifies the caller by it (Anexo I, rules E1200
- * to E1209). Addresses and JSON property names come from `wire.ts`, which
- * says which of them are official and which are not.
- */
 import { request as httpsRequest } from "node:https";
 import type { NfseEnvironment } from "@calibra-facil/schemas";
 import type { NfseCredential } from "../credential";
@@ -35,38 +27,26 @@ import {
 export type NationalRequest = {
   method: "GET" | "POST" | "HEAD";
   url: string;
-  /** A JSON body. */
   body?: string;
   timeoutMs: number;
 };
 
 export type NationalResponse = { status: number; body: string };
 
-/** The client certificate of a connection. */
 export type TlsIdentity = Pick<
   NfseCredential,
   "certificatePem" | "privateKeyPem" | "chainPems"
 >;
 
-/**
- * Performs one HTTPS request presenting `identity`. Injected so the client
- * can be exercised without a network (and without a certificate).
- */
 export type NationalTransport = (
   request: NationalRequest,
   identity: TlsIdentity,
 ) => Promise<NationalResponse>;
 
-/** 1 MB: far above a fiscal XML, far below anything worth buffering. */
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-/**
- * A transport over `node:https` with the certificate as the TLS client
- * identity. `trustedRootsPem` replaces the runtime's trusted roots (the tests'
- * own CA); production leaves it out and trusts what the runtime trusts.
- */
 export function createHttpsTransport(
   options: { trustedRootsPem?: string } = {},
 ): NationalTransport {
@@ -87,7 +67,6 @@ export function createHttpsTransport(
           hostname: url.hostname,
           port: url.port || 443,
           path: `${url.pathname}${url.search}`,
-          // The leaf first, then the intermediates the wallet's file carries.
           cert: [identity.certificatePem, ...identity.chainPems].join("\n"),
           key: identity.privateKeyPem,
           ...(options.trustedRootsPem ? { ca: options.trustedRootsPem } : {}),
@@ -131,12 +110,10 @@ export function createHttpsTransport(
     });
 }
 
-/** The default transport. */
 export const httpsTransport: NationalTransport = createHttpsTransport();
 
 export type NationalProviderOptions = {
   credential: TlsIdentity;
-  /** Overrides of {@link NATIONAL_BASE_URLS} (the operator's settings). */
   baseUrls?: Partial<Record<NfseEnvironment, string>>;
   transport?: NationalTransport;
   timeoutMs?: number;
@@ -146,7 +123,6 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** TLS failures that mean "the server did not accept this certificate". */
 function isCredentialFailure(error: unknown): boolean {
   const code =
     typeof error === "object" && error !== null
@@ -185,7 +161,6 @@ export function createNationalNfseProvider(
       const credential = isCredentialFailure(error);
       throw new NfseProviderError({
         failure: credential ? "credential" : "transport",
-        // A refused certificate will be refused again; a dropped connection may not.
         retryable: !credential,
         message: credential
           ? `O sistema nacional não aceitou o certificado na conexão: ${describe(error)}`
@@ -200,7 +175,6 @@ export function createNationalNfseProvider(
     };
   }
 
-  /** The error of an answer that is neither a success nor a business refusal. */
   function failure(
     answer: { status: number; json: unknown },
     doing: string,
@@ -239,12 +213,6 @@ export function createNationalNfseProvider(
     });
   }
 
-  /**
-   * The business refusal of a 4xx answer: the messages, when the answer names
-   * at least one rule by its code. An answer without one is not understood,
-   * and is never read as a refusal: only a refusal the service spelled out
-   * may end a DPS.
-   */
   function refusalOf(answer: { status: number; json: unknown }) {
     if (answer.status < 400 || answer.status >= 500) return null;
     if (answer.status === 401 || answer.status === 403) return null;
@@ -324,7 +292,6 @@ export function createNationalNfseProvider(
       }
       const nfseXml =
         readNfseXml(answer.json) ??
-        // Some gateways answer the XML itself.
         (answer.text.trimStart().startsWith("<") ? answer.text : null);
       if (!nfseXml) throw failure(answer, "ler a NFS-e consultada");
       return { kind: "found", nfseXml };
@@ -344,7 +311,6 @@ export function createNationalNfseProvider(
       } catch (error) {
         return { kind: "unknown", reason: describe(error) };
       }
-      // No event at all is an authorised note.
       if (answer.status === 404) return { kind: "known", state: "authorized" };
       if (answer.status < 200 || answer.status >= 300 || answer.json === null) {
         return {

@@ -35,8 +35,7 @@ The routes, the XML layouts (validated against the vendored XSD in the specs), t
 rule E0014 and the DANFSe layout come from official documents. What does not:
 
 - the **base URLs** and the **JSON property names** of the national API (its Swagger answers 403
-  without a client certificate). They live in ONE module, `packages/nfse/src/national/wire.ts`,
-  which reads tolerantly and says where each name came from. The fixtures in
+  without a client certificate). They live in ONE module, `packages/nfse/src/national/wire.ts`, which reads tolerantly (a property under any of the spellings seen, in any letter case). The names came from open-source clients (github.com/heviane/nfse-nacional-api, github.com/viniciusstosti/emissor-nfse-nacional and the others listed in the research report); the base URLs were derived from the official documentation addresses by dropping `/docs/index`. The fixtures in
   `packages/nfse/fixtures/national/` are hand-written from those sources, not recorded;
 - the **signature algorithms**: one constant, `DPS_SIGNATURE_PROFILE` in `signature.ts` (SHA-256;
   `XMLDSIG_SHA1` is the documented fallback if the system answers E0714).

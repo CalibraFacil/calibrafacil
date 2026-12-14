@@ -3,17 +3,8 @@ import { nfseDocument, serviceOrder } from "@calibra-facil/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 import { nfseFileName, type NfseObjectStore } from "./storage";
 
-/** The public consultation page of the national portal, by access key. */
 const CONSULT_URL = "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=";
 
-/**
- * The NFS-e a customer may see for one of its service orders: the authorised
- * notes of the order's billing document. A note of the national test
- * environment has no fiscal value and is never handed to a customer; a draft,
- * a rejected or a canceled note is the laboratory's business.
- *
- * The caller has already proved the order is the customer's own.
- */
 export async function listCustomerNfseOfServiceOrder(
   o: Pick<OrgDb, "select">,
   organizationId: string,
@@ -49,10 +40,6 @@ type CustomerNfseRow = Awaited<
   ReturnType<typeof listCustomerNfseOfServiceOrder>
 >[number];
 
-/**
- * The wire rows of `GET /api/portal/service-orders/:id/nfse`, with a signed
- * link per stored file. `store` is asked for only when a file exists.
- */
 export async function toPortalNfseRows(
   rows: CustomerNfseRow[],
   store: () => NfseObjectStore,

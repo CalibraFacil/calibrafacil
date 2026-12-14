@@ -1,22 +1,3 @@
--- NFS-e, step 2: the laboratory's NFS-e records.
---
--- nfse_document: one service invoice of the laboratory, linked to the billing document it
--- covers. Either issued here (DRAFT, SENT, then AUTHORIZED or REJECTED; an authorised note may
--- become CANCELED or SUBSTITUTED) or issued elsewhere and linked by its access key or XML (born
--- AUTHORIZED). The status is a state machine (NFSE_DOCUMENT_MACHINE) guarded by a trigger.
--- dps_id is the national identity of the declaration; it and the access key are unique per
--- laboratory. The authorised XML and the DANFSe PDF live in object storage (xml_object_key,
--- pdf_object_key).
---
--- nfse_document_line: the billing lines an issued note covers. A billing line belongs to at
--- most one live note: nfse_document_line_live_item_uidx is unique while released_at is null,
--- and a note that ends (rejected, canceled, substituted) releases its lines in the transaction
--- that moves its status. That index is the database's own refusal of a second note for one
--- billing line.
---
--- Nothing is backfilled.
---
--- Idempotent.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "nfse_document" (
@@ -104,7 +85,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS "nfse_document_line_live_item_uidx"
   ON "nfse_document_line" USING btree ("organization_id", "billing_document_item_id")
   WHERE "nfse_document_line"."released_at" is null;
 --> statement-breakpoint
--- Row-level security: the generated block now carries nfse_document and nfse_document_line, after the role statement and the evidence grants.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'calibra_app') THEN

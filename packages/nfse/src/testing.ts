@@ -1,31 +1,19 @@
-/**
- * Test fixtures (`@calibra-facil/nfse/testing`): PKCS#12 files shaped like
- * ICP-Brasil A1 certificates, with the holder in the subjectAltName `otherName`
- * the national NFS-e API reads (CNPJ for an e-CNPJ, the person data for an
- * e-CPF), so the production parser is exercised on the real structure.
- * NEVER imported by production code.
- */
 import type { FixtureCa } from "@calibra-facil/signing/testing";
 import forge from "node-forge";
 import { ICP_OID_COMPANY_CNPJ, ICP_OID_PERSON_DATA } from "./certificate";
 
 export interface IcpFixtureOptions {
   password: string;
-  /** Issues an e-CNPJ of this company (14 characters). */
   cnpj?: string;
-  /** Issues an e-CPF of this person (11 digits). Ignored when `cnpj` is set. */
   cpf?: string;
-  /** Default: digitalSignature + nonRepudiation + keyEncipherment. */
   keyUsage?: {
     digitalSignature?: boolean;
     nonRepudiation?: boolean;
     keyEncipherment?: boolean;
   };
-  /** Extended key usage; `null` omits the extension. Default: client authentication + e-mail protection. */
   extendedKeyUsage?: { clientAuth?: boolean; emailProtection?: boolean } | null;
   notBefore?: Date;
   notAfter?: Date;
-  /** Leave the ICP-Brasil holder extension out (a certificate the API refuses). */
   withoutHolderExtension?: boolean;
 }
 
@@ -33,7 +21,6 @@ export interface IcpFixtureCertificate {
   p12: Buffer;
   password: string;
   subjectCn: string;
-  /** PEM of the end-entity certificate and of its private key. */
   certificatePem: string;
   privateKeyPem: string;
 }
@@ -58,7 +45,6 @@ function otherName(oid: string, text: string): forge.asn1.Asn1 {
   ]);
 }
 
-/** A PKCS#12 holding an ICP-Brasil-shaped leaf issued by `ca`. */
 export function makeIcpFixtureCertificate(
   ca: FixtureCa,
   options: IcpFixtureOptions,
@@ -84,7 +70,6 @@ export function makeIcpFixtureCertificate(
     if (options.cnpj) {
       names.push(otherName(ICP_OID_COMPANY_CNPJ, options.cnpj));
     } else if (options.cpf) {
-      // Birth date (ddmmaaaa) + CPF + PIS (11) + RG and its issuer, as DOC-ICP-04 lays them out.
       names.push(
         otherName(
           ICP_OID_PERSON_DATA,
