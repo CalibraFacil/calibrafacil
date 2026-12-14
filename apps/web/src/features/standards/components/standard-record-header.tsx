@@ -22,10 +22,7 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { PropertyRow, PropertyRows } from '@/components/record/property-rows'
 import { RecordTitle } from '@/components/record/record-title'
 import { RecordTopBar } from '@/components/record/record-top-bar'
-import {
-  RelationRow,
-  RelationSection,
-} from '@/components/record/relation-rows'
+import { RelationRow, RelationSection } from '@/components/record/relation-rows'
 import { jobRouteId } from '@/lib/route-identifiers'
 import { StandardCertificateDocumentRow } from '@/features/standards/components/standard-certificate-document-panel'
 import { formatStandardDate } from '@/features/standards/dates'
@@ -43,7 +40,10 @@ export function StandardTopBar({
 }) {
   return (
     <RecordTopBar
-      section={{ label: t`Padrões`, render: <Link to="/dashboard/standards" /> }}
+      section={{
+        label: t`Padrões`,
+        render: <Link to="/dashboard/standards" />,
+      }}
       code={standard.serialNumber}
       status={{
         glyph: REFERENCE_STANDARD_STATUS.glyph(standard.status),
@@ -100,8 +100,8 @@ export function standardValiditySentence(
     return (
       <Trans>
         Válido até{' '}
-        <span className="text-foreground tabular-nums">{nextDate}</span>.
-        Depois disso, não pode entrar em novas calibrações até a renovação.
+        <span className="text-foreground tabular-nums">{nextDate}</span>. Depois
+        disso, não pode entrar em novas calibrações até a renovação.
       </Trans>
     )
   }

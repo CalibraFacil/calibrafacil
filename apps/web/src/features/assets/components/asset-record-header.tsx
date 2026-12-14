@@ -156,7 +156,10 @@ export function AssetTopBar({
   const due = assetDue(asset)
   return (
     <RecordTopBar
-      section={{ label: t`Instrumentos`, render: <Link to="/dashboard/assets" /> }}
+      section={{
+        label: t`Instrumentos`,
+        render: <Link to="/dashboard/assets" />,
+      }}
       code={asset.tag}
       status={{
         glyph: ASSET_STATUS.glyph(asset.status),

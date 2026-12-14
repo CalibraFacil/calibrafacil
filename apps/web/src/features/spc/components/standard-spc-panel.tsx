@@ -4,10 +4,7 @@ import { ChartLineIcon, PlusIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 
-import {
-  RelationRow,
-  RelationSection,
-} from '@/components/record/relation-rows'
+import { RelationRow, RelationSection } from '@/components/record/relation-rows'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 import { useSpcStandardChartsData } from '@/features/spc/queries'
 import { spcChartTypeLabel } from '@/features/spc/types'

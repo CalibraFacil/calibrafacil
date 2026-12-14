@@ -20,7 +20,6 @@ const TIMELINE_NAMED_FILES: Readonly<Record<string, string>> = {
     'its tests',
 }
 
-
 const TIMELINE_MARKUP = [
   /data-slot=["'](record-)?timeline/,
   /<(Timeline(Item|Dot|Connector|Content|Header|Title|Time))\b/,

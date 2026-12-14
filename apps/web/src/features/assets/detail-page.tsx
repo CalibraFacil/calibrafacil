@@ -275,10 +275,7 @@ export function AssetDetailPage({ id }: { id: string }) {
                     size="icon-xs"
                     aria-label={t`Editar especificações`}
                     render={
-                      <Link
-                        to="/dashboard/assets/$id/edit"
-                        params={{ id }}
-                      />
+                      <Link to="/dashboard/assets/$id/edit" params={{ id }} />
                     }
                   >
                     <PencilIcon />

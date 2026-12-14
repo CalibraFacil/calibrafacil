@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  buildCapaChain,
-  buildNcChain,
-  type NcChainInput,
-} from './chain-model'
+import { buildCapaChain, buildNcChain, type NcChainInput } from './chain-model'
 
 const NOW = new Date('2026-12-10T12:00:00Z')
 
