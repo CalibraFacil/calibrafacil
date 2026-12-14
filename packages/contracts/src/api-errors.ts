@@ -162,6 +162,7 @@ export const API_ERROR_CODES = [
   "organization_already_deleted",
   "organization_suspended",
   "organization_deleted",
+  "country_locked",
   "customer_has_retained_records",
   "asset_has_open_work",
 

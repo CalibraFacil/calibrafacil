@@ -35,6 +35,7 @@ export const organizationProfileResponseSchema = z.object({
   currency: z.string().optional(),
   country: nullableString.optional(),
   countryConfirmed: z.boolean().optional(),
+  countryLocked: z.boolean().optional(),
   enabledModules: z.array(CountryModuleSchema).optional(),
   postalCode: nullableString.optional(),
   subdivision: nullableString.optional(),
