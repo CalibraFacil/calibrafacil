@@ -2,7 +2,9 @@ import { zValidator } from "@hono/zod-validator";
 import type { Context, Env, Hono, MiddlewareHandler } from "hono";
 import {
   endpointLabel,
+  recordRouteParamsOf,
   type EndpointDef,
+  type RecordKind,
   type EndpointHandlerInput,
   type EndpointResponse,
   type ServerShape,
@@ -10,6 +12,9 @@ import {
 import { withLabPermission } from "../middleware/permission";
 import { isPermissionCheck } from "./permission-check";
 import { shouldCheckResponses } from "./endpoint-response-check";
+import { isRecordPublicId } from "@calibra-facil/shared/route-identifiers";
+import { notFound } from "./domain-errors";
+import { resolveRecordPublicId } from "./record-refs";
 
 type EndpointResult<TDef extends EndpointDef> =
   | ServerShape<EndpointResponse<TDef>>
@@ -55,13 +60,21 @@ export function mount<TEnv extends Env, TDef extends EndpointDef>(
 
   const guards = permissionGuards(def);
 
+  const recordParams = recordRouteParamsOf(def.path);
   const validators: MiddlewareHandler[] = [];
-  if (def.params) validators.push(zValidator("param", def.params));
+  if (recordParams.length > 0) {
+    validators.push(recordParamValidator(def, recordParams));
+  } else if (def.params) {
+    validators.push(zValidator("param", def.params));
+  }
   if (def.query) validators.push(zValidator("query", def.query));
   if (def.body) validators.push(zValidator("json", def.body));
 
   const respond: MiddlewareHandler = async (c) => {
-    const result = await handler(c, handlerInput<TDef>(c, def));
+    const result = await handler(
+      c,
+      handlerInput<TDef>(c, def, recordParams.length > 0),
+    );
     if (result instanceof Response) return result;
     assertMatchesResponseSchema(c, def, result);
     if (def.status === 204) return c.body(null, 204);
@@ -88,14 +101,49 @@ function permissionGuards(def: EndpointDef): readonly MiddlewareHandler[] {
   return withLabPermission(def.permission);
 }
 
+function recordParamValidator(
+  def: EndpointDef,
+  recordParams: readonly { param: string; kind: RecordKind }[],
+): MiddlewareHandler {
+  return async (c, next) => {
+    const params: Record<string, string> = { ...c.req.param() };
+    for (const { param, kind } of recordParams) {
+      const value = params[param];
+      if (value === undefined || !isRecordPublicId(value)) continue;
+      const organizationId = memberOrganizationId(c.get("member"));
+      const id =
+        organizationId === null
+          ? null
+          : await resolveRecordPublicId(kind, value, organizationId);
+      if (id === null) throw notFound("not_found", "Registro não encontrado");
+      params[param] = String(id);
+    }
+    if (!def.params) {
+      c.req.addValidatedData("param", params);
+      return next();
+    }
+    const result = def.params.safeParse(params);
+    if (!result.success) return c.json(result, 400);
+    c.req.addValidatedData("param", result.data ?? {});
+    return next();
+  };
+}
+
+function memberOrganizationId(member: unknown): string | null {
+  if (typeof member !== "object" || member === null) return null;
+  const organizationId: unknown = Reflect.get(member, "organizationId");
+  return typeof organizationId === "string" ? organizationId : null;
+}
+
 function handlerInput<TDef extends EndpointDef>(
   c: Context,
   def: TDef,
+  paramsResolved: boolean,
 ): EndpointHandlerInput<TDef> {
   const input: Record<string, unknown> = { params: c.req.param() };
   const request: unknown = c.req;
   if (hasValidatedData(request)) {
-    if (def.params) input.params = request.valid("param");
+    if (def.params || paramsResolved) input.params = request.valid("param");
     if (def.query) input.query = request.valid("query");
     if (def.body) input.body = request.valid("json");
   }
