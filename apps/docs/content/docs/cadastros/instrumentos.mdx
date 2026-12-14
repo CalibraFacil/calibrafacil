@@ -120,24 +120,36 @@ Os quatro estados se alternam livremente: qualquer um pode ir para qualquer outr
 
 ## A página do instrumento
 
-O cabeçalho mostra o nome, a tag (que dá para copiar com **Copiar tag**), o status, o cliente
-(**Abrir cliente**) e o número de série. As ações dependem do seu papel: **Nova calibração**,
-**Nova OS** e **Editar instrumento**. Se já existe uma calibração aberta para o instrumento, a
-página avisa e oferece **Abrir calibração** em vez de criar outra.
+A barra do topo mostra o caminho (**Instrumentos** › a tag), com um sinal da situação e os botões
+para copiar o link e a tag. O título é o nome do instrumento, com uma linha com o cliente
+(**Abrir cliente**), o fabricante e o modelo (quando o nome não os traz) e o número de série. As
+ações ficam no menu **⋯** e dependem do seu papel: **Nova calibração**, **Nova OS**, **Editar
+instrumento**, **Copiar tag** e **Registrar NC**. Se já existe uma calibração aberta para o
+instrumento, a página avisa e oferece **Abrir calibração** em vez de criar outra.
+
+![Página do instrumento: as calibrações em tabela, a linha sem eventos fora de tolerância e, à direita, a próxima calibração, a situação, o tipo, o regime, as datas, o modelo do catálogo e as especificações](./instrumento-registro.webp)
 
 - **Próxima calibração:** a data e quanto falta, com aviso quando venceu (**Recalibração necessária
   antes do uso**) ou está perto de vencer. Veja [A próxima calibração](#a-próxima-calibração).
-- **Dados do instrumento:** **Tipo**, **Unidade base**, **Regime**, **Verificação legal** (até quando, para
-  instrumentos de metrologia legal), **Calibrado em** (ou **Nunca calibrado**), **Instalado em** e
-  **Cadastrado em**.
-- **Especificações técnicas** e **Observações**.
+- **Propriedades:** sem rótulos, cada uma com um ícone. A primeira é a **Situação** (Ativo, Inativo,
+  Em manutenção, Descartado), que quem edita instrumentos troca ali mesmo, com a tecla **S**; uma
+  calibração vencida ou perto de vencer aparece logo abaixo dela. Depois vêm o tipo e a unidade base,
+  o regime (e a **Verificação legal até**, nos instrumentos de metrologia legal), **Calibrado em**
+  (ou **Nunca calibrado**) e **Instalado em**; sem data de instalação, a linha diz **Definir data de
+  instalação** e leva à edição. Com o modelo ligado ao catálogo, aparecem o **Modelo do catálogo** e
+  a **Aprovação do modelo** (veja [Aprovação do modelo sem portaria](#aprovação-do-modelo-sem-portaria)).
+- **Especificações:** as especificações técnicas, com rótulo, abaixo das propriedades, e um botão
+  para editá-las. A portaria não se repete aqui: ela é a linha **Aprovação do modelo**.
 - **Calibrações:** o histórico, com o estado, o **Veredito**, a **U (expandida)** e o certificado
   para baixar. Veja [Calibrações](../calibracoes/visao-geral.mdx).
 - **Ordens de serviço:** as ordens do instrumento, com a situação de cada uma. Veja
-  [Ordens de serviço](../operacao/ordens-de-servico.mdx).
+  [Ordens de serviço](../operacao/ordens-de-servico.mdx). Sem ordens e sem eventos de fora de
+  tolerância, uma linha só diz isso.
 - **Eventos de fora de tolerância:** veja abaixo.
-- **Atividade:** o histórico do cadastro (cadastro, alteração de dados), das calibrações e das
-  ordens, com filtro por tipo de evento.
+- **Observações**, quando houver.
+- **Atividade:** o histórico do cadastro (cadastro, alteração de dados, mudança de situação), das
+  calibrações e das ordens, com filtro por tipo de evento (**Tudo**, **Calibrações**, **OS**,
+  **Alterações**), **Exportar** em CSV e os **comentários** da equipe.
 
 ### A próxima calibração
 

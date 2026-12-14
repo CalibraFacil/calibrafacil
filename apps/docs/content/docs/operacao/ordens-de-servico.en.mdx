@@ -78,27 +78,49 @@ kept on the computer, and the SO and the minimal record go to the sync queue.
 
 ## The service order page
 
-The title is the instrument, with the SO number beside it, the status, and a line with the
-customer, the tag and the serial number.
+A bar at the top shows the path (**Service orders** › the order number), with a status sign beside
+the number, and buttons to copy the link and the number. Below it, the title is the instrument, with
+a line for the customer, the tag and the serial number. Right under it come the **Reported defect**
+and the **Condition on arrival**, as sentences; the accessories go into the condition ("No
+accessories.").
 
-- **Stages.** Four stage tabs: **Technical evaluation**, **Quote**, **Execution** and
-  **Delivery**. Each tab says where its stage stands: **Completed**, **Awaiting diagnosis**,
-  **Draft saved**, **Awaiting customer**, **In progress**, **Next** or **Not needed** (the order
-  never required it). A stage that cannot be opened yet is locked, with what unlocks it, such as
-  **After evaluation** or **When ready**.
+![A service order awaiting the customer: Reported defect and Condition on arrival under the title, the Quote tab with Awaiting customer, the quote versions, the order's calibrations and, on the right, the next step and the properties](./os-registro.en.webp)
+
+- **Stages.** Four stage tabs: **Technical evaluation**, **Quote**, **Execution** and **Delivery**.
+  Each tab says where the stage stands: **Completed**, **Awaiting diagnosis**, **Draft saved**,
+  **Awaiting customer** (with how many days, for example **Awaiting customer · 5 days**), **In
+  progress**, **Next** or **Not needed** (the order never needed it). A stage that cannot be opened
+  yet is locked, with what unlocks it, for example **After the evaluation** or **When ready**. The
+  order's status is said there and in the sign in the top bar, with no badge repeated in the title.
 - **Next step.** A card says what to do now and holds the one primary button your role can run.
-  When the order is waiting on someone else (the customer, the calibration, the final review), the
-  card says who has the ball, with no button.
-- **Properties.** Intake, **Reported defect**, **Condition**, **Accessories**, **Priority**,
-  **Location**, **Branch**, **Type**, **Billing** and **Emails** (the recipient and how many
-  emails went out).
+  While the quote waits for the customer, the button is **Record the customer's approval** (for when
+  they approve outside the portal); approval in the portal moves the order on by itself. After **5
+  days** without a reply, the card warns **At risk: no reply for N days**.
+- **Calibrations of this service order.** The calibrations the order opened, each with its status,
+  the service and who runs it or when it was approved, and how many are done (**1 of 1**). See
+  [The order's calibrations](#the-orders-calibrations).
+- **Properties.** No labels, each with an icon: the intake (date, intake type and return method),
+  the **Priority** when it is not normal, the **Responsible technician**, the **Unit**, the **Model
+  approval** (for instruments under legal control, see below), **Billing** and **E-mails** (the
+  recipient and how many e-mails were sent).
 - **SO actions** (the ⋯ menu). **Preview intake receipt**, **Generate** and **Open intake
   receipt**, **Generate** and **Open instrument tag**, and **Record NC**, to open a
   [nonconformity](../qualidade/nao-conformidades.mdx) linked to the order.
-- **Activity.** The order's timeline: each change, who made it and when, and each email sent to
-  the customer, with its delivery state.
+- **Activity.** The order's timeline (**Full history**): every change, who made it and when, and
+  every e-mail sent to the customer, with its delivery state. **Export** downloads the history as
+  CSV. Below it, the team can leave **comments**: they go into the history, do not change the order
+  and cannot be edited or deleted.
 
-A **Closed** or **Canceled** order is view-only: every stage becomes a record.
+### Model approval on the service order
+
+The service order of an instrument under legal control must carry the model's approval act
+(Portaria Inmetro 457/2021). The **Model approval** line shows the act recorded on the instrument
+or, when it is missing, **Missing: enter it for the service order**, with the **Enter the approval
+act** shortcut to the instrument's edit screen. Once the act is filled in, the shortcut becomes
+**Fix**. See
+[Model approval without an approval act](../cadastros/instrumentos.mdx#model-approval-without-an-approval-act).
+
+A **Closed** or **Canceled** order becomes read-only: every stage stays as a record.
 
 ## Statuses
 
@@ -268,14 +290,18 @@ execution record. Operators, technicians, admins and owners start and finish the
 
 ## The order's calibrations
 
-With the order **Waiting for calibration**, the **Open calibration** button opens the new
-calibration screen already filled in with the customer, the instrument and the order. A calibration
-opened this way belongs to the order: the order is what bills it. A calibration can also be linked
-to an order through the API. It then follows the normal flow of
-[calibrations](../calibracoes/visao-geral.mdx): execution, review and certificate.
+With the order in **Awaiting calibration**, the **Open calibration** button opens the new
+calibration screen already filled with the customer, the instrument and the order. A calibration
+opened this way belongs to the order: the order bills it. A calibration can also be linked to an
+order through the API. It follows the normal [calibration](../calibracoes/visao-geral.mdx) flow,
+with execution, review and certificate.
 
-The order page does not list its calibrations. They show on the order's row in
-[Ready to bill](../financeiro/pronto-para-faturar.mdx) and, for the customer, in the portal.
+The **Calibrations of this service order** section lists those calibrations, each linking to its
+page. While the evaluation or the execution asks for a calibration that has not been opened yet,
+the section shows the **Calibration** line, **opens when the service is done** (or **to be
+opened**, with the order already in **Awaiting calibration**). The calibrations also show on the
+order's line in [Ready to bill](../financeiro/pronto-para-faturar.mdx) and, for the customer, in the
+portal.
 
 ## Delivery
 

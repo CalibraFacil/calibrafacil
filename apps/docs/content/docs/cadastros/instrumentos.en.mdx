@@ -120,24 +120,37 @@ The four statuses can be switched freely: any one can go to any other.
 
 ## The instrument page
 
-The header shows the name, the tag (which you can copy with **Copy tag**), the status, the
-customer (**Open customer**) and the serial number. Actions depend on your role: **New
-calibration**, **New service order** and **Edit instrument**. If a calibration is already open for
+The top bar shows the path (**Instruments** › the tag), with a sign for the status and buttons
+to copy the link and the tag. The title is the instrument's name, with a line for the customer
+(**Open customer**), the manufacturer and model (when the name lacks them) and the serial number.
+The actions sit in the **⋯** menu and depend on your role: **New calibration**, **New service
+order**, **Edit instrument**, **Copy tag** and **Record NC**. If a calibration is already open for
 the instrument, the page says so and offers **Open calibration** instead of creating another.
 
-- **Next calibration:** the date and how long is left, with a warning when it has expired
-  (**Recalibration required before use**) or is about to. See [The next calibration](#the-next-calibration).
-- **Instrument details:** **Type**, **Base unit**, **Regime**, **Legal verification** (until when,
-  for legal-metrology instruments), **Calibrated on** (or **Never calibrated**), **Installed on**
-  and **Registered on**.
-- **Technical specifications** and **Notes**.
-- **Calibrations:** the history, with the status, the **Verdict**, the **U (expanded)** and the
+![The instrument page: the calibrations as a table, the line with no out-of-tolerance events and, on the right, the next calibration, the situation, the type, the regime, the dates, the catalog model and the specifications](./instrumento-registro.en.webp)
+
+- **Next calibration:** the date and how long is left, with a warning when it is overdue
+  (**Recalibration required before use**) or close to it. See [The next calibration](#the-next-calibration).
+- **Properties:** no labels, each with an icon. The first is the **Status** (Active, Inactive, In
+  maintenance, Discarded), which whoever edits instruments changes right there, with the **S** key;
+  an overdue or nearly due calibration shows just under it. Then come the type and base unit, the
+  regime (and **Legal verification until**, for legal-metrology instruments), **Calibrated on** (or
+  **Never calibrated**) and **Installed on**; with no installation date, the line reads **Set the
+  installation date** and opens the edit screen. With the model linked to the catalog, the **Catalog
+  model** and the **Model approval** show (see
+  [Model approval without an approval act](#model-approval-without-an-approval-act)).
+- **Specifications:** the technical specifications, labelled, under the properties, with a button to
+  edit them. The approval act is not repeated here: it is the **Model approval** line.
+- **Calibrations:** the history, with the state, the **Verdict**, the **U (expanded)** and the
   certificate to download. See [Calibrations](../calibracoes/visao-geral.mdx).
-- **Service orders:** the instrument's orders, each with its status. See
-  [Service orders](../operacao/ordens-de-servico.mdx).
+- **Service orders:** the instrument's orders, with each one's status. See
+  [Service orders](../operacao/ordens-de-servico.mdx). With no orders and no out-of-tolerance
+  events, one line says so.
 - **Out-of-tolerance events:** see below.
-- **Activity:** the history of the record (registration, data changes), of calibrations and of
-  orders, filterable by event type.
+- **Notes**, when there are any.
+- **Activity:** the history of the record (registration, data changes, status changes), of the
+  calibrations and of the orders, with a filter by event type (**All**, **Calibrations**, **SO**,
+  **Changes**), **Export** to CSV and the team's **comments**.
 
 ### The next calibration
 

@@ -126,14 +126,30 @@ basta.
 
 ## A página do padrão
 
+A barra do topo mostra o caminho (**Padrões de referência** › o número de série), com um sinal do status e os
+botões para copiar o link e o número. O título é o nome do padrão, com uma linha com o tipo e o
+fabricante e modelo.
+
+![Página do padrão: os valores certificados, Em uso com as calibrações abertas que usam o padrão, a verificação intermediária e, à direita, a validade do certificado e as propriedades](./padrao-registro.webp)
+
 A página mostra, na ordem: o **Recall e impacto** (só quando há o que decidir), os
-**Valores certificados**, o painel de cartas de controle do padrão
-([Cartas de controle (CEP)](../qualidade/cartas-de-controle.mdx)), o **Documento do
-certificado** e a **Atividade do padrão**, a linha do tempo com quem mudou o quê.
+**Valores certificados**, **Em uso**, a **Verificação intermediária** e a **Atividade do padrão**.
+
+- **Em uso** lista as calibrações abertas que usam o padrão (em execução, em revisão, devolvidas),
+  cada uma com o técnico, e diz quantos certificados já foram emitidos com ele. São os dois números
+  que pesam antes de uma renovação ou de um recall.
+- **Verificação intermediária** traz as cartas de controle do padrão
+  ([Cartas de controle (CEP)](../qualidade/cartas-de-controle.mdx)) e **Nova carta**; sem nenhuma,
+  é uma linha só.
+- **Atividade do padrão** é o histórico completo, com quem mudou o quê, **Exportar** em CSV e os
+  **comentários** da equipe.
 
 À direita, o cartão de próximo passo diz o que fazer agora (por exemplo, **Validade do
-certificado**, ou **Em calibração externa**) e a lista de propriedades traz o certificado,
-as datas, **Calibrado por**, a acreditação, a distribuição e a deriva.
+certificado**, ou **Em calibração externa**). Perto do vencimento, ele avisa quanto falta e quantas
+calibrações abertas usam o padrão (**Vence em 7 dias · 5 calibrações abertas o usam**). Para um
+padrão **Ativo**, o cartão também traz **Enviar para calibração**. As propriedades, sem rótulos,
+trazem a situação, o número do certificado, o PDF do certificado, a data de calibração, quem
+calibrou (com a acreditação e o reconhecimento MRA), a distribuição e a deriva.
 
 O menu **⋯** (**Ações do padrão**) reúne os comandos:
 
@@ -149,9 +165,10 @@ com ele não mudam.
 
 ### Anexar o PDF do certificado
 
-Em **Documento do certificado**, **Enviar PDF** guarda o PDF do certificado do padrão
-junto ao cadastro. **Substituir PDF** troca o arquivo e **Baixar** o abre. Enviar e trocar
-exigem conexão. Na tela de edição, o campo **Certificado em arquivo** faz o mesmo.
+Nas propriedades, a linha **Anexar o PDF do certificado** guarda o PDF do certificado do padrão
+junto ao cadastro. Com o PDF enviado, a linha mostra o nome do arquivo (que o abre) e **Substituir
+PDF**. Enviar e trocar exigem conexão. Na tela de edição, o campo **Certificado em arquivo** faz o
+mesmo.
 
 ### Renovar o certificado
 

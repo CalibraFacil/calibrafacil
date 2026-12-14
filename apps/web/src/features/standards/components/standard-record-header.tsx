@@ -41,7 +41,7 @@ export function StandardTopBar({
   return (
     <RecordTopBar
       section={{
-        label: t`Padrões`,
+        label: t`Padrões de referência`,
         render: <Link to="/dashboard/standards" />,
       }}
       code={standard.serialNumber}
@@ -220,7 +220,10 @@ export function StandardUsageSection({
   const hidden = usage.inUseTotal - usage.inUse.length
   return (
     <RelationSection
-      title={t`Em uso`}
+      title={t({
+        message: 'Em uso',
+        context: 'open calibrations that use a reference standard',
+      })}
       count={usage.inUseTotal}
       action={
         <span className="text-muted-foreground text-sm">{issuedText}</span>
