@@ -9,7 +9,7 @@ import {
   SERVICE_ORDER_PRIORITIES,
   SERVICE_ORDER_RECOMMENDED_ACTIONS,
   SERVICE_ORDER_STATUSES,
-} from "@calibra-facil/shared";
+} from "@calibra-facil/shared/service-orders";
 import { quoteLinesProblem } from "@calibra-facil/shared/quote-optionals";
 import { z } from "zod";
 import { calendarDayInputSchema } from "./calendar-day";

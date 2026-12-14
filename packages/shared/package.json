@@ -14,6 +14,7 @@
     "./clause-citations": "./src/clause-citations.ts",
     "./calendar-date": "./src/calendar-date.ts",
     "./fleet-due": "./src/fleet-due.ts",
+    "./legal-metrology": "./src/legal-metrology.ts",
     "./calibration-format": "./src/calibration-format.ts",
     "./number-input": "./src/number-input.ts",
     "./measurement-report": "./src/measurement-report.ts",

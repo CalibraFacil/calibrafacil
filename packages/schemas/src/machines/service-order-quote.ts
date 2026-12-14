@@ -1,4 +1,4 @@
-import { SERVICE_ORDER_QUOTE_STATUSES } from "@calibra-facil/shared";
+import { SERVICE_ORDER_QUOTE_STATUSES } from "@calibra-facil/shared/service-orders";
 import { defineStateMachine } from "../state-machine";
 
 const SERVICE_ORDER_QUOTE_COMMANDS = [

@@ -10,6 +10,38 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./address": {
+      "types": "./src/address.ts",
+      "default": "./src/address.ts"
+    },
+    "./asset-query": {
+      "types": "./src/asset-query.ts",
+      "default": "./src/asset-query.ts"
+    },
+    "./calibration-request-input": {
+      "types": "./src/calibration-request-input.ts",
+      "default": "./src/calibration-request-input.ts"
+    },
+    "./certificate-language": {
+      "types": "./src/certificate-language.ts",
+      "default": "./src/certificate-language.ts"
+    },
+    "./notification-preferences": {
+      "types": "./src/notification-preferences.ts",
+      "default": "./src/notification-preferences.ts"
+    },
+    "./portal-fleet": {
+      "types": "./src/portal-fleet.ts",
+      "default": "./src/portal-fleet.ts"
+    },
+    "./service-orders": {
+      "types": "./src/service-orders.ts",
+      "default": "./src/service-orders.ts"
+    },
+    "./visit-reschedule": {
+      "types": "./src/visit-reschedule.ts",
+      "default": "./src/visit-reschedule.ts"
+    },
     "./certificate-lifecycle": {
       "types": "./src/certificate-lifecycle.ts",
       "default": "./src/certificate-lifecycle.ts"
@@ -25,6 +57,30 @@
     "./machines": {
       "types": "./src/machines/index.ts",
       "default": "./src/machines/index.ts"
+    },
+    "./machines/calibration-request": {
+      "types": "./src/machines/calibration-request.ts",
+      "default": "./src/machines/calibration-request.ts"
+    },
+    "./machines/inventory": {
+      "types": "./src/machines/inventory.ts",
+      "default": "./src/machines/inventory.ts"
+    },
+    "./machines/quality": {
+      "types": "./src/machines/quality.ts",
+      "default": "./src/machines/quality.ts"
+    },
+    "./machines/service-order": {
+      "types": "./src/machines/service-order.ts",
+      "default": "./src/machines/service-order.ts"
+    },
+    "./machines/tenancy": {
+      "types": "./src/machines/tenancy.ts",
+      "default": "./src/machines/tenancy.ts"
+    },
+    "./machines/visits": {
+      "types": "./src/machines/visits.ts",
+      "default": "./src/machines/visits.ts"
     },
     "./quality": {
       "types": "./src/quality.ts",

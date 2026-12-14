@@ -1,6 +1,5 @@
 import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { isIsoCurrencyCode } from "@calibra-facil/shared/currency";
-import type { PostalAddress } from "@calibra-facil/shared/country/types";
 import { CountryCodeSchema, PartyIdentifiersInputSchema } from "./parties";
 import {
   CERTIFICATE_SECTION_DISPLAYS,
@@ -13,7 +12,6 @@ import {
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   METHOD_COLUMN_PHASES,
-  METROLOGY_REGIMES,
   METHOD_INPUT_FIELD_SOURCES,
   METHOD_INPUT_FIELD_TYPES,
   METHOD_TABLE_COLUMN_ROLES,
@@ -24,16 +22,11 @@ import {
   TABLE_STATISTICS,
   UNCERTAINTY_DISTRIBUTIONS,
 } from "@calibra-facil/shared";
-import {
-  NOTIFICATION_TYPES,
-  PORTAL_NOTIFICATION_TYPES,
-} from "./notification-types";
+import { NOTIFICATION_TYPES } from "./notification-types";
 import {
   CALIBRATION_LOCATION_TYPES,
   CALIBRATION_PHASE_MODES,
 } from "@calibra-facil/shared/calibration-record";
-import type { Address } from "@calibra-facil/shared/address";
-import { CERTIFICATE_LANGUAGES } from "@calibra-facil/shared/certificate-language";
 import { z } from "zod";
 import { calendarDayInputSchema } from "./calendar-day";
 import {
@@ -46,24 +39,56 @@ import {
 } from "./quality";
 import { queryFlag } from "./query-flag";
 import { VISIT_STATUSES } from "./machines/visits";
-import { NOTIFICATION_STATUSES } from "./machines/tenancy";
 import { COMPETENCE_STATUSES, TRAINING_STATUSES } from "./machines/people";
 import {
   CORRECTIVE_ACTION_STATUSES,
   NON_CONFORMANCE_STATUSES,
 } from "./machines/quality";
-import {
-  ASSET_STATUSES,
-  REFERENCE_STANDARD_STATUSES,
-} from "./machines/inventory";
+import { REFERENCE_STANDARD_STATUSES } from "./machines/inventory";
 import { METHOD_STATUSES } from "./machines/calibration-method";
 import {
   CALIBRATION_REQUEST_CHANNELS,
-  CALIBRATION_REQUEST_STATUSES,
   LAB_CALIBRATION_REQUEST_CHANNELS,
 } from "./machines/calibration-request";
 import { JobStatusSchema } from "./job-status";
 import { ReferenceStandardKindSchema } from "./reference-standard-kind";
+import { AddressSchema } from "./address";
+import { CertificateLanguageSchema } from "./certificate-language";
+import { AssetStatusSchema, MetrologyRegimeSchema } from "./asset-query";
+import { CreateCalibrationRequestSchema } from "./calibration-request-input";
+import { isValidDateString } from "./visit-reschedule";
+import {
+  DigestFrequencySchema,
+  NotificationChannelPreferenceSchema,
+  NotificationPrioritySchema,
+  NotificationStatusSchema,
+} from "./notification-preferences";
+export { AddressSchema } from "./address";
+export { CertificateLanguageSchema } from "./certificate-language";
+export {
+  AssetStatusSchema,
+  ListAssetsQuerySchema,
+  MetrologyRegimeSchema,
+  SetCalibrationIntervalSchema,
+  type MetrologyRegime,
+} from "./asset-query";
+export {
+  CalibrationRequestDeliveryMethodSchema,
+  CalibrationRequestStatusSchema,
+  CreateCalibrationRequestSchema,
+  ListCalibrationRequestsQuerySchema,
+} from "./calibration-request-input";
+export {
+  PortalVisitRescheduleRequestSchema,
+  VisitReschedulePreferredPeriodSchema,
+} from "./visit-reschedule";
+export {
+  DigestFrequencySchema,
+  MarkNotificationsReadSchema,
+  NotificationPrioritySchema,
+  PortalListNotificationsQuerySchema,
+  PortalUpdateNotificationPreferencesSchema,
+} from "./notification-preferences";
 export * from "./background-jobs";
 export * from "./calendar-day";
 export * from "./notification-types";
@@ -89,25 +114,6 @@ export * from "./query-flag";
 export * from "./units";
 export * from "./nfse";
 export * from "./parties";
-
-export const AddressSchema = z.object({
-  cep: z.string().optional(),
-  number: z.string().optional(),
-  street: z.string().optional(),
-  complement: z.string().optional(),
-  neighbourhood: z.string().optional(),
-  city: z.string().optional(),
-  state: z.string().optional(),
-  country: CountryCodeSchema.optional(),
-  unit: z.string().max(64).optional(),
-  locality: z.string().max(120).optional(),
-  cityCode: z.string().max(16).optional(),
-  subdivision: z.string().max(16).optional(),
-  postalCode: z.string().max(16).optional(),
-  addressLanguage: z.enum(["nl", "fr", "de"]).optional(),
-}) satisfies z.ZodType<Address & PostalAddress>;
-
-export const CertificateLanguageSchema = z.enum(CERTIFICATE_LANGUAGES);
 
 export const CreateCustomerSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
@@ -256,8 +262,6 @@ export const ListAssetTypesQuerySchema = z.object({
   query: z.string().optional(),
 });
 
-export const AssetStatusSchema = z.enum(ASSET_STATUSES);
-
 export type AssetStatus = z.infer<typeof AssetStatusSchema>;
 
 export const MeasurementUnitSchema = z.enum([
@@ -344,28 +348,6 @@ export const UpdateAssetSchema = CreateAssetSchema.partial().omit({
 
 export type UpdateAssetInput = z.infer<typeof UpdateAssetSchema>;
 
-export const ListAssetsQuerySchema = z.object({
-  page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(20),
-  customerId: z.coerce.number().optional(),
-  assetTypeId: z.coerce.number().optional(),
-  status: AssetStatusSchema.optional(),
-  query: z.string().optional(),
-});
-
-export const SetCalibrationIntervalSchema = z.object({
-  intervalMonths: z
-    .number()
-    .int(uiText("A periodicidade deve ser um número inteiro de meses"))
-    .min(1, uiText("A periodicidade deve ser de pelo menos 1 mês"))
-    .max(120, uiText("A periodicidade deve ser de no máximo 120 meses")),
-  rationale: z.string().trim().min(1, uiText("Justificativa é obrigatória")),
-  source: z.enum(["customer", "engine"]).default("customer"),
-});
-
-export const MetrologyRegimeSchema = z.enum(METROLOGY_REGIMES);
-export type MetrologyRegime = z.infer<typeof MetrologyRegimeSchema>;
-
 const regulatedMonths = () =>
   z
     .number()
@@ -413,61 +395,6 @@ export const RegulatedIntervalSchema = z.discriminatedUnion("kind", [
 
 export type RegulatedInterval = z.infer<typeof RegulatedIntervalSchema>;
 
-export const CalibrationRequestStatusSchema = z.enum(
-  CALIBRATION_REQUEST_STATUSES,
-);
-
-export const CalibrationRequestDeliveryMethodSchema = z.enum([
-  "dropoff",
-  "carrier",
-  "onsite",
-]);
-
-export const CreateCalibrationRequestSchema = z.object({
-  assetIds: z
-    .array(z.coerce.number().min(1, uiText("Instrumento inválido")))
-    .min(1, uiText("Selecione pelo menos um instrumento"))
-    .max(100, uiText("Selecione no máximo 100 instrumentos por solicitação"))
-    .refine((assetIds) => new Set(assetIds).size === assetIds.length, {
-      message: uiText("Não repita instrumentos na mesma solicitação"),
-    }),
-  observations: z.string().trim().max(2000).optional(),
-  requestedDueDate: z
-    .string()
-    .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: uiText("Prazo solicitado inválido"),
-    })
-    .optional()
-    .nullable(),
-  deliveryMethod: CalibrationRequestDeliveryMethodSchema.default("dropoff"),
-  invoiceRemittanceNumber: z.string().trim().max(60).optional().nullable(),
-  invoiceRemittanceKey: z
-    .string()
-    .trim()
-    .max(60)
-    .optional()
-    .nullable()
-    .refine((value) => !value || /^\d{44}$/.test(value.replace(/\D/g, "")), {
-      message: uiText("A chave de acesso deve ter 44 dígitos"),
-    }),
-  carrierName: z.string().trim().max(120).optional().nullable(),
-  invoiceRemittanceIssuedAt: z
-    .string()
-    .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: uiText("Data de emissão inválida"),
-    })
-    .optional()
-    .nullable(),
-  onsiteAddress: AddressSchema.optional().nullable(),
-  preferredVisitDate: z
-    .string()
-    .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: uiText("Data preferida inválida"),
-    })
-    .optional()
-    .nullable(),
-});
-
 export const CalibrationRequestChannelSchema = z.enum(
   CALIBRATION_REQUEST_CHANNELS,
 );
@@ -480,14 +407,6 @@ export const LabCreateCalibrationRequestSchema =
 export type LabCreateCalibrationRequestInput = z.input<
   typeof LabCreateCalibrationRequestSchema
 >;
-
-export const ListCalibrationRequestsQuerySchema = z.object({
-  page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(20),
-  query: z.string().optional(),
-  status: CalibrationRequestStatusSchema.optional(),
-  customerId: z.coerce.number().optional(),
-});
 
 export const ReviewCalibrationRequestSchema = z.object({
   internalNotes: z.string().trim().max(2000).optional(),
@@ -544,9 +463,6 @@ export const ConvertCalibrationRequestSchema = z.object({
 
 const VisitStatusSchema = z.enum(VISIT_STATUSES);
 
-const isValidDateString = (value: string) =>
-  !Number.isNaN(new Date(value).getTime());
-
 export const RescheduleVisitSchema = z.object({
   scheduledAt: z
     .string()
@@ -586,28 +502,6 @@ export const ListVisitsQuerySchema = z.object({
   technicianId: z.string().optional(),
   mine: queryFlag.optional(),
   rescheduleRequested: queryFlag.optional(),
-});
-
-export const VisitReschedulePreferredPeriodSchema = z.enum([
-  "MORNING",
-  "AFTERNOON",
-  "ANY",
-]);
-
-const VisitReschedulePreferredWindowSchema = z.object({
-  date: z
-    .string()
-    .refine(isValidDateString, { message: uiText("Data preferida invalida") }),
-  period: VisitReschedulePreferredPeriodSchema.default("ANY"),
-  note: z.string().trim().max(200).optional(),
-});
-
-export const PortalVisitRescheduleRequestSchema = z.object({
-  reason: z.string().trim().max(1000).optional().nullable(),
-  preferredWindows: z
-    .array(VisitReschedulePreferredWindowSchema)
-    .max(3, uiText("Informe no maximo 3 janelas preferidas"))
-    .default([]),
 });
 
 export const AcceptVisitRescheduleRequestSchema = z.object({
@@ -1794,10 +1688,6 @@ export const ListJobsQuerySchema = z.object({
 
 const NotificationTypeSchema = z.enum(NOTIFICATION_TYPES);
 
-const NotificationStatusSchema = z.enum(NOTIFICATION_STATUSES);
-
-export const NotificationPrioritySchema = z.enum(["HIGH", "MEDIUM", "LOW"]);
-
 export const ListNotificationsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -1806,52 +1696,16 @@ export const ListNotificationsQuerySchema = z.object({
   priority: NotificationPrioritySchema.optional(),
 });
 
-export const MarkNotificationsReadSchema = z.object({
-  notificationIds: z
-    .array(z.number())
-    .min(1, uiText("Selecione ao menos uma notificação")),
-});
-
-const NotificationChannelPreferenceSchema = z.object({
-  inApp: z.boolean().default(true),
-  email: z.boolean().default(true),
-});
-
 const NotificationPreferencesMapSchema = z.record(
   z.string(),
   NotificationChannelPreferenceSchema,
 );
-
-export const DigestFrequencySchema = z.enum(["NONE", "DAILY", "WEEKLY"]);
 
 export const UpdateNotificationPreferencesSchema = z.object({
   preferences: NotificationPreferencesMapSchema.optional(),
   emailEnabled: z.boolean().optional(),
   notifySelfActions: z.boolean().optional(),
   digestFrequency: DigestFrequencySchema.optional(),
-});
-
-const PORTAL_NOTIFICATION_TYPE_SET: ReadonlySet<string> = new Set(
-  PORTAL_NOTIFICATION_TYPES,
-);
-
-export const PortalUpdateNotificationPreferencesSchema = z.object({
-  preferences: z
-    .record(z.string(), NotificationChannelPreferenceSchema)
-    .refine(
-      (map) =>
-        Object.keys(map).every((key) => PORTAL_NOTIFICATION_TYPE_SET.has(key)),
-      { message: uiText("Tipo de notificação não permitido") },
-    )
-    .optional(),
-  emailEnabled: z.boolean().optional(),
-  digestFrequency: DigestFrequencySchema.optional(),
-});
-
-export const PortalListNotificationsQuerySchema = z.object({
-  cursor: z.coerce.number().int().positive().optional(),
-  limit: z.coerce.number().min(1).max(50).default(20),
-  status: NotificationStatusSchema.optional(),
 });
 
 export const NonConformanceDispositionSchema = z.enum([
