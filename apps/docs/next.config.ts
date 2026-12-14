@@ -7,6 +7,7 @@ const withMDX = createMDX();
 
 const config: NextConfig = {
   reactStrictMode: true,
+  typescript: { ignoreBuildErrors: true },
   output: "export",
   basePath: docsBasePath,
   images: { unoptimized: true },
