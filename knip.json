@@ -9,6 +9,9 @@
     "enumMembers": "warn"
   },
   "ignoreBinaries": [
+    // xmlsec1: an independent XMLDSig verifier the NFS-e signature spec runs
+    // only where the tool exists (it skips itself elsewhere).
+    "xmlsec1",
     "psql",
     "pg_dump",
     "drizzle-kit",
@@ -32,16 +35,8 @@
       "entry": ["scripts/*.ts", "src/ui-text.generated.ts"]
     },
     "apps/api": {
-      "entry": [
-        "scripts/*.mjs",
-        "src/cli/*.ts",
-        "test/**/*.ts"
-      ],
-      "project": [
-        "src/**/*.{ts,tsx}",
-        "scripts/*.mjs",
-        "test/**/*.ts"
-      ]
+      "entry": ["scripts/*.mjs", "src/cli/*.ts", "test/**/*.ts"],
+      "project": ["src/**/*.{ts,tsx}", "scripts/*.mjs", "test/**/*.ts"]
     },
     "apps/desktop": {
       "entry": ["vite.*.config.ts"],

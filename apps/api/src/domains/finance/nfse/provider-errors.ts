@@ -5,7 +5,7 @@ import { DomainError } from "../../../lib/domain-errors";
  * What a person reads when a call to the issuing service produced no business
  * answer. The service's own messages, when it sent any, go along as they came.
  */
-export function providerFailureMessage(error: NfseProviderError): string {
+function providerFailureMessage(error: NfseProviderError): string {
   const said = error.messages
     .map((entry) => `${entry.code}: ${entry.message}`)
     .join("; ");

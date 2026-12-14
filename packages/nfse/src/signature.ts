@@ -19,7 +19,7 @@
  */
 import { createHash, createSign, createVerify } from "node:crypto";
 import type { NfseCredential } from "./credential";
-import { el, serializeXml, type XmlElement } from "./xml";
+import { XML_DECLARATION, el, serializeXml, type XmlElement } from "./xml";
 
 export const XMLDSIG_NAMESPACE = "http://www.w3.org/2000/09/xmldsig#";
 
@@ -124,7 +124,7 @@ export function signEnveloped(params: {
     .map((name) => ` ${name}="${params.root.attributes[name]}"`)
     .join("");
   return {
-    xml: `<?xml version="1.0" encoding="UTF-8"?><${params.root.name} xmlns="${params.namespace}"${attributes}>${body}</${params.root.name}>`,
+    xml: `${XML_DECLARATION}<${params.root.name} xmlns="${params.namespace}"${attributes}>${body}</${params.root.name}>`,
     digest,
     signatureValue,
   };

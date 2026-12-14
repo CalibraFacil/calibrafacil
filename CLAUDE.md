@@ -238,6 +238,7 @@ endpoint definitions), `client-runtime` (frontend SDK + transport), `auth` (Bett
 uncertainty engine, versioned with dossiers in `validation/`), `method-definition` (method
 compiler), `method-templates` (catalog of calibration methods), `certificate-data` +
 `documents` (certificate/label data and templates), `signing` (PAdES / ICP-Brasil),
+`nfse` (the laboratory's own NFS-e: DPS builder and XMLDSig signer, the national-system client behind `NfseProvider`, DANFSe fields; see `docs/integrations/nfse.md`),
 `jobs-core` (background-job dispatcher + handlers, shared by `apps/api` and `apps/worker`),
 `label-rendering` (ZPL/TSPL thermal labels), `ui` (shared coss/ui primitives on Base UI,
 instrument-panel and status-tone for web and portal; see `docs/architecture/shared-ui-package.md`), `email` (React Email), `email-sender` (transport + mail-header helpers; no database), `lab-email-domain` (a lab's own sending-domain state and its audit),
