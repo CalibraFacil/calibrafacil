@@ -378,8 +378,8 @@ function CatalogStep({
       <p className="text-center text-xs text-muted-foreground">
         <Trans>
           Todos os modelos entram como{' '}
-          <span className="font-medium">Rascunho</span> e exigem a
-          verificação do seu laboratório antes do uso.
+          <span className="font-medium">Rascunho</span> e exigem a verificação
+          do seu laboratório antes do uso.
         </Trans>
       </p>
     </div>
