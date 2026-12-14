@@ -18,9 +18,10 @@ Três regras valem em toda esta página:
   o ambiente de testes do sistema nacional, em que as notas não têm valor fiscal.
 
 <Aside type="caution">
-  Esta versão emite para prestadores do **Simples Nacional** (MEI ou ME/EPP), com o serviço
-  tributável e o cliente no Brasil. Um prestador não optante precisa destacar IBS e CBS na nota, o
-  que ainda não é feito aqui: emita pelo emissor nacional e vincule a nota.
+  Esta versão emite para prestadores do **Simples Nacional** (MEI ou ME/EPP),
+  com o serviço tributável e o cliente no Brasil. Um prestador não optante
+  precisa destacar IBS e CBS na nota, o que ainda não é feito aqui: emita pelo
+  emissor nacional e vincule a nota.
 </Aside>
 
 ## O que decidir com o contador
@@ -29,20 +30,20 @@ Antes de configurar, leve esta lista ao contador. Nada disso tem valor padrão n
 [guia fiscal para laboratórios de calibração](./nfse-guia-fiscal.mdx) traz o que a lei e o sistema
 nacional dizem sobre cada ponto, com as fontes.
 
-| Decisão | Onde entra |
-| :-- | :-- |
-| O laboratório é MEI, ME/EPP ou não optante do Simples Nacional; para ME/EPP, o regime de apuração | **Configurações → NFS-e** |
-| Regime especial de tributação do ISS, se houver | **Configurações → NFS-e** |
-| Inscrição municipal e código IBGE do município | **Configurações → NFS-e** |
-| A série das DPS emitidas pelo sistema (uma série que nenhum outro emissor do laboratório usa) e o número em que ela começa | **Configurações → NFS-e** |
-| Percentual aproximado de tributos (Lei 12.741/2012), se for informado na nota | **Configurações → NFS-e** |
-| Para cada serviço: código de tributação nacional (6 dígitos), código municipal e NBS quando o município pede | **Códigos fiscais dos serviços** |
-| Para cada serviço: o ISS é retido pelo tomador? Com qual alíquota? | **Códigos fiscais dos serviços** |
-| Linhas de peça ou material entram na nota de serviço ou vão em nota de mercadoria (NF-e)? | Fora do sistema: ele não emite nota com linhas de material |
-| Como um abatimento ou crédito (linha de valor negativo) entra na nota | Fora do sistema: ele não emite nota de um documento com linha negativa |
-| Quem emite as notas: este sistema ou o ERP (Conta Azul, Omie) | Um dos dois, nunca os dois |
-| O prazo e as condições de cancelamento do município | Valem na hora de cancelar |
-| O município do laboratório já recebe notas pelo sistema nacional? | Antes de mudar para produção |
+| Decisão                                                                                                                    | Onde entra                                                             |
+| :------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| O laboratório é MEI, ME/EPP ou não optante do Simples Nacional; para ME/EPP, o regime de apuração                          | **Configurações → NFS-e**                                              |
+| Regime especial de tributação do ISS, se houver                                                                            | **Configurações → NFS-e**                                              |
+| Inscrição municipal e código IBGE do município                                                                             | **Configurações → NFS-e**                                              |
+| A série das DPS emitidas pelo sistema (uma série que nenhum outro emissor do laboratório usa) e o número em que ela começa | **Configurações → NFS-e**                                              |
+| Percentual aproximado de tributos (Lei 12.741/2012), se for informado na nota                                              | **Configurações → NFS-e**                                              |
+| Para cada serviço: código de tributação nacional (6 dígitos), código municipal e NBS quando o município pede               | **Códigos fiscais dos serviços**                                       |
+| Para cada serviço: o ISS é retido pelo tomador? Com qual alíquota?                                                         | **Códigos fiscais dos serviços**                                       |
+| Linhas de peça ou material entram na nota de serviço ou vão em nota de mercadoria (NF-e)?                                  | Fora do sistema: ele não emite nota com linhas de material             |
+| Como um abatimento ou crédito (linha de valor negativo) entra na nota                                                      | Fora do sistema: ele não emite nota de um documento com linha negativa |
+| Quem emite as notas: este sistema ou o ERP (Conta Azul, Omie)                                                              | Um dos dois, nunca os dois                                             |
+| O prazo e as condições de cancelamento do município                                                                        | Valem na hora de cancelar                                              |
+| O município do laboratório já recebe notas pelo sistema nacional?                                                          | Antes de mudar para produção                                           |
 
 ## Configurar
 
@@ -163,14 +164,14 @@ nota** abre o rascunho seguinte.
 
 ### Depois de enviar
 
-| Situação | O que significa |
-| :-- | :-- |
-| **Rascunho** | Preparada, nada enviado. **Conferir e enviar** ou **Descartar**. |
-| **Enviada** | Aguardando o sistema nacional. A tela atualiza sozinha. |
-| **Autorizada** | A nota existe. O XML (o documento fiscal) e o DANFSe ficam guardados. |
-| **Rejeitada** | O sistema nacional recusou a declaração; o código e a mensagem dele aparecem como vieram. Corrija a causa e emita de novo: é uma nova declaração, com outro número. |
-| **Cancelada** | A nota deixou de valer, e as linhas dela podem entrar em outra nota. |
-| **Substituída** | A nota foi trocada por outra, que cobre o mesmo serviço. As linhas continuam presas: vincule a nota substituta ao documento. |
+| Situação        | O que significa                                                                                                                                                     |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Rascunho**    | Preparada, nada enviado. **Conferir e enviar** ou **Descartar**.                                                                                                    |
+| **Enviada**     | Aguardando o sistema nacional. A tela atualiza sozinha.                                                                                                             |
+| **Autorizada**  | A nota existe. O XML (o documento fiscal) e o DANFSe ficam guardados.                                                                                               |
+| **Rejeitada**   | O sistema nacional recusou a declaração; o código e a mensagem dele aparecem como vieram. Corrija a causa e emita de novo: é uma nova declaração, com outro número. |
+| **Cancelada**   | A nota deixou de valer, e as linhas dela podem entrar em outra nota.                                                                                                |
+| **Substituída** | A nota foi trocada por outra, que cobre o mesmo serviço. As linhas continuam presas: vincule a nota substituta ao documento.                                        |
 
 Uma nota **Rejeitada** mostra cada resposta do sistema nacional, com o código, e o botão **Emitir
 de novo** enquanto as linhas do documento estiverem livres.
