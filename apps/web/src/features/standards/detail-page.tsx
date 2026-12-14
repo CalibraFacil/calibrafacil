@@ -4,11 +4,13 @@ import { flushSync } from 'react-dom'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  CalendarClockIcon,
   CircleAlertIcon,
   PencilIcon,
   RefreshCwIcon,
   SendIcon,
   Trash2Icon,
+  TruckIcon,
 } from 'lucide-react'
 import { REFERENCE_STANDARD_MACHINE } from '@calibra-facil/schemas/machines'
 import type { OperationAvailability } from '@calibra-facil/client-runtime'
@@ -18,6 +20,7 @@ import {
   useStandardAuditLogData,
   useStandardDetailData,
   useStandardRecallData,
+  useStandardUsageData,
 } from '@/features/standards/queries'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
@@ -38,20 +41,20 @@ import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { calibraApi } from '@/utils/api'
 import { standardKeys } from '@/features/standards/keys'
 import { metrologyKindDefinition } from '@/features/standards/metrology-kinds'
-import { StandardCertificateDocumentPanel } from '@/features/standards/components/standard-certificate-document-panel'
 import { StandardRecallPanel } from '@/features/standards/components/standard-recall-panel'
 import {
-  StandardProperties,
-  StandardRecordHeader,
+  StandardPropertyRows,
+  StandardTitle,
+  StandardTopBar,
+  StandardUsageSection,
+  standardHealth,
   standardValiditySentence,
 } from '@/features/standards/components/standard-record-header'
+import { RecordHistory } from '@/components/record/record-history'
 import { NextActionCard } from '@/components/record/next-action-card'
 import { Property } from '@/components/record/properties-list'
 import { RecordLayout } from '@/components/record/record-layout'
-import {
-  RecordActivity,
-  RecordSection,
-} from '@/components/record/record-section'
+import { RecordSection } from '@/components/record/record-section'
 import {
   buildStandardTimelineEvents,
   recallStatusOf,
@@ -136,6 +139,8 @@ export function StandardDetailPage({ id }: { id: string }) {
   const can = usePeekCan()
   const updateAvailability = useOperationAvailability('standards', 'update')
   const deleteAvailability = useOperationAvailability('standards', 'delete')
+  const usageAvailability = useOperationAvailability('standards', 'getUsage')
+  const usageQuery = useStandardUsageData(id, usageAvailability.available)
   const recallPanelRef = useRef<HTMLElement>(null)
   const [recallOpen, setRecallOpen] = useState(false)
   const [pending, setPending] = useState<{
@@ -155,6 +160,7 @@ export function StandardDetailPage({ id }: { id: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
+      queryClient.invalidateQueries({ queryKey: standardKeys.detail(id) })
       toast.success(t`Status atualizado`)
       closePending()
     },
@@ -415,6 +421,31 @@ export function StandardDetailPage({ id }: { id: string }) {
           : {}),
     },
   ]
+  const canSendForCalibration =
+    REFERENCE_STANDARD_MACHINE.canTransition(
+      standard.status,
+      'set_status',
+      'SENT_FOR_CALIBRATION',
+    ) && standard.status === 'ACTIVE'
+  const sendReason = !canUpdate
+    ? t`Seu papel não permite alterar o status.`
+    : offline(updateAvailability)
+  const sendForCalibration = canSendForCalibration ? (
+    <PrimaryCommandButton
+      variant="outline"
+      disabledReason={sendReason}
+      pending={statusMutation.isPending}
+      onClick={() => statusMutation.mutate('SENT_FOR_CALIBRATION')}
+    >
+      <TruckIcon />
+      {t`Enviar para calibração`}
+    </PrimaryCommandButton>
+  ) : null
+  const health = standardHealth(
+    standard,
+    validity,
+    usageQuery.data?.data.inUseTotal ?? null,
+  )
   const primaryId =
     command.kind === 'review-recall'
       ? 'review-recall'
@@ -448,7 +479,9 @@ export function StandardDetailPage({ id }: { id: string }) {
             standardValiditySentence(standard, validity)
           )
         }
+        health={health ? { ...health, icon: <CalendarClockIcon /> } : null}
         primary={primary}
+        secondary={sendForCalibration}
       />
     )
   })()
@@ -456,18 +489,18 @@ export function StandardDetailPage({ id }: { id: string }) {
   return (
     <>
       <RecordLayout
-        header={
-          <StandardRecordHeader
+        topBar={
+          <StandardTopBar
             standard={standard}
-            kindLabel={kindLabel}
             actions={actions}
             primaryId={primaryId}
           />
         }
+        header={<StandardTitle standard={standard} kindLabel={kindLabel} />}
         rail={
           <>
             {card}
-            <StandardProperties
+            <StandardPropertyRows
               standard={standard}
               distributionLabel={distributionLabel}
               drift={
@@ -526,13 +559,14 @@ export function StandardDetailPage({ id }: { id: string }) {
           </div>
         </RecordSection>
 
+        <StandardUsageSection usage={usageQuery.data?.data ?? null} />
+
         <StandardSpcPanel standardId={standard.id} />
 
-        <RecordSection title={t`Documento do certificado`}>
-          <StandardCertificateDocumentPanel standard={standard} />
-        </RecordSection>
-
-        <RecordActivity
+        <RecordHistory
+          recordType="reference_standard"
+          recordId={standard.id}
+          code={standard.serialNumber}
           label={t`Atividade do padrão`}
           events={timelineEvents}
         />
