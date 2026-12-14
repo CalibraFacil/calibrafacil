@@ -62,18 +62,38 @@ A autenticação usa o [Better Auth](https://www.better-auth.com).
   `API_MAX_BODY_BYTES` (25 MiB). O endereço do cliente vem da conexão; o `X-Forwarded-For` só vale
   até `TRUSTED_PROXY_HOPS` proxies.
 
+### Links nos e-mails de entrada
+
+O endereço de um e-mail de entrada ou de convite é escolhido no servidor, nunca tirado da
+requisição:
+
+- **Portal:** o portal do laboratório de quem recebe, isto é, o domínio próprio verificado e ativo
+  dele, senão o `PORTAL_APP_URL`. Um pedido feito do domínio próprio de outro laboratório recebe
+  mesmo assim um link para o portal de quem recebe. A página que pediu o link só contribui com um
+  caminho nesse mesmo endereço.
+- **App do laboratório:** o `APP_URL`, para links de entrada, convites e links de configuração de
+  conta.
+- **Origens confiáveis** vêm da configuração (`APP_URL`, `PORTAL_APP_URL`, `SITE_URL`,
+  `AUTH_TRUSTED_ORIGINS`), dos domínios próprios verificados do portal e, enquanto o dono de um
+  laboratório registra um provedor de login único, do emissor desse provedor. Nenhum cabeçalho da
+  requisição acrescenta uma.
+
+Versões anteriores montavam o link do portal a partir do endereço indicado na requisição e aceitavam
+uma origem confiável a mais vinda de um cabeçalho. A atualização não exige mudança de configuração,
+e os links já enviados continuam valendo até expirar.
+
 ## Segredos e chaves mestras
 
-| Variável                     | Protege                                                      | Trocar                                      |
-| :--------------------------- | :----------------------------------------------------------- | :------------------------------------------ |
-| `SIGNING_MASTER_KEY`         | Os certificados de assinatura A1 (arquivo P12 e senha)       | Só pela rotação abaixo                      |
-| `INTEGRATIONS_MASTER_KEY`    | Os tokens das integrações (ERP)                              | Nunca, com dados cifrados                   |
-| `PUBLIC_API_MASTER_KEY`      | Os segredos dos webhooks da API pública (reserva: `INTEGRATIONS_MASTER_KEY`) | Nunca, com dados cifrados   |
-| `EMAIL_DOMAIN_MASTER_KEY`    | As chaves Resend dos domínios de envio dos laboratórios      | Nunca, com dados cifrados                   |
-| `BETTER_AUTH_SECRET`         | A assinatura das sessões                                     | —                                           |
-| `QUOTE_APPROVAL_CODE_PEPPER` | Os códigos de aprovação de orçamento                         | Invalida os códigos em aberto               |
-| `CRON_SECRET`                | Os endpoints `/api/cron/*`                                   | Livre                                       |
-| `METRICS_TOKEN`              | `/api/metrics`                                               | Livre                                       |
+| Variável                     | Protege                                                                      | Trocar                        |
+| :--------------------------- | :--------------------------------------------------------------------------- | :---------------------------- |
+| `SIGNING_MASTER_KEY`         | Os certificados de assinatura A1 (arquivo P12 e senha)                       | Só pela rotação abaixo        |
+| `INTEGRATIONS_MASTER_KEY`    | Os tokens das integrações (ERP)                                              | Nunca, com dados cifrados     |
+| `PUBLIC_API_MASTER_KEY`      | Os segredos dos webhooks da API pública (reserva: `INTEGRATIONS_MASTER_KEY`) | Nunca, com dados cifrados     |
+| `EMAIL_DOMAIN_MASTER_KEY`    | As chaves Resend dos domínios de envio dos laboratórios                      | Nunca, com dados cifrados     |
+| `BETTER_AUTH_SECRET`         | A assinatura das sessões                                                     | —                             |
+| `QUOTE_APPROVAL_CODE_PEPPER` | Os códigos de aprovação de orçamento                                         | Invalida os códigos em aberto |
+| `CRON_SECRET`                | Os endpoints `/api/cron/*`                                                   | Livre                         |
+| `METRICS_TOKEN`              | `/api/metrics`                                                               | Livre                         |
 
 As quatro chaves mestras são 32 bytes aleatórios em base64 (`openssl rand -base64 32`); o
 `setup.sh` as gera. Nunca use a mesma chave para duas finalidades. A API e o worker precisam
@@ -152,11 +172,12 @@ vazio por padrão): um nome (`erp.lan`), um curinga (`*.corp.example`), um IP ou
 (`10.20.0.0/24`).
 
 <Aside type="danger" title="Um nome liberado aceita qualquer endereço">
-Um nome de host na lista permite **qualquer** endereço para o qual ele resolva, inclusive
-`127.0.0.1`, o banco, o armazenamento e o endereço de metadados da nuvem: quem controla o DNS desse
-nome controla para onde a chamada vai. Liste um nome só se você controla o DNS dele; prefira um IP
-ou uma faixa CIDR. Todo laboratório da instância pode então apontar um webhook ou o ERP para o que
-você listou.
+  Um nome de host na lista permite **qualquer** endereço para o qual ele
+  resolva, inclusive `127.0.0.1`, o banco, o armazenamento e o endereço de
+  metadados da nuvem: quem controla o DNS desse nome controla para onde a
+  chamada vai. Liste um nome só se você controla o DNS dele; prefira um IP ou
+  uma faixa CIDR. Todo laboratório da instância pode então apontar um webhook ou
+  o ERP para o que você listou.
 </Aside>
 
 A recusa é vaga para quem chamou ("destino não permitido ou não encontrado", o mesmo texto de um

@@ -59,18 +59,36 @@ Authentication runs on [Better Auth](https://www.better-auth.com).
   (25 MiB). The client address comes from the connection; `X-Forwarded-For` is believed only as far
   as `TRUSTED_PROXY_HOPS` proxies.
 
+### Links in sign-in e-mails
+
+The address in a sign-in or invitation e-mail is chosen on the server, never taken from the
+request:
+
+- **Portal:** the portal of the recipient's laboratory, that is its verified and active custom
+  domain, otherwise `PORTAL_APP_URL`. A request from another laboratory's custom domain still gets a
+  link to the recipient's own portal. The page that asked for the link only contributes a path on
+  that same address.
+- **Lab app:** `APP_URL`, for sign-in links, invitations and account setup links.
+- **Trusted origins** come from the configuration (`APP_URL`, `PORTAL_APP_URL`, `SITE_URL`,
+  `AUTH_TRUSTED_ORIGINS`), the verified custom portal domains and, while a lab owner registers a
+  single sign-on provider, that provider's issuer. No request header adds one.
+
+Earlier releases built the portal link from the address the request named, and accepted an extra
+trusted origin from a request header. Updating needs no configuration change, and links already sent
+keep working until they expire.
+
 ## Secrets and master keys
 
-| Variable                     | Protects                                                     | Changing it                                 |
-| :--------------------------- | :----------------------------------------------------------- | :------------------------------------------ |
-| `SIGNING_MASTER_KEY`         | The A1 signing certificates (the P12 file and its password)  | Only by the rotation below                  |
-| `INTEGRATIONS_MASTER_KEY`    | Integration tokens (ERP)                                     | Never, once data is encrypted               |
-| `PUBLIC_API_MASTER_KEY`      | Public-API webhook secrets (falls back to `INTEGRATIONS_MASTER_KEY`) | Never, once data is encrypted       |
-| `EMAIL_DOMAIN_MASTER_KEY`    | The Resend keys of labs' own sending domains                 | Never, once data is encrypted               |
-| `BETTER_AUTH_SECRET`         | Session signing                                              | —                                           |
-| `QUOTE_APPROVAL_CODE_PEPPER` | Quote approval codes                                         | Voids the outstanding codes                 |
-| `CRON_SECRET`                | The `/api/cron/*` endpoints                                  | Any time                                    |
-| `METRICS_TOKEN`              | `/api/metrics`                                               | Any time                                    |
+| Variable                     | Protects                                                             | Changing it                   |
+| :--------------------------- | :------------------------------------------------------------------- | :---------------------------- |
+| `SIGNING_MASTER_KEY`         | The A1 signing certificates (the P12 file and its password)          | Only by the rotation below    |
+| `INTEGRATIONS_MASTER_KEY`    | Integration tokens (ERP)                                             | Never, once data is encrypted |
+| `PUBLIC_API_MASTER_KEY`      | Public-API webhook secrets (falls back to `INTEGRATIONS_MASTER_KEY`) | Never, once data is encrypted |
+| `EMAIL_DOMAIN_MASTER_KEY`    | The Resend keys of labs' own sending domains                         | Never, once data is encrypted |
+| `BETTER_AUTH_SECRET`         | Session signing                                                      | —                             |
+| `QUOTE_APPROVAL_CODE_PEPPER` | Quote approval codes                                                 | Voids the outstanding codes   |
+| `CRON_SECRET`                | The `/api/cron/*` endpoints                                          | Any time                      |
+| `METRICS_TOKEN`              | `/api/metrics`                                                       | Any time                      |
 
 The four master keys are 32 random bytes in base64 (`openssl rand -base64 32`); `setup.sh`
 generates them. Never use one key for two purposes. The API and the worker must receive the same
@@ -148,10 +166,12 @@ empty by default): a host name (`erp.lan`), a wildcard (`*.corp.example`), an IP
 range (`10.20.0.0/24`).
 
 <Aside type="danger" title="An allow-listed name permits any address">
-A host name on the list permits **any** address it resolves to, including `127.0.0.1`, the
-database, the object store and the cloud metadata address: whoever controls that name's DNS controls
-where the call goes. List a name only if you control its DNS; prefer an IP address or a CIDR range.
-Every lab on the instance can then point a webhook or the ERP connector at what you listed.
+  A host name on the list permits **any** address it resolves to, including
+  `127.0.0.1`, the database, the object store and the cloud metadata address:
+  whoever controls that name's DNS controls where the call goes. List a name
+  only if you control its DNS; prefer an IP address or a CIDR range. Every lab
+  on the instance can then point a webhook or the ERP connector at what you
+  listed.
 </Aside>
 
 Refusals are deliberately vague to the caller ("destino não permitido ou não encontrado", the same
