@@ -399,12 +399,15 @@ export function StandardsListPage({
             icon={ReferenceStandardIcon}
             title={t`Nenhum padrão cadastrado`}
             description={t`Cadastre os padrões e equipamentos de referência com o certificado de calibração. É a partir deles que cada calibração fica rastreável.`}
-            actions={
-              <Button render={<Link to="/dashboard/standards/new" />}>
-                <PlusIcon />
-                {t`Novo padrão`}
-              </Button>
-            }
+            primaryAction={{
+              label: (
+                <>
+                  <PlusIcon />
+                  {t`Novo padrão`}
+                </>
+              ),
+              render: <Link to="/dashboard/standards/new" />,
+            }}
           />
         </TableState>
       ) : (
@@ -461,11 +464,10 @@ export function StandardsListPage({
                 icon={SearchIcon}
                 title={t`Nenhum padrão com estes filtros`}
                 description={t`Nenhum padrão corresponde à busca e ao filtro escolhidos.`}
-                actions={
-                  <Button variant="outline" onClick={clearFilters}>
-                    {t`Limpar filtros`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Limpar filtros`,
+                  onClick: clearFilters,
+                }}
               />
             </TableState>
           ) : (

@@ -18,7 +18,6 @@ import {
 import { SearchIcon, type LucideIcon } from 'lucide-react'
 import { plural, t } from '@lingui/core/macro'
 
-import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable, type DataTableRowProps } from '@calibra-facil/ui/data-table'
@@ -501,12 +500,10 @@ export function FinanceDataTable<TData>({
             icon={SearchIcon}
             title={t`Nenhum resultado`}
             description={t`Nada corresponde à busca e aos filtros atuais.`}
-            actions={
-              isFiltered ? (
-                <Button variant="outline" onClick={clearFilters}>
-                  {t`Limpar filtros`}
-                </Button>
-              ) : null
+            primaryAction={
+              isFiltered
+                ? { label: t`Limpar filtros`, onClick: clearFilters }
+                : undefined
             }
           />
         </TableState>

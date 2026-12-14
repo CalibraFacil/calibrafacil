@@ -440,11 +440,10 @@ export function CAPAListPage() {
                 icon={CorrectiveActionIcon}
                 title={t`Nenhuma ação corretiva com estes filtros`}
                 description={t`Nenhuma ação corretiva combina com a busca e os filtros aplicados.`}
-                actions={
-                  <Button variant="outline" onClick={clearFilters}>
-                    {t`Limpar filtros`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Limpar filtros`,
+                  onClick: clearFilters,
+                }}
               />
             ) : (
               <EmptyState
@@ -452,14 +451,10 @@ export function CAPAListPage() {
                 icon={CorrectiveActionIcon}
                 title={t`Nenhuma ação corretiva ainda`}
                 description={t`Abra uma CAPA para tratar a causa de um problema e verificar a eficácia do que foi feito.`}
-                actions={
-                  <Button
-                    variant="outline"
-                    render={<Link to="/dashboard/capa/new" />}
-                  >
-                    {t`Nova CAPA`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Nova CAPA`,
+                  render: <Link to="/dashboard/capa/new" />,
+                }}
               />
             )}
           </TableState>

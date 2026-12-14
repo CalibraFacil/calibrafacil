@@ -391,12 +391,15 @@ export function AssetsPage() {
             icon={MeasuringInstrumentIcon}
             title={t`Nenhum instrumento cadastrado`}
             description={t`Cadastre os instrumentos dos seus clientes para abrir calibrações, acompanhar vencimentos e emitir certificados.`}
-            actions={
-              <Button render={<Link to="/dashboard/assets/new" />}>
-                <PlusIcon />
-                {t`Novo instrumento`}
-              </Button>
-            }
+            primaryAction={{
+              label: (
+                <>
+                  <PlusIcon />
+                  {t`Novo instrumento`}
+                </>
+              ),
+              render: <Link to="/dashboard/assets/new" />,
+            }}
           />
         </TableState>
       ) : (
@@ -487,11 +490,10 @@ export function AssetsPage() {
                 icon={MeasuringInstrumentIcon}
                 title={t`Nenhum instrumento com estes filtros`}
                 description={t`Nenhum instrumento corresponde à busca ou aos filtros aplicados.`}
-                actions={
-                  <Button variant="outline" onClick={clearFilters}>
-                    {t`Limpar filtros`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Limpar filtros`,
+                  onClick: clearFilters,
+                }}
               />
             </TableState>
           ) : (

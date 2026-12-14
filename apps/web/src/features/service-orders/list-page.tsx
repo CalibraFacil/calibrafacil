@@ -571,11 +571,10 @@ export function ServiceOrdersPage({
                 icon={ServiceOrderIcon}
                 title={t`Nenhuma OS com estes filtros`}
                 description={t`Nenhuma OS combina com a busca e o filtro aplicados.`}
-                actions={
-                  <Button variant="outline" onClick={clearFilters}>
-                    {t`Limpar filtros`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Limpar filtros`,
+                  onClick: clearFilters,
+                }}
               />
             ) : (
               <EmptyState
@@ -583,12 +582,15 @@ export function ServiceOrdersPage({
                 icon={ServiceOrderIcon}
                 title={t`Nenhuma ordem de serviço ainda`}
                 description={t`Abra uma OS no recebimento do instrumento para acompanhar avaliação, orçamento, execução e entrega.`}
-                actions={
-                  <Button render={<Link to="/dashboard/service-orders/new" />}>
-                    <PlusIcon />
-                    {t`Nova OS`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: (
+                    <>
+                      <PlusIcon />
+                      {t`Nova OS`}
+                    </>
+                  ),
+                  render: <Link to="/dashboard/service-orders/new" />,
+                }}
               />
             )}
           </TableState>
