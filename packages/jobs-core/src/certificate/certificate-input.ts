@@ -446,8 +446,6 @@ async function loadCertificateJobSource(
       logo: logoKey && logoBytes ? imageDataUrl(logoBytes, null) : lab.logo,
       technicalManagerName: lab.technicalManagerName,
       technicalManagerTitle: lab.technicalManagerTitle,
-      // Frozen: the certificate's dates stay in the zone the laboratory had
-      // at approval, whatever it chooses later.
       timeZone: resolveLabTimeZone(lab.timeZone),
     },
     customer: {

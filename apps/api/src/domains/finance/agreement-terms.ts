@@ -33,9 +33,6 @@ export async function resolveApplicableAgreement(
   },
   executor: Pick<OrgExecutor, "select">,
 ): Promise<AgreementResolution> {
-  // The effective dates are calendar days: compare them with the laboratory's
-  // day of the reference instant (a `date` column would read a bare instant in
-  // the default zone).
   const referenceDate = toCalendarDate(
     params.referenceDate ?? new Date(),
     await readLabTimeZone(executor, params.organizationId),

@@ -76,14 +76,11 @@ describe("the laboratory's time zone", () => {
 
   it("REQ-TZ-1: migration 0149 keeps every existing laboratory on America/Sao_Paulo", async () => {
     const lab = await seedOrg({ orgId: "lab-tz-mig", role: "admin" });
-    // The test database is built from schema.ts: take the column away so the
-    // laboratory looks as it did before the migration.
     await db.execute(
       sql.raw(`ALTER TABLE "organization" DROP COLUMN "time_zone"`),
     );
 
     await runMigration();
-    // Idempotent: a second run is a no-op.
     await runMigration();
 
     expect((await zoneOf(lab.orgId)).timeZone).toBe("America/Sao_Paulo");
@@ -136,8 +133,6 @@ describe("the laboratory's time zone", () => {
   });
 
   it("REQ-TZ-4: a Montreal laboratory's numbers carry Montreal's year, a São Paulo one São Paulo's", async () => {
-    // 23:30 on 31 December in Montreal (EST), already 01:30 on 1 January in
-    // São Paulo and 02:30 in UTC.
     const at = new Date("2027-01-01T04:30:00.000Z");
     const montreal = await seedOrg({ orgId: "lab-tz-mtl", role: "admin" });
     const saoPaulo = await seedOrg({ orgId: "lab-tz-sp", role: "admin" });

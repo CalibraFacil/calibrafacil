@@ -48,8 +48,6 @@ describe('buildScopeLinePayload', () => {
     expect(built.ok).toBe(true)
     if (!built.ok) return
     expect(built.payload.id).toBe(7)
-    // The days themselves: the API stores them in `date` columns and reads
-    // the last day as valid through its end, in the laboratory's zone.
     expect(built.payload.validFrom).toBe('2026-01-15')
     expect(built.payload.validUntil).toBe('2026-12-31')
   })

@@ -26,7 +26,6 @@ export type IntervalReportData = {
     intervalConfidence?: { lower: number; upper: number } | null;
   } | null;
   generatedAtIso: string;
-  /** The laboratory's IANA time zone; the default zone when absent. */
   timeZone?: string;
 };
 

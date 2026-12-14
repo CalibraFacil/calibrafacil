@@ -87,7 +87,6 @@ export function NewFinanceDocumentPage() {
         body: {
           mode,
           jobIds: selectedJobIds,
-          // A calendar day travels as the day ("2026-10-15").
           dueDate: dueDate || undefined,
           notes: notes || undefined,
           discountCents,

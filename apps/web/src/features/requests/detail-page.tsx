@@ -303,7 +303,6 @@ function RequestWorkbench({
           itemId: item.id,
           serviceId: Number(draft?.serviceId),
           technicianId: draft?.technicianId || undefined,
-          // A calendar day travels as the day ("2026-10-15").
           dueDate: draft?.dueDate || undefined,
         }
       })

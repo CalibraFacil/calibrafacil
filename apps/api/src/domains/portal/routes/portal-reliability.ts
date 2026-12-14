@@ -270,7 +270,6 @@ mount(
             eventId: id,
             decision: input.decision,
             rationale: input.rationale,
-            // Calendar days, read in the laboratory's zone.
             affectedPeriodStart: calendarDateFromInput(
               input.affectedPeriodStart,
               await readLabTimeZone(ctx.o, event.labOrganizationId),

@@ -87,7 +87,6 @@ describe('asset feature forms', () => {
       manufacturer: '  Mettler Toledo  ',
       model: '  XPE205  ',
       comments: '  Bancada analitica  ',
-      // A date picker hands over local midnight of the day chosen.
       lastCalibrationDate: new Date(2026, 4, 20),
     })
 
@@ -105,7 +104,6 @@ describe('asset feature forms', () => {
         comments: 'Bancada analitica',
       },
     })
-    // A calendar day travels as the day picked.
     expect(result.success && result.data.lastCalibrationDate).toBe('2026-05-20')
   })
 

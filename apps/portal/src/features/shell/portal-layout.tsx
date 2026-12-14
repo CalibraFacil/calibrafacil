@@ -197,8 +197,6 @@ export function PortalLayout({
   }
 
   const activeOrganizationId = activeOrg?.id ?? startup?.organizationId ?? null;
-  // Dates are shown in the zone of the laboratory behind the active client
-  // organization: set it before the pages under this layout render.
   const labZone = applyPortalLabTimeZone(
     clientOrganizations,
     activeOrganizationId,
@@ -227,8 +225,6 @@ export function PortalLayout({
             className="flex-1 space-y-6 px-(--page-gutter) pt-6 pb-10 outline-none lg:pt-8"
           >
             {session.user.name?.trim() ? null : <CompleteProfilePrompt />}
-            {/* Remounted when the zone changes: nothing formatted in the
-                previous laboratory's zone survives in a memo. */}
             <Outlet key={labZone} />
           </main>
         </SidebarInset>

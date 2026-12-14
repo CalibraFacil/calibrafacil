@@ -508,7 +508,6 @@ export function parseAssetForm(
   const name = data.name.trim()
   const manufacturer = optionalText(data.manufacturer)
   const model = optionalText(data.model)
-  // Calendar days travel as the day picked ("2026-10-15").
   const lastCalibrationDate = pickedDayToCalendarDayKey(
     data.lastCalibrationDate,
   )
@@ -640,7 +639,6 @@ export function parseAssetEditForm(
   const name = data.name.trim()
   const manufacturer = optionalText(data.manufacturer)
   const model = optionalText(data.model)
-  // Calendar days travel as the day picked ("2026-10-15").
   const lastCalibrationDate = pickedDayToCalendarDayKey(
     data.lastCalibrationDate,
   )

@@ -156,8 +156,6 @@ async function editJobIn(
   }
 
   if (command.dueDate !== undefined) {
-    // due_date is a calendar day: the day sent, or an instant read as the
-    // laboratory's day; the same day typed at another hour is not a change.
     const newDueDate = calendarDateFromInput(
       command.dueDate,
       await readLabTimeZone(o, organizationId),

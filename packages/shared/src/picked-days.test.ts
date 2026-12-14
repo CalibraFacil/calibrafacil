@@ -11,16 +11,9 @@ import {
 } from "./calendar-date";
 import { formatCalendarDate } from "./format";
 
-/**
- * A day a person picks (a due date, a validity, a calibration day) travels and
- * is stored as that calendar day, in every laboratory zone: the picker's local
- * midnight never becomes "the day before" east of UTC−3, and "overdue" flips
- * at the laboratory's own midnight.
- */
-
 const ZONES = [
   "America/Sao_Paulo",
-  "America/Toronto", // Montreal
+  "America/Toronto",
   "UTC",
   "Europe/Lisbon",
   "Europe/Berlin",
@@ -38,13 +31,10 @@ afterEach(() => {
 
 describe.each(ZONES)("a day picked in %s", (zone) => {
   it("travels as the day itself, whatever the browser's zone", () => {
-    // The browser runs in the laboratory's zone; the picker hands over local
-    // midnight of the chosen day.
     process.env.TZ = zone;
     const picked = new Date(2026, 9, 15);
     expect(pickedDayToCalendarDayKey(picked)).toBe(PICKED);
     expect(isCalendarDayKey(pickedDayToCalendarDayKey(picked))).toBe(true);
-    // What `toISOString()` sent before: east of UTC, the day before.
     const east = ["Europe/Berlin", "Asia/Kolkata", "Pacific/Auckland"];
     if (east.includes(zone)) {
       expect(picked.toISOString().slice(0, 10)).toBe("2026-10-14");

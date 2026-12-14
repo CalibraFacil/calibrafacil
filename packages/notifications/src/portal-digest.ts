@@ -74,8 +74,6 @@ function describePortalDigestDue(
   now: Date,
   timeZone: string,
 ): string {
-  // `due` is a calendar date (UTC midnight of the day it names), counted in
-  // the laboratory's days and printed as that same day.
   const days = labDaysUntil(due, now, timeZone);
   const dateLabel = formatCalendarDate(due, "date", { timeZone });
   if (days < 0) {
@@ -190,11 +188,9 @@ export async function sendPortalDueDigests(
     if (!recipient.email || recipient.customerIds.length === 0) continue;
 
     try {
-      // next_calibration_date is a calendar day: overdue is before today in
-      // the recipient's laboratory (its own zone), due soon runs to today + 30.
       const timeZone =
         timeZoneByLab.get(recipient.labOrganizationId) ??
-        // oxlint-disable-next-line eslint/no-await-in-loop -- cached per lab across the run.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         (await getLabTimeZone(recipient.labOrganizationId));
       timeZoneByLab.set(recipient.labOrganizationId, timeZone);
       const today = labToday(now, timeZone);

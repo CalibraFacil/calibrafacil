@@ -126,14 +126,6 @@ export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
                     })
                   : null;
 
-              // The lab does NOT set the next-calibration date / interval —
-              // periodicity is the customer's decision (portal, §7.8.4.3 +
-              // ILAC-G24); the field is not in the schema, so an
-              // integration-sent value is stripped. When the integration moves
-              // `lastCalibrationDate`, the next-cal date is re-derived from the
-              // customer-owned interval — null when no interval is set
-              // (REQ-INTERVAL-003), mirroring the dashboard asset-update route.
-              // Calendar days, read in the laboratory's zone.
               const labZone = await readLabTimeZone(ctx.o, ctx.org);
               const lastCalibrationDate =
                 input.lastCalibrationDate === undefined

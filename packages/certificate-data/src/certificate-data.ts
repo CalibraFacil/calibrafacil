@@ -80,11 +80,6 @@ export type CertificateJobData = {
     logo?: string | null;
     technicalManagerName?: string | null;
     technicalManagerTitle?: string | null;
-    /**
-     * The laboratory's IANA time zone at approval: every date on the
-     * certificate is written in it. Absent on inputs frozen before the setting
-     * existed, which were issued in America/Sao_Paulo (`resolveLabTimeZone`).
-     */
     timeZone?: string | null;
   };
   customer: {
@@ -806,7 +801,6 @@ export function buildCertificateData(
   job: CertificateJobData,
   options: BuildCertificateDataOptions = {},
 ): Record<string, unknown> {
-  // The zone frozen with the input (the default for an input that predates it).
   const timeZone = resolveLabTimeZone(job.lab.timeZone);
   const standards = normalizeStandards(job);
   const resultRows = normalizeResultRows(job);

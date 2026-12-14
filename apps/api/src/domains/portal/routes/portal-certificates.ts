@@ -314,7 +314,6 @@ mount(
 
     const o = orgSetDb(labOrganizationIds);
 
-    // The approval day in the certificate's own laboratory's zone.
     const approvedAtPortalDate = labDayOfInstantInRowZone(
       calibrationJob.approvedAt,
       calibrationJob.organizationId,

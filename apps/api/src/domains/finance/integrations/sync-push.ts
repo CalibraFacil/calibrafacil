@@ -157,7 +157,6 @@ export async function pushContaAzulTargetRecord(params: {
     if (!isServiceOrderPayload(params.payload)) {
       throw new Error("Payload de ordem de serviço inválido para Conta Azul");
     }
-    // The sale is dated by the laboratory's own calendar day.
     const organizationId = params.record.integration.organizationId;
     const timeZone = await orgDb(organizationId).transaction((o) =>
       readLabTimeZone(o, organizationId),

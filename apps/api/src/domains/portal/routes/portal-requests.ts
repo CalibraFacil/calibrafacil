@@ -316,7 +316,6 @@ portalRequestsRouter.post(
       );
     }
 
-    // Calendar days, read in the laboratory's zone.
     const labZone = await labTimeZoneOf(linkedCustomer.labOrganizationId);
     const requestedDueDate = calendarDateFromInput(
       input.requestedDueDate,
@@ -498,7 +497,6 @@ mount(
       }
     }
 
-    // Calendar days, read in the laboratory's zone.
     const labZone = await labTimeZoneOf(scope.labOrganizationId);
     const requestedDueDate = calendarDateFromInput(
       input.requestedDueDate,

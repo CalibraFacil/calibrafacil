@@ -1,18 +1,3 @@
-/**
- * Whether a reference standard may be used for a calibration performed at a
- * given moment. One definition for every place that checks it: the cloud's job
- * execution/submit, the desktop sync apply, the local server and the offline
- * local database, so the desktop cannot record what the cloud would refuse
- * (nor refuse what it would accept).
- *
- * A standard is valid THROUGH the calendar day its certificate names
- * (`nextCalibrationDate`, a date, not an instant). It is judged on the
- * laboratory's day of `performedAt` (in its zone, `timeZone`; the active zone
- * when absent): work done at 23:30 on
- * the last valid day is accepted, work done at 00:10 the next day is refused.
- * `performedAt` is when the work was done, never when it was synced or saved.
- */
-
 // The laboratory-day helpers the offline packages (which do not depend on
 // @calibra-facil/shared) compare calendar dates with.
 export {

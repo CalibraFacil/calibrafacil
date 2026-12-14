@@ -38,7 +38,6 @@ export function classifyFleetDueStatus(
   nextCalibrationDate: Date | null,
   now: Date,
   dueSoonDays: number = FLEET_DUE_SOON_DAYS,
-  /** The laboratory's IANA time zone (which day `now` is). */
   timeZone?: string,
 ): FleetStatusClassification {
   if (!nextCalibrationDate) {
@@ -95,7 +94,6 @@ export type FleetStatusReportData = {
   generatedAtIso: string;
   dueSoonDays: number;
   assets: FleetStatusAsset[];
-  /** The laboratory's IANA time zone; the default zone when absent. */
   timeZone?: string;
 };
 

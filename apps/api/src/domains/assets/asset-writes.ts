@@ -144,7 +144,6 @@ export async function createLabAsset(
     }
   }
 
-  // Calendar days ("2026-10-15"), read in the laboratory's zone.
   const labZone = await readLabTimeZone(ctx.o, ctx.org);
   const lastCalibrationDate = calendarDateFromInput(
     input.lastCalibrationDate,

@@ -988,7 +988,6 @@ mount(
               input.calibrationProviderAccreditationNumber?.trim() || null,
             calibrationProviderMraRecognized:
               input.calibrationProviderMraRecognized ?? false,
-            // Calendar days, read in the laboratory's zone.
             calibrationDate: requiredCalendarDate(
               input.calibrationDate,
               memberTimeZone(member),
@@ -1347,10 +1346,6 @@ mount(
         throw notFound("standard_not_found", "Padrao nao encontrado");
       }
 
-      // Default window: the standard's (now suspect) certificate validity
-      // start → now. Both bounds editable (over-notification mitigation).
-      // The bounds are laboratory days ("2026-10-15"): from the start of the
-      // first to the end of the last, in the laboratory's zone.
       const from =
         labDayBound(query.from, "start", memberTimeZone(member)) ??
         labDayBound(
@@ -1599,8 +1594,6 @@ mount(
               recall.status,
               "send",
             ),
-            // A window over approval instants: from the start of the first
-            // laboratory day to the end of the last one.
             fromDate:
               labDayBound(input.from, "start", memberTimeZone(member)) ??
               recall.fromDate,

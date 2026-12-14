@@ -183,7 +183,6 @@ export async function createServiceOrder(
         internalNotes: values.internalNotes ?? null,
         clientVisibleNotes: values.clientVisibleNotes ?? null,
         evaluationFeeCents: values.evaluationFeeCents,
-        // A calendar day, read in the laboratory's zone.
         warrantyUntil: calendarDateFromInput(
           values.warrantyUntil,
           await readLabTimeZone(ctx.o, ctx.org),
@@ -610,7 +609,6 @@ export async function closeServiceOrder(
   if (values.createBillingDocument) {
     await createBillingDocumentFromServiceOrder(ctx, {
       serviceOrderId,
-      // A calendar day, read in the laboratory's zone.
       dueDate:
         calendarDateFromInput(
           values.dueDate,

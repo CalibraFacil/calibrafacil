@@ -275,7 +275,6 @@ export function NewRequestPage({
     createMutation.mutate({
       assetIds: selectedAssets.map((asset) => asset.id),
       observations: observations || undefined,
-      // Calendar days travel as the day ("2026-10-15").
       requestedDueDate: requestedDueDate || undefined,
       deliveryMethod,
       invoiceRemittanceNumber: isCarrier ? nfNumber || undefined : undefined,

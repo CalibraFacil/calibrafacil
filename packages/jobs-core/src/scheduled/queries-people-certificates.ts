@@ -103,13 +103,6 @@ export async function checkCompetencesExpired(
   return result.rows;
 }
 
-/**
- * Check for confirmed on-site visits happening within the next 3 days.
- *
- * Duplicate prevention: each visit is reminded once per 3-day window, so a
- * visit confirmed far ahead still gets exactly one heads-up as it approaches.
- */
-// The laboratory day a visit is scheduled on (`scheduled_at` is a timestamptz).
 const VISIT_DAY = `(v.scheduled_at AT TIME ZONE ${LAB_ZONE_OF_SWEPT_LAB_SQL})::date`;
 
 export async function checkVisitsDueSoon(

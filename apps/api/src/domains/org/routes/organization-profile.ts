@@ -77,11 +77,6 @@ const TEXT_FIELDS = [
   "technicalManagerTitle",
 ] as const satisfies readonly ProfileField[];
 
-/**
- * The fields that are the laboratory's identity and accreditation claim, and
- * its time zone (it decides the day every date of its records is read on):
- * the audit event records their before and after (the others only by name).
- */
 const CLAIM_FIELDS = [
   "cnpj",
   "accreditationNumber",
@@ -95,7 +90,6 @@ const CLAIM_FIELDS = [
   "timeZone",
 ] as const satisfies readonly ProfileField[];
 
-/** The accreditation claim proper, for the append-only compliance trail. */
 const COMPLIANCE_CLAIM_FIELDS = CLAIM_FIELDS.filter(
   (field) => field !== "timeZone",
 );
@@ -135,13 +129,7 @@ mount(
     if (input.accreditationActive !== undefined) {
       set.accreditationActive = input.accreditationActive;
     }
-    // Changing the zone moves how instants are shown and which day they fall
-    // on from now on; no stored value is rewritten, and an approved
-    // certificate keeps the zone frozen in its input.
     if (input.timeZone !== undefined) set.timeZone = input.timeZone;
-    // The vigência bounds are calendar days ("2026-10-15"); an instant from an
-    // older client is read as the laboratory's day, in the zone this same
-    // request may be setting.
     const boundZone = input.timeZone ?? memberTimeZone(member);
     if (input.accreditationValidFrom !== undefined) {
       set.accreditationValidFrom = calendarDateFromInput(

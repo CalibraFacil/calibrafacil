@@ -144,6 +144,7 @@ export async function judgeSnapshotStandards(
   input: {
     standardIds: readonly number[];
     organizationId: string;
+    timeZone?: string;
     unitScope?: SQL;
     performedAt: Date | null;
     now: Date;
@@ -181,8 +182,9 @@ export async function judgeSnapshotStandards(
       backdateReason: input.backdateReason,
       mode: input.mode,
       requireBackdateReason: input.requireBackdateReason,
-      // The day of the work and today, in the laboratory's own zone.
-      timeZone: await readLabTimeZone(executor, input.organizationId),
+      timeZone:
+        input.timeZone ??
+        (await readLabTimeZone(executor, input.organizationId)),
     },
     facts,
   );
@@ -198,6 +200,7 @@ export async function judgeDraftSnapshotStandards(
     standardIds: readonly number[];
     savedStandardIds: readonly number[];
     organizationId: string;
+    timeZone?: string;
     unitScope?: SQL;
     performedAt: Date | null;
     now: Date;
@@ -213,6 +216,7 @@ export async function judgeDraftSnapshotStandards(
       performedAt: input.performedAt,
       today: input.now,
       mode: input.mode,
+      timeZone: input.timeZone,
     },
     facts,
   );

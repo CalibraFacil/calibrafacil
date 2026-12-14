@@ -156,7 +156,6 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
           };
         }
 
-        // A calendar day, read in the laboratory's zone.
         const requestedDueDate = calendarDateFromInput(
           input.requestedDueDate,
           await readLabTimeZone(ctx.o, ctx.org),

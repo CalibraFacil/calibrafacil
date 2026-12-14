@@ -13,7 +13,6 @@ describe('job feature forms', () => {
       assetId: 20,
       serviceId: 30,
       technicianId: 'tech-1',
-      // A date picker hands over local midnight of the day chosen.
       dueDate: new Date(2026, 4, 20),
     })
 

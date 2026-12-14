@@ -39,7 +39,6 @@ export interface CashForecastInstallmentInput {
 export function bucketByDueDate(
   installments: ReadonlyArray<CashForecastInstallmentInput>,
   now: Date,
-  /** The laboratory's IANA time zone (which day "today" is). */
   timeZone?: string,
 ): Record<CashForecastBucket, CashForecastInstallmentInput[]> {
   // Due dates are calendar days (UTC midnight of the day they name), so the

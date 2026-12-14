@@ -211,11 +211,6 @@ export const organization = pgTable(
     currency: text("currency").default("BRL").notNull(),
     technicalManagerName: text("technical_manager_name"),
     technicalManagerTitle: text("technical_manager_title"),
-    // The IANA time zone the laboratory reads its calendar in (Settings →
-    // Laboratório): which day an instant belongs to and how moments are shown
-    // on screens, e-mails and documents. Changing it never rewrites a stored
-    // value; an approved certificate keeps the zone frozen in its input.
-    // Validated by the API against the runtime's zones (`isSupportedTimeZone`).
     timeZone: text("time_zone").default("America/Sao_Paulo").notNull(),
     // Records retention (docs/architecture/records-retention.md). A LAB organization is never hard-deleted while it
     // holds regulated records: it is soft-deleted (deleted_at, which also

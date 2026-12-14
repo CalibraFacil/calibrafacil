@@ -71,7 +71,6 @@ const DUE_PRESENTATION: Record<
 
 function dueState(item: PtPlanItem, now = new Date()): DueState {
   if (!item.nextDueAt) return 'unscheduled'
-  // A calendar day: overdue once the laboratory's day is past it.
   const due = new Date(item.nextDueAt)
   if (Number.isNaN(due.getTime())) return 'unscheduled'
   const days = labDaysUntil(due, now)

@@ -9,7 +9,6 @@ export type LabelData = {
   assetTag: string;
   calibrationDate: Date | string | null;
   qrCodeDataUrl: string; // Pre-generated QR code as data URL
-  /** The IANA zone the calibration day is read in; the default zone when absent. */
   timeZone?: string;
 };
 

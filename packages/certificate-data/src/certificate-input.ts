@@ -189,11 +189,6 @@ export type CertificateJobSource = {
     logo: string | null;
     technicalManagerName: string | null;
     technicalManagerTitle: string | null;
-    /**
-     * The laboratory's IANA time zone, frozen with the input: the zone every
-     * date of the certificate is written in. Both loaders set it; absent
-     * means the default zone.
-     */
     timeZone?: string | null;
   };
   customer: {

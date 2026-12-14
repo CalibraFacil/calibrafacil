@@ -77,9 +77,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
     const timeZone = memberTimeZone(memberData);
     const { startOfMonth, thirtyDaysFromNow, sevenDaysFromNow, ninetyDaysAgo } =
       getDashboardWindows(now, timeZone);
-    // The calendar-date columns (due dates, next calibrations) are compared
-    // with the laboratory's days, never with an instant the column type would
-    // read in the default zone.
     const today = labToday(now, timeZone);
     const sevenDaysFromToday = toCalendarDate(sevenDaysFromNow, timeZone);
     const thirtyDaysFromToday = toCalendarDate(thirtyDaysFromNow, timeZone);
@@ -186,8 +183,6 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 5. Overdue jobs (due date is before today in the lab, not APPROVED/CANCELED).
-        // due_date is a calendar day: compared with the laboratory's today.
         o
           .select({ count: count() })
           .from(calibrationJob)

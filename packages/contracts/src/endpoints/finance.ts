@@ -81,7 +81,6 @@ export const EligibleJobsQuerySchema = z.object({
 export const CreateDocumentSchema = z.object({
   mode: z.enum(["single", "consolidated"]).default("single"),
   jobIds: z.array(z.number().int().positive()).min(1),
-  /** A calendar day ("2026-10-15"). */
   dueDate: calendarDayInputSchema.optional(),
   notes: z.string().trim().max(5000).optional(),
   discountCents: z.number().int().min(0).default(0),
@@ -95,7 +94,6 @@ const UpdateDocumentItemSchema = z.object({
 });
 
 export const UpdateDocumentSchema = z.object({
-  /** A calendar day ("2026-10-15"). */
   dueDate: calendarDayInputSchema.optional(),
   notes: z.string().trim().max(5000).optional(),
   discountCents: z.number().int().min(0).default(0),

@@ -54,10 +54,6 @@ export interface EmailBrand {
   website?: string;
   isWhiteLabel?: boolean;
   sender?: EmailBrandSender;
-  /**
-   * The laboratory's IANA time zone: the dates an e-mail of this lab carries
-   * are formatted in it. Absent = the default zone (America/Sao_Paulo).
-   */
   timeZone?: string;
 }
 

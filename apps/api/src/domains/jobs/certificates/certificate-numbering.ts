@@ -26,11 +26,6 @@ type CertificateNumberingDbExecutor = Pick<
 type CertificateNumberingContext = {
   organizationId: string;
   generatedAt: Date;
-  /**
-   * The laboratory's IANA time zone: the day `generatedAt` falls on (the
-   * number's year, month and day, the sequence it resets on). Read from the
-   * organization when absent.
-   */
   timeZone?: string;
   projectCode?: string | null;
   performedBy?: string | null;

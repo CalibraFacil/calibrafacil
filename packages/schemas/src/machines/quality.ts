@@ -85,7 +85,6 @@ export const CAPA_OVERDUE_STATUSES = [
 export function isCapaOverdue(
   capa: { status: string; dueDate: Date | null },
   now: Date,
-  /** The laboratory's IANA time zone (the active one when absent). */
   timeZone?: string,
 ): boolean {
   return (

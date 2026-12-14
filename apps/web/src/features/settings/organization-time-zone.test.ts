@@ -58,7 +58,6 @@ describe('the laboratory time zone setting', () => {
     expect(
       options.find((option) => option.value === 'America/Sao_Paulo')?.label,
     ).toBe('America/Sao Paulo (UTC−03:00)')
-    // An alias the browser lists under another name stays selectable.
     expect(
       timeZoneOptions('America/Montreal', january).map((o) => o.value),
     ).toContain('America/Montreal')
@@ -82,13 +81,10 @@ describe('the laboratory time zone setting', () => {
     )
     expect(labTimeZone()).toBe('America/Toronto')
     expect(formatInstant(instant, 'date-time')).toBe('02/10/2026, 21:30')
-    // The vigência bounds the settings page saves are anchored at the
-    // laboratory's own midnight.
     expect(dateInputToIso('2027-03-01', 'start')).toBe(
       '2027-03-01T05:00:00.000Z',
     )
 
-    // Another laboratory without a valid zone: back to the default.
     expect(applyLabTimeZone({ timeZone: 'not/a-zone' })).toBe(
       'America/Sao_Paulo',
     )

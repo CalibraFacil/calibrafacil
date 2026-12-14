@@ -17,19 +17,6 @@ import {
   sql,
 } from "drizzle-orm";
 
-/**
- * When an instrument's next calibration falls, in one place: overdue (before
- * the laboratory's today), due soon (today through `FLEET_DUE_SOON_DAYS` ahead),
- * scheduled (later), unscheduled (no date) and "in lab" (an open job or service
- * order). The portal's overview and lists and the customer-group summary read it
- * from here, so a changed window or rule changes them together.
- *
- * `next_calibration_date` is a calendar day: it is compared with the
- * laboratory's today, derived from the database clock in SQL in the zone of
- * the instrument's own laboratory (the UTC clock is already tomorrow from 21:00
- * in Sao Paulo, the portal can list several laboratories at once, and binding a
- * JS Date inside a `sql` template fails under postgres.js).
- */
 function dueWindow() {
   const today = labTodayOfRow(asset.labOrganizationId);
   const soon = sql`(${today} + ${sql.raw(String(FLEET_DUE_SOON_DAYS))})`;

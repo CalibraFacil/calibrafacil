@@ -268,7 +268,6 @@ export function evaluateTraceability(params: {
   standards: readonly TraceabilityStandard[] | null | undefined;
   performedAt: Date | string | null | undefined;
   evaluatedAt: Date;
-  /** The laboratory's IANA time zone (the day of the calibration). */
   timeZone?: string;
 }): FrozenTraceability {
   const timeZone = resolveLabTimeZone(params.timeZone);

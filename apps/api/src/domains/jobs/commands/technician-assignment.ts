@@ -114,8 +114,6 @@ async function competenceHeld(
 
   if (!active) return false;
   if (!active.expiresAt) return true;
-  // The competence is valid through its expiry DAY: work done on that day, at
-  // any hour, is covered (both read as the laboratory's days).
   const timeZone = await readLabTimeZone(reader, params.organizationId);
   return (
     calendarDateKey(active.expiresAt, timeZone) >=

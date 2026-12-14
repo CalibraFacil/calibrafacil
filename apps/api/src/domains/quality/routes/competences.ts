@@ -76,8 +76,6 @@ mount(
       conditions.push(eq(personnelCompetence.status, status));
     }
     if (expiringWithinDays) {
-      // expires_at is a calendar day: valid through it, so "expiring" runs
-      // from the laboratory's today to today + N, inclusive.
       const today = labToday(new Date(), memberTimeZone(memberData));
       conditions.push(
         and(
@@ -732,7 +730,6 @@ mount(
           const qualifiedAt = input.qualifiedAt
             ? new Date(input.qualifiedAt)
             : new Date();
-          // A calendar day, read in the laboratory's zone.
           const expiresAt = calendarDateFromInput(
             input.expiresAt,
             memberTimeZone(memberData),
@@ -1009,7 +1006,6 @@ mount(
         const qualifiedAt = input.qualifiedAt
           ? new Date(input.qualifiedAt)
           : new Date();
-        // A calendar day, read in the laboratory's zone.
         const expiresAt = calendarDateFromInput(
           input.expiresAt,
           memberTimeZone(memberData),

@@ -28,7 +28,6 @@ describe('proficiency-tests feature forms', () => {
   it('builds and validates PT round create payloads', () => {
     const result = parsePtRoundForm(
       validPtRoundForm(),
-      // Date pickers hand over local midnight of the days chosen.
       new Date(2026, 1, 1),
       new Date(2026, 3, 10),
     )
@@ -42,7 +41,6 @@ describe('proficiency-tests feature forms', () => {
         scopePart: 'Massa — pesos classe M1',
       },
     })
-    // Calendar days travel as the days picked.
     expect(result.success && result.data.registrationDate).toBe('2026-02-01')
     expect(result.success && result.data.standardId).toBe(7)
   })

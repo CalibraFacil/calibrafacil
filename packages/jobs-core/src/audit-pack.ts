@@ -110,8 +110,6 @@ export async function processAuditPackJob(
     const params = parseAuditPackParams(exportRow.params);
     const generatedAtIso = new Date().toISOString();
     const labName = exportRow.lab_organization_name;
-    // Every date of the pack (the approval-day window, the fleet report, the
-    // index) is read in the laboratory's zone.
     const timeZone = resolveLabTimeZone(exportRow.lab_time_zone);
     const customerName = exportRow.auth_organization_name;
     const showUnit = params.customerIds.length > 1;
@@ -122,8 +120,6 @@ export async function processAuditPackJob(
 
     const certificates = wantsCertificateRows
       ? await withOrgDbClient(env, labId, async (client) => {
-          // Same window semantics as the portal /certificates list: approval
-          // date in the laboratory's zone ($4), latest (non-superseded) version only.
           const candidates = await client.query<AuditPackCertificateRow>(
             `
               select

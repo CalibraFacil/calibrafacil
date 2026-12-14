@@ -20,7 +20,6 @@ import {
  */
 
 export type OotNotificationDocumentData = {
-  /** The laboratory's IANA time zone; the default zone when absent. */
   timeZone?: string;
   ncNumber: string;
   issuedAt: Date;

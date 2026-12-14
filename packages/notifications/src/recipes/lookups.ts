@@ -129,10 +129,6 @@ export function getDaysRemaining(dueDate: Date, timeZone?: string): number {
   return labDaysUntil(dueDate, new Date(), timeZone);
 }
 
-/**
- * The laboratory's IANA time zone: every date a recipe writes for it is
- * formatted in it (the server never sets an active zone).
- */
 export async function getLabTimeZone(organizationId: string): Promise<string> {
   const [row] = await db
     .select({ timeZone: organization.timeZone })

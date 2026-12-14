@@ -365,9 +365,6 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     capturedAt: new Date().toISOString(),
   };
 
-  // due_date is a calendar day: the day the client sent ("2026-10-15"), or an
-  // instant read as the laboratory's day, else the turnaround counted in the
-  // laboratory's own working days.
   const labZone = await readLabTimeZone(executor, params.organizationId);
   let dueDate: Date | null = calendarDateFromInput(params.dueDate, labZone);
   if (!dueDate && serviceData.tat !== null && serviceData.tat !== undefined) {
