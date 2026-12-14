@@ -17,7 +17,6 @@ import {
   buildServiceOrderIntakeHtml,
   buildServiceOrderNextStep,
   buildServiceOrderStageAffordances,
-  buildServiceOrderTimelineItems,
   buildServiceOrderWorkflowStages,
   COMMUNICATION_STATUS_LABELS,
   communicationEventLabel,
@@ -417,40 +416,6 @@ describe('service order detail model', () => {
     expect(materialToQuoteItemPatch(legacy, 'BRL').unitPrice).toBe('19,90')
   })
 
-  it('maps service order events to timeline items', () => {
-    const items = buildServiceOrderTimelineItems([
-      {
-        id: 1,
-        eventType: 'service_order.quote_approved_by_client',
-        actorType: 'portal_user',
-        actorName: null,
-        createdAt: '2026-05-20T10:00:00.000Z',
-      },
-      {
-        id: 2,
-        eventType: 'custom.event',
-        actorType: 'system',
-        actorName: null,
-        createdAt: '2026-05-20T11:00:00.000Z',
-      },
-    ])
-
-    expect(items).toMatchObject([
-      {
-        id: '1',
-        title: 'Orçamento aprovado pelo cliente',
-        actor: 'Cliente no portal',
-        status: 'completed',
-      },
-      {
-        id: '2',
-        title: 'custom.event',
-        actor: 'Sistema',
-        status: 'completed',
-      },
-    ])
-  })
-
   it('gives every canonical event type a pt-BR label, never the raw key', () => {
     for (const eventType of SERVICE_ORDER_EVENT_TYPES) {
       const label = serviceOrderEventLabel(eventType)
@@ -471,38 +436,6 @@ describe('service order detail model', () => {
     expect(serviceOrderEventLabel('service_order.future_thing')).toBe(
       'service_order.future_thing',
     )
-  })
-
-  it('gives customer reads and outbound email their own timeline icons', () => {
-    const [view, email, generic] = buildServiceOrderTimelineItems([
-      {
-        id: 1,
-        eventType: 'service_order.public_link_viewed',
-        actorType: 'public_token',
-        actorName: null,
-        createdAt: '2026-05-20T10:00:00.000Z',
-      },
-      {
-        id: 2,
-        eventType: 'service_order.email_sent',
-        actorType: 'system',
-        actorName: null,
-        createdAt: '2026-05-20T11:00:00.000Z',
-      },
-      {
-        id: 3,
-        eventType: 'service_order.created',
-        actorType: 'lab_user',
-        actorName: 'Pedro',
-        createdAt: '2026-05-20T12:00:00.000Z',
-      },
-    ])
-
-    expect(view.title).toBe('Link público acessado')
-    expect(view.actor).toBe('Link público')
-    expect(view.icon).not.toBe(generic.icon)
-    expect(email.icon).not.toBe(generic.icon)
-    expect(email.icon).not.toBe(view.icon)
   })
 
   it('extracts public URLs from flat and nested responses', () => {

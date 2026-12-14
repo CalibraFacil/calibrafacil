@@ -23,7 +23,7 @@ function renderProperty(
   props: Partial<Parameters<typeof ServiceOrderFinancialProperty>[0]>,
 ) {
   return render(
-    <dl>
+    <ul>
       <ServiceOrderFinancialProperty
         status={null}
         loading={false}
@@ -32,7 +32,7 @@ function renderProperty(
         matters={false}
         {...props}
       />
-    </dl>,
+    </ul>,
   )
 }
 
