@@ -6,7 +6,6 @@ import type {
   PendingCatalogModel,
 } from '@calibra-facil/contracts'
 import { formatInstant } from '@calibra-facil/shared/format'
-import { modelDisplayName } from '@calibra-facil/instrument-catalog/plate'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { FileTextIcon, InfoIcon } from 'lucide-react'
 
@@ -64,7 +63,7 @@ function PendingRow({
   busy: boolean
   onDecide: (decision: 'accepted' | 'rejected') => void
 }) {
-  const title = `${model.brand} · ${modelDisplayName(model.model, model.family)}`
+  const title = `${model.brand} · ${model.model}`
   const approval = model.approval
   return (
     <SettingsRow

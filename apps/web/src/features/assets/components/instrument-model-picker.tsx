@@ -50,7 +50,7 @@ function ApprovalLine({ option }: { option: CatalogOption }) {
   )
 }
 
-export function LinkedCatalogModel({
+function LinkedCatalogModel({
   option,
   onUnlink,
   disabled,

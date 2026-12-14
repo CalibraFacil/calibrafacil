@@ -1,6 +1,6 @@
 import { defineGroup, example, flag, integer, text } from "../define";
 
-export const DEFAULT_INSTRUMENT_CATALOG_USER_AGENT =
+const DEFAULT_INSTRUMENT_CATALOG_USER_AGENT =
   "Mozilla/5.0 (compatible; pam-catalog-reader)";
 
 export const instrumentCatalogGroup = defineGroup({
