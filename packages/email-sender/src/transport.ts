@@ -11,6 +11,7 @@ import {
 } from "@calibra-facil/config";
 import { classifyResendErrorName } from "./resend-domains";
 import { reportEmailError } from "./report";
+import { undeliverableRecipient } from "./recipients";
 
 type Env = Record<string, string | undefined>;
 
@@ -170,6 +171,14 @@ async function sendViaSmtp(
 export async function sendPlatformEmail(
   payload: CreateEmailOptions,
 ): Promise<EmailDeliveryResult> {
+  const refused = undeliverableRecipient(payload);
+  if (refused) {
+    return {
+      ok: false,
+      retryable: false,
+      error: `Refusing to send to the undeliverable address ${refused}`,
+    };
+  }
   let transport: PlatformEmailTransport | null;
   try {
     transport = resolvePlatformEmailTransport();
