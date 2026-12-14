@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "{bodies} e outros. O número sai no certificado exatamente como foi registrado, e o selo da Cgcre só aparece para os laboratórios que ela acredita."
+msgstr "{bodies} and others. The number prints on the certificate exactly as it was entered, and the Cgcre mark appears only for the labs Cgcre accredits."
+
 #: apps/site/src/components/landing/shots.ts
 msgid "{nominal} g: erro {error} g, U {expanded} g, k {k}"
 msgstr "{nominal} g: error {error} g, U {expanded} g, k {k}"
@@ -46,6 +50,10 @@ msgstr "<0>ν</0>, log scale"
 #: apps/site/src/components/landing/shots.ts
 msgid "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração: a balança LCB-BAL-030, no laboratório; três instrumentos vencidos, a balança LCB-BAL-024, o termômetro LCB-TLV-001 e o termo-higrômetro LCB-THG-004; e dois que vencem em breve, o manômetro LCB-MAN-003 e a pipeta LCB-VID-002."
 msgstr "The instrument list in the customer portal of Laticínios Coxilha Branca Ltda, by next calibration: the balance LCB-BAL-030, at the lab; three overdue instruments, the balance LCB-BAL-024, the thermometer LCB-TLV-001 and the thermo-hygrometer LCB-THG-004; and two due soon, the pressure gauge LCB-MAN-003 and the pipette LCB-VID-002."
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "A moeda e o fuso horário do laboratório"
+msgstr "The lab's currency and time zone"
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "A página diz o que o PDF é"
@@ -131,6 +139,10 @@ msgstr "Certificate"
 msgid "Clientes"
 msgstr "Customers"
 
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Clientes, serviços e cobranças sincronizam com o ERP. Os dois lançam só em reais; para outro ERP, há um conector HTTP genérico."
+msgstr "Customers, services and billing sync with the ERP. Both book in Brazilian reais only; for any other ERP, there is a generic HTTP connector."
+
 #: apps/site/src/components/landing/landing-footer.tsx
 msgid "Código aberto sob a <0>licença MIT</0>."
 msgstr "Open source under the <0>MIT license</0>."
@@ -146,10 +158,6 @@ msgstr "The signing code"
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Com as entradas guardadas na calibração, o motor {version}, fixado por hash, chega aos mesmos valores, até a última casa."
 msgstr "Given the inputs stored with the calibration, engine {version}, pinned by a hash, reaches the same values down to the last decimal place."
-
-#: apps/site/src/components/landing/certificate-section.tsx
-msgid "Com o certificado A1 <0>ICP-Brasil</0> do laboratório, o PDF sai assinado em PAdES e a página confere a assinatura. Sem ele, como nesta demonstração, a página avisa que o PDF não tem assinatura."
-msgstr "With the lab's <0>ICP-Brasil</0> A1 certificate, the PDF is signed in PAdES and the page checks the signature. Without one, as in this demo, the page warns that the PDF is not signed."
 
 #: apps/site/src/components/landing/landing-footer.tsx
 msgid "Como contribuir"
@@ -237,6 +245,10 @@ msgstr "Electrical"
 msgid "Empuxo do ar"
 msgstr "Air buoyancy"
 
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Entrada com a conta da empresa"
+msgstr "Sign in with your company account"
+
 #: apps/site/src/components/landing/not-found.tsx
 msgid "Erro 404 · fora da tolerância"
 msgstr "Error 404 · out of tolerance"
@@ -258,8 +270,8 @@ msgid "Fechar menu"
 msgstr "Close menu"
 
 #: apps/site/src/head.ts
-msgid "Fluxo de calibração, incerteza conforme o GUM, certificados assinados em ICP-Brasil e portal do cliente. Licença MIT."
-msgstr "Calibration workflow, uncertainty per the GUM, certificates signed with ICP-Brasil and a customer portal. MIT license."
+msgid "Fluxo de calibração, incerteza conforme o GUM, certificados com verificação pública e portal do cliente, em quatro idiomas. Licença MIT."
+msgstr "Calibration workflow, uncertainty per the GUM, publicly verifiable certificates and a customer portal, in four languages. MIT license."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Força"
@@ -309,9 +321,17 @@ msgstr "Skip to content"
 msgid "Ir para o início"
 msgstr "Go to the home page"
 
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Leituras se digitam e se leem com a vírgula ou o ponto decimal do idioma. Em espanhol, o formato segue a região do navegador."
+msgstr "Readings are entered and shown with the decimal comma or point of your language. In Spanish, the format follows the browser's region."
+
 #: apps/site/src/components/landing/run-section.tsx
 msgid "Ler a documentação"
 msgstr "Read the documentation"
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Login único (SSO) por OIDC, com o provedor de identidade do laboratório. Numa instalação de um só laboratório, a tela de entrada pode ser um botão só."
+msgstr "Single sign-on (SSO) over OIDC, with the lab's identity provider. On a single-lab installation, the sign-in page can be a single button."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Modelos de método no catálogo:"
@@ -333,6 +353,14 @@ msgstr "No spreadsheet to build or check. The system calculates each point's unc
 msgid "No aplicativo desktop, executa as calibrações atribuídas, abre ordens de serviço e cadastra instrumentos. A fila sincroniza ao reconectar."
 msgstr "In the desktop app, they run assigned calibrations, open service orders and register instruments. The queue syncs when they reconnect."
 
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "No Brasil, com o certificado A1 <0>ICP-Brasil</0> do laboratório, o PDF sai assinado em PAdES e a página confere a assinatura. Sem ele, como nesta demonstração, a página avisa que o PDF não tem assinatura."
+msgstr "In Brazil, with the lab's <0>ICP-Brasil</0> A1 certificate, the PDF is signed in PAdES and the page checks the signature. Without one, as in this demo, the page warns that the PDF is not signed."
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "No Brasil, Conta Azul e Omie"
+msgstr "In Brazil, Conta Azul and Omie"
+
 #: apps/site/src/components/landing/shots.ts
 msgid "No portal, a linha do tempo da balança LCB-BAL-009: certificado emitido CAL-2026-0093, de {date}, com os botões para baixar o PDF e copiar o link de verificação."
 msgstr "In the portal, the timeline of the balance LCB-BAL-009: certificate CAL-2026-0093 issued on {date}, with the buttons to download the PDF and copy the verification link."
@@ -340,6 +368,10 @@ msgstr "In the portal, the timeline of the balance LCB-BAL-009: certificate CAL-
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Normal"
 msgstr "Normal"
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Números como se escrevem no seu país"
+msgstr "Numbers as your country writes them"
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "O aplicativo desktop sem conexão: disponível offline para {areas}, com o aviso “{status}”"
@@ -385,6 +417,14 @@ msgstr "The database itself refuses every query that does not name the lab."
 msgid "O registro da calibração CAL-2026-0093 no sistema do laboratório, na etapa do certificado: Balança Analítica Marte AUY220, LCB-BAL-009, série UWRAZ1FHN, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0093 emitido; maior incerteza expandida ±{largest} g, no ponto de {largestNominal} g, com k de {kMin} a {kMax}. Resultados por ponto: {results}."
 msgstr "The record of calibration CAL-2026-0093 in the lab app, at the certificate stage: Balança Analítica Marte AUY220, LCB-BAL-009, serial UWRAZ1FHN, of Laticínios Coxilha Branca Ltda, current, with execution completed, review approved and certificate CAL-2026-0093 issued; largest expanded uncertainty ±{largest} g, at the {largestNominal} g point, with k from {kMin} to {kMax}. Results per point: {results}."
 
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "O sistema do laboratório e o portal do cliente nos quatro idiomas. Cada pessoa escolhe o seu, e o francês é o do Canadá."
+msgstr "The lab app and the customer portal in all four languages. Each person picks their own, and the French is Canadian French."
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "O sistema e o portal falam a língua da equipe e do cliente, e o laboratório escolhe a acreditação, a moeda e o fuso horário."
+msgstr "The lab app and the portal speak your team's and your customers' language, and the lab sets its accreditation, currency and time zone."
+
 #: apps/site/src/components/landing/not-found.tsx
 msgid "O site do CalibraFácil é uma página só; o guia de uso está na documentação e o código, no repositório."
 msgstr "The CalibraFácil site is a single page; the user guide is in the documentation and the code is in the repository."
@@ -425,6 +465,10 @@ msgstr "Page not found · CalibraFácil"
 msgid "Página não encontrada. <0>O endereço não existe ou mudou.</0>"
 msgstr "Page not found. <0>This address does not exist or has moved.</0>"
 
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Para laboratórios no Brasil e fora dele"
+msgstr "For labs in Brazil and beyond"
+
 #: apps/site/src/components/landing/hero.tsx
 msgid "Para laboratórios sob a <0>ISO/IEC 17025</0>: a incerteza sai calculada, e cada número pode ser refeito numa auditoria."
 msgstr "For laboratories under <0>ISO/IEC 17025</0>: uncertainty is calculated for you, and every number can be reproduced in an audit."
@@ -441,9 +485,17 @@ msgstr "Portal"
 msgid "Portal · Balança Analítica Marte AUY220"
 msgstr "Portal · Balança Analítica Marte AUY220"
 
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Português, inglês, francês e espanhol"
+msgstr "Portuguese, English, French and Spanish"
+
 #: apps/site/src/components/landing/run-section.tsx
 msgid "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker sobe PostgreSQL, armazenamento S3, Gotenberg e a caixa de entrada local."
 msgstr "You need Node.js 24, pnpm 11, Bun 1.x and Docker with Compose. Docker runs PostgreSQL, S3 storage, Gotenberg and the local inbox."
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele."
+msgstr "Prices and billing in the lab's currency, never converted. Deadlines, due dates and the dates on documents and e-mails in its time zone."
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Principal"
@@ -454,8 +506,12 @@ msgid "Principal, celular"
 msgstr "Main, mobile"
 
 #: apps/site/src/components/landing/landing-footer.tsx
-msgid "Projeto independente, sem vínculo com o ITI nem com o Inmetro. Esta página não carrega analytics nem scripts de terceiros."
-msgstr "An independent project, not affiliated with ITI or Inmetro. This page loads no analytics and no third-party scripts."
+msgid "Projeto independente, sem vínculo com o ITI, o Inmetro ou qualquer organismo de acreditação. Esta página não carrega analytics nem scripts de terceiros."
+msgstr "An independent project, not affiliated with ITI, Inmetro or any accreditation body. This page loads no analytics and no third-party scripts."
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Qualquer organismo de acreditação"
+msgstr "Any accreditation body"
 
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Repetibilidade"
@@ -482,12 +538,12 @@ msgid "Seu laboratório, no seu servidor"
 msgstr "Your lab, on your own server"
 
 #: apps/site/src/head.ts
-msgid "Software de código aberto (licença MIT) para laboratórios de calibração sob a ISO/IEC 17025: incerteza conforme o GUM, certificados assinados em ICP-Brasil, portal do cliente e aplicativo desktop que funciona offline."
-msgstr "Open-source software (MIT license) for calibration laboratories under ISO/IEC 17025: uncertainty per the GUM, certificates signed with ICP-Brasil, a customer portal and a desktop app that works offline."
+msgid "Software de código aberto (licença MIT) para laboratórios de calibração sob a ISO/IEC 17025: incerteza conforme o GUM, certificados com verificação pública, portal do cliente e aplicativo desktop que funciona offline, em português, inglês, francês e espanhol."
+msgstr "Open-source software (MIT license) for calibration laboratories under ISO/IEC 17025: uncertainty per the GUM, publicly verifiable certificates, a customer portal and a desktop app that works offline, in Portuguese, English, French and Spanish."
 
 #: apps/site/src/head.ts
-msgid "Software de código aberto para laboratórios de calibração: cálculo de incerteza conforme o GUM, certificados com revisão e aprovação, assinatura ICP-Brasil e portal do cliente."
-msgstr "Open-source software for calibration laboratories: uncertainty calculation per the GUM, certificates with review and approval, ICP-Brasil signing and a customer portal."
+msgid "Software de código aberto para laboratórios de calibração: cálculo de incerteza conforme o GUM, certificados com revisão, aprovação e verificação pública, assinatura ICP-Brasil no Brasil e portal do cliente, em português, inglês, francês e espanhol."
+msgstr "Open-source software for calibration laboratories: uncertainty calculation per the GUM, certificates with review, approval and public verification, ICP-Brasil signing in Brazil and a customer portal, in Portuguese, English, French and Spanish."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Tabela G.2"

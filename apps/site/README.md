@@ -5,17 +5,22 @@ with Vite and React and prerendered to HTML at build time, with the user documen
 (`apps/docs`) published under `/docs`.
 
 The home page is published in pt-BR at `/`, in English at `/en/`, in Canadian French at `/fr/`
-and in Spanish at `/es/` (see "Languages" below). It follows the "Turno" design (dark graphite with a light theme, one lime
-block, Schibsted Grotesk and IBM Plex Mono, both self-hosted): the hero with one calibration
-record drawn as the lab app shows it; the five stops of the product (execution, the uncertainty
-budget, the signed certificate and its public verification, the client portal and the offline
-desktop) beside a sticky index; the guarantees, each pointing to where the repository implements
-it; the catalog of method templates and the modules; how to install and run it; a short FAQ.
-The product is drawn in HTML, not captured. The numbers in the drawings are one real calibration:
-`src/components/landing/calibration-example.ts` holds the weighing-instrument template's inputs
-and its results on the math engine, and a test recomputes them. The theme follows the OS unless
-the reader picks one in the footer (kept in `localStorage`); blocks fade in once as they scroll
-into view, and nothing moves under `prefers-reduced-motion`.
+and in Spanish at `/es/` (see "Languages" below). It follows the "Turno" design (dark graphite with a
+light theme, Schibsted Grotesk and IBM Plex Mono, both self-hosted; depth only from surface steps
+and 1px rules, no background ornaments). In order: the hero with the record of one calibration
+(CAL-2026-0093) as the lab app shows it; the uncertainty budget of one of its points, with the
+engine pin and GUM Table G.2; the certificate beside the public page its QR code opens; the client
+portal with the offline desktop and the database isolation; what a lab in Brazil or abroad sets
+(the four languages, numbers per locale, any accrediting body, currency and time zone, SSO, and the
+Brazil-only ERP integrations, each marked as Brazil's); and how to install and run it, with the
+catalog of method templates.
+
+The product appears as real screenshots of the demo laboratory (see "Screenshots"). The budget, the
+chart and the G.2 table are drawn from the numbers themselves:
+`src/components/landing/calibration-example.ts` holds the weighing-instrument template's inputs and
+its results on the math engine, and a test recomputes them. The theme follows the OS unless the
+reader picks one in the footer (kept in `localStorage`); blocks fade in once as they scroll into
+view, and nothing moves under `prefers-reduced-motion`.
 
 ```bash
 pnpm --dir apps/site dev       # http://localhost:3002, the home page only
@@ -26,10 +31,10 @@ pnpm --dir apps/site test      # Vitest
 
 `pnpm build` runs three steps:
 
-1. `vite build` bundles the page and writes `robots.txt` and `sitemap.xml` (both languages,
+1. `vite build` bundles the page and writes `robots.txt` and `sitemap.xml` (every language,
    with their `hreflang` alternates).
-2. `scripts/prerender.mjs` renders the page into `dist/index.html` (pt-BR) and
-   `dist/en/index.html` (English), each with its localized `<head>` (`src/head.ts`), and writes
+2. `scripts/prerender.mjs` renders the page into `dist/index.html` (pt-BR),
+   `dist/en/index.html`, `dist/fr/index.html` and `dist/es/index.html`, each with its localized `<head>` (`src/head.ts`), and writes
    `dist/404.html`. The browser bundle hydrates that markup, so the page reads without
    JavaScript.
 3. `scripts/build-docs.mjs` copies the documentation's static export (`apps/docs/out`, built
@@ -80,17 +85,21 @@ node apps/site/scripts/capture-shots.mjs --locale fr-CA --web http://localhost:5
 
 - `app.test.tsx` renders the home page on the server and checks its structure (one `h1`,
   landmarks, labelled sections and drawings, in-page anchors that resolve, external links that
-  open safely, the sticky index of the five stops, the FAQ answers in the prerendered HTML, the
-  copyright line against `LICENSE`, no request to another origin), the numbers each drawing shows
+  open safely, the
+  license line and no copyright holder, no request to another origin), the numbers each drawing shows
   against the catalog template run on the math engine, the method list against the template
   registry, the verification checks against the portal's verification page, and the install
   commands against the root README, `.nvmrc` and `package.json`.
 - `app-en.test.tsx` renders the English page: its copy and numbers in English, the English
   screenshots, the head (`lang`, canonical URL, `hreflang` alternates, `og:locale`), the
-  language links both ways and the bilingual 404.
+  language links both ways and the 404's lines in the other languages.
+- `app-fr-es.test.tsx` does the same for the French and Spanish pages.
 - `landing-nav.test.tsx` covers the mobile menu (inert while closed, Escape returns focus to the
   button, a followed link closes it); `run-section.test.tsx` covers the copy buttons (a wrapped
   command is copied as one line).
+- `app-lab.test.tsx` covers the section for labs in Brazil and abroad in all four languages: its
+  place, its translation, the accrediting bodies it names against the product's list, "Brazil"
+  on every Brazil-only feature, and the footer's disclaimer.
 
 ## Deploying
 

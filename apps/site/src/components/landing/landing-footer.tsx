@@ -73,8 +73,9 @@ export function LandingFooter() {
             </p>
             <p>
               <Trans>
-                Projeto independente, sem vínculo com o ITI nem com o Inmetro.
-                Esta página não carrega analytics nem scripts de terceiros.
+                Projeto independente, sem vínculo com o ITI, o Inmetro ou
+                qualquer organismo de acreditação. Esta página não carrega
+                analytics nem scripts de terceiros.
               </Trans>
             </p>
           </div>

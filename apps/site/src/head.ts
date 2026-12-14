@@ -39,11 +39,11 @@ export function headTags(
     page === "not-found"
       ? t`Página não encontrada · CalibraFácil`
       : t`CalibraFácil · software de código aberto para laboratórios de calibração`;
-  const description = t`Software de código aberto (licença MIT) para laboratórios de calibração sob a ISO/IEC 17025: incerteza conforme o GUM, certificados assinados em ICP-Brasil, portal do cliente e aplicativo desktop que funciona offline.`;
+  const description = t`Software de código aberto (licença MIT) para laboratórios de calibração sob a ISO/IEC 17025: incerteza conforme o GUM, certificados com verificação pública, portal do cliente e aplicativo desktop que funciona offline, em português, inglês, francês e espanhol.`;
   const ogTitle = t`CalibraFácil · software de código aberto para laboratórios de calibração`;
-  const ogDescription = t`Fluxo de calibração, incerteza conforme o GUM, certificados assinados em ICP-Brasil e portal do cliente. Licença MIT.`;
+  const ogDescription = t`Fluxo de calibração, incerteza conforme o GUM, certificados com verificação pública e portal do cliente, em quatro idiomas. Licença MIT.`;
   const ogImageAlt = t`O painel do sistema do laboratório de calibração CalibraFácil, com dados fictícios.`;
-  const schemaDescription = t`Software de código aberto para laboratórios de calibração: cálculo de incerteza conforme o GUM, certificados com revisão e aprovação, assinatura ICP-Brasil e portal do cliente.`;
+  const schemaDescription = t`Software de código aberto para laboratórios de calibração: cálculo de incerteza conforme o GUM, certificados com revisão, aprovação e verificação pública, assinatura ICP-Brasil no Brasil e portal do cliente, em português, inglês, francês e espanhol.`;
 
   const tags = [`<title>${escape(title)}</title>`];
   tags.push(meta("name", "description", description));
