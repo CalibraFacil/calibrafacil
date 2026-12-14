@@ -233,10 +233,6 @@ export const scheduledEmailRun = pgTable(
   ],
 );
 
-// =============================================================================
-// APP QUEUE JOBS - Postgres-backed background queue
-// =============================================================================
-
 export const appQueueJob = pgTable(
   "app_queue_job",
   {

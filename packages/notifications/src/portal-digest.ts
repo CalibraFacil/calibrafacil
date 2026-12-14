@@ -46,7 +46,6 @@ import {
 } from "@calibra-facil/email";
 import { log } from "./log";
 
-/** Instruments listed in the email body; the rest become "e mais N". */
 const PORTAL_DIGEST_MAX_ITEMS = 15;
 
 export type PortalDigestRunResult = {
@@ -112,11 +111,6 @@ export async function sendPortalDueDigests(
     return result;
   }
 
-  // A digest recipient is a (user, scope) pair where the scope is the set of
-  // branch customers to aggregate. Branch-org members scope to their one
-  // customer; group-org members scope to all of the group's branches (one
-  // consolidated digest). The "client_user" literal mirrors PORTAL_ACCESS_ROLES
-  // (packages/auth/src/access.ts), which this package doesn't depend on.
   type DigestRecipient = {
     userId: string;
     email: string | null;

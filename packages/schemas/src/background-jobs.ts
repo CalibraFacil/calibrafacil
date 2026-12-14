@@ -128,7 +128,6 @@ const EmailDomainHealthJobMessageSchema = z.object({
   type: z.literal("EMAIL_DOMAIN_HEALTH"),
 });
 
-/** Every job that can be written to `app_queue_job`. */
 export const QueueMessageSchema = z.discriminatedUnion("type", [
   CertificateJobMessageSchema,
   LabelJobMessageSchema,

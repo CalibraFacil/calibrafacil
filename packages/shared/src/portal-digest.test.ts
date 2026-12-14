@@ -4,7 +4,7 @@ import { portalDigestFrequenciesFor } from "./portal-digest";
 describe("portalDigestFrequenciesFor", () => {
   it("REQ-DIG-001: returns ['DAILY', 'WEEKLY'] on a Monday in UTC", () => {
     const monday = new Date("2026-06-22T12:00:00Z");
-    expect(monday.getUTCDay()).toBe(1); // guard: confirm day
+    expect(monday.getUTCDay()).toBe(1);
     expect(portalDigestFrequenciesFor(monday, "UTC")).toStrictEqual([
       "DAILY",
       "WEEKLY",
