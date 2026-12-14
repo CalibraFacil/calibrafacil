@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { PlusIcon, RefreshCwIcon } from 'lucide-react'
@@ -61,6 +61,9 @@ import {
   ManagementPanels,
 } from '@/features/dashboard/components/home-heroes'
 import { MemberRecords } from '@/features/dashboard/components/home-member'
+import { MyCalibrations } from '@/features/dashboard/components/my-calibrations'
+import { RequestProgressSection } from '@/features/dashboard/components/request-progress'
+import { WorkloadCard } from '@/features/dashboard/components/workload-card'
 import { HomeNotices } from '@/features/dashboard/components/home-notices'
 import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
 import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
@@ -239,18 +242,38 @@ export function DashboardIndex() {
 
         <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
           <div className="flex min-w-0 flex-col gap-6">
+            {layout.workload ? (
+              <WorkloadCard
+                organizationId={organizationId}
+                enabled={enabled && !offline}
+              />
+            ) : null}
+            {layout.myCalibrations ? (
+              <MyCalibrations
+                sections={layout.sections}
+                lists={lists}
+                primaryJobId={technicianNext?.job.jobId}
+              />
+            ) : null}
             {layout.sections
               .filter((section) => section.column === 'main')
               .map((section) => (
-                <SectionView
-                  key={section.id}
-                  section={section}
-                  lists={lists}
-                  readOnly={audience === 'member'}
-                  primaryJobId={technicianNext?.job.jobId}
-                  enabled={enabled && !offline}
-                  organizationId={organizationId}
-                />
+                <Fragment key={section.id}>
+                  <SectionView
+                    section={section}
+                    lists={lists}
+                    readOnly={audience === 'member'}
+                    primaryJobId={technicianNext?.job.jobId}
+                    enabled={enabled && !offline}
+                    organizationId={organizationId}
+                  />
+                  {layout.requestProgress && section.id === 'triage' ? (
+                    <RequestProgressSection
+                      organizationId={organizationId}
+                      enabled={enabled && !offline}
+                    />
+                  ) : null}
+                </Fragment>
               ))}
             {audience === 'manager' && lens === 'management' && !offline ? (
               <ManagementPanels

@@ -59,6 +59,8 @@ describe('Meu trabalho sections link to exactly the list they show', () => {
     )
     expect(own.map((section) => section.id)).toEqual([
       'returned',
+      'overdue-mine',
+      'soon-mine',
       'in-progress',
       'drafts',
       'so-evaluation',
@@ -218,7 +220,7 @@ describe('offline home (D14)', () => {
     ])
     expect(offline.onlineOnly).toEqual(
       expect.arrayContaining([
-        'Devolvidas para correção',
+        'Minhas calibrações',
         'Agenda de hoje',
         'Padrões a vencer em 30 dias',
         'Avisos',

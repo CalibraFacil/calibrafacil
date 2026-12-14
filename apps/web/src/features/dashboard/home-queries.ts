@@ -18,6 +18,7 @@ import {
   standardsListQueryInputFromUrl,
   standardsListQueryOptions,
 } from '@/features/standards/queries'
+import { dashboardKeys } from '@/features/dashboard/keys'
 import { financeKeys } from '@/features/finance/keys'
 import { visitKeys } from '@/features/visits/keys'
 import { VISITS_LIST_LIMIT } from '@/features/visits/queries'
@@ -105,5 +106,23 @@ export function billingReadySectionQueryOptions() {
     queryKey: financeKeys.billingReadinessFor('READY'),
     queryFn: () =>
       calibraApi.finance.listBillingReadiness({ query: { status: 'READY' } }),
+  })
+}
+
+export function workloadQueryOptions(organizationId: string) {
+  return queryOptions({
+    queryKey: dashboardKeys.workload(organizationId),
+    queryFn: () => calibraApi.dashboard.getWorkload(),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  })
+}
+
+export function requestProgressQueryOptions(organizationId: string) {
+  return queryOptions({
+    queryKey: dashboardKeys.requestProgress(organizationId),
+    queryFn: () => calibraApi.dashboard.getRequestProgress(),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
   })
 }

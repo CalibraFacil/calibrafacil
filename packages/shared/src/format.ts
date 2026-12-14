@@ -72,6 +72,7 @@ export type CalendarDateStyle =
   | "date-long-natural"
   | "day-month"
   | "weekday-day-month"
+  | "weekday"
   | "month-year"
   | "month-year-short"
   | "month";
@@ -91,6 +92,7 @@ const STYLE_OPTIONS = {
   "date-long-natural": { day: "numeric", month: "long", year: "numeric" },
   "day-month": { day: "2-digit", month: "short" },
   "weekday-day-month": { weekday: "short", day: "2-digit", month: "short" },
+  weekday: { weekday: "short" },
   "month-year": { month: "long", year: "numeric" },
   "month-year-short": { month: "short", year: "2-digit" },
   month: { month: "short" },
