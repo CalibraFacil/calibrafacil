@@ -27,13 +27,21 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import { usePeekCan } from '@/components/list/peek-access'
 import { NextActionCard } from '@/components/record/next-action-card'
 import { PrimaryCommandButton } from '@/components/record/primary-command-button'
-import { Property, PropertiesList } from '@/components/record/properties-list'
-import { RecordHeader } from '@/components/record/record-header'
-import { RecordLayout, RecordStages } from '@/components/record/record-layout'
+import { PropertyRow, PropertyRows } from '@/components/record/property-rows'
+import { RecordHistory } from '@/components/record/record-history'
+import { RecordTitle } from '@/components/record/record-title'
+import { RecordTopBar } from '@/components/record/record-top-bar'
+import { CORRECTIVE_ACTION_STATUS } from '@calibra-facil/schemas/machines'
 import {
-  RecordActivity,
-  RecordSection,
-} from '@/components/record/record-section'
+  CalendarIcon,
+  CalendarXIcon,
+  FolderIcon,
+  GaugeIcon,
+  TagIcon,
+  UserIcon,
+} from 'lucide-react'
+import { RecordLayout, RecordStages } from '@/components/record/record-layout'
+import { RecordSection } from '@/components/record/record-section'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   CloudOnlyOfflineState,
@@ -50,7 +58,6 @@ import {
   capaNextAction,
   type CapaCommand,
 } from '@/features/quality/capa-record-model'
-import { CapaStatusBadge } from '@/features/quality/components/capa-status-badge'
 import { VerifyDialog } from '@/features/quality/components/capa-verify-dialog'
 import { QualityChain } from '@/features/quality/components/quality-chain'
 import { capaKeys, nonConformanceKeys } from '@/features/quality/keys'
@@ -58,7 +65,6 @@ import {
   CAPA_CATEGORY_LABELS,
   CAPA_SEVERITY_LABELS,
   CAPA_TYPE_LABELS,
-  formatAgeDays,
   labelOf,
   minTextDescription,
   RCA_METHOD_LABELS,
@@ -246,20 +252,25 @@ export function CAPADetailPage({ id }: { id: string }) {
   return (
     <>
       <RecordLayout
-        header={
-          <RecordHeader
-            label={t`Dados da ação corretiva`}
-            back={{
+        topBar={
+          <RecordTopBar
+            section={{
               label: t`Ações corretivas`,
               render: <Link to="/dashboard/capa" />,
             }}
-            title={capa.title}
             code={capa.capaNumber}
-            status={<CapaStatusBadge status={capa.status} />}
+            status={{
+              glyph: CORRECTIVE_ACTION_STATUS.glyph(capa.status),
+              tone: CORRECTIVE_ACTION_STATUS.tone(capa.status),
+              label: CORRECTIVE_ACTION_STATUS.label(capa.status),
+            }}
             actions={panelActions}
             actionsLabel={t`Ações da CAPA`}
             primaryId={primaryCommand?.command}
           />
+        }
+        header={
+          <RecordTitle label={t`Dados da ação corretiva`} title={capa.title} />
         }
         rail={
           <>
@@ -279,39 +290,38 @@ export function CAPADetailPage({ id }: { id: string }) {
                 ) : null
               }
             />
-            <PropertiesList>
-              <Property label={t`Responsável`} empty={t`Sem responsável`}>
+            <PropertyRows>
+              <PropertyRow
+                icon={<UserIcon />}
+                label={t`Responsável`}
+                unsetLabel={t`Sem responsável`}
+              >
                 {capa.responsibleName}
-              </Property>
-              <Property
+              </PropertyRow>
+              <PropertyRow
+                icon={capa.isOverdue ? <CalendarXIcon /> : <CalendarIcon />}
                 label={t`Prazo`}
-                detail={capa.isOverdue ? t`atrasada` : null}
-                detailTone="critical"
-                empty={t`Sem prazo`}
+                valueTone={capa.isOverdue ? 'critical' : undefined}
+                sub={capa.isOverdue ? t`Atrasada` : null}
+                subTone={capa.isOverdue ? 'critical' : undefined}
+                unsetLabel={t`Sem prazo`}
               >
                 {capa.dueDate ? (
                   <span className="tabular-nums">
                     {formatCalendarDate(capa.dueDate, 'date')}
                   </span>
                 ) : null}
-              </Property>
-              <Property label={t`Tipo`}>
+              </PropertyRow>
+              <PropertyRow icon={<TagIcon />} label={t`Tipo`}>
                 {labelOf(CAPA_TYPE_LABELS, capa.type)}
-              </Property>
-              <Property label={t`Severidade`}>
+              </PropertyRow>
+              <PropertyRow icon={<GaugeIcon />} label={t`Severidade`}>
                 {labelOf(CAPA_SEVERITY_LABELS, capa.severity)}
-              </Property>
-              <Property label={t`Categoria`}>
+              </PropertyRow>
+              <PropertyRow icon={<FolderIcon />} label={t`Categoria`}>
                 {labelOf(CAPA_CATEGORY_LABELS, capa.category)}
-              </Property>
-              {closed ? null : (
-                <Property label={t`Idade`}>
-                  <span className="tabular-nums">
-                    {formatAgeDays(capa.ageDays)}
-                  </span>
-                </Property>
-              )}
-            </PropertiesList>
+              </PropertyRow>
+            </PropertyRows>
           </>
         }
         phoneBar={Boolean(primaryCommand)}
@@ -470,7 +480,13 @@ export function CAPADetailPage({ id }: { id: string }) {
 
         <QualityChain nodes={chain} />
 
-        <RecordActivity label={t`Atividade da CAPA`} events={timelineEvents} />
+        <RecordHistory
+          recordType="corrective_action"
+          recordId={capa.id}
+          code={capa.capaNumber}
+          label={t`Atividade da CAPA`}
+          events={timelineEvents}
+        />
       </RecordLayout>
 
       <InvestigateDialog
