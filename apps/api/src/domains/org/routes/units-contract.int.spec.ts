@@ -108,7 +108,7 @@ describe("units endpoints: real responses honor the definitions' response schema
     ]);
   });
 
-  it("assignments and role writes answer success, and members and activity list their effects", async () => {
+  it("assignment writes answer success, and members and activity list their effects (role writes: membership-hooks.int.spec.ts)", async () => {
     const { org, headers, techMemberId } = await seedLab();
 
     await parsedBody(
@@ -121,14 +121,6 @@ describe("units endpoints: real responses honor the definitions' response schema
       }),
       unitEndpoints.updateMemberAssignments.response,
     );
-    await parsedBody(
-      await unitsRouter.request(`/admin/members/${techMemberId}/role`, {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({ role: "member" }),
-      }),
-      unitEndpoints.updateMemberRole.response,
-    );
 
     const members = await parsedBody(
       await unitsRouter.request("/admin/members", { headers }),
@@ -136,7 +128,6 @@ describe("units endpoints: real responses honor the definitions' response schema
     );
     const tech = members.data.find((row) => row.id === techMemberId);
     expect(tech).toMatchObject({
-      role: "member",
       assignments: [{ unitId: org.unitId, role: "technician" }],
     });
 
@@ -145,10 +136,7 @@ describe("units endpoints: real responses honor the definitions' response schema
       unitEndpoints.listAdminActivity.response,
     );
     expect(activity.data.map((entry) => entry.action)).toEqual(
-      expect.arrayContaining([
-        "unit.assignments.updated",
-        "member.role.updated",
-      ]),
+      expect.arrayContaining(["unit.assignments.updated"]),
     );
     await db.insert(organizationEventLog).values({
       organizationId: org.orgId,
