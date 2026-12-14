@@ -20,6 +20,11 @@ import { getLocalSessionSnapshot } from "./tenant-snapshot";
 import { setSyncCursor } from "./outbox";
 import { resolveServiceOrdersForAggregates } from "./service-orders";
 import { recordSkippedRow } from "./skipped-rows";
+import {
+  mirroredCustomerCountry,
+  mirroredCustomerIdentifiers,
+  primaryIdentifierDisplay,
+} from "./customers";
 import { toRecord } from "@calibra-facil/shared/record";
 
 type JsonRecord = Record<string, unknown>;
@@ -213,6 +218,7 @@ ON CONFLICT(id) DO UPDATE SET
       const id = requiredNumber(row, "id");
       if (skipPendingRow(database, pending, skipped, row, "customer", id))
         continue;
+      const identifiers = mirroredCustomerIdentifiers(row.identifiers);
       database
         .prepare(
           `
@@ -223,6 +229,8 @@ INSERT INTO customers (
   unit_id,
   name,
   tax_id,
+  country,
+  identifiers_json,
   email,
   phone,
   address_json,
@@ -236,6 +244,8 @@ INSERT INTO customers (
   @unitId,
   @name,
   @taxId,
+  @country,
+  @identifiersJson,
   @email,
   @phone,
   @addressJson,
@@ -247,6 +257,8 @@ ON CONFLICT(id) DO UPDATE SET
   deleted_at = NULL,
   name = excluded.name,
   tax_id = excluded.tax_id,
+  country = excluded.country,
+  identifiers_json = excluded.identifiers_json,
   email = excluded.email,
   phone = excluded.phone,
   address_json = excluded.address_json,
@@ -261,7 +273,11 @@ ON CONFLICT(id) DO UPDATE SET
           organizationId,
           unitId: activeUnitId,
           name: getString(row, "name") ?? `Cliente ${id}`,
-          taxId: getNullableString(row, "taxId"),
+          taxId:
+            getNullableString(row, "taxId") ??
+            primaryIdentifierDisplay(identifiers),
+          country: mirroredCustomerCountry(row.country),
+          identifiersJson: identifiers ? JSON.stringify(identifiers) : null,
           email: getNullableString(row, "email"),
           phone: getNullableString(row, "phone"),
           addressJson: JSON.stringify(row.address ?? null),

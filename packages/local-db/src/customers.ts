@@ -1,4 +1,8 @@
 import { slugifyRouteIdentifier } from "@calibra-facil/shared/route-identifiers";
+import {
+  PartyIdentifierSchema,
+  type PartyIdentifier,
+} from "@calibra-facil/schemas";
 import type { LocalDatabase } from "./database";
 import { stableLocalNumericId } from "./ids";
 import { toRecord } from "@calibra-facil/shared/record";
@@ -14,6 +18,8 @@ export type LocalCustomersListData = {
     id: number;
     name: string;
     taxId: string | null;
+    country: string | null;
+    identifiers: PartyIdentifier[];
     email: string | null;
     phone: string | null;
     address: Record<string, unknown> | null;
@@ -45,6 +51,8 @@ type LocalCustomerListRow = {
   remote_id: number | null;
   name: string;
   tax_id: string | null;
+  country: string | null;
+  identifiers_json: string | null;
   email: string | null;
   phone: string | null;
   address_json: string | null;
@@ -67,7 +75,18 @@ export function listLocalCustomers(
     conditions.push(`(
       name LIKE @query OR
       tax_id LIKE @query OR
-      email LIKE @query
+      email LIKE @query OR
+      EXISTS (
+        SELECT 1
+        FROM json_each(
+          CASE WHEN json_valid(customers.identifiers_json)
+            THEN customers.identifiers_json
+            ELSE '[]'
+          END
+        ) AS identifier
+        WHERE json_extract(identifier.value, '$.value') LIKE @query
+          OR json_extract(identifier.value, '$.display') LIKE @query
+      )
     )`);
     params.query = `%${input.query}%`;
   }
@@ -92,6 +111,8 @@ SELECT
   remote_id,
   name,
   tax_id,
+  country,
+  identifiers_json,
   email,
   phone,
   address_json,
@@ -147,6 +168,8 @@ SELECT
   remote_id,
   name,
   tax_id,
+  country,
+  identifiers_json,
   email,
   phone,
   address_json,
@@ -179,6 +202,8 @@ SELECT
   remote_id,
   name,
   tax_id,
+  country,
+  identifiers_json,
   email,
   phone,
   address_json,
@@ -213,6 +238,9 @@ function toLocalCustomer(row: LocalCustomerListRow): LocalCustomer {
     id: row.remote_id ?? stableLocalNumericId(row.id),
     name: row.name,
     taxId: row.tax_id,
+    country: row.country,
+    identifiers:
+      mirroredCustomerIdentifiers(parseJson(row.identifiers_json)) ?? [],
     email: row.email,
     phone: row.phone,
     address: parseJsonRecordOrNull(row.address_json),
@@ -245,4 +273,29 @@ function parseJson(value: string | null) {
 function parseJsonRecordOrNull(value: string | null) {
   const record = toRecord(parseJson(value));
   return Object.keys(record).length > 0 ? record : null;
+}
+
+export function mirroredCustomerCountry(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const country = value.trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(country) ? country : null;
+}
+
+export function mirroredCustomerIdentifiers(
+  value: unknown,
+): PartyIdentifier[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.flatMap((item: unknown) => {
+    const parsed = PartyIdentifierSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+export function primaryIdentifierDisplay(
+  identifiers: readonly PartyIdentifier[] | null,
+): string | null {
+  if (!identifiers || identifiers.length === 0) return null;
+  const primary =
+    identifiers.find((identifier) => identifier.isPrimary) ?? identifiers[0];
+  return primary?.display ?? null;
 }
