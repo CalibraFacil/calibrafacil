@@ -88,7 +88,7 @@ releases 0.4.1 to 0.5.1.
 
 ### From 0.5.x to 0.6.0
 
-`init` applies migrations 0143 to 0149 by itself. None needs a manual step in the database; 0149
+`init` applies migrations 0143 to 0155 by itself. None needs a manual step in the database; 0149
 rewrites columns in 21 tables and is the only one that holds a table for more than an instant.
 Take a backup first, as always.
 
@@ -113,6 +113,23 @@ Take a backup first, as always.
   ([Time zone](../plataforma/organizacao-e-membros.mdx#time-zone)). Connections stay in UTC: the
   laboratory's zone belongs to neither the database nor the process
   ([Database and roles](./banco-de-dados.mdx)).
+- **Function bodies (0150).** The database functions are created again without comments; nothing
+  else changes.
+- **Certificate language (0151).** The organization and the customers gain a certificate language,
+  Portuguese for everything that exists, so certificates print as before until someone picks
+  another ([Certificate language](../certificados/idioma.mdx)).
+- **NFS-e (0152, 0153).** New tables for the laboratory's fiscal profile, the services' tax codes
+  and the notes. Issuing needs the worker running, outbound HTTPS from the API and the worker to the
+  national system, `SIGNING_MASTER_KEY` and Gotenberg ([Configuration reference](./configuracao.mdx),
+  [NFS-e](../financeiro/nfse.mdx)).
+- **Saved views (0154).** A new `list_view` table keeps the lists' saved views in the laboratory.
+  Views a user saved in a browser before move into their account the first time the list opens
+  online ([Lists](../primeiros-passos/listas.mdx#saved-views)).
+- **Time-zone follow-ups (0155).** A signatory's expiry and the remittance invoice's issue date
+  become `date` columns, keeping their day, and a new `scheduled_email_run` table makes each
+  scheduled email go out once per laboratory and day. Point your scheduler at the hourly
+  `/api/cron/scheduled-emails`; `/api/cron/notifications` and `/api/cron/portal-digest` still work
+  but are deprecated ([Scheduled jobs](./implantacao.mdx#scheduled-jobs)).
 - **SSO in one button (optional).** `SSO_DEFAULT_ORGANIZATION` set to the laboratory's slug turns
   its SSO into one button on the sign-in page. Leave it unset on an installation with several
   laboratories ([Configuration reference](./configuracao.mdx#authentication)).
