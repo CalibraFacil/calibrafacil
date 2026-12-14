@@ -102,4 +102,15 @@ describe("createTrustedOrigins", () => {
 
     expect(origins).not.toContain("https://attacker.example");
   });
+
+  it.each(["portal", "lab"] as const)(
+    "does not trust the marketing site as a sign-in origin (%s)",
+    async (surface) => {
+      vi.stubEnv("SITE_URL", "https://www.calibra.example");
+      const origins = await createTrustedOrigins(true, surface)();
+
+      expect(origins).not.toContain("https://www.calibra.example");
+      expect(origins).toContain("https://app.calibra.example");
+    },
+  );
 });

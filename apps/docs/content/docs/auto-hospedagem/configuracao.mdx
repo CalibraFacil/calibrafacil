@@ -117,9 +117,9 @@ também fora de produção.
 | `API_URL` | URL | — | API, worker | API | Endereço público da API. |
 | `APP_URL` | URL | — | API, worker | API | Endereço público do app do laboratório. |
 | `PORTAL_APP_URL` | URL | derivado de APP_URL | API, worker | não | Endereço público do portal do cliente. |
-| `SITE_URL` | URL | — | API, worker | não | Site público do projeto; a origem é aceita pela autenticação e pelo CORS. |
+| `SITE_URL` | URL | — | API, worker | não | Site público do projeto; a origem recebe CORS sem credenciais e não é origem de entrada. |
 | `VERIFY_URL` | URL | PORTAL_APP_URL | API, worker | não | Endereço da página pública de verificação de certificados. |
-| `CORS_ALLOWED_ORIGINS` | lista | — | API, worker | não | Origens extras para o CORS, separadas por vírgula. As de APP_URL, PORTAL_APP_URL, SITE_URL, API_URL e VERIFY_URL já entram. |
+| `CORS_ALLOWED_ORIGINS` | lista | — | API, worker | não | Origens extras para o CORS com credenciais, separadas por vírgula. As de APP_URL, PORTAL_APP_URL e API_URL já entram; SITE_URL e VERIFY_URL recebem CORS sem credenciais. |
 | `AUTH_TRUSTED_ORIGINS` | lista | — | API, worker | não | Origens extras aceitas pela autenticação, separadas por vírgula. |
 | `AUTH_COOKIE_DOMAIN` | texto | — | API, worker | não | Compartilha o cookie de sessão entre subdomínios (ex.: `.example.com`) quando a API tem host próprio. |
 
