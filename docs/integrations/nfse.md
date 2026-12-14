@@ -124,6 +124,11 @@ DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` cover
 - No fiscal code has a default. A line without codes, a material line, a discount over mixed
   codes, a non-BRL document and a provider outside the Simples Nacional are refused with a message
   that sends the person to the accountant (`plan.ts`, `issue.ts`).
+- A competence date on or after 2027-01-01 (`NFSE_IBSCBS_REQUIRED_FROM`) is refused at prepare and
+  at confirm (`competence_requires_ibscbs` in `findDpsProblems`), because from that date the note of a
+  Simples Nacional provider must carry the IBS/CBS group (Ato Conjunto RFB/CGIBS nº 4/2026 as
+  amended by nº 7/2026) and this DPS does not. The message sends the lab to the Emissor Nacional and
+  "Vincular NFS-e"; the issue dialog shows the same text at the date field.
 - There is no path to the national system that skips `confirm`.
 - A draft is sent only in the environment it was shown for; production needs
   `production_enabled_at` (set by an owner or admin, with an explicit confirmation).
