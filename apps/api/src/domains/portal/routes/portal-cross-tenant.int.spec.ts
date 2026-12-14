@@ -34,6 +34,7 @@ import {
   seedStandard,
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import { seedAccessFor } from "../../../../test/integration/portal-world";
 
 const ORIGIN = { origin: "http://localhost" };
 const JSON_HEADERS = { ...ORIGIN, "content-type": "application/json" };
@@ -431,10 +432,30 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
     expect(overview.serviceOrders.total).toBe(1);
   }, 60_000);
 
-  it("REQ-ORGDB-4: GET /organizations lists only the signed-in user's own client organizations", async () => {
-    const result = await call(portalRouter, "GET", "/organizations");
+  it("REQ-ORGDB-4: GET /accesses lists only the signed-in person's own accesses, and lab B's access cannot be made active", async () => {
+    const labBAccess = await seedAccessFor({
+      portalUserId: labB.ctx.portalUserId,
+      labOrganizationId: labB.ctx.labOrgId,
+      customerId: labB.ctx.customerId,
+    });
+
+    const result = await call(portalRouter, "GET", "/accesses");
     expectNoLabBData(result);
-    expect(JSON.parse(result.text)).toHaveLength(1);
+    const accesses: Array<{
+      id: number;
+      labOrganizationId: string;
+      active: boolean;
+    }> = JSON.parse(result.text);
+    expect(
+      accesses.map((entry) => [entry.labOrganizationId, entry.active]),
+    ).toEqual([[labA.ctx.labOrgId, true]]);
+    expect(accesses.map((entry) => entry.id)).not.toContain(labBAccess.id);
+
+    const switched = await call(portalRouter, "POST", "/accesses/active", {
+      accessId: labBAccess.id,
+    });
+    expect(switched.status).toBe(403);
+    expect(switched.text).not.toContain(MARKER);
   });
 
   it("REQ-ORGDB-4: notification preferences are the caller's own", async () => {

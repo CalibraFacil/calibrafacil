@@ -4,7 +4,6 @@ import { db } from "@calibra-facil/db";
 import {
   invitation,
   platformEventLog,
-  portalSession,
   portalVerification,
   session,
   verification,
@@ -49,10 +48,40 @@ function sessionRow(id: string, userId: string, active: string | null) {
   };
 }
 
-async function ids(table: typeof session | typeof portalSession) {
-  return (await db.select({ id: table.id }).from(table))
+async function removePortalStoresCreatedByLaterMigrations() {
+  await db.execute(
+    sql.raw(
+      'DROP TABLE IF EXISTS "portal_session", "portal_verification" CASCADE',
+    ),
+  );
+}
+
+async function labSessionIds() {
+  return (await db.select({ id: session.id }).from(session))
     .map((row) => row.id)
     .toSorted();
+}
+
+async function portalSessionIds() {
+  const rows = await db.execute(
+    sql.raw('SELECT "id" FROM "portal_session" ORDER BY "id"'),
+  );
+  return [...rows].map((row) => String(row.id));
+}
+
+async function portalSessionRow(id: string) {
+  const rows = await db.execute(
+    sql`SELECT "token", "user_id", "active_organization_id", "expires_at"::text AS "expires_at" FROM "portal_session" WHERE "id" = ${id}`,
+  );
+  const [row] = [...rows];
+  return row
+    ? {
+        token: row.token,
+        userId: row.user_id,
+        activeOrganizationId: row.active_organization_id,
+        expiresAt: row.expires_at,
+      }
+    : undefined;
 }
 
 describe("migration 0162: the portal's sessions and sign-in tokens move to their own store", () => {
@@ -68,6 +97,7 @@ describe("migration 0162: the portal's sessions and sign-in tokens move to their
     await seedMember("client-m", "customer", NOW, "client_user");
     await seedMember("lab-m", "both", NOW, "technician");
     await seedMember("client-m", "both", NOW, "client_user");
+    await removePortalStoresCreatedByLaterMigrations();
   });
 
   it("moves each open session by the surface that created it, signing nobody out", async () => {
@@ -103,26 +133,22 @@ describe("migration 0162: the portal's sessions and sign-in tokens move to their
 
     await runMigration();
 
-    expect(await ids(session)).toEqual([
+    expect(await labSessionIds()).toEqual([
       "both-no-org",
       "lab-by-membership",
       "lab-by-org",
       "lab-logged",
     ]);
-    expect(await ids(portalSession)).toEqual([
+    expect(await portalSessionIds()).toEqual([
       "portal-by-membership",
       "portal-by-org",
       "portal-logged",
     ]);
-    const [moved] = await db
-      .select()
-      .from(portalSession)
-      .where(sql`${portalSession.id} = 'portal-by-org'`);
-    expect(moved).toMatchObject({
+    expect(await portalSessionRow("portal-by-org")).toEqual({
       token: "token-portal-by-org",
       userId: "customer",
       activeOrganizationId: "client-m",
-      expiresAt: FUTURE,
+      expiresAt: "2099-01-01 00:00:00",
     });
   });
 
@@ -176,7 +202,7 @@ describe("migration 0162: the portal's sessions and sign-in tokens move to their
       .values(sessionRow("portal-by-org", "customer", "client-m"));
     await runMigration();
     await runMigration();
-    expect(await ids(portalSession)).toEqual(["portal-by-org"]);
-    expect(await ids(session)).toEqual([]);
+    expect(await portalSessionIds()).toEqual(["portal-by-org"]);
+    expect(await labSessionIds()).toEqual([]);
   });
 });

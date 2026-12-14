@@ -116,7 +116,7 @@ describe("portal engagement endpoints: real responses honor the contract schemas
     await withStatusRepair((tx) =>
       tx.insert(notification).values({
         recipientUserId: ctx.portalUserId,
-        organizationId: ctx.clientOrgId,
+        organizationId: ctx.labOrgId,
         type: "CERTIFICATE_READY",
         title: "Certificado disponível",
         message: "O certificado está disponível.",
