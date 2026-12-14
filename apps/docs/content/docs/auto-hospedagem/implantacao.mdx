@@ -168,6 +168,7 @@ A API serve suas tarefas agendadas em `/api/cron/<tarefa>`, protegidas por
 | `queue-backstop`             | `*/30 * * * *` | Recupera tarefas da fila abandonadas e certificados presos em geração |
 | `automatic-send`             | `*/5 * * * *`  | Envio automático após o certificado aprovado                         |
 | `spc-recompute`              | `0 3 * * *`    | Recalcula as cartas de controle                                      |
+| `portal-domain-reverify`     | `15 3 * * *`   | Confere de novo os domínios próprios do portal; desativa o que está sem o registro TXT há 3 dias |
 | `email-domain-health`        | `30 3 * * *`   | Confere os domínios de envio dos laboratórios                        |
 | `approval-effects-reconcile` | `45 3 * * *`   | Completa efeitos de aprovações dos últimos 30 dias que ficaram faltando |
 | `sync-change-log-purge`      | `15 4 * * *`   | Limpa o log de mudanças do desktop                                   |

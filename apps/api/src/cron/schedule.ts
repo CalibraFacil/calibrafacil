@@ -9,6 +9,7 @@ export const CRON_SCHEDULE = {
   "queue-backstop": { schedule: "*/30 * * * *", leaseSeconds: 120 },
   "spc-recompute": { schedule: "0 3 * * *", leaseSeconds: 120 },
   "email-domain-health": { schedule: "30 3 * * *", leaseSeconds: 120 },
+  "portal-domain-reverify": { schedule: "15 3 * * *", leaseSeconds: 300 },
   "certificate-drift": { schedule: "0 6 * * *", leaseSeconds: 300 },
   "records-purge": { schedule: "0 5 * * 0", leaseSeconds: 300 },
   "sync-change-log-purge": { schedule: "15 4 * * *", leaseSeconds: 300 },
