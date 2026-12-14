@@ -259,7 +259,7 @@ export const serviceOrder = pgTable(
     inmetroRepairMarkNotes: text("inmetro_repair_mark_notes"),
     invoiceRemittanceNumber: text("invoice_remittance_number"),
     invoiceRemittanceKey: text("invoice_remittance_key"),
-    invoiceRemittanceIssuedAt: timestamp("invoice_remittance_issued_at"),
+    invoiceRemittanceIssuedAt: calendarDate("invoice_remittance_issued_at"),
     carrierName: text("carrier_name"),
     carrierDocument: text("carrier_document"),
     thirdPartyName: text("third_party_name"),

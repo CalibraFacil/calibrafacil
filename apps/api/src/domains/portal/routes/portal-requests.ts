@@ -104,6 +104,8 @@ mount(
       };
     }
 
+    // Scope by customerId alone: in group mode requests carry the branch
+    // authOrg, not the active (group) org.
     const conditions = [
       inArray(calibrationRequest.customerId, scope.customerIds),
     ];
@@ -238,6 +240,7 @@ mount(
 
       const items = await getRequestItems(o, [request.id]);
 
+      // On-site: the visit scheduled when the lab converted this request (if any).
       const [visit] = await o
         .select({
           status: calibrationVisit.status,
@@ -319,12 +322,15 @@ portalRequestsRouter.post(
       labZone,
     );
 
+    // Remittance details only apply when shipping via a carrier; drop them
+    // otherwise so a later toggle to drop-off can't leave stale invoice data.
     const isCarrier = input.deliveryMethod === "carrier";
-    const invoiceRemittanceIssuedAt =
-      isCarrier && input.invoiceRemittanceIssuedAt
-        ? new Date(input.invoiceRemittanceIssuedAt)
-        : null;
+    const invoiceRemittanceIssuedAt = isCarrier
+      ? calendarDateFromInput(input.invoiceRemittanceIssuedAt, labZone)
+      : null;
 
+    // On-site visit fields only apply to "onsite"; default the address to the
+    // customer's registered address when the form didn't override it.
     const isOnsite = input.deliveryMethod === "onsite";
     const onsiteAddress = isOnsite
       ? (input.onsiteAddress ?? linkedCustomer.address ?? null)
@@ -409,6 +415,15 @@ portalRequestsRouter.post(
   },
 );
 
+// =========================================================================
+// POST /batch - Consolidated (cross-unit) recall
+// =========================================================================
+// Accepts a selection that may span several branch customers and/or lab
+// units (the group cockpit) and atomically splits it into one calibration
+// request per (branch customer, lab unit) — the existing single-request
+// invariant. Each request carries the BRANCH's authOrganizationId, so the
+// lab side handles them exactly like a per-unit request. All-or-nothing.
+// =========================================================================
 mount(
   portalRequestsRouter,
   PREFIX,
@@ -456,6 +471,7 @@ mount(
       );
     }
 
+    // Group by (branch customer, lab unit).
     type RequestGroup = {
       customerId: number;
       unitId: number;
@@ -486,10 +502,11 @@ mount(
       labZone,
     );
     const isCarrier = input.deliveryMethod === "carrier";
-    const invoiceRemittanceIssuedAt =
-      isCarrier && input.invoiceRemittanceIssuedAt
-        ? new Date(input.invoiceRemittanceIssuedAt)
-        : null;
+    const invoiceRemittanceIssuedAt = isCarrier
+      ? calendarDateFromInput(input.invoiceRemittanceIssuedAt, labZone)
+      : null;
+    // On-site visit fields only apply to "onsite". A batch carries a single
+    // visit address from the form (one trip), applied to each group's request.
     const isOnsite = input.deliveryMethod === "onsite";
     const onsiteAddress = isOnsite ? (input.onsiteAddress ?? null) : null;
     const preferredVisitDate = isOnsite
@@ -500,6 +517,7 @@ mount(
       scope.labOrganizationId,
       requestActor(c),
       async (ctx) => {
+        // Lock every (customer, asset) pair, globally ordered for deadlock safety.
         const lockPairs = assets
           .map((item) => ({ customerId: item.customerId, assetId: item.id }))
           .sort(
@@ -511,6 +529,7 @@ mount(
           await ctx.o.advisoryXactLock(pair.customerId, pair.assetId);
         }
 
+        // All-or-nothing dedup across the whole batch.
         const existingItems = await ctx.o
           .select({ assetId: calibrationRequestItem.assetId })
           .from(calibrationRequestItem)

@@ -22,7 +22,6 @@ import {
   DESKTOP_SERVICE_ORDER_NULLABLE_KEYS,
   stripDesktopNullEntries,
 } from "./desktop-schemas";
-import { parseSyncDate } from "./snapshot-parsers";
 
 export async function applyCreateLocalServiceOrderIntake(
   input: ApplyDesktopSyncEventInput,
@@ -151,8 +150,9 @@ export async function applyCreateLocalServiceOrderIntake(
         inmetroRepairMarkNumber: values.inmetroRepairMarkNumber ?? null,
         invoiceRemittanceNumber: values.invoiceRemittanceNumber ?? null,
         invoiceRemittanceKey: values.invoiceRemittanceKey ?? null,
-        invoiceRemittanceIssuedAt: parseSyncDate(
+        invoiceRemittanceIssuedAt: calendarDateFromInput(
           values.invoiceRemittanceIssuedAt,
+          memberTimeZone(input.memberData),
         ),
         carrierName: values.carrierName ?? null,
         carrierDocument: values.carrierDocument ?? null,

@@ -133,6 +133,7 @@ export async function createServiceOrder(
     sourceServiceOrderId: values.sourceServiceOrderId,
   });
 
+  const labZone = await readLabTimeZone(ctx.o, ctx.org);
   const created = await createInitialServiceOrderRecords(
     {
       organizationId: ctx.org,
@@ -160,7 +161,10 @@ export async function createServiceOrder(
         inmetroRepairMarkNumber: values.inmetroRepairMarkNumber ?? null,
         invoiceRemittanceNumber: values.invoiceRemittanceNumber ?? null,
         invoiceRemittanceKey: values.invoiceRemittanceKey ?? null,
-        invoiceRemittanceIssuedAt: parseDate(values.invoiceRemittanceIssuedAt),
+        invoiceRemittanceIssuedAt: calendarDateFromInput(
+          values.invoiceRemittanceIssuedAt,
+          labZone,
+        ),
         carrierName: values.carrierName ?? null,
         carrierDocument: values.carrierDocument ?? null,
         thirdPartyName: values.thirdPartyName ?? null,
@@ -170,10 +174,7 @@ export async function createServiceOrder(
         internalNotes: values.internalNotes ?? null,
         clientVisibleNotes: values.clientVisibleNotes ?? null,
         evaluationFeeCents: values.evaluationFeeCents,
-        warrantyUntil: calendarDateFromInput(
-          values.warrantyUntil,
-          await readLabTimeZone(ctx.o, ctx.org),
-        ),
+        warrantyUntil: calendarDateFromInput(values.warrantyUntil, labZone),
         warrantyTerms: values.warrantyTerms ?? null,
         serviceStartedAt: parseDate(values.serviceStartedAt),
       },
@@ -307,6 +308,7 @@ export async function updateServiceOrder(
         : values.sourceServiceOrderId,
   });
 
+  const labZone = await readLabTimeZone(ctx.o, ctx.org);
   const statusChange =
     values.status && values.status !== existing.status ? values.status : null;
   if (
@@ -322,11 +324,11 @@ export async function updateServiceOrder(
       ...values,
       invoiceRemittanceIssuedAt:
         "invoiceRemittanceIssuedAt" in values
-          ? parseDate(values.invoiceRemittanceIssuedAt)
+          ? calendarDateFromInput(values.invoiceRemittanceIssuedAt, labZone)
           : existing.invoiceRemittanceIssuedAt,
       warrantyUntil:
         "warrantyUntil" in values
-          ? parseDate(values.warrantyUntil)
+          ? calendarDateFromInput(values.warrantyUntil, labZone)
           : existing.warrantyUntil,
       serviceStartedAt:
         "serviceStartedAt" in values

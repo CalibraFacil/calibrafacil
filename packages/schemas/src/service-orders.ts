@@ -68,7 +68,7 @@ const ServiceOrderInputBaseSchema = z.object({
   inmetroRepairMarkNumber: z.string().trim().max(120).optional().nullable(),
   invoiceRemittanceNumber: z.string().trim().max(120).optional().nullable(),
   invoiceRemittanceKey: z.string().trim().max(80).optional().nullable(),
-  invoiceRemittanceIssuedAt: z.string().datetime().optional().nullable(),
+  invoiceRemittanceIssuedAt: calendarDayInputSchema.optional().nullable(),
   carrierName: z.string().trim().max(200).optional().nullable(),
   carrierDocument: z.string().trim().max(80).optional().nullable(),
   thirdPartyName: z.string().trim().max(200).optional().nullable(),

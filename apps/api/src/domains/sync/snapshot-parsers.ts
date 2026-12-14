@@ -152,7 +152,3 @@ export function getJobStatus(row: Record<string, unknown>, key: string) {
 
   return null;
 }
-
-export function parseSyncDate(value: string | null | undefined) {
-  return value ? new Date(value) : null;
-}
