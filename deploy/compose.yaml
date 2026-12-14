@@ -212,7 +212,7 @@ services:
       start_period: 10s
 
   s3:
-    image: versity/versitygw:v1.11.0
+    image: versity/versitygw:v1.12.0
     restart: unless-stopped
     logging: *logging
     mem_limit: ${MEM_LIMIT_S3:-512m}
@@ -230,7 +230,7 @@ services:
       - s3-data:/data
 
   gotenberg:
-    image: gotenberg/gotenberg:9.12.0
+    image: gotenberg/gotenberg:9.13.0
     restart: unless-stopped
     logging: *logging
     mem_limit: ${MEM_LIMIT_GOTENBERG:-1536m}
