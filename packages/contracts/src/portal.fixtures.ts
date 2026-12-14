@@ -30,16 +30,18 @@ import type {
 } from "./portal-engagement";
 import type {
   PortalAssetDetail,
-  PortalBrandingResponse,
   PortalCalendarResponse,
   PortalFleetAsset,
   PortalFleetAssetsResponse,
   PortalIntervalInsight,
-  PortalAccessesResponse,
   PortalInvitationSummary,
   PortalUnitsResponse,
   PortalUnitsSummaryResponse,
 } from "./portal-fleet";
+import type {
+  PortalAccessesResponse,
+  PortalBrandingResponse,
+} from "./portal-shell";
 import type {
   PortalDriftSeriesResponse,
   PortalFleetAnalyticsResponse,

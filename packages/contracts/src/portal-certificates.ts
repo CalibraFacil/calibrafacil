@@ -1,7 +1,5 @@
-import {
-  CERTIFICATE_LIFECYCLE_STATUS,
-  CertificateLanguageSchema,
-} from "@calibra-facil/schemas";
+import { CERTIFICATE_LIFECYCLE_STATUS } from "@calibra-facil/schemas/certificate-lifecycle";
+import { CertificateLanguageSchema } from "@calibra-facil/schemas/certificate-language";
 import { z } from "zod";
 
 import {

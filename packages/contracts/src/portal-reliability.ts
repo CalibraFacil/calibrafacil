@@ -1,5 +1,5 @@
-import { AssetOotImpactDecisionSchema } from "@calibra-facil/schemas";
-import { ASSET_OOT_EVENT_STATUSES } from "@calibra-facil/schemas/machines";
+import { AssetOotImpactDecisionSchema } from "@calibra-facil/schemas/portal-fleet";
+import { ASSET_OOT_EVENT_STATUSES } from "@calibra-facil/schemas/machines/quality";
 import { z } from "zod";
 
 import { nullableNumber, nullableString } from "./common";
