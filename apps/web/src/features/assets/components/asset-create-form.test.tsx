@@ -61,6 +61,7 @@ vi.mock('@/features/assets/queries', () => ({
     isLoading: false,
   }),
   useLegalMetrologyRegulationsData: () => ({ data: [] }),
+  useInstrumentCatalogSearch: () => ({ data: [], isFetching: false }),
 }))
 
 type NativeSelectProps = {

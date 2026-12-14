@@ -42,6 +42,7 @@ export type AssetFormData = {
   name: string
   manufacturer: string
   model: string
+  modelId?: string | null
   serialNumber: string
   tag: string
   status: AssetStatus
@@ -492,6 +493,7 @@ export function parseAssetForm(
     ...(regulatedInterval ? { regulatedInterval } : {}),
     ...(manufacturer ? { manufacturer } : {}),
     ...(model ? { model } : {}),
+    ...(data.modelId ? { modelId: data.modelId } : {}),
     ...(lastCalibrationDate ? { lastCalibrationDate } : {}),
     ...(installedAt ? { installedAt } : {}),
     ...(comments ? { comments } : {}),
@@ -606,6 +608,7 @@ export function parseAssetEditForm(
     ...(regulatedInterval ? { regulatedInterval } : {}),
     ...(manufacturer ? { manufacturer } : {}),
     ...(model ? { model } : {}),
+    ...(data.modelId === undefined ? {} : { modelId: data.modelId }),
     ...(lastCalibrationDate ? { lastCalibrationDate } : {}),
     ...(installedAt ? { installedAt } : {}),
     ...(comments ? { comments } : {}),
