@@ -75,7 +75,7 @@ export type NfseDpsReadingEnv = {
   NFSE_DPS_EMPTY_IBSCBS_GROUP?: string;
 };
 
-export function dpsReadingsAt(
+function dpsReadingsAt(
   env: NfseDpsReadingEnv,
   issuedAt: Date,
 ): DpsReadings {
@@ -614,7 +614,7 @@ function dpsInputFromDraft(
   };
 }
 
-export function draftAddsIbsCbsToTotal(draft: NfseDpsDraft): boolean {
+function draftAddsIbsCbsToTotal(draft: NfseDpsDraft): boolean {
   return (
     draft.ibsCbs !== null &&
     draft.provider.simplesOption === "me_epp" &&
