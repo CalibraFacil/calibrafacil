@@ -33,6 +33,7 @@ import {
   materialToQuoteItemPatch,
   quoteDraftItemFromApiItem,
   quoteItemLineTotal,
+  quoteDraftTotals,
   quoteItemsTotal,
   quoteItemTypeChangePatch,
   serviceOrderActionErrorMessage,
@@ -41,6 +42,21 @@ import {
   stageStateLabel,
   toApiItems,
 } from './detail-model'
+
+const draftLine = (
+  id: string,
+  type: 'service' | 'part',
+  unitPrice: string,
+  optional = false,
+) => ({
+  id,
+  type,
+  description: `Item ${id}`,
+  quantity: '1',
+  unit: 'un',
+  unitPrice,
+  optional,
+})
 
 describe('service order communications (#343)', () => {
   it('labels communication event keys in pt-BR', () => {
@@ -138,6 +154,7 @@ describe('service order detail model', () => {
       unit: 'un',
       unitPrice: '',
       materialId: null,
+      optional: false,
     })
 
     expect(
@@ -184,6 +201,7 @@ describe('service order detail model', () => {
         taxable: true,
         warrantyCovered: false,
         materialId: null,
+        optional: false,
       },
     ])
 
@@ -260,6 +278,7 @@ describe('service order detail model', () => {
       unit: 'pç',
       unitPrice: '1.234,56',
       materialId: 91,
+      optional: false,
     })
     expect(toApiItems([draftWithMaterial])[0].materialId).toBe(91)
 
@@ -285,7 +304,37 @@ describe('service order detail model', () => {
     expect(quoteItemTypeChangePatch('freight')).toEqual({
       type: 'freight',
       materialId: null,
+      optional: false,
     })
+  })
+
+  it('keeps a quote line optional only for parts, services and external services', () => {
+    expect(quoteItemTypeChangePatch('external_service')).toEqual({
+      type: 'external_service',
+      materialId: null,
+    })
+    expect(quoteItemTypeChangePatch('discount')).toMatchObject({
+      optional: false,
+    })
+  })
+
+  it('totals a draft without its optional lines and refuses a quote of optionals only', () => {
+    expect(
+      quoteDraftTotals([
+        draftLine('a', 'service', '100,00'),
+        draftLine('b', 'part', '30,00', true),
+        draftLine('c', 'part', '20,00', true),
+      ]),
+    ).toEqual({ totalCents: 10000, optionalCents: 5000, optionalCount: 2 })
+    expect(() => toApiItems([draftLine('b', 'part', '30,00', true)])).toThrow(
+      'Deixe ao menos um item obrigatório',
+    )
+    expect(
+      toApiItems([
+        draftLine('a', 'service', '100,00'),
+        draftLine('b', 'part', '30,00', true),
+      ]).map((item) => item.optional),
+    ).toEqual([false, true])
   })
 
   it('REQ-SOPICK-002: builds a quote-item prefill patch from a selected material', () => {

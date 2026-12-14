@@ -1,3 +1,4 @@
+import { acceptedQuoteItems } from '@calibra-facil/shared/quote-optionals'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -40,18 +41,19 @@ import {
   formatDateTime,
   getPublicUrl,
   initialWorkflowTab,
-  ITEM_TYPE_LABELS,
   materialToQuoteItemPatch,
   money,
   quoteDraftItemFromApiItem,
-  quoteItemsTotal,
+  quoteDraftTotals,
   quoteItemTypeChangePatch,
   RECOMMENDED_ACTION_LABELS,
   serviceOrderActionErrorMessage,
   serviceOrderFinancialStatusSummary,
+  serviceToQuoteItemPatch,
   toApiItems,
   type MaterialOption,
   type QuoteDraftItem,
+  type ServiceCatalogOption,
 } from '@/features/service-orders/detail-model'
 import {
   isServiceStartDirty,
@@ -61,6 +63,14 @@ import {
   type ServiceStartDraft,
 } from '@/features/service-orders/forms'
 import { QuoteItemsTable } from '@/features/service-orders/components/quote-items-table'
+import {
+  QuoteVersionDetails,
+  quoteHeadlineCents,
+} from '@/features/service-orders/components/quote-version-details'
+import {
+  QuoteManualApprovalDialog,
+  type QuoteManualApprovalValues,
+} from '@/features/service-orders/components/quote-manual-approval-dialog'
 import {
   ServiceOrderProperties,
   ServiceOrderRecordHeader,
@@ -486,6 +496,15 @@ function ServiceOrderDetailContent({
     'materials',
     'list',
   )
+  const approveQuoteManuallyAvailability = useOperationAvailability(
+    'serviceOrders',
+    'approveQuoteManually',
+    orderTarget,
+  )
+  const serviceCatalogAvailability = useOperationAvailability(
+    'services',
+    'list',
+  )
 
   const latestEvaluation = order.evaluations[0]
   const latestQuote = order.quotes[0]
@@ -578,7 +597,7 @@ function ServiceOrderDetailContent({
     order.inmetroRepairMarkNotes ||
     order.inmetroRepairMarkAppliedAt,
   )
-  const quoteTotal = useMemo(() => quoteItemsTotal(quoteItems), [quoteItems])
+  const quoteTotals = useMemo(() => quoteDraftTotals(quoteItems), [quoteItems])
   const stageAffordances = useMemo(
     () => buildServiceOrderStageAffordances(order),
     [order],
@@ -701,6 +720,34 @@ function ServiceOrderDetailContent({
     },
   })
 
+  const [manualApprovalQuoteId, setManualApprovalQuoteId] = useState<
+    number | null
+  >(null)
+  const manualApprovalQuote =
+    order.quotes.find(
+      (quote) => quote.id === manualApprovalQuoteId && quote.status === 'sent',
+    ) ?? null
+  const approveQuoteManually = useMutation({
+    mutationFn: async (input: {
+      quoteId: number
+      values: QuoteManualApprovalValues
+    }) =>
+      calibraApi.serviceOrders.approveQuoteManually({
+        params: { id, quoteId: input.quoteId },
+        body: input.values,
+      }),
+    onSuccess: () => {
+      setManualApprovalQuoteId(null)
+      toast.success(t`Aprovação do cliente registrada`)
+      queryClient.invalidateQueries({
+        queryKey: serviceOrderKeys.detail(publicId),
+      })
+    },
+    onError: (error) => {
+      reportActionError(error, t`Erro ao registrar a aprovação do orçamento`)
+    },
+  })
+
   const sendQuote = useMutation({
     mutationFn: async (quoteId: number) => {
       return calibraApi.serviceOrders.sendQuote({
@@ -749,7 +796,13 @@ function ServiceOrderDetailContent({
           technicalNotes: executionTechnicalNotes || null,
           calibrationRequiredAfterRepair: executionRequiresCalibration,
           result: executionResult,
-          items: approvedQuote?.items.map((item) => ({
+          items: (approvedQuote
+            ? acceptedQuoteItems(
+                approvedQuote.items,
+                approvedQuote.approvedOptionalItemIds ?? [],
+              )
+            : undefined
+          )?.map((item) => ({
             type: item.type,
             description: item.description,
             quantity: item.quantity,
@@ -929,6 +982,13 @@ function ServiceOrderDetailContent({
 
   function selectQuoteItemMaterial(itemId: string, material: MaterialOption) {
     updateQuoteItem(itemId, materialToQuoteItemPatch(material, order.currency))
+  }
+
+  function selectQuoteItemService(
+    itemId: string,
+    service: ServiceCatalogOption,
+  ) {
+    updateQuoteItem(itemId, serviceToQuoteItemPatch(service, order.currency))
   }
 
   function clearQuoteItemMaterial(itemId: string) {
@@ -1433,9 +1493,14 @@ function ServiceOrderDetailContent({
                     <div className="flex flex-col gap-4">
                       <QuoteItemsTable
                         items={quoteItems}
-                        total={quoteTotal}
+                        totals={quoteTotals}
                         currency={order.currency}
                         catalogAvailable={materialCatalogAvailability.available}
+                        serviceCatalogAvailable={
+                          serviceCatalogAvailability.available
+                        }
+                        assetTypeName={order.assetSnapshot?.assetType ?? null}
+                        onSelectService={selectQuoteItemService}
                         onChange={updateQuoteItem}
                         onChangeType={changeQuoteItemType}
                         onRemove={removeQuoteItem}
@@ -1563,6 +1628,24 @@ function ServiceOrderDetailContent({
                     ) : null
                   }
                 >
+                  {manualApprovalQuote ? (
+                    <QuoteManualApprovalDialog
+                      key={manualApprovalQuote.id}
+                      open
+                      onOpenChange={(open) => {
+                        if (!open) setManualApprovalQuoteId(null)
+                      }}
+                      quote={manualApprovalQuote}
+                      currency={order.currency}
+                      pending={approveQuoteManually.isPending}
+                      onConfirm={(values) =>
+                        approveQuoteManually.mutate({
+                          quoteId: manualApprovalQuote.id,
+                          values,
+                        })
+                      }
+                    />
+                  ) : null}
                   {order.quotes.length ? (
                     <Card
                       render={<ul aria-label={t`Versões do orçamento`} />}
@@ -1583,34 +1666,32 @@ function ServiceOrderDetailContent({
                               />
                             </div>
                             <span className="font-semibold text-sm tabular-nums">
-                              {money(quote.totalCents, order.currency)}
+                              {money(quoteHeadlineCents(quote), order.currency)}
                             </span>
                           </div>
-                          {quote.items.length ? (
-                            <ul className="flex flex-col gap-1">
-                              {quote.items.map((item) => (
-                                <li
-                                  key={item.id}
-                                  className="flex items-start justify-between gap-3 text-xs"
-                                >
-                                  <span className="text-pretty text-muted-foreground">
-                                    <span className="text-foreground">
-                                      {item.description}
-                                    </span>{' '}
-                                    · {ITEM_TYPE_LABELS[item.type]} ·{' '}
-                                    <span className="tabular-nums">
-                                      {item.quantity} {item.unit}
-                                    </span>
-                                  </span>
-                                  <span className="shrink-0 tabular-nums">
-                                    {money(
-                                      item.totalPriceCents,
-                                      order.currency,
-                                    )}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
+                          <QuoteVersionDetails
+                            quote={quote}
+                            currency={order.currency}
+                          />
+                          {quote.status === 'sent' ? (
+                            <ActionAvailabilityGate
+                              availability={approveQuoteManuallyAvailability}
+                            >
+                              {({ disabled }) => (
+                                <div>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                      setManualApprovalQuoteId(quote.id)
+                                    }
+                                    disabled={disabled}
+                                  >
+                                    {t`Registrar aprovação do cliente`}
+                                  </Button>
+                                </div>
+                              )}
+                            </ActionAvailabilityGate>
                           ) : null}
                           {quote.deliveryEstimate || quote.paymentTerms ? (
                             <p className="text-pretty text-muted-foreground text-xs">

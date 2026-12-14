@@ -35,6 +35,10 @@ vi.mock('@/features/service-orders/queries', () => ({
     data: { data: [] },
     isLoading: false,
   }),
+  useServiceOrderServicesData: () => ({
+    data: { data: [] },
+    isLoading: false,
+  }),
   useServiceOrderCommunicationsData: () => ({
     data: { data: mailMock.current },
     isPending: false,

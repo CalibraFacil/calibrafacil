@@ -27,6 +27,7 @@ import { serviceOrderKeys } from '@/features/service-orders/keys'
 import { customerKeys } from '@/features/customers/keys'
 import { assetKeys } from '@/features/assets/keys'
 import { materialKeys } from '@/features/materials/keys'
+import { serviceKeys } from '@/features/services/keys'
 
 export const SERVICE_ORDERS_LIST_LIMIT = 25
 
@@ -259,6 +260,23 @@ export function serviceOrderMaterialsQueryOptions(search = '') {
 
 export function useServiceOrderMaterialsData(search = '') {
   return useQuery(serviceOrderMaterialsQueryOptions(search))
+}
+
+const SERVICE_ORDER_SERVICE_PICKER_LIMIT = 50
+
+export function useServiceOrderServicesData(search = '') {
+  return useQuery({
+    queryKey: serviceKeys.serviceOrderPicker(search),
+    queryFn: () =>
+      calibraApi.services.list({
+        query: {
+          page: 1,
+          limit: SERVICE_ORDER_SERVICE_PICKER_LIMIT,
+          query: search.trim() || undefined,
+          isActive: true,
+        },
+      }),
+  })
 }
 
 export async function getServiceOrderIntakeDocumentUrl(id: string) {
