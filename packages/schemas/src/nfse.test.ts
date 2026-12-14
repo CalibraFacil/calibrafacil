@@ -7,6 +7,10 @@ import {
   evaluateNfseProfile,
   lc116ItemOf,
   serviceCanBeInvoiced,
+  nfseCompetenceRequiresIbsCbs,
+  nfseIbsCbsAddsToTotal,
+  nfseIbsCbsGaps,
+  simplesActivityMismatch,
 } from "./nfse";
 
 const LAB_CNPJ = "11.222.333/0001-81";
@@ -254,7 +258,11 @@ describe("service fiscal code input", () => {
   });
 
   it("caps the ISS rate at 5% (LC 116 art. 8)", () => {
-    const valid = { nationalTaxCode: "140101", issRetention: "not_retained" };
+    const valid = {
+      nationalTaxCode: "140101",
+      nbsCode: "120018200",
+      issRetention: "not_retained",
+    };
     expect(
       ServiceFiscalCodeInputSchema.safeParse({ ...valid, issRateBps: 500 })
         .success,
@@ -263,6 +271,85 @@ describe("service fiscal code input", () => {
       ServiceFiscalCodeInputSchema.safeParse({ ...valid, issRateBps: 501 })
         .success,
     ).toBe(false);
+  });
+
+  it("requires the NBS, and checks the IBS/CBS codes only when they are given", () => {
+    const valid = {
+      nationalTaxCode: "170901",
+      nbsCode: "114044200",
+      issRetention: "not_retained",
+    };
+    expect(
+      ServiceFiscalCodeInputSchema.safeParse({ ...valid, nbsCode: undefined })
+        .success,
+    ).toBe(false);
+    const kept = ServiceFiscalCodeInputSchema.parse(valid);
+    expect(kept.ibsCbsCst).toBeUndefined();
+    expect(kept.simplesActivityCode).toBeUndefined();
+    expect(
+      ServiceFiscalCodeInputSchema.parse({
+        ...valid,
+        simplesActivityCode: "09",
+        ibsCbsOperationAtLab: "05.01.01",
+        ibsCbsCst: "000",
+        ibsCbsClassCode: "000001",
+      }),
+    ).toMatchObject({
+      simplesActivityCode: "09",
+      ibsCbsOperationAtLab: "050101",
+      ibsCbsCst: "000",
+      ibsCbsClassCode: "000001",
+    });
+    for (const wrong of [
+      { ibsCbsCst: "000", ibsCbsClassCode: "200001" },
+      { ibsCbsCst: "000", ibsCbsClassCode: null },
+      { ibsCbsOperationOnSite: "5010" },
+      { simplesActivityCode: "10" },
+      { simplesActivityCode: "11" },
+    ]) {
+      expect(
+        ServiceFiscalCodeInputSchema.safeParse({ ...valid, ...wrong }).success,
+        JSON.stringify(wrong),
+      ).toBe(false);
+    }
+    expect(simplesActivityMismatch("160101", "10")).toBeNull();
+    expect(simplesActivityMismatch("160101", "09")).not.toBeNull();
+    expect(simplesActivityMismatch("070201", "13")).toBeNull();
+  });
+
+  it("the IBS/CBS regime belongs to an ME/EPP, and only regimes 2 and 3 add to the note's total", () => {
+    expect(nfseIbsCbsAddsToTotal("inside_simples")).toBe(false);
+    expect(nfseIbsCbsAddsToTotal("cbs_inside_ibs_regular")).toBe(true);
+    expect(nfseIbsCbsAddsToTotal("outside_simples")).toBe(true);
+    expect(nfseIbsCbsAddsToTotal(null)).toBe(false);
+  });
+
+  it("names what a 2027 note lacks, for the place of the service", () => {
+    const codes = {
+      nbsCode: "114044200",
+      simplesActivityCode: null,
+      ibsCbsOperationAtLab: "050101",
+      ibsCbsOperationOnSite: null,
+      ibsCbsCst: "000",
+      ibsCbsClassCode: "000001",
+    };
+    const gaps = (servicePlace: "provider" | "customer", simples: boolean) =>
+      nfseIbsCbsGaps({
+        simplesOption: "me_epp",
+        ibsCbsSimplesRegime: null,
+        codes,
+        servicePlace,
+        declaresGroup: true,
+        declaresSimplesFields: simples,
+      });
+    expect(gaps("provider", false)).toEqual([]);
+    expect(gaps("customer", false)).toEqual(["operation"]);
+    expect(gaps("provider", true)).toEqual([
+      "simples_regime",
+      "simples_activity",
+    ]);
+    expect(nfseCompetenceRequiresIbsCbs("2026-12-31")).toBe(false);
+    expect(nfseCompetenceRequiresIbsCbs("2027-01-01")).toBe(true);
   });
 
   it("reads the LC 116 item off the national code and never off anything else", () => {
