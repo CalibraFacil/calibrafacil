@@ -81,7 +81,11 @@ import type {
   AssetTypesResponse,
   CnpjLookupResult,
   DashboardJob,
+  DashboardRequestProgress,
+  DashboardRequestProgressData,
   DashboardStats,
+  DashboardWorkload,
+  DashboardWorkloadTechnician,
   MySignatureResponse,
   SignatureUploadResponse,
   UpdateCertificateNumberingProfileResponse,
@@ -246,7 +250,14 @@ export type {
 };
 
 export type DashboardJobStatus = JobStatus;
-export type { DashboardJob, DashboardStats };
+export type {
+  DashboardJob,
+  DashboardRequestProgress,
+  DashboardRequestProgressData,
+  DashboardStats,
+  DashboardWorkload,
+  DashboardWorkloadTechnician,
+};
 
 export type DashboardUnitsResponse = UnitsContext;
 export type { UnitsApi };

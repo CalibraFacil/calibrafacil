@@ -47,6 +47,7 @@ import {
   or,
 } from "drizzle-orm";
 import { getDashboardWindows } from "../dashboard-windows";
+import { loadRequestProgress, loadWorkload } from "../dashboard-workload";
 import { capaOverdueCondition } from "../../../lib/capa-overdue";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
@@ -544,3 +545,31 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
     }
   });
 });
+
+mount(dashboardRouter, PREFIX, dashboardEndpoints.getWorkload, async (c) => {
+  const member = c.get("member");
+  return orgDb(member.organizationId).transaction((o) =>
+    loadWorkload(o, {
+      organizationId: member.organizationId,
+      unitCondition: buildUnitScopeCondition(calibrationJob.unitId, member),
+    }),
+  );
+});
+
+mount(
+  dashboardRouter,
+  PREFIX,
+  dashboardEndpoints.getRequestProgress,
+  async (c) => {
+    const member = c.get("member");
+    return orgDb(member.organizationId).transaction((o) =>
+      loadRequestProgress(o, {
+        organizationId: member.organizationId,
+        unitCondition: buildUnitScopeCondition(
+          calibrationRequest.unitId,
+          member,
+        ),
+      }),
+    );
+  },
+);
