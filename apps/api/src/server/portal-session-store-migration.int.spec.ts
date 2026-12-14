@@ -18,7 +18,7 @@ import {
 } from "../../test/integration/identity-fixtures";
 
 const MIGRATION = new URL(
-  "../../../../packages/db/drizzle/0160_portal_session_store.sql",
+  "../../../../packages/db/drizzle/0162_portal_session_store.sql",
   import.meta.url,
 );
 
@@ -55,7 +55,7 @@ async function ids(table: typeof session | typeof portalSession) {
     .toSorted();
 }
 
-describe("migration 0160: the portal's sessions and sign-in tokens move to their own store", () => {
+describe("migration 0162: the portal's sessions and sign-in tokens move to their own store", () => {
   beforeEach(async () => {
     await truncateAll();
     await seedLab("lab-m");
