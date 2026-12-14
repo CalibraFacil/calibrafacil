@@ -101,6 +101,22 @@ incluído. Montreal e Toronto usam `America/Toronto`; Manaus, `America/Manaus`; 
 `Europe/Lisbon`. Só proprietário e administrador mudam o fuso, e a mudança fica no registro de
 eventos da organização com o fuso anterior e o novo.
 
+![Campo Fuso horário do laboratório com a lista de fusos aberta em America/Toronto](./fuso-horario-lista.webp)
+
+Ao escolher outro fuso, a tela avisa o que muda antes de você salvar:
+
+![Fuso America/Toronto escolhido, com o aviso de que os horários passam a ser mostrados no novo fuso e nada registrado muda](./fuso-horario-mudanca.webp)
+
+Os mesmos momentos de uma calibração, lidos por um laboratório em São Paulo e por um em Montreal:
+
+![Atividade de uma calibração no horário de São Paulo: aprovada em 04/12/2026 às 11:58](./fuso-horario-datas-sao-paulo.webp)
+
+![A mesma atividade no horário de Montreal: aprovada em 04/12/2026 às 09:58](./fuso-horario-datas-montreal.webp)
+
+Uma data que você escolhe num campo de data (vencimento, validade, data de calibração) é gravada
+como esse dia, e não como um instante: ela aparece no mesmo dia em qualquer fuso, e um prazo passa a
+ser **vencido** à meia-noite do laboratório.
+
 Mudar o fuso **não reescreve nada**:
 
 - Um instante gravado (quando a calibração foi feita, quando o certificado foi aprovado) continua o
