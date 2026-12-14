@@ -42,6 +42,7 @@ const ServiceOrderQuoteJobMessageSchema = z.object({
   type: z.literal("SERVICE_ORDER_QUOTE"),
   serviceOrderId: id,
   quoteId: id.optional(),
+  variant: z.enum(["sent", "approved"]).optional(),
   userId,
 });
 

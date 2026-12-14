@@ -228,9 +228,9 @@ Depois da aprovação, **Versões do orçamento** marca cada opcional como **Opc
 ### O PDF do orçamento
 
 O PDF marca cada item opcional com **(opcional)**, mostra o código das peças do catálogo e traz o
-**Total sem opcionais** e a soma dos opcionais, fora do total. Depois da aprovação, o PDF é gerado
-de novo: cada opcional diz se foi aceito ou deixado de fora, e o total passa a ser **Aprovado, com os
-opcionais aceitos**.
+**Total sem opcionais** e a soma dos opcionais, fora do total. O PDF enviado ao cliente fica guardado
+como saiu, sem mudanças. A aprovação gera um segundo PDF, o do orçamento aprovado: nele cada opcional
+diz se foi aceito ou deixado de fora, e o total passa a ser **Aprovado, com os opcionais aceitos**.
 
 ![O PDF do orçamento enviado: os opcionais marcados, o código da célula de carga e o Total sem opcionais](./orcamento-opcionais-pdf-enviado.webp)
 
@@ -302,7 +302,7 @@ completas estão em [Pronto para faturar](../financeiro/pronto-para-faturar.mdx)
 | :----------------------------- | :------------------------------------------------------------------------------ |
 | **Comprovante de recebimento** | Gerado ao abrir a OS; os dados do instrumento ficam congelados nele.            |
 | **Etiqueta do instrumento**    | Gerada ao abrir a OS.                                                           |
-| **Orçamento** (PDF)            | Gerado a cada emissão, no formato que o cliente recebe, e de novo na aprovação. |
+| **Orçamento** (PDF)            | Gerado a cada emissão, no formato que o cliente recebe; a aprovação gera um segundo PDF, o aprovado. |
 | **Comprovante de entrega**     | Gerado a pedido, depois de registrar a entrega.                                 |
 
 Os documentos da OS são gerados em português, qualquer que seja o idioma da tela.

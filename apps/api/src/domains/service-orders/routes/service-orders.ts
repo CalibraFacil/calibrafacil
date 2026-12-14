@@ -138,6 +138,14 @@ const QuotePdfParamSchema = z.object({
     .transform((value) => Number.parseInt(value, 10))
     .pipe(z.number().int().positive()),
 });
+const ApprovedQuotePdfParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  quoteFile: z
+    .string()
+    .regex(/^[0-9]+-aprovado\.pdf$/)
+    .transform((value) => Number.parseInt(value, 10))
+    .pipe(z.number().int().positive()),
+});
 const TokenParamSchema = z.object({ token: z.string().trim().min(16) });
 
 function requestIp(c: ClientIpContext) {
@@ -604,6 +612,29 @@ serviceOrdersRouter.get(
       id,
       quoteId,
       member.organizationId,
+    );
+    if (!url) throw serviceOrderPdfUnavailable();
+    return c.json({ url });
+  },
+);
+
+serviceOrdersRouter.get(
+  "/:id/quotes/:quoteFile{[0-9]+-aprovado\\.pdf}",
+  ...withLabPermission({ service_order: ["read"] }),
+  zValidator("param", ApprovedQuotePdfParamSchema),
+  async (c) => {
+    const member = c.get("member");
+    const { id, quoteFile: quoteId } = c.req.valid("param");
+    const order = await orgDb(member.organizationId).transaction((o) =>
+      getScopedServiceOrder(id, member, o),
+    );
+    if (!order) throw serviceOrderNotFound();
+    const url = await getQuoteDocumentDownloadUrl(
+      c.env,
+      id,
+      quoteId,
+      member.organizationId,
+      "approved",
     );
     if (!url) throw serviceOrderPdfUnavailable();
     return c.json({ url });

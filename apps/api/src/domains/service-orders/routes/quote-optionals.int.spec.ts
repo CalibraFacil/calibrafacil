@@ -18,6 +18,7 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { loadApprovedQuotes } from "../../finance/order-billing-preview";
+import { enqueueBackgroundJob } from "../../../lib/background-jobs";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -193,6 +194,14 @@ async function approvedOrderCents(orderId: number) {
   return row?.totalApprovedCents;
 }
 
+const R2_ENV = {
+  R2_ACCOUNT_ID: "account",
+  R2_ACCESS_KEY_ID: "access-key",
+  R2_SECRET_ACCESS_KEY: "secret-key",
+  R2_BUCKET_NAME: "documents",
+  R2_MEDIA_BUCKET_NAME: "media",
+};
+
 describe("quote optionals (real DB)", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -348,5 +357,59 @@ describe("quote optionals (real DB)", () => {
         .set({ approvedOptionalItemIds: [world.cleaningId] })
         .where(quoteWhere),
     ).rejects.toThrow();
+  });
+  it("an approval asks for a separate approved PDF and leaves the sent one alone", async () => {
+    const lab = await seedLab("pdfs");
+    const world = await sentQuote(lab);
+    const quoteWhere = and(
+      eq(serviceOrderQuote.id, world.quoteId),
+      eq(serviceOrderQuote.organizationId, lab.org.orgId),
+    );
+    await db
+      .update(serviceOrderQuote)
+      .set({ pdfR2Key: "docs/quote-v1.pdf" })
+      .where(quoteWhere);
+    vi.mocked(enqueueBackgroundJob).mockClear();
+
+    const approved = await serviceOrdersRouter.request(
+      `/${world.orderId}/quotes/${world.quoteId}/approve-manually`,
+      send("POST", {
+        approvedByName: "Ana Souza",
+        manualApprovalEvidenceType: "email",
+        manualApprovalEvidenceText: "Aprovado por e-mail",
+        optionalItemIds: [world.coverId],
+      }),
+    );
+    expect(approved.status).toBe(200);
+    expect(
+      vi.mocked(enqueueBackgroundJob).mock.calls.map(([message]) => message),
+    ).toEqual([
+      expect.objectContaining({
+        type: "SERVICE_ORDER_QUOTE",
+        quoteId: world.quoteId,
+        variant: "approved",
+      }),
+    ]);
+
+    const pdf = (file: string) =>
+      serviceOrdersRouter.request(
+        `/${world.orderId}/quotes/${file}`,
+        { method: "GET" },
+        R2_ENV,
+      );
+    expect((await pdf(`${world.quoteId}-aprovado.pdf`)).status).toBe(404);
+
+    await db
+      .update(serviceOrderQuote)
+      .set({ approvedPdfR2Key: "docs/quote-v1-aprovado.pdf" })
+      .where(quoteWhere);
+    const sentPdf = await pdf(`${world.quoteId}.pdf`);
+    const approvedPdf = await pdf(`${world.quoteId}-aprovado.pdf`);
+    expect(sentPdf.status).toBe(200);
+    expect(approvedPdf.status).toBe(200);
+    const sentUrl: { url: string } = await sentPdf.json();
+    const approvedUrl: { url: string } = await approvedPdf.json();
+    expect(sentUrl.url).toContain("docs/quote-v1.pdf");
+    expect(approvedUrl.url).toContain("docs/quote-v1-aprovado.pdf");
   });
 });

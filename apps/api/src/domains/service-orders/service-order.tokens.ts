@@ -322,7 +322,11 @@ export async function approveQuoteWithPublicServiceOrderAccess(
   });
 
   try {
-    await enqueueBackgroundJob({ type: "SERVICE_ORDER_QUOTE", ...rerender });
+    await enqueueBackgroundJob({
+      type: "SERVICE_ORDER_QUOTE",
+      variant: "approved",
+      ...rerender,
+    });
   } catch (error) {
     reportServerError(error, {
       surface: "service-order-quote",
