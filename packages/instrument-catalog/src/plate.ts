@@ -81,7 +81,9 @@ export function plateSuggestions(
 }
 
 export function modelDisplayName(name: string, family: boolean): string {
-  return family ? `${familyStem(name)}…` : name;
+  if (!family) return name;
+  const stem = familyStem(name);
+  return stem.includes("…") ? stem : `${stem}…`;
 }
 
 const GRAMS_PER_UNIT: Readonly<Record<string, number>> = {

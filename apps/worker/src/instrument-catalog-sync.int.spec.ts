@@ -184,10 +184,14 @@ describe("weekly reading of Inmetro's model approvals", () => {
       max: 1,
     });
     openRoleDatabases.push(application);
-    const rows = await application.db.execute(
+    const asApplication = await application.db.execute(
       sql`select count(*)::int as n from instrument_model`,
     );
-    expect(JSON.stringify(rows)).toContain('"n":35');
+    const asOwner = await db.execute(
+      sql`select count(*)::int as n from instrument_model`,
+    );
+    expect(JSON.stringify(asApplication)).toBe(JSON.stringify(asOwner));
+    expect(JSON.stringify(asOwner)).not.toContain('"n":0');
     for (const statement of [
       sql`update instrument_model set review = 'accepted'`,
       sql`delete from instrument_model_approval`,
