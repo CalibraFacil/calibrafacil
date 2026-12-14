@@ -871,3 +871,56 @@ export const jobGenerateLabelResponseSchema = z.object({
 export type JobGenerateLabelResponse = z.infer<
   typeof jobGenerateLabelResponseSchema
 >;
+
+export const JOB_ACTIVITY_CHANNELS = [
+  "desktop_sync",
+  "public_api",
+  "api_key",
+  "worker",
+] as const;
+
+export const jobActivityChangeSchema = z.object({
+  field: z.string(),
+  from: z.string().nullable(),
+  to: z.string().nullable(),
+});
+export type JobActivityChange = z.infer<typeof jobActivityChangeSchema>;
+
+export const jobActivityEntrySchema = z.object({
+  id: z.number(),
+  chainSeq: z.number().nullable(),
+  action: z.string(),
+  performedAt: z.string(),
+  actor: z.object({ id: z.string(), name: z.string().nullable() }),
+  reason: z.string().nullable(),
+  status: z
+    .object({ from: z.string().nullable(), to: z.string().nullable() })
+    .nullable(),
+  changes: z.array(jobActivityChangeSchema),
+  changedFields: z.array(z.string()),
+  channel: z.enum(JOB_ACTIVITY_CHANNELS).nullable(),
+  certificateInputSha256: z.string().nullable(),
+  signed: z.boolean().nullable(),
+  commentId: z.number().nullable(),
+});
+export type JobActivityEntry = z.infer<typeof jobActivityEntrySchema>;
+
+export const JOB_AUDIT_CHAIN_STATES = [
+  "intact",
+  "broken",
+  "unchained",
+] as const;
+export type JobAuditChainState = (typeof JOB_AUDIT_CHAIN_STATES)[number];
+
+export const jobAuditChainSchema = z.object({
+  state: z.enum(JOB_AUDIT_CHAIN_STATES),
+  links: z.number(),
+  firstBreakSeq: z.number().nullable(),
+});
+export type JobAuditChain = z.infer<typeof jobAuditChainSchema>;
+
+export const jobActivityResponseSchema = z.object({
+  data: z.array(jobActivityEntrySchema),
+  chain: jobAuditChainSchema,
+});
+export type JobActivityResponse = z.infer<typeof jobActivityResponseSchema>;
