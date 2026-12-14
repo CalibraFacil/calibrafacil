@@ -7,6 +7,7 @@ import {
   CalibrationCertificateHtml,
   certificateFooterHtml,
   certificateHeaderHtml,
+  certificateHeaderHtmlFor,
 } from "@calibra-facil/documents";
 import { formatAccreditationNumber } from "@calibra-facil/shared";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
@@ -15,7 +16,10 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { buildCertificateLayoutData } from "./layout-data";
+import {
+  buildCertificateLayoutData,
+  type FrozenSealForLayout,
+} from "./layout-data";
 
 const QR = "data:image/png;base64,R09MREVO";
 
@@ -644,5 +648,214 @@ describe("the bilingual certificate (fr-CA+en)", () => {
     expect(html).toContain(
       'Page <span class="pageNumber"></span> de <span class="totalPages"></span> / Page <span class="pageNumber"></span> of <span class="totalPages"></span>',
     );
+  });
+});
+
+type ScopeScenario = {
+  name: string;
+  job: CertificateJobData;
+  accredited: boolean;
+  seal: FrozenSealForLayout;
+};
+
+function labWithBody(
+  bodyCode: string,
+  accreditationNumber: string,
+): CertificateJobData {
+  const base = goldenJob();
+  return {
+    ...base,
+    lab: {
+      ...base.lab,
+      accreditationBodyCode: bodyCode,
+      accreditationBody: null,
+      accreditationNumber,
+    },
+  };
+}
+
+const SECOND_POINT_OUTSIDE: FrozenSealForLayout = {
+  verdict: "partly_outside",
+  outsidePointsMarked: true,
+  scopeEvaluation: {
+    findings: [{ kind: "u_below_cmc", tableKey: "pontos", rowIndex: 1 }],
+  },
+};
+
+const SCOPE_SCENARIOS: ScopeScenario[] = [
+  {
+    name: "not-accredited",
+    job: normalJob(),
+    accredited: false,
+    seal: { verdict: "not_accredited" },
+  },
+  {
+    name: "outside-scope",
+    job: normalJob(),
+    accredited: false,
+    seal: { verdict: "outside" },
+  },
+  {
+    name: "partly-outside-cgcre",
+    job: goldenJob(),
+    accredited: false,
+    seal: { verdict: "partly_outside", outsidePointsMarked: false },
+  },
+  {
+    name: "partly-outside-marked-a2la",
+    job: labWithBody("a2la", "7486.01"),
+    accredited: true,
+    seal: SECOND_POINT_OUTSIDE,
+  },
+];
+
+function renderScope(
+  scenario: ScopeScenario,
+  language: CertificateLanguage,
+): string {
+  const layout = buildCertificateLayoutData(scenario.job, {
+    contentRules: "current",
+    accreditationRules: "scope",
+    seal: scenario.seal,
+    firstIssuance: true,
+    accredited: scenario.accredited,
+    typography: "si",
+    qrCodeDataUrl: QR,
+    verificationUrl: "https://verify.example.com/v/tok-golden",
+    language,
+  });
+  if (!layout.ok) throw new Error(layout.reasons.join("; "));
+  return [
+    "<!-- header -->",
+    certificateHeaderHtmlFor(layout.data),
+    "<!-- page -->",
+    renderToString(
+      React.createElement(CalibrationCertificateHtml, { data: layout.data }),
+    ),
+    "",
+  ].join("\n");
+}
+
+describe.each([
+  "pt-BR",
+  "en",
+  "fr-CA",
+  "es",
+  "es-MX",
+  "fr-CA+en",
+] satisfies CertificateLanguage[])(
+  "layout 1.3.0: the registered scope decides the mark (%s)",
+  (language) => {
+    for (const scenario of SCOPE_SCENARIOS) {
+      it(scenario.name, async () => {
+        await expect(renderScope(scenario, language)).toMatchFileSnapshot(
+          `./__golden__/${language}@1.3.0/${scenario.name}.html`,
+        );
+      });
+    }
+  },
+);
+
+describe("layout 1.3.0: what each certificate says about accreditation", () => {
+  const scenario = (name: string): ScopeScenario => {
+    const found = SCOPE_SCENARIOS.find((entry) => entry.name === name);
+    if (!found) throw new Error(`no scenario ${name}`);
+    return found;
+  };
+
+  it("a laboratory without accreditation, or a calibration wholly outside the scope, says nothing about accreditation", () => {
+    for (const name of ["not-accredited", "outside-scope"]) {
+      const html = renderScope(scenario(name), "pt-BR");
+      expect(html).not.toContain("cobertos pela acreditação");
+      expect(html).not.toContain("escopo da acreditação");
+      expect(html).not.toContain("Cgcre é signatária");
+    }
+  });
+
+  it("with Cgcre, a partly outside calibration carries no mark and says it is issued outside the scope", () => {
+    const html = renderScope(scenario("partly-outside-cgcre"), "pt-BR");
+    expect(html).not.toContain('masthead__seal"');
+    expect(html).toContain(
+      "Este certificado é emitido fora do escopo da acreditação do laboratório.",
+    );
+  });
+
+  it("with a body that allows it, the mark stays and the outside point is identified", () => {
+    const html = renderScope(scenario("partly-outside-marked-a2la"), "en");
+    expect(html).toContain('data-accreditation-mark="text"');
+    expect(html.match(/<sup>\*<\/sup>/g)?.length).toBe(2);
+    expect(html).toContain(
+      "The points marked with * are outside the laboratory&#x27;s scope of accreditation.",
+    );
+  });
+
+  it("UKAS: its phrase without variation, 'Not UKAS Accredited' and the prescribed disclaimer", () => {
+    const html = renderScope(
+      {
+        name: "ukas",
+        job: labWithBody("ukas", "0123"),
+        accredited: true,
+        seal: SECOND_POINT_OUTSIDE,
+      },
+      "en",
+    );
+    expect(html).toContain(
+      "Laboratório Teste, a UKAS accredited calibration laboratory No. 0123",
+    );
+    expect(html).toContain("* Not UKAS Accredited");
+    expect(html).toContain(
+      "Calibrations marked ‘Not UKAS Accredited’ in this Certificate have been included for completeness",
+    );
+  });
+
+  it("ENAC: its sentence and legend on a Spanish certificate, the generic ones otherwise", () => {
+    const job = labWithBody("enac", "123/LC10.090");
+    const es = renderScope(
+      { name: "enac", job, accredited: true, seal: SECOND_POINT_OUTSIDE },
+      "es",
+    );
+    expect(es).toContain(
+      "Laboratorio de calibración acreditado por ENAC con acreditación Nº 123/LC10.090",
+    );
+    expect(es).toContain(
+      "Las calibraciones marcadas con * no están amparadas por la acreditación de ENAC",
+    );
+    const en = renderScope(
+      { name: "enac", job, accredited: true, seal: SECOND_POINT_OUTSIDE },
+      "en",
+    );
+    expect(en).not.toContain("amparadas");
+  });
+
+  it("Cofrac: the text reference on a French certificate only", () => {
+    const job = labWithBody("cofrac", "2-5904");
+    const fr = renderScope(
+      { name: "cofrac", job, accredited: true, seal: { verdict: "inside" } },
+      "fr-CA",
+    );
+    expect(fr).toContain(
+      "Accréditation Cofrac Étalonnage, n°2-5904, liste des sites et portée disponibles sous www.cofrac.fr",
+    );
+    const en = renderScope(
+      { name: "cofrac", job, accredited: true, seal: { verdict: "inside" } },
+      "en",
+    );
+    expect(en).not.toContain("portée disponibles");
+  });
+
+  it("a Cgcre certificate inside the scope is the 1.2.0 certificate", () => {
+    const layout = (accreditationRules: "legacy" | "scope") => {
+      const built = buildCertificateLayoutData(goldenJob(), {
+        contentRules: "current",
+        accreditationRules,
+        seal: { verdict: "inside" },
+        firstIssuance: true,
+        accredited: true,
+        qrCodeDataUrl: QR,
+      });
+      if (!built.ok) throw new Error(built.reasons.join("; "));
+      return built.data;
+    };
+    expect(layout("scope")).toEqual(layout("legacy"));
   });
 });

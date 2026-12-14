@@ -12,6 +12,7 @@ import {
 import {
   canonicalJson,
   CERTIFICATE_LAYOUT_KEY,
+  certificateAccreditationRulesFor,
   certificateContentRulesFor,
   certificateTypographyFor,
   renderedLayoutVersionFor,
@@ -292,6 +293,7 @@ export async function processJob(
     });
     const layout = buildCertificateLayoutData(job, {
       contentRules,
+      accreditationRules: certificateAccreditationRulesFor(frozenLayoutVersion),
       firstIssuance,
       typography: certificateTypographyFor(frozenLayoutVersion),
       language,
@@ -299,6 +301,7 @@ export async function processJob(
       ...(source.status === "ok"
         ? {
             accredited: source.input.seal.accredited,
+            seal: source.input.seal,
             verificationUrl: source.input.verificationUrl,
           }
         : {}),

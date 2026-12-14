@@ -7,6 +7,7 @@ import {
   CERTIFICATE_LAYOUT_KEY,
   CERTIFICATE_LAYOUT_VERSION,
   certificateInputSha256,
+  certificateAccreditationRulesFor,
   certificateTypographyFor,
   renderedLayoutVersionFor,
   imageDataUrl,
@@ -178,20 +179,31 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
     ).toBe(false);
   });
 
-  it("REQ-CIN-1: a documented scope override or a non-accredited method suppresses the seal", () => {
-    expect(
-      frozen({ scopeOverrideJustification: "fora do escopo CMC" }).seal
-        .accredited,
-    ).toBe(false);
-    const nonAccredited = source();
+  it("the registered scope decides: a per-method switch or a note no longer changes the seal", () => {
+    const base = source();
     expect(
       frozen({
-        methodSnapshot: {
-          ...nonAccredited.methodSnapshot,
-          accreditedScope: false,
-        },
-      }).seal.accredited,
-    ).toBe(false);
+        methodSnapshot: { ...base.methodSnapshot, accreditedScope: false },
+        scopeOverrideJustification: "nota do revisor",
+      }).seal,
+    ).toMatchObject({ accredited: true, verdict: "inside" });
+  });
+
+  it("a partly outside Cgcre calibration is frozen without the seal, with its verdict", () => {
+    const input = frozen(
+      {},
+      {
+        status: "OUT_OF_SCOPE",
+        findings: [{ kind: "out_of_scope", tableKey: "pontos", rowIndex: 1 }],
+        pointsTotal: 2,
+      },
+    );
+    expect(input.seal).toMatchObject({
+      accredited: false,
+      withheldReason: "scope_partly_outside",
+      verdict: "partly_outside",
+      outsidePointsMarked: false,
+    });
   });
 
   it.each([
@@ -217,6 +229,8 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
       evaluatedAt: "2026-03-10T12:00:00.000Z",
       withheldReason: null,
       scopeEvaluation: PASS_EVALUATION,
+      verdict: "inside",
+      outsidePointsMarked: false,
     });
   });
 
@@ -384,8 +398,16 @@ describe("the certificate language is frozen with the input", () => {
 });
 
 describe("layout 1.2.0: the degree sign, never on a re-render of an older input", () => {
-  it("new inputs are frozen under 1.2.0", () => {
-    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.2.0");
+  it("new inputs are frozen under 1.3.0", () => {
+    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.3.0");
+  });
+
+  it("only inputs frozen from 1.3.0 take the scope's accreditation rules", () => {
+    expect(certificateAccreditationRulesFor("1.3.0")).toBe("scope");
+    expect(certificateAccreditationRulesFor("2.0.0")).toBe("scope");
+    expect(certificateAccreditationRulesFor("1.2.0")).toBe("legacy");
+    expect(certificateAccreditationRulesFor("1.1.0")).toBe("legacy");
+    expect(certificateAccreditationRulesFor(null)).toBe("legacy");
   });
 
   it("only inputs frozen from 1.2.0 take the SI typography", () => {
@@ -401,6 +423,8 @@ describe("layout 1.2.0: the degree sign, never on a re-render of an older input"
   it("records the revision whose bytes the render produced", () => {
     const at = (frozenLayoutVersion: string | null, firstIssuance: boolean) =>
       renderedLayoutVersionFor({ frozenLayoutVersion, firstIssuance });
+    expect(at("1.3.0", true)).toBe("1.3.0");
+    expect(at("1.3.0", false)).toBe("1.3.0");
     expect(at("1.2.0", true)).toBe("1.2.0");
     expect(at("1.2.0", false)).toBe("1.2.0");
     expect(at("1.1.0", true)).toBe("1.1.0");

@@ -69,9 +69,11 @@ function FieldRow(props: {
 function ResultTable({
   table,
   t,
+  outsideNote,
 }: {
   table: CertificateResultTable;
   t: CertificateText;
+  outsideNote?: ReadonlyArray<{ text: string; lang?: string }> | null;
 }) {
   const unit = table.unit ? <span className="unit">{table.unit}</span> : null;
   const has = (pick: (row: (typeof table.rows)[number]) => unknown) =>
@@ -112,7 +114,10 @@ function ResultTable({
         <tbody>
           {table.rows.map((row, index) => (
             <tr key={`${row.point}-${index}`}>
-              <td>{row.point}</td>
+              <td>
+                {row.point}
+                {row.outsideScope ? <sup>*</sup> : null}
+              </td>
               {showReference ? (
                 <td className="num">{row.referenceValue ?? "—"}</td>
               ) : null}
@@ -132,6 +137,15 @@ function ResultTable({
         </tbody>
       </table>
       {table.note ? <p className="table-note">{table.note}</p> : null}
+      {outsideNote && table.rows.some((row) => row.outsideScope) ? (
+        <p className="table-note">
+          {outsideNote.map((line) => (
+            <span key={line.text} lang={line.lang} style={{ display: "block" }}>
+              {line.text}
+            </span>
+          ))}
+        </p>
+      ) : null}
     </>
   );
 }
@@ -619,7 +633,11 @@ export function CalibrationCertificateHtml({
             )}
             keepTogether
           >
-            <ResultTable table={table} t={t} />
+            <ResultTable
+              table={table}
+              t={t}
+              outsideNote={data.outsideScopeNote}
+            />
           </Section>
         ))}
 
@@ -728,7 +746,11 @@ export function CalibrationCertificateHtml({
             <li>{t.tx("declarationResultsScope")}</li>
             <li>{t.tx("declarationReproduction")}</li>
             <li>{t.tx("declarationLegalMetrology")}</li>
-            {accreditationScheme.kind === "text" ? (
+            {!showSeal &&
+            data.accreditationDeclaration === "none" ? null : !showSeal &&
+              data.accreditationDeclaration === "outside_scope" ? (
+              <li>{t.tx("declarationOutsideScope")}</li>
+            ) : accreditationScheme.kind === "text" ? (
               showSeal ? null : (
                 <li>
                   {accreditationScheme.bodyName

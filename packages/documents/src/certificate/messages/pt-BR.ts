@@ -133,6 +133,10 @@ export const ptBR = {
     "Os resultados deste certificado não estão cobertos pela acreditação do laboratório ({body}).",
   declarationNotCovered:
     "Os resultados deste certificado não estão cobertos pela acreditação do laboratório.",
+  declarationOutsideScope:
+    "Este certificado é emitido fora do escopo da acreditação do laboratório.",
+  outsideScopePointsNote:
+    "Os pontos marcados com * estão fora do escopo da acreditação do laboratório.",
   accreditationMarkNumberLabel: "Acreditação nº",
 
   provenanceEngine: "motor {version}",
