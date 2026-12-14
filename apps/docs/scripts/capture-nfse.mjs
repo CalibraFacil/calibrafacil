@@ -92,6 +92,7 @@ const SETTINGS = {
     municipalityCode: "4313409",
     simplesOption: "me_epp",
     simplesTaxRegime: "all_inside_simples",
+    ibsCbsSimplesRegime: "inside_simples",
     specialTaxRegime: "none",
     signingCertificateId: 3,
     environment: "restricted_production",
@@ -135,9 +136,23 @@ const fiscalCode = (nationalTaxCode, lc116Item, extra = {}) => ({
   nbsCode: null,
   issRateBps: null,
   issRetention: "not_retained",
+  simplesActivityCode: null,
+  ibsCbsOperationAtLab: null,
+  ibsCbsOperationOnSite: null,
+  ibsCbsCst: null,
+  ibsCbsClassCode: null,
   updatedAt: at("2026-12-09T10:20:00-03:00"),
   ...extra,
 });
+
+const IBSCBS_CODES = {
+  nbsCode: "120018200",
+  simplesActivityCode: "07",
+  ibsCbsOperationAtLab: "050101",
+  ibsCbsOperationOnSite: "050102",
+  ibsCbsCst: "000",
+  ibsCbsClassCode: "000001",
+};
 
 const SERVICE_CODES = {
   unit: UNIT,
@@ -146,7 +161,7 @@ const SERVICE_CODES = {
       serviceId: 11,
       serviceName: "Calibração de manômetro analógico",
       isActive: true,
-      code: fiscalCode("140101", "14.01"),
+      code: fiscalCode("140101", "14.01", IBSCBS_CODES),
     },
     {
       serviceId: 12,
@@ -246,6 +261,7 @@ const DRAFT = {
     municipalRegistration: "48291",
     simplesOption: "me_epp",
     simplesTaxRegime: "all_inside_simples",
+    ibsCbsSimplesRegime: "inside_simples",
     specialTaxRegime: "none",
     phone: null,
     email: null,
@@ -270,11 +286,21 @@ const DRAFT = {
     nationalTaxCode: "140101",
     municipalTaxCode: null,
     nbsCode: null,
+    simplesActivityCode: "07",
     description: SERVICE_DESCRIPTION,
   },
   amounts: { serviceCents: 186_000, unconditionalDiscountCents: 0 },
   iss: { retention: "not_retained", rateBps: null },
   approximateTaxBps: 600,
+  ibsCbs: null,
+};
+
+const ON_TOP_DRAFT = {
+  ...DRAFT,
+  competenceDate: "2027-01-04",
+  provider: { ...DRAFT.provider, ibsCbsSimplesRegime: "outside_simples" },
+  service: { ...DRAFT.service, nbsCode: "120018200" },
+  ibsCbs: { operationCode: "050101", cst: "000", classCode: "000001" },
 };
 
 function note(overrides) {
@@ -430,6 +456,12 @@ const responses = {
     environment: "restricted_production",
     noteCount: 1,
     blockers: [],
+    ibsCbs: {
+      requiredFrom: "2027-01-01",
+      gapsAtLab: [],
+      gapsOnSite: [],
+      addsToTotal: false,
+    },
   }),
   linesHeld: contracts.nfseEndpoints.checkIssue.response.parse({
     canIssue: false,
@@ -466,7 +498,18 @@ const responses = {
     ],
   }),
 };
-for (const rows of [[], [note({})], [AUTHORIZED], [LINKED], [REJECTED]]) {
+const ON_TOP_NOTE = note({
+  competenceDate: at("2027-01-04T00:00:00Z"),
+  draft: ON_TOP_DRAFT,
+});
+for (const rows of [
+  [],
+  [note({})],
+  [ON_TOP_NOTE],
+  [AUTHORIZED],
+  [LINKED],
+  [REJECTED],
+]) {
   responses.notes(rows);
 }
 const danfseDir = await mkdtemp(join(tmpdir(), "capture-nfse-"));
@@ -888,6 +931,63 @@ const SHOTS = [
         .last();
     },
     pad: 8,
+  },
+  {
+    name: "ibscbs-regime",
+    url: SETTINGS_URL,
+    fixtures: settingsFixtures,
+    height: SETTINGS_HEIGHT,
+    region: async (page) => {
+      const first = page.getByText(
+        /^(Regime de apuração do Simples Nacional|Simples Nacional tax computation regime)$/,
+      );
+      const last = page.getByText(
+        /^(IBS e CBS no Simples Nacional|IBS and CBS in the Simples Nacional)$/,
+      );
+      await first.first().waitFor();
+      await last.first().waitFor();
+      return innermost(page, first, last);
+    },
+  },
+  {
+    name: "ibscbs-codigos",
+    url: SETTINGS_URL,
+    fixtures: settingsFixtures,
+    height: SETTINGS_HEIGHT,
+    region: async (page) => {
+      await page
+        .getByRole("button", { name: /^(Editar|Edit)$/ })
+        .first()
+        .click();
+      const dialog = await openDialog(page);
+      const fields = dialog.locator("fieldset").last();
+      await fields.waitFor();
+      return fields;
+    },
+    pad: 16,
+  },
+  {
+    name: "ibscbs-conferir",
+    url: DOCUMENT_URL,
+    fixtures: documentFixtures([ON_TOP_NOTE]),
+    region: async (page) => {
+      await page
+        .getByRole("button", { name: /^(Conferir e enviar|Review and send)$/ })
+        .first()
+        .click();
+      const dialog = await openDialog(page);
+      const warning = dialog
+        .getByRole("alert")
+        .filter({
+          hasText:
+            /(O total da nota será maior|The note's total will be higher)/,
+        })
+        .first();
+      await warning.waitFor();
+      await warning.scrollIntoViewIfNeeded();
+      return warning;
+    },
+    pad: 12,
   },
   {
     name: "encerrar",
