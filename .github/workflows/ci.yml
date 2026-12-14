@@ -79,7 +79,7 @@ jobs:
         run: bun run check-types
 
       - name: Script tests
-        run: pnpm test:dev-runner && pnpm test:role-split && pnpm test:compose-ports && pnpm test:desktop-release-gate && pnpm test:app-boundaries && pnpm test:ci-local && pnpm test:strip-comments
+        run: pnpm test:dev-runner && pnpm test:role-split && pnpm test:compose-ports && pnpm test:integration-scope && pnpm test:desktop-release-gate && pnpm test:app-boundaries && pnpm test:ci-local && pnpm test:strip-comments
 
       - name: Test
         env:

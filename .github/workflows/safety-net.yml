@@ -55,7 +55,11 @@ jobs:
           decide() {
             if grep -qE "$everything|$2" changed.txt; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"
           }
-          decide integration '^(apps/api|apps/worker|packages)/|^docker-compose\.yml$'
+          if grep -qE "$everything" changed.txt; then
+            echo "integration=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "integration=$(node scripts/integration-scope.mjs changed.txt)" >> "$GITHUB_OUTPUT"
+          fi
           decide dev_stack '^(apps/api|apps/web|apps/portal|apps/worker|packages)/|^docker-compose\.yml$|^scripts/dev-setup\.mjs$'
           decide self_host '^Dockerfile|^\.dockerignore$|^deploy/|^scripts/static-server\.ts$|^apps/api/src/(cli/|bun\.ts|cron/|server/startup|lib/(storage|health|cron-scheduler))|^apps/worker/src/|^packages/config/src/'
           decide desktop '^(apps/desktop|apps/local-server|packages/local-db)/|^scripts/(build-desktop-artifact|smoke-desktop-)'
